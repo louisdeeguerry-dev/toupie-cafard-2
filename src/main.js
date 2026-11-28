@@ -1,6 +1,6 @@
 // Point d'entrée : relie l'atelier, la partie et la boucle de rendu.
 import { renderer, scene, camera, vitrine, vitrineCam } from './scene.js';
-import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs } from './atelier3d.js';
+import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuild } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { lancerDansEtape, lancersDansEtape, capacite } from './match.js';
@@ -10,7 +10,7 @@ import { majCamera, rendre } from './scene.js';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID } from './data/pieces.js';
 import { creerToupie, libererToupie, chargerModeles, geometriesModele, modeleDetaille, modeleBrut } from './topMesh.js';
-import { habiller, placerVitrine } from './scene.js';
+import { habiller, placerVitrine, appliquerBureau, animerBureau } from './scene.js';
 import { adopterModeleCafard } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique } from './audio.js';
 import * as UI from './ui.js';
@@ -22,6 +22,7 @@ import { creerDefi, rejoindreDefi } from './enligne.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
 import { recompenser } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
+import { BUREAU } from './data/bureaux.js';
 import { TYPES } from './data/cafards.js';
 
 let save = charger();
@@ -32,6 +33,7 @@ let mode = 'atelier';
 function majVitrine(slotChange = null) {
   majModeles(save.equipe, slotChange, save.niveauxPieces);
   terrainVitrine(save.terrain);
+  bureauVitrine(save.bureau || 'bois');
 }
 
 const atelier = UI.creerAtelier(save, {
@@ -40,6 +42,7 @@ const atelier = UI.creerAtelier(save, {
   onSelection(onglet, slot) { selectionAtelier(onglet, slot); },
   onJouer: demarrer,
   onBoite: () => boite(),
+  onBureau: id => bureauVitrine(id),
 });
 if (save.tutoFait === undefined && save.parties > 0) { save.tutoFait = true; sauver(save); }
 majJouer();
@@ -211,7 +214,7 @@ document.getElementById('navJouer')?.addEventListener('click', () => document.ge
 function demarrer() {
   activerAudio();
   const tuto = !save.tutoFait; // tant que le tutoriel n'est pas fait, « Jouer » lance le tutoriel guidé
-  nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : save.mode, nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto });
+  nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : save.mode, nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto, bureau: save.bureau || 'bois' });
   modeleLanceur(save.equipe);
   precompiler(save.equipe, save.niveauxPieces);
   for (const e of ECRANS) UI.montrer(e, false);
@@ -232,7 +235,8 @@ brancherInterface({
       const td = partie.terrainDuel, T = td.terrain ? TERRAIN[td.terrain] : null;
       const sous = T ? `Terrain : ${T.icone} ${T.nom} (${td.de === partie.moi ? 'le tien' : 'celui de ' + partie.adversaire.nom})`
         : td.egalite ? 'Égalité de priorité de terrain : bureau neutre' : 'Bureau neutre';
-      UI.bandeau(`⚔️ DUEL contre ${partie.adversaire.nom}`, sous, 2600);
+      const chez = partie.chezMoi ? '🏠 Chez toi' : `✈️ Chez ${partie.adversaire.nom} (${BUREAU[partie.adversaire.bureau]?.icone || ''} ${BUREAU[partie.adversaire.bureau]?.nom || 'bureau'})`;
+      UI.bandeau(`⚔️ DUEL contre ${partie.adversaire.nom}`, `${chez} · ${sous}`, 2600);
       window.__tuto?.('duel');
       UI.aide((partie.lancesFaits || 0) < 2 ? AIDE : ''); // l'aide disparaît après 2 lancers
     } else {
@@ -382,6 +386,7 @@ function boucle(maintenant) {
   const dt = dtReel * (window.__tc2?.acceleration ?? 1) * facteurTemps(dtReel) * (mode === 'partie' && partie.phase === 'jeu' ? partie.acceleration || 1 : 1);
   avant = maintenant;
   t += dt;
+  animerBureau(t);
   if (mode === 'atelier') {
     majAtelier(dt, t);
     rendre(vitrine, vitrineCam);
@@ -417,7 +422,7 @@ requestAnimationFrame(boucle);
 window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, acheter, interne: _interne,
   // Démarre directement une manche donnée (ex. 3 = premier duel) sans passer par l'atelier
   demarrerTest(manche = 3) {
-    nouvellePartie({ ...save.equipe }, { mode: 'normale', nivPieces: { ...save.niveauxPieces }, terrain: save.terrain });
+    nouvellePartie({ ...save.equipe }, { mode: 'normale', nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois' });
     modeleLanceur(save.equipe);
     partie.manche = manche;
     for (const e of ECRANS) UI.montrer(e, false);
@@ -437,7 +442,7 @@ const statut = t => { $('statutDefi').textContent = t; };
 function brancher(c, hote) {
   conn = c;
   statut(hote ? 'En attente de ton ami…' : 'Connexion à ton ami…');
-  const moi = { pseudo: save.pseudo || 'Joueur', equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain };
+  const moi = { pseudo: save.pseudo || 'Joueur', equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois' };
   let lance = false;
   // On écoute AVANT l'ouverture (sinon le « bonjour » de l'ami peut arriver avant qu'on écoute, et se perdre)
   c.on('data', m => {
@@ -510,7 +515,7 @@ if (codeLien) { allerA('ami'); $('codeAmi').value = codeLien.toUpperCase(); rejo
 // ---------------------------------------------------------------- Entraînement (mannequin immobile, vie infinie)
 document.getElementById('entrainement').addEventListener('click', () => {
   activerAudio();
-  demarrerEntrainement({ ...save.equipe }, { ...save.niveauxPieces });
+  demarrerEntrainement({ ...save.equipe }, { ...save.niveauxPieces }, save.bureau || 'bois');
   UI.aide(AIDE); // comment lancer (retour des testeurs : rien ne l'indiquait à l'entraînement)
   modeleLanceur(save.equipe);
   for (const e of ECRANS) UI.montrer(e, false);

@@ -1,6 +1,7 @@
 // Interface : atelier, boîte mystère, recherche de partie, HUD, bilan + boutique, fin de partie.
 import { SLOTS, PIECES, PIECE, RARETES, estDepart, tirerBoite, niveauxPiece, multiplicateurNiveau, NIVEAU_PIECE_MAX, GARANTIE_LEGENDAIRE } from './data/pieces.js';
 import { TERRAINS, TERRAIN } from './data/terrains.js';
+import { BUREAUX } from './data/bureaux.js';
 import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES } from './stats.js';
@@ -63,7 +64,7 @@ const nivMax = (save, id) => Math.min(NIVEAU_PIECE_MAX, save.collection[id] || 0
 const nivDe = (save, id) => Math.min(nivMax(save, id), save.niveauxPieces[id] || 1) || 1;
 
 // onSelection(onglet, slot) : prévient la vue 3D (vue éclatée, zoom) ; onEquipe(slot) : une pièce vient de changer
-export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = () => {}, onEquipe = () => {} }) {
+export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = () => {}, onEquipe = () => {}, onBureau = () => {} }) {
   let onglet = 'toupie', slotChoisi = null, apercu = null; // apercu : { id, niv }
 
   function rendre() {
@@ -121,6 +122,8 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
         <span class="ic">${t.icone}</span><span><b>${t.nom}</b>${r ? ` <span class="rar" style="color:${r.couleur}">${r.nom}</span>` : ''}<br>
         <span class="petit">${verrou ? '🔒 lot légendaire des boîtes mystère' : esc(t.desc)}</span></span></button>`;
     }).join('');
+    $('bureaux').innerHTML = BUREAUX.map(b => `<button class="terrain ${(save.bureau || 'bois') === b.id ? 'choisi' : ''}" data-bureau="${b.id}" title="${esc(b.desc)}">
+        <span class="ic">${b.icone}</span><span><b>${b.nom}</b>${b.delire ? ' <span class="rar" style="color:#ff5ad6">Délirant</span>' : ''}<br><span class="petit">${esc(b.desc)}</span></span></button>`).join('');
     const avec = save.terrain !== 'aucun';
     $('terrainInfo').innerHTML = `Contre les cafards, le bureau est toujours neutre. ${avec
       ? `<b>Avec un terrain, tu commences la partie à ${PARTIE.argentAvecTerrain} 💰</b> (au lieu de ${PARTIE.argentSansTerrain}).`
@@ -189,6 +192,11 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     const b = e.target.closest('[data-terrain]');
     if (!b || b.disabled) return;
     save.terrain = b.dataset.terrain; son('choix', { volume: 0.5 }); son('toc', { volume: 0.4, hauteur: 0.7 }); rendre(); onChange(); onEquipe('terrain');
+  });
+  $('bureaux').addEventListener('click', e => {
+    const b = e.target.closest('[data-bureau]');
+    if (!b) return;
+    save.bureau = b.dataset.bureau; son('choix', { volume: 0.5 }); rendre(); onChange(); onBureau(save.bureau);
   });
   $('jouer').addEventListener('click', onJouer);
   $('ouvrirBoite').addEventListener('click', onBoite);

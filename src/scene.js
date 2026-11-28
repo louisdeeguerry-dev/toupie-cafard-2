@@ -53,7 +53,8 @@ scene.background = new THREE.Color(0x1d1712);
 scene.fog = new THREE.Fog(0x1d1712, 2.5, 6);
 export const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 20);
 
-scene.add(new THREE.HemisphereLight(0xfff1dc, 0x2a1d14, 0.75));
+const hemi = new THREE.HemisphereLight(0xfff1dc, 0x2a1d14, 0.75);
+scene.add(hemi);
 const lampe = new THREE.DirectionalLight(0xffe2b8, 2.2);
 lampe.position.set(-0.6, 1.6, 0.5);
 lampe.castShadow = true;
@@ -100,7 +101,7 @@ scene.add(plateau);
 
 // Rebords (la toupie rebondit dessus)
 const rebordMat = new THREE.MeshStandardMaterial({ color: 0x3b2516, roughness: 0.6 });
-const REBORD_NEUTRE = { color: 0x3b2516, emissive: 0x000000, roughness: 0.6 };
+let REBORD_NEUTRE = { color: 0x3b2516, emissive: 0x000000, roughness: 0.6 }; // change avec le thème du bureau
 const rebordRond = new THREE.Mesh(new THREE.TorusGeometry(ARENE_R + 0.014, 0.018, 16, 128), rebordMat);
 rebordRond.rotation.x = Math.PI / 2;
 rebordRond.position.y = 0.012;
@@ -175,7 +176,7 @@ scene.add(creux);
 const habits = { rebond: null, collant: null, cuve: null };
 export function habiller({ modeleDetaille, modeleBrut }) {
   const decor = modeleBrut('decor-bureau');
-  if (decor) { decor.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(decor); }
+  if (decor) { decor.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(decor); decorBois = decor; decor.visible = bureauActuel === 'bois'; }
   const bandes = new THREE.Group();
   for (let k = 0; k < 4; k++) {
     const b = modeleDetaille('terrain-rebond', rebordMat, 0);
@@ -324,3 +325,119 @@ new RGBELoader().loadAsync(`assets/hdri/studio_small_09_1k.hdr?v=${V_HDRI}`).the
   scene.environment = env; vitrine.environment = env;
   tex.dispose(); pm.dispose();
 }).catch(() => { /* pas d'HDRI : studio généré */ });
+
+// ---------------------------------------------------------------- Thèmes du bureau (src/data/bureaux.js), purement visuels
+let decorBois = null, bureauActuel = 'bois', mtOrigine = null;
+const texBois = bois.map;
+const toile = (l, h, dessin) => { const c = document.createElement('canvas'); c.width = l; c.height = h; dessin(c.getContext('2d'), l, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const hasard = (() => { let s = 11; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+// Plateaux : une texture dessinée par thème (plutôt unie : les cafards restent lisibles)
+const PLATEAUX = {
+  cuisine: () => toile(1024, 1024, (g, l) => { g.fillStyle = '#e9e6e1'; g.fillRect(0, 0, l, l);
+    for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(120,120,130,${0.1 + hasard() * 0.25})`; g.lineWidth = 1 + hasard() * 3; g.beginPath(); let x = hasard() * l, y = hasard() * l; g.moveTo(x, y);
+      for (let k = 0; k < 6; k++) { x += (hasard() - 0.3) * 180; y += (hasard() - 0.5) * 120; g.lineTo(x, y); } g.stroke(); } }),
+  atelier: () => toile(1024, 1024, (g, l) => { g.fillStyle = '#7d848c'; g.fillRect(0, 0, l, l);
+    for (let y = 0; y < l; y += 64) for (let x = (y / 64) % 2 ? 32 : 0; x < l; x += 64) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x + 8, y + 26, 30, 7); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 8, y + 33, 30, 3); }
+    for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(60,40,20,${hasard() * 0.15})`; g.beginPath(); g.arc(hasard() * l, hasard() * l, 2 + hasard() * 14, 0, 7); g.fill(); } }),
+  espace: () => toile(1024, 1024, (g, l) => { g.fillStyle = '#3a4250'; g.fillRect(0, 0, l, l);
+    g.strokeStyle = '#1e242e'; g.lineWidth = 6; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, l); g.moveTo(0, i * 128); g.lineTo(l, i * 128); g.stroke(); }
+    g.strokeStyle = '#38d9ff'; g.lineWidth = 3; g.globalAlpha = 0.7; g.beginPath(); g.arc(l / 2, l / 2, l * 0.42, 0, 7); g.stroke(); g.beginPath(); g.arc(l / 2, l / 2, l * 0.2, 0, 7); g.stroke(); g.globalAlpha = 1;
+    for (let i = 0; i < 64; i++) { g.fillStyle = '#9aa3b0'; g.beginPath(); g.arc((i % 8) * 128 + 10, Math.floor(i / 8) * 128 + 10, 4, 0, 7); g.fill(); } }),
+  marin: () => toile(1024, 1024, (g, l) => { g.fillStyle = '#d9c38f'; g.fillRect(0, 0, l, l);
+    for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(${hasard() < 0.5 ? '120,95,50' : '255,245,210'},${hasard() * 0.35})`; g.fillRect(hasard() * l, hasard() * l, 2, 2); }
+    g.strokeStyle = 'rgba(150,120,70,.35)'; g.lineWidth = 5; for (let y = 30; y < l; y += 70) { g.beginPath(); for (let x = 0; x <= l; x += 16) g.lineTo(x, y + Math.sin(x / 60 + y) * 10); g.stroke(); } }),
+  gateau: () => toile(1024, 1024, (g, l) => { g.fillStyle = '#f6b3c8'; g.fillRect(0, 0, l, l);
+    const c = ['#ff4f81', '#ffd23f', '#4fc3f7', '#7ae582', '#ffffff', '#b388ff'];
+    for (let i = 0; i < 260; i++) { g.save(); g.translate(hasard() * l, hasard() * l); g.rotate(hasard() * 7); g.fillStyle = c[i % c.length]; g.fillRect(-9, -3, 18, 6); g.restore(); } }),
+  volcan: () => toile(1024, 1024, (g, l) => { g.fillStyle = '#3a3634'; g.fillRect(0, 0, l, l);
+    for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(255,${80 + hasard() * 80},20,${0.25 + hasard() * 0.3})`; g.lineWidth = 1 + hasard() * 2; g.beginPath(); let x = hasard() * l, y = hasard() * l; g.moveTo(x, y);
+      for (let k = 0; k < 5; k++) { x += (hasard() - 0.5) * 90; y += (hasard() - 0.5) * 90; g.lineTo(x, y); } g.stroke(); } }),
+};
+// Fonds : dégradés dessinés (derrière tout le reste)
+const fondDegrade = (haut, bas, extra) => toile(512, 512, (g, l, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, haut); d.addColorStop(1, bas); g.fillStyle = d; g.fillRect(0, 0, l, h); extra?.(g, l, h); });
+const FONDS = {
+  cuisine: () => fondDegrade('#c9d6dc', '#7f8d93', (g, l) => { g.strokeStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < l; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 300); g.moveTo(0, i); g.lineTo(l, i); g.stroke(); } }),
+  atelier: () => fondDegrade('#4a4038', '#1c1714'),
+  espace: () => fondDegrade('#05030f', '#14082b', (g, l, h) => { for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(255,255,255,${hasard()})`; g.fillRect(hasard() * l, hasard() * h, hasard() < 0.1 ? 2 : 1, hasard() < 0.1 ? 2 : 1); }
+    const n = g.createRadialGradient(l * 0.7, h * 0.3, 0, l * 0.7, h * 0.3, 200); n.addColorStop(0, 'rgba(180,80,255,.35)'); n.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = n; g.fillRect(0, 0, l, h); }),
+  marin: () => fondDegrade('#1a7fa8', '#04263b', (g, l, h) => { for (let i = 0; i < 60; i++) { g.strokeStyle = 'rgba(220,250,255,.5)'; g.beginPath(); g.arc(hasard() * l, hasard() * h, 2 + hasard() * 7, 0, 7); g.stroke(); }
+    for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(255,255,255,.06)'; g.beginPath(); const x = hasard() * l; g.moveTo(x, 0); g.lineTo(x + 40, 0); g.lineTo(x + 160, h); g.lineTo(x + 80, h); g.fill(); } }),
+  gateau: () => fondDegrade('#ffe1ec', '#ffb3cf', (g, l, h) => { for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(hasard() * l, hasard() * h, 3 + hasard() * 10, 0, 7); g.fill(); } }),
+  volcan: () => fondDegrade('#2a0805', '#ff5a1a', (g, l, h) => { for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(255,${120 + hasard() * 100},40,${hasard()})`; g.fillRect(hasard() * l, hasard() * h, 2, 2); } }),
+};
+// Thèmes : couleurs (fond / brouillard), lumières, rebord neutre, matière du plateau
+const THEMES = {
+  bois: { fond: 0x1d1712, hemi: [0xfff1dc, 0x2a1d14], lampe: 0xffe2b8, rebord: 0x3b2516, plateau: { roughness: 0.45, metalness: 0.05 } },
+  cuisine: { fond: 0x8a979c, hemi: [0xffffff, 0x50585c], lampe: 0xffffff, rebord: 0x9aa3a8, teinte: 0xb4b4b4, table: 0x5b6266, plateau: { roughness: 0.25, metalness: 0.0 } },
+  atelier: { fond: 0x2a231e, hemi: [0xffe9c9, 0x262220], lampe: 0xfff0d0, rebord: 0x2b2f35, table: 0x4a3a2c, plateau: { roughness: 0.5, metalness: 0.6 } },
+  espace: { fond: 0x0b0618, hemi: [0x9ab8ff, 0x14082b], lampe: 0xd6e4ff, rebord: 0x2a3140, table: null, plateau: { roughness: 0.4, metalness: 0.7 } },
+  marin: { fond: 0x0b4a68, hemi: [0x9fe8ff, 0x0a3346], lampe: 0xc8f4ff, rebord: 0x8a6d3b, table: 0x7a6a48, plateau: { roughness: 0.9, metalness: 0.0 } },
+  gateau: { fond: 0xffc2d8, hemi: [0xffffff, 0xd98aa6], lampe: 0xfff4e8, rebord: 0xffffff, teinte: 0xd6d6d6, table: 0x6b3a22, plateau: { roughness: 0.35, metalness: 0.0 } },
+  volcan: { fond: 0x3a0c06, hemi: [0xffb27a, 0x2a0805], lampe: 0xffa060, rebord: 0x1f1b1a, table: 0x3a2a24, plateau: { roughness: 0.85, metalness: 0.1 } },
+};
+// Objets de décor (formes simples), autour de l'arène, loin du rail du lanceur (bas de l'écran)
+const m = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, ...o });
+const poser = (g, mesh, x, y, z) => { mesh.position.set(x, y, z); mesh.castShadow = true; g.add(mesh); return mesh; };
+const DECORS = {
+  cuisine: g => { const poele = poser(g, new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.05, 40), m(0x2a2a2e, { metalness: 0.7 })), -0.95, 0.02, -0.5);
+    poser(g, new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.05), m(0x1a1a1a)), -0.95, 0.03, -0.5).position.x = -0.6;
+    poser(g, new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.03, 0.3), m(0xb07a45)), 0.95, 0.015, -0.55).rotation.y = 0.4;
+    poser(g, new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 14), m(0xd62828, { roughness: 0.3 })), 0.85, 0.07, -0.95); void poele; },
+  atelier: g => { poser(g, new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.18), m(0x2f5fa8, { metalness: 0.5 })), -0.95, 0.09, -0.6);
+    for (let i = 0; i < 6; i++) poser(g, new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.025, 6), m(0xb5bcc4, { metalness: 0.9, roughness: 0.3 })), 0.75 + hasard() * 0.3, 0.012, -0.6 + hasard() * 0.4);
+    poser(g, new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.5), m(0xc0392b)), 1.0, 0.02, 0.0).rotation.y = 0.3; },
+  espace: g => { const planete = poser(g, new THREE.Mesh(new THREE.SphereGeometry(0.35, 32, 20), m(0xe07b39, { roughness: 0.8 })), 1.4, 0.4, -1.6);
+    const anneau = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.62, 48), m(0xf2d0a0, { side: THREE.DoubleSide, transparent: true, opacity: 0.7 })); anneau.rotation.x = 1.2; planete.add(anneau);
+    for (let i = 0; i < 9; i++) { const a = poser(g, new THREE.Mesh(new THREE.IcosahedronGeometry(0.04 + hasard() * 0.07, 0), m(0x6d6a66, { flatShading: true })), (hasard() - 0.5) * 2.6, 0.1 + hasard() * 0.4, -0.8 - hasard() * 0.8); a.userData.tourne = 0.3 + hasard(); }
+    const antenne = poser(g, new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.4, 8), m(0xcfd6e0, { metalness: 0.9 })), -0.9, 0.2, -0.7);
+    poser(g, new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3355 })), -0.9, 0.42, -0.7); void antenne; },
+  marin: g => { for (let i = 0; i < 6; i++) { const c = poser(g, new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.08, 9), m([0xffc8a8, 0xfff0e0, 0xf7a1c4][i % 3], { roughness: 0.4 })), (hasard() - 0.5) * 2.2, 0.03, -0.75 - hasard() * 0.5); c.rotation.z = 1.3; }
+    const ancre = new THREE.Group(); ancre.add(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.45, 8), m(0x3d4248, { metalness: 0.6 })));
+    const crochet = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.015, 8, 24, Math.PI), m(0x3d4248, { metalness: 0.6 })); crochet.rotation.z = Math.PI; crochet.position.y = -0.15; ancre.add(crochet);
+    ancre.rotation.z = 0.5; poser(g, ancre, 1.0, 0.18, -0.7);
+    for (let i = 0; i < 5; i++) { const a = poser(g, new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.3 + hasard() * 0.3, 6), m(0x2e8b57)), -1.0 + hasard() * 0.3, 0.15, -0.6 - hasard() * 0.4); a.userData.ondule = hasard() * 6; } },
+  gateau: g => { for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI + Math.PI * 1.1; const x = Math.cos(a) * 0.95, z = Math.sin(a) * 0.75 - 0.2;
+      poser(g, new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 10), m([0xff4f81, 0x4fc3f7, 0xffd23f][i % 3])), x, 0.11, z);
+      poser(g, new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffb020 })), x, 0.24, z).scale.y = 1.6; }
+    for (let i = 0; i < 3; i++) poser(g, new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), m(0xb3001b, { roughness: 0.2 })), -0.9 + i * 0.9, 0.07, -1.0); },
+  volcan: g => { for (let i = 0; i < 7; i++) poser(g, new THREE.Mesh(new THREE.DodecahedronGeometry(0.06 + hasard() * 0.12, 0), m(0x2b2725, { flatShading: true, emissive: 0x401000, emissiveIntensity: 0.6 })), (hasard() - 0.5) * 2.4, 0.05, -0.75 - hasard() * 0.6);
+    const lave = poser(g, new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.015, 24), new THREE.MeshBasicMaterial({ color: 0xff6a1a })), -1.0, 0.005, -0.4); lave.userData.lave = true; },
+};
+const cache = { plateaux: {}, fonds: {}, decors: {} };
+export function appliquerBureau(id = 'bois') {
+  if (!THEMES[id]) id = 'bois';
+  bureauActuel = id;
+  const T = THEMES[id];
+  if (id === 'bois') { scene.background = new THREE.Color(T.fond); bois.map = texBois; }
+  else { scene.background = (cache.fonds[id] ||= FONDS[id]()); bois.map = (cache.plateaux[id] ||= PLATEAUX[id]()); }
+  bois.color.setHex(T.teinte || 0xffffff); Object.assign(bois, T.plateau); bois.needsUpdate = true;
+  // La table sous l'arène : même matière que le plateau, plus sombre (contraste) ; dans l'espace, pas de table du tout
+  const mt = table.material; mtOrigine ||= { map: mt.map, color: mt.color.getHex() };
+  table.visible = T.table !== null;
+  if (id === 'bois') { mt.map = mtOrigine.map; mt.color.setHex(mtOrigine.color); }
+  else if (T.table !== null) { mt.map = bois.map; mt.color.setHex(T.table); }
+  mt.needsUpdate = true;
+  scene.fog.color.setHex(T.fond);
+  hemi.color.setHex(T.hemi[0]); hemi.groundColor.setHex(T.hemi[1]); lampe.color.setHex(T.lampe);
+  REBORD_NEUTRE = { color: T.rebord, emissive: 0x000000, roughness: 0.6 };
+  if (decorBois) decorBois.visible = id === 'bois';
+  for (const [k, g] of Object.entries(cache.decors)) g.visible = k === id;
+  if (id !== 'bois' && !cache.decors[id]) { const g = new THREE.Group(); DECORS[id](g); scene.add(g); cache.decors[id] = g; }
+  decorTerrain(dernierTerrain.id, dernierTerrain.duel); // le rebord neutre prend la couleur du thème
+}
+// Petites animations du décor (astéroïdes qui tournent, algues qui ondulent, lave qui palpite)
+export function animerBureau(t) {
+  const g = cache.decors[bureauActuel];
+  if (!g) return;
+  for (const o of g.children) {
+    if (o.userData.tourne) { o.rotation.x = t * o.userData.tourne; o.rotation.y = t * o.userData.tourne * 0.7; }
+    if (o.userData.ondule !== undefined) o.rotation.z = Math.sin(t * 1.5 + o.userData.ondule) * 0.15;
+    if (o.userData.lave) o.material.color.setHSL(0.05, 1, 0.5 + 0.08 * Math.sin(t * 3));
+  }
+}
+export const bureauCourant = () => bureauActuel;
+// Aperçu dans l'atelier : le fond et la matière du plateau du thème (la vitrine a sa propre arène)
+export function texturesBureau(id) {
+  if (!THEMES[id] || id === 'bois') return { fond: null, plateau: null };
+  return { fond: (cache.fonds[id] ||= FONDS[id]()), plateau: (cache.plateaux[id] ||= PLATEAUX[id]()), reglages: THEMES[id].plateau };
+}

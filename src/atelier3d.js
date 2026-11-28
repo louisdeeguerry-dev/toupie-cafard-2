@@ -2,7 +2,7 @@
 // Quand on choisit une pièce, l'objet s'ÉCLATE (toutes les pièces s'écartent) et la caméra ZOOME sur la pièce choisie,
 // qui ressort un peu plus que les autres. On change de pièce : l'ancienne revient, la nouvelle sort.
 import * as THREE from 'three';
-import { vitrine, vitrineCam, supportVitrine } from './scene.js';
+import { vitrine, vitrineCam, supportVitrine, texturesBureau } from './scene.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { creerLanceur, libererLanceur, tournerEngrenages } from './lanceurMesh.js';
 import { majMagasin, vueBoutique } from './magasin3d.js';
@@ -76,6 +76,16 @@ export function initControles(canvas) {
 // ---------------------------------------------------------------- Mini-arène (couleur du rebord = terrain choisi)
 const bois = new THREE.MeshStandardMaterial({ color: 0x7a4e2b, roughness: 0.72, envMapIntensity: 0.35 }); // bois mat : il ne renvoie plus tout le studio (plateau saturé)
 const arene = new THREE.Group();
+// Bureau choisi (thème) : la mini-arène et le fond de la vitrine en donnent un aperçu
+let fondOrigine;
+export function bureauVitrine(id) {
+  if (fondOrigine === undefined) fondOrigine = vitrine.background;
+  const t = texturesBureau(id);
+  vitrine.background = t.fond || fondOrigine;
+  bois.map = t.plateau; bois.color.setHex(t.plateau ? 0xffffff : 0x7a4e2b);
+  bois.roughness = t.reglages?.roughness ?? 0.72; bois.metalness = t.reglages?.metalness ?? 0;
+  bois.needsUpdate = true;
+}
 const disque = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.02, 0.016, 64), bois);
 disque.position.y = -0.008; disque.receiveShadow = true;
 const rebordMat = new THREE.MeshStandardMaterial({ color: 0x3b2516, roughness: 0.5 });

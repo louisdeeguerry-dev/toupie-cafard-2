@@ -10,7 +10,8 @@ import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/caf
 import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel } from './physics.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
 import { lanceur, lancerDirect, valeurJauge } from './launcher.js';
-import { railAdverse, decorTerrain } from './scene.js';
+import { railAdverse, decorTerrain, appliquerBureau } from './scene.js';
+import { BUREAUX } from './data/bureaux.js';
 import { popup, tache, viderTaches, etincelles, geler, ralentir, pieceVolante } from './fx.js';
 import { secouer } from './scene.js';
 import { son, sfx, baisserMusique } from './audio.js';
@@ -23,14 +24,14 @@ const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.
 
 // ---------------------------------------------------------------- Début de partie
 // Tout ce qui est choisi à l'atelier (pièces, niveaux de pièces, terrain) est gelé jusqu'à la fin de la partie
-export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPieces = {}, terrain = 'aucun', tuto = false } = {}) {
+export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPieces = {}, terrain = 'aucun', tuto = false, bureau = 'bois' } = {}) {
   const noms = melanger([...NOMS_BOTS]);
   const nivEquipe = Object.fromEntries(Object.values(equipe).map(id => [id, nivPieces[id] || 1]));
   const joueurs = [{ nom: pseudo, bot: false, vies: PARTIE.vies, equipe: Object.freeze({ ...equipe }), nivPieces: Object.freeze(nivEquipe),
-    terrain, niveaux: {}, achats: {}, elimine: false, place: 0 }];
+    terrain, bureau, niveaux: {}, achats: {}, elimine: false, place: 0 }];
   partie.bannies = [];
   partie.tuto = tuto;
-  for (let i = 1; i < PARTIE.joueurs; i++) joueurs.push(creerBot(noms[i]));
+  for (let i = 1; i < PARTIE.joueurs; i++) joueurs.push(Object.assign(creerBot(noms[i]), { bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id }));
   if (tuto) for (const j of joueurs) if (j.bot) j.habilete = 0.15; // tutoriel : bots maladroits
   const avecTerrain = terrain && terrain !== 'aucun';
   Object.assign(partie, {
@@ -87,6 +88,7 @@ export function commencerManche() {
   if (partie.type === 'cafards') {
     if (nouvelleEtape) { viderCafards(); viderTaches(); }
     choisirTerrain(null); decorTerrain(null); modeDuel(false);
+    appliquerBureau(partie.moi.bureau); // contre les cafards : toujours chez soi
     railAdverse.visible = false;
     partie.adversaire = null; partie.terrainDuel = null;
     partie.lancerCafards++;
@@ -104,6 +106,11 @@ export function commencerManche() {
     partie.dernierAdversaire = partie.adversaire;
     partie.prochainAdversaire = null;
     partie.terrainDuel = terrainDuel(partie.moi, partie.adversaire);
+    // Comme dans TFT : au hasard, on joue chez soi ou chez l'adversaire (on voit le bureau de l'hôte).
+    // Contre un ami, les deux jeux tirent la même chose : un duel sur deux chez l'hôte de la connexion.
+    partie.nbDuels = (partie.nbDuels || 0) + 1;
+    partie.chezMoi = partie.ami ? (partie.nbDuels % 2 === 1) === !!partie.ami.hote : Math.random() < 0.5;
+    appliquerBureau(partie.chezMoi ? partie.moi.bureau : partie.adversaire.bureau || 'bois');
     choisirTerrain(partie.terrainDuel.terrain);
     decorTerrain(partie.terrainDuel.terrain, true);
     modeDuel(true);
@@ -469,9 +476,9 @@ export { TYPES };
 // affiche des « fantômes » des toupies. Chacun se voit EN BAS du plateau : l'invité voit tout en miroir (x → −x, z → −z).
 // Partie : comme une vraie partie à 2 (3 lancers contre ses cafards, boutique, puis duel), 5 vies, 1 vie par duel perdu (2 à partir de l'étape 6).
 export function demarrerAmi({ hote, envoyer, moi, ami }) {
-  nouvellePartie(moi.equipe, { pseudo: moi.pseudo || 'Toi', nivPieces: moi.nivPieces, terrain: moi.terrain });
+  nouvellePartie(moi.equipe, { pseudo: moi.pseudo || 'Toi', nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau });
   const joueurAmi = { nom: ami.pseudo || 'Ton ami', bot: false, vies: PARTIE.vies, equipe: ami.equipe, nivPieces: ami.nivPieces,
-    terrain: ami.terrain || 'aucun', niveaux: {}, achats: {}, elimine: false, place: 0 };
+    terrain: ami.terrain || 'aucun', bureau: ami.bureau || 'bois', niveaux: {}, achats: {}, elimine: false, place: 0 };
   partie.joueurs = [partie.moi, joueurAmi];
   partie.ami = { hote, envoyer, joueur: joueurAmi, dernierEnvoi: 0, fantomes: new Map(), etat: null, moiPret: false, luiPret: false, go: false };
   partie.mode = 'ami';
@@ -587,8 +594,8 @@ function finDuelAmi(gagne) {
 
 // ---------------------------------------------------------------- Entraînement : un mannequin immobile à vie infinie
 // On lance autant qu'on veut ; chaque coup affiche ses dégâts ; ni chrono, ni boutique, ni adversaire.
-export function demarrerEntrainement(equipe, nivPieces) {
-  nouvellePartie(equipe, { nivPieces });
+export function demarrerEntrainement(equipe, nivPieces, bureau = 'bois') {
+  nouvellePartie(equipe, { nivPieces, bureau });
   partie.mode = 'entrainement';
   partie.entrainement = { lancer: 0, coups: 0, meilleur: 0, meilleurLancer: 0, lancers: 0 };
   partie.joueurs = [partie.moi];
