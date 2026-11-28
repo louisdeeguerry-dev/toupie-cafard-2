@@ -247,6 +247,22 @@ function cadrerLanceur(L, slot) {
   return { cible, pos: cible.clone().addScaledVector(DIR_L, Math.max(dLarg, dHaut, 0.12)) };
 }
 
+// Toupie éclatée : même principe que le lanceur. On vise le milieu de toute la pile (un peu tiré vers la pièce choisie)
+// et on recule assez pour que TOUTE la vue éclatée tienne en hauteur et en largeur (la couronne ne sort plus de l'écran)
+const DIR_T = new THREE.Vector3(0.15, 0.22, 1).normalize();
+function cadrerToupie(T, slot) {
+  boiteL.setFromObject(T.racine);
+  const centre = boiteL.getCenter(new THREE.Vector3());
+  boiteL.getSize(tailleL);
+  boiteVisee.setFromObject(T.parts[slot]).getCenter(v);
+  const cible = centre.lerp(v, 0.2);
+  if (innerWidth > 720) cible.y += tailleL.y * 0.08; // PC : le bandeau de navigation couvre le haut, on descend la pile
+  const demi = Math.tan(THREE.MathUtils.degToRad(vitrineCam.fov / 2));
+  const dLarg = (Math.max(tailleL.x, tailleL.z) * 0.62) / (demi * vitrineCam.aspect * zoneLibre.part);
+  const dHaut = (tailleL.y * 0.8) / demi; // marge : la pile entière plus un peu d'air au-dessus et au-dessous
+  return { cible, pos: cible.clone().addScaledVector(DIR_T, Math.max(dLarg, dHaut, 0.16)) };
+}
+
 // Zone libre entre le panneau des stats (gauche) et celui des pièces (droite) : on y centre la 3D
 const zoneLibre = { part: 0.5, minuteur: 0 };
 function majZoneLibre(dt) {
@@ -255,7 +271,10 @@ function majZoneLibre(dt) {
   const w = innerWidth, h = innerHeight;
   const g = document.querySelector('#atelier .gauche')?.getBoundingClientRect();
   const d = document.querySelector('#atelier .cote')?.getBoundingClientRect();
-  if (w <= 720 || !g?.width || !d?.width || d.left <= g.right) return; // portrait : réglage de scene.js
+  if (w <= 720 || !d?.width) return; // portrait : réglage de scene.js
+  // Stats rangées dans la colonne de droite (28/11) : la zone libre va du bord gauche à la colonne ; le décalage
+  // horizontal est alors celui de placerVitrine (scene.js)
+  if (!g?.width || g.left >= d.left) { zoneLibre.part = d.left / w; return; }
   zoneLibre.part = (d.left - g.right) / w;
   const decalage = w / 2 - (g.right + d.left) / 2;
   if (Math.abs(decalage - (zoneLibre.decalage ?? NaN)) > 1 || zoneLibre.w !== w) {
@@ -321,7 +340,7 @@ export function majAtelier(dt, t) {
   else if (etat.onglet === 'boutique') ({ pos, cible } = vueBoutique()); // la caméra glisse jusqu'au comptoir de la boutique
   else if (etat.onglet === 'terrain') { pos = new THREE.Vector3(0, 0.34, 0.38); cible = new THREE.Vector3(0, 0, 0); }
   // Zoom : la pièce choisie au centre, mais assez de recul pour voir toute la vue éclatée
-  else if (eclateT) ({ pos, cible } = cibleDe(T.parts, etat.slot, ECHELLE_T, [0.05, 0.05, 0.32], new THREE.Vector3(0, T.racine.position.y + 0.02, 0)));
+  else if (eclateT) ({ pos, cible } = cadrerToupie(T, etat.slot)); // toute la toupie éclatée tient à l'écran
   else if (eclateL) ({ pos, cible } = cadrerLanceur(L, etat.slot)); // tout le lanceur éclaté tient entre les panneaux
   else if (etat.onglet === 'ensemble') { pos = new THREE.Vector3(0.02, 0.24, 0.66); cible = new THREE.Vector3(0.015, 0.035, 0); }
   else if (etat.onglet === 'lanceur') { pos = new THREE.Vector3(0.26, 0.36, 0.8); cible = new THREE.Vector3(0, 0.07, 0); }
