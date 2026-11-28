@@ -94,7 +94,8 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     $('slots').innerHTML = SLOTS.filter(s => s.groupe === onglet).map(s => {
         const p = PIECE[eq[s.id]], k = nivDe(save, p.id);
         return `<button class="slot g-${s.groupe} ${s.id === slotChoisi ? 'choisi' : ''}" data-slot="${s.id}" style="--rar:${RARETES[p.rarete].couleur}">
-          <div class="lib">${s.icone} ${s.nom}</div><div class="nom" style="color:${RARETES[p.rarete].couleur}">${esc(p.nom)}${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div></button>`;
+          <div class="lib">${s.icone} ${s.nom}</div><div class="nom" style="color:${RARETES[p.rarete].couleur}">${esc(p.nom)}${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div>${save.skins?.[p.id] && SKINS[p.id]
+            ? `<span class="skin-puce ${save.skinsOff?.[p.id] ? '' : 'on'}" data-skin-slot="${p.id}" title="Skin ${esc(SKINS[p.id].nom)} : toucher pour le porter ou le retirer dans ce build">✨ ${save.skinsOff?.[p.id] ? 'skin rangé' : esc(SKINS[p.id].nom)}</span>` : ''}</button>`;
       }).join('');
     const possedees = PIECES.filter(p => p.slot === slotChoisi && save.collection[p.id]);
     const slot = SLOTS.find(s => s.id === slotChoisi);
@@ -170,6 +171,11 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     rendre(); onSelection(onglet, null);
   });
   $('slots').addEventListener('click', e => {
+    const sk = e.target.closest('[data-skin-slot]');
+    if (sk) { // porter / retirer le skin de cette pièce dans CE build (sans ouvrir la liste des pièces)
+      e.stopPropagation(); const id = sk.dataset.skinSlot; save.skinsOff ||= {}; save.skinsOff[id] = !save.skinsOff[id];
+      son('choix', { volume: 0.5 }); dispatchEvent(new Event('tc2-skins')); rendre(); return;
+    }
     const b = e.target.closest('[data-slot]');
     if (!b) return;
     // Cliquer sur la pièce déjà ouverte la referme (retour à la vue d'ensemble)

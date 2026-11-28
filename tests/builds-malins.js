@@ -17,7 +17,8 @@ const BUILDS = {
   chance: ['veine', 'prime', 'combo'],
   combo: ['combo', 'prime', 'nid'],
   feu: ['feu', 'souffle', 'tornade'],
-  laser: ['laser', 'endurance', 'glisse'],
+  laser: ['laser', 'elan', 'rebond'],
+  arc: ['arc', 'endurance', 'lames'],
 };
 // eco : bureau d'abord, toupie à partir de l'étape 3 ; sacrifice : pareil + perd exprès les duels des étapes 1-2 ;
 // force : toupie et lanceur seulement ; mixte : alterne. Dernière ligne affichée : RESULT {json}.

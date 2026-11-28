@@ -1258,3 +1258,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Laser sans limite de lignes
 **Prompt optimisé** : (rôle : équilibrage) Supprimer la limite du nombre de lignes de laser ; petits dégâts par ligne, car une toupie élan + terrain rebondissant en pose énormément.
 **Fait** : limite retirée, dégâts par ligne 0,35 + 0,05/niv, duel 0,02 ; laser 50 % (neutre 21 %, rebond 79 %), laser+élan+rebond 58 % (rebond 84 %).
+
+## 2026-11-28 — Skins par build, skins très rares, équilibrage, remise à zéro
+**Prompt optimisé** : (rôle : dev UI/gameplay + équilibrage) Bobine Tesla = âme (déjà le cas) ; choisir les skins portés dans chaque build depuis l'atelier ; skins très rares dans les boîtes ; grosse phase d'équilibrage ; puis remettre le jeu à zéro pour tous (jeu vierge, tutoriel).
+**Fait** : skins portés propres à chaque build (pastille ✨ sur chaque emplacement de l'atelier) ; 0,6 % par boîte ; série robots lancée.

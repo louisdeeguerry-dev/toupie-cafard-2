@@ -48,7 +48,7 @@ export function charger() {
 // 4 builds nommés (toupie + lanceur + niveaux des pièces + terrain). L'équipement « actif » reste save.equipe /
 // save.niveauxPieces / save.terrain (tout le jeu s'en sert) : changer de build recopie le build choisi dedans.
 export const NB_BUILDS = 4, MAX_BUILDS = 12; // 4 au départ ; on peut en créer jusqu'à 12 et en supprimer (au moins 1)
-const copieBuild = s => ({ equipe: { ...s.equipe }, niveauxPieces: { ...s.niveauxPieces }, terrain: s.terrain });
+const copieBuild = s => ({ equipe: { ...s.equipe }, niveauxPieces: { ...s.niveauxPieces }, terrain: s.terrain, skinsOff: { ...(s.skinsOff || {}) } }); // skins portés : propres à chaque build
 const buildNeuf = i => ({ nom: `Build ${i + 1}`, equipe: { ...DEPART }, niveauxPieces: {}, terrain: 'aucun' });
 export function verifierBuilds(s) {
   if (!Array.isArray(s.builds) || !s.builds.length) s.builds = Array.from({ length: NB_BUILDS }, (_, i) => (i === (s.buildActif || 0) ? { nom: `Build ${i + 1}`, ...copieBuild(s) } : buildNeuf(i)));
@@ -101,6 +101,7 @@ function chargerBuild(s, i) {
   for (const k of Object.keys(s.niveauxPieces)) delete s.niveauxPieces[k];
   Object.assign(s.niveauxPieces, b.niveauxPieces);
   s.terrain = b.terrain;
+  s.skinsOff = { ...(b.skinsOff || {}) };
 }
 
 export function sauver(s) {
