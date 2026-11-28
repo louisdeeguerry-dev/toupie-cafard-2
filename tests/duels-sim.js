@@ -14,6 +14,7 @@ const BUILDS = {
   critique: ['critique', 'lames', 'precision', 'feu'],
   agressivite: ['agressivite', 'lames', 'elan', 'poids'],
   tourbillon: ['tornade', 'lames', 'poids'],
+  feu: ['feu', 'lames', 'elan', 'endurance'],
 };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });

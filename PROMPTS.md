@@ -1222,3 +1222,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Atelier : stats visibles sur PC, liste cliquable sur téléphone
 **Prompt optimisé** : (rôle : dev UI, règle 6) Sur PC, garder les barres de stats visibles en permanence dans l'atelier ; sur téléphone, la fin de la liste des pièces ne doit plus passer sous la barre d'onglets.
 **Fait** : stats compactes (2 colonnes) fixées en haut de la colonne de droite ; marge basse rétablie sur téléphone (une règle CSS l'écrasait). Vérifié PC + Pixel 7.
+
+## 2026-11-28 — Égalités, stats des bords, Feu contre les toupies
+**Prompt optimisé** : (rôle : game designer / dev gameplay) Recadrer la vue éclatée ; afficher les stats des bords de chaque terrain ; égalité si les deux toupies tombent ensemble (les deux perdent leurs vies) ; la traînée de flammes doit aussi brûler les toupies adverses (toutes les stats doivent marcher en duel) et être plus forte contre les cafards en début de partie.
+**Fait** : cadrage de la pile éclatée ; pastilles chiffrées des bords (valeurs lues dans physics.js, BORDS) ; égalité à 0,3 s (vies des deux, aussi contre un ami) ; flammes 40 % plus larges, base du Feu 0,3 → 0,5, brûlure des toupies adverses (feuToupie 0,008, Endurance protège) avec braises visibles.

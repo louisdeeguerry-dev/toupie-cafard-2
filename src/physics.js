@@ -39,10 +39,11 @@ export function modeDuel(oui) { duel = !!oui; }
 // usureTassee : 0 = usure de duel selon l'Endurance seule ; 1 = même usure pour tous (les malus d'Endurance comptent moins).
 const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 // Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
+const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
 export const BORDS = { collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.015 };
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.16, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1.35, rebondPlafond: 1.9,
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 1.1, partRelative: 0.85, usureTassee: 0, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 0.5, seuilMaxDuel: 0.3, approcheMax: 99, frottementDuel: 1, glissementDuel: 0, glissant: 0, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 1, lamesSurplus: 0, lamesMult: 0.8, critDuel: 2, elanEndurance: 0.7, percage: 5, renvoi: 1, trainee: 0.3, fougue: 1 }; 
+  cuvette: 1.1, partRelative: 0.85, usureTassee: 0, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 0.5, seuilMaxDuel: 0.3, approcheMax: 99, frottementDuel: 1, glissementDuel: 0, glissant: 0, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 1, lamesSurplus: 0, lamesMult: 0.8, critDuel: 2, elanEndurance: 0.7, percage: 5, renvoi: 1, trainee: 0.3, fougue: 1, feuToupie: 0.008 }; // feuToupie : rotation perdue par seconde dans les flammes adverses, par point de force du feu 
 // Styles de jeu en duel (28/11, simulateur tests/duels-sim.js MATRICE=1) : triangle Endurance > Puissance > Lames > Endurance.
 // enduranceChoc : l'Endurance protège des coups ; percage : les lames percent cette protection ; renvoi : le choc absorbé revient
 // sur l'attaquant ; lamesMult : les lames multiplient les dégâts ; trainee : les lames freinent (la toupie s'use seule) ;
@@ -259,7 +260,7 @@ export function majToupies(dt, cb) {
     // Traînée de feu : une flamme tous les 3 cm parcourus
     if (s.feu) {
       t.flammeT += Math.hypot(t.vx, t.vz) * dt;
-      if (t.flammeT > 0.03) { t.flammeT = 0; nouvelleFlamme(t.x, t.z, r * 0.75, s.feuDuree, s.feu * DEGATS_BASE * s.lames, t); }
+      if (t.flammeT > 0.03) { t.flammeT = 0; nouvelleFlamme(t.x, t.z, r * 1.05, s.feuDuree, s.feu * DEGATS_BASE * s.lames, t); } // flammes plus larges (28/11) : les cafards lents y entrent
     }
 
     // Tourbillon : portée mesurée depuis le BORD de la toupie (une toupie large attire aussi) ; la marge au-delà du bord
@@ -343,6 +344,14 @@ export function majToupies(dt, cb) {
       c.brule = (c.brule || 0) + f.force * dt;
       if (c.brule > 0.5) { const b = c.brule; c.brule = 0; frapperCafard(f.toupie, c, b, cb, true); }
     }
+    // …et les toupies ADVERSES qui passent dedans (duel) : elles perdent de la rotation tant qu'elles y sont.
+    // L'Endurance protège un peu (comme pour les chocs) ; ses propres flammes ne brûlent jamais une toupie.
+    for (const t of toupies) {
+      if (!t.lancee || t.tombe || t.camp === f.toupie?.camp || Math.hypot(t.x - f.x, t.z - f.z) > f.r + t.s.rayon * 0.6) continue;
+      const garde = CHOC.enduranceChoc ? Math.min(1, t.s.usure / 0.12) ** (CHOC.enduranceChoc * 0.5) : 1;
+      t.rotation -= t.rotationMax * CHOC.feuToupie * f.force * garde * dt;
+      t.brulure = 0.3; // repère visuel (lueur orange)
+    }
   }
   for (let i = eclairs.length - 1; i >= 0; i--) {
     const e = eclairs[i];
@@ -399,6 +408,7 @@ export function majToupies(dt, cb) {
       t.traineeT += Math.hypot(t.vx, t.vz) * dt + dt * 0.05;
       if (t.traineeT > 0.018) { t.traineeT = 0; trainee(t.x, t.z, t.effet, t.echelle); }
     }
+    if (t.brulure > 0) { t.brulure -= dt; if (Math.random() < 0.5) trainee(t.x, t.z, BRAISES, t.echelle * 1.3); } // toupie qui brûle : elle fume des braises
     if (t.famSet) { const au = t.mesh.racine.children.find(o => o.userData.aura); if (au) { au.material.opacity = 0.3 + 0.2 * Math.sin(t.age * 4); au.rotation.z += dt; } }
     const g = 1 + 0.18 * t.flash;
     t.mesh.racine.scale.set(t.echelle * g, g * HAUTEUR_VUE, t.echelle * g);
