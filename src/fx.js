@@ -156,3 +156,39 @@ export function facteurTemps(dtReel) {
   if (temps.ralentiT > 0) { temps.ralentiT -= dtReel; return temps.ralenti; }
   return 1;
 }
+
+// ---------------------------------------------------------------- Traînées des skins mythiques (pool, très léger)
+const geoTrainee = { etoile: new THREE.OctahedronGeometry(1, 0), braise: new THREE.SphereGeometry(1, 5, 3), point: new THREE.SphereGeometry(1, 5, 3), carre: new THREE.BoxGeometry(1, 1, 1) };
+const trainees = [], reserveTrainees = [];
+export const reglageFx = { trainees: 1 }; // 0 = coupées, 0,5 = allégées (qualité basse)
+export function trainee(x, z, effet, taille = 1) {
+  if (!effet || !reglageFx.trainees || (reglageFx.trainees < 1 && Math.random() > reglageFx.trainees)) return;
+  const forme = effet.forme;
+  let m = reserveTrainees.find(r => r.userData.forme === forme);
+  if (m) reserveTrainees.splice(reserveTrainees.indexOf(m), 1);
+  else { m = new THREE.Mesh(geoTrainee[forme], new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.userData.forme = forme; }
+  m.material.color.setHex(effet.couleurs[Math.floor(Math.random() * effet.couleurs.length)]);
+  m.material.opacity = 0.9; m.visible = true;
+  const s = (forme === 'carre' ? 0.008 : 0.0065) * taille * (0.7 + Math.random() * 0.6);
+  m.scale.setScalar(s); m.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+  m.position.set(x + (Math.random() - 0.5) * 0.02, 0.006 + Math.random() * 0.01, z + (Math.random() - 0.5) * 0.02);
+  scene.add(m);
+  trainees.push({ m, t: 0, vie: 0.45 + Math.random() * 0.3, monte: effet.monte, s, forme });
+}
+// Gerbe d'impact aux couleurs de la famille (en plus des étincelles normales)
+export function gerbe(x, z, effet, n = 8) {
+  if (!effet) return;
+  for (let i = 0; i < n; i++) etincelles_(x, z, 1, effet.couleurs[i % effet.couleurs.length], 1.1);
+}
+export function majTrainees(dt) {
+  for (let i = trainees.length - 1; i >= 0; i--) {
+    const e = trainees[i];
+    e.t += dt;
+    const k = e.t / e.vie;
+    e.m.position.y += e.monte * dt;
+    e.m.material.opacity = 0.9 * (1 - k);
+    e.m.scale.setScalar(e.s * (e.forme === 'braise' ? 1 - k * 0.6 : 1 + k * 0.3));
+    if (e.forme === 'carre' && Math.random() < 0.15) e.m.visible = !e.m.visible; // le glitch clignote
+    if (e.t > e.vie) { e.m.visible = false; e.m.removeFromParent(); reserveTrainees.push(e.m); trainees.splice(i, 1); }
+  }
+}

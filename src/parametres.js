@@ -1,5 +1,6 @@
 // Paramètres du joueur (image et son), gardés dans le navigateur
 import { reglerGraphismes } from './scene.js';
+import { reglageFx } from './fx.js';
 import { reglerVolumes } from './audio.js';
 
 const CLE = 'tc2-parametres';
@@ -16,7 +17,9 @@ function reglagesEffectifs() {
   return { qualite: c === 'minimale' ? 'basse' : c, ombres: parametres.ombres && c !== 'minimale', halo: parametres.halo && (c === 'haute' || c === 'moyenne') };
 }
 function appliquer() {
-  reglerGraphismes(reglagesEffectifs());
+  const eff = reglagesEffectifs();
+  reglerGraphismes(eff);
+  reglageFx.trainees = parametres.qualite === 'auto' && parametres.cranAuto === 'minimale' ? 0 : eff.qualite === 'basse' ? 0.5 : 1; // traînées allégées si l'appareil peine
   reglerVolumes(parametres.effets / 100, parametres.musique / 100);
   window.__tc2Secousses = parametres.secousses;
   try { localStorage.setItem(CLE, JSON.stringify(parametres)); } catch { /* stockage bloqué */ }

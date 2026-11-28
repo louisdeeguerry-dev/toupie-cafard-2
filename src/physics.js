@@ -5,6 +5,8 @@ import { scene } from './scene.js';
 import { ARENE_R } from './config.js';
 import { statsToupie, passifToupie } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
+import { familleTrainee, familleSet, EFFETS } from './skins.js';
+import { trainee } from './fx.js';
 import { cafards, toiles } from './bugs.js';
 
 export const toupies = [];
@@ -57,6 +59,14 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
     color: camp === 'joueur' ? 0x3fff8a : 0xff5040, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
   halo.rotation.x = -Math.PI / 2; halo.position.y = 0.0015 / HAUTEUR_VUE; halo.userData.halo = true;
   mesh.racine.add(halo);
+  // Skins mythiques (purement visuels) : traînée de la famille portée ; set complet (4 pièces, même famille) → aura au sol
+  const famT = familleTrainee(equipe, skins), famS = familleSet(equipe, skins);
+  if (famS) {
+    const aura = new THREE.Mesh(new THREE.RingGeometry(0.062, 0.072, 48), new THREE.MeshBasicMaterial({
+      color: EFFETS[famS].couleurs[1], transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    aura.rotation.x = -Math.PI / 2; aura.position.y = 0.001 / HAUTEUR_VUE; aura.userData.aura = true;
+    mesh.racine.add(aura);
+  }
   mesh.racine.visible = false;
   scene.add(mesh.racine);
   const t = {
@@ -65,6 +75,7 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
     errance: 0, erranceVit: 0, angle: 0, precession: 0,
     lancee: false, tombe: 0, carapace: passifToupie(equipe) === 'carapace',
     souffleRendu: 0, dernierChoc: -9, flammeT: 0,
+    effet: famT ? EFFETS[famT] : null, famSet: famS, traineeT: 0,
   };
   toupies.push(t);
   return t;
@@ -381,6 +392,12 @@ export function majToupies(dt, cb) {
     t.mesh.rotor.traverse(o => { if (o.userData.gyro) o.rotation.z += dt * 9; });
     // Flash d'impact : la toupie « gonfle » un instant
     t.flash = Math.max(0, (t.flash || 0) - dt * 7);
+    // Traînée du skin : une particule tous les ~3 cm parcourus (rien quand la toupie est immobile)
+    if (t.effet) {
+      t.traineeT += Math.hypot(t.vx, t.vz) * dt + dt * 0.05;
+      if (t.traineeT > 0.018) { t.traineeT = 0; trainee(t.x, t.z, t.effet, t.echelle); }
+    }
+    if (t.famSet) { const au = t.mesh.racine.children.find(o => o.userData.aura); if (au) { au.material.opacity = 0.3 + 0.2 * Math.sin(t.age * 4); au.rotation.z += dt; } }
     const g = 1 + 0.18 * t.flash;
     t.mesh.racine.scale.set(t.echelle * g, g * HAUTEUR_VUE, t.echelle * g);
   }

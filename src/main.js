@@ -5,7 +5,7 @@ import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuil
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { lancerDansEtape, lancersDansEtape, capacite } from './match.js';
 import { partie, nouvellePartie, commencerManche, majPartie, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
-import { majFx, majBarres, majEtincelles, facteurTemps } from './fx.js';
+import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees } from './fx.js';
 import { majCamera, rendre } from './scene.js';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID } from './data/pieces.js';
@@ -40,7 +40,7 @@ function majVitrine(slotChange = null) {
   definirMesSkins(skinsPortes());
   majModeles(save.equipe, slotChange, save.niveauxPieces);
   terrainVitrine(save.terrain);
-  bureauVitrine(save.bureau || 'bois', skinsPortes());
+  bureauVitrine(save.bureau || 'bois');
 }
 
 const atelier = UI.creerAtelier(save, {
@@ -407,7 +407,7 @@ function boucle(maintenant) {
     for (let i = 0; i < n; i++) majPartie(dt / n, t);
     majLanceur(dt);
     majFx(dt);
-    majEtincelles(dt);
+    majEtincelles(dt); majTrainees(dt);
     majBarres(_interne.cafards, _interne.toupies);
     // Caméra : en duel, elle se rapproche des toupies une fois lancées
     const enJeuT = _interne.toupies.filter(x => x.lancee && !x.tombe);
@@ -526,7 +526,7 @@ if (codeLien) { allerA('ami'); $('codeAmi').value = codeLien.toUpperCase(); rejo
 // ---------------------------------------------------------------- Entraînement (mannequin immobile, vie infinie)
 document.getElementById('entrainement').addEventListener('click', () => {
   activerAudio();
-  demarrerEntrainement({ ...save.equipe }, { ...save.niveauxPieces }, save.bureau || 'bois');
+  demarrerEntrainement({ ...save.equipe }, { ...save.niveauxPieces }, save.bureau || 'bois', skinsPortes());
   UI.aide(AIDE); // comment lancer (retour des testeurs : rien ne l'indiquait à l'entraînement)
   modeleLanceur(save.equipe);
   for (const e of ECRANS) UI.montrer(e, false);

@@ -92,3 +92,28 @@ export function majSkins(t) {
   }
   if (TEX.glitch) { const pas = Math.floor(t * 4); TEX.glitch.offset.set(((pas * 37) % 10) / 10, ((pas * 13) % 10) / 10); }
 }
+
+// ---------------------------------------------------------------- Traînées, gerbes et effet de set (aucune stat)
+// Couleurs de chaque famille (traînée, gerbe d'impact, aura) ; forme des particules : « carre » pour le glitch
+export const EFFETS = {
+  G: { couleurs: [0xffffff, 0xb388ff, 0x6ec6ff], forme: 'etoile', monte: 0.05 },
+  L: { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.18 },
+  N: { couleurs: [0x22f0ff, 0xff2bd6, 0x7cff4f], forme: 'point', monte: 0 },
+  C: { couleurs: [0xbff4ff, 0xffffff, 0x8fd8ff], forme: 'etoile', monte: 0.03 },
+  H: { couleurs: [0xff5ad6, 0x5ae0ff, 0xfff35a, 0x7cff8a], forme: 'point', monte: 0.02 },
+  O: { couleurs: [0xffd700, 0xffc531, 0xfff1a8], forme: 'etoile', monte: 0.06 },
+  B: { couleurs: [0xb07a45, 0x8a5a2b, 0xe0b07a], forme: 'braise', monte: -0.05 },
+  X: { couleurs: [0xff2bd6, 0x22f0ff, 0xf5ff3b], forme: 'carre', monte: 0 },
+};
+const ORDRE_TRAINEE = ['couronne', 'base', 'pointe', 'ame']; // la couronne (ce qui frappe) donne sa couleur en priorité
+const porte = (skins, id) => !!id && (skins?.has?.(id) || skins?.includes?.(id)) && !!SKINS[id];
+// Famille de la traînée d'une toupie (ou null si elle ne porte aucun skin)
+export function familleTrainee(equipe, skins) {
+  for (const slot of ORDRE_TRAINEE) if (porte(skins, equipe[slot])) return SKINS[equipe[slot]].famille;
+  return null;
+}
+// Set complet : les 4 pièces de la toupie portent un skin de la MÊME famille → aura et effet de victoire
+export function familleSet(equipe, skins) {
+  const f = ORDRE_TRAINEE.map(slot => porte(skins, equipe[slot]) ? SKINS[equipe[slot]].famille : null);
+  return f[0] && f.every(x => x === f[0]) ? f[0] : null;
+}

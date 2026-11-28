@@ -12,7 +12,8 @@ import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } fro
 import { lanceur, lancerDirect, valeurJauge } from './launcher.js';
 import { railAdverse, decorTerrain, appliquerBureau } from './scene.js';
 import { BUREAUX } from './data/bureaux.js';
-import { popup, tache, viderTaches, etincelles, geler, ralentir, pieceVolante } from './fx.js';
+import { popup, tache, viderTaches, etincelles, geler, ralentir, pieceVolante, gerbe } from './fx.js';
+import { FAMILLES, EFFETS } from './skins.js';
 import { secouer } from './scene.js';
 import { son, sfx, baisserMusique } from './audio.js';
 
@@ -200,6 +201,7 @@ const rappels = {
     if (gain > 0) pieceVolante(c.x, c.z, gain > 3 ? 3 : 1);
     tache(c.x, c.z, c.r * 1.3, c.dore ? 0x8a6a10 : 0x3a2a12);
     etincelles(c.x, c.z, c.dore ? 14 : 7, c.dore ? 0xffd700 : 0xc9a46a, 0.6);
+    gerbe(c.x, c.z, t.effet, 5); // skin mythique : gerbe aux couleurs de la famille
     secouer(c.dore ? 0.012 : 0.005);
     if (crit || c.t.vie >= 2) geler(35);
     popup((crit ? '💥 ' : '') + (gain ? '+' + gain + ' 💰' : '+' + brut.toFixed(1)) + (partie.combo > 2 ? ` · combo ×${partie.combo}` : ''), c.x, c.z, c.dore ? 'dore' : crit ? 'crit' : 'argent');
@@ -224,6 +226,7 @@ const rappels = {
       // Impact : étincelles, arrêt sur image et secousse proportionnels à la force du choc
       const p = contact || { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
       etincelles(p.x, p.z, 8 + Math.round(pct), crit ? 0xfff27a : 0xffc46a, 0.8 + pct / 10);
+      gerbe(p.x, p.z, a.effet, 6 + Math.round(pct / 2)); // skin de l'attaquant
       geler(Math.min(90, 30 + pct * 6));
       secouer(Math.min(0.02, 0.004 + pct * 0.0015));
       sfx.metal(Math.min(1, pct / 10), p.x / ARENE_R); // métal contre métal, placé à gauche ou à droite
@@ -301,6 +304,7 @@ export function majPartie(dt, t) {
       // Le premier camp dont toutes les toupies se sont arrêtées a perdu
       const gagne = toutesTombees && saTombe ? force(mes, true) >= force(ses, true) : saTombe;
       partie.resultat = { gagne };
+      victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
       partie.finReel = performance.now() + 1800 / (window.__tc2?.acceleration ?? 1);
       ralentir(0.25, 0.6);
       ui.finDuel?.(gagne);
@@ -618,4 +622,13 @@ function finLancerEntrainement() {
   ui.entrainement?.(E, true);
   partie.phase = 'bilan';
   setTimeout(() => { if (partie.entrainement === E && partie.active) commencerManche(); }, 900);
+}
+
+// Effet de victoire d'un set complet (4 pièces de toupie, même famille de skin) : purement visuel
+function victoireSet(toupiesGagnantes) {
+  const t = toupiesGagnantes.find(x => x.famSet);
+  if (!t) return;
+  const e = EFFETS[t.famSet];
+  for (let k = 0; k < 4; k++) setTimeout(() => { for (const c of e.couleurs) etincelles(t.x, t.z, 10, c, 2.2); }, k * 180);
+  popup(`✨ Set ${FAMILLES[t.famSet].nom} !`, t.x, t.z, 'dore');
 }

@@ -1210,3 +1210,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Skins mythiques, bureaux, duels chez l'hôte
 **Prompt optimisé** : (rôle : game designer + artiste 3D + dev Three.js) Un skin mythique purement visuel pour chaque pièce ; bureau personnalisable (fond, table, décors délirants comme l'espace) ; en duel, au hasard chez soi ou chez l'adversaire comme dans TFT (on voit le bureau de l'hôte, l'arène reste celle de la priorité de terrain) ; agents critiques et créatifs.
 **Fait** : 2 agents (rapports dans docs/IDEES-SKINS-BUREAUX.md) ; 56 skins en 8 familles (boîtes 4 %, collection porter/retirer, visibles par l'adversaire) ; 7 bureaux ; duels domicile/extérieur.
+
+## 2026-11-28 — Traînées et effet de set des skins
+**Prompt optimisé** : (rôle : dev effets visuels) Traînée et gerbe d'impact aux couleurs de la famille du skin, aura + effet de victoire pour un set complet (4 pièces, même famille), sans stat, léger sur téléphone.
+**Fait** : pool de particules par forme (étoile, braise, point, carré glitch), gerbes sur cafards et chocs, aura pulsante, feu d'artifice + « ✨ Set X ! » à la victoire en duel ; allégé selon la qualité.
