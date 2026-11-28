@@ -1230,3 +1230,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Couleurs de l'atelier
 **Prompt optimisé** : (rôle : designer UI) Rendre l'atelier plus coloré et agréable sans perdre d'information : code couleur par famille (Toupie orange, Lanceur bleu, Terrain/Bureau vert), bandes de rareté, panneau en dégradé.
 **Fait** : barres et titres de stats colorés par groupe, onglet actif et liseré du panneau à la couleur de l'onglet, bande + reflet de rareté sur emplacements et cartes, lueur sur la pièce équipée. Vérifié PC + Pixel 7.
+
+## 2026-11-28 — Question : relier les éclairs à une stat ?
+**Prompt optimisé** : (rôle : game designer) Expliquer simplement ce que signifie « relier les éclairs à une stat » et les options possibles.
+**Fait** : explication (pouvoir « Éclairs en chaîne » du jeu 1 présent dans physics.js mais jamais déclenché) ; 3 options proposées (amélioration en boutique recommandée, nouvelle pièce, laisser de côté), en attente du choix de Louis.
