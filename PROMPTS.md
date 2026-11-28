@@ -1268,3 +1268,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 **Prompt optimisé** : (rôle : équilibrage) Des centaines/milliers de joueurs simulés, très peu coûteux, aux toupies et lanceurs totalement aléatoires (pièces niveau 5), achats aléatoires tant qu'ils peuvent payer (sans relance, priorité, bannissement), parties accélérées en parallèle ; relever pièces, place, durée des duels (objectif 10-15 s) ; nerfer les trop forts, booster les trop faibles.
 **Fait** : tests/monte-carlo.js (vraie physique, sans affichage, 8 joueurs/partie) + tests/monte-carlo-analyse.js ; 1000 parties lancées.
 - Fait : 4 passes de 1000 parties (32 000 joueurs) : budget des pièces recalé (IMPACT), usure en duel et plafond par coup ; pièces 3,19-5,78 → 3,62-5,29 ; duels médiane 11 s.
+
+## 2026-11-28 — Tutoriel v2, Tesla selon la rotation, laser selon la longueur
+**Prompt optimisé** : (rôle : dev gameplay + UX) Tutoriel : récompense = 3 petits paquets, suite dans la boutique pour apprendre à les ouvrir, moins de texte et un indicateur qui montre où cliquer ; Tesla : cadence selon la vitesse de rotation (base, lancer parfait = 1 éclair / 3 s), dégâts = un coup de la toupie, sans propagation ; laser : dégâts proportionnels à la longueur ; pièces dédiées (déjà faites : Prisme miroir, Bobine Tesla).
+**Fait** : tout, testé de bout en bout (tutoriel) et au simulateur (arc 41 %, laser 60 %).

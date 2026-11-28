@@ -34,8 +34,8 @@ export const STATS = [
     fmt: s => s.crit ? `${Math.round(s.crit * 100)} % de chance${s.critMult > 3 ? `, coups ×${s.critMult.toFixed(2)}` : ''}` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûlure ${Math.round(s.feu * 100)} % d'un coup/s, ${s.feuDuree.toFixed(1)} s` : '—' },
-  { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: 'Bobine Tesla : en tournant, la toupie se charge ; une fois chargée, elle lance un éclair à distance sur l\'ennemi le plus proche (cafard ou toupie), qui rebondit sur quelques cafards voisins.',
-    fmt: s => s.arc ? `un éclair toutes les ${s.arcRecharge.toFixed(1)} s à pleine rotation, portée ${Math.round(s.arcPortee * 100)} cm, ${s.arcRebonds} rebond${s.arcRebonds > 1 ? 's' : ''}` : '—' },
+  { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: 'Bobine Tesla : la rotation charge la bobine. Toupie de base : un éclair toutes les 3 s ; plus elle tourne vite, plus elle tire souvent (2× plus vite : toutes les 1,5 s). L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.',
+    fmt: s => s.arc ? `${Math.round(s.arc * 100)} % d'un coup par éclair, portée ${Math.round(s.arcPortee * 100)} cm (cadence : la rotation)` : '—' },
   { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie : à chaque rebond sur un mur, une ligne de laser se tend (départ → mur, mur → mur). Le premier cafard ou la première toupie adverse qui la traverse la casse et prend de gros dégâts.',
     fmt: s => s.laser ? `${Math.round(s.laser * 100)} % d'un coup par ligne traversée, lignes de ${Math.round(s.laserDuree)} s` : '—' },
   { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne un peu de rotation (plafonné à chaque lancer). En duel : chaque coup porté à la toupie adverse.',
@@ -94,10 +94,10 @@ export function calculer(niv) {
     feu: P('feu') ? 0.33 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)
     feuDuree: 1 + 0.08 * P('feu'),
     // Arc électrique (bobine Tesla) : recharge (s, à pleine rotation), portée (m), rebonds sur des cafards voisins, dégâts (part d'un coup)
-    arc: P('arc') ? 0.9 + 0.12 * P('arc') : 0,
-    arcRecharge: P('arc') ? Math.max(1, 4 / f(0.12, P('arc'))) : 0,
+    // Arc (bobine Tesla, Louis 28/11) : la CADENCE suit la vitesse de rotation (toupie de base, lancer parfait : 1 éclair / 3 s ;
+    // 2× plus vite : 1,5 s…). Dégâts = un coup de la toupie × ce multiplicateur. Pas de propagation.
+    arc: P('arc') ? 0.6 + 0.1 * P('arc') : 0,
     arcPortee: 0.22 + 0.015 * P('arc'),
-    arcRebonds: P('arc') ? Math.min(3, 1 + Math.floor(P('arc') / 4)) : 0,
     // Laser : dégâts d'une ligne (part d'un coup normal), nombre de lignes actives et durée de vie (idée de Louis, docs/IDEES-STATS.md)
     laser: P('laser') ? 0.35 + 0.05 * P('laser') : 0, // pas de limite de lignes (Louis) : beaucoup de rebonds = beaucoup de lignes, donc petits dégâts par ligne
     laserDuree: 12 + P('laser'), // une ligne reste armée jusqu'à ce qu'on la traverse (ou ce délai)

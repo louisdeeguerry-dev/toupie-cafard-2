@@ -631,14 +631,13 @@ export function afficherFin({ place, mode }, r, onRetour) {
 
 
 // Fin du tutoriel : les 3 pièces gagnées, et le jeu complet débloqué
-export function finTutoriel(gains) {
+export function finTutoriel(suite) {
   const v = document.createElement('div');
   v.className = 'voile'; v.id = 'tutoFin'; v.style.zIndex = 28;
   v.innerHTML = `<div class="panneau" style="width:min(560px,100%);text-align:center">
     <h2>🎓 Tutoriel terminé !</h2><p>Tu sais lancer, acheter, relancer, bannir et te battre en duel. Les vraies parties sont débloquées.</p>
-    <p><b>Ta récompense : 3 pièces de toupie</b></p>
-    <div class="col-grille">${gains.map(p => `<div class="carte">${carteHtml(p, 1)}</div>`).join('')}</div>
-    <div class="actions" style="margin-top:14px"><button class="btn" id="tutoOk">Voir l'atelier ▶</button></div></div>`;
+    <p><b>Ta récompense : 3 petits paquets</b></p><div style="font-size:54px">📦📦📦</div>
+    <div class="actions" style="margin-top:14px"><button class="btn" id="tutoOk">Aller les ouvrir ▶</button></div></div>`;
   document.body.appendChild(v);
-  v.querySelector('#tutoOk').onclick = () => { v.remove(); document.querySelector('[data-ecran="atelier"]')?.click(); };
+  v.querySelector('#tutoOk').onclick = () => { v.remove(); suite(); };
 }

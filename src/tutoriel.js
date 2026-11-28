@@ -1,49 +1,81 @@
-// Tutoriel guidé (obligatoire avant les vraies parties) : une vraie partie contre des bots faciles, raccourcie à 2 étapes
-// (6 lancers contre les cafards, 2 duels). Une bulle explique chaque étape et attend l'action du joueur.
-// Les autres modules signalent les actions par window.__tuto?.(evenement) : 'debut', 'lance', 'bilan', 'achat', 'relance',
-// 'bannir', 'pret', 'duel', 'bilanDuel'. À la fin : 3 pièces de toupie offertes, et les vraies parties se débloquent.
+// Tutoriel guidé (obligatoire avant les vraies parties). 1re partie : une vraie partie contre des bots faciles, raccourcie
+// (6 lancers contre les cafards, 2 duels). 2e partie : la boutique (récompense = 3 petits paquets à ouvrir).
+// Une bulle COURTE explique chaque étape, et un doigt 👆 avec un halo montre OÙ cliquer (il suit l'élément visé).
+// Les autres modules signalent les actions par window.__tuto?.(evenement) : 'lance', 'bilan', 'achat', 'relance', 'bannir',
+// 'pret', 'duel', 'bilanDuel', puis 'ouverture', 'boiteOuverte', 'finOuverture', 'atelier'.
 
-// attend : l'événement qui fait passer à l'étape suivante ; passer : l'étape est facultative (bouton « Passer »)
-const ETAPES = [
-  { attend: 'lance', texte: '🎓 <b>Bienvenue !</b> Des cafards envahissent le bureau. <b>Garde appuyé</b> sur le plateau pour viser : la jauge de puissance oscille. <b>Relâche</b> au bon moment pour lancer ta toupie. <span class="petit">(Au doigt : glisse d\'abord en bas de l\'écran pour placer le lanceur.)</span>' },
-  { attend: 'bilan', texte: 'Ta toupie écrase les cafards : chacun rapporte des 💰. Elle s\'arrête quand elle n\'a plus assez de rotation.' },
-  { attend: 'achat', texte: '🛒 <b>La boutique.</b> Entre deux manches, 4 offres améliorent ta toupie. <b>Clique une offre pour l\'acheter.</b> Plus elle est rare (couleur), plus elle donne de niveaux.' },
-  { attend: 'relance', passer: true, texte: 'Bien joué ! 🎲 <b>Relancer</b> remplace les 4 offres (le prix augmente à chaque fois dans la manche). Essaie !' },
-  { attend: 'bannir', passer: true, texte: '🚫 <b>Bannir</b> : clique <b>deux fois</b> sur le 🚫 d\'une offre que tu ne veux plus jamais voir. Une seule fois par partie : garde-le pour une stat qui ne sert pas ta toupie.' },
-  { attend: 'pret', texte: 'Quand tu as fini tes achats, clique <b>« Prêt ▶ »</b>. Garder des 💰 rapporte des intérêts à chaque manche.' },
-  { attend: 'duel', texte: 'Encore 2 lancers. Astuce : vise les <b>groupes</b> de cafards, et enchaîne-les vite pour le bonus de combo 🔗.' },
-  { attend: 'bilanDuel', texte: '⚔️ <b>DUEL !</b> Les deux toupies partent <b>ensemble</b> quand vous avez lancé tous les deux. Chaque choc fait perdre de la rotation : <b>la première toupie arrêtée perd</b>, et une défaite coûte une ❤️. Vise l\'adversaire !' },
-  { attend: 'pret', texte: 'Après chaque duel, les cafards <b>évoluent</b> et deviennent plus résistants : continue d\'améliorer ta toupie. Dernière étape : 3 lancers, puis un duel.' },
-  { attend: 'bilanDuel', texte: null }, // dernier duel : pas de bulle, la fin du tutoriel s'affiche ensuite
+// cible : sélecteur de l'élément à montrer ; 'plateau' = le bas du plateau de jeu (là où l'on vise)
+const PARTIE_TUTO = [
+  { attend: 'lance', cible: 'plateau', texte: '🎓 <b>Garde appuyé</b> sur le plateau pour viser, <b>relâche</b> pour lancer ta toupie.' },
+  { attend: 'bilan', texte: 'Ta toupie écrase les cafards : chacun rapporte des 💰.' },
+  { attend: 'achat', cible: '#bilanContenu .offre:not([disabled])', texte: '🛒 <b>Achète une amélioration</b> : clique une offre.' },
+  { attend: 'relance', passer: true, cible: '#relancer', texte: '🎲 <b>Relancer</b> change les 4 offres. Essaie !' },
+  { attend: 'bannir', passer: true, cible: '[data-bannir]', texte: '🚫 Clique <b>2 fois</b> sur 🚫 pour bannir une offre (1 seule fois par partie).' },
+  { attend: 'pret', cible: '#pret', texte: 'Clique <b>« Prêt ▶ »</b> pour continuer.' },
+  { attend: 'duel', texte: 'Encore 2 lancers. Vise les <b>groupes</b> de cafards !' },
+  { attend: 'bilanDuel', cible: 'plateau', texte: '⚔️ <b>DUEL !</b> Lance ta toupie : la première qui s\'arrête perd une ❤️.' },
+  { attend: 'pret', cible: '#pret', texte: 'Les cafards deviennent plus forts : achète, puis <b>« Prêt ▶ »</b>.' },
+  { attend: 'bilanDuel', texte: null }, // dernier duel : la récompense s'affiche ensuite
+];
+const BOUTIQUE_TUTO = [
+  { attend: 'ouverture', cible: '#ouvrirBoite', texte: '📦 Tu as gagné <b>3 petits paquets</b> ! Clique sur <b>« Ouvrir »</b>.' },
+  { attend: 'boiteOuverte', cible: 'centre', texte: '👆 <b>Clique sur les boîtes</b> pour les ouvrir.' },
+  { attend: 'finOuverture', cible: '#finOuverture', texte: 'Bravo ! Clique <b>« Continuer »</b>.' },
+  { attend: 'atelier', cible: '#nav [data-nav="atelier"]', texte: 'Va dans l\'<b>Atelier</b> pour équiper tes nouvelles pièces.' },
 ];
 
-const etat = { actif: false, i: 0, duels: 0 };
-let bulle = null;
+const etat = { actif: false, i: 0, duels: 0, etapes: PARTIE_TUTO };
+let bulle = null, doigt = null, minuteur = null;
 function afficher() {
   if (!bulle) {
-    bulle = document.createElement('div');
-    bulle.id = 'guide';
-    document.body.appendChild(bulle);
+    bulle = document.createElement('div'); bulle.id = 'guide'; document.body.appendChild(bulle);
+    doigt = document.createElement('div'); doigt.id = 'guideDoigt'; doigt.innerHTML = '<span class="halo"></span><span class="main">👆</span>'; document.body.appendChild(doigt);
   }
-  const e = ETAPES[etat.i];
+  const e = etat.etapes[etat.i];
   bulle.classList.toggle('cache', !etat.actif || !e?.texte);
-  if (!e?.texte) return;
+  clearInterval(minuteur);
+  doigt.classList.add('cache');
+  if (!etat.actif || !e?.texte) return;
   bulle.innerHTML = `<div class="guide-texte">${e.texte}</div>${e.passer ? '<button class="btn discret" id="guidePasser">Passer ▶</button>' : ''}
-    <div class="guide-etape">Tutoriel · ${etat.i + 1}/${ETAPES.length}</div>`;
+    <div class="guide-etape">Tutoriel · ${etat.i + 1}/${etat.etapes.length}</div>`;
   bulle.querySelector('#guidePasser')?.addEventListener('click', suivante);
+  if (e.cible) { placerDoigt(e.cible); minuteur = setInterval(() => placerDoigt(e.cible), 250); } // l'élément peut bouger ou apparaître
 }
-function suivante() { etat.i++; afficher(); }
+// Le doigt se pose sur l'élément visé (le premier visible) ; caché s'il n'est pas à l'écran
+function placerDoigt(cible) {
+  let x, y;
+  if (cible === 'plateau' || cible === 'centre') {
+    const c = document.querySelector('canvas')?.getBoundingClientRect();
+    if (!c) return;
+    x = c.left + c.width / 2; y = c.top + c.height * (cible === 'plateau' ? 0.62 : 0.55);
+  } else {
+    const el = [...document.querySelectorAll(cible)].find(n => n.offsetParent !== null && !n.closest('.cache'));
+    if (!el) { doigt.classList.add('cache'); return; }
+    const r = el.getBoundingClientRect();
+    if (!r.width) { doigt.classList.add('cache'); return; }
+    x = r.left + r.width / 2; y = r.top + r.height / 2;
+  }
+  doigt.style.left = x + 'px'; doigt.style.top = y + 'px';
+  doigt.classList.remove('cache');
+}
+function suivante() {
+  etat.i++;
+  if (etat.etapes === BOUTIQUE_TUTO && etat.i >= BOUTIQUE_TUTO.length) { etat.actif = false; window.__tutoFini?.(); }
+  afficher();
+}
 
 export const tutoriel = {
   get actif() { return etat.actif; },
   get duels() { return etat.duels; },
-  commencer() { Object.assign(etat, { actif: true, i: 0, duels: 0 }); afficher(); },
+  commencer() { Object.assign(etat, { actif: true, i: 0, duels: 0, etapes: PARTIE_TUTO }); afficher(); },
+  // 2e partie : la boutique (les 3 paquets gagnés)
+  commencerBoutique() { Object.assign(etat, { actif: true, i: 0, etapes: BOUTIQUE_TUTO }); afficher(); },
   arreter() { etat.actif = false; afficher(); },
   // Un événement de jeu : on passe à l'étape suivante si c'est celui qu'on attend
   evenement(nom) {
     if (!etat.actif) return;
     if (nom === 'bilanDuel') etat.duels++;
-    if (ETAPES[etat.i]?.attend === nom) suivante();
+    if (etat.etapes[etat.i]?.attend === nom) suivante();
   },
 };
 window.__tuto = nom => tutoriel.evenement(nom);

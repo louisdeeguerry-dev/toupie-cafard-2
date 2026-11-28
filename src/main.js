@@ -87,6 +87,7 @@ function allerA(ecran) {
   else if (ecran !== 'atelier') selectionAtelier('toupie', null); // hors atelier : la toupie tourne, montée
   else { const et = atelier.etat(); selectionAtelier(et.onglet, et.slot); }
   pageBuilds(ecran === 'atelier'); // en entrant dans l'atelier : d'abord le choix du build
+  if (ecran === 'atelier') window.__tuto?.('atelier');
   atelier.rendre();
 }
 
@@ -160,6 +161,7 @@ allerA('menu');
 // Ouverture des boîtes en 3D (1 ou 5 à la fois, toutes ensemble) : voir src/ouverture3d.js
 let ouverture = null;
 function boite(n = Math.min(5, save.boites)) {
+  window.__tuto?.('ouverture');
   if (save.boites <= 0) return;
   activerAudio();
   const lots = demarrerOuverture(save, n);
@@ -178,7 +180,7 @@ function cliquerBoites() {
   const e = ouverture.etape = cliquerOuverture();
   UI.son?.('toc', { volume: 0.6, hauteur: 0.7 + e * 0.2 }); UI.son?.('choix', { volume: 0.4, hauteur: 0.8 + e * 0.15 });
   $('ouvertureAide').textContent = ['', 'Encore !', 'Ça s\'ouvre…', 'Dernier clic !', ''][e];
-  if (e === 4) { sfx.legendaire(); UI.son?.('boite'); setTimeout(recapLots, 1700); setTimeout(() => { if (!ouverture) return; const a = $('ouvertureAide'); a.textContent = '↔ Glisse pour faire pivoter les pièces'; a.style.bottom = 'auto'; a.style.top = '24px'; }, 1800); }
+  if (e === 4) { window.__tuto?.('boiteOuverte'); sfx.legendaire(); UI.son?.('boite'); setTimeout(recapLots, 1700); setTimeout(() => { if (!ouverture) return; const a = $('ouvertureAide'); a.textContent = '↔ Glisse pour faire pivoter les pièces'; a.style.bottom = 'auto'; a.style.top = '24px'; }, 1800); }
 }
 function recapLots() {
   const R = id => RARETES[id] || RARETES.commune;
@@ -207,6 +209,7 @@ function recapLots() {
     b.textContent = '✔ Équipé'; b.disabled = true; sauver(save); UI.son?.('achat', { volume: 0.5 });
   });
   $('finOuverture').onclick = () => {
+    window.__tuto?.('finOuverture');
     finirOuverture(); ouverture = null;
     UI.montrer('ouverture', false);
     sauver(save); atelier.rendre(); majVitrine();
@@ -225,13 +228,11 @@ function precompiler(equipe, niv) {
 function finTutoriel() {
   tutoriel.arreter();
   retourAtelier();
-  const pool = PIECES.filter(p => ['base', 'couronne', 'pointe', 'ame'].includes(p.slot) && ['commune', 'rare'].includes(p.rarete) && !estDepart(p.id));
-  const gains = [];
-  while (gains.length < 3 && pool.length) gains.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  for (const p of gains) save.collection[p.id] = (save.collection[p.id] || 0) + 1;
+  // Récompense : 3 petits paquets (Louis, 28/11) ; le tutoriel continue dans la boutique pour apprendre à les ouvrir
+  save.boites += 3;
   save.tutoFait = true;
   sauver(save); atelier.rendre(); majJouer();
-  UI.finTutoriel(gains);
+  UI.finTutoriel(() => { allerA('boutiqueMeta'); tutoriel.commencerBoutique(); });
 }
 // Le bouton JOUER dit clairement que le tutoriel est obligatoire tant qu'il n'est pas fait
 function majJouer() { for (const id of ['jouer', 'navJouer']) { const b = document.getElementById(id); if (b) b.textContent = save.tutoFait ? 'JOUER ▶' : '🎓 TUTORIEL ▶'; } }
