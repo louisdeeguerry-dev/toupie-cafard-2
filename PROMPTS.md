@@ -1214,3 +1214,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Traînées et effet de set des skins
 **Prompt optimisé** : (rôle : dev effets visuels) Traînée et gerbe d'impact aux couleurs de la famille du skin, aura + effet de victoire pour un set complet (4 pièces, même famille), sans stat, léger sur téléphone.
 **Fait** : pool de particules par forme (étoile, braise, point, carré glitch), gerbes sur cafards et chocs, aura pulsante, feu d'artifice + « ✨ Set X ! » à la victoire en duel ; allégé selon la qualité.
+
+## 2026-11-28 — Sons des skins et set dans l'atelier
+**Prompt optimisé** : (rôle : dev audio/UI) Son d'impact propre à chaque famille de skin, discret ; repère du set (progression /4, complet) dans l'atelier.
+**Fait** : 8 sons WebAudio (étoiles, grésillement, bzzip, cristal, glissando, tintement, toc, bips) sur cafards écrasés et chocs ; repère « ✨ Set X n/4 » ou « complet ». Testé PC + Pixel 7.

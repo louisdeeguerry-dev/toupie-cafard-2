@@ -34,10 +34,25 @@ let mode = 'atelier';
 // Skins mythiques : save.skins = skins obtenus (id de pièce → true) ; save.skinsOff = ceux qu'on a choisi de ne pas porter
 save.skins ||= {}; save.skinsOff ||= {};
 const skinsPortes = () => Object.keys(save.skins || {}).filter(id => !save.skinsOff?.[id]);
+// Set de skins dans l'atelier : famille la plus portée sur la toupie (base, couronne, pointe, âme) et sa progression /4
+function majSetSkin() {
+  const el = document.getElementById('setSkin');
+  if (!el) return;
+  const portes = skinsPortes(), compte = {};
+  for (const slot of ['base', 'couronne', 'pointe', 'ame']) { const id = save.equipe[slot]; if (portes.includes(id) && SKINS[id]) compte[SKINS[id].famille] = (compte[SKINS[id].famille] || 0) + 1; }
+  const [fam, n] = Object.entries(compte).sort((a, b) => b[1] - a[1])[0] || [];
+  el.classList.toggle('cache', !fam || n < 2);
+  if (!fam || n < 2) return;
+  const F = FAMILLES[fam], ok = n === 4;
+  el.classList.toggle('complet', ok);
+  el.innerHTML = ok ? `✨ ${F.icone} <b>Set ${F.nom} complet</b> : aura et feu d'artifice de victoire`
+    : `✨ ${F.icone} Set ${F.nom} ${n}/4 <span class="petit">· porte les 4 pièces de toupie en ${F.nom} pour l'aura</span>`;
+}
 addEventListener('tc2-skins', () => { sauver(save); majVitrine(); }); // porter / retirer un skin (collection)
 definirMesSkins(skinsPortes());
 function majVitrine(slotChange = null) {
   definirMesSkins(skinsPortes());
+  majSetSkin();
   majModeles(save.equipe, slotChange, save.niveauxPieces);
   terrainVitrine(save.terrain);
   bureauVitrine(save.bureau || 'bois');

@@ -108,6 +108,8 @@ export const EFFETS = {
 const ORDRE_TRAINEE = ['couronne', 'base', 'pointe', 'ame']; // la couronne (ce qui frappe) donne sa couleur en priorité
 const porte = (skins, id) => !!id && (skins?.has?.(id) || skins?.includes?.(id)) && !!SKINS[id];
 // Famille de la traînée d'une toupie (ou null si elle ne porte aucun skin)
+// (chaque effet connaît sa famille : sons)
+for (const [f, e] of Object.entries(EFFETS)) e.famille = f;
 export function familleTrainee(equipe, skins) {
   for (const slot of ORDRE_TRAINEE) if (porte(skins, equipe[slot])) return SKINS[equipe[slot]].famille;
   return null;

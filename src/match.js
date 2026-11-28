@@ -202,6 +202,7 @@ const rappels = {
     tache(c.x, c.z, c.r * 1.3, c.dore ? 0x8a6a10 : 0x3a2a12);
     etincelles(c.x, c.z, c.dore ? 14 : 7, c.dore ? 0xffd700 : 0xc9a46a, 0.6);
     gerbe(c.x, c.z, t.effet, 5); // skin mythique : gerbe aux couleurs de la famille
+    if (t.effet) sfx.skin(t.effet.famille, 0.3);
     secouer(c.dore ? 0.012 : 0.005);
     if (crit || c.t.vie >= 2) geler(35);
     popup((crit ? '💥 ' : '') + (gain ? '+' + gain + ' 💰' : '+' + brut.toFixed(1)) + (partie.combo > 2 ? ` · combo ×${partie.combo}` : ''), c.x, c.z, c.dore ? 'dore' : crit ? 'crit' : 'argent');
@@ -227,6 +228,7 @@ const rappels = {
       const p = contact || { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
       etincelles(p.x, p.z, 8 + Math.round(pct), crit ? 0xfff27a : 0xffc46a, 0.8 + pct / 10);
       gerbe(p.x, p.z, a.effet, 6 + Math.round(pct / 2)); // skin de l'attaquant
+      if (a.effet) sfx.skin(a.effet.famille, Math.min(1, 0.3 + pct / 15));
       geler(Math.min(90, 30 + pct * 6));
       secouer(Math.min(0.02, 0.004 + pct * 0.0015));
       sfx.metal(Math.min(1, pct / 10), p.x / ARENE_R); // métal contre métal, placé à gauche ou à droite

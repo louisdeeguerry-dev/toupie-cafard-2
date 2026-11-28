@@ -79,6 +79,21 @@ function souffle(t, duree, vol, f0, f1, vers = sortie(), q = 1.2) {
 const dernierP = {};
 const pret = (nom, ecart = 0.03) => { if (!ctx) return false; const t = ctx.currentTime; if (dernierP[nom] && t - dernierP[nom] < ecart) return false; dernierP[nom] = t; return true; };
 export const sfx = {
+  // Skins mythiques : petit son d'impact propre à la famille, joué EN PLUS du son normal (discret, aucune incidence)
+  skin(famille, force = 0.5, pan = 0) {
+    if (!famille || !pret('skin', 0.07)) return;
+    const t = ctx.currentTime, o = sortie(pan), v = 0.05 + force * 0.07;
+    switch (famille) {
+      case 'G': [2093, 2637, 3136].forEach((f, i) => ton(f, t + i * 0.035, 0.35, v * 0.7, 'sine', o)); break; // galaxie : arpège d'étoiles
+      case 'L': souffle(t, 0.25, v * 2.2, 900, 200, o, 0.7); ton(90, t, 0.2, v * 1.2, 'sawtooth', o, 50); break; // lave : grésillement grave
+      case 'N': ton(880, t, 0.12, v, 'square', o, 1760); break; // néon : « bzzip » électrique
+      case 'C': for (const k of [1, 1.47, 2.09, 2.76]) ton(3200 * k, t, 0.18, v * 0.5, 'sine', o); souffle(t, 0.04, v, 9000, 6000, o, 4); break; // cristal : craquement aigu
+      case 'H': ton(660, t, 0.3, v, 'triangle', o, 1320); ton(990, t + 0.03, 0.3, v * 0.6, 'triangle', o, 1980); break; // holo : glissando irisé
+      case 'O': ton(1760, t, 0.5, v, 'sine', o); ton(1760 * 2.4, t, 0.3, v * 0.4, 'sine', o); ton(2637, t + 0.05, 0.4, v * 0.6, 'sine', o); break; // or : tintement de pièce
+      case 'B': souffle(t, 0.06, v * 2, 1200, 800, o, 3); ton(240, t, 0.1, v, 'triangle', o, 180); break; // bois : « toc » sec
+      case 'X': for (let i = 0; i < 4; i++) ton(300 + Math.random() * 1500, t + i * 0.03, 0.025, v * 0.8, 'square', o); break; // glitch : bips hachés
+    }
+  },
   // Lancer : le ressort se détend (« fwoung » descendant) + le cliquetis de l'engrenage
   lancer(force = 0.7) {
     if (!pret('lancer')) return;
