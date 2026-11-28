@@ -38,6 +38,8 @@ export function modeDuel(oui) { duel = !!oui; }
 // inertieDuel : exposant de l'Inertie de la cible sur les pertes (1 = plein effet, 0,5 = effet adouci).
 // usureTassee : 0 = usure de duel selon l'Endurance seule ; 1 = même usure pour tous (les malus d'Endurance comptent moins).
 const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
+// Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
+export const BORDS = { collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.015 };
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.16, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1.35, rebondPlafond: 1.9,
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
   cuvette: 1.1, partRelative: 0.85, usureTassee: 0, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 0.5, seuilMaxDuel: 0.3, approcheMax: 99, frottementDuel: 1, glissementDuel: 0, glissant: 0, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 1, lamesSurplus: 0, lamesMult: 0.8, critDuel: 2, elanEndurance: 0.7, percage: 5, renvoi: 1, trainee: 0.3, fougue: 1 }; 
@@ -225,9 +227,9 @@ export function majToupies(dt, cb) {
         const k = Math.max(1, cible / v);
         t.vx *= k; t.vz *= k;
       } else if (terrain === 'collant') { // bords collants : la toupie s'englue
-        t.vx *= 0.15; t.vz *= 0.15; t.rotation *= 0.96;
+        t.vx *= BORDS.collantVitesse; t.vz *= BORDS.collantVitesse; t.rotation *= 1 - BORDS.collantRotation;
       } else { // bord ordinaire : un rebond élastique (stat Rebond) coûte moins de rotation qu'un choc mou
-        t.vx *= s.rebond; t.vz *= s.rebond; t.rotation *= 1 - 0.015 * Math.max(0.1, (1 - s.rebond) / 0.4);
+        t.vx *= s.rebond; t.vz *= s.rebond; t.rotation *= 1 - BORDS.neutreRotation * Math.max(0.1, (1 - s.rebond) / 0.4);
       }
       cb.mur?.(t);
     };

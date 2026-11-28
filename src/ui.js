@@ -5,6 +5,7 @@ import { BUREAUX } from './data/bureaux.js';
 import { SKINS, FAMILLES, NB_SKINS } from './skins.js';
 import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
+import { CHOC, BORDS } from './physics.js';
 import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES } from './stats.js';
 import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, niveauxAchat, mesStats as mesStatsUI } from './match.js';
 import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE } from './config.js';
@@ -65,6 +66,16 @@ const nivMax = (save, id) => Math.min(NIVEAU_PIECE_MAX, save.collection[id] || 0
 const nivDe = (save, id) => Math.min(nivMax(save, id), save.niveauxPieces[id] || 1) || 1;
 
 // onSelection(onglet, slot) : prévient la vue 3D (vue éclatée, zoom) ; onEquipe(slot) : une pièce vient de changer
+// Ce que font les bords de chaque terrain, en chiffres (valeurs lues dans physics.js : ce qui est affiché est ce qui se passe)
+const pc = x => Math.round(x * 100);
+function statsBords(id) {
+  const st = id === 'rebond' ? [['🤸', `Vitesse ×${CHOC.rebondBoost.toFixed(2).replace('.', ',')} à chaque bande`, 'plus'],
+      ['🚀', `Jusqu'à ×${String(CHOC.rebondPlafond).replace('.', ',')} ta vitesse de lancer (Élan)`, 'plus'], ['🔄', 'Aucune perte de rotation au rebond', 'plus'], ['⬛', 'Arène carrée', '']]
+    : id === 'collant' ? [['🐌', `Vitesse −${100 - pc(BORDS.collantVitesse)} % au contact`, 'moins'], ['🔄', `−${pc(BORDS.collantRotation)} % de rotation par contact`, 'moins']]
+    : id === 'cuve' ? [['🥣', 'Pente vers le centre : les toupies se rejoignent', ''], ['↩️', 'Bords ordinaires (stat Rebond)', '']]
+    : [['↩️', 'Vitesse gardée au rebond = ta stat Rebond (60 % de base)', ''], ['🔄', `−${String(BORDS.neutreRotation * 100).replace('.', ',')} % de rotation par rebond (de ${String(BORDS.neutreRotation * 10).replace('.', ',')} à ${BORDS.neutreRotation * 200} % selon ta stat Rebond)`, 'moins']];
+  return `<span class="bords">${st.map(([i, t, c]) => `<span class="pastille ${c}">${i} ${t}</span>`).join('')}</span>`;
+}
 export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = () => {}, onEquipe = () => {}, onBureau = () => {} }) {
   let onglet = 'toupie', slotChoisi = null, apercu = null; // apercu : { id, niv }
 
@@ -121,7 +132,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
       const verrou = t.rarete && !save.terrains.includes(t.id), r = t.rarete && RARETES[t.rarete];
       return `<button class="terrain ${save.terrain === t.id ? 'choisi' : ''}" data-terrain="${t.id}" ${verrou ? 'disabled' : ''} title="${esc(t.desc)}">
         <span class="ic">${t.icone}</span><span><b>${t.nom}</b>${r ? ` <span class="rar" style="color:${r.couleur}">${r.nom}</span>` : ''}<br>
-        <span class="petit">${verrou ? '🔒 lot légendaire des boîtes mystère' : esc(t.desc)}</span></span></button>`;
+        <span class="petit">${verrou ? '🔒 lot légendaire des boîtes mystère' : esc(t.desc)}</span>${statsBords(t.id)}</span></button>`;
     }).join('');
     $('bureaux').innerHTML = BUREAUX.map(b => `<button class="terrain ${(save.bureau || 'bois') === b.id ? 'choisi' : ''}" data-bureau="${b.id}" title="${esc(b.desc)}">
         <span class="ic">${b.icone}</span><span><b>${b.nom}</b>${b.delire ? ' <span class="rar" style="color:#ff5ad6">Délirant</span>' : ''}<br><span class="petit">${esc(b.desc)}</span></span></button>`).join('');
