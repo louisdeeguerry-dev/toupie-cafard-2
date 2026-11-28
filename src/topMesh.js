@@ -335,6 +335,23 @@ function couronne(p, y, k = 1) {
   if (md) g.add(md); else if (matC !== m) matC.dispose();
   switch (md && !['dents', 'lames'].includes(p.forme) ? 'modele' : p.forme) {
     case 'modele': break;
+    case 'prisme': { // Prisme miroir : anneau de verre à facettes ; 3 miroirs inclinés renvoient le rayon du lanceur vers le sol (laser)
+      const verre = new THREE.MeshPhysicalMaterial({ color: 0xffd6dc, roughness: 0.05, metalness: 0.1, clearcoat: 1, iridescence: 1, transparent: true, opacity: 0.85, flatShading: true, emissive: 0x5a0010, emissiveIntensity: 0.5 });
+      const anneau = new THREE.Mesh(new THREE.TorusGeometry(R, 0.006, 6, 12), verre); // 12 facettes : du verre taillé
+      anneau.rotation.x = Math.PI / 2; anneau.position.y = y; g.add(anneau);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2, f = new THREE.Mesh(new THREE.OctahedronGeometry(0.0045, 0), verre);
+        f.position.set(Math.cos(a) * (R + 0.004), y, Math.sin(a) * (R + 0.004)); f.scale.y = 1.6; g.add(f);
+      }
+      const miroir = new THREE.MeshStandardMaterial({ color: 0xe8eef5, metalness: 1, roughness: 0.05 });
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 + 0.5, mi = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.0012, 0.006), miroir);
+        mi.position.set(Math.cos(a) * R, y + 0.007, Math.sin(a) * R); mi.rotation.set(0, -a, 0.7); g.add(mi);
+        const point = new THREE.Mesh(new THREE.SphereGeometry(0.0014, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2a3a }));
+        point.position.set(Math.cos(a) * R, y + 0.0095, Math.sin(a) * R); g.add(point); // le rayon rouge sur le miroir
+      }
+      break;
+    }
     case 'dents': {
       if (!md) {
         const t = new THREE.Mesh(new THREE.TorusGeometry(R, 0.005, 10, 40), m);

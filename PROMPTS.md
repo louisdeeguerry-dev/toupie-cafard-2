@@ -1246,3 +1246,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Styles de duel comme en compétition
 **Prompt optimisé** : (rôle : game designer des duels) Se renseigner sur la compétition de toupies (Beyblade) : styles attaque, défense, endurance, équilibre et leurs contres, les deux toupies touchées à l'impact ; recréer cette stratégie, adaptable en cours de partie par les achats ; Puissance = rotation + coups lourds, donc modérée.
 **Fait** : recherche web (pas d'accès au Chrome de Louis depuis le cloud) ; Endurance = endurance seule, défense = Poids/Inertie (recul de l'attaquant, usure du poids), Attaque = vitesse + lames, Puissance = coups lourds (gain par niveau 0,15) ; triangle mesuré ; style de l'adversaire suivant au bilan ; docs/DUELS-STYLES.md.
+
+## 2026-11-28 — Équilibrage des styles et Laser
+**Prompt optimisé** : (rôle : game designer + agent d'idées) Équilibrer toutes les toupies (chaque plan de jeu peut gagner) ; agent pour imaginer de nouvelles stats, dont le laser de Louis (rayon depuis le lanceur qui suit la toupie, terrain miné) sans qu'il tue tous les cafards ; nouvelles pièces liées.
+**Fait** : contres adoucis (renvoiDefense 0,12, usurePoids 0,4, lourd 0,2) ; agent → docs/IDEES-STATS.md (laser + 6 idées + 4 pièces) ; stat Laser (lignes éphémères, une touche par cible et par ligne, consomme de la rotation) + couronne épique « Prisme miroir » + skin ; build laser 63 % en duel ; série robots lancée.

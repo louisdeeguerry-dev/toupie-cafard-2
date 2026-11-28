@@ -146,6 +146,8 @@ export const PIECES = [
     niveaux: { critique: 6, lames: -2, endurance: -4 }, desc: 'Des crocs qui trouvent les points faibles : coups critiques fréquents.' },
   { id: 'couronne-chaine', slot: 'couronne', nom: 'Couronne à chaîne', rarete: 'rare', forme: 'large', couleur: 0x95a5a6,
     niveaux: { combo: 5, diametre: 2, equilibre: -3, endurance: -4 }, desc: 'Enchaîne les cafards : gros bonus de combo, mais s\'épuise vite.' },
+  { id: 'couronne-prisme', slot: 'couronne', nom: 'Prisme miroir', rarete: 'epique', forme: 'prisme', couleur: 0xffb3c0,
+    niveaux: { laser: 6, endurance: -4, poids: -2 }, desc: 'Anneau de verre taillé et miroirs : il renvoie le rayon du lanceur au sol et trace un laser derrière la toupie. Fragile et léger.' },
   { id: 'couronne-or', slot: 'couronne', nom: 'Couronne de pièces d\'or', rarete: 'epique', forme: 'inertie', couleur: 0xf1c40f,
     niveaux: { chance: 5, prime: 2, poids: -4, equilibre: -3 }, desc: 'Attire les cafards dorés, mais légère et instable.' },
   { id: 'pointe-patin', slot: 'pointe', nom: 'Pointe patin', rarete: 'commune', forme: 'clou', couleur: 0x81ecec,

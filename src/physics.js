@@ -43,7 +43,7 @@ const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', mon
 export const BORDS = { collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.015 };
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1.35, rebondPlafond: 1.9,
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 1.1, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 1, seuilMaxDuel: 0.3, approcheMax: 0.9, frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 0, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.3, percage: 5, renvoi: 0, trainee: 0.05, fougue: 0.4, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0.6, glissantSeuil: 0.5, charge: 0, lourd: 0.25, renvoiDefense: 0.25, usurePoids: 0.8 };
+  cuvette: 1.1, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 1, seuilMaxDuel: 0.3, approcheMax: 0.9, frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 0, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.3, percage: 5, renvoi: 0, trainee: 0.05, fougue: 0.4, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0.6, glissantSeuil: 0.5, charge: 0, lourd: 0.2, renvoiDefense: 0.12, usurePoids: 0.4, laserToupie: 0.08, laserCout: 0.0015 };
 const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours) // coupMax / approcheMax / parVitesse : anti one-shot (28/11, cas lames + vitesse + terrain rebondissant) // feuToupie : rotation perdue par seconde dans les flammes adverses, par point de force du feu 
 // Styles de jeu en duel (28/11, 2e version, comme en compétition : docs/DUELS-STYLES.md) : Attaque > Endurance > Défense > Attaque.
 // renvoiDefense : frapper une toupie lourde/stable coûte de la rotation ; usurePoids : une toupie lourde s'use plus ; lourd : coups
@@ -97,6 +97,7 @@ export function viderToupies() {
   while (toupies.length) retirerToupie(toupies[0]);
   for (const f of flammes) f.mesh.visible = false;
   flammes.length = 0;
+  while (lasers.length) retirerSegment(lasers[0]);
 }
 
 export function lancerToupie(t, x, z, dx, dz, puissance) {
@@ -105,7 +106,7 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
   Object.assign(t, {
     x, z, vx: (dx / n) * v, vz: (dz / n) * v,
     rotationMax: t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)) * (puissance > 1 ? puissance : 1),
-    age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0,
+    age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, laserDe: { x, z }, laserD: 0,
   });
   t.rotation = t.rotationMax;
   t.mesh.racine.visible = true;
@@ -114,6 +115,47 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
 }
 
 export const enJeu = t => t.lancee && !t.tombe;
+
+// ---------------------------------------------------------------- Laser (terrain miné)
+// Garde-fous (sinon il finirait par tuer tous les cafards) : nombre de lignes limité, durée de vie courte, chaque ligne
+// ne touche qu'UNE fois chaque cafard et chaque toupie, et sa toupie paie le laser en rotation.
+const lasers = [];
+const matLaser = new THREE.MeshBasicMaterial({ color: 0xff3348, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+const geoLaser = new THREE.BoxGeometry(1, 0.002, 0.008);
+function nouveauSegment(t) {
+  const a = t.laserDe, b = { x: t.x, z: t.z };
+  t.laserDe = b;
+  const miens = lasers.filter(l => l.toupie === t);
+  if (miens.length >= t.s.laserSegments) retirerSegment(miens[0]);
+  // Une fine barre lumineuse (une ligne WebGL ne fait qu'un pixel : invisible)
+  const L = Math.hypot(b.x - a.x, b.z - a.z) || 0.001;
+  const l = new THREE.Mesh(geoLaser, matLaser.clone());
+  l.scale.set(L, 1, 1); l.position.set((a.x + b.x) / 2, 0.005, (a.z + b.z) / 2); l.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
+  scene.add(l);
+  lasers.push({ a, b, t: 0, toupie: t, ligne: l, touches: new Set() });
+}
+function retirerSegment(s) { s.ligne.material.dispose(); s.ligne.removeFromParent(); lasers.splice(lasers.indexOf(s), 1); }
+const distSeg = (p, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1e-9, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / L)); return Math.hypot(p.x - a.x - k * dx, p.z - a.z - k * dz); };
+function majLaser(dt, cb) {
+  for (let i = lasers.length - 1; i >= 0; i--) {
+    const s = lasers[i], T = s.toupie;
+    s.t += dt;
+    const reste = T.s.laserDuree - s.t;
+    s.ligne.material.opacity = Math.min(1, reste) * (0.75 + 0.25 * Math.sin(s.t * 30));
+    if (reste <= 0) { retirerSegment(s); continue; }
+    if (T.lancee && !T.tombe) T.rotation -= T.rotationMax * CHOC.laserCout * dt; // le laser consomme de la rotation
+    for (const c of cafards) {
+      if (c.mort || c.chute > 0 || s.touches.has(c) || distSeg(c, s.a, s.b) > c.r * 0.6) continue;
+      s.touches.add(c); frapperCafard(T, c, DEGATS_BASE * T.s.lames * T.s.laser, cb, true);
+    }
+    for (const o of toupies) {
+      if (!o.lancee || o.tombe || o.camp === T.camp || s.touches.has(o) || distSeg(o, s.a, s.b) > o.s.rayon * 0.7) continue;
+      if (o.age - (o.dernierLaser ?? -9) < 1) continue; // 1 s entre deux touches sur la même toupie
+      s.touches.add(o); o.dernierLaser = o.age;
+      o.rotation -= o.rotationMax * CHOC.laserToupie * T.s.laser; o.brulure = 0.25;
+    }
+  }
+}
 
 // ---------------------------------------------------------------- Traînée de feu
 const flammes = [];
@@ -260,6 +302,11 @@ export function majToupies(dt, cb) {
       if (vn > 0) { t.vx -= 2 * vn * nx; t.vz -= 2 * vn * nz; mur(); }
     }
 
+    // Laser : un segment depuis le dernier point (au départ : le lanceur) tous les ~9 cm parcourus
+    if (s.laser) {
+      t.laserD += Math.hypot(t.vx, t.vz) * dt;
+      if (t.laserD > 0.09) { t.laserD = 0; nouveauSegment(t); }
+    }
     // Traînée de feu : une flamme tous les 3 cm parcourus
     if (s.feu) {
       t.flammeT += Math.hypot(t.vx, t.vz) * dt;
@@ -357,6 +404,7 @@ export function majToupies(dt, cb) {
       t.brulure = 0.3; // repère visuel (lueur orange)
     }
   }
+  majLaser(dt, cb);
   for (let i = eclairs.length - 1; i >= 0; i--) {
     const e = eclairs[i];
     e.t += dt;

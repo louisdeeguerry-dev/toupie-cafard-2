@@ -34,6 +34,8 @@ export const STATS = [
     fmt: s => s.crit ? `${Math.round(s.crit * 100)} % de chance${s.critMult > 3 ? `, coups ×${s.critMult.toFixed(2)}` : ''}` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûlure ${Math.round(s.feu * 100)} % d'un coup/s, ${s.feuDuree.toFixed(1)} s` : '—' },
+  { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie en lignes droites : un terrain miné. Chaque ligne touche une seule fois chaque cafard et chaque toupie adverse, puis s\'éteint ; le laser consomme un peu de rotation.',
+    fmt: s => s.laser ? `${s.laserSegments} lignes de ${s.laserDuree.toFixed(1)} s, ${Math.round(s.laser * 100)} % d'un coup` : '—' },
   { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne un peu de rotation (plafonné à chaque lancer). En duel : chaque coup porté à la toupie adverse.',
     fmt: s => s.souffle ? `+${Math.round(s.souffle * 100)} % par cafard, ${Math.round(s.souffleMax * 100)} % max` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les cafards proches vers elle.',
@@ -89,6 +91,10 @@ export function calculer(niv) {
     critMult: 3 * Math.max(1, 0.05 * P('critique')), // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×3,75)
     feu: P('feu') ? 0.38 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)
     feuDuree: 1 + 0.08 * P('feu'),
+    // Laser : dégâts d'une ligne (part d'un coup normal), nombre de lignes actives et durée de vie (idée de Louis, docs/IDEES-STATS.md)
+    laser: P('laser') ? 0.3 + 0.06 * P('laser') : 0,
+    laserSegments: P('laser') ? Math.min(14, 5 + Math.round(P('laser'))) : 0,
+    laserDuree: 3 + 0.2 * P('laser'),
     souffle: P('souffle') ? 0.03 + 0.012 * P('souffle') : 0,
     souffleMax: 0.25 + 0.03 * P('souffle'),
     tornade: P('tornade') ? 0.12 + 0.03 * P('tornade') : 0,
