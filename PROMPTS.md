@@ -1238,3 +1238,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Anti one-shot (lames + vitesse)
 **Prompt optimisé** : (rôle : équilibrage des duels) Laisser les éclairs de côté ; une toupie lames + très grosse vitesse sur terrain rebondissant tue en un coup sans amélioration : reproduire au simulateur et équilibrer pour que le duel reste un échange.
 **Fait** : cas reproduit (coups jusqu'à 439 %, 31/40 one-shots) ; plafond progressif par coup (60 %), vitesse d'impact plafonnée et moins pesante, bonus d'usure de l'Élan réduit, fougue réduite ; 0 one-shot ; Feu contre les cafards ramené (série robots : place 2,0 → réglage intermédiaire).
+
+## 2026-11-28 — Passe Élan / Endurance
+**Prompt optimisé** : (rôle : équilibrage des duels) Remonter l'Élan pur (6 %) et calmer l'Endurance (79 %) sans faire revenir le one-shot ni casser le triangle.
+**Fait** : Endurance 65 % (usure moins tranchée, frein des lames réduit), coups glissants ; essais coups glissants à seuil bas et charge d'élan (rejetés) ; Élan pur toujours ~5 %, Puissance tombée à 24 % : tension structurelle signalée à Louis.
