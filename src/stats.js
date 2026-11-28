@@ -34,7 +34,7 @@ export const STATS = [
     fmt: s => s.crit ? `${Math.round(s.crit * 100)} % de chance${s.critMult > 3 ? `, coups ×${s.critMult.toFixed(2)}` : ''}` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûlure ${Math.round(s.feu * 100)} % d'un coup/s, ${s.feuDuree.toFixed(1)} s` : '—' },
-  { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne un peu de rotation (plafonné à chaque lancer).',
+  { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne un peu de rotation (plafonné à chaque lancer). En duel : chaque coup porté à la toupie adverse.',
     fmt: s => s.souffle ? `+${Math.round(s.souffle * 100)} % par cafard, ${Math.round(s.souffleMax * 100)} % max` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les cafards proches vers elle.',
     fmt: s => s.tornade ? `${Math.round((s.tornadeRayon - 0.046) * 100)} cm autour du bord` : '—' },
