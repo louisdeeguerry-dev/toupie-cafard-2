@@ -1267,3 +1267,4 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Simulation massive (Monte-Carlo)
 **Prompt optimisé** : (rôle : équilibrage) Des centaines/milliers de joueurs simulés, très peu coûteux, aux toupies et lanceurs totalement aléatoires (pièces niveau 5), achats aléatoires tant qu'ils peuvent payer (sans relance, priorité, bannissement), parties accélérées en parallèle ; relever pièces, place, durée des duels (objectif 10-15 s) ; nerfer les trop forts, booster les trop faibles.
 **Fait** : tests/monte-carlo.js (vraie physique, sans affichage, 8 joueurs/partie) + tests/monte-carlo-analyse.js ; 1000 parties lancées.
+- Fait : 4 passes de 1000 parties (32 000 joueurs) : budget des pièces recalé (IMPACT), usure en duel et plafond par coup ; pièces 3,19-5,78 → 3,62-5,29 ; duels médiane 11 s.

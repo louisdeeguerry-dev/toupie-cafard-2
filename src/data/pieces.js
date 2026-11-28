@@ -30,7 +30,7 @@ export const CHANCE_SKIN = 0.006; // par boîte (très rare, demande de Louis 28
 // Niveaux de pièce : avec N exemplaires, on peut jouer la pièce jusqu'au niveau N (max 5).
 // Niveau k : tous les bonus ET tous les malus ×(1 + 0,5 × (k − 1)) → ×1,5 au niveau 2, ×2 au niveau 3…
 export const NIVEAU_PIECE_MAX = 5;
-export const POIDS_EQUILIBRAGE = { multi: 14 };
+export const POIDS_EQUILIBRAGE = { multi: 9 }; // 14 → 11 (28/11) : engrenage double trop puni
 export const multiplicateurNiveau = k => 1 + 0.5 * (Math.max(1, k) - 1);
 // Les pièces agissent en douceur : leurs niveaux sont ×0,6 (sans arrondi : bonus et malus restent exactement équilibrés)
 export const FORCE_PIECES = 0.6;
@@ -179,8 +179,10 @@ export const PIECES = [
 // Pondération par IMPACT : un niveau d'Équilibre ou d'Endurance pèse bien plus lourd qu'un niveau d'Élan (mesuré en duel au
 // simulateur : node tests/duels-sim.js 150 avec MARGE=1 ; estimé contre les cafards). Les MALUS de chaque pièce sont
 // recalculés pour que bonus et malus pèsent autant en effet réel. Les stats et les signes ne changent pas (règle 5).
-export const IMPACT = { endurance: 1.5, lames: 1.3, poids: 1.3, inertie: 1.3, equilibre: 1.3, agressivite: 1.3, puissance: 1.2,
-  critique: 0.8, diametre: 0.7, glisse: 0.5, precision: 0.6, elan: 0.35, rebond: 0.3 };
+// Poids des stats dans le budget des pièces. Recalés le 28/11 sur 1000 parties aléatoires (tests/monte-carlo.js) :
+// les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
+export const IMPACT = { endurance: 1.5, lames: 2.1, poids: 1.3, inertie: 1.0, equilibre: 1.3, agressivite: 1.0, puissance: 1.2,
+  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.3, elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.5, souffle: 1.4 };
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;
