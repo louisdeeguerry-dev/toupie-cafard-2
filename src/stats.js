@@ -12,17 +12,17 @@ export const GROUPES = [
 
 // special : pouvoir à 0 par défaut (affiché « — » tant qu'on ne l'a pas)
 export const STATS = [
-  { id: 'endurance', groupe: 'toupie', nom: 'Endurance', icone: '🔋', desc: 'Perd sa rotation moins vite : tourne plus longtemps. En duel, encaisse les coups et en renvoie une partie à l\'attaquant (sauf les lames, qui percent).',
+  { id: 'endurance', groupe: 'toupie', nom: 'Endurance', icone: '🔋', desc: 'Perd sa rotation moins vite : tourne plus longtemps. Style ENDURANCE : bat la Défense à l\'usure, mais encaisse mal l\'Attaque.',
     fmt: s => `${tempsRotation(s).toFixed(1)} s de rotation` },
   { id: 'diametre', groupe: 'toupie', nom: 'Diamètre', icone: '📏', desc: 'Une toupie plus large touche plus de cafards.',
     fmt: s => `${(s.rayon * 200).toFixed(1)} cm` },
-  { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Frappe plus fort et se fait moins repousser.',
+  { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Frappe plus fort et se fait moins repousser. Style DÉFENSE : qui la frappe recule et perd de la rotation, mais une toupie lourde s\'use plus vite.',
     fmt: s => `${Math.round(s.masse)} g` },
   { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Pointe plus fine : glisse plus loin et se promène plus vite.',
     fmt: s => `balade ${Math.round((s.derive / s.frottement) * 100)} cm/s` },
   { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: 'Plus de dégâts par contact, sur les cafards comme sur les toupies. En duel, perce l\'Endurance adverse, mais les lames freinent : la toupie s\'use plus vite.',
     fmt: s => `×${s.lames.toFixed(2)} dégâts` },
-  { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de rotation dans les chocs (cafards et toupies adverses).',
+  { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de rotation dans les chocs (cafards et toupies adverses). Style DÉFENSE : l\'attaquant qui la frappe recule davantage.',
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'perte au choc normale' : s.inertie < 1 ? `−${Math.round((1 - s.inertie) * 100)} % de perte au choc` : `+${Math.round((s.inertie - 1) * 100)} % de perte au choc` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Reste debout même en tournant lentement.',
     fmt: s => `tombe sous ${Math.round(s.seuilChute * 100)} %` },
@@ -38,7 +38,7 @@ export const STATS = [
     fmt: s => s.souffle ? `+${Math.round(s.souffle * 100)} % par cafard, ${Math.round(s.souffleMax * 100)} % max` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les cafards proches vers elle.',
     fmt: s => s.tornade ? `${Math.round((s.tornadeRayon - 0.046) * 100)} cm autour du bord` : '—' },
-  { id: 'puissance', groupe: 'lanceur', nom: 'Puissance', icone: '🚀', desc: 'La toupie démarre en tournant plus vite : elle encaisse plus de chocs avant de s\'arrêter (sa « vie » en duel).',
+  { id: 'puissance', groupe: 'lanceur', nom: 'Puissance', icone: '🚀', desc: 'La toupie démarre en tournant plus vite : elle encaisse plus de chocs avant de s\'arrêter, et tant qu\'elle tourne vite, ses coups sont plus lourds.',
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
     fmt: s => `${Math.round(s.vitesse * 100)} cm/s` },
@@ -93,7 +93,7 @@ export function calculer(niv) {
     souffleMax: 0.25 + 0.03 * P('souffle'),
     tornade: P('tornade') ? 0.12 + 0.03 * P('tornade') : 0,
     tornadeRayon: 0.1 + 0.012 * P('tornade'),
-    tours: 600 * f(0.22, L('puissance')), // série du 28/11 (nouveaux duels) : Puissance dernière (8/8), relevée
+    tours: 600 * f(0.15, L('puissance')), // 28/11 : la Puissance donne aussi des coups lourds (physics.js, lourd) : rotation par niveau modérée // série du 28/11 (nouveaux duels) : Puissance dernière (8/8), relevée
     vitesse: 0.95 * f(0.1, L('elan')),
     elanNiv: P('elan'), // en duel, l'Élan donne aussi un peu d'endurance (physics.js, CHOC.elanEndurance)
     parfait: Math.max(0.03, Math.min(0.4, 0.1 + 0.02 * L('precision'))),
@@ -182,4 +182,19 @@ export function effet(id, n) {
     case 'veine': return `${sg(Math.round((probaMieux(b.veine) - probaMieux(a.veine)) * 100))} % d'offres rares ou mieux`;
     default: return STAT[id].fmt(b); // pouvoirs (feu, souffle, éclairs, tourbillon) : la valeur obtenue
   }
+}
+
+// Style de duel d'une toupie (comme en compétition, docs/DUELS-STYLES.md) : d'après la somme des niveaux de chaque famille
+// de stats. Affiché au bilan pour l'adversaire suivant : on peut s'adapter (contre une Attaque, Poids/Inertie…).
+export const STYLES = {
+  attaque: { nom: 'Attaque', icone: '⚔️', contre: 'Défense (Poids, Inertie)' },
+  defense: { nom: 'Défense', icone: '🛡️', contre: 'Endurance (Endurance, Glisse)' },
+  endurance: { nom: 'Endurance', icone: '🔋', contre: 'Attaque (Lames, Élan)' },
+  equilibre: { nom: 'Équilibre', icone: '⚖️', contre: 'ce qui te réussit' },
+};
+export function styleToupie(niv) {
+  const S = l => l.reduce((a, id) => a + Math.max(0, niv[id] || 0), 0);
+  const sc = { attaque: S(['lames', 'elan', 'agressivite', 'critique']), defense: S(['poids', 'inertie', 'equilibre', 'diametre']), endurance: S(['endurance', 'glisse', 'souffle']) };
+  const [[a, va], [, vb]] = Object.entries(sc).sort((x, y) => y[1] - x[1]);
+  return va < 3 || va < vb * 1.3 ? 'equilibre' : a;
 }

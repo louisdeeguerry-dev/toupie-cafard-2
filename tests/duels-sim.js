@@ -16,7 +16,11 @@ const BUILDS = {
   tourbillon: ['tornade', 'lames', 'poids'],
   feu: ['feu', 'lames', 'elan', 'endurance'],
   souffle: ['souffle', 'endurance', 'lames', 'inertie'],
-  bolide: ['lames', 'elan', 'rebond', 'poids'], // le cas de Louis (28/11) : lames + très grosse vitesse, terrain rebondissant
+  bolide: ['lames', 'elan', 'rebond', 'poids'],
+  // Styles de compétition (28/11) : attaque > endurance > défense > attaque
+  attaque: ['lames', 'elan', 'agressivite', 'critique'],
+  defense: ['poids', 'inertie', 'equilibre', 'diametre'],
+  stamina: ['endurance', 'glisse', 'souffle', 'equilibre'], // le cas de Louis (28/11) : lames + très grosse vitesse, terrain rebondissant
 };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });

@@ -41,10 +41,13 @@ const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 // Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
 export const BORDS = { collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.015 };
-export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.08, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1.35, rebondPlafond: 1.9,
+export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1.35, rebondPlafond: 1.9,
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 1.1, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 0.5, seuilMaxDuel: 0.3, approcheMax: 0.9, frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 1, lamesSurplus: 0, lamesMult: 0.8, critDuel: 2, elanEndurance: 0.3, percage: 5, renvoi: 1, trainee: 0.05, fougue: 0.4, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0.6, glissantSeuil: 0.5, charge: 0 }; // coupMax / approcheMax / parVitesse : anti one-shot (28/11, cas lames + vitesse + terrain rebondissant) // feuToupie : rotation perdue par seconde dans les flammes adverses, par point de force du feu 
-// Styles de jeu en duel (28/11, simulateur tests/duels-sim.js MATRICE=1) : triangle Endurance > Puissance > Lames > Endurance.
+  cuvette: 1.1, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 1, seuilMaxDuel: 0.3, approcheMax: 0.9, frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 0, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.3, percage: 5, renvoi: 0, trainee: 0.05, fougue: 0.4, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0.6, glissantSeuil: 0.5, charge: 0, lourd: 0.25, renvoiDefense: 0.25, usurePoids: 0.8 };
+const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours) // coupMax / approcheMax / parVitesse : anti one-shot (28/11, cas lames + vitesse + terrain rebondissant) // feuToupie : rotation perdue par seconde dans les flammes adverses, par point de force du feu 
+// Styles de jeu en duel (28/11, 2e version, comme en compétition : docs/DUELS-STYLES.md) : Attaque > Endurance > Défense > Attaque.
+// renvoiDefense : frapper une toupie lourde/stable coûte de la rotation ; usurePoids : une toupie lourde s'use plus ; lourd : coups
+// plus lourds quand la toupie tourne vite (Puissance). enduranceChoc et renvoi (1re version : l'Endurance protégeait) sont à 0.
 // enduranceChoc : l'Endurance protège des coups ; percage : les lames percent cette protection ; renvoi : le choc absorbé revient
 // sur l'attaquant ; lamesMult : les lames multiplient les dégâts ; trainee : les lames freinent (la toupie s'use seule) ;
 // fougue : chasser l'adversaire (Agressivité) use la toupie ; elanEndurance : l'Élan use moins en duel ; critDuel : critiques ×2.
@@ -326,7 +329,8 @@ export function majToupies(dt, cb) {
       const usure = duel && CHOC.usureTassee ? 0.12 ** CHOC.usureTassee * s.usure ** (1 - CHOC.usureTassee) : s.usure;
       const parElan = duel && CHOC.elanEndurance ? 1 + CHOC.elanEndurance * 0.15 * (s.elanNiv || 0) : 1; // Élan : moins d'usure en duel
       const trainee = duel ? (1 + CHOC.trainee * Math.max(0, s.lames - 1)) * (1 + CHOC.fougue * (s.attraction || 0)) : 1; // les lames freinent dans l'air : la toupie s'use seule
-      t.rotation -= t.rotation * usure * (duel ? CHOC.usureDuel : 1) * trainee / parElan * dt;
+      const lourdeur = duel && CHOC.usurePoids ? (s.masse / 20) ** CHOC.usurePoids : 1; // une toupie lourde frotte plus : elle s'use plus vite (l'endurance bat la défense)
+      t.rotation -= t.rotation * usure * (duel ? CHOC.usureDuel : 1) * trainee * lourdeur / parElan * dt;
     }
     if (t.age > 25) t.rotation -= t.rotation * 0.08 * (t.age - 25) * dt;
     if (t.rotation < t.rotationMax * (duel ? Math.min(s.seuilChute, CHOC.seuilMaxDuel) : s.seuilChute)) { t.tombe = 0.001; cb.chute?.(t); }
@@ -420,7 +424,8 @@ export function majToupies(dt, cb) {
 function frapperToupie(att, cible, approche, cb, contact) {
   const ref = CHOC.ref ** (1 - CHOC.partRelative) * cible.rotationMax ** CHOC.partRelative;
   let perte = ref * (CHOC.base + CHOC.parLames * att.s.lames + CHOC.lamesSurplus * Math.max(0, att.s.lames - 1) + CHOC.parVitesse * Math.min(approche, CHOC.approcheMax))
-    * (2 * att.s.masse / (att.s.masse + cible.s.masse)) ** CHOC.masseDuel * cible.s.inertie ** CHOC.inertieDuel * (0.5 + 0.5 * att.rotation / att.rotationMax);
+    * (2 * att.s.masse / (att.s.masse + cible.s.masse)) ** CHOC.masseDuel * cible.s.inertie ** CHOC.inertieDuel * (0.5 + 0.5 * att.rotation / att.rotationMax)
+    * (CHOC.lourd ? Math.max(0.3, att.rotation / ROTATION_REF) ** CHOC.lourd : 1); // Puissance : plus la toupie tourne vite, plus ses coups sont lourds
   if (CHOC.lamesMult) perte *= att.s.lames ** CHOC.lamesMult; // Lames : chaque niveau multiplie les dégâts infligés
   // Endurance : une toupie endurante encaisse aussi mieux les coups (un malus d'Endurance, lui, ne fait qu'user la toupie plus vite)
   if (CHOC.enduranceChoc) {
@@ -438,6 +443,10 @@ function frapperToupie(att, cible, approche, cb, contact) {
   }
   // Charge d'élan : le PREMIER coup porté du duel garde tout l'élan du lancer (plus de dégâts selon l'Élan)
   if (CHOC.charge && !att.aCharge) { att.aCharge = true; perte *= 1 + CHOC.charge * (att.s.elanNiv || 0); }
+  // Défense (Poids, Inertie) : frapper une toupie lourde et stable coûte de la rotation à l'attaquant (recul) — c'est ainsi
+  // qu'en compétition la défense bat l'attaque. Calculé avant le plafond : un coup énorme fait reculer fort.
+  if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
+    * Math.min(2.5, cible.s.masse / att.s.masse) / Math.max(0.4, cible.s.inertie);
   // Plafond progressif d'un coup (28/11) : vitesse et lames se multipliaient (jusqu'à 4× la rotation adverse en UN coup).
   // Les petits coups ne changent presque pas ; un coup énorme tend vers coupMax de la rotation de la cible : un duel reste un échange.
   if (CHOC.coupMax) { const pm = CHOC.coupMax * cible.rotationMax; perte = pm * (1 - Math.exp(-perte / pm)); }

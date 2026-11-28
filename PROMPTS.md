@@ -1242,3 +1242,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Passe Élan / Endurance
 **Prompt optimisé** : (rôle : équilibrage des duels) Remonter l'Élan pur (6 %) et calmer l'Endurance (79 %) sans faire revenir le one-shot ni casser le triangle.
 **Fait** : Endurance 65 % (usure moins tranchée, frein des lames réduit), coups glissants ; essais coups glissants à seuil bas et charge d'élan (rejetés) ; Élan pur toujours ~5 %, Puissance tombée à 24 % : tension structurelle signalée à Louis.
+
+## 2026-11-28 — Styles de duel comme en compétition
+**Prompt optimisé** : (rôle : game designer des duels) Se renseigner sur la compétition de toupies (Beyblade) : styles attaque, défense, endurance, équilibre et leurs contres, les deux toupies touchées à l'impact ; recréer cette stratégie, adaptable en cours de partie par les achats ; Puissance = rotation + coups lourds, donc modérée.
+**Fait** : recherche web (pas d'accès au Chrome de Louis depuis le cloud) ; Endurance = endurance seule, défense = Poids/Inertie (recul de l'attaquant, usure du poids), Attaque = vitesse + lames, Puissance = coups lourds (gain par niveau 0,15) ; triangle mesuré ; style de l'adversaire suivant au bilan ; docs/DUELS-STYLES.md.

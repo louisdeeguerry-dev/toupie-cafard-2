@@ -6,6 +6,7 @@ import { SKINS, FAMILLES, NB_SKINS } from './skins.js';
 import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { CHOC, BORDS } from './physics.js';
+import { STYLES, styleToupie } from './stats.js';
 import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES } from './stats.js';
 import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, niveauxAchat, mesStats as mesStatsUI } from './match.js';
 import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE } from './config.js';
@@ -500,7 +501,8 @@ export function afficherBilan(bilan, onPret) {
   }
   if (bilan.elimines?.length) resultat += ` · 💀 ${bilan.elimines.map(esc).join(', ')}`;
   const ap = bilan.apercu, adv = bilan.adversaireSuivant;
-  const suite = adv ? `Prochain : ⚔️ duel contre <b>${esc(adv.nom)}</b> (défaite : −${PARTIE.degatsDuel(etape())} ❤️)`
+  const st = adv ? STYLES[styleToupie(niveauxToupie(adv.equipe, adv.niveaux, adv.nivPieces))] : null;
+  const suite = adv ? `Prochain : ⚔️ duel contre <b>${esc(adv.nom)}</b> · style ${st.icone} <b>${st.nom}</b> <span class="petit">(il craint : ${st.contre})</span> (défaite : −${PARTIE.degatsDuel(etape())} ❤️)`
     : ap ? `Prochain : 🪳 lancer ${ap.lancer}/${ap.sur || 3} · ${ap.capacite} cafards${ap.evolution?.length ? ` · 🧬 nouveaux : ${ap.evolution.map(t => TYPES[t].icone + ' ' + TYPES[t].nom).join(', ')}` : ''}` : '';
 
   const carte = o => {
