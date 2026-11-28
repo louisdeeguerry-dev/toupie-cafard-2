@@ -398,8 +398,8 @@ let bandeauT = null;
 // Verdict du duel : grand, plein écran, coloré ; il s'efface tout seul quand la boutique arrive
 export function verdict(gagne, sous) {
   const v = $('verdict');
-  v.className = gagne ? 'gagne' : 'perdu';
-  v.innerHTML = `<b>${gagne ? '🏆 VICTOIRE' : '💥 DÉFAITE'}</b><small>${esc(sous)}</small>`;
+  v.className = gagne == null ? 'egalite' : gagne ? 'gagne' : 'perdu';
+  v.innerHTML = `<b>${gagne == null ? '🤝 ÉGALITÉ' : gagne ? '🏆 VICTOIRE' : '💥 DÉFAITE'}</b><small>${esc(sous)}</small>`;
   void v.offsetWidth; v.classList.add('visible');
   setTimeout(() => v.classList.remove('visible'), 2100);
 }
@@ -493,7 +493,8 @@ export function afficherBilan(bilan, onPret) {
   if (bilan.type === 'cafards') {
     resultat = `🪳 Lancer ${bilan.lancer}/${bilan.sur || 3} : <b>${bilan.tues}</b> cafard${bilan.tues > 1 ? 's' : ''} écrasé${bilan.tues > 1 ? 's' : ''} · +${bilan.gains} 💰`;
   } else {
-    resultat = bilan.gagne ? `⚔️ <b class="plus">Victoire</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} ❤️ pour lui)`
+    resultat = bilan.gagne == null ? `⚔️ <b>Égalité</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} ❤️ chacun)`
+      : bilan.gagne ? `⚔️ <b class="plus">Victoire</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} ❤️ pour lui)`
       : `⚔️ <b class="moins">Défaite</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} ❤️)`;
   }
   if (bilan.elimines?.length) resultat += ` · 💀 ${bilan.elimines.map(esc).join(', ')}`;

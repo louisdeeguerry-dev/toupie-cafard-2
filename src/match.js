@@ -81,7 +81,7 @@ export function commencerManche() {
   if (partie.ami) partie.ami.go = false;
   Object.assign(partie, { gainsManche: 0, resultat: null, chrono: 0, combo: 0, renfortT: 0, tues: 0, contacts: 0, attenteRelance: 0,
     tempsLancer: 0, depuisLancer: 0, acceleration: 1, horloge: null, lanceEnvoye: false,
-    monLancer: null, sonLancer: null, lachees: false });
+    monLancer: null, sonLancer: null, lachees: false, premiereChute: null });
   if (partie.ami) { partie.ami.fantomes.clear(); partie.ami.etat = null; }
   // Le plateau : on retire les toupies ; les cafards survivants restent d'un lancer à l'autre dans une même étape
   const nouvelleEtape = decoupe().rang === 0;
@@ -302,11 +302,14 @@ export function majPartie(dt, t) {
     const ses = partie.sesToupies, saTombe = ses.length > 0 && !ses.some(enJeu);
     if (lancees && ses.length) partie.chrono += dt;
     const force = (l, toutes = false) => l.reduce((a, x) => a + (toutes || enJeu(x) ? x.rotation / x.rotationMax : 0), 0);
-    if ((toutesTombees || saTombe) && !partie.resultat) {
-      // Le premier camp dont toutes les toupies se sont arrêtées a perdu
-      const gagne = toutesTombees && saTombe ? force(mes, true) >= force(ses, true) : saTombe;
-      partie.resultat = { gagne };
-      victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
+    if ((toutesTombees || saTombe) && !partie.resultat && partie.premiereChute == null) partie.premiereChute = partie.chrono;
+    // Le premier camp dont toutes les toupies se sont arrêtées a perdu. ÉGALITÉ si l'autre tombe aussi moins de
+    // 0,3 s après (ou en même temps) : les deux joueurs perdent leurs vies. On attend donc 0,3 s avant de trancher.
+    const egalite = toutesTombees && saTombe;
+    if ((toutesTombees || saTombe) && !partie.resultat && (egalite || partie.chrono - partie.premiereChute >= PARTIE.fenetreEgalite)) {
+      const gagne = egalite ? null : saTombe; // null = égalité
+      partie.resultat = { gagne, egalite };
+      if (!egalite) victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
       partie.finReel = performance.now() + 1800 / (window.__tc2?.acceleration ?? 1);
       ralentir(0.25, 0.6);
       ui.finDuel?.(gagne);
@@ -334,7 +337,8 @@ function finDuel() {
   if (partie.ami) { finDuelAmi(partie.resultat.gagne); return; }
   const adv = partie.adversaire, deg = PARTIE.degatsDuel(etape());
   const gagne = partie.resultat.gagne;
-  if (gagne) adv.vies -= deg; else partie.moi.vies -= deg;
+  if (gagne !== false) adv.vies -= deg; // victoire ou égalité : l'adversaire perd ses vies
+  if (gagne !== true) partie.moi.vies -= deg; // défaite ou égalité : toi aussi
   terminerManche({ type: 'duel', gagne, adversaire: adv.nom, degats: deg, tempsEcoule: !!partie.resultat.tempsEcoule,
     contacts: partie.contacts, duree: partie.chrono });
 }
@@ -527,7 +531,7 @@ export function messageAmi(m) {
     sfx.metal(Math.min(1, pct / 10), -m.x / ARENE_R);
     popup(m.bloque ? '🛡️ Bloqué' : `${m.crit ? '💥 ' : ''}−${Math.max(1, Math.round(pct))} %`, -m.bx, -m.bz, moiTouche ? 'degat-moi' : 'degat');
   } else if (!A.hote && m.type === 'fin') {
-    if (partie.type === 'duel') finDuelAmi(!m.gagneHote); // les doublons (renvois) arrivés après le duel sont ignorés
+    if (partie.type === 'duel') finDuelAmi(inverse(m.gagneHote)); // les doublons (renvois) arrivés après le duel sont ignorés
   }
 }
 
@@ -539,8 +543,8 @@ function majInvite(dt) {
   if (!e) return;
   // Résultat connu par l'état de l'hôte : verdict tout de suite ; si le message « fin » n'arrive pas, on conclut seul
   if (e.fin && partie.phase === 'jeu') {
-    if (!A.verdictVu) { A.verdictVu = true; ui.finDuel?.(!e.fin.gagneHote); A.finAuto = performance.now() + 3000; }
-    else if (performance.now() > A.finAuto) { finDuelAmi(!e.fin.gagneHote); return; }
+    if (!A.verdictVu) { A.verdictVu = true; ui.finDuel?.(inverse(e.fin.gagneHote)); A.finAuto = performance.now() + 3000; }
+    else if (performance.now() > A.finAuto) { finDuelAmi(inverse(e.fin.gagneHote)); return; }
   }
   const vus = new Set();
   for (const [campHote, i, x, z, ratio, tombe, ix, iz] of e.t) {
@@ -584,6 +588,8 @@ function tenterDuelAmi() {
   commencerManche();
 }
 
+// Verdict vu par l'invité (null = égalité, valable pour les deux)
+const inverse = g => (g == null ? null : !g);
 // Fin d'un duel entre amis (gagne : vu de CE joueur) : vies, puis bilan et boutique comme d'habitude
 function finDuelAmi(gagne) {
   const A = partie.ami;
@@ -594,7 +600,8 @@ function finDuelAmi(gagne) {
     A.envoyer(m); setTimeout(() => partie.ami === A && A.envoyer(m), 500); setTimeout(() => partie.ami === A && A.envoyer(m), 1500);
   } else if (!A.verdictVu) ui.finDuel?.(gagne);
   const deg = PARTIE.degatsDuel(etape());
-  if (gagne) A.joueur.vies -= deg; else partie.moi.vies -= deg;
+  if (gagne !== false) A.joueur.vies -= deg; // null = égalité : les deux perdent
+  if (gagne !== true) partie.moi.vies -= deg;
   terminerManche({ type: 'duel', gagne, adversaire: A.joueur.nom, degats: deg, contacts: partie.contacts, duree: partie.chrono });
 }
 

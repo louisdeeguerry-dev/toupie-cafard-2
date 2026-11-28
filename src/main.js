@@ -286,7 +286,8 @@ brancherInterface({
   lance() { UI.aide(''); partie.lancesFaits = (partie.lancesFaits || 0) + 1; window.__tuto?.('lance'); },
   finDuel(gagne) {
     baisserMusique(2); (gagne ? sfx.victoire : sfx.defaite)();
-    UI.verdict(gagne, gagne ? 'La toupie adverse s\'est arrêtée la première' : 'Ta toupie s\'est arrêtée la première');
+    UI.verdict(gagne, gagne == null ? 'Les deux toupies sont tombées en même temps : chacun perd ses vies'
+      : gagne ? 'La toupie adverse s\'est arrêtée la première' : 'Ta toupie s\'est arrêtée la première');
   },
   bilan(b) {
     UI.majHud();
