@@ -41,9 +41,9 @@ const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 // Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
 export const BORDS = { collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.015 };
-export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.16, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1.35, rebondPlafond: 1.9,
+export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.08, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1.35, rebondPlafond: 1.9,
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 1.1, partRelative: 0.85, usureTassee: 0, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 0.5, seuilMaxDuel: 0.3, approcheMax: 99, frottementDuel: 1, glissementDuel: 0, glissant: 0, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 1, lamesSurplus: 0, lamesMult: 0.8, critDuel: 2, elanEndurance: 0.7, percage: 5, renvoi: 1, trainee: 0.3, fougue: 1, feuToupie: 0.008, souffleDuel: 0.5 }; // feuToupie : rotation perdue par seconde dans les flammes adverses, par point de force du feu 
+  cuvette: 1.1, partRelative: 0.85, usureTassee: 0, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 0.5, seuilMaxDuel: 0.3, approcheMax: 0.9, frottementDuel: 1, glissementDuel: 0, glissant: 0, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 1, lamesSurplus: 0, lamesMult: 0.8, critDuel: 2, elanEndurance: 0.3, percage: 5, renvoi: 1, trainee: 0.3, fougue: 0.4, feuToupie: 0.008, souffleDuel: 0.5, coupMax: 0.6 }; // coupMax / approcheMax / parVitesse : anti one-shot (28/11, cas lames + vitesse + terrain rebondissant) // feuToupie : rotation perdue par seconde dans les flammes adverses, par point de force du feu 
 // Styles de jeu en duel (28/11, simulateur tests/duels-sim.js MATRICE=1) : triangle Endurance > Puissance > Lames > Endurance.
 // enduranceChoc : l'Endurance protège des coups ; percage : les lames percent cette protection ; renvoi : le choc absorbé revient
 // sur l'attaquant ; lamesMult : les lames multiplient les dégâts ; trainee : les lames freinent (la toupie s'use seule) ;
@@ -260,7 +260,7 @@ export function majToupies(dt, cb) {
     // Traînée de feu : une flamme tous les 3 cm parcourus
     if (s.feu) {
       t.flammeT += Math.hypot(t.vx, t.vz) * dt;
-      if (t.flammeT > 0.03) { t.flammeT = 0; nouvelleFlamme(t.x, t.z, r * 1.05, s.feuDuree, s.feu * DEGATS_BASE * s.lames, t); } // flammes plus larges (28/11) : les cafards lents y entrent
+      if (t.flammeT > 0.03) { t.flammeT = 0; nouvelleFlamme(t.x, t.z, r * 0.9, s.feuDuree, s.feu * DEGATS_BASE * s.lames, t); } // flammes plus larges (28/11) : les cafards lents y entrent
     }
 
     // Tourbillon : portée mesurée depuis le BORD de la toupie (une toupie large attire aussi) ; la marge au-delà du bord
@@ -436,6 +436,9 @@ function frapperToupie(att, cible, approche, cb, contact) {
     const gain = Math.min(att.s.souffle * CHOC.souffleDuel * att.rotationMax, att.s.souffleMax * att.rotationMax - att.souffleRendu);
     if (gain > 0) { att.rotation = Math.min(att.rotationMax, att.rotation + gain); att.souffleRendu += gain; }
   }
+  // Plafond progressif d'un coup (28/11) : vitesse et lames se multipliaient (jusqu'à 4× la rotation adverse en UN coup).
+  // Les petits coups ne changent presque pas ; un coup énorme tend vers coupMax de la rotation de la cible : un duel reste un échange.
+  if (CHOC.coupMax) { const pm = CHOC.coupMax * cible.rotationMax; perte = pm * (1 - Math.exp(-perte / pm)); }
   if (CHOC.glissant) perte /= 1 + CHOC.glissant * Math.max(0, Math.hypot(cible.vx, cible.vz) - 0.5);
   if (CHOC.recul) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.recul * Math.min(2, Math.max(0, att.s.seuilChute / cible.s.seuilChute - 1)); // une toupie plus stable que son attaquant ne bronche pas : c'est lui qui recule
   if (cible.carapace && perte / cible.rotationMax > 0.04) { cible.carapace = false; cb.choc?.(att, cible, 0, true, false, contact); return; }

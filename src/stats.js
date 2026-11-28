@@ -87,7 +87,7 @@ export function calculer(niv) {
     attraction: 0.12 * P('agressivite'),
     crit: Math.min(1, 0.05 * P('critique')), // 5 % par niveau (série du 28/11 : Critique trop faible), jusqu'à 100 %…
     critMult: 3 * Math.max(1, 0.05 * P('critique')), // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×3,75)
-    feu: P('feu') ? 0.5 + 0.1 * P('feu') : 0, // 28/11 : Feu trop faible en début de partie (base relevée)
+    feu: P('feu') ? 0.38 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)
     feuDuree: 1 + 0.08 * P('feu'),
     souffle: P('souffle') ? 0.03 + 0.012 * P('souffle') : 0,
     souffleMax: 0.25 + 0.03 * P('souffle'),

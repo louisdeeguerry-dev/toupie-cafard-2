@@ -1234,3 +1234,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Question : relier les éclairs à une stat ?
 **Prompt optimisé** : (rôle : game designer) Expliquer simplement ce que signifie « relier les éclairs à une stat » et les options possibles.
 **Fait** : explication (pouvoir « Éclairs en chaîne » du jeu 1 présent dans physics.js mais jamais déclenché) ; 3 options proposées (amélioration en boutique recommandée, nouvelle pièce, laisser de côté), en attente du choix de Louis.
+
+## 2026-11-28 — Anti one-shot (lames + vitesse)
+**Prompt optimisé** : (rôle : équilibrage des duels) Laisser les éclairs de côté ; une toupie lames + très grosse vitesse sur terrain rebondissant tue en un coup sans amélioration : reproduire au simulateur et équilibrer pour que le duel reste un échange.
+**Fait** : cas reproduit (coups jusqu'à 439 %, 31/40 one-shots) ; plafond progressif par coup (60 %), vitesse d'impact plafonnée et moins pesante, bonus d'usure de l'Élan réduit, fougue réduite ; 0 one-shot ; Feu contre les cafards ramené (série robots : place 2,0 → réglage intermédiaire).

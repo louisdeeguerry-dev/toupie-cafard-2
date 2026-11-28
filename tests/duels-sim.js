@@ -16,6 +16,7 @@ const BUILDS = {
   tourbillon: ['tornade', 'lames', 'poids'],
   feu: ['feu', 'lames', 'elan', 'endurance'],
   souffle: ['souffle', 'endurance', 'lames', 'inertie'],
+  bolide: ['lames', 'elan', 'rebond', 'poids'], // le cas de Louis (28/11) : lames + très grosse vitesse, terrain rebondissant
 };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
@@ -55,8 +56,8 @@ const BUILDS = {
         const x = rnd(-0.8, 0.8) * RAIL_XMAX, z = railZ(x, haut) * 0.92, ang = Math.atan2(-z, -x) + rnd(-0.35, 0.35);
         ph.lancerToupie(t, x, z, Math.cos(ang), Math.sin(ang), rnd(0.75, 1));
       }
-      let contacts = 0, temps = 0, chocsA = 0, chocsC = 0;
-      const cb = { choc: (att, cible, perte) => { contacts++; if (cible === a) chocsA += perte / a.rotationMax; else chocsC += perte / c.rotationMax; } };
+      let contacts = 0, temps = 0, chocsA = 0, chocsC = 0, coupMaxA = 0;
+      const cb = { choc: (att, cible, perte) => { contacts++; if (cible === a) chocsA += perte / a.rotationMax; else { chocsC += perte / c.rotationMax; coupMaxA = Math.max(coupMaxA, perte / c.rotationMax); } } };
       const dt = 1 / 60;
       while (temps < 25) {
         ph.majToupies(dt, cb); temps += dt;
@@ -69,7 +70,7 @@ const BUILDS = {
       else gagneA = a.rotation / a.rotationMax >= c.rotation / c.rotationMax;
       const egalite = Math.abs(a.rotation / a.rotationMax - c.rotation / c.rotationMax) < 1e-6;
       const fin = temps >= 25 ? 'chrono' : !ph.enJeu(a) && !ph.enJeu(c) ? 'les deux' : !ph.enJeu(a) ? 'A tombe' : 'B tombe';
-      return { gagneA, egalite, contacts: contacts / 2, temps, chrono: temps >= 25, fin, chocsA, chocsC, finA: a.rotation / a.rotationMax, finC: c.rotation / c.rotationMax };
+      return { gagneA, egalite, contacts: contacts / 2, temps, chrono: temps >= 25, fin, chocsA, chocsC, finA: a.rotation / a.rotationMax, finC: c.rotation / c.rotationMax, coupMaxA };
     }
     // Mode DIAG (ex. DIAG=elan:defaut:neutre) : pourquoi A gagne ou perd contre B
     if (DIAG) {
@@ -78,6 +79,7 @@ const BUILDS = {
         const d = duel(B[na], B[nb], terrain);
         r.v += d.gagneA ? 1 : 0; r.fins[d.fin] = (r.fins[d.fin] || 0) + 1;
         for (const x of ['contacts', 'temps', 'chocsA', 'chocsC', 'finA', 'finC']) r[x] += d[x] / N;
+        r.coupMax = Math.max(r.coupMax || 0, d.coupMaxA); r.unCoup = (r.unCoup || 0) + (d.coupMaxA >= 0.95 ? 1 : 0);
       }
       ph.viderToupies(); ph.choisirTerrain(null); ph.modeDuel(false);
       return { diag: r, stats: {}, equipes: {}, marges: {} };
@@ -113,7 +115,7 @@ const BUILDS = {
     ph.viderToupies(); ph.choisirTerrain(null); ph.modeDuel(false);
     return { marges, matrice, stats, equipes: Object.fromEntries(noms.map(n => [n, B[n].eq])) };
   }, { BUILDS, N, ACHATS, REGLAGES, MARGE, DIAG });
-  if (res.diag) { const d = res.diag; console.log(`DIAG ${DIAG} : A gagne ${Math.round(100 * d.v / N)} % · fins ${JSON.stringify(d.fins)} · contacts ${d.contacts.toFixed(1)} · durée ${d.temps.toFixed(1)} s · pertes par chocs A ${(100 * d.chocsA).toFixed(0)} % / B ${(100 * d.chocsC).toFixed(0)} % · rotation finale A ${(100 * d.finA).toFixed(0)} % / B ${(100 * d.finC).toFixed(0)} %`); await b.close(); return; }
+  if (res.diag) { const d = res.diag; console.log(`DIAG ${DIAG} : A gagne ${Math.round(100 * d.v / N)} % · fins ${JSON.stringify(d.fins)} · contacts ${d.contacts.toFixed(1)} · durée ${d.temps.toFixed(1)} s · pertes par chocs A ${(100 * d.chocsA).toFixed(0)} % / B ${(100 * d.chocsC).toFixed(0)} % · rotation finale A ${(100 * d.finA).toFixed(0)} % / B ${(100 * d.finC).toFixed(0)} % · plus gros coup de A ${(100 * d.coupMax).toFixed(0)} % · tués en un coup ${d.unCoup}/${N}`); await b.close(); return; }
   console.log(`| Build | Victoires | Bureau neutre | Terrain rebondissant | Contacts / duel | Durée moy. (s) | Fin au chrono |`);
   console.log('|---|---|---|---|---|---|---|');
   for (const [n, s] of Object.entries(res.stats)) {
