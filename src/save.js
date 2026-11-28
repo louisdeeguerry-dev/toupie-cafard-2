@@ -6,7 +6,7 @@ const KEY = 'toupie-cafard-2-v1';
 // REMISE À ZÉRO générale (demande de Louis, 28/11) : toute sauvegarde d'une autre « époque » est effacée au chargement →
 // chacun retrouve un jeu vierge (ni écrous, ni pièces gagnées, tutoriel à faire). Les réglages d'image et de son sont gardés.
 // Pour une nouvelle remise à zéro plus tard : changer cette valeur.
-export const EPOQUE = '2026-11-28b'; // 2e remise à zéro (Louis teste le tutoriel v2)
+export const EPOQUE = '2026-11-28c'; // 3e remise à zéro (Louis reteste le tutoriel)
 
 function neuf() {
   return {

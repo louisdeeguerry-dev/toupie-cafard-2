@@ -1280,3 +1280,4 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Duel sans attraction, bulle du tutoriel, aide des stats
 **Prompt optimisé** : (rôle : dev gameplay/UX) Retirer le doigt du tutoriel pendant le duel ; aucune attraction entre toupies sauf Tourbillon/Agressivité ; la bulle du tutoriel ne doit plus bloquer l'Atelier ; un onglet des Réglages qui explique chaque stat sans ambiguïté.
 **Fait** : pente du duel supprimée (attraction ressentie) + usure en duel relevée pour garder 10-15 s ; bulle sous le bandeau et traversable ; section d'aide des 25 stats. Vérifié PC + Pixel 7.
+- 28/11 : 3e remise à zéro (EPOQUE 2026-11-28c) pour retester le tutoriel.
