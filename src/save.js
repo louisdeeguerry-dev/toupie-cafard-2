@@ -3,6 +3,10 @@
 import { DEPART, PIECE } from './data/pieces.js';
 
 const KEY = 'toupie-cafard-2-v1';
+// REMISE À ZÉRO générale (demande de Louis, 28/11) : toute sauvegarde d'une autre « époque » est effacée au chargement →
+// chacun retrouve un jeu vierge (ni écrous, ni pièces gagnées, tutoriel à faire). Les réglages d'image et de son sont gardés.
+// Pour une nouvelle remise à zéro plus tard : changer cette valeur.
+export const EPOQUE = '2026-11-28';
 
 function neuf() {
   return {
@@ -21,6 +25,7 @@ function neuf() {
     niveauxPieces: {}, // niveau choisi pour chaque pièce (doublons)
     terrain: 'aucun', // terrain de duel choisi
     terrains: [], // terrains de duel trouvés dans les boîtes mystère
+    epoque: EPOQUE,
     boitesSansLegendaire: 0, // compteur de la garantie (légendaire assuré à la 30e boîte)
     builds: null, // 4 emplacements de build (rempli par verifierBuilds)
     buildActif: 0,
@@ -30,6 +35,10 @@ function neuf() {
 export function charger() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.epoque !== EPOQUE) { // ancienne époque : jeu vierge (et l'ancienne sauvegarde de côté du mode test aussi)
+      try { localStorage.removeItem(KEY); localStorage.removeItem('toupie-cafard-2-avant-test'); } catch { /* rien */ }
+      return verifierBuilds(neuf());
+    }
     if (s && s.collection && s.equipe) {
       // On retire ce qui n'existe plus dans le catalogue (pièce renommée/supprimée)
       for (const id of Object.keys(s.collection)) if (!PIECE[id]) delete s.collection[id];

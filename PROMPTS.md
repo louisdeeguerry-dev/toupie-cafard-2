@@ -1262,3 +1262,4 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Skins par build, skins très rares, équilibrage, remise à zéro
 **Prompt optimisé** : (rôle : dev UI/gameplay + équilibrage) Bobine Tesla = âme (déjà le cas) ; choisir les skins portés dans chaque build depuis l'atelier ; skins très rares dans les boîtes ; grosse phase d'équilibrage ; puis remettre le jeu à zéro pour tous (jeu vierge, tutoriel).
 **Fait** : skins portés propres à chaque build (pastille ✨ sur chaque emplacement de l'atelier) ; 0,6 % par boîte ; série robots lancée.
+- Suite : série 2×12 builds (Feu 4,0 … Puissance et Chance 8,0) → ajustements ; remise à zéro générale par EPOQUE (testée : ancienne sauvegarde effacée, tutoriel, réglages gardés ; tutoriel rejoué de bout en bout).

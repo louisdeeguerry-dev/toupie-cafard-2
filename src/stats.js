@@ -91,7 +91,7 @@ export function calculer(niv) {
     attraction: 0.12 * P('agressivite'),
     crit: Math.min(1, 0.05 * P('critique')), // 5 % par niveau (série du 28/11 : Critique trop faible), jusqu'à 100 %…
     critMult: 3 * Math.max(1, 0.05 * P('critique')), // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×3,75)
-    feu: P('feu') ? 0.38 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)
+    feu: P('feu') ? 0.33 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)
     feuDuree: 1 + 0.08 * P('feu'),
     // Arc électrique (bobine Tesla) : recharge (s, à pleine rotation), portée (m), rebonds sur des cafards voisins, dégâts (part d'un coup)
     arc: P('arc') ? 0.9 + 0.12 * P('arc') : 0,
@@ -105,7 +105,7 @@ export function calculer(niv) {
     souffleMax: 0.25 + 0.03 * P('souffle'),
     tornade: P('tornade') ? 0.12 + 0.03 * P('tornade') : 0,
     tornadeRayon: 0.1 + 0.012 * P('tornade'),
-    tours: 600 * f(0.15, L('puissance')), // 28/11 : la Puissance donne aussi des coups lourds (physics.js, lourd) : rotation par niveau modérée // série du 28/11 (nouveaux duels) : Puissance dernière (8/8), relevée
+    tours: 600 * f(0.19, L('puissance')), // 28/11 : la Puissance donne aussi des coups lourds (physics.js, lourd) : rotation par niveau modérée // série du 28/11 (nouveaux duels) : Puissance dernière (8/8), relevée
     vitesse: 0.95 * f(0.1, L('elan')),
     elanNiv: P('elan'), // en duel, l'Élan donne aussi un peu d'endurance (physics.js, CHOC.elanEndurance)
     parfait: Math.max(0.03, Math.min(0.4, 0.1 + 0.02 * L('precision'))),
@@ -115,7 +115,7 @@ export function calculer(niv) {
     // au 30e niveau, un Nid légendaire (+3 niveaux) n'ajoute plus qu'environ un demi-cafard (demande de Louis, 28/11)
     nid: Math.max(-4, Math.floor(nidCafards(niv.nid || 0) + 1e-6)),
     prime: f(0.12, L('prime')),
-    chanceDore: P('chance') ? 1 - Math.exp(-(0.02 + 0.02 * P('chance'))) : 0, // probabilité : se rapproche de 100 % sans l'atteindre
+    chanceDore: P('chance') ? 1 - Math.exp(-(0.03 + 0.025 * P('chance'))) : 0, // série 28/11 : Chance dernière (place 8) // probabilité : se rapproche de 100 % sans l'atteindre
     comboFenetre: Math.max(0.6, 1.0 + 0.15 * L('combo')),
     comboBonus: Math.max(0, 0.05 + 0.03 * L('combo')),
     interetMax: Math.max(0, Math.floor(3 + L('tirelire'))),
