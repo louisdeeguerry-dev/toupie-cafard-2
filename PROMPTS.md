@@ -1263,3 +1263,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 **Prompt optimisé** : (rôle : dev UI/gameplay + équilibrage) Bobine Tesla = âme (déjà le cas) ; choisir les skins portés dans chaque build depuis l'atelier ; skins très rares dans les boîtes ; grosse phase d'équilibrage ; puis remettre le jeu à zéro pour tous (jeu vierge, tutoriel).
 **Fait** : skins portés propres à chaque build (pastille ✨ sur chaque emplacement de l'atelier) ; 0,6 % par boîte ; série robots lancée.
 - Suite : série 2×12 builds (Feu 4,0 … Puissance et Chance 8,0) → ajustements ; remise à zéro générale par EPOQUE (testée : ancienne sauvegarde effacée, tutoriel, réglages gardés ; tutoriel rejoué de bout en bout).
+
+## 2026-11-28 — Simulation massive (Monte-Carlo)
+**Prompt optimisé** : (rôle : équilibrage) Des centaines/milliers de joueurs simulés, très peu coûteux, aux toupies et lanceurs totalement aléatoires (pièces niveau 5), achats aléatoires tant qu'ils peuvent payer (sans relance, priorité, bannissement), parties accélérées en parallèle ; relever pièces, place, durée des duels (objectif 10-15 s) ; nerfer les trop forts, booster les trop faibles.
+**Fait** : tests/monte-carlo.js (vraie physique, sans affichage, 8 joueurs/partie) + tests/monte-carlo-analyse.js ; 1000 parties lancées.

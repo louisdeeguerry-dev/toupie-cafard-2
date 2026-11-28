@@ -1,0 +1,115 @@
+// Simulation MASSIVE (demande de Louis, 28/11) : des centaines de parties à 8 joueurs totalement aléatoires.
+// Chaque joueur : 6 pièces tirées au hasard (toutes au niveau 5), achats au hasard en fin de manche tant qu'il peut payer
+// (jamais de relance, de priorité de terrain ni de bannissement), puis « prêt ». Vraie physique (src/physics.js), vrais cafards,
+// vrais prix (boutique.js), sans affichage. On relève : pièces, achats, place finale, durée des duels.
+// Lancer d'abord : python3 -m http.server 8123   puis : node tests/monte-carlo.js [parties = 100] [pages en parallèle = 4] [sortie.json]
+const { chromium } = require('playwright');
+const fs = require('fs');
+const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORTIE = process.argv[4] || 'monte-carlo.json';
+
+async function jouer(b, n, graine) {
+  const p = await b.newPage({ viewport: { width: 200, height: 150 } });
+  await p.goto('http://localhost:8123/'); await p.waitForTimeout(1500);
+  const res = await p.evaluate(async ({ n, CHOC }) => {
+    __tc2.acceleration = 0;
+    const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
+    const { PIECES, SLOTS } = await import('./src/data/pieces.js'), bt = await import('./src/data/boutique.js');
+    const cfg = await import('./src/config.js'), cd = await import('./src/data/cafards.js');
+    Object.assign(ph.CHOC, CHOC);
+    const { PARTIE, CAFARDS, ECONOMIE, RAIL_XMAX, railZ } = cfg;
+    const hasard = a => a[Math.floor(Math.random() * a.length)];
+    const ACHETABLES = bt.STAT_ACHATS.filter(a => a.id !== 'priorite');
+    const lancersEtape = e => (e >= PARTIE.etapeCourte ? 2 : 3);
+    const dt = 1 / 60, rnd = (a, c) => a + Math.random() * (c - a);
+    function lancer(t, haut = false) {
+      const x = rnd(-0.8, 0.8) * RAIL_XMAX, z = railZ(x, haut) * 0.92, ang = Math.atan2(-z, -x) + rnd(-0.35, 0.35);
+      ph.lancerToupie(t, x, z, Math.cos(ang), Math.sin(ang), rnd(0.75, 1));
+    }
+    // Un lancer contre les cafards : argent gagné (prime × étape × espèce × doré), comme src/match.js (sans le combo)
+    function lancerCafards(j, e, numLancer) {
+      ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(false);
+      const t = ph.creerToupieJeu(j.equipe, j.niveaux, 'joueur', j.nivPieces, { duel: false });
+      const s = t.s, nb = Math.max(4, 10 + (s.nid || 0)), vieBase = CAFARDS.vieCafard(numLancer, e);
+      cd.especesVague(nb, e).forEach(type => bugs.ajouterCafard({ vieBase, type, dore: Math.random() < (s.chanceDore || 0) }));
+      let argent = 0, tues = 0, temps = 0;
+      const cb = { tue: (c) => { tues++; argent += CAFARDS.prime * CAFARDS.primeEtape(e) * (c.t?.prime || 1) * s.prime * (c.dore ? CAFARDS.multDore : 1); } };
+      lancer(t);
+      while (temps < 30 && ph.enJeu(t) && bugs.cafards.some(c => !c.mort)) { ph.majToupies(dt, cb); bugs.majCafards(dt, temps, [t]); temps += dt; }
+      return { argent, tues };
+    }
+    // Un duel : la première toupie arrêtée perd ; à moins de 0,3 s d'écart = égalité ; au chrono, la plus forte rotation relative
+    function duel(A, B) {
+      ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(true);
+      const a = ph.creerToupieJeu(A.equipe, A.niveaux, 'joueur', A.nivPieces, { duel: true });
+      const c = ph.creerToupieJeu(B.equipe, B.niveaux, 'adverse', B.nivPieces, { duel: true });
+      lancer(a, false); lancer(c, true);
+      let temps = 0, chuteA = null, chuteC = null;
+      while (temps < PARTIE.dureeMaxDuel) {
+        ph.majToupies(dt, {}); temps += dt;
+        if (chuteA == null && !ph.enJeu(a)) chuteA = temps;
+        if (chuteC == null && !ph.enJeu(c)) chuteC = temps;
+        if ((chuteA != null || chuteC != null) && temps - Math.min(chuteA ?? 99, chuteC ?? 99) >= PARTIE.fenetreEgalite) break;
+      }
+      let gagneA;
+      if (chuteA != null && chuteC != null && Math.abs(chuteA - chuteC) < PARTIE.fenetreEgalite) gagneA = null;
+      else if (chuteA != null || chuteC != null) gagneA = chuteA == null;
+      else gagneA = a.rotation / a.rotationMax >= c.rotation / c.rotationMax;
+      return { gagneA, duree: Math.min(temps, PARTIE.dureeMaxDuel), chrono: chuteA == null && chuteC == null };
+    }
+    // Fin de manche : revenu + intérêts, puis achats au hasard tant qu'il peut payer (pas de relance)
+    function boutique(j) {
+      const s = st.calculer(st.niveauxToupie(j.equipe, j.niveaux, j.nivPieces));
+      j.argent += ECONOMIE.revenuManche + Math.min(Math.floor(j.argent / ECONOMIE.interetPour), s.interetMax);
+      for (let k = 0; k < 40; k++) {
+        const possibles = ACHETABLES.map(a => ({ a, pq: bt.paquet(bt.AMELIO[a.id], j.achats[a.id] || 0) })).filter(o => o.pq && o.pq.prix <= j.argent && (j.achats[o.a.id] || 0) < o.a.max);
+        if (!possibles.length) break;
+        const o = hasard(possibles);
+        j.argent -= o.pq.prix; j.achats[o.a.id] = (j.achats[o.a.id] || 0) + o.pq.achats; j.niveaux[o.a.id] = (j.niveaux[o.a.id] || 0) + o.pq.niveaux;
+        j.depense[o.a.id] = (j.depense[o.a.id] || 0) + o.pq.prix;
+      }
+    }
+    const parties = [];
+    for (let g = 0; g < n; g++) {
+      const joueurs = Array.from({ length: PARTIE.joueurs }, (_, i) => {
+        const equipe = Object.fromEntries(SLOTS.map(sl => [sl.id, hasard(PIECES.filter(p => p.slot === sl.id)).id]));
+        return { i, equipe, nivPieces: Object.fromEntries(Object.values(equipe).map(id => [id, 5])), niveaux: {}, achats: {}, depense: {},
+          argent: PARTIE.argentSansTerrain, vies: PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
+      });
+      const durees = [];
+      let elimines = 0, numLancer = 0;
+      for (let e = 1; e <= 30 && joueurs.filter(j => !j.place).length > 1; e++) {
+        for (let r = 0; r < lancersEtape(e); r++) {
+          numLancer++;
+          for (const j of joueurs) if (!j.place) { const l = lancerCafards(j, e, numLancer); j.argent += l.argent; j.tues += l.tues; j.lancers++; boutique(j); }
+        }
+        const vivants = joueurs.filter(j => !j.place).sort(() => Math.random() - 0.5);
+        for (let k = 0; k + 1 < vivants.length; k += 2) {
+          const A = vivants[k], B = vivants[k + 1], d = duel(A, B), deg = PARTIE.degatsDuel(e);
+          durees.push(+d.duree.toFixed(2));
+          if (d.gagneA !== false) B.vies -= deg; if (d.gagneA !== true) A.vies -= deg;
+          if (d.gagneA === true) { A.duelsG++; B.duelsP++; } else if (d.gagneA === false) { B.duelsG++; A.duelsP++; } else { A.duelsE++; B.duelsE++; }
+        }
+        // Éliminations (les vies tombent à 0) : place = 8, 7, … ; à égalité de chute, le plus d'argent dépensé passe devant
+        const morts = joueurs.filter(j => !j.place && j.vies <= 0);
+        for (const j of morts) j.place = PARTIE.joueurs - elimines++;
+        for (const j of joueurs) if (!j.place) boutique(j);
+      }
+      const restants = joueurs.filter(j => !j.place).sort((a, b) => b.vies - a.vies);
+      restants.forEach((j, k) => { j.place = k + 1; });
+      parties.push({ durees, joueurs: joueurs.map(j => ({ place: j.place, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
+    }
+    return parties;
+  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}') });
+  await p.close();
+  return res;
+}
+
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+  const parPage = Math.ceil(PARTIES / PAGES), t0 = Date.now();
+  const lots = await Promise.all(Array.from({ length: PAGES }, (_, i) => jouer(b, parPage, i)));
+  await b.close();
+  const parties = lots.flat();
+  fs.writeFileSync(SORTIE, JSON.stringify(parties));
+  console.log(`${parties.length} parties en ${Math.round((Date.now() - t0) / 1000)} s → ${SORTIE} (analyse : node tests/monte-carlo-analyse.js ${SORTIE})`);
+})();
