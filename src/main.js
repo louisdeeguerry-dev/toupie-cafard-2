@@ -62,13 +62,14 @@ const atelier = UI.creerAtelier(save, {
   onChange() { sauver(save); },
   onEquipe(slot) { majVitrine(slot); },
   onSelection(onglet, slot) { selectionAtelier(onglet, slot); },
-  onJouer: demarrer,
+  onJouer: () => demarrer(),
   onBoite: () => boite(),
   onBureau: id => bureauVitrine(id),
 });
 if (save.tutoFait === undefined && save.parties > 0) { save.tutoFait = true; sauver(save); }
 majJouer();
-document.getElementById('refaireTuto')?.addEventListener('click', () => { save.tutoFait = false; sauver(save); majJouer(); allerA('menu'); });
+// Refaire le tutoriel quand on veut (Réglages ou accueil) : il se lance tout de suite, sans rien bloquer ; la récompense n'est donnée qu'une fois
+for (const id of ['refaireTuto', 'refaireTutoMenu']) document.getElementById(id)?.addEventListener('click', () => { if (mode === 'atelier') demarrer({ tuto: true }); });
 majVitrine();
 // Modèles détaillés des pièces (Blender) : dès qu'ils sont chargés, la vitrine de l'atelier est refaite avec eux
 chargerModeles().then(() => { adopterModeleCafard(geometriesModele('cafard')); habiller({ modeleDetaille, modeleBrut }); majVitrine(); });
@@ -229,17 +230,18 @@ function finTutoriel() {
   tutoriel.arreter();
   retourAtelier();
   // Récompense : 3 petits paquets (Louis, 28/11) ; le tutoriel continue dans la boutique pour apprendre à les ouvrir
-  save.boites += 3;
+  const premiere = !save.tutoRecompense; // la récompense n'est valable qu'une seule fois
+  if (premiere) { save.boites += 3; save.tutoRecompense = true; }
   save.tutoFait = true;
   sauver(save); atelier.rendre(); majJouer();
-  UI.finTutoriel(() => { allerA('boutiqueMeta'); tutoriel.commencerBoutique(); });
+  UI.finTutoriel(premiere, () => { allerA('boutiqueMeta'); if (save.boites > 0) tutoriel.commencerBoutique(); });
 }
 // Le bouton JOUER dit clairement que le tutoriel est obligatoire tant qu'il n'est pas fait
 function majJouer() { for (const id of ['jouer', 'navJouer']) { const b = document.getElementById(id); if (b) b.textContent = save.tutoFait ? 'JOUER ▶' : '🎓 TUTORIEL ▶'; } }
 document.getElementById('navJouer')?.addEventListener('click', () => document.getElementById('jouer').click());
-function demarrer() {
+function demarrer(opts = {}) {
   activerAudio();
-  const tuto = !save.tutoFait; // tant que le tutoriel n'est pas fait, « Jouer » lance le tutoriel guidé
+  const tuto = !save.tutoFait || opts.tuto === true; // tant que le tutoriel n'est pas fait, « Jouer » lance le tutoriel guidé ; on peut aussi le refaire
   nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : save.mode, nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto, bureau: save.bureau || 'bois', skins: skinsPortes() });
   modeleLanceur(save.equipe);
   precompiler(save.equipe, save.niveauxPieces);
