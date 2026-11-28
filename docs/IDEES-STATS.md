@@ -8,10 +8,10 @@ sa toupie par segment actif. Style Endurance/contrôle de zone ; faible contre l
 Pièce : couronne « Prisme miroir » (épique) : cône de verre à facettes + miroir qui renvoie le rayon du lanceur au sol.
 
 ## Autres idées
-1. Colle : flaque gluante au sol (cafards ralentis, toupies −20 % de vitesse) — Endurance — malus Glisse.
-2. Riposte : renvoie 15 % des dégâts de choc subis — Défense — plafonnée.
-3. Arcs électriques : arc vers 1-3 cafards à chaque écrasement — Attaque — plafond de sauts (éclairs du jeu 1).
+1. (rejeté par Louis : ralentir les cafards n'est pas intéressant) Colle : flaque gluante au sol (cafards ralentis, toupies −20 % de vitesse) — Endurance — malus Glisse.
+2. (rejeté : sans effet sur les cafards) Riposte : renvoie 15 % des dégâts de choc subis — Défense — plafonnée.
+3. RETENU (28/11) → stat « Arc électrique » + âme « Bobine Tesla » : la toupie se charge en tournant et lance un éclair à distance. Arcs électriques : arc vers 1-3 cafards à chaque écrasement — Attaque — plafond de sauts (éclairs du jeu 1).
 4. Surrégime : 2 s à +40 % de vitesse toutes les 10 s puis 2 s à −30 % — Attaque.
-5. Aimant à pièces : rayon de ramassage +30 % — économie — malus Précision.
-6. Onde sismique : rebond lourd = onde qui étourdit 0,5 s — Puissance — limite par cible.
+5. (rejeté : l'argent est gagné dès qu'on tue) Aimant à pièces : rayon de ramassage +30 % — économie — malus Précision.
+6. (rejeté : étourdir ne sert à rien) Onde sismique : rebond lourd = onde qui étourdit 0,5 s — Puissance — limite par cible.
 Pièces proposées : pointe « Goutte gluante » (Colle), ressort « Contre-rotatif » (Riposte), engrenage « Bobine Tesla » (Arcs).

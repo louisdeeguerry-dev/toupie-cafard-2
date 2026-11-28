@@ -43,7 +43,7 @@ const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', mon
 export const BORDS = { collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.015 };
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1.35, rebondPlafond: 1.9,
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 1.1, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 1, seuilMaxDuel: 0.3, approcheMax: 0.9, frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 0, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.3, percage: 5, renvoi: 0, trainee: 0.05, fougue: 0.4, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0.6, glissantSeuil: 0.5, charge: 0, lourd: 0.2, renvoiDefense: 0.12, usurePoids: 0.4, laserToupie: 0.1, laserCout: 0.0008 };
+  cuvette: 1.1, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 1, seuilMaxDuel: 0.3, approcheMax: 0.9, frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.22, enduranceChoc: 0, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.3, percage: 5, renvoi: 0, trainee: 0.05, fougue: 0.4, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0.6, glissantSeuil: 0.5, charge: 0, lourd: 0.2, renvoiDefense: 0.12, usurePoids: 0.4, laserToupie: 0.035, laserCout: 0, arcToupie: 0.022 };
 const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours) // coupMax / approcheMax / parVitesse : anti one-shot (28/11, cas lames + vitesse + terrain rebondissant) // feuToupie : rotation perdue par seconde dans les flammes adverses, par point de force du feu 
 // Styles de jeu en duel (28/11, 2e version, comme en compétition : docs/DUELS-STYLES.md) : Attaque > Endurance > Défense > Attaque.
 // renvoiDefense : frapper une toupie lourde/stable coûte de la rotation ; usurePoids : une toupie lourde s'use plus ; lourd : coups
@@ -116,6 +116,34 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
 
 export const enJeu = t => t.lancee && !t.tombe;
 
+// ---------------------------------------------------------------- Arc électrique (bobine Tesla)
+// Éclair à distance sur l'ennemi le plus proche : toupie adverse (duel) ou cafard, puis quelques rebonds plafonnés entre cafards
+// voisins (dégâts divisés par deux à chaque rebond). Sans cible à portée, la charge attend (aucun gaspillage, aucun tir dans le vide).
+function tirerArc(t, cb) {
+  const s = t.s, portee = s.arcPortee;
+  let cible = null, bd = portee;
+  for (const o of toupies) if (o.lancee && !o.tombe && o.camp !== t.camp) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
+  if (cible) {
+    dessinerEclair(t, cible);
+    cible.rotation -= cible.rotationMax * CHOC.arcToupie * s.arc; cible.flash = 1;
+    cb.eclair?.(cible); return true;
+  }
+  let c = null; bd = portee;
+  for (const o of cafards) if (!o.mort && o.chute <= 0) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; c = o; } }
+  if (!c) return false;
+  dessinerEclair(t, c);
+  let degats = DEGATS_BASE * s.arc, de = c; const deja = new Set([c]);
+  frapperCafard(t, c, degats, cb, true);
+  for (let i = 0; i < s.arcRebonds; i++) {
+    let best = null, d0 = 0.15;
+    for (const o of cafards) if (!o.mort && o.chute <= 0 && !deja.has(o)) { const d = Math.hypot(o.x - de.x, o.z - de.z); if (d < d0) { d0 = d; best = o; } }
+    if (!best) break;
+    degats *= 0.5; dessinerEclair(de, best); deja.add(best); frapperCafard(t, best, degats, cb, true); de = best;
+  }
+  cb.eclair?.(c);
+  return true;
+}
+
 // ---------------------------------------------------------------- Laser (terrain miné)
 // Garde-fous (sinon il finirait par tuer tous les cafards) : nombre de lignes limité, durée de vie courte, chaque ligne
 // ne touche qu'UNE fois chaque cafard et chaque toupie, et sa toupie paie le laser en rotation.
@@ -143,17 +171,12 @@ function majLaser(dt, cb) {
     const reste = T.s.laserDuree - s.t;
     s.ligne.material.opacity = Math.min(1, reste) * (0.75 + 0.25 * Math.sin(s.t * 30));
     if (reste <= 0) { retirerSegment(s); continue; }
-    if (T.lancee && !T.tombe) T.rotation -= T.rotationMax * CHOC.laserCout * dt; // le laser consomme de la rotation
-    for (const c of cafards) {
-      if (c.mort || c.chute > 0 || s.touches.has(c) || distSeg(c, s.a, s.b) > c.r * 0.6) continue;
-      s.touches.add(c); frapperCafard(T, c, DEGATS_BASE * T.s.lames * T.s.laser, cb, true);
-    }
-    for (const o of toupies) {
-      if (!o.lancee || o.tombe || o.camp === T.camp || s.touches.has(o) || distSeg(o, s.a, s.b) > o.s.rayon * 0.7) continue;
-      if (o.age - (o.dernierLaser ?? -9) < 1) continue; // 1 s entre deux touches sur la même toupie
-      s.touches.add(o); o.dernierLaser = o.age;
-      o.rotation -= o.rotationMax * CHOC.laserToupie * T.s.laser; o.brulure = 0.25;
-    }
+    if (s.t < 0.15) continue; // la ligne s'arme un instant après sa pose (la toupie qui la trace ne la casse pas)
+    // La PREMIÈRE chose qui traverse la ligne la casse et prend les dégâts : un cafard, ou une toupie adverse
+    let victime = cafards.find(c => !c.mort && c.chute <= 0 && distSeg(c, s.a, s.b) < c.r * 0.6);
+    if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * T.s.lames * T.s.laser, cb, true); continue; }
+    victime = toupies.find(o => o.lancee && !o.tombe && o.camp !== T.camp && distSeg(o, s.a, s.b) < o.s.rayon * 0.7);
+    if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * T.s.laser; victime.brulure = 0.3; }
   }
 }
 
@@ -277,6 +300,7 @@ export function majToupies(dt, cb) {
       } else { // bord ordinaire : un rebond élastique (stat Rebond) coûte moins de rotation qu'un choc mou
         t.vx *= s.rebond; t.vz *= s.rebond; t.rotation *= 1 - BORDS.neutreRotation * Math.max(0.1, (1 - s.rebond) / 0.4);
       }
+      if (s.laser) nouveauSegment(t); // laser : une ligne du point précédent (lanceur ou mur) jusqu'à ce mur
       cb.mur?.(t);
     };
     // Terrain rebondissant : plateau CARRÉ (côtés plats face aux lanceurs, même distance au rail que le rond).
@@ -302,11 +326,13 @@ export function majToupies(dt, cb) {
       if (vn > 0) { t.vx -= 2 * vn * nx; t.vz -= 2 * vn * nz; mur(); }
     }
 
-    // Laser : un segment depuis le dernier point (au départ : le lanceur) tous les ~9 cm parcourus
-    if (s.laser) {
-      t.laserD += Math.hypot(t.vx, t.vz) * dt;
-      if (t.laserD > 0.09) { t.laserD = 0; nouveauSegment(t); }
+    // Arc électrique : la bobine se charge plus vite quand la toupie tourne vite ; chargée, elle frappe l'ennemi le plus proche à portée
+    if (s.arc) {
+      t.arcCharge = (t.arcCharge || 0) + (dt / s.arcRecharge) * Math.max(0.2, t.rotation / t.rotationMax);
+      if (t.arcCharge >= 1 && tirerArc(t, cb)) t.arcCharge = 0;
     }
+    // Laser : un segment depuis le dernier point (au départ : le lanceur) tous les ~9 cm parcourus
+    // (Laser : les lignes sont posées à chaque rebond sur un mur, voir mur())
     // Traînée de feu : une flamme tous les 3 cm parcourus
     if (s.feu) {
       t.flammeT += Math.hypot(t.vx, t.vz) * dt;

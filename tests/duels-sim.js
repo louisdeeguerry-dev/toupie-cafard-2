@@ -21,7 +21,8 @@ const BUILDS = {
   attaque: ['lames', 'elan', 'agressivite', 'critique'],
   defense: ['poids', 'inertie', 'equilibre', 'diametre'],
   stamina: ['endurance', 'glisse', 'souffle', 'equilibre'],
-  laser: ['laser', 'endurance', 'glisse', 'elan'], // le cas de Louis (28/11) : lames + très grosse vitesse, terrain rebondissant
+  laser: ['laser', 'endurance', 'glisse', 'elan'],
+  arc: ['arc', 'endurance', 'lames', 'puissance'], // le cas de Louis (28/11) : lames + très grosse vitesse, terrain rebondissant
 };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });

@@ -1250,3 +1250,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Équilibrage des styles et Laser
 **Prompt optimisé** : (rôle : game designer + agent d'idées) Équilibrer toutes les toupies (chaque plan de jeu peut gagner) ; agent pour imaginer de nouvelles stats, dont le laser de Louis (rayon depuis le lanceur qui suit la toupie, terrain miné) sans qu'il tue tous les cafards ; nouvelles pièces liées.
 **Fait** : contres adoucis (renvoiDefense 0,12, usurePoids 0,4, lourd 0,2) ; agent → docs/IDEES-STATS.md (laser + 6 idées + 4 pièces) ; stat Laser (lignes éphémères, une touche par cible et par ligne, consomme de la rotation) + couronne épique « Prisme miroir » + skin ; build laser 63 % en duel ; série robots lancée.
+
+## 2026-11-28 — Arc électrique (bobine Tesla) et laser aux rebonds
+**Prompt optimisé** : (rôle : game designer / dev gameplay) Retirer Aimant à pièces, Onde sismique, Riposte, Colle ; garder l'Arc électrique façon bobine Tesla (la rotation charge, éclair à distance sur l'ennemi) ; refaire le laser : une ligne par rebond sur un mur, cassée par la première chose qui la traverse (qui prend les dégâts).
+**Fait** : stat Arc électrique + âme épique Bobine Tesla (skin Tempête Néon) ; laser posé aux murs, une victime par ligne ; duel : laser 66 %, arc ~68 % ; vérifié en entraînement (ligne départ → mur).

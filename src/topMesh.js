@@ -435,6 +435,15 @@ function ame(p, y, k = 1) {
   let sym;
   switch (p.forme) {
     case 'flamme': sym = new THREE.Mesh(new THREE.ConeGeometry(0.005, 0.012, 10), mat(p.couleur, lum)); sym.position.y = s + 0.004; break;
+    case 'tesla': { // Bobine Tesla : bobinage de cuivre (spires) sur un noyau, sphère de décharge lumineuse au sommet
+      sym = new THREE.Group();
+      const cuivre = mat(0xc8742a, { metalness: 0.9, roughness: 0.3 });
+      for (let i = 0; i < 6; i++) { const sp = new THREE.Mesh(new THREE.TorusGeometry(0.0042, 0.0009, 6, 18), cuivre); sp.rotation.x = Math.PI / 2; sp.position.y = s + 0.001 + i * 0.0018; sym.add(sp); }
+      const noyau = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.012, 10), mat(0x9aa3ad, { metalness: 0.9, roughness: 0.25 })); noyau.position.y = s + 0.005; sym.add(noyau);
+      const tore = new THREE.Mesh(new THREE.TorusGeometry(0.0045, 0.0016, 8, 20), mat(0xd9e2ec, { metalness: 1, roughness: 0.2 })); tore.rotation.x = Math.PI / 2; tore.position.y = s + 0.0125; sym.add(tore);
+      const boule = new THREE.Mesh(new THREE.SphereGeometry(0.0025, 12, 8), mat(p.couleur, { emissive: p.couleur, emissiveIntensity: 1.2 + 0.3 * k })); boule.position.y = s + 0.0135; sym.add(boule);
+      break;
+    }
     case 'fer': sym = new THREE.Mesh(new THREE.TorusGeometry(0.0055, 0.0016, 8, 20, Math.PI * 1.4), mat(p.couleur, lum)); sym.rotation.z = -Math.PI * 0.2; sym.position.y = s + 0.006; break;
     case 'aimant': sym = new THREE.Mesh(new THREE.TorusGeometry(0.005, 0.0018, 8, 16, Math.PI), mat(p.couleur, lum)); sym.position.y = s + 0.002; break;
     case 'ressort': {

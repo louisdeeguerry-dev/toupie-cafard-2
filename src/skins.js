@@ -15,7 +15,7 @@ const T = {
   'base-ressorts': ['Matelas Quantique', 'X'], 'base-tresor': ['Coffre du Dragon', 'O'],
   'couronne-standard': ['Couronne Saturne', 'G'], 'couronne-large': ['Large d\'Andromède', 'G'], 'couronne-dents': ['Dents de Volcan', 'L'], 'couronne-bouclier': ['Aegis Prismatique', 'H'],
   'couronne-lames': ['Lames de Rasoir Néon', 'N'], 'couronne-inertie': ['Anneau Trou Noir', 'G'], 'couronne-epines': ['Ronces Sylvestres', 'B'], 'couronne-crocs': ['Crocs de Givre', 'C'],
-  'couronne-chaine': ['Chaîne Cyber', 'N'], 'couronne-prisme': ['Prisme Quantique', 'H'], 'couronne-or': ['Couronne du Roi Radin', 'O'],
+  'couronne-chaine': ['Chaîne Cyber', 'N'], 'couronne-prisme': ['Prisme Quantique', 'H'], 'ame-tesla': ['Tempête Néon', 'N'], 'couronne-or': ['Couronne du Roi Radin', 'O'],
   'pointe-standard': ['Épine Stellaire', 'G'], 'pointe-ventouse': ['Ventouse Slime', 'N'], 'pointe-clou': ['Clou de Cercueil', 'X'], 'pointe-foreuse': ['Foreuse Magma', 'L'],
   'pointe-diamant': ['Diamant Éternel', 'C'], 'pointe-bille': ['Bille Planète', 'G'], 'pointe-patin': ['Patin Banquise', 'C'], 'pointe-caoutchouc': ['Gomme Arc-en-ciel', 'H'], 'pointe-crayon': ['Crayon Sculpté', 'B'],
   'ame-vide': ['Vide Intersidéral', 'G'], 'ame-oeil': ['Œil du Cyclope', 'N'], 'ame-aimant': ['Aimant Galactik', 'H'], 'ame-ressort': ['Ressort Hologramme', 'H'],
