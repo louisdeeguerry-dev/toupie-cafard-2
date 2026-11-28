@@ -128,7 +128,7 @@ document.getElementById('creerBuild').addEventListener('click', () => {
   majVitrine(); atelier.rendre(); pageBuilds(true);
 });
 // Édition : les stats passent sous la colonne des emplacements (la toupie occupe la gauche de l'écran)
-document.querySelector('#atelier .cote').appendChild(document.querySelector('#atelier .gauche'));
+document.getElementById('setSkin').after(document.querySelector('#atelier .gauche')); // en haut de la colonne, toujours visibles (fixes au défilement)
 const grille = document.getElementById('buildsGrille');
 grille.addEventListener('keydown', e => { if (e.target.dataset?.renommer !== undefined) { if (e.key === 'Enter') finirRenommage(e.target); if (e.key === 'Escape') { renomme = -1; pageBuilds(true); } } });
 grille.addEventListener('focusout', e => { if (e.target.dataset?.renommer !== undefined) finirRenommage(e.target); });

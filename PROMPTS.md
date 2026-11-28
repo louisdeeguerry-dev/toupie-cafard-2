@@ -1218,3 +1218,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Sons des skins et set dans l'atelier
 **Prompt optimisé** : (rôle : dev audio/UI) Son d'impact propre à chaque famille de skin, discret ; repère du set (progression /4, complet) dans l'atelier.
 **Fait** : 8 sons WebAudio (étoiles, grésillement, bzzip, cristal, glissando, tintement, toc, bips) sur cafards écrasés et chocs ; repère « ✨ Set X n/4 » ou « complet ». Testé PC + Pixel 7.
+
+## 2026-11-28 — Atelier : stats visibles sur PC, liste cliquable sur téléphone
+**Prompt optimisé** : (rôle : dev UI, règle 6) Sur PC, garder les barres de stats visibles en permanence dans l'atelier ; sur téléphone, la fin de la liste des pièces ne doit plus passer sous la barre d'onglets.
+**Fait** : stats compactes (2 colonnes) fixées en haut de la colonne de droite ; marge basse rétablie sur téléphone (une règle CSS l'écrasait). Vérifié PC + Pixel 7.
