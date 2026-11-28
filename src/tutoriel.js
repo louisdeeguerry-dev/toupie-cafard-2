@@ -13,7 +13,7 @@ const PARTIE_TUTO = [
   { attend: 'bannir', passer: true, cible: '[data-bannir]', texte: '🚫 Clique <b>2 fois</b> sur 🚫 pour bannir une offre (1 seule fois par partie).' },
   { attend: 'pret', cible: '#pret', texte: 'Clique <b>« Prêt ▶ »</b> pour continuer.' },
   { attend: 'duel', texte: 'Encore 2 lancers. Vise les <b>groupes</b> de cafards !' },
-  { attend: 'bilanDuel', cible: 'plateau', texte: '⚔️ <b>DUEL !</b> Lance ta toupie : la première qui s\'arrête perd une ❤️.' },
+  { attend: 'bilanDuel', texte: '⚔️ <b>DUEL !</b> Lance ta toupie, puis regarde : la première qui s\'arrête perd une ❤️.' }, // pas de doigt : une fois lancée, cliquer ne sert à rien
   { attend: 'pret', cible: '#pret', texte: 'Les cafards deviennent plus forts : achète, puis <b>« Prêt ▶ »</b>.' },
   { attend: 'bilanDuel', texte: null }, // dernier duel : la récompense s'affiche ensuite
 ];

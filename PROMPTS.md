@@ -1276,3 +1276,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Remise à zéro, tutoriel rejouable, niveaux grisés
 **Prompt optimisé** : (rôle : dev) Remettre le jeu à zéro pour tester le tutoriel ; pouvoir relancer le tutoriel quand on veut, récompense une seule fois ; afficher les niveaux 1 à 5 sur chaque pièce, grisés tant qu'ils ne sont pas débloqués.
 **Fait** : EPOQUE 2026-11-28b ; bouton 🎓 Tutoriel (accueil + Réglages) ; save.tutoRecompense ; cases de niveau 🔒. Testés (tutoriel 1re fois : 3 paquets ; rejoué : 0).
+
+## 2026-11-28 — Duel sans attraction, bulle du tutoriel, aide des stats
+**Prompt optimisé** : (rôle : dev gameplay/UX) Retirer le doigt du tutoriel pendant le duel ; aucune attraction entre toupies sauf Tourbillon/Agressivité ; la bulle du tutoriel ne doit plus bloquer l'Atelier ; un onglet des Réglages qui explique chaque stat sans ambiguïté.
+**Fait** : pente du duel supprimée (attraction ressentie) + usure en duel relevée pour garder 10-15 s ; bulle sous le bandeau et traversable ; section d'aide des 25 stats. Vérifié PC + Pixel 7.

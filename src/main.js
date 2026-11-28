@@ -24,6 +24,8 @@ import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './mat
 import { recompenser } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
 import { BUREAU } from './data/bureaux.js';
+import { AIDE_STATS } from './data/aide-stats.js';
+import { STATS, GROUPES } from './stats.js';
 import { TYPES } from './data/cafards.js';
 
 let save = charger();
@@ -91,6 +93,10 @@ function allerA(ecran) {
   if (ecran === 'atelier') window.__tuto?.('atelier');
   atelier.rendre();
 }
+
+// Réglages : explication détaillée de chaque stat, par famille (couleurs de l'atelier)
+document.getElementById('aideStats').innerHTML = GROUPES.map(g => `<div class="g-${g.id}"><h4>${g.icone} ${g.nom}</h4>` + STATS.filter(s => s.groupe === g.id)
+  .map(s => `<div class="aide"><b>${s.icone} ${s.nom}</b><br>${AIDE_STATS[s.id] || s.desc}</div>`).join('') + '</div>').join('');
 
 // ---------------------------------------------------------------- Builds : colonne de gauche (noms), aperçu 3D à droite
 // Un clic sur une ligne équipe ce build (la toupie et le lanceur changent à droite) ; « Ouvrir » (ou double-clic) passe
