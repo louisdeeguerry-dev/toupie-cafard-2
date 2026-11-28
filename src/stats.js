@@ -92,7 +92,7 @@ export function calculer(niv) {
     feu: P('feu') ? 0.38 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)
     feuDuree: 1 + 0.08 * P('feu'),
     // Laser : dégâts d'une ligne (part d'un coup normal), nombre de lignes actives et durée de vie (idée de Louis, docs/IDEES-STATS.md)
-    laser: P('laser') ? 0.3 + 0.06 * P('laser') : 0,
+    laser: P('laser') ? 0.45 + 0.08 * P('laser') : 0, // série robots 28/11 : trop faible (place 7, 2 cafards/lancer) → relevé
     laserSegments: P('laser') ? Math.min(14, 5 + Math.round(P('laser'))) : 0,
     laserDuree: 3 + 0.2 * P('laser'),
     souffle: P('souffle') ? 0.03 + 0.012 * P('souffle') : 0,
