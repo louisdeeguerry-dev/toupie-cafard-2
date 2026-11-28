@@ -1254,3 +1254,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Arc électrique (bobine Tesla) et laser aux rebonds
 **Prompt optimisé** : (rôle : game designer / dev gameplay) Retirer Aimant à pièces, Onde sismique, Riposte, Colle ; garder l'Arc électrique façon bobine Tesla (la rotation charge, éclair à distance sur l'ennemi) ; refaire le laser : une ligne par rebond sur un mur, cassée par la première chose qui la traverse (qui prend les dégâts).
 **Fait** : stat Arc électrique + âme épique Bobine Tesla (skin Tempête Néon) ; laser posé aux murs, une victime par ligne ; duel : laser 66 %, arc ~68 % ; vérifié en entraînement (ligne départ → mur).
+
+## 2026-11-28 — Laser sans limite de lignes
+**Prompt optimisé** : (rôle : équilibrage) Supprimer la limite du nombre de lignes de laser ; petits dégâts par ligne, car une toupie élan + terrain rebondissant en pose énormément.
+**Fait** : limite retirée, dégâts par ligne 0,35 + 0,05/niv, duel 0,02 ; laser 50 % (neutre 21 %, rebond 79 %), laser+élan+rebond 58 % (rebond 84 %).

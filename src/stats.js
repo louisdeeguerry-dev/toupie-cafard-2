@@ -37,7 +37,7 @@ export const STATS = [
   { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: 'Bobine Tesla : en tournant, la toupie se charge ; une fois chargée, elle lance un éclair à distance sur l\'ennemi le plus proche (cafard ou toupie), qui rebondit sur quelques cafards voisins.',
     fmt: s => s.arc ? `un éclair toutes les ${s.arcRecharge.toFixed(1)} s à pleine rotation, portée ${Math.round(s.arcPortee * 100)} cm, ${s.arcRebonds} rebond${s.arcRebonds > 1 ? 's' : ''}` : '—' },
   { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie : à chaque rebond sur un mur, une ligne de laser se tend (départ → mur, mur → mur). Le premier cafard ou la première toupie adverse qui la traverse la casse et prend de gros dégâts.',
-    fmt: s => s.laser ? `${s.laserSegments} lignes armées, ${Math.round(s.laser * 100)} % d'un coup chacune` : '—' },
+    fmt: s => s.laser ? `${Math.round(s.laser * 100)} % d'un coup par ligne traversée, lignes de ${Math.round(s.laserDuree)} s` : '—' },
   { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne un peu de rotation (plafonné à chaque lancer). En duel : chaque coup porté à la toupie adverse.',
     fmt: s => s.souffle ? `+${Math.round(s.souffle * 100)} % par cafard, ${Math.round(s.souffleMax * 100)} % max` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les cafards proches vers elle.',
@@ -99,8 +99,7 @@ export function calculer(niv) {
     arcPortee: 0.22 + 0.015 * P('arc'),
     arcRebonds: P('arc') ? Math.min(3, 1 + Math.floor(P('arc') / 4)) : 0,
     // Laser : dégâts d'une ligne (part d'un coup normal), nombre de lignes actives et durée de vie (idée de Louis, docs/IDEES-STATS.md)
-    laser: P('laser') ? 0.8 + 0.12 * P('laser') : 0, // une ligne = une seule victime (elle casse) : dégâts d'un gros coup
-    laserSegments: P('laser') ? Math.min(8, 2 + Math.round(P('laser') / 2)) : 0, // lignes armées en même temps
+    laser: P('laser') ? 0.35 + 0.05 * P('laser') : 0, // pas de limite de lignes (Louis) : beaucoup de rebonds = beaucoup de lignes, donc petits dégâts par ligne
     laserDuree: 12 + P('laser'), // une ligne reste armée jusqu'à ce qu'on la traverse (ou ce délai)
     souffle: P('souffle') ? 0.03 + 0.012 * P('souffle') : 0,
     souffleMax: 0.25 + 0.03 * P('souffle'),
