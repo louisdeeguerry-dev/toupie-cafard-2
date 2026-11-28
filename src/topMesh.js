@@ -3,6 +3,10 @@ import * as THREE from 'three';
 import { PIECE } from './data/pieces.js';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from '../vendor/jsm/loaders/BufferGeometryUtils.js';
+import { habillerSkin } from './skins.js';
+// Skins mythiques portés par le joueur (ids de pièces) : défaut des toupies créées sans liste explicite
+export const mesSkins = new Set();
+export function definirMesSkins(ids) { mesSkins.clear(); for (const id of ids) mesSkins.add(id); }
 
 // ---------------------------------------------------------------- Modèles détaillés (Blender : outils/blender/toupies.py)
 // Chargés au démarrage ; tant qu'ils ne sont pas là (ou s'ils manquent), le jeu garde les formes simples.
@@ -462,7 +466,7 @@ function ame(p, y, k = 1) {
 
 // Renvoie { racine, inclinaison, rotor } : racine = position sur le bureau, inclinaison = penche quand la toupie faiblit,
 // rotor = ce qui tourne.
-export function creerToupie(equipe, nivPieces = {}) {
+export function creerToupie(equipe, nivPieces = {}, skins = mesSkins) {
   const racine = new THREE.Group(), inclinaison = new THREE.Group(), rotor = new THREE.Group();
   racine.add(inclinaison); inclinaison.add(rotor);
   const P = id => PIECE[id];
@@ -472,6 +476,7 @@ export function creerToupie(equipe, nivPieces = {}) {
   const cr = couronne(P(equipe.couronne), pt.h + (bs.top - pt.h) * 0.45, N(equipe.couronne));
   const am = ame(P(equipe.ame), bs.top, N(equipe.ame));
   rotor.add(pt.g, bs.g, cr.g, am.g);
+  for (const [slot, g] of [['pointe', pt.g], ['base', bs.g], ['couronne', cr.g], ['ame', am.g]]) if (skins?.has?.(equipe[slot]) || skins?.includes?.(equipe[slot])) habillerSkin(g, equipe[slot], P(equipe[slot])?.couleur);
   racine.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   // parts : chaque pièce est un groupe à part (vue éclatée de l'atelier)
   return { racine, inclinaison, rotor, parts: { pointe: pt.g, base: bs.g, couronne: cr.g, ame: am.g } };
@@ -483,9 +488,10 @@ export function libererToupie(t) {
 }
 
 // Une seule pièce de toupie, centrée (écran d'inspection de la collection / de l'atelier)
-export function creerPieceToupie(id, k = 1) {
+export function creerPieceToupie(id, k = 1, skin = mesSkins.has(id)) {
   const p = PIECE[id], g = new THREE.Group();
   const part = p.slot === 'pointe' ? pointe(p, k).g : p.slot === 'base' ? base(p, 0, k).g : p.slot === 'couronne' ? couronne(p, 0, k).g : ame(p, 0, k).g;
+  if (skin) habillerSkin(part, id, p.couleur);
   g.add(part);
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;

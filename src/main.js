@@ -9,7 +9,8 @@ import { majFx, majBarres, majEtincelles, facteurTemps } from './fx.js';
 import { majCamera, rendre } from './scene.js';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID } from './data/pieces.js';
-import { creerToupie, libererToupie, chargerModeles, geometriesModele, modeleDetaille, modeleBrut } from './topMesh.js';
+import { creerToupie, libererToupie, chargerModeles, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
+import { majSkins, SKINS, NB_SKINS, FAMILLES } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau } from './scene.js';
 import { adopterModeleCafard } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique } from './audio.js';
@@ -30,10 +31,16 @@ const AIDE = window.matchMedia?.('(pointer: coarse)').matches
   ? 'Glisse le doigt en bas pour placer le lanceur, puis touche le plateau pour viser et lève le doigt pour lancer'
   : 'Déplace le lanceur, clique et garde appuyé pour viser, relâche pour lancer';
 let mode = 'atelier';
+// Skins mythiques : save.skins = skins obtenus (id de pièce → true) ; save.skinsOff = ceux qu'on a choisi de ne pas porter
+save.skins ||= {}; save.skinsOff ||= {};
+const skinsPortes = () => Object.keys(save.skins || {}).filter(id => !save.skinsOff?.[id]);
+addEventListener('tc2-skins', () => { sauver(save); majVitrine(); }); // porter / retirer un skin (collection)
+definirMesSkins(skinsPortes());
 function majVitrine(slotChange = null) {
+  definirMesSkins(skinsPortes());
   majModeles(save.equipe, slotChange, save.niveauxPieces);
   terrainVitrine(save.terrain);
-  bureauVitrine(save.bureau || 'bois');
+  bureauVitrine(save.bureau || 'bois', skinsPortes());
 }
 
 const atelier = UI.creerAtelier(save, {
@@ -168,6 +175,9 @@ function recapLots() {
         <div class="petit">${lot.neuve ? 'NOUVELLE !' : `doublon : niveau ${Math.min(5, lot.exemplaires)} débloqué`}</div>
         <button class="btn second" data-equiper="${i}">Équiper</button></div>`;
     }
+    if (lot.type === 'skin') { const sk = SKINS[lot.piece.id], f = FAMILLES[sk.famille];
+      return `<div class="lot lot-skin" style="--rar:${r.couleur}"><div class="rar">✨ Skin mythique</div><b>${f.icone} ${sk.nom}</b>
+        <div class="petit">pour ${lot.piece.nom} · ${f.nom} · purement visuel</div></div>`; }
     if (lot.type === 'terrain') return `<div class="lot" style="--rar:${r.couleur}"><div class="rar">${r.nom}</div><b>${lot.terrain.icone} ${lot.terrain.nom}</b>
       <div class="petit">Terrain de duel · NOUVEAU !</div><button class="btn second" data-equiper="${i}">Choisir</button></div>`;
     return `<div class="lot" style="--rar:${r.couleur}"><div class="rar">${r.nom}</div><b>${lot.coffre.icone} ${lot.coffre.nom}</b><div class="petit">+${lot.coffre.ecrous} 🔩</div></div>`;
@@ -214,7 +224,7 @@ document.getElementById('navJouer')?.addEventListener('click', () => document.ge
 function demarrer() {
   activerAudio();
   const tuto = !save.tutoFait; // tant que le tutoriel n'est pas fait, « Jouer » lance le tutoriel guidé
-  nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : save.mode, nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto, bureau: save.bureau || 'bois' });
+  nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : save.mode, nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto, bureau: save.bureau || 'bois', skins: skinsPortes() });
   modeleLanceur(save.equipe);
   precompiler(save.equipe, save.niveauxPieces);
   for (const e of ECRANS) UI.montrer(e, false);
@@ -366,6 +376,7 @@ btnTest.addEventListener('click', async e => {
       localStorage.setItem(CLE_AVANT_TEST, JSON.stringify(save));
       const { PIECES } = await import('./data/pieces.js');
       for (const p of PIECES) { save.collection[p.id] = 5; save.niveauxPieces[p.id] = 5; }
+      save.skins = Object.fromEntries(Object.keys(SKINS).map(id => [id, true])); save.skinsOff = {};
       save.terrains = Object.keys(TERRAIN).filter(t => t !== 'aucun');
       save.ecrous = 100000; // de quoi acheter des boîtes à volonté
     }
@@ -386,7 +397,7 @@ function boucle(maintenant) {
   const dt = dtReel * (window.__tc2?.acceleration ?? 1) * facteurTemps(dtReel) * (mode === 'partie' && partie.phase === 'jeu' ? partie.acceleration || 1 : 1);
   avant = maintenant;
   t += dt;
-  animerBureau(t);
+  animerBureau(t); majSkins(t);
   if (mode === 'atelier') {
     majAtelier(dt, t);
     rendre(vitrine, vitrineCam);
@@ -422,7 +433,7 @@ requestAnimationFrame(boucle);
 window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, acheter, interne: _interne,
   // Démarre directement une manche donnée (ex. 3 = premier duel) sans passer par l'atelier
   demarrerTest(manche = 3) {
-    nouvellePartie({ ...save.equipe }, { mode: 'normale', nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois' });
+    nouvellePartie({ ...save.equipe }, { mode: 'normale', nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() });
     modeleLanceur(save.equipe);
     partie.manche = manche;
     for (const e of ECRANS) UI.montrer(e, false);
@@ -442,7 +453,7 @@ const statut = t => { $('statutDefi').textContent = t; };
 function brancher(c, hote) {
   conn = c;
   statut(hote ? 'En attente de ton ami…' : 'Connexion à ton ami…');
-  const moi = { pseudo: save.pseudo || 'Joueur', equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois' };
+  const moi = { pseudo: save.pseudo || 'Joueur', equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() };
   let lance = false;
   // On écoute AVANT l'ouverture (sinon le « bonjour » de l'ami peut arriver avant qu'on écoute, et se perdre)
   c.on('data', m => {

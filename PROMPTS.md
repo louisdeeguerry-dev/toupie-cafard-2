@@ -1206,3 +1206,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Builds : visuel simplifié
 **Prompt optimisé** : (rôle : dev UI) Atelier en 2 temps : colonne de gauche avec seulement les noms des builds (créer, supprimer, renommer), aperçu 3D (toupie, lanceur, bureau) à droite ; à l'ouverture, toupie à gauche et colonne à droite avec une ligne par emplacement (toupie, puis lanceur, puis terrain).
 **Fait** : colonne des builds, vue « ensemble », création/suppression (1 à 12), renommage, ouverture par bouton ou double clic ; emplacements en lignes, stats sous la colonne. Testé PC + Pixel 7.
+
+## 2026-11-28 — Skins mythiques, bureaux, duels chez l'hôte
+**Prompt optimisé** : (rôle : game designer + artiste 3D + dev Three.js) Un skin mythique purement visuel pour chaque pièce ; bureau personnalisable (fond, table, décors délirants comme l'espace) ; en duel, au hasard chez soi ou chez l'adversaire comme dans TFT (on voit le bureau de l'hôte, l'arène reste celle de la priorité de terrain) ; agents critiques et créatifs.
+**Fait** : 2 agents (rapports dans docs/IDEES-SKINS-BUREAUX.md) ; 56 skins en 8 familles (boîtes 4 %, collection porter/retirer, visibles par l'adversaire) ; 7 bureaux ; duels domicile/extérieur.

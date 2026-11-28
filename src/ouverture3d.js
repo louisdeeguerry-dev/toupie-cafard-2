@@ -2,12 +2,13 @@
 // Chaque clic ouvre un peu plus : 1 le scellé saute, 2 le couvercle s'entrouvre, 3 il s'ouvre et la lumière (couleur de la
 // rareté) s'échappe, 4 la VRAIE pièce 3D sort de sa boîte en tournant et brille. Ensuite, le récapitulatif des lots.
 import * as THREE from 'three';
+import { SKINS, habillerSkin } from './skins.js';
 import { modeleDetaille } from './topMesh.js';
 import { vitrine } from './scene.js';
 import { texture } from './magasin3d.js';
 import { creerPieceToupie } from './topMesh.js';
 import { creerPieceLanceur } from './lanceurMesh.js';
-import { RARETES, tirerBoite, GARANTIE_LEGENDAIRE } from './data/pieces.js';
+import { RARETES, tirerBoite, GARANTIE_LEGENDAIRE, PIECE, CHANCE_SKIN } from './data/pieces.js';
 
 export const POSITION_OUVERTURE = new THREE.Vector3(-1.6, 0, 0.2);
 const scene = new THREE.Group();
@@ -69,7 +70,8 @@ function textureHalo() {
 // Le vrai modèle 3D du lot (pièce de toupie ou de lanceur) ; terrain et coffre : un objet simple qui les évoque
 function modeleLot(lot, coul) {
   let m;
-  if (lot.type === 'piece') m = lot.piece.slot === 'engrenage' || lot.piece.slot === 'ressort' ? creerPieceLanceur(lot.piece.id) : creerPieceToupie(lot.piece.id);
+  if (lot.type === 'skin') { const p = lot.piece; m = p.slot === 'engrenage' || p.slot === 'ressort' ? creerPieceLanceur(p.id) : creerPieceToupie(p.id, 1, true); if (p.slot === 'engrenage' || p.slot === 'ressort') habillerSkin(m, p.id, p.couleur); }
+  else if (lot.type === 'piece') m = lot.piece.slot === 'engrenage' || lot.piece.slot === 'ressort' ? creerPieceLanceur(lot.piece.id) : creerPieceToupie(lot.piece.id);
   else if (lot.type === 'terrain') { m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.008, 40), new THREE.MeshStandardMaterial({ color: 0xd9a35b, roughness: 0.5 })); const bord = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.005, 8, 40), new THREE.MeshStandardMaterial({ color: coul, emissive: coul, emissiveIntensity: 0.6 })); bord.rotation.x = Math.PI / 2; m.add(bord); }
   else { m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.04), new THREE.MeshStandardMaterial({ color: 0xffc531, metalness: 0.9, roughness: 0.25, emissive: 0x6b4a00, emissiveIntensity: 0.4 })); }
   // Mise à l'échelle : la pièce tient dans ~6 cm
@@ -87,7 +89,11 @@ export function demarrerOuverture(save, n) {
   const lots = [];
   for (let i = 0; i < n && save.boites > 0; i++) {
     save.boites--;
-    const lot = tirerBoite(save.terrains, { garantie: save.boitesSansLegendaire >= GARANTIE_LEGENDAIRE - 1 });
+    const sansSkin = Object.keys(save.collection).filter(id => SKINS[id] && !save.skins?.[id]);
+    const lot = sansSkin.length && Math.random() < CHANCE_SKIN
+      ? { type: 'skin', piece: PIECE[sansSkin[Math.floor(Math.random() * sansSkin.length)]], rarete: 'mythique' }
+      : tirerBoite(save.terrains, { garantie: save.boitesSansLegendaire >= GARANTIE_LEGENDAIRE - 1 });
+    if (lot.type === 'skin') { (save.skins ||= {})[lot.piece.id] = true; lots.push(lot); continue; }
     save.boitesSansLegendaire = lot.rarete === 'legendaire' ? 0 : save.boitesSansLegendaire + 1;
     if (lot.type === 'piece') { lot.neuve = !save.collection[lot.piece.id]; save.collection[lot.piece.id] = (save.collection[lot.piece.id] || 0) + 1; lot.exemplaires = save.collection[lot.piece.id]; }
     if (lot.type === 'terrain') save.terrains.push(lot.terrain.id);

@@ -46,9 +46,9 @@ export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.16, 
 
 // Les toupies sont un peu étirées en hauteur pour être lisibles vues de haut (la hauteur ne compte pas dans la physique)
 const HAUTEUR_VUE = 1.35;
-export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = false } = {}) {
+export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = false, skins = [] } = {}) {
   const s = statsToupie(equipe, achats, nivPieces);
-  const mesh = creerToupie(equipe, nivPieces);
+  const mesh = creerToupie(equipe, nivPieces, skins); // chaque joueur montre SES skins
   const k = s.rayon / 0.042; // le diamètre se voit
   mesh.racine.scale.set(k, HAUTEUR_VUE, k);
   // Halo au sol de la couleur du camp (vert = toi, rouge = adversaire) : on repère sa toupie d'un coup d'œil.

@@ -2,6 +2,7 @@
 import { SLOTS, PIECES, PIECE, RARETES, estDepart, tirerBoite, niveauxPiece, multiplicateurNiveau, NIVEAU_PIECE_MAX, GARANTIE_LEGENDAIRE } from './data/pieces.js';
 import { TERRAINS, TERRAIN } from './data/terrains.js';
 import { BUREAUX } from './data/bureaux.js';
+import { SKINS, FAMILLES, NB_SKINS } from './skins.js';
 import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES } from './stats.js';
@@ -214,11 +215,22 @@ const ORDRE_RARETE = Object.keys(RARETES);
 const pastilles = p => Object.entries(niveauxPiece(p, 1)).filter(([, v]) => v).sort((a, b) => b[1] - a[1])
   .map(([s, v]) => `<span class="pastille ${v > 0 ? 'plus' : 'moins'}" title="${esc(STAT[s]?.nom || s)}">${STAT[s]?.icone || ''}${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}</span>`).join('');
 const barre = (n, t) => `<span class="col-barre"><i style="width:${t ? Math.round(100 * n / t) : 0}%"></i></span><span class="col-compte">${n}/${t}</span>`;
+// Skin mythique d'une pièce : nom, famille, et bouton pour le porter ou non (purement visuel)
+function skinCarte(p) {
+  const sk = SKINS[p.id];
+  if (!sk) return '';
+  if (!colSave.skins?.[p.id]) return `<span class="skin-manque" title="Skin mythique, dans les boîtes mystère">✨ ${FAMILLES[sk.famille].icone} skin à trouver</span>`;
+  const porte = !colSave.skinsOff?.[p.id];
+  return `<span class="skin-ok">✨ ${FAMILLES[sk.famille].icone} <b>${esc(sk.nom)}</b></span>
+    <button class="btn discret skin-bouton" data-skin="${p.id}">${porte ? '✔ Porté · retirer' : 'Porter le skin'}</button>`;
+}
 export function rendreCollection(save) {
   colSave = save;
   if (!collectionBranchee) {
     collectionBranchee = true;
     $('collectionContenu').addEventListener('click', e => {
+      const sk = e.target.closest('[data-skin]');
+      if (sk) { e.stopPropagation(); const id = sk.dataset.skin; colSave.skinsOff ||= {}; colSave.skinsOff[id] = !colSave.skinsOff[id]; son('choix', { volume: 0.5 }); dispatchEvent(new Event('tc2-skins')); rendreCollection(colSave); return; }
       const c = e.target.closest('[data-inspecter]');
       if (c) inspecter(c.dataset.inspecter, { save: colSave });
     });
@@ -231,7 +243,7 @@ export function rendreCollection(save) {
   }
   const aMoi = p => !!save.collection[p.id];
   const possede = PIECES.filter(aMoi).length, terrainsR = TERRAINS.filter(t => t.rarete);
-  $('collectionTotal').innerHTML = `${barre(possede, PIECES.length)} pièces · <b>${save.terrains.length}/${terrainsR.length}</b> terrains`;
+  $('collectionTotal').innerHTML = `${barre(possede, PIECES.length)} pièces · <b>${save.terrains.length}/${terrainsR.length}</b> terrains · ✨ <b>${Object.keys(save.skins || {}).length}/${NB_SKINS}</b> skins`;
   const onglets = [{ id: 'tout', icone: '📚', nom: 'Tout' }, ...SLOTS, { id: 'terrains', icone: '🏟️', nom: 'Terrains' }];
   $('collectionOutils').innerHTML = `<div class="col-onglets">${onglets.map(o => {
       const liste = o.id === 'tout' ? PIECES : PIECES.filter(p => p.slot === o.id);
@@ -249,7 +261,7 @@ export function rendreCollection(save) {
     return `<div class="col-carte" data-inspecter="${p.id}" style="--rar:${r.couleur}" title="${esc(p.desc)}">
       <span class="rar">${r.nom}</span><b>${esc(p.nom)}</b>${niv}
       <div class="col-pastilles">${pastilles(p) || '<span class="petit">Sans bonus ni malus</span>'}</div>
-      <span class="petit col-desc">${esc(p.desc)}</span>${n > 1 ? `<span class="col-ex">×${n}</span>` : ''}</div>`;
+      <span class="petit col-desc">${esc(p.desc)}</span>${n > 1 ? `<span class="col-ex">×${n}</span>` : ''}${skinCarte(p)}</div>`;
   };
   const groupes = SLOTS.filter(sl => colOnglet === 'tout' || colOnglet === sl.id).map(sl => {
     const toutes = PIECES.filter(p => p.slot === sl.id).sort((a, b) => ORDRE_RARETE.indexOf(a.rarete) - ORDRE_RARETE.indexOf(b.rarete));

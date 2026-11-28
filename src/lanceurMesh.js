@@ -3,6 +3,8 @@
 // et un manche rond à voyants entouré d'un ressort (= le RESSORT choisi). Chaque pièce est un groupe à part, pour la vue éclatée de l'atelier.
 // Repère : le boîtier (là où part la toupie) est vers −z, la poignée vers +z.
 import * as THREE from 'three';
+import { habillerSkin } from './skins.js';
+import { mesSkins } from './topMesh.js';
 import { modeleDetaille } from './topMesh.js';
 import { PIECE } from './data/pieces.js';
 
@@ -185,6 +187,7 @@ export function creerLanceur(equipe) {
   const res = ressort(PIECE[equipe.ressort] || PIECE['ressort-standard']);
   racine.add(res);
 
+  for (const [id, g] of [[equipe.engrenage, eng], [equipe.ressort, res]]) if (mesSkins.has(id)) habillerSkin(g, id, PIECE[id]?.couleur); // skin mythique
   return { racine, parts: { corps, engrenage: eng, ressort: res }, voyants, base: { engrenageZ: LZ, ressortZ0: NZ0 } };
 }
 
@@ -211,5 +214,7 @@ export function tournerEngrenages(l, da, avecPignon = true) {
 // Un engrenage ou un ressort seul (écran d'inspection)
 export function creerPieceLanceur(id) {
   const p = PIECE[id];
-  return p.slot === 'engrenage' ? engrenage(p) : ressort(p);
+  const g = p.slot === 'engrenage' ? engrenage(p) : ressort(p);
+  if (mesSkins.has(id)) habillerSkin(g, id, p.couleur);
+  return g;
 }
