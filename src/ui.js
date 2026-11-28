@@ -51,7 +51,7 @@ export function tableauStats(niv, nivApres = null) {
   const v = calcul(niv), w = nivApres ? calcul(nivApres) : null;
   const t = tempsRotation(w || v);
   const alerte = t < 4 ? `<div class="alerte">⚠️ Toupie très instable : ${t.toFixed(1)} s de rotation seulement.</div>` : '';
-  return alerte + GROUPES.map(g => `<div class="groupe"><h3>${g.icone} ${g.nom}</h3>` + STATS.filter(st => st.groupe === g.id).map(st => {
+  return alerte + GROUPES.map(g => `<div class="groupe g-${g.id}"><h3>${g.icone} ${g.nom}</h3>` + STATS.filter(st => st.groupe === g.id).map(st => {
     const a = niv[st.id] || 0, b = nivApres ? nivApres[st.id] || 0 : a;
     const pa = pctStat(st, a) * 100, pb = pctStat(st, b) * 100, lo = Math.min(pa, pb), hi = Math.max(pa, pb);
     const titre = `${st.nom} : ${st.fmt(w || v)} (niveau ${b > 0 ? '+' : ''}${b})\n${st.desc}`;
@@ -89,9 +89,10 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     montrer('slots', !slotChoisi);
     montrer('onglets', !slotChoisi);
     document.getElementById('atelier').classList.toggle('piece-ouverte', !!slotChoisi);
+    for (const o of ['toupie', 'lanceur', 'terrain']) document.getElementById('atelier').classList.toggle('onglet-' + o, onglet === o); // couleur de l'onglet
     $('slots').innerHTML = SLOTS.filter(s => s.groupe === onglet).map(s => {
         const p = PIECE[eq[s.id]], k = nivDe(save, p.id);
-        return `<button class="slot ${s.id === slotChoisi ? 'choisi' : ''}" data-slot="${s.id}">
+        return `<button class="slot g-${s.groupe} ${s.id === slotChoisi ? 'choisi' : ''}" data-slot="${s.id}" style="--rar:${RARETES[p.rarete].couleur}">
           <div class="lib">${s.icone} ${s.nom}</div><div class="nom" style="color:${RARETES[p.rarete].couleur}">${esc(p.nom)}${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div></button>`;
       }).join('');
     const possedees = PIECES.filter(p => p.slot === slotChoisi && save.collection[p.id]);
@@ -104,7 +105,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
         `<span class="chip ${n === k ? 'on' : ''}" data-piece="${p.id}" data-niv="${n}" title="Tout ×${multiplicateurNiveau(n)}">${n}</span>`).join('')}
         <span class="petit">(${save.collection[p.id]} exemplaires — tout ×${multiplicateurNiveau(k)})</span></div>`
         : estDepart(p.id) ? `<div class="petit">Pièce de départ</div>` : `<div class="petit">1 exemplaire — un doublon débloque le niveau 2</div>`;
-      return `<div class="carte ${eq[slotChoisi] === p.id ? 'equipee' : ''}" data-piece="${p.id}" data-niv="${k}">${carteHtml(p, k)}${chips}
+      return `<div class="carte ${eq[slotChoisi] === p.id ? 'equipee' : ''}" data-piece="${p.id}" data-niv="${k}" style="--rar:${RARETES[p.rarete].couleur}">${carteHtml(p, k)}${chips}
         <button class="loupe" data-inspecter="${p.id}" title="Voir la pièce en grand">🔍</button></div>`;
     }).join('');
     rendreStats();

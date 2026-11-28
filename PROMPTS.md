@@ -1226,3 +1226,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-28 — Égalités, stats des bords, Feu contre les toupies
 **Prompt optimisé** : (rôle : game designer / dev gameplay) Recadrer la vue éclatée ; afficher les stats des bords de chaque terrain ; égalité si les deux toupies tombent ensemble (les deux perdent leurs vies) ; la traînée de flammes doit aussi brûler les toupies adverses (toutes les stats doivent marcher en duel) et être plus forte contre les cafards en début de partie.
 **Fait** : cadrage de la pile éclatée ; pastilles chiffrées des bords (valeurs lues dans physics.js, BORDS) ; égalité à 0,3 s (vies des deux, aussi contre un ami) ; flammes 40 % plus larges, base du Feu 0,3 → 0,5, brûlure des toupies adverses (feuToupie 0,008, Endurance protège) avec braises visibles.
+
+## 2026-11-28 — Couleurs de l'atelier
+**Prompt optimisé** : (rôle : designer UI) Rendre l'atelier plus coloré et agréable sans perdre d'information : code couleur par famille (Toupie orange, Lanceur bleu, Terrain/Bureau vert), bandes de rareté, panneau en dégradé.
+**Fait** : barres et titres de stats colorés par groupe, onglet actif et liseré du panneau à la couleur de l'onglet, bande + reflet de rareté sur emplacements et cartes, lueur sur la pièce équipée. Vérifié PC + Pixel 7.
