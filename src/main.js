@@ -10,7 +10,7 @@ import { majCamera, rendre } from './scene.js';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID } from './data/pieces.js';
 import { creerToupie, libererToupie, chargerModeles, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
-import { majSkins, SKINS, NB_SKINS, FAMILLES } from './skins.js';
+import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau } from './scene.js';
 import { adopterModeleCafard } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique } from './audio.js';
@@ -23,7 +23,8 @@ import { creerDefi, rejoindreDefi } from './enligne.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
 import { recompenser } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
-import { BUREAU } from './data/bureaux.js';
+import { BUREAU, BUREAUX } from './data/bureaux.js';
+const BUREAUX_IDS = () => BUREAUX.map(b => b.id);
 import { AIDE_STATS } from './data/aide-stats.js';
 import { STATS, GROUPES } from './stats.js';
 import { TYPES } from './data/cafards.js';
@@ -33,15 +34,17 @@ const AIDE = window.matchMedia?.('(pointer: coarse)').matches
   ? 'Glisse le doigt en bas pour placer le lanceur, puis touche le plateau pour viser et lève le doigt pour lancer'
   : 'Déplace le lanceur, clique et garde appuyé pour viser, relâche pour lancer';
 let mode = 'atelier';
-// Skins mythiques : save.skins = skins obtenus (id de pièce → true) ; save.skinsOff = ceux qu'on a choisi de ne pas porter
-save.skins ||= {}; save.skinsOff ||= {};
-const skinsPortes = () => Object.keys(save.skins || {}).filter(id => !save.skinsOff?.[id]);
+// Skins mythiques : save.skins = { idPièce: [familles gagnées] } ; save.skinsChoisis = { idPièce: famille portée } (par build)
+save.skins ||= {}; save.skinsChoisis ||= {};
+for (const [id, v] of Object.entries(save.skins)) if (!Array.isArray(v)) save.skins[id] = v && SKINS[id] ? [SKINS[id].famille] : []; // ancien format
+if (save.skinsOff) { for (const id of Object.keys(save.skins)) if (!save.skinsOff[id] && save.skins[id][0]) save.skinsChoisis[id] ??= save.skins[id][0]; delete save.skinsOff; }
+const skinsPortes = () => Object.fromEntries(Object.entries(save.skinsChoisis || {}).filter(([id, f]) => save.skins[id]?.includes(f)));
 // Set de skins dans l'atelier : famille la plus portée sur la toupie (base, couronne, pointe, âme) et sa progression /4
 function majSetSkin() {
   const el = document.getElementById('setSkin');
   if (!el) return;
   const portes = skinsPortes(), compte = {};
-  for (const slot of ['base', 'couronne', 'pointe', 'ame']) { const id = save.equipe[slot]; if (portes.includes(id) && SKINS[id]) compte[SKINS[id].famille] = (compte[SKINS[id].famille] || 0) + 1; }
+  for (const slot of ['base', 'couronne', 'pointe', 'ame']) { const f = portes[save.equipe[slot]]; if (f) compte[f] = (compte[f] || 0) + 1; }
   const [fam, n] = Object.entries(compte).sort((a, b) => b[1] - a[1])[0] || [];
   el.classList.toggle('cache', !fam || n < 2);
   if (!fam || n < 2) return;
@@ -205,9 +208,11 @@ function recapLots() {
         <div class="petit">${lot.neuve ? 'NOUVELLE !' : `doublon : niveau ${Math.min(5, lot.exemplaires)} débloqué`}</div>
         <button class="btn second" data-equiper="${i}">Équiper</button></div>`;
     }
-    if (lot.type === 'skin') { const sk = SKINS[lot.piece.id], f = FAMILLES[sk.famille];
-      return `<div class="lot lot-skin" style="--rar:${r.couleur}"><div class="rar">✨ Skin mythique</div><b>${f.icone} ${sk.nom}</b>
-        <div class="petit">pour ${lot.piece.nom} · ${f.nom} · purement visuel</div></div>`; }
+    if (lot.type === 'skin') { const f = FAMILLES[lot.famille];
+      return `<div class="lot lot-skin" style="--rar:${r.couleur}"><div class="rar">✨ Skin mythique</div><b>${f.icone} ${nomSkin(lot.piece.id, lot.famille)}</b>
+        <div class="petit">pour ${lot.piece.nom} (niveau 5) · ${f.nom} · purement visuel · à porter dans l'onglet ✨ Skins</div></div>`; }
+    if (lot.type === 'bureau') return `<div class="lot lot-skin" style="--rar:${r.couleur}"><div class="rar">✨ Bureau mythique</div><b>${lot.bureau.icone} ${lot.bureau.nom}</b>
+        <div class="petit">Nouveau décor de duel · à choisir dans l'onglet Terrain</div></div>`;
     if (lot.type === 'terrain') return `<div class="lot" style="--rar:${r.couleur}"><div class="rar">${r.nom}</div><b>${lot.terrain.icone} ${lot.terrain.nom}</b>
       <div class="petit">Terrain de duel · NOUVEAU !</div><button class="btn second" data-equiper="${i}">Choisir</button></div>`;
     return `<div class="lot" style="--rar:${r.couleur}"><div class="rar">${r.nom}</div><b>${lot.coffre.icone} ${lot.coffre.nom}</b><div class="petit">+${lot.coffre.ecrous} 🔩</div></div>`;
@@ -407,7 +412,8 @@ btnTest.addEventListener('click', async e => {
       localStorage.setItem(CLE_AVANT_TEST, JSON.stringify(save));
       const { PIECES } = await import('./data/pieces.js');
       for (const p of PIECES) { save.collection[p.id] = 5; save.niveauxPieces[p.id] = 5; }
-      save.skins = Object.fromEntries(Object.keys(SKINS).map(id => [id, true])); save.skinsOff = {};
+      save.skins = Object.fromEntries(Object.keys(SKINS).map(id => [id, Object.keys(FAMILLES)])); save.skinsChoisis = {};
+      save.bureaux = BUREAUX_IDS();
       save.terrains = Object.keys(TERRAIN).filter(t => t !== 'aucun');
       save.ecrous = 100000; // de quoi acheter des boîtes à volonté
     }

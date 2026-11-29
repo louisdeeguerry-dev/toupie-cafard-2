@@ -23,9 +23,10 @@ export const RARETES = {
   rare: { nom: 'Rare', couleur: '#4aa3ff', chance: 30 },
   epique: { nom: 'Épique', couleur: '#b56cff', chance: 12 },
   legendaire: { nom: 'Légendaire', couleur: '#ffb020', chance: 3 },
-  mythique: { nom: 'Mythique', couleur: '#ff4fd8', chance: 0 }, // skins (visuels) : tirés à part, voir CHANCE_SKIN
+  mythique: { nom: 'Mythique', couleur: '#ff4fd8', chance: 0 }, // skins et bureaux (visuels) : tirés à part, voir ouverture3d.js
 };
-export const CHANCE_SKIN = 0.006; // par boîte (très rare, demande de Louis 28/11) : un skin mythique d'une pièce qu'on possède (jamais en double)
+export const CHANCE_SKIN = 0.006; // (obsolète depuis le 29/11 : un skin = doublon d'une pièce déjà au niveau 5, voir ouverture3d.js)
+export const CHANCE_BUREAU = 0.01; // par boîte : un bureau mythique pas encore gagné (très rare)
 
 // Niveaux de pièce : avec N exemplaires, on peut jouer la pièce jusqu'au niveau N (max 5).
 // Niveau k : tous les bonus ET tous les malus ×(1 + 0,5 × (k − 1)) → ×1,5 au niveau 2, ×2 au niveau 3…

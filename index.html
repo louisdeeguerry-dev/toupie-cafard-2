@@ -54,7 +54,7 @@
   .ls .v { text-align: right; font-weight: 600; }
   .ls.vide { opacity: .4; }
   .plus { color: var(--vert) !important; } .moins { color: var(--rouge) !important; }
-  .onglets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #1a130e; border-radius: 12px; padding: 4px; }
+  .onglets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #1a130e; border-radius: 12px; padding: 4px; }
   .onglets button { background: transparent; border-radius: 9px; padding: 9px 4px; font-weight: 800; color: var(--doux); }
   .onglets button.on { background: linear-gradient(#ff9d3d, #e46a06); color: #1b0f05; }
   .slot { transition: transform .15s; } .slot:active { transform: scale(.96); }
@@ -113,9 +113,16 @@
   .groupe h3 { color: var(--cg, inherit); }
   .sb .ic { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c1, #ff9d3d) 50%, transparent)); }
   #atelier .cote { background: linear-gradient(170deg, #2a1c2e 0%, var(--panneau) 22%, var(--panneau) 78%, #142430 100%); border-top: 3px solid var(--onglet, #ff8a2a); }
-  #atelier.onglet-toupie { --onglet: #ff8a2a; } #atelier.onglet-lanceur { --onglet: #2f8dff; } #atelier.onglet-terrain { --onglet: #2fbf6a; }
+  #atelier.onglet-toupie { --onglet: #ff8a2a; } #atelier.onglet-lanceur { --onglet: #2f8dff; } #atelier.onglet-terrain { --onglet: #2fbf6a; } #atelier.onglet-skins { --onglet: #c06bff; }
+  .ligne-skin { background: #1f1610; border-left: 4px solid #c06bff; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+  .ligne-skin .lib { font-size: 13px; margin-bottom: 6px; }
+  .chips-skin { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-skin { font: inherit; font-size: 12px; font-weight: 700; color: #f3e6d6; min-height: 40px; padding: 4px 10px; border-radius: 10px; background: #1a130e; border: 2px solid #3d2e22; cursor: pointer; display: inline-flex; align-items: center; }
+  .chip-skin.on { border-color: #c06bff; background: #2e1a3d; }
+  .chip-skin.verrou { opacity: .4; cursor: not-allowed; }
   .onglets button[data-onglet="lanceur"].on { background: linear-gradient(#5aa8ff, #1f6fd6); color: #fff; }
   .onglets button[data-onglet="terrain"].on { background: linear-gradient(#5be08a, #1f9a52); color: #06210f; }
+  .onglets button[data-onglet="skins"].on { background: linear-gradient(#d89bff, #8a3fd6); color: #fff; }
   .slot, #atelier .carte { border-left: 5px solid var(--rar, #3d2e22) !important; background: linear-gradient(90deg, color-mix(in srgb, var(--rar, #2a1f17) 14%, #2a1f17), #2a1f17 60%); }
   .slot .lib { color: var(--cg, var(--doux)); font-weight: 800; letter-spacing: .03em; }
   .slot.choisi, #atelier .carte.equipee { box-shadow: 0 0 0 2px var(--accent), 0 0 16px color-mix(in srgb, var(--rar, #ff9d3d) 45%, transparent); }
@@ -618,13 +625,14 @@
     <button class="btn discret build-actif" id="ouvrirBuilds">← <b id="nomBuildActif">Build 1</b></button>
     <div id="setSkin" class="set-skin cache"></div>
     <div class="onglets" id="onglets">
-      <button data-onglet="toupie">🌀 Toupie</button><button data-onglet="lanceur">🚀 Lanceur</button><button data-onglet="terrain">🏟️ Terrain</button>
+      <button data-onglet="toupie">🌀 Toupie</button><button data-onglet="lanceur">🚀 Lanceur</button><button data-onglet="terrain">🏟️ Terrain</button><button data-onglet="skins">✨ Skins</button>
     </div>
     <div class="ligne"><span class="petit" id="consigne"></span><span class="petit" id="bilanCollection"></span></div>
     <div id="zonePieces">
       <div class="slots" id="slots"></div>
       <div class="choix" id="choix"></div>
     </div>
+    <div id="zoneSkins" class="cache"></div>
     <div id="zoneTerrain" class="cache">
       <div class="terrains" id="terrains"></div>
       <div class="petit" id="terrainInfo"></div>

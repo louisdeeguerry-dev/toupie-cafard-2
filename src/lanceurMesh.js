@@ -187,7 +187,7 @@ export function creerLanceur(equipe) {
   const res = ressort(PIECE[equipe.ressort] || PIECE['ressort-standard']);
   racine.add(res);
 
-  for (const [id, g] of [[equipe.engrenage, eng], [equipe.ressort, res]]) if (mesSkins.has(id)) habillerSkin(g, id, PIECE[id]?.couleur); // skin mythique
+  for (const [id, g] of [[equipe.engrenage, eng], [equipe.ressort, res]]) if (mesSkins.has(id)) habillerSkin(g, id, PIECE[id]?.couleur, mesSkins.get(id)); // skin mythique
   return { racine, parts: { corps, engrenage: eng, ressort: res }, voyants, base: { engrenageZ: LZ, ressortZ0: NZ0 } };
 }
 
@@ -215,6 +215,6 @@ export function tournerEngrenages(l, da, avecPignon = true) {
 export function creerPieceLanceur(id) {
   const p = PIECE[id];
   const g = p.slot === 'engrenage' ? engrenage(p) : ressort(p);
-  if (mesSkins.has(id)) habillerSkin(g, id, p.couleur);
+  if (mesSkins.has(id)) habillerSkin(g, id, p.couleur, mesSkins.get(id));
   return g;
 }

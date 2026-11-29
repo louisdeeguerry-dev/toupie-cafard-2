@@ -1,4 +1,4 @@
-// Skins MYTHIQUES : un par pièce (56), purement visuels (aucune stat). Ils changent la matière, jamais la silhouette :
+// Skins MYTHIQUES : 8 familles × 56 pièces, purement visuels (aucune stat). Ils changent la matière, jamais la silhouette :
 // une couronne à lames garde ses lames, une pointe reste une pointe (lisibilité et règle 5).
 // 8 familles (idées de l'agent créatif, docs/IDEES-SKINS-BUREAUX.md) : un matériau partagé par famille et par teinte,
 // textures dessinées une seule fois → léger sur téléphone.
@@ -27,7 +27,18 @@ const T = {
   'ressort-detente': ['Détente Foudre', 'N'], 'ressort-matelas': ['Matelas Royal', 'B'], 'ressort-titane': ['Titane Prisme', 'H'],
 };
 export const SKINS = Object.fromEntries(Object.entries(T).map(([id, [nom, famille]]) => [id, { id, nom, famille }]));
-export const NB_SKINS = Object.keys(SKINS).length;
+// Chaque pièce peut porter un skin de CHACUNE des 8 familles (29/11, Louis) : le nom « signature » ci-dessus est celui de sa
+// famille d'origine ; les autres s'appellent « Famille » tout court. Un skin ne se gagne qu'avec une pièce au niveau 5 (doublon).
+export const NB_SKINS = Object.keys(SKINS).length * Object.keys(FAMILLES).length;
+export const nomSkin = (id, f) => f === SKINS[id]?.famille ? SKINS[id].nom : `${FAMILLES[f]?.nom || ''}`;
+// Famille du skin porté par la pièce `id`. skins = { idPièce: famille } (format actuel), ou ancien format (tableau / Set d'ids)
+export function familleSkin(skins, id) {
+  if (!id || !SKINS[id] || !skins) return null;
+  if (skins instanceof Map) return skins.get(id) || null;
+  if (Array.isArray(skins)) return skins.includes(id) ? SKINS[id].famille : null;
+  if (skins instanceof Set) return skins.has(id) ? SKINS[id].famille : null;
+  return FAMILLES[skins[id]] ? skins[id] : null;
+}
 
 // ---------------------------------------------------------------- Textures (dessinées une fois)
 const al = (() => { let s = 3; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
@@ -73,10 +84,9 @@ function materiau(famille, couleur, id = '') {
 
 // Applique le skin de la pièce `id` à son groupe 3D : seules les matières propres à la pièce changent (corps, lueurs),
 // pas les vis ni les pierres (matériaux partagés) → la pièce reste reconnaissable
-export function habillerSkin(groupe, id, couleur = 0xffffff) {
-  const s = SKINS[id];
-  if (!s || !groupe) return;
-  const m = materiau(s.famille, couleur, id);
+export function habillerSkin(groupe, id, couleur = 0xffffff, famille = SKINS[id]?.famille) {
+  if (!SKINS[id] || !groupe || !FAMILLES[famille]) return;
+  const m = materiau(famille, couleur, id);
   groupe.traverse(o => {
     if (!o.isMesh || o.userData.matPartage || o.userData.skin) return;
     o.material?.dispose?.();
@@ -106,16 +116,15 @@ export const EFFETS = {
   X: { couleurs: [0xff2bd6, 0x22f0ff, 0xf5ff3b], forme: 'carre', monte: 0 },
 };
 const ORDRE_TRAINEE = ['couronne', 'base', 'pointe', 'ame']; // la couronne (ce qui frappe) donne sa couleur en priorité
-const porte = (skins, id) => !!id && (skins?.has?.(id) || skins?.includes?.(id)) && !!SKINS[id];
 // Famille de la traînée d'une toupie (ou null si elle ne porte aucun skin)
 // (chaque effet connaît sa famille : sons)
 for (const [f, e] of Object.entries(EFFETS)) e.famille = f;
 export function familleTrainee(equipe, skins) {
-  for (const slot of ORDRE_TRAINEE) if (porte(skins, equipe[slot])) return SKINS[equipe[slot]].famille;
+  for (const slot of ORDRE_TRAINEE) { const f = familleSkin(skins, equipe[slot]); if (f) return f; }
   return null;
 }
 // Set complet : les 4 pièces de la toupie portent un skin de la MÊME famille → aura et effet de victoire
 export function familleSet(equipe, skins) {
-  const f = ORDRE_TRAINEE.map(slot => porte(skins, equipe[slot]) ? SKINS[equipe[slot]].famille : null);
+  const f = ORDRE_TRAINEE.map(slot => familleSkin(skins, equipe[slot]));
   return f[0] && f.every(x => x === f[0]) ? f[0] : null;
 }

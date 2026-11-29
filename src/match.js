@@ -32,7 +32,7 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
     terrain, bureau, skins, niveaux: {}, achats: {}, elimine: false, place: 0 }];
   partie.bannies = [];
   partie.tuto = tuto;
-  for (let i = 1; i < PARTIE.joueurs; i++) joueurs.push((b => Object.assign(b, { bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: Object.values(b.equipe || {}).filter(() => Math.random() < 0.15) }))(creerBot(noms[i])));
+  for (let i = 1; i < PARTIE.joueurs; i++) joueurs.push((b => Object.assign(b, { bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: Object.values(b.equipe || {}).filter(() => Math.random() < 0.03) } /* skins des bots : rares, comme pour le joueur */))(creerBot(noms[i])));
   if (tuto) for (const j of joueurs) if (j.bot) j.habilete = 0.15; // tutoriel : bots maladroits
   const avecTerrain = terrain && terrain !== 'aucun';
   Object.assign(partie, {

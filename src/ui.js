@@ -2,7 +2,7 @@
 import { SLOTS, PIECES, PIECE, RARETES, estDepart, tirerBoite, niveauxPiece, multiplicateurNiveau, NIVEAU_PIECE_MAX, GARANTIE_LEGENDAIRE } from './data/pieces.js';
 import { TERRAINS, TERRAIN } from './data/terrains.js';
 import { BUREAUX } from './data/bureaux.js';
-import { SKINS, FAMILLES, NB_SKINS } from './skins.js';
+import { SKINS, FAMILLES, NB_SKINS, nomSkin } from './skins.js';
 import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { CHOC, BORDS } from './physics.js';
@@ -82,19 +82,21 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
   function rendre() {
     const eq = save.equipe;
     document.querySelectorAll('#onglets [data-onglet]').forEach(b => b.classList.toggle('on', b.dataset.onglet === onglet));
-    montrer('zonePieces', onglet !== 'terrain');
+    montrer('zonePieces', onglet !== 'terrain' && onglet !== 'skins');
     montrer('zoneTerrain', onglet === 'terrain');
-    $('consigne').textContent = onglet === 'terrain' ? 'Ton terrain pour les duels' : slotChoisi ? '' : 'Choisis une pièce à changer';
+    montrer('zoneSkins', onglet === 'skins');
+    $('consigne').textContent = onglet === 'terrain' ? 'Ton terrain pour les duels' : onglet === 'skins' ? 'Le skin porté par chaque pièce de ce build' : slotChoisi ? '' : 'Choisis une pièce à changer';
+    if (onglet === 'skins') rendreSkins(save, eq);
     // Une pièce ouverte : la liste des pièces remplace les emplacements, jusqu'au bouton Retour
     montrer('slots', !slotChoisi);
     montrer('onglets', !slotChoisi);
     document.getElementById('atelier').classList.toggle('piece-ouverte', !!slotChoisi);
-    for (const o of ['toupie', 'lanceur', 'terrain']) document.getElementById('atelier').classList.toggle('onglet-' + o, onglet === o); // couleur de l'onglet
+    for (const o of ['toupie', 'lanceur', 'terrain', 'skins']) document.getElementById('atelier').classList.toggle('onglet-' + o, onglet === o); // couleur de l'onglet
     $('slots').innerHTML = SLOTS.filter(s => s.groupe === onglet).map(s => {
         const p = PIECE[eq[s.id]], k = nivDe(save, p.id);
         return `<button class="slot g-${s.groupe} ${s.id === slotChoisi ? 'choisi' : ''}" data-slot="${s.id}" style="--rar:${RARETES[p.rarete].couleur}">
-          <div class="lib">${s.icone} ${s.nom}</div><div class="nom" style="color:${RARETES[p.rarete].couleur}">${esc(p.nom)}${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div>${save.skins?.[p.id] && SKINS[p.id]
-            ? `<span class="skin-puce ${save.skinsOff?.[p.id] ? '' : 'on'}" data-skin-slot="${p.id}" title="Skin ${esc(SKINS[p.id].nom)} : toucher pour le porter ou le retirer dans ce build">✨ ${save.skinsOff?.[p.id] ? 'skin rangé' : esc(SKINS[p.id].nom)}</span>` : ''}</button>`;
+          <div class="lib">${s.icone} ${s.nom}</div><div class="nom" style="color:${RARETES[p.rarete].couleur}">${esc(p.nom)}${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div>${save.skins?.[p.id]?.includes(save.skinsChoisis?.[p.id])
+            ? `<span class="skin-puce on" data-skin-slot="${p.id}" title="Skin porté : à changer dans l'onglet ✨ Skins">✨ ${esc(nomSkin(p.id, save.skinsChoisis[p.id]))}</span>` : ''}</button>`;
       }).join('');
     const possedees = PIECES.filter(p => p.slot === slotChoisi && save.collection[p.id]);
     const slot = SLOTS.find(s => s.id === slotChoisi);
@@ -137,8 +139,9 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
         <span class="ic">${t.icone}</span><span><b>${t.nom}</b>${r ? ` <span class="rar" style="color:${r.couleur}">${r.nom}</span>` : ''}<br>
         <span class="petit">${verrou ? '🔒 lot légendaire des boîtes mystère' : esc(t.desc)}</span>${statsBords(t.id)}</span></button>`;
     }).join('');
-    $('bureaux').innerHTML = BUREAUX.map(b => `<button class="terrain ${(save.bureau || 'bois') === b.id ? 'choisi' : ''}" data-bureau="${b.id}" title="${esc(b.desc)}">
-        <span class="ic">${b.icone}</span><span><b>${b.nom}</b>${b.delire ? ' <span class="rar" style="color:#ff5ad6">Délirant</span>' : ''}<br><span class="petit">${esc(b.desc)}</span></span></button>`).join('');
+    $('bureaux').innerHTML = BUREAUX.map(b => { const verrou = !(save.bureaux || ['bois']).includes(b.id);
+      return `<button class="terrain ${(save.bureau || 'bois') === b.id ? 'choisi' : ''}" data-bureau="${b.id}" ${verrou ? 'disabled' : ''} title="${esc(b.desc)}">
+        <span class="ic">${b.icone}</span><span><b>${b.nom}</b>${b.delire ? ' <span class="rar" style="color:#ff5ad6">Délirant</span>' : ''}<br><span class="petit">${verrou ? '🔒 bureau mythique, très rare dans les boîtes mystère' : esc(b.desc)}</span></span></button>`; }).join('');
     const avec = save.terrain !== 'aucun';
     $('terrainInfo').innerHTML = `Contre les cafards, le bureau est toujours neutre. ${avec
       ? `<b>Avec un terrain, tu commences la partie à ${PARTIE.argentAvecTerrain} 💰</b> (au lieu de ${PARTIE.argentSansTerrain}).`
@@ -168,13 +171,13 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     if (!b || b.dataset.onglet === onglet) return;
     onglet = b.dataset.onglet; slotChoisi = null; apercu = null;
     son('choix', { volume: 0.5 }); son('toc', { volume: 0.3, hauteur: 0.8 });
-    rendre(); onSelection(onglet, null);
+    rendre(); onSelection(onglet === 'skins' ? 'ensemble' : onglet, null);
   });
   $('slots').addEventListener('click', e => {
     const sk = e.target.closest('[data-skin-slot]');
-    if (sk) { // porter / retirer le skin de cette pièce dans CE build (sans ouvrir la liste des pièces)
-      e.stopPropagation(); const id = sk.dataset.skinSlot; save.skinsOff ||= {}; save.skinsOff[id] = !save.skinsOff[id];
-      son('choix', { volume: 0.5 }); dispatchEvent(new Event('tc2-skins')); rendre(); return;
+    if (sk) { // le skin porté : on va le changer dans l'onglet Skins
+      e.stopPropagation(); onglet = 'skins'; slotChoisi = null; apercu = null;
+      son('choix', { volume: 0.5 }); rendre(); onSelection('ensemble', null); return;
     }
     const b = e.target.closest('[data-slot]');
     if (!b) return;
@@ -213,9 +216,16 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     if (!b || b.disabled) return;
     save.terrain = b.dataset.terrain; son('choix', { volume: 0.5 }); son('toc', { volume: 0.4, hauteur: 0.7 }); rendre(); onChange(); onEquipe('terrain');
   });
+  $('zoneSkins').addEventListener('click', e => {
+    const c = e.target.closest('[data-skin-piece]');
+    if (!c) return;
+    save.skinsChoisis ||= {};
+    if (c.dataset.fam) save.skinsChoisis[c.dataset.skinPiece] = c.dataset.fam; else delete save.skinsChoisis[c.dataset.skinPiece];
+    son('choix', { volume: 0.5 }); dispatchEvent(new Event('tc2-skins')); rendre();
+  });
   $('bureaux').addEventListener('click', e => {
     const b = e.target.closest('[data-bureau]');
-    if (!b) return;
+    if (!b || b.disabled) return;
     save.bureau = b.dataset.bureau; son('choix', { volume: 0.5 }); rendre(); onChange(); onBureau(save.bureau);
   });
   $('jouer').addEventListener('click', onJouer);
@@ -236,12 +246,23 @@ const pastilles = p => Object.entries(niveauxPiece(p, 1)).filter(([, v]) => v).s
 const barre = (n, t) => `<span class="col-barre"><i style="width:${t ? Math.round(100 * n / t) : 0}%"></i></span><span class="col-compte">${n}/${t}</span>`;
 // Skin mythique d'une pièce : nom, famille, et bouton pour le porter ou non (purement visuel)
 function skinCarte(p) {
-  const sk = SKINS[p.id];
-  if (!sk) return '';
-  if (!colSave.skins?.[p.id]) return `<span class="skin-manque" title="Skin mythique, dans les boîtes mystère">✨ ${FAMILLES[sk.famille].icone} skin à trouver</span>`;
-  const porte = !colSave.skinsOff?.[p.id];
-  return `<span class="skin-ok">✨ ${FAMILLES[sk.famille].icone} <b>${esc(sk.nom)}</b></span>
-    <button class="btn discret skin-bouton" data-skin="${p.id}">${porte ? '✔ Porté · retirer' : 'Porter le skin'}</button>`;
+  if (!SKINS[p.id]) return '';
+  const a = colSave.skins?.[p.id] || [], n = Object.keys(FAMILLES).length;
+  if (!a.length) return `<span class="skin-manque" title="Un doublon de cette pièce au niveau 5 donne un skin aléatoire">✨ ${(colSave.collection[p.id] || 0) >= NIVEAU_PIECE_MAX ? `0/${n} skins` : '🔒 skins au niveau 5'}</span>`;
+  return `<span class="skin-ok">✨ <b>${a.length}/${n}</b> ${a.map(f => FAMILLES[f].icone).join('')}</span>`;
+}
+// Atelier, onglet ✨ Skins : pour chaque pièce du build, le skin porté (choix parmi les familles gagnées)
+function rendreSkins(save, eq) {
+  const n = Object.keys(FAMILLES).length;
+  $('zoneSkins').innerHTML = `<p class="petit">Un skin se gagne avec un <b>doublon d'une pièce déjà au niveau 5</b> (5 exemplaires) dans une boîte mystère : un skin aléatoire de cette pièce, parmi ${n} familles. Purement visuel ; 4 pièces de toupie de la même famille = set (aura et feu d'artifice).</p>`
+    + SLOTS.map(s => {
+      const p = PIECE[eq[s.id]], a = save.skins?.[p.id] || [], porte = save.skinsChoisis?.[p.id], ex = save.collection[p.id] || 0;
+      const chips = ex < NIVEAU_PIECE_MAX ? `<span class="petit">🔒 Pièce au niveau 5 requise (${Math.min(ex, NIVEAU_PIECE_MAX)}/${NIVEAU_PIECE_MAX} exemplaires)</span>`
+        : `<button class="chip-skin ${a.includes(porte) ? '' : 'on'}" data-skin-piece="${p.id}" data-fam="">Aucun</button>` + Object.entries(FAMILLES).map(([f, F]) => a.includes(f)
+          ? `<button class="chip-skin ${porte === f ? 'on' : ''}" data-skin-piece="${p.id}" data-fam="${f}" title="${esc(nomSkin(p.id, f))}">${F.icone} ${esc(nomSkin(p.id, f))}</button>`
+          : `<span class="chip-skin verrou" title="${F.nom} : pas encore gagné">🔒 ${F.icone}</span>`).join('');
+      return `<div class="ligne-skin g-${s.groupe}"><div class="lib">${s.icone} ${s.nom} · <b>${esc(p.nom)}</b> <span class="petit">${a.length}/${n}</span></div><div class="chips-skin">${chips}</div></div>`;
+    }).join('');
 }
 export function rendreCollection(save) {
   colSave = save;
@@ -249,7 +270,7 @@ export function rendreCollection(save) {
     collectionBranchee = true;
     $('collectionContenu').addEventListener('click', e => {
       const sk = e.target.closest('[data-skin]');
-      if (sk) { e.stopPropagation(); const id = sk.dataset.skin; colSave.skinsOff ||= {}; colSave.skinsOff[id] = !colSave.skinsOff[id]; son('choix', { volume: 0.5 }); dispatchEvent(new Event('tc2-skins')); rendreCollection(colSave); return; }
+      if (sk) return; // (les skins se choisissent dans l'atelier, onglet ✨ Skins)
       const c = e.target.closest('[data-inspecter]');
       if (c) inspecter(c.dataset.inspecter, { save: colSave });
     });
@@ -262,7 +283,7 @@ export function rendreCollection(save) {
   }
   const aMoi = p => !!save.collection[p.id];
   const possede = PIECES.filter(aMoi).length, terrainsR = TERRAINS.filter(t => t.rarete);
-  $('collectionTotal').innerHTML = `${barre(possede, PIECES.length)} pièces · <b>${save.terrains.length}/${terrainsR.length}</b> terrains · ✨ <b>${Object.keys(save.skins || {}).length}/${NB_SKINS}</b> skins`;
+  $('collectionTotal').innerHTML = `${barre(possede, PIECES.length)} pièces · <b>${save.terrains.length}/${terrainsR.length}</b> terrains · ✨ <b>${Object.values(save.skins || {}).reduce((t, a) => t + (a?.length || 0), 0)}/${NB_SKINS}</b> skins`;
   const onglets = [{ id: 'tout', icone: '📚', nom: 'Tout' }, ...SLOTS, { id: 'terrains', icone: '🏟️', nom: 'Terrains' }];
   $('collectionOutils').innerHTML = `<div class="col-onglets">${onglets.map(o => {
       const liste = o.id === 'tout' ? PIECES : PIECES.filter(p => p.slot === o.id);

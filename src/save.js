@@ -27,6 +27,10 @@ function neuf() {
     terrains: [], // terrains de duel trouvés dans les boîtes mystère
     epoque: EPOQUE,
     boitesSansLegendaire: 0, // compteur de la garantie (légendaire assuré à la 30e boîte)
+    skins: {}, // skins gagnés : id de pièce → [familles] (doublon d'une pièce déjà au niveau 5)
+    skinsChoisis: {}, // skin porté par pièce (propre à chaque build) : id de pièce → famille
+    bureaux: ['bois'], // bureaux gagnés (le bois au départ, les autres dans les boîtes mystère)
+    bureau: 'bois',
     builds: null, // 4 emplacements de build (rempli par verifierBuilds)
     buildActif: 0,
   };
@@ -47,6 +51,8 @@ export function charger() {
       for (const [slot, id] of Object.entries(s.equipe)) if (!PIECE[id] || !s.collection[id] || PIECE[id].slot !== slot) s.equipe[slot] = DEPART[slot];
       const r = { ...neuf(), ...s };
       if (r.terrain !== 'aucun' && !r.terrains.includes(r.terrain)) r.terrain = 'aucun'; // terrain non possédé
+      if (!Array.isArray(r.bureaux)) r.bureaux = ['bois']; // les bureaux se gagnent désormais (29/11)
+      if (!r.bureaux.includes(r.bureau)) r.bureau = 'bois';
       return verifierBuilds(r);
     }
   } catch { /* sauvegarde illisible ou stockage bloqué */ }
@@ -57,7 +63,7 @@ export function charger() {
 // 4 builds nommés (toupie + lanceur + niveaux des pièces + terrain). L'équipement « actif » reste save.equipe /
 // save.niveauxPieces / save.terrain (tout le jeu s'en sert) : changer de build recopie le build choisi dedans.
 export const NB_BUILDS = 4, MAX_BUILDS = 12; // 4 au départ ; on peut en créer jusqu'à 12 et en supprimer (au moins 1)
-const copieBuild = s => ({ equipe: { ...s.equipe }, niveauxPieces: { ...s.niveauxPieces }, terrain: s.terrain, skinsOff: { ...(s.skinsOff || {}) } }); // skins portés : propres à chaque build
+const copieBuild = s => ({ equipe: { ...s.equipe }, niveauxPieces: { ...s.niveauxPieces }, terrain: s.terrain, skinsChoisis: { ...(s.skinsChoisis || {}) } }); // skins portés : propres à chaque build
 const buildNeuf = i => ({ nom: `Build ${i + 1}`, equipe: { ...DEPART }, niveauxPieces: {}, terrain: 'aucun' });
 export function verifierBuilds(s) {
   if (!Array.isArray(s.builds) || !s.builds.length) s.builds = Array.from({ length: NB_BUILDS }, (_, i) => (i === (s.buildActif || 0) ? { nom: `Build ${i + 1}`, ...copieBuild(s) } : buildNeuf(i)));
@@ -110,7 +116,7 @@ function chargerBuild(s, i) {
   for (const k of Object.keys(s.niveauxPieces)) delete s.niveauxPieces[k];
   Object.assign(s.niveauxPieces, b.niveauxPieces);
   s.terrain = b.terrain;
-  s.skinsOff = { ...(b.skinsOff || {}) };
+  s.skinsChoisis = { ...(b.skinsChoisis || {}) };
 }
 
 export function sauver(s) {
