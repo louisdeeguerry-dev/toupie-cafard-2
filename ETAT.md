@@ -186,3 +186,4 @@
 **29/11 (multijoueur)** : parties privées de 2 à 8 joueurs réalisées (`src/multi.js`, voir docs/ROOM-MULTI.md). L'hôte arbitre la partie ; s'il quitte alors que d'autres jouent encore, sa toupie devient un bot et son jeu continue d'arbitrer en arrière-plan.
 **29/11 (multijoueur, suite)** : fausses déconnexions corrigées (qos 1 pour les messages de contrôle, délais plus longs, retour d'un joueur cru parti).
 **29/11 (fin)** : Agressivité retirée (`attraction` 0 ; seul le Tourbillon attire) ; fin de partie multijoueur corrigée. Duels simulés un peu plus longs (14,7 s en moyenne, sur un plateau de 60 cm dans le simulateur).
+**29/11 (mythique)** : pièces mythiques (1 niveau, 1 % par boîte) : engrenage double.

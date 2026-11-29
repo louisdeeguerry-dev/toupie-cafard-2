@@ -333,7 +333,8 @@ brancherInterface({
     ronron(0); setTimeout(() => { baisserMusique(3); sfx.finPartie(r.place <= 4); }, 1400); // après le jingle du duel, pas en même temps
     sauver(save);
     UI.montrer('quitter', false); UI.montrer('pause', false);
-    setTimeout(() => UI.afficherFin(r, gains, retourAtelier), 600);
+    // Filet de sécurité : si l'écran de fin ne peut pas s'afficher, on rend le bouton Quitter (on n'est jamais bloqué)
+    setTimeout(() => { try { UI.afficherFin(r, gains, retourAtelier); } catch (e) { console.error(e); UI.montrer('quitter', true); } }, 600);
   },
 });
 

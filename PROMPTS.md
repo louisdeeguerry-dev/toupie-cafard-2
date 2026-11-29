@@ -1377,3 +1377,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Trèfle doré nerfé, tirelire boostée, 3 toupies avec le Multi-lancer
 **Prompt optimisé** : (game designer) affaiblir l'âme trèfle (trèfle doré), renforcer la base tirelire ; avec l'engrenage double + l'offre Multi-lancer, il faut bien 3 toupies (le jeu plafonnait à 2).
 **Fait** : AJUST_PIECES : âme trèfle ×0,65, base tirelire ×1,5 ; plafond de toupies passé de 2 à 3 (stats.js) ; aide Multi-lancer mise à jour ; testé en jeu : 3 toupies lancées.
+
+## 2026-11-29 — Engrenage double mythique + le gagnant ne peut pas quitter
+**Prompt optimisé** : (dev gameplay) 1) engrenage double : rareté mythique, un seul niveau, non modifiable ; 2) en partie entre amis, le gagnant doit pouvoir quitter la partie.
+**Fait** : pièces mythiques (`niveauMax`, `nivMaxPiece`, tirage à part à 1 % par boîte) ; niveaux et skins suivent le niveau max de la pièce. Gagnant : reproduit à 2 joueurs, les deux ont l'écran de fin et le bouton « Retour » (le blocage venait de l'ancienne version) ; filet de sécurité ajouté : bouton Quitter rendu si l'écran de fin échoue.
