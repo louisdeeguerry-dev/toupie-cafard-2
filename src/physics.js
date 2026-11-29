@@ -226,6 +226,7 @@ function dessinerEclair(a, b) {
 function frapperCafard(t, c, degats, cb, depuisEclair = false) {
   let crit = false;
   if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) { degats *= t.s.critMult; crit = true; }
+  if (t.partage) degats *= t.partage; // Multi-lancer : la force du lanceur se partage entre les toupies
   if (c.armure) degats = Math.max(degats * 0.15, degats - c.armure); // cafard blindé : il faut frapper fort
   c.vie -= degats; c.flash = 1;
   if (c.vie <= 0 && !c.mort) {
@@ -519,6 +520,7 @@ function frapperToupie(att, cible, approche, cb, contact) {
     * (2 * att.s.masse / (att.s.masse + cible.s.masse)) ** CHOC.masseDuel * cible.s.inertie ** CHOC.inertieDuel * (0.5 + 0.5 * att.rotation / att.rotationMax)
     * (CHOC.lourd ? Math.max(0.3, att.rotation / ROTATION_REF) ** CHOC.lourd : 1); // Puissance : plus la toupie tourne vite, plus ses coups sont lourds
   if (CHOC.lamesMult) perte *= att.s.lames ** CHOC.lamesMult; // Lames : chaque niveau multiplie les dégâts infligés
+  if (att.partage) perte *= att.partage; // Multi-lancer : chaque toupie frappe moins fort (la force du lanceur se partage)
   // Blindage (29/11) : une toupie lourde encaisse mieux (la lame mord moins dans un corps épais) : ×(20 g / masse de la cible)^blindage
   if (CHOC.blindage) perte *= (20 / cible.s.masse) ** CHOC.blindage;
   // Endurance : une toupie endurante encaisse aussi mieux les coups (un malus d'Endurance, lui, ne fait qu'user la toupie plus vite)

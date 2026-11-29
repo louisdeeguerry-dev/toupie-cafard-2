@@ -134,12 +134,13 @@ export function commencerManche() {
 // Lance les N toupies d'un joueur (Multi-lancer : en éventail, chacune plus faible)
 function lancerGroupe(joueur, camp, x, z, dx, dz, puiss) {
   const n = statsToupie(joueur.equipe, joueur.niveaux, joueur.nivPieces).toupies, liste = [];
-  const a0 = Math.atan2(dz, dx), affaibli = Math.pow(0.7, n - 1);
+  const a0 = Math.atan2(dz, dx), affaibli = Math.pow(0.7, n - 1), partage = Math.pow(PARTIE.multiPartage, n - 1);
   for (let i = 0; i < n; i++) {
     const t = creerToupieJeu(joueur.equipe, joueur.niveaux, camp, joueur.nivPieces, { duel: partie.type === 'duel', skins: joueur.skins || [] });
     const a = a0 + (i - (n - 1) / 2) * 0.22;
     lancerToupie(t, x + (i - (n - 1) / 2) * 0.03, z, Math.cos(a), Math.sin(a), puiss);
     t.rotationMax *= affaibli; t.rotation = t.rotationMax;
+    if (n > 1) t.partage = partage; // chaque toupie frappe moins fort (29/11 : engrenage double trop fort)
     liste.push(t);
   }
   return liste;
@@ -315,7 +316,8 @@ export function majPartie(dt, t) {
   } else {
     const ses = partie.sesToupies, saTombe = ses.length > 0 && !ses.some(enJeu);
     if (lancees && ses.length) partie.chrono += dt;
-    const force = (l, toutes = false) => l.reduce((a, x) => a + (toutes || enJeu(x) ? x.rotation / x.rotationMax : 0), 0);
+    // Au chrono : on compare la MEILLEURE toupie de chaque camp (additionner avantageait le Multi-lancer : 2 toupies = 2 fois plus de « force »)
+    const force = (l, toutes = false) => l.reduce((a, x) => Math.max(a, toutes || enJeu(x) ? x.rotation / x.rotationMax : 0), 0);
     if ((toutesTombees || saTombe) && !partie.resultat && partie.premiereChute == null) partie.premiereChute = partie.chrono;
     // Le premier camp dont toutes les toupies se sont arrêtées a perdu. ÉGALITÉ si l'autre tombe aussi moins de
     // 0,3 s après (ou en même temps) : les deux joueurs perdent leurs vies. On attend donc 0,3 s avant de trancher.
@@ -732,7 +734,7 @@ function majMelee(dt) {
   for (const [id, ts] of Object.entries(M.parId)) if (M.chutes[id] == null && !ts.some(enJeu)) M.chutes[id] = partie.chrono;
   const debout = M.ids.filter(id => M.chutes[id] == null), derniere = Math.max(0, ...Object.values(M.chutes));
   if ((debout.length <= 1 && partie.chrono - derniere >= PARTIE.fenetreEgalite) || partie.chrono > PARTIE.dureeMaxDuel) {
-    const force = id => (M.parId[id] || []).reduce((a, o) => a + (enJeu(o) ? o.rotation / o.rotationMax : 0), 0);
+    const force = id => (M.parId[id] || []).reduce((a, o) => Math.max(a, enJeu(o) ? o.rotation / o.rotationMax : 0), 0);
     const tc = id => M.chutes[id] ?? Infinity;
     const ordre = [...M.ids].sort((a, b) => (tc(a) === tc(b) ? force(b) - force(a) : tc(b) - tc(a))); // du dernier debout au premier tombé
     const perdants = ordre.slice(ordre.length - Math.floor(M.ids.length / 2));

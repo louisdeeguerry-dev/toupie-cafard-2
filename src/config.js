@@ -39,6 +39,7 @@ export const PARTIE = {
   accelerationMax: 5, // …progressivement, jusqu'à ×5
   tempsBoutique: 25, // s pour faire ses achats entre deux manches ; au-delà, on passe à la suite
   dureeMaxDuel: 25, // s : au-delà, la toupie qui tourne le plus fort gagne
+  multiPartage: 0.45, // Multi-lancer : dégâts de chaque toupie ×0,45 par toupie en plus (29/11 : 2 toupies gagnaient 2 duels sur 3)
   fenetreEgalite: 0.3, // s : deux toupies qui tombent à moins de 0,3 s d'écart = égalité (les deux joueurs perdent leurs vies)
 };
 

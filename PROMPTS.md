@@ -1421,3 +1421,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Fin de partie : des coups à 300 % (précision de Louis)
 **Prompt optimisé** : pas de cuvette (on laisse l'arène comme avant) ; le problème : en fin de partie, chaque coup retire environ 300 % de rotation, donc mort instantanée ; il faut que les toupies encaissent plusieurs coups.
 **Fait** : mesure sur des toupies d'attaque de fin de partie : avant, plus gros coup 484 % (1 coup sur 10 au-delà de 99 %) ; avec les correctifs publiés + coupDoux 0,1 : plus gros coup 46 % (1 sur 10 au-delà de 24 %) → il faut toujours au moins 2 coups pour faire tomber une toupie pleine. Pas de cuvette.
+
+## 2026-11-29 — Engrenage double + ressort à double détente : trop fort ?
+**Prompt optimisé** : (game designer) tester le combo engrenage double + ressort à double détente (niveau max) ; une toupie à argent tue quand même grâce à l'Élan, avec 2 toupies : nerfer l'un ou l'autre selon les mesures.
+**Fait** : 200 duels et 200 lancers par build : combo 71 % de victoires et 3,6 cafards par lancer ; engrenage double seul 67 % et 3,0 ; ressort à double détente seul 40 % et 1,9 (pas de nerf) ; standard 44 % et 1,9. Bug trouvé : au chrono, la rotation des toupies d'un camp s'additionnait (2 toupies = victoire) → on compare la meilleure toupie (duel et mêlée). Nerf de l'engrenage double : chaque toupie frappe ×0,45 (la force du lanceur se partage) → 57-62 % de victoires et 1,8-2,0 cafards par lancer.
