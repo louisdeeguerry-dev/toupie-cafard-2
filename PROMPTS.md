@@ -1321,3 +1321,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Question : projections au choc, taille du terrain neutre, builds polyvalents
 **Prompt optimisé** : (game designer physique) vérifier dans physics.js ce qui détermine la projection lors d'un choc (masse, vitesse, rotation) ; proposer une formule où la rotation compte aussi ; donner un avis sur un terrain neutre plus petit (plus de contacts) et sur des builds adaptés à chaque style. Pas de code tant que Louis teste.
 **Fait** : constat (masse et vitesse : oui ; rotation : non) + proposition de formule et de réglages, en attente de son accord.
+
+## 2026-11-29 — Question : la rotation et les dents doivent projeter plus loin
+**Prompt optimisé** : confirmer que, physiquement, une toupie à dents qui tourne vite projette plus loin ce qu'elle frappe ; préciser que le jeu actuel ne le fait pas et compléter la formule proposée (rotation + lames/dents).
+**Fait** : explication et formule complétée, en attente de son accord.
