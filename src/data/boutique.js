@@ -46,8 +46,8 @@ export function paquet(a, n, rarete = 'commune') {
   let prix = 0;
   for (let i = 0; i < k; i++) prix += a.prix(n + i);
   const mult = SANS_RARETE(a.id) ? 1 : a.id === 'nid' ? MULT_NID[rarete] || 1 : RARETE_OFFRE[rarete]?.mult || 1;
-  // Plus rare = plus cher, mais pas au prorata : effet ×2 → prix ×1,5 ; effet ×3 → prix ×2
-  const surcout = 1 + (mult - 1) * 0.5;
+  // Plus rare = plus cher, mais pas au prorata : effet ×1,5 → prix ×1,3 ; ×2 → ×1,6 ; ×3 → ×2,2 (Louis 29/11 : Chance trop forte)
+  const surcout = 1 + (mult - 1) * 0.6;
   return { achats: k, niveaux: Math.round(k * mult * 10) / 10, prix: Math.round((k > 1 ? prix * 0.85 : prix) * surcout) };
 }
 

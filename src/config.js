@@ -54,7 +54,7 @@ export const CAFARDS = {
 const fibo = n => { let a = 1, b = 2; for (let i = 0; i < n; i++) [a, b] = [b, a + b]; return a; };
 export const BOUTIQUE = { offres: 4, relance: fibo };
 
-// Rareté des offres de la boutique : MÊME PRIX, mais plus de niveaux gagnés (effet ×1,5 / ×2 / ×3).
+// Rareté des offres de la boutique : plus de niveaux gagnés (effet ×1,5 / ×2 / ×3) pour un prix ×1,3 / ×1,6 / ×2,2 (boutique.js).
 // La stat « Chance » (🎲) rend les raretés hautes plus fréquentes.
 export const RARETES_OFFRE = [
   { id: 'commune', nom: 'Commune', mult: 1, poids: 76, couleur: '#b2bec3' },

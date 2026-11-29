@@ -454,7 +454,7 @@ export function prixAmelio(id, rarete = 'commune') {
 }
 export const niveauxAchat = (id, rarete = 'commune') => (paquet(AMELIO[id], ach(id), rarete)?.niveaux || 0);
 
-// Acheter une offre : les niveaux gagnés dépendent de sa rareté (même prix) ; ensuite les offres sont relancées (gratuit)
+// Acheter une offre : les niveaux gagnés dépendent de sa rareté (et son prix, voir paquet()) ; ensuite les offres sont relancées (gratuit)
 export function acheter(id, rarete = 'commune') {
   const prix = prixAmelio(id, rarete);
   if (prix == null || partie.argent < prix) { son('refus'); return false; }

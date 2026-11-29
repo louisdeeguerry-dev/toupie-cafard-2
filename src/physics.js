@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R } from './config.js';
-import { statsToupie, passifToupie } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
@@ -80,7 +80,7 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
     x: 0, z: 0, vx: 0, vz: 0, rotation: 0, rotationMax: 1, age: 0,
     errance: 0, erranceVit: 0, angle: 0, precession: 0,
     lancee: false, tombe: 0, carapace: passifToupie(equipe) === 'carapace',
-    souffleRendu: 0, dernierChoc: -9, flammeT: 0,
+    souffleRendu: 0, souffleN: 0, dernierChoc: -9, flammeT: 0,
     effet: famT ? EFFETS[famT] : null, famSet: famS, traineeT: 0,
   };
   toupies.push(t);
@@ -106,7 +106,7 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
   Object.assign(t, {
     x, z, vx: (dx / n) * v, vz: (dz / n) * v,
     rotationMax: t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)) * (puissance > 1 ? puissance : 1),
-    age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, laserDe: { x, z }, laserD: 0,
+    age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, souffleN: 0, laserDe: { x, z }, laserD: 0,
   });
   t.rotation = t.rotationMax;
   t.mesh.racine.visible = true;
@@ -214,8 +214,8 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false) {
   if (c.vie <= 0 && !c.mort) {
     c.mort = 0.001;
     if (t.s.souffle) { // Second souffle
-      const gain = Math.min(t.s.souffle * t.rotationMax, t.s.souffleMax * t.rotationMax - t.souffleRendu);
-      if (gain > 0) { t.rotation = Math.min(t.rotationMax, t.rotation + gain); t.souffleRendu += gain; }
+      const gain = t.s.souffle * t.rotationMax * 0.5 ** (t.souffleN || 0); // dégressif : 1er cafard plein, puis ÷2 à chaque fois
+      t.souffleN = (t.souffleN || 0) + 1; t.rotation = Math.min(t.rotationMax, t.rotation + gain); t.souffleRendu += gain;
     }
     cb.tue?.(c, t, crit);
   } else if (c.vie > 0) cb.touche?.(c, t, degats, crit);
@@ -320,7 +320,7 @@ export function majToupies(dt, cb) {
 
     // Arc électrique : la bobine se charge plus vite quand la toupie tourne vite ; chargée, elle frappe l'ennemi le plus proche à portée
     if (s.arc) {
-      t.arcCharge = (t.arcCharge || 0) + (dt * t.rotation) / (ROTATION_REF * CHOC.arcPeriode); // 600 tr (toupie de base, lancer parfait) → 1 éclair / 3 s
+      t.arcCharge = (t.arcCharge || 0) + (dt * t.rotation) / TOURS_ECLAIR; // 1 éclair tous les 1800 tours (600 tours/s → 1 éclair / 3 s)
       if (t.arcCharge >= 1 && tirerArc(t, cb)) t.arcCharge = 0;
     }
     // Laser : un segment depuis le dernier point (au départ : le lanceur) tous les ~9 cm parcourus
@@ -501,11 +501,11 @@ function frapperToupie(att, cible, approche, cb, contact) {
     perte *= garde;
   }
   let crit = false;
-  if (att.s.crit && Math.random() < att.s.crit * 0.5) { perte *= CHOC.critDuel; crit = true; } // critiques moins forts en duel
+  if (att.s.crit && Math.random() < att.s.crit) { perte *= att.s.critMult; crit = true; } // mêmes critiques que contre les cafards (Louis, 29/11)
   // Second souffle : en duel, chaque coup porté redonne un peu de rotation (même plafond que contre les cafards)
   if (att.s.souffle) {
-    const gain = Math.min(att.s.souffle * CHOC.souffleDuel * att.rotationMax, att.s.souffleMax * att.rotationMax - att.souffleRendu);
-    if (gain > 0) { att.rotation = Math.min(att.rotationMax, att.rotation + gain); att.souffleRendu += gain; }
+    const gain = att.s.souffle * CHOC.souffleDuel * att.rotationMax * 0.5 ** (att.souffleN || 0); // dégressif : ÷2 à chaque coup
+    att.souffleN = (att.souffleN || 0) + 1; att.rotation = Math.min(att.rotationMax, att.rotation + gain); att.souffleRendu += gain;
   }
   // Charge d'élan : le PREMIER coup porté du duel garde tout l'élan du lancer (plus de dégâts selon l'Élan)
   if (CHOC.charge && !att.aCharge) { att.aCharge = true; perte *= 1 + CHOC.charge * (att.s.elanNiv || 0); }

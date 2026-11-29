@@ -1293,3 +1293,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Question : Glisse vs Élan
 **Prompt optimisé** : expliquer simplement la différence entre les stats Glisse et Élan (d'après stats.js / aide-stats.js), sans modifier le jeu.
 **Fait** : réponse explicative, aucun changement de code.
+
+## 2026-11-29 — Explications des stats + critique, souffle, Tesla, prix des raretés
+**Prompt optimisé** : (dev gameplay + rédaction) 1) lien « 📖 Explication des stats » dans l'atelier (PC + téléphone) ; 2) réécrire clairement Rebond (vitesse de DÉPLACEMENT vs rotation), Agressivité (pourquoi elle use), Arc (chiffre : tours par éclair) ; 3) Critique identique contre cafards et toupies, dégâts baissés ; 4) Second souffle dégressif (÷2 à chaque cafard / coup) ; 5) offres rares plus chères (Chance trop forte).
+**Fait** : fenêtre d'aide ouverte depuis l'atelier ; critique ×2 partout, même chance ; souffle 6 %+2,5 %/niv au 1er cafard puis ÷2 (max 2×) ; Tesla = 1 éclair / 1800 tours ; prix rare ×1,3, épique ×1,6, légendaire ×2,2 ; textes Réglages/atelier réécrits ; Monte-Carlo 400 parties.

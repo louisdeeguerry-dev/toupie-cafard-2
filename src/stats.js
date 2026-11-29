@@ -11,6 +11,8 @@ export const GROUPES = [
 ];
 
 // special : pouvoir à 0 par défaut (affiché « — » tant qu'on ne l'a pas)
+// Bobine Tesla : nombre de tours de toupie pour charger un éclair (600 tours/s → 1 éclair / 3 s)
+export const TOURS_ECLAIR = 1800;
 export const STATS = [
   { id: 'endurance', groupe: 'toupie', nom: 'Endurance', icone: '🔋', desc: 'Perd sa rotation moins vite : tourne plus longtemps. Style ENDURANCE : bat la Défense à l\'usure, mais encaisse mal l\'Attaque.',
     fmt: s => `${tempsRotation(s).toFixed(1)} s de rotation` },
@@ -26,20 +28,20 @@ export const STATS = [
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'perte au choc normale' : s.inertie < 1 ? `−${Math.round((1 - s.inertie) * 100)} % de perte au choc` : `+${Math.round((s.inertie - 1) * 100)} % de perte au choc` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Reste debout même en tournant lentement.',
     fmt: s => `tombe sous ${Math.round(s.seuilChute * 100)} %` },
-  { id: 'rebond', groupe: 'toupie', nom: 'Rebond', icone: '🏓', desc: 'Garde sa vitesse en rebondissant sur les bords.',
-    fmt: s => `${Math.round(s.rebond * 100)} % conservé` },
-  { id: 'agressivite', groupe: 'toupie', nom: 'Agressivité', icone: '😠', special: true, desc: 'La toupie se dirige vers les cafards et les toupies proches. En duel, chasser l\'adversaire use un peu la toupie.',
-    fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}` : '—' },
-  { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×3. Au-delà de 100 %, le surplus rend les critiques encore plus forts.',
-    fmt: s => s.crit ? `${Math.round(s.crit * 100)} % de chance${s.critMult > 3 ? `, coups ×${s.critMult.toFixed(2)}` : ''}` : '—' },
+  { id: 'rebond', groupe: 'toupie', nom: 'Rebond', icone: '🏓', desc: 'Quand la toupie tape un bord, elle repart avec ce pourcentage de sa vitesse de DÉPLACEMENT. Plus c\'est haut, moins le choc contre le bord lui coûte de rotation.',
+    fmt: s => `${Math.round(s.rebond * 100)} % de vitesse de déplacement gardée` },
+  { id: 'agressivite', groupe: 'toupie', nom: 'Agressivité', icone: '😠', special: true, desc: 'La toupie se dirige vers les cafards et les toupies proches. En duel, elle force ses virages pour foncer sur l\'adversaire : elle s\'use plus vite toute seule.',
+    fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}, +${Math.round(40 * s.attraction)} % d'usure en duel` : '—' },
+  { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Au-delà de 100 %, le surplus rend les critiques encore plus forts.',
+    fmt: s => s.crit ? `${Math.round(s.crit * 100)} % de chance${s.critMult > 2 ? `, coups ×${s.critMult.toFixed(2)}` : ''}` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûlure ${Math.round(s.feu * 100)} % d'un coup/s, ${s.feuDuree.toFixed(1)} s` : '—' },
-  { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: 'Bobine Tesla : la rotation charge la bobine. Toupie de base : un éclair toutes les 3 s ; plus elle tourne vite, plus elle tire souvent (2× plus vite : toutes les 1,5 s). L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.',
-    fmt: s => s.arc ? `${Math.round(s.arc * 100)} % d'un coup par éclair, portée ${Math.round(s.arcPortee * 100)} cm (cadence : la rotation)` : '—' },
+  { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} tours : à 600 tours/s, un éclair toutes les 3 s ; à 1200 tours/s, toutes les 1,5 s. L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
+    fmt: s => s.arc ? `1 éclair tous les ${TOURS_ECLAIR} tours, ${Math.round(s.arc * 100)} % d'un coup, portée ${Math.round(s.arcPortee * 100)} cm` : '—' },
   { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie : à chaque rebond sur un mur, une ligne de laser se tend (départ → mur, mur → mur). Le premier cafard ou la première toupie adverse qui la traverse la casse et prend de gros dégâts.',
     fmt: s => s.laser ? `${Math.round(s.laser * 100)} % d'un coup par ligne traversée, lignes de ${Math.round(s.laserDuree)} s` : '—' },
-  { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne un peu de rotation (plafonné à chaque lancer). En duel : chaque coup porté à la toupie adverse.',
-    fmt: s => s.souffle ? `+${Math.round(s.souffle * 100)} % par cafard, ${Math.round(s.souffleMax * 100)} % max` : '—' },
+  { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne de la rotation, de moins en moins : le 1er donne tout, le 2e la moitié, le 3e le quart… En duel : pareil à chaque coup porté (moitié moins fort).',
+    fmt: s => s.souffle ? `+${Math.round(s.souffle * 100)} % au 1er cafard, puis ÷2 à chaque fois (${Math.round(s.souffleMax * 100)} % max)` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les cafards proches vers elle.',
     fmt: s => s.tornade ? `${Math.round((s.tornadeRayon - 0.046) * 100)} cm autour du bord` : '—' },
   { id: 'puissance', groupe: 'lanceur', nom: 'Puissance', icone: '🚀', desc: 'La toupie démarre en tournant plus vite : elle encaisse plus de chocs avant de s\'arrêter, et tant qu\'elle tourne vite, ses coups sont plus lourds.',
@@ -61,7 +63,7 @@ export const STATS = [
     fmt: s => `+${Math.round(s.comboBonus * 100)} % / cafard, ${s.comboFenetre.toFixed(1)} s` },
   { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Plus d\'intérêts sur l\'argent gardé entre les manches.',
     fmt: s => `${s.interetMax} 💰 d'intérêts max` },
-  { id: 'veine', groupe: 'bureau', nom: 'Chance', icone: '🎲', desc: 'Les améliorations de la boutique sortent plus souvent rares, épiques ou légendaires : même prix, mais effet ×1,5, ×2 ou ×3.',
+  { id: 'veine', groupe: 'bureau', nom: 'Chance', icone: '🎲', desc: 'Les améliorations de la boutique sortent plus souvent rares, épiques ou légendaires : effet ×1,5, ×2 ou ×3, pour un prix ×1,3, ×1,6 ou ×2,2.',
     fmt: s => `${Math.round(probaMieux(s.veine) * 100)} % d'offres rares ou mieux` },
 ];
 export const STAT = Object.fromEntries(STATS.map(s => [s.id, s]));
@@ -90,7 +92,7 @@ export function calculer(niv) {
     rebond: Math.max(0.2, Math.min(0.95, 0.6 + 0.04 * L('rebond'))),
     attraction: 0.12 * P('agressivite'),
     crit: Math.min(1, 0.05 * P('critique')), // 5 % par niveau (série du 28/11 : Critique trop faible), jusqu'à 100 %…
-    critMult: 3 * Math.max(1, 0.05 * P('critique')), // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×3,75)
+    critMult: 2 * Math.max(1, 0.05 * P('critique')), // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×2,5). Même règle contre cafards et toupies (Louis, 29/11)
     feu: P('feu') ? 0.33 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)
     feuDuree: 1 + 0.08 * P('feu'),
     // Arc électrique (bobine Tesla) : recharge (s, à pleine rotation), portée (m), rebonds sur des cafards voisins, dégâts (part d'un coup)
@@ -101,8 +103,8 @@ export function calculer(niv) {
     // Laser : dégâts d'une ligne (part d'un coup normal), nombre de lignes actives et durée de vie (idée de Louis, docs/IDEES-STATS.md)
     laser: P('laser') ? 0.35 + 0.05 * P('laser') : 0, // pas de limite de lignes (Louis) : beaucoup de rebonds = beaucoup de lignes, donc petits dégâts par ligne
     laserDuree: 12 + P('laser'), // une ligne reste armée jusqu'à ce qu'on la traverse (ou ce délai)
-    souffle: P('souffle') ? 0.03 + 0.012 * P('souffle') : 0,
-    souffleMax: 0.25 + 0.03 * P('souffle'),
+    souffle: P('souffle') ? 0.06 + 0.025 * P('souffle') : 0, // 1er cafard ; puis ÷2 à chaque cafard (dégressif, Louis 29/11)
+    souffleMax: P('souffle') ? 2 * (0.06 + 0.025 * P('souffle')) : 0, // somme 1 + 1/2 + 1/4 + … = 2× le 1er gain
     tornade: P('tornade') ? 0.12 + 0.03 * P('tornade') : 0,
     tornadeRayon: 0.1 + 0.012 * P('tornade'),
     tours: 600 * f(0.19, L('puissance')), // 28/11 : la Puissance donne aussi des coups lourds (physics.js, lourd) : rotation par niveau modérée // série du 28/11 (nouveaux duels) : Puissance dernière (8/8), relevée
@@ -179,7 +181,7 @@ export function effet(id, n) {
     case 'lames': return `${sg(r0((b.lames / a.lames - 1) * 100))} % de dégâts`;
     case 'inertie': return `${sg(r0((b.inertie - a.inertie) * 100))} % de perte au choc`;
     case 'equilibre': return `tombe sous ${r0(b.seuilChute * 100)} % (au lieu de ${r0(a.seuilChute * 100)} %)`;
-    case 'rebond': return `${sg(r0((b.rebond - a.rebond) * 100))} % de vitesse gardée aux bords`;
+    case 'rebond': return `${sg(r0((b.rebond - a.rebond) * 100))} % de vitesse de déplacement gardée aux bords`;
     case 'agressivite': return `${sg(r1(b.attraction))} d'attraction vers les cibles`;
     case 'critique': return `${sg(r0(b.crit * 100))} % de chance de critique`;
     case 'puissance': return `${sg(r0(b.tours - a.tours))} tr/min`;

@@ -97,6 +97,12 @@ function allerA(ecran) {
 // Réglages : explication détaillée de chaque stat, par famille (couleurs de l'atelier)
 document.getElementById('aideStats').innerHTML = GROUPES.map(g => `<div class="g-${g.id}"><h4>${g.icone} ${g.nom}</h4>` + STATS.filter(s => s.groupe === g.id)
   .map(s => `<div class="aide"><b>${s.icone} ${s.nom}</b><br>${AIDE_STATS[s.id] || s.desc}</div>`).join('') + '</div>').join('');
+// Atelier : lien « 📖 Explication des stats » → fenêtre avec le même contenu
+document.getElementById('aideStatsFenetre').innerHTML = document.getElementById('aideStats').innerHTML;
+const fenetreAide = document.getElementById('fenetreAide');
+document.querySelectorAll('[data-aide-stats]').forEach(b => b.addEventListener('click', () => fenetreAide.classList.remove('cache')));
+document.getElementById('fermerAide').addEventListener('click', () => fenetreAide.classList.add('cache'));
+fenetreAide.addEventListener('click', e => { if (e.target === fenetreAide) fenetreAide.classList.add('cache'); });
 
 // ---------------------------------------------------------------- Builds : colonne de gauche (noms), aperçu 3D à droite
 // Un clic sur une ligne équipe ce build (la toupie et le lanceur changent à droite) ; « Ouvrir » (ou double-clic) passe
