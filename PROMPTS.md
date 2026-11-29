@@ -1325,3 +1325,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Question : la rotation et les dents doivent projeter plus loin
 **Prompt optimisé** : confirmer que, physiquement, une toupie à dents qui tourne vite projette plus loin ce qu'elle frappe ; préciser que le jeu actuel ne le fait pas et compléter la formule proposée (rotation + lames/dents).
 **Fait** : explication et formule complétée, en attente de son accord.
+
+## 2026-11-29 — Projection liée aux dégâts, poids attaque + défense
+**Prompt optimisé** : (dev gameplay physique) en duel, la projection d'une toupie frappée = dégâts du coup ÷ son poids (plafonnée). Le Poids n'est pas « défense contre la projection » : il sert en attaque (frappe plus fort, donc projette plus loin) ET en défense (se fait moins projeter). Textes corrigés, puis équilibrage par Monte-Carlo.
+**Fait** : `CHOC.projection` 0,008, `projectionMax` 1,2 ; textes Poids (stats.js, aide-stats.js) ; simulation de 800 parties en cours.
