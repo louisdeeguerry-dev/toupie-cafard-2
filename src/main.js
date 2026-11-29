@@ -491,27 +491,42 @@ function brancher(c, hote) {
   conn = c;
   statut(hote ? 'En attente de ton ami…' : 'Connexion à ton ami…');
   const moi = { pseudo: save.pseudo || 'Joueur', equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() };
-  let lance = false;
-  // On écoute AVANT l'ouverture (sinon le « bonjour » de l'ami peut arriver avant qu'on écoute, et se perdre)
-  c.on('data', m => {
-    if (m.type === 'bonjour') {
-      if (!m.reponse) c.send({ type: 'bonjour', joueur: moi, reponse: true }); // on répond : il a peut-être raté le nôtre
-      if (lance) return;
-      lance = true;
-      statut('Connecté ! La partie commence…');
-      demarrerAmi({ hote, envoyer: d => { try { c.send(d); } catch { /* coupé */ } }, moi, ami: m.joueur });
+  let lance = false, ami = null;
+  $('lancerDefi').classList.add('cache');
+  // Salon (Louis, 29/11) : quand l'ami arrive, la partie NE démarre PAS toute seule : l'hôte la lance quand il veut
+  const lancer = () => {
+    if (lance || !ami) return;
+    lance = true; $('lancerDefi').classList.add('cache');
+    statut('C\'est parti ! La partie commence…');
+    demarrerAmi({ hote, envoyer: d => { try { c.send(d); } catch { /* coupé */ } }, moi, ami });
       modeleLanceur(save.equipe);
       for (const e of ECRANS) UI.montrer(e, false);
       controlesActifs(false);
       mode = 'partie';
       UI.montrer('hud');
       setTimeout(() => commencerManche(), 600); // chacun ses cafards ; on se retrouve au duel
-    } else messageAmi(m);
+  };
+  $('lancerDefi').onclick = () => {
+    if (!hote || !ami || lance) return;
+    const m = { type: 'lancer-partie' }; // envoyé 3 fois : un message perdu sur le relais ne doit pas bloquer l'ami
+    c.send(m); setTimeout(() => { try { c.send(m); } catch { /* coupé */ } }, 400); setTimeout(() => { try { c.send(m); } catch { /* coupé */ } }, 1200);
+    lancer();
+  };
+  // On écoute AVANT l'ouverture (sinon le « bonjour » de l'ami peut arriver avant qu'on écoute, et se perdre)
+  c.on('data', m => {
+    if (m.type === 'bonjour') {
+      if (!m.reponse) c.send({ type: 'bonjour', joueur: moi, reponse: true }); // on répond : il a peut-être raté le nôtre
+      if (lance) return;
+      ami = m.joueur;
+      if (hote) { statut(`✅ ${ami.pseudo || 'Ton ami'} a rejoint ta partie. Lance-la quand tu veux.`); $('lancerDefi').classList.remove('cache'); }
+      else statut(`✅ Tu as rejoint la partie de ${ami.pseudo || 'ton ami'}. En attente qu'il la lance…`);
+    } else if (m.type === 'lancer-partie') { if (!hote) lancer(); }
+    else if (lance) messageAmi(m);
   });
   c.on('close', () => {
     if (conn !== c) return;
     if (mode === 'partie') { UI.bandeau('🔌 Ton ami s\'est déconnecté', '', 2500); setTimeout(retourAtelier, 2500); }
-    else statut('Connexion fermée.');
+    else { statut('Connexion fermée.'); $('lancerDefi').classList.add('cache'); }
   });
   c.on('error', e => statut('Erreur de connexion : ' + (e?.type || e?.message || e)));
   // État de la connexion directe : on dit clairement si le réseau la bloque

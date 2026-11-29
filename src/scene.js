@@ -1,7 +1,7 @@
 // La scène 3D : rendu, caméra, bureau de jeu, et la vitrine de l'atelier.
 import * as THREE from 'three';
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
-import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE } from './config.js';
+import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene } from './config.js';
 import { EffectComposer } from '../vendor/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from '../vendor/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '../vendor/jsm/postprocessing/UnrealBloomPass.js';
@@ -146,7 +146,7 @@ function rail(haut) {
   scene.add(m);
   return m;
 }
-rail(false);
+const railJoueur = rail(false);
 export const railAdverse = rail(true);
 railAdverse.visible = false;
 
@@ -214,6 +214,11 @@ export function decorTerrain(id, duel = false) {
   cuve.visible = id === 'cuve';
   creux.visible = duel && id !== 'cuve';
   carre.visible = id === 'rebond'; plateau.visible = rebordRond.visible = id !== 'rebond';
+  // Duel sur le terrain neutre : plateau, rebord, rails et creux réduits à l'échelle (la physique suit : rayonArene)
+  rayonArene(duel && (!id || id === 'aucun') ? ARENE_R_DUEL_NEUTRE : ARENE_R_BASE);
+  const k = ARENE_R / ARENE_R_BASE;
+  plateau.scale.set(k, 1, k); rebordRond.scale.set(k, k, 1);
+  for (const o of [railJoueur, railAdverse, creux]) o.scale.set(k, 1, k);
 }
 
 // ---------------------------------------------------------------- Caméra adaptée à l'écran

@@ -3,15 +3,19 @@
 export const VERSION = '0.1.0-proto';
 
 // Le plateau est ROND (contre les cafards comme en duel) — en mètres
-export const ARENE_R = 0.6; // rayon du plateau (essai à 50 cm annulé le 29/11 : les cafards gardent 60 cm)
-export const RAIL_R = ARENE_R - 0.07; // le lanceur glisse sur un arc, près du bord
+// Rayon du plateau : 60 cm contre les cafards ; en DUEL sur le terrain neutre, un peu plus petit (plus de contacts, Louis 29/11).
+// Les autres terrains de duel gardent 60 cm. ARENE_R / RAIL_R / RAIL_XMAX sont des liaisons vivantes : rayonArene() les change.
+export const ARENE_R_BASE = 0.6, ARENE_R_DUEL_NEUTRE = 0.55; // 300 duels simulés : sans contact 30 % → 21 %
+export let ARENE_R = ARENE_R_BASE;
+export let RAIL_R = ARENE_R - 0.07; // le lanceur glisse sur un arc, près du bord
 export const RAIL_ANGLE = (50 * Math.PI) / 180; // l'arc va de −50° à +50° autour du bas (et du haut pour l'adversaire)
-export const RAIL_XMAX = RAIL_R * Math.sin(RAIL_ANGLE);
+export let RAIL_XMAX = RAIL_R * Math.sin(RAIL_ANGLE);
+export function rayonArene(r) { ARENE_R = r; RAIL_R = r * (0.53 / 0.6); RAIL_XMAX = RAIL_R * Math.sin(RAIL_ANGLE); } // tout à l'échelle
 // Position du rail pour une abscisse x (bas = côté joueur, z positif ; haut = côté adversaire)
 export const railZ = (x, haut = false) => (haut ? -1 : 1) * Math.sqrt(Math.max(0, RAIL_R * RAIL_R - x * x));
 // Anciennes dimensions (cadrage de la caméra)
-export const DESK_X = ARENE_R;
-export const DESK_Z = ARENE_R;
+export const DESK_X = ARENE_R_BASE;
+export const DESK_Z = ARENE_R_BASE;
 
 // La partie
 export const PARTIE = {
