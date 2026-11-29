@@ -174,3 +174,4 @@
   - les saisons de rang.
 
 **29/11** : lien « 📖 Explication des stats » dans l'atelier ; critique ×2 et même chance contre cafards et toupies ; Second souffle dégressif (÷2) ; Tesla = 1 éclair / 1800 tours (`TOURS_ECLAIR`, stats.js) ; offres rares au prix ×1,3 / ×1,6 / ×2,2. Monte-Carlo de 400 parties : critique 4,07, souffle 4,09, Chance 3,95 (neutre = 4,5) ; duels en 12,5 s de moyenne. Pièces à revoir : base-noyau 6,45, pointe-foreuse 5,61 (trop faibles) ; pointe-diamant 3,08, base-plume 3,31 (trop fortes).
+**29/11 (suite)** : équilibrage des pièces : IMPACT revu + `AJUST_PIECES` dans pieces.js (facteur par pièce, à affiner par Monte-Carlo). Résultat sur 800 parties : de 3,71 à 5,44 (avant : de 3,08 à 6,45), duels en 12,3 s. Encore un peu hors norme, à cause de la physique plus que des bonus : base-plume, pointe-diamant (fortes) ; base-plomb, âme-aimant, couronne-chaîne (faibles).

@@ -1297,3 +1297,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Explications des stats + critique, souffle, Tesla, prix des raretés
 **Prompt optimisé** : (dev gameplay + rédaction) 1) lien « 📖 Explication des stats » dans l'atelier (PC + téléphone) ; 2) réécrire clairement Rebond (vitesse de DÉPLACEMENT vs rotation), Agressivité (pourquoi elle use), Arc (chiffre : tours par éclair) ; 3) Critique identique contre cafards et toupies, dégâts baissés ; 4) Second souffle dégressif (÷2 à chaque cafard / coup) ; 5) offres rares plus chères (Chance trop forte).
 **Fait** : fenêtre d'aide ouverte depuis l'atelier ; critique ×2 partout, même chance ; souffle 6 %+2,5 %/niv au 1er cafard puis ÷2 (max 2×) ; Tesla = 1 éclair / 1800 tours ; prix rare ×1,3, épique ×1,6, légendaire ×2,2 ; textes Réglages/atelier réécrits ; Monte-Carlo 400 parties.
+
+## 2026-11-29 — Équilibrage des pièces trop fortes / trop faibles
+**Prompt optimisé** : (game designer équilibrage) ramener les pièces hors norme vers le neutre (place moyenne 4,5 sur 8), mesuré par Monte-Carlo (tests/monte-carlo.js, 800 parties par passe), sans casser la durée des duels (10-15 s).
+**Fait** : IMPACT revu (endurance 1,8, lames 1,6, poids 1, équilibre 1, prime 1,4, chance 0,8) + `AJUST_PIECES` (facteur par pièce : bonus ×k, et malus ÷k si k > 1). 4 passes : écart 3,08–6,45 → 3,71–5,44 ; 13 pièces hors norme → 5.

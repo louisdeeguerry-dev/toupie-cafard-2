@@ -181,8 +181,9 @@ export const PIECES = [
 // recalculés pour que bonus et malus pèsent autant en effet réel. Les stats et les signes ne changent pas (règle 5).
 // Poids des stats dans le budget des pièces. Recalés le 28/11 sur 1000 parties aléatoires (tests/monte-carlo.js) :
 // les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
-export const IMPACT = { endurance: 1.5, lames: 2.1, poids: 1.3, inertie: 1.0, equilibre: 1.3, agressivite: 1.0, puissance: 1.2,
-  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.3, elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.5, souffle: 1.4 };
+// 29/11 (Monte-Carlo 400 parties) : endurance sous-cotée (pointe-diamant/bille trop fortes), poids et équilibre sur-cotés (plomb, noyau, foreuse trop faibles), argent sous-coté (tirelire, couronne-or)
+export const IMPACT = { prime: 1.4, endurance: 1.8, lames: 1.6, poids: 1.0, inertie: 1.0, equilibre: 1.0, agressivite: 1.0, puissance: 1.2,
+  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.3, elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4 };
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;
@@ -193,6 +194,15 @@ for (const p of PIECES) {
   if (plus <= moins || p.niveaux.multi) { for (const [s, v] of Object.entries(p.niveaux)) if (v < 0) p.niveaux[s] = Math.round(v * (plus / moins) * 100) / 100; }
   else for (const [s, v] of Object.entries(p.niveaux)) if (v > 0) p.niveaux[s] = Math.round(v * (moins / plus) * 100) / 100;
 }
+
+// Correctifs mesurés pièce par pièce (Monte-Carlo, 29/11) : après la normalisation, les BONUS sont multipliés par ce facteur
+// (< 1 : pièce trop forte ; > 1 : pièce trop faible).
+export const AJUST_PIECES = { 'base-plume': 0.4, 'pointe-diamant': 0.5, 'couronne-or': 0.6, 'ame-cyclone': 0.85, 'pointe-bille': 0.85, 'couronne-inertie': 0.75,
+  'couronne-epines': 0.75, 'pointe-ventouse': 0.85, 'couronne-large': 0.85, 'ressort-catapulte': 0.85,
+  'base-noyau': 1.8, 'ame-aimant': 1.7, 'couronne-lames': 1.35, 'base-plomb': 1.4, 'couronne-dents': 1.3, 'pointe-foreuse': 1.15, 'base-tresor': 1.15,
+  'pointe-patin': 1.2, 'couronne-crocs': 1.2, 'pointe-crayon': 1.2 };
+// k > 1 : bonus ×k ET malus ÷k (la base-noyau était plombée par ses malus, pas par ses bonus)
+for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const [s, v] of Object.entries(p.niveaux)) p.niveaux[s] = Math.round(v * (v > 0 ? k : k > 1 ? 1 / k : 1) * 100) / 100; }
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const DEPART = {
