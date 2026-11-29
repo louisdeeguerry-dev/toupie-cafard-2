@@ -1,5 +1,7 @@
 # Parties privées multijoueurs (salon de 2 à 8 joueurs)
 
+> **État (29/11)** : réalisé (src/multi.js). Testé en `?local` à 3 joueurs + 1 bot. Reste à tester sur de vrais appareils, par le relais MQTT.
+
 Demande de Louis (29/11) : créer une partie, les autres entrent un **code** et arrivent dans un **salon d'attente**
 (jusqu'à 8 joueurs). L'hôte lance quand il veut. Option : **compléter avec des bots** (jusqu'à 8) ou non ;
 si le nombre de joueurs est **impair**, au moins **1 bot** est ajouté d'office pour que tous les duels soient en paires.

@@ -1361,3 +1361,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Nombre impair : un bot pour que personne ne soit sans adversaire
 **Prompt optimisé** : dans les parties multijoueurs, à 3 joueurs (et tout nombre impair), ajouter un bot pour que chacun ait toujours un adversaire.
 **Fait** : règle précisée dans docs/ROOM-MULTI.md (bot ajouté d’office si impair au lancement ; bot fantôme si les éliminations laissent un nombre impair).
+
+## 2026-11-29 — Chantier : parties multijoueurs (salon de 2 à 8)
+**Prompt optimisé** : (dev réseau + gameplay) réaliser docs/ROOM-MULTI.md : salon par code jusqu'à 8 joueurs, l'hôte lance ; option « compléter avec des bots » ; nombre impair → 1 bot d'office ; en partie, l'hôte arbitre (vies, éliminations, bots, paires de duels) ; fantôme si nombre impair de survivants ; déconnecté → bot.
+**Fait** : src/multi.js (salon, arbitrage par l'hôte, paires, fantôme, bots, déconnexions, battements de cœur) ; enligne.js `ouvrirReseau` (une boîte aux lettres MQTT par joueur, et ?local) ; accroches dans match.js (attente avant duel, verdict envoyé à l'hôte, classement reçu) ; salon dans l'écran Défi (liste, composition, case bots, Lancer). Test à 3 onglets : 3 humains + 1 bot, 4 duels synchronisés, vies identiques partout, aucune erreur. Bug corrigé : les doublons de messages (envoyés 3 fois) d'un tour passé déclenchaient le tour suivant.
