@@ -1301,3 +1301,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Équilibrage des pièces trop fortes / trop faibles
 **Prompt optimisé** : (game designer équilibrage) ramener les pièces hors norme vers le neutre (place moyenne 4,5 sur 8), mesuré par Monte-Carlo (tests/monte-carlo.js, 800 parties par passe), sans casser la durée des duels (10-15 s).
 **Fait** : IMPACT revu (endurance 1,8, lames 1,6, poids 1, équilibre 1, prime 1,4, chance 0,8) + `AJUST_PIECES` (facteur par pièce : bonus ×k, et malus ÷k si k > 1). 4 passes : écart 3,08–6,45 → 3,71–5,44 ; 13 pièces hors norme → 5.
+
+## 2026-11-29 — Physique des pièces restées déséquilibrées
+**Prompt optimisé** : (dev gameplay physique) corriger les règles physiques qui avantagent la base plume et la pointe diamant, et qui pénalisent la base en plomb, l'âme aimant et la couronne chaîne ; vérifier par Monte-Carlo (800 parties).
+**Fait** : une toupie légère ne s'use plus moins vite en duel (`usureLeger` 0) ; usure des lourdes 0,4 → 0,25 ; usure due à l'Agressivité (`fougue`) 0,4 → 0,2 ; correctifs de pièces recalés. Résultat : de 3,66 à 5,22, 4 pièces légèrement hors norme (petite retouche finale), duels en 12,1 s.
