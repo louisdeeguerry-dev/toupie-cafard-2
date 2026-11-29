@@ -1317,3 +1317,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Le poids ne joue plus sur le ralentissement + rééquilibrage
 **Prompt optimisé** : (dev gameplay physique) supprimer tout effet du poids sur la perte de rotation spontanée en duel (plus lourde = plus de frottement mais plus d'inertie : ça s'égalise), corriger les textes, puis refaire l'équilibrage des pièces par Monte-Carlo.
 **Fait** : usurePoids et usureLeger à 0, textes Poids corrigés ; 2 passes de 800 parties : pièces de 3,76 à 5,26, duels en 12,9 s ; petite retouche finale (noyau, crocs, cyclone).
+
+## 2026-11-29 — Question : projections au choc, taille du terrain neutre, builds polyvalents
+**Prompt optimisé** : (game designer physique) vérifier dans physics.js ce qui détermine la projection lors d'un choc (masse, vitesse, rotation) ; proposer une formule où la rotation compte aussi ; donner un avis sur un terrain neutre plus petit (plus de contacts) et sur des builds adaptés à chaque style. Pas de code tant que Louis teste.
+**Fait** : constat (masse et vitesse : oui ; rotation : non) + proposition de formule et de réglages, en attente de son accord.
