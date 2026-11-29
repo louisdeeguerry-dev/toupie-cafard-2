@@ -1349,3 +1349,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Parties privées multijoueurs (salon 2 à 8)
 **Prompt optimisé** : (dev réseau + gameplay) créer une partie privée : un code, un salon d’attente où les joueurs arrivent (8 max), l’hôte lance ; option « compléter avec des bots » ; nombre impair → au moins 1 bot.
 **Fait** : étude de l’existant (enligne.js, mode ami à 2) + cahier des charges docs/ROOM-MULTI.md ; réalisation proposée dans une nouvelle session (gros chantier).
+
+## 2026-11-29 — Plateau neutre de duel un peu plus petit + salon du défi entre amis
+**Prompt optimisé** : (dev gameplay + réseau) 1) réduire un peu le terrain neutre, en DUEL seulement (les cafards gardent 60 cm), après mesure des contacts ; 2) défi entre amis : quand l'ami entre le code, il rejoint le salon, et c'est l'hôte qui décide de lancer la partie (plus de démarrage automatique).
+**Fait** : 300 duels simulés par taille : sans aucun contact 30 % (60 cm), 21 % (55 cm), 16 % (50 cm) → 55 cm pour le duel neutre (`ARENE_R_DUEL_NEUTRE`, plateau, rebord et rails mis à l'échelle ; `rayonArene()` dans config.js) ; bouton « ▶ Lancer la partie » pour l'hôte, message d'attente pour l'invité ; testé avec 2 onglets.
