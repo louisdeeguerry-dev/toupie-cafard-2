@@ -1313,3 +1313,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Question : sens de « s'user »
 **Prompt optimisé** : clarifier en mots simples que « s'user » = ralentir sa rotation (pas abîmer la pièce).
 **Fait** : réponse explicative.
+
+## 2026-11-29 — Le poids ne joue plus sur le ralentissement + rééquilibrage
+**Prompt optimisé** : (dev gameplay physique) supprimer tout effet du poids sur la perte de rotation spontanée en duel (plus lourde = plus de frottement mais plus d'inertie : ça s'égalise), corriger les textes, puis refaire l'équilibrage des pièces par Monte-Carlo.
+**Fait** : usurePoids et usureLeger à 0, textes Poids corrigés ; 2 passes de 800 parties : pièces de 3,76 à 5,26, duels en 12,9 s ; petite retouche finale (noyau, crocs, cyclone).
