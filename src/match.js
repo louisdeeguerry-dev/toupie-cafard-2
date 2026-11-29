@@ -36,7 +36,7 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
   if (tuto) for (const j of joueurs) if (j.bot) j.habilete = 0.15; // tutoriel : bots maladroits
   const avecTerrain = terrain && terrain !== 'aucun';
   Object.assign(partie, {
-    active: true, mode, joueurs, moi: joueurs[0], manche: 0, lancerCafards: 0, ami: null, entrainement: null,
+    active: true, mode, joueurs, moi: joueurs[0], manche: 0, lancerCafards: 0, ami: null, multi: null, entrainement: null,
     argent: avecTerrain ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain,
     phase: 'attente', type: null, lancers: 0, tues: 0,
     adversaire: null, mesToupies: [], sesToupies: [], attenteRelance: 0, resultat: null, chrono: 0, gainsManche: 0,
@@ -77,6 +77,8 @@ export function commencerManche() {
   partie.type = typeManche();
   if (partie.entrainement) return mancheEntrainement();
   // Défi entre amis : chacun joue ses cafards de son côté ; au duel, on s'attend (les deux doivent être prêts)
+  // Partie multijoueur (multi.js) : avant chaque duel, on attend que tous les joueurs soient prêts ; l'hôte forme les paires
+  if (partie.multi && partie.type === 'duel' && !partie.multi.go) return attendreDuelMulti();
   if (partie.ami && partie.type === 'duel' && !partie.ami.go) return attendreDuelAmi();
   if (partie.ami) partie.ami.go = false;
   Object.assign(partie, { gainsManche: 0, resultat: null, chrono: 0, combo: 0, renfortT: 0, tues: 0, contacts: 0, attenteRelance: 0,
@@ -334,6 +336,7 @@ function finLancer() {
 function finDuel() {
   partie.phase = 'bilan';
   lanceur.actif = false;
+  if (partie.multi && !partie.ami) { partie.multi.finDuel(partie.resultat.gagne); return; } // multijoueur contre un bot : l'hôte tranche les vies
   if (partie.ami) { finDuelAmi(partie.resultat.gagne); return; }
   const adv = partie.adversaire, deg = PARTIE.degatsDuel(etape());
   const gagne = partie.resultat.gagne;
@@ -346,7 +349,7 @@ function finDuel() {
 function terminerManche(bilan) {
   const e = etape();
   // Pendant ce temps, les bots jouent aussi : leur lancer contre les cafards, ou leurs duels entre eux (simulés)
-  const bots = vivants().filter(j => j.bot);
+  const bots = partie.multi ? [] : vivants().filter(j => j.bot); // multijoueur : c'est l'hôte qui fait jouer les bots
   if (bilan.type === 'cafards') for (const b of bots) jouerLancerBot(b, partie.lancerCafards, e);
   else {
     const autres = melanger(bots.filter(b => b !== partie.adversaire));
@@ -384,7 +387,7 @@ function terminerManche(bilan) {
     };
   }
   if (bilan.prochaine === 'duel') {
-    partie.prochainAdversaire = partie.ami ? partie.ami.joueur : choisirAdversaire();
+    partie.prochainAdversaire = partie.multi ? null : partie.ami ? partie.ami.joueur : choisirAdversaire(); // multijoueur : paires tirées par l'hôte
     bilan.adversaireSuivant = partie.prochainAdversaire;
   }
   // Conseils : les stats qui contrent les espèces du prochain lancer
@@ -397,7 +400,7 @@ function terminerManche(bilan) {
 function finPartie(place) {
   // Si tu es éliminé, les bots restants finissent leur partie (duels simulés) pour un vrai classement
   let e = etape();
-  while (vivants().length > 1 && partie.moi.elimine) {
+  while (!partie.multi && vivants().length > 1 && partie.moi.elimine) {
     e++;
     const v = melanger(vivants());
     for (let i = 0; i + 1 < v.length; i += 2) (duelSimule(v[i], v[i + 1]) === v[i] ? v[i + 1] : v[i]).vies -= PARTIE.degatsDuel(e);
@@ -571,6 +574,15 @@ function majInvite(dt) {
 
 // Duel entre amis : on attend que les deux aient fini leurs lancers et leur boutique (les améliorations achetées
 // sont échangées pour que chacun voie la vraie toupie de l'autre), puis l'hôte donne le départ
+// ---------------------------------------------------------------- Multijoueur (multi.js)
+function attendreDuelMulti() {
+  partie.phase = 'attente'; lanceur.actif = false;
+  viderToupies(); partie.mesToupies = []; partie.sesToupies = [];
+  ui.minuteur?.('⏳ En attente des autres joueurs…', false);
+  partie.multi.pret();
+}
+export function afficherAttente(texte) { if (partie.phase === 'attente') ui.minuteur?.(texte, false); }
+export function conclureDuelMulti(bilan) { partie.phase = 'bilan'; lanceur.actif = false; terminerManche(bilan); }
 function attendreDuelAmi() {
   const A = partie.ami;
   partie.phase = 'attente'; lanceur.actif = false;
@@ -599,6 +611,7 @@ function finDuelAmi(gagne) {
     const m = { type: 'fin', gagneHote: gagne };
     A.envoyer(m); setTimeout(() => partie.ami === A && A.envoyer(m), 500); setTimeout(() => partie.ami === A && A.envoyer(m), 1500);
   } else if (!A.verdictVu) ui.finDuel?.(gagne);
+  if (partie.multi) { partie.multi.finDuel(gagne); return; } // multijoueur : l'hôte de la partie tranche les vies
   const deg = PARTIE.degatsDuel(etape());
   if (gagne !== false) A.joueur.vies -= deg; // null = égalité : les deux perdent
   if (gagne !== true) partie.moi.vies -= deg;

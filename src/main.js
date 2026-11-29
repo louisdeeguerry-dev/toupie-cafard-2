@@ -20,6 +20,7 @@ import { initParametres, surveillerPerf } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces } from './ouverture3d.js';
 import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
+import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
 import { recompenser } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
@@ -337,6 +338,7 @@ brancherInterface({
 
 function retourAtelier() {
   quitterAmi(); finirDefi();
+  if (quitterPartie() === 'hote-actif') setTimeout(() => UI.bandeau('📡 Tu arbitres encore la partie de tes amis : garde le jeu ouvert', '', 4000), 300);
   abandonner();
   majBarres(); // plus aucune barre de vie au menu
   ronron(0); // le ronronnement de la toupie s'arrête
@@ -487,22 +489,46 @@ const $ = id => document.getElementById(id);
 $('pseudo').value = save.pseudo || '';
 $('pseudo').oninput = e => { save.pseudo = e.target.value.trim().slice(0, 16); sauver(save); };
 const statut = t => { $('statutDefi').textContent = t; };
-// Salon d'attente (Louis, 29/11) : la liste des joueurs ; l'hôte lance la partie quand il veut (rien ne démarre tout seul)
-function majSalon({ ouvert = true, hote = false, code = '', ami = null } = {}) {
+// Salon d'attente multijoueur (2 à 8 joueurs, multi.js) : on crée, les amis entrent le code, l'hôte lance quand il veut
+const profilMoi = () => ({ pseudo: save.pseudo || 'Joueur', equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() });
+function majSalon({ ouvert = true } = {}) {
   $('ami').classList.toggle('en-salon', ouvert);
   $('salonAmi').classList.toggle('cache', !ouvert);
   if (!ouvert) return;
-  if (code) $('salonCode').textContent = code;
-  const moiNom = esc(save.pseudo || 'Toi'), amiNom = ami ? esc(ami.pseudo || 'Ton ami') : '';
+  $('salonCode').textContent = SALON.code;
+  const L = SALON.joueurs, c = compo();
   const ligne = (ic, txt, att = false) => `<div class="salon-joueur ${att ? 'attente' : ''}">${ic} ${txt}</div>`;
-  $('salonJoueurs').innerHTML = hote
-    ? ligne('👑', moiNom + ' <span class="petit">(toi, hôte)</span>') + (ami ? ligne('👤', amiNom) : ligne('⏳', 'En attente d\'un joueur… donne-lui le code', true))
-    : (ami ? ligne('👑', amiNom + ' <span class="petit">(hôte)</span>') : ligne('⏳', 'Connexion au salon…', true)) + ligne('👤', moiNom + ' <span class="petit">(toi)</span>');
-  $('lancerDefi').classList.toggle('cache', !hote);
-  $('lancerDefi').disabled = !ami;
-  $('lancerDefi').textContent = ami ? '▶ Lancer la partie' : '▶ Lancer la partie (attends un joueur)';
+  $('salonJoueurs').innerHTML = !L.length ? ligne('⏳', 'Connexion au salon…', true)
+    : L.map(j => ligne(j.id === 'h' ? '👑' : '👤', esc(j.profil?.pseudo || 'Joueur') + ` <span class="petit">${j.id === SALON.id ? '(toi)' : ''}${j.id === 'h' ? ' (hôte)' : ''}</span>`)).join('')
+      + (L.length < MAX_JOUEURS ? ligne('⏳', SALON.hote ? 'En attente de joueurs… donne-leur le code' : 'D\'autres joueurs peuvent encore arriver', true) : '');
+  $('salonCompo').innerHTML = L.length ? `<b>${c.humains}</b> joueur${c.humains > 1 ? 's' : ''} + <b>${c.bots}</b> bot${c.bots > 1 ? 's' : ''}${c.force ? ' <span class="petit">(1 bot pour que chacun ait un adversaire)</span>' : ''}` : '';
+  $('salonBotsLigne').classList.toggle('cache', !SALON.hote);
+  $('salonBots').checked = SALON.bots;
+  $('lancerDefi').classList.toggle('cache', !SALON.hote);
+  $('lancerDefi').disabled = L.length < 2;
+  $('lancerDefi').textContent = L.length < 2 ? '▶ Lancer la partie (attends au moins 1 joueur)' : `▶ Lancer la partie (${c.humains + c.bots} toupies)`;
+  if (!SALON.hote && L.length) statut('✅ Tu es dans le salon. En attente que l\'hôte lance la partie…');
 }
-$('quitterSalon').onclick = () => { essaiDefi++; finirDefi(); majSalon({ ouvert: false }); statut(''); };
+const rappelsSalon = st => ({
+  statut: st, erreur: t => { st(t); majSalon({ ouvert: false }); },
+  salon: () => majSalon(),
+  demarrer() {
+    majSalon({ ouvert: false }); statut('');
+    modeleLanceur(save.equipe);
+    for (const e of ECRANS) UI.montrer(e, false);
+    controlesActifs(false);
+    mode = 'partie';
+    UI.montrer('hud');
+  },
+  hoteParti() {
+    if (mode === 'partie') { UI.bandeau('🔌 L\'hôte a quitté la partie', '', 2500); setTimeout(retourAtelier, 2500); }
+    else { majSalon({ ouvert: false }); statut('L\'hôte a fermé le salon.'); }
+  },
+  parti: nom => { if (mode === 'partie') UI.bandeau(`🔌 ${nom} s'est déconnecté : un bot le remplace`, '', 2500); },
+});
+$('quitterSalon').onclick = () => { essaiDefi++; fermerSalon(); majSalon({ ouvert: false }); statut(''); };
+$('salonBots').onchange = e => choisirBots(e.target.checked);
+$('lancerDefi').onclick = () => lancerMulti();
 function brancher(c, hote) {
   conn = c;
   statut(hote ? 'En attente de ton ami…' : 'Connexion à ton ami…');
@@ -560,33 +586,29 @@ function brancher(c, hote) {
 let essaiDefi = 0;
 $('creerDefi').onclick = async () => {
   if (!save.tutoFait) { statut('🎓 Termine d\'abord le tutoriel (bouton TUTORIEL du menu).'); return; }
-  activerAudio(); finirDefi(); statut('Création du défi…');
+  activerAudio(); finirDefi(); statut('Création du salon…');
   const n = ++essaiDefi, st = t => { if (n === essaiDefi) statut(t); };
   try {
-    defi = await creerDefi({
-      code(code) {
-        $('codeDefi').classList.remove('cache'); $('codeTexte').textContent = code;
-        majSalon({ hote: true, code }); $('salonAmi').prepend($('codeDefi'));
-        statut('Salon ouvert : donne le code à tes amis.');
-        const lien = location.origin + location.pathname + '?ami=' + code;
-        $('copierLien').textContent = navigator.share ? '📤 Envoyer le lien' : '📋 Copier le lien';
-        $('copierLien').onclick = () => {
-          // Sur téléphone : la feuille de partage (SMS, WhatsApp…) ; sinon, copie dans le presse-papiers
-          if (navigator.share) navigator.share({ title: 'Toupie Cafard 2', text: 'Je te défie à Toupie Cafard 2 ! Code : ' + code, url: lien }).catch(() => {});
-          else navigator.clipboard?.writeText(lien).then(() => statut('Lien copié : ' + lien), () => statut(lien));
-        };
-      },
-      connecte: c => { if (n === essaiDefi) brancher(c, true); },
-      erreur: st, statut: st,
-    });
-  } catch (e) { st('Impossible de créer le défi : ' + e.message); }
+    await creerSalon(profilMoi(), { ...rappelsSalon(st), code(code) {
+      $('codeDefi').classList.remove('cache'); $('codeTexte').textContent = code;
+      $('salonAmi').prepend($('codeDefi')); majSalon();
+      statut('Salon ouvert : donne le code à tes amis (jusqu\'à 8 joueurs).');
+      const lien = location.origin + location.pathname + '?ami=' + code;
+      $('copierLien').textContent = navigator.share ? '📤 Envoyer le lien' : '📋 Copier le lien';
+      $('copierLien').onclick = () => {
+        // Sur téléphone : la feuille de partage (SMS, WhatsApp…) ; sinon, copie dans le presse-papiers
+        if (navigator.share) navigator.share({ title: 'Toupie Cafard 2', text: 'Viens jouer à Toupie Cafard 2 ! Code : ' + code, url: lien }).catch(() => {});
+        else navigator.clipboard?.writeText(lien).then(() => statut('Lien copié : ' + lien), () => statut(lien));
+      };
+    } });
+  } catch (e) { st('Impossible de créer le salon : ' + e.message); }
 };
 async function rejoindre(code) {
   if (!save.tutoFait) { statut('🎓 Termine d\'abord le tutoriel (bouton TUTORIEL du menu).'); return; }
-  activerAudio(); finirDefi(); statut('Connexion au salon ' + code + '…'); majSalon({ code: code.trim().toUpperCase() });
+  activerAudio(); finirDefi(); statut('Connexion au salon ' + code.trim().toUpperCase() + '…');
   const n = ++essaiDefi, st = t => { if (n === essaiDefi) statut(t); };
-  try { defi = await rejoindreDefi(code, { connecte: c => { if (n === essaiDefi) brancher(c, false); }, erreur: st, statut: st }); }
-  catch (e) { st('Impossible de rejoindre : ' + e.message); }
+  try { await rejoindreSalon(code, profilMoi(), rappelsSalon(st)); majSalon(); }
+  catch (e) { st('Impossible de rejoindre : ' + e.message); majSalon({ ouvert: false }); }
 }
 $('rejoindreDefi').onclick = () => { const c = $('codeAmi').value.trim(); if (c.length >= 4) rejoindre(c); else statut('Entre le code de ton ami.'); };
 // Lien reçu d'un ami : …/?ami=CODE

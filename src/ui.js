@@ -530,6 +530,7 @@ export function afficherBilan(bilan, onPret) {
   const ap = bilan.apercu, adv = bilan.adversaireSuivant;
   const st = adv ? STYLES[styleToupie(niveauxToupie(adv.equipe, adv.niveaux, adv.nivPieces))] : null;
   const suite = adv ? `Prochain : ⚔️ duel contre <b>${esc(adv.nom)}</b> · style ${st.icone} <b>${st.nom}</b> <span class="petit">(il craint : ${st.contre})</span> (défaite : −${PARTIE.degatsDuel(etape())} ❤️)`
+    : bilan.prochaine === 'duel' ? 'Prochain : ⚔️ duel · adversaire tiré au sort quand tous les joueurs sont prêts'
     : ap ? `Prochain : 🪳 lancer ${ap.lancer}/${ap.sur || 3} · ${ap.capacite} cafards${ap.evolution?.length ? ` · 🧬 nouveaux : ${ap.evolution.map(t => TYPES[t].icone + ' ' + TYPES[t].nom).join(', ')}` : ''}` : '';
 
   const carte = o => {

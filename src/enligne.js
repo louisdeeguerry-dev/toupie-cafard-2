@@ -155,3 +155,23 @@ export async function rejoindreDefi(code, rappels) {
   peer.on('error', e => { clearTimeout(t); rappels.erreur?.(e.type === 'peer-unavailable' ? 'Aucun défi avec ce code (vérifie le code, et que ton ami est toujours sur l\'écran du défi).' : 'Connexion impossible (' + e.type + ').'); });
   return { fermer: () => peer.destroy() };
 }
+
+// ---------------------------------------------------------------- Salon multijoueur (2 à 8 joueurs)
+// Chaque joueur a sa « boîte aux lettres » sur le relais : toupiecafard2m/<code>/<id>, plus …/tous pour les annonces de l'hôte.
+// ?local : BroadcastChannel (plusieurs onglets du même navigateur, pour les tests).
+export const nouveauCode = codeAuHasard;
+export async function ouvrirReseau(code, id, rappels) {
+  code = code.trim().toUpperCase();
+  if (local) {
+    const bc = new BroadcastChannel('tc2m-' + code);
+    bc.onmessage = e => { const m = e.data; if (m.de !== id && (m.a === id || m.a === 'tous')) rappels.message(m.de, m.d); };
+    return { code, envoyer: (a, d) => bc.postMessage({ a, de: id, d }), fermer: () => bc.close() };
+  }
+  const client = await relaisDisponible(rappels.statut);
+  const base = 'toupiecafard2m/' + code + '/';
+  client.subscribe([base + id, base + 'tous'], { qos: 0 });
+  client.on('message', (topic, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch { return; } if (m.de !== id) rappels.message(m.de, m.d); });
+  client.on('reconnect', () => rappels.statut?.('Connexion instable, reconnexion…'));
+  let ferme = false;
+  return { code, envoyer: (a, d) => { if (!ferme) client.publish(base + a, JSON.stringify({ de: id, d }), { qos: 0 }); }, fermer: () => { ferme = true; client.end(true); } };
+}

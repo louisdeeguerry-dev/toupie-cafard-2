@@ -702,7 +702,7 @@
     <div class="defi-colonnes">
       <section>
         <h3>🎟️ Inviter</h3>
-        <button class="btn" id="creerDefi">Créer un défi</button>
+        <button class="btn" id="creerDefi">Créer une partie</button>
         <div id="codeDefi" class="cache">
           <div class="petit">Donne ce code à ton ami (ou envoie-lui le lien) :</div>
           <div class="code-gros" id="codeTexte">…</div>
@@ -718,6 +718,8 @@
     <div id="salonAmi" class="salon cache">
       <h3>🏠 Salon de la partie <span class="code-salon" id="salonCode"></span></h3>
       <div id="salonJoueurs"></div>
+      <div class="petit" id="salonCompo"></div>
+      <label class="cache" id="salonBotsLigne"><input type="checkbox" id="salonBots" checked> Compléter avec des bots jusqu'à 8 <span class="petit">(sinon : 1 bot seulement si vous êtes en nombre impair)</span></label>
       <button class="btn" id="lancerDefi" disabled>▶ Lancer la partie</button>
       <button class="btn discret" id="quitterSalon">✕ Quitter le salon</button>
     </div>
