@@ -1341,3 +1341,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Bords rebondissants : conserver sans accélérer
 **Prompt optimisé** : (dev gameplay) vérifier si les bords rebondissants accélèrent la toupie ; ils doivent conserver 100 % de la vitesse de déplacement et de la rotation, sans jamais accélérer (sinon vitesse sans limite). Textes à corriger.
 **Fait** : confirmé (+35 % par bande jusqu’\à 1,9× la vitesse de lancer) → rebondBoost 1 ; textes du terrain, fiche atelier et aide Rebond corrigés.
+
+## 2026-11-29 — Skins : niveau 5 + onglet Skins + bureaux à gagner
+**Prompt optimisé** : (dev gameplay + UI) les skins ne doivent pas être disponibles dès le début : un skin se gagne seulement quand on obtient dans une boîte un DOUBLON d’\une pièce déjà au niveau 5, et c’st alors un skin aléatoire de cette pièce. Les bureaux aussi se gagnent (très rares). Ajouter un onglet Skins dans l’telier pour choisir le skin de chaque pièce (couronne, pointe…). Vérifier sur PC et téléphone.
+**Fait** : chaque pièce a 8 skins, un par famille ; doublon au niveau 5 = skin aléatoire non possédé ; bureaux mythiques à 1 % par boîte (seul le bois au départ) ; onglet ✨ Skins (familles gagnées, 🔒 sinon, « niveau 5 requis ») ; collection : x/8 skins par pièce ; skins des bots 15 → 3 %. Testé sur PC et Pixel 7 sans erreur.
