@@ -23,7 +23,7 @@ export const RARETES = {
   rare: { nom: 'Rare', couleur: '#4aa3ff', chance: 30 },
   epique: { nom: 'Épique', couleur: '#b56cff', chance: 12 },
   legendaire: { nom: 'Légendaire', couleur: '#ffb020', chance: 3 },
-  mythique: { nom: 'Mythique', couleur: '#ff4fd8', chance: 0 }, // skins et bureaux (visuels) : tirés à part, voir ouverture3d.js
+  mythique: { nom: 'Mythique', couleur: '#ff4fd8', chance: 0 }, // tirés à part : skins et bureaux (ouverture3d.js), pièces mythiques (tirerBoite)
 };
 export const CHANCE_SKIN = 0.006; // (obsolète depuis le 29/11 : un skin = doublon d'une pièce déjà au niveau 5, voir ouverture3d.js)
 export const CHANCE_BUREAU = 0.01; // par boîte : un bureau mythique pas encore gagné (très rare)
@@ -31,11 +31,15 @@ export const CHANCE_BUREAU = 0.01; // par boîte : un bureau mythique pas encore
 // Niveaux de pièce : avec N exemplaires, on peut jouer la pièce jusqu'au niveau N (max 5).
 // Niveau k : tous les bonus ET tous les malus ×(1 + 0,5 × (k − 1)) → ×1,5 au niveau 2, ×2 au niveau 3…
 export const NIVEAU_PIECE_MAX = 5;
+// Certaines pièces n'ont qu'un niveau (pièces mythiques, ex. l'engrenage double : Louis, 29/11)
+export const nivMaxPiece = p => p?.niveauMax || NIVEAU_PIECE_MAX;
+export const CHANCE_PIECE_MYTHIQUE = 0.01; // par boîte : une pièce mythique (très rare)
 export const POIDS_EQUILIBRAGE = { multi: 9 }; // 14 → 11 (28/11) : engrenage double trop puni
 export const multiplicateurNiveau = k => 1 + 0.5 * (Math.max(1, k) - 1);
 // Les pièces agissent en douceur : leurs niveaux sont ×0,6 (sans arrondi : bonus et malus restent exactement équilibrés)
 export const FORCE_PIECES = 0.6;
 export function niveauxPiece(p, k = 1) {
+  k = Math.min(k, nivMaxPiece(p));
   const m = multiplicateurNiveau(k) * FORCE_PIECES, r = {};
   // Multi-lancer : une pièce lance au plus UNE toupie de plus. Son effet est donc plafonné (bonus et malus ensemble,
   // pour rester équilibrée) : l'engrenage double ne monte plus au-delà du niveau où il atteint exactement 1 toupie.
@@ -115,7 +119,7 @@ export const PIECES = [
     niveaux: { puissance: 5, elan: -5 }, desc: 'Fait tourner la toupie bien plus vite, mais laisse peu de place au ressort.' },
   { id: 'engrenage-turbo', slot: 'engrenage', nom: 'Engrenage turbo', rarete: 'epique', forme: 'turbo', couleur: 0xe74c3c,
     niveaux: { puissance: 8, elan: -5, precision: -3 }, desc: 'Rotation énorme, mais lancer mou et jauge capricieuse.' },
-  { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'legendaire', forme: 'double', couleur: 0xffc531,
+  { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'mythique', niveauMax: 1, forme: 'double', couleur: 0xffc531, // mythique, 1 seul niveau (29/11)
     niveaux: { multi: 1, puissance: -8, elan: -6 }, desc: 'Lance deux toupies d\'un coup, mais chacune tourne et part moins fort.' },
 
   // ---------- LANCEUR : RESSORTS (élan) ----------
@@ -227,6 +231,9 @@ export const PART_TERRAINS = 0.5;
 export const COFFRE = { id: 'coffre-ecrous', nom: 'Coffre d\'écrous', icone: '🧰', ecrous: 300, desc: 'De quoi acheter 3 boîtes mystère.' };
 
 export function tirerBoite(terrainsPossedes = [], { garantie = false } = {}, rand = Math.random) {
+  // Pièce mythique : tirée à part, très rare
+  const mythiques = PIECES.filter(p => p.rarete === 'mythique');
+  if (!garantie && mythiques.length && rand() < CHANCE_PIECE_MYTHIQUE) return { type: 'piece', piece: mythiques[Math.floor(rand() * mythiques.length)], rarete: 'mythique' };
   let rarete = 'legendaire';
   if (!garantie) {
     const total = Object.values(RARETES).reduce((a, r) => a + r.chance, 0);

@@ -2,7 +2,7 @@
 // On la fait pivoter (glisser) et on zoome (molette / pincement). Un panneau montre ses effets, niveau par niveau.
 // Clic sur le fond ou « ← » : la pièce rapetisse et on revient où on était.
 import * as THREE from 'three';
-import { PIECE, RARETES, SLOTS, NIVEAU_PIECE_MAX, niveauxPiece, estDepart } from './data/pieces.js';
+import { PIECE, RARETES, SLOTS, NIVEAU_PIECE_MAX, nivMaxPiece, niveauxPiece, estDepart } from './data/pieces.js';
 import { STAT, effet } from './stats.js';
 import { creerPieceToupie } from './topMesh.js';
 import { creerPieceLanceur } from './lanceurMesh.js';
@@ -47,7 +47,7 @@ function modelePiece() {
 export function inspecter(id, ctx) {
   const p = PIECE[id];
   st.piece = p; st.ctx = ctx;
-  st.niv = Math.max(1, Math.min(NIVEAU_PIECE_MAX, ctx.save.niveauxPieces?.[id] || 1));
+  st.niv = Math.max(1, Math.min(nivMaxPiece(PIECE[id]), ctx.save.niveauxPieces?.[id] || 1));
   modelePiece();
   Object.assign(st, { ouvert: true, t: 0, fermeture: 0, rotX: 0.35, rotY: 0, vitY: 0.6, zoom: 1 });
   voile.classList.remove('cache', 'ferme');
@@ -59,8 +59,8 @@ export function inspecter(id, ctx) {
 
 function panneau() {
   const p = st.piece, r = RARETES[p.rarete], sl = SLOTS.find(s => s.id === p.slot);
-  const n = st.ctx.save.collection[p.id] || 0, max = Math.min(NIVEAU_PIECE_MAX, n);
-  const onglets = Array.from({ length: NIVEAU_PIECE_MAX }, (_, i) => i + 1).map(k =>
+  const n = st.ctx.save.collection[p.id] || 0, max = Math.min(nivMaxPiece(p), n);
+  const onglets = Array.from({ length: nivMaxPiece(p) }, (_, i) => i + 1).map(k =>
     `<button class="niv-onglet ${k === st.niv ? 'on' : ''} ${k > max ? 'verrou' : ''}" data-niv="${k}">${k > max ? '🔒 ' : ''}Niv ${k}</button>`).join('');
   const effets = Object.entries(niveauxPiece(p, st.niv)).map(([s, v]) =>
     `<div class="effet-ligne ${v > 0 ? 'plus' : 'moins'}"><span>${STAT[s].icone} ${STAT[s].nom}</span><b>${esc(effet(s, v))}</b></div>`).join('')

@@ -9,7 +9,7 @@ import { vitrine } from './scene.js';
 import { texture } from './magasin3d.js';
 import { creerPieceToupie } from './topMesh.js';
 import { creerPieceLanceur } from './lanceurMesh.js';
-import { RARETES, tirerBoite, GARANTIE_LEGENDAIRE, PIECE, CHANCE_BUREAU, NIVEAU_PIECE_MAX } from './data/pieces.js';
+import { RARETES, tirerBoite, GARANTIE_LEGENDAIRE, PIECE, CHANCE_BUREAU, NIVEAU_PIECE_MAX, nivMaxPiece } from './data/pieces.js';
 
 export const POSITION_OUVERTURE = new THREE.Vector3(-1.6, 0, 0.2);
 const scene = new THREE.Group();
@@ -99,7 +99,7 @@ export function demarrerOuverture(save, n) {
     }
     let lot = tirerBoite(save.terrains, { garantie: save.boitesSansLegendaire >= GARANTIE_LEGENDAIRE - 1 });
     // Skin (Louis, 29/11) : un DOUBLON d'une pièce déjà au niveau 5 (5 exemplaires) devient un skin aléatoire de cette pièce
-    if (lot.type === 'piece' && (save.collection[lot.piece.id] || 0) >= NIVEAU_PIECE_MAX && SKINS[lot.piece.id]) {
+    if (lot.type === 'piece' && (save.collection[lot.piece.id] || 0) >= nivMaxPiece(lot.piece) && SKINS[lot.piece.id]) {
       const id = lot.piece.id, a = ((save.skins ||= {})[id] ||= []), libres = Object.keys(FAMILLES).filter(f => !a.includes(f));
       if (libres.length) {
         const famille = libres[Math.floor(Math.random() * libres.length)];

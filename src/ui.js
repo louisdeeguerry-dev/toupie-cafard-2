@@ -1,5 +1,5 @@
 // Interface : atelier, boîte mystère, recherche de partie, HUD, bilan + boutique, fin de partie.
-import { SLOTS, PIECES, PIECE, RARETES, estDepart, tirerBoite, niveauxPiece, multiplicateurNiveau, NIVEAU_PIECE_MAX, GARANTIE_LEGENDAIRE } from './data/pieces.js';
+import { SLOTS, PIECES, PIECE, RARETES, estDepart, tirerBoite, niveauxPiece, multiplicateurNiveau, NIVEAU_PIECE_MAX, nivMaxPiece, GARANTIE_LEGENDAIRE } from './data/pieces.js';
 import { TERRAINS, TERRAIN } from './data/terrains.js';
 import { BUREAUX } from './data/bureaux.js';
 import { SKINS, FAMILLES, NB_SKINS, nomSkin } from './skins.js';
@@ -63,7 +63,7 @@ export function tableauStats(niv, nivApres = null) {
 }
 
 // ---------------------------------------------------------------- Atelier
-const nivMax = (save, id) => Math.min(NIVEAU_PIECE_MAX, save.collection[id] || 0);
+const nivMax = (save, id) => Math.min(nivMaxPiece(PIECE[id]), save.collection[id] || 0);
 const nivDe = (save, id) => Math.min(nivMax(save, id), save.niveauxPieces[id] || 1) || 1;
 
 // onSelection(onglet, slot) : prévient la vue 3D (vue éclatée, zoom) ; onEquipe(slot) : une pièce vient de changer
@@ -105,7 +105,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
       <h3>${slot.icone} ${slot.nom}</h3><div class="petit">${esc(slot.desc)} — ${possedees.length}/${total} trouvées</div>` + possedees.map(p => {
       const k = nivDe(save, p.id), max = nivMax(save, p.id);
       // Toujours les 5 niveaux : ceux pas encore débloqués sont grisés (un exemplaire de plus = un niveau de plus)
-      const chips = estDepart(p.id) ? `<div class="petit">Pièce de départ</div>` : `<div class="chips">Niveau : ${Array.from({ length: NIVEAU_PIECE_MAX }, (_, i) => i + 1).map(n => n <= max
+      const chips = estDepart(p.id) ? `<div class="petit">Pièce de départ</div>` : `<div class="chips">Niveau : ${Array.from({ length: nivMaxPiece(p) }, (_, i) => i + 1).map(n => n <= max
           ? `<span class="chip ${n === k ? 'on' : ''}" data-piece="${p.id}" data-niv="${n}" title="Tout ×${multiplicateurNiveau(n)}">${n}</span>`
           : `<span class="chip verrou" title="Niveau ${n} : il faut ${n} exemplaires de cette pièce (boîtes mystère)">🔒${n}</span>`).join('')}
         <span class="petit">(${save.collection[p.id]} exemplaire${save.collection[p.id] > 1 ? 's' : ''} — tout ×${multiplicateurNiveau(k)})</span></div>`;
@@ -248,7 +248,7 @@ const barre = (n, t) => `<span class="col-barre"><i style="width:${t ? Math.roun
 function skinCarte(p) {
   if (!SKINS[p.id]) return '';
   const a = colSave.skins?.[p.id] || [], n = Object.keys(FAMILLES).length;
-  if (!a.length) return `<span class="skin-manque" title="Un doublon de cette pièce au niveau 5 donne un skin aléatoire">✨ ${(colSave.collection[p.id] || 0) >= NIVEAU_PIECE_MAX ? `0/${n} skins` : '🔒 skins au niveau 5'}</span>`;
+  if (!a.length) return `<span class="skin-manque" title="Un doublon de cette pièce au niveau 5 donne un skin aléatoire">✨ ${(colSave.collection[p.id] || 0) >= nivMaxPiece(p) ? `0/${n} skins` : `🔒 skins au niveau ${nivMaxPiece(p)}`}</span>`;
   return `<span class="skin-ok">✨ <b>${a.length}/${n}</b> ${a.map(f => FAMILLES[f].icone).join('')}</span>`;
 }
 // Atelier, onglet ✨ Skins : pour chaque pièce du build, le skin porté (choix parmi les familles gagnées)
@@ -257,7 +257,7 @@ function rendreSkins(save, eq) {
   $('zoneSkins').innerHTML = `<p class="petit">Un skin se gagne avec un <b>doublon d'une pièce déjà au niveau 5</b> (5 exemplaires) dans une boîte mystère : un skin aléatoire de cette pièce, parmi ${n} familles. Purement visuel ; 4 pièces de toupie de la même famille = set (aura et feu d'artifice).</p>`
     + SLOTS.map(s => {
       const p = PIECE[eq[s.id]], a = save.skins?.[p.id] || [], porte = save.skinsChoisis?.[p.id], ex = save.collection[p.id] || 0;
-      const chips = ex < NIVEAU_PIECE_MAX ? `<span class="petit">🔒 Pièce au niveau 5 requise (${Math.min(ex, NIVEAU_PIECE_MAX)}/${NIVEAU_PIECE_MAX} exemplaires)</span>`
+      const nm = nivMaxPiece(p), chips = ex < nm ? `<span class="petit">🔒 Pièce au niveau ${nm} requise (${Math.min(ex, nm)}/${nm} exemplaires)</span>`
         : `<button class="chip-skin ${a.includes(porte) ? '' : 'on'}" data-skin-piece="${p.id}" data-fam="">Aucun</button>` + Object.entries(FAMILLES).map(([f, F]) => a.includes(f)
           ? `<button class="chip-skin ${porte === f ? 'on' : ''}" data-skin-piece="${p.id}" data-fam="${f}" title="${esc(nomSkin(p.id, f))}">${F.icone} ${esc(nomSkin(p.id, f))}</button>`
           : `<span class="chip-skin verrou" title="${F.nom} : pas encore gagné">🔒 ${F.icone}</span>`).join('');
@@ -297,7 +297,7 @@ export function rendreCollection(save) {
     if (!n) return `<div class="col-carte manque" style="--rar:${r.couleur}" title="Se trouve dans les boîtes mystère">
       <span class="rar">${r.nom}</span><b>???</b><span class="petit">à trouver</span></div>`;
     const niv = estDepart(p.id) ? '<span class="petit">Pièce de départ</span>'
-      : `<span class="col-niv" title="Niveau maximum débloqué (1 exemplaire = 1 niveau)">${'★'.repeat(Math.min(NIVEAU_PIECE_MAX, n))}${'☆'.repeat(Math.max(0, NIVEAU_PIECE_MAX - n))}</span>`;
+      : `<span class="col-niv" title="Niveau maximum débloqué (1 exemplaire = 1 niveau)">${'★'.repeat(Math.min(nivMaxPiece(p), n))}${'☆'.repeat(Math.max(0, nivMaxPiece(p) - n))}</span>`;
     return `<div class="col-carte" data-inspecter="${p.id}" style="--rar:${r.couleur}" title="${esc(p.desc)}">
       <span class="rar">${r.nom}</span><b>${esc(p.nom)}</b>${niv}
       <div class="col-pastilles">${pastilles(p) || '<span class="petit">Sans bonus ni malus</span>'}</div>
@@ -386,7 +386,7 @@ export function ouvrirBoite(save, { onFini }) {
     setTimeout(() => {
       const r = RARETES[p.rarete], sl = SLOTS.find(s => s.id === p.slot);
       $('revelation').innerHTML = `<div class="panneau revelation" style="border-color:${r.couleur};box-shadow:0 0 40px ${r.couleur}66">
-        <div class="petit">${sl.icone} ${sl.nom} ${neuve ? '· NOUVELLE !' : `· doublon : niveau ${Math.min(NIVEAU_PIECE_MAX, save.collection[p.id])} débloqué !`}</div>
+        <div class="petit">${sl.icone} ${sl.nom} ${neuve ? '· NOUVELLE !' : `· doublon : niveau ${Math.min(nivMaxPiece(p), save.collection[p.id])} débloqué !`}</div>
         <div class="rar" style="color:${r.couleur};font-weight:900">${r.nom}</div>
         <div class="grand">${esc(p.nom)}</div><div class="desc">${esc(p.desc)}</div>
         <div class="mods" style="justify-content:center">${modsHtml(p.niveaux)}</div>
