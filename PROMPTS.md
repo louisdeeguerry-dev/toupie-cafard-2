@@ -1397,3 +1397,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Bug : plus de boutique après la 1re manche (mode défi)
 **Prompt optimisé** : (dev) en mode défi, après la première manche contre les cafards, la boutique n'apparaît plus ; trouver et corriger.
 **Fait** : régression de ma modification précédente : un commentaire « sans limite » collé au milieu de la ligne de la Priorité de terrain avait désactivé son prix → plantage de la boutique pour tout joueur ayant un terrain de duel. Corrigé, puis testé : boutique, 4 offres et bouton Priorité affichés.
+
+## 2026-11-29 — Recalage des pièces après le rééquilibrage des stats + blocage du solo
+**Prompt optimisé** : (game designer) 1) les parties solo s'arrêtent après la 1re manche : vérifier ; 2) les stats ayant été rééquilibrées (dorés, plafonds, Agressivité), recaler les pièces qui donnaient ces bonus.
+**Fait** : solo testé avec et sans terrain : la partie s'enchaîne (même cause que le bug de la boutique, déjà corrigé en ligne). Pièces recalées en 2 passes de 800 parties (pièces à argent, rebond, précision, critique renforcées ; base gyro et âme carapace affaiblies) : écart de 3,57 à 5,23, puis petite retouche finale.
