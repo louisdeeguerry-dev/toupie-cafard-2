@@ -41,7 +41,8 @@ const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 // Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
 export const BORDS = { collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.015 };
-export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1.35, rebondPlafond: 1.9,
+export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
+ 
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
   cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 1, seuilMaxDuel: 0.3, approcheMax: 0.9, frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.05, fougue: 0.2, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0.5, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.12, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, laserToupie: 0.02, laserCout: 0, arcToupie: 0.022, arcPeriode: 3, laserLong: 2 };
 const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours) // coupMax / approcheMax / parVitesse : anti one-shot (28/11, cas lames + vitesse + terrain rebondissant) // feuToupie : rotation perdue par seconde dans les flammes adverses, par point de force du feu 
@@ -282,8 +283,8 @@ export function majToupies(dt, cb) {
     // Rebonds sur les bords (Rebond ; en duel, le terrain peut changer les bords)
     const r = s.rayon;
     const mur = () => {
-      if (terrain === 'rebond') { // bords rebondissants : chaque bande ACCÉLÈRE la toupie (+35 %), sans perte de rotation.
-        // Plafond proportionnel à sa vitesse de lancer (stat Élan) : une toupie d'élan va bien plus vite que les autres.
+      if (terrain === 'rebond') { // bords rebondissants : AUCUNE perte (vitesse de déplacement et rotation gardées à 100 %), mais pas d'accélération
+        // (avec rebondBoost 1, k = 1 : la vitesse ne change pas au rebond).
         const v = Math.max(Math.hypot(t.vx, t.vz), 1e-6), cible = Math.min(v * CHOC.rebondBoost, s.vitesse * CHOC.rebondPlafond);
         const k = Math.max(1, cible / v);
         t.vx *= k; t.vz *= k;

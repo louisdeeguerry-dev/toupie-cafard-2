@@ -1337,3 +1337,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Plateau 50 cm : annulé
 **Prompt optimisé** : ne pas réduire le plateau des manches contre les cafards ; une réduction ne concernerait que les duels, et Louis doute de l’intérêt (ça déséquilibrerait le plateau neutre face aux autres terrains).
 **Fait** : retour à 60 cm partout, simulation arrêtée, options proposées.
+
+## 2026-11-29 — Bords rebondissants : conserver sans accélérer
+**Prompt optimisé** : (dev gameplay) vérifier si les bords rebondissants accélèrent la toupie ; ils doivent conserver 100 % de la vitesse de déplacement et de la rotation, sans jamais accélérer (sinon vitesse sans limite). Textes à corriger.
+**Fait** : confirmé (+35 % par bande jusqu’\à 1,9× la vitesse de lancer) → rebondBoost 1 ; textes du terrain, fiche atelier et aide Rebond corrigés.
