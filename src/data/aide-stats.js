@@ -23,7 +23,7 @@ export const AIDE_STATS = {
   multi: 'Multi-lancer : plusieurs toupies lancées d\'un coup, en éventail. L\'engrenage double en ajoute une, l\'offre mythique Multi-lancer de la boutique une autre : jusqu\'à 3 toupies. Chacune tourne moins fort (×0,7 par toupie en plus).',
   nid: 'Plus de cafards sur le bureau à chaque lancer (le bureau est rempli jusqu\'à 10 + Nid), donc plus d\'argent… s\'ils meurent.',
   prime: '« ×X argent par cafard » : chaque cafard écrasé rapporte X fois plus de 💰.',
-  chance: '« X % de cafards dorés » : chance qu\'un cafard soit doré. Un cafard doré rapporte ×2.',
+  chance: '« X % de cafards dorés » : chance qu\'un cafard soit doré. Un cafard doré rapporte ×1,5 (ce bonus se multiplie avec la Prime et le Combo). 10 niveaux de Trèfle donnent environ 13 % de cafards dorés.',
   combo: 'Écraser plusieurs cafards à la suite (dans un court délai) augmente l\'argent de chacun ; le Combo agrandit ce délai et le bonus de chaîne.',
   tirelire: 'Intérêts : à chaque fin de manche, +1 💰 par tranche de 5 💰 gardés, jusqu\'à « X 💰 d\'intérêts max ».',
   veine: 'La boutique propose plus souvent des offres rares, épiques ou légendaires. Elles donnent plus d\'effet mais coûtent un peu plus cher : rare = effet ×1,5 pour un prix ×1,3 ; épique = effet ×2 pour un prix ×1,6 ; légendaire = effet ×3 pour un prix ×2,2. Une offre rare reste donc une bonne affaire, sans l\'être trop.',

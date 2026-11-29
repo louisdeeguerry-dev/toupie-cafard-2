@@ -1381,3 +1381,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Engrenage double mythique + le gagnant ne peut pas quitter
 **Prompt optimisé** : (dev gameplay) 1) engrenage double : rareté mythique, un seul niveau, non modifiable ; 2) en partie entre amis, le gagnant doit pouvoir quitter la partie.
 **Fait** : pièces mythiques (`niveauMax`, `nivMaxPiece`, tirage à part à 1 % par boîte) ; niveaux et skins suivent le niveau max de la pièce. Gagnant : reproduit à 2 joueurs, les deux ont l'écran de fin et le bouton « Retour » (le blocage venait de l'ancienne version) ; filet de sécurité ajouté : bouton Quitter rendu si l'écran de fin échoue.
+
+## 2026-11-29 — Cafards dorés : beaucoup trop d'argent
+**Prompt optimisé** : (game designer économie) les cafards dorés (stat Trèfle 🍀) font gagner trop d'argent ; rééquilibrer la stat elle-même, pas seulement l'âme trèfle.
+**Fait** : un doré rapporte ×1,5 au lieu de ×2 (le bonus se multipliait avec Prime, Combo et étape) ; proportion de dorés divisée par deux (10 niveaux : 13 % au lieu de 24 %) ; aide mise à jour.
