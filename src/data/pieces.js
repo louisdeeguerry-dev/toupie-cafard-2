@@ -198,9 +198,9 @@ for (const p of PIECES) {
 // Correctifs mesurés pièce par pièce (Monte-Carlo, 29/11) : après la normalisation, les BONUS sont multipliés par ce facteur
 // (< 1 : pièce trop forte ; > 1 : pièce trop faible).
 export const AJUST_PIECES = { 'base-plume': 0.6, 'pointe-diamant': 0.6, 'couronne-or': 0.6, 'ame-cyclone': 0.6, 'pointe-bille': 0.7, 'couronne-inertie': 0.6,
-  'couronne-epines': 0.6, 'pointe-ventouse': 0.65, 'couronne-large': 0.85, 'ressort-catapulte': 0.85, 'ressort-titane': 0.85,
+  'couronne-epines': 0.55, 'pointe-ventouse': 0.6, 'couronne-large': 0.85, 'ressort-catapulte': 0.85, 'ressort-titane': 0.85,
   'base-noyau': 1.45, 'ame-aimant': 1.7, 'couronne-lames': 1.5, 'base-plomb': 1.25, 'couronne-dents': 1.3, 'pointe-foreuse': 1.15, 'base-tresor': 1.3,
-  'pointe-patin': 1.2, 'couronne-crocs': 1.35, 'pointe-crayon': 1.4, 'ame-tesla': 1.2, 'ame-flamme': 1.2, 'couronne-chaine': 1.25 };
+  'pointe-patin': 1.2, 'couronne-crocs': 1.35, 'pointe-crayon': 1.4, 'ame-tesla': 1.2, 'ame-flamme': 1.2, 'couronne-chaine': 1.25, 'pointe-clou': 1.2 };
 // k > 1 : bonus ×k ET malus ÷k (la base-noyau était plombée par ses malus, pas par ses bonus)
 for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const [s, v] of Object.entries(p.niveaux)) p.niveaux[s] = Math.round(v * (v > 0 ? k : k > 1 ? 1 / k : 1) * 100) / 100; }
 
