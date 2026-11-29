@@ -1389,3 +1389,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Rotation du téléphone : boutons décalés
 **Prompt optimisé** : (dev UI mobile) sur téléphone, passer de paysage à portrait (et inversement) décale les boutons et on ne peut plus appuyer ; l'interface doit se replacer après chaque rotation.
 **Fait** : pas reproductible en émulation (le problème vient des navigateurs mobiles, qui annoncent la rotation avant d'avoir la nouvelle taille) → page clouée à l'écran (body fixed, 100dvh, plus de défilement ni de zoom résiduel) ; après une rotation, la page est remise en haut et les recadrages sont relancés à 80, 300, 700 et 1300 ms ; vérifié au menu, à l'atelier et en partie (portrait → paysage → portrait).
+
+## 2026-11-29 — Plus aucune limite de stat
+**Prompt optimisé** : (game designer) aucune stat ne doit avoir de limite ; en particulier, plus la toupie arrive vite, plus elle fait mal, sans plafond.
+**Fait** : supprimés : vitesse d'impact max (0,9 m/s), coup max (50 % de la rotation adverse), projection max, seuil de chute max en duel, priorité de terrain max 10 ; Rebond, Précision et Équilibre passent en courbes sans plafond (elles se rapprochent de 100 % ou 95 %). Monte-Carlo de 800 parties : duels en 11,9 s, mais 30 % durent moins de 5 s (14 % avant) ; recalage de l'âme carapace, de la base trésor, de la couronne d'or et du ressort détente.
