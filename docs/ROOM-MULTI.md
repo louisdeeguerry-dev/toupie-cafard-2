@@ -11,6 +11,14 @@ si le nombre de joueurs est **impair**, au moins **1 bot** est ajouté d'office 
   du duel et envoie l'état 20 fois par seconde ; l'invité affiche des « fantômes ». Les lancers contre les cafards et la boutique restent locaux.
 - Bots : `creerBot` (bots.js), `duelSimule(a, b)` pour les duels entre bots (match.js l. 355 et 403).
 
+## Règle des bots (insistance de Louis, 29/11) : personne ne reste sans adversaire
+- **Au lancement** : si le nombre de joueurs humains est impair, **1 bot est ajouté d'office**, même si l'option
+  « Compléter avec des bots » est décochée. Exemple : 3 joueurs donnent 3 humains + 1 bot, donc 2 duels par manche.
+- **En cours de partie** : si les éliminations laissent un nombre impair de survivants, le joueur sans adversaire
+  affronte un **bot fantôme** (le build et les niveaux du dernier joueur éliminé, comme dans TFT), ou un bot
+  si personne n'a encore été éliminé. Le fantôme ne perd pas de vies et ne compte pas dans le classement.
+- Le salon l'annonce : « 3 joueurs + 1 bot (pour que chacun ait un adversaire) ».
+
 ## Conception proposée
 1. **Transport** : un sujet par joueur, `toupiecafard2/<code>/<idJoueur>`, plus un sujet `salon` où l'hôte diffuse.
    Les messages sont `{ de, a?, d }` ; l'hôte relaie. Pour les tests, garder `?local` avec un BroadcastChannel à N onglets.

@@ -1357,3 +1357,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Vrai salon d'attente + Lance-toile
 **Prompt optimisé** : (dev réseau + gameplay) 1) « Créer un défi » ouvre un SALON visible : liste des joueurs, code ; ceux qui entrent le code arrivent dans le salon ; seul l'hôte lance. 2) Nouvelle stat Lance-toile pour les toupies d'endurance qui tiennent le centre : comme la Tesla (la rotation fait la cadence), mais elle lance de petites toiles d'araignée posées au sol, des pièges qui ralentissent les toupies adverses qui passent dessus.
 **Fait** : panneau salon (👑 hôte, 👤 joueurs, ⏳ attente, ▶ Lancer actif seulement quand quelqu'un est là, ✕ Quitter) ; bug corrigé : l'identifiant « salon » était déjà pris par le classement en partie. Lance-toile : 1 toile tous les 2400 tours, lancée vers l'ennemi le plus proche (25 cm), piège à usage unique (freine de 50 %, moins sur une toupie lourde, et coûte 3 % de rotation), englue les cafards ; nouvelle âme « Filière d'araignée » (bobine de soie + buse). Monte-Carlo : Filière 4,45, stat Toile 4,47 (neutre).
+
+## 2026-11-29 — Nombre impair : un bot pour que personne ne soit sans adversaire
+**Prompt optimisé** : dans les parties multijoueurs, à 3 joueurs (et tout nombre impair), ajouter un bot pour que chacun ait toujours un adversaire.
+**Fait** : règle précisée dans docs/ROOM-MULTI.md (bot ajouté d’office si impair au lancement ; bot fantôme si les éliminations laissent un nombre impair).
