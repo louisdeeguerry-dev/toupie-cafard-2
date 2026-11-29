@@ -156,6 +156,14 @@ function tisser(c) {
   toiles.push({ x: c.x, z: c.z, r: 0.05, vie: 8, m });
 }
 export function detruireToile(w) { w.vie = 0; }
+// Toile LANCÉE par une toupie (stat Lance-toile, 29/11) : un piège posé au sol, qui n'englue que les ennemis de son camp
+const toileMatJoueur = new THREE.MeshBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.55, depthWrite: false, wireframe: true });
+export function poserToile(x, z, r, vie, camp, force) {
+  const m = new THREE.Mesh(toileGeo, toileMatJoueur.clone());
+  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.0025, z); m.scale.setScalar(r);
+  scene.add(m);
+  toiles.push({ x, z, r, vie, camp, force, m, max: 0.55 });
+}
 
 export function viderCafards() {
   for (const c of cafards) c.g.removeFromParent();
@@ -192,6 +200,8 @@ export function majCafards(dt, t, menaces = []) {
     // Araignée : tisse une toile de temps en temps
     if (c.t.toile && (c.toileT -= dt) <= 0) { c.toileT = 3.5 + Math.random() * 2; tisser(c); }
     let vx = Math.sin(c.dir) * c.vitesse + c.kx, vz = Math.cos(c.dir) * c.vitesse + c.kz;
+    // Toile lancée par une toupie : le cafard s'y englue (il avance 4× moins vite)
+    for (const w of toiles) if (w.camp && w.vie > 0 && Math.hypot(c.x - w.x, c.z - w.z) < w.r) { vx *= 0.25; vz *= 0.25; break; }
     c.kx *= Math.exp(-5 * dt); c.kz *= Math.exp(-5 * dt);
     c.x += vx * dt; c.z += vz * dt;
     const dc = Math.hypot(c.x, c.z), lim = ARENE_R - c.r;
@@ -209,7 +219,7 @@ export function majCafards(dt, t, menaces = []) {
   for (let i = toiles.length - 1; i >= 0; i--) {
     const w = toiles[i];
     w.vie -= dt;
-    w.m.material.opacity = Math.min(0.35, w.vie * 0.2);
+    w.m.material.opacity = Math.min(w.max || 0.35, w.vie * 0.2);
     if (w.vie <= 0) { w.m.material.dispose(); w.m.removeFromParent(); toiles.splice(i, 1); }
   }
 }

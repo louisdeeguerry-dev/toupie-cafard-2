@@ -444,6 +444,14 @@ function ame(p, y, k = 1) {
       const boule = new THREE.Mesh(new THREE.SphereGeometry(0.0025, 12, 8), mat(p.couleur, { emissive: p.couleur, emissiveIntensity: 1.2 + 0.3 * k })); boule.position.y = s + 0.0135; sym.add(boule);
       break;
     }
+    case 'filiere': { // Filière : bobine de fil de soie (deux joues + fil enroulé) et buse conique qui lance les toiles
+      sym = new THREE.Group();
+      const joue = mat(0x8a6a45, { roughness: 0.6 });
+      for (const dy of [0.001, 0.008]) { const j = new THREE.Mesh(new THREE.CylinderGeometry(0.0058, 0.0058, 0.0012, 18), joue); j.position.y = s + dy; sym.add(j); }
+      const fil = new THREE.Mesh(new THREE.CylinderGeometry(0.0046, 0.0046, 0.0062, 18), mat(p.couleur, { emissive: p.couleur, emissiveIntensity: 0.25 + 0.15 * k, roughness: 0.9 })); fil.position.y = s + 0.0045; sym.add(fil);
+      const buse = new THREE.Mesh(new THREE.ConeGeometry(0.0022, 0.005, 10), mat(0xd9e2ec, { metalness: 0.8, roughness: 0.25 })); buse.position.y = s + 0.0112; sym.add(buse);
+      break;
+    }
     case 'fer': sym = new THREE.Mesh(new THREE.TorusGeometry(0.0055, 0.0016, 8, 20, Math.PI * 1.4), mat(p.couleur, lum)); sym.rotation.z = -Math.PI * 0.2; sym.position.y = s + 0.006; break;
     case 'aimant': sym = new THREE.Mesh(new THREE.TorusGeometry(0.005, 0.0018, 8, 16, Math.PI), mat(p.couleur, lum)); sym.position.y = s + 0.002; break;
     case 'ressort': {

@@ -13,6 +13,8 @@ export const GROUPES = [
 // special : pouvoir à 0 par défaut (affiché « — » tant qu'on ne l'a pas)
 // Bobine Tesla : nombre de tours de toupie pour charger un éclair (600 tours/s → 1 éclair / 3 s)
 export const TOURS_ECLAIR = 1800;
+// Lance-toile : nombre de tours pour tisser et lancer une toile (600 tours/s → 1 toile / 4 s)
+export const TOURS_TOILE = 2400;
 export const STATS = [
   { id: 'endurance', groupe: 'toupie', nom: 'Endurance', icone: '🔋', desc: 'Perd sa rotation moins vite : tourne plus longtemps. Style ENDURANCE : bat la Défense à l\'usure, mais encaisse mal l\'Attaque.',
     fmt: s => `${tempsRotation(s).toFixed(1)} s de rotation` },
@@ -38,6 +40,8 @@ export const STATS = [
     fmt: s => s.feu ? `brûlure ${Math.round(s.feu * 100)} % d'un coup/s, ${s.feuDuree.toFixed(1)} s` : '—' },
   { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} tours : à 600 tours/s, un éclair toutes les 3 s ; à 1200 tours/s, toutes les 1,5 s. L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
     fmt: s => s.arc ? `1 éclair tous les ${TOURS_ECLAIR} tours, ${Math.round(s.arc * 100)} % d'un coup, portée ${Math.round(s.arcPortee * 100)} cm` : '—' },
+  { id: 'toile', groupe: 'toupie', nom: 'Lance-toile', icone: '🕸️', special: true, desc: `Filière d'araignée : chaque tour de la toupie tire du fil. Une toile tous les ${TOURS_TOILE} tours (à 600 tours/s : toutes les 4 s), lancée vers l'ennemi le plus proche. C'est un piège au sol : la toupie adverse qui passe dessus est freinée et perd de la rotation ; un cafard s'y englue. Idéal pour une toupie d'endurance qui reste au centre.`,
+    fmt: s => s.toile ? `1 toile tous les ${TOURS_TOILE} tours, force ×${s.toile.toFixed(2).replace('.', ',')}, ${Math.round(s.toileR * 200)} cm, ${s.toileDuree} s` : '—' },
   { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie : à chaque rebond sur un mur, une ligne de laser se tend (départ → mur, mur → mur). Le premier cafard ou la première toupie adverse qui la traverse la casse et prend de gros dégâts.',
     fmt: s => s.laser ? `${Math.round(s.laser * 100)} % d'un coup par ligne traversée, lignes de ${Math.round(s.laserDuree)} s` : '—' },
   { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne de la rotation, de moins en moins : le 1er donne tout, le 2e la moitié, le 3e le quart… En duel : pareil à chaque coup porté (moitié moins fort).',
@@ -100,6 +104,9 @@ export function calculer(niv) {
     // 2× plus vite : 1,5 s…). Dégâts = un coup de la toupie × ce multiplicateur. Pas de propagation.
     arc: P('arc') ? 0.6 + 0.1 * P('arc') : 0,
     arcPortee: 0.22 + 0.015 * P('arc'),
+    // Lance-toile : force du piège (freinage), taille, durée, portée du lancer
+    toile: P('toile') ? 0.5 + 0.08 * P('toile') : 0,
+    toileR: 0.035 + 0.003 * P('toile'), toileDuree: 6 + P('toile'), toilePortee: 0.25,
     // Laser : dégâts d'une ligne (part d'un coup normal), nombre de lignes actives et durée de vie (idée de Louis, docs/IDEES-STATS.md)
     laser: P('laser') ? 0.35 + 0.05 * P('laser') : 0, // pas de limite de lignes (Louis) : beaucoup de rebonds = beaucoup de lignes, donc petits dégâts par ligne
     laserDuree: 12 + P('laser'), // une ligne reste armée jusqu'à ce qu'on la traverse (ou ce délai)

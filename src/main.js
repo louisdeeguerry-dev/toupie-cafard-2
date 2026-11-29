@@ -487,16 +487,32 @@ const $ = id => document.getElementById(id);
 $('pseudo').value = save.pseudo || '';
 $('pseudo').oninput = e => { save.pseudo = e.target.value.trim().slice(0, 16); sauver(save); };
 const statut = t => { $('statutDefi').textContent = t; };
+// Salon d'attente (Louis, 29/11) : la liste des joueurs ; l'hôte lance la partie quand il veut (rien ne démarre tout seul)
+function majSalon({ ouvert = true, hote = false, code = '', ami = null } = {}) {
+  $('ami').classList.toggle('en-salon', ouvert);
+  $('salonAmi').classList.toggle('cache', !ouvert);
+  if (!ouvert) return;
+  if (code) $('salonCode').textContent = code;
+  const moiNom = esc(save.pseudo || 'Toi'), amiNom = ami ? esc(ami.pseudo || 'Ton ami') : '';
+  const ligne = (ic, txt, att = false) => `<div class="salon-joueur ${att ? 'attente' : ''}">${ic} ${txt}</div>`;
+  $('salonJoueurs').innerHTML = hote
+    ? ligne('👑', moiNom + ' <span class="petit">(toi, hôte)</span>') + (ami ? ligne('👤', amiNom) : ligne('⏳', 'En attente d\'un joueur… donne-lui le code', true))
+    : (ami ? ligne('👑', amiNom + ' <span class="petit">(hôte)</span>') : ligne('⏳', 'Connexion au salon…', true)) + ligne('👤', moiNom + ' <span class="petit">(toi)</span>');
+  $('lancerDefi').classList.toggle('cache', !hote);
+  $('lancerDefi').disabled = !ami;
+  $('lancerDefi').textContent = ami ? '▶ Lancer la partie' : '▶ Lancer la partie (attends un joueur)';
+}
+$('quitterSalon').onclick = () => { essaiDefi++; finirDefi(); majSalon({ ouvert: false }); statut(''); };
 function brancher(c, hote) {
   conn = c;
   statut(hote ? 'En attente de ton ami…' : 'Connexion à ton ami…');
   const moi = { pseudo: save.pseudo || 'Joueur', equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() };
   let lance = false, ami = null;
-  $('lancerDefi').classList.add('cache');
+  majSalon({ hote });
   // Salon (Louis, 29/11) : quand l'ami arrive, la partie NE démarre PAS toute seule : l'hôte la lance quand il veut
   const lancer = () => {
     if (lance || !ami) return;
-    lance = true; $('lancerDefi').classList.add('cache');
+    lance = true; majSalon({ ouvert: false });
     statut('C\'est parti ! La partie commence…');
     demarrerAmi({ hote, envoyer: d => { try { c.send(d); } catch { /* coupé */ } }, moi, ami });
       modeleLanceur(save.equipe);
@@ -518,15 +534,16 @@ function brancher(c, hote) {
       if (!m.reponse) c.send({ type: 'bonjour', joueur: moi, reponse: true }); // on répond : il a peut-être raté le nôtre
       if (lance) return;
       ami = m.joueur;
-      if (hote) { statut(`✅ ${ami.pseudo || 'Ton ami'} a rejoint ta partie. Lance-la quand tu veux.`); $('lancerDefi').classList.remove('cache'); }
-      else statut(`✅ Tu as rejoint la partie de ${ami.pseudo || 'ton ami'}. En attente qu'il la lance…`);
+      majSalon({ hote, ami });
+      if (hote) statut(`✅ ${ami.pseudo || 'Ton ami'} est dans ton salon. Lance la partie quand tu veux.`);
+      else statut(`✅ Tu es dans le salon de ${ami.pseudo || 'ton ami'}. En attente qu'il lance la partie…`);
     } else if (m.type === 'lancer-partie') { if (!hote) lancer(); }
     else if (lance) messageAmi(m);
   });
   c.on('close', () => {
     if (conn !== c) return;
     if (mode === 'partie') { UI.bandeau('🔌 Ton ami s\'est déconnecté', '', 2500); setTimeout(retourAtelier, 2500); }
-    else { statut('Connexion fermée.'); $('lancerDefi').classList.add('cache'); }
+    else { ami = null; if (hote) { majSalon({ hote }); statut('Ton ami a quitté le salon.'); } else { majSalon({ ouvert: false }); statut('Le salon a été fermé.'); } }
   });
   c.on('error', e => statut('Erreur de connexion : ' + (e?.type || e?.message || e)));
   // État de la connexion directe : on dit clairement si le réseau la bloque
@@ -549,7 +566,8 @@ $('creerDefi').onclick = async () => {
     defi = await creerDefi({
       code(code) {
         $('codeDefi').classList.remove('cache'); $('codeTexte').textContent = code;
-        statut('En attente de ton ami…');
+        majSalon({ hote: true, code }); $('salonAmi').prepend($('codeDefi'));
+        statut('Salon ouvert : donne le code à tes amis.');
         const lien = location.origin + location.pathname + '?ami=' + code;
         $('copierLien').textContent = navigator.share ? '📤 Envoyer le lien' : '📋 Copier le lien';
         $('copierLien').onclick = () => {
@@ -565,7 +583,7 @@ $('creerDefi').onclick = async () => {
 };
 async function rejoindre(code) {
   if (!save.tutoFait) { statut('🎓 Termine d\'abord le tutoriel (bouton TUTORIEL du menu).'); return; }
-  activerAudio(); finirDefi(); statut('Connexion au défi ' + code + '…');
+  activerAudio(); finirDefi(); statut('Connexion au salon ' + code + '…'); majSalon({ code: code.trim().toUpperCase() });
   const n = ++essaiDefi, st = t => { if (n === essaiDefi) statut(t); };
   try { defi = await rejoindreDefi(code, { connecte: c => { if (n === essaiDefi) brancher(c, false); }, erreur: st, statut: st }); }
   catch (e) { st('Impossible de rejoindre : ' + e.message); }

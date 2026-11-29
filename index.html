@@ -114,6 +114,11 @@
   .sb .ic { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c1, #ff9d3d) 50%, transparent)); }
   #atelier .cote { background: linear-gradient(170deg, #2a1c2e 0%, var(--panneau) 22%, var(--panneau) 78%, #142430 100%); border-top: 3px solid var(--onglet, #ff8a2a); }
   #atelier.onglet-toupie { --onglet: #ff8a2a; } #atelier.onglet-lanceur { --onglet: #2f8dff; } #atelier.onglet-terrain { --onglet: #2fbf6a; } #atelier.onglet-skins { --onglet: #c06bff; }
+  .salon { background: #1f1610; border: 2px solid #ffb35c66; border-radius: 14px; padding: 12px; margin: 10px 0; display: grid; gap: 8px; }
+  .salon h3 { margin: 0; } .code-salon { color: #ffb35c; letter-spacing: 3px; margin-left: 6px; }
+  .salon-joueur { display: flex; align-items: center; gap: 8px; background: #2a1d14; border-radius: 10px; padding: 8px 10px; min-height: 40px; }
+  .salon-joueur.attente { opacity: .55; font-style: italic; }
+  #ami.en-salon .defi-colonnes { display: none; }
   .ligne-skin { background: #1f1610; border-left: 4px solid #c06bff; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
   .ligne-skin .lib { font-size: 13px; margin-bottom: 6px; }
   .chips-skin { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -709,8 +714,14 @@
         <div class="rejoindre"><input id="codeAmi" maxlength="5" placeholder="CODE" autocomplete="off"><button class="btn second" id="rejoindreDefi">Rejoindre</button></div>
       </section>
     </div>
+    <!-- Salon d'attente : s'ouvre quand on crée ou rejoint une partie ; l'hôte la lance quand il veut -->
+    <div id="salonAmi" class="salon cache">
+      <h3>🏠 Salon de la partie <span class="code-salon" id="salonCode"></span></h3>
+      <div id="salonJoueurs"></div>
+      <button class="btn" id="lancerDefi" disabled>▶ Lancer la partie</button>
+      <button class="btn discret" id="quitterSalon">✕ Quitter le salon</button>
+    </div>
     <div class="petit" id="statutDefi"></div>
-    <button class="btn cache" id="lancerDefi">▶ Lancer la partie</button>
   </div>
 </div>
 

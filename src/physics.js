@@ -3,11 +3,11 @@
 import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R } from './config.js';
-import { statsToupie, passifToupie, TOURS_ECLAIR } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
-import { cafards, toiles } from './bugs.js';
+import { cafards, toiles, poserToile } from './bugs.js';
 
 export const toupies = [];
 const DEGATS_BASE = 2.6; // dégâts d'un coup avec des lames ×1
@@ -44,7 +44,7 @@ export const BORDS = { collantVitesse: 0.15, collantRotation: 0.04, neutreRotati
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 1, seuilMaxDuel: 0.3, approcheMax: 0.9, frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.05, fougue: 0.2, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0.5, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.12, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, laserToupie: 0.02, laserCout: 0, arcToupie: 0.022, arcPeriode: 3, laserLong: 2 };
+  cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.5, masseDuel: 1, seuilMaxDuel: 0.3, approcheMax: 0.9, frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.05, fougue: 0.2, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0.5, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.12, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.5, toileRotation: 0.03, laserToupie: 0.02, laserCout: 0, arcToupie: 0.022, arcPeriode: 3, laserLong: 2 };
 const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours) // coupMax / approcheMax / parVitesse : anti one-shot (28/11, cas lames + vitesse + terrain rebondissant) // feuToupie : rotation perdue par seconde dans les flammes adverses, par point de force du feu 
 // Styles de jeu en duel (28/11, 2e version, comme en compétition : docs/DUELS-STYLES.md) : Attaque > Endurance > Défense > Attaque.
 // renvoiDefense : frapper une toupie lourde/stable coûte de la rotation ; usurePoids : une toupie lourde s'use plus ; lourd : coups
@@ -120,6 +120,19 @@ export const enJeu = t => t.lancee && !t.tombe;
 // ---------------------------------------------------------------- Arc électrique (bobine Tesla)
 // Éclair à distance sur l'ennemi le plus proche : toupie adverse (duel) ou cafard, puis quelques rebonds plafonnés entre cafards
 // voisins (dégâts divisés par deux à chaque rebond). Sans cible à portée, la charge attend (aucun gaspillage, aucun tir dans le vide).
+// Lance-toile : une petite toile part vers l'ennemi le plus proche (toupie adverse, sinon cafard) et se pose au sol, à portée.
+// C'est un piège : elle n'englue que les toupies adverses (et les cafards) qui passent dessus.
+function lancerToile(t) {
+  const s = t.s;
+  let cible = null, bd = 9;
+  for (const o of toupies) if (o.lancee && !o.tombe && o.camp !== t.camp) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
+  if (!cible) for (const o of cafards) if (!o.mort && o.chute <= 0) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
+  const a = cible ? Math.atan2(cible.z - t.z, cible.x - t.x) + (Math.random() - 0.5) * 0.6 : Math.random() * Math.PI * 2;
+  const d = Math.min(cible ? bd : s.toilePortee * 0.6, s.toilePortee);
+  let x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
+  const dc = Math.hypot(x, z), lim = ARENE_R - s.toileR; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
+  poserToile(x, z, s.toileR, s.toileDuree, t.camp, s.toile);
+}
 function tirerArc(t, cb) {
   const s = t.s, portee = s.arcPortee;
   let cible = null, bd = portee;
@@ -320,6 +333,10 @@ export function majToupies(dt, cb) {
     }
 
     // Arc électrique : la bobine se charge plus vite quand la toupie tourne vite ; chargée, elle frappe l'ennemi le plus proche à portée
+    if (s.toile) { // Lance-toile : 1 toile tous les TOURS_TOILE tours (comme la bobine Tesla, la rotation fait la cadence)
+      t.toileCharge = (t.toileCharge || 0) + (dt * t.rotation) / TOURS_TOILE;
+      if (t.toileCharge >= 1) { t.toileCharge = 0; lancerToile(t); }
+    }
     if (s.arc) {
       t.arcCharge = (t.arcCharge || 0) + (dt * t.rotation) / TOURS_ECLAIR; // 1 éclair tous les 1800 tours (600 tours/s → 1 éclair / 3 s)
       if (t.arcCharge >= 1 && tirerArc(t, cb)) t.arcCharge = 0;
@@ -382,11 +399,16 @@ export function majToupies(dt, cb) {
 
     // Toiles d'araignée : engluent la toupie (moins si elle est lourde) ; la Traînée de feu les brûle
     for (const w of toiles) {
-      if (w.vie <= 0 || Math.hypot(t.x - w.x, t.z - w.z) > w.r + r * 0.5) continue;
+      if (w.vie <= 0 || w.used || w.camp === t.camp || Math.hypot(t.x - w.x, t.z - w.z) > w.r + r * 0.5) continue; // ses propres toiles : aucun effet
       if (s.feu) { w.vie = 0; continue; }
-      const k = Math.exp((-6 * dt) / Math.max(0.5, m));
+      if (w.camp) { // toile LANCÉE (piège à usage unique) : freine d'un coup, coûte un peu de rotation, puis se déchire
+        const k = 1 - CHOC.toileFrein * Math.min(1, w.force / Math.max(0.5, m));
+        t.vx *= k; t.vz *= k; t.rotation -= t.rotationMax * CHOC.toileRotation * w.force; t.flash = 1; w.vie = Math.min(w.vie, 0.3);
+        w.used = true; continue;
+      }
+      const f = 1, k = Math.exp((-6 * f * dt) / Math.max(0.5, m));
       t.vx *= k; t.vz *= k;
-      t.rotation -= t.rotation * 0.12 * dt;
+      t.rotation -= t.rotation * 0.12 * f * dt;
     }
 
     // Usure de la rotation (Endurance) et fatigue au-delà de 25 s : un lancer ne traîne jamais

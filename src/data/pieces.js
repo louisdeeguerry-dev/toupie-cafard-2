@@ -149,6 +149,8 @@ export const PIECES = [
     niveaux: { combo: 5, diametre: 2, equilibre: -3, endurance: -4 }, desc: 'Enchaîne les cafards : gros bonus de combo, mais s\'épuise vite.' },
   { id: 'ame-tesla', slot: 'ame', nom: 'Bobine Tesla', rarete: 'epique', forme: 'tesla', couleur: 0x7fd4ff,
     niveaux: { arc: 6, endurance: -3, critique: -3 }, desc: 'Une bobine de cuivre : la rotation de la toupie la charge, et elle décharge un éclair sur l\'ennemi le plus proche. Elle puise dans la rotation.' },
+  { id: 'ame-filiere', slot: 'ame', nom: 'Filière d\'araignée', rarete: 'epique', forme: 'filiere', couleur: 0xd8f0ff,
+    niveaux: { toile: 6, endurance: 2, elan: -4, lames: -3 }, desc: 'Une bobine de fil de soie et sa buse : la rotation tire le fil, et la toupie lance des toiles qui piègent les adversaires. Faite pour les toupies d\'endurance qui tiennent le centre.' },
   { id: 'couronne-prisme', slot: 'couronne', nom: 'Prisme miroir', rarete: 'epique', forme: 'prisme', couleur: 0xffb3c0,
     niveaux: { laser: 6, endurance: -4, poids: -2 }, desc: 'Anneau de verre taillé et miroirs : il renvoie le rayon du lanceur au sol et trace un laser derrière la toupie. Fragile et léger.' },
   { id: 'couronne-or', slot: 'couronne', nom: 'Couronne de pièces d\'or', rarete: 'epique', forme: 'inertie', couleur: 0xf1c40f,
@@ -184,7 +186,7 @@ export const PIECES = [
 // les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
 // 29/11 (Monte-Carlo 400 parties) : endurance sous-cotée (pointe-diamant/bille trop fortes), poids et équilibre sur-cotés (plomb, noyau, foreuse trop faibles), argent sous-coté (tirelire, couronne-or)
 export const IMPACT = { prime: 1.4, endurance: 1.8, lames: 1.6, poids: 1.0, inertie: 1.0, equilibre: 1.0, agressivite: 1.0, puissance: 1.2,
-  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.3, elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4 };
+  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.3, elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2 };
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;
