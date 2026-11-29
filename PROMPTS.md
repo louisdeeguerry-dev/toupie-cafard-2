@@ -1345,3 +1345,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Skins : niveau 5 + onglet Skins + bureaux à gagner
 **Prompt optimisé** : (dev gameplay + UI) les skins ne doivent pas être disponibles dès le début : un skin se gagne seulement quand on obtient dans une boîte un DOUBLON d’\une pièce déjà au niveau 5, et c’st alors un skin aléatoire de cette pièce. Les bureaux aussi se gagnent (très rares). Ajouter un onglet Skins dans l’telier pour choisir le skin de chaque pièce (couronne, pointe…). Vérifier sur PC et téléphone.
 **Fait** : chaque pièce a 8 skins, un par famille ; doublon au niveau 5 = skin aléatoire non possédé ; bureaux mythiques à 1 % par boîte (seul le bois au départ) ; onglet ✨ Skins (familles gagnées, 🔒 sinon, « niveau 5 requis ») ; collection : x/8 skins par pièce ; skins des bots 15 → 3 %. Testé sur PC et Pixel 7 sans erreur.
+
+## 2026-11-29 — Parties privées multijoueurs (salon 2 à 8)
+**Prompt optimisé** : (dev réseau + gameplay) créer une partie privée : un code, un salon d’attente où les joueurs arrivent (8 max), l’hôte lance ; option « compléter avec des bots » ; nombre impair → au moins 1 bot.
+**Fait** : étude de l’existant (enligne.js, mode ami à 2) + cahier des charges docs/ROOM-MULTI.md ; réalisation proposée dans une nouvelle session (gros chantier).

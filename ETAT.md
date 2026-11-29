@@ -180,3 +180,4 @@
 **29/11 (projection)** : en duel, une toupie frappée est projetée selon les dégâts du coup, divisés par son poids ÷ 20 g (`CHOC.projection` 0,008, plafond `projectionMax` 1,2). Le Poids sert donc en attaque comme en défense. Monte-Carlo de 800 parties : pièces de 3,74 à 5,25, duels en 12,4 s (19 % durent moins de 5 s). Idée en attente : plateau neutre plus petit (`ARENE_R` 0,6 → 0,5) pour plus de contacts.
 **29/11 (bords)** : les bords rebondissants n'accélèrent plus (`rebondBoost` 1) : ils gardent 100 % de la vitesse et de la rotation.
 **29/11 (skins)** : un skin = doublon d'une pièce déjà au niveau 5, tiré parmi 8 familles par pièce (`save.skins` = { pièce: [familles] }, `skinsChoisis` propre à chaque build) ; onglet ✨ Skins dans l'atelier ; bureaux à gagner (`save.bureaux`, `CHANCE_BUREAU` 1 %).
+**Prochain chantier** : parties privées multijoueurs (salon de 2 à 8 joueurs, avec ou sans bots) → voir docs/ROOM-MULTI.md (conception et ordre de travail).
