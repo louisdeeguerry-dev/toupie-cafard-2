@@ -1281,3 +1281,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 **Prompt optimisé** : (rôle : dev gameplay/UX) Retirer le doigt du tutoriel pendant le duel ; aucune attraction entre toupies sauf Tourbillon/Agressivité ; la bulle du tutoriel ne doit plus bloquer l'Atelier ; un onglet des Réglages qui explique chaque stat sans ambiguïté.
 **Fait** : pente du duel supprimée (attraction ressentie) + usure en duel relevée pour garder 10-15 s ; bulle sous le bandeau et traversable ; section d'aide des 25 stats. Vérifié PC + Pixel 7.
 - 28/11 : 3e remise à zéro (EPOQUE 2026-11-28c) pour retester le tutoriel.
+
+## 2026-11-29 — Bulle du tutoriel sur téléphone
+**Prompt optimisé** : (rôle : dev UX mobile + agent testeur) Sur téléphone, les bulles du tutoriel cachent les boutons : les déplacer ou les rendre réductibles au toucher ; agent pour un avis et des captures.
+**Fait** : agent (Pixel 7) → bulle forcée en bas cachait Relancer, Prêt (×2) et Ouvrir ; bulle désormais placée à l'opposé de la cible, réductible en pastille au toucher ; tutoriel complet revérifié sur PC et téléphone.

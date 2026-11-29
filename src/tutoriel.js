@@ -29,10 +29,12 @@ let bulle = null, doigt = null, minuteur = null;
 function afficher() {
   if (!bulle) {
     bulle = document.createElement('div'); bulle.id = 'guide'; document.body.appendChild(bulle);
+    bulle.addEventListener('click', e => { if (!e.target.closest('#guidePasser')) bulle.classList.toggle('reduit'); }); // toucher : réduire / rouvrir
     doigt = document.createElement('div'); doigt.id = 'guideDoigt'; doigt.innerHTML = '<span class="halo"></span><span class="main">👆</span>'; document.body.appendChild(doigt);
   }
   const e = etat.etapes[etat.i];
   bulle.classList.toggle('cache', !etat.actif || !e?.texte);
+  bulle.classList.remove('reduit', 'en-bas'); // nouvelle étape : bulle dépliée, placée selon la cible (placerDoigt)
   clearInterval(minuteur);
   doigt.classList.add('cache');
   if (!etat.actif || !e?.texte) return;
@@ -56,6 +58,8 @@ function placerDoigt(cible) {
     x = r.left + r.width / 2; y = r.top + r.height / 2;
   }
   doigt.style.left = x + 'px'; doigt.style.top = y + 'px';
+  // La bulle va à l'opposé de l'élément à toucher : jamais par-dessus
+  bulle.classList.toggle('en-bas', y < innerHeight / 2);
   doigt.classList.remove('cache');
 }
 function suivante() {
