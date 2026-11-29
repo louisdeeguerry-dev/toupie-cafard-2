@@ -14,7 +14,7 @@ export const TYPES = {
   blinde: { nom: 'Cafard blindé', icone: '🛡️', vie: 1.6, taille: 1.1, vitesse: 0.8, prime: 2, armure: 0.25, couleur: 0x56616d, metal: true,
     desc: 'Carapace : chaque coup perd une partie de ses dégâts. Il faut frapper fort.', contre: ['lames', 'critique'] },
   coureur: { nom: 'Cafard coureur', icone: '💨', vie: 0.8, taille: 0.9, vitesse: 3.2, prime: 2, fuite: true, couleur: 0xa5713a,
-    desc: 'Très rapide, il fuit la toupie.', contre: ['diametre', 'agressivite', 'tornade'] },
+    desc: 'Très rapide, il fuit la toupie.', contre: ['diametre', 'tornade'] },
   araignee: { nom: 'Araignée', icone: '🕷️', vie: 2, taille: 1.2, vitesse: 1.2, prime: 3, toile: true, couleur: 0x1d1d22,
     desc: 'Tisse des toiles qui engluent la toupie et la font ralentir.', contre: ['poids', 'elan', 'feu'] },
 };

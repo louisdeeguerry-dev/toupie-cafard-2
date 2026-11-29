@@ -32,8 +32,9 @@ export const STATS = [
     fmt: s => `tombe sous ${Math.round(s.seuilChute * 100)} %` },
   { id: 'rebond', groupe: 'toupie', nom: 'Rebond', icone: '🏓', desc: 'Quand la toupie tape un bord, elle repart avec ce pourcentage de sa vitesse de DÉPLACEMENT. Plus c\'est haut, moins le choc contre le bord lui coûte de rotation.',
     fmt: s => `${Math.round(s.rebond * 100)} % de vitesse de déplacement gardée` },
+  /* Agressivité RETIRÉE (Louis, 29/11 : impossible à équilibrer, la toupie poursuivait et détruisait tous les cafards).
   { id: 'agressivite', groupe: 'toupie', nom: 'Agressivité', icone: '😠', special: true, desc: 'La toupie se dirige vers les cafards et les toupies proches. En duel, elle force ses virages pour foncer sur l\'adversaire : elle s\'use plus vite toute seule.',
-    fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}, +${Math.round(40 * s.attraction)} % d'usure en duel` : '—' },
+    fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}, +${Math.round(40 * s.attraction)} % d'usure en duel` : '—' }, */
   { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Au-delà de 100 %, le surplus rend les critiques encore plus forts.',
     fmt: s => s.crit ? `${Math.round(s.crit * 100)} % de chance${s.critMult > 2 ? `, coups ×${s.critMult.toFixed(2)}` : ''}` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
@@ -94,7 +95,7 @@ export function calculer(niv) {
     lames: f(0.15, L('lames')),
     seuilChute: Math.min(0.6, 0.25 / f(0.06, L('equilibre'))),
     rebond: Math.max(0.2, Math.min(0.95, 0.6 + 0.04 * L('rebond'))),
-    attraction: 0.12 * P('agressivite'),
+    attraction: 0, // Agressivité retirée (29/11) ; le Tourbillon reste la seule attraction
     crit: Math.min(1, 0.05 * P('critique')), // 5 % par niveau (série du 28/11 : Critique trop faible), jusqu'à 100 %…
     critMult: 2 * Math.max(1, 0.05 * P('critique')), // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×2,5). Même règle contre cafards et toupies (Louis, 29/11)
     feu: P('feu') ? 0.33 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)

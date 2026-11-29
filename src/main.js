@@ -328,6 +328,7 @@ brancherInterface({
       setTimeout(retourAtelier, 5000);
       return;
     }
+    if (partie.multi || r.mode === 'ami') r = { ...r, mode: 'normale' }; // partie multijoueur : récompenses et écran de fin d'une partie normale (MODES n'a pas de mode « ami » : l'écran plantait)
     const gains = recompenser(save, r.place, r.mode);
     ronron(0); setTimeout(() => { baisserMusique(3); sfx.finPartie(r.place <= 4); }, 1400); // après le jingle du duel, pas en même temps
     sauver(save);

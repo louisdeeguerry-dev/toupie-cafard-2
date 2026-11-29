@@ -32,7 +32,7 @@ function pieceAuHasard(slot) {
 
 const ARCHETYPES = [
   ['poids', 'inertie', 'equilibre', 'puissance'], // lourd
-  ['elan', 'glisse', 'agressivite', 'vitesse'], // rapide
+  ['elan', 'glisse', 'vitesse'], // rapide (Agressivité retirée le 29/11)
   ['lames', 'critique', 'feu'], // tranchant
   ['endurance', 'souffle', 'equilibre', 'inertie'], // endurant
   ['prime', 'chance', 'combo', 'nid', 'lames'], // économe
