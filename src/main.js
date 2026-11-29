@@ -470,6 +470,20 @@ function boucle(maintenant) {
 }
 requestAnimationFrame(boucle);
 
+// Rotation du téléphone (paysage ↔ portrait) : les navigateurs mobiles annoncent la rotation AVANT d'avoir la nouvelle
+// taille. On remet la page en place et on relance tous les recadrages plusieurs fois, jusqu'à ce que la taille soit la bonne.
+let tailleVue = innerWidth + 'x' + innerHeight;
+function apresRotation() {
+  for (const d of [80, 300, 700, 1300]) setTimeout(() => {
+    scrollTo(0, 0); if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+    const t = innerWidth + 'x' + innerHeight;
+    if (t !== tailleVue || d === 1300) { tailleVue = t; dispatchEvent(new Event('resize')); if (mode === 'partie') UI.majHud?.(); }
+  }, d);
+}
+addEventListener('orientationchange', apresRotation);
+screen.orientation?.addEventListener?.('change', apresRotation);
+window.visualViewport?.addEventListener('resize', () => { if (innerWidth + 'x' + innerHeight !== tailleVue) apresRotation(); });
+
 // Accès pour les tests automatiques (Playwright) et le débogage dans la console
 window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, acheter, interne: _interne,
   // Démarre directement une manche donnée (ex. 3 = premier duel) sans passer par l'atelier

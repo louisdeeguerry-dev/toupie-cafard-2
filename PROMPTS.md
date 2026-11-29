@@ -1385,3 +1385,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Cafards dorés : beaucoup trop d'argent
 **Prompt optimisé** : (game designer économie) les cafards dorés (stat Trèfle 🍀) font gagner trop d'argent ; rééquilibrer la stat elle-même, pas seulement l'âme trèfle.
 **Fait** : un doré rapporte ×1,5 au lieu de ×2 (le bonus se multipliait avec Prime, Combo et étape) ; proportion de dorés divisée par deux (10 niveaux : 13 % au lieu de 24 %) ; aide mise à jour.
+
+## 2026-11-29 — Rotation du téléphone : boutons décalés
+**Prompt optimisé** : (dev UI mobile) sur téléphone, passer de paysage à portrait (et inversement) décale les boutons et on ne peut plus appuyer ; l'interface doit se replacer après chaque rotation.
+**Fait** : pas reproductible en émulation (le problème vient des navigateurs mobiles, qui annoncent la rotation avant d'avoir la nouvelle taille) → page clouée à l'écran (body fixed, 100dvh, plus de défilement ni de zoom résiduel) ; après une rotation, la page est remise en haut et les recadrages sont relancés à 80, 300, 700 et 1300 ms ; vérifié au menu, à l'atelier et en partie (portrait → paysage → portrait).
