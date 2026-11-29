@@ -1333,3 +1333,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Question : pourquoi « ÷ 20 g »
 **Prompt optimisé** : expliquer le rôle du 20 g dans la formule de projection.
 **Fait** : explication (simple unité de référence, sans effet sur le jeu).
+
+## 2026-11-29 — Plateau 50 cm : annulé
+**Prompt optimisé** : ne pas réduire le plateau des manches contre les cafards ; une réduction ne concernerait que les duels, et Louis doute de l’intérêt (ça déséquilibrerait le plateau neutre face aux autres terrains).
+**Fait** : retour à 60 cm partout, simulation arrêtée, options proposées.

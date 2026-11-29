@@ -3,7 +3,7 @@
 export const VERSION = '0.1.0-proto';
 
 // Le plateau est ROND (contre les cafards comme en duel) — en mètres
-export const ARENE_R = 0.5; // rayon du plateau (60 → 50 cm le 29/11, demande de Louis : plus de contacts en duel)
+export const ARENE_R = 0.6; // rayon du plateau (essai à 50 cm annulé le 29/11 : les cafards gardent 60 cm)
 export const RAIL_R = ARENE_R - 0.07; // le lanceur glisse sur un arc, près du bord
 export const RAIL_ANGLE = (50 * Math.PI) / 180; // l'arc va de −50° à +50° autour du bas (et du haut pour l'adversaire)
 export const RAIL_XMAX = RAIL_R * Math.sin(RAIL_ANGLE);
