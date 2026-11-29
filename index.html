@@ -121,7 +121,9 @@
   .salon-joueur { display: flex; align-items: center; gap: 8px; background: #2a1d14; border-radius: 10px; padding: 8px 10px; min-height: 40px; }
   .salon-mode { display: flex; gap: 8px; justify-content: center; } .salon-mode button:disabled { cursor: default; opacity: .85; }
   .salon-joueur.attente { opacity: .55; font-style: italic; }
-  #ami.en-salon .defi-colonnes { display: none; }
+  #ami.en-salon .defi-colonnes, #ami.en-salon .defi-etapes { display: none; }
+  #ami .defi { max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }
+  @media (max-width: 720px) { #ami .defi { max-height: calc(100dvh - 100px - env(safe-area-inset-bottom)); } }
   .ligne-skin { background: #1f1610; border-left: 4px solid #c06bff; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
   .ligne-skin .lib { font-size: 13px; margin-bottom: 6px; }
   .chips-skin { display: flex; flex-wrap: wrap; gap: 6px; }
