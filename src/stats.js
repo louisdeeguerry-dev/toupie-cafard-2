@@ -93,8 +93,8 @@ export function calculer(niv) {
     frottement: 0.32 / f(0.1, L('glisse')),
     derive: 0.14 * f(0.1, L('glisse')),
     lames: f(0.15, L('lames')),
-    seuilChute: Math.min(0.6, 0.25 / f(0.06, L('equilibre'))),
-    rebond: Math.max(0.2, Math.min(0.95, 0.6 + 0.04 * L('rebond'))),
+    seuilChute: (x => (x <= 0.5 ? x : 0.5 + 0.45 * (1 - Math.exp(-(x - 0.5) / 0.45))))(0.25 / f(0.06, L('equilibre'))), // sans plafond dur : se rapproche de 95 %
+    rebond: L('rebond') >= 0 ? 1 - 0.4 * Math.exp(-0.12 * L('rebond')) : 0.6 * Math.exp(0.067 * L('rebond')), // sans plafond : se rapproche de 100 % (jamais au-delà : un bord n'accélère pas)
     attraction: 0, // Agressivité retirée (29/11) ; le Tourbillon reste la seule attraction
     crit: Math.min(1, 0.05 * P('critique')), // 5 % par niveau (série du 28/11 : Critique trop faible), jusqu'à 100 %…
     critMult: 2 * Math.max(1, 0.05 * P('critique')), // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×2,5). Même règle contre cafards et toupies (Louis, 29/11)
@@ -118,7 +118,7 @@ export function calculer(niv) {
     tours: 600 * f(0.19, L('puissance')), // 28/11 : la Puissance donne aussi des coups lourds (physics.js, lourd) : rotation par niveau modérée // série du 28/11 (nouveaux duels) : Puissance dernière (8/8), relevée
     vitesse: 0.95 * f(0.1, L('elan')),
     elanNiv: P('elan'), // en duel, l'Élan donne aussi un peu d'endurance (physics.js, CHOC.elanEndurance)
-    parfait: Math.max(0.03, Math.min(0.4, 0.1 + 0.02 * L('precision'))),
+    parfait: L('precision') >= 0 ? 1 - 0.9 * Math.exp(-0.022 * L('precision')) : 0.1 * Math.exp(0.2 * L('precision')), // sans plafond : se rapproche de 100 %
     toupies: Math.min(3, 1 + Math.round(P('multi'))), // au plus 3 toupies (Louis 29/11) : engrenage double (+1) et offre mythique Multi-lancer (+1)
     // Bureau
     // Nid : +1 cafard par niveau jusqu'à 5 (Âme de miel : 1 à 5), puis de moins en moins (5 + 5·ln(1 + (n − 5)/5)) :

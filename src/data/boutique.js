@@ -24,7 +24,7 @@ export const STAT_ACHATS = STATS.map(s => ({
 export const BUREAU = STAT_ACHATS.filter(a => a.groupe === 'bureau');
 
 // Priorité de terrain : achetable à tout moment (bouton à part dans la boutique), seulement si on a choisi un terrain. Points CACHÉS à l'adversaire.
-export const PRIORITE = { id: 'priorite', groupe: 'terrain', nom: 'Priorité de terrain', icone: '🏟️', max: 10, prix: n => 2 + n * 2,
+export const PRIORITE = { id: 'priorite', groupe: 'terrain', nom: 'Priorité de terrain', icone: '🏟️', max: Infinity, // sans limite (29/11) prix: n => 2 + n * 2,
   desc: 'En duel, si l\'adversaire a aussi un terrain, celui qui a le plus de points impose le sien (égalité : bureau neutre). Tes points restent secrets.',
   fmt: n => `${n} point${n > 1 ? 's' : ''} (secret)` };
 export const MANCHE_PRIORITE = 0; // achetable à tout moment (avec un terrain)
