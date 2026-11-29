@@ -125,9 +125,9 @@ export function calculer(niv) {
     // au 30e niveau, un Nid légendaire (+3 niveaux) n'ajoute plus qu'environ un demi-cafard (demande de Louis, 28/11)
     nid: Math.max(-4, Math.floor(nidCafards(niv.nid || 0) + 1e-6)),
     prime: f(0.12, L('prime')),
-    chanceDore: P('chance') ? 1 - Math.exp(-(0.02 + 0.012 * P('chance'))) : 0, // 29/11 : moitié moins de dorés (10 niveaux : 13 % au lieu de 24 %) // série 28/11 : Chance dernière (place 8) // probabilité : se rapproche de 100 % sans l'atteindre
+    chanceDore: P('chance') ? 1 - Math.exp(-(0.025 + 0.015 * P('chance'))) : 0, // un peu relevé (29/11, doré et combo additionnés) // 29/11 : moitié moins de dorés (10 niveaux : 13 % au lieu de 24 %) // série 28/11 : Chance dernière (place 8) // probabilité : se rapproche de 100 % sans l'atteindre
     comboFenetre: Math.max(0.6, 1.0 + 0.15 * L('combo')),
-    comboBonus: Math.max(0, 0.05 + 0.03 * L('combo')),
+    comboBonus: Math.max(0, 0.06 + 0.035 * L('combo')), // un peu relevé (29/11, doré et combo additionnés)
     interetMax: Math.max(0, Math.floor(3 + L('tirelire'))),
     veine: P('veine'),
   };

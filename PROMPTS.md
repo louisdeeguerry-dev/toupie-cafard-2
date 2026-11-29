@@ -1409,3 +1409,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Dégressivité par achat + vérification de la fin des mêlées à 3
 **Prompt optimisé** : (game designer + dev) 1) la dégressivité doit être PAR ACHAT (le 3e niveau d'Inertie acheté compte un peu moins que les 2 premiers), pas sur le total ; 2) vérifier qu'une mêlée à 3 ne se termine que quand il ne reste plus qu'un survivant.
 **Fait** : achatsDegressifs (effet = ln(1 + 0,06 n) / 0,06 : 1er niveau 0,97, 3e 0,87, 10e 0,64…) ; plus de dégressivité sur le total ; pièces non concernées ; explication ajoutée. Mêlée : trace de l'arbitre sur 2 mêlées → les chutes à 12,5 s puis 15,5 s, fin à 15,8 s avec 1 survivant : la règle est respectée. Cause probable du ressenti : 2 toupies qui se percutent tombent presque ensemble (plus de plafond de dégâts), il ne reste alors que la 3e.
+
+## 2026-11-29 — Cafards dorés et Combo : additionner, ne plus multiplier
+**Prompt optimisé** : (game designer économie) vérifier si les bonus du Combo et des cafards dorés se multiplient ; si oui, les additionner, puis renforcer un peu les deux stats (le jeu est équilibré, environ 2000 💰 en fin de partie est jouable, mais ceux qui ne prennent ni Doré ni Combo au début n'arrivent pas à suivre).
+**Fait** : confirmé : multiplication (doré ×1,5 × combo) → addition : gain = base × (1 + bonus doré + bonus combo) ; doré +50 % → +80 % ; dorés un peu plus fréquents (10 niveaux : 16 %) ; bonus de combo par cafard +5 %/+3 % par niveau → +6 %/+3,5 % ; même règle pour les bots ; aides mises à jour.
