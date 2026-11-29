@@ -119,6 +119,7 @@
   .salon { background: #1f1610; border: 2px solid #ffb35c66; border-radius: 14px; padding: 12px; margin: 10px 0; display: grid; gap: 8px; }
   .salon h3 { margin: 0; } .code-salon { color: #ffb35c; letter-spacing: 3px; margin-left: 6px; }
   .salon-joueur { display: flex; align-items: center; gap: 8px; background: #2a1d14; border-radius: 10px; padding: 8px 10px; min-height: 40px; }
+  .salon-mode { display: flex; gap: 8px; justify-content: center; } .salon-mode button:disabled { cursor: default; opacity: .85; }
   .salon-joueur.attente { opacity: .55; font-style: italic; }
   #ami.en-salon .defi-colonnes { display: none; }
   .ligne-skin { background: #1f1610; border-left: 4px solid #c06bff; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
@@ -719,6 +720,8 @@
     <!-- Salon d'attente : s'ouvre quand on crée ou rejoint une partie ; l'hôte la lance quand il veut -->
     <div id="salonAmi" class="salon cache">
       <h3>🏠 Salon de la partie <span class="code-salon" id="salonCode"></span></h3>
+      <div class="salon-mode" id="salonMode"><button class="chip-skin" data-mode-salon="duels">⚔️ Duels</button><button class="chip-skin" data-mode-salon="melee">🌪️ Mêlée</button></div>
+      <div class="petit" id="salonModeTexte"></div>
       <div id="salonJoueurs"></div>
       <div class="petit" id="salonCompo"></div>
       <label class="cache" id="salonBotsLigne"><input type="checkbox" id="salonBots" checked> Compléter avec des bots jusqu'à 8 <span class="petit">(sinon : 1 bot seulement si vous êtes en nombre impair)</span></label>

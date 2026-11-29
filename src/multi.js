@@ -6,14 +6,14 @@
 // Règle de Louis : jamais personne sans adversaire → nombre impair au départ = 1 bot ajouté d'office ; en cours de
 // partie, un nombre impair de survivants = un FANTÔME (copie du dernier éliminé) qui ne perd pas de vies.
 import { ouvrirReseau, nouveauCode } from './enligne.js';
-import { partie, nouvellePartie, commencerManche, messageAmi, afficherAttente, conclureDuelMulti } from './match.js';
+import { partie, nouvellePartie, commencerManche, messageAmi, afficherAttente, conclureDuelMulti, messageMelee } from './match.js';
 import { creerBot, jouerLancerBot, finMancheBot, duelSimule } from './bots.js';
 import { PARTIE } from './config.js';
 import { NOMS_BOTS } from './data/boutique.js';
 import { BUREAUX } from './data/bureaux.js';
 
 export const MAX_JOUEURS = 8;
-const S = { net: null, id: null, hote: false, code: '', joueurs: [], bots: true, rappels: {}, vus: {}, lance: false, minuteur: null, M: null };
+const S = { net: null, id: null, hote: false, code: '', joueurs: [], bots: true, mode: 'duels' /* 'duels' | 'melee' */, rappels: {}, vus: {}, lance: false, minuteur: null, M: null };
 export const salon = S;
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const idAuHasard = () => Math.random().toString(36).slice(2, 8);
@@ -24,14 +24,16 @@ const triple = (a, d) => { envoyer(a, d); setTimeout(() => envoyer(a, d), 400); 
 // Composition au lancement : avec l'option bots, on complète jusqu'à 8 ; sinon, 1 bot seulement si le nombre est impair
 export function compo() {
   const h = S.joueurs.length;
+  if (S.mode === 'melee') return { humains: h, bots: 0, force: false }; // Mêlée : jamais de bots
   const b = S.bots ? MAX_JOUEURS - h : h % 2;
   return { humains: h, bots: b, force: !S.bots && b > 0 };
 }
-function diffuserSalon() { envoyer('tous', { type: 'salon', joueurs: S.joueurs, bots: S.bots, code: S.code }); S.rappels.salon?.(); }
+function diffuserSalon() { envoyer('tous', { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code }); S.rappels.salon?.(); }
+export function choisirMode(m) { if (!S.hote || S.lance) return; S.mode = m === 'melee' ? 'melee' : 'duels'; diffuserSalon(); }
 
 export async function creerSalon(profil, rappels) {
   fermerSalon();
-  Object.assign(S, { id: 'h', hote: true, code: nouveauCode(), joueurs: [{ id: 'h', profil }], rappels, vus: {}, lance: false, bots: true });
+  Object.assign(S, { id: 'h', hote: true, code: nouveauCode(), joueurs: [{ id: 'h', profil }], rappels, vus: {}, lance: false, bots: true, mode: 'duels' });
   S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, statut: rappels.statut });
   rappels.code?.(S.code);
   S.minuteur = setInterval(battementHote, 2000);
@@ -100,23 +102,26 @@ function recevoir(de, d) {
       const deja = S.joueurs.find(j => j.id === de);
       if (!deja && S.joueurs.length >= MAX_JOUEURS) return envoyer(de, { type: 'refus', raison: 'Le salon est complet (8 joueurs).' });
       if (deja) deja.profil = d.profil; else S.joueurs.push({ id: de, profil: d.profil });
-      envoyer(de, { type: 'salon', joueurs: S.joueurs, bots: S.bots, code: S.code });
+      envoyer(de, { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code });
       return diffuserSalon();
     }
     if (d.type === 'quitter') return joueurParti(de);
     if (d.type === 'pret') return recevoirPret(de, d);
     if (d.type === 'resultat') return d.e === S.M?.round && recevoirResultat(de, d.adv, d.gagne);
+    if (d.type === 'm-resultat') return recevoirMeleeResultat(d);
   } else {
-    if (d.type === 'salon') { S.accueilli = true; S.joueurs = d.joueurs; S.bots = d.bots; return S.rappels.salon?.(); }
+    if (d.type === 'salon') { S.accueilli = true; S.joueurs = d.joueurs; S.bots = d.bots; S.mode = d.mode || 'duels'; return S.rappels.salon?.(); }
+    if (d.type === 'melee') return recevoirMelee(d);
     if (d.type === 'refus') { const r = S.rappels; fermerSalon(); return r.erreur?.(d.raison); }
     if (d.type === 'fermer') { const r = S.rappels; fermerSalon(); return S.lance ? r.hoteParti?.() : r.erreur?.('L\'hôte a fermé le salon.'); }
-    if (d.type === 'depart') return demarrer(d.liste);
+    if (d.type === 'depart') { S.mode = d.mode || S.mode; return demarrer(d.liste); }
     if (d.type === 'duels') return recevoirDuels(d);
     if (d.type === 'classement') return recevoirClassement(d);
     if (d.type === 'prets') return afficherAttente(`⏳ En attente des autres joueurs (${d.n}/${d.total} prêts)…`);
     if (d.type === 'revenu') { const j = partie.joueurs?.find(x => x.id === d.id); if (j) { j.bot = false; j.distant = true; } return S.rappels.revenu?.(d.nom); }
     if (d.type === 'parti') { S.rappels.parti?.(d.nom); if (partie.ami?.joueur?.id === d.id && partie.phase === 'jeu') finDuel(true); return; }
   }
+  if (d.type === 'm-lancer' || d.type === 'm-etat' || d.type === 'm-fin') return messageMelee(de, d); // Mêlée
   // Duel entre deux humains : les messages du code « défi à 2 » (lancer, état, chocs, fin)
   if (partie.ami && partie.ami.joueur?.id === de) messageAmi(d);
 }
@@ -131,7 +136,7 @@ export function lancerPartie() {
     const b = creerBot(noms[k] || 'Bot ' + (k + 1));
     liste.push({ ...b, id: 'b' + k, bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: [] });
   }
-  triple('tous', { type: 'depart', liste });
+  triple('tous', { type: 'depart', liste, mode: S.mode });
   demarrer(liste);
 }
 function demarrer(liste) {
@@ -145,7 +150,7 @@ function demarrer(liste) {
     equipe: Object.freeze({ ...j.equipe }), nivPieces: Object.freeze({ ...(j.nivPieces || {}) }),
   });
   partie.mode = 'ami';
-  partie.multi = { id: S.id, hote: S.hote, go: false, pret: envoyerPret, finDuel };
+  partie.multi = { id: S.id, hote: S.hote, go: false, pret: envoyerPret, finDuel, melee: S.mode === 'melee' };
   if (S.hote) S.M = { round: 0, lancers: 0, manche: 0, prets: {}, paires: null, resolus: null, derniers: {}, dernierElimine: null, minuteurDuels: null };
   S.rappels.demarrer?.();
   setTimeout(() => commencerManche(), 600);
@@ -179,6 +184,7 @@ function lancerDuels() {
   const e = M.round, lancers = e >= PARTIE.etapeCourte ? 2 : 3;
   const vivants = partie.joueurs.filter(j => !j.elimine);
   for (const b of vivants.filter(j => j.bot)) for (let r = 0; r < lancers; r++) { M.lancers++; jouerLancerBot(b, M.lancers, e); finMancheBot(b, ++M.manche, e); }
+  if (S.mode === 'melee') return lancerMelee(vivants, e);
   // Paires au hasard, en évitant si possible de refaire le duel de l'étape précédente
   let ordre = melanger([...vivants]);
   for (let essai = 0; essai < 12; essai++) {
@@ -278,7 +284,7 @@ function recevoirClassement(m) {
   }
   if (!a) return;
   partie.multi.conclu = m.e;
-  partie.multi.attente = null; partie.ami = null; partie.multi.go = false;
+  partie.multi.attente = null; partie.ami = null; partie.multi.go = false; partie.melee = null;
   conclureDuelMulti({ type: 'duel', gagne: a.gagne, adversaire: a.adversaire, degats: PARTIE.degatsDuel(partie.multi.e || 1), contacts: a.contacts, duree: a.duree });
 }
 
@@ -295,4 +301,40 @@ export function quitterPartie() {
     return 'hote-actif';
   }
   fermerSalon();
+}
+
+// ---------------------------------------------------------------- Mêlée : tous les survivants dans la même arène
+// L'arbitre (physique) est l'hôte s'il est encore en jeu, sinon le premier survivant humain. Chacun reçoit sa part du bord.
+function lancerMelee(vivants, e) {
+  const M = S.M;
+  const ids = vivants.map(j => j.id).sort((a, b) => (a === 'h' ? -1 : b === 'h' ? 1 : a < b ? -1 : 1));
+  const arbitre = ids.find(id => { const j = partie.joueurs.find(x => x.id === id); return j && !j.bot; }) || ids[0];
+  M.paires = [[{ id: 'melee' }, { id: 'melee' }]]; M.resolus = {}; M.melee = true; M.meleeFaite = false; M.deg = PARTIE.degatsDuel(e);
+  const infos = {};
+  for (const j of vivants) infos[j.id] = { niveaux: j.niveaux, vies: j.vies };
+  const msg = { type: 'melee', e, ids, autorite: arbitre, infos };
+  triple('tous', msg);
+  recevoirMelee(msg);
+  clearTimeout(M.minuteurDuels);
+  M.minuteurDuels = setTimeout(() => { // filet de sécurité : sans verdict après 70 s, une moitié tirée au sort perd
+    if (!M.meleeFaite) recevoirMeleeResultat({ e: M.round, perdants: melanger([...ids]).slice(0, Math.floor(ids.length / 2)) });
+  }, 70000);
+}
+function recevoirMelee(m) {
+  if (!partie.multi || partie.moi.elimine || m.e <= (partie.multi.e || 0) || !m.ids.includes(S.id)) return;
+  for (const [id, inf] of Object.entries(m.infos)) { const j = partie.joueurs.find(x => x.id === id); if (j && id !== S.id) Object.assign(j, { niveaux: inf.niveaux || {}, vies: inf.vies }); }
+  const N = m.ids.length, ia = m.ids.indexOf(m.autorite), angles = m.ids.map((_, k) => (2 * Math.PI * (k - ia)) / N);
+  partie.multi.e = m.e; partie.multi.viesAvant = partie.moi.vies; partie.multi.adv = { nom: `Mêlée à ${N}` };
+  partie.ami = null;
+  partie.melee = { ids: m.ids, N, e: m.e, moiId: S.id, theta: angles[m.ids.indexOf(S.id)], angles, autorite: S.id === m.autorite, autoriteId: m.autorite,
+    envoyer: (a, d) => envoyer(a, d), rapporter: d => { if (S.hote) recevoirMeleeResultat(d); else triple('h', { type: 'm-resultat', e: d.e, perdants: d.perdants }); } };
+  partie.multi.go = true;
+  commencerManche();
+}
+function recevoirMeleeResultat(d) {
+  const M = S.M;
+  if (!M?.melee || M.meleeFaite || d.e !== M.round) return;
+  M.meleeFaite = true;
+  for (const id of d.perdants) { const j = partie.joueurs.find(x => x.id === id); if (j) j.vies -= M.deg; }
+  finirRound();
 }

@@ -1,7 +1,7 @@
 // Le déroulement d'une partie : salon de 8 joueurs (toi + bots), étapes de 3 LANCERS contre les cafards + 1 duel,
 // économie entre les manches, vies, éliminations, classement final.
 // La toupie choisie avant la partie est VERROUILLÉE jusqu'à la fin : en partie, on n'achète que des niveaux.
-import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R } from './config.js';
+import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
 import { statsToupie } from './stats.js';
@@ -10,7 +10,7 @@ import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/caf
 import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel } from './physics.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
 import { lanceur, lancerDirect, valeurJauge } from './launcher.js';
-import { railAdverse, decorTerrain, appliquerBureau } from './scene.js';
+import { railAdverse, decorTerrain, appliquerBureau, majRail } from './scene.js';
 import { BUREAUX } from './data/bureaux.js';
 import { popup, tache, viderTaches, etincelles, geler, ralentir, pieceVolante, gerbe } from './fx.js';
 import { FAMILLES, EFFETS } from './skins.js';
@@ -36,7 +36,7 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
   if (tuto) for (const j of joueurs) if (j.bot) j.habilete = 0.15; // tutoriel : bots maladroits
   const avecTerrain = terrain && terrain !== 'aucun';
   Object.assign(partie, {
-    active: true, mode, joueurs, moi: joueurs[0], manche: 0, lancerCafards: 0, ami: null, multi: null, entrainement: null,
+    active: true, mode, joueurs, moi: joueurs[0], manche: 0, lancerCafards: 0, ami: null, multi: null, melee: null, entrainement: null,
     argent: avecTerrain ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain,
     phase: 'attente', type: null, lancers: 0, tues: 0,
     adversaire: null, mesToupies: [], sesToupies: [], attenteRelance: 0, resultat: null, chrono: 0, gainsManche: 0,
@@ -85,6 +85,7 @@ export function commencerManche() {
     tempsLancer: 0, depuisLancer: 0, acceleration: 1, horloge: null, lanceEnvoye: false,
     monLancer: null, sonLancer: null, lachees: false, premiereChute: null });
   if (partie.ami) { partie.ami.fantomes.clear(); partie.ami.etat = null; }
+  if (!(partie.melee && partie.type === 'duel')) { angleRail(RAIL_ANGLE_BASE); majRail(RAIL_ANGLE_BASE); } // le rail normal (hors Mêlée)
   // Le plateau : on retire les toupies ; les cafards survivants restent d'un lancer à l'autre dans une même étape
   const nouvelleEtape = decoupe().rang === 0;
   viderToupies(); partie.mesToupies = []; partie.sesToupies = [];
@@ -103,6 +104,8 @@ export function commencerManche() {
     partie.renfort = manque;
     partie.evolution = nouvelleEtape && etape() > 1 ? nouveauxTypes(etape()) : null;
     if (manque) son('chute', { volume: 0.4 });
+  } else if (partie.melee) {
+    return debutMelee(); // Mêlée : tous les joueurs dans la même arène
   } else {
     viderCafards(); viderTaches();
     partie.adversaire = partie.ami ? partie.ami.joueur : partie.prochainAdversaire && !partie.prochainAdversaire.elimine ? partie.prochainAdversaire : choisirAdversaire();
@@ -153,6 +156,7 @@ export function lancer({ x, z, dx, dz, puissance: puiss, parfait }) {
   if (partie.type === 'duel') {
     // Duel : le lancer est GARDÉ EN MÉMOIRE (angle, puissance) ; les deux toupies partent ensemble quand l'adversaire a lancé
     partie.monLancer = l;
+    if (partie.melee) { lancerMelee(l); ui.hud?.(); return; }
     if (partie.ami && !partie.ami.hote) partie.ami.envoyer({ type: 'lancer', ...l }); // invité : c'est l'hôte qui lâche les toupies
     else tenterLacher();
     ui.hud?.();
@@ -224,7 +228,7 @@ const rappels = {
   eclair() { son('critique', { volume: 0.35, hauteur: 1.6 }); },
   choc(a, b, perte, bloque, crit, contact) {
     const pct = (100 * perte) / b.rotationMax;
-    if (b.camp === 'adverse' || bloque) {
+    if (b.camp !== 'joueur' || bloque) {
       partie.contacts++;
       // Impact : étincelles, arrêt sur image et secousse proportionnels à la force du choc
       const p = contact || { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
@@ -266,6 +270,11 @@ function minuteurs(dt, lancees) {
     }
     return;
   }
+  if (!parti && partie.melee) { // Mêlée : mon lancer est prêt, j'attends ceux des autres (l'arbitre lance d'office les retardataires)
+    ui.minuteur?.(`⏳ Lancer prêt — en attente des autres joueurs (${Object.keys(partie.melee.lancers || {}).length || '…'}/${partie.melee.N})…`, false);
+    if (partie.melee.autorite && partie.tempsLancer > limite + 3) lacherMelee();
+    return;
+  }
   if (!parti) { // duel : mon lancer est prêt, j'attends celui d'en face
     ui.minuteur?.(`⏳ Lancer prêt — en attente de ${partie.adversaire?.nom || 'l\'adversaire'}…`, false);
     if (partie.ami?.hote && !partie.sonLancer && partie.tempsLancer > limite + 3) { partie.sonLancer = lancerParDefaut(); tenterLacher(); }
@@ -283,6 +292,7 @@ export function majPartie(dt, t) {
   if (!partie.active) return;
   partie.tempsJeu += dt;
   majCafards(dt, t, partie.mesToupies.filter(enJeu));
+  if (partie.melee && partie.type === 'duel') { majMelee(dt); return; }
   if (partie.ami && !partie.ami.hote && partie.type === 'duel') { majInvite(dt); return; }
   if (partie.phase !== 'jeu') { majToupies(dt, rappels); return; }
   if (partie.type === 'duel' && partie.botLanceDans > 0 && !partie.botLance) {
@@ -653,4 +663,125 @@ function victoireSet(toupiesGagnantes) {
   const e = EFFETS[t.famSet];
   for (let k = 0; k < 4; k++) setTimeout(() => { for (const c of e.couleurs) etincelles(t.x, t.z, 10, c, 2.2); }, k * 180);
   popup(`✨ Set ${FAMILLES[t.famSet].nom} !`, t.x, t.z, 'dore');
+}
+
+// ---------------------------------------------------------------- Mêlée (multijoueur, sans bots) : tous dans la même arène
+// Chaque joueur lance depuis SA part du bord (360° / nombre de joueurs) ; chacun se voit en bas (repère tourné de theta).
+// L'ARBITRE (un des joueurs) calcule la physique de toutes les toupies et envoie l'état 10 fois/s ; à la fin, l'ordre des
+// chutes décide : la moitié tombée la première perd ses vies (comme un duel : la moitié des joueurs perd à chaque étape).
+const tourner = (x, z, a) => [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)];
+const versGlobal = (l, a) => { const [x, z] = tourner(l.x, l.z, a), [dx, dz] = tourner(l.dx, l.dz, a); return { x, z, dx, dz, puiss: l.puiss }; };
+const joueurId = id => (id === partie.melee.moiId ? partie.moi : partie.joueurs.find(j => j.id === id));
+function debutMelee() {
+  const M = partie.melee;
+  viderCafards(); viderTaches();
+  partie.adversaire = { nom: `Mêlée à ${M.N}`, bureau: partie.moi.bureau, equipe: partie.moi.equipe, niveaux: {}, nivPieces: partie.moi.nivPieces };
+  partie.terrainDuel = { terrain: null, de: null }; partie.chezMoi = true;
+  appliquerBureau(partie.moi.bureau);
+  choisirTerrain(null); decorTerrain(null, true); modeDuel(true);
+  angleRail(Math.PI / M.N); majRail(Math.PI / M.N); // ma part du bord
+  railAdverse.visible = false;
+  Object.assign(M, { lancers: {}, chutes: {}, parId: {}, etat: null, fantomes: new Map(), fin: null, tEnvoi: 0 });
+  partie.lancers = 1; partie.phase = 'jeu';
+  lanceur.actif = true; lanceur.zoneParfait = mesStats().parfait;
+  ui.manche?.();
+}
+function lancerMelee(l) {
+  const M = partie.melee, g = versGlobal(l, M.theta);
+  if (M.autorite) recevoirLancerMelee(M.moiId, g); else M.envoyer(M.autoriteId, { type: 'm-lancer', e: M.e, ...g });
+}
+function recevoirLancerMelee(id, g) {
+  const M = partie.melee;
+  if (!M || partie.lachees) return;
+  M.lancers[id] = { x: g.x, z: g.z, dx: g.dx, dz: g.dz, puiss: g.puiss };
+  if (M.ids.every(i => M.lancers[i])) lacherMelee();
+}
+// Toutes les toupies partent ensemble (un retardataire part tout droit depuis le milieu de sa part du bord)
+function lacherMelee() {
+  const M = partie.melee;
+  if (!M || partie.lachees) return;
+  partie.lachees = true; partie.sesToupies = [];
+  M.ids.forEach((id, k) => {
+    const j = joueurId(id); if (!j) return;
+    let l = M.lancers[id];
+    if (!l) { const a = M.angles[k]; const [x, z] = tourner(0, railZ(0) * 0.92, a), [dx, dz] = tourner(0, -1, a); l = { x, z, dx, dz, puiss: 0.55 }; }
+    const ts = lancerGroupe(j, id === M.moiId ? 'joueur' : id, l.x, l.z, l.dx, l.dz, l.puiss);
+    M.parId[id] = ts;
+    if (id === M.moiId) partie.mesToupies = ts; else partie.sesToupies.push(...ts);
+  });
+  partie.botLance = true;
+  sfx.lancer(0.9); ui.minuteur?.('', false);
+}
+function majMelee(dt) {
+  const M = partie.melee;
+  if (!M.autorite) return majMeleeInvite(dt);
+  if (partie.phase !== 'jeu') { majToupies(dt, rappels); return; }
+  majToupies(dt, rappels);
+  minuteurs(dt, partie.mesToupies.length > 0);
+  if (!partie.lachees || M.fin) return;
+  partie.chrono += dt;
+  const now = performance.now();
+  if (now - M.tEnvoi > 100) {
+    M.tEnvoi = now;
+    const t = [];
+    for (const [id, ts] of Object.entries(M.parId)) ts.forEach((o, i) => { if (o.lancee) t.push([id, i, +o.x.toFixed(4), +o.z.toFixed(4), +(o.rotation / o.rotationMax).toFixed(3), o.tombe ? 1 : 0]); });
+    M.envoyer('tous', { type: 'm-etat', e: M.e, t });
+  }
+  for (const [id, ts] of Object.entries(M.parId)) if (M.chutes[id] == null && !ts.some(enJeu)) M.chutes[id] = partie.chrono;
+  const debout = M.ids.filter(id => M.chutes[id] == null), derniere = Math.max(0, ...Object.values(M.chutes));
+  if ((debout.length <= 1 && partie.chrono - derniere >= PARTIE.fenetreEgalite) || partie.chrono > PARTIE.dureeMaxDuel) {
+    const force = id => (M.parId[id] || []).reduce((a, o) => a + (enJeu(o) ? o.rotation / o.rotationMax : 0), 0);
+    const tc = id => M.chutes[id] ?? Infinity;
+    const ordre = [...M.ids].sort((a, b) => (tc(a) === tc(b) ? force(b) - force(a) : tc(b) - tc(a))); // du dernier debout au premier tombé
+    const perdants = ordre.slice(ordre.length - Math.floor(M.ids.length / 2));
+    const d = { type: 'm-fin', e: M.e, ordre, perdants };
+    M.envoyer('tous', d); setTimeout(() => M.envoyer('tous', d), 500); setTimeout(() => M.envoyer('tous', d), 1500);
+    M.rapporter(d);
+    finMelee(d);
+  }
+}
+// Les autres joueurs : pas de physique, on affiche l'état de l'arbitre (tourné pour que chacun se voie en bas)
+function majMeleeInvite(dt) {
+  const M = partie.melee;
+  if (partie.phase === 'jeu') minuteurs(dt, partie.mesToupies.length > 0);
+  if (partie.lachees) partie.chrono += dt;
+  const e = M.etat;
+  if (!e) return;
+  for (const [id, i, x, z, ratio, tombe] of e.t) {
+    const cle = id + '|' + i, [lx, lz] = tourner(x, z, -M.theta);
+    let f = M.fantomes.get(cle);
+    if (!f) {
+      const j = joueurId(id); if (!j) continue;
+      f = creerToupieJeu(j.equipe, j.niveaux, id === M.moiId ? 'joueur' : id, j.nivPieces, { duel: true, skins: j.skins || [] });
+      lancerToupie(f, lx, lz, 0, -1, 0.5);
+      M.fantomes.set(cle, f);
+      partie.lachees = true; partie.botLance = true;
+      (id === M.moiId ? partie.mesToupies : partie.sesToupies).push(f);
+    }
+    const k = 1 - Math.exp(-18 * dt);
+    f.x += (lx - f.x) * k; f.z += (lz - f.z) * k;
+    f.rotation = ratio * f.rotationMax; f.tombe = tombe;
+    f.mesh.racine.position.set(f.x, 0, f.z);
+    f.mesh.racine.visible = !tombe;
+    f.mesh.rotor.rotation.y += dt * (6 + 30 * ratio);
+  }
+}
+function finMelee(d) {
+  const M = partie.melee;
+  if (!M || M.fin) return;
+  M.fin = d;
+  const gagne = !d.perdants.includes(M.moiId), rang = d.ordre.indexOf(M.moiId) + 1;
+  partie.resultat = { gagne };
+  ralentir(0.25, 0.6);
+  ui.finDuel?.(gagne);
+  ui.minuteur?.(`🌪️ Tu finis ${rang === 1 ? '1er' : rang + 'e'} sur ${M.N}${gagne ? ' : tu gardes tes vies' : ' : tu perds des vies'}`, false);
+  setTimeout(() => { if (partie.melee === M) { partie.phase = 'attente'; partie.multi?.finDuel(gagne); } }, 2200);
+}
+// Messages de la Mêlée (multi.js)
+export function messageMelee(de, d) {
+  const M = partie.melee;
+  if (!M || d.e !== M.e) return;
+  if (d.type === 'm-lancer' && M.autorite) recevoirLancerMelee(de, d);
+  else if (d.type === 'm-etat' && !M.autorite) M.etat = d;
+  else if (d.type === 'm-fin') finMelee(d);
 }

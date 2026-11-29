@@ -20,7 +20,7 @@ import { initParametres, surveillerPerf } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces } from './ouverture3d.js';
 import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
-import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
+import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
 import { recompenser } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
@@ -277,7 +277,10 @@ function demarrer(opts = {}) {
 brancherInterface({
   manche() {
     UI.majHud();
-    if (partie.type === 'duel') {
+    if (partie.type === 'duel' && partie.melee) {
+      UI.bandeau(`🌪️ MÊLÉE à ${partie.melee.N} !`, 'Tout le monde dans la même arène · lance depuis ta part du bord', 2600);
+      UI.aide((partie.lancesFaits || 0) < 2 ? AIDE : '');
+    } else if (partie.type === 'duel') {
       const td = partie.terrainDuel, T = td.terrain ? TERRAIN[td.terrain] : null;
       const sous = T ? `Terrain : ${T.icone} ${T.nom} (${td.de === partie.moi ? 'le tien' : 'celui de ' + partie.adversaire.nom})`
         : td.egalite ? 'Égalité de priorité de terrain : bureau neutre' : 'Bureau neutre';
@@ -518,7 +521,12 @@ function majSalon({ ouvert = true } = {}) {
     : L.map(j => ligne(j.id === 'h' ? '👑' : '👤', esc(j.profil?.pseudo || 'Joueur') + ` <span class="petit">${j.id === SALON.id ? '(toi)' : ''}${j.id === 'h' ? ' (hôte)' : ''}</span>`)).join('')
       + (L.length < MAX_JOUEURS ? ligne('⏳', SALON.hote ? 'En attente de joueurs… donne-leur le code' : 'D\'autres joueurs peuvent encore arriver', true) : '');
   $('salonCompo').innerHTML = L.length ? `<b>${c.humains}</b> joueur${c.humains > 1 ? 's' : ''} + <b>${c.bots}</b> bot${c.bots > 1 ? 's' : ''}${c.force ? ' <span class="petit">(1 bot pour que chacun ait un adversaire)</span>' : ''}` : '';
-  $('salonBotsLigne').classList.toggle('cache', !SALON.hote);
+  const melee = SALON.mode === 'melee';
+  document.querySelectorAll('[data-mode-salon]').forEach(b => { b.classList.toggle('on', b.dataset.modeSalon === SALON.mode); b.disabled = !SALON.hote; });
+  $('salonModeTexte').textContent = melee ? '🌪️ Mêlée : à chaque combat, TOUS les joueurs lancent en même temps dans la même arène, chacun depuis sa part du bord. Jamais de bots. La moitié qui tombe la première perd ses vies.'
+    : '⚔️ Duels : à chaque combat, des duels 1 contre 1 tirés au sort (avec des bots si vous le voulez).';
+  if (melee && L.length) $('salonCompo').innerHTML = `<b>${c.humains}</b> joueur${c.humains > 1 ? 's' : ''} dans la même arène <span class="petit">(sans bots)</span>`;
+  $('salonBotsLigne').classList.toggle('cache', !SALON.hote || melee);
   $('salonBots').checked = SALON.bots;
   $('lancerDefi').classList.toggle('cache', !SALON.hote);
   $('lancerDefi').disabled = L.length < 2;
@@ -545,6 +553,7 @@ const rappelsSalon = st => ({
 });
 $('quitterSalon').onclick = () => { essaiDefi++; fermerSalon(); majSalon({ ouvert: false }); statut(''); };
 $('salonBots').onchange = e => choisirBots(e.target.checked);
+document.querySelectorAll('[data-mode-salon]').forEach(b => { b.onclick = () => choisirMode(b.dataset.modeSalon); });
 $('lancerDefi').onclick = () => lancerMulti();
 function brancher(c, hote) {
   conn = c;

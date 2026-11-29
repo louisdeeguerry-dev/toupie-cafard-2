@@ -1,7 +1,7 @@
 // La scène 3D : rendu, caméra, bureau de jeu, et la vitrine de l'atelier.
 import * as THREE from 'three';
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
-import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene } from './config.js';
+import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene } from './config.js';
 import { EffectComposer } from '../vendor/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from '../vendor/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '../vendor/jsm/postprocessing/UnrealBloomPass.js';
@@ -136,13 +136,20 @@ scene.add(table);
 // Rail du lanceur (bas du bureau) et rail adverse (haut, pour les duels)
 const railMat = new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.5, metalness: 0.3 });
 // Rails en arc de cercle (le lanceur glisse dessus)
-function rail(haut) {
+function geoRail(haut, demi = RAIL_ANGLE_BASE) {
   const pts = [];
   for (let i = 0; i <= 40; i++) {
-    const a = -RAIL_ANGLE - 0.06 + ((2 * RAIL_ANGLE + 0.12) * i) / 40;
-    pts.push(new THREE.Vector3(Math.sin(a) * RAIL_R, 0.003, (haut ? -1 : 1) * Math.cos(a) * RAIL_R));
+    const a = -demi - 0.06 + ((2 * demi + 0.12) * i) / 40;
+    pts.push(new THREE.Vector3(Math.sin(a) * RAIL_ANGLE_R0, 0.003, (haut ? -1 : 1) * Math.cos(a) * RAIL_ANGLE_R0));
   }
-  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.004, 6, false), railMat);
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.004, 6, false);
+}
+const RAIL_ANGLE_R0 = RAIL_R; // rayon du rail à 60 cm (mis à l'échelle avec le plateau)
+// Mêlée : le rail du joueur couvre sa part du bord (360° / nombre de joueurs)
+let demiRail = RAIL_ANGLE_BASE;
+export function majRail(demi = RAIL_ANGLE_BASE) { if (Math.abs(demi - demiRail) < 1e-6) return; demiRail = demi; railJoueur.geometry.dispose(); railJoueur.geometry = geoRail(false, Math.min(demi, Math.PI / 2 - 0.06)); }
+function rail(haut) {
+  const m = new THREE.Mesh(geoRail(haut), railMat);
   scene.add(m);
   return m;
 }
