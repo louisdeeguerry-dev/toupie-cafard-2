@@ -1393,3 +1393,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Plus aucune limite de stat
 **Prompt optimisé** : (game designer) aucune stat ne doit avoir de limite ; en particulier, plus la toupie arrive vite, plus elle fait mal, sans plafond.
 **Fait** : supprimés : vitesse d'impact max (0,9 m/s), coup max (50 % de la rotation adverse), projection max, seuil de chute max en duel, priorité de terrain max 10 ; Rebond, Précision et Équilibre passent en courbes sans plafond (elles se rapprochent de 100 % ou 95 %). Monte-Carlo de 800 parties : duels en 11,9 s, mais 30 % durent moins de 5 s (14 % avant) ; recalage de l'âme carapace, de la base trésor, de la couronne d'or et du ressort détente.
+
+## 2026-11-29 — Bug : plus de boutique après la 1re manche (mode défi)
+**Prompt optimisé** : (dev) en mode défi, après la première manche contre les cafards, la boutique n'apparaît plus ; trouver et corriger.
+**Fait** : régression de ma modification précédente : un commentaire « sans limite » collé au milieu de la ligne de la Priorité de terrain avait désactivé son prix → plantage de la boutique pour tout joueur ayant un terrain de duel. Corrigé, puis testé : boutique, 4 offres et bouton Priorité affichés.
