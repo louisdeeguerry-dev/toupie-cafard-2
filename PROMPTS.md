@@ -1401,3 +1401,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Recalage des pièces après le rééquilibrage des stats + blocage du solo
 **Prompt optimisé** : (game designer) 1) les parties solo s'arrêtent après la 1re manche : vérifier ; 2) les stats ayant été rééquilibrées (dorés, plafonds, Agressivité), recaler les pièces qui donnaient ces bonus.
 **Fait** : solo testé avec et sans terrain : la partie s'enchaîne (même cause que le bug de la boutique, déjà corrigé en ligne). Pièces recalées en 2 passes de 800 parties (pièces à argent, rebond, précision, critique renforcées ; base gyro et âme carapace affaiblies) : écart de 3,57 à 5,23, puis petite retouche finale.
+
+## 2026-11-29 — Mode Mêlée (multijoueur, tous dans la même arène)
+**Prompt optimisé** : (dev réseau + gameplay) nouveau mode de partie privée, « Mêlée » : même salon par code, mais JAMAIS de bots ; à chaque combat, tous les joueurs encore en vie lancent en même temps dans la même arène, chacun depuis sa part du bord (360° / nombre de joueurs : 120° à 3, 90° à 4…).
+**Fait** : choix du mode dans le salon (⚔️ Duels / 🌪️ Mêlée, réservé à l'hôte) ; arbitre de la physique = l'hôte, ou le 1er survivant ; chacun se voit en bas (repère tourné), rail = sa part du bord ; la moitié qui tombe la première perd ses vies (comme en duel) ; lanceurs en retard lancés d'office ; filet de sécurité de 70 s. Correctif du salon : panneau défilant (le bouton Lancer sortait de l'écran). Test à 3 onglets : 2 mêlées, vies synchronisées, aucune erreur.
