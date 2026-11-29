@@ -1309,3 +1309,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Question : « usure » d'une toupie
 **Prompt optimisé** : expliquer ce que signifie « usure » (perte de rotation spontanée en duel) et l'effet chiffré du poids avant / après la correction.
 **Fait** : réponse explicative, aucun changement de code.
+
+## 2026-11-29 — Question : sens de « s'user »
+**Prompt optimisé** : clarifier en mots simples que « s'user » = ralentir sa rotation (pas abîmer la pièce).
+**Fait** : réponse explicative.
