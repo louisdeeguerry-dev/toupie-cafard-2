@@ -182,3 +182,4 @@
 **29/11 (skins)** : un skin = doublon d'une pièce déjà au niveau 5, tiré parmi 8 familles par pièce (`save.skins` = { pièce: [familles] }, `skinsChoisis` propre à chaque build) ; onglet ✨ Skins dans l'atelier ; bureaux à gagner (`save.bureaux`, `CHANCE_BUREAU` 1 %).
 **Prochain chantier** : parties privées multijoueurs (salon de 2 à 8 joueurs, avec ou sans bots) → voir docs/ROOM-MULTI.md (conception et ordre de travail).
 **29/11 (duel et salon)** : duel neutre sur un plateau de 55 cm (les cafards et les autres terrains gardent 60 cm) ; défi entre amis avec salon : c'est l'hôte qui lance la partie.
+**29/11 (toile et salon)** : stat Lance-toile (`TOURS_TOILE` 2400, `CHOC.toileFrein` et `toileRotation`) et âme Filière d'araignée ; salon d'attente visible dans Défi (`#salonAmi`). Relais MQTT non testable depuis le conteneur (réseau bloqué) : testé en `?local`.
