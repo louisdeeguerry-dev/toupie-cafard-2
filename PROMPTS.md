@@ -1289,3 +1289,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Remise à zéro (4e)
 **Prompt optimisé** : remettre toutes les sauvegardes à zéro (EPOQUE) pour que Louis reteste le tutoriel complet, avec récompense et bulle corrigée sur téléphone ; publier.
 **Fait** : EPOQUE → 2026-11-29a, versionné, publié.
+
+## 2026-11-29 — Question : Glisse vs Élan
+**Prompt optimisé** : expliquer simplement la différence entre les stats Glisse et Élan (d'après stats.js / aide-stats.js), sans modifier le jeu.
+**Fait** : réponse explicative, aucun changement de code.
