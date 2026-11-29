@@ -1305,3 +1305,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Physique des pièces restées déséquilibrées
 **Prompt optimisé** : (dev gameplay physique) corriger les règles physiques qui avantagent la base plume et la pointe diamant, et qui pénalisent la base en plomb, l'âme aimant et la couronne chaîne ; vérifier par Monte-Carlo (800 parties).
 **Fait** : une toupie légère ne s'use plus moins vite en duel (`usureLeger` 0) ; usure des lourdes 0,4 → 0,25 ; usure due à l'Agressivité (`fougue`) 0,4 → 0,2 ; correctifs de pièces recalés. Résultat : de 3,66 à 5,22, 4 pièces légèrement hors norme (petite retouche finale), duels en 12,1 s.
+
+## 2026-11-29 — Question : « usure » d'une toupie
+**Prompt optimisé** : expliquer ce que signifie « usure » (perte de rotation spontanée en duel) et l'effet chiffré du poids avant / après la correction.
+**Fait** : réponse explicative, aucun changement de code.
