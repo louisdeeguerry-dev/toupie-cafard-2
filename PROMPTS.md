@@ -1373,3 +1373,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Fin de partie multijoueur bloquée + retrait de l'Agressivité
 **Prompt optimisé** : (dev gameplay) 1) à la fin d'une partie multijoueur, on doit pouvoir quitter ; 2) retirer complètement la stat Agressivité (impossible à équilibrer : la toupie poursuit et détruit tous les cafards).
 **Fait** : écran de fin : le mode « ami » n'existait pas dans MODES, d'où le plantage (écran absent, bouton Quitter caché) → récompenses et écran d'une partie normale. Agressivité retirée des stats, de la boutique, des bots et des conseils ; pièces revues avec une logique mécanique : âme aimant (gros aimant en fer : Poids et Inertie), base aimantée (collée au plateau : Équilibre), âme de meute (Combo et Critique). Monte-Carlo de 800 parties puis recalage (âme aimant, pointes diamant, bille et foreuse, anneau d'inertie).
+
+## 2026-11-29 — Trèfle doré nerfé, tirelire boostée, 3 toupies avec le Multi-lancer
+**Prompt optimisé** : (game designer) affaiblir l'âme trèfle (trèfle doré), renforcer la base tirelire ; avec l'engrenage double + l'offre Multi-lancer, il faut bien 3 toupies (le jeu plafonnait à 2).
+**Fait** : AJUST_PIECES : âme trèfle ×0,65, base tirelire ×1,5 ; plafond de toupies passé de 2 à 3 (stats.js) ; aide Multi-lancer mise à jour ; testé en jeu : 3 toupies lancées.

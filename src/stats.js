@@ -119,7 +119,7 @@ export function calculer(niv) {
     vitesse: 0.95 * f(0.1, L('elan')),
     elanNiv: P('elan'), // en duel, l'Élan donne aussi un peu d'endurance (physics.js, CHOC.elanEndurance)
     parfait: Math.max(0.03, Math.min(0.4, 0.1 + 0.02 * L('precision'))),
-    toupies: Math.min(2, 1 + Math.round(P('multi'))), // au plus 2 toupies : pièce (≤ 1) ou un seul achat (rareté mythique)
+    toupies: Math.min(3, 1 + Math.round(P('multi'))), // au plus 3 toupies (Louis 29/11) : engrenage double (+1) et offre mythique Multi-lancer (+1)
     // Bureau
     // Nid : +1 cafard par niveau jusqu'à 5 (Âme de miel : 1 à 5), puis de moins en moins (5 + 5·ln(1 + (n − 5)/5)) :
     // au 30e niveau, un Nid légendaire (+3 niveaux) n'ajoute plus qu'environ un demi-cafard (demande de Louis, 28/11)

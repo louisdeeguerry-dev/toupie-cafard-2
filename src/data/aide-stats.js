@@ -20,7 +20,7 @@ export const AIDE_STATS = {
   puissance: 'La rotation de départ de la toupie (en tours) : c\'est sa « vie » de départ. Plus de Puissance = elle encaisse plus de coups avant de tomber, ET tant qu\'elle tourne vite, ses coups sont plus lourds (en duel). Elle accélère aussi la Bobine Tesla.',
   elan: 'La vitesse de déplacement au lancer (en cm/s) : la toupie part plus vite et plus loin. En duel, la vitesse d\'impact compte dans les dégâts, et l\'Élan use un peu moins la toupie. Style ATTAQUE.',
   precision: 'La taille de la zone « PARFAIT » de la jauge de lancer : plus elle est grande, plus il est facile de réussir un lancer parfait (pleine puissance).',
-  multi: 'Multi-lancer : la toupie est lancée en double (2 toupies à la fois). Au plus 2 toupies.',
+  multi: 'Multi-lancer : plusieurs toupies lancées d\'un coup, en éventail. L\'engrenage double en ajoute une, l\'offre mythique Multi-lancer de la boutique une autre : jusqu\'à 3 toupies. Chacune tourne moins fort (×0,7 par toupie en plus).',
   nid: 'Plus de cafards sur le bureau à chaque lancer (le bureau est rempli jusqu\'à 10 + Nid), donc plus d\'argent… s\'ils meurent.',
   prime: '« ×X argent par cafard » : chaque cafard écrasé rapporte X fois plus de 💰.',
   chance: '« X % de cafards dorés » : chance qu\'un cafard soit doré. Un cafard doré rapporte ×2.',
