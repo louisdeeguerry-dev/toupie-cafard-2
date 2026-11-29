@@ -501,7 +501,7 @@ export function quitterAmi() { partie.ami = null; }
 let tEnvoi = 0;
 function envoyerEtat() {
   const now = performance.now();
-  if (now - tEnvoi < 50) return;
+  if (now - tEnvoi < (partie.ami?.multi ? 100 : 50)) return; // multijoueur : 10 fois/s (le relais public freine au-delà)
   tEnvoi = now;
   const liste = [];
   for (const [camp, l] of [['joueur', partie.mesToupies], ['adverse', partie.sesToupies]]) l.forEach((t, i) => {

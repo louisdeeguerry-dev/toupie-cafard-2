@@ -169,9 +169,12 @@ export async function ouvrirReseau(code, id, rappels) {
   }
   const client = await relaisDisponible(rappels.statut);
   const base = 'toupiecafard2m/' + code + '/';
-  client.subscribe([base + id, base + 'tous'], { qos: 0 });
+  client.subscribe([base + id, base + 'tous'], { qos: 1 });
   client.on('message', (topic, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch { return; } if (m.de !== id) rappels.message(m.de, m.d); });
+  // Messages de contrôle (prêt, paires, verdicts, classement…) : qos 1 = livraison garantie par le relais ;
+  // l'état du duel (20 fois/s) et les battements restent en qos 0 (un message perdu est remplacé par le suivant)
+  const rapide = d => d?.type === 'etat' || d?.type === 'ping' || d?.type === 'choc';
   client.on('reconnect', () => rappels.statut?.('Connexion instable, reconnexion…'));
   let ferme = false;
-  return { code, envoyer: (a, d) => { if (!ferme) client.publish(base + a, JSON.stringify({ de: id, d }), { qos: 0 }); }, fermer: () => { ferme = true; client.end(true); } };
+  return { code, envoyer: (a, d) => { if (!ferme) client.publish(base + a, JSON.stringify({ de: id, d }), { qos: rapide(d) ? 0 : 1 }); }, fermer: () => { ferme = true; client.end(true); } };
 }

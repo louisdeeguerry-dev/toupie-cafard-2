@@ -61,13 +61,17 @@ export function choisirBots(oui) { if (!S.hote) return; S.bots = !!oui; diffuser
 function battementHote() {
   envoyer('tous', { type: 'ping' });
   const now = performance.now();
-  for (const j of [...S.joueurs]) if (j.id !== 'h' && now - (S.vus[j.id] || now) > 12000) joueurParti(j.id);
+  // Délai avant de déclarer un joueur parti : 25 s (45 s pendant les duels, où le relais est très chargé)
+  const delai = S.M?.paires ? 45000 : 25000;
+  for (const j of [...S.joueurs]) if (j.id !== 'h' && now - (S.vus[j.id] || now) > delai) joueurParti(j.id);
 }
 function battementInvite() {
   envoyer('h', { type: 'ping' });
-  if (S.accueilli && performance.now() - (S.vus.h || 0) > 15000) { const r = S.rappels; fermerSalon(); r.hoteParti?.(); }
+  if (S.accueilli && performance.now() - (S.vus.h || 0) > 45000) { const r = S.rappels; fermerSalon(); r.hoteParti?.(); }
 }
 function joueurParti(id) {
+  const parti = S.joueurs.find(j => j.id === id);
+  if (parti && S.lance) (S.partis ||= {})[id] = parti; // s'il revient (simple coupure), il reprend sa place
   S.joueurs = S.joueurs.filter(j => j.id !== id);
   if (!S.lance) { diffuserSalon(); return; }
   // En partie : il est remplacé par un bot qui garde son build et ses vies
@@ -84,6 +88,12 @@ function joueurParti(id) {
 // ---------------------------------------------------------------- Messages
 function recevoir(de, d) {
   S.vus[de] = performance.now();
+  // Un joueur cru parti donne signe de vie : il reprend la main sur sa toupie (le bot qui le remplaçait s'efface)
+  if (S.hote && S.lance && S.partis?.[de]) {
+    S.joueurs.push(S.partis[de]); delete S.partis[de];
+    const j = partie.joueurs?.find(x => x.id === de);
+    if (j && j.bot && !j.elimine) { j.bot = false; j.distant = true; envoyer('tous', { type: 'revenu', id: de, nom: j.nom }); S.rappels.revenu?.(j.nom); }
+  }
   if (S.hote) {
     if (d.type === 'entrer') {
       if (S.lance) return envoyer(de, { type: 'refus', raison: 'La partie a déjà commencé.' });
@@ -104,6 +114,7 @@ function recevoir(de, d) {
     if (d.type === 'duels') return recevoirDuels(d);
     if (d.type === 'classement') return recevoirClassement(d);
     if (d.type === 'prets') return afficherAttente(`⏳ En attente des autres joueurs (${d.n}/${d.total} prêts)…`);
+    if (d.type === 'revenu') { const j = partie.joueurs?.find(x => x.id === d.id); if (j) { j.bot = false; j.distant = true; } return S.rappels.revenu?.(d.nom); }
     if (d.type === 'parti') { S.rappels.parti?.(d.nom); if (partie.ami?.joueur?.id === d.id && partie.phase === 'jeu') finDuel(true); return; }
   }
   // Duel entre deux humains : les messages du code « défi à 2 » (lancer, état, chocs, fin)
@@ -213,7 +224,7 @@ function recevoirDuels(m) {
   for (const [id, inf] of Object.entries(m.infos)) { const j = partie.joueurs.find(x => x.id === id); if (j && id !== S.id) Object.assign(j, { niveaux: inf.niveaux || {}, vies: inf.vies }); }
   let adv = partie.joueurs.find(x => x.id === autreId);
   if (!adv) adv = { ...info, id: autreId, elimine: false, achats: {}, place: 0 }; // fantôme : pas dans le classement
-  partie.multi.adv = adv; partie.multi.e = m.e;
+  partie.multi.adv = adv; partie.multi.e = m.e; partie.multi.viesAvant = partie.moi.vies;
   if (info.bot) { partie.ami = null; partie.prochainAdversaire = adv; }
   else partie.ami = { hote: S.id < autreId, envoyer: d => envoyer(autreId, d), joueur: adv, dernierEnvoi: 0, fantomes: new Map(), etat: null, moiPret: false, luiPret: false, go: true, multi: true };
   partie.multi.go = true;
@@ -222,7 +233,7 @@ function recevoirDuels(m) {
 
 // Fin de MON duel (gagne vu de moi ; null = égalité) : on l'annonce à l'hôte, puis on attend le classement
 function finDuel(gagne) {
-  const mu = partie.multi; if (!mu || mu.attente) return;
+  const mu = partie.multi; if (!mu || mu.attente || mu.conclu === mu.e) return;
   mu.attente = { gagne, adversaire: mu.adv?.nom, contacts: partie.contacts, duree: partie.chrono };
   partie.phase = 'attente';
   afficherAttente('⏳ Les autres duels se terminent…');
@@ -259,8 +270,14 @@ function recevoirClassement(m) {
   if (partie.multi.dernierClassement === JSON.stringify(m)) return; // doublons (envoi triple)
   partie.multi.dernierClassement = JSON.stringify(m);
   for (const c of m.joueurs) { const j = partie.joueurs.find(x => x.id === c.id); if (j) Object.assign(j, { vies: c.vies, elimine: c.elimine, place: c.place, bot: c.bot }); }
-  const a = partie.multi.attente;
+  let a = partie.multi.attente;
+  // Classement arrivé avant la fin de MON duel (l'hôte l'a tranché, ex. après une coupure) : on conclut quand même
+  if (!a && m.e === partie.multi.e && partie.type === 'duel' && partie.phase !== 'bilan' && partie.multi.conclu !== m.e) {
+    const moi = m.joueurs.find(x => x.id === S.id);
+    a = { gagne: moi && moi.vies < partie.multi.viesAvant ? false : true, adversaire: partie.multi.adv?.nom, contacts: partie.contacts, duree: partie.chrono };
+  }
   if (!a) return;
+  partie.multi.conclu = m.e;
   partie.multi.attente = null; partie.ami = null; partie.multi.go = false;
   conclureDuelMulti({ type: 'duel', gagne: a.gagne, adversaire: a.adversaire, degats: PARTIE.degatsDuel(partie.multi.e || 1), contacts: a.contacts, duree: a.duree });
 }

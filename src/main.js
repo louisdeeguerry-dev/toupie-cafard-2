@@ -524,7 +524,8 @@ const rappelsSalon = st => ({
     if (mode === 'partie') { UI.bandeau('🔌 L\'hôte a quitté la partie', '', 2500); setTimeout(retourAtelier, 2500); }
     else { majSalon({ ouvert: false }); statut('L\'hôte a fermé le salon.'); }
   },
-  parti: nom => { if (mode === 'partie') UI.bandeau(`🔌 ${nom} s'est déconnecté : un bot le remplace`, '', 2500); },
+  parti: nom => { if (mode === 'partie') UI.bandeau(`🔌 ${nom} ne répond plus : un bot le remplace`, '', 2500); },
+  revenu: nom => { if (mode === 'partie') UI.bandeau(`✅ ${nom} est de retour`, '', 2000); },
 });
 $('quitterSalon').onclick = () => { essaiDefi++; fermerSalon(); majSalon({ ouvert: false }); statut(''); };
 $('salonBots').onchange = e => choisirBots(e.target.checked);
