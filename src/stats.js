@@ -82,9 +82,9 @@ export const SEUIL_DEGRESSIF = 10;
 export const nidCafards = n => (n <= 5 ? n : 5 + 5 * Math.log(1 + (n - 5) / 5));
 export const degressif = x => (x <= SEUIL_DEGRESSIF ? x : SEUIL_DEGRESSIF * (1 + Math.log(1 + (x - SEUIL_DEGRESSIF) / SEUIL_DEGRESSIF)));
 export function calculer(niv) {
-  // Rendements DÉGRESSIFS : jusqu'à 10 niveaux, chaque niveau compte en entier ; au-delà, chaque niveau compte de moins
-  // en moins (logarithme), sans jamais s'arrêter. Pas de plafond, mais on ne peut pas tout pousser à l'infini.
-  const L = id => degressif(niv[id] || 0), P = id => Math.max(0, degressif(niv[id] || 0));
+  // Plus de dégressivité sur le TOTAL (29/11) : elle se fait achat par achat (achatsDegressifs) ; les pièces comptent en entier.
+  // (aucun plafond : chaque achat ajoute toujours quelque chose)
+  const L = id => niv[id] || 0, P = id => Math.max(0, niv[id] || 0); // (la dégressivité est maintenant PAR ACHAT : voir achatsDegressifs)
   return {
     rayon: 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
@@ -138,13 +138,18 @@ export function tempsRotation(s) { return Math.log(1 / s.seuilChute) / s.usure; 
 
 // Niveaux d'une toupie = somme des niveaux de ses pièces (selon le niveau de chaque pièce) + améliorations achetées en partie
 // nivPieces : { idPiece: niveau de la pièce (1 par défaut) }
+// Améliorations DÉGRESSIVES PAR ACHAT (Louis, 29/11) : chaque niveau acheté d'une stat compte un peu moins que le précédent
+// (1er niveau ≈ 0,97 ; 2e ≈ 0,92 ; 3e ≈ 0,87 ; 10e ≈ 0,65…), sans jamais s'arrêter. Les niveaux des PIÈCES ne baissent pas.
+// Formule continue (les offres rares donnent des fractions de niveau) : effet(n) = ln(1 + 0,06 n) / 0,06.
+export const DEGRESSIF_ACHAT = 0.06;
+export const achatsDegressifs = n => (n > 0 ? Math.log(1 + DEGRESSIF_ACHAT * n) / DEGRESSIF_ACHAT : n);
 export function niveauxToupie(equipe, achats = {}, nivPieces = {}) {
   const n = {};
   for (const id of Object.values(equipe)) {
     if (!PIECE[id]) continue;
     for (const [k, v] of Object.entries(niveauxPiece(PIECE[id], nivPieces[id] || 1))) n[k] = (n[k] || 0) + v;
   }
-  for (const st of STATS) if (achats[st.id]) n[st.id] = (n[st.id] || 0) + achats[st.id];
+  for (const st of STATS) if (achats[st.id]) n[st.id] = (n[st.id] || 0) + achatsDegressifs(achats[st.id]);
   return n;
 }
 

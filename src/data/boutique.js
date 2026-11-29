@@ -17,7 +17,7 @@ const REGLES = {
 // Toupie et lanceur : +1 niveau dans une stat (les pouvoirs spéciaux coûtent plus cher)
 export const STAT_ACHATS = STATS.map(s => ({
   id: s.id, stat: true, groupe: s.groupe, nom: s.nom, icone: s.icone, desc: s.desc,
-  // Pas de plafond : les prix montent (n²) et les effets sont dégressifs au-delà de 10 niveaux (voir degressif dans stats.js).
+  // Pas de plafond : les prix montent (n²) et chaque niveau acheté compte un peu moins que le précédent (achatsDegressifs, stats.js).
   max: REGLES[s.id]?.max ?? Infinity,
   prix: REGLES[s.id]?.prix || (s.special ? n => 6 + n * 3 + Math.floor((n * n) / 2) : n => 3 + n * 2 + Math.floor((n * n) / 4)),
 }));

@@ -735,6 +735,7 @@ function majMelee(dt) {
     const ordre = [...M.ids].sort((a, b) => (tc(a) === tc(b) ? force(b) - force(a) : tc(b) - tc(a))); // du dernier debout au premier tombé
     const perdants = ordre.slice(ordre.length - Math.floor(M.ids.length / 2));
     const d = { type: 'm-fin', e: M.e, ordre, perdants };
+    window.__tc2Melee = { chrono: +partie.chrono.toFixed(2), chutes: { ...M.chutes }, debout, ordre }; // pour les tests
     M.envoyer('tous', d); setTimeout(() => M.envoyer('tous', d), 500); setTimeout(() => M.envoyer('tous', d), 1500);
     M.rapporter(d);
     finMelee(d);
