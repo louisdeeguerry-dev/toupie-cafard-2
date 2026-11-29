@@ -189,3 +189,4 @@
 **29/11 (mythique)** : pièces mythiques (1 niveau, 1 % par boîte) : engrenage double.
 **29/11 (plafonds)** : plus aucun plafond de stat (`coupMax` 0, `approcheMax` ∞). Duels plus brutaux : 30 % durent moins de 5 s.
 **29/11 (mêlée)** : mode Mêlée dans les parties privées (match.js, section Mêlée, et multi.js, `lancerMelee`) : sans bots, tous dans la même arène, chacun sa part du bord ; la moitié qui tombe la première perd des vies.
+**29/11 (combats épiques)** : `inertieDuel` 1, `lamesMult` 0,5, `vitesseExpo` 0,5, `blindage` 0,7, `coupDoux` 0,15 (aucun plafond, mais plus de one-shot systématique). Option en attente : `cuvette` 0,3, une pente vers le centre qui multiplie les échanges.
