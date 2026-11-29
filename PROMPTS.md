@@ -1329,3 +1329,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Projection liée aux dégâts, poids attaque + défense
 **Prompt optimisé** : (dev gameplay physique) en duel, la projection d'une toupie frappée = dégâts du coup ÷ son poids (plafonnée). Le Poids n'est pas « défense contre la projection » : il sert en attaque (frappe plus fort, donc projette plus loin) ET en défense (se fait moins projeter). Textes corrigés, puis équilibrage par Monte-Carlo.
 **Fait** : `CHOC.projection` 0,008, `projectionMax` 1,2 ; textes Poids (stats.js, aide-stats.js) ; simulation de 800 parties en cours.
+
+## 2026-11-29 — Question : pourquoi « ÷ 20 g »
+**Prompt optimisé** : expliquer le rôle du 20 g dans la formule de projection.
+**Fait** : explication (simple unité de référence, sans effet sur le jeu).
