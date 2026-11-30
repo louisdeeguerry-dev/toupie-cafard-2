@@ -28,3 +28,34 @@ export const AIDE_STATS = {
   tirelire: 'Intérêts : à chaque fin de manche, +1 💰 par tranche de 5 💰 gardés, jusqu\'à « X 💰 d\'intérêts max ».',
   veine: 'La boutique propose plus souvent des offres rares, épiques ou légendaires. Elles donnent plus d\'effet mais coûtent un peu plus cher : rare = effet ×1,5 pour un prix ×1,3 ; épique = effet ×2 pour un prix ×1,6 ; légendaire = effet ×3 pour un prix ×2,2. Une offre rare reste donc une bonne affaire, sans l\'être trop.',
 };
+
+// Comment le jeu calcule tout (Réglages et atelier → « 📖 Explication des stats ») : formules réelles de physics.js, match.js, stats.js
+export const AIDE_CALCULS = `
+<h4>🧮 Comment le jeu calcule tout</h4>
+<div class="aide"><b>🪳 Un coup sur un cafard</b><br>
+Dégâts = <b>2,6 × Lames × Élan × Poids × Rotation</b> × hasard (0,9 à 1,1) × critique (×2 si coup critique).<br>
+· <b>Élan</b> = 1 + 0,45 × vitesse ÷ 0,95 m/s : une toupie standard lancée à fond frappe ×1,45 ; aucune limite.<br>
+· <b>Poids</b> = √(masse ÷ 20 g) : 20 g → ×1 ; 45 g → ×1,5 ; 80 g → ×2 (au moins ×0,7 pour une toupie très légère).<br>
+· <b>Rotation</b> = de ×0,6 (toupie presque arrêtée) à ×1 (toupie qui tourne à fond).<br>
+· Un cafard <b>blindé</b> retire son armure des dégâts (au moins 15 % passent toujours).</div>
+<div class="aide"><b>⚔️ Un coup entre deux toupies</b> (la rotation que perd celle qui est touchée)<br>
+Perte = rotation de départ de la cible × (1 % + 3,75 % × Lames + 20 % × vitesse d'impact) × √Lames × rapport des poids × Inertie de la cible × forme de l'attaquant × blindage de la cible × critique.<br>
+· <b>Vitesse d'impact</b> (m/s) : compte en entier jusqu'à 1 m/s, puis en racine (2 m/s → ×1,4) ; aucune limite.<br>
+· <b>Rapport des poids</b> = 2 × masse de l'attaquant ÷ (masse de l'attaquant + masse de la cible) : deux toupies égales → ×1 ; deux fois plus lourde → ×1,33.<br>
+· <b>Inertie</b> de la cible : « −16 % de perte au choc » = ×0,84.<br>
+· <b>Forme de l'attaquant</b> : de ×0,5 à ×1 selon la rotation qui lui reste, × (sa rotation ÷ 600)^0,3 (Puissance : tourner vite frappe plus lourd).<br>
+· <b>Blindage</b> : × (20 g ÷ masse de la cible)^0,7 : une toupie de 40 g encaisse 1,6× moins.<br>
+· <b>Multi-lancer</b> : chaque toupie frappe ×0,45 par toupie en plus.<br>
+· <b>Coups énormes adoucis</b> : au-delà de 10 % de la rotation de la cible, le surplus compte en logarithme. Un coup plus fort fait toujours plus mal, mais il faut toujours plusieurs coups pour faire tomber une toupie pleine.<br>
+· <b>Coup glissant</b> : une toupie qui file à plus de 0,5 m/s encaisse moins (contact bref).<br>
+· <b>Défense</b> : l'attaquant qui frappe une toupie plus lourde ou plus stable perd lui aussi de la rotation (recul).</div>
+<div class="aide"><b>💨 Projection</b><br>
+Vitesse donnée à la toupie touchée = 0,008 × rotation perdue (en tours) ÷ (masse ÷ 20 g). Plus le coup fait mal, plus elle part loin ; son poids la retient. Aucune limite.</div>
+<div class="aide"><b>🌀 Chute et usure</b><br>
+Une toupie tombe quand sa rotation passe sous son <b>seuil</b> (25 % de sa rotation de départ ; l'Équilibre le baisse). Elle perd aussi un peu de rotation chaque seconde (frottement de la pointe : l'Endurance le réduit ; de grosses Lames freinent dans l'air). Le poids ne change PAS ce ralentissement.</div>
+<div class="aide"><b>🏁 Qui gagne un duel</b><br>
+Le premier camp dont toutes les toupies sont tombées perd. Si l'autre tombe moins de 0,3 s après : <b>égalité</b>, les deux perdent leurs vies. Au bout de 25 s : on compare la <b>meilleure</b> toupie de chaque camp (rotation restante en %). Vies perdues : 1 (étapes 1 à 5), 2 (étapes 6 à 9), 3 (étape 10 et après).</div>
+<div class="aide"><b>💰 L'argent d'un cafard</b><br>
+Gain = 1,5 💰 × bonus d'étape (+20 % par étape) × espèce (les gros cafards rapportent plus) × Prime × (1 + <b>bonus doré</b> + <b>bonus de combo</b>). Les deux bonus <b>s'additionnent</b> : un cafard doré (+80 %) dans un combo à +50 % rapporte +130 %. Les centimes sont gardés. En fin de manche : revenu fixe + intérêts (Tirelire).</div>
+<div class="aide"><b>🛒 Les achats</b><br>
+Chaque niveau acheté d'une même stat compte un peu moins que le précédent : effet total = ln(1 + 0,06 × niveaux) ÷ 0,06 (1er ≈ 0,97 ; 3e ≈ 0,87 ; 10e ≈ 0,64). Les niveaux des pièces comptent en entier. Offres rares : effet ×1,5 / ×2 / ×3 pour un prix ×1,3 / ×1,6 / ×2,2.</div>`;

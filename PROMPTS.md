@@ -1425,3 +1425,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-29 — Engrenage double + ressort à double détente : trop fort ?
 **Prompt optimisé** : (game designer) tester le combo engrenage double + ressort à double détente (niveau max) ; une toupie à argent tue quand même grâce à l'Élan, avec 2 toupies : nerfer l'un ou l'autre selon les mesures.
 **Fait** : 200 duels et 200 lancers par build : combo 71 % de victoires et 3,6 cafards par lancer ; engrenage double seul 67 % et 3,0 ; ressort à double détente seul 40 % et 1,9 (pas de nerf) ; standard 44 % et 1,9. Bug trouvé : au chrono, la rotation des toupies d'un camp s'additionnait (2 toupies = victoire) → on compare la meilleure toupie (duel et mêlée). Nerf de l'engrenage double : chaque toupie frappe ×0,45 (la force du lanceur se partage) → 57-62 % de victoires et 1,8-2,0 cafards par lancer.
+
+## 2026-11-30 — Explication des calculs (dégâts, projection, chute, argent…)
+**Prompt optimisé** : (game designer + rédaction) ajouter dans « 📖 Explication des stats » comment le jeu calcule les dégâts (cafards, toupies), la projection, la chute, le verdict d'un duel, l'argent et les achats, à partir du vrai code, lisible sur téléphone.
+**Fait** : section « 🧮 Comment le jeu calcule tout » (AIDE_CALCULS, aide-stats.js) visible dans Réglages et dans la fenêtre de l'atelier, avec formules et exemples chiffrés. Deux plafonds oubliés supprimés au passage (dégâts contre les cafards : Élan ×2,1 max et Poids ×1,5 max).

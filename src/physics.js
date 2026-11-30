@@ -377,10 +377,10 @@ export function majToupies(dt, cb) {
     // en absolu) × poids (une toupie lourde écrase mieux) × critique éventuel (dans frapperCafard)
     const vitesse = Math.hypot(t.vx, t.vz);
     // Élan : ×1 au minimum (toupie presque arrêtée), ×1,45 pour une toupie standard lancée à fond, jusqu'à ×2,1 très rapide
-    const elan = 1 + 0.45 * Math.min(2.4, vitesse / 0.95);
+    const elan = 1 + 0.45 * (vitesse / 0.95); // sans plafond (29/11)
     // Rotation : une toupie qui tourne à fond frappe plus fort qu'une toupie qui s'essouffle (×0,6 → ×1)
     const tourne = 0.6 + 0.4 * Math.max(0, t.rotation / t.rotationMax);
-    const m = s.masse / 20, poids = Math.min(1.5, Math.max(0.7, Math.sqrt(m)));
+    const m = s.masse / 20, poids = Math.max(0.7, Math.sqrt(m)); // sans plafond (29/11) ; plancher pour les toupies très légères
     for (const c of cafards) {
       if (c.mort || c.chute > 0) continue;
       const dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz), min = r + c.r * 0.85;
