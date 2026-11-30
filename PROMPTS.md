@@ -1545,3 +1545,11 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 - Nouvelle chronologie (≈ 4,8 s, `PARTIE.dureeFinDuel` 5,6 s) : compteur du %, ou « 6 % + 5 % » puis « = 11 % » ; conversion avec le calcul (×2, minimum) ; vol ; impact.
 - 100 PV ; Vitalité à 2 PV par niveau.
 - Simulation : 14,7 étapes par partie (9,9 avec 40 PV), signalé à Louis.
+
+## 2026-11-30 — La stat Rebond conserve la ROTATION aux bords
+**Prompt optimisé** : (dev gameplay) La stat Rebond doit conserver la vitesse de rotation contre les murs (elle affichait encore « % de vitesse de déplacement gardée »).
+**Fait** :
+- Rebond = moins de rotation perdue par choc contre un bord : −1,5 % sans Rebond, −0,82 % au niveau 5, −0,25 % au niveau 15.
+- Vitesse de déplacement au bord normal fixée à 60 % pour tous (`BORDS.neutreVitesse`).
+- Trampoline et collant inchangés.
+- Textes de la boutique, de l'aide et des bords mis à jour.

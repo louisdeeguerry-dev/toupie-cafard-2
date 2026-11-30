@@ -40,7 +40,7 @@ export function modeDuel(oui) { duel = !!oui; }
 const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 // Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
-export const BORDS = { collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.015 };
+export const BORDS = { neutreVitesse: 0.6, collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.015 };
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
@@ -318,7 +318,8 @@ export function majToupies(dt, cb) {
         const kv = BORDS.collantVitesse + (1 - BORDS.collantVitesse) * 0.5 * (1 - q);
         t.vx *= kv; t.vz *= kv; t.rotation *= 1 - BORDS.collantRotation * Math.max(0.25, q);
       } else { // bord ordinaire : un rebond élastique (stat Rebond) coûte moins de rotation qu'un choc mou
-        t.vx *= s.rebond; t.vz *= s.rebond; t.rotation *= 1 - BORDS.neutreRotation * Math.max(0.1, (1 - s.rebond) / 0.4);
+        t.vx *= BORDS.neutreVitesse; t.vz *= BORDS.neutreVitesse; // vitesse de déplacement : fixe (60 %) ; la stat Rebond protège la ROTATION (Louis, 30/11)
+        t.rotation *= 1 - BORDS.neutreRotation * Math.max(0.1, (1 - s.rebond) / 0.4);
       }
       if (s.laser) nouveauSegment(t); // laser : une ligne du point précédent (lanceur ou mur) jusqu'à ce mur
       cb.mur?.(t);
