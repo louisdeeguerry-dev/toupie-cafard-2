@@ -1,6 +1,7 @@
 // Les cafards : ils tombent du ciel sur le bureau et s'y promènent. Plusieurs espèces (voir src/data/cafards.js) :
 // gros, blindés, coureurs qui fuient, araignées qui tissent des toiles.
 import * as THREE from 'three';
+import { creerToileMesh, animerToile } from './pouvoirsFx.js';
 import { scene } from './scene.js';
 import { ARENE_R } from './config.js';
 import { TYPES } from './data/cafards.js';
@@ -148,21 +149,17 @@ export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 
 const toileGeo = new THREE.CircleGeometry(1, 10);
 const toileMat = new THREE.MeshBasicMaterial({ color: 0xeeeeee, transparent: true, opacity: 0.35, depthWrite: false, wireframe: true });
 function tisser(c) {
-  const m = new THREE.Mesh(toileGeo, toileMat.clone());
-  m.rotation.x = -Math.PI / 2;
+  const m = creerToileMesh(null); // toile d'araignée (cafard) : grise
   m.position.set(c.x, 0.002, c.z);
-  m.scale.setScalar(0.05);
-  scene.add(m);
   toiles.push({ x: c.x, z: c.z, r: 0.05, vie: 8, m });
 }
 export function detruireToile(w) { w.vie = 0; }
 // Toile LANCÉE par une toupie (stat Lance-toile, 29/11) : un piège posé au sol, qui n'englue que les ennemis de son camp
 const toileMatJoueur = new THREE.MeshBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.55, depthWrite: false, wireframe: true });
 export function poserToile(x, z, r, vie, camp, force) {
-  const m = new THREE.Mesh(toileGeo, toileMatJoueur.clone());
-  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.0025, z); m.scale.setScalar(r);
-  scene.add(m);
-  toiles.push({ x, z, r, vie, camp, force, m, max: 0.55 });
+  const m = creerToileMesh(camp); // bleu ciel = la mienne (sans effet sur moi), rouge = celle de l'adversaire (piège)
+  m.position.set(x, 0.0025, z);
+  toiles.push({ x, z, r, vie, camp, force, m, max: 0.95 });
 }
 
 export function viderCafards() {
@@ -219,7 +216,8 @@ export function majCafards(dt, t, menaces = []) {
   for (let i = toiles.length - 1; i >= 0; i--) {
     const w = toiles[i];
     w.vie -= dt;
-    w.m.material.opacity = Math.min(w.max || 0.35, w.vie * 0.2);
+    if (animerToile(w, dt)) w.vie = 0; // déploiement, frémissement, capture
+    else if (!w.prise) w.m.material.opacity = Math.min(w.max || 0.6, w.vie * 0.3);
     if (w.vie <= 0) { w.m.material.dispose(); w.m.removeFromParent(); toiles.splice(i, 1); }
   }
 }

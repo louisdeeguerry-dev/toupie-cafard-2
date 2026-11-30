@@ -8,6 +8,7 @@ import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
 import { cafards, toiles, poserToile } from './bugs.js';
+import { creerLaser, pulserLaser, casserLaser, eclairFx, jetToile, majPouvoirsFx, viderPouvoirsFx } from './pouvoirsFx.js';
 
 export const toupies = [];
 const DEGATS_BASE = 2.6; // dégâts d'un coup avec des lames ×1
@@ -44,7 +45,7 @@ export const BORDS = { neutreVitesse: 0.6, trampolineGain: 0.05, collantVitesse:
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.26, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.1, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.02, fougue: 0.2, feuToupie: 0.005, souffleDuel: 0.5, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.06, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.021, laserCout: 0, arcToupie: 0.015, arcRef: 0.109, arcRefCafard: 0.073 /* force moyenne au tir (duel / cafards), 4800 + 26600 éclairs simulés le 30/11 */, arcPeriode: 3, laserLong: 2 };
+  cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.26, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.1, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.02, fougue: 0.2, feuToupie: 0.005, souffleDuel: 0.5, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.06, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.021, laserCout: 0, arcToupie: 0.015, arcRef: 0.162, toileRef: 0.087 /* force moyenne au jet de toile (42 500 jets simulés) */, arcRefCafard: 0.093 /* force moyenne au tir (duel / cafards), recalibrée après le Rebond (27 000 éclairs) */, arcPeriode: 3, laserLong: 2 };
 // Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
 // Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
 // (30/11, Louis) : le poids NE protège PAS des dégâts (blindage 0) : une toupie légère est seulement plus projetée (elle gagne de l'élan) ;
@@ -105,7 +106,8 @@ export function viderToupies() {
   while (toupies.length) retirerToupie(toupies[0]);
   for (const f of flammes) f.mesh.visible = false;
   flammes.length = 0;
-  while (lasers.length) retirerSegment(lasers[0]);
+  while (lasers.length) retirerSegment(lasers[0], false);
+  viderPouvoirsFx();
 }
 
 export function lancerToupie(t, x, z, dx, dz, puissance) {
@@ -136,9 +138,15 @@ function lancerToile(t) {
   if (!cible) for (const o of cafards) if (!o.mort && o.chute <= 0) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
   const a = cible ? Math.atan2(cible.z - t.z, cible.x - t.x) + (Math.random() - 0.5) * 0.6 : Math.random() * Math.PI * 2;
   const d = Math.min(cible ? bd : s.toilePortee * 0.6, s.toilePortee);
+  // Taille de la toile (Louis, 30/11) : comme la Bobine Tesla, elle suit la FORCE de la toupie au moment du jet
+  // (vitesse de déplacement × poids), ÷ la force moyenne mesurée : en moyenne, même taille qu'avant. Bornée (×0,5 à ×2).
+  const fv = Math.hypot(t.vx, t.vz), f = CHOC.base + CHOC.parImpact * (fv <= 1 ? fv : fv ** CHOC.vitesseExpo) * (s.masse / 20);
+  if (globalThis.__toileMesures) globalThis.__toileMesures.push(f);
+  const rayon = s.toileR * Math.min(2, Math.max(0.5, f / CHOC.toileRef));
   let x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
-  const dc = Math.hypot(x, z), lim = ARENE_R - s.toileR; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
-  poserToile(x, z, s.toileR, s.toileDuree, t.camp, s.toile);
+  const dc = Math.hypot(x, z), lim = ARENE_R - rayon; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
+  // Jet de soie : la toile vole jusqu'au point visé (0,3 s) et ne devient un piège qu'à l'arrivée
+  jetToile(t, x, z, t.camp, 0.3, () => poserToile(x, z, rayon, s.toileDuree, t.camp, s.toile));
 }
 // Bobine Tesla (Louis, 30/11) : l'électricité vient du FROTTEMENT de la toupie. Un éclair vaut la force d'un coup de la toupie
 // À L'INSTANT T : (vitesse de déplacement × poids), comme un choc (frapperToupie), ÷ CHOC.arcRef = la force MOYENNE au moment
@@ -178,21 +186,18 @@ function nouveauSegment(t) {
   const a = t.laserDe, b = { x: t.x, z: t.z };
   t.laserDe = b;
   // Une fine barre lumineuse (une ligne WebGL ne fait qu'un pixel : invisible)
-  const L = Math.hypot(b.x - a.x, b.z - a.z) || 0.001;
-  const l = new THREE.Mesh(geoLaser, matLaser.clone());
-  l.scale.set(L, 1, 1); l.position.set((a.x + b.x) / 2, 0.005, (a.z + b.z) / 2); l.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
-  scene.add(l);
+  const l = creerLaser(a, b); // faisceau lumineux qui se tend (pouvoirsFx.js)
   lasers.push({ a, b, t: 0, toupie: t, ligne: l, touches: new Set() });
 }
-function retirerSegment(s) { s.ligne.material.dispose(); s.ligne.removeFromParent(); lasers.splice(lasers.indexOf(s), 1); }
+function retirerSegment(s, eclate = true) { casserLaser(s.ligne, eclate); lasers.splice(lasers.indexOf(s), 1); } // éclate en flash (touché) ou s'éteint
 const distSeg = (p, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1e-9, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / L)); return Math.hypot(p.x - a.x - k * dx, p.z - a.z - k * dz); };
 function majLaser(dt, cb) {
   for (let i = lasers.length - 1; i >= 0; i--) {
     const s = lasers[i], T = s.toupie;
     s.t += dt;
     const reste = T.s.laserDuree - s.t;
-    s.ligne.material.opacity = Math.min(1, reste) * (0.75 + 0.25 * Math.sin(s.t * 30));
-    if (reste <= 0) { retirerSegment(s); continue; }
+    pulserLaser(s.ligne, Math.min(1, reste), dt);
+    if (reste <= 0) { retirerSegment(s, false); continue; }
     if (s.t < 0.15) continue; // la ligne s'arme un instant après sa pose (la toupie qui la trace ne la casse pas)
     // La PREMIÈRE chose qui traverse la ligne la casse et prend les dégâts : un cafard, ou une toupie adverse
     let victime = cafards.find(c => !c.mort && c.chute <= 0 && distSeg(c, s.a, s.b) < c.r * 0.6);
@@ -225,15 +230,7 @@ function nouvelleFlamme(x, z, r, duree, force, toupie) {
 const eclairs = [];
 const eclairMat = new THREE.LineBasicMaterial({ color: 0xbfe8ff, transparent: true });
 function dessinerEclair(a, b) {
-  const pts = [];
-  const n = 6;
-  for (let i = 0; i <= n; i++) {
-    const k = i / n, j = i === 0 || i === n ? 0 : 0.012;
-    pts.push(new THREE.Vector3(a.x + (b.x - a.x) * k + (Math.random() - 0.5) * j, 0.02, a.z + (b.z - a.z) * k + (Math.random() - 0.5) * j));
-  }
-  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), eclairMat.clone());
-  scene.add(l);
-  eclairs.push({ l, t: 0 });
+  eclairFx(a, b); // vrai zigzag scintillant (pouvoirsFx.js)
 }
 
 // ---------------------------------------------------------------- Coups sur les cafards
@@ -430,7 +427,7 @@ export function majToupies(dt, cb) {
       if (s.feu) { w.vie = 0; continue; }
       if (w.camp) { // toile LANCÉE (piège à usage unique) : freine d'un coup, coûte un peu de rotation, puis se déchire
         const k = 1 - CHOC.toileFrein * Math.min(1, w.force / Math.max(0.5, m));
-        t.vx *= k; t.vz *= k; t.rotation -= t.rotationMax * CHOC.toileRotation * w.force; t.flash = 1; w.vie = Math.min(w.vie, 0.3);
+        t.vx *= k; t.vz *= k; t.rotation -= t.rotationMax * CHOC.toileRotation * w.force; t.flash = 1; w.prise = { x: t.x, z: t.z }; // elle se referme sur la toupie (animation)
         w.used = true; continue;
       }
       const f = 1, k = Math.exp((-6 * f * dt) / Math.max(0.5, m));
@@ -473,6 +470,7 @@ export function majToupies(dt, cb) {
     }
   }
   majLaser(dt, cb);
+  majPouvoirsFx(dt);
   for (let i = eclairs.length - 1; i >= 0; i--) {
     const e = eclairs[i];
     e.t += dt;

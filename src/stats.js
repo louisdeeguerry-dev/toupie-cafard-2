@@ -21,11 +21,11 @@ export const perteBord = s => { const q = (1 - s.rebond) / 0.4; return 0.02 * (q
 export const PV_PAR_VITALITE = 2; // (30/11 : 3, puis 0,8 avec 40 PV ; 2 avec 100 PV)
 // Tirelire (30/11, Louis : trop faible) : dès le 1er niveau, plus de plafond d'intérêts ; +25 % par tranche et par niveau.
 // Au-delà de 3 tranches, rendement décroissant (3 + 3·ln(1 + (T−3)/3)) pour éviter l'emballement des intérêts composés.
-export const TIRELIRE_PAR_NIVEAU = 0.25;
+export const TIRELIRE_PAR_NIVEAU = 0.35; // 0,25 → 0,35 (30/11, Louis : encore un peu faible)
 export function interets(argent, s, pour = 5) {
   const T = Math.floor(Math.max(0, argent) / pour);
   if (!s.tauxInteret) return Math.min(T, s.interetMax);
-  return Math.floor(s.tauxInteret * (T <= 3 ? T : 3 + 3 * Math.log(1 + (T - 3) / 3)));
+  return Math.floor(s.tauxInteret * (T <= 4 ? T : 4 + 4 * Math.log(1 + (T - 4) / 4))); // décroissant au-delà de 4 tranches (20 💰) : 3 → 4 le 30/11
 }
 export const STATS = [
   { id: 'endurance', groupe: 'toupie', nom: 'Endurance', icone: '🔋', desc: 'Perd sa rotation moins vite : tourne plus longtemps. Style ENDURANCE : bat la Défense à l\'usure, mais encaisse mal l\'Attaque.',
@@ -80,7 +80,7 @@ export const STATS = [
     fmt: s => `+${Math.round(s.comboBonus * 100)} % / cafard, ${s.comboFenetre.toFixed(1)} s` },
   { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (${PV_PAR_VITALITE} PV par niveau). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
     fmt: s => s.pvBonus ? `+${s.pvBonus} PV au départ` : '—' },
-  { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches. Sans Tirelire : +1 💰 par tranche de 5 💰, 3 💰 max. Dès le 1er niveau : PLUS DE PLAFOND et chaque tranche rapporte plus (+25 % par niveau). Au-delà de 3 tranches, chaque tranche compte un peu moins (pour que garder une fortune ne devienne pas trop fort).',
+  { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches. Sans Tirelire : +1 💰 par tranche de 5 💰, 3 💰 max. Dès le 1er niveau : PLUS DE PLAFOND et chaque tranche rapporte plus (+35 % par niveau). Au-delà de 4 tranches, chaque tranche compte un peu moins (pour que garder une fortune ne devienne pas trop fort).',
     fmt: s => s.tauxInteret ? `×${s.tauxInteret.toFixed(2).replace('.', ',')} 💰 par tranche, sans plafond` : `${s.interetMax} 💰 d'intérêts max` },
   { id: 'veine', groupe: 'bureau', nom: 'Chance', icone: '🎲', desc: 'Les améliorations de la boutique sortent plus souvent rares, épiques ou légendaires : effet ×1,5, ×2 ou ×3, pour un prix ×1,3, ×1,6 ou ×2,2.',
     fmt: s => `${Math.round(probaMieux(s.veine) * 100)} % d'offres rares ou mieux` },
@@ -223,7 +223,7 @@ export function effet(id, n) {
     case 'chance': return `${r0(b.chanceDore * 100)} % de cafards dorés`;
     case 'combo': return `${sg(r0((b.comboBonus - a.comboBonus) * 100))} % par cafard en combo`;
     case 'vitalite': return `${sg(b.pvBonus - a.pvBonus)} PV au départ`;
-    case 'tirelire': return a.tauxInteret ? `${sg(Math.round((b.tauxInteret - a.tauxInteret) * 100))} % par tranche de 5 💰` : 'plus de plafond d\'intérêts, +25 % par tranche';
+    case 'tirelire': return a.tauxInteret ? `${sg(Math.round((b.tauxInteret - a.tauxInteret) * 100))} % par tranche de 5 💰` : 'plus de plafond d\'intérêts, +35 % par tranche';
     case 'veine': return `${sg(Math.round((probaMieux(b.veine) - probaMieux(a.veine)) * 100))} % d'offres rares ou mieux`;
     default: return STAT[id].fmt(b); // pouvoirs (feu, souffle, éclairs, tourbillon) : la valeur obtenue
   }
