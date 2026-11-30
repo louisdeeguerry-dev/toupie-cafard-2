@@ -74,7 +74,9 @@ function choisirAdversaire() {
 
 // ---------------------------------------------------------------- Points de vie en % (30/11)
 // Rotation qui reste au camp gagnant : SOMME des toupies encore debout (Multi-lancer : les % s'additionnent)
-const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? Math.max(0, x.rotation / x.rotationMax) : 0), 0);
+// % AFFICHÉ (jauge au-dessus de la toupie, fx.js) : mesuré depuis le seuil de chute, pas depuis zéro (bug du 30/11 : 3 % affichés, 24 PV perdus)
+export const restePct = x => { const s = x.s?.seuilChute ?? 0; return Math.max(0, Math.min(1, (x.rotation / x.rotationMax - s) / (1 - s))); };
+const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0);
 export const degatsPV = (reste, e) => Math.max(PARTIE.degatsMin, Math.round(100 * (reste || 0) * PARTIE.multDegats(e)));
 // Duel simulé (bots entre eux) : rotation restante au gagnant, d'après les duels mesurés (≈ 20 à 70 %)
 export const resteSimule = () => 0.2 + Math.random() * 0.5;
@@ -750,7 +752,7 @@ function majMelee(dt) {
     const tc = id => M.chutes[id] ?? Infinity;
     const ordre = [...M.ids].sort((a, b) => (tc(a) === tc(b) ? force(b) - force(a) : tc(b) - tc(a))); // du dernier debout au premier tombé
     const perdants = ordre.slice(ordre.length - Math.floor(M.ids.length / 2));
-    const d = { type: 'm-fin', e: M.e, ordre, perdants, reste: (M.parId[ordre[0]] || []).reduce((a, o) => a + (enJeu(o) ? Math.max(0, o.rotation / o.rotationMax) : 0), 0) };
+    const d = { type: 'm-fin', e: M.e, ordre, perdants, reste: resteCamp(M.parId[ordre[0]] || []) };
     window.__tc2Melee = { chrono: +partie.chrono.toFixed(2), chutes: { ...M.chutes }, debout, ordre }; // pour les tests
     M.envoyer('tous', d); setTimeout(() => M.envoyer('tous', d), 500); setTimeout(() => M.envoyer('tous', d), 1500);
     M.rapporter(d);
