@@ -264,6 +264,7 @@ export function majToupies(dt, cb) {
   for (const t of toupies) {
     if (!t.lancee) continue;
     if (t.tombe) { animerChute(t, dt); continue; }
+    if (t.fige) continue; // fin de duel : image figée (Louis, 30/11) ; seule la perdante finit sa chute
     const s = t.s, ratio = t.rotation / t.rotationMax;
 
     // Dérive : la toupie « danse »
@@ -499,7 +500,7 @@ export function majToupies(dt, cb) {
 
   // Affichage
   for (const t of toupies) {
-    if (!t.lancee || t.tombe) continue;
+    if (!t.lancee || t.tombe || t.fige) continue;
     const ratio = Math.max(0, t.rotation / t.rotationMax);
     t.mesh.racine.position.set(t.x, 0, t.z);
     t.angle += (12 + 50 * ratio) * dt;

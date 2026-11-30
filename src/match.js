@@ -310,7 +310,7 @@ export function majPartie(dt, t) {
   majCafards(dt, t, partie.mesToupies.filter(enJeu));
   if (partie.melee && partie.type === 'duel') { majMelee(dt); return; }
   if (partie.ami && !partie.ami.hote && partie.type === 'duel') { majInvite(dt); return; }
-  if (partie.phase !== 'jeu') { majToupies(dt, rappels); for (const t of [...partie.mesToupies, ...partie.sesToupies]) if (t.rotFigee != null) { t.rotation = t.rotFigee; if (t.tombe) t.tombe = 0; } return; }
+  if (partie.phase !== 'jeu') { majToupies(dt, rappels); return; }
   if (partie.type === 'duel' && partie.botLanceDans > 0 && !partie.botLance) {
     partie.botLanceDans -= dt;
     if (partie.botLanceDans <= 0) lancerBot();
@@ -318,9 +318,8 @@ export function majPartie(dt, t) {
   // Duel tranché (Louis, 30/11) : la toupie perdante finit sa chute, mais le % des toupies encore debout est FIGÉ
   // (il ne descend plus pendant l'animation des PV : ce qui est affiché = ce qui est infligé)
   const fige = partie.type === 'duel' && partie.resultat;
-  if (fige) for (const t of [...partie.mesToupies, ...partie.sesToupies]) if (enJeu(t) && t.rotFigee == null) t.rotFigee = t.rotation;
+  if (fige) for (const t of [...partie.mesToupies, ...partie.sesToupies]) if (enJeu(t)) t.fige = true; // immobile : ni déplacement, ni rotation, ni usure
   majToupies(dt, rappels);
-  if (fige) for (const t of [...partie.mesToupies, ...partie.sesToupies]) if (t.rotFigee != null) { t.rotation = t.rotFigee; if (t.tombe) t.tombe = 0; }
   if (partie.ami && partie.type === 'duel') envoyerEtat();
   const mes = partie.mesToupies, lancees = mes.length > 0, toutesTombees = lancees && !mes.some(enJeu);
   minuteurs(dt, lancees);
