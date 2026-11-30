@@ -16,7 +16,7 @@ export const TOURS_ECLAIR = 1800;
 // Lance-toile : nombre de tours pour tisser et lancer une toile (600 tours/s → 1 toile / 4 s)
 export const TOURS_TOILE = 2400;
 // Vitalité (30/11, Louis) : PV de départ en plus, apportés seulement par des pièces
-export const PV_PAR_VITALITE = 3;
+export const PV_PAR_VITALITE = 1; // (3 → 1 le 30/11 : total ramené de 150 à 50 PV)
 // Tirelire (30/11, Louis : trop faible) : dès le 1er niveau, plus de plafond d'intérêts ; +25 % par tranche et par niveau.
 // Au-delà de 3 tranches, rendement décroissant (3 + 3·ln(1 + (T−3)/3)) pour éviter l'emballement des intérêts composés.
 export const TIRELIRE_PAR_NIVEAU = 0.25;

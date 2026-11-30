@@ -1476,3 +1476,14 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 - Au-delà de 3 tranches, chaque tranche rapporte un peu moins (3 + 3·ln(1 + (T−3)/3)) pour éviter l'emballement des intérêts composés.
 - Exemple : 50 💰 gardés au niveau 3 donnent 11 💰 (6 avant) ; 100 💰 donnent 15.
 - Fonction commune `interets()` (stats.js), utilisée par le joueur, les bots et la simulation ; textes de la boutique et de l'aide mis à jour.
+
+## 2026-11-30 — Bug des dégâts en PV, mort subite, Rebond sur trampoline
+**Prompts optimisés** :
+1. (débogage) À ma défaite, il restait 3 % à la toupie adverse mais j'ai perdu 24 PV : corriger le calcul.
+2. (débogage) L'écran de victoire s'affiche alors que les toupies tournent encore : corriger.
+3. (question) Avoir du Rebond est-il utile sur un terrain à bords trampoline ?
+
+**Fait** :
+1. Cause : la jauge affiche le % au-dessus du seuil de chute, alors que les dégâts utilisaient la rotation brute (≈ 27 % pour 3 % affichés). Les dégâts utilisent maintenant le % affiché (`restePct`). Le % moyen restant au gagnant passe à 20 %. Nouvelle simulation de 240 parties pour chaque total testé : 50 PV donnent 10,1 étapes par partie, comme l'ancien système (la place des joueurs « économie » est de 7,2). Total ramené de 150 à 50 PV ; Vitalité à 1 PV par niveau.
+2. Cause : 21 % des duels finissaient au chrono de 25 s avec les deux toupies debout, avec un message faux. Ajout d'une mort subite : après 25 s, la rotation chute de plus en plus vite jusqu'à une vraie chute, avec un filet de sécurité de 10 s (duel et mêlée). Message de verdict corrigé.
+3. Non : sur le trampoline (et sur les bords collants), la stat Rebond est ignorée. Pistes proposées à Louis.
