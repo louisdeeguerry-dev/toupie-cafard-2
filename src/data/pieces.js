@@ -210,9 +210,9 @@ for (const p of PIECES) {
 // (< 1 : pièce trop forte ; > 1 : pièce trop faible).
 export const AJUST_PIECES = { 'base-plume': 0.5, 'pointe-diamant': 0.45, 'couronne-or': 1.1, 'ame-cyclone': 0.5, 'pointe-bille': 0.6, 'couronne-inertie': 0.5,
   'couronne-epines': 0.5, 'pointe-ventouse': 0.6, 'couronne-large': 0.85, 'ressort-catapulte': 0.7, 'ressort-titane': 0.85,
-  'base-noyau': 1.8, 'ame-aimant': 1.1, 'couronne-lames': 1.5, 'base-plomb': 1.45, 'couronne-dents': 1.6, 'pointe-foreuse': 1.35, 'base-tresor': 1.9,
+  'base-noyau': 1.8, 'ame-aimant': 1.1, 'couronne-lames': 1.5, 'base-plomb': 1.45, 'couronne-dents': 1.4, 'pointe-foreuse': 1.35, 'base-tresor': 1.9,
   'pointe-patin': 1.5, 'couronne-crocs': 1.35, 'pointe-crayon': 1.7, 'ame-tesla': 1.2, 'ame-flamme': 1.2, 'couronne-chaine': 1.55, 'pointe-clou': 1.2,
-  'ame-trefle': 1.25, 'base-tirelire': 1.3, 'ame-carapace': 0.55, 'ressort-detente': 1.35, 'ame-meute': 1.15, 'base-ressorts': 1.3, 'base-gyro': 0.7, 'ame-fer': 1.1, 'ressort-matelas': 2.7, 'base-coeur': 1.5,
+  'ame-trefle': 1.25, 'base-tirelire': 1.3, 'ame-carapace': 0.55, 'ressort-detente': 1.35, 'ame-meute': 1.15, 'base-ressorts': 1.3, 'base-gyro': 0.7, 'ame-fer': 1.1, 'ressort-matelas': 3.2, 'base-coeur': 1.5,
   /* 30/11 (1000 parties, 100 PV) */ 'engrenage-rouille': 0.75, 'ressort-souple': 1.45, 'couronne-prisme': 1.3 }; // 29/11 (Louis) : trèfle doré trop fort, tirelire trop faible
 // k > 1 : bonus ×k ET malus ÷k (la base-noyau était plombée par ses malus, pas par ses bonus)
 for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const [s, v] of Object.entries(p.niveaux)) p.niveaux[s] = Math.round(v * (v > 0 ? k : k > 1 ? 1 / k : 1) * 100) / 100; }

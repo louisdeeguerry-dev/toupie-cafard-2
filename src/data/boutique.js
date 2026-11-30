@@ -9,10 +9,10 @@ import { RARETE_OFFRE, BOUTIQUE, tirerRarete, chanceMythique } from '../config.j
 // Les prix montent de plus en plus vite (n² ) : impossible de tout acheter d'un coup en fin de partie.
 const REGLES = {
   multi: { prix: () => 220, max: 1 }, // rareté mythique, un seul achat : une toupie de plus, c'est énorme (60 💰 avant le 28/11)
-  nid: { prix: n => 5 + n * 4 + n * n }, /* 5, 10, 17, 26, 37… : chaque cafard de plus coûte plus cher */ prime: { prix: n => 4 + n * 3 + n * n }, chance: { prix: n => 6 + n * 4 + n * n }, // (30/11 : prime et chance étaient commentées par erreur)
+  nid: { prix: n => 5 + n * 4 + n * n }, /* 5, 10, 17, 26, 37… : chaque cafard de plus coûte plus cher */ prime: { prix: n => 4 + n * 3 + n * n }, chance: { prix: n => Math.round(1.2 * (6 + n * 4 + n * n)) }, // (30/11 : prime et chance étaient commentées par erreur)
   // Équilibrage 30/11 (1000 parties) : pouvoirs trop rentables → 25 % plus chers
   endurance: { prix: n => Math.round(1.25 * (3 + n * 2 + Math.floor((n * n) / 4))) }, // 3e passe : Endurance trop rentable
-  tornade: { prix: n => Math.round(1.8 * (6 + n * 3 + Math.floor((n * n) / 2))) }, feu: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) },
+  tornade: { prix: n => Math.round(2.2 * (6 + n * 3 + Math.floor((n * n) / 2))) }, feu: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) },
   souffle: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) }, arc: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) },
   combo: { prix: n => 4 + n * 3 + n * n },
   tirelire: { prix: n => 6 + n * 5 + n * n },
