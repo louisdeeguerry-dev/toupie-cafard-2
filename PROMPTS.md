@@ -1553,3 +1553,20 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 - Vitesse de déplacement au bord normal fixée à 60 % pour tous (`BORDS.neutreVitesse`).
 - Trampoline et collant inchangés.
 - Textes de la boutique, de l'aide et des bords mis à jour.
+
+## 2026-11-30 — Grande phase d'équilibrage (A à Z)
+**Prompt optimisé** : (game designer et équilibrage) Rééquilibrer toutes les stats modifiées :
+- PV en % (100 PV) ;
+- Rebond = rotation protégée aux bords, avec des chocs plus coûteux (3 %) ;
+- Tirelire sans plafond, Vitalité, mort subite.
+
+Méthode : matrice des styles, milliers de parties simulées, corrections pièce par pièce et stat par stat, puis tableau Excel régénéré.
+
+**Fait** (4 passes : 1000 + 800 + 600 + 800 parties, plus 4 matrices de 11 styles × 40 duels par case) :
+- Bords : 3 % de rotation perdue par choc, protection du Rebond au carré (−0,9 % au niveau 5).
+- Duels : toile (frein 0,35, rotation 0,016), feu 0,005, laser 0,021, arc 0,015.
+- Prix : Tornade ×1,8, Feu/Souffle/Arc ×1,4, Endurance ×1,25 ; bug corrigé : prix Prime/Chance commentés.
+- Pièces : lames 1,5, rouille 0,75, plume 0,5, cyclone 0,5, prisme 1,3, chaîne 1,55, crayon 1,7, plomb 1,45, cœur 1,5, matelas 2,7, souple 1,45.
+- Résultat : toutes les pièces entre 3,8 et 5,3 de place moyenne (contre 2,9 → 5,3 avant) ; styles entre 33 et 60 % de victoires.
+- 16,6 étapes par partie avec 100 PV.
+- docs/equilibrage-combats.xlsx régénéré (11 styles, dont Rebond).

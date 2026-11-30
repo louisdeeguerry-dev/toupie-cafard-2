@@ -12,7 +12,7 @@ const REGLES = {
   nid: { prix: n => 5 + n * 4 + n * n }, /* 5, 10, 17, 26, 37… : chaque cafard de plus coûte plus cher */ prime: { prix: n => 4 + n * 3 + n * n }, chance: { prix: n => 6 + n * 4 + n * n }, // (30/11 : prime et chance étaient commentées par erreur)
   // Équilibrage 30/11 (1000 parties) : pouvoirs trop rentables → 25 % plus chers
   endurance: { prix: n => Math.round(1.25 * (3 + n * 2 + Math.floor((n * n) / 4))) }, // 3e passe : Endurance trop rentable
-  tornade: { prix: n => Math.round(1.6 * (6 + n * 3 + Math.floor((n * n) / 2))) }, feu: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) },
+  tornade: { prix: n => Math.round(1.8 * (6 + n * 3 + Math.floor((n * n) / 2))) }, feu: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) },
   souffle: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) }, arc: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) },
   combo: { prix: n => 4 + n * 3 + n * n },
   tirelire: { prix: n => 6 + n * 5 + n * n },
