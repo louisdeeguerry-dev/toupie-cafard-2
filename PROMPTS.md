@@ -1463,7 +1463,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 **Fait** :
 - Nouvelle stat « Vitalité » : 3 PV par niveau ; pas en boutique, seulement par des pièces.
 - Âme cœur (rare) : +6 à +17 PV, malus Lames.
-- Base cœur de réserve (épique) : 4 hublots en cœur, +10 à +31 PV, malus Élan et Glisse.
+- Base cœur de réserve (épique) : 4 hublots en cœur, +11 à +32 PV, malus Élan et Glisse.
 - PV de départ calculés par `pvDepart` en solo, avec les bots, entre amis et en salon ; le HUD affiche le maximum du joueur.
 - Simulation de 400 parties : place moyenne de l'âme 4,42 (moyenne 4,50) ; base trop faible (4,99), d'où l'ajustement ×1,3.
 - Intérêts expliqués à Louis.
