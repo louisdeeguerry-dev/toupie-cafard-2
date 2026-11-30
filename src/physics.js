@@ -537,7 +537,7 @@ function frapperToupie(att, cible, approche, cb, contact) {
     perte *= garde;
   }
   let crit = false;
-  if (att.s.crit && Math.random() < att.s.crit) { perte *= att.s.critMult; crit = true; } // mêmes critiques que contre les cafards (Louis, 29/11)
+  if (att.s.crit && Math.random() < att.s.crit) crit = true; // mêmes critiques que contre les cafards (Louis, 29/11) ; appliqué APRÈS l'adoucissement
   // Second souffle : en duel, chaque coup porté redonne un peu de rotation (même plafond que contre les cafards)
   if (att.s.souffle) {
     const gain = att.s.souffle * CHOC.souffleDuel * att.rotationMax * 0.5 ** (att.souffleN || 0); // dégressif : ÷2 à chaque coup
@@ -554,6 +554,7 @@ function frapperToupie(att, cible, approche, cb, contact) {
   // Coups énormes adoucis SANS plafond (29/11, combats épiques) : au-delà de « coupDoux » de la rotation, la perte croît en logarithme
   // (un coup 2× plus fort fait toujours plus mal, mais pas 2× plus) : on n'élimine plus une toupie pleine d'un seul contact
   if (CHOC.coupDoux) { const pm = CHOC.coupDoux * cible.rotationMax; if (perte > pm) perte = pm * (1 + Math.log(perte / pm)); }
+  if (crit) perte *= att.s.critMult; // un critique double VRAIMENT le coup (30/11 : avant l'adoucissement, il ne rapportait presque rien)
   // Recul (Défense) : calculé sur le coup RÉEL (après adoucissement). Avant le 30/11, il l'était sur le coup brut : une toupie
   // d'attaque qui frappait à 500 % prenait un recul énorme et se tuait elle-même au premier contact.
   if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
