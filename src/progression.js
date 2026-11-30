@@ -10,7 +10,8 @@ export const MONNAIE = { nom: 'Écrous', icone: '🔩' };
 export const PRIX_BOITE = 100;
 
 // Gains selon la place (1re → 8e)
-const ECROUS = [100, 75, 60, 50, 35, 30, 25, 20];
+// 30/11 (Louis) : 80 🔩 au MAXIMUM en fin de partie (le jeu vise l'achat de boîtes : progression gratuite lente)
+const ECROUS = [80, 60, 45, 35, 25, 20, 15, 10];
 const XP = [200, 170, 150, 130, 100, 90, 80, 70];
 const POINTS_RANG = [40, 30, 20, 10, -10, -20, -30, -40];
 
@@ -25,12 +26,12 @@ export const RANGS = [
   { nom: 'Maître de la Toupie', icone: '👑', min: 1900 },
 ];
 export const rangDe = points => [...RANGS].reverse().find(r => points >= r.min);
-export const xpPourNiveau = n => 300 + 100 * (n - 1);
+export const xpPourNiveau = n => 2 * (300 + 100 * (n - 1)); // ×2 le 30/11 : une boîte par niveau, deux fois moins souvent
 
 // Calcule et applique les récompenses ; renvoie le détail pour l'écran de fin
 export function recompenser(save, place, mode) {
   const i = Math.max(0, Math.min(7, place - 1));
-  const r = { ecrous: ECROUS[i], xp: XP[i], boites: place === 1 ? 1 : 0, niveaux: 0, points: 0, rangAvant: rangDe(save.rangPoints), rangApres: null };
+  const r = { ecrous: ECROUS[i], xp: XP[i], boites: 0, /* plus de boîte pour la 1re place (30/11) */ niveaux: 0, points: 0, rangAvant: rangDe(save.rangPoints), rangApres: null };
   save.ecrous += r.ecrous;
   save.xp += r.xp;
   while (save.xp >= xpPourNiveau(save.niveau)) { // chaque niveau de joueur offre une boîte mystère

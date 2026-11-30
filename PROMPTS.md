@@ -1583,3 +1583,10 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 - Mois : missions sans récompense propre (« compte pour le bonus ») ; bonus « tout le mois » = 5 pièces.
 - Carte de bonus avec barre et bouton Réclamer ; badge mis à jour. Vérifié sur PC et Pixel 7.
 - Joueur très assidu : environ 1 500 🔩 + 30 pièces par mois via le jour, 720 🔩 via la semaine, 5 pièces via le mois (avant : plus de 10 000 🔩 et des dizaines de boîtes).
+
+## 2026-11-30 — Fin de partie : 80 🔩 au maximum
+**Prompt optimisé** : (économie) Limiter le gain de fin de partie à 80 🔩 au maximum.
+**Fait** (progression.js) :
+- Écrous par place : 80/60/45/35/25/20/15/10 (avant : 100 → 20).
+- Plus de boîte pour la 1re place.
+- XP par niveau ×2 : la boîte offerte à chaque niveau arrive deux fois moins souvent.
