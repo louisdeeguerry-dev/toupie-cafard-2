@@ -44,7 +44,7 @@ export const BORDS = { collantVitesse: 0.15, collantRotation: 0.04, neutreRotati
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 1, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 1, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0.5, lamesSurplus: 0, lamesMult: 0.5, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.05, fougue: 0.2, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.12, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.5, toileRotation: 0.03, laserToupie: 0.02, laserCout: 0, arcToupie: 0.022, arcPeriode: 3, laserLong: 2 };
+  cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 1, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 1, parImpact: 0.2, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.2, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0.5, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.05, fougue: 0.2, feuToupie: 0.004, souffleDuel: 0.5, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.12, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.5, toileRotation: 0.03, laserToupie: 0.02, laserCout: 0, arcToupie: 0.022, arcPeriode: 3, laserLong: 2 };
 // Toupies TANK (30/11, Louis) : le poids compte moins dans les dégâts infligés (masseDuel 0,5) mais protège plus (blindage 1),
 // l'Endurance protège aussi des coups (enduranceChoc 0,5, percée par les Lames).
 // Combats épiques (29/11, avis de l'agent critique) : Inertie à plein effet (exposant 1), Lames ^0,5 (elles comptaient au carré),
@@ -379,10 +379,11 @@ export function majToupies(dt, cb) {
     // en absolu) × poids (une toupie lourde écrase mieux) × critique éventuel (dans frapperCafard)
     const vitesse = Math.hypot(t.vx, t.vz);
     // Élan : ×1 au minimum (toupie presque arrêtée), ×1,45 pour une toupie standard lancée à fond, jusqu'à ×2,1 très rapide
-    const elan = 1 + 0.45 * (vitesse / 0.95); // sans plafond (29/11)
+    // Force d'impact (30/11) : vitesse × poids ensemble : à l'arrêt ×1 quel que soit le poids ; standard lancée à fond ×1,45 ; lourde ET rapide : beaucoup plus
+    const elan = 1 + 0.45 * (vitesse / 0.95) * (s.masse / 20);
     // Rotation : une toupie qui tourne à fond frappe plus fort qu'une toupie qui s'essouffle (×0,6 → ×1)
-    const tourne = 0.6 + 0.4 * Math.max(0, t.rotation / t.rotationMax);
-    const m = s.masse / 20, poids = Math.max(0.7, Math.sqrt(m)); // sans plafond (29/11) ; plancher pour les toupies très légères
+    // (30/11) la vitesse de ROTATION ne change pas les dégâts : seule la force d impact (vitesse × poids) compte
+    const m = s.masse / 20, poids = 1, tourne = 1; // (30/11) le poids est dans la force d'impact ; la vitesse de rotation ne change pas les dégâts
     for (const c of cafards) {
       if (c.mort || c.chute > 0) continue;
       const dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz), min = r + c.r * 0.85;
@@ -518,9 +519,12 @@ export function majToupies(dt, cb) {
 // approche : vitesse à laquelle l'attaquant fonce sur la cible (m/s)
 function frapperToupie(att, cible, approche, cb, contact) {
   const ref = CHOC.ref ** (1 - CHOC.partRelative) * cible.rotationMax ** CHOC.partRelative;
-  let perte = ref * (CHOC.base + CHOC.parLames * att.s.lames + CHOC.lamesSurplus * Math.max(0, att.s.lames - 1) + CHOC.parVitesse * (approche <= 1 ? approche : approche ** CHOC.vitesseExpo)) // AUCUNE limite (Louis 29/11) : plus elle arrive vite, plus elle fait mal (au-delà de 1 m/s, un peu moins vite : vitesseExpo)
-    * (2 * att.s.masse / (att.s.masse + cible.s.masse)) ** CHOC.masseDuel * cible.s.inertie ** CHOC.inertieDuel * (0.5 + 0.5 * att.rotation / att.rotationMax)
-    * (CHOC.lourd ? Math.max(0.3, att.rotation / ROTATION_REF) ** CHOC.lourd : 1); // Puissance : plus la toupie tourne vite, plus ses coups sont lourds
+  // DÉGÂTS (Louis, 30/11) : la FORCE D'IMPACT = (vitesse de déplacement × poids), puis × Lames × le reste. Une toupie lourde mais
+  // lente ne fait pas plus mal qu'une légère lente ; une toupie à l'arrêt ne tire aucun avantage de son poids ; la vitesse de
+  // ROTATION n'augmente pas les dégâts. Vitesse d'approche en m/s (en racine au-delà de 1 m/s, sans limite), poids ÷ 20 g.
+  const vitesseImpact = approche <= 1 ? approche : approche ** CHOC.vitesseExpo;
+  const forceImpact = vitesseImpact * (att.s.masse / 20);
+  let perte = ref * (CHOC.base + CHOC.parImpact * forceImpact) * cible.s.inertie ** CHOC.inertieDuel;
   if (CHOC.lamesMult) perte *= att.s.lames ** CHOC.lamesMult; // Lames : chaque niveau multiplie les dégâts infligés
   if (att.partage) perte *= att.partage; // Multi-lancer : chaque toupie frappe moins fort (la force du lanceur se partage)
   // Blindage (29/11) : une toupie lourde encaisse mieux (la lame mord moins dans un corps épais) : ×(20 g / masse de la cible)^blindage
