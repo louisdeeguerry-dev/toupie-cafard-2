@@ -1610,3 +1610,22 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 - Bug corrigé : un malus de Rebond, mis au carré, faisait exploser la perte au bord ; il est maintenant linéaire.
 - Choc contre un bord ramené à 2 % (3 % écrasait les styles mobiles) ; toile un peu affaiblie.
 - Matrice : styles entre 29 et 61 %. Les styles d'attaque et Rebond restent faibles en duel ; chantier à reprendre.
+
+## 2026-11-30 — Toile, laser, Tesla : visuels et logique ; Tirelire ; équilibrage
+**Prompts optimisés** :
+1. (dev gameplay et artiste FX) Distinguer visuellement mes toiles de celles de l'adversaire (les miennes ne me ralentissent pas). La taille de la toile suit la force de la toupie, comme la Tesla. Améliorer fortement les visuels du laser, de la Tesla et de la toile (jet de toile, effet quand on roule dessus). Puis gros équilibrage, Tirelire encore un peu faible.
+2. (correction) Chaque stat ne compte qu'une fois : vitesse de rotation et de déplacement → CADENCE des éclairs et des toiles ; poids, Lames, Arc → FORCE et taille. Confirmer que les éclairs ralentissent avec la toupie.
+
+**Fait** :
+- Nouveau module `src/pouvoirsFx.js` :
+  - toile en texture (rayons + spirale, contour sombre), bleue (moi), rouge (adversaire), grise (araignée) ;
+  - jet de soie en cloche, déploiement, frémissement, capture animée ;
+  - laser en faisceau qui se tend, pulse et éclate ;
+  - éclair en zigzag avec ramifications, scintillant, avec lueurs.
+- Cadence = rotation × frottement (0,5 + 0,5·v/0,244, plafond ×2) ; force = poids/1,72 (mesuré sur 24 800 éclairs) ; taille de la toile = √(poids).
+- Tirelire : +35 % par niveau et par tranche, rendement décroissant au-delà de 20 💰.
+- Équilibrage (800 + 600 parties, 3 matrices à 50-60 duels par case) :
+  - Tornade (prix ×2,2, duel 0,4), Chance ×1,2 ;
+  - recul 0,04, crit en duel ×2,4, laser 0,018 ;
+  - couronne dentée 1,4, ressort matelas 3,2.
+- Résultat : pièces entre 3,78 et 5,32, styles entre 31 et 56 %. Excel régénéré.
