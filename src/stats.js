@@ -93,7 +93,8 @@ export function calculer(niv) {
     frottement: 0.32 / f(0.1, L('glisse')),
     derive: 0.14 * f(0.1, L('glisse')),
     lames: f(0.15, L('lames')),
-    seuilChute: (x => (x <= 0.5 ? x : 0.5 + 0.45 * (1 - Math.exp(-(x - 0.5) / 0.45))))(0.25 / f(0.06, L('equilibre'))), // sans plafond dur : se rapproche de 95 %
+    // Seuil de chute : l'Équilibre le baisse (0,25 / (1 + 0,06 × niv)) ; un MALUS le monte doucement (+2,5 % du seuil par niveau), sans plafond dur
+    seuilChute: (x => (x <= 0.5 ? x : 0.5 + 0.45 * (1 - Math.exp(-(x - 0.5) / 0.45))))(L('equilibre') >= 0 ? 0.25 / (1 + 0.06 * L('equilibre')) : 0.25 * (1 - 0.025 * L('equilibre'))),
     rebond: L('rebond') >= 0 ? 1 - 0.4 * Math.exp(-0.12 * L('rebond')) : 0.6 * Math.exp(0.067 * L('rebond')), // sans plafond : se rapproche de 100 % (jamais au-delà : un bord n'accélère pas)
     attraction: 0, // Agressivité retirée (29/11) ; le Tourbillon reste la seule attraction
     crit: Math.min(1, 0.05 * P('critique')), // 5 % par niveau (série du 28/11 : Critique trop faible), jusqu'à 100 %…
