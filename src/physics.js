@@ -110,7 +110,7 @@ export function viderToupies() {
 
 export function lancerToupie(t, x, z, dx, dz, puissance) {
   const n = Math.hypot(dx, dz) || 1;
-  const v = t.s.vitesse * (0.35 + 0.65 * puissance);
+  const v = t.s.vitesse * (puissance > 1 ? puissance : 0.35 + 0.65 * puissance); // lancer PARFAIT : +25 % de vitesse (Élan)
   Object.assign(t, {
     x, z, vx: (dx / n) * v, vz: (dz / n) * v,
     rotationMax: t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)) * (puissance > 1 ? puissance : 1),

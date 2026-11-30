@@ -9,7 +9,7 @@ import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
 import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel } from './physics.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
-import { lanceur, lancerDirect, valeurJauge } from './launcher.js';
+import { lanceur, lancerDirect, valeurJauge, puissanceJauge, BONUS_PARFAIT } from './launcher.js';
 import { railAdverse, decorTerrain, appliquerBureau, majRail } from './scene.js';
 import { BUREAUX } from './data/bureaux.js';
 import { popup, tache, viderTaches, etincelles, geler, ralentir, pieceVolante, gerbe } from './fx.js';
@@ -153,7 +153,7 @@ export function lancer({ x, z, dx, dz, puissance: puiss, parfait }) {
   sfx.lancer(puiss);
   if (parfait) { popup('PARFAIT !', x, z - 0.06, 'parfait'); sfx.parfait(); }
   ui.lance?.();
-  const l = { x, z, dx, dz, puiss: Math.min(1.08, puiss) };
+  const l = { x, z, dx, dz, puiss: Math.min(BONUS_PARFAIT, puiss) };
   if (partie.type === 'duel') {
     // Duel : le lancer est GARDÉ EN MÉMOIRE (angle, puissance) ; les deux toupies partent ensemble quand l'adversaire a lancé
     partie.monLancer = l;
@@ -267,7 +267,7 @@ function minuteurs(dt, lancees) {
     ui.minuteur?.(`⏱️ ${Math.max(0, reste)} s pour lancer`, reste <= 3);
     if (reste <= 3 && reste > 0 && reste !== partie.dernierTic) { partie.dernierTic = reste; sfx.tic(1 - reste / 3); }
     if (partie.tempsLancer >= limite && lanceur.actif) {
-      const puiss = lanceur.etat === 'charge' ? valeurJauge() : 0.55;
+      const puiss = lanceur.etat === 'charge' ? puissanceJauge() : 0.55;
       lanceur.etat = 'libre';
       lancerDirect(lanceur.x, lanceur.dir.x, lanceur.dir.y, puiss);
     }

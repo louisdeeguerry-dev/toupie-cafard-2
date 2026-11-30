@@ -17,6 +17,7 @@ export const lanceur = {
   t: 0,
   onLancer: null,
   zoneParfait: 0.1, // largeur de la zone PARFAIT (stat Précision)
+  zoneCentre: 0.5, // position de la zone PARFAIT sur la jauge : tirée au hasard à chaque lancer (30/11)
 };
 
 // ---------------------------------------------------------------- Modèle 3D (src/lanceurMesh.js : engrenage et ressort du joueur)
@@ -79,6 +80,7 @@ canvas.addEventListener('pointerdown', e => {
   }
   lanceur.etat = 'charge';
   lanceur.t = 0;
+  nouvelleZone();
   lanceur.dir.set(0, -1);
   if (h && e.pointerType !== 'mouse') viser(h);
 });
@@ -87,14 +89,23 @@ function relacher() {
   if (lanceur.etat !== 'charge') return;
   lanceur.etat = 'libre';
   if (!lanceur.actif) return;
-  const g = valeurJauge();
-  const parfait = g > 1 - lanceur.zoneParfait;
+  const parfait = dansZone();
   const p = depart(lanceur.x);
-  lanceur.onLancer?.({ x: p.x, z: p.z, dx: lanceur.dir.x, dz: lanceur.dir.y, puissance: parfait ? 1.08 : g, parfait });
+  lanceur.onLancer?.({ x: p.x, z: p.z, dx: lanceur.dir.x, dz: lanceur.dir.y, puissance: puissanceJauge(), parfait });
 }
 canvas.addEventListener('pointerup', relacher);
 canvas.addEventListener('pointercancel', () => { lanceur.etat = 'libre'; });
 
+// Zone PARFAIT (Louis, 30/11) : placée au hasard sur la jauge à chaque lancer. Dedans : +25 % de Puissance et d'Élan.
+// Dehors : plus on en est loin, moins le lancer est puissant (de 100 % au bord de la zone à 35 % au plus loin).
+export const BONUS_PARFAIT = 1.25;
+export function nouvelleZone() { const z = Math.min(0.9, lanceur.zoneParfait); lanceur.zoneCentre = z / 2 + Math.random() * (1 - z); }
+const dansZone = (g = valeurJauge()) => Math.abs(g - lanceur.zoneCentre) <= Math.min(0.9, lanceur.zoneParfait) / 2;
+export function puissanceJauge(g = valeurJauge()) {
+  if (dansZone(g)) return BONUS_PARFAIT;
+  const d = Math.abs(g - lanceur.zoneCentre) - Math.min(0.9, lanceur.zoneParfait) / 2; // distance au bord de la zone (0 à ~1)
+  return Math.max(0.35, 1 - 1.3 * d);
+}
 export function valeurJauge() { return 0.5 - 0.5 * Math.cos((lanceur.t / 1.1) * Math.PI * 2); }
 
 // Pour les tests automatiques et les bots : lancer sans souris
@@ -120,6 +131,7 @@ export function majLanceur(dt) {
   visee.material.opacity = lanceur.etat === 'charge' ? 0.95 : 0.4;
   if (modele) animerLanceur(modele, dt, lanceur.etat === 'charge' ? valeurJauge() : 0, lanceur.etat === 'charge');
   jaugeRemplie.style.width = (valeurJauge() * 100).toFixed(1) + '%';
-  jauge.classList.toggle('parfait', valeurJauge() > 1 - lanceur.zoneParfait);
-  zoneEl.style.left = ((1 - lanceur.zoneParfait) * 100).toFixed(1) + '%';
+  jauge.classList.toggle('parfait', dansZone());
+  const zl = Math.min(0.9, lanceur.zoneParfait);
+  zoneEl.style.left = ((lanceur.zoneCentre - zl / 2) * 100).toFixed(1) + '%'; zoneEl.style.width = (zl * 100).toFixed(1) + '%';
 }

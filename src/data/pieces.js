@@ -190,7 +190,7 @@ export const PIECES = [
 // les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
 // 29/11 (Monte-Carlo 400 parties) : endurance sous-cotée (pointe-diamant/bille trop fortes), poids et équilibre sur-cotés (plomb, noyau, foreuse trop faibles), argent sous-coté (tirelire, couronne-or)
 export const IMPACT = { prime: 1.4, endurance: 1.8, lames: 1.6, poids: 1.0, inertie: 1.0, equilibre: 1.0, agressivite: 1.0, puissance: 1.2,
-  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.3, elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2 };
+  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.6, /* 30/11 : la zone PARFAIT donne +25 % */ elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2 };
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;

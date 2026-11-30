@@ -125,7 +125,7 @@ export function lancerDuelBot(b, cible) {
   const tx = (cible ? cible.x + cible.vx * avance : 0) + (Math.random() - 0.5) * bruit;
   const tz = (cible ? cible.z + cible.vz * avance : 0.1) + (Math.random() - 0.5) * bruit;
   const parfait = Math.random() < b.habilete * b.habilete * 0.8;
-  const puiss = parfait ? 1.08 : Math.min(1, Math.max(0.3, 0.45 + 0.5 * b.habilete + (Math.random() - 0.5) * bruit));
+  const puiss = parfait ? 1.25 /* zone PARFAIT : +25 % */ : Math.min(1, Math.max(0.3, 0.45 + 0.5 * b.habilete + (Math.random() - 0.5) * bruit));
   return { tx, tz, puiss };
 }
 
