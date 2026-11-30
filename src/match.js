@@ -339,7 +339,7 @@ export function majPartie(dt, t) {
       const gagne = egalite ? null : saTombe; // null = égalité
       partie.resultat = { gagne, egalite, reste: egalite ? 0 : resteCamp(gagne ? mes : ses) };
       if (!egalite) victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
-      partie.finReel = performance.now() + 1800 / (window.__tc2?.acceleration ?? 1);
+      partie.finReel = performance.now() + 3200 / (window.__tc2?.acceleration ?? 1); // 3,2 s : animation des PV (zoom sur le % du gagnant)
       ralentir(0.25, 0.6);
       ui.finDuel?.(gagne);
     } else if (partie.chrono > PARTIE.dureeMaxDuel && !partie.resultat && partie.chrono <= PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite) {

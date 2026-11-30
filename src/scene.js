@@ -237,7 +237,7 @@ export function secouer(force) { if (window.__tc2Secousses === false) return; ca
 export function majCamera(dt, suivi) {
   let pos = base.pos, cible = base.cible;
   if (suivi) {
-    const d = Math.min(1, Math.max(0.42, 0.42 + suivi.ecart * 0.9));
+    const d = suivi.zoom ? 0.24 : Math.min(1, Math.max(0.42, 0.42 + suivi.ecart * 0.9)); // zoom : fin de duel, gros plan sur le % du gagnant
     cible = new THREE.Vector3(suivi.x * 0.85, 0, suivi.z * 0.85);
     pos = cible.clone().add(new THREE.Vector3(0, base.pos.y, base.pos.z - 0.02).normalize().multiplyScalar(base.pos.length() * d));
   }

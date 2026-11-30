@@ -3,10 +3,11 @@ import { renderer, scene, camera, vitrine, vitrineCam } from './scene.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuild } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
-import { lancerDansEtape, lancersDansEtape, capacite } from './match.js';
+import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch } from './match.js';
 import { partie, nouvellePartie, commencerManche, majPartie, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees } from './fx.js';
 import { majCamera, rendre } from './scene.js';
+import { Vector3 as THREE_V } from 'three';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID } from './data/pieces.js';
 import { creerToupie, libererToupie, chargerModeles, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
@@ -313,6 +314,7 @@ brancherInterface({
   lance() { UI.aide(''); partie.lancesFaits = (partie.lancesFaits || 0) + 1; window.__tuto?.('lance'); },
   finDuel(gagne) {
     baisserMusique(2); (gagne ? sfx.victoire : sfx.defaite)();
+    animerPV(gagne);
     UI.verdict(gagne, partie.resultat?.tempsEcoule ? (gagne ? 'Mort subite : ta toupie tournait encore le plus fort' : 'Mort subite : la toupie adverse tournait encore le plus fort')
       : gagne == null ? 'Les deux toupies sont tombées en même temps : chacun perd 5 PV'
       : gagne ? 'La toupie adverse s\'est arrêtée la première' : 'Ta toupie s\'est arrêtée la première');
@@ -467,7 +469,11 @@ function boucle(maintenant) {
     const enJeuT = _interne.toupies.filter(x => x.lancee && !x.tombe);
     const duelEnCours = partie.type === 'duel' && partie.phase === 'jeu' && partie.botLance && enJeuT.length;
     let suivi = null;
-    if (duelEnCours) {
+    // Fin de duel : gros plan sur la (les) toupie(s) gagnante(s), dont le % devient les PV infligés
+    const gagnantes = partie.type === 'duel' && partie.resultat && partie.resultat.gagne != null
+      ? (partie.resultat.gagne ? partie.mesToupies : partie.sesToupies).filter(x => x.lancee && !x.tombe) : [];
+    if (gagnantes.length) suivi = { x: gagnantes.reduce((a, x) => a + x.x, 0) / gagnantes.length, z: gagnantes.reduce((a, x) => a + x.z, 0) / gagnantes.length, ecart: 0, zoom: true };
+    else if (duelEnCours) {
       const xs = enJeuT.map(x => x.x), zs = enJeuT.map(x => x.z);
       suivi = { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2,
         ecart: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) };
@@ -482,6 +488,41 @@ function boucle(maintenant) {
   requestAnimationFrame(boucle);
 }
 requestAnimationFrame(boucle);
+
+// ---------------------------------------------------------------- Fin de duel : le % de la toupie gagnante devient des PV perdus
+// (Louis, 30/11) : zoom sur le % de la (des) toupie(s) gagnante(s), puis « −X PV » s'envole vers les cœurs du perdant.
+function animerPV(gagne) {
+  const r = partie.resultat || {}, egal = gagne == null;
+  const reste = egal ? 0 : (r.reste ?? (partie.ami && !partie.ami.hote ? partie.ami.reste : 0) ?? 0);
+  const deg = degatsPV(reste, etapeMatch());
+  const gagnantes = egal ? [] : (gagne ? partie.mesToupies : partie.sesToupies).filter(x => x.lancee && !x.tombe);
+  gagnantes.forEach(t => { t.montrePct = true; });
+  const mesPV0 = partie.moi.vies, advPV0 = partie.adversaire?.vies; // PV AVANT le coup (le retrait réel peut arriver pendant l'animation)
+  const toile = renderer.domElement.getBoundingClientRect(), ecran = t => {
+    const v = t ? new THREE_V(t.x, 0.075, t.z) : null; if (!v) return { x: toile.left + toile.width / 2, y: toile.top + toile.height * 0.45 };
+    v.project(camera); return { x: toile.left + (v.x * 0.5 + 0.5) * toile.width, y: toile.top + (-v.y * 0.5 + 0.5) * toile.height - 30 };
+  };
+  setTimeout(() => {
+    const el = document.createElement('div'); el.className = 'pv-vol';
+    el.innerHTML = egal ? `🤝 −${deg} PV <small>chacun</small>` : `<b>${Math.round(reste * 100)} %</b><small>${gagnantes.length > 1 ? 'additionnés' : 'de rotation restante'}${etapeMatch() >= 6 ? ' ×2' : ''}</small>`;
+    const p0 = ecran(gagnantes[0]); Object.assign(el.style, { left: p0.x + 'px', top: p0.y + 'px' });
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('gros'));
+    setTimeout(() => { // le % devient des PV perdus et file vers le perdant
+      el.innerHTML = `💔 −${deg} PV`; el.classList.add('degats');
+      // Perdant (ou égalité) = toi : tes cœurs ; victoire : la ligne de l'adversaire dans le classement (si elle est affichée)
+      const ligneAdv = document.querySelector('#salon .adv'), rcAdv = ligneAdv?.getBoundingClientRect();
+      const cible = gagne === true ? (rcAdv?.width ? ligneAdv : null) : document.getElementById('vies');
+      const rc = cible?.getBoundingClientRect(), p1 = rc ? { x: rc.left + rc.width / 2, y: rc.top + rc.height / 2 } : { x: toile.left + toile.width / 2, y: toile.top + 40 };
+      Object.assign(el.style, { left: p1.x + 'px', top: p1.y + 'px' }); el.classList.add('vol');
+      setTimeout(() => {
+        if (cible === ligneAdv && ligneAdv) { const sp = ligneAdv.lastElementChild, adv = partie.adversaire; if (sp && adv) sp.textContent = '❤️' + Math.max(0, Math.round((advPV0 ?? adv.vies) - deg)); ligneAdv.classList.remove('touche'); void ligneAdv.offsetWidth; ligneAdv.classList.add('touche'); }
+        else if (cible) { cible.textContent = `❤️ ${Math.max(0, Math.round(mesPV0 - deg))}${innerWidth > 600 ? ` / ${partie.moi.pvMax || ''} PV` : ''}`; cible.classList.remove('touche'); void cible.offsetWidth; cible.classList.add('touche'); }
+        el.classList.add('fin'); setTimeout(() => el.remove(), 500);
+      }, 650);
+    }, 1100);
+  }, 350);
+}
 
 // ---------------------------------------------------------------- Missions (jour, semaine, mois)
 const $m = id => document.getElementById(id);
