@@ -315,7 +315,8 @@ export function majPartie(dt, t) {
     partie.botLanceDans -= dt;
     if (partie.botLanceDans <= 0) lancerBot();
   }
-  majToupies(dt, rappels);
+  // Duel tranché : PAUSE (Louis, 30/11) : plus rien ne bouge, le % du gagnant ne descend plus pendant l'animation des PV
+  if (!(partie.type === 'duel' && partie.resultat)) majToupies(dt, rappels);
   if (partie.ami && partie.type === 'duel') envoyerEtat();
   const mes = partie.mesToupies, lancees = mes.length > 0, toutesTombees = lancees && !mes.some(enJeu);
   minuteurs(dt, lancees);

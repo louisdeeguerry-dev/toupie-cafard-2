@@ -1508,3 +1508,8 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 **Fait** :
 1. La jauge et les dégâts sont en points de % (`restePct`). Recalibrage sur 240 parties : 40 PV donnent 9,9 étapes par partie. Vitalité ramenée à 0,8 PV par niveau.
 2. `animerPV` (main.js) : la caméra fait un gros plan sur le gagnant, le % grossit au-dessus de la toupie, devient « 💔 −X PV » et vole vers tes cœurs (ou vers la ligne de l'adversaire dans le classement), qui tremblent. Verdict prolongé à 3,2 s. Testé sur PC et Pixel 7, sans erreur.
+
+## 2026-11-30 — Pause à la fin du duel
+**Prompt optimisé** : (dev gameplay) Dès qu'une toupie tombe et que le duel est tranché, figer l'écran (plus de physique), puis zoomer sur la toupie gagnante, transformer son % restant en dégâts et les infliger au perdant. Le % ne doit plus descendre pendant l'animation.
+
+**Fait** : `majPartie` ne fait plus avancer la physique d'un duel tranché (`partie.resultat`). Test : % du gagnant 1,96 au verdict, 1,96 une seconde après, dégâts calculés sur 1,96.
