@@ -1467,3 +1467,12 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 - PV de départ calculés par `pvDepart` en solo, avec les bots, entre amis et en salon ; le HUD affiche le maximum du joueur.
 - Simulation de 400 parties : place moyenne de l'âme 4,42 (moyenne 4,50) ; base trop faible (4,99), d'où l'ajustement ×1,3.
 - Intérêts expliqués à Louis.
+
+## 2026-11-30 — Tirelire plus forte, sans plafond
+**Prompt optimisé** : (game designer et équilibrage) La Tirelire est trop faible. Supprimer le plafond d'intérêts et augmenter ce que rapporte chaque tranche de 5 💰, sans rendre la stat trop forte.
+**Fait** :
+- Sans Tirelire : rien ne change (1 💰 par tranche de 5, 3 💰 max).
+- Dès le niveau 1 : plus de plafond, et ×(1 + 0,25·niveau) par tranche.
+- Au-delà de 3 tranches, chaque tranche rapporte un peu moins (3 + 3·ln(1 + (T−3)/3)) pour éviter l'emballement des intérêts composés.
+- Exemple : 50 💰 gardés au niveau 3 donnent 11 💰 (6 avant) ; 100 💰 donnent 15.
+- Fonction commune `interets()` (stats.js), utilisée par le joueur, les bots et la simulation ; textes de la boutique et de l'aide mis à jour.

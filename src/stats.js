@@ -17,6 +17,14 @@ export const TOURS_ECLAIR = 1800;
 export const TOURS_TOILE = 2400;
 // Vitalité (30/11, Louis) : PV de départ en plus, apportés seulement par des pièces
 export const PV_PAR_VITALITE = 3;
+// Tirelire (30/11, Louis : trop faible) : dès le 1er niveau, plus de plafond d'intérêts ; +25 % par tranche et par niveau.
+// Au-delà de 3 tranches, rendement décroissant (3 + 3·ln(1 + (T−3)/3)) pour éviter l'emballement des intérêts composés.
+export const TIRELIRE_PAR_NIVEAU = 0.25;
+export function interets(argent, s, pour = 5) {
+  const T = Math.floor(Math.max(0, argent) / pour);
+  if (!s.tauxInteret) return Math.min(T, s.interetMax);
+  return Math.floor(s.tauxInteret * (T <= 3 ? T : 3 + 3 * Math.log(1 + (T - 3) / 3)));
+}
 export const STATS = [
   { id: 'endurance', groupe: 'toupie', nom: 'Endurance', icone: '🔋', desc: 'Perd sa rotation moins vite : tourne plus longtemps. Style ENDURANCE : bat la Défense à l\'usure, mais encaisse mal l\'Attaque.',
     fmt: s => `${tempsRotation(s).toFixed(1)} s de rotation` },
@@ -70,8 +78,8 @@ export const STATS = [
     fmt: s => `+${Math.round(s.comboBonus * 100)} % / cafard, ${s.comboFenetre.toFixed(1)} s` },
   { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (${PV_PAR_VITALITE} PV par niveau). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
     fmt: s => s.pvBonus ? `+${s.pvBonus} PV au départ` : '—' },
-  { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Plus d\'intérêts sur l\'argent gardé entre les manches.',
-    fmt: s => `${s.interetMax} 💰 d'intérêts max` },
+  { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches. Sans Tirelire : +1 💰 par tranche de 5 💰, 3 💰 max. Dès le 1er niveau : PLUS DE PLAFOND et chaque tranche rapporte plus (+25 % par niveau). Au-delà de 3 tranches, chaque tranche compte un peu moins (pour que garder une fortune ne devienne pas trop fort).',
+    fmt: s => s.tauxInteret ? `×${s.tauxInteret.toFixed(2).replace('.', ',')} 💰 par tranche, sans plafond` : `${s.interetMax} 💰 d'intérêts max` },
   { id: 'veine', groupe: 'bureau', nom: 'Chance', icone: '🎲', desc: 'Les améliorations de la boutique sortent plus souvent rares, épiques ou légendaires : effet ×1,5, ×2 ou ×3, pour un prix ×1,3, ×1,6 ou ×2,2.',
     fmt: s => `${Math.round(probaMieux(s.veine) * 100)} % d'offres rares ou mieux` },
 ];
@@ -133,7 +141,8 @@ export function calculer(niv) {
     chanceDore: P('chance') ? 1 - Math.exp(-(0.025 + 0.015 * P('chance'))) : 0, // un peu relevé (29/11, doré et combo additionnés) // 29/11 : moitié moins de dorés (10 niveaux : 13 % au lieu de 24 %) // série 28/11 : Chance dernière (place 8) // probabilité : se rapproche de 100 % sans l'atteindre
     comboFenetre: Math.max(0.6, 1.0 + 0.15 * L('combo')),
     comboBonus: Math.max(0, 0.06 + 0.035 * L('combo')), // un peu relevé (29/11, doré et combo additionnés)
-    interetMax: Math.max(0, Math.floor(3 + L('tirelire'))),
+    interetMax: Math.max(0, Math.floor(3 + Math.min(0, L('tirelire')))),
+    tauxInteret: L('tirelire') > 0 ? 1 + TIRELIRE_PAR_NIVEAU * L('tirelire') : 0,
     pvBonus: Math.round(PV_PAR_VITALITE * P('vitalite')),
     veine: P('veine'),
   };
@@ -212,7 +221,7 @@ export function effet(id, n) {
     case 'chance': return `${r0(b.chanceDore * 100)} % de cafards dorés`;
     case 'combo': return `${sg(r0((b.comboBonus - a.comboBonus) * 100))} % par cafard en combo`;
     case 'vitalite': return `${sg(b.pvBonus - a.pvBonus)} PV au départ`;
-    case 'tirelire': return `${sg(b.interetMax - a.interetMax)} 💰 d'intérêts max`;
+    case 'tirelire': return a.tauxInteret ? `${sg(Math.round((b.tauxInteret - a.tauxInteret) * 100))} % par tranche de 5 💰` : 'plus de plafond d\'intérêts, +25 % par tranche';
     case 'veine': return `${sg(Math.round((probaMieux(b.veine) - probaMieux(a.veine)) * 100))} % d'offres rares ou mieux`;
     default: return STAT[id].fmt(b); // pouvoirs (feu, souffle, éclairs, tourbillon) : la valeur obtenue
   }

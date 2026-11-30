@@ -6,7 +6,7 @@ import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE } from './config.js';
 import { PIECES, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
-import { statsToupie, tempsRotation, pvDepart } from './stats.js';
+import { statsToupie, tempsRotation, pvDepart, interets } from './stats.js';
 import { compositionEtape, TYPES } from './data/cafards.js';
 
 const hasard = a => a[Math.floor(Math.random() * a.length)];
@@ -81,7 +81,7 @@ export function jouerLancerBot(b, n, etape) {
 // Fin de manche : revenu + intérêts, puis achats selon le style
 export function finMancheBot(b, manche, etape) {
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
-  b.argent += ECONOMIE.revenuManche + Math.min(Math.floor(b.argent / ECONOMIE.interetPour), s.interetMax);
+  b.argent += ECONOMIE.revenuManche + interets(b.argent, s, ECONOMIE.interetPour);
   const voulu = () => {
     if (b.style === 'eco') return etape < 3 ? BUREAU : COMBAT;
     if (b.style === 'force') return COMBAT;

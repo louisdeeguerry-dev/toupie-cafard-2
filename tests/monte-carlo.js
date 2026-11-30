@@ -61,7 +61,7 @@ async function jouer(b, n, graine) {
     // Fin de manche : revenu + intérêts, puis achats au hasard tant qu'il peut payer (pas de relance)
     function boutique(j) {
       const s = st.calculer(st.niveauxToupie(j.equipe, j.niveaux, j.nivPieces));
-      j.argent += ECONOMIE.revenuManche + Math.min(Math.floor(j.argent / ECONOMIE.interetPour), s.interetMax);
+      j.argent += ECONOMIE.revenuManche + st.interets(j.argent, s, ECONOMIE.interetPour);
       for (let k = 0; k < 40; k++) {
         const possibles = ACHETABLES.map(a => ({ a, pq: bt.paquet(bt.AMELIO[a.id], j.achats[a.id] || 0) })).filter(o => o.pq && o.pq.prix <= j.argent && (j.achats[o.a.id] || 0) < o.a.max);
         if (!possibles.length) break;

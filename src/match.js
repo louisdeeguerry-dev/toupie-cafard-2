@@ -4,7 +4,7 @@
 import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
-import { statsToupie, pvDepart } from './stats.js';
+import { statsToupie, pvDepart, interets as interetsDe } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
 import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel } from './physics.js';
@@ -384,7 +384,7 @@ function terminerManche(bilan) {
   }
   if (!partie.tuto) for (const b of bots) finMancheBot(b, partie.manche + 1, e); // tutoriel : les bots n'achètent rien
   // Revenus de fin de manche + intérêts
-  const interets = Math.min(Math.floor(partie.argent / ECONOMIE.interetPour), mesStats().interetMax);
+  const interets = interetsDe(partie.argent, mesStats(), ECONOMIE.interetPour);
   partie.argent += ECONOMIE.revenuManche + interets;
   if (!partie.tuto) window.__missions?.('or', ECONOMIE.revenuManche + interets);
   Object.assign(bilan, { revenu: ECONOMIE.revenuManche, interets, gains: partie.gainsManche });
@@ -472,7 +472,7 @@ export function relancerOffres() {
 }
 
 // La priorité de terrain n'est disponible qu'avec un terrain choisi, et à partir de la 3e manche
-export const interetsPrevus = () => Math.min(Math.floor(partie.argent / ECONOMIE.interetPour), mesStats().interetMax);
+export const interetsPrevus = () => interetsDe(partie.argent, mesStats(), ECONOMIE.interetPour);
 export const prioriteDispo = () => partie.moi.terrain !== 'aucun' && partie.manche >= MANCHE_PRIORITE;
 
 export function prixAmelio(id, rarete = 'commune') {
