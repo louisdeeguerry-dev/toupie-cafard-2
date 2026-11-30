@@ -151,7 +151,7 @@ export function lancer({ x, z, dx, dz, puissance: puiss, parfait }) {
   if (partie.phase !== 'jeu' || partie.lancers <= 0 || partie.mesToupies.some(enJeu) || partie.monLancer) return;
   partie.lancers--; lanceur.actif = false;
   sfx.lancer(puiss);
-  if (parfait) { popup('PARFAIT !', x, z - 0.06, 'parfait'); sfx.parfait(); }
+  if (parfait) { popup('PARFAIT !', x, z - 0.06, 'parfait'); sfx.parfait(); if (!partie.entrainement && !partie.tuto) window.__missions?.('parfait'); }
   ui.lance?.();
   const l = { x, z, dx, dz, puiss: Math.min(BONUS_PARFAIT, puiss) };
   if (partie.type === 'duel') {
@@ -207,6 +207,7 @@ const rappels = {
     const gain = Math.floor(partie.reste);
     partie.reste -= gain;
     partie.argent += gain; partie.gainsManche += gain; partie.tues++;
+    if (c.dore && !partie.tuto) window.__missions?.('dores');
     if (gain > 0) pieceVolante(c.x, c.z, gain > 3 ? 3 : 1);
     tache(c.x, c.z, c.r * 1.3, c.dore ? 0x8a6a10 : 0x3a2a12);
     etincelles(c.x, c.z, c.dore ? 14 : 7, c.dore ? 0xffd700 : 0xc9a46a, 0.6);
@@ -480,6 +481,7 @@ export function acheter(id, rarete = 'commune') {
   partie.moi.niveaux[id] = niv(id) + pq.niveaux;
   partie.moi.achats = { ...(partie.moi.achats || {}), [id]: ach(id) + pq.achats };
   sfx.achat();
+  if (!partie.tuto) window.__missions?.('achats');
   if (id !== 'priorite' && partie.offres) tirerOffres();
   return true;
 }

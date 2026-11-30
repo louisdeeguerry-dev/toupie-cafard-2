@@ -20,6 +20,7 @@ import { initParametres, surveillerPerf } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces } from './ouverture3d.js';
 import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
+import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode } from './missions.js';
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
 import { recompenser } from './progression.js';
@@ -81,13 +82,14 @@ majVitrine();
 chargerModeles().then(() => { adopterModeleCafard(geometriesModele('cafard')); habiller({ modeleDetaille, modeleBrut }); majVitrine(); });
 
 // ---------------------------------------------------------------- Écrans hors partie : menu, atelier, boutique, collection
-const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami'];
+const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
 initControles(renderer.domElement);
 initParametres();
 function allerA(ecran) {
   for (const e of ECRANS) UI.montrer(e, e === ecran);
   document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === ecran));
-  placerVitrine({ menu: 0.24, parametres: 0.16, ami: 0.2 }[ecran] || 0); // accueil (PC) : la toupie à gauche, la carte à droite
+  placerVitrine({ menu: 0.24, parametres: 0.16, ami: 0.2, missions: 0.2 }[ecran] || 0);
+  if (ecran === 'missions') majMissions(); // accueil (PC) : la toupie à gauche, la carte à droite
   controlesActifs(ecran === 'atelier'); // dans l'atelier : glisser pour pivoter, molette pour zoomer
   if (ecran === 'collection') UI.rendreCollection(save);
   if (ecran === 'boutiqueMeta') selectionAtelier('boutique', null); // la caméra va au comptoir
@@ -182,6 +184,7 @@ function boite(n = Math.min(5, save.boites)) {
   if (save.boites <= 0) return;
   activerAudio();
   const lots = demarrerOuverture(save, n);
+  enregistrerMission('boites', lots.length);
   sauver(save);
   ouverture = { lots, etape: 0 };
   UI.montrer('boutiqueMeta', false);
@@ -315,6 +318,7 @@ brancherInterface({
   },
   bilan(b) {
     UI.majHud();
+    if (!partie.tuto) { if (b.type === 'cafards') enregistrerMission('cafards', b.tues || 0); else if (b.gagne === true) enregistrerMission('duel'); }
     UI.aide(''); UI.minuteur('');
     window.__tuto?.(b.type === 'duel' ? 'bilanDuel' : 'bilan');
     // Tutoriel : il s'arrête après son 2e duel (récompense) ; sinon on enchaîne la manche suivante
@@ -323,6 +327,11 @@ brancherInterface({
   },
   fin(r) {
     UI.majHud();
+    if (!partie.tuto) { // missions
+      enregistrerMission('partie'); if (r.place <= 4) enregistrerMission('top4'); if (r.place === 1) enregistrerMission('victoire');
+      if (partie.multi || partie.ami || partie.mode === 'ami') enregistrerMission('ami');
+      sauver(save);
+    }
     if (partie.ami) { // défi entre amis : pas de récompense, juste le résultat
       ronron(0);
       const gagne = r.place === 1, nom = partie.ami.joueur.nom;
@@ -472,6 +481,32 @@ function boucle(maintenant) {
   requestAnimationFrame(boucle);
 }
 requestAnimationFrame(boucle);
+
+// ---------------------------------------------------------------- Missions (jour, semaine, mois)
+const $m = id => document.getElementById(id);
+let periodeMissions = 'jour';
+const dureeRestante = p => { const ms = finPeriode(p) - new Date(), h = Math.floor(ms / 3600000), j = Math.floor(h / 24); return j >= 1 ? `${j} j ${h % 24} h` : `${h} h ${Math.floor((ms % 3600000) / 60000)} min`; };
+function majMissions() {
+  const n = aReclamer();
+  document.querySelectorAll('.badge-missions').forEach(b => { b.textContent = n ? String(n) : ''; b.classList.toggle('cache', !n); });
+  const el = $m('missionsListe'); if (!el) return;
+  $m('missionsOnglets').innerHTML = Object.entries(PERIODES).map(([p, P]) => { const k = missions(p).filter(m => m.finie && !m.recue).length;
+    return `<button class="chip-skin ${p === periodeMissions ? 'on' : ''}" data-periode="${p}">${P.nom}${k ? ` <b class="badge">${k}</b>` : ''}</button>`; }).join('');
+  $m('missionsTemps').textContent = `⏳ Nouvelles missions dans ${dureeRestante(periodeMissions)}`;
+  el.innerHTML = missions(periodeMissions).map(m => `<div class="mission ${m.recue ? 'recue' : m.finie ? 'finie' : ''}">
+    <div class="m-titre">${m.icone} ${m.texte}</div>
+    <div class="barre"><i style="width:${Math.round(100 * m.n / m.obj)}%"></i></div>
+    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${m.ecrous} 🔩${m.boites ? ` + ${m.boites} 📦` : ''}</span>
+    ${m.recue ? '<span class="petit">✔ Reçue</span>' : m.finie ? `<button class="btn" data-reclamer="${m.id}">Réclamer</button>` : ''}</div></div>`).join('');
+}
+initMissions(save, () => majMissions());
+$m('missionsOnglets').addEventListener('click', e => { const b = e.target.closest('[data-periode]'); if (b) { periodeMissions = b.dataset.periode; UI.son?.('choix', { volume: 0.5 }); majMissions(); } });
+$m('missionsListe').addEventListener('click', e => {
+  const b = e.target.closest('[data-reclamer]'); if (!b) return;
+  const m = reclamer(b.dataset.reclamer);
+  if (m) { sauver(save); UI.son?.('piece'); UI.bandeau(`🎁 +${m.ecrous} 🔩${m.boites ? ` · +${m.boites} 📦` : ''}`, 'Mission réussie !', 1800); atelier.rendre(); }
+});
+majMissions();
 
 // Rotation du téléphone (paysage ↔ portrait) : les navigateurs mobiles annoncent la rotation AVANT d'avoir la nouvelle
 // taille. On remet la page en place et on relance tous les recadrages plusieurs fois, jusqu'à ce que la taille soit la bonne.
@@ -683,9 +718,17 @@ function proposerAchat(id) {
   el.innerHTML = `<div class="grand">${p.pieces > 1 ? '📦📦' : '📦'} ${p.nom}</div><div>${p.desc}</div>
     <div class="petit" style="margin:6px 0">Prix : <b>${p.prix} ${MONNAIE.icone}</b> · tu as ${save.ecrous} ${MONNAIE.icone}</div>
     <div class="actions"><button class="btn second" id="annulerAchat">Annuler</button>
-    <button class="btn" id="confirmerAchat" ${ok ? '' : 'disabled'}>${ok ? 'Acheter et ouvrir' : `Il manque ${p.prix - save.ecrous} ${MONNAIE.icone}`}</button></div>`;
+    ${ok ? '<button class="btn second" id="garderAchat">📥 Acheter et garder</button>' : ''}
+    <button class="btn" id="confirmerAchat" ${ok ? '' : 'disabled'}>${ok ? 'Acheter et ouvrir' : `Il manque ${p.prix - save.ecrous} ${MONNAIE.icone}`}</button></div>
+    ${ok ? `<div class="petit">Tu as <b>${save.boites}</b> boîte${save.boites > 1 ? 's' : ''} en stock. « Garder » : elles s'ajoutent au stock, à ouvrir quand tu veux (bouton 📦 Ouvrir).</div>` : ''}`;
   el.classList.remove('cache');
   $('annulerAchat').onclick = () => el.classList.add('cache');
+  // Acheter et GARDER (30/11) : les boîtes vont au stock, pour les ouvrir plus tard (toutes d'un coup si on veut)
+  if ($('garderAchat')) $('garderAchat').onclick = () => {
+    if (!acheterProduit(save, p)) return;
+    el.classList.add('cache'); sauver(save); atelier.rendre();
+    UI.son?.('piece'); UI.bandeau(`📥 +${p.pieces} boîte${p.pieces > 1 ? 's' : ''} en stock`, `Tu en as ${save.boites} à ouvrir`, 1800);
+  };
   $('confirmerAchat').onclick = () => {
     if (!acheterProduit(save, p)) return;
     el.classList.add('cache'); sauver(save); atelier.rendre();
