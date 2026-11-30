@@ -3,7 +3,7 @@
 export const AIDE_STATS = {
   endurance: 'La rotation s\'use toute seule avec le temps (frottement de la pointe). L\'Endurance ralentit cette usure. « X s de rotation » = combien de temps une toupie tourne seule, sans aucun choc, avant de tomber. Elle AMORTIT aussi les coups reçus en duel (jusqu\'à environ −30 %), protection que les Lames percent en partie. Style ENDURANCE : bat la Défense à l\'usure, encaisse mieux l\'Attaque.',
   diametre: 'La largeur de la toupie (en cm). Plus large = elle touche plus de cafards à chaque passage et sa zone de contact en duel est plus grande. Le halo vert/rouge au sol montre sa vraie taille.',
-  poids: 'La masse de la toupie (en grammes). En DÉFENSE : une toupie deux fois plus lourde prend deux fois moins de dégâts par coup, se fait moins projeter, et l\'attaquant qui la frappe recule. En ATTAQUE : le poids ne compte qu\'avec la vitesse (force d\'impact = vitesse × poids) : lourde ET rapide, elle frappe très fort ; lourde mais immobile, elle ne fait pas plus mal qu\'une autre. Le poids ne change pas la vitesse à laquelle la toupie ralentit toute seule. Toupie TANK : lourde, endurante, stable, lancée doucement au centre, elle encaisse et gagne à l\'usure.',
+  poids: 'La masse de la toupie (en grammes). En ATTAQUE : il compte avec la vitesse (force d\'impact = vitesse × poids) : lourde ET rapide, elle frappe très fort ; lourde mais immobile, elle ne fait pas plus mal qu\'une autre. Quand elle est TOUCHÉE : le poids ne change pas les dégâts reçus, mais une toupie lourde est moins projetée (et son attaquant recule), alors qu\'une toupie légère part loin et gagne de l\'élan : un atout sur un terrain rebondissant, un handicap sur un terrain collant. Le poids ne change pas la vitesse à laquelle la toupie ralentit toute seule.',
   glisse: 'Le frottement de la pointe sur le plateau. Plus de Glisse = la toupie garde sa vitesse de déplacement plus longtemps et se balade davantage. « cm/s de balade » = sa vitesse de déplacement moyenne. Ce n\'est PAS sa vitesse de rotation.',
   lames: 'Les dégâts de chaque contact, contre les cafards comme contre les toupies : ×1 de base, chaque niveau multiplie. Style ATTAQUE.',
   inertie: '« X % de perte au choc » : quand la toupie est FRAPPÉE (par un cafard ou une toupie), la rotation qu\'elle perd est réduite de X % (ou augmentée si c\'est un malus, ex. « +16 % de perte au choc » = elle perd 16 % de rotation EN PLUS à chaque coup reçu). Ça ne change ni sa vitesse de déplacement ni son élan. Style DÉFENSE.',
@@ -38,11 +38,11 @@ Dégâts = <b>2,6 × Lames × (1 + 0,45 × force d'impact)</b> × hasard (0,9 à
 · La vitesse de ROTATION ne change pas les dégâts.<br>
 · Un cafard <b>blindé</b> retire son armure des dégâts (au moins 15 % passent toujours).</div>
 <div class="aide"><b>⚔️ Un coup entre deux toupies</b> (la rotation que perd celle qui est touchée)<br>
-Perte = rotation de départ de la cible × (1 % + 20 % × <b>force d'impact</b>) × Lames × Inertie de la cible × blindage de la cible × Endurance de la cible × critique.<br>
+Perte = rotation de départ de la cible × (1 % + 20 % × <b>force d'impact</b>) × Lames × Inertie de la cible × Endurance de la cible × critique.<br>
 · <b>Force d'impact</b> = (vitesse d'impact en m/s) × (poids de l'attaquant ÷ 20 g) : une toupie lourde mais lente ne fait pas plus mal qu'une légère lente ; à l'arrêt, elle ne fait presque rien. La vitesse de ROTATION ne compte pas.<br>
 · <b>Vitesse d'impact</b> (m/s, vitesse de rapprochement des deux toupies) : compte en entier jusqu'à 1 m/s, puis en racine (2 m/s → ×1,4) ; aucune limite.<br>
 · <b>Inertie</b> de la cible : « −16 % de perte au choc » = ×0,84.<br>
-· <b>Blindage</b> : × 20 g ÷ masse de la cible : une toupie de 40 g encaisse 2× moins, une de 60 g 3× moins (le poids sert surtout à ENCAISSER).<br>
+· <b>Le poids de la cible ne change PAS ses dégâts</b> : une toupie légère n'encaisse pas plus, elle est seulement plus projetée (elle gagne de l'élan : un atout sur un terrain rebondissant, un handicap sur un terrain collant).<br>
 · <b>Endurance</b> de la cible : elle amortit aussi les coups (jusqu'à environ −30 % pour une toupie très endurante) ; les Lames de l'attaquant percent en partie cette protection.<br>
 · <b>Multi-lancer</b> : chaque toupie frappe ×0,45 par toupie en plus.<br>
 · <b>Coups énormes adoucis</b> : au-delà de 10 % de la rotation de la cible, le surplus compte en logarithme. Un coup plus fort fait toujours plus mal, mais il faut toujours plusieurs coups pour faire tomber une toupie pleine.<br>
