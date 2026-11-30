@@ -17,7 +17,7 @@ export const TOURS_ECLAIR = 1800;
 export const TOURS_TOILE = 2400;
 // Vitalité (30/11, Louis) : PV de départ en plus, apportés seulement par des pièces
 // Rebond (30/11, Louis) : la stat CONSERVE LA ROTATION aux bords. Perte par choc contre un bord : 3 % de base, jusqu'à 0,3 %
-export const perteBord = s => 0.03 * Math.max(0.1, (1 - s.rebond) / 0.4);
+export const perteBord = s => 0.03 * Math.max(0.01, ((1 - s.rebond) / 0.4) ** 2);
 export const PV_PAR_VITALITE = 2; // (30/11 : 3, puis 0,8 avec 40 PV ; 2 avec 100 PV)
 // Tirelire (30/11, Louis : trop faible) : dès le 1er niveau, plus de plafond d'intérêts ; +25 % par tranche et par niveau.
 // Au-delà de 3 tranches, rendement décroissant (3 + 3·ln(1 + (T−3)/3)) pour éviter l'emballement des intérêts composés.
