@@ -75,7 +75,8 @@ function choisirAdversaire() {
 // ---------------------------------------------------------------- Points de vie en % (30/11)
 // Rotation qui reste au camp gagnant : SOMME des toupies encore debout (Multi-lancer : les % s'additionnent)
 // % AFFICHÉ (jauge au-dessus de la toupie, fx.js) : mesuré depuis le seuil de chute, pas depuis zéro (bug du 30/11 : 3 % affichés, 24 PV perdus)
-export const restePct = x => { const s = x.s?.seuilChute ?? 0; return Math.max(0, Math.min(1, (x.rotation / x.rotationMax - s) / (1 - s))); };
+// (30/11, Louis) en POINTS de % : tombe à 24 %, en a 30 % → 6 % affichés → 6 PV
+export const restePct = x => Math.max(0, Math.min(1, x.rotation / x.rotationMax - (x.s?.seuilChute ?? 0)));
 const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0);
 export const degatsPV = (reste, e) => Math.max(PARTIE.degatsMin, Math.round(100 * (reste || 0) * PARTIE.multDegats(e)));
 // Duel simulé (bots entre eux) : rotation restante au gagnant, d'après les duels mesurés (≈ 20 à 70 %)

@@ -56,7 +56,7 @@ async function jouer(b, n, graine) {
       else if (chuteA != null || chuteC != null) gagneA = chuteA == null;
       else gagneA = a.rotation / a.rotationMax >= c.rotation / c.rotationMax;
       // Rotation qui reste à la toupie gagnante (0 à 1) : sert au système de points de vie en %
-      const pct = x => (x.rotation / x.rotationMax - x.s.seuilChute) / (1 - x.s.seuilChute); // % affiché (depuis le seuil de chute)
+      const pct = x => x.rotation / x.rotationMax - x.s.seuilChute; // % affiché (depuis le seuil de chute)
       const reste = gagneA === true ? pct(a) : gagneA === false ? pct(c) : 0;
       return { gagneA, duree: temps, chrono: chuteA == null && chuteC == null, reste: Math.max(0, reste) };
     }
