@@ -16,8 +16,8 @@ export const TOURS_ECLAIR = 1800;
 // Lance-toile : nombre de tours pour tisser et lancer une toile (600 tours/s → 1 toile / 4 s)
 export const TOURS_TOILE = 2400;
 // Vitalité (30/11, Louis) : PV de départ en plus, apportés seulement par des pièces
-// Rebond (30/11, Louis) : la stat CONSERVE LA ROTATION aux bords. Perte par choc contre un bord : 3 % de base, jusqu'à 0,3 %
-export const perteBord = s => 0.03 * Math.max(0.01, ((1 - s.rebond) / 0.4) ** 2);
+// Rebond (30/11, Louis) : la stat CONSERVE LA ROTATION aux bords. Perte par choc contre un bord : 2 % de base
+export const perteBord = s => { const q = (1 - s.rebond) / 0.4; return 0.02 * (q <= 1 ? Math.max(0.01, q * q) : q); }; // (malus : linéaire)
 export const PV_PAR_VITALITE = 2; // (30/11 : 3, puis 0,8 avec 40 PV ; 2 avec 100 PV)
 // Tirelire (30/11, Louis : trop faible) : dès le 1er niveau, plus de plafond d'intérêts ; +25 % par tranche et par niveau.
 // Au-delà de 3 tranches, rendement décroissant (3 + 3·ln(1 + (T−3)/3)) pour éviter l'emballement des intérêts composés.
@@ -42,8 +42,8 @@ export const STATS = [
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'perte au choc normale' : s.inertie < 1 ? `−${Math.round((1 - s.inertie) * 100)} % de perte au choc` : `+${Math.round((s.inertie - 1) * 100)} % de perte au choc` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Reste debout même en tournant lentement.',
     fmt: s => `tombe sous ${Math.round(s.seuilChute * 100)} %` },
-  { id: 'rebond', groupe: 'toupie', nom: 'Rebond', icone: '🏓', desc: 'Garde la vitesse de ROTATION quand la toupie tape un bord : chaque choc contre un bord coûte moins de rotation. Vaut sur tous les bords (normaux, trampoline, collants). La vitesse de déplacement, elle, dépend du bord (normal : 60 % gardée ; trampoline : 100 % ; collant : presque tout perdu, un peu moins avec du Rebond).',
-    fmt: s => `−${(100 * perteBord(s)).toFixed(2).replace('.', ',')} % de rotation par choc contre un bord` },
+  { id: 'rebond', groupe: 'toupie', nom: 'Rebond', icone: '🏓', desc: 'Contre un bord, la toupie garde plus de sa vitesse de ROTATION (chaque choc coûte moins) et de sa vitesse de DÉPLACEMENT (bord normal : 60 % gardée de base, vers 100 %). Trampoline : un léger gain de vitesse à chaque bande (jusqu\'à +5 %, jamais plus vite que son lancer). Collant : elle s\'englue moins.',
+    fmt: s => `−${(100 * perteBord(s)).toFixed(2).replace('.', ',')} % de rotation par bord · ${Math.round(s.rebond * 100)} % de vitesse gardée` },
   /* Agressivité RETIRÉE (Louis, 29/11 : impossible à équilibrer, la toupie poursuivait et détruisait tous les cafards).
   { id: 'agressivite', groupe: 'toupie', nom: 'Agressivité', icone: '😠', special: true, desc: 'La toupie se dirige vers les cafards et les toupies proches. En duel, elle force ses virages pour foncer sur l\'adversaire : elle s\'use plus vite toute seule.',
     fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}, +${Math.round(40 * s.attraction)} % d'usure en duel` : '—' }, */
@@ -211,7 +211,7 @@ export function effet(id, n) {
     case 'lames': return `${sg(r0((b.lames / a.lames - 1) * 100))} % de dégâts`;
     case 'inertie': return `${sg(r0((b.inertie - a.inertie) * 100))} % de perte au choc`;
     case 'equilibre': return `tombe sous ${r0(b.seuilChute * 100)} % (au lieu de ${r0(a.seuilChute * 100)} %)`;
-    case 'rebond': return `${(100 * (perteBord(a) - perteBord(b))).toFixed(2).replace('.', ',')} % de rotation en moins perdue par choc contre un bord`;
+    case 'rebond': return `${(100 * (perteBord(a) - perteBord(b))).toFixed(2).replace('.', ',')} % de rotation en moins perdue par bord, ${sg(r0((b.rebond - a.rebond) * 100))} % de vitesse gardée`;
     case 'agressivite': return `${sg(r1(b.attraction))} d'attraction vers les cibles`;
     case 'critique': return `${sg(r0(b.crit * 100))} % de chance de critique`;
     case 'puissance': return `${sg(r0(b.tours - a.tours))} tr/min`;

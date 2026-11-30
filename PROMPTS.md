@@ -1599,3 +1599,14 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 **Fait** :
 1. `forceElectrique` (physics.js) = (base + parImpact × vitesse^0,5 × poids/20) × partage, ÷ force moyenne au tir. Moyennes mesurées sur 120 parties (4 800 éclairs en duel : 0,109 ; 26 600 sur cafards : 0,073). Matrice : la Bobine Tesla (style lent, au centre) passe de 51 à 40 % de victoires. Aide mise à jour.
 2. Tableau rareté / prix / efficacité donné à Louis (réponse).
+
+## 2026-11-30 — Rebond : aussi de la vitesse de déplacement, léger gain au trampoline
+**Prompt optimisé** : (dev gameplay) Le Rebond doit aussi réduire la perte de vitesse de DÉPLACEMENT contre un mur normal (en plus de la rotation), donner un très léger gain de vitesse sur les bords trampoline, et réduire encore la perte sur les bords collants.
+
+**Fait** :
+- Bord normal : vitesse gardée = stat Rebond (60 % → vers 100 %).
+- Trampoline : jusqu'à +5 % de vitesse par bande, jamais plus vite que le lancer.
+- Collant : 15 % → jusqu'à 75 % de vitesse gardée, perte de rotation jusqu'à ÷6,7.
+- Bug corrigé : un malus de Rebond, mis au carré, faisait exploser la perte au bord ; il est maintenant linéaire.
+- Choc contre un bord ramené à 2 % (3 % écrasait les styles mobiles) ; toile un peu affaiblie.
+- Matrice : styles entre 29 et 61 %. Les styles d'attaque et Rebond restent faibles en duel ; chantier à reprendre.
