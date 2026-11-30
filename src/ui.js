@@ -430,7 +430,7 @@ export function verdict(gagne, sous) {
   v.className = gagne == null ? 'egalite' : gagne ? 'gagne' : 'perdu';
   v.innerHTML = `<b>${gagne == null ? '🤝 ÉGALITÉ' : gagne ? '🏆 VICTOIRE' : '💥 DÉFAITE'}</b><small>${esc(sous)}</small>`;
   void v.offsetWidth; v.classList.add('visible');
-  setTimeout(() => v.classList.remove('visible'), 2100);
+  setTimeout(() => v.classList.remove('visible'), 1000); // 1 s : laisse la place à l'animation des PV (zoom, −X PV)
 }
 export function bandeau(titre, sous = '', duree = 1800) {
   const b = $('bandeau');

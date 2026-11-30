@@ -1517,3 +1517,17 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-30 — Fin de duel : la perdante finit sa chute, le gagnant reste figé
 **Prompt optimisé** : (dev gameplay) Laisser la toupie perdante finir sa chute, mais le % de la toupie gagnante ne doit plus descendre après le verdict.
 **Fait** : la physique continue, mais la rotation des toupies encore debout est figée au verdict (`rotFigee`), aussi pendant le bilan. Test : chute complète de la perdante, % du gagnant identique 1 s après (34,56 → 34,56), dégâts au même %.
+
+## 2026-11-30 — Fin de duel revue par des agents critiques
+**Prompt optimisé** : (dev gameplay et direction d'animation) L'image ne se figeait pas. Faire relire la fin de duel par des agents critiques à qui l'on explique l'intention (figer, zoomer sur le gagnant, son % devient des PV infligés au perdant), puis appliquer leurs retours pour une animation la plus claire et satisfaisante possible.
+
+**Fait** :
+- Deux agents (Sonnet) : un relecteur de code (7 bugs) et un directeur d'animation (captures et 9 priorités).
+- Gel réel : drapeau `t.fige` dans physics.js. Plus de déplacement, de rotation ni de perte de % (feu, laser, chocs) ; la perdante finit sa chute.
+- % arrondi à l'entier : somme des barres = total = PV.
+- Invité ami et mêlée : bon %, bon gel.
+- Bandeau de verdict en haut, plus petit, retiré à 1 s ; plus de ralenti.
+- Une seule grande étiquette au centre : compteur 0 → X %, détail « 6 % + 5 % », « ×2 », « minimum 5 ».
+- Conversion en « 💔 −X PV » avec flash à 1 s, vol de 0,45 s vers les cœurs (ou la ligne de l'adversaire, sinon un badge à droite), impact avec secousse, son et cœurs agrandis.
+- Égalité : deux « −5 PV » vers les deux joueurs. Zoom rapide et centré.
+- Timers annulés si l'on quitte la partie. Vérifié sur PC et Pixel 7.

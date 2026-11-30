@@ -3,10 +3,11 @@ import { renderer, scene, camera, vitrine, vitrineCam } from './scene.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuild } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
-import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch } from './match.js';
+import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct } from './match.js';
+import { PARTIE as PARTIE_CFG } from './config.js';
 import { partie, nouvellePartie, commencerManche, majPartie, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees } from './fx.js';
-import { majCamera, rendre } from './scene.js';
+import { majCamera, rendre, secouer } from './scene.js';
 import { Vector3 as THREE_V } from 'three';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID } from './data/pieces.js';
@@ -497,37 +498,57 @@ function toupiesGagnantes() {
   return l.filter(x => x.lancee && !x.tombe);
 }
 function animerPV(gagne) {
-  const r = partie.resultat || {}, egal = gagne == null;
-  const reste = egal ? 0 : (r.reste ?? (partie.ami && !partie.ami.hote ? partie.ami.reste : 0) ?? 0);
-  const deg = degatsPV(reste, etapeMatch());
-  const gagnantes = egal ? [] : (gagne ? partie.mesToupies : partie.sesToupies).filter(x => x.lancee && !x.tombe);
-  gagnantes.forEach(t => { t.montrePct = true; });
-  const mesPV0 = partie.moi.vies, advPV0 = partie.adversaire?.vies; // PV AVANT le coup (le retrait réel peut arriver pendant l'animation)
-  const toile = renderer.domElement.getBoundingClientRect(), ecran = t => {
-    const v = t ? new THREE_V(t.x, 0.075, t.z) : null; if (!v) return { x: toile.left + toile.width / 2, y: toile.top + toile.height * 0.45 };
-    v.project(camera); return { x: toile.left + (v.x * 0.5 + 0.5) * toile.width, y: toile.top + (-v.y * 0.5 + 0.5) * toile.height - 30 };
+  // Chronologie (revue critique du 30/11) : 150 ms pop + compteur 0 → X (400 ms) · 1000 ms le % devient « −X PV » (flash)
+  // · 1150 ms vol (450 ms) · 1600 ms impact (secousse, son, cœurs qui grossissent) · fondu 300 ms. Une seule étiquette, au centre.
+  annulerPV();
+  const r = partie.resultat || {}, egal = gagne == null, e = partie.multi?.e ?? etapeMatch(), mult = PARTIE_CFG.multDegats(e);
+  const reste = egal ? 0 : (r.reste ?? partie.ami?.reste ?? 0), brut = Math.round(reste * 100);
+  const deg = degatsPV(reste, e);
+  const gagnantes = egal ? [] : toupiesGagnantes();
+  const parToupie = gagnantes.map(t => Math.round(restePct(t) * 100));
+  const adv = partie.adversaire || partie.multi?.adv || null;
+  const mesPV0 = partie.moi.vies, advPV0 = adv?.vies;
+  const T = (f, ms) => animPV.timers.push(setTimeout(() => { if (partie.active) f(); else annulerPV(); }, ms));
+  const etiquette = (html, cls = '') => { const el = document.createElement('div'); el.className = 'pv-vol ' + cls; el.innerHTML = html;
+    Object.assign(el.style, { left: '50%', top: innerWidth < 600 ? '36%' : '35%' }); document.body.appendChild(el); animPV.els.push(el); return el; };
+  // Cible du vol : mes cœurs, ou la ligne de l'adversaire dans le classement ; sinon un mini-badge à droite (toujours une cible visible)
+  const cibleAdv = () => {
+    const l = [...document.querySelectorAll('#salon > div')].find(d => adv && d.firstElementChild?.textContent === adv.nom), rc = l?.getBoundingClientRect();
+    if (rc?.width) return { el: l, maj: () => { l.lastElementChild.textContent = '❤️' + Math.max(0, Math.round((advPV0 ?? 0) - deg)); } };
+    const b = document.createElement('div'); b.className = 'pv-badge'; b.textContent = `${adv?.nom || 'Adversaire'} ❤️ ${Math.round(advPV0 ?? 0)}`;
+    document.body.appendChild(b); animPV.els.push(b);
+    return { el: b, maj: () => { b.textContent = `${adv?.nom || 'Adversaire'} ❤️ ${Math.max(0, Math.round((advPV0 ?? 0) - deg))}`; } };
   };
-  setTimeout(() => {
-    const el = document.createElement('div'); el.className = 'pv-vol';
-    el.innerHTML = egal ? `🤝 −${deg} PV <small>chacun</small>` : `<b>${Math.round(reste * 100)} %</b><small>${gagnantes.length > 1 ? 'additionnés' : 'de rotation restante'}${etapeMatch() >= 6 ? ' ×2' : ''}</small>`;
-    const p0 = ecran(gagnantes[0]); Object.assign(el.style, { left: p0.x + 'px', top: p0.y + 'px' });
-    document.body.appendChild(el);
-    requestAnimationFrame(() => el.classList.add('gros'));
-    setTimeout(() => { // le % devient des PV perdus et file vers le perdant
-      el.innerHTML = `💔 −${deg} PV`; el.classList.add('degats');
-      // Perdant (ou égalité) = toi : tes cœurs ; victoire : la ligne de l'adversaire dans le classement (si elle est affichée)
-      const ligneAdv = document.querySelector('#salon .adv'), rcAdv = ligneAdv?.getBoundingClientRect();
-      const cible = gagne === true ? (rcAdv?.width ? ligneAdv : null) : document.getElementById('vies');
-      const rc = cible?.getBoundingClientRect(), p1 = rc ? { x: rc.left + rc.width / 2, y: rc.top + rc.height / 2 } : { x: toile.left + toile.width / 2, y: toile.top + 40 };
-      Object.assign(el.style, { left: p1.x + 'px', top: p1.y + 'px' }); el.classList.add('vol');
-      setTimeout(() => {
-        if (cible === ligneAdv && ligneAdv) { const sp = ligneAdv.lastElementChild, adv = partie.adversaire; if (sp && adv) sp.textContent = '❤️' + Math.max(0, Math.round((advPV0 ?? adv.vies) - deg)); ligneAdv.classList.remove('touche'); void ligneAdv.offsetWidth; ligneAdv.classList.add('touche'); }
-        else if (cible) { cible.textContent = `❤️ ${Math.max(0, Math.round(mesPV0 - deg))}${innerWidth > 600 ? ` / ${partie.moi.pvMax || ''} PV` : ''}`; cible.classList.remove('touche'); void cible.offsetWidth; cible.classList.add('touche'); }
-        el.classList.add('fin'); setTimeout(() => el.remove(), 500);
-      }, 650);
-    }, 1100);
-  }, 350);
+  const cibleMoi = () => { const el = document.getElementById('vies');
+    return { el, maj: () => { el.textContent = `❤️ ${Math.max(0, Math.round(mesPV0 - deg))}${innerWidth > 600 ? ` / ${partie.moi.pvMax || ''} PV` : ''}`; } }; };
+  const voler = (el, cible) => {
+    const rc = cible.el.getBoundingClientRect();
+    el.classList.add('vol'); Object.assign(el.style, { left: rc.left + rc.width / 2 + 'px', top: rc.top + rc.height / 2 + 'px' });
+    T(() => { // impact
+      cible.maj(); cible.el.classList.remove('touche'); void cible.el.offsetWidth; cible.el.classList.add('touche');
+      secouer(0.004); sfx.metal(0.9); el.classList.add('fin');
+    }, 450);
+  };
+  if (egal) {
+    const el = etiquette(`🤝 <b>Égalité</b><small>5 PV chacun</small>`);
+    T(() => el.classList.add('gros'), 150);
+    T(() => { el.innerHTML = `💔 −${deg} PV`; el.classList.add('degats');
+      const el2 = etiquette(`💔 −${deg} PV`, 'gros degats'); voler(el, cibleMoi()); voler(el2, cibleAdv()); }, 1000);
+    return;
+  }
+  const detail = [parToupie.length > 1 ? parToupie.join(' % + ') + ' %' : 'de rotation restante', mult > 1 ? '<em>×2 dès l\'étape 6</em>' : '',
+    deg > brut * mult ? '<em>minimum 5</em>' : ''].filter(Boolean).join(' · ');
+  const el = etiquette(`<b>0 %</b><small>${detail}</small>`);
+  T(() => { // pop + compteur 0 → brut
+    el.classList.add('gros'); const t0 = performance.now(), b = el.querySelector('b');
+    const pas = () => { const k = Math.min(1, (performance.now() - t0) / 400); b.textContent = Math.round(brut * k) + ' %'; if (k < 1 && el.isConnected) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas);
+  }, 150);
+  T(() => { el.innerHTML = `💔 −${deg} PV`; el.classList.add('degats', 'flash'); }, 1000); // le % DEVIENT des dégâts
+  T(() => voler(el, gagne ? cibleAdv() : cibleMoi()), 1150);
 }
+const animPV = { timers: [], els: [] };
+function annulerPV() { animPV.timers.forEach(clearTimeout); animPV.els.forEach(x => x.remove()); animPV.timers = []; animPV.els = []; }
 
 // ---------------------------------------------------------------- Missions (jour, semaine, mois)
 const $m = id => document.getElementById(id);

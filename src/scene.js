@@ -238,10 +238,10 @@ export function majCamera(dt, suivi) {
   let pos = base.pos, cible = base.cible;
   if (suivi) {
     const d = suivi.zoom ? 0.24 : Math.min(1, Math.max(0.42, 0.42 + suivi.ecart * 0.9)); // zoom : fin de duel, gros plan sur le % du gagnant
-    cible = new THREE.Vector3(suivi.x * 0.85, 0, suivi.z * 0.85);
+    cible = suivi.zoom ? new THREE.Vector3(suivi.x, 0, suivi.z) : new THREE.Vector3(suivi.x * 0.85, 0, suivi.z * 0.85); // zoom : pile sur le gagnant
     pos = cible.clone().add(new THREE.Vector3(0, base.pos.y, base.pos.z - 0.02).normalize().multiplyScalar(base.pos.length() * d));
   }
-  const k = 1 - Math.exp(-3 * dt);
+  const k = 1 - Math.exp(-(suivi?.zoom ? 7 : 3) * dt); // zoom de fin de duel : rapide (≈ 0,4 s)
   cam.pos.lerp(pos, k); cam.cible.lerp(cible, k);
   camera.position.copy(cam.pos);
   if (cam.secousse > 0) {
