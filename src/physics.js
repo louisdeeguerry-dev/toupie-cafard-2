@@ -526,17 +526,18 @@ function frapperToupie(att, cible, approche, cb, contact) {
   // ROTATION n'augmente pas les dégâts. Vitesse d'approche en m/s (en racine au-delà de 1 m/s, sans limite), poids ÷ 20 g.
   const vitesseImpact = approche <= 1 ? approche : approche ** CHOC.vitesseExpo;
   const forceImpact = vitesseImpact * (att.s.masse / 20);
-  let perte = ref * (CHOC.base + CHOC.parImpact * forceImpact) * cible.s.inertie ** CHOC.inertieDuel;
+  let perte = ref * (CHOC.base + CHOC.parImpact * forceImpact); // (Inertie et Endurance de la cible : appliquées sur le coup RÉEL, plus bas)
   if (CHOC.lamesMult) perte *= att.s.lames ** CHOC.lamesMult; // Lames : chaque niveau multiplie les dégâts infligés
   if (att.partage) perte *= att.partage; // Multi-lancer : chaque toupie frappe moins fort (la force du lanceur se partage)
   // Blindage (29/11) : une toupie lourde encaisse mieux (la lame mord moins dans un corps épais) : ×(20 g / masse de la cible)^blindage
   if (CHOC.blindage) perte *= (20 / cible.s.masse) ** CHOC.blindage;
   // Endurance : une toupie endurante encaisse aussi mieux les coups (un malus d'Endurance, lui, ne fait qu'user la toupie plus vite)
+  let defenseCible = cible.s.inertie ** CHOC.inertieDuel; // Inertie de la cible
   if (CHOC.enduranceChoc) {
     const garde = Math.min(1, cible.s.usure / 0.12) ** (CHOC.enduranceChoc / (1 + CHOC.percage * Math.max(0, att.s.lames - 1))); // les lames percent la protection
     // Renvoi : une partie du choc absorbé par la toupie endurante revient sur l'attaquant (frapper un roc fait mal)
     if (CHOC.renvoi) att.rotation -= (perte * (1 - garde) / cible.rotationMax) * att.rotationMax * CHOC.renvoi;
-    perte *= garde;
+    defenseCible *= garde;
   }
   let crit = false;
   if (att.s.crit && Math.random() < att.s.crit) crit = true; // mêmes critiques que contre les cafards (Louis, 29/11) ; appliqué APRÈS l'adoucissement
@@ -557,6 +558,7 @@ function frapperToupie(att, cible, approche, cb, contact) {
   // (un coup 2× plus fort fait toujours plus mal, mais pas 2× plus) : on n'élimine plus une toupie pleine d'un seul contact
   if (CHOC.coupDoux) { const pm = CHOC.coupDoux * cible.rotationMax; if (perte > pm) perte = pm * (1 + Math.log(perte / pm)); }
   if (crit) perte *= att.s.critMult; // un critique double VRAIMENT le coup (30/11 : avant l'adoucissement, il ne rapportait presque rien)
+  perte *= defenseCible; // Défense de la cible (Inertie, Endurance) sur le coup RÉEL : un tank encaisse vraiment (30/11)
   // Recul (Défense) : calculé sur le coup RÉEL (après adoucissement). Avant le 30/11, il l'était sur le coup brut : une toupie
   // d'attaque qui frappait à 500 % prenait un recul énorme et se tuait elle-même au premier contact.
   if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
