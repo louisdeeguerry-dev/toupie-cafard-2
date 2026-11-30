@@ -44,7 +44,7 @@ export const BORDS = { neutreVitesse: 0.6, collantVitesse: 0.15, collantRotation
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.26, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.1, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.02, fougue: 0.2, feuToupie: 0.005, souffleDuel: 0.5, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.06, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.35, toileRotation: 0.016, laserToupie: 0.021, laserCout: 0, arcToupie: 0.015, arcPeriode: 3, laserLong: 2 };
+  cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.26, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.1, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.02, fougue: 0.2, feuToupie: 0.005, souffleDuel: 0.5, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.06, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.35, toileRotation: 0.016, laserToupie: 0.021, laserCout: 0, arcToupie: 0.015, arcRef: 0.109, arcRefCafard: 0.073 /* force moyenne au tir (duel / cafards), 4800 + 26600 éclairs simulés le 30/11 */, arcPeriode: 3, laserLong: 2 };
 // Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
 // Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
 // (30/11, Louis) : le poids NE protège PAS des dégâts (blindage 0) : une toupie légère est seulement plus projetée (elle gagne de l'élan) ;
@@ -140,20 +140,28 @@ function lancerToile(t) {
   const dc = Math.hypot(x, z), lim = ARENE_R - s.toileR; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
   poserToile(x, z, s.toileR, s.toileDuree, t.camp, s.toile);
 }
+// Bobine Tesla (Louis, 30/11) : l'électricité vient du FROTTEMENT de la toupie. Un éclair vaut la force d'un coup de la toupie
+// À L'INSTANT T : (vitesse de déplacement × poids), comme un choc (frapperToupie), ÷ CHOC.arcRef = la force MOYENNE au moment
+// des tirs (mesurée en simulation) : en moyenne, les dégâts ne changent pas ; une toupie lourde et rapide électrise plus fort.
+function forceElectrique(t, duel) {
+  const v = Math.hypot(t.vx, t.vz), vi = v <= 1 ? v : v ** CHOC.vitesseExpo, f = CHOC.base + CHOC.parImpact * vi * (t.s.masse / 20);
+  if (globalThis.__arcMesures) globalThis.__arcMesures.push(duel ? f : -f); // (tests : + duel, − cafard)
+  return (f / (duel ? CHOC.arcRef : CHOC.arcRefCafard)) * (t.partage || 1);
+}
 function tirerArc(t, cb) {
   const s = t.s, portee = s.arcPortee;
   let cible = null, bd = portee;
   for (const o of toupies) if (o.lancee && !o.tombe && o.camp !== t.camp) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
   if (cible) { // duel : comme un coup de la toupie (ses lames comptent)
     dessinerEclair(t, cible);
-    cible.rotation -= cible.rotationMax * CHOC.arcToupie * s.lames * s.arc; cible.flash = 1;
+    cible.rotation -= cible.rotationMax * CHOC.arcToupie * s.lames * s.arc * forceElectrique(t, true); cible.flash = 1;
     cb.eclair?.(cible); return true;
   }
   let c = null; bd = portee;
   for (const o of cafards) if (!o.mort && o.chute <= 0) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; c = o; } }
   if (!c) return false; // pas de cible à portée : la charge attend
   dessinerEclair(t, c);
-  frapperCafard(t, c, DEGATS_BASE * s.lames * s.arc, cb, true); // un coup de la toupie, sans propagation
+  frapperCafard(t, c, DEGATS_BASE * s.lames * s.arc * forceElectrique(t, false), cb, true); // un coup de la toupie, sans propagation
   cb.eclair?.(c);
   return true;
 }

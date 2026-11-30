@@ -1590,3 +1590,12 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 - Écrous par place : 80/60/45/35/25/20/15/10 (avant : 100 → 20).
 - Plus de boîte pour la 1re place.
 - XP par niveau ×2 : la boîte offerte à chaque niveau arrive deux fois moins souvent.
+
+## 2026-11-30 — Bobine Tesla : éclair = force de la toupie à l'instant T ; calcul rareté / prix
+**Prompt optimisé** :
+1. (dev gameplay) Les dégâts de l'éclair doivent dépendre de la force de la toupie au moment du tir. Une toupie lourde génère plus d'électricité, une toupie rapide aussi (plus de frottement). Recalibrer pour qu'en moyenne les dégâts restent les mêmes, toutes stats comprises.
+2. (question) Ressortir le calcul de l'efficacité des bonus selon leur rareté, comparé à leur prix.
+
+**Fait** :
+1. `forceElectrique` (physics.js) = (base + parImpact × vitesse^0,5 × poids/20) × partage, ÷ force moyenne au tir. Moyennes mesurées sur 120 parties (4 800 éclairs en duel : 0,109 ; 26 600 sur cafards : 0,073). Matrice : la Bobine Tesla (style lent, au centre) passe de 51 à 40 % de victoires. Aide mise à jour.
+2. Tableau rareté / prix / efficacité donné à Louis (réponse).

@@ -5,12 +5,14 @@
 // Lancer d'abord : python3 -m http.server 8123   puis : node tests/monte-carlo.js [parties = 100] [pages en parallèle = 4] [sortie.json]
 const { chromium } = require('playwright');
 const fs = require('fs');
+const ARCS = [];
 const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORTIE = process.argv[4] || 'monte-carlo.json';
 
 async function jouer(b, n, graine) {
   const p = await b.newPage({ viewport: { width: 200, height: 150 } });
   await p.goto('http://localhost:8123/'); await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE }) => {
+  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC }) => {
+    if (ARC) globalThis.__arcMesures = []; // ARC=1 : mesure de la force électrique de la Bobine Tesla à chaque tir
     __tc2.acceleration = 0;
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
     const { PIECES, SLOTS } = await import('./src/data/pieces.js'), bt = await import('./src/data/boutique.js');
@@ -108,7 +110,8 @@ async function jouer(b, n, graine) {
       parties.push({ durees, restes, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
     }
     return parties;
-  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE });
+  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC });
+  if (process.env.ARC) ARCS.push(...await p.evaluate(() => globalThis.__arcMesures || []));
   await p.close();
   return res;
 }
@@ -120,5 +123,7 @@ async function jouer(b, n, graine) {
   await b.close();
   const parties = lots.flat();
   fs.writeFileSync(SORTIE, JSON.stringify(parties));
+  if (process.env.ARC) { const d = ARCS.filter(x => x > 0), c = ARCS.filter(x => x < 0).map(x => -x), m = a => a.reduce((s, x) => s + x, 0) / (a.length || 1);
+    console.log(`ARC : ${d.length} éclairs en duel, force moyenne ${m(d).toFixed(4)} ; ${c.length} sur cafards, moyenne ${m(c).toFixed(4)} ; tous ${m([...d, ...c]).toFixed(4)}`); }
   console.log(`${parties.length} parties en ${Math.round((Date.now() - t0) / 1000)} s → ${SORTIE} (analyse : node tests/monte-carlo-analyse.js ${SORTIE})`);
 })();
