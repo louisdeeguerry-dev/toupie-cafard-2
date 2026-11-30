@@ -470,8 +470,7 @@ function boucle(maintenant) {
     const duelEnCours = partie.type === 'duel' && partie.phase === 'jeu' && partie.botLance && enJeuT.length;
     let suivi = null;
     // Fin de duel : gros plan sur la (les) toupie(s) gagnante(s), dont le % devient les PV infligés
-    const gagnantes = partie.type === 'duel' && partie.resultat && partie.resultat.gagne != null
-      ? (partie.resultat.gagne ? partie.mesToupies : partie.sesToupies).filter(x => x.lancee && !x.tombe) : [];
+    const gagnantes = partie.type === 'duel' ? toupiesGagnantes() : [];
     if (gagnantes.length) suivi = { x: gagnantes.reduce((a, x) => a + x.x, 0) / gagnantes.length, z: gagnantes.reduce((a, x) => a + x.z, 0) / gagnantes.length, ecart: 0, zoom: true };
     else if (duelEnCours) {
       const xs = enJeuT.map(x => x.x), zs = enJeuT.map(x => x.z);
@@ -491,6 +490,12 @@ requestAnimationFrame(boucle);
 
 // ---------------------------------------------------------------- Fin de duel : le % de la toupie gagnante devient des PV perdus
 // (Louis, 30/11) : zoom sur le % de la (des) toupie(s) gagnante(s), puis « −X PV » s'envole vers les cœurs du perdant.
+// Toupies du camp gagnant encore debout (duel, ami, salon ; en mêlée : celles du 1er)
+function toupiesGagnantes() {
+  const r = partie.resultat; if (!r || r.gagne == null) return [];
+  const l = r.melee != null && partie.melee ? partie.melee.parId[r.melee] || [] : r.gagne ? partie.mesToupies : partie.sesToupies;
+  return l.filter(x => x.lancee && !x.tombe);
+}
 function animerPV(gagne) {
   const r = partie.resultat || {}, egal = gagne == null;
   const reste = egal ? 0 : (r.reste ?? (partie.ami && !partie.ami.hote ? partie.ami.reste : 0) ?? 0);

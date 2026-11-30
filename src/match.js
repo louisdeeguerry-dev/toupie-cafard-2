@@ -76,7 +76,8 @@ function choisirAdversaire() {
 // Rotation qui reste au camp gagnant : SOMME des toupies encore debout (Multi-lancer : les % s'additionnent)
 // % AFFICHÉ (jauge au-dessus de la toupie, fx.js) : mesuré depuis le seuil de chute, pas depuis zéro (bug du 30/11 : 3 % affichés, 24 PV perdus)
 // (30/11, Louis) en POINTS de % : tombe à 24 %, en a 30 % → 6 % affichés → 6 PV
-export const restePct = x => Math.max(0, Math.min(1, x.rotation / x.rotationMax - (x.s?.seuilChute ?? 0)));
+// Arrondi au % entier : la somme des % affichés (une barre par toupie) = le total affiché = les PV retirés
+export const restePct = x => Math.round(100 * Math.max(0, Math.min(1, x.rotation / x.rotationMax - (x.s?.seuilChute ?? 0)))) / 100;
 const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0);
 export const degatsPV = (reste, e) => Math.max(PARTIE.degatsMin, Math.round(100 * (reste || 0) * PARTIE.multDegats(e)));
 // Duel simulé (bots entre eux) : rotation restante au gagnant, d'après les duels mesurés (≈ 20 à 70 %)
@@ -318,7 +319,7 @@ export function majPartie(dt, t) {
   // Duel tranché (Louis, 30/11) : la toupie perdante finit sa chute, mais le % des toupies encore debout est FIGÉ
   // (il ne descend plus pendant l'animation des PV : ce qui est affiché = ce qui est infligé)
   const fige = partie.type === 'duel' && partie.resultat;
-  if (fige) for (const t of [...partie.mesToupies, ...partie.sesToupies]) if (enJeu(t)) t.fige = true; // immobile : ni déplacement, ni rotation, ni usure
+  if (fige) for (const t of [...partie.mesToupies, ...partie.sesToupies]) if (enJeu(t) && !t.fige) { t.fige = true; t.rotFige = t.rotation; } // immobile : ni déplacement, ni rotation, ni usure
   majToupies(dt, rappels);
   if (partie.ami && partie.type === 'duel') envoyerEtat();
   const mes = partie.mesToupies, lancees = mes.length > 0, toutesTombees = lancees && !mes.some(enJeu);
@@ -584,7 +585,7 @@ function majInvite(dt) {
   if (!e) return;
   // Résultat connu par l'état de l'hôte : verdict tout de suite ; si le message « fin » n'arrive pas, on conclut seul
   if (e.fin && partie.phase === 'jeu') {
-    if (!A.verdictVu) { A.verdictVu = true; ui.finDuel?.(inverse(e.fin.gagneHote)); A.finAuto = performance.now() + 3000; }
+    if (!A.verdictVu) { A.verdictVu = true; A.reste = e.fin.reste; partie.resultat = { gagne: inverse(e.fin.gagneHote), reste: e.fin.reste }; ui.finDuel?.(inverse(e.fin.gagneHote)); A.finAuto = performance.now() + 3000; }
     else if (performance.now() > A.finAuto) { A.reste = e.fin.reste; finDuelAmi(inverse(e.fin.gagneHote)); return; }
   }
   const vus = new Set();
@@ -804,7 +805,8 @@ function finMelee(d) {
   if (!M || M.fin) return;
   M.fin = d;
   const gagne = !d.perdants.includes(M.moiId), rang = d.ordre.indexOf(M.moiId) + 1;
-  partie.resultat = { gagne };
+  partie.resultat = { gagne, reste: d.reste, melee: d.ordre[0] };
+  for (const ts of Object.values(M.parId)) for (const o of ts) if (enJeu(o)) { o.fige = true; o.rotFige = o.rotation; } // image figée
   ralentir(0.25, 0.6);
   ui.finDuel?.(gagne);
   ui.minuteur?.(`🌪️ Tu finis ${rang === 1 ? '1er' : rang + 'e'} sur ${M.N}${gagne ? ' : tu gardes tes vies' : ' : tu perds des vies'}`, false);

@@ -471,7 +471,7 @@ export function majToupies(dt, cb) {
   // Chocs entre toupies (duels)
   for (let i = 0; i < toupies.length; i++) for (let j = i + 1; j < toupies.length; j++) {
     const a = toupies[i], b = toupies[j];
-    if (!enJeu(a) || !enJeu(b)) continue;
+    if (!enJeu(a) || !enJeu(b) || a.fige || b.fige) continue;
     const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), min = a.s.rayon + b.s.rayon;
     if (d >= min || d === 0) continue;
     const nx = dx / d, nz = dz / d, ma = a.s.masse, mb = b.s.masse, chev = min - d;
@@ -521,6 +521,8 @@ export function majToupies(dt, cb) {
     const g = 1 + 0.18 * t.flash;
     t.mesh.racine.scale.set(t.echelle * g, g * HAUTEUR_VUE, t.echelle * g);
   }
+  // Toupies figées (fin de duel) : rien ne leur retire plus de rotation (feu, laser, éclair, chocs…), elles ne bougent plus
+  for (const t of toupies) if (t.fige && !t.tombe) { if (t.rotFige == null) t.rotFige = t.rotation; t.rotation = t.rotFige; t.vx = 0; t.vz = 0; }
 }
 
 // Une toupie en frappe une autre : la cible perd de la rotation (moins avec l'Inertie, plus si l'attaquant est lourd)
