@@ -1457,3 +1457,13 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-30 — Points de vie en % (remplacent les vies)
 **Prompt optimisé** : (dev gameplay) Remplacer les vies par des PV. Un duel perdu coûte le % de rotation qui reste aux toupies du gagnant (les % s'additionnent s'il a plusieurs toupies), ×2 dès l'étape 6, égalité = 5 PV chacun. Calculer le total de PV d'après le % moyen restant (simulation), pour des parties de durée proche de l'ancienne et plus courtes pour qui surinvestit dans l'économie de cafards.
 **Fait** : simulation 240 parties × 4 totaux (% restant moyen au gagnant 41 %, médiane 39 %). 150 PV donnent 9,8 étapes par partie (ancien système 10,1, 200 PV 11,6, 300 PV 15,4) et la place moyenne des joueurs « économie » passe de 6,3 à 7,0. Total retenu : 150 PV, minimum 5 PV par défaite. Solo, bots, ami, salon et mêlée ; HUD, aide et tutoriel. Idée notée : pièces qui donnent des PV de départ.
+
+## 2026-11-30 — Pièces de PV de départ + question sur les intérêts
+**Prompt optimisé** : (dev gameplay et artiste 3D) Ajouter des pièces de toupie qui donnent plus de PV au départ de la partie, avec une forme 3D cohérente (règle 5) et un malus. Expliquer aussi le fonctionnement de la Tirelire (intérêts).
+**Fait** :
+- Nouvelle stat « Vitalité » : 3 PV par niveau ; pas en boutique, seulement par des pièces.
+- Âme cœur (rare) : +6 à +17 PV, malus Lames.
+- Base cœur de réserve (épique) : 4 hublots en cœur, +10 à +31 PV, malus Élan et Glisse.
+- PV de départ calculés par `pvDepart` en solo, avec les bots, entre amis et en salon ; le HUD affiche le maximum du joueur.
+- Simulation de 400 parties : place moyenne de l'âme 4,42 (moyenne 4,50) ; base trop faible (4,99), d'où l'ajustement ×1,3.
+- Intérêts expliqués à Louis.
