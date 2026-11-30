@@ -1570,3 +1570,16 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 - Résultat : toutes les pièces entre 3,8 et 5,3 de place moyenne (contre 2,9 → 5,3 avant) ; styles entre 33 et 60 % de victoires.
 - 16,6 étapes par partie avec 100 PV.
 - docs/equilibrage-combats.xlsx régénéré (11 styles, dont Rebond).
+
+## 2026-11-30 — Missions : récompenses beaucoup plus lentes
+**Prompt optimisé** : (game designer et monétisation) Réduire fortement les récompenses des missions : à terme, le jeu vend des boîtes (achat intégré), donc la progression gratuite doit être lente mais agréable.
+- Jour : top 3 → 20 🔩, 1000 d'or → 20 🔩 ; toutes les missions du jour → 1 pièce de toupie.
+- Semaine : 60 🔩 par mission.
+- Mois : tout le mois → une boîte de 5 pièces, au maximum.
+
+**Fait** (missions.js et main.js) :
+- Jour : connexion 10 / top 3 20 / or 20 🔩, plus le bonus « toutes les missions du jour » (1 pièce).
+- Semaine : 60 🔩 par mission, plus de boîtes.
+- Mois : missions sans récompense propre (« compte pour le bonus ») ; bonus « tout le mois » = 5 pièces.
+- Carte de bonus avec barre et bouton Réclamer ; badge mis à jour. Vérifié sur PC et Pixel 7.
+- Joueur très assidu : environ 1 500 🔩 + 30 pièces par mois via le jour, 720 🔩 via la semaine, 5 pièces via le mois (avant : plus de 10 000 🔩 et des dizaines de boîtes).

@@ -22,7 +22,7 @@ import { initParametres, surveillerPerf } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces } from './ouverture3d.js';
 import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
-import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode } from './missions.js';
+import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
 import { recompenser } from './progression.js';
@@ -570,18 +570,23 @@ function majMissions() {
   const n = aReclamer();
   document.querySelectorAll('.badge-missions').forEach(b => { b.textContent = n ? String(n) : ''; b.classList.toggle('cache', !n); });
   const el = $m('missionsListe'); if (!el) return;
-  $m('missionsOnglets').innerHTML = Object.entries(PERIODES).map(([p, P]) => { const k = missions(p).filter(m => m.finie && !m.recue).length;
+  $m('missionsOnglets').innerHTML = Object.entries(PERIODES).map(([p, P]) => { const k = missions(p).filter(m => m.finie && !m.recue).length + (bonusMissions(p)?.dispo ? 1 : 0);
     return `<button class="chip-skin ${p === periodeMissions ? 'on' : ''}" data-periode="${p}">${P.nom}${k ? ` <b class="badge">${k}</b>` : ''}</button>`; }).join('');
   $m('missionsTemps').textContent = `⏳ Nouvelles missions dans ${dureeRestante(periodeMissions)}`;
   el.innerHTML = missions(periodeMissions).map(m => `<div class="mission ${m.recue ? 'recue' : m.finie ? 'finie' : ''}">
     <div class="m-titre">${m.icone} ${m.texte}</div>
     <div class="barre"><i style="width:${Math.round(100 * m.n / m.obj)}%"></i></div>
-    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${[m.ecrous ? m.ecrous + ' 🔩' : '', m.boites ? m.boites + ' 📦' : '', m.piece ? '🧩 1 pièce de toupie' : ''].filter(Boolean).join(' + ')}</span>
-    ${m.recue ? '<span class="petit">✔ Reçue</span>' : m.finie ? `<button class="btn" data-reclamer="${m.id}">Réclamer</button>` : ''}</div></div>`).join('');
+    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${[m.ecrous ? m.ecrous + ' 🔩' : '', m.boites ? m.boites + ' 📦' : '', m.piece ? '🧩 1 pièce de toupie' : ''].filter(Boolean).join(' + ') || '🎯 compte pour le bonus'}</span>
+    ${m.recue ? '<span class="petit">✔ Reçue</span>' : m.finie && (m.ecrous || m.boites || m.piece) ? `<button class="btn" data-reclamer="${m.id}">Réclamer</button>` : m.finie ? '<span class="petit">✔ Réussie</span>' : ''}</div></div>`).join('')
+    + (bo => bo ? `<div class="mission bonus ${bo.recu ? 'recue' : bo.dispo ? 'finie' : ''}"><div class="m-titre">🏆 Toutes les missions ${periodeMissions === 'mois' ? 'du mois' : 'du jour'}</div>
+    <div class="barre"><i style="width:${Math.round(100 * bo.n / bo.obj)}%"></i></div>
+    <div class="m-bas"><span class="petit">${bo.n} / ${bo.obj}</span><span class="m-gain">${bo.texte}</span>${bo.recu ? '<span class="petit">✔ Reçu</span>' : bo.dispo ? `<button class="btn" data-bonus="${periodeMissions}">Réclamer</button>` : ''}</div></div>` : '')(bonusMissions(periodeMissions));
 }
 initMissions(save, () => majMissions());
 $m('missionsOnglets').addEventListener('click', e => { const b = e.target.closest('[data-periode]'); if (b) { periodeMissions = b.dataset.periode; UI.son?.('choix', { volume: 0.5 }); majMissions(); } });
 $m('missionsListe').addEventListener('click', e => {
+  const bb = e.target.closest('[data-bonus]');
+  if (bb) { const l = reclamerBonus(bb.dataset.bonus); if (l) { sauver(save); UI.son?.('piece'); UI.bandeau(l.length > 1 ? `📦 ${l.length} pièces de toupie !` : `🧩 ${l[0]?.nom || 'Pièce'}`, l.map(x => x.nom).join(' · ') || 'Bonus reçu !', 2600); atelier.rendre(); } return; }
   const b = e.target.closest('[data-reclamer]'); if (!b) return;
   const m = reclamer(b.dataset.reclamer);
   if (m) { sauver(save); UI.son?.('piece'); UI.bandeau(m.pieceGagnee ? `🧩 ${m.pieceGagnee.nom}` : `🎁 +${m.ecrous} 🔩${m.boites ? ` · +${m.boites} 📦` : ''}`, m.pieceGagnee ? 'Nouvelle pièce de toupie dans ta collection !' : 'Mission réussie !', 2200); atelier.rendre(); }

@@ -23,19 +23,23 @@ export const EVENEMENTS = {
 // [événement, objectif, récompense en écrous, récompense en boîtes]
 // Missions du JOUR : fixes (Louis, 30/11) : se connecter, finir dans le top 3 (→ une pièce de toupie), gagner 1000 d'or.
 // [événement, objectif, écrous, boîtes, pièce de toupie]
-const FIXES = { jour: [['connexion', 1, 50, 0, 0], ['top3', 1, 0, 0, 1], ['or', 1000, 100, 0, 0]] };
+// 30/11 (Louis) : « se calmer sur les récompenses » : le jeu vise l'achat intégré de boîtes, la progression gratuite doit être LENTE
+// (mais agréable). Repère : 100 🔩 = 1 boîte. Jour : 10 + 20 + 20 🔩, et TOUTES les missions du jour → 1 pièce de toupie.
+// Semaine : 60 🔩 par mission. Mois : missions sans récompense propre, TOUT le mois → une boîte de 5 pièces.
+const FIXES = { jour: [['connexion', 1, 10, 0, 0], ['top3', 1, 20, 0, 0], ['or', 1000, 20, 0, 0]] };
+export const BONUS = { jour: { pieces: 1, texte: '🧩 1 pièce de toupie' }, mois: { pieces: 5, texte: '📦 Boîte de 5 pièces de toupie' } };
 const POOLS = {
   jour: [
     ['partie', 2, 80, 0], ['cafards', 200, 60, 0], ['duel', 5, 70, 0], ['parfait', 4, 60, 0], ['top4', 1, 100, 0],
     ['achats', 15, 50, 0], ['dores', 10, 60, 0], ['boites', 1, 40, 0],
   ],
   semaine: [
-    ['partie', 10, 300, 1], ['cafards', 1200, 250, 1], ['duel', 25, 300, 1], ['parfait', 20, 250, 1], ['victoire', 2, 400, 2],
-    ['top4', 5, 350, 1], ['ami', 3, 300, 1], ['dores', 60, 250, 1], ['boites', 5, 200, 1],
+    ['partie', 10, 60, 0], ['cafards', 1200, 60, 0], ['duel', 25, 60, 0], ['parfait', 20, 60, 0], ['victoire', 2, 60, 0],
+    ['top4', 5, 60, 0], ['ami', 3, 60, 0], ['dores', 60, 60, 0], ['boites', 5, 60, 0],
   ],
   mois: [
-    ['partie', 40, 1200, 4], ['cafards', 5000, 1000, 4], ['duel', 100, 1200, 4], ['victoire', 8, 1500, 6],
-    ['parfait', 80, 1000, 4], ['top4', 20, 1300, 5], ['ami', 10, 1200, 4],
+    ['partie', 40, 0, 0], ['cafards', 5000, 0, 0], ['duel', 100, 0, 0], ['victoire', 8, 0, 0],
+    ['parfait', 80, 0, 0], ['top4', 20, 0, 0], ['ami', 10, 0, 0],
   ],
 };
 export const PERIODES = { jour: { nom: 'Du jour', nb: 3 }, semaine: { nom: 'De la semaine', nb: 3 }, mois: { nom: 'Du mois', nb: 3 } };
@@ -84,7 +88,7 @@ function majPeriodes() {
   const k = cles(); save.missions ||= {};
   for (const p of Object.keys(PERIODES)) {
     const e = save.missions[p];
-    if (!e || e.cle !== k[p]) save.missions[p] = { cle: k[p], prog: {}, recues: [] };
+    if (!e || e.cle !== k[p]) save.missions[p] = { cle: k[p], prog: {}, recues: [], bonusRecu: false };
   }
 }
 // Liste des missions d'une période, avec progression
@@ -96,7 +100,20 @@ export function missions(p) {
     return { id, p, evt, obj, n, ecrous, boites, piece, finie: n >= obj, recue: e.recues.includes(id), texte: EVENEMENTS[evt].texte(obj), icone: EVENEMENTS[evt].icone };
   });
 }
-export const aReclamer = () => Object.keys(PERIODES).reduce((t, p) => t + missions(p).filter(m => m.finie && !m.recue).length, 0);
+// Bonus de période : TOUTES les missions de la période finies → récompense en plus (une seule fois)
+export function bonus(p) {
+  const b = BONUS[p]; if (!b) return null;
+  const l = missions(p), e = save.missions[p];
+  return { ...b, n: l.filter(m => m.finie).length, obj: l.length, dispo: l.every(m => m.finie) && !e.bonusRecu, recu: !!e.bonusRecu };
+}
+export function reclamerBonus(p) {
+  const b = bonus(p); if (!b?.dispo) return null;
+  save.missions[p].bonusRecu = true;
+  const gagnees = []; for (let i = 0; i < b.pieces; i++) { const x = pieceDeToupie(); if (x) gagnees.push(x); }
+  surChange.forEach(f => f());
+  return gagnees;
+}
+export const aReclamer = () => Object.keys(PERIODES).reduce((t, p) => t + missions(p).filter(m => m.finie && !m.recue).length + (bonus(p)?.dispo ? 1 : 0), 0);
 export function enregistrer(evt, n = 1) {
   if (!save || !EVENEMENTS[evt] || !(n > 0)) return;
   majPeriodes();
