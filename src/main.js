@@ -328,7 +328,7 @@ brancherInterface({
   fin(r) {
     UI.majHud();
     if (!partie.tuto) { // missions
-      enregistrerMission('partie'); if (r.place <= 4) enregistrerMission('top4'); if (r.place === 1) enregistrerMission('victoire');
+      enregistrerMission('partie'); if (r.place <= 4) enregistrerMission('top4'); if (r.place <= 3) enregistrerMission('top3'); if (r.place === 1) enregistrerMission('victoire');
       if (partie.multi || partie.ami || partie.mode === 'ami') enregistrerMission('ami');
       sauver(save);
     }
@@ -496,7 +496,7 @@ function majMissions() {
   el.innerHTML = missions(periodeMissions).map(m => `<div class="mission ${m.recue ? 'recue' : m.finie ? 'finie' : ''}">
     <div class="m-titre">${m.icone} ${m.texte}</div>
     <div class="barre"><i style="width:${Math.round(100 * m.n / m.obj)}%"></i></div>
-    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${m.ecrous} 🔩${m.boites ? ` + ${m.boites} 📦` : ''}</span>
+    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${[m.ecrous ? m.ecrous + ' 🔩' : '', m.boites ? m.boites + ' 📦' : '', m.piece ? '🧩 1 pièce de toupie' : ''].filter(Boolean).join(' + ')}</span>
     ${m.recue ? '<span class="petit">✔ Reçue</span>' : m.finie ? `<button class="btn" data-reclamer="${m.id}">Réclamer</button>` : ''}</div></div>`).join('');
 }
 initMissions(save, () => majMissions());
@@ -504,7 +504,7 @@ $m('missionsOnglets').addEventListener('click', e => { const b = e.target.closes
 $m('missionsListe').addEventListener('click', e => {
   const b = e.target.closest('[data-reclamer]'); if (!b) return;
   const m = reclamer(b.dataset.reclamer);
-  if (m) { sauver(save); UI.son?.('piece'); UI.bandeau(`🎁 +${m.ecrous} 🔩${m.boites ? ` · +${m.boites} 📦` : ''}`, 'Mission réussie !', 1800); atelier.rendre(); }
+  if (m) { sauver(save); UI.son?.('piece'); UI.bandeau(m.pieceGagnee ? `🧩 ${m.pieceGagnee.nom}` : `🎁 +${m.ecrous} 🔩${m.boites ? ` · +${m.boites} 📦` : ''}`, m.pieceGagnee ? 'Nouvelle pièce de toupie dans ta collection !' : 'Mission réussie !', 2200); atelier.rendre(); }
 });
 majMissions();
 

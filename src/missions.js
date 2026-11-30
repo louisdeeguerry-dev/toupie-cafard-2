@@ -1,9 +1,13 @@
+import { tirerBoite } from './data/pieces.js';
 // Missions journalières, hebdomadaires et mensuelles (Louis, 30/11). Récompenses proportionnelles à l'effort demandé.
 // Tout le monde a les MÊMES missions sur une période (tirées avec une graine = la date) ; elles se renouvellent seules.
 // Les autres modules signalent les événements par window.__missions?.(evenement, nombre).
 // Repères d'effort : une partie complète ≈ 15 min, ~120 cafards écrasés, ~5 duels, ~2 lancers PARFAIT ; 100 🔩 = 1 boîte.
 
 export const EVENEMENTS = {
+  connexion: { icone: '👋', texte: () => 'Connecte-toi aujourd\'hui' },
+  top3: { icone: '🥉', texte: n => `Finis ${n > 1 ? n + ' fois ' : ''}dans le top 3 d'une partie` },
+  or: { icone: '💰', texte: n => `Gagne ${n} d'or en partie` },
   partie: { icone: '🎮', texte: n => `Termine ${n} partie${n > 1 ? 's' : ''}` },
   top4: { icone: '🏅', texte: n => `Finis ${n} fois dans les 4 premiers` },
   victoire: { icone: '🏆', texte: n => `Gagne ${n} partie${n > 1 ? 's' : ''} (1re place)` },
@@ -17,6 +21,9 @@ export const EVENEMENTS = {
 };
 
 // [événement, objectif, récompense en écrous, récompense en boîtes]
+// Missions du JOUR : fixes (Louis, 30/11) : se connecter, finir dans le top 3 (→ une pièce de toupie), gagner 1000 d'or.
+// [événement, objectif, écrous, boîtes, pièce de toupie]
+const FIXES = { jour: [['connexion', 1, 50, 0, 0], ['top3', 1, 0, 0, 1], ['or', 1000, 100, 0, 0]] };
 const POOLS = {
   jour: [
     ['partie', 2, 80, 0], ['cafards', 200, 60, 0], ['duel', 5, 70, 0], ['parfait', 4, 60, 0], ['top4', 1, 100, 0],
@@ -59,7 +66,18 @@ function tirer(pool, nb, graine) {
 
 let save = null;
 const surChange = [];
-export function initMissions(s, rappel) { save = s; if (rappel) surChange.push(rappel); majPeriodes(); }
+export function initMissions(s, rappel) {
+  save = s; if (rappel) surChange.push(rappel); majPeriodes();
+  if (!save.missions.jour.prog.connexion) enregistrer('connexion'); // mission « se connecter »
+}
+// Récompense « une pièce de toupie » : tirée comme dans une boîte, parmi les pièces de toupie (base, couronne, pointe, âme)
+function pieceDeToupie() {
+  for (let k = 0; k < 200; k++) {
+    const lot = tirerBoite(save.terrains || []);
+    if (lot.type === 'piece' && ['base', 'couronne', 'pointe', 'ame'].includes(lot.piece.slot)) { save.collection[lot.piece.id] = (save.collection[lot.piece.id] || 0) + 1; return lot.piece; }
+  }
+  return null;
+}
 // Remet à zéro une période terminée (nouvelle clé) et tire ses missions
 function majPeriodes() {
   if (!save) return;
@@ -73,9 +91,9 @@ function majPeriodes() {
 export function missions(p) {
   majPeriodes();
   const e = save.missions[p];
-  return tirer(POOLS[p], PERIODES[p].nb, p + ':' + e.cle).map(([evt, obj, ecrous, boites]) => {
+  return (FIXES[p] || tirer(POOLS[p], PERIODES[p].nb, p + ':' + e.cle)).map(([evt, obj, ecrous, boites, piece = 0]) => {
     const id = `${p}:${evt}:${obj}`, n = Math.min(obj, e.prog[evt] || 0);
-    return { id, p, evt, obj, n, ecrous, boites, finie: n >= obj, recue: e.recues.includes(id), texte: EVENEMENTS[evt].texte(obj), icone: EVENEMENTS[evt].icone };
+    return { id, p, evt, obj, n, ecrous, boites, piece, finie: n >= obj, recue: e.recues.includes(id), texte: EVENEMENTS[evt].texte(obj), icone: EVENEMENTS[evt].icone };
   });
 }
 export const aReclamer = () => Object.keys(PERIODES).reduce((t, p) => t + missions(p).filter(m => m.finie && !m.recue).length, 0);
@@ -90,6 +108,7 @@ export function reclamer(id) {
   if (!m || !m.finie || m.recue) return null;
   save.missions[p].recues.push(id);
   save.ecrous += m.ecrous; save.boites += m.boites;
+  if (m.piece) m.pieceGagnee = pieceDeToupie();
   surChange.forEach(f => f());
   return m;
 }

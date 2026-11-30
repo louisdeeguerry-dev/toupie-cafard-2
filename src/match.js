@@ -208,6 +208,7 @@ const rappels = {
     partie.reste -= gain;
     partie.argent += gain; partie.gainsManche += gain; partie.tues++;
     if (c.dore && !partie.tuto) window.__missions?.('dores');
+    if (gain > 0 && !partie.tuto) window.__missions?.('or', gain);
     if (gain > 0) pieceVolante(c.x, c.z, gain > 3 ? 3 : 1);
     tache(c.x, c.z, c.r * 1.3, c.dore ? 0x8a6a10 : 0x3a2a12);
     etincelles(c.x, c.z, c.dore ? 14 : 7, c.dore ? 0xffd700 : 0xc9a46a, 0.6);
@@ -377,6 +378,7 @@ function terminerManche(bilan) {
   // Revenus de fin de manche + intérêts
   const interets = Math.min(Math.floor(partie.argent / ECONOMIE.interetPour), mesStats().interetMax);
   partie.argent += ECONOMIE.revenuManche + interets;
+  if (!partie.tuto) window.__missions?.('or', ECONOMIE.revenuManche + interets);
   Object.assign(bilan, { revenu: ECONOMIE.revenuManche, interets, gains: partie.gainsManche });
   // Éliminations (les joueurs éliminés en même temps se partagent la place la plus basse)
   const tombes = vivants().filter(j => j.vies <= 0);

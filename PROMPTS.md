@@ -1449,3 +1449,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-30 — Boîtes en stock + missions journalières, hebdomadaires, mensuelles
 **Prompt optimisé** : (dev méta-progression) 1) pouvoir acheter des boîtes mystère sans les ouvrir tout de suite (les accumuler) ; 2) missions du jour, de la semaine et du mois, avec des récompenses intéressantes et proportionnelles à l'effort ; lisible sur PC et téléphone.
 **Fait** : boutique : bouton « 📥 Acheter et garder » (les boîtes vont au stock ; « 📦 Ouvrir » pour les ouvrir quand on veut). src/missions.js : 3 missions par période, les mêmes pour tout le monde (tirées depuis la date), renouvelées seules ; 10 types d'objectifs (parties, top 4, victoires, duels, cafards, dorés, PARFAIT, achats, boîtes, parties entre amis) ; récompenses : jour 40-100 🔩, semaine 200-400 🔩 + 1-2 📦, mois 1000-1500 🔩 + 4-6 📦. Écran « 📋 Missions » (bouton du menu, pastille rouge = récompenses à réclamer). Testé sur PC et Pixel 7.
+
+## 2026-11-30 — Missions du jour fixes
+**Prompt optimisé** : missions journalières fixes : 1) se connecter ; 2) finir dans le top 3 d'une partie → récompense : une pièce de toupie ; 3) gagner 1000 d'or en partie.
+**Fait** : FIXES.jour dans src/missions.js (connexion 50 🔩, top 3 → une pièce de toupie tirée comme dans une boîte parmi base/couronne/pointe/âme, 1000 d'or → 100 🔩) ; l'or compte les 💰 des cafards et les revenus de fin de manche ; semaine et mois restent tirés au sort. Testé : la pièce arrive dans la collection.
