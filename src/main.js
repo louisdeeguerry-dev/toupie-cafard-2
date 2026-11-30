@@ -498,8 +498,10 @@ function toupiesGagnantes() {
   return l.filter(x => x.lancee && !x.tombe);
 }
 function animerPV(gagne) {
-  // Chronologie (revue critique du 30/11) : 150 ms pop + compteur 0 → X (400 ms) · 1000 ms le % devient « −X PV » (flash)
-  // · 1150 ms vol (450 ms) · 1600 ms impact (secousse, son, cœurs qui grossissent) · fondu 300 ms. Une seule étiquette, au centre.
+  // Chronologie (Louis, 30/11 : plus longue, pour comprendre) :
+  // 150 ms pop · 2 toupies : « 6 % + 5 % » puis « = 11 % » ; 1 toupie : compteur 0 → X (0,7 s)
+  // · ~2,1 s le % devient « −X PV » (flash) et le TABLEAU des joueurs s'affiche (aussi sur téléphone)
+  // · +0,6 s vol (0,65 s) vers la ligne du perdant · impact : ses PV descendent dans le tableau · tableau gardé 1,4 s.
   annulerPV();
   const r = partie.resultat || {}, egal = gagne == null, e = partie.multi?.e ?? etapeMatch(), mult = PARTIE_CFG.multDegats(e);
   const reste = egal ? 0 : (r.reste ?? partie.ami?.reste ?? 0), brut = Math.round(reste * 100);
@@ -507,48 +509,58 @@ function animerPV(gagne) {
   const gagnantes = egal ? [] : toupiesGagnantes();
   const parToupie = gagnantes.map(t => Math.round(restePct(t) * 100));
   const adv = partie.adversaire || partie.multi?.adv || null;
-  const mesPV0 = partie.moi.vies, advPV0 = adv?.vies;
+  const pv0 = new Map(partie.joueurs.map(j => [j.nom, j.vies])); // PV AVANT le coup (le retrait réel peut arriver pendant l'animation)
   const T = (f, ms) => animPV.timers.push(setTimeout(() => { if (partie.active) f(); else annulerPV(); }, ms));
   const etiquette = (html, cls = '') => { const el = document.createElement('div'); el.className = 'pv-vol ' + cls; el.innerHTML = html;
-    Object.assign(el.style, { left: '50%', top: innerWidth < 600 ? '36%' : '35%' }); document.body.appendChild(el); animPV.els.push(el); return el; };
-  // Cible du vol : mes cœurs, ou la ligne de l'adversaire dans le classement ; sinon un mini-badge à droite (toujours une cible visible)
-  const cibleAdv = () => {
-    const l = [...document.querySelectorAll('#salon > div')].find(d => adv && d.firstElementChild?.textContent === adv.nom), rc = l?.getBoundingClientRect();
-    if (rc?.width) return { el: l, maj: () => { l.lastElementChild.textContent = '❤️' + Math.max(0, Math.round((advPV0 ?? 0) - deg)); } };
-    const b = document.createElement('div'); b.className = 'pv-badge'; b.textContent = `${adv?.nom || 'Adversaire'} ❤️ ${Math.round(advPV0 ?? 0)}`;
-    document.body.appendChild(b); animPV.els.push(b);
-    return { el: b, maj: () => { b.textContent = `${adv?.nom || 'Adversaire'} ❤️ ${Math.max(0, Math.round((advPV0 ?? 0) - deg))}`; } };
-  };
-  const cibleMoi = () => { const el = document.getElementById('vies');
-    return { el, maj: () => { el.textContent = `❤️ ${Math.max(0, Math.round(mesPV0 - deg))}${innerWidth > 600 ? ` / ${partie.moi.pvMax || ''} PV` : ''}`; } }; };
-  const voler = (el, cible) => {
-    const rc = cible.el.getBoundingClientRect();
+    Object.assign(el.style, { left: '50%', top: '36%' }); document.body.appendChild(el); animPV.els.push(el); return el; };
+  const salon = document.getElementById('salon');
+  const ligne = nom => [...salon.children].find(d => d.firstElementChild?.textContent === nom);
+  // Les dégâts s'appliquent dans le TABLEAU des joueurs (affiché le temps de l'animation, même sur téléphone)
+  const voler = (el, nom, moi) => {
+    const l = ligne(nom); if (!l) { el.classList.add('fin'); return; }
+    const rc = l.getBoundingClientRect();
     el.classList.add('vol'); Object.assign(el.style, { left: rc.left + rc.width / 2 + 'px', top: rc.top + rc.height / 2 + 'px' });
-    T(() => { // impact
-      cible.maj(); cible.el.classList.remove('touche'); void cible.el.offsetWidth; cible.el.classList.add('touche');
+    T(() => {
+      const v0 = pv0.get(nom) ?? 0, v1 = Math.max(0, Math.round(v0 - deg)), sp = l.lastElementChild, t0 = performance.now();
+      const pas = () => { const k = Math.min(1, (performance.now() - t0) / 600); sp.textContent = '❤️' + Math.round(v0 + (v1 - v0) * k); if (k < 1) requestAnimationFrame(pas); };
+      requestAnimationFrame(pas);
+      l.classList.remove('touche'); void l.offsetWidth; l.classList.add('touche');
+      if (moi) { const h = document.getElementById('vies'); h.textContent = `❤️ ${v1}${innerWidth > 600 ? ` / ${partie.moi.pvMax || ''} PV` : ''}`; h.classList.remove('touche'); void h.offsetWidth; h.classList.add('touche'); }
       secouer(0.004); sfx.metal(0.9); el.classList.add('fin');
-    }, 450);
+    }, 650);
   };
+  const montrerTableau = () => salon.classList.add('montre'), cacherTableau = () => salon.classList.remove('montre');
+  animPV.fin = cacherTableau;
   if (egal) {
     const el = etiquette(`🤝 <b>Égalité</b><small>5 PV chacun</small>`);
     T(() => el.classList.add('gros'), 150);
-    T(() => { el.innerHTML = `💔 −${deg} PV`; el.classList.add('degats');
-      const el2 = etiquette(`💔 −${deg} PV`, 'gros degats'); voler(el, cibleMoi()); voler(el2, cibleAdv()); }, 1000);
+    T(() => { el.innerHTML = `💔 −${deg} PV<small>chacun</small>`; el.classList.add('degats', 'flash'); montrerTableau(); }, 1600);
+    T(() => { const el2 = etiquette(`💔 −${deg} PV`, 'gros degats'); voler(el, partie.moi.nom, true); if (adv) voler(el2, adv.nom, false); else el2.classList.add('fin'); }, 2200);
+    T(cacherTableau, 4300);
     return;
   }
-  const detail = [parToupie.length > 1 ? parToupie.join(' % + ') + ' %' : 'de rotation restante', mult > 1 ? '<em>×2 dès l\'étape 6</em>' : '',
-    deg > brut * mult ? '<em>minimum 5</em>' : ''].filter(Boolean).join(' · ');
-  const el = etiquette(`<b>0 %</b><small>${detail}</small>`);
-  T(() => { // pop + compteur 0 → brut
-    el.classList.add('gros'); const t0 = performance.now(), b = el.querySelector('b');
-    const pas = () => { const k = Math.min(1, (performance.now() - t0) / 400); b.textContent = Math.round(brut * k) + ' %'; if (k < 1 && el.isConnected) requestAnimationFrame(pas); };
-    requestAnimationFrame(pas);
-  }, 150);
-  T(() => { el.innerHTML = `💔 −${deg} PV`; el.classList.add('degats', 'flash'); }, 1000); // le % DEVIENT des dégâts
-  T(() => voler(el, gagne ? cibleAdv() : cibleMoi()), 1150);
+  const calcul = [mult > 1 ? `${brut} % ×2 (étape 6+)` : '', deg > brut * mult ? 'minimum 5 PV' : ''].filter(Boolean).join(' · ');
+  const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les % des ${parToupie.length} toupies s'additionnent</small>` : `<b>0 %</b><small>de rotation restante</small>`);
+  let tConv;
+  if (parToupie.length > 1) {
+    T(() => el.classList.add('gros'), 150);
+    T(() => { el.innerHTML = `<b>= ${brut} %</b><small>${parToupie.join(' % + ')} %</small>`; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 1300);
+    tConv = 2500;
+  } else {
+    T(() => { // pop + compteur 0 → brut
+      el.classList.add('gros'); const t0 = performance.now(), b = el.querySelector('b');
+      const pas = () => { const k = Math.min(1, (performance.now() - t0) / 700); b.textContent = Math.round(brut * k) + ' %'; if (k < 1 && el.isConnected) requestAnimationFrame(pas); };
+      requestAnimationFrame(pas);
+    }, 150);
+    tConv = 2000;
+  }
+  T(() => { el.innerHTML = `💔 −${deg} PV${calcul ? `<small>${calcul}</small>` : ''}`; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('degats', 'flash'); montrerTableau(); }, tConv);
+  const perdant = gagne ? adv?.nom : partie.moi.nom;
+  T(() => voler(el, perdant, !gagne), tConv + 700);
+  T(cacherTableau, tConv + 700 + 650 + 1400);
 }
 const animPV = { timers: [], els: [] };
-function annulerPV() { animPV.timers.forEach(clearTimeout); animPV.els.forEach(x => x.remove()); animPV.timers = []; animPV.els = []; }
+function annulerPV() { animPV.timers.forEach(clearTimeout); animPV.els.forEach(x => x.remove()); animPV.fin?.(); animPV.timers = []; animPV.els = []; animPV.fin = null; }
 
 // ---------------------------------------------------------------- Missions (jour, semaine, mois)
 const $m = id => document.getElementById(id);

@@ -1531,3 +1531,17 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 - Conversion en « 💔 −X PV » avec flash à 1 s, vol de 0,45 s vers les cœurs (ou la ligne de l'adversaire, sinon un badge à droite), impact avec secousse, son et cœurs agrandis.
 - Égalité : deux « −5 PV » vers les deux joueurs. Zoom rapide et centré.
 - Timers annulés si l'on quitte la partie. Vérifié sur PC et Pixel 7.
+
+## 2026-11-30 — Dégâts appliqués dans le tableau, animation plus longue, 100 PV
+**Prompt optimisé** : (dev UI et gameplay)
+- Bug : le badge de l'adversaire restait affiché toute la partie.
+- Les dégâts doivent s'appliquer directement dans le tableau des joueurs et de leurs PV.
+- Rallonger l'animation (addition des % de 2 toupies, puis dégâts) pour qu'on comprenne.
+- Commencer à 100 PV.
+
+**Fait** :
+- Badge supprimé ; le tableau s'affiche pendant l'animation, aussi sur téléphone, au centre.
+- « −X PV » vole vers la ligne du perdant, dont les PV descendent.
+- Nouvelle chronologie (≈ 4,8 s, `PARTIE.dureeFinDuel` 5,6 s) : compteur du %, ou « 6 % + 5 % » puis « = 11 % » ; conversion avec le calcul (×2, minimum) ; vol ; impact.
+- 100 PV ; Vitalité à 2 PV par niveau.
+- Simulation : 14,7 étapes par partie (9,9 avec 40 PV), signalé à Louis.

@@ -344,7 +344,7 @@ export function majPartie(dt, t) {
       const gagne = egalite ? null : saTombe; // null = égalité
       partie.resultat = { gagne, egalite, reste: egalite ? 0 : resteCamp(gagne ? mes : ses) };
       if (!egalite) victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
-      partie.finReel = performance.now() + 2600 / (window.__tc2?.acceleration ?? 1); // 2,6 s : animation des PV (animerPV, main.js)
+      partie.finReel = performance.now() + PARTIE.dureeFinDuel / (window.__tc2?.acceleration ?? 1); // 2,6 s : animation des PV (animerPV, main.js)
       ui.finDuel?.(gagne); // (plus de ralenti : l'image est figée, la critique l'a jugé noyé dans le zoom)
     } else if (partie.chrono > PARTIE.dureeMaxDuel && !partie.resultat && partie.chrono <= PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite) {
       // Mort subite : les toupies encore debout perdent de plus en plus vite leur rotation, jusqu'à une vraie chute
@@ -353,7 +353,7 @@ export function majPartie(dt, t) {
       if (!partie.annonceMortSubite) { partie.annonceMortSubite = true; ui.minuteur?.('⚡ Mort subite !', true); }
     } else if (partie.chrono > PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite && !partie.resultat) {
       { const g = force(mes) >= force(ses); partie.resultat = { gagne: g, tempsEcoule: true, reste: resteCamp(g ? mes : ses) }; }
-      partie.finReel = performance.now() + 2600 / (window.__tc2?.acceleration ?? 1);
+      partie.finReel = performance.now() + PARTIE.dureeFinDuel / (window.__tc2?.acceleration ?? 1);
       ui.finDuel?.(partie.resultat.gagne);
     }
     // Verdict rendu : on enchaîne vite, en temps RÉEL (le ralenti et un appareil lent n'allongent pas l'attente)

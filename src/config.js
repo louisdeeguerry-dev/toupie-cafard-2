@@ -25,7 +25,7 @@ export const PARTIE = {
   vies: 5, // (ancien système, plus utilisé : voir pv)
   // POINTS DE VIE en % (Louis, 30/11) : un duel perdu fait perdre le % de rotation qui reste aux toupies gagnantes (additionné
   // si elles sont plusieurs), ×2 à partir de l'étape 6, au moins degatsMin ; égalité : les deux perdent degatsMin.
-  pv: 40, degatsMin: 5, multDegats: e => (e >= 6 ? 2 : 1),
+  pv: 100, degatsMin: 5, multDegats: e => (e >= 6 ? 2 : 1),
   // Une étape = 3 LANCERS contre les cafards (un lancer par manche, boutique entre chaque), puis 1 duel.
   cycle: ['cafards', 'cafards', 'cafards', 'duel'],
   // À partir de l'étape 8, l'économie est en place : plus que 2 lancers contre les cafards avant le duel (Louis, 28/11)
@@ -42,6 +42,7 @@ export const PARTIE = {
   accelerationMax: 5, // …progressivement, jusqu'à ×5
   tempsBoutique: 25, // s pour faire ses achats entre deux manches ; au-delà, on passe à la suite
   dureeMaxDuel: 25, // s : au-delà, MORT SUBITE (30/11, Louis : le verdict tombait alors que les toupies tournaient encore)
+  dureeFinDuel: 5600, // ms : animation des PV (animerPV, main.js) avant le bilan
   mortSubite: 0.05, // perte de rotation (fraction du max) par s², qui accélère : une toupie tombe en ~4 s
   dureeMortSubite: 10, // s : filet de sécurité, ensuite la toupie qui tourne le plus fort gagne
   multiPartage: 0.45, // Multi-lancer : dégâts de chaque toupie ×0,45 par toupie en plus (29/11 : 2 toupies gagnaient 2 duels sur 3)
