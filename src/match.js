@@ -91,7 +91,7 @@ export function commencerManche() {
   if (partie.multi && partie.type === 'duel' && !partie.multi.go) return attendreDuelMulti();
   if (partie.ami && partie.type === 'duel' && !partie.ami.go) return attendreDuelAmi();
   if (partie.ami) partie.ami.go = false;
-  Object.assign(partie, { gainsManche: 0, resultat: null, chrono: 0, combo: 0, renfortT: 0, tues: 0, contacts: 0, attenteRelance: 0,
+  Object.assign(partie, { annonceMortSubite: false, gainsManche: 0, resultat: null, chrono: 0, combo: 0, renfortT: 0, tues: 0, contacts: 0, attenteRelance: 0,
     tempsLancer: 0, depuisLancer: 0, acceleration: 1, horloge: null, lanceEnvoye: false,
     monLancer: null, sonLancer: null, lachees: false, premiereChute: null });
   if (partie.ami) { partie.ami.fantomes.clear(); partie.ami.etat = null; }
@@ -341,7 +341,12 @@ export function majPartie(dt, t) {
       partie.finReel = performance.now() + 1800 / (window.__tc2?.acceleration ?? 1);
       ralentir(0.25, 0.6);
       ui.finDuel?.(gagne);
-    } else if (partie.chrono > PARTIE.dureeMaxDuel && !partie.resultat) {
+    } else if (partie.chrono > PARTIE.dureeMaxDuel && !partie.resultat && partie.chrono <= PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite) {
+      // Mort subite : les toupies encore debout perdent de plus en plus vite leur rotation, jusqu'à une vraie chute
+      const k = PARTIE.mortSubite * (partie.chrono - PARTIE.dureeMaxDuel) * dt;
+      for (const t of [...mes, ...ses]) if (enJeu(t)) t.rotation -= t.rotationMax * k;
+      if (!partie.annonceMortSubite) { partie.annonceMortSubite = true; ui.minuteur?.('⚡ Mort subite !', true); }
+    } else if (partie.chrono > PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite && !partie.resultat) {
       { const g = force(mes) >= force(ses); partie.resultat = { gagne: g, tempsEcoule: true, reste: resteCamp(g ? mes : ses) }; }
       partie.finReel = performance.now() + 1500 / (window.__tc2?.acceleration ?? 1);
       ui.finDuel?.(partie.resultat.gagne);
@@ -656,7 +661,7 @@ export function demarrerEntrainement(equipe, nivPieces, bureau = 'bois', skins =
   commencerManche();
 }
 function mancheEntrainement() {
-  Object.assign(partie, { resultat: null, chrono: 0, tues: 0, attenteRelance: 0, tempsLancer: 0, depuisLancer: 0, acceleration: 1, horloge: null,
+  Object.assign(partie, { annonceMortSubite: false, resultat: null, chrono: 0, tues: 0, attenteRelance: 0, tempsLancer: 0, depuisLancer: 0, acceleration: 1, horloge: null,
     monLancer: null, sonLancer: null, lachees: false, type: 'cafards' });
   viderToupies(); partie.mesToupies = []; partie.sesToupies = [];
   choisirTerrain(null); decorTerrain(null); modeDuel(false); railAdverse.visible = false;
@@ -747,7 +752,11 @@ function majMelee(dt) {
   }
   for (const [id, ts] of Object.entries(M.parId)) if (M.chutes[id] == null && !ts.some(enJeu)) M.chutes[id] = partie.chrono;
   const debout = M.ids.filter(id => M.chutes[id] == null), derniere = Math.max(0, ...Object.values(M.chutes));
-  if ((debout.length <= 1 && partie.chrono - derniere >= PARTIE.fenetreEgalite) || partie.chrono > PARTIE.dureeMaxDuel) {
+  if (partie.chrono > PARTIE.dureeMaxDuel) { // mort subite (comme en duel)
+    const k = PARTIE.mortSubite * (partie.chrono - PARTIE.dureeMaxDuel) * dt;
+    for (const ts of Object.values(M.parId)) for (const o of ts) if (enJeu(o)) o.rotation -= o.rotationMax * k;
+  }
+  if ((debout.length <= 1 && partie.chrono - derniere >= PARTIE.fenetreEgalite) || partie.chrono > PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite) {
     const force = id => (M.parId[id] || []).reduce((a, o) => Math.max(a, enJeu(o) ? o.rotation / o.rotationMax : 0), 0);
     const tc = id => M.chutes[id] ?? Infinity;
     const ordre = [...M.ids].sort((a, b) => (tc(a) === tc(b) ? force(b) - force(a) : tc(b) - tc(a))); // du dernier debout au premier tombé

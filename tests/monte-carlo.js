@@ -44,8 +44,9 @@ async function jouer(b, n, graine) {
       const c = ph.creerToupieJeu(B.equipe, B.niveaux, 'adverse', B.nivPieces, { duel: true });
       lancer(a, false); lancer(c, true);
       let temps = 0, chuteA = null, chuteC = null;
-      while (temps < PARTIE.dureeMaxDuel) {
+      while (temps < PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite) {
         ph.majToupies(dt, {}); temps += dt;
+        if (temps > PARTIE.dureeMaxDuel) for (const t of [a, c]) if (ph.enJeu(t)) t.rotation -= t.rotationMax * PARTIE.mortSubite * (temps - PARTIE.dureeMaxDuel) * dt; // mort subite
         if (chuteA == null && !ph.enJeu(a)) chuteA = temps;
         if (chuteC == null && !ph.enJeu(c)) chuteC = temps;
         if ((chuteA != null || chuteC != null) && temps - Math.min(chuteA ?? 99, chuteC ?? 99) >= PARTIE.fenetreEgalite) break;
@@ -57,7 +58,7 @@ async function jouer(b, n, graine) {
       // Rotation qui reste à la toupie gagnante (0 à 1) : sert au système de points de vie en %
       const pct = x => (x.rotation / x.rotationMax - x.s.seuilChute) / (1 - x.s.seuilChute); // % affiché (depuis le seuil de chute)
       const reste = gagneA === true ? pct(a) : gagneA === false ? pct(c) : 0;
-      return { gagneA, duree: Math.min(temps, PARTIE.dureeMaxDuel), chrono: chuteA == null && chuteC == null, reste: Math.max(0, reste) };
+      return { gagneA, duree: temps, chrono: chuteA == null && chuteC == null, reste: Math.max(0, reste) };
     }
     // Fin de manche : revenu + intérêts, puis achats au hasard tant qu'il peut payer (pas de relance)
     function boutique(j) {

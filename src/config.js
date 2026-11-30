@@ -41,7 +41,9 @@ export const PARTIE = {
   accelererApres: 10, // s après le lancer : si une toupie tourne encore, le temps accélère…
   accelerationMax: 5, // …progressivement, jusqu'à ×5
   tempsBoutique: 25, // s pour faire ses achats entre deux manches ; au-delà, on passe à la suite
-  dureeMaxDuel: 25, // s : au-delà, la toupie qui tourne le plus fort gagne
+  dureeMaxDuel: 25, // s : au-delà, MORT SUBITE (30/11, Louis : le verdict tombait alors que les toupies tournaient encore)
+  mortSubite: 0.05, // perte de rotation (fraction du max) par s², qui accélère : une toupie tombe en ~4 s
+  dureeMortSubite: 10, // s : filet de sécurité, ensuite la toupie qui tourne le plus fort gagne
   multiPartage: 0.45, // Multi-lancer : dégâts de chaque toupie ×0,45 par toupie en plus (29/11 : 2 toupies gagnaient 2 duels sur 3)
   fenetreEgalite: 0.3, // s : deux toupies qui tombent à moins de 0,3 s d'écart = égalité (les deux joueurs perdent leurs vies)
 };

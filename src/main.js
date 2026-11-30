@@ -313,7 +313,8 @@ brancherInterface({
   lance() { UI.aide(''); partie.lancesFaits = (partie.lancesFaits || 0) + 1; window.__tuto?.('lance'); },
   finDuel(gagne) {
     baisserMusique(2); (gagne ? sfx.victoire : sfx.defaite)();
-    UI.verdict(gagne, gagne == null ? 'Les deux toupies sont tombées en même temps : chacun perd ses vies'
+    UI.verdict(gagne, partie.resultat?.tempsEcoule ? (gagne ? 'Mort subite : ta toupie tournait encore le plus fort' : 'Mort subite : la toupie adverse tournait encore le plus fort')
+      : gagne == null ? 'Les deux toupies sont tombées en même temps : chacun perd 5 PV'
       : gagne ? 'La toupie adverse s\'est arrêtée la première' : 'Ta toupie s\'est arrêtée la première');
   },
   bilan(b) {
