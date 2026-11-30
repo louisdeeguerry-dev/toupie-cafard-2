@@ -312,6 +312,16 @@ function base(p, y, k = 1) {
       g.add(t);
       break;
     }
+    case 'coeur': { // base massive : 4 hublots montrent le cœur de réserve logé dans la chambre (Vitalité)
+      r = 0.028; h = 0.017;
+      const rouge = mat(0xff3b5c, { emissive: 0xb0102a, emissiveIntensity: 0.6 });
+      for (let i = 0; i < 4; i++) {
+        const c = new THREE.Mesh(geoCoeur(0.0045, 0.002), rouge), a = (i * Math.PI) / 2;
+        c.position.set(Math.sin(a) * (r * 0.9 + 0.0008), y + h * 0.5, Math.cos(a) * (r * 0.9 + 0.0008)); c.rotation.y = a;
+        g.add(c);
+      }
+      break;
+    }
     case 'noyau': {
       const n = new THREE.Mesh(new THREE.IcosahedronGeometry(0.02, 1), mat(p.couleur, { emissive: 0x4a1a7a, emissiveIntensity: 0.5, flatShading: true }));
       n.position.y = y + 0.01; n.scale.y = 0.7;
@@ -324,6 +334,17 @@ function base(p, y, k = 1) {
   g.add(c);
   rivetsNiveau(g, k, r * 0.78, y + h + 0.0006);
   return { g, top: y + h };
+}
+
+// Cœur extrudé (Vitalité : Âme cœur, Base cœur de réserve), taille ≈ 2·t, dans le plan XY, épaisseur e
+function geoCoeur(t, e) {
+  const f = new THREE.Shape();
+  f.moveTo(0, -t); f.bezierCurveTo(t * 0.2, -t * 0.55, t, -t * 0.2, t, t * 0.35);
+  f.bezierCurveTo(t, t * 0.95, t * 0.2, t * 1.05, 0, t * 0.5);
+  f.bezierCurveTo(-t * 0.2, t * 1.05, -t, t * 0.95, -t, t * 0.35);
+  f.bezierCurveTo(-t, -t * 0.2, -t * 0.2, -t * 0.55, 0, -t);
+  const g = new THREE.ExtrudeGeometry(f, { depth: e, bevelEnabled: false, curveSegments: 10 });
+  g.translate(0, 0, -e / 2); return g;
 }
 
 function couronne(p, y, k = 1) {
@@ -491,6 +512,7 @@ function ame(p, y, k = 1) {
       }
       break;
     }
+    case 'coeur': sym = new THREE.Mesh(geoCoeur(0.006, 0.003), mat(p.couleur, lum)); sym.rotation.x = -Math.PI / 2; sym.position.y = s; break;
     case 'carapace': sym = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.003, 6), mat(p.couleur, lum)); sym.position.y = s; break;
     default: sym = new THREE.Mesh(new THREE.SphereGeometry(0.004, 12, 8), mat(p.couleur)); sym.position.y = s;
   }

@@ -5,6 +5,7 @@
 // partie.ami) : le joueur au plus petit identifiant calcule la physique. Bot contre bot : simulé par l'hôte.
 // Règle de Louis : jamais personne sans adversaire → nombre impair au départ = 1 bot ajouté d'office ; en cours de
 // partie, un nombre impair de survivants = un FANTÔME (copie du dernier éliminé) qui ne perd pas de vies.
+import { pvDepart } from './stats.js';
 import { ouvrirReseau, nouveauCode } from './enligne.js';
 import { partie, nouvellePartie, commencerManche, messageAmi, afficherAttente, conclureDuelMulti, messageMelee, degatsPV, resteSimule } from './match.js';
 import { creerBot, jouerLancerBot, finMancheBot, duelSimule } from './bots.js';
@@ -146,7 +147,7 @@ function demarrer(liste) {
   nouvellePartie(moi.equipe, { pseudo: moi.nom, nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || {} });
   partie.moi.id = S.id;
   partie.joueurs = liste.map(j => j.id === S.id ? partie.moi : {
-    ...j, bot: !!j.bot, distant: !j.bot, vies: PARTIE.pv, niveaux: {}, achats: {}, elimine: false, place: 0,
+    ...j, bot: !!j.bot, distant: !j.bot, vies: pvDepart(PARTIE.pv, j.equipe, j.nivPieces || {}), pvMax: pvDepart(PARTIE.pv, j.equipe, j.nivPieces || {}), niveaux: {}, achats: {}, elimine: false, place: 0,
     equipe: Object.freeze({ ...j.equipe }), nivPieces: Object.freeze({ ...(j.nivPieces || {}) }),
   });
   partie.mode = 'ami';

@@ -15,6 +15,8 @@ export const GROUPES = [
 export const TOURS_ECLAIR = 1800;
 // Lance-toile : nombre de tours pour tisser et lancer une toile (600 tours/s → 1 toile / 4 s)
 export const TOURS_TOILE = 2400;
+// Vitalité (30/11, Louis) : PV de départ en plus, apportés seulement par des pièces
+export const PV_PAR_VITALITE = 3;
 export const STATS = [
   { id: 'endurance', groupe: 'toupie', nom: 'Endurance', icone: '🔋', desc: 'Perd sa rotation moins vite : tourne plus longtemps. Style ENDURANCE : bat la Défense à l\'usure, mais encaisse mal l\'Attaque.',
     fmt: s => `${tempsRotation(s).toFixed(1)} s de rotation` },
@@ -66,6 +68,8 @@ export const STATS = [
     fmt: s => s.chanceDore ? `${Math.round(s.chanceDore * 100)} % de cafards dorés` : '—' },
   { id: 'combo', groupe: 'bureau', nom: 'Combo', icone: '🔗', desc: 'Bonus quand on écrase plusieurs cafards à la suite.',
     fmt: s => `+${Math.round(s.comboBonus * 100)} % / cafard, ${s.comboFenetre.toFixed(1)} s` },
+  { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (${PV_PAR_VITALITE} PV par niveau). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
+    fmt: s => s.pvBonus ? `+${s.pvBonus} PV au départ` : '—' },
   { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Plus d\'intérêts sur l\'argent gardé entre les manches.',
     fmt: s => `${s.interetMax} 💰 d'intérêts max` },
   { id: 'veine', groupe: 'bureau', nom: 'Chance', icone: '🎲', desc: 'Les améliorations de la boutique sortent plus souvent rares, épiques ou légendaires : effet ×1,5, ×2 ou ×3, pour un prix ×1,3, ×1,6 ou ×2,2.',
@@ -130,6 +134,7 @@ export function calculer(niv) {
     comboFenetre: Math.max(0.6, 1.0 + 0.15 * L('combo')),
     comboBonus: Math.max(0, 0.06 + 0.035 * L('combo')), // un peu relevé (29/11, doré et combo additionnés)
     interetMax: Math.max(0, Math.floor(3 + L('tirelire'))),
+    pvBonus: Math.round(PV_PAR_VITALITE * P('vitalite')),
     veine: P('veine'),
   };
 }
@@ -206,6 +211,7 @@ export function effet(id, n) {
     case 'prime': return `${sg(r0((b.prime - 1) * 100))} % d'argent par cafard`;
     case 'chance': return `${r0(b.chanceDore * 100)} % de cafards dorés`;
     case 'combo': return `${sg(r0((b.comboBonus - a.comboBonus) * 100))} % par cafard en combo`;
+    case 'vitalite': return `${sg(b.pvBonus - a.pvBonus)} PV au départ`;
     case 'tirelire': return `${sg(b.interetMax - a.interetMax)} 💰 d'intérêts max`;
     case 'veine': return `${sg(Math.round((probaMieux(b.veine) - probaMieux(a.veine)) * 100))} % d'offres rares ou mieux`;
     default: return STAT[id].fmt(b); // pouvoirs (feu, souffle, éclairs, tourbillon) : la valeur obtenue
@@ -226,3 +232,6 @@ export function styleToupie(niv) {
   const [[a, va], [, vb]] = Object.entries(sc).sort((x, y) => y[1] - x[1]);
   return va < 3 || va < vb * 1.3 ? 'equilibre' : a;
 }
+
+// PV de départ d'un joueur : le total commun + la Vitalité de ses pièces
+export const pvDepart = (base, equipe, nivPieces = {}) => base + statsToupie(equipe, {}, nivPieces).pvBonus;

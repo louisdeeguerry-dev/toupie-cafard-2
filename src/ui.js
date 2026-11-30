@@ -458,7 +458,7 @@ export function majHud() {
   if (!partie.joueurs) return;
   const moi = partie.moi, etroit = window.innerWidth < 720;
   // Points de vie en % (30/11) : ❤️ 145 / 200
-  $('vies').textContent = etroit ? `❤️ ${Math.max(0, Math.round(moi.vies))}` : `❤️ ${Math.max(0, Math.round(moi.vies))} / ${PARTIE.pv} PV`;
+  $('vies').textContent = etroit ? `❤️ ${Math.max(0, Math.round(moi.vies))}` : `❤️ ${Math.max(0, Math.round(moi.vies))} / ${moi.pvMax || PARTIE.pv} PV`;
   $('argent').style.display = partie.entrainement ? 'none' : '';
   $('vies').style.display = partie.entrainement ? 'none' : '';
   $('salon').style.display = partie.entrainement ? 'none' : '';

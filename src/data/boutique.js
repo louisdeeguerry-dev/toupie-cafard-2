@@ -15,7 +15,7 @@ const REGLES = {
   veine: { prix: n => 4 + n * 3 + n * n }, // Chance : un investissement, rentable si on achète beaucoup ensuite
 };
 // Toupie et lanceur : +1 niveau dans une stat (les pouvoirs spéciaux coûtent plus cher)
-export const STAT_ACHATS = STATS.map(s => ({
+export const STAT_ACHATS = STATS.filter(s => !s.piece /* Vitalité : pièces seulement */).map(s => ({
   id: s.id, stat: true, groupe: s.groupe, nom: s.nom, icone: s.icone, desc: s.desc,
   // Pas de plafond : les prix montent (n²) et chaque niveau acheté compte un peu moins que le précédent (achatsDegressifs, stats.js).
   max: REGLES[s.id]?.max ?? Infinity,

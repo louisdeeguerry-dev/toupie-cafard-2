@@ -74,8 +74,9 @@ async function jouer(b, n, graine) {
     for (let g = 0; g < n; g++) {
       const joueurs = Array.from({ length: PARTIE.joueurs }, (_, i) => {
         const equipe = Object.fromEntries(SLOTS.map(sl => [sl.id, hasard(PIECES.filter(p => p.slot === sl.id)).id]));
-        return { i, equipe, nivPieces: Object.fromEntries(Object.values(equipe).map(id => [id, 5])), niveaux: {}, achats: {}, depense: {},
-          argent: PARTIE.argentSansTerrain, vies: PV ? PV : PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
+        const nivPieces = Object.fromEntries(Object.values(equipe).map(id => [id, 5]));
+        return { i, equipe, nivPieces, niveaux: {}, achats: {}, depense: {},
+          argent: PARTIE.argentSansTerrain, vies: PV ? st.pvDepart(PV, equipe, nivPieces) : PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
       });
       const durees = [], restes = [];
       let elimines = 0, numLancer = 0;

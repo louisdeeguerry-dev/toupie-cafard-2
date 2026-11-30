@@ -6,7 +6,7 @@ import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE } from './config.js';
 import { PIECES, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
-import { statsToupie, tempsRotation } from './stats.js';
+import { statsToupie, tempsRotation, pvDepart } from './stats.js';
 import { compositionEtape, TYPES } from './data/cafards.js';
 
 const hasard = a => a[Math.floor(Math.random() * a.length)];
@@ -53,7 +53,7 @@ export function creerBot(nom) {
   const style = hasard(Object.keys(STYLES));
   const focus = style === 'specialiste' ? [...COMBAT].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)) : null;
   return {
-    nom, bot: true, vies: PARTIE.pv, equipe, nivPieces, terrain, niveaux: {}, achats: {}, elimine: false, place: 0,
+    nom, bot: true, vies: pvDepart(PARTIE.pv, equipe, nivPieces), pvMax: pvDepart(PARTIE.pv, equipe, nivPieces), equipe, nivPieces, terrain, niveaux: {}, achats: {}, elimine: false, place: 0,
     habilete, style, focus, argent: terrain !== 'aucun' ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain,
   };
 }

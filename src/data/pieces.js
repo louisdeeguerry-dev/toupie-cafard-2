@@ -107,6 +107,8 @@ export const PIECES = [
     niveaux: { tornade: 6, glisse: -3, elan: -3 }, desc: 'Aspire les cafards proches.' },
   { id: 'ame-fer', slot: 'ame', nom: 'Fer à cheval', rarete: 'rare', forme: 'fer', couleur: 0xc0c7cf,
     niveaux: { veine: 5, endurance: -3, lames: -2 }, desc: 'Porte-bonheur : la boutique propose plus souvent des améliorations rares, mais ce fer pèse sur la rotation.' },
+  { id: 'ame-coeur', slot: 'ame', nom: 'Âme cœur', rarete: 'rare', forme: 'coeur', couleur: 0xe8435a,
+    niveaux: { vitalite: 4, lames: -2 }, desc: 'Un cœur qui bat sur la toupie : tu commences la partie avec plus de PV, mais elle frappe moins fort.' },
   { id: 'ame-carapace', slot: 'ame', nom: 'Âme carapace', rarete: 'legendaire', forme: 'carapace', couleur: 0xf1c40f,
     niveaux: { inertie: 2, poids: 2, lames: -2, elan: -2 }, passif: 'carapace', desc: 'Le premier gros choc reçu en duel est annulé.' },
 
@@ -137,6 +139,8 @@ export const PIECES = [
   // ---------- EXTENSION : pièces d'économie et de spécialisation (toujours somme des niveaux = 0) ----------
   { id: 'base-plume', slot: 'base', nom: 'Base plume', rarete: 'commune', forme: 'legere', couleur: 0xf5f0e6,
     niveaux: { elan: 3, endurance: 2, poids: -5 }, desc: 'Ultra-légère : part vite et tourne longtemps, mais s\'envole au moindre choc.' },
+  { id: 'base-coeur', slot: 'base', nom: 'Base cœur de réserve', rarete: 'epique', forme: 'coeur', couleur: 0x8a2d3b,
+    niveaux: { vitalite: 8, elan: -4, glisse: -3 }, desc: 'Une chambre épaisse abrite un cœur de secours : beaucoup de PV au départ, mais la base, massive, part moins vite.' },
   { id: 'base-tirelire', slot: 'base', nom: 'Base tirelire', rarete: 'rare', forme: 'tirelire', couleur: 0xf78fb3,
     niveaux: { prime: 5, poids: -3, inertie: -2 }, desc: 'Chaque cafard rapporte plus, mais la toupie est fragile.' },
   { id: 'base-aimantee', slot: 'base', nom: 'Base aimantée', rarete: 'rare', forme: 'gyro', couleur: 0xc0392b,
@@ -190,7 +194,7 @@ export const PIECES = [
 // les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
 // 29/11 (Monte-Carlo 400 parties) : endurance sous-cotée (pointe-diamant/bille trop fortes), poids et équilibre sur-cotés (plomb, noyau, foreuse trop faibles), argent sous-coté (tirelire, couronne-or)
 export const IMPACT = { prime: 1.4, endurance: 1.8, lames: 1.6, poids: 1.0, inertie: 1.0, equilibre: 1.0, agressivite: 1.0, puissance: 1.2,
-  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.6, /* 30/11 : la zone PARFAIT donne +25 % */ elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2 };
+  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.6, /* 30/11 : la zone PARFAIT donne +25 % */ elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2, vitalite: 1.0 };
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;

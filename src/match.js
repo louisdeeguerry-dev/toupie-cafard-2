@@ -4,7 +4,7 @@
 import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
-import { statsToupie } from './stats.js';
+import { statsToupie, pvDepart } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
 import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel } from './physics.js';
@@ -28,7 +28,8 @@ const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.
 export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPieces = {}, terrain = 'aucun', tuto = false, bureau = 'bois', skins = [] } = {}) {
   const noms = melanger([...NOMS_BOTS]);
   const nivEquipe = Object.fromEntries(Object.values(equipe).map(id => [id, nivPieces[id] || 1]));
-  const joueurs = [{ nom: pseudo, bot: false, vies: PARTIE.pv, equipe: Object.freeze({ ...equipe }), nivPieces: Object.freeze(nivEquipe),
+  const pv0 = pvDepart(PARTIE.pv, equipe, nivEquipe);
+  const joueurs = [{ nom: pseudo, bot: false, vies: pv0, pvMax: pv0, equipe: Object.freeze({ ...equipe }), nivPieces: Object.freeze(nivEquipe),
     terrain, bureau, skins, niveaux: {}, achats: {}, elimine: false, place: 0 }];
   partie.bannies = [];
   partie.tuto = tuto;
@@ -515,7 +516,7 @@ export { TYPES };
 // Partie : comme une vraie partie à 2 (3 lancers contre ses cafards, boutique, puis duel), 5 vies, 1 vie par duel perdu (2 à partir de l'étape 6).
 export function demarrerAmi({ hote, envoyer, moi, ami }) {
   nouvellePartie(moi.equipe, { pseudo: moi.pseudo || 'Toi', nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || [] });
-  const joueurAmi = { nom: ami.pseudo || 'Ton ami', bot: false, vies: PARTIE.pv, equipe: ami.equipe, nivPieces: ami.nivPieces,
+  const joueurAmi = { nom: ami.pseudo || 'Ton ami', bot: false, vies: pvDepart(PARTIE.pv, ami.equipe, ami.nivPieces || {}), pvMax: pvDepart(PARTIE.pv, ami.equipe, ami.nivPieces || {}), equipe: ami.equipe, nivPieces: ami.nivPieces,
     terrain: ami.terrain || 'aucun', bureau: ami.bureau || 'bois', skins: ami.skins || [], niveaux: {}, achats: {}, elimine: false, place: 0 };
   partie.joueurs = [partie.moi, joueurAmi];
   partie.ami = { hote, envoyer, joueur: joueurAmi, dernierEnvoi: 0, fantomes: new Map(), etat: null, moiPret: false, luiPret: false, go: false };
