@@ -1513,3 +1513,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 **Prompt optimisé** : (dev gameplay) Dès qu'une toupie tombe et que le duel est tranché, figer l'écran (plus de physique), puis zoomer sur la toupie gagnante, transformer son % restant en dégâts et les infliger au perdant. Le % ne doit plus descendre pendant l'animation.
 
 **Fait** : `majPartie` ne fait plus avancer la physique d'un duel tranché (`partie.resultat`). Test : % du gagnant 1,96 au verdict, 1,96 une seconde après, dégâts calculés sur 1,96.
+
+## 2026-11-30 — Fin de duel : la perdante finit sa chute, le gagnant reste figé
+**Prompt optimisé** : (dev gameplay) Laisser la toupie perdante finir sa chute, mais le % de la toupie gagnante ne doit plus descendre après le verdict.
+**Fait** : la physique continue, mais la rotation des toupies encore debout est figée au verdict (`rotFigee`), aussi pendant le bilan. Test : chute complète de la perdante, % du gagnant identique 1 s après (34,56 → 34,56), dégâts au même %.
