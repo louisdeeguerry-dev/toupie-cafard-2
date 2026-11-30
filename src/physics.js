@@ -40,7 +40,7 @@ export function modeDuel(oui) { duel = !!oui; }
 const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 // Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
-export const BORDS = { neutreVitesse: 0.6, collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.015 };
+export const BORDS = { neutreVitesse: 0.6, collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.03 }; // neutreRotation 1,5 % → 3 % (30/11) : les chocs contre les bords coûtent, la stat Rebond compte
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
