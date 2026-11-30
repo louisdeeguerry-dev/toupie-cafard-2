@@ -1487,3 +1487,15 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 1. Cause : la jauge affiche le % au-dessus du seuil de chute, alors que les dégâts utilisaient la rotation brute (≈ 27 % pour 3 % affichés). Les dégâts utilisent maintenant le % affiché (`restePct`). Le % moyen restant au gagnant passe à 20 %. Nouvelle simulation de 240 parties pour chaque total testé : 50 PV donnent 10,1 étapes par partie, comme l'ancien système (la place des joueurs « économie » est de 7,2). Total ramené de 150 à 50 PV ; Vitalité à 1 PV par niveau.
 2. Cause : 21 % des duels finissaient au chrono de 25 s avec les deux toupies debout, avec un message faux. Ajout d'une mort subite : après 25 s, la rotation chute de plus en plus vite jusqu'à une vraie chute, avec un filet de sécurité de 10 s (duel et mêlée). Message de verdict corrigé.
 3. Non : sur le trampoline (et sur les bords collants), la stat Rebond est ignorée. Pistes proposées à Louis.
+
+## 2026-11-30 — Rôle de la stat Rebond selon les bords
+**Prompt optimisé** : (dev gameplay et physique) Redéfinir les bords :
+- la stat Rebond conserve la vitesse de rotation au contact des bords ;
+- les bords trampoline ne conservent que la vitesse de déplacement ;
+- les bords collants font tout perdre fortement, mais le Rebond limite cette perte.
+
+**Fait** (physics.js `mur()`) :
+- Trampoline : vitesse gardée à 100 %, rotation −1,5 % par contact (−0,25 % avec Rebond niveau 15).
+- Collant : vitesse gardée 15 % → 50 %, rotation −4 % → −1 % selon le Rebond.
+- Bord normal : inchangé.
+- Textes des terrains, de la stat et de la fiche des bords mis à jour.

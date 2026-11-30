@@ -70,8 +70,8 @@ const nivDe = (save, id) => Math.min(nivMax(save, id), save.niveauxPieces[id] ||
 // Ce que font les bords de chaque terrain, en chiffres (valeurs lues dans physics.js : ce qui est affiché est ce qui se passe)
 const pc = x => Math.round(x * 100);
 function statsBords(id) {
-  const st = id === 'rebond' ? [['🤸', 'Aucune perte de vitesse au rebond', 'plus'], ['🔄', 'Aucune perte de rotation au rebond', 'plus'], ['⬛', 'Arène carrée', '']]
-    : id === 'collant' ? [['🐌', `Vitesse −${100 - pc(BORDS.collantVitesse)} % au contact`, 'moins'], ['🔄', `−${pc(BORDS.collantRotation)} % de rotation par contact`, 'moins']]
+  const st = id === 'rebond' ? [['🤸', 'Aucune perte de vitesse au rebond', 'plus'], ['🔄', 'Perte de rotation au rebond (réduite par ta stat Rebond)', 'moins'], ['⬛', 'Arène carrée', '']]
+    : id === 'collant' ? [['🐌', `Vitesse −${100 - pc(BORDS.collantVitesse)} % au contact`, 'moins'], ['🔄', `−${pc(BORDS.collantRotation)} % de rotation par contact`, 'moins'], ['🏓', 'Ta stat Rebond limite ces deux pertes', 'plus']]
     : id === 'cuve' ? [['🥣', 'Pente vers le centre : les toupies se rejoignent', ''], ['↩️', 'Bords ordinaires (stat Rebond)', '']]
     : [['↩️', 'Vitesse gardée au rebond = ta stat Rebond (60 % de base)', ''], ['🔄', `−${String(BORDS.neutreRotation * 100).replace('.', ',')} % de rotation par rebond (de ${String(BORDS.neutreRotation * 10).replace('.', ',')} à ${BORDS.neutreRotation * 200} % selon ta stat Rebond)`, 'moins']];
   return `<span class="bords">${st.map(([i, t, c]) => `<span class="pastille ${c}">${i} ${t}</span>`).join('')}</span>`;

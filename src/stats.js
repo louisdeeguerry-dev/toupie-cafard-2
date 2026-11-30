@@ -40,7 +40,7 @@ export const STATS = [
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'perte au choc normale' : s.inertie < 1 ? `−${Math.round((1 - s.inertie) * 100)} % de perte au choc` : `+${Math.round((s.inertie - 1) * 100)} % de perte au choc` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Reste debout même en tournant lentement.',
     fmt: s => `tombe sous ${Math.round(s.seuilChute * 100)} %` },
-  { id: 'rebond', groupe: 'toupie', nom: 'Rebond', icone: '🏓', desc: 'Quand la toupie tape un bord, elle repart avec ce pourcentage de sa vitesse de DÉPLACEMENT. Plus c\'est haut, moins le choc contre le bord lui coûte de rotation.',
+  { id: 'rebond', groupe: 'toupie', nom: 'Rebond', icone: '🏓', desc: 'Quand la toupie tape un bord, elle repart avec ce pourcentage de sa vitesse de DÉPLACEMENT. Plus c\'est haut, moins le choc contre le bord lui coûte de rotation. Bords trampoline : la vitesse est toujours gardée, le Rebond y protège la rotation. Bords collants : il limite la perte de vitesse et de rotation.',
     fmt: s => `${Math.round(s.rebond * 100)} % de vitesse de déplacement gardée` },
   /* Agressivité RETIRÉE (Louis, 29/11 : impossible à équilibrer, la toupie poursuivait et détruisait tous les cafards).
   { id: 'agressivite', groupe: 'toupie', nom: 'Agressivité', icone: '😠', special: true, desc: 'La toupie se dirige vers les cafards et les toupies proches. En duel, elle force ses virages pour foncer sur l\'adversaire : elle s\'use plus vite toute seule.',

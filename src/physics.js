@@ -303,14 +303,19 @@ export function majToupies(dt, cb) {
 
     // Rebonds sur les bords (Rebond ; en duel, le terrain peut changer les bords)
     const r = s.rayon;
+    // Stat Rebond (30/11, Louis) : elle CONSERVE LA ROTATION au contact des bords, sur tous les terrains.
+    // q = 1 avec un Rebond de base (60 %), vers 0 quand le Rebond approche 100 %.
+    const q = Math.min(1, Math.max(0, (1 - s.rebond) / 0.4));
     const mur = () => {
       if (terrain === 'rebond') { // bords rebondissants : AUCUNE perte (vitesse de déplacement et rotation gardées à 100 %), mais pas d'accélération
         // (avec rebondBoost 1, k = 1 : la vitesse ne change pas au rebond).
         const v = Math.max(Math.hypot(t.vx, t.vz), 1e-6), cible = Math.min(v * CHOC.rebondBoost, s.vitesse * CHOC.rebondPlafond);
         const k = Math.max(1, cible / v);
         t.vx *= k; t.vz *= k;
-      } else if (terrain === 'collant') { // bords collants : la toupie s'englue
-        t.vx *= BORDS.collantVitesse; t.vz *= BORDS.collantVitesse; t.rotation *= 1 - BORDS.collantRotation;
+        t.rotation *= 1 - BORDS.neutreRotation * Math.max(0.1, q); // trampoline : garde l'ÉLAN, pas la rotation (la stat Rebond la protège)
+      } else if (terrain === 'collant') { // bords collants : la toupie s'englue ; un bon Rebond limite la perte (jusqu'à moitié moins de vitesse perdue)
+        const kv = BORDS.collantVitesse + (1 - BORDS.collantVitesse) * 0.5 * (1 - q);
+        t.vx *= kv; t.vz *= kv; t.rotation *= 1 - BORDS.collantRotation * Math.max(0.25, q);
       } else { // bord ordinaire : un rebond élastique (stat Rebond) coûte moins de rotation qu'un choc mou
         t.vx *= s.rebond; t.vz *= s.rebond; t.rotation *= 1 - BORDS.neutreRotation * Math.max(0.1, (1 - s.rebond) / 0.4);
       }
