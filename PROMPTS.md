@@ -1629,3 +1629,12 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
   - recul 0,04, crit en duel ×2,4, laser 0,018 ;
   - couronne dentée 1,4, ressort matelas 3,2.
 - Résultat : pièces entre 3,78 et 5,32, styles entre 31 et 56 %. Excel régénéré.
+
+## 2026-11-30 — Rééquilibrage des duels : Attaque lourde, Critique, Rebond
+**Prompt optimisé** : (équilibrage) Remonter l'Attaque lourde (31 %), le Critique (34 %) et le Rebond (32 %) en duel, sans casser les autres styles.
+**Fait** :
+- Cause trouvée : les toupies d'attaque s'usaient toutes seules (usure 0,32 contre 0,06 pour l'Endurance, à cause des malus d'Endurance des pièces d'attaque). L'Attaque lourde gagnait 0 % contre la Défense.
+- Réglages : `usureTassee` 0,25 → 0,55 (en duel, les usures extrêmes se rapprochent de la moyenne) ; crit en duel ×3 ; laser 0,012, arc 0,013.
+- Pièces : foreuse 1,2, couronne à lames 1,35, ressort matelas 3,8.
+- Essais écartés : vitesse d'impact 0,65, rebond élastique entre toupies (`rebondStat`, laissé à 0).
+- Matrice (50 duels par case) : tous les styles entre 37 et 55 % (avant : 31 à 56). Contrôle sur 600 parties : 16,1 étapes. Excel régénéré.
