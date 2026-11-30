@@ -10,7 +10,7 @@ const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORT
 async function jouer(b, n, graine) {
   const p = await b.newPage({ viewport: { width: 200, height: 150 } });
   await p.goto('http://localhost:8123/'); await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ({ n, CHOC }) => {
+  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE }) => {
     __tc2.acceleration = 0;
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
     const { PIECES, SLOTS } = await import('./src/data/pieces.js'), bt = await import('./src/data/boutique.js');
@@ -54,7 +54,9 @@ async function jouer(b, n, graine) {
       if (chuteA != null && chuteC != null && Math.abs(chuteA - chuteC) < PARTIE.fenetreEgalite) gagneA = null;
       else if (chuteA != null || chuteC != null) gagneA = chuteA == null;
       else gagneA = a.rotation / a.rotationMax >= c.rotation / c.rotationMax;
-      return { gagneA, duree: Math.min(temps, PARTIE.dureeMaxDuel), chrono: chuteA == null && chuteC == null };
+      // Rotation qui reste à la toupie gagnante (0 à 1) : sert au système de points de vie en %
+      const reste = gagneA === true ? a.rotation / a.rotationMax : gagneA === false ? c.rotation / c.rotationMax : 0;
+      return { gagneA, duree: Math.min(temps, PARTIE.dureeMaxDuel), chrono: chuteA == null && chuteC == null, reste: Math.max(0, reste) };
     }
     // Fin de manche : revenu + intérêts, puis achats au hasard tant qu'il peut payer (pas de relance)
     function boutique(j) {
@@ -73,18 +75,22 @@ async function jouer(b, n, graine) {
       const joueurs = Array.from({ length: PARTIE.joueurs }, (_, i) => {
         const equipe = Object.fromEntries(SLOTS.map(sl => [sl.id, hasard(PIECES.filter(p => p.slot === sl.id)).id]));
         return { i, equipe, nivPieces: Object.fromEntries(Object.values(equipe).map(id => [id, 5])), niveaux: {}, achats: {}, depense: {},
-          argent: PARTIE.argentSansTerrain, vies: PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
+          argent: PARTIE.argentSansTerrain, vies: PV ? PV : PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
       });
-      const durees = [];
+      const durees = [], restes = [];
       let elimines = 0, numLancer = 0;
-      for (let e = 1; e <= 30 && joueurs.filter(j => !j.place).length > 1; e++) {
+      let e = 1;
+      for (e = 1; e <= 30 && joueurs.filter(j => !j.place).length > 1; e++) {
         for (let r = 0; r < lancersEtape(e); r++) {
           numLancer++;
           for (const j of joueurs) if (!j.place) { const l = lancerCafards(j, e, numLancer); j.argent += l.argent; j.tues += l.tues; j.lancers++; boutique(j); }
         }
         const vivants = joueurs.filter(j => !j.place).sort(() => Math.random() - 0.5);
         for (let k = 0; k + 1 < vivants.length; k += 2) {
-          const A = vivants[k], B = vivants[k + 1], d = duel(A, B), deg = PARTIE.degatsDuel(e);
+          const A = vivants[k], B = vivants[k + 1], d = duel(A, B);
+          // PV (en %) : le perdant perd le % de rotation qui reste au gagnant (au moins DEG_MIN) ; égalité : les deux perdent DEG_MIN
+          const deg = PV ? Math.max(DEG_MIN, Math.round(100 * d.reste * (MULT_ETAPE ? 1 + 0.1 * (e - 1) : 1))) : PARTIE.degatsDuel(e);
+          restes.push(+d.reste.toFixed(2));
           durees.push(+d.duree.toFixed(2));
           if (d.gagneA !== false) B.vies -= deg; if (d.gagneA !== true) A.vies -= deg;
           if (d.gagneA === true) { A.duelsG++; B.duelsP++; } else if (d.gagneA === false) { B.duelsG++; A.duelsP++; } else { A.duelsE++; B.duelsE++; }
@@ -96,10 +102,10 @@ async function jouer(b, n, graine) {
       }
       const restants = joueurs.filter(j => !j.place).sort((a, b) => b.vies - a.vies);
       restants.forEach((j, k) => { j.place = k + 1; });
-      parties.push({ durees, joueurs: joueurs.map(j => ({ place: j.place, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
+      parties.push({ durees, restes, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
     }
     return parties;
-  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}') });
+  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE });
   await p.close();
   return res;
 }
