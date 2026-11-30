@@ -547,14 +547,17 @@ function frapperToupie(att, cible, approche, cb, contact) {
   if (CHOC.charge && !att.aCharge) { att.aCharge = true; perte *= 1 + CHOC.charge * (att.s.elanNiv || 0); }
   // Défense (Poids, Inertie) : frapper une toupie lourde et stable coûte de la rotation à l'attaquant (recul) — c'est ainsi
   // qu'en compétition la défense bat l'attaque. Calculé avant le plafond : un coup énorme fait reculer fort.
-  if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
-    * Math.min(2.5, cible.s.masse / att.s.masse) / Math.max(0.4, cible.s.inertie);
+
   // Plafond progressif d'un coup (28/11) : vitesse et lames se multipliaient (jusqu'à 4× la rotation adverse en UN coup).
   // Les petits coups ne changent presque pas ; un coup énorme tend vers coupMax de la rotation de la cible : un duel reste un échange.
   if (CHOC.coupMax) { const pm = CHOC.coupMax * cible.rotationMax; perte = pm * (1 - Math.exp(-perte / pm)); } // coupMax 0 depuis le 29/11 : plus de plafond
   // Coups énormes adoucis SANS plafond (29/11, combats épiques) : au-delà de « coupDoux » de la rotation, la perte croît en logarithme
   // (un coup 2× plus fort fait toujours plus mal, mais pas 2× plus) : on n'élimine plus une toupie pleine d'un seul contact
   if (CHOC.coupDoux) { const pm = CHOC.coupDoux * cible.rotationMax; if (perte > pm) perte = pm * (1 + Math.log(perte / pm)); }
+  // Recul (Défense) : calculé sur le coup RÉEL (après adoucissement). Avant le 30/11, il l'était sur le coup brut : une toupie
+  // d'attaque qui frappait à 500 % prenait un recul énorme et se tuait elle-même au premier contact.
+  if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
+    * Math.min(2.5, cible.s.masse / att.s.masse) / Math.max(0.4, cible.s.inertie);
   if (CHOC.glissant) perte /= 1 + CHOC.glissant * Math.max(0, Math.hypot(cible.vx, cible.vz) - CHOC.glissantSeuil); // coups glissants : une toupie qui file encaisse moins
   if (CHOC.recul) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.recul * Math.min(2, Math.max(0, att.s.seuilChute / cible.s.seuilChute - 1)); // une toupie plus stable que son attaquant ne bronche pas : c'est lui qui recule
   if (cible.carapace && perte / cible.rotationMax > 0.04) { cible.carapace = false; cb.choc?.(att, cible, 0, true, false, contact); return; }
