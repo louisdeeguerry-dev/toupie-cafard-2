@@ -1453,3 +1453,7 @@ Entrée, 1-4, R), offres numérotées, panneaux élargis sur grand écran, Aband
 ## 2026-11-30 — Missions du jour fixes
 **Prompt optimisé** : missions journalières fixes : 1) se connecter ; 2) finir dans le top 3 d'une partie → récompense : une pièce de toupie ; 3) gagner 1000 d'or en partie.
 **Fait** : FIXES.jour dans src/missions.js (connexion 50 🔩, top 3 → une pièce de toupie tirée comme dans une boîte parmi base/couronne/pointe/âme, 1000 d'or → 100 🔩) ; l'or compte les 💰 des cafards et les revenus de fin de manche ; semaine et mois restent tirés au sort. Testé : la pièce arrive dans la collection.
+
+## 2026-11-30 — Points de vie en % (remplacent les vies)
+**Prompt optimisé** : (dev gameplay) Remplacer les vies par des PV. Un duel perdu coûte le % de rotation qui reste aux toupies du gagnant (les % s'additionnent s'il a plusieurs toupies), ×2 dès l'étape 6, égalité = 5 PV chacun. Calculer le total de PV d'après le % moyen restant (simulation), pour des parties de durée proche de l'ancienne et plus courtes pour qui surinvestit dans l'économie de cafards.
+**Fait** : simulation 240 parties × 4 totaux (% restant moyen au gagnant 41 %, médiane 39 %). 150 PV donnent 9,8 étapes par partie (ancien système 10,1, 200 PV 11,6, 300 PV 15,4) et la place moyenne des joueurs « économie » passe de 6,3 à 7,0. Total retenu : 150 PV, minimum 5 PV par défaite. Solo, bots, ami, salon et mêlée ; HUD, aide et tutoriel. Idée notée : pièces qui donnent des PV de départ.
