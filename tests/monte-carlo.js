@@ -124,6 +124,6 @@ async function jouer(b, n, graine) {
   const parties = lots.flat();
   fs.writeFileSync(SORTIE, JSON.stringify(parties));
   if (process.env.ARC) { const d = ARCS.filter(x => x > 0), c = ARCS.filter(x => x < 0).map(x => -x), m = a => a.reduce((s, x) => s + x, 0) / (a.length || 1);
-    console.log(`ARC : ${d.length} éclairs en duel, force moyenne ${m(d).toFixed(4)} ; ${c.length} sur cafards, moyenne ${m(c).toFixed(4)} ; tous ${m([...d, ...c]).toFixed(4)}`); console.log(`TOILE : ${TOILES.length} jets, force moyenne ${m(TOILES).toFixed(4)}`); }
+    console.log(`ARC : ${ARCS.length} éclairs, poids moyen (÷20 g) ${m(ARCS).toFixed(4)} · vitesse moyenne pendant la charge ${m(TOILES).toFixed(4)} m/s (${TOILES.length} relevés)`); }
   console.log(`${parties.length} parties en ${Math.round((Date.now() - t0) / 1000)} s → ${SORTIE} (analyse : node tests/monte-carlo-analyse.js ${SORTIE})`);
 })();

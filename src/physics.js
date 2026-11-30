@@ -45,7 +45,7 @@ export const BORDS = { neutreVitesse: 0.6, trampolineGain: 0.05, collantVitesse:
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.26, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.1, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.02, fougue: 0.2, feuToupie: 0.005, souffleDuel: 0.5, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.06, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.021, laserCout: 0, arcToupie: 0.015, arcRef: 0.162, toileRef: 0.087 /* force moyenne au jet de toile (42 500 jets simulés) */, arcRefCafard: 0.093 /* force moyenne au tir (duel / cafards), recalibrée après le Rebond (27 000 éclairs) */, arcPeriode: 3, laserLong: 2 };
+  cuvette: 0, partRelative: 0.85, usureTassee: 0.25, deriveDuel: 0.2, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.26, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.1, tornadeToupie: 0.5, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 2, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.02, fougue: 0.2, feuToupie: 0.005, souffleDuel: 0.5, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.06, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.021, laserCout: 0, arcToupie: 0.015, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2 };
 // Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
 // Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
 // (30/11, Louis) : le poids NE protège PAS des dégâts (blindage 0) : une toupie légère est seulement plus projetée (elle gagne de l'élan) ;
@@ -138,25 +138,24 @@ function lancerToile(t) {
   if (!cible) for (const o of cafards) if (!o.mort && o.chute <= 0) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
   const a = cible ? Math.atan2(cible.z - t.z, cible.x - t.x) + (Math.random() - 0.5) * 0.6 : Math.random() * Math.PI * 2;
   const d = Math.min(cible ? bd : s.toilePortee * 0.6, s.toilePortee);
-  // Taille de la toile (Louis, 30/11) : comme la Bobine Tesla, elle suit la FORCE de la toupie au moment du jet
-  // (vitesse de déplacement × poids), ÷ la force moyenne mesurée : en moyenne, même taille qu'avant. Bornée (×0,5 à ×2).
-  const fv = Math.hypot(t.vx, t.vz), f = CHOC.base + CHOC.parImpact * (fv <= 1 ? fv : fv ** CHOC.vitesseExpo) * (s.masse / 20);
-  if (globalThis.__toileMesures) globalThis.__toileMesures.push(f);
-  const rayon = s.toileR * Math.min(2, Math.max(0.5, f / CHOC.toileRef));
+  // Taille de la toile (Louis, 30/11) : suit le POIDS de la toupie (÷ poids moyen mesuré), pas sa vitesse (qui fait la cadence)
+  const rayon = s.toileR * Math.min(2, Math.max(0.5, Math.sqrt(s.masse / 20 / CHOC.masseRef))); // racine : la SURFACE suit le poids
   let x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
   const dc = Math.hypot(x, z), lim = ARENE_R - rayon; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
   // Jet de soie : la toile vole jusqu'au point visé (0,3 s) et ne devient un piège qu'à l'arrivée
   jetToile(t, x, z, t.camp, 0.3, () => poserToile(x, z, rayon, s.toileDuree, t.camp, s.toile));
 }
-// Bobine Tesla (Louis, 30/11) : l'électricité vient du FROTTEMENT de la toupie. Un éclair vaut la force d'un coup de la toupie
-// À L'INSTANT T : (vitesse de déplacement × poids), comme un choc (frapperToupie), ÷ CHOC.arcRef = la force MOYENNE au moment
-// des tirs (mesurée en simulation) : en moyenne, les dégâts ne changent pas ; une toupie lourde et rapide électrise plus fort.
 // Rotation perdue au bord : au CARRÉ pour un bonus de Rebond (protège vite), LINÉAIRE pour un malus (sinon un malus explose la perte)
 const facteurBord = r => { const q = (1 - r) / 0.4; return q <= 1 ? Math.max(0.01, q * q) : q; };
-function forceElectrique(t, duel) {
-  const v = Math.hypot(t.vx, t.vz), vi = v <= 1 ? v : v ** CHOC.vitesseExpo, f = CHOC.base + CHOC.parImpact * vi * (t.s.masse / 20);
-  if (globalThis.__arcMesures) globalThis.__arcMesures.push(duel ? f : -f); // (tests : + duel, − cafard)
-  return (f / (duel ? CHOC.arcRef : CHOC.arcRefCafard)) * (t.partage || 1);
+// Bobine Tesla et Lance-toile (Louis, 30/11) : chaque stat ne compte qu'UNE fois.
+// · CADENCE (éclairs, toiles) = vitesse de ROTATION (tours) × FROTTEMENT (vitesse de DÉPLACEMENT) : voir frottement().
+// · FORCE (dégâts de l'éclair, taille de la toile) = poids (une toupie lourde génère plus d'électricité / de soie) × Lames × Arc,
+//   SANS les vitesses. ÷ CHOC.masseRef (poids moyen des tireurs, mesuré) : en moyenne, rien ne change.
+const frottement = t => 0.5 + 0.5 * Math.min(3, Math.hypot(t.vx, t.vz) / CHOC.vRefPouvoir); // ×0,5 à l'arrêt, ×1 en moyenne, ×2 au plus
+function forceElectrique(t) {
+  const m = t.s.masse / 20;
+  if (globalThis.__arcMesures) globalThis.__arcMesures.push(m);
+  return (m / CHOC.masseRef) * (t.partage || 1);
 }
 function tirerArc(t, cb) {
   const s = t.s, portee = s.arcPortee;
@@ -164,14 +163,14 @@ function tirerArc(t, cb) {
   for (const o of toupies) if (o.lancee && !o.tombe && o.camp !== t.camp) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
   if (cible) { // duel : comme un coup de la toupie (ses lames comptent)
     dessinerEclair(t, cible);
-    cible.rotation -= cible.rotationMax * CHOC.arcToupie * s.lames * s.arc * forceElectrique(t, true); cible.flash = 1;
+    cible.rotation -= cible.rotationMax * CHOC.arcToupie * s.lames * s.arc * forceElectrique(t); cible.flash = 1;
     cb.eclair?.(cible); return true;
   }
   let c = null; bd = portee;
   for (const o of cafards) if (!o.mort && o.chute <= 0) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; c = o; } }
   if (!c) return false; // pas de cible à portée : la charge attend
   dessinerEclair(t, c);
-  frapperCafard(t, c, DEGATS_BASE * s.lames * s.arc * forceElectrique(t, false), cb, true); // un coup de la toupie, sans propagation
+  frapperCafard(t, c, DEGATS_BASE * s.lames * s.arc * forceElectrique(t), cb, true); // un coup de la toupie, sans propagation
   cb.eclair?.(c);
   return true;
 }
@@ -357,11 +356,12 @@ export function majToupies(dt, cb) {
 
     // Arc électrique : la bobine se charge plus vite quand la toupie tourne vite ; chargée, elle frappe l'ennemi le plus proche à portée
     if (s.toile) { // Lance-toile : 1 toile tous les TOURS_TOILE tours (comme la bobine Tesla, la rotation fait la cadence)
-      t.toileCharge = (t.toileCharge || 0) + (dt * t.rotation) / TOURS_TOILE;
+      t.toileCharge = (t.toileCharge || 0) + (dt * t.rotation * frottement(t)) / TOURS_TOILE;
       if (t.toileCharge >= 1) { t.toileCharge = 0; lancerToile(t); }
     }
     if (s.arc) {
-      t.arcCharge = (t.arcCharge || 0) + (dt * t.rotation) / TOURS_ECLAIR; // 1 éclair tous les 1800 tours (600 tours/s → 1 éclair / 3 s)
+      if (globalThis.__toileMesures && Math.random() < 0.05) globalThis.__toileMesures.push(Math.hypot(t.vx, t.vz)); // (tests : vitesse pendant la charge)
+      t.arcCharge = (t.arcCharge || 0) + (dt * t.rotation * frottement(t)) / TOURS_ECLAIR; // 1 éclair tous les 1800 tours (600 tours/s → 1 éclair / 3 s)
       if (t.arcCharge >= 1 && tirerArc(t, cb)) t.arcCharge = 0;
     }
     // Laser : un segment depuis le dernier point (au départ : le lanceur) tous les ~9 cm parcourus
