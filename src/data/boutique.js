@@ -11,8 +11,9 @@ const REGLES = {
   multi: { prix: () => 220, max: 1 }, // rareté mythique, un seul achat : une toupie de plus, c'est énorme (60 💰 avant le 28/11)
   nid: { prix: n => 5 + n * 4 + n * n }, /* 5, 10, 17, 26, 37… : chaque cafard de plus coûte plus cher */ prime: { prix: n => 4 + n * 3 + n * n }, chance: { prix: n => 6 + n * 4 + n * n }, // (30/11 : prime et chance étaient commentées par erreur)
   // Équilibrage 30/11 (1000 parties) : pouvoirs trop rentables → 25 % plus chers
-  tornade: { prix: n => Math.round(1.6 * (6 + n * 3 + Math.floor((n * n) / 2))) }, feu: { prix: n => Math.round(1.25 * (6 + n * 3 + Math.floor((n * n) / 2))) },
-  souffle: { prix: n => Math.round(1.25 * (6 + n * 3 + Math.floor((n * n) / 2))) }, arc: { prix: n => Math.round(1.2 * (6 + n * 3 + Math.floor((n * n) / 2))) },
+  endurance: { prix: n => Math.round(1.25 * (3 + n * 2 + Math.floor((n * n) / 4))) }, // 3e passe : Endurance trop rentable
+  tornade: { prix: n => Math.round(1.6 * (6 + n * 3 + Math.floor((n * n) / 2))) }, feu: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) },
+  souffle: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) }, arc: { prix: n => Math.round(1.4 * (6 + n * 3 + Math.floor((n * n) / 2))) },
   combo: { prix: n => 4 + n * 3 + n * n },
   tirelire: { prix: n => 6 + n * 5 + n * n },
   veine: { prix: n => 4 + n * 3 + n * n }, // Chance : un investissement, rentable si on achète beaucoup ensuite
