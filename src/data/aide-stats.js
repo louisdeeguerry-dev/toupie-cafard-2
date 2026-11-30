@@ -38,14 +38,14 @@ Dégâts = <b>2,6 × Lames × (1 + 0,45 × force d'impact)</b> × hasard (0,9 à
 · La vitesse de ROTATION ne change pas les dégâts.<br>
 · Un cafard <b>blindé</b> retire son armure des dégâts (au moins 15 % passent toujours).</div>
 <div class="aide"><b>⚔️ Un coup entre deux toupies</b> (la rotation que perd celle qui est touchée)<br>
-Perte = rotation de départ de la cible × (1 % + 20 % × <b>force d'impact</b>) × Lames × Inertie de la cible × Endurance de la cible × critique.<br>
+Coup = rotation de départ de la cible × (1 % + 26 % × <b>force d'impact</b>) × Lames → <b>adouci</b> au-delà de 10 % → × critique → × <b>défense de la cible</b> (Inertie et Endurance, appliquées sur le coup réel : un tank encaisse vraiment).<br>
 · <b>Force d'impact</b> = (vitesse d'impact en m/s) × (poids de l'attaquant ÷ 20 g) : une toupie lourde mais lente ne fait pas plus mal qu'une légère lente ; à l'arrêt, elle ne fait presque rien. La vitesse de ROTATION ne compte pas.<br>
 · <b>Vitesse d'impact</b> (m/s, vitesse de rapprochement des deux toupies) : compte en entier jusqu'à 1 m/s, puis en racine (2 m/s → ×1,4) ; aucune limite.<br>
-· <b>Inertie</b> de la cible : « −16 % de perte au choc » = ×0,84.<br>
+· <b>Inertie</b> de la cible : « −16 % de perte au choc » = ×0,84 (compte à la puissance 0,8).<br>
 · <b>Le poids de la cible ne change PAS ses dégâts</b> : une toupie légère n'encaisse pas plus, elle est seulement plus projetée (elle gagne de l'élan : un atout sur un terrain rebondissant, un handicap sur un terrain collant).<br>
 · <b>Endurance</b> de la cible : elle amortit aussi les coups (jusqu'à environ −30 % pour une toupie très endurante) ; les Lames de l'attaquant percent en partie cette protection.<br>
 · <b>Multi-lancer</b> : chaque toupie frappe ×0,45 par toupie en plus.<br>
-· <b>Coups énormes adoucis</b> : au-delà de 10 % de la rotation de la cible, le surplus compte en logarithme. Un coup plus fort fait toujours plus mal, mais il faut toujours plusieurs coups pour faire tomber une toupie pleine.<br>
+· <b>Coups énormes adoucis</b> : au-delà de 10 % de la rotation de la cible, le surplus compte en logarithme. Un coup plus fort fait toujours plus mal, mais pas proportionnellement. Entre deux toupies d'attaque, un ou deux coups suffisent ; un tank en encaisse 4 ou 5.<br>
 · <b>Coup glissant</b> : une toupie qui file à plus de 0,5 m/s encaisse moins (contact bref).<br>
 · <b>Défense</b> : l'attaquant qui frappe une toupie plus lourde ou plus stable perd lui aussi de la rotation (recul).</div>
 <div class="aide"><b>💨 Projection</b><br>
