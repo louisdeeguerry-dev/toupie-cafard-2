@@ -53,7 +53,7 @@ export function creerBot(nom) {
   const style = hasard(Object.keys(STYLES));
   const focus = style === 'specialiste' ? [...COMBAT].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)) : null;
   return {
-    nom, bot: true, vies: PARTIE.vies, equipe, nivPieces, terrain, niveaux: {}, achats: {}, elimine: false, place: 0,
+    nom, bot: true, vies: PARTIE.pv, equipe, nivPieces, terrain, niveaux: {}, achats: {}, elimine: false, place: 0,
     habilete, style, focus, argent: terrain !== 'aucun' ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain,
   };
 }

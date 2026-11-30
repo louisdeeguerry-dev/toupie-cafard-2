@@ -457,8 +457,8 @@ function compteurArgent(cible) {
 export function majHud() {
   if (!partie.joueurs) return;
   const moi = partie.moi, etroit = window.innerWidth < 720;
-  const viesMax = PARTIE.vies;
-  $('vies').textContent = etroit ? `❤️ ${Math.max(0, moi.vies)}` : '❤️'.repeat(Math.max(0, moi.vies)) + '🖤'.repeat(Math.max(0, viesMax - moi.vies));
+  // Points de vie en % (30/11) : ❤️ 145 / 200
+  $('vies').textContent = etroit ? `❤️ ${Math.max(0, Math.round(moi.vies))}` : `❤️ ${Math.max(0, Math.round(moi.vies))} / ${PARTIE.pv} PV`;
   $('argent').style.display = partie.entrainement ? 'none' : '';
   $('vies').style.display = partie.entrainement ? 'none' : '';
   $('salon').style.display = partie.entrainement ? 'none' : '';
@@ -471,7 +471,7 @@ export function majHud() {
     return `<i class="${cls}" title="${t === 'duel' ? 'Duel' : 'Cafards'}">${t === 'duel' ? '⚔️' : '🪳'}</i>`;
   }).join('');
   $('salon').innerHTML = [...partie.joueurs].sort((a, b) => (b.elimine ? -1 : b.vies) - (a.elimine ? -1 : a.vies)).map(j =>
-    `<div class="${j === moi ? 'moi' : ''} ${j === partie.adversaire ? 'adv' : ''} ${j.elimine ? 'out' : ''}"><span>${esc(j.nom)}</span><span>${j.elimine ? j.place + 'e' : '❤️' + j.vies}</span></div>`
+    `<div class="${j === moi ? 'moi' : ''} ${j === partie.adversaire ? 'adv' : ''} ${j.elimine ? 'out' : ''}"><span>${esc(j.nom)}</span><span>${j.elimine ? j.place + 'e' : '❤️' + Math.round(j.vies)}</span></div>`
   ).join('');
   if (partie.entrainement) {
     $('objectif').textContent = '🎯 Vise le mannequin : il ne bouge pas et ne meurt jamais';
@@ -522,9 +522,9 @@ export function afficherBilan(bilan, onPret) {
   if (bilan.type === 'cafards') {
     resultat = `🪳 Lancer ${bilan.lancer}/${bilan.sur || 3} : <b>${bilan.tues}</b> cafard${bilan.tues > 1 ? 's' : ''} écrasé${bilan.tues > 1 ? 's' : ''} · +${bilan.gains} 💰`;
   } else {
-    resultat = bilan.gagne == null ? `⚔️ <b>Égalité</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} ❤️ chacun)`
-      : bilan.gagne ? `⚔️ <b class="plus">Victoire</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} ❤️ pour lui)`
-      : `⚔️ <b class="moins">Défaite</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} ❤️)`;
+    resultat = bilan.gagne == null ? `⚔️ <b>Égalité</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} PV chacun)`
+      : bilan.gagne ? `⚔️ <b class="plus">Victoire</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} PV pour lui : le % de rotation qui te restait)`
+      : `⚔️ <b class="moins">Défaite</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} PV : le % de rotation qui lui restait)`;
   }
   if (bilan.elimines?.length) resultat += ` · 💀 ${bilan.elimines.map(esc).join(', ')}`;
   const ap = bilan.apercu, adv = bilan.adversaireSuivant;

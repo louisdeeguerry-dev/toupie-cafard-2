@@ -28,7 +28,7 @@ const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.
 export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPieces = {}, terrain = 'aucun', tuto = false, bureau = 'bois', skins = [] } = {}) {
   const noms = melanger([...NOMS_BOTS]);
   const nivEquipe = Object.fromEntries(Object.values(equipe).map(id => [id, nivPieces[id] || 1]));
-  const joueurs = [{ nom: pseudo, bot: false, vies: PARTIE.vies, equipe: Object.freeze({ ...equipe }), nivPieces: Object.freeze(nivEquipe),
+  const joueurs = [{ nom: pseudo, bot: false, vies: PARTIE.pv, equipe: Object.freeze({ ...equipe }), nivPieces: Object.freeze(nivEquipe),
     terrain, bureau, skins, niveaux: {}, achats: {}, elimine: false, place: 0 }];
   partie.bannies = [];
   partie.tuto = tuto;
@@ -70,6 +70,13 @@ function choisirAdversaire() {
   const autres = bots.filter(b => b !== partie.dernierAdversaire);
   return melanger(autres.length ? autres : bots)[0];
 }
+
+// ---------------------------------------------------------------- Points de vie en % (30/11)
+// Rotation qui reste au camp gagnant : SOMME des toupies encore debout (Multi-lancer : les % s'additionnent)
+const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? Math.max(0, x.rotation / x.rotationMax) : 0), 0);
+export const degatsPV = (reste, e) => Math.max(PARTIE.degatsMin, Math.round(100 * (reste || 0) * PARTIE.multDegats(e)));
+// Duel simulé (bots entre eux) : rotation restante au gagnant, d'après les duels mesurés (≈ 20 à 70 %)
+export const resteSimule = () => 0.2 + Math.random() * 0.5;
 
 // ---------------------------------------------------------------- Manches
 export function commencerManche() {
@@ -326,13 +333,13 @@ export function majPartie(dt, t) {
     const egalite = toutesTombees && saTombe;
     if ((toutesTombees || saTombe) && !partie.resultat && (egalite || partie.chrono - partie.premiereChute >= PARTIE.fenetreEgalite)) {
       const gagne = egalite ? null : saTombe; // null = égalité
-      partie.resultat = { gagne, egalite };
+      partie.resultat = { gagne, egalite, reste: egalite ? 0 : resteCamp(gagne ? mes : ses) };
       if (!egalite) victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
       partie.finReel = performance.now() + 1800 / (window.__tc2?.acceleration ?? 1);
       ralentir(0.25, 0.6);
       ui.finDuel?.(gagne);
     } else if (partie.chrono > PARTIE.dureeMaxDuel && !partie.resultat) {
-      partie.resultat = { gagne: force(mes) >= force(ses), tempsEcoule: true };
+      { const g = force(mes) >= force(ses); partie.resultat = { gagne: g, tempsEcoule: true, reste: resteCamp(g ? mes : ses) }; }
       partie.finReel = performance.now() + 1500 / (window.__tc2?.acceleration ?? 1);
       ui.finDuel?.(partie.resultat.gagne);
     }
@@ -354,7 +361,7 @@ function finDuel() {
   lanceur.actif = false;
   if (partie.multi && !partie.ami) { partie.multi.finDuel(partie.resultat.gagne); return; } // multijoueur contre un bot : l'hôte tranche les vies
   if (partie.ami) { finDuelAmi(partie.resultat.gagne); return; }
-  const adv = partie.adversaire, deg = PARTIE.degatsDuel(etape());
+  const adv = partie.adversaire, deg = degatsPV(partie.resultat.reste, etape());
   const gagne = partie.resultat.gagne;
   if (gagne !== false) adv.vies -= deg; // victoire ou égalité : l'adversaire perd ses vies
   if (gagne !== true) partie.moi.vies -= deg; // défaite ou égalité : toi aussi
@@ -371,7 +378,7 @@ function terminerManche(bilan) {
     const autres = melanger(bots.filter(b => b !== partie.adversaire));
     for (let i = 0; i + 1 < autres.length; i += 2) {
       const a = autres[i], b = autres[i + 1];
-      (duelSimule(a, b) === a ? b : a).vies -= PARTIE.degatsDuel(e);
+      (duelSimule(a, b) === a ? b : a).vies -= degatsPV(resteSimule(), e);
     }
   }
   if (!partie.tuto) for (const b of bots) finMancheBot(b, partie.manche + 1, e); // tutoriel : les bots n'achètent rien
@@ -420,7 +427,7 @@ function finPartie(place) {
   while (!partie.multi && vivants().length > 1 && partie.moi.elimine) {
     e++;
     const v = melanger(vivants());
-    for (let i = 0; i + 1 < v.length; i += 2) (duelSimule(v[i], v[i + 1]) === v[i] ? v[i + 1] : v[i]).vies -= PARTIE.degatsDuel(e);
+    for (let i = 0; i + 1 < v.length; i += 2) (duelSimule(v[i], v[i + 1]) === v[i] ? v[i + 1] : v[i]).vies -= degatsPV(resteSimule(), e);
     const tombes = vivants().filter(j => j.vies <= 0), pl = vivants().length - tombes.length + 1;
     for (const j of tombes) { j.elimine = true; j.place = pl; j.vies = 0; }
   }
@@ -508,7 +515,7 @@ export { TYPES };
 // Partie : comme une vraie partie à 2 (3 lancers contre ses cafards, boutique, puis duel), 5 vies, 1 vie par duel perdu (2 à partir de l'étape 6).
 export function demarrerAmi({ hote, envoyer, moi, ami }) {
   nouvellePartie(moi.equipe, { pseudo: moi.pseudo || 'Toi', nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || [] });
-  const joueurAmi = { nom: ami.pseudo || 'Ton ami', bot: false, vies: PARTIE.vies, equipe: ami.equipe, nivPieces: ami.nivPieces,
+  const joueurAmi = { nom: ami.pseudo || 'Ton ami', bot: false, vies: PARTIE.pv, equipe: ami.equipe, nivPieces: ami.nivPieces,
     terrain: ami.terrain || 'aucun', bureau: ami.bureau || 'bois', skins: ami.skins || [], niveaux: {}, achats: {}, elimine: false, place: 0 };
   partie.joueurs = [partie.moi, joueurAmi];
   partie.ami = { hote, envoyer, joueur: joueurAmi, dernierEnvoi: 0, fantomes: new Map(), etat: null, moiPret: false, luiPret: false, go: false };
@@ -527,7 +534,7 @@ function envoyerEtat() {
       +t.mesh.inclinaison.rotation.x.toFixed(3), +t.mesh.inclinaison.rotation.z.toFixed(3)]);
   });
   // Le résultat du duel voyage aussi dans l'état (si le message « fin » se perd sur le relais, l'invité conclut quand même)
-  partie.ami.envoyer({ type: 'etat', t: liste, phase: partie.phase, fin: partie.resultat ? { gagneHote: partie.resultat.gagne } : null });
+  partie.ami.envoyer({ type: 'etat', t: liste, phase: partie.phase, fin: partie.resultat ? { gagneHote: partie.resultat.gagne, reste: partie.resultat.reste } : null });
 }
 
 // Messages reçus de l'ami
@@ -552,7 +559,7 @@ export function messageAmi(m) {
     sfx.metal(Math.min(1, pct / 10), -m.x / ARENE_R);
     popup(m.bloque ? '🛡️ Bloqué' : `${m.crit ? '💥 ' : ''}−${Math.max(1, Math.round(pct))} %`, -m.bx, -m.bz, moiTouche ? 'degat-moi' : 'degat');
   } else if (!A.hote && m.type === 'fin') {
-    if (partie.type === 'duel') finDuelAmi(inverse(m.gagneHote)); // les doublons (renvois) arrivés après le duel sont ignorés
+    if (partie.type === 'duel') { A.reste = m.reste; finDuelAmi(inverse(m.gagneHote)); } // les doublons (renvois) arrivés après le duel sont ignorés
   }
 }
 
@@ -565,7 +572,7 @@ function majInvite(dt) {
   // Résultat connu par l'état de l'hôte : verdict tout de suite ; si le message « fin » n'arrive pas, on conclut seul
   if (e.fin && partie.phase === 'jeu') {
     if (!A.verdictVu) { A.verdictVu = true; ui.finDuel?.(inverse(e.fin.gagneHote)); A.finAuto = performance.now() + 3000; }
-    else if (performance.now() > A.finAuto) { finDuelAmi(inverse(e.fin.gagneHote)); return; }
+    else if (performance.now() > A.finAuto) { A.reste = e.fin.reste; finDuelAmi(inverse(e.fin.gagneHote)); return; }
   }
   const vus = new Set();
   for (const [campHote, i, x, z, ratio, tombe, ix, iz] of e.t) {
@@ -626,11 +633,11 @@ function finDuelAmi(gagne) {
   if (partie.phase === 'bilan' && !A.hote) return;
   partie.phase = 'bilan'; lanceur.actif = false;
   if (A.hote) { // envoyé 3 fois : un message perdu sur le relais ne doit pas bloquer l'invité
-    const m = { type: 'fin', gagneHote: gagne };
+    const m = { type: 'fin', gagneHote: gagne, reste: partie.resultat?.reste ?? 0 };
     A.envoyer(m); setTimeout(() => partie.ami === A && A.envoyer(m), 500); setTimeout(() => partie.ami === A && A.envoyer(m), 1500);
   } else if (!A.verdictVu) ui.finDuel?.(gagne);
   if (partie.multi) { partie.multi.finDuel(gagne); return; } // multijoueur : l'hôte de la partie tranche les vies
-  const deg = PARTIE.degatsDuel(etape());
+  const deg = degatsPV(A.hote ? partie.resultat?.reste : A.reste, etape());
   if (gagne !== false) A.joueur.vies -= deg; // null = égalité : les deux perdent
   if (gagne !== true) partie.moi.vies -= deg;
   terminerManche({ type: 'duel', gagne, adversaire: A.joueur.nom, degats: deg, contacts: partie.contacts, duree: partie.chrono });
@@ -742,7 +749,7 @@ function majMelee(dt) {
     const tc = id => M.chutes[id] ?? Infinity;
     const ordre = [...M.ids].sort((a, b) => (tc(a) === tc(b) ? force(b) - force(a) : tc(b) - tc(a))); // du dernier debout au premier tombé
     const perdants = ordre.slice(ordre.length - Math.floor(M.ids.length / 2));
-    const d = { type: 'm-fin', e: M.e, ordre, perdants };
+    const d = { type: 'm-fin', e: M.e, ordre, perdants, reste: (M.parId[ordre[0]] || []).reduce((a, o) => a + (enJeu(o) ? Math.max(0, o.rotation / o.rotationMax) : 0), 0) };
     window.__tc2Melee = { chrono: +partie.chrono.toFixed(2), chutes: { ...M.chutes }, debout, ordre }; // pour les tests
     M.envoyer('tous', d); setTimeout(() => M.envoyer('tous', d), 500); setTimeout(() => M.envoyer('tous', d), 1500);
     M.rapporter(d);

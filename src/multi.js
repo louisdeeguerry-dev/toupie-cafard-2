@@ -6,7 +6,7 @@
 // Règle de Louis : jamais personne sans adversaire → nombre impair au départ = 1 bot ajouté d'office ; en cours de
 // partie, un nombre impair de survivants = un FANTÔME (copie du dernier éliminé) qui ne perd pas de vies.
 import { ouvrirReseau, nouveauCode } from './enligne.js';
-import { partie, nouvellePartie, commencerManche, messageAmi, afficherAttente, conclureDuelMulti, messageMelee } from './match.js';
+import { partie, nouvellePartie, commencerManche, messageAmi, afficherAttente, conclureDuelMulti, messageMelee, degatsPV, resteSimule } from './match.js';
 import { creerBot, jouerLancerBot, finMancheBot, duelSimule } from './bots.js';
 import { PARTIE } from './config.js';
 import { NOMS_BOTS } from './data/boutique.js';
@@ -107,7 +107,7 @@ function recevoir(de, d) {
     }
     if (d.type === 'quitter') return joueurParti(de);
     if (d.type === 'pret') return recevoirPret(de, d);
-    if (d.type === 'resultat') return d.e === S.M?.round && recevoirResultat(de, d.adv, d.gagne);
+    if (d.type === 'resultat') return d.e === S.M?.round && recevoirResultat(de, d.adv, d.gagne, d.reste);
     if (d.type === 'm-resultat') return recevoirMeleeResultat(d);
   } else {
     if (d.type === 'salon') { S.accueilli = true; S.joueurs = d.joueurs; S.bots = d.bots; S.mode = d.mode || 'duels'; return S.rappels.salon?.(); }
@@ -146,7 +146,7 @@ function demarrer(liste) {
   nouvellePartie(moi.equipe, { pseudo: moi.nom, nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || {} });
   partie.moi.id = S.id;
   partie.joueurs = liste.map(j => j.id === S.id ? partie.moi : {
-    ...j, bot: !!j.bot, distant: !j.bot, vies: PARTIE.vies, niveaux: {}, achats: {}, elimine: false, place: 0,
+    ...j, bot: !!j.bot, distant: !j.bot, vies: PARTIE.pv, niveaux: {}, achats: {}, elimine: false, place: 0,
     equipe: Object.freeze({ ...j.equipe }), nivPieces: Object.freeze({ ...(j.nivPieces || {}) }),
   });
   partie.mode = 'ami';
@@ -193,7 +193,7 @@ function lancerDuels() {
   }
   if (ordre.length % 2) { // nombre impair : un fantôme (le dernier éliminé), sinon un bot
     const f = M.dernierElimine ? { ...M.dernierElimine, nom: M.dernierElimine.nom + ' 👻' } : creerBot('Fantôme');
-    ordre.push(Object.assign(f, { id: 'fantome', bot: true, fantome: true, elimine: false, vies: PARTIE.vies, bureau: f.bureau || 'bois' }));
+    ordre.push(Object.assign(f, { id: 'fantome', bot: true, fantome: true, elimine: false, vies: PARTIE.pv, bureau: f.bureau || 'bois' }));
   }
   M.paires = []; M.resolus = {}; M.fantome = ordre.find(j => j.fantome) || null;
   const deg = PARTIE.degatsDuel(e), infos = {};
@@ -202,7 +202,7 @@ function lancerDuels() {
     M.paires.push([a, b]); M.derniers[a.id] = b.id; M.derniers[b.id] = a.id;
     for (const j of [a, b]) infos[j.id] = { nom: j.nom, bot: !!j.bot, fantome: !!j.fantome, equipe: j.equipe, nivPieces: j.nivPieces, niveaux: j.niveaux,
       bureau: j.bureau, skins: j.skins, terrain: j.terrain, habilete: j.habilete, style: j.style, vies: j.vies };
-    if (a.bot && b.bot) { const g = duelSimule(a, b); appliquer(a, b, g === a ? true : false, deg); M.resolus[cle] = true; }
+    if (a.bot && b.bot) { const g = duelSimule(a, b); appliquer(a, b, g === a ? true : false, degatsPV(resteSimule(), e)); M.resolus[cle] = true; }
   }
   M.deg = deg;
   const msg = { type: 'duels', e, paires: M.paires.map(([a, b]) => [a.id, b.id]), infos };
@@ -210,7 +210,7 @@ function lancerDuels() {
   recevoirDuels(msg);
   clearTimeout(M.minuteurDuels);
   M.minuteurDuels = setTimeout(() => { // filet de sécurité : un duel sans verdict après 70 s est simulé
-    for (const [a, b] of M.paires) { const cle = a.id + '|' + b.id; if (!M.resolus[cle]) { M.resolus[cle] = true; appliquer(a, b, duelSimule(a, b) === a, M.deg); } }
+    for (const [a, b] of M.paires) { const cle = a.id + '|' + b.id; if (!M.resolus[cle]) { M.resolus[cle] = true; appliquer(a, b, duelSimule(a, b) === a, degatsPV(resteSimule(), M.round)); } }
     finirRound();
   }, 70000);
   if (Object.keys(M.resolus).length === M.paires.length) finirRound();
@@ -240,13 +240,14 @@ function recevoirDuels(m) {
 // Fin de MON duel (gagne vu de moi ; null = égalité) : on l'annonce à l'hôte, puis on attend le classement
 function finDuel(gagne) {
   const mu = partie.multi; if (!mu || mu.attente || mu.conclu === mu.e) return;
-  mu.attente = { gagne, adversaire: mu.adv?.nom, contacts: partie.contacts, duree: partie.chrono };
+  const reste = partie.ami ? (partie.ami.hote ? partie.resultat?.reste : partie.ami.reste) : partie.resultat?.reste;
+  mu.attente = { gagne, adversaire: mu.adv?.nom, contacts: partie.contacts, duree: partie.chrono, degats: degatsPV(gagne == null ? 0 : reste, mu.e || 1) };
   partie.phase = 'attente';
   afficherAttente('⏳ Les autres duels se terminent…');
-  const d = { type: 'resultat', adv: mu.adv?.id, gagne, e: mu.e };
-  if (S.hote) recevoirResultat(S.id, d.adv, gagne); else triple('h', d);
+  const d = { type: 'resultat', adv: mu.adv?.id, gagne, e: mu.e, reste: gagne == null ? 0 : reste || 0 };
+  if (S.hote) recevoirResultat(S.id, d.adv, gagne, d.reste); else triple('h', d);
 }
-function recevoirResultat(de, advId, gagne) {
+function recevoirResultat(de, advId, gagne, reste = 0) {
   const M = S.M; if (!M?.paires) return;
   const paire = M.paires.find(([a, b]) => (a.id === de && b.id === advId) || (b.id === de && a.id === advId));
   if (!paire) return;
@@ -254,7 +255,7 @@ function recevoirResultat(de, advId, gagne) {
   if (M.resolus[cle]) return; // l'autre joueur l'a déjà annoncé
   M.resolus[cle] = true;
   const gagneA = gagne == null ? null : paire[0].id === de ? gagne : !gagne;
-  appliquer(paire[0], paire[1], gagneA, M.deg);
+  appliquer(paire[0], paire[1], gagneA, degatsPV(gagne == null ? 0 : reste, M.round));
   if (Object.keys(M.resolus).length === M.paires.length) finirRound();
 }
 // Toutes les paires ont un verdict : éliminations, places, achats des bots, puis classement envoyé à tous
@@ -285,7 +286,7 @@ function recevoirClassement(m) {
   if (!a) return;
   partie.multi.conclu = m.e;
   partie.multi.attente = null; partie.ami = null; partie.multi.go = false; partie.melee = null;
-  conclureDuelMulti({ type: 'duel', gagne: a.gagne, adversaire: a.adversaire, degats: PARTIE.degatsDuel(partie.multi.e || 1), contacts: a.contacts, duree: a.duree });
+  conclureDuelMulti({ type: 'duel', gagne: a.gagne, adversaire: a.adversaire, degats: a.degats ?? Math.abs((partie.multi.viesAvant ?? partie.moi.vies) - partie.moi.vies), contacts: a.contacts, duree: a.duree });
 }
 
 // Quitter la partie en cours. Un invité qui part est remplacé par un bot (chez l'hôte). L'HÔTE qui part alors que
@@ -317,7 +318,7 @@ function lancerMelee(vivants, e) {
   recevoirMelee(msg);
   clearTimeout(M.minuteurDuels);
   M.minuteurDuels = setTimeout(() => { // filet de sécurité : sans verdict après 70 s, une moitié tirée au sort perd
-    if (!M.meleeFaite) recevoirMeleeResultat({ e: M.round, perdants: melanger([...ids]).slice(0, Math.floor(ids.length / 2)) });
+    if (!M.meleeFaite) recevoirMeleeResultat({ e: M.round, reste: resteSimule(), perdants: melanger([...ids]).slice(0, Math.floor(ids.length / 2)) });
   }, 70000);
 }
 function recevoirMelee(m) {
@@ -327,7 +328,7 @@ function recevoirMelee(m) {
   partie.multi.e = m.e; partie.multi.viesAvant = partie.moi.vies; partie.multi.adv = { nom: `Mêlée à ${N}` };
   partie.ami = null;
   partie.melee = { ids: m.ids, N, e: m.e, moiId: S.id, theta: angles[m.ids.indexOf(S.id)], angles, autorite: S.id === m.autorite, autoriteId: m.autorite,
-    envoyer: (a, d) => envoyer(a, d), rapporter: d => { if (S.hote) recevoirMeleeResultat(d); else triple('h', { type: 'm-resultat', e: d.e, perdants: d.perdants }); } };
+    envoyer: (a, d) => envoyer(a, d), rapporter: d => { if (S.hote) recevoirMeleeResultat(d); else triple('h', { type: 'm-resultat', e: d.e, perdants: d.perdants, reste: d.reste }); } };
   partie.multi.go = true;
   commencerManche();
 }
@@ -335,6 +336,7 @@ function recevoirMeleeResultat(d) {
   const M = S.M;
   if (!M?.melee || M.meleeFaite || d.e !== M.round) return;
   M.meleeFaite = true;
-  for (const id of d.perdants) { const j = partie.joueurs.find(x => x.id === id); if (j) j.vies -= M.deg; }
+  const deg = degatsPV(d.reste, M.round); // le % qui reste au vainqueur de la mêlée
+  for (const id of d.perdants) { const j = partie.joueurs.find(x => x.id === id); if (j) j.vies -= deg; }
   finirRound();
 }
