@@ -20,7 +20,7 @@ export const STATS = [
     fmt: s => `${tempsRotation(s).toFixed(1)} s de rotation` },
   { id: 'diametre', groupe: 'toupie', nom: 'Diamètre', icone: '📏', desc: 'Une toupie plus large touche plus de cafards.',
     fmt: s => `${(s.rayon * 200).toFixed(1)} cm` },
-  { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Attaque ET défense : une toupie lourde frappe plus fort (donc projette plus loin), et se fait moins projeter quand on la frappe. Qui la frappe recule et perd de la rotation.',
+  { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Surtout de la défense : une toupie lourde encaisse beaucoup mieux les coups et se fait moins projeter ; qui la frappe recule. Elle frappe un peu plus fort.',
     fmt: s => `${Math.round(s.masse)} g` },
   { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Pointe plus fine : glisse plus loin et se promène plus vite.',
     fmt: s => `balade ${Math.round((s.derive / s.frottement) * 100)} cm/s` },

@@ -1,9 +1,9 @@
 // Explications DÉTAILLÉES de chaque stat (Réglages → « Comment marche chaque stat »), écrites d'après ce que fait le code
 // (stats.js, physics.js). Repère : la ROTATION d'une toupie est sa « vie » : elle tombe quand sa rotation passe sous son seuil.
 export const AIDE_STATS = {
-  endurance: 'La rotation s\'use toute seule avec le temps (frottement de la pointe). L\'Endurance ralentit cette usure. « X s de rotation » = combien de temps une toupie tourne seule, sans aucun choc, avant de tomber. Style ENDURANCE : bat la Défense à l\'usure, encaisse mal l\'Attaque.',
+  endurance: 'La rotation s\'use toute seule avec le temps (frottement de la pointe). L\'Endurance ralentit cette usure. « X s de rotation » = combien de temps une toupie tourne seule, sans aucun choc, avant de tomber. Elle AMORTIT aussi les coups reçus en duel (jusqu\'à environ −30 %), protection que les Lames percent en partie. Style ENDURANCE : bat la Défense à l\'usure, encaisse mieux l\'Attaque.',
   diametre: 'La largeur de la toupie (en cm). Plus large = elle touche plus de cafards à chaque passage et sa zone de contact en duel est plus grande. Le halo vert/rouge au sol montre sa vraie taille.',
-  poids: 'La masse de la toupie (en grammes). Elle sert en ATTAQUE comme en DÉFENSE. En attaque : une toupie lourde frappe plus fort, et comme un coup projette la cible d\'autant plus loin qu\'il fait de dégâts, elle l\'envoie aussi plus loin. En défense : quand elle est frappée, son poids la retient (une toupie de 40 g est projetée 2× moins vite qu\'une de 20 g pour le même coup), et l\'attaquant qui la frappe recule et perd de la rotation. Le poids ne change PAS la vitesse à laquelle la toupie ralentit toute seule.',
+  poids: 'La masse de la toupie (en grammes). Elle sert surtout à ENCAISSER : une toupie deux fois plus lourde prend deux fois moins de dégâts par coup, se fait moins projeter, et l\'attaquant qui la frappe recule et perd de la rotation. Elle aide un peu à frapper (racine du rapport des masses : 2× plus lourde → ×1,15). Le poids ne change pas la vitesse à laquelle la toupie ralentit toute seule. Une toupie TANK : lourde, endurante, stable, lancée doucement au centre, elle encaisse et gagne à l\'usure.',
   glisse: 'Le frottement de la pointe sur le plateau. Plus de Glisse = la toupie garde sa vitesse de déplacement plus longtemps et se balade davantage. « cm/s de balade » = sa vitesse de déplacement moyenne. Ce n\'est PAS sa vitesse de rotation.',
   lames: 'Les dégâts de chaque contact, contre les cafards comme contre les toupies : ×1 de base, chaque niveau multiplie. Style ATTAQUE.',
   inertie: '« X % de perte au choc » : quand la toupie est FRAPPÉE (par un cafard ou une toupie), la rotation qu\'elle perd est réduite de X % (ou augmentée si c\'est un malus, ex. « +16 % de perte au choc » = elle perd 16 % de rotation EN PLUS à chaque coup reçu). Ça ne change ni sa vitesse de déplacement ni son élan. Style DÉFENSE.',
@@ -39,12 +39,13 @@ Dégâts = <b>2,6 × Lames × Élan × Poids × Rotation</b> × hasard (0,9 à 1
 · <b>Rotation</b> = de ×0,6 (toupie presque arrêtée) à ×1 (toupie qui tourne à fond).<br>
 · Un cafard <b>blindé</b> retire son armure des dégâts (au moins 15 % passent toujours).</div>
 <div class="aide"><b>⚔️ Un coup entre deux toupies</b> (la rotation que perd celle qui est touchée)<br>
-Perte = rotation de départ de la cible × (1 % + 3,75 % × Lames + 20 % × vitesse d'impact) × √Lames × rapport des poids × Inertie de la cible × forme de l'attaquant × blindage de la cible × critique.<br>
+Perte = rotation de départ de la cible × (1 % + 3,75 % × Lames + 20 % × vitesse d'impact) × √Lames × rapport des poids × Inertie de la cible × forme de l'attaquant × blindage de la cible × Endurance de la cible × critique.<br>
 · <b>Vitesse d'impact</b> (m/s) : compte en entier jusqu'à 1 m/s, puis en racine (2 m/s → ×1,4) ; aucune limite.<br>
-· <b>Rapport des poids</b> = 2 × masse de l'attaquant ÷ (masse de l'attaquant + masse de la cible) : deux toupies égales → ×1 ; deux fois plus lourde → ×1,33.<br>
+· <b>Rapport des poids</b> = √(2 × masse de l'attaquant ÷ (masse de l'attaquant + masse de la cible)) : deux toupies égales → ×1 ; deux fois plus lourde → ×1,15 (le poids compte peu pour frapper).<br>
 · <b>Inertie</b> de la cible : « −16 % de perte au choc » = ×0,84.<br>
 · <b>Forme de l'attaquant</b> : de ×0,5 à ×1 selon la rotation qui lui reste, × (sa rotation ÷ 600)^0,3 (Puissance : tourner vite frappe plus lourd).<br>
-· <b>Blindage</b> : × (20 g ÷ masse de la cible)^0,7 : une toupie de 40 g encaisse 1,6× moins.<br>
+· <b>Blindage</b> : × 20 g ÷ masse de la cible : une toupie de 40 g encaisse 2× moins, une de 60 g 3× moins (le poids sert surtout à ENCAISSER).<br>
+· <b>Endurance</b> de la cible : elle amortit aussi les coups (jusqu'à environ −30 % pour une toupie très endurante) ; les Lames de l'attaquant percent en partie cette protection.<br>
 · <b>Multi-lancer</b> : chaque toupie frappe ×0,45 par toupie en plus.<br>
 · <b>Coups énormes adoucis</b> : au-delà de 10 % de la rotation de la cible, le surplus compte en logarithme. Un coup plus fort fait toujours plus mal, mais il faut toujours plusieurs coups pour faire tomber une toupie pleine.<br>
 · <b>Coup glissant</b> : une toupie qui file à plus de 0,5 m/s encaisse moins (contact bref).<br>
