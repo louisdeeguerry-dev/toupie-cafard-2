@@ -1680,3 +1680,19 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
    - Âme dragon (beaucoup d'intérêts, moins de cafards).
    Le nombre de cafards peut descendre jusqu'à −6. IMPACT nid 1,5, tirelire 0,9. Simulation de 800 parties : épouvantail 3,60 et dragon 3,71, trop forts, donc ajustés (0,6 et 0,7) ; clou 1,0 ; matelas 4,5.
 2. docs/DUEL-REJOUE.md : comparaison interpolation / rejeu / lockstep / rollback. Recommandation : rejeu en flux, même film pour les deux joueurs, WebRTC plus tard. À faire dans une session dédiée.
+
+## 2026-12-01 — Combats JcJ fluides ; dégâts du Multi-lancer ; test du double lanceur
+**Prompt optimisé** : (cofondateur, dev réseau et équilibrage) Les combats entre joueurs sont encore saccadés et sans effets. Prendre des décisions et les mettre en place, en vérifiant avec des agents testeurs économes (captures basse qualité).
+- Dégâts en PV avec plusieurs toupies : somme des % ÷ √n.
+- Tester beaucoup de duels avec le double lanceur et dire s'il gagne trop souvent.
+
+**Fait** :
+- PV : `resteCamp` = somme ÷ √n ; animation « (6 + 5) ÷ √2 ».
+- Double lanceur testé (scratchpad double.js, 480 à 600 duels, builds aléatoires de même base) : il gagnait 47 % contre 23 % pour le simple, beaucoup trop fort. Baisser la rotation ne changeait rien (tout est en % de la rotation de chaque toupie). Correctif mécanique : énergie partagée, chaque toupie ×0,96 et tombe sous la même vitesse réelle (seuil ÷ 0,96) → 37 % contre 40 % (`PARTIE.multiRotation`).
+- JcJ, chez l'invité :
+  - lecture tamponnée et interpolée (140 ms, 220 ms en salon) au lieu de courir après le dernier état ;
+  - fantômes créés avant le lancer (plus d'à-coup) ;
+  - effets relayés par l'hôte (`relaisFx` : éclairs, lasers, jets et captures de toile).
+- Agent testeur (Sonnet) : aucun saut de position, aucune erreur.
+- Émission des effets vérifiée (3 lasers, 2 toiles, 1 éclair en 10 s).
+- Reste à mesurer la fluidité sur un vrai téléphone : le rendu logiciel du test tourne à 5 images/s.
