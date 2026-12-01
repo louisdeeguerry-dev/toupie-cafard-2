@@ -35,3 +35,20 @@ Chacun fait son lancer. Ensuite le combat est entièrement **calculé d'avance**
 3. `lireReplay(replay)` : affichage plus effets, d'abord en solo contre un bot pour comparer avec le direct.
 4. Branchement en partie entre amis (`match.js`, fonctions `*Ami`), puis en salon (`multi.js`), puis en mêlée (N toupies).
 5. Tests : 2 onglets `?local`, captures PC et Pixel 7.
+
+## Recherche (1/12) : quelle méthode pour des combats fluides et visibles ?
+Louis précise que c'est une **proposition**, pas la solution imposée. Comparaison des 4 grandes familles de « netcode » :
+
+| Méthode | Principe | Pour nous |
+|---|---|---|
+| **A. Interpolation d'instantanés** (Gaffer on Games) | L'hôte envoie l'état 10 à 30 fois/s ; le client garde un tampon d'environ 150 ms et interpole | Fluide si le tampon est bien géré, mais il faut AUSSI envoyer les événements (éclairs…). Sensible à la gigue du relais MQTT public |
+| **B. Pré-calcul puis rejeu** (idée de Louis) | L'hôte simule tout le duel d'un coup et envoie l'enregistrement ; les deux joueurs le regardent | Le duel n'a **aucune entrée pendant le combat** : tout dépend seulement des builds, des lancers et du hasard. Rien à prédire, aucun désaccord possible, qualité parfaite même avec un mauvais réseau |
+| **C. Lockstep déterministe** | Chacun simule à partir des seules entrées | Il faut un calcul identique au bit près entre iPhone et PC : `Math.sin`, `exp`, `log`, `hypot` divergent selon les moteurs JS. Trop risqué pour notre physique maison |
+| **D. Prédiction + retour arrière (rollback)** | Pour les jeux où l'on agit en continu | Inutile : on ne pilote pas la toupie pendant le duel |
+
+**Recommandation : B, avec trois améliorations** :
+1. **Diffusion en flux** plutôt qu'un seul gros message : l'hôte simule environ 10× plus vite que le temps réel et envoie le replay par tranches de 1 s. Le visionnage démarre après environ 0,5 s de tampon, sans écran d'attente.
+2. **Les deux joueurs regardent le MÊME replay**, l'hôte aussi, avec le même petit décalage : équité et souvenirs identiques (« t'as vu mon éclair ? »).
+3. **Plus tard** : passer le transport du relais MQTT public au canal WebRTC direct (déjà présent avec `?p2p`, PeerJS). Avec le rejeu, la latence compte peu, donc ce n'est pas urgent.
+
+Sources : Gaffer on Games (snapshot interpolation, deterministic lockstep, state synchronization), documentation Rapier (déterminisme multiplateforme), MDN et web.dev (canaux de données WebRTC).
