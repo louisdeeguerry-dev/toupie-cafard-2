@@ -7,7 +7,9 @@ import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPou
 import { statsToupie, pvDepart, interets as interetsDe } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
-import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel } from './physics.js';
+import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx } from './physics.js';
+import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
+import { poserToile, toiles } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
 import { lanceur, lancerDirect, valeurJauge, puissanceJauge, BONUS_PARFAIT } from './launcher.js';
 import { railAdverse, decorTerrain, appliquerBureau, majRail } from './scene.js';
@@ -564,9 +566,12 @@ export function messageAmi(m) {
   } else if (A.hote && m.type === 'pret-duel') {
     A.joueur.niveaux = m.niveaux || {}; A.luiPret = true; tenterDuelAmi();
   } else if (!A.hote && m.type === 'go-duel') {
-    A.joueur.niveaux = m.niveaux || {}; A.go = true; A.moiPret = false; A.verdictVu = false; A.finAuto = 0; commencerManche();
+    A.joueur.niveaux = m.niveaux || {}; A.go = true; A.moiPret = false; A.verdictVu = false; A.finAuto = 0; A.tampon = []; A.lasers = new Map(); commencerManche();
+    preparerFantomes(A);
   } else if (!A.hote && m.type === 'etat') {
-    A.etat = m;
+    A.etat = m; (A.tampon ||= []).push({ t: performance.now(), m }); if (A.tampon.length > 40) A.tampon.shift();
+  } else if (!A.hote && m.type === 'fx' && partie.type === 'duel') {
+    effetRecu(A, m);
   } else if (!A.hote && m.type === 'choc') {
     // Vu de l'invité : tout est en miroir, et « joueur » / « adverse » sont inversés
     const pct = m.pct, moiTouche = m.cible === 'adverse';
@@ -590,27 +595,61 @@ function majInvite(dt) {
     if (!A.verdictVu) { A.verdictVu = true; A.reste = e.fin.reste; partie.resultat = { gagne: inverse(e.fin.gagneHote), reste: e.fin.reste }; ui.finDuel?.(inverse(e.fin.gagneHote)); A.finAuto = performance.now() + 3000; }
     else if (performance.now() > A.finAuto) { A.reste = e.fin.reste; finDuelAmi(inverse(e.fin.gagneHote)); return; }
   }
-  const vus = new Set();
-  for (const [campHote, i, x, z, ratio, tombe, ix, iz] of e.t) {
+  // Lecture FLUIDE (1/12) : on affiche l'état d'il y a ~0,15 s (0,22 s en salon, 10 états/s) en interpolant entre les deux
+  // états reçus qui l'encadrent, au lieu de courir après le dernier reçu (c'était saccadé)
+  const T = A.tampon || [], cible = performance.now() - (A.multi ? 220 : 140);
+  let s0 = T[0], s1 = T[0];
+  for (let q = 0; q < T.length; q++) { if (T[q].t <= cible) s0 = T[q]; if (T[q].t >= cible) { s1 = T[q]; break; } s1 = T[q]; }
+  const kInt = s0 && s1 && s1.t > s0.t ? Math.min(1, Math.max(0, (cible - s0.t) / (s1.t - s0.t))) : 1;
+  const avant = new Map((s0?.m.t || []).map(v => [v[0] + v[1], v]));
+  for (const v1 of (s1?.m.t || e.t)) {
+    const v0 = avant.get(v1[0] + v1[1]) || v1, L = (p, q) => p + (q - p) * kInt;
+    const [campHote, i] = v1, x = L(v0[2], v1[2]), z = L(v0[3], v1[3]), ratio = L(v0[4], v1[4]), tombe = v1[5], ix = L(v0[6] || 0, v1[6] || 0), iz = L(v0[7] || 0, v1[7] || 0);
     const camp = campHote === 'joueur' ? 'adverse' : 'joueur', cle = camp + i;
-    vus.add(cle);
     let f = A.fantomes.get(cle);
     if (!f) {
-      const j = camp === 'joueur' ? partie.moi : A.joueur;
-      f = creerToupieJeu(j.equipe, j.niveaux, camp, j.nivPieces, { duel: true, skins: j.skins || [] });
+      f = A.prepares?.[camp]?.shift() || creerFantome(A, camp); // toupie préparée à l'avance : pas d'à-coup au premier affichage
+      f.mesh.racine.visible = true;
       lancerToupie(f, -x, -z, 0, -1, 0.5);
       A.fantomes.set(cle, f);
       partie.lachees = true; if (camp === 'adverse') partie.botLance = true; // la caméra suit le duel
       (camp === 'joueur' ? partie.mesToupies : partie.sesToupies).push(f);
     }
-    const k = 1 - Math.exp(-18 * dt);
-    f.x += (-x - f.x) * k; f.z += (-z - f.z) * k;
+    f.x = -x; f.z = -z; f.vx = 0; f.vz = 0;
     f.rotation = ratio * f.rotationMax; f.tombe = tombe;
     f.mesh.racine.position.set(f.x, 0, f.z);
     f.mesh.racine.visible = !tombe;
     f.mesh.inclinaison.rotation.set(-ix, 0, -iz);
     f.mesh.rotor.rotation.y += dt * (6 + 30 * ratio);
   }
+  majPouvoirsFx(dt);
+  for (const [id, l] of A.lasers || []) { l.t += dt; if (l.t >= l.duree) { casserLaser(l.g, false); A.lasers.delete(id); } else pulserLaser(l.g, Math.min(1, l.duree - l.t), dt); }
+}
+
+// Hôte d'un duel entre humains : chaque effet (éclair, laser, toile) est aussi envoyé à l'invité
+relaisFx.f = (k, d) => { if (partie.ami?.hote && partie.type === 'duel' && partie.phase === 'jeu') partie.ami.envoyer({ type: 'fx', k, d }); };
+// Invité : toupies « fantômes » créées AVANT le lancer (créer les maillages en plein duel faisait un à-coup)
+function creerFantome(A, camp) {
+  const j = camp === 'joueur' ? partie.moi : A.joueur;
+  const f = creerToupieJeu(j.equipe, j.niveaux, camp, j.nivPieces, { duel: true, skins: j.skins || [] });
+  f.mesh.racine.visible = false; return f;
+}
+function preparerFantomes(A) {
+  A.prepares = { joueur: [], adverse: [] };
+  for (const camp of ['joueur', 'adverse']) {
+    const j = camp === 'joueur' ? partie.moi : A.joueur, n = statsToupie(j.equipe, j.niveaux, j.nivPieces).toupies || 1;
+    for (let i = 0; i < n; i++) A.prepares[camp].push(creerFantome(A, camp));
+  }
+}
+// Invité : effets reçus de l'hôte (en miroir, camps inversés), joués avec les mêmes visuels (pouvoirsFx.js)
+const campInverse = c => (c === 'joueur' ? 'adverse' : c === 'adverse' ? 'joueur' : c);
+function effetRecu(A, m) {
+  const d = m.d;
+  if (m.k === 'e') eclairFx({ x: -d.ax, z: -d.az }, { x: -d.bx, z: -d.bz });
+  else if (m.k === 'j') jetToile({ x: -d.dx, z: -d.dz }, -d.x, -d.z, campInverse(d.camp), 0.3, () => poserToile(-d.x, -d.z, d.r, d.vie, campInverse(d.camp), 0));
+  else if (m.k === 'l') A.lasers?.set(d.id, { g: creerLaser({ x: -d.a.x, z: -d.a.z }, { x: -d.b.x, z: -d.b.z }), t: 0, duree: d.duree });
+  else if (m.k === 'lc') { const l = A.lasers?.get(d.id); if (l) { casserLaser(l.g, d.eclate); A.lasers.delete(d.id); } }
+  else if (m.k === 'p') { let w = null, bd = 0.05; for (const o of toiles) { const q = Math.hypot(o.x + d.x, o.z + d.z); if (q < bd && !o.prise) { bd = q; w = o; } } if (w) { w.prise = { x: -d.tx, z: -d.tz }; w.used = true; } }
 }
 
 // Duel entre amis : on attend que les deux aient fini leurs lancers et leur boutique (les améliorations achetées

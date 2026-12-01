@@ -11,6 +11,10 @@ import { cafards, toiles, poserToile } from './bugs.js';
 import { creerLaser, pulserLaser, casserLaser, eclairFx, jetToile, majPouvoirsFx, viderPouvoirsFx } from './pouvoirsFx.js';
 
 export const toupies = [];
+// Relais des effets visuels vers l'invité d'un duel entre humains (1/12) : match.js y branche l'envoi réseau
+export const relaisFx = { f: null };
+const relais = (k, d) => relaisFx.f?.(k, d);
+let idLaser = 0;
 const DEGATS_BASE = 2.6; // dégâts d'un coup avec des lames ×1
 
 // Terrain de duel actif (null = bureau neutre). Contre les cafards, toujours neutre.
@@ -144,6 +148,7 @@ function lancerToile(t) {
   const dc = Math.hypot(x, z), lim = ARENE_R - rayon; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
   // Jet de soie : la toile vole jusqu'au point visé (0,3 s) et ne devient un piège qu'à l'arrivée
   jetToile(t, x, z, t.camp, 0.3, () => poserToile(x, z, rayon, s.toileDuree, t.camp, s.toile));
+  relais('j', { dx: t.x, dz: t.z, x, z, r: rayon, vie: s.toileDuree, camp: t.camp });
 }
 // Rotation perdue au bord : au CARRÉ pour un bonus de Rebond (protège vite), LINÉAIRE pour un malus (sinon un malus explose la perte)
 const facteurBord = r => { const q = (1 - r) / 0.4; return q <= 1 ? Math.max(0.01, q * q) : q; };
@@ -186,9 +191,10 @@ function nouveauSegment(t) {
   t.laserDe = b;
   // Une fine barre lumineuse (une ligne WebGL ne fait qu'un pixel : invisible)
   const l = creerLaser(a, b); // faisceau lumineux qui se tend (pouvoirsFx.js)
-  lasers.push({ a, b, t: 0, toupie: t, ligne: l, touches: new Set() });
+  const id = ++idLaser; relais('l', { id, a, b, duree: t.s.laserDuree });
+  lasers.push({ a, b, t: 0, toupie: t, ligne: l, touches: new Set(), id });
 }
-function retirerSegment(s, eclate = true) { casserLaser(s.ligne, eclate); lasers.splice(lasers.indexOf(s), 1); } // éclate en flash (touché) ou s'éteint
+function retirerSegment(s, eclate = true) { relais('lc', { id: s.id, eclate }); casserLaser(s.ligne, eclate); lasers.splice(lasers.indexOf(s), 1); } // éclate en flash (touché) ou s'éteint
 const distSeg = (p, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1e-9, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / L)); return Math.hypot(p.x - a.x - k * dx, p.z - a.z - k * dz); };
 function majLaser(dt, cb) {
   for (let i = lasers.length - 1; i >= 0; i--) {
@@ -230,6 +236,7 @@ const eclairs = [];
 const eclairMat = new THREE.LineBasicMaterial({ color: 0xbfe8ff, transparent: true });
 function dessinerEclair(a, b) {
   eclairFx(a, b); // vrai zigzag scintillant (pouvoirsFx.js)
+  relais('e', { ax: a.x, az: a.z, bx: b.x, bz: b.z });
 }
 
 // ---------------------------------------------------------------- Coups sur les cafards
@@ -427,7 +434,7 @@ export function majToupies(dt, cb) {
       if (s.feu) { w.vie = 0; continue; }
       if (w.camp) { // toile LANCÉE (piège à usage unique) : freine d'un coup, coûte un peu de rotation, puis se déchire
         const k = 1 - CHOC.toileFrein * Math.min(1, w.force / Math.max(0.5, m));
-        t.vx *= k; t.vz *= k; t.rotation -= t.rotationMax * CHOC.toileRotation * w.force; t.flash = 1; w.prise = { x: t.x, z: t.z }; // elle se referme sur la toupie (animation)
+        t.vx *= k; t.vz *= k; t.rotation -= t.rotationMax * CHOC.toileRotation * w.force; t.flash = 1; w.prise = { x: t.x, z: t.z }; relais('p', { x: w.x, z: w.z, tx: t.x, tz: t.z }); // elle se referme sur la toupie (animation)
         w.used = true; continue;
       }
       const f = 1, k = Math.exp((-6 * f * dt) / Math.max(0.5, m));
