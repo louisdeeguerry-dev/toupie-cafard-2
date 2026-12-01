@@ -1665,3 +1665,18 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 ## 2026-12-01 — Couronne galet (ancienne Couronne bouclier)
 **Prompt optimisé** : (game designer) Recréer, sous un autre nom, une pièce avec les stats d'avant de la Couronne bouclier. Faire de même pour la base si la Base à écailles en avait remplacé une.
 **Fait** : nouvelle Couronne galet (rare, forme lisse et épaisse) : Inertie 6, Diamètre 2, Lames −5, Élan −3, soit exactement l'ancien profil. Aucune base n'avait été remplacée (la Base à écailles est une pièce en plus) : rien à recréer.
+
+## 2026-12-01 — Pièces à malus d'économie ; recherche netcode pour le JcJ
+**Prompts optimisés** :
+1. (cofondateur et game designer) Créer des pièces de toupie avec des malus d'économie (prime, intérêts, nombre de cafards) contre des stats plus fortes ailleurs, dont une pièce « tout pour les intérêts », de façon équilibrée.
+2. (cofondateur et architecte réseau) Le JcJ est saccadé et n'affiche aucun effet. L'idée de Louis (pré-calcul puis rejeu) est une PROPOSITION : faire de vraies recherches sur la meilleure méthode, puis recommander.
+
+**Fait** :
+1. Cinq pièces :
+   - Couronne broyeuse (lames + poids, prime −) ;
+   - Base lestée (poids, inertie, équilibre ; intérêts −) ;
+   - Pointe à friction (endurance, glisse ; prime −) ;
+   - Âme épouvantail (critique, endurance ; 5 cafards de moins ou plus) ;
+   - Âme dragon (beaucoup d'intérêts, moins de cafards).
+   Le nombre de cafards peut descendre jusqu'à −6. IMPACT nid 1,5, tirelire 0,9. Simulation de 800 parties : épouvantail 3,60 et dragon 3,71, trop forts, donc ajustés (0,6 et 0,7) ; clou 1,0 ; matelas 4,5.
+2. docs/DUEL-REJOUE.md : comparaison interpolation / rejeu / lockstep / rollback. Recommandation : rejeu en flux, même film pour les deux joueurs, WebRTC plus tard. À faire dans une session dédiée.
