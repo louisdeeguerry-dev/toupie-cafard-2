@@ -1642,3 +1642,7 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 ## 2026-12-01 — Bug d'affichage des toiles (vidéo de Louis)
 **Prompt optimisé** : (dev graphismes Three.js) Analyser la vidéo de Louis et corriger les erreurs d'affichage des toiles.
 **Fait** : sur la vidéo, les toiles étaient coupées en arc par les taches et ombres du sol, qui étaient dessinées après elles (transparence sans écriture de profondeur). Correctif : toiles en `renderOrder` 5, jet, laser et éclairs en 6. Le jet de soie part en cloche plus basse avec une boule plus petite (avant, de grosses boules blanches flottaient loin de leur trajectoire). Vérifié sur Pixel 7 avec des taches sous les toiles.
+
+## 2026-12-01 — Question : « 🛡️ Bloqué » sur un choc
+**Prompt optimisé** : (game designer) Expliquer le message « 🛡️ Bloqué » apparu sur un contact entre toupies.
+**Fait** : réponse donnée : il s'agit du pouvoir passif de l'Âme carapace (légendaire). Le 1er gros choc reçu en duel (plus de 4 % de rotation) est annulé, une fois par duel.
