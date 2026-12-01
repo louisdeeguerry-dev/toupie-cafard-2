@@ -70,7 +70,9 @@ export const PIECES = [
   { id: 'couronne-dents', slot: 'couronne', nom: 'Couronne dentée', rarete: 'rare', forme: 'dents', couleur: 0xe67e22,
     niveaux: { lames: 5, critique: 3, endurance: -5, equilibre: -3 }, desc: 'Des dents qui mordent, mais qui freinent et secouent.' },
   { id: 'couronne-bouclier', slot: 'couronne', nom: 'Couronne bouclier', rarete: 'rare', forme: 'bouclier', couleur: 0x2c6fbb,
-    niveaux: { inertie: 6, diametre: 2, lames: -5, elan: -3 }, desc: 'Lisse et épaisse : encaisse les chocs, frappe peu.' },
+    niveaux: { inertie: 6, diametre: 2, blocage: 2, lames: -5, elan: -3 }, desc: 'Lisse et épaisse : encaisse les chocs (et en bloque quelques-uns), frappe peu.' },
+  { id: 'base-ecailles', slot: 'base', nom: 'Base à écailles', rarete: 'epique', forme: 'lourde', couleur: 0x4f7a68,
+    niveaux: { blocage: 4, poids: 2, elan: -3, glisse: -2 }, desc: 'Lourde et couverte d\'écailles d\'acier : bloque une partie des coups, mais part lentement.' },
   { id: 'couronne-lames', slot: 'couronne', nom: 'Couronne à lames', rarete: 'epique', forme: 'lames', couleur: 0xd8dde4,
     niveaux: { lames: 8, critique: 4, equilibre: -6, endurance: -4, inertie: -2 }, desc: 'Des lames de faucille : 2 au niveau 1, une de plus à chaque niveau. Dangereuse… pour tout le monde.' },
   { id: 'couronne-inertie', slot: 'couronne', nom: 'Anneau d\'inertie', rarete: 'legendaire', forme: 'inertie', couleur: 0xffc531,
@@ -110,7 +112,7 @@ export const PIECES = [
   { id: 'ame-coeur', slot: 'ame', nom: 'Âme cœur', rarete: 'rare', forme: 'coeur', couleur: 0xe8435a,
     niveaux: { vitalite: 4, lames: -2 }, desc: 'Un cœur qui bat sur la toupie : tu commences la partie avec plus de PV, mais elle frappe moins fort.' },
   { id: 'ame-carapace', slot: 'ame', nom: 'Âme carapace', rarete: 'legendaire', forme: 'carapace', couleur: 0xf1c40f,
-    niveaux: { inertie: 2, poids: 2, lames: -2, elan: -2 }, passif: 'carapace', desc: 'Le premier gros choc reçu en duel est annulé.' },
+    niveaux: { blocage: 5, inertie: 1, lames: -2, elan: -2 }, desc: 'Une carapace dorée : une partie des coups reçus en duel sont bloqués (stat Blocage).' },
 
   // ---------- LANCEUR : ENGRENAGES (rotation) ----------
   { id: 'engrenage-standard', slot: 'engrenage', nom: 'Engrenage standard', rarete: 'commune', forme: 'standard', couleur: 0x9aa3ad,
@@ -194,7 +196,7 @@ export const PIECES = [
 // les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
 // 29/11 (Monte-Carlo 400 parties) : endurance sous-cotée (pointe-diamant/bille trop fortes), poids et équilibre sur-cotés (plomb, noyau, foreuse trop faibles), argent sous-coté (tirelire, couronne-or)
 export const IMPACT = { prime: 1.4, endurance: 1.8, lames: 1.6, poids: 1.0, inertie: 1.0, equilibre: 1.0, agressivite: 1.0, puissance: 1.2,
-  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.6, /* 30/11 : la zone PARFAIT donne +25 % */ elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2, vitalite: 1.0 };
+  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.6, /* 30/11 : la zone PARFAIT donne +25 % */ elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2, vitalite: 1.0, blocage: 1.5 };
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;
@@ -212,7 +214,7 @@ export const AJUST_PIECES = { 'base-plume': 0.5, 'pointe-diamant': 0.45, 'couron
   'couronne-epines': 0.5, 'pointe-ventouse': 0.6, 'couronne-large': 0.85, 'ressort-catapulte': 0.7, 'ressort-titane': 0.85,
   'base-noyau': 1.8, 'ame-aimant': 1.1, 'couronne-lames': 1.35, 'base-plomb': 1.45, 'couronne-dents': 1.4, 'pointe-foreuse': 1.2, 'base-tresor': 1.9,
   'pointe-patin': 1.5, 'couronne-crocs': 1.35, 'pointe-crayon': 1.7, 'ame-tesla': 1.2, 'ame-flamme': 1.2, 'couronne-chaine': 1.55, 'pointe-clou': 1.2,
-  'ame-trefle': 1.25, 'base-tirelire': 1.3, 'ame-carapace': 0.55, 'ressort-detente': 1.35, 'ame-meute': 1.15, 'base-ressorts': 1.3, 'base-gyro': 0.7, 'ame-fer': 1.1, 'ressort-matelas': 3.8, 'base-coeur': 1.5,
+  'ame-trefle': 1.25, 'base-tirelire': 1.3, 'ressort-detente': 1.35, 'ame-meute': 1.15, 'base-ressorts': 1.3, 'base-gyro': 0.7, 'ame-fer': 1.1, 'ressort-matelas': 3.8, 'base-coeur': 1.5,
   /* 30/11 (1000 parties, 100 PV) */ 'engrenage-rouille': 0.75, 'ressort-souple': 1.45, 'couronne-prisme': 1.3 }; // 29/11 (Louis) : trèfle doré trop fort, tirelire trop faible
 // k > 1 : bonus ×k ET malus ÷k (la base-noyau était plombée par ses malus, pas par ses bonus)
 for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const [s, v] of Object.entries(p.niveaux)) p.niveaux[s] = Math.round(v * (v > 0 ? k : k > 1 ? 1 / k : 1) * 100) / 100; }

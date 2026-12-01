@@ -19,7 +19,7 @@ export const STYLES = {
   specialiste: { nom: 'spécialiste', desc: 'Pousse 2 ou 3 stats à fond' },
 };
 const BUREAU = ['nid', 'prime', 'combo', 'chance', 'tirelire', 'veine'];
-const COMBAT = ['lames', 'endurance', 'puissance', 'elan', 'inertie', 'equilibre', 'poids', 'diametre', 'critique', 'glisse', 'precision'];
+const COMBAT = ['lames', 'endurance', 'puissance', 'elan', 'inertie', 'equilibre', 'poids', 'diametre', 'critique', 'glisse', 'precision', 'blocage'];
 
 // Une pièce au hasard, avec les mêmes chances de rareté que les boîtes mystère (un bot a ouvert des boîtes lui aussi)
 function pieceAuHasard(slot) {
