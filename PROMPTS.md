@@ -1657,3 +1657,7 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 - Matrice (12 styles) : le style Blocage est un contre (bat l'Attaque lourde à 82 %, le Critique à 88 %) mais perd contre les pouvoirs et l'Endurance (25 % au total).
 - Ajustements : Tornade ×2,6, laser 0,01, arc 0,011, Base à écailles 1,4, Âme meute 1,3.
 - Excel régénéré.
+
+## 2026-12-01 — Question : la Couronne bouclier a-t-elle remplacé quelque chose ?
+**Prompt optimisé** : (équilibrage) Dire si une pièce a été remplacée par la Couronne bouclier.
+**Fait** : réponse donnée. Rien n'a été remplacé : la pièce existait déjà et a reçu +2 Blocage. La compensation automatique bonus/malus a réduit Inertie et Diamètre d'environ 10 % et augmenté ses malus (Lames −7,2 → −9, Élan −4,3 → −5,4 au niveau 5).
