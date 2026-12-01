@@ -71,6 +71,9 @@ export const PIECES = [
     niveaux: { lames: 5, critique: 3, endurance: -5, equilibre: -3 }, desc: 'Des dents qui mordent, mais qui freinent et secouent.' },
   { id: 'couronne-bouclier', slot: 'couronne', nom: 'Couronne bouclier', rarete: 'rare', forme: 'bouclier', couleur: 0x2c6fbb,
     niveaux: { inertie: 6, diametre: 2, blocage: 2, lames: -5, elan: -3 }, desc: 'Lisse et épaisse : encaisse les chocs (et en bloque quelques-uns), frappe peu.' },
+  // 1/12 (Louis) : l'ANCIENNE Couronne bouclier (avant l'ajout du Blocage), gardée comme pièce à part entière
+  { id: 'couronne-galet', slot: 'couronne', nom: 'Couronne galet', rarete: 'rare', forme: 'bouclier', couleur: 0x7d8a96,
+    niveaux: { inertie: 6, diametre: 2, lames: -5, elan: -3 }, desc: 'Lisse et épaisse comme un galet : encaisse les chocs, frappe peu.' },
   { id: 'base-ecailles', slot: 'base', nom: 'Base à écailles', rarete: 'epique', forme: 'lourde', couleur: 0x4f7a68,
     niveaux: { blocage: 4, poids: 2, elan: -3, glisse: -2 }, desc: 'Lourde et couverte d\'écailles d\'acier : bloque une partie des coups, mais part lentement.' },
   { id: 'couronne-lames', slot: 'couronne', nom: 'Couronne à lames', rarete: 'epique', forme: 'lames', couleur: 0xd8dde4,

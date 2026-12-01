@@ -1661,3 +1661,7 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 ## 2026-12-01 — Question : la Couronne bouclier a-t-elle remplacé quelque chose ?
 **Prompt optimisé** : (équilibrage) Dire si une pièce a été remplacée par la Couronne bouclier.
 **Fait** : réponse donnée. Rien n'a été remplacé : la pièce existait déjà et a reçu +2 Blocage. La compensation automatique bonus/malus a réduit Inertie et Diamètre d'environ 10 % et augmenté ses malus (Lames −7,2 → −9, Élan −4,3 → −5,4 au niveau 5).
+
+## 2026-12-01 — Couronne galet (ancienne Couronne bouclier)
+**Prompt optimisé** : (game designer) Recréer, sous un autre nom, une pièce avec les stats d'avant de la Couronne bouclier. Faire de même pour la base si la Base à écailles en avait remplacé une.
+**Fait** : nouvelle Couronne galet (rare, forme lisse et épaisse) : Inertie 6, Diamètre 2, Lames −5, Élan −3, soit exactement l'ancien profil. Aucune base n'avait été remplacée (la Base à écailles est une pièce en plus) : rien à recréer.
