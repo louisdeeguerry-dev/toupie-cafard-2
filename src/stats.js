@@ -142,7 +142,7 @@ export function calculer(niv) {
     // Bureau
     // Nid : +1 cafard par niveau jusqu'à 5 (Âme de miel : 1 à 5), puis de moins en moins (5 + 5·ln(1 + (n − 5)/5)) :
     // au 30e niveau, un Nid légendaire (+3 niveaux) n'ajoute plus qu'environ un demi-cafard (demande de Louis, 28/11)
-    nid: Math.max(-4, Math.floor(nidCafards(niv.nid || 0) + 1e-6)),
+    nid: Math.max(-6, Math.floor(nidCafards(niv.nid || 0) + 1e-6)), // jusqu'à 6 cafards de moins (1/12 : pièces qui chassent les cafards)
     prime: f(0.12, L('prime')),
     chanceDore: P('chance') ? 1 - Math.exp(-(0.025 + 0.015 * P('chance'))) : 0, // un peu relevé (29/11, doré et combo additionnés) // 29/11 : moitié moins de dorés (10 niveaux : 13 % au lieu de 24 %) // série 28/11 : Chance dernière (place 8) // probabilité : se rapproche de 100 % sans l'atteindre
     comboFenetre: Math.max(0.6, 1.0 + 0.15 * L('combo')),

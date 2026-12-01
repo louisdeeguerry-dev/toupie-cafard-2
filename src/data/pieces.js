@@ -71,6 +71,18 @@ export const PIECES = [
     niveaux: { lames: 5, critique: 3, endurance: -5, equilibre: -3 }, desc: 'Des dents qui mordent, mais qui freinent et secouent.' },
   { id: 'couronne-bouclier', slot: 'couronne', nom: 'Couronne bouclier', rarete: 'rare', forme: 'bouclier', couleur: 0x2c6fbb,
     niveaux: { inertie: 6, diametre: 2, blocage: 2, lames: -5, elan: -3 }, desc: 'Lisse et épaisse : encaisse les chocs (et en bloque quelques-uns), frappe peu.' },
+  // 1/12 (Louis) : pièces à MALUS D'ÉCONOMIE (prime, intérêts, cafards) contre des stats de combat plus fortes, et une pièce
+  // « tout pour les intérêts » (moins de cafards, beaucoup plus d'intérêts). La forme explique l'effet (règle 5).
+  { id: 'couronne-broyeuse', slot: 'couronne', nom: 'Couronne broyeuse', rarete: 'epique', forme: 'dents', couleur: 0x8e2b2b,
+    niveaux: { lames: 5, poids: 2, prime: -4 }, desc: 'Ses dents broient les cafards : il n\'en reste rien à revendre (prime réduite), mais elle frappe très fort.' },
+  { id: 'base-lestee', slot: 'base', nom: 'Base lestée', rarete: 'rare', forme: 'lourde', couleur: 0x3b3f46,
+    niveaux: { poids: 4, inertie: 3, equilibre: 2, tirelire: -4 }, desc: 'Son compartiment à pièces est coulé dans le plomb : très stable, mais plus d\'épargne (intérêts réduits).' },
+  { id: 'pointe-friction', slot: 'pointe', nom: 'Pointe à friction', rarete: 'rare', forme: 'ventouse', couleur: 0x6b4b2b,
+    niveaux: { endurance: 4, glisse: 2, prime: -3 }, desc: 'Accroche le plateau et tourne longtemps, mais écrase mal les cafards (prime réduite).' },
+  { id: 'ame-epouvantail', slot: 'ame', nom: 'Âme épouvantail', rarete: 'rare', forme: 'oeil', couleur: 0xc0392b,
+    niveaux: { critique: 3, endurance: 3, nid: -5 }, desc: 'Un œil menaçant : les cafards fuient le bureau (5 de moins), mais la toupie, sans distraction, frappe juste et tient longtemps.' },
+  { id: 'ame-dragon', slot: 'ame', nom: 'Âme dragon', rarete: 'epique', forme: 'flamme', couleur: 0xd4a017,
+    niveaux: { tirelire: 4, nid: -4 }, desc: 'Un dragon couché sur son trésor : il chasse les cafards du bureau, mais fait fructifier l\'or (beaucoup plus d\'intérêts).' },
   // 1/12 (Louis) : l'ANCIENNE Couronne bouclier (avant l'ajout du Blocage), gardée comme pièce à part entière
   { id: 'couronne-galet', slot: 'couronne', nom: 'Couronne galet', rarete: 'rare', forme: 'bouclier', couleur: 0x7d8a96,
     niveaux: { inertie: 6, diametre: 2, lames: -5, elan: -3 }, desc: 'Lisse et épaisse comme un galet : encaisse les chocs, frappe peu.' },
@@ -199,7 +211,7 @@ export const PIECES = [
 // les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
 // 29/11 (Monte-Carlo 400 parties) : endurance sous-cotée (pointe-diamant/bille trop fortes), poids et équilibre sur-cotés (plomb, noyau, foreuse trop faibles), argent sous-coté (tirelire, couronne-or)
 export const IMPACT = { prime: 1.4, endurance: 1.8, lames: 1.6, poids: 1.0, inertie: 1.0, equilibre: 1.0, agressivite: 1.0, puissance: 1.2,
-  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.6, /* 30/11 : la zone PARFAIT donne +25 % */ elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2, vitalite: 1.0, blocage: 1.5 };
+  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.6, /* 30/11 : la zone PARFAIT donne +25 % */ elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2, vitalite: 1.0, blocage: 1.5, nid: 1.5, tirelire: 0.9 };
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;
