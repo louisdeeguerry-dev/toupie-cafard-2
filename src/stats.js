@@ -49,7 +49,7 @@ export const STATS = [
     fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}, +${Math.round(40 * s.attraction)} % d'usure en duel` : '—' }, */
   { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Au-delà de 100 %, le surplus rend les critiques encore plus forts.',
     fmt: s => s.crit ? `${Math.round(s.crit * 100)} % de chance${s.critMult > 2 ? `, coups ×${s.critMult.toFixed(2)}` : ''}` : '—' },
-  { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Rendement décroissant : jamais plus de 50 %.',
+  { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Rendement décroissant : jamais plus de 60 %.',
     fmt: s => s.blocage ? `${Math.round(s.blocage * 100)} % des coups bloqués en duel` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûlure ${Math.round(s.feu * 100)} % d'un coup/s, ${s.feuDuree.toFixed(1)} s` : '—' },
@@ -113,8 +113,8 @@ export function calculer(niv) {
     seuilChute: (x => (x <= 0.5 ? x : 0.5 + 0.45 * (1 - Math.exp(-(x - 0.5) / 0.45))))(L('equilibre') >= 0 ? 0.25 / (1 + 0.06 * L('equilibre')) : 0.25 * (1 - 0.025 * L('equilibre'))),
     rebond: L('rebond') >= 0 ? 1 - 0.4 * Math.exp(-0.12 * L('rebond')) : 0.6 * Math.exp(0.067 * L('rebond')), // sans plafond : se rapproche de 100 % (jamais au-delà : un bord n'accélère pas)
     attraction: 0, // Agressivité retirée (29/11) ; le Tourbillon reste la seule attraction
-    // Blocage (1/12, Louis) : % de coups annulés en duel ; 0,5·(1 − e^(−0,06·niveau)) : 5 % au niv. 2, 13 % au niv. 5, 23 % au niv. 10, max 50 %
-    blocage: P('blocage') ? 0.5 * (1 - Math.exp(-0.06 * P('blocage'))) : 0,
+    // Blocage (1/12, Louis) : % de coups annulés en duel ; 0,6·(1 − e^(−0,12·niveau)) : 13 % au niv. 2, 27 % au niv. 5, 42 % au niv. 10, max 60 %
+    blocage: P('blocage') ? 0.6 * (1 - Math.exp(-0.12 * P('blocage'))) : 0,
     crit: Math.min(1, 0.05 * P('critique')), // 5 % par niveau (série du 28/11 : Critique trop faible), jusqu'à 100 %…
     critMult: 2 * Math.max(1, 0.05 * P('critique')), // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×2,5). Même règle contre cafards et toupies (Louis, 29/11)
     feu: P('feu') ? 0.33 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)

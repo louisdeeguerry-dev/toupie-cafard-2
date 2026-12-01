@@ -1646,3 +1646,14 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 ## 2026-12-01 — Question : « 🛡️ Bloqué » sur un choc
 **Prompt optimisé** : (game designer) Expliquer le message « 🛡️ Bloqué » apparu sur un contact entre toupies.
 **Fait** : réponse donnée : il s'agit du pouvoir passif de l'Âme carapace (légendaire). Le 1er gros choc reçu en duel (plus de 4 % de rotation) est annulé, une fois par duel.
+
+## 2026-12-01 — Stat Blocage (en %)
+**Prompt optimisé** : (game designer et équilibrage) Le blocage de l'Âme carapace (1er gros choc annulé) est une bonne idée mais trop fort. Le transformer en stat « Blocage » en % de coups bloqués, l'ajouter à des pièces de toupie et aux améliorations achetables en partie, et garder l'équilibre.
+
+**Fait** :
+- Stat Blocage 🛡️ : chance d'annuler un choc reçu en duel, 0,6·(1 − e^(−0,12·niv)) : 13 % au niveau 2, 27 % au niveau 5, 42 % au niveau 10, maximum 60 %. Elle ne bloque pas les pouvoirs.
+- Achetable en boutique (prix des pouvoirs spéciaux) ; les bots peuvent la prendre.
+- Pièces : Âme carapace (blocage 5, remplace le passif), Couronne bouclier (+2), nouvelle Base à écailles (épique, lourde : blocage 4, poids 2, élan −3, glisse −2).
+- Matrice (12 styles) : le style Blocage est un contre (bat l'Attaque lourde à 82 %, le Critique à 88 %) mais perd contre les pouvoirs et l'Endurance (25 % au total).
+- Ajustements : Tornade ×2,6, laser 0,01, arc 0,011, Base à écailles 1,4, Âme meute 1,3.
+- Excel régénéré.
