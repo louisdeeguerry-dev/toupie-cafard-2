@@ -78,7 +78,8 @@ function choisirAdversaire() {
 // (30/11, Louis) en POINTS de % : tombe à 24 %, en a 30 % → 6 % affichés → 6 PV
 // Arrondi au % entier : la somme des % affichés (une barre par toupie) = le total affiché = les PV retirés
 export const restePct = x => Math.round(100 * Math.max(0, Math.min(1, x.rotation / x.rotationMax - (x.s?.seuilChute ?? 0)))) / 100;
-const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0);
+// 1/12 (Louis) : plusieurs toupies (Engrenage double…) : SOMME des % ÷ √(nombre de toupies lancées) — 2 toupies ÷ √2, 3 ÷ √3
+const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0) / Math.sqrt(Math.max(1, l.length));
 export const degatsPV = (reste, e) => Math.max(PARTIE.degatsMin, Math.round(100 * (reste || 0) * PARTIE.multDegats(e)));
 // Duel simulé (bots entre eux) : rotation restante au gagnant, d'après les duels mesurés (≈ 20 à 70 %)
 export const resteSimule = () => 0.2 + Math.random() * 0.5;
@@ -146,12 +147,14 @@ export function commencerManche() {
 // Lance les N toupies d'un joueur (Multi-lancer : en éventail, chacune plus faible)
 function lancerGroupe(joueur, camp, x, z, dx, dz, puiss) {
   const n = statsToupie(joueur.equipe, joueur.niveaux, joueur.nivPieces).toupies, liste = [];
-  const a0 = Math.atan2(dz, dx), affaibli = Math.pow(0.7, n - 1), partage = Math.pow(PARTIE.multiPartage, n - 1);
+  const a0 = Math.atan2(dz, dx), affaibli = Math.pow(PARTIE.multiRotation, n - 1), partage = Math.pow(PARTIE.multiPartage, n - 1);
   for (let i = 0; i < n; i++) {
     const t = creerToupieJeu(joueur.equipe, joueur.niveaux, camp, joueur.nivPieces, { duel: partie.type === 'duel', skins: joueur.skins || [] });
     const a = a0 + (i - (n - 1) / 2) * 0.22;
     lancerToupie(t, x + (i - (n - 1) / 2) * 0.03, z, Math.cos(a), Math.sin(a), puiss);
     t.rotationMax *= affaibli; t.rotation = t.rotationMax;
+    // 1/12 : une toupie tombe sous une VRAIE vitesse de rotation : lancée moins vite (énergie partagée), elle tombe plus tôt en %
+    if (n > 1) t.s.seuilChute = Math.min(0.8, t.s.seuilChute / affaibli);
     if (n > 1) t.partage = partage; // chaque toupie frappe moins fort (29/11 : engrenage double trop fort)
     liste.push(t);
   }

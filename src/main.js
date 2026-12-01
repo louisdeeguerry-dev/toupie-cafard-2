@@ -540,11 +540,11 @@ function animerPV(gagne) {
     return;
   }
   const calcul = [mult > 1 ? `${brut} % ×2 (étape 6+)` : '', deg > brut * mult ? 'minimum 5 PV' : ''].filter(Boolean).join(' · ');
-  const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les % des ${parToupie.length} toupies s'additionnent</small>` : `<b>0 %</b><small>de rotation restante</small>`);
+  const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les ${parToupie.length} toupies : la somme ÷ √${parToupie.length}</small>` : `<b>0 %</b><small>de rotation restante</small>`);
   let tConv;
   if (parToupie.length > 1) {
     T(() => el.classList.add('gros'), 150);
-    T(() => { el.innerHTML = `<b>= ${brut} %</b><small>${parToupie.join(' % + ')} %</small>`; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 1300);
+    T(() => { el.innerHTML = `<b>= ${brut} %</b><small>(${parToupie.join(' + ')}) ÷ √${parToupie.length}</small>`; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 1300);
     tConv = 2500;
   } else {
     T(() => { // pop + compteur 0 → brut
