@@ -1638,3 +1638,7 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 - Pièces : foreuse 1,2, couronne à lames 1,35, ressort matelas 3,8.
 - Essais écartés : vitesse d'impact 0,65, rebond élastique entre toupies (`rebondStat`, laissé à 0).
 - Matrice (50 duels par case) : tous les styles entre 37 et 55 % (avant : 31 à 56). Contrôle sur 600 parties : 16,1 étapes. Excel régénéré.
+
+## 2026-12-01 — Bug d'affichage des toiles (vidéo de Louis)
+**Prompt optimisé** : (dev graphismes Three.js) Analyser la vidéo de Louis et corriger les erreurs d'affichage des toiles.
+**Fait** : sur la vidéo, les toiles étaient coupées en arc par les taches et ombres du sol, qui étaient dessinées après elles (transparence sans écriture de profondeur). Correctif : toiles en `renderOrder` 5, jet, laser et éclairs en 6. Le jet de soie part en cloche plus basse avec une boule plus petite (avant, de grosses boules blanches flottaient loin de leur trajectoire). Vérifié sur Pixel 7 avec des taches sous les toiles.

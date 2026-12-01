@@ -55,6 +55,7 @@ export const couleurToile = camp => (!camp ? COULEUR_TOILE.araignee : camp === '
 export function creerToileMesh(camp) {
   const m = new THREE.Mesh(planSol, new THREE.MeshBasicMaterial({ color: couleurToile(camp), map: texToile, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
   m.rotation.y = Math.random() * Math.PI * 2;
+  m.renderOrder = 5; // dessinée APRÈS les taches et ombres du sol (sinon elles la coupaient : vidéo de Louis, 1/12)
   scene.add(m); return m;
 }
 const backOut = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2; // « pop » qui dépasse un peu puis se pose
@@ -83,17 +84,18 @@ const jets = [];
 const geoBoule = new THREE.SphereGeometry(1, 10, 8), geoFil = new THREE.BoxGeometry(1, 0.0012, 0.0012);
 export function jetToile(de, x, z, camp, duree, arrivee) {
   const c = couleurToile(camp);
-  const boule = new THREE.Mesh(geoBoule, add(c, null, 1)); boule.scale.setScalar(0.006);
+  const boule = new THREE.Mesh(geoBoule, add(c, null, 0.9)); boule.scale.setScalar(0.004);
   const halo = new THREE.Mesh(planSol, add(c, texHalo, 0.9)); halo.scale.setScalar(0.04);
   const fil = new THREE.Mesh(geoFil, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false }));
+  for (const o of [boule, halo, fil]) o.renderOrder = 6;
   scene.add(boule, halo, fil);
   jets.push({ de: { x: de.x, z: de.z }, x, z, t: 0, duree, arrivee, boule, halo, fil });
 }
 function majJets(dt) {
   for (let i = jets.length - 1; i >= 0; i--) {
     const j = jets[i]; j.t += dt;
-    const k = Math.min(1, j.t / j.duree), px = j.de.x + (j.x - j.de.x) * k, pz = j.de.z + (j.z - j.de.z) * k, py = 0.01 + 0.07 * Math.sin(k * Math.PI);
-    j.boule.position.set(px, py, pz); j.halo.position.set(px, 0.003, pz); j.halo.material.opacity = 0.3 + 0.5 * (1 - py / 0.08);
+    const k = Math.min(1, j.t / j.duree), px = j.de.x + (j.x - j.de.x) * k, pz = j.de.z + (j.z - j.de.z) * k, py = 0.01 + 0.035 * Math.sin(k * Math.PI); // cloche basse : la boule reste près de sa trajectoire au sol
+    j.boule.position.set(px, py, pz); j.halo.position.set(px, 0.003, pz); j.halo.material.opacity = 0.3 + 0.5 * (1 - py / 0.045);
     const dx = px - j.de.x, dy = py - 0.02, dz = pz - j.de.z, L = Math.hypot(dx, dy, dz) || 1e-4; // le fil part de la toupie
     j.fil.position.set((px + j.de.x) / 2, (py + 0.02) / 2, (pz + j.de.z) / 2); j.fil.scale.set(L, 1, 1);
     j.fil.rotation.set(0, -Math.atan2(dz, dx), Math.atan2(dy, Math.hypot(dx, dz)), 'YZX');
@@ -116,6 +118,7 @@ export function creerLaser(a, b) {
   const bout = new THREE.Mesh(planSol, add(0xff5a70, texHalo, 1)); bout.scale.setScalar(0.03); g.add(bout); // point d'émission qui file vers le mur
   g.position.set(a.x, 0.005, a.z); g.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
   g.userData = { L, t: 0, halo, coeur, bout };
+  g.traverse(o => { o.renderOrder = 6; });
   g.scale.set(0.001, 1, 1);
   scene.add(g); return g;
 }
@@ -152,7 +155,7 @@ function ligneBrisee(g, pts, largeur, couleur, map, opacity) {
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.z - a.z);
     const s = new THREE.Mesh(geoSeg, add(couleur, map, opacity));
-    s.position.set(a.x, 0.02, a.z); s.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); s.scale.set(L + largeur * 0.3, 1, largeur);
+    s.renderOrder = 6; s.position.set(a.x, 0.02, a.z); s.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); s.scale.set(L + largeur * 0.3, 1, largeur);
     g.add(s);
   }
 }
@@ -167,11 +170,11 @@ function dessiner(e) {
     const q = [p]; zigzag(p, { x: p.x + Math.cos(a) * l, z: p.z + Math.sin(a) * l }, 0.5, 2, q);
     ligneBrisee(e.g, q, 0.007, 0x3fa0ff, texFaisceau, 0.6); ligneBrisee(e.g, q, 0.002, 0xdff2ff, null, 0.8);
   }
-  for (const [p, t] of [[e.a, 0.035], [e.b, 0.07]]) { const h = new THREE.Mesh(planSol, add(0x7cc4ff, texHalo, 1)); h.position.set(p.x, 0.021, p.z); h.scale.setScalar(t); e.g.add(h); }
+  for (const [p, t] of [[e.a, 0.035], [e.b, 0.07]]) { const h = new THREE.Mesh(planSol, add(0x7cc4ff, texHalo, 1)); h.position.set(p.x, 0.021, p.z); h.scale.setScalar(t); h.renderOrder = 6; e.g.add(h); }
 }
 export function eclairFx(a, b) {
   const e = { a: { x: a.x, z: a.z }, b: { x: b.x, z: b.z }, t: 0, n: 0, g: new THREE.Group() };
-  scene.add(e.g); dessiner(e); eclairs.push(e);
+  e.g.renderOrder = 6; scene.add(e.g); dessiner(e); eclairs.push(e);
 }
 function majEclairs(dt) {
   for (let i = eclairs.length - 1; i >= 0; i--) {
