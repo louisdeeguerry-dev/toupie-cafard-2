@@ -34,7 +34,7 @@ export const NIVEAU_PIECE_MAX = 5;
 // Certaines pièces n'ont qu'un niveau (pièces mythiques, ex. l'engrenage double : Louis, 29/11)
 export const nivMaxPiece = p => p?.niveauMax || NIVEAU_PIECE_MAX;
 export const CHANCE_PIECE_MYTHIQUE = 0.01; // par boîte : une pièce mythique (très rare)
-export const POIDS_EQUILIBRAGE = { multi: 9 }; // 14 → 11 (28/11) : engrenage double trop puni
+export const POIDS_EQUILIBRAGE = { multi: 60 }; // 2/12 : 9 → 60 : le lanceur double perd beaucoup d'Élan et de Puissance (vitesse ×0,38), les toupies restent entières (480 duels : double 37 % / simple 33 %) // 14 → 11 (28/11) : engrenage double trop puni
 export const multiplicateurNiveau = k => 1 + 0.5 * (Math.max(1, k) - 1);
 // Les pièces agissent en douceur : leurs niveaux sont ×0,6 (sans arrondi : bonus et malus restent exactement équilibrés)
 export const FORCE_PIECES = 0.6;
@@ -139,7 +139,7 @@ export const PIECES = [
   { id: 'engrenage-turbo', slot: 'engrenage', nom: 'Engrenage turbo', rarete: 'epique', forme: 'turbo', couleur: 0xe74c3c,
     niveaux: { puissance: 8, elan: -5, precision: -3 }, desc: 'Rotation énorme, mais lancer mou et jauge capricieuse.' },
   { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'mythique', niveauMax: 1, forme: 'double', couleur: 0xffc531, // mythique, 1 seul niveau (29/11)
-    niveaux: { multi: 1, puissance: -8, elan: -6 }, desc: 'Lance deux toupies d\'un coup, mais chacune tourne et part moins fort.' },
+    niveaux: { multi: 1, puissance: -8, elan: -6 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
 
   // ---------- LANCEUR : RESSORTS (élan) ----------
   { id: 'ressort-standard', slot: 'ressort', nom: 'Ressort standard', rarete: 'commune', forme: 'standard', couleur: 0x9aa3ad,

@@ -1731,3 +1731,10 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Boîtes à ouvrir : pastille sur l'onglet Boutique.
 - Retirés de l'accueil : collection, parties et victoires, bouton Tutoriel en double (caché), Mode test, Musique et version (déplacés dans ⚙️ Réglages).
 - Boîtes : « acheter et garder » existait déjà dans la Boutique.
+
+## 2026-12-02 — Lanceur double : toupies entières, lanceur affaibli
+**Prompt optimisé** : (équilibrage) Avec le lanceur double, les deux toupies sont trop faibles. Elles doivent partir comme si on en lançait une, avec toutes leurs stats ; seul le lanceur (Élan et Puissance) doit être beaucoup moins puissant.
+**Fait** :
+- Plus de dégâts partagés (×0,45 → ×1), plus de rotation ni de seuil de chute réduits (`multiRotation` 1).
+- Malus du lanceur bien plus fort (`POIDS_EQUILIBRAGE.multi` 9 → 60) : Puissance −22, Élan −16, vitesse de lancer ×0,38.
+- 360 duels : double 37 % / simple 33 % (les toupies entières à 0 % de malus donnaient 55-60 %). PV infligés ÷ √n inchangés.
