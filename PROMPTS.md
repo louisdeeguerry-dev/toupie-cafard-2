@@ -1782,3 +1782,11 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Synchro : chaque lancer contre les cafards attend que tous les humains en vie soient prêts (`pc`/`pcgo`, filet de 40 s).
 - Bouton ⏩ ×1/×2/×3 pendant les manches contre les cafards (en bas à droite) ; Abandonner caché pendant la boutique.
 - Test à 4 joueurs avec une élimination : 29 manches enchaînées, synchronisées, sans erreur.
+
+## 2026-12-02 — Menu « ⋯ » en partie
+**Prompt optimisé** : (UI) Remplacer le bouton Abandonner (en bas) par un bouton « ⋯ » en haut, qui ouvre un menu : Paramètres, Quitter la partie, Reprendre.
+**Fait** :
+- « ⋯ » en haut à droite, à côté de 📊 (cible tactile ≥ 40 px).
+- Le menu propose ▶ Reprendre, ⚙️ Paramètres et 🏳️ Quitter la partie, avec la conséquence de l'abandon indiquée.
+- Les paramètres s'ouvrent dans le menu, sans quitter la partie (le panneau est prêté puis rendu).
+- Échap ouvre et ferme le menu sur PC. Testé sur Pixel 7.

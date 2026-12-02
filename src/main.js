@@ -381,19 +381,28 @@ const TEXTES_QUITTER = {
   partie: { bouton: '🏳️ Abandonner', titre: 'Abandonner la partie ?', texte: 'Elle sera perdue, sans récompense.', ok: '🏳️ Abandonner' },
 };
 const texteQuitter = () => TEXTES_QUITTER[partie.mode === 'ami' || partie.mode === 'entrainement' ? partie.mode : 'partie'];
-const majBoutonQuitter = () => { document.getElementById('quitter').textContent = texteQuitter().bouton; };
+const majBoutonQuitter = () => { const q = document.getElementById('quitter'); if (q.textContent !== '⋯') q.textContent = '⋯'; }; // (2/12) menu « ⋯ » ; le texte d'abandon est dans le menu
 new MutationObserver(majBoutonQuitter).observe(document.getElementById('quitter'), { attributes: true, attributeFilter: ['class'] });
 document.getElementById('quitter').addEventListener('click', () => {
   const t = texteQuitter();
   if (partie.mode === 'entrainement' || window.__tc2?.sansConfirmation) return retourAtelier(); // l'entraînement ne perd rien : on sort direct
-  document.getElementById('pauseTitre').textContent = t.titre;
-  document.getElementById('pauseTexte').textContent = t.texte;
-  document.getElementById('pauseQuitter').textContent = t.ok;
+  document.getElementById('pauseTitre').textContent = '⏸️ Menu';
+  document.getElementById('pauseTexte').textContent = 'Si tu quittes : ' + t.texte.charAt(0).toLowerCase() + t.texte.slice(1);
+  document.getElementById('pauseQuitter').textContent = '🏳️ Quitter la partie';
+  rangerParametres();
   UI.montrer('pause');
 });
-document.getElementById('pauseReprendre').addEventListener('click', () => UI.montrer('pause', false));
-document.getElementById('pause').addEventListener('click', e => { if (e.target.id === 'pause') UI.montrer('pause', false); });
-document.getElementById('pauseQuitter').addEventListener('click', () => { UI.montrer('pause', false); retourAtelier(); });
+// Paramètres pendant la partie : on « prête » le panneau de l'écran Paramètres au menu ⋯ (mêmes réglages), puis on le rend
+const panneauParam = () => document.querySelector('.parametres');
+function rangerParametres() { const p = panneauParam(), e = document.getElementById('parametres'); if (p && e && p.parentElement !== e) e.appendChild(p); document.querySelector('#pause > .panneau')?.classList.remove('cache'); }
+document.getElementById('pauseParametres').addEventListener('click', () => {
+  const p = panneauParam(); if (!p) return;
+  document.querySelector('#pause > .panneau').classList.add('cache'); document.getElementById('pause').appendChild(p);
+  if (!p.querySelector('.fermer-param')) { const b = document.createElement('button'); b.className = 'btn fermer-param'; b.textContent = '← Retour au menu de pause'; b.onclick = () => rangerParametres(); p.prepend(b); }
+});
+document.getElementById('pauseReprendre').addEventListener('click', () => { rangerParametres(); UI.montrer('pause', false); });
+document.getElementById('pause').addEventListener('click', e => { if (e.target.id === 'pause') { rangerParametres(); UI.montrer('pause', false); } });
+document.getElementById('pauseQuitter').addEventListener('click', () => { rangerParametres(); UI.montrer('pause', false); retourAtelier(); });
 // Raccourcis clavier (PC) : Échap = retour, Entrée = jouer ; boutique de manche : 1-4 acheter, R relancer, Entrée/Espace = Prêt
 addEventListener('keydown', e => {
   if (e.target.closest?.('input, textarea, select') || e.repeat) return;
