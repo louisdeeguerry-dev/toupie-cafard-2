@@ -1696,3 +1696,7 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 - Agent testeur (Sonnet) : aucun saut de position, aucune erreur.
 - Émission des effets vérifiée (3 lasers, 2 toiles, 1 éclair en 10 s).
 - Reste à mesurer la fluidité sur un vrai téléphone : le rendu logiciel du test tourne à 5 images/s.
+
+## 2026-12-02 — Question : bonus de bureau doublés avec le lanceur double ?
+**Prompt optimisé** : (game designer) Avec des pièces à bonus de bureau (prime, intérêts, chance) et un lanceur double, les bonus sont-ils doublés ?
+**Fait** : réponse donnée. Non : les stats de bureau sont calculées une seule fois par joueur (`mesStats()`), et chaque cafard ne paie qu'une prime. Effets indirects : deux toupies écrasent plus de cafards (mais chacune frappe à ×0,45), et elles alimentent le même combo.
