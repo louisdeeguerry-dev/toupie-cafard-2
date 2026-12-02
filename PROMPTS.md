@@ -1746,3 +1746,16 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Bonus réduits, au niveau 5 : Ressort à double détente Élan et Puissance 6,6 (environ −30 %) ; Engrenage rouillé +0,45 seulement.
 - Simulation de 600 parties : les joueurs simulés ne subissent aucun effet de la jauge, comme un joueur parfait. Double détente 4,89, turbo 4,60, titane et catapulte 3,87, rouillé 3,79.
 - L'engrenage double (6,13) n'est pas mesurable ici : la simulation ne lance qu'une toupie.
+
+## 2026-12-02 — Aucune stat cachée : toutes les formules dans l'explication des stats
+**Prompt optimisé** : (game designer et transparence) Il ne doit rester aucune stat cachée (comme l'ancien ×0,45 du lanceur double), et toutes les formules doivent être expliquées dans « Explication des stats ».
+**Fait** :
+- Audit de physics.js, stats.js et config.js.
+- Nouvelle section « 🧮 Toutes les formules du jeu » (`aideCalculs` dans aide-stats.js), générée à partir des VRAIS réglages (CHOC, BORDS, PARTIE…), donc toujours à jour. Elle couvre :
+  - chaque stat, coups sur cafards et entre toupies (8 étapes), usure en duel (usure tassée, traînée des lames, Élan), mort subite ;
+  - PV, plusieurs toupies, pouvoirs (cadence et force), bords, argent et intérêts.
+- Corrections trouvées :
+  - le Blocage était vérifié APRÈS le recul de l'attaquant : un coup bloqué faisait quand même reculer l'attaquant. Il est maintenant vérifié avant, et un coup bloqué ne fait plus rien ;
+  - le texte du Multi-lancer parlait encore de ×0,7 et ×0,45 : corrigé ;
+  - `critDuel` (« crit ×3 en duel », réglé le 30/11) n'était branché nulle part : le critique vaut ×2 partout, comme affiché.
+- Ancien texte AIDE_CALCULS gardé mais plus affiché (obsolète).

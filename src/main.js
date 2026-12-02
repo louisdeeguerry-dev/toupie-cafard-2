@@ -29,7 +29,10 @@ import { recompenser } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
 import { BUREAU, BUREAUX } from './data/bureaux.js';
 const BUREAUX_IDS = () => BUREAUX.map(b => b.id);
-import { AIDE_STATS, AIDE_CALCULS } from './data/aide-stats.js';
+import { AIDE_STATS, AIDE_CALCULS, aideCalculs } from './data/aide-stats.js';
+import { CHOC as CHOC_AIDE, BORDS as BORDS_AIDE } from './physics.js';
+import { PARTIE as PARTIE_AIDE, CAFARDS as CAFARDS_AIDE, ECONOMIE as ECONOMIE_AIDE } from './config.js';
+import { TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU } from './stats.js';
 import { STATS, GROUPES } from './stats.js';
 import { TYPES } from './data/cafards.js';
 
@@ -104,7 +107,7 @@ function allerA(ecran) {
 
 // Réglages : explication détaillée de chaque stat, par famille (couleurs de l'atelier)
 document.getElementById('aideStats').innerHTML = GROUPES.map(g => `<div class="g-${g.id}"><h4>${g.icone} ${g.nom}</h4>` + STATS.filter(s => s.groupe === g.id)
-  .map(s => `<div class="aide"><b>${s.icone} ${s.nom}</b><br>${AIDE_STATS[s.id] || s.desc}</div>`).join('') + '</div>').join('') + AIDE_CALCULS;
+  .map(s => `<div class="aide"><b>${s.icone} ${s.nom}</b><br>${AIDE_STATS[s.id] || s.desc}</div>`).join('') + '</div>').join('') + aideCalculs({ CHOC: CHOC_AIDE, BORDS: BORDS_AIDE, PARTIE: PARTIE_AIDE, CAFARDS: CAFARDS_AIDE, ECONOMIE: ECONOMIE_AIDE, TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU }); // (AIDE_CALCULS : ancien texte, obsolète)
 // Atelier : lien « 📖 Explication des stats » → fenêtre avec le même contenu
 document.getElementById('aideStatsFenetre').innerHTML = document.getElementById('aideStats').innerHTML;
 const fenetreAide = document.getElementById('fenetreAide');

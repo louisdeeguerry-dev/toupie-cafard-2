@@ -21,7 +21,7 @@ export const AIDE_STATS = {
   puissance: 'La rotation de départ de la toupie (en tours) : c\'est sa « vie » de départ. Plus de Puissance = elle encaisse plus de coups avant de tomber. Elle accélère aussi la Bobine Tesla et le Lance-toile. La vitesse de rotation ne change PAS les dégâts d\'un coup (seuls la vitesse de déplacement et le poids comptent).',
   elan: 'La vitesse de déplacement au lancer (en cm/s) : la toupie part plus vite et plus loin. Les dégâts d\'un coup viennent de la FORCE D\'IMPACT = vitesse de déplacement × poids : une toupie rapide ET lourde frappe très fort ; lente, son poids ne l\'aide pas à frapper. L\'Élan use aussi un peu moins la toupie en duel. Style ATTAQUE.',
   precision: 'La largeur de la zone PARFAIT sur la jauge de lancer. Cette zone verte est placée AU HASARD à chaque lancer : lâche quand la jauge est dedans pour un lancer PARFAIT = +25 % de rotation (Puissance) et +25 % de vitesse (Élan). Hors de la zone, plus tu en es loin, moins le lancer est puissant (jusqu\'à 35 %). Plus de Précision = zone plus large, donc PARFAIT plus facile.',
-  multi: 'Multi-lancer : plusieurs toupies lancées d\'un coup, en éventail. L\'engrenage double en ajoute une, l\'offre mythique Multi-lancer de la boutique une autre : jusqu\'à 3 toupies. Chacune tourne moins fort (×0,7 par toupie en plus) et, comme la force du lanceur se partage, frappe moins fort (×0,45 par toupie en plus). Au chrono, c\'est la meilleure toupie de chaque camp qui compte.',
+  multi: 'Multi-lancer : plusieurs toupies lancées d\'un coup, en éventail. L\'engrenage double en ajoute une, l\'offre mythique Multi-lancer de la boutique une autre : jusqu\'à 3 toupies. Chaque toupie est ENTIÈRE (mêmes stats, même force, même rotation qu\'une toupie seule) : c\'est le LANCEUR qui paie (l\'Engrenage double retire beaucoup d\'Élan et de Puissance : elles partent lentement). PV infligés en duel : somme des % ÷ √(nombre de toupies). Au chrono, c\'est la meilleure toupie de chaque camp qui compte.',
   nid: 'Plus de cafards sur le bureau à chaque lancer (le bureau est rempli jusqu\'à 10 + Nid), donc plus d\'argent… s\'ils meurent.',
   prime: '« ×X argent par cafard » : chaque cafard écrasé rapporte X fois plus de 💰.',
   chance: '« X % de cafards dorés » : chance qu\'un cafard soit doré. Un cafard doré rapporte +80 %. Ce bonus S\'AJOUTE à celui du Combo (il ne se multiplie pas) : un doré dans un combo à +50 % rapporte +130 %, pas ×2,7. 10 niveaux de Trèfle donnent environ 16 % de cafards dorés.',
@@ -59,3 +59,61 @@ Le premier camp dont toutes les toupies sont tombées perd. Si l'autre tombe moi
 Gain = 1,5 💰 × bonus d'étape (+20 % par étape) × espèce (les gros cafards rapportent plus) × Prime × (1 + <b>bonus doré</b> + <b>bonus de combo</b>). Les deux bonus <b>s'additionnent</b> : un cafard doré (+80 %) dans un combo à +50 % rapporte +130 %. Les centimes sont gardés. En fin de manche : revenu fixe + intérêts (Tirelire).</div>
 <div class="aide"><b>🛒 Les achats</b><br>
 Chaque niveau acheté d'une même stat compte un peu moins que le précédent : effet total = ln(1 + 0,06 × niveaux) ÷ 0,06 (1er ≈ 0,97 ; 3e ≈ 0,87 ; 10e ≈ 0,64). Les niveaux des pièces comptent en entier. Offres rares : effet ×1,5 / ×2 / ×3 pour un prix ×1,3 / ×1,6 / ×2,2.</div>`;
+
+// ---------------------------------------------------------------- TOUTES les formules (2/12, Louis : « aucune stat cachée »)
+// Les chiffres viennent DIRECTEMENT des réglages du jeu (CHOC, BORDS, PARTIE…) : ce texte ne peut plus être en retard sur le code.
+// L'ancien texte AIDE_CALCULS (plus haut) est gardé pour l'historique mais n'est plus affiché (obsolète).
+export function aideCalculs(K) {
+  const { CHOC: C, BORDS: B, PARTIE: P, CAFARDS: CF, ECONOMIE: E, TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU } = K;
+  const n = (x, d = 2) => String(+(+x).toFixed(d)).replace('.', ','), pc = x => n(x * 100, 1) + ' %';
+  const bloc = (titre, corps) => `<div class="aide"><b>${titre}</b><br>${corps}</div>`;
+  return `<h4>🧮 Toutes les formules du jeu (rien n'est caché)</h4>
+<p class="petit">Règle des niveaux : une stat à <b>L</b> niveaux vaut <b>× (1 + a × L)</b> (un malus : ÷ (1 + a × |L|)). Les niveaux des pièces comptent en entier ;
+les niveaux ACHETÉS comptent un peu moins à chaque achat : effet = ln(1 + 0,06 × achats) ÷ 0,06. Une offre rare donne ×1,5 / ×2 / ×3 niveaux pour un prix ×1,3 / ×1,6 / ×2,2.</p>
+${bloc('📊 Chaque stat', `
+· <b>Diamètre</b> : rayon 4,6 cm × (1 + 0,08 L) · <b>Poids</b> : 20 g × (1 + 0,15 L) · <b>Lames</b> : dégâts × (1 + 0,15 L)<br>
+· <b>Inertie</b> : rotation perdue aux chocs ÷ (1 + 0,12 L) (en duel, compte à la puissance ${n(C.inertieDuel)}) · <b>Endurance</b> : usure 12 %/s ÷ (1 + 0,15 L)<br>
+· <b>Glisse</b> : frottement ÷ (1 + 0,1 L), balade × (1 + 0,1 L) · <b>Puissance</b> : rotation de départ 600 tours/s × (1 + 0,19 L) · <b>Élan</b> : vitesse de lancer 0,95 m/s × (1 + 0,1 L)<br>
+· <b>Équilibre</b> : tombe sous 25 % ÷ (1 + 0,06 L) de sa rotation (malus : 25 % × (1 + 0,025 |L|), jamais plus de 95 %)<br>
+· <b>Critique</b> : 5 % de chance par niveau ; au-delà de 100 %, les critiques frappent plus fort (×2 × chance). Un critique = coup ×2, contre les cafards comme en duel<br>
+· <b>Blocage</b> : 60 % × (1 − e^(−0,12 L)) des chocs annulés en duel · <b>Rebond</b> : vitesse gardée au bord = 100 % − 40 % × e^(−0,12 L)<br>
+· <b>Précision</b> : taille de la zone PARFAIT = 100 % − 90 % × e^(−0,022 L) de la jauge · zone PARFAIT : +25 % de Puissance et d'Élan ; plus on s'en éloigne, plus le lancer est faible (jusqu'à 35 %)<br>
+· <b>Vitalité</b> : +${n(PV_PAR_VITALITE)} PV de départ par niveau · <b>Nid</b> : +1 cafard par niveau (au-delà de 5, de moins en moins), de −6 à +∞`)}
+${bloc('🪳 Un coup sur un cafard', `Dégâts = 2,6 × Lames × (1 + 0,45 × (vitesse ÷ 0,95 m/s) × (poids ÷ 20 g)) × hasard (0,9 à 1,1) × critique.
+Frapper coûte à la toupie ${n(CHOC_COUT_CAFARD(C), 1)} tours/s × Inertie. Un cafard blindé retire son armure des dégâts (au moins 15 % passent).`)}
+${bloc('⚔️ Un choc entre deux toupies (rotation perdue par la cible)', `
+1. Coup brut = R × (${pc(C.base)} + ${pc(C.parImpact)} × <b>force d'impact</b>) × Lames de l'attaquant<br>
+&nbsp;&nbsp;· R = 600^${n(1 - C.partRelative)} × (rotation de départ de la cible)^${n(C.partRelative)} (le coup suit surtout la taille de la cible)<br>
+&nbsp;&nbsp;· force d'impact = vitesse de rapprochement (m/s ; au-delà de 1 m/s : à la puissance ${n(C.vitesseExpo)}) × poids de l'attaquant ÷ 20 g<br>
+2. Adoucissement : au-delà de ${pc(C.coupDoux)} de la rotation de la cible, le surplus compte en logarithme<br>
+3. × 2 si critique<br>
+4. × défense de la cible = Inertie^${n(C.inertieDuel)} × garde d'Endurance, avec garde = min(1, usure ÷ 12 %)^(${n(C.enduranceChoc)} ÷ (1 + ${n(C.percage)} × (Lames de l'attaquant − 1)))<br>
+5. Coup glissant : ÷ (1 + ${n(C.glissant)} × max(0, vitesse de la cible − ${n(C.glissantSeuil)} m/s))<br>
+6. Blocage de la cible : chance d'annuler TOUT le coup (rien d'autre ne se passe : ni dégâts, ni recul)<br>
+7. L'attaquant paie aussi : ${pc(C.renvoiDefense)} du coup (en % de sa rotation) × min(2,5 ; poids cible ÷ poids attaquant) ÷ max(0,4 ; Inertie de la cible),
+et un recul de ${pc(C.recul)} × min(2 ; max(0 ; seuil de l'attaquant ÷ seuil de la cible − 1))<br>
+8. Projection : la cible part à ${n(C.projection, 3)} × rotation perdue ÷ (poids ÷ 20 g) m/s · les deux toupies se repoussent sur le côté (${n(C.poussee)} × rotation la plus faible) · un même duo ne se refrappe pas avant ${n(C.delai)} s`)}
+${bloc('🌀 Usure, chute, fin de duel', `
+· Hors duel : usure = 12 %/s ÷ Endurance. Après 25 s de lancer : ${pc(0.08)} de plus par seconde au-delà (le lancer ne traîne jamais)<br>
+· En duel (l'usure ne démarre que quand les DEUX camps ont lancé) : usure = 12 %^${n(C.usureTassee)} × (usure normale)^${n(1 - C.usureTassee)} × ${n(C.usureDuel)}
+× (1 + ${n(C.trainee)} × (Lames − 1)) [les lames freinent dans l'air] ÷ (1 + ${n(C.elanEndurance * 0.15, 3)} × niveaux d'Élan). Les extrêmes se rapprochent de la moyenne : une toupie d'attaque fragile n'est pas condamnée d'avance<br>
+· Une toupie tombe sous son seuil (Équilibre). Égalité si l'autre camp tombe moins de ${n(P.fenetreEgalite)} s après<br>
+· Au bout de ${P.dureeMaxDuel} s : <b>mort subite</b>, chaque toupie perd ${pc(P.mortSubite)} × (secondes écoulées depuis ${P.dureeMaxDuel} s) de sa rotation par seconde ; filet : à ${P.dureeMaxDuel + P.dureeMortSubite} s, la plus forte gagne`)}
+${bloc('❤️ Points de vie', `Départ : ${P.pv} PV (+ Vitalité). Défaite = le % qui reste AU-DESSUS du seuil de chute de la (des) toupie(s) gagnante(s), arrondi au %.
+Plusieurs toupies : somme des % ÷ √(nombre de toupies). × ${P.multDegats(6)} à partir de l'étape 6. Au moins ${P.degatsMin} PV ; égalité : ${P.degatsMin} PV chacun.`)}
+${bloc('🎯 Plusieurs toupies (Engrenage double, Multi-lancer)', `Chaque toupie est ENTIÈRE (mêmes stats, même force, même seuil : ×${n(P.multiPartage)} aux coups, ×${n(P.multiRotation)} à la rotation).
+Le prix est payé par le LANCEUR : l'Engrenage double retire beaucoup d'Élan et de Puissance (voir la pièce). Entre elles, tes toupies se bousculent sans se blesser.`)}
+${bloc('⚡ Pouvoirs', `
+· <b>Cadence</b> (Bobine Tesla et Lance-toile) : 1 tir tous les ${TOURS_ECLAIR} tours (Tesla) / ${TOURS_TOILE} tours (toile) × frottement = 0,5 + 0,5 × min(3 ; vitesse de déplacement ÷ ${n(C.vRefPouvoir, 3)} m/s)<br>
+· <b>Éclair</b> : la cible perd ${pc(C.arcToupie)} × Lames × Arc × (poids ÷ ${n(20 * C.masseRef, 1)} g) de sa rotation (Arc = 0,6 + 0,1 × niveau ; portée 22 cm + 1,5 cm/niveau) ; ignore la défense et le Blocage<br>
+· <b>Toile</b> : taille 3,5 cm + 0,3 cm/niveau × √(poids ÷ ${n(20 * C.masseRef, 1)} g) ; dure 6 s + 1 s/niveau ; une toupie ennemie qui passe dessus : vitesse × (1 − ${n(C.toileFrein)} × min(1 ; force ÷ poids)), rotation −${pc(C.toileRotation)} × force (force = 0,5 + 0,08 × niveau). Tes toiles (bleues) ne te gênent pas<br>
+· <b>Laser</b> : chaque rebond tend une ligne ; la 1re chose qui la traverse perd ${pc(C.laserToupie)} × Laser × longueur (en diamètres d'arène × ${n(C.laserLong)}) de sa rotation (Laser = 0,35 + 0,05 × niveau)<br>
+· <b>Feu</b> : les flammes brûlent ${pc(C.feuToupie)} × force de la rotation par seconde aux toupies ennemies (l'Endurance protège à moitié)<br>
+· <b>Tornade</b> : attire les toupies ennemies (${n(C.tornadeToupie)} × Tornade × poids relatif) · <b>Second souffle</b> en duel : rend ${pc(C.souffleDuel)} du gain normal, ÷ 2 à chaque coup`)}
+${bloc('🧱 Bords', `Bord normal : vitesse gardée = Rebond ; rotation −${pc(B.neutreRotation)} × q² (q = (100 % − Rebond) ÷ 40 % ; un malus de Rebond compte en q, pas en q²).
+Trampoline : vitesse gardée à 100 % (+ jusqu'à ${pc(B.trampolineGain)} avec le Rebond, jamais plus vite que le lancer), rotation comme un bord normal.
+Collant : vitesse gardée ${pc(B.collantVitesse)} → jusqu'à 75 % avec le Rebond ; rotation −${pc(B.collantRotation)} × max(0,15 ; q).`)}
+${bloc('💰 Argent', `Cafard : ${n(CF.prime)} 💰 × bonus d'étape × espèce × Prime × (1 + doré +80 % + combo). Fin de manche : +${E.revenuManche} 💰 + intérêts.
+Intérêts : sans Tirelire 1 💰 par tranche de ${E.interetPour} 💰 gardés (3 au plus) ; avec : × (1 + ${n(TIRELIRE_PAR_NIVEAU)} × niveau) par tranche, sans plafond, de moins en moins au-delà de 4 tranches (4 + 4 × ln(1 + (tranches − 4) ÷ 4)).`)}`;
+}
+const CHOC_COUT_CAFARD = C => C.ref * 0.012;

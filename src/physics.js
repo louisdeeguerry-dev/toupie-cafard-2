@@ -588,12 +588,13 @@ function frapperToupie(att, cible, approche, cb, contact) {
   perte *= defenseCible; // Défense de la cible (Inertie, Endurance) sur le coup RÉEL : un tank encaisse vraiment (30/11)
   // Recul (Défense) : calculé sur le coup RÉEL (après adoucissement). Avant le 30/11, il l'était sur le coup brut : une toupie
   // d'attaque qui frappait à 500 % prenait un recul énorme et se tuait elle-même au premier contact.
+  // Blocage (avant le recul : un coup bloqué ne fait RIEN, ni dégâts ni recul — comme l'explique l'aide)
+  if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
   if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
     * Math.min(2.5, cible.s.masse / att.s.masse) / Math.max(0.4, cible.s.inertie);
   if (CHOC.glissant) perte /= 1 + CHOC.glissant * Math.max(0, Math.hypot(cible.vx, cible.vz) - CHOC.glissantSeuil); // coups glissants : une toupie qui file encaisse moins
   if (CHOC.recul) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.recul * Math.min(2, Math.max(0, att.s.seuilChute / cible.s.seuilChute - 1)); // une toupie plus stable que son attaquant ne bronche pas : c'est lui qui recule
   // Blocage (1/12) : un % des coups reçus est ANNULÉ (remplace l'ancienne carapace « 1er gros choc annulé », trop forte)
-  if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
   // Projection (Louis, 29/11) : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient
   // (vitesse ajoutée = projection × dégâts ÷ (poids / 20 g), plafonnée). Une plume frappée fort valse, une lourde bouge peu.
   if (CHOC.projection && perte > 0) {
