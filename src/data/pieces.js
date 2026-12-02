@@ -210,8 +210,8 @@ export const PIECES = [
 // Poids des stats dans le budget des pièces. Recalés le 28/11 sur 1000 parties aléatoires (tests/monte-carlo.js) :
 // les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
 // 29/11 (Monte-Carlo 400 parties) : endurance sous-cotée (pointe-diamant/bille trop fortes), poids et équilibre sur-cotés (plomb, noyau, foreuse trop faibles), argent sous-coté (tirelire, couronne-or)
-export const IMPACT = { prime: 1.4, endurance: 1.8, lames: 1.6, poids: 1.0, inertie: 1.0, equilibre: 1.0, agressivite: 1.0, puissance: 1.2,
-  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.15, /* 2/12 (Louis) : un joueur expérimenté atteint la zone PARFAIT même petite : perdre de la Précision ne coûte presque rien (0,6 → 0,15) ; 30/11 : la zone PARFAIT donne +25 % */ elan: 0.6, rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2, vitalite: 1.0, blocage: 1.5, nid: 1.5, tirelire: 0.9 };
+export const IMPACT = { prime: 1.4, endurance: 1.8, lames: 1.6, poids: 1.0, inertie: 1.0, equilibre: 1.0, agressivite: 1.0, puissance: 0.7, /* 2/12 : 1,2 → 0,7 (test des lanceurs : la rotation pèse peu) */
+  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.15, /* 2/12 (Louis) : un joueur expérimenté atteint la zone PARFAIT même petite : perdre de la Précision ne coûte presque rien (0,6 → 0,15) ; 30/11 : la zone PARFAIT donne +25 % */ elan: 1.3, /* 2/12 : 0,6 → 1,3 (test des lanceurs, joueurs précis à 70 % : l'Élan domine) */ rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2, vitalite: 1.0, blocage: 1.5, nid: 1.5, tirelire: 0.9 };
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;
@@ -226,11 +226,10 @@ for (const p of PIECES) {
 // Correctifs mesurés pièce par pièce (Monte-Carlo, 29/11) : après la normalisation, les BONUS sont multipliés par ce facteur
 // (< 1 : pièce trop forte ; > 1 : pièce trop faible).
 export const AJUST_PIECES = { 'base-plume': 0.5, 'pointe-diamant': 0.45, 'couronne-or': 1.1, 'ame-cyclone': 0.5, 'pointe-bille': 0.6, 'couronne-inertie': 0.5,
-  'couronne-epines': 0.5, 'pointe-ventouse': 0.6, 'couronne-large': 0.85, 'ressort-catapulte': 0.7, 'ressort-titane': 0.85,
-  'base-noyau': 1.8, 'ame-aimant': 1.1, 'couronne-lames': 1.35, 'base-plomb': 1.45, 'couronne-dents': 1.4, 'pointe-foreuse': 1.2, 'base-tresor': 1.9,
+  'couronne-epines': 0.5, 'pointe-ventouse': 0.6, 'couronne-large': 0.85,   'base-noyau': 1.8, 'ame-aimant': 1.1, 'couronne-lames': 1.35, 'base-plomb': 1.45, 'couronne-dents': 1.4, 'pointe-foreuse': 1.2, 'base-tresor': 1.9,
   'pointe-patin': 1.5, 'couronne-crocs': 1.35, 'pointe-crayon': 1.7, 'ame-tesla': 1.2, 'ame-flamme': 1.2, 'couronne-chaine': 1.55, 'pointe-clou': 1.0,
-  'ame-trefle': 1.25, 'base-tirelire': 1.3, 'ressort-detente': 1.35, 'base-ressorts': 1.3, 'base-gyro': 0.7, 'ame-fer': 1.1, 'ressort-matelas': 4.5, 'base-coeur': 1.5, 'base-ecailles': 1.4, 'ame-meute': 1.3, 'ame-epouvantail': 0.6, 'ame-dragon': 0.7,
-  /* 30/11 (1000 parties, 100 PV) */ 'engrenage-rouille': 0.75, 'ressort-souple': 1.45, 'couronne-prisme': 1.3 }; // 29/11 (Louis) : trèfle doré trop fort, tirelire trop faible
+  'ame-trefle': 1.25, 'base-tirelire': 1.3, 'base-ressorts': 1.3, 'base-gyro': 0.7, 'ame-fer': 1.1, 'ressort-matelas': 4.5, 'base-coeur': 1.5, 'base-ecailles': 1.4, 'ame-meute': 1.3, 'ame-epouvantail': 0.6, 'ame-dragon': 0.7,
+  /* 30/11 (1000 parties, 100 PV) */ 'engrenage-rouille': 0.75, 'couronne-prisme': 1.3 }; // 29/11 (Louis) : trèfle doré trop fort, tirelire trop faible
 // k > 1 : bonus ×k ET malus ÷k (la base-noyau était plombée par ses malus, pas par ses bonus)
 for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const [s, v] of Object.entries(p.niveaux)) p.niveaux[s] = Math.round(v * (v > 0 ? k : k > 1 ? 1 / k : 1) * 100) / 100; }
 
