@@ -1738,3 +1738,11 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Plus de dégâts partagés (×0,45 → ×1), plus de rotation ni de seuil de chute réduits (`multiRotation` 1).
 - Malus du lanceur bien plus fort (`POIDS_EQUILIBRAGE.multi` 9 → 60) : Puissance −22, Élan −16, vitesse de lancer ×0,38.
 - 360 duels : double 37 % / simple 33 % (les toupies entières à 0 % de malus donnaient 55-60 %). PV infligés ÷ √n inchangés.
+
+## 2026-12-02 — La Précision perdue ne doit presque rien rapporter
+**Prompt optimisé** : (équilibrage) Un joueur expérimenté atteint la zone PARFAIT même petite : un malus de Précision ne le gêne presque pas. Les pièces qui perdent de la Précision (ex. Engrenage rouillé) gagnent donc trop de stats en échange. Réduire ce gain, et le vérifier avec des joueurs simulés précis.
+**Fait** :
+- Poids d'un malus de Précision dans le budget des pièces : 0,6 → 0,15.
+- Bonus réduits, au niveau 5 : Ressort à double détente Élan et Puissance 6,6 (environ −30 %) ; Engrenage rouillé +0,45 seulement.
+- Simulation de 600 parties : les joueurs simulés ne subissent aucun effet de la jauge, comme un joueur parfait. Double détente 4,89, turbo 4,60, titane et catapulte 3,87, rouillé 3,79.
+- L'engrenage double (6,13) n'est pas mesurable ici : la simulation ne lance qu'une toupie.
