@@ -49,8 +49,8 @@ export const STATS = [
     fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}, +${Math.round(40 * s.attraction)} % d'usure en duel` : '—' }, */
   { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Au-delà de 100 %, le surplus rend les critiques encore plus forts.',
     fmt: s => s.crit ? `${Math.round(s.crit * 100)} % de chance${s.critMult > 2 ? `, coups ×${s.critMult.toFixed(2)}` : ''}` : '—' },
-  { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Rendement décroissant : jamais plus de 60 %.',
-    fmt: s => s.blocage ? `${Math.round(s.blocage * 100)} % des coups bloqués en duel` : '—' },
+  { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Les NIVEAUX de toutes tes pièces et de tes achats s\'additionnent, puis deviennent un % qui monte de moins en moins vite (jamais plus de 60 %) : 3 pièces au niveau 5 (≈ 12 niveaux) bloquent ≈ 46 % des coups, pas 68 %.',
+    fmt: s => s.blocage ? `${Math.round(s.blocage * 100)} % des coups bloqués en duel (niveau ${(Math.log(1 - s.blocage / 0.6) / -0.12).toFixed(1).replace('.', ',')})` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûlure ${Math.round(s.feu * 100)} % d'un coup/s, ${s.feuDuree.toFixed(1)} s` : '—' },
   { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} tours : à 600 tours/s, un éclair toutes les 3 s ; à 1200 tours/s, toutes les 1,5 s. L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
@@ -217,7 +217,8 @@ export function effet(id, n) {
     case 'equilibre': return `tombe sous ${r0(b.seuilChute * 100)} % (au lieu de ${r0(a.seuilChute * 100)} %)`;
     case 'rebond': return `${(100 * (perteBord(a) - perteBord(b))).toFixed(2).replace('.', ',')} % de rotation en moins perdue par bord, ${sg(r0((b.rebond - a.rebond) * 100))} % de vitesse gardée`;
     case 'agressivite': return `${sg(r1(b.attraction))} d'attraction vers les cibles`;
-    case 'blocage': return `${sg(r0(b.blocage * 100))} % de coups bloqués en duel`;
+    // (2/12, Louis) on affiche des NIVEAUX : les % ne s'additionnent pas (3 pièces à « 26 + 23 + 19 % » ≠ 68 %)
+    case 'blocage': return `${sg(r1(n)).replace('.', ',')} niv. de Blocage (≈ ${r0(b.blocage * 100)} % à lui seul)`;
     case 'critique': return `${sg(r0(b.crit * 100))} % de chance de critique`;
     case 'puissance': return `${sg(r0(b.tours - a.tours))} tr/min`;
     case 'elan': return `${sg(r0((b.vitesse - a.vitesse) * 100))} cm/s d'élan`;

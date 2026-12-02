@@ -1715,3 +1715,10 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-02 — Question : calcul de la stat Blocage
 **Prompt optimisé** : (game designer) Expliquer comment est calculée la stat Blocage dans le jeu.
 **Fait** : réponse donnée (formule, application dans frapperToupie, valeurs des pièces et des achats).
+
+## 2026-12-02 — Mieux expliquer le Blocage
+**Prompt optimisé** : (game designer et UX) On croit que 26 % + 23 % + 19 % = 68 % de blocage alors que c'est moins : le calcul doit être expliqué clairement dans le jeu.
+**Fait** :
+- Les pièces affichent des NIVEAUX : « +4,7 niv. de Blocage (≈ 26 % à lui seul) ».
+- La fiche de la stat affiche le total réel, avec le niveau.
+- La description et l'aide expliquent que ce sont les niveaux qui s'additionnent, avec la formule et l'exemple des 3 pièces au niveau 5 (12 niveaux = 46 %, pas 68 %).
