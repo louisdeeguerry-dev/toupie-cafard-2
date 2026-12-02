@@ -1711,3 +1711,7 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 - délai d'affichage ramené à 110 ms (200 ms en salon).
 
 Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4× avant).
+
+## 2026-12-02 — Question : calcul de la stat Blocage
+**Prompt optimisé** : (game designer) Expliquer comment est calculée la stat Blocage dans le jeu.
+**Fait** : réponse donnée (formule, application dans frapperToupie, valeurs des pièces et des achats).
