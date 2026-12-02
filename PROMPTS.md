@@ -1767,3 +1767,18 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Test 1 (800 parties) : de 3,04 (titane) à 6,22 (souple). L'Élan était sous-coté, la Puissance sur-cotée : poids 0,6 → 1,3 et 1,2 → 0,7. Ajustements catapulte, titane, détente et souple remis à 1.
 - Test 2 : de 3,55 à 5,62. Ajustements catapulte 0,75, renforcé 0,85, détente 1,1, souple 1,4, turbo 1,4, grand 1,15, titane 0,9.
 - Test 3 : toutes les pièces de lanceur entre 3,73 et 5,12. Double détente 4,91 : au niveau 5, +4,9 Élan et Puissance au lieu de +6,6, et un plus gros malus d'Équilibre.
+
+## 2026-12-02 — Multijoueur : synchro des lancers, éliminés remplacés, appariements ; bouton ⏩ ; Abandonner
+**Prompt optimisé** : (dev gameplay et réseau)
+1. Ajouter un bouton pour accélérer les manches contre les cafards.
+2. Le bouton Abandonner est au même endroit que « Relancer » : à corriger.
+3. En multijoueur, tout le monde s'attend à chaque lancer contre les cafards : personne ne passe au lancer suivant tant que quelqu'un n'a pas fini ses achats (minuteur à chaque étape).
+4. Quand un joueur meurt dans une partie à 4, le joueur resté seul ne peut plus lancer de combat et ça bugue. Un bot doit remplacer tout de suite le joueur éliminé ; les joueurs vivants s'affrontent en priorité, et ceux qui ne se sont pas rencontrés doivent se rencontrer (rotation).
+
+**Fait** :
+- Bug reproduit (test à 4 onglets avec un joueur éliminé) : le joueur apparié au fantôme figeait. Une valeur invalide (NaN) envoyée au son arrêtait la boucle du jeu. Garde-fous ajoutés dans audio.js et physics.js (une toupie aux valeurs invalides est remise à zéro, la cause est notée dans `__nanInfo`).
+- Le fantôme (dernier éliminé) remplace l'éliminé dans les paires.
+- Appariements : meilleur de 60 tirages, le moins de rencontres passées d'abord (`M.rencontres`), sans refaire le duel précédent.
+- Synchro : chaque lancer contre les cafards attend que tous les humains en vie soient prêts (`pc`/`pcgo`, filet de 40 s).
+- Bouton ⏩ ×1/×2/×3 pendant les manches contre les cafards (en bas à droite) ; Abandonner caché pendant la boutique.
+- Test à 4 joueurs avec une élimination : 29 manches enchaînées, synchronisées, sans erreur.

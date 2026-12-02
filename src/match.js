@@ -94,6 +94,12 @@ export function commencerManche() {
   // Défi entre amis : chacun joue ses cafards de son côté ; au duel, on s'attend (les deux doivent être prêts)
   // Partie multijoueur (multi.js) : avant chaque duel, on attend que tous les joueurs soient prêts ; l'hôte forme les paires
   if (partie.multi && partie.type === 'duel' && !partie.multi.go) return attendreDuelMulti();
+  // Multijoueur (2/12) : chaque lancer contre les cafards attend que TOUS les joueurs en vie aient fini leur boutique
+  if (partie.multi && partie.type === 'cafards' && !partie.moi.elimine && partie.multi.synchro < partie.manche) {
+    partie.phase = 'attente'; lanceur.actif = false;
+    ui.minuteur?.('⏳ En attente des autres joueurs…', false);
+    partie.multi.pretCafards(partie.manche); return;
+  }
   if (partie.ami && partie.type === 'duel' && !partie.ami.go) return attendreDuelAmi();
   if (partie.ami) partie.ami.go = false;
   Object.assign(partie, { annonceMortSubite: false, gainsManche: 0, resultat: null, chrono: 0, combo: 0, renfortT: 0, tues: 0, contacts: 0, attenteRelance: 0,
@@ -306,6 +312,7 @@ function minuteurs(dt, lancees) {
   partie.depuisLancer += d;
   const surplus = partie.depuisLancer - PARTIE.accelererApres;
   partie.acceleration = surplus > 0 && !partie.resultat ? Math.min(PARTIE.accelerationMax, 1 + surplus * 0.5) : 1;
+  if (partie.type === 'cafards' && !partie.resultat) partie.acceleration = Math.max(partie.acceleration, partie.accelManuelle || 1); // bouton ⏩ (2/12)
   ui.minuteur?.(partie.acceleration > 1.05 ? `⏩ Accéléré ×${Math.round(partie.acceleration)}` : '', false);
 }
 

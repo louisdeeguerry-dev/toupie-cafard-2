@@ -91,6 +91,9 @@ function joueurParti(id) {
 // ---------------------------------------------------------------- Messages
 function recevoir(de, d) {
   S.vus[de] = performance.now();
+  // Synchro des lancers contre les cafards (2/12, Louis) : personne ne relance tant que tout le monde n'a pas fini sa boutique
+  if (d.type === 'pc') { if (S.hote) recevoirPretCafards(de, d.k); return; }
+  if (d.type === 'pcgo') { allerCafards(d.k); return; }
   // Un joueur cru parti donne signe de vie : il reprend la main sur sa toupie (le bot qui le remplaçait s'efface)
   if (S.hote && S.lance && S.partis?.[de]) {
     S.joueurs.push(S.partis[de]); delete S.partis[de];
@@ -151,13 +154,30 @@ function demarrer(liste) {
     equipe: Object.freeze({ ...j.equipe }), nivPieces: Object.freeze({ ...(j.nivPieces || {}) }),
   });
   partie.mode = 'ami';
-  partie.multi = { id: S.id, hote: S.hote, go: false, pret: envoyerPret, finDuel, melee: S.mode === 'melee' };
+  partie.multi = { id: S.id, hote: S.hote, go: false, pret: envoyerPret, pretCafards, finDuel, melee: S.mode === 'melee', synchro: -1 };
   if (S.hote) S.M = { round: 0, lancers: 0, manche: 0, prets: {}, paires: null, resolus: null, derniers: {}, dernierElimine: null, minuteurDuels: null };
   S.rappels.demarrer?.();
   setTimeout(() => commencerManche(), 600);
 }
 
 // ---------------------------------------------------------------- Avant chaque duel : tout le monde doit être prêt
+function pretCafards(k) {
+  if (S.hote) recevoirPretCafards(S.id, k); else triple('h', { type: 'pc', k });
+}
+function recevoirPretCafards(id, k) {
+  const M = S.M; if (!M) return;
+  (M.pc ||= {})[k] ||= {}; M.pc[k][id] = true;
+  const attendus = humainsVivants(), n = attendus.filter(j => M.pc[k][j.id]).length;
+  envoyer('tous', { type: 'prets', n, total: attendus.length });
+  const go = () => { if (M.pcFait === k) return; M.pcFait = k; clearTimeout(M.pcMinuteur); triple('tous', { type: 'pcgo', k }); allerCafards(k); };
+  if (n >= attendus.length) return go();
+  clearTimeout(M.pcMinuteur); M.pcMinuteur = setTimeout(go, 40000); // filet : un joueur qui ne répond plus ne bloque pas les autres plus de 40 s
+}
+function allerCafards(k) {
+  if (!partie.multi || partie.multi.synchro >= k) return;
+  partie.multi.synchro = k;
+  if (partie.phase === 'attente' && partie.manche === k) commencerManche();
+}
 function envoyerPret() {
   const d = { type: 'pret', niveaux: partie.moi.niveaux, r: (partie.multi.e || 0) + 1 }; // r : le duel attendu (les doublons d'un tour passé sont ignorés)
   if (S.hote) recevoirPret('h', d); else triple('h', d);
@@ -186,12 +206,13 @@ function lancerDuels() {
   const vivants = partie.joueurs.filter(j => !j.elimine);
   for (const b of vivants.filter(j => j.bot)) for (let r = 0; r < lancers; r++) { M.lancers++; jouerLancerBot(b, M.lancers, e); finMancheBot(b, ++M.manche, e); }
   if (S.mode === 'melee') return lancerMelee(vivants, e);
-  // Paires au hasard, en évitant si possible de refaire le duel de l'étape précédente
-  let ordre = melanger([...vivants]);
-  for (let essai = 0; essai < 12; essai++) {
-    const repet = ordre.some((j, i) => i % 2 === 0 && ordre[i + 1] && M.derniers[j.id] === ordre[i + 1].id);
-    if (!repet) break; ordre = melanger([...vivants]);
-  }
+  // Paires (2/12, Louis) : les joueurs EN VIE s'affrontent en priorité, et ceux qui se sont le MOINS rencontrés passent d'abord
+  // (comme un tournoi « toutes rondes » : tout le monde finit par rencontrer tout le monde). On garde le meilleur de 60 tirages.
+  M.rencontres ||= {};
+  const vus = (a, b) => M.rencontres[a.id < b.id ? a.id + '|' + b.id : b.id + '|' + a.id] || 0;
+  const cout = o => { let c = 0; for (let i = 0; i + 1 < o.length; i += 2) c += vus(o[i], o[i + 1]) * 10 + (M.derniers[o[i].id] === o[i + 1].id ? 5 : 0); return c; };
+  let ordre = melanger([...vivants]), meilleur = cout(ordre);
+  for (let essai = 0; essai < 60 && meilleur > 0; essai++) { const o = melanger([...vivants]), c = cout(o); if (c < meilleur) { ordre = o; meilleur = c; } }
   if (ordre.length % 2) { // nombre impair : un fantôme (le dernier éliminé), sinon un bot
     const f = M.dernierElimine ? { ...M.dernierElimine, nom: M.dernierElimine.nom + ' 👻' } : creerBot('Fantôme');
     ordre.push(Object.assign(f, { id: 'fantome', bot: true, fantome: true, elimine: false, vies: PARTIE.pv, bureau: f.bureau || 'bois' }));
@@ -201,6 +222,7 @@ function lancerDuels() {
   for (let i = 0; i < ordre.length; i += 2) {
     const a = ordre[i], b = ordre[i + 1], cle = a.id + '|' + b.id;
     M.paires.push([a, b]); M.derniers[a.id] = b.id; M.derniers[b.id] = a.id;
+    { const k = a.id < b.id ? a.id + '|' + b.id : b.id + '|' + a.id; M.rencontres[k] = (M.rencontres[k] || 0) + 1; }
     for (const j of [a, b]) infos[j.id] = { nom: j.nom, bot: !!j.bot, fantome: !!j.fantome, equipe: j.equipe, nivPieces: j.nivPieces, niveaux: j.niveaux,
       bureau: j.bureau, skins: j.skins, terrain: j.terrain, habilete: j.habilete, style: j.style, vies: j.vies };
     if (a.bot && b.bot) { const g = duelSimule(a, b); appliquer(a, b, g === a ? true : false, degatsPV(resteSimule(), e)); M.resolus[cle] = true; }

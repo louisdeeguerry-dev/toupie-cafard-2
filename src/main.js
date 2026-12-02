@@ -482,6 +482,8 @@ function boucle(maintenant) {
         ecart: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) };
     }
     majCamera(dtReel, suivi);
+    { const bA = document.getElementById('accelerer'), voir = mode === 'partie' && partie.type === 'cafards' && partie.phase === 'jeu' && !partie.tuto;
+      if (bA && bA.classList.contains('cache') === voir) bA.classList.toggle('cache', !voir); }
     // Ronronnement des toupies : seulement pendant le jeu (silence dès que le lancer ou le duel est fini : bilan, boutique, défi)
     const enCours = mode === 'partie' && partie.phase === 'jeu' && !partie.resultat && !partie.ami?.verdictVu;
     const mesT = enCours ? (partie.mesToupies || []).filter(x => x.lancee && !x.tombe) : [];
@@ -564,6 +566,12 @@ function animerPV(gagne) {
 }
 const animPV = { timers: [], els: [] };
 function annulerPV() { animPV.timers.forEach(clearTimeout); animPV.els.forEach(x => x.remove()); animPV.fin?.(); animPV.timers = []; animPV.els = []; animPV.fin = null; }
+
+// Bouton ⏩ (2/12, Louis) : accélère les manches contre les cafards (×1 → ×2 → ×3), garde le choix pour toute la partie
+document.getElementById('accelerer')?.addEventListener('click', e => {
+  e.stopPropagation(); partie.accelManuelle = ((partie.accelManuelle || 1) % 3) + 1;
+  e.currentTarget.textContent = `⏩ ×${partie.accelManuelle}`; UI.son?.('choix', { volume: 0.5 });
+});
 
 // ---------------------------------------------------------------- Missions (jour, semaine, mois)
 const $m = id => document.getElementById(id);

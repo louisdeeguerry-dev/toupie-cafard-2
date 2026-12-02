@@ -478,6 +478,11 @@ export function majToupies(dt, cb) {
   }
   majLaser(dt, cb);
   majPouvoirsFx(dt);
+  // Garde-fou (2/12) : une toupie aux valeurs invalides (NaN) ne doit jamais bloquer la partie ; on note la cause pour la corriger
+  for (const t of toupies) if (t.lancee && !(Number.isFinite(t.rotation) && Number.isFinite(t.x) && Number.isFinite(t.vx))) {
+    if (!globalThis.__nanInfo) globalThis.__nanInfo = JSON.stringify({ camp: t.camp, rot: t.rotation, rotMax: t.rotationMax, x: t.x, vx: t.vx, s: Object.fromEntries(Object.entries(t.s).filter(([, v]) => typeof v === 'number' && !Number.isFinite(v))), equipe: t.equipe });
+    t.rotation = Number.isFinite(t.rotation) ? t.rotation : 0; t.x = Number.isFinite(t.x) ? t.x : 0; t.z = Number.isFinite(t.z) ? t.z : 0; t.vx = Number.isFinite(t.vx) ? t.vx : 0; t.vz = Number.isFinite(t.vz) ? t.vz : 0;
+  }
   for (let i = eclairs.length - 1; i >= 0; i--) {
     const e = eclairs[i];
     e.t += dt;

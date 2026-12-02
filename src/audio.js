@@ -154,6 +154,7 @@ export function ronron(ratio) {
     osc.start();
   }
   const t = ctx.currentTime;
+  if (!Number.isFinite(ratio)) ratio = 0; // (2/12) une valeur invalide ici arrêtait toute la boucle du jeu
   osc.frequency.setTargetAtTime(70 + 170 * Math.max(0, ratio), t, 0.05);
   oscGain.gain.setTargetAtTime(ratio > 0 ? 0.035 + 0.03 * ratio : 0, t, 0.08);
 }
