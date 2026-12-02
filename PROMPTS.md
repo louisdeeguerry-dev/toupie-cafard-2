@@ -1759,3 +1759,11 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
   - le texte du Multi-lancer parlait encore de ×0,7 et ×0,45 : corrigé ;
   - `critDuel` (« crit ×3 en duel », réglé le 30/11) n'était branché nulle part : le critique vaut ×2 partout, comme affiché.
 - Ancien texte AIDE_CALCULS gardé mais plus affiché (obsolète).
+
+## 2026-12-02 — Équilibrage des lanceurs (Ressort à double détente trop fort)
+**Prompt optimisé** : (équilibrage) Le Ressort à double détente est trop fort (énormément de Puissance et de rotation pour un petit malus). Tester toutes les combinaisons de lanceurs, avec la toupie de base pour tous, des améliorations aléatoires et des joueurs précis à 70 %, puis équilibrer.
+**Fait** :
+- Nouveaux modes de simulation : `LANCEUR=1` (toupie standard, engrenage et ressort aléatoires, sans l'engrenage double) et `PREC=0.7` (zone PARFAIT touchée avec 0,7 × √(zone ÷ 10 %)). Analyse : scratchpad lanceur-analyse.js.
+- Test 1 (800 parties) : de 3,04 (titane) à 6,22 (souple). L'Élan était sous-coté, la Puissance sur-cotée : poids 0,6 → 1,3 et 1,2 → 0,7. Ajustements catapulte, titane, détente et souple remis à 1.
+- Test 2 : de 3,55 à 5,62. Ajustements catapulte 0,75, renforcé 0,85, détente 1,1, souple 1,4, turbo 1,4, grand 1,15, titane 0,9.
+- Test 3 : toutes les pièces de lanceur entre 3,73 et 5,12. Double détente 4,91 : au niveau 5, +4,9 Élan et Puissance au lieu de +6,6, et un plus gros malus d'Équilibre.
