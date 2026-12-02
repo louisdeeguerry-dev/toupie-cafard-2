@@ -11,7 +11,7 @@ const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORT
 async function jouer(b, n, graine) {
   const p = await b.newPage({ viewport: { width: 200, height: 150 } });
   await p.goto('http://localhost:8123/'); await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC }) => {
+  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR }) => {
     if (ARC) { globalThis.__arcMesures = []; globalThis.__toileMesures = []; } // ARC=1 : mesure de la force électrique de la Bobine Tesla à chaque tir
     __tc2.acceleration = 0;
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
@@ -25,7 +25,9 @@ async function jouer(b, n, graine) {
     const dt = 1 / 60, rnd = (a, c) => a + Math.random() * (c - a);
     function lancer(t, haut = false) {
       const x = rnd(-0.8, 0.8) * RAIL_XMAX, z = railZ(x, haut) * 0.92, ang = Math.atan2(-z, -x) + rnd(-0.35, 0.35);
-      ph.lancerToupie(t, x, z, Math.cos(ang), Math.sin(ang), rnd(0.75, 1));
+      // PREC (2/12) : joueur précis à PREC (ex. 0,7) : il touche la zone PARFAIT (+25 %) avec PREC × √(taille de zone ÷ 10 %), sinon lancer moyen
+      const zone = t.s.parfait, p = PREC ? Math.min(0.97, PREC * Math.sqrt(zone / 0.1)) : 0;
+      ph.lancerToupie(t, x, z, Math.cos(ang), Math.sin(ang), PREC ? (Math.random() < p ? 1.25 : rnd(0.55, 0.95)) : rnd(0.75, 1));
     }
     // Un lancer contre les cafards : argent gagné (prime × étape × espèce × doré), comme src/match.js (sans le combo)
     function lancerCafards(j, e, numLancer) {
@@ -77,7 +79,9 @@ async function jouer(b, n, graine) {
     const parties = [];
     for (let g = 0; g < n; g++) {
       const joueurs = Array.from({ length: PARTIE.joueurs }, (_, i) => {
-        const equipe = Object.fromEntries(SLOTS.map(sl => [sl.id, hasard(PIECES.filter(p => p.slot === sl.id)).id]));
+        // LANCEUR (2/12) : toupie standard pour tous, seuls l'engrenage et le ressort changent (sans l'engrenage double : 1 toupie simulée)
+        const STD = { base: 'base-standard', couronne: 'couronne-standard', pointe: 'pointe-standard', ame: 'ame-vide' };
+        const equipe = Object.fromEntries(SLOTS.map(sl => [sl.id, LANCEUR && STD[sl.id] ? STD[sl.id] : hasard(PIECES.filter(p => p.slot === sl.id && !(LANCEUR && p.id === 'engrenage-double'))).id]));
         const nivPieces = Object.fromEntries(Object.values(equipe).map(id => [id, 5]));
         return { i, equipe, nivPieces, niveaux: {}, achats: {}, depense: {},
           argent: PARTIE.argentSansTerrain, vies: PV ? st.pvDepart(PV, equipe, nivPieces) : PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
@@ -110,7 +114,7 @@ async function jouer(b, n, graine) {
       parties.push({ durees, restes, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
     }
     return parties;
-  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC });
+  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR });
   if (process.env.ARC) { ARCS.push(...await p.evaluate(() => globalThis.__arcMesures || [])); TOILES.push(...await p.evaluate(() => globalThis.__toileMesures || [])); }
   await p.close();
   return res;
