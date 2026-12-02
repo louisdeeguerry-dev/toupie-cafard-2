@@ -1700,3 +1700,14 @@ Méthode : matrice des styles, milliers de parties simulées, corrections pièce
 ## 2026-12-02 — Question : bonus de bureau doublés avec le lanceur double ?
 **Prompt optimisé** : (game designer) Avec des pièces à bonus de bureau (prime, intérêts, chance) et un lanceur double, les bonus sont-ils doublés ?
 **Fait** : réponse donnée. Non : les stats de bureau sont calculées une seule fois par joueur (`mesStats()`), et chaque cafard ne paie qu'une prime. Effets indirects : deux toupies écrasent plus de cafards (mais chacune frappe à ×0,45), et elles alimentent le même combo.
+
+## 2026-12-02 — JcJ : encore plus de fluidité
+**Prompt optimisé** : (cofondateur, dev réseau) Les combats entre joueurs sont mieux, mais il faut encore améliorer la fluidité.
+**Fait** (match.js) :
+- l'hôte horodate chaque état (horloge `h` et temps de jeu `j`) et envoie les vitesses ;
+- l'invité recale l'horloge sur le message le moins retardé et range les états par heure d'ENVOI (la gigue du réseau ne déforme plus le mouvement) ;
+- interpolation de Hermite avec les vitesses (trajectoires courbes) ;
+- extrapolation de 0,12 s au plus si un état arrive en retard (plus de « fige puis saute ») ;
+- délai d'affichage ramené à 110 ms (200 ms en salon).
+
+Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4× avant).

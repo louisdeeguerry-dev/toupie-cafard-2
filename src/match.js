@@ -549,10 +549,11 @@ function envoyerEtat() {
   const liste = [];
   for (const [camp, l] of [['joueur', partie.mesToupies], ['adverse', partie.sesToupies]]) l.forEach((t, i) => {
     if (t.lancee) liste.push([camp, i, +t.x.toFixed(4), +t.z.toFixed(4), +(t.rotation / t.rotationMax).toFixed(3), t.tombe ? 1 : 0,
-      +t.mesh.inclinaison.rotation.x.toFixed(3), +t.mesh.inclinaison.rotation.z.toFixed(3)]);
+      +t.mesh.inclinaison.rotation.x.toFixed(3), +t.mesh.inclinaison.rotation.z.toFixed(3), +t.vx.toFixed(3), +t.vz.toFixed(3)]);
   });
   // Le résultat du duel voyage aussi dans l'état (si le message « fin » se perd sur le relais, l'invité conclut quand même)
-  partie.ami.envoyer({ type: 'etat', t: liste, phase: partie.phase, fin: partie.resultat ? { gagneHote: partie.resultat.gagne, reste: partie.resultat.reste } : null });
+  // h : horloge de l'hôte (ms) ; j : temps de JEU de l'hôte (s) — l'invité interpole sur ces horloges, pas sur l'heure d'arrivée (gigue du réseau)
+  partie.ami.envoyer({ type: 'etat', h: Math.round(now), j: +partie.tempsJeu.toFixed(3), t: liste, phase: partie.phase, fin: partie.resultat ? { gagneHote: partie.resultat.gagne, reste: partie.resultat.reste } : null });
 }
 
 // Messages reçus de l'ami
@@ -569,7 +570,12 @@ export function messageAmi(m) {
     A.joueur.niveaux = m.niveaux || {}; A.go = true; A.moiPret = false; A.verdictVu = false; A.finAuto = 0; A.tampon = []; A.lasers = new Map(); commencerManche();
     preparerFantomes(A);
   } else if (!A.hote && m.type === 'etat') {
-    A.etat = m; (A.tampon ||= []).push({ t: performance.now(), m }); if (A.tampon.length > 40) A.tampon.shift();
+    A.etat = m;
+    // Horloge de l'hôte → la nôtre : décalage = le PLUS PETIT (arrivée − envoi) vu (le message le moins retardé), qui remonte
+    // lentement (+0,02 ms par message) pour suivre une dérive. Les états sont rangés par heure d'envoi, plus par heure d'arrivée.
+    const arr = performance.now(), d = m.h != null ? arr - m.h : 0;
+    A.decalage = A.decalage == null || d < A.decalage ? d : A.decalage + 0.02;
+    (A.tampon ||= []).push({ t: m.h != null ? m.h + A.decalage : arr, m }); A.tampon.sort((a, b) => a.t - b.t); if (A.tampon.length > 40) A.tampon.shift();
   } else if (!A.hote && m.type === 'fx' && partie.type === 'duel') {
     effetRecu(A, m);
   } else if (!A.hote && m.type === 'choc') {
@@ -597,14 +603,22 @@ function majInvite(dt) {
   }
   // Lecture FLUIDE (1/12) : on affiche l'état d'il y a ~0,15 s (0,22 s en salon, 10 états/s) en interpolant entre les deux
   // états reçus qui l'encadrent, au lieu de courir après le dernier reçu (c'était saccadé)
-  const T = A.tampon || [], cible = performance.now() - (A.multi ? 220 : 140);
+  const T = A.tampon || [], cible = performance.now() - (A.multi ? 200 : 110);
   let s0 = T[0], s1 = T[0];
   for (let q = 0; q < T.length; q++) { if (T[q].t <= cible) s0 = T[q]; if (T[q].t >= cible) { s1 = T[q]; break; } s1 = T[q]; }
   const kInt = s0 && s1 && s1.t > s0.t ? Math.min(1, Math.max(0, (cible - s0.t) / (s1.t - s0.t))) : 1;
+  // Tampon à sec (état en retard) : on prolonge le dernier mouvement avec sa vitesse (≤ 0,12 s) au lieu de figer puis sauter
+  const extra = s1 && cible > s1.t ? Math.min(0.12, (cible - s1.t) / 1000) * (s1.m.j != null && s0 && s0 !== s1 && s1.t > s0.t ? (s1.m.j - s0.m.j) * 1000 / (s1.t - s0.t) : 1) : 0;
+  const dj = s0 && s1 && s1.m.j != null && s0.m.j != null ? s1.m.j - s0.m.j : 0; // temps de jeu entre les 2 états (la vitesse est en m par s de jeu)
   const avant = new Map((s0?.m.t || []).map(v => [v[0] + v[1], v]));
   for (const v1 of (s1?.m.t || e.t)) {
     const v0 = avant.get(v1[0] + v1[1]) || v1, L = (p, q) => p + (q - p) * kInt;
-    const [campHote, i] = v1, x = L(v0[2], v1[2]), z = L(v0[3], v1[3]), ratio = L(v0[4], v1[4]), tombe = v1[5], ix = L(v0[6] || 0, v1[6] || 0), iz = L(v0[7] || 0, v1[7] || 0);
+    // Courbe de Hermite : passe par les deux positions EN RESPECTANT les vitesses envoyées (trajectoires courbes, pas de cassures)
+    const H = (p0, p1, w0, w1) => { const k = kInt, k2 = k * k, k3 = k2 * k; return (2 * k3 - 3 * k2 + 1) * p0 + (k3 - 2 * k2 + k) * w0 * dj + (-2 * k3 + 3 * k2) * p1 + (k3 - k2) * w1 * dj; };
+    const aVit = v0 !== v1 && v1[8] != null && v0[8] != null && dj > 0 && v1[5] === v0[5];
+    let x = aVit ? H(v0[2], v1[2], v0[8], v1[8]) : L(v0[2], v1[2]), z = aVit ? H(v0[3], v1[3], v0[9], v1[9]) : L(v0[3], v1[3]);
+    if (extra && v1[8] != null && !v1[5]) { x += v1[8] * extra; z += v1[9] * extra; }
+    const [campHote, i] = v1, ratio = L(v0[4], v1[4]), tombe = v1[5], ix = L(v0[6] || 0, v1[6] || 0), iz = L(v0[7] || 0, v1[7] || 0);
     const camp = campHote === 'joueur' ? 'adverse' : 'joueur', cle = camp + i;
     let f = A.fantomes.get(cle);
     if (!f) {
