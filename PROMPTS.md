@@ -1722,3 +1722,12 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Les pièces affichent des NIVEAUX : « +4,7 niv. de Blocage (≈ 26 % à lui seul) ».
 - La fiche de la stat affiche le total réel, avec le niveau.
 - La description et l'aide expliquent que ce sont les niveaux qui s'additionnent, avec la formule et l'exemple des 3 pièces au niveau 5 (12 niveaux = 46 %, pas 68 %).
+
+## 2026-12-02 — Accueil allégé ; « Bois à 100 » expliqué
+**Prompt optimisé** : (UX/UI) Expliquer le « 🪵 Bois à 100 » de l'accueil et alléger l'écran d'accueil (moins d'informations ; les boîtes visibles seulement dans la Boutique). Le Blocage reste tel quel (46 % avec 3 pièces, c'est déjà beaucoup).
+**Fait** :
+- « Bois à 100 » = prochain rang classé (100 points).
+- Accueil : niveau, barre d'XP et écrous seulement ; le rang n'apparaît qu'en Partie classée, avec « prochain rang : 🪵 Bois (100 pts) ».
+- Boîtes à ouvrir : pastille sur l'onglet Boutique.
+- Retirés de l'accueil : collection, parties et victoires, bouton Tutoriel en double (caché), Mode test, Musique et version (déplacés dans ⚙️ Réglages).
+- Boîtes : « acheter et garder » existait déjà dans la Boutique.
