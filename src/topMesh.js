@@ -14,7 +14,7 @@ export function definirMesSkins(skins) { mesSkins.clear(); for (const [id, f] of
 export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille', 'ventouse'].map(f => 'pointe-' + f)
   .concat(['standard', 'lourde', 'legere', 'gyro', 'noyau', 'tresor', 'tirelire'].map(f => 'base-' + f))
   .concat(['standard', 'large', 'dents', 'bouclier', 'lames', 'inertie'].map(f => 'couronne-' + f), ['lanceur-boitier'])
-  .concat(['vide', 'oeil', 'aimant', 'ressort', 'flamme', 'sangsue', 'cyclone', 'fer', 'carapace'].map(f => 'ame-' + f))
+  .concat(['vide', 'oeil', 'aimant', 'ressort', 'flamme', 'sangsue', 'cyclone', 'fer', 'carapace', 'dragon'].map(f => 'ame-' + f))
   .concat(['lanceur-pied', 'lanceur-manche', 'cafard', 'decor-bureau', 'terrain-rebond', 'terrain-collant', 'terrain-cuve', 'boite-ferrures']);
 const SCENES = {};
 // Modèle tel qu'exporté, avec ses propres couleurs (décor du bureau)
@@ -356,6 +356,21 @@ function couronne(p, y, k = 1) {
   if (md) g.add(md); else if (matC !== m) matC.dispose();
   switch (md && !['dents', 'lames'].includes(p.forme) ? 'modele' : p.forme) {
     case 'modele': break;
+    case 'bobine': { // Couronne bobinée (Arc) : anneau de cuivre enroulé de fil — elle charge la bobine Tesla en tournant
+      const cuivre = mat(0xc8742a, { metalness: 0.9, roughness: 0.3 });
+      const ame = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0035, 10, 48), mat(p.couleur, { metalness: 0.6, roughness: 0.4 }));
+      ame.rotation.x = Math.PI / 2; ame.position.y = y; g.add(ame);
+      const n = 18 + 4 * k;
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, sp = new THREE.Mesh(new THREE.TorusGeometry(0.0042, 0.0009, 6, 12), cuivre); sp.position.set(Math.cos(a) * R, y, Math.sin(a) * R); sp.rotation.y = -a; g.add(sp); }
+      break;
+    }
+    case 'ailettes': { // Couronne à ailettes (Tourbillon) : pales inclinées qui brassent l'air et aspirent les cafards
+      const anneau = new THREE.Mesh(new THREE.TorusGeometry(R - 0.004, 0.003, 8, 40), m); anneau.rotation.x = Math.PI / 2; anneau.position.y = y; g.add(anneau);
+      const n = 6 + k;
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, pale = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.0012, 0.006), mat(p.couleur, { metalness: 0.7, roughness: 0.3 }));
+        pale.position.set(Math.cos(a) * (R + 0.002), y + 0.001, Math.sin(a) * (R + 0.002)); pale.rotation.set(0.5, -a + 0.6, 0); g.add(pale); }
+      break;
+    }
     case 'roulement': { // Roulement à billes : bague intérieure (tourne avec la toupie), billes, bague extérieure IMMOBILE (userData.fixe)
       const acier = mat(p.couleur, { metalness: 1, roughness: 0.25 }, 'brosse');
       const int = new THREE.Mesh(new THREE.TorusGeometry(R - 0.0135, 0.003, 10, 40), acier); int.rotation.x = Math.PI / 2; int.position.y = y; g.add(int);
@@ -535,6 +550,33 @@ function ame(p, y, k = 1) {
         const corne = new THREE.Mesh(new THREE.ConeGeometry(0.0005, 0.0026, 6), or); corne.position.set(0.0056, s + 0.0089, dz); corne.rotation.z = 0.5; sym.add(corne);
         const oeil = new THREE.Mesh(new THREE.SphereGeometry(0.00045, 6, 4), mat(0xff3b1a, { emissive: 0xff3b1a, emissiveIntensity: 1.2 })); oeil.position.set(0.0091, s + 0.0074, dz); sym.add(oeil);
       }
+      break;
+    }
+    case 'gland': { // Âme écureuil (Tirelire) : un gland, la réserve qu'on garde pour plus tard
+      sym = new THREE.Group();
+      const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 14, 10), mat(p.couleur, lum)); fruit.scale.y = 1.25; fruit.position.y = s + 0.004; sym.add(fruit);
+      const cupule = new THREE.Mesh(new THREE.SphereGeometry(0.0046, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x6b4423, { roughness: 0.9 })); cupule.position.y = s + 0.0062; sym.add(cupule);
+      const queue = new THREE.Mesh(new THREE.CylinderGeometry(0.0006, 0.0008, 0.003, 6), mat(0x4a2f17)); queue.position.y = s + 0.012; sym.add(queue);
+      break;
+    }
+    case 'phenix': { // Âme de phénix (Souffle, Vitalité) : flamme-oiseau aux ailes déployées, qui renaît de ses cendres
+      sym = new THREE.Group();
+      const corpsP = new THREE.Mesh(new THREE.ConeGeometry(0.0025, 0.009, 10), mat(p.couleur, lum)); corpsP.position.y = s + 0.0055; sym.add(corpsP);
+      for (const sx of [-1, 1]) { const aileP = new THREE.Mesh(new THREE.ConeGeometry(0.0018, 0.008, 6), mat(0xffb347, lum)); aileP.position.set(sx * 0.0042, s + 0.006, 0); aileP.rotation.z = sx * 1.1; sym.add(aileP); }
+      const cendres = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0055, 0.0015, 12), mat(0x3a3a3a, { roughness: 1 })); cendres.position.y = s + 0.0008; sym.add(cendres);
+      break;
+    }
+    case 'boussole': { // Âme boussole (Veine, Précision) : cadran et aiguille aimantée — elle trouve les bonnes offres
+      sym = new THREE.Group();
+      const cadran = new THREE.Mesh(new THREE.CylinderGeometry(0.0062, 0.0062, 0.0016, 24), mat(0xf2e6c9, { roughness: 0.6 })); cadran.position.y = s + 0.001; sym.add(cadran);
+      const bord = new THREE.Mesh(new THREE.TorusGeometry(0.0062, 0.0008, 8, 24), mat(0xd4a017, { metalness: 1, roughness: 0.25 })); bord.rotation.x = Math.PI / 2; bord.position.y = s + 0.0018; sym.add(bord);
+      const aig = new THREE.Mesh(new THREE.ConeGeometry(0.0012, 0.009, 4), mat(p.couleur, lum)); aig.rotation.z = Math.PI / 2; aig.position.y = s + 0.0024; sym.add(aig);
+      break;
+    }
+    case 'ruche': { // Âme ruche (Nid, Combo) : ruche de paille en anneaux — elle attire les cafards en essaim
+      sym = new THREE.Group();
+      for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.0055 - i * 0.0011, 0.0013, 8, 20), mat(p.couleur, lum)); t.rotation.x = Math.PI / 2; t.position.y = s + 0.0012 + i * 0.0022; sym.add(t); }
+      const trou = new THREE.Mesh(new THREE.CircleGeometry(0.0011, 10), mat(0x1b1206)); trou.position.set(0, s + 0.0015, 0.0062); sym.add(trou);
       break;
     }
     case 'coeur': sym = new THREE.Mesh(geoCoeur(0.006, 0.003), mat(p.couleur, lum)); sym.rotation.x = -Math.PI / 2; sym.position.y = s; break;
