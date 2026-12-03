@@ -1850,3 +1850,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
    - Test 2 (8 000 résultats) : le poids est devenu décisif (base noyau 2,91, alu 6,01). Poids 1,6, Lames 1,4, et 9 pièces ajustées.
    - Duels de 7,6 s en moyenne (avant 16 s), parce que l'usure est maintenant la même partout.
 2. Infobulle instantanée sur chaque barre (survol à la souris, appui sur téléphone). Valeur réelle écrite sous chaque barre. Bloc « ⏱️ En direct » (PV, argent, rotation en tours/s et % avant la chute, vitesse) rafraîchi 5 fois par seconde.
+
+## 2026-12-03 — Présentation avant duel + stats des deux joueurs ; Âme dragon
+**Prompt optimisé** : *Rôle* : dev UI Three.js. Avant chaque duel, afficher un écran « VS » d'environ 3 s, coupé en deux comme une affiche de combat (côté feu / côté acier). Chaque moitié montre la toupie et le lanceur d'un joueur, avec son pseudo, et on peut les faire pivoter. Pendant le duel, on voit nos stats et celles de l'adversaire. Le tout doit marcher sur PC et téléphone. Correction en plus : l'Âme dragon et l'Âme de flamme avaient le même visuel ; il faut une forme propre au dragon, cohérente avec ses stats (Tirelire +, Nid −).
+**Fait** : `src/presentation.js`, écran VS de 3,2 s (rotation au doigt ou à la souris, bouton Passer ; moitiés en haut et en bas en portrait). `#duelHud` avec la barre de chaque camp. Section adversaire dans 📊. Âme dragon : un dragon vert enroulé sur une pile de pièces d'or (forme `dragon`).
