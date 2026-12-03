@@ -211,8 +211,11 @@ export const PIECES = [
 // les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
 // 29/11 (Monte-Carlo 400 parties) : endurance sous-cotée (pointe-diamant/bille trop fortes), poids et équilibre sur-cotés (plomb, noyau, foreuse trop faibles), argent sous-coté (tirelire, couronne-or)
 // 3/12 (toupie identique en duel, 10 048 résultats) : Endurance 1,8 → 2,6, Équilibre 1 → 2, Inertie 1 → 1,4, Lames 1,6 → 1,2
-export const IMPACT = { prime: 1.4, endurance: 2.6, lames: 1.4, poids: 1.6, inertie: 1.4, equilibre: 2.0, agressivite: 1.0, puissance: 0.7, /* 2/12 : 1,2 → 0,7 (test des lanceurs : la rotation pèse peu) */
-  critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.15, /* 2/12 (Louis) : un joueur expérimenté atteint la zone PARFAIT même petite : perdre de la Précision ne coûte presque rien (0,6 → 0,15) ; 30/11 : la zone PARFAIT donne +25 % */ elan: 1.3, /* 2/12 : 0,6 → 1,3 (test des lanceurs, joueurs précis à 70 % : l'Élan domine) */ rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2, vitalite: 1.0, blocage: 1.5, nid: 1.5, tirelire: 0.9 };
+// 3/12 (règle du budget, Louis) : valeur en POINTS d'un niveau de chaque stat, recalée par régression sur 600 parties
+// (tests/equilibrage/sorties/budget-analyse.txt : place de chaque pièce ≈ somme de ses niveaux × valeur réelle de la stat).
+// Endurance 2,6 → 4,94 (les pièces d'endurance gagnaient trop), Tourbillon 2 → 3,15, Lames 1,4 → 2,12, Combo 0,5 → 0,25… Ancien barème :
+// export const IMPACT = { prime: 1.4, endurance: 2.6, lames: 1.4, poids: 1.6, inertie: 1.4, equilibre: 2.0, agressivite: 1.0, puissance: 0.7, ( 2/12 : 1,2 → 0,7 (test des lanceurs : la rotation pèse peu) )   critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.15, ( 2/12 (Louis) : un joueur expérimenté atteint la zone PARFAIT même petite : perdre de la Précision ne coûte presque rien (0,6 → 0,15) ; 30/11 : la zone PARFAIT donne +25 % ) elan: 1.3, ( 2/12 : 0,6 → 1,3 (test des lanceurs, joueurs précis à 70 % : l'Élan domine) ) rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2, vitalite: 1.0, blocage: 1.5, nid: 1.5, tirelire: 0.9 };
+export const IMPACT = { prime: 1.85, endurance: 4.94, lames: 2.12, poids: 1.84, inertie: 1.8, equilibre: 2.33, agressivite: 1, puissance: 0.82, critique: 1.17, diametre: 1.43, glisse: 0.51, precision: 0.17, elan: 1.18, rebond: 0.46, tornade: 3.15, arc: 1.55, veine: 0.27, combo: 0.25, laser: 0.83, chance: 0.91, souffle: 1.95, toile: 1.21, vitalite: 1.04, blocage: 1.57, nid: 1.31, tirelire: 1.12, feu: 1.26, multi: 0.78 };
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;
@@ -237,7 +240,9 @@ export const AJUST_PIECES = { 'base-plume': 0.8, 'pointe-diamant': 0.45, 'couron
 // Désormais AJUST_PIECES ne règle que l'INTENSITÉ de la pièce (bonus ET malus ×k) : elle reste un vrai compromis.
 // L'équilibre entre pièces se règle par les points de chaque stat (IMPACT), jamais pièce par pièce.
 // Vérification : node tests/equilibrage/budget-pieces.mjs (toutes les combinaisons de l'atelier)
-for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const s of Object.keys(p.niveaux)) p.niveaux[s] *= k; }
+// (obsolète depuis le 3/12) AJUST_PIECES n'est plus appliqué : une pièce trop forte ou trop faible se corrige par la valeur
+// en points de ses stats (IMPACT), pour toutes les pièces à la fois. Le tableau est gardé pour l'historique des mesures.
+// for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const s of Object.keys(p.niveaux)) p.niveaux[s] *= k; }
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const DEPART = {
