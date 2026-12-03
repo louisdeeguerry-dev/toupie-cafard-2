@@ -1944,3 +1944,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-03 — La Glisse ne doit pas influer sur l endurance
 **Prompt optimisé** : retirer tout effet de la Glisse sur l usure de la rotation (piste 2 annulée). À la place, les pièces qui accrochent le plateau portent aussi un petit malus d Endurance, écrit dans leurs stats.
 **Fait** : frictionRotation mis à 0, Endurance −0,5 sur 11 pièces à gros malus de Glisse, aide mise à jour.
+
+## 2026-12-03 — Question : l Âme dragon est-elle publiée ?
+**Prompt optimisé** : vérifier si la nouvelle Âme dragon (Blender) est en ligne, puisque Louis voit encore l ancienne sur la version 85D 17.253 ; montrer le nouveau modèle.
+**Fait** : pas encore publiée (elle est sur main) ; capture envoyée ; publication après la simulation en cours.
