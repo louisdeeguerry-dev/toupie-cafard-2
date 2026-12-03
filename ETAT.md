@@ -3,6 +3,24 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-11-28.
 
+
+## ⚡ Reprise rapide (3/12) — à lire en premier dans une nouvelle session
+- **Règles de jeu récentes** :
+  - toupie IDENTIQUE contre les cafards et en duel (plus aucun réglage propre au duel) ;
+  - plus aucun min ni max dans les dégâts ;
+  - PV = % au-dessus du seuil ÷ √(nombre de toupies), ×2 dès l'étape 6, égalité 5 PV, 100 PV ;
+  - Blocage en % ;
+  - lanceur double = toupies entières et lanceur très affaibli ;
+  - Tesla et toile : cadence = rotation × déplacement, force = poids.
+- **Transparence** : toutes les formules sont générées depuis les vrais réglages (`aideCalculs` dans src/data/aide-stats.js). Toute nouvelle règle doit y être ajoutée.
+- **Outils d'équilibrage** : tests/equilibrage/README.md (simulations, matrice des styles, lanceurs, double, Excel, test multijoueur).
+- **En cours au 3/12** : rééquilibrage après les deux changements « toupie identique en duel » et « aucun min/max ». Les duels sont plus courts ; les styles d'attaque et d'endurance sont à vérifier avec la matrice et 800 parties.
+- **Chantiers ouverts** :
+  - duel JcJ pré-calculé puis rejoué (docs/DUEL-REJOUE.md) ;
+  - cause exacte du NaN avec le fantôme en multijoueur (`globalThis.__nanInfo`) ;
+  - vérifier les pièces de toupie après la refonte Élan/Puissance ;
+  - simulation à 2 toupies réelles pour l'engrenage double.
+
 ## Le jeu en bref
 - **Jeu de toupies en ligne façon auto-battler** (TFT) avec un côté **gacha / deck-building** (SPAM). Partie à **8 joueurs**
   (bots pour l'instant), **5 vies**, **plateau rond**.
