@@ -110,7 +110,7 @@ ${bloc('⚡ Pouvoirs', `
 · <b>Laser</b> : chaque rebond tend une ligne ; la 1re chose qui la traverse perd ${pc(C.laserToupie)} × Laser × longueur (en diamètres d'arène × ${n(C.laserLong)}) de sa rotation (Laser = 0,35 + 0,05 × niveau)<br>
 · <b>Feu</b> : les flammes brûlent ${pc(C.feuToupie)} × force de la rotation par seconde aux toupies ennemies (l'Endurance protège à moitié)<br>
 · <b>Tornade</b> : attire les toupies ennemies (${n(C.tornadeToupie)} × Tornade × poids relatif) · <b>Second souffle</b> en duel : rend ${pc(C.souffleDuel)} du gain normal, ÷ 2 à chaque coup`)}
-${bloc('🧱 Bords', `Bord normal : vitesse gardée = Rebond ; rotation −${pc(B.neutreRotation)} × q² (q = (100 % − Rebond) ÷ 40 % ; un malus de Rebond compte en q, pas en q²). <b>Plus la toupie arrive vite sur le bord, plus elle perd</b> : rotation perdue × (vitesse ÷ ${n(C.murVref)} m/s)^${n(C.murVitesse)} (une toupie légère éjectée par un coup s'écrase contre le bord).
+${bloc('🧱 Bords', `Bord normal : vitesse gardée = Rebond ; rotation −${pc(B.neutreRotation)} × q² (q = (100 % − Rebond) ÷ 40 % ; un malus de Rebond compte en q, pas en q²).
 Trampoline : vitesse gardée à 100 % (+ jusqu'à ${pc(B.trampolineGain)} avec le Rebond, jamais plus vite que le lancer), rotation comme un bord normal.
 Collant : vitesse gardée ${pc(B.collantVitesse)} → jusqu'à 75 % avec le Rebond ; rotation −${pc(B.collantRotation)} × max(0,15 ; q).`)}
 ${bloc('💰 Argent', `Cafard : ${n(CF.prime)} 💰 × bonus d'étape × espèce × Prime × (1 + doré +80 % + combo). Fin de manche : +${E.revenuManche} 💰 + intérêts.

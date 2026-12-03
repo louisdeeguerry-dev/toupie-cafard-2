@@ -1952,3 +1952,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-03 — Question : lancers contre les cafards plus longs, bord presque sans effet
 **Prompt optimisé** : expliquer pourquoi les lancers contre les cafards durent plus longtemps et pourquoi rester collé au bord ne coûte presque plus rien, puis proposer des corrections.
 **Fait** : explication (usure 12 → 6,5 %/s ; perte au bord proportionnelle à la vitesse, presque nulle à basse vitesse) et deux propositions.
+
+## 2026-12-03 — Projection trop forte, bords trampoline ; question sur la fatigue
+**Prompt optimisé** : remettre la projection comme avant (les toupies partaient trop vite au moindre contact) ; retirer la perte au bord liée à la vitesse, qui punissait les toupies faites pour taper fort les bords trampoline ; expliquer la « fatigue ».
+**Fait** : projection 0,05 → 0,008 et murVitesse 1,5 → 0 (2 % par contact comme avant), publiés ; fatigue expliquée.
