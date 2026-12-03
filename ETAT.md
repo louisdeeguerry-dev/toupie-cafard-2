@@ -39,7 +39,20 @@
     - Styles stables dominants : Équilibrée 69 %, Endurance 57 %, Tank 56 %, Blocage 52 %.
     - Les styles de la matrice n'utilisent pas les pièces : c'est la PHYSIQUE DES DUELS qui avantage la stabilité.
   - Les pièces les plus faibles (pointe foreuse, base noyau, base alu, pointe clou) sont aussi des pièces d'attaque : même cause.
-  - **Prochain chantier (session dédiée)** : physique des duels, objectif tous les styles entre 35 et 65 %.
+  - **Fait le 3/12, même session** : physique des duels.
+    - Bug corrigé : les Lames émoussées multipliaient les dégâts jusqu'à ×20 000.
+    - Recul et renvoi divisés par 2 ; Feu (0,009) et Laser (0,025) plus forts contre les toupies.
+    - `COEF` dans stats.js : Endurance 0,1/niv, Équilibre 0,03/niv, usure de base 8 %/s (avant 12 %).
+    - Dégâts par choc `parImpact` 0,08, `coupDoux` 0,06 ; 1,2 💰 par cafard (avant 1,5).
+    - `IMPACT` recalé 4 fois.
+  - **Bilan (grand7, 800 parties)** :
+    - duels de 14,4 s en moyenne (11 % < 5 s, 5 % au chrono) ;
+    - pièces de 3,33 à 5,52, écart-type 0,337 ; lanceur double 4,75 ;
+    - 3,6 cafards par lancer.
+  - **Reste (matrice-final)** : les styles PURS d'endurance et de défense dominent (Endurance 80 %, Lance-toile 76 %, Tank 74 %) ; l'attaque pure est entre 26 et 34 %.
+    - Cause : le Tank paie avec des Lames et de l'Élan, qui ne lui servent pas en duel ; l'attaque paie avec de l'Endurance et de l'Équilibre et tombe seule.
+    - En partie complète, c'est compensé (pièces de tank faibles contre les cafards).
+    - Piste : un vrai triangle Attaque > Endurance > Défense > Attaque (par ex. les dégâts de l'attaquant croissent avec la légèreté de la cible).
 - **À vérifier ensuite** :
   - un 3e grand test (`VISER=1 PREC=0.7`, 1000 parties) après les derniers IMPACT et AJUST ;
   - la matrice des styles : avant ces changements, Endurance/Tesla étaient vers 80 % et Feu/Rapide vers 10 %.

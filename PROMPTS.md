@@ -1888,3 +1888,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 **Fait** :
 - 1000 parties : écart-type des pièces 0,385, duels de 9 s en moyenne.
 - Matrice des styles : l'attaque s'effondre (3 à 19 %, morte en 1 à 3 s) et la stabilité domine (52 à 69 %). C'est un problème de physique des duels, pas de budget. Chantier proposé pour une session dédiée.
+
+## 2026-12-03 — Équilibrage de la physique des duels, puis duels de 10 à 20 s
+**Prompt optimisé** : *Rôle* : responsable de l'équilibrage des duels. Rééquilibrer la physique des duels pour rapprocher les styles de combat (objectif 35-65 %), puis allonger les duels à 10-20 s, sans règle propre au duel (la toupie est identique contre les cafards et en duel). Chaque réglage est vérifié en parties simulées.
+**Fait** : bug ×20 000 des Lames émoussées corrigé ; recul ÷2 ; Feu et Laser plus forts contre les toupies ; Endurance, Équilibre et usure réglables, et baissés ; dégâts par choc ÷3 ; 1,2 💰 par cafard. Duels : 7,8 → 14,4 s. Pièces : écart-type 0,337. Les styles purs d'endurance restent dominants dans la matrice (problème de triangle, à traiter).
