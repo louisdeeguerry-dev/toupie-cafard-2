@@ -11,7 +11,7 @@ const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORT
 async function jouer(b, n, graine) {
   const p = await b.newPage({ viewport: { width: 200, height: 150 } });
   await p.goto('http://localhost:8123/'); await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR }) => {
+  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER }) => {
     if (ARC) { globalThis.__arcMesures = []; globalThis.__toileMesures = []; } // ARC=1 : mesure de la force électrique de la Bobine Tesla à chaque tir
     __tc2.acceleration = 0;
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
@@ -23,8 +23,15 @@ async function jouer(b, n, graine) {
     const ACHETABLES = bt.STAT_ACHATS.filter(a => a.id !== 'priorite');
     const lancersEtape = e => (e >= PARTIE.etapeCourte ? 2 : 3);
     const dt = 1 / 60, rnd = (a, c) => a + Math.random() * (c - a);
-    function lancer(t, haut = false) {
-      const x = rnd(-0.8, 0.8) * RAIL_XMAX, z = railZ(x, haut) * 0.92, ang = Math.atan2(-z, -x) + rnd(-0.35, 0.35);
+    function lancer(t, haut = false, viserCafards = false) {
+      let x = rnd(-0.8, 0.8) * RAIL_XMAX, z = railZ(x, haut) * 0.92, ang = Math.atan2(-z, -x) + rnd(-0.35, 0.35);
+      // BON JOUEUR (3/12) : vise le cafard qui a le plus de voisins (le plus gros paquet), depuis le meilleur endroit du rail
+      if (viserCafards && bugs.cafards.length) {
+        const vivants = bugs.cafards.filter(c => !c.mort), voisins = c => vivants.filter(o => Math.hypot(o.x - c.x, o.z - c.z) < 0.12).length;
+        const cible = vivants.reduce((b, c) => (voisins(c) > voisins(b) ? c : b), vivants[0]);
+        x = Math.max(-0.8, Math.min(0.8, cible.x / RAIL_XMAX)) * RAIL_XMAX; z = railZ(x, haut) * 0.92;
+        ang = Math.atan2(cible.z - z, cible.x - x) + rnd(-0.08, 0.08); // petite erreur de visée
+      }
       // PREC (2/12) : joueur précis à PREC (ex. 0,7) : il touche la zone PARFAIT (+25 %) avec PREC × √(taille de zone ÷ 10 %), sinon lancer moyen
       const zone = t.s.parfait, p = PREC ? Math.min(0.97, PREC * Math.sqrt(zone / 0.1)) : 0;
       ph.lancerToupie(t, x, z, Math.cos(ang), Math.sin(ang), PREC ? (Math.random() < p ? 1.25 : rnd(0.55, 0.95)) : rnd(0.75, 1));
@@ -37,7 +44,8 @@ async function jouer(b, n, graine) {
       cd.especesVague(nb, e).forEach(type => bugs.ajouterCafard({ vieBase, type, dore: Math.random() < (s.chanceDore || 0) }));
       let argent = 0, tues = 0, temps = 0;
       const cb = { tue: (c) => { tues++; argent += CAFARDS.prime * CAFARDS.primeEtape(e) * (c.t?.prime || 1) * s.prime * (c.dore ? CAFARDS.multDore : 1); } };
-      lancer(t);
+      for (let k = 0; k < 30; k++) bugs.majCafards(dt, k * dt, []); // les cafards se posent avant le lancer (comme en jeu)
+      lancer(t, false, VISER);
       while (temps < 30 && ph.enJeu(t) && bugs.cafards.some(c => !c.mort)) { ph.majToupies(dt, cb); bugs.majCafards(dt, temps, [t]); temps += dt; }
       return { argent, tues };
     }
@@ -114,7 +122,7 @@ async function jouer(b, n, graine) {
       parties.push({ durees, restes, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
     }
     return parties;
-  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR });
+  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, VISER: !!process.env.VISER });
   if (process.env.ARC) { ARCS.push(...await p.evaluate(() => globalThis.__arcMesures || [])); TOILES.push(...await p.evaluate(() => globalThis.__toileMesures || [])); }
   await p.close();
   return res;
