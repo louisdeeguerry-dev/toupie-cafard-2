@@ -2,10 +2,10 @@
 # Balayage de réglages CHOC sur la matrice des styles (3/12) : node matrice.js N '<json>' ; synthèse dans sorties/balayage.txt
 N=${N:-24}
 declare -a CONF=(
- '{"recul":0.02,"renvoiDefense":0.03,"COEF":{"equilibre":0.04,"endurance":0.12}}'
- '{"recul":0.02,"renvoiDefense":0.03,"COEF":{"equilibre":0.04,"endurance":0.12},"feuToupie":0.012,"laserToupie":0.025}'
- '{"recul":0.02,"renvoiDefense":0.03,"COEF":{"equilibre":0.03,"endurance":0.1},"feuToupie":0.012,"laserToupie":0.025}'
- '{"COEF":{"equilibre":0.04,"endurance":0.12},"feuToupie":0.012,"laserToupie":0.025}'
+ '{}'
+ '{"parImpact":0.17}'
+ '{"parImpact":0.12}'
+ '{"parImpact":0.12,"coupDoux":0.06}'
 )
 echo "== série $(date +%H:%M)" >> sorties/balayage.txt
 for c in "${CONF[@]}"; do
