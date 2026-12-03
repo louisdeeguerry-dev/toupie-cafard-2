@@ -1923,3 +1923,12 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 
 ## 2026-12-03 — Triangle : garder la toupie équilibrée, renforcer Tesla et Blocage
 **Prompt optimisé** : *Rôle* : responsable de l'équilibrage. Garder la toupie « Équilibrée » forte : c'est voulu de pouvoir jouer sur plusieurs plans. Renforcer la Bobine Tesla (21 %) et le Blocage (28 %) dans la matrice des styles, sans casser le triangle, en gardant une logique mécanique et sans plafond.
+
+## 2026-12-03 — Couronne à roulement ; recherche de pièces par stat ; demande « plein de pièces »
+**Prompt optimisé** :
+- (1) Évaluer l'équilibrage sur la PLACE MOYENNE en fin de partie, pas sur les duels gagnés : une toupie qui finit soit 1re, soit 8e est intéressante ; une toupie toujours 3e est trop forte.
+- (2) Ajouter une couronne à roulement à billes : la toupie tourne dedans, l'anneau reste immobile. C'est la plus forte Inertie des couronnes, contre de l'Endurance et des Lames, sans chiffres abusés.
+- (3) Proposer de nouvelles pièces, sans les ajouter.
+- (4) Dans l'atelier, cliquer sur une stat ou taper son nom liste les pièces qui la modifient.
+- (5) Plus tard : beaucoup de nouvelles pièces modélisées avec Blender, chaque stat montée ou baissée par plusieurs pièces, refaire l'Âme dragon, revoir l'esthétique.
+**Fait** : (2) et (4) ; (5) noté dans ETAT.md pour une session dédiée.

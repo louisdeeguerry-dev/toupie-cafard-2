@@ -86,6 +86,11 @@ export const PIECES = [
   // 1/12 (Louis) : l'ANCIENNE Couronne bouclier (avant l'ajout du Blocage), gardée comme pièce à part entière
   { id: 'couronne-galet', slot: 'couronne', nom: 'Couronne galet', rarete: 'rare', forme: 'bouclier', couleur: 0x7d8a96,
     niveaux: { inertie: 6, diametre: 2, lames: -5, elan: -3 }, desc: 'Lisse et épaisse comme un galet : encaisse les chocs, frappe peu.' },
+  // 3/12 (idée de Louis) : couronne montée sur roulement à billes — la toupie tourne DEDANS, l'anneau reste presque immobile.
+  // Un coup frappe un anneau qui n'est pas solidaire de la toupie : la rotation est protégée (la plus forte Inertie des couronnes).
+  // En échange, l'anneau immobile ne coupe plus rien (Lames −) et les billes freinent la rotation (Endurance −).
+  { id: 'couronne-roulement', slot: 'couronne', nom: 'Couronne à roulement', rarete: 'epique', forme: 'roulement', couleur: 0xb8c2cc,
+    niveaux: { inertie: 12, endurance: -4, lames: -5 }, desc: 'Un anneau monté sur roulement à billes : la toupie tourne dedans, l\'anneau reste presque immobile. Les coups glissent dessus sans toucher la rotation (Inertie énorme), mais il ne coupe plus rien (Lames −) et ses billes freinent la toupie (Endurance −).' },
   { id: 'base-ecailles', slot: 'base', nom: 'Base à écailles', rarete: 'epique', forme: 'lourde', couleur: 0x4f7a68,
     niveaux: { blocage: 4, poids: 2, elan: -3, glisse: -2 }, desc: 'Lourde et couverte d\'écailles d\'acier : bloque une partie des coups, mais part lentement.' },
   { id: 'couronne-lames', slot: 'couronne', nom: 'Couronne à lames', rarete: 'epique', forme: 'lames', couleur: 0xd8dde4,

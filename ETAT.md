@@ -53,6 +53,12 @@
     - Cause : le Tank paie avec des Lames et de l'Élan, qui ne lui servent pas en duel ; l'attaque paie avec de l'Endurance et de l'Équilibre et tombe seule.
     - En partie complète, c'est compensé (pièces de tank faibles contre les cafards).
     - Piste : un vrai triangle Attaque > Endurance > Défense > Attaque (par ex. les dégâts de l'attaquant croissent avec la légèreté de la cible).
+- **Grand chantier demandé par Louis (3/12), pour une session dédiée — PIÈCES** :
+  - beaucoup de nouvelles pièces, modélisées avec Blender (`outils/blender/toupies.py`) ;
+  - chaque stat doit pouvoir être ajoutée ou retirée par plusieurs pièces, pour vraiment se spécialiser (ex. : la Tirelire n'est montée que par l'Âme dragon) ;
+  - refaire l'Âme dragon (« très mal faite ») et revoir l'esthétique de toutes les pièces ;
+  - garder les stats existantes ; respecter la règle du budget (`budget-pieces.mjs`) et la logique mécanique (règle 5).
+  - Déjà fait : Couronne à roulement (épique, la plus forte Inertie des couronnes, anneau extérieur immobile qui ne tourne pas avec la toupie) ; recherche de pièces par stat dans l'atelier (champ 🔎 + clic sur une barre de stat).
 - **À vérifier ensuite** :
   - un 3e grand test (`VISER=1 PREC=0.7`, 1000 parties) après les derniers IMPACT et AJUST ;
   - la matrice des styles : avant ces changements, Endurance/Tesla étaient vers 80 % et Feu/Rapide vers 10 %.

@@ -356,6 +356,16 @@ function couronne(p, y, k = 1) {
   if (md) g.add(md); else if (matC !== m) matC.dispose();
   switch (md && !['dents', 'lames'].includes(p.forme) ? 'modele' : p.forme) {
     case 'modele': break;
+    case 'roulement': { // Roulement à billes : bague intérieure (tourne avec la toupie), billes, bague extérieure IMMOBILE (userData.fixe)
+      const acier = mat(p.couleur, { metalness: 1, roughness: 0.25 }, 'brosse');
+      const int = new THREE.Mesh(new THREE.TorusGeometry(R - 0.0135, 0.003, 10, 40), acier); int.rotation.x = Math.PI / 2; int.position.y = y; g.add(int);
+      const fixe = new THREE.Group(); fixe.userData.fixe = true; g.add(fixe);
+      const ext = new THREE.Mesh(new THREE.TorusGeometry(R + 0.001, 0.005, 12, 48), mat(p.couleur, { metalness: 0.9, roughness: 0.35 }, 'moletage'));
+      ext.rotation.x = Math.PI / 2; ext.position.y = y; fixe.add(ext);
+      const bille = mat(0xe8edf2, { metalness: 1, roughness: 0.1 }), nb = 10 + 2 * k, geoB = new THREE.SphereGeometry(0.0032, 10, 8);
+      for (let i = 0; i < nb; i++) { const a = (i / nb) * Math.PI * 2, b = new THREE.Mesh(geoB, bille); b.position.set(Math.cos(a) * (R - 0.0083), y + 0.001, Math.sin(a) * (R - 0.0083)); fixe.add(b); } // une bille de plus par niveau
+      break;
+    }
     case 'prisme': { // Prisme miroir : anneau de verre à facettes ; 3 miroirs inclinés renvoient le rayon du lanceur vers le sol (laser)
       const verre = new THREE.MeshPhysicalMaterial({ color: 0xffd6dc, roughness: 0.05, metalness: 0.1, clearcoat: 1, iridescence: 1, transparent: true, opacity: 0.85, flatShading: true, emissive: 0x5a0010, emissiveIntensity: 0.5 });
       const anneau = new THREE.Mesh(new THREE.TorusGeometry(R, 0.006, 6, 12), verre); // 12 facettes : du verre taillé

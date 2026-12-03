@@ -68,7 +68,7 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
     const a = niv[st.id] || 0, b = nivApres ? nivApres[st.id] || 0 : a;
     const pa = pctStat(st, a) * 100, pb = pctStat(st, b) * 100, lo = Math.min(pa, pb), hi = Math.max(pa, pb);
     const titre = `${st.nom} : ${st.fmt(w || v)} (niveau ${b > 0 ? '+' : ''}${b})\n${st.desc}`;
-    return `<div class="sb ${st.special && !a && !b ? 'vide' : ''}" data-info="${esc(titre)}">
+    return `<div class="sb ${st.special && !a && !b ? 'vide' : ''}" data-stat="${st.id}" data-info="${esc(titre)}">
       <span class="ic">${st.icone}</span><span class="n">${st.nom}</span>
       <span class="barre-stat"><i style="width:${lo}%"></i>${hi > lo ? `<b class="${pb > pa ? 'plus' : 'moins'}" style="left:${lo}%;width:${hi - lo}%"></b>` : ''}</span>${valeurs ? `<span class="val">${esc(valCourte(st, w || v))}</span>` : ''}</div>`;
   }).join('') + '</div>').join('');
@@ -110,6 +110,28 @@ function statsBords(id) {
 }
 export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = () => {}, onEquipe = () => {}, onBureau = () => {} }) {
   let onglet = 'toupie', slotChoisi = null, apercu = null; // apercu : { id, niv }
+  // Recherche (3/12, Louis) : taper une stat (« endurance ») ou cliquer sur une barre de stat → toutes les pièces qui la modifient
+  let recherche = '';
+  const sansAccent = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  function resultatsRecherche() {
+    const q = sansAccent(recherche);
+    const stats = STATS.filter(st => sansAccent(st.nom).includes(q) || st.id.includes(q));
+    const ids = new Set(stats.map(st => st.id));
+    const trouve = PIECES.map(p => {
+      const n = niveauxPiece(p, 1), cle = Object.keys(n).find(k => ids.has(k));
+      return cle ? { p, v: n[cle], st: STAT[cle] } : sansAccent(p.nom).includes(q) ? { p, v: 0, st: null } : null;
+    }).filter(Boolean).sort((a, b) => b.v - a.v);
+    const possedees = trouve.filter(r => save.collection[r.p.id]), manquent = trouve.length - possedees.length;
+    const tete = `<button class="retour-menu retour-recherche">← Retour</button><h3>🔎 ${esc(stats.length === 1 ? stats[0].icone + ' ' + stats[0].nom : recherche)}</h3>
+      <div class="petit">${possedees.length} pièce${possedees.length > 1 ? 's' : ''} trouvée${possedees.length > 1 ? 's' : ''} dans ta collection${manquent ? ` · ${manquent} encore à trouver (en gris)` : ''} — bonus d'abord, puis malus. Clique sur une pièce pour l'équiper.</div>`;
+    return tete + trouve.map(({ p, v, st }) => {
+      const a = !!save.collection[p.id], k = a ? nivDe(save, p.id) : 1;
+      const badge = st ? `<span class="res-stat ${v > 0 ? 'plus' : 'moins'}">${st.icone} ${v > 0 ? 'bonus' : 'malus'}</span>` : '';
+      return `<div class="carte ${a ? '' : 'manquante'} ${save.equipe[p.slot] === p.id ? 'equipee' : ''}" ${a ? `data-piece="${p.id}" data-niv="${k}"` : ''} style="--rar:${RARETES[p.rarete].couleur}">
+        <div class="petit">${SLOTS.find(s => s.id === p.slot).icone} ${SLOTS.find(s => s.id === p.slot).nom}${badge}${a ? '' : ' · 🔒 pas encore trouvée'}</div>${carteHtml(p, k)}
+        <button class="loupe" data-inspecter="${p.id}" title="Voir la pièce en grand">🔍</button></div>`;
+    }).join('') || '<p class="petit">Aucune pièce ne correspond.</p>';
+  }
 
   function rendre() {
     const eq = save.equipe;
@@ -117,7 +139,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     montrer('zonePieces', onglet !== 'terrain' && onglet !== 'skins');
     montrer('zoneTerrain', onglet === 'terrain');
     montrer('zoneSkins', onglet === 'skins');
-    $('consigne').textContent = onglet === 'terrain' ? 'Ton terrain pour les duels' : onglet === 'skins' ? 'Le skin porté par chaque pièce de ce build' : slotChoisi ? '' : 'Choisis une pièce à changer';
+    $('consigne').textContent = recherche.trim() && onglet !== 'terrain' && onglet !== 'skins' ? 'Recherche : clique sur une pièce pour l\'équiper' : onglet === 'terrain' ? 'Ton terrain pour les duels' : onglet === 'skins' ? 'Le skin porté par chaque pièce de ce build' : slotChoisi ? '' : 'Choisis une pièce à changer';
     if (onglet === 'skins') rendreSkins(save, eq);
     // Une pièce ouverte : la liste des pièces remplace les emplacements, jusqu'au bouton Retour
     montrer('slots', !slotChoisi);
@@ -130,6 +152,9 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
           <div class="lib">${s.icone} ${s.nom}</div><div class="nom" style="color:${RARETES[p.rarete].couleur}">${esc(p.nom)}${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div>${save.skins?.[p.id]?.includes(save.skinsChoisis?.[p.id])
             ? `<span class="skin-puce on" data-skin-slot="${p.id}" title="Skin porté : à changer dans l'onglet ✨ Skins">✨ ${esc(nomSkin(p.id, save.skinsChoisis[p.id]))}</span>` : ''}</button>`;
       }).join('');
+    if (recherche.trim() && onglet !== 'terrain' && onglet !== 'skins') {
+      montrer('slots', false); $('choix').innerHTML = resultatsRecherche(); rendreStats(); return;
+    }
     const possedees = PIECES.filter(p => p.slot === slotChoisi && save.collection[p.id]);
     const slot = SLOTS.find(s => s.id === slotChoisi);
     const total = PIECES.filter(p => p.slot === slotChoisi).length;
@@ -189,6 +214,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     let apres = null;
     if (apercu) apres = niveauxToupie({ ...base, [PIECE[apercu.id].slot]: apercu.id }, {}, { ...nivs, [apercu.id]: apercu.niv });
     $('stats').innerHTML = $('statsGauche').innerHTML = tableauStats(niv, apres);
+    if (recherche.trim()) { const q = sansAccent(recherche); for (const el of document.querySelectorAll('#stats .sb[data-stat], #statsGauche .sb[data-stat]')) el.classList.toggle('cherche', sansAccent(STAT[el.dataset.stat]?.nom || '').includes(q)); }
   }
 
   function equiper(id, k) {
@@ -220,7 +246,16 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     son('choix', { volume: 0.5 }); son('toc', { volume: 0.45, hauteur: slotChoisi ? 1.25 : 0.9 });
     rendre(); onSelection(onglet, slotChoisi);
   });
+  const chercher = q => { recherche = q; $('recherchePieces').value = q; slotChoisi = null; apercu = null; rendre(); };
+  $('recherchePieces').addEventListener('input', e => { recherche = e.target.value; slotChoisi = null; rendre(); });
+  for (const id of ['stats', 'statsGauche']) $(id).addEventListener('click', e => {
+    const b = e.target.closest('.sb[data-stat]');
+    if (!b) return;
+    const nom = STAT[b.dataset.stat]?.nom || '';
+    son('choix', { volume: 0.4 }); chercher(sansAccent(recherche) === sansAccent(nom) ? '' : nom); // re-cliquer la même stat efface la recherche
+  });
   $('choix').addEventListener('click', e => {
+    if (e.target.closest('.retour-recherche')) { son('toc', { volume: 0.45, hauteur: 0.9 }); return chercher(''); }
     const loupe = e.target.closest('[data-inspecter]');
     if (loupe) return inspecter(loupe.dataset.inspecter, { save, onEquiper: (id, k) => equiper(id, k) });
     if (e.target.closest('.retour-piece')) { // on referme : la pièce revient, on revoit tous les emplacements

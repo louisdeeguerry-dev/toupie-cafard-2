@@ -77,6 +77,7 @@ export function presenterDuel(moi, adv, fin, reseau = null) {
       const chute = k < 1 ? (1 - k) * (1 - k) * 0.09 - Math.sin(k * Math.PI) * 0.004 : 0;
       s.tg.position.y = 0.012 + chute; s.tg.rotation.set(s.tilt, s.yaw, 0);
       s.t.rotor.rotation.y += dt * 25; // la toupie tourne sur elle-même
+      s.t.rotor.traverse(o => { if (o.userData.fixe) o.rotation.y = -s.t.rotor.rotation.y * 0.97; }); // couronne à roulement : anneau immobile
       if (s.lg) { const kl = Math.max(0, Math.min(1, (age - 0.45 - i * 0.12) / 0.4)); s.lg.position.x = 0.062 + (1 - kl) ** 3 * 0.12; s.lg.rotation.set(s.tilt * 0.6, s.yaw, 0); }
       // Lueur : flash au claquement du VS (0,55 s) puis pulsation douce
       s.accent.intensity = age < 0.55 ? 0 : 1.2 * Math.exp(-(age - 0.55) * 3) + 0.25 + 0.15 * Math.sin(age * 4);

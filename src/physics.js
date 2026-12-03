@@ -52,7 +52,7 @@ export const BORDS = { neutreVitesse: 0.6, trampolineGain: 0.05, collantVitesse:
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 0, partRelative: 0.85, usureTassee: 0, /* 3/12 (Louis) : la toupie est IDENTIQUE contre les cafards et en duel — plus aucun réglage propre au duel */ deriveDuel: 1, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.08, coupDoux: 0.06, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0, /* coup glissant retiré (3/12, Louis) : l'angle d'impact le remplace */ parRotation: 0.15, recul: 0.04, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 1, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 3, rebondStat: 0, elanEndurance: 0, percage: 5, percageExpo: 2.8, renvoi: 0, trainee: 0, fougue: 0.2, feuToupie: 0.009, souffleDuel: 1, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.03, usurePoids: 0, usureLeger: 0, projection: 0.04, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserCout: 0, arcToupie: 0.011, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2, murVitesse: 1.5, murVref: 0.6, frictionRotation: 0.8 }; // triangle (3/12) : Attaque>Endurance 92 %, Endurance>Tank 100 %, Tank>Attaque 88 %
+  cuvette: 0, partRelative: 0.85, usureTassee: 0, /* 3/12 (Louis) : la toupie est IDENTIQUE contre les cafards et en duel — plus aucun réglage propre au duel */ deriveDuel: 1, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.08, coupDoux: 0.06, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0, /* coup glissant retiré (3/12, Louis) : l'angle d'impact le remplace */ parRotation: 0.15, recul: 0.04, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 1, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 3, rebondStat: 0, elanEndurance: 0, percage: 5, percageExpo: 2.8, renvoi: 0, trainee: 0, fougue: 0.2, feuToupie: 0.009, souffleDuel: 1, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.03, usurePoids: 0, usureLeger: 0, projection: 0.04, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserCout: 0, arcToupie: 0.011, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2, murVitesse: 1.5, murVref: 0.6, frictionRotation: 0.8, blocageRenvoi: 0 }; // triangle (3/12) : Attaque>Endurance 92 %, Endurance>Tank 100 %, Tank>Attaque 88 %
 // Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
 // Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
 // (30/11, Louis) : le poids NE protège PAS des dégâts (blindage 0) : une toupie légère est seulement plus projetée (elle gagne de l'élan) ;
@@ -547,7 +547,7 @@ export function majToupies(dt, cb) {
     t.precession += (3 + 6 * (1 - ratio)) * dt;
     const penche = Math.min(0.5, (1 - ratio) * 0.06 / t.s.seuilChute);
     t.mesh.inclinaison.rotation.set(Math.cos(t.precession) * penche, 0, Math.sin(t.precession) * penche);
-    t.mesh.rotor.traverse(o => { if (o.userData.gyro) o.rotation.z += dt * 9; });
+    t.mesh.rotor.traverse(o => { if (o.userData.gyro) o.rotation.z += dt * 9; if (o.userData.fixe) o.rotation.y = -t.mesh.rotor.rotation.y * 0.97; }); // couronne à roulement : l'anneau extérieur reste presque immobile (il dérive à peine)
     // Flash d'impact : la toupie « gonfle » un instant
     t.flash = Math.max(0, (t.flash || 0) - dt * 7);
     // Traînée du skin : une particule tous les ~3 cm parcourus (rien quand la toupie est immobile)
@@ -613,7 +613,16 @@ function frapperToupie(att, cible, approche, cb, contact) {
   // Recul (Défense) : calculé sur le coup RÉEL (après adoucissement). Avant le 30/11, il l'était sur le coup brut : une toupie
   // d'attaque qui frappait à 500 % prenait un recul énorme et se tuait elle-même au premier contact.
   // Blocage (avant le recul : un coup bloqué ne fait RIEN, ni dégâts ni recul — comme l'explique l'aide)
-  if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
+  if (cible.s.blocage && Math.random() < cible.s.blocage) {
+    // Renvoi (3/12, Louis) : la lame glisse sur la protection et l'ATTAQUANT encaisse une part du coup qu'il voulait porter
+    // (blocageRenvoi × ce coup, rapporté à sa propre rotation), et il est repoussé (même projection qu'un coup normal)
+    if (CHOC.blocageRenvoi) {
+      att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.blocageRenvoi;
+      const dx = att.x - cible.x, dz = att.z - cible.z, d = Math.hypot(dx, dz) || 1, dv = (CHOC.projection * perte * CHOC.blocageRenvoi) / (att.s.masse / 20);
+      att.vx += (dx / d) * dv; att.vz += (dz / d) * dv;
+    }
+    cb.choc?.(att, cible, 0, true, false, contact); return;
+  }
   if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
     / cible.s.inertie; // (3/12, Louis) le POIDS de la cible ne change pas les pertes de rotation : il ne joue que sur la projection
   if (CHOC.recul) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.recul * (att.s.seuilChute / cible.s.seuilChute); // recul : plus l'attaquant est instable face à sa cible, plus il recule (sans seuil ni plafond)

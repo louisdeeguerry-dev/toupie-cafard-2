@@ -40,6 +40,12 @@
   .slot .lib { color: var(--doux); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
   .slot .nom { font-weight: 700; }
   .choix { display: flex; flex-direction: column; gap: 6px; }
+  /* 3/12 (Louis) : recherche de pièces par stat (champ + clic sur une barre de stat) */
+  .recherche-pieces { width: 100%; min-height: 40px; box-sizing: border-box; margin: 4px 0 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--bord, #6b4a2f); background: rgba(255,255,255,.08); color: inherit; font: inherit; font-size: 14px; }
+  .recherche-pieces:focus { outline: 2px solid #ffae3c; }
+  .sb[data-stat] { cursor: pointer; } .sb.cherche { background: rgba(255,174,60,.22); border-radius: 6px; outline: 1px solid #ffae3c; }
+  .res-stat { font-weight: 800; font-size: 13px; margin-left: 6px; } .res-stat.plus { color: #3fcf6e; } .res-stat.moins { color: #ff6b6b; }
+  .carte.manquante { opacity: .5; filter: grayscale(.6); }
   .carte { background: #241a13; border: 2px solid #3d2e22; border-radius: 12px; padding: 8px 10px; text-align: left; position: relative; }
   .carte.equipee { border-color: var(--vert); }
   .carte .rar { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
@@ -731,7 +737,7 @@
 <div id="atelier" class="cache">
   <div class="titre"><h1>TOUPIE CAFARD 2</h1><small>Fabrique ta toupie, puis lance une partie</small></div>
   <div class="gauche panneau">
-    <h3>📊 Stats <span class="petit">(survole une barre)</span> <button class="lien-aide" data-aide-stats>📖 Explication des stats</button></h3>
+    <h3>📊 Stats <span class="petit">(survole : détail · clic : pièces qui la changent)</span> <button class="lien-aide" data-aide-stats>📖 Explication des stats</button></h3>
     <div class="stats" id="statsGauche"></div>
   </div>
   <!-- Page des builds : 4 emplacements renommables (toupie + lanceur + terrain), affichée en entrant dans l'atelier -->
@@ -749,6 +755,7 @@
     </div>
     <div class="ligne"><span class="petit" id="consigne"></span><span class="petit" id="bilanCollection"></span></div>
     <div id="zonePieces">
+      <input id="recherchePieces" class="recherche-pieces" type="search" placeholder="🔎 Chercher une stat ou une pièce : endurance, inertie, lames…" autocomplete="off">
       <div class="slots" id="slots"></div>
       <div class="choix" id="choix"></div>
     </div>
