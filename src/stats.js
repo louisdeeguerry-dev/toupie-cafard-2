@@ -98,7 +98,7 @@ export const SEUIL_DEGRESSIF = 10;
 export const nidCafards = n => (n <= 5 ? n : 5 + 5 * Math.log(1 + (n - 5) / 5));
 export const degressif = x => (x <= SEUIL_DEGRESSIF ? x : SEUIL_DEGRESSIF * (1 + Math.log(1 + (x - SEUIL_DEGRESSIF) / SEUIL_DEGRESSIF)));
 // Coefficients par niveau réglables par les outils d'équilibrage (tests/equilibrage/matrice.js : clé COEF du JSON CHOC)
-export const COEF = { endurance: 0.1, equilibre: 0.03 }; // 3/12 : 0,15 → 0,1 et 0,06 → 0,03 (Endurance et Équilibre étaient les 2 meilleures stats, contre les cafards comme en duel)
+export const COEF = { endurance: 0.1, equilibre: 0.03, usure: 0.12 }; // usure : rotation perdue par seconde par une toupie de base (12 %) // 3/12 : 0,15 → 0,1 et 0,06 → 0,03 (Endurance et Équilibre étaient les 2 meilleures stats, contre les cafards comme en duel)
 export function calculer(niv) {
   // Plus de dégressivité sur le TOTAL (29/11) : elle se fait achat par achat (achatsDegressifs) ; les pièces comptent en entier.
   // (aucun plafond : chaque achat ajoute toujours quelque chose)
@@ -107,7 +107,7 @@ export function calculer(niv) {
     rayon: 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
     inertie: 1 / f(0.12, L('inertie')),
-    usure: 0.12 / f(COEF.endurance, L('endurance')),
+    usure: COEF.usure / f(COEF.endurance, L('endurance')),
     frottement: 0.32 / f(0.1, L('glisse')),
     derive: 0.14 * f(0.1, L('glisse')),
     lames: f(0.15, L('lames')),

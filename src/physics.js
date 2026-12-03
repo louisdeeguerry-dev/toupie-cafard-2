@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R } from './config.js';
-import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, COEF } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
@@ -473,7 +473,7 @@ export function majToupies(dt, cb) {
     // L'Endurance protège un peu (comme pour les chocs) ; ses propres flammes ne brûlent jamais une toupie.
     for (const t of toupies) {
       if (!t.lancee || t.tombe || t.camp === f.toupie?.camp || Math.hypot(t.x - f.x, t.z - f.z) > f.r + t.s.rayon * 0.6) continue;
-      const garde = CHOC.enduranceChoc ? (t.s.usure / 0.12) ** (CHOC.enduranceChoc * 0.5) : 1;
+      const garde = CHOC.enduranceChoc ? (t.s.usure / COEF.usure) ** (CHOC.enduranceChoc * 0.5) : 1;
       t.rotation -= t.rotationMax * CHOC.feuToupie * f.force * garde * dt;
       t.brulure = 0.3; // repère visuel (lueur orange)
     }
@@ -577,7 +577,7 @@ function frapperToupie(att, cible, approche, cb, contact) {
     // Lames : des lames AFFÛTÉES percent la protection d'une cible endurante et creusent la faiblesse d'une cible fragile ;
     // des lames ÉMOUSSÉES font l'inverse (3/12 : avant, un malus de Lames multipliait l'exposant — jusqu'à ×20 000 de dégâts
     // sur une cible au malus d'Endurance, des toupies à −80 000 % : la toupie la plus émoussée était la plus meurtrière)
-    const u = cible.s.usure / 0.12, garde = u ** (CHOC.enduranceChoc * att.s.lames ** (u >= 1 ? CHOC.percageExpo : -CHOC.percageExpo));
+    const u = cible.s.usure / COEF.usure, garde = u ** (CHOC.enduranceChoc * att.s.lames ** (u >= 1 ? CHOC.percageExpo : -CHOC.percageExpo));
     // Renvoi : une partie du choc absorbé par la toupie endurante revient sur l'attaquant (frapper un roc fait mal)
     if (CHOC.renvoi) att.rotation -= (perte * (1 - garde) / cible.rotationMax) * att.rotationMax * CHOC.renvoi;
     defenseCible *= garde;

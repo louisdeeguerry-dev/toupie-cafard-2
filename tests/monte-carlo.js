@@ -17,7 +17,7 @@ async function jouer(b, n, graine) {
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
     const { PIECES, SLOTS } = await import('./src/data/pieces.js'), bt = await import('./src/data/boutique.js');
     const cfg = await import('./src/config.js'), cd = await import('./src/data/cafards.js');
-    Object.assign(ph.CHOC, CHOC);
+    { const { COEF, ...autres } = CHOC; Object.assign(ph.CHOC, autres); if (COEF) Object.assign((await import('./src/stats.js')).COEF, COEF); }
     const { PARTIE, CAFARDS, ECONOMIE, RAIL_XMAX, railZ } = cfg;
     const hasard = a => a[Math.floor(Math.random() * a.length)];
     const ACHETABLES = bt.STAT_ACHATS.filter(a => a.id !== 'priorite');
