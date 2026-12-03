@@ -72,9 +72,9 @@ export function aideCalculs(K) {
 les niveaux ACHETÉS comptent un peu moins à chaque achat : effet = ln(1 + 0,06 × achats) ÷ 0,06. Une offre rare donne ×1,5 / ×2 / ×3 niveaux pour un prix ×1,3 / ×1,6 / ×2,2.</p>
 ${bloc('📊 Chaque stat', `
 · <b>Diamètre</b> : rayon 4,6 cm × (1 + 0,08 L) · <b>Poids</b> : 20 g × (1 + 0,15 L) · <b>Lames</b> : dégâts × (1 + 0,15 L)<br>
-· <b>Inertie</b> : rotation perdue aux chocs ÷ (1 + 0,12 L) (en duel, compte à la puissance ${n(C.inertieDuel)}) · <b>Endurance</b> : usure 12 %/s ÷ (1 + 0,15 L)<br>
+· <b>Inertie</b> : rotation perdue aux chocs ÷ (1 + 0,12 L) (en duel, compte à la puissance ${n(C.inertieDuel)}) · <b>Endurance</b> : usure 12 %/s ÷ (1 + ${n(K.COEF.endurance)} L)<br>
 · <b>Glisse</b> : frottement ÷ (1 + 0,1 L), balade × (1 + 0,1 L) · <b>Puissance</b> : rotation de départ 600 tours/s × (1 + 0,19 L) · <b>Élan</b> : vitesse de lancer 0,95 m/s × (1 + 0,1 L)<br>
-· <b>Équilibre</b> : tombe sous 25 % ÷ (1 + 0,06 L) de sa rotation (malus : 25 % × (1 + 0,025 |L|), jamais plus de 95 %)<br>
+· <b>Équilibre</b> : tombe sous 25 % ÷ (1 + ${n(K.COEF.equilibre)} L) de sa rotation (malus : 25 % × (1 + 0,025 |L|), jamais plus de 95 %)<br>
 · <b>Critique</b> : chance = 1 − e^(−0,06 L) (26 % au niveau 5, 45 % au niveau 10, 70 % au niveau 20) ; un critique = coup ×2, contre les cafards comme en duel<br>
 · <b>Blocage</b> : 60 % × (1 − e^(−0,12 L)) des chocs annulés en duel · <b>Rebond</b> : vitesse gardée au bord = 100 % − 40 % × e^(−0,12 L)<br>
 · <b>Précision</b> : taille de la zone PARFAIT = 100 % − 90 % × e^(−0,022 L) de la jauge · zone PARFAIT : +25 % de Puissance et d'Élan ; plus on s'en éloigne, plus le lancer est faible (jusqu'à 35 %)<br>

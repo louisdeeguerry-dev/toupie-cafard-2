@@ -24,7 +24,7 @@ const STYLES = {
     const r = await p.evaluate(async ({ A, STYLES, N, CHOC }) => {
       __tc2.acceleration = 0;
       const ph = await import('./src/physics.js'), cfg = await import('./src/config.js'), bugs = await import('./src/bugs.js'); const { PIECES, SLOTS } = await import('./src/data/pieces.js');
-      Object.assign(ph.CHOC, CHOC); cfg.rayonArene(0.55);
+      const { COEF, ...autres } = CHOC; Object.assign(ph.CHOC, autres); if (COEF) Object.assign((await import('./src/stats.js')).COEF, COEF); cfg.rayonArene(0.55);
       const h = a => a[Math.floor(Math.random() * a.length)];
       // Pièces : pour chaque emplacement, la pièce qui colle le mieux au style (bonus sur ses stats − malus sur ses stats)
       const build = nom => {

@@ -2,13 +2,12 @@
 # Balayage de réglages CHOC sur la matrice des styles (3/12) : node matrice.js N '<json>' ; synthèse dans sorties/balayage.txt
 N=${N:-24}
 declare -a CONF=(
- '{}'
- '{"recul":0,"renvoiDefense":0}'
- '{"recul":0,"renvoiDefense":0,"enduranceChoc":0.12}'
- '{"recul":0,"renvoiDefense":0,"enduranceChoc":0.12,"inertieDuel":0.5}'
- '{"recul":0,"renvoiDefense":0,"enduranceChoc":0.12,"parImpact":0.16}'
+ '{"recul":0.02,"renvoiDefense":0.03,"COEF":{"equilibre":0.04,"endurance":0.12}}'
+ '{"recul":0.02,"renvoiDefense":0.03,"COEF":{"equilibre":0.04,"endurance":0.12},"feuToupie":0.012,"laserToupie":0.025}'
+ '{"recul":0.02,"renvoiDefense":0.03,"COEF":{"equilibre":0.03,"endurance":0.1},"feuToupie":0.012,"laserToupie":0.025}'
+ '{"COEF":{"equilibre":0.04,"endurance":0.12},"feuToupie":0.012,"laserToupie":0.025}'
 )
-: > sorties/balayage.txt
+echo "== série $(date +%H:%M)" >> sorties/balayage.txt
 for c in "${CONF[@]}"; do
   node matrice.js $N "$c" sorties/bal.json > sorties/bal.log 2>&1
   python3 - "$c" >> sorties/balayage.txt <<'PY'

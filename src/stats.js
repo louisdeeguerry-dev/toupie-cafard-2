@@ -97,6 +97,8 @@ const f = (a, L) => (L >= 0 ? 1 + a * L : 1 / (1 + a * -L));
 export const SEUIL_DEGRESSIF = 10;
 export const nidCafards = n => (n <= 5 ? n : 5 + 5 * Math.log(1 + (n - 5) / 5));
 export const degressif = x => (x <= SEUIL_DEGRESSIF ? x : SEUIL_DEGRESSIF * (1 + Math.log(1 + (x - SEUIL_DEGRESSIF) / SEUIL_DEGRESSIF)));
+// Coefficients par niveau réglables par les outils d'équilibrage (tests/equilibrage/matrice.js : clé COEF du JSON CHOC)
+export const COEF = { endurance: 0.15, equilibre: 0.06 };
 export function calculer(niv) {
   // Plus de dégressivité sur le TOTAL (29/11) : elle se fait achat par achat (achatsDegressifs) ; les pièces comptent en entier.
   // (aucun plafond : chaque achat ajoute toujours quelque chose)
@@ -105,12 +107,12 @@ export function calculer(niv) {
     rayon: 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
     inertie: 1 / f(0.12, L('inertie')),
-    usure: 0.12 / f(0.15, L('endurance')),
+    usure: 0.12 / f(COEF.endurance, L('endurance')),
     frottement: 0.32 / f(0.1, L('glisse')),
     derive: 0.14 * f(0.1, L('glisse')),
     lames: f(0.15, L('lames')),
     // Seuil de chute : l'Équilibre le baisse (0,25 / (1 + 0,06 × niv)) ; un MALUS le monte doucement (+2,5 % du seuil par niveau), sans plafond dur
-    seuilChute: (x => (x <= 0.5 ? x : 0.5 + 0.45 * (1 - Math.exp(-(x - 0.5) / 0.45))))(L('equilibre') >= 0 ? 0.25 / (1 + 0.06 * L('equilibre')) : 0.25 * (1 - 0.025 * L('equilibre'))),
+    seuilChute: (x => (x <= 0.5 ? x : 0.5 + 0.45 * (1 - Math.exp(-(x - 0.5) / 0.45))))(L('equilibre') >= 0 ? 0.25 / (1 + COEF.equilibre * L('equilibre')) : 0.25 * (1 - 0.025 * L('equilibre'))),
     rebond: L('rebond') >= 0 ? 1 - 0.4 * Math.exp(-0.12 * L('rebond')) : 0.6 * Math.exp(0.067 * L('rebond')), // sans plafond : se rapproche de 100 % (jamais au-delà : un bord n'accélère pas)
     attraction: 0, // Agressivité retirée (29/11) ; le Tourbillon reste la seule attraction
     // Blocage (1/12, Louis) : % de coups annulés en duel ; 0,6·(1 − e^(−0,12·niveau)) : 13 % au niv. 2, 27 % au niv. 5, 42 % au niv. 10, max 60 %
