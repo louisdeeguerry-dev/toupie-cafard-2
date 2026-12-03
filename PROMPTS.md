@@ -1906,3 +1906,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 **Fait** : nouvelle feuille *Que vaut 1 point* en tête de `docs/budget-pieces.xlsx`.
 - Colonnes : effet mesuré de +5 et de −1 niveau sur la toupie de base, points par niveau, 1 point de bonus ou de malus en unité réelle, prix d'une unité en points, exemple.
 - Exemples : 1 g = 0,60 point ; 10 % de dégâts de Lames = 2,20 points ; 1 s de rotation = 4,31 points ; 1 cafard = 1,93 point.
+
+## 2026-12-03 — Détail pièce par pièce en unités réelles
+**Prompt optimisé** : refaire le détail pièce par pièce avec l'unité commune. Pour chaque bonus et malus : l'effet réel sur la toupie (g, % de dégâts, s, cafards…), les niveaux, les points par niveau, le coût ou le rapport en points, puis le total et le bilan par pièce.
+**Fait** : la feuille *Détail par pièce* gagne les colonnes « Effet réel » et « Unité ». Exemple, Couronne à lames : +72 % de dégâts = 15,84 points, −2,4 s de rotation = 11,86 points rapportés… bilan 0 ✅.
