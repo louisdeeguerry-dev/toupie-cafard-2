@@ -1948,3 +1948,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-03 — Question : l Âme dragon est-elle publiée ?
 **Prompt optimisé** : vérifier si la nouvelle Âme dragon (Blender) est en ligne, puisque Louis voit encore l ancienne sur la version 85D 17.253 ; montrer le nouveau modèle.
 **Fait** : pas encore publiée (elle est sur main) ; capture envoyée ; publication après la simulation en cours.
+
+## 2026-12-03 — Question : lancers contre les cafards plus longs, bord presque sans effet
+**Prompt optimisé** : expliquer pourquoi les lancers contre les cafards durent plus longtemps et pourquoi rester collé au bord ne coûte presque plus rien, puis proposer des corrections.
+**Fait** : explication (usure 12 → 6,5 %/s ; perte au bord proportionnelle à la vitesse, presque nulle à basse vitesse) et deux propositions.

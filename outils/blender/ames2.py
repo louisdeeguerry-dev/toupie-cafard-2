@@ -96,17 +96,27 @@ def ame_dragon():
     # Deux cornes recourbées vers l'arrière (or) et deux yeux (blanc lumineux)
     for s in (-1, 1):
         px, py = -diry * s, dirx * s
-        cone(f'corne{s}_or', 0.00065, 0.0040, (hx - 0.0012 * dirx + 0.0011 * px, hy - 0.0012 * diry + 0.0011 * py, hz + 0.0034), (0.0, 0.75, a + 1.0 + math.pi))
+        # corne recourbée vers l'arrière, épaisse à la base, effilée au bout
+        P = lambda f, l, z: (hx + f * dirx + l * px, hy + f * diry + l * py, hz + z)
+        tube(f'corne{s}_or', [P(-0.0004, 0.0009, 0.0020), P(-0.0016, 0.0013, 0.0036), P(-0.0034, 0.0017, 0.0045), P(-0.0050, 0.0018, 0.0042)], [0.00062, 0.00045, 0.00028, 0.00008], 3)
+        # arcade sourcilière : un bourrelet au-dessus de l'œil (regard sévère)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=1.0, location=P(0.0022, 0.0010, 0.0021))
+        ar = objet_actif(f'arcade{s}_corps'); ar.scale = (0.0011, 0.0005, 0.0004); ar.rotation_euler = (0, -0.3, a + 1.0); lisser(ar, 80)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.00055, location=(hx + 0.0024 * dirx + 0.0011 * px, hy + 0.0024 * diry + 0.0011 * py, hz + 0.0016))
         objet_actif(f'oeil{s}_blanc')
         # Naseaux
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=4, radius=0.0003, location=(hx + 0.0060 * dirx + 0.0005 * px, hy + 0.0060 * diry + 0.0005 * py, hz + 0.0010))
-        objet_actif(f'naseau{s}_sombre')
+        # naseaux ENFONCÉS dans le dessus du museau (et non plus devant)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.00028, location=(hx + 0.0054 * dirx + 0.00045 * px, hy + 0.0054 * diry + 0.00045 * py, hz + 0.00095))
+        n = objet_actif(f'naseau{s}_sombre'); n.scale = (1.3, 1, 0.7)
     # Pics le long de l'échine (sombre), de plus en plus petits vers la queue
-    for i in range(4, 26, 3):
+    # Crête dorsale : plaques triangulaires minces, alignées sur l'échine, de plus en plus grandes vers le cou
+    for i in range(3, 27, 2):
         x, y, z = pts[i]
-        h = 0.0008 + 0.0012 * (i / 25)
-        cone(f'pic{i}_sombre', 0.00045 + 0.0003 * (i / 25), h, (x, y, z + ray[i] + h * 0.35), (0, 0, 0))
+        nx, ny, _ = pts[i + 1]
+        th = math.atan2(ny - y, nx - x)
+        h = 0.0007 + 0.0013 * (i / 26)
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.0006 + 0.0004 * (i / 26), radius2=0, depth=h, location=(x, y, z + ray[i] * 0.9 + h * 0.4), rotation=(0, 0, th))
+        pl = objet_actif(f'plaque{i}_sombre'); pl.scale = (1.0, 0.22, 1.0)
     # Pointe de queue en fer de lance
     x, y, z = pts[0]
     cone('dard_sombre', 0.0009, 0.0024, (x + 0.0010, y - 0.0012, z), (math.pi / 2, 0, math.pi * 0.2))
