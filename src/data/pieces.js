@@ -54,23 +54,23 @@ export const PIECES = [
   { id: 'base-standard', slot: 'base', nom: 'Base standard', rarete: 'commune', forme: 'standard', couleur: 0x8f99a5,
     niveaux: {}, desc: 'Équilibrée, sans surprise.' },
   { id: 'base-plomb', slot: 'base', nom: 'Base en plomb', rarete: 'rare', forme: 'lourde', couleur: 0x4f5864,
-    niveaux: { poids: 6, inertie: 3, glisse: -4, elan: -5 , endurance: -0.5}, desc: 'Très lourde : dure à bousculer, mais lente.' },
+    niveaux: { poids: 6, inertie: 3, puissance: -4, rebond: -3 }, desc: 'Très lourde : dure à bousculer et parfaite pour pousser l\'adversaire dans les bords ; mais il faut plus de force pour la mettre en rotation (Puissance −) et le plomb mou amortit les rebonds (Rebond −).' },
   { id: 'base-alu', slot: 'base', nom: 'Base alu ajourée', rarete: 'rare', forme: 'legere', couleur: 0xd7dde3,
     niveaux: { elan: 4, glisse: 3, poids: -4, inertie: -3 }, desc: 'Légère et rapide, mais facile à repousser.' },
   { id: 'base-gyro', slot: 'base', nom: 'Base gyroscope', rarete: 'epique', forme: 'gyro', couleur: 0x2e8b7a,
-    niveaux: { equilibre: 6, inertie: 2, lames: -4, glisse: -4 , endurance: -0.5}, desc: 'Un anneau intérieur qui la garde droite, au prix du mordant.' },
+    niveaux: { equilibre: 6, inertie: 2, lames: -4, puissance: -3 }, desc: 'Un anneau intérieur qui la garde droite ; il absorbe une partie du lancer (Puissance −) et ôte du mordant (Lames −).' },
   { id: 'base-noyau', slot: 'base', nom: 'Noyau de météorite', rarete: 'legendaire', forme: 'noyau', couleur: 0x6b2f9e,
-    niveaux: { poids: 5, lames: 4, puissance: 3, elan: -5, endurance: -4, glisse: -3 }, desc: 'Une pierre tombée du ciel : un bélier lourd et dur, mais pataud.' },
+    niveaux: { poids: 5, lames: 4, puissance: 3, equilibre: -4, endurance: -3, precision: -2 }, desc: 'Une pierre tombée du ciel : un bélier lourd et dur, mais irrégulier : elle tangue (Équilibre −), s\'use vite (Endurance −) et rend le lancer imprévisible (Précision −).' },
 
   // ---------- COURONNES ----------
   { id: 'couronne-standard', slot: 'couronne', nom: 'Couronne ronde', rarete: 'commune', forme: 'standard', couleur: 0xc0392b,
     niveaux: {}, desc: 'Un anneau tout simple.' },
   { id: 'couronne-large', slot: 'couronne', nom: 'Couronne large', rarete: 'commune', forme: 'large', couleur: 0x16a085,
-    niveaux: { diametre: 5, poids: 1, glisse: -3, elan: -3 , endurance: -0.5}, desc: 'Plus grande : touche plus de cafards, mais freine.' },
+    niveaux: { diametre: 5, poids: 1, puissance: -3, equilibre: -2 }, desc: 'Plus grande : touche plus de cafards ; plus dure à mettre en rotation (Puissance −) et plus haute en bord (Équilibre −).' },
   { id: 'couronne-dents', slot: 'couronne', nom: 'Couronne dentée', rarete: 'rare', forme: 'dents', couleur: 0xe67e22,
     niveaux: { lames: 5, critique: 3, endurance: -5, equilibre: -3 }, desc: 'Des dents qui mordent, mais qui freinent et secouent.' },
   { id: 'couronne-bouclier', slot: 'couronne', nom: 'Couronne bouclier', rarete: 'rare', forme: 'bouclier', couleur: 0x2c6fbb,
-    niveaux: { inertie: 6, diametre: 2, blocage: 2, lames: -5, elan: -3 }, desc: 'Lisse et épaisse : encaisse les chocs (et en bloque quelques-uns), frappe peu.' },
+    niveaux: { inertie: 6, diametre: 2, blocage: 2, lames: -5, precision: -2 }, desc: 'Lisse et épaisse : encaisse les chocs (et en bloque quelques-uns), mais frappe peu (Lames −) et cache la jauge du lanceur (Précision −).' },
   // 1/12 (Louis) : pièces à MALUS D'ÉCONOMIE (prime, intérêts, cafards) contre des stats de combat plus fortes, et une pièce
   // « tout pour les intérêts » (moins de cafards, beaucoup plus d'intérêts). La forme explique l'effet (règle 5).
   { id: 'couronne-broyeuse', slot: 'couronne', nom: 'Couronne broyeuse', rarete: 'epique', forme: 'dents', couleur: 0x8e2b2b,
@@ -85,24 +85,24 @@ export const PIECES = [
     niveaux: { tirelire: 4, nid: -4 }, desc: 'Un dragon couché sur son trésor : il chasse les cafards du bureau, mais fait fructifier l\'or (beaucoup plus d\'intérêts).' },
   // 1/12 (Louis) : l'ANCIENNE Couronne bouclier (avant l'ajout du Blocage), gardée comme pièce à part entière
   { id: 'couronne-galet', slot: 'couronne', nom: 'Couronne galet', rarete: 'rare', forme: 'bouclier', couleur: 0x7d8a96,
-    niveaux: { inertie: 6, diametre: 2, lames: -5, elan: -3 }, desc: 'Lisse et épaisse comme un galet : encaisse les chocs, frappe peu.' },
+    niveaux: { inertie: 6, diametre: 2, lames: -5, rebond: -2 }, desc: 'Lisse et épaisse comme un galet : encaisse les chocs, mais frappe peu (Lames −) et rebondit mal, comme une pierre (Rebond −).' },
   // 3/12 (idée de Louis) : couronne montée sur roulement à billes — la toupie tourne DEDANS, l'anneau reste presque immobile.
   // Un coup frappe un anneau qui n'est pas solidaire de la toupie : la rotation est protégée (la plus forte Inertie des couronnes).
   // En échange, l'anneau immobile ne coupe plus rien (Lames −) et les billes freinent la rotation (Endurance −).
   { id: 'couronne-roulement', slot: 'couronne', nom: 'Couronne à roulement', rarete: 'epique', forme: 'roulement', couleur: 0xb8c2cc,
     niveaux: { inertie: 12, endurance: -4, lames: -5 }, desc: 'Un anneau monté sur roulement à billes : la toupie tourne dedans, l\'anneau reste presque immobile. Les coups glissent dessus sans toucher la rotation (Inertie énorme), mais il ne coupe plus rien (Lames −) et ses billes freinent la toupie (Endurance −).' },
   { id: 'base-ecailles', slot: 'base', nom: 'Base à écailles', rarete: 'epique', forme: 'lourde', couleur: 0x4f7a68,
-    niveaux: { blocage: 4, poids: 2, elan: -3, glisse: -2 , endurance: -0.5}, desc: 'Lourde et couverte d\'écailles d\'acier : bloque une partie des coups, mais part lentement.' },
+    niveaux: { blocage: 4, poids: 2, puissance: -2, rebond: -2 }, desc: 'Lourde et couverte d\'écailles d\'acier : bloque une partie des coups ; plus dure à lancer en rotation (Puissance −), les écailles amortissent les rebonds (Rebond −).' },
   { id: 'couronne-lames', slot: 'couronne', nom: 'Couronne à lames', rarete: 'epique', forme: 'lames', couleur: 0xd8dde4,
     niveaux: { lames: 8, critique: 4, equilibre: -6, endurance: -4, inertie: -2 }, desc: 'Des lames de faucille : 2 au niveau 1, une de plus à chaque niveau. Dangereuse… pour tout le monde.' },
   { id: 'couronne-inertie', slot: 'couronne', nom: 'Anneau d\'inertie', rarete: 'legendaire', forme: 'inertie', couleur: 0xffc531,
-    niveaux: { endurance: 5, poids: 3, puissance: 3, elan: -5, glisse: -3, lames: -3 }, desc: 'Un anneau d\'or massif qui garde l\'élan… une fois lancé.' },
+    niveaux: { endurance: 5, poids: 3, puissance: 3, lames: -3, precision: -3, rebond: -2 }, desc: 'Un anneau massif qui garde sa rotation longtemps ; lisse (Lames −), il déséquilibre le lancer (Précision −) et rebondit mal (Rebond −).' },
 
   // ---------- POINTES ----------
   { id: 'pointe-standard', slot: 'pointe', nom: 'Pointe standard', rarete: 'commune', forme: 'standard', couleur: 0x7f8c8d,
     niveaux: {}, desc: 'Ni trop fine, ni trop large.' },
   { id: 'pointe-ventouse', slot: 'pointe', nom: 'Pointe ventouse', rarete: 'commune', forme: 'ventouse', couleur: 0x27ae60,
-    niveaux: { equilibre: 4, inertie: 1, glisse: -5 , endurance: -0.5}, desc: 'Colle un peu au bureau : stable, mais glisse mal.' },
+    niveaux: { equilibre: 4, inertie: 1, glisse: -5 }, desc: 'Colle un peu au bureau : stable, mais glisse mal.' },
   { id: 'pointe-clou', slot: 'pointe', nom: 'Pointe clou', rarete: 'rare', forme: 'clou', couleur: 0xaab4bd,
     niveaux: { elan: 6, glisse: 5, equilibre: -8, endurance: -3 }, desc: 'Très fine : énormément de vitesse, mais énormément moins d\'équilibre.' },
   { id: 'pointe-foreuse', slot: 'pointe', nom: 'Pointe foreuse', rarete: 'rare', forme: 'foreuse', couleur: 0xb8860b,
@@ -118,15 +118,15 @@ export const PIECES = [
   { id: 'ame-oeil', slot: 'ame', nom: 'Œil de lynx', rarete: 'rare', forme: 'oeil', couleur: 0x1abc9c,
     niveaux: { precision: 5, critique: 3, poids: -4, lames: -4 }, desc: 'Vise juste et frappe là où ça fait mal, mais tape moins fort.' },
   { id: 'ame-aimant', slot: 'ame', nom: 'Âme aimant', rarete: 'rare', forme: 'aimant', couleur: 0xe74c3c,
-    niveaux: { poids: 4, inertie: 2, elan: -3, glisse: -2 , endurance: -0.5}, desc: 'Un gros aimant en fer au cœur de la toupie : lourde et stable, mais lente à lancer.' }, // (29/11 : l'Agressivité est retirée du jeu)
+    niveaux: { poids: 4, inertie: 2, precision: -3, combo: -2 }, desc: 'Un gros aimant en fer au cœur de la toupie : lourde et stable, mais il dévie le lanceur (Précision −) et repousse les cafards en file (Combo −).' }, // (29/11 : l'Agressivité est retirée du jeu)
   { id: 'ame-ressort', slot: 'ame', nom: 'Âme ressort', rarete: 'rare', forme: 'ressort', couleur: 0x3498db,
     niveaux: { rebond: 8, inertie: -4, poids: -4 }, desc: 'Garde presque toute sa vitesse sur les bords, mais devient légère.' },
   { id: 'ame-flamme', slot: 'ame', nom: 'Âme de flamme', rarete: 'epique', forme: 'flamme', couleur: 0xff6b1a,
     niveaux: { feu: 6, endurance: -3, equilibre: -3 }, desc: 'Laisse une traînée de feu qui brûle les cafards… et se consume.' },
   { id: 'ame-sangsue', slot: 'ame', nom: 'Âme sangsue', rarete: 'epique', forme: 'sangsue', couleur: 0x2ecc71,
-    niveaux: { souffle: 6, lames: -3, elan: -3 }, desc: 'Chaque cafard écrasé lui rend de la rotation.' },
+    niveaux: { souffle: 6, lames: -3, rebond: -2 }, desc: 'Chaque cafard écrasé lui rend de la rotation ; molle, elle ne coupe pas (Lames −) et s\'écrase sur les bords (Rebond −).' },
   { id: 'ame-cyclone', slot: 'ame', nom: 'Âme cyclone', rarete: 'epique', forme: 'cyclone', couleur: 0xb2bec3,
-    niveaux: { tornade: 6, glisse: -3, elan: -3 , endurance: -0.5}, desc: 'Aspire les cafards proches.' },
+    niveaux: { tornade: 6, poids: -2, equilibre: -2 }, desc: 'Aspire les cafards proches ; son tourbillon allège la toupie (Poids −) et la fait tanguer (Équilibre −).' },
   { id: 'ame-fer', slot: 'ame', nom: 'Fer à cheval', rarete: 'rare', forme: 'fer', couleur: 0xc0c7cf,
     niveaux: { veine: 5, endurance: -3, lames: -2 }, desc: 'Porte-bonheur : la boutique propose plus souvent des améliorations rares, mais ce fer pèse sur la rotation.' },
   { id: 'ame-coeur', slot: 'ame', nom: 'Âme cœur', rarete: 'rare', forme: 'coeur', couleur: 0xe8435a,
@@ -162,11 +162,11 @@ export const PIECES = [
   { id: 'base-plume', slot: 'base', nom: 'Base plume', rarete: 'commune', forme: 'legere', couleur: 0xf5f0e6,
     niveaux: { elan: 3, endurance: 2, poids: -5 }, desc: 'Ultra-légère : part vite et tourne longtemps, mais s\'envole au moindre choc.' },
   { id: 'base-coeur', slot: 'base', nom: 'Base cœur de réserve', rarete: 'epique', forme: 'coeur', couleur: 0x8a2d3b,
-    niveaux: { vitalite: 8, elan: -4, glisse: -3 , endurance: -0.5}, desc: 'Une chambre épaisse abrite un cœur de secours : beaucoup de PV au départ, mais la base, massive, part moins vite.' },
+    niveaux: { vitalite: 8, prime: -3, puissance: -2 }, desc: 'Une chambre épaisse abrite un cœur de secours : beaucoup de PV au départ ; la chambre prend la place du mécanisme (Puissance −) et le soigner coûte (Prime −).' },
   { id: 'base-tirelire', slot: 'base', nom: 'Base tirelire', rarete: 'rare', forme: 'tirelire', couleur: 0xf78fb3,
     niveaux: { prime: 5, poids: -3, inertie: -2 }, desc: 'Chaque cafard rapporte plus, mais la toupie est fragile.' },
   { id: 'base-aimantee', slot: 'base', nom: 'Base aimantée', rarete: 'rare', forme: 'gyro', couleur: 0xc0392b,
-    niveaux: { equilibre: 4, elan: -2, glisse: -2 , endurance: -0.5}, desc: 'Aimantée au plateau : elle tient debout plus longtemps, mais frotte et part moins vite.' },
+    niveaux: { equilibre: 4, rebond: -2, precision: -2 }, desc: 'Aimantée au plateau : elle tient debout plus longtemps, mais colle aux bords (Rebond −) et tire sur le lanceur (Précision −).' },
   { id: 'base-ressorts', slot: 'base', nom: 'Base à ressorts', rarete: 'epique', forme: 'legere', couleur: 0x74b9ff,
     niveaux: { rebond: 7, equilibre: -4, poids: -3 }, desc: 'Rebondit sur tout, mais tient mal debout.' },
   { id: 'base-tresor', slot: 'base', nom: 'Base au trésor', rarete: 'legendaire', forme: 'tresor', couleur: 0xffd700,
@@ -180,7 +180,7 @@ export const PIECES = [
   { id: 'ame-tesla', slot: 'ame', nom: 'Bobine Tesla', rarete: 'epique', forme: 'tesla', couleur: 0x7fd4ff,
     niveaux: { arc: 6, endurance: -3, equilibre: -3 }, desc: 'Une bobine de cuivre : la rotation de la toupie la charge, et elle décharge un éclair sur l\'ennemi le plus proche. Elle puise dans la rotation, et perchée en haut, elle remonte le centre de gravité (moins d\'Équilibre).' },
   { id: 'ame-filiere', slot: 'ame', nom: 'Filière d\'araignée', rarete: 'epique', forme: 'filiere', couleur: 0xd8f0ff,
-    niveaux: { toile: 6, endurance: 2, elan: -4, lames: -3 }, desc: 'Une bobine de fil de soie et sa buse : la rotation tire le fil, et la toupie lance des toiles qui piègent les adversaires. Faite pour les toupies d\'endurance qui tiennent le centre.' },
+    niveaux: { toile: 6, endurance: 2, precision: -3, lames: -3 }, desc: 'Une bobine de fil de soie et sa buse : la rotation tire le fil, et la toupie lance des toiles qui piègent les adversaires. Faite pour les toupies d\'endurance qui tiennent le centre.' },
   { id: 'couronne-prisme', slot: 'couronne', nom: 'Prisme miroir', rarete: 'epique', forme: 'prisme', couleur: 0xffb3c0,
     niveaux: { laser: 6, endurance: -4, poids: -2 }, desc: 'Anneau de verre taillé et miroirs : il renvoie le rayon du lanceur au sol et trace un laser derrière la toupie. Fragile et léger.' },
   { id: 'couronne-or', slot: 'couronne', nom: 'Couronne de pièces d\'or', rarete: 'epique', forme: 'inertie', couleur: 0xf1c40f,
@@ -188,11 +188,11 @@ export const PIECES = [
   { id: 'pointe-patin', slot: 'pointe', nom: 'Pointe patin', rarete: 'commune', forme: 'clou', couleur: 0x81ecec,
     niveaux: { glisse: 6, equilibre: -3, lames: -3 }, desc: 'Glisse partout sur le bureau, mais sans mordant.' },
   { id: 'pointe-caoutchouc', slot: 'pointe', nom: 'Pointe caoutchouc', rarete: 'commune', forme: 'ventouse', couleur: 0x2d3436,
-    niveaux: { rebond: 4, inertie: 2, elan: -3, glisse: -3 , endurance: -0.5}, desc: 'Amortit les chocs et rebondit bien, mais accroche le bureau.' },
+    niveaux: { rebond: 4, inertie: 2, glisse: -3, puissance: -2 }, desc: 'Amortit les chocs et rebondit bien, mais accroche le bureau (Glisse −) et le caoutchouc freine le départ en rotation (Puissance −).' },
   { id: 'pointe-crayon', slot: 'pointe', nom: 'Pointe crayon', rarete: 'rare', forme: 'standard', couleur: 0xfdcb6e,
     niveaux: { precision: 3, critique: 3, endurance: -3, glisse: -3 }, desc: 'Précise comme un trait : lancers parfaits et coups critiques.' },
   { id: 'ame-avare', slot: 'ame', nom: 'Âme avare', rarete: 'rare', forme: 'vide', couleur: 0xf9ca24,
-    niveaux: { prime: 4, tirelire: 2, inertie: -3, elan: -3 }, desc: 'Économise tout : plus d\'argent et plus d\'intérêts, mais encaisse mal les chocs.' },
+    niveaux: { prime: 4, tirelire: 2, inertie: -3, combo: -2 }, desc: 'Économise tout : plus d\'argent et plus d\'intérêts, mais encaisse mal les chocs (Inertie −) et prend son temps (Combo −).' },
   { id: 'ame-miel', slot: 'ame', nom: 'Âme de miel', rarete: 'rare', forme: 'sangsue', couleur: 0xe1b12c,
     niveaux: { nid: 2.8, endurance: -1.4, elan: -1.4 }, desc: 'Attire les cafards : 1 cafard de plus sur le bureau à chaque lancer… s\'il arrive à les tuer.' },
   { id: 'ame-trefle', slot: 'ame', nom: 'Âme trèfle', rarete: 'epique', forme: 'oeil', couleur: 0x2ecc71,
@@ -209,9 +209,9 @@ export const PIECES = [
     niveaux: { elan: 7, puissance: -4, precision: -3 }, desc: 'Raide et nerveux : la toupie part comme une flèche, mais ce gros ressort prend la place de l\'engrenage et la détente est brutale (jauge moins précise).' },
   // ---------- 3/12 (Louis : « ajoute plein de pièces », chaque stat montée ou baissée par plusieurs pièces) ----------
   { id: 'base-braise', slot: 'base', nom: 'Base à braises', rarete: 'rare', forme: 'noyau', couleur: 0xb33a1a,
-    niveaux: { feu: 3, poids: 1, glisse: -3, rebond: -2 , endurance: -0.5}, desc: 'Un foyer de braises serti dans la base : la toupie laisse des flammes (Feu) ; la grille qui les tient accroche le plateau (Glisse −) et amortit les rebonds (Rebond −).' },
+    niveaux: { feu: 3, poids: 1, glisse: -3, rebond: -2 }, desc: 'Un foyer de braises serti dans la base : la toupie laisse des flammes (Feu) ; la grille qui les tient accroche le plateau (Glisse −) et amortit les rebonds (Rebond −).' },
   { id: 'base-cotte', slot: 'base', nom: 'Base cotte de mailles', rarete: 'rare', forme: 'lourde', couleur: 0x8a939e,
-    niveaux: { blocage: 3, vitalite: 2, elan: -3, diametre: -1 }, desc: 'Une cotte de mailles serrée autour de la base : les coups glissent dessus (Blocage) et elle protège le cœur (Vitalité), mais elle alourdit le départ (Élan −) et resserre la toupie (Diamètre −).' },
+    niveaux: { blocage: 3, vitalite: 2, glisse: -2, diametre: -1 }, desc: 'Une cotte de mailles serrée autour de la base : les coups glissent dessus (Blocage) et elle protège le cœur (Vitalité), mais les mailles accrochent le plateau (Glisse −) et resserrent la toupie (Diamètre −).' },
   { id: 'base-pendule', slot: 'base', nom: 'Base à pendule', rarete: 'epique', forme: 'gyro', couleur: 0x6c5ce7,
     niveaux: { souffle: 3, equilibre: 2, puissance: -3, combo: -2 }, desc: 'Un pendule intérieur se relance à chaque cafard écrasé (Second souffle) et garde la toupie droite (Équilibre) ; il absorbe une partie du lancer (Puissance −) et ralentit les enchaînements (Combo −).' },
   { id: 'base-coffre', slot: 'base', nom: 'Base coffre-fort', rarete: 'epique', forme: 'tresor', couleur: 0x5a4632,
@@ -242,9 +242,9 @@ export const PIECES = [
     niveaux: { elan: 3, rebond: 2, puissance: -3 }, desc: 'Un long ressort spiral : il pousse la toupie loin (Élan) et lui laisse du ressort au bord (Rebond), mais il tend moins la ficelle (Puissance −).' },
 ];
 
-// 3/12 (Louis) : la Glisse N'INFLUE PAS sur l'endurance. Les pièces qui accrochent le plateau (gros malus de Glisse) portent
-// donc AUSSI un petit malus d'Endurance écrit dans leurs stats (endurance −0,5) : base plomb, gyro, écailles, cœur, aimantée, à braises,
-// couronne large, pointe ventouse, caoutchouc, âmes aimant et cyclone.
+// 3/12 (Louis) : la Glisse N'INFLUE PAS sur l'endurance ; plus de triangle de styles ; malus REMÉLANGÉS (fini « lourd = moins d'Élan
+// et de Glisse » : une toupie lourde peut être lancée fort pour pousser l'adversaire dans les bords). Malus variés et logiques :
+// Puissance (plus de masse à mettre en rotation), Rebond (matière molle), Précision (lancer déséquilibré), Équilibre, Combo…
 // Pondération par IMPACT : un niveau d'Équilibre ou d'Endurance pèse bien plus lourd qu'un niveau d'Élan (mesuré en duel au
 // simulateur : node tests/duels-sim.js 150 avec MARGE=1 ; estimé contre les cafards). Les MALUS de chaque pièce sont
 // recalculés pour que bonus et malus pèsent autant en effet réel. Les stats et les signes ne changent pas (règle 5).
