@@ -321,7 +321,7 @@ function minuteurs(dt, lancees) {
   }
   partie.depuisLancer += d;
   const surplus = partie.depuisLancer - PARTIE.accelererApres;
-  partie.acceleration = surplus > 0 && !partie.resultat ? Math.min(PARTIE.accelerationMax, 1 + surplus * 0.5) : 1;
+  partie.acceleration = surplus > 0 && !partie.resultat ? Math.min(PARTIE.accelerationMax, 1 + surplus * 0.6) : 1; // (vitesse d'affichage, pas une stat)
   if (partie.type === 'cafards' && !partie.resultat) partie.acceleration = Math.max(partie.acceleration, partie.accelManuelle || 1); // bouton ⏩ (2/12)
   ui.minuteur?.(partie.acceleration > 1.05 ? `⏩ Accéléré ×${Math.round(partie.acceleration)}` : '', false);
 }

@@ -1956,3 +1956,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-03 — Projection trop forte, bords trampoline ; question sur la fatigue
 **Prompt optimisé** : remettre la projection comme avant (les toupies partaient trop vite au moindre contact) ; retirer la perte au bord liée à la vitesse, qui punissait les toupies faites pour taper fort les bords trampoline ; expliquer la « fatigue ».
 **Fait** : projection 0,05 → 0,008 et murVitesse 1,5 → 0 (2 % par contact comme avant), publiés ; fatigue expliquée.
+
+## 2026-12-03 — Plus de fatigue, plus de mort subite, plus de plafonds
+**Prompt optimisé** : retirer tout ce qui bride les toupies ou fixe un maximum artificiel (fatigue après 25 s, mort subite, planchers et plafonds), sauf les limites naturelles (Blocage 60 %…). Garder des combats et des lancers agréables, épiques et pas trop longs grâce à l accélération du temps, pas en affaiblissant les toupies.
+**Fait** : fatigue et mort subite supprimées (filet à 120 s de jeu) ; le temps accélère après 8 s, jusqu à ×8 ; malus de Combo dégressif sans plancher ; perte au bord sans plancher ; trampoline sans plafond de vitesse (gain dégressif).

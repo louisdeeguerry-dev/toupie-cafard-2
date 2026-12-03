@@ -157,7 +157,7 @@ function lancerToile(t) {
   relais('j', { dx: t.x, dz: t.z, x, z, r: rayon, vie: s.toileDuree, camp: t.camp });
 }
 // Rotation perdue au bord : au CARRÉ pour un bonus de Rebond (protège vite), LINÉAIRE pour un malus (sinon un malus explose la perte)
-const facteurBord = r => { const q = (1 - r) / 0.4; return q <= 1 ? Math.max(0.01, q * q) : q; };
+const facteurBord = r => { const q = (1 - r) / 0.4; return q <= 1 ? q * q : q; }; // (3/12 : sans plancher)
 // Bobine Tesla et Lance-toile (Louis, 30/11) : chaque stat ne compte qu'UNE fois.
 // · CADENCE (éclairs, toiles) = vitesse de ROTATION (tours) × FROTTEMENT (vitesse de DÉPLACEMENT) : voir frottement().
 // · FORCE (dégâts de l'éclair, taille de la toile) = poids (une toupie lourde génère plus d'électricité / de soie) × Lames × Arc,
@@ -333,7 +333,7 @@ export function majToupies(dt, cb) {
       if (terrain === 'rebond') { // bords rebondissants : AUCUNE perte (vitesse de déplacement et rotation gardées à 100 %), mais pas d'accélération
         // (avec rebondBoost 1, k = 1 : la vitesse ne change pas au rebond).
         // Stat Rebond (30/11) : léger GAIN de vitesse au rebond (jusqu'à +5 % par bande), jamais au-delà de la vitesse de lancer de la toupie
-        const v = Math.max(Math.hypot(t.vx, t.vz), 1e-6), cible = Math.min(v * CHOC.rebondBoost * (1 + BORDS.trampolineGain * (1 - q)), s.vitesse * CHOC.rebondPlafond);
+        const v = Math.max(Math.hypot(t.vx, t.vz), 1e-6), cible = v * CHOC.rebondBoost * (1 + BORDS.trampolineGain * (1 - q) * (s.vitesse / Math.max(v, s.vitesse)) ** 2); // 3/12 (Louis : taper les trampolines pour s'accélérer) : plus de plafond à la vitesse de lancer — le gain diminue en douceur quand on va déjà plus vite
         const k = Math.max(1, cible / v);
         t.vx *= k; t.vz *= k;
         t.rotation *= Math.exp(-BORDS.neutreRotation * facteurBord(s.rebond) * forceMur); // trampoline : garde l'ÉLAN, pas la rotation (la stat Rebond la protège)
@@ -451,7 +451,7 @@ export function majToupies(dt, cb) {
       t.rotation -= t.rotation * 0.12 * f * dt;
     }
 
-    // Usure de la rotation (Endurance) et fatigue au-delà de 25 s : un lancer ne traîne jamais
+    // Usure de la rotation (Endurance) ; plus de fatigue (3/12)
     if (usureActive) {
       t.age += dt;
       const usure = duel && CHOC.usureTassee ? 0.12 ** CHOC.usureTassee * s.usure ** (1 - CHOC.usureTassee) : s.usure;
@@ -464,7 +464,7 @@ export function majToupies(dt, cb) {
       const accroche = CHOC.frictionRotation ? (s.frottement / 0.32) ** CHOC.frictionRotation : 1;
       t.rotation -= t.rotation * usure * (duel ? CHOC.usureDuel : 1) * trainee * lourdeur * accroche / parElan * dt;
     }
-    if (t.age > 25) t.rotation -= t.rotation * 0.08 * (t.age - 25) * dt;
+    // (3/12, Louis : « on ne nerfe pas les toupies ») plus de fatigue au-delà de 25 s : un lancer long est raccourci par l'ACCÉLÉRATION du temps (match.js), pas en abîmant la toupie
     if (t.rotation < t.rotationMax * s.seuilChute) { t.tombe = 0.001; cb.chute?.(t); }
   }
 

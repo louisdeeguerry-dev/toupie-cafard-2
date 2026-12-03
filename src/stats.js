@@ -17,7 +17,7 @@ export const TOURS_ECLAIR = 1800;
 export const TOURS_TOILE = 2400;
 // Vitalité (30/11, Louis) : PV de départ en plus, apportés seulement par des pièces
 // Rebond (30/11, Louis) : la stat CONSERVE LA ROTATION aux bords. Perte par choc contre un bord : 2 % de base
-export const perteBord = s => { const q = (1 - s.rebond) / 0.4; return 0.02 * (q <= 1 ? Math.max(0.01, q * q) : q); }; // (malus : linéaire)
+export const perteBord = s => { const q = (1 - s.rebond) / 0.4; return 0.02 * (q <= 1 ? q * q : q); }; // (malus : linéaire ; 3/12 : sans plancher)
 export const PV_PAR_VITALITE = 2; // (30/11 : 3, puis 0,8 avec 40 PV ; 2 avec 100 PV)
 // Tirelire (30/11, Louis : trop faible) : dès le 1er niveau, plus de plafond d'intérêts ; +25 % par tranche et par niveau.
 // Au-delà de 3 tranches, rendement décroissant (3 + 3·ln(1 + (T−3)/3)) pour éviter l'emballement des intérêts composés.
@@ -147,8 +147,9 @@ export function calculer(niv) {
     nid: Math.max(-9, Math.floor(nidCafards(niv.nid || 0) + 1e-6)), // jusqu'à 9 cafards de moins, il en reste toujours 1 (3/12 : à −6, le malus de l'Âme épouvantail au niveau 5 ne coûtait plus rien)
     prime: f(0.12, L('prime')),
     chanceDore: P('chance') ? 1 - Math.exp(-(0.025 + 0.015 * P('chance'))) : 0, // un peu relevé (29/11, doré et combo additionnés) // 29/11 : moitié moins de dorés (10 niveaux : 13 % au lieu de 24 %) // série 28/11 : Chance dernière (place 8) // probabilité : se rapproche de 100 % sans l'atteindre
-    comboFenetre: Math.max(0.6, 1.0 + 0.15 * L('combo')),
-    comboBonus: Math.max(0, 0.06 + 0.035 * L('combo')), // un peu relevé (29/11, doré et combo additionnés)
+    // 3/12 (Louis : aucun plancher) : un MALUS de Combo réduit en douceur, sans jamais tomber à 0 (dégressif, comme les autres malus)
+    comboFenetre: L('combo') >= 0 ? 1.0 + 0.15 * L('combo') : 1.0 / (1 + 0.15 * -L('combo')),
+    comboBonus: L('combo') >= 0 ? 0.06 + 0.035 * L('combo') : 0.06 / (1 + (0.035 / 0.06) * -L('combo')), // un peu relevé (29/11, doré et combo additionnés)
     interetMax: L('tirelire') < 0 ? 3 / (1 + 0.35 * -L('tirelire')) : 3, // 3/12 : malus continu (avant : plancher à 0 dès −3, le reste du malus était gratuit)
     tauxInteret: L('tirelire') > 0 ? 1 + TIRELIRE_PAR_NIVEAU * L('tirelire') : 0,
     pvBonus: Math.round(PV_PAR_VITALITE * P('vitalite')),
