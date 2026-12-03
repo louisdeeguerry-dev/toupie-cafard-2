@@ -32,6 +32,14 @@
   - Test : `node tests/equilibrage/budget-pieces.mjs` (1,5 million de combinaisons, à relancer après chaque nouvelle pièce).
   - `IMPACT` a été recalé en 2 passes de régression sur 600 parties. Écart-type des places entre pièces : 0,59 → 0,47 → 0,38.
   - Restent hors norme : âme cyclone 3,39 et âme avare 3,52 (trop fortes) ; base noyau 5,32 et pointe foreuse 5,68 (trop faibles).
+- **Grande série du 3/12 (après la règle du budget)** :
+  - 1000 parties (`sorties/grand3-*.txt`) : pièces de 3,23 à 5,56, écart-type 0,385 ; duels de 9 s en moyenne (31 % durent moins de 5 s) ; 16 étapes par partie ; lanceurs de 4,23 à 5,03 (ressort double détente le plus faible).
+  - Matrice des styles (`sorties/matrice-budget.log`) : très déséquilibrée.
+    - Styles d'attaque battus et morts en 1 à 3 s : Laser 3 %, Feu 8 %, Rebond 13 %, Critique 14 %, Rapide 16 %, Attaque lourde 19 %.
+    - Styles stables dominants : Équilibrée 69 %, Endurance 57 %, Tank 56 %, Blocage 52 %.
+    - Les styles de la matrice n'utilisent pas les pièces : c'est la PHYSIQUE DES DUELS qui avantage la stabilité.
+  - Les pièces les plus faibles (pointe foreuse, base noyau, base alu, pointe clou) sont aussi des pièces d'attaque : même cause.
+  - **Prochain chantier (session dédiée)** : physique des duels, objectif tous les styles entre 35 et 65 %.
 - **À vérifier ensuite** :
   - un 3e grand test (`VISER=1 PREC=0.7`, 1000 parties) après les derniers IMPACT et AJUST ;
   - la matrice des styles : avant ces changements, Endurance/Tesla étaient vers 80 % et Feu/Rapide vers 10 %.

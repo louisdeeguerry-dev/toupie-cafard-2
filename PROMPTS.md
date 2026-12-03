@@ -1885,3 +1885,6 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 
 ## 2026-12-03 — Grande session de test après la règle du budget
 **Prompt optimisé** : *Rôle* : responsable de l'équilibrage. Les pièces sont maintenant à l'équilibre en points. Lancer une grande série de tests pour mesurer l'équilibre en jeu. *Tests* : 1000 parties à 8 joueurs avec des joueurs qui visent les cafards et sont précis à 70 %, puis la matrice des styles de combat (50 duels par case). *Livrables* : un classement des pièces, des stats, des lanceurs et des styles, avec les points hors norme à corriger.
+**Fait** :
+- 1000 parties : écart-type des pièces 0,385, duels de 9 s en moyenne.
+- Matrice des styles : l'attaque s'effondre (3 à 19 %, morte en 1 à 3 s) et la stabilité domine (52 à 69 %). C'est un problème de physique des duels, pas de budget. Chantier proposé pour une session dédiée.
