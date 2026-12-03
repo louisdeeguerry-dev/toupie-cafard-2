@@ -1882,3 +1882,6 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
   - Tirelire : le malus devient continu (avant, il était gratuit au-delà de −3).
 - Après : 0 problème.
 - Suite : AJUST_PIECES abandonné. IMPACT recalé par régression en 2 passes sur 3 × 600 parties : écart-type des places 0,59 → 0,47 → 0,38.
+
+## 2026-12-03 — Grande session de test après la règle du budget
+**Prompt optimisé** : *Rôle* : responsable de l'équilibrage. Les pièces sont maintenant à l'équilibre en points. Lancer une grande série de tests pour mesurer l'équilibre en jeu. *Tests* : 1000 parties à 8 joueurs avec des joueurs qui visent les cafards et sont précis à 70 %, puis la matrice des styles de combat (50 duels par case). *Livrables* : un classement des pièces, des stats, des lanceurs et des styles, avec les points hors norme à corriger.
