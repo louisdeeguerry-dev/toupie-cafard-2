@@ -1818,3 +1818,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 **Fait** :
 1. Suppression de tous les réglages propres au duel : usure ×0,55, usure tassée, usure réduite par l'Élan, traînée des Lames, dérive ×0,2, Second souffle ÷2. L'aide est mise à jour. Rééquilibrage en cours.
 2. Outils de simulation rapatriés du dossier temporaire vers tests/equilibrage/ (README, chemins relatifs). Section « Reprise rapide » ajoutée en tête d'ETAT.md. Recommandation : nouvelle session.
+
+## 2026-12-03 — Question : qu'est-ce qu'un coup glissant ?
+**Prompt optimisé** : (game designer) Expliquer le « coup glissant » du calcul des dégâts.
+**Fait** : réponse donnée. Une cible qui se déplace vite n'est qu'effleurée : dégâts ÷ (1 + 0,8 × sa vitesse en m/s), sans seuil depuis le 3/12.
