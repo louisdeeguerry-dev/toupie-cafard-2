@@ -1802,3 +1802,10 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 **Fait** :
 - Rayon de la toile : 3,5 cm + 3 cm × (1 − e^(−0,12·niv)), soit 6,5 cm au plus (avant : +0,3 cm par niveau sans limite) ; facteur de poids ×0,7 à ×1,4 (avant ×0,5 à ×2).
 - Réponse : la « taille » est en fait la ROTATION DE DÉPART de la cible (le mot était trompeur), pas son diamètre. Le texte de l'aide a été corrigé.
+
+## 2026-12-03 — Correctif : toile géante au lancer (affichage) ; le feu ne détruit plus les toiles
+**Prompt optimisé** : (dev graphismes et gameplay) Ce n'était pas la formule de taille mais un bug d'affichage : au lancer, la toile apparaît énorme puis reprend sa taille normale sur le plateau. Retirer aussi la règle « la Traînée de feu détruit les toiles ».
+**Fait** :
+- Cause : la toile naissait à l'échelle 1 (1 m de large) jusqu'à sa première animation ; pendant un arrêt sur image (choc), elle restait géante. Elle naît maintenant minuscule et se déploie.
+- Formule de taille remise comme avant (+0,3 cm par niveau, poids ×0,5 à ×2) : je l'avais changée à tort.
+- La Traînée de feu ne détruit plus les toiles (physics.js et texte de l'aide).

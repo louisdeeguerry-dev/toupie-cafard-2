@@ -144,7 +144,7 @@ function lancerToile(t) {
   const a = cible ? Math.atan2(cible.z - t.z, cible.x - t.x) + (Math.random() - 0.5) * 0.6 : Math.random() * Math.PI * 2;
   const d = Math.min(cible ? bd : s.toilePortee * 0.6, s.toilePortee);
   // Taille de la toile (Louis, 30/11) : suit le POIDS de la toupie (÷ poids moyen mesuré), pas sa vitesse (qui fait la cadence)
-  const rayon = s.toileR * Math.min(1.4, Math.max(0.7, Math.sqrt(s.masse / 20 / CHOC.masseRef))); // poids : ×0,7 à ×1,4 (3/12, avant ×0,5 à ×2) // racine : la SURFACE suit le poids
+  const rayon = s.toileR * Math.min(2, Math.max(0.5, Math.sqrt(s.masse / 20 / CHOC.masseRef))); // racine : la SURFACE suit le poids // racine : la SURFACE suit le poids
   let x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
   const dc = Math.hypot(x, z), lim = ARENE_R - rayon; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
   // Jet de soie : la toile vole jusqu'au point visé (0,3 s) et ne devient un piège qu'à l'arrivée
@@ -429,10 +429,10 @@ export function majToupies(dt, cb) {
       }
     }
 
-    // Toiles d'araignée : engluent la toupie (moins si elle est lourde) ; la Traînée de feu les brûle
+    // Toiles d'araignée : engluent la toupie (moins si elle est lourde)
     for (const w of toiles) {
       if (w.vie <= 0 || w.used || w.camp === t.camp || Math.hypot(t.x - w.x, t.z - w.z) > w.r + r * 0.5) continue; // ses propres toiles : aucun effet
-      if (s.feu) { w.vie = 0; continue; }
+      // (3/12, Louis) la Traînée de feu ne détruit plus les toiles
       if (w.camp) { // toile LANCÉE (piège à usage unique) : freine d'un coup, coûte un peu de rotation, puis se déchire
         const k = 1 - CHOC.toileFrein * Math.min(1, w.force / Math.max(0.5, m));
         t.vx *= k; t.vz *= k; t.rotation -= t.rotationMax * CHOC.toileRotation * w.force; t.flash = 1; w.prise = { x: t.x, z: t.z }; relais('p', { x: w.x, z: w.z, tx: t.x, tz: t.z }); // elle se referme sur la toupie (animation)

@@ -55,6 +55,7 @@ export const couleurToile = camp => (!camp ? COULEUR_TOILE.araignee : camp === '
 export function creerToileMesh(camp) {
   const m = new THREE.Mesh(planSol, new THREE.MeshBasicMaterial({ color: couleurToile(camp), map: texToile, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
   m.rotation.y = Math.random() * Math.PI * 2;
+  m.scale.setScalar(0.001); // (3/12) sinon elle apparaît une image à l'échelle 1 = 1 m de large, avant sa 1re animation
   m.renderOrder = 5; // dessinée APRÈS les taches et ombres du sol (sinon elles la coupaient : vidéo de Louis, 1/12)
   scene.add(m); return m;
 }
