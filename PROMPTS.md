@@ -1936,3 +1936,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-03 — Question : la Glisse freine la rotation ?
 **Prompt optimisé** : expliquer pourquoi la Glisse influe maintenant sur la rotation (piste 2 du triangle), avec des chiffres. Explication seulement.
 **Fait** : explication donnée.
+
+## 2026-12-03 — Question : une toupie lourde freine-t-elle plus ?
+**Prompt optimisé** : clarifier si le poids augmente l usure de rotation avec la nouvelle règle de la Glisse. Explication seulement.
+**Fait** : non, seul le malus de Glisse compte ; liste des pièces lourdes avec ou sans malus de Glisse.
