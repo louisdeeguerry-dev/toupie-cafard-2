@@ -120,6 +120,75 @@ def ame_dragon():
     exporter('ame-dragon')
 
 
+def ame_ecureuil():
+    """Âme écureuil (Tirelire) : un gland bien rond, sa cupule écailleuse (sombre) et sa petite queue."""
+    vider(); socle()
+    revolution('gland_corps', [(0.0, 0.0036), (0.0026, 0.0040), (0.0040, 0.0056), (0.0044, 0.0076), (0.0040, 0.0094), (0.0, 0.0098)])
+    revolution('cupule_sombre', [(0.0, 0.0090), (0.0046, 0.0088), (0.0050, 0.0098), (0.0044, 0.0110), (0.0020, 0.0116), (0.0, 0.0117)])
+    for i in range(14):  # écailles de la cupule
+        a = i * 2 * math.pi / 14
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=4, radius=0.0009, location=(0.0044 * math.cos(a), 0.0044 * math.sin(a), 0.0100))
+        objet_actif(f'ecaille{i}_sombre')
+    tube('queue_sombre', [(0, 0, 0.0115), (0.0005, 0, 0.0128), (0.0014, 0, 0.0136)], [0.0006, 0.0005, 0.0004], 2)
+    exporter('ame-gland')
+
+
+def ame_phenix():
+    """Âme de phénix (Souffle, Vitalité) : oiseau de feu aux ailes déployées, qui renaît d'un nid de cendres (sombre)."""
+    vider(); socle()
+    revolution('cendres_sombre', [(0.0, 0.0034), (0.0060, 0.0036), (0.0064, 0.0046), (0.0040, 0.0050), (0.0, 0.0048)])
+    tube('corps_corps', [(0, -0.0030, 0.0050), (0, -0.0010, 0.0070), (0, 0.0006, 0.0094), (0, 0.0016, 0.0112)], [0.0004, 0.0018, 0.0016, 0.0010], 3)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=8, radius=0.0014, location=(0, 0.0020, 0.0122))
+    lisser(objet_actif('tete_corps'), 80)
+    cone('bec_or', 0.0005, 0.0018, (0, 0.0034, 0.0122), (-math.pi / 2, 0, 0))
+    for s in (-1, 1):  # ailes : 4 grandes plumes en éventail, chacune une flamme effilée
+        for j in range(4):
+            a = 0.35 + j * 0.28
+            pts = [(s * 0.0010, 0.0, 0.0090), (s * (0.0010 + 0.0040 * math.cos(a)), -0.0006 * j, 0.0090 + 0.0040 * math.sin(a)),
+                   (s * (0.0010 + 0.0072 * math.cos(a)), -0.0012 * j, 0.0090 + 0.0068 * math.sin(a) - 0.0010)]
+            tube(f'plume{s}{j}_corps', pts, [0.0010, 0.0008, 0.0002], 2)
+    for j in range(3):  # queue de feu
+        a = -0.4 + j * 0.4
+        tube(f'queue{j}_corps', [(0, -0.0028, 0.0052), (0.0020 * math.sin(a), -0.0050, 0.0046), (0.0036 * math.sin(a), -0.0070, 0.0056)], [0.0007, 0.0005, 0.0001], 2)
+    exporter('ame-phenix')
+
+
+def ame_boussole():
+    """Âme boussole (Veine, Précision) : boîtier doré, cadran gradué (blanc), rose des vents et aiguille aimantée (corps)."""
+    vider(); socle()
+    revolution('boitier_or', [(0.0, 0.0034), (0.0070, 0.0034), (0.0074, 0.0040), (0.0074, 0.0056), (0.0068, 0.0058), (0.0064, 0.0050), (0.0, 0.0050)])
+    revolution('cadran_blanc', [(0.0, 0.0050), (0.0064, 0.0050), (0.0064, 0.0052), (0.0, 0.0052)])
+    for i in range(16):  # graduations
+        a = i * math.pi / 8
+        L = 0.0014 if i % 4 == 0 else 0.0008
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0055 * math.cos(a), 0.0055 * math.sin(a), 0.0053))
+        t = objet_actif(f'grad{i}_sombre'); t.scale = (L, 0.0003, 0.0002); t.rotation_euler = (0, 0, a)
+    for j, (L, l) in enumerate([(0.0050, 0.0012), (0.0050, 0.0012)]):  # aiguille : deux pointes losanges (nord = corps, sud = acier)
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=l, radius2=0, depth=L, location=(0, (L / 2) * (1 if j == 0 else -1), 0.0058), rotation=(-math.pi / 2 if j == 0 else math.pi / 2, 0, 0))
+        n = objet_actif('nord_corps' if j == 0 else 'sud_acier'); n.scale = (1, 1, 0.35)
+    cylindre('pivot_or', 0.0007, 0.0012, 0, 0, 0.0060, 12)
+    revolution('verre_blanc', [(0.0, 0.0066), (0.0064, 0.0058), (0.0064, 0.0059), (0.0, 0.0067)])
+    exporter('ame-boussole')
+
+
+def ame_ruche():
+    """Âme ruche (Nid, Combo) : ruche de paille tressée en boudins (corps), entrée sombre, deux abeilles (or/sombre)."""
+    vider(); socle()
+    for i in range(5):
+        r = 0.0058 - i * 0.0009 - (0.0006 if i == 4 else 0)
+        bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=0.0012, major_segments=40, minor_segments=10, location=(0, 0, 0.0046 + i * 0.0019))
+        lisser(objet_actif(f'boudin{i}_corps'), 80)
+    revolution('sommet_corps', [(0.0, 0.0120), (0.0022, 0.0118), (0.0012, 0.0128), (0.0, 0.0130)])
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.0012, location=(0, 0.0058, 0.0050))
+    e = objet_actif('entree_sombre'); e.scale = (1, 0.5, 0.8)
+    for k, (x, y, z) in enumerate([(0.0052, 0.0040, 0.0110), (-0.0060, 0.0020, 0.0090)]):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.0009, location=(x, y, z))
+        b = objet_actif(f'abeille{k}_or'); b.scale = (1.4, 1, 1)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, z + 0.0008))
+        a = objet_actif(f'ailes{k}_blanc'); a.scale = (0.0006, 0.0018, 0.0002)
+    exporter('ame-ruche')
+
+
 if __name__ == '__main__':
     for f in sys.argv[1:] or ['ame_dragon']:
         globals()[f]()

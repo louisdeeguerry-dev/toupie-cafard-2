@@ -14,7 +14,7 @@ export function definirMesSkins(skins) { mesSkins.clear(); for (const [id, f] of
 export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille', 'ventouse'].map(f => 'pointe-' + f)
   .concat(['standard', 'lourde', 'legere', 'gyro', 'noyau', 'tresor', 'tirelire'].map(f => 'base-' + f))
   .concat(['standard', 'large', 'dents', 'bouclier', 'lames', 'inertie'].map(f => 'couronne-' + f), ['lanceur-boitier'])
-  .concat(['vide', 'oeil', 'aimant', 'ressort', 'flamme', 'sangsue', 'cyclone', 'fer', 'carapace', 'dragon'].map(f => 'ame-' + f))
+  .concat(['vide', 'oeil', 'aimant', 'ressort', 'flamme', 'sangsue', 'cyclone', 'fer', 'carapace', 'dragon', 'gland', 'phenix', 'boussole', 'ruche'].map(f => 'ame-' + f))
   .concat(['lanceur-pied', 'lanceur-manche', 'cafard', 'decor-bureau', 'terrain-rebond', 'terrain-collant', 'terrain-cuve', 'boite-ferrures']);
 const SCENES = {};
 // Modèle tel qu'exporté, avec ses propres couleurs (décor du bureau)
