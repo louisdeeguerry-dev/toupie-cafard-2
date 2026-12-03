@@ -1838,3 +1838,15 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Audit : seul le renvoi subi par l'attaquant utilisait le poids de la cible. Retiré.
 - Dégâts : force du coup = vitesse d'impact × poids de l'ATTAQUANT. Projection : ÷ poids de la cible, plus le rebond élastique pondéré par les masses.
 - Aide mise à jour.
+
+## 2026-12-03 — Grand test (1 000 agents × 10 parties) et rééquilibrage ; stats en direct
+**Prompts optimisés** :
+1. (équilibrage) La toupie identique en duel déséquilibre les pièces. Faire un très grand test, l'équivalent de 1 000 agents qui jouent 10 parties chacun, tous avec des pièces différentes et qui jouent bien (viser les cafards, dépenser tout leur argent). Relever la place moyenne obtenue par chaque pièce.
+2. (UI) Dans le panneau 📊 en partie : voir les données en temps réel, et la valeur d'une stat en survolant sa barre.
+
+**Fait** :
+1. Simulation : `VISER=1` (le joueur vise le plus gros paquet de cafards) et `PREC=0,7`.
+   - Test 1 (10 048 résultats) : défense et endurance dominaient (couronne inertie 3,13), l'attaque s'effondrait (pointe clou 6,97). Poids Endurance 2,6, Équilibre 2, Inertie 1,4, Lames 1,2.
+   - Test 2 (8 000 résultats) : le poids est devenu décisif (base noyau 2,91, alu 6,01). Poids 1,6, Lames 1,4, et 9 pièces ajustées.
+   - Duels de 7,6 s en moyenne (avant 16 s), parce que l'usure est maintenant la même partout.
+2. Infobulle instantanée sur chaque barre (survol à la souris, appui sur téléphone). Valeur réelle écrite sous chaque barre. Bloc « ⏱️ En direct » (PV, argent, rotation en tours/s et % avant la chute, vitesse) rafraîchi 5 fois par seconde.

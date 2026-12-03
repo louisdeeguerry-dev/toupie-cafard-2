@@ -48,7 +48,19 @@ const pctStat = (st, n) => {
   if (st.special) return max > 0 ? Math.max(0, Math.min(1, n / max)) : 0;
   return max > min ? Math.max(0.01, Math.min(1, 0.01 + 0.99 * (n - min) / (max - min))) : 0.5;
 };
-export function tableauStats(niv, nivApres = null) {
+// Infobulle INSTANTANÉE sur les barres de stats (3/12, Louis) : survol à la souris, appui sur téléphone
+(() => {
+  const b = document.createElement('div'); b.id = 'infobulle'; b.className = 'cache'; document.body.appendChild(b);
+  const montrerInfo = (el, x, y) => {
+    const [tete, ...reste] = el.dataset.info.split('\n');
+    b.innerHTML = `<b>${esc(tete)}</b>${reste.length ? `<div>${esc(reste.join(' '))}</div>` : ''}`; b.classList.remove('cache');
+    const r = b.getBoundingClientRect(), px = Math.min(innerWidth - r.width - 8, Math.max(8, x + 14)), py = y + 16 + r.height > innerHeight ? y - r.height - 10 : y + 16;
+    b.style.left = px + 'px'; b.style.top = py + 'px';
+  };
+  document.addEventListener('pointermove', e => { const el = e.target.closest?.('.sb[data-info]'); if (el && e.pointerType === 'mouse') montrerInfo(el, e.clientX, e.clientY); else if (e.pointerType === 'mouse') b.classList.add('cache'); });
+  document.addEventListener('pointerdown', e => { const el = e.target.closest?.('.sb[data-info]'); if (el && e.pointerType !== 'mouse') montrerInfo(el, e.clientX, e.clientY); else if (e.pointerType !== 'mouse') b.classList.add('cache'); });
+})();
+export function tableauStats(niv, nivApres = null, valeurs = false) {
   const v = calcul(niv), w = nivApres ? calcul(nivApres) : null;
   const t = tempsRotation(w || v);
   const alerte = t < 4 ? `<div class="alerte">⚠️ Toupie très instable : ${t.toFixed(1)} s de rotation seulement.</div>` : '';
@@ -56,9 +68,9 @@ export function tableauStats(niv, nivApres = null) {
     const a = niv[st.id] || 0, b = nivApres ? nivApres[st.id] || 0 : a;
     const pa = pctStat(st, a) * 100, pb = pctStat(st, b) * 100, lo = Math.min(pa, pb), hi = Math.max(pa, pb);
     const titre = `${st.nom} : ${st.fmt(w || v)} (niveau ${b > 0 ? '+' : ''}${b})\n${st.desc}`;
-    return `<div class="sb ${st.special && !a && !b ? 'vide' : ''}" title="${esc(titre)}">
+    return `<div class="sb ${st.special && !a && !b ? 'vide' : ''}" data-info="${esc(titre)}">
       <span class="ic">${st.icone}</span><span class="n">${st.nom}</span>
-      <span class="barre-stat"><i style="width:${lo}%"></i>${hi > lo ? `<b class="${pb > pa ? 'plus' : 'moins'}" style="left:${lo}%;width:${hi - lo}%"></b>` : ''}</span></div>`;
+      <span class="barre-stat"><i style="width:${lo}%"></i>${hi > lo ? `<b class="${pb > pa ? 'plus' : 'moins'}" style="left:${lo}%;width:${hi - lo}%"></b>` : ''}</span>${valeurs ? `<span class="val">${esc(st.fmt(w || v))}${b ? ` · niv ${b > 0 ? '+' : ''}${Math.round(b * 10) / 10}` : ''}</span>` : ''}</div>`;
   }).join('') + '</div>').join('');
 }
 
@@ -507,8 +519,19 @@ function rendrePanneauStats() {
   $('panneauStatsContenu').innerHTML = `<div class="ligne"><h2>📊 Ta toupie</h2><button class="pastille" id="fermerStats">✖</button></div>
     <div class="petit">${SLOTS.map(s => `${s.icone} ${esc(PIECE[p.equipe[s.id]].nom)}${p.nivPieces[p.equipe[s.id]] > 1 ? ' niv ' + p.nivPieces[p.equipe[s.id]] : ''}`).join(' · ')} — verrouillée pour la partie</div>
     <div class="petit">🏟️ Terrain de duel : ${TERRAIN[p.terrain].icone} ${TERRAIN[p.terrain].nom}${p.terrain !== 'aucun' ? ` · priorité ${p.niveaux.priorite || 0} pt (secret)` : ''}</div>
-    <div class="stats">${tableauStats(niveauxToupie(p.equipe, p.niveaux, p.nivPieces))}</div>`;
+    <div id="statsDirect" class="direct"></div>
+    <div class="stats avec-valeurs">${tableauStats(niveauxToupie(p.equipe, p.niveaux, p.nivPieces), null, true)}</div>`;
   $('fermerStats').onclick = () => montrer('panneauStats', false);
+  // EN DIRECT (3/12, Louis) : rotation, vitesse, PV et argent de ta toupie pendant le lancer ou le duel, rafraîchis 5 fois/s
+  clearInterval(rendrePanneauStats.t);
+  const direct = () => {
+    const el = $('statsDirect'); if (!el || $('panneauStats').classList.contains('cache')) return clearInterval(rendrePanneauStats.t);
+    const ts = (partie.mesToupies || []).filter(t => t.lancee && !t.tombe);
+    el.innerHTML = `<b>⏱️ En direct</b> · ❤️ ${Math.round(p.vies)} PV · 💰 ${Math.floor(partie.argent)}` + (ts.length ? ts.map((t, i) =>
+      `<div>${ts.length > 1 ? `Toupie ${i + 1} : ` : ''}🌀 ${Math.round(t.rotation)} tours/s (<b>${Math.round(100 * (t.rotation / t.rotationMax - t.s.seuilChute))} %</b> avant la chute) · 🏃 ${Math.round(Math.hypot(t.vx, t.vz) * 100)} cm/s</div>`).join('')
+      : '<div class="petit">Aucune toupie en jeu : lance pour voir sa rotation et sa vitesse en direct.</div>');
+  };
+  direct(); rendrePanneauStats.t = setInterval(direct, 200);
 }
 export function basculerStats() {
   const ouvert = $('panneauStats').classList.contains('cache');
