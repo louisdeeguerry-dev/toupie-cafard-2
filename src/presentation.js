@@ -1,64 +1,90 @@
 // Présentation avant un duel (3/12, Louis) : écran coupé en deux, style « affiche de combat » :
 // à gauche ta toupie et ton lanceur (côté feu), à droite ceux de l'adversaire (côté acier), pseudos et « VS » au centre.
-// ~3 s, chaque côté se fait pivoter au doigt ou à la souris ; un appui sur « Passer » ferme tout de suite.
+// v2 (3/12) : le lanceur est posé À CÔTÉ de la toupie (plus de manège) ; rien ne tourne tout seul, on fait pivoter
+// chaque objet sur lui-même à la souris ou au doigt (glisser horizontal = tourner, vertical = incliner).
+// Chacun appuie sur « PRÊT » ; le combat part quand les deux sont prêts, ou au bout de 6 s au maximum.
+// Animations : moitiés qui entrent, toupies qui tombent et rebondissent, « VS » qui claque (secousse + éclair),
+// braises côté feu, étincelles côté acier, « COMBAT ! » au départ.
 import * as THREE from 'three';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { creerLanceur } from './lanceurMesh.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const DUREE_MAX_PRET = 6000;
 
-function scene(j) {
+function scene(j, chaud) {
   const sc = new THREE.Scene();
-  sc.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2.2));
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2.1));
   const d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(1, 2, 1.5); sc.add(d);
-  const g = new THREE.Group(); sc.add(g);
+  const accent = new THREE.PointLight(chaud ? 0xff7a2a : 0x9fd0ff, 0, 0.6); accent.position.set(0, 0.08, 0.08); sc.add(accent);
   const t = creerToupie(j.equipe, j.nivPieces || {}, j.skins || []);
-  t.racine.position.set(0, 0.012, 0); g.add(t.racine);
-  let l = null;
-  try { l = creerLanceur(j.equipe); l.racine.scale.setScalar(0.45); l.racine.position.set(0.085, 0, -0.01); l.racine.rotation.y = -0.6; g.add(l.racine); } catch { /* lanceur facultatif */ }
-  return { sc, g, t, l, angle: 0, glisse: 0 };
+  const tg = new THREE.Group(); tg.position.set(-0.03, 0.012, 0); tg.add(t.racine); sc.add(tg);
+  let lg = null;
+  try { const l = creerLanceur(j.equipe); l.racine.scale.setScalar(0.45); lg = new THREE.Group(); lg.position.set(0.062, 0, -0.005); l.racine.rotation.y = -0.5; lg.add(l.racine); sc.add(lg); } catch { /* lanceur facultatif */ }
+  return { sc, t, tg, lg, accent, yaw: 0, tilt: 0, vy: 0 };
 }
 
-export function presenterDuel(moi, adv, fin, duree = 3200) {
+// moi, adv : { nom, equipe, nivPieces, skins, bot } ; fin() : lance le duel ; reseau : { envoyerPret(), surPretAdv(cb) } (duel humain)
+export function presenterDuel(moi, adv, fin, reseau = null) {
   const el = document.createElement('div'); el.id = 'vsEcran';
-  el.innerHTML = `<div class="vs-moitie vs-gauche"><div class="vs-nom">${esc(moi.nom)}</div></div>
-    <div class="vs-moitie vs-droite"><div class="vs-nom">${esc(adv.nom)}${adv.bot ? ' 🤖' : ''}</div></div>
-    <div class="vs-centre">VS</div><button class="btn second vs-passer">Passer ▶</button>`;
+  const braises = (n, cls) => Array.from({ length: n }, () => `<i class="${cls}" style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s;animation-duration:${(1.6 + Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
+  el.innerHTML = `<div class="vs-moitie vs-gauche">${braises(16, 'vs-braise')}<div class="vs-nom">${esc(moi.nom)}</div><div class="vs-etat" id="vsEtatMoi">⏳</div></div>
+    <div class="vs-moitie vs-droite">${braises(14, 'vs-etincelle')}<div class="vs-nom">${esc(adv.nom)}${adv.bot ? ' 🤖' : ''}</div><div class="vs-etat" id="vsEtatLui">⏳</div></div>
+    <div class="vs-eclair"></div><div class="vs-centre">VS</div><div class="vs-flash"></div><div class="vs-go">COMBAT !</div>
+    <button class="btn vs-pret" style="--t:${DUREE_MAX_PRET}ms">PRÊT !</button>`;
   document.body.appendChild(el);
   const rendu = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   rendu.setPixelRatio(Math.min(2, devicePixelRatio)); rendu.setScissorTest(true);
   el.prepend(rendu.domElement);
   const cam = new THREE.PerspectiveCamera(32, 1, 0.01, 5);
-  const S = [scene(moi), scene(adv)];
-  const taille = () => { rendu.setSize(innerWidth, innerHeight); };
+  const S = [scene(moi, true), scene(adv, false)];
+  const taille = () => rendu.setSize(innerWidth, innerHeight);
   taille(); addEventListener('resize', taille);
-  // Faire pivoter chaque côté au doigt / à la souris
+  const portrait = () => innerHeight > innerWidth;
+  // Faire pivoter : chaque objet tourne sur SON axe (le lanceur reste à côté de la toupie)
   let tire = null;
-  const cote = x => (x < innerWidth / 2 ? 0 : 1);
-  el.addEventListener('pointerdown', e => { if (e.target.closest('.vs-passer')) return; tire = { i: cote(e.clientX), x: e.clientX }; });
-  el.addEventListener('pointermove', e => { if (!tire) return; const d = e.clientX - tire.x; tire.x = e.clientX; S[tire.i].angle += d * 0.012; S[tire.i].glisse = d * 0.012; reste = Math.max(reste, 1200); });
-  addEventListener('pointerup', () => { tire = null; });
-  let reste = duree, dernier = performance.now(), fini = false;
-  const fermer = () => {
-    if (fini) return; fini = true; el.classList.add('vs-sortie');
+  const cote = e => (portrait() ? (e.clientY < innerHeight / 2 ? 0 : 1) : (e.clientX < innerWidth / 2 ? 0 : 1));
+  el.addEventListener('pointerdown', e => { if (e.target.closest('.vs-pret')) return; tire = { i: cote(e), x: e.clientX, y: e.clientY }; });
+  const bouge = e => { if (!tire) return; const s = S[tire.i]; s.vy = (e.clientX - tire.x) * 0.012; s.yaw += s.vy; s.tilt = Math.max(-0.7, Math.min(0.7, s.tilt + (e.clientY - tire.y) * 0.008)); tire.x = e.clientX; tire.y = e.clientY; };
+  el.addEventListener('pointermove', bouge);
+  const lacher = () => { tire = null; }; addEventListener('pointerup', lacher);
+  // Prêts
+  const t0 = performance.now(); let fini = false, pretMoi = false, pretLui = false, depart = 0;
+  const marquer = (id, ok) => { const e = el.querySelector(id); e.textContent = ok ? '✅ PRÊT' : '⏳'; e.classList.toggle('ok', ok); };
+  const verifier = () => { if (pretMoi && pretLui && !depart) partir(); };
+  const btn = el.querySelector('.vs-pret');
+  btn.onclick = () => { if (pretMoi) return; pretMoi = true; btn.classList.add('fait'); btn.textContent = pretLui ? 'PRÊT !' : 'En attente…'; marquer('#vsEtatMoi', true); reseau?.envoyerPret(); verifier(); };
+  const advPret = () => { if (pretLui || fini) return; pretLui = true; marquer('#vsEtatLui', true); verifier(); };
+  if (adv.bot || !reseau) setTimeout(advPret, 1300 + Math.random() * 2500); // un bot se décide vite
+  else reseau.surPretAdv(advPret);
+  function partir() { depart = performance.now(); el.classList.add('vs-depart'); setTimeout(fermer, 650); }
+  function fermer() {
+    if (fini) return; fini = true; el.classList.add('vs-sortie'); removeEventListener('pointerup', lacher);
     setTimeout(() => { for (const s of S) libererToupie(s.t); rendu.dispose(); el.remove(); removeEventListener('resize', taille); }, 350);
     fin();
-  };
-  el.querySelector('.vs-passer').onclick = fermer;
+  }
+  let dernier = t0;
   const boucle = now => {
     if (fini) return;
-    const dt = Math.min(0.05, (now - dernier) / 1000); dernier = now; reste -= dt * 1000;
-    const L = innerWidth, H = innerHeight, portrait = H > L;
+    const dt = Math.min(0.05, (now - dernier) / 1000); dernier = now;
+    const age = (now - t0) / 1000;
+    if (!depart && now - t0 >= DUREE_MAX_PRET) partir();
+    const L = innerWidth, H = innerHeight, por = H > L;
     S.forEach((s, i) => {
-      if (!tire || tire.i !== i) { s.glisse *= 0.92; s.angle += dt * 0.6 + s.glisse; }
-      s.g.rotation.y = s.angle * (i ? -1 : 1);
+      if (!tire || tire.i !== i) { s.vy *= 0.9; s.yaw += s.vy; } // élan du glissé, puis s'arrête : rien ne tourne tout seul
+      // Entrée : la toupie tombe du ciel et rebondit (0,15 → 0,7 s), le lanceur glisse depuis le côté
+      const k = Math.max(0, Math.min(1, (age - 0.15 - i * 0.12) / 0.55));
+      const chute = k < 1 ? (1 - k) * (1 - k) * 0.09 - Math.sin(k * Math.PI) * 0.004 : 0;
+      s.tg.position.y = 0.012 + chute; s.tg.rotation.set(s.tilt, s.yaw, 0);
       s.t.rotor.rotation.y += dt * 25; // la toupie tourne sur elle-même
-      // Portrait (téléphone) : moitiés en haut / en bas ; paysage : gauche / droite
-      const [x, y, w, h] = portrait ? [0, i ? 0 : H / 2, L, H / 2] : [i * L / 2, 0, L / 2, H];
-      cam.aspect = w / h; const recul = w / h < 1 ? 0.42 : 0.3; cam.position.set(0.03, recul * 0.45, recul); cam.lookAt(0.035, 0.012, 0); cam.updateProjectionMatrix(); // assez loin pour voir toupie + lanceur en entier
+      if (s.lg) { const kl = Math.max(0, Math.min(1, (age - 0.45 - i * 0.12) / 0.4)); s.lg.position.x = 0.062 + (1 - kl) ** 3 * 0.12; s.lg.rotation.set(s.tilt * 0.6, s.yaw, 0); }
+      // Lueur : flash au claquement du VS (0,55 s) puis pulsation douce
+      s.accent.intensity = age < 0.55 ? 0 : 1.2 * Math.exp(-(age - 0.55) * 3) + 0.25 + 0.15 * Math.sin(age * 4);
+      const [x, y, w, h] = por ? [0, i ? 0 : H / 2, L, H / 2] : [i * L / 2, 0, L / 2, H];
+      cam.aspect = w / h; const recul = w / h < 1 ? 0.45 : 0.32; cam.position.set(0.016, recul * 0.42, recul); cam.lookAt(0.016, 0.014, 0); cam.updateProjectionMatrix();
       rendu.setViewport(x, y, w, h); rendu.setScissor(x, y, w, h); rendu.render(s.sc, cam);
     });
-    if (reste <= 0) fermer(); else requestAnimationFrame(boucle);
+    requestAnimationFrame(boucle);
   };
   requestAnimationFrame(boucle);
 }

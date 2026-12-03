@@ -149,10 +149,16 @@ export function commencerManche() {
   partie.lancers = 1; // un seul lancer par manche
   lanceur.zoneParfait = mesStats().parfait;
   const go = () => { partie.phase = 'jeu'; lanceur.actif = true; partie.horloge = null; ui.manche?.(); };
-  // Duel (hors mêlée et tutoriel) : présentation « VS » de ~3 s avant de lancer (3/12, Louis) ; le minuteur ne tourne pas pendant
+  // Duel (hors mêlée et tutoriel) : présentation « VS » (chacun appuie sur PRÊT, 6 s max) avant de lancer (3/12, Louis) ; le minuteur ne tourne pas pendant
   if (partie.type === 'duel' && !partie.melee && !partie.tuto && partie.adversaire && ui.presentation && !window.__tc2?.sansPresentation) {
     partie.phase = 'presentation'; lanceur.actif = false;
-    ui.presentation(partie.moi, partie.adversaire, go);
+    // Duel contre un humain : chacun prévient l'autre quand il est prêt (envoi triple, comme les autres messages importants)
+    const A = partie.ami, n = partie.vsN = (partie.vsN || 0) + 1;
+    const reseau = A && !partie.adversaire.bot ? {
+      envoyerPret: () => { const m = { type: 'vs-pret', n }; A.envoyer(m); setTimeout(() => partie.ami === A && A.envoyer(m), 400); setTimeout(() => partie.ami === A && A.envoyer(m), 1200); },
+      surPretAdv: cb => { A.surVsPret = k => (k === n || A.multi) && cb(); if (A.vsPret === n || (A.multi && A.vsPret)) cb(); },
+    } : null;
+    ui.presentation(partie.moi, partie.adversaire, go, reseau);
   } else go();
 }
 
@@ -571,6 +577,7 @@ function envoyerEtat() {
 export function messageAmi(m) {
   const A = partie.ami;
   if (!A) return;
+  if (m.type === 'vs-pret') { A.vsPret = m.n; A.surVsPret?.(m.n); return; } // présentation VS : l'adversaire est prêt
   if (A.hote && m.type === 'lancer' && partie.type === 'duel' && partie.phase === 'jeu' && !partie.sonLancer) {
     // Le lancer de l'invité arrive dans SON repère : on le retourne (il est en face de nous), et on attend le nôtre
     partie.sonLancer = { x: -m.x, z: -m.z, dx: -m.dx, dz: -m.dz, puiss: m.puiss };

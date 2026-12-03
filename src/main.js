@@ -284,7 +284,7 @@ function demarrer(opts = {}) {
 }
 
 brancherInterface({
-  presentation(moi, adv, fin) { presenterDuel(moi, adv, fin); },
+  presentation(moi, adv, fin, reseau) { presenterDuel(moi, adv, fin, reseau); },
   manche() {
     UI.majHud();
     if (partie.type === 'duel' && partie.melee) {

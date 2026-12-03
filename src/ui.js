@@ -70,8 +70,28 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
     const titre = `${st.nom} : ${st.fmt(w || v)} (niveau ${b > 0 ? '+' : ''}${b})\n${st.desc}`;
     return `<div class="sb ${st.special && !a && !b ? 'vide' : ''}" data-info="${esc(titre)}">
       <span class="ic">${st.icone}</span><span class="n">${st.nom}</span>
-      <span class="barre-stat"><i style="width:${lo}%"></i>${hi > lo ? `<b class="${pb > pa ? 'plus' : 'moins'}" style="left:${lo}%;width:${hi - lo}%"></b>` : ''}</span>${valeurs ? `<span class="val">${esc(st.fmt(w || v))}${b ? ` · niv ${b > 0 ? '+' : ''}${Math.round(b * 10) / 10}` : ''}</span>` : ''}</div>`;
+      <span class="barre-stat"><i style="width:${lo}%"></i>${hi > lo ? `<b class="${pb > pa ? 'plus' : 'moins'}" style="left:${lo}%;width:${hi - lo}%"></b>` : ''}</span>${valeurs ? `<span class="val">${esc(valCourte(st, w || v))}</span>` : ''}</div>`;
   }).join('') + '</div>').join('');
+}
+
+// 3/12 (Louis) : valeur COURTE écrite à droite de la barre (la phrase complète reste dans l'infobulle)
+const COURT = {
+  rebond: s => `${Math.round(s.rebond * 100)} %`, inertie: s => Math.abs(s.inertie - 1) < 0.005 ? '0 %' : `${s.inertie < 1 ? '−' : '+'}${Math.round(Math.abs(1 - s.inertie) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
+  laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => s.tauxInteret ? `×${s.tauxInteret.toFixed(2).replace('.', ',')}` : `${s.interetMax} 💰`,
+  blocage: s => s.blocage ? `${Math.round(s.blocage * 100)} %` : '—', feu: s => s.feu ? `${Math.round(s.feu * 100)} %` : '—', nid: s => `${10 + (s.nid || 0)}`,
+};
+const valCourte = (st, v) => { if (COURT[st.id]) return COURT[st.id](v); const t = st.fmt(v); const m = t.match(/[−+×]?\d[\d\s ,.]*(\s?(%|s\b|cm\/s|cm|g\b|tr\/min))?/); return m ? m[0].trim() : t; };
+// Tableau de duel : une ligne par stat, ta barre (côté feu) et celle de l'adversaire (côté acier), chiffres à droite des barres
+export function tableauDuel(nivA, nivB, nomA, nomB) {
+  const va = calcul(nivA), vb = calcul(nivB);
+  const barre = (st, n, v, cls, mieux) => `<span class="barre-stat ${cls}"><i style="width:${pctStat(st, n) * 100}%"></i></span><span class="val ${mieux ? 'mieux' : ''}">${esc(valCourte(st, v))}</span>`;
+  return `<div class="duo-tete"><span></span><span class="moi">🔥 ${esc(nomA)}</span><span class="lui">⚙️ ${esc(nomB)}</span></div>` +
+    GROUPES.map(g => `<div class="groupe g-${g.id}"><h3>${g.icone} ${g.nom}</h3>` + STATS.filter(st => st.groupe === g.id).map(st => {
+      const a = nivA[st.id] || 0, b = nivB[st.id] || 0;
+      if (st.special && !a && !b) return '';
+      const info = `${st.nom}\nToi : ${st.fmt(va)}\n${nomB} : ${st.fmt(vb)}\n${st.desc}`;
+      return `<div class="sb duo" data-info="${esc(info)}"><span class="ic">${st.icone}</span><span class="n">${st.nom}</span>${barre(st, a, va, 'moi', a > b)}${barre(st, b, vb, 'lui', b > a)}</div>`;
+    }).join('') + '</div>').join('');
 }
 
 // ---------------------------------------------------------------- Atelier
@@ -515,13 +535,15 @@ export function minuteur(texte, urgent = false) {
 
 // Panneau « 📊 Stats » en partie : toutes les stats de ta toupie (pièces + améliorations achetées)
 function rendrePanneauStats() {
-  const p = partie.moi;
+  const p = partie.moi, adv = partie.type === 'duel' && partie.adversaire?.equipe ? partie.adversaire : null;
+  $('panneauStatsContenu').style.width = adv ? 'min(760px,100%)' : 'min(560px,100%)';
   $('panneauStatsContenu').innerHTML = `<div class="ligne"><h2>📊 Ta toupie</h2><button class="pastille" id="fermerStats">✖</button></div>
     <div class="petit">${SLOTS.map(s => `${s.icone} ${esc(PIECE[p.equipe[s.id]].nom)}${p.nivPieces[p.equipe[s.id]] > 1 ? ' niv ' + p.nivPieces[p.equipe[s.id]] : ''}`).join(' · ')} — verrouillée pour la partie</div>
     <div class="petit">🏟️ Terrain de duel : ${TERRAIN[p.terrain].icone} ${TERRAIN[p.terrain].nom}${p.terrain !== 'aucun' ? ` · priorité ${p.niveaux.priorite || 0} pt (secret)` : ''}</div>
     <div id="statsDirect" class="direct"></div>
-    <div class="stats avec-valeurs">${tableauStats(niveauxToupie(p.equipe, p.niveaux, p.nivPieces), null, true)}</div>
-    ${partie.type === 'duel' && partie.adversaire?.equipe ? `<h2 style="margin-top:12px">⚔️ ${esc(partie.adversaire.nom)}</h2><div class="petit">${SLOTS.map(s => `${s.icone} ${esc(PIECE[partie.adversaire.equipe[s.id]]?.nom || '?')}`).join(' · ')}</div><div class="stats avec-valeurs">${tableauStats(niveauxToupie(partie.adversaire.equipe, partie.adversaire.niveaux || {}, partie.adversaire.nivPieces || {}), null, true)}</div>` : ''}`;
+    ${adv ? `<div class="petit">⚔️ ${esc(adv.nom)} : ${SLOTS.map(s => `${s.icone} ${esc(PIECE[adv.equipe[s.id]]?.nom || '?')}`).join(' · ')}</div>
+    <div class="stats duel-stats">${tableauDuel(niveauxToupie(p.equipe, p.niveaux, p.nivPieces), niveauxToupie(adv.equipe, adv.niveaux || {}, adv.nivPieces || {}), p.nom || 'Toi', adv.nom)}</div>`
+    : `<div class="stats avec-valeurs">${tableauStats(niveauxToupie(p.equipe, p.niveaux, p.nivPieces), null, true)}</div>`}`;
   $('fermerStats').onclick = () => montrer('panneauStats', false);
   // EN DIRECT (3/12, Louis) : rotation, vitesse, PV et argent de ta toupie pendant le lancer ou le duel, rafraîchis 5 fois/s
   clearInterval(rendrePanneauStats.t);

@@ -1854,3 +1854,13 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-03 — Présentation avant duel + stats des deux joueurs ; Âme dragon
 **Prompt optimisé** : *Rôle* : dev UI Three.js. Avant chaque duel, afficher un écran « VS » d'environ 3 s, coupé en deux comme une affiche de combat (côté feu / côté acier). Chaque moitié montre la toupie et le lanceur d'un joueur, avec son pseudo, et on peut les faire pivoter. Pendant le duel, on voit nos stats et celles de l'adversaire. Le tout doit marcher sur PC et téléphone. Correction en plus : l'Âme dragon et l'Âme de flamme avaient le même visuel ; il faut une forme propre au dragon, cohérente avec ses stats (Tirelire +, Nid −).
 **Fait** : `src/presentation.js`, écran VS de 3,2 s (rotation au doigt ou à la souris, bouton Passer ; moitiés en haut et en bas en portrait). `#duelHud` avec la barre de chaque camp. Section adversaire dans 📊. Âme dragon : un dragon vert enroulé sur une pile de pièces d'or (forme `dragon`).
+
+## 2026-12-03 — Onglet 📊 en deux colonnes ; présentation VS v2
+**Prompt optimisé 1** : *Rôle* : dev UI. En duel, le panneau 📊 affiche deux colonnes (ma toupie / celle de l'adversaire). Les barres sont rapprochées, avec le chiffre à droite de chaque barre. Plus de couleurs, un fond moins sombre, et des barres vides d'une couleur différente du fond. À vérifier sur PC et téléphone.
+**Fait** : `tableauDuel` dans ui.js : en-tête 🔥 Toi / ⚙️ Adversaire, valeur courte à droite (`valCourte`), meilleure valeur en vert, phrase complète dans l'infobulle. Groupes encadrés à leur couleur, fond brun clair, barres vides `#5a4a40` bordées.
+**Prompt optimisé 2** : *Rôle* : dev UI Three.js. Présentation VS : le lanceur reste posé à côté de la toupie, sans tourner autour. On fait pivoter chaque objet à la souris ou au doigt si on le souhaite. Bouton PRÊT : le duel part quand les deux joueurs sont prêts, 6 s au maximum. Ajouter des animations épiques.
+**Fait** : presentation.js v2 :
+- rien ne tourne seul ; glisser horizontal = tourner, glisser vertical = incliner ;
+- PRÊT avec barre de compte à rebours de 6 s ; état ⏳ / ✅ de chaque joueur ;
+- message réseau `vs-pret` (envoi triple) en duel humain ; un bot se décide en 1,3 à 3,8 s ;
+- animations : moitiés qui entrent, toupies qui tombent et rebondissent, lanceurs qui glissent ; VS qui claque avec flash, secousse et éclair ; braises et étincelles ; « COMBAT ! » au départ.
