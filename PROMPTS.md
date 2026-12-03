@@ -1920,3 +1920,6 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - (1) Un choc contre le bord coûte d'autant plus de rotation que la toupie y arrive vite : une toupie légère projetée fort perd beaucoup.
 - (2) Une pointe qui accroche (malus de Glisse) freine aussi la rotation, une pointe fine l'use moins.
 *Validation* : matrice des styles ; objectif : chaque style bat celui qu'il doit battre, et tous les styles entre 35 et 65 %.
+
+## 2026-12-03 — Triangle : garder la toupie équilibrée, renforcer Tesla et Blocage
+**Prompt optimisé** : *Rôle* : responsable de l'équilibrage. Garder la toupie « Équilibrée » forte : c'est voulu de pouvoir jouer sur plusieurs plans. Renforcer la Bobine Tesla (21 %) et le Blocage (28 %) dans la matrice des styles, sans casser le triangle, en gardant une logique mécanique et sans plafond.
