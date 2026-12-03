@@ -1914,3 +1914,9 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-03 — Question : le triangle Attaque / Défense / Endurance
 **Prompt optimisé** : *Rôle* : game designer. Expliquer simplement le « triangle » de styles (Attaque > Endurance > Défense > Attaque) proposé pour les duels : principe, pourquoi le jeu ne l'a pas aujourd'hui, et comment on pourrait l'obtenir en restant mécaniquement crédible. Explication seulement, aucune modification.
 **Fait** : explication donnée, rien modifié.
+
+## 2026-12-03 — Triangle des styles : pistes 1 et 2
+**Prompt optimisé** : *Rôle* : dev gameplay et équilibrage. Créer les deux flèches manquantes du triangle Attaque > Endurance > Défense > Attaque, sans règle propre au duel ni plafond.
+- (1) Un choc contre le bord coûte d'autant plus de rotation que la toupie y arrive vite : une toupie légère projetée fort perd beaucoup.
+- (2) Une pointe qui accroche (malus de Glisse) freine aussi la rotation, une pointe fine l'use moins.
+*Validation* : matrice des styles ; objectif : chaque style bat celui qu'il doit battre, et tous les styles entre 35 et 65 %.

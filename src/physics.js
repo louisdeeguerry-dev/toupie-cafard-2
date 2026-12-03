@@ -51,7 +51,7 @@ export const BORDS = { neutreVitesse: 0.6, trampolineGain: 0.05, collantVitesse:
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 0, partRelative: 0.85, usureTassee: 0, /* 3/12 (Louis) : la toupie est IDENTIQUE contre les cafards et en duel — plus aucun réglage propre au duel */ deriveDuel: 1, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.08, coupDoux: 0.06, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0, /* coup glissant retiré (3/12, Louis) : l'angle d'impact le remplace */ parRotation: 0.15, recul: 0.02, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 1, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 3, rebondStat: 0, elanEndurance: 0, percage: 5, percageExpo: 2.8, renvoi: 0, trainee: 0, fougue: 0.2, feuToupie: 0.009, souffleDuel: 1, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.03, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserCout: 0, arcToupie: 0.011, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2 };
+  cuvette: 0, partRelative: 0.85, usureTassee: 0, /* 3/12 (Louis) : la toupie est IDENTIQUE contre les cafards et en duel — plus aucun réglage propre au duel */ deriveDuel: 1, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.08, coupDoux: 0.06, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0, /* coup glissant retiré (3/12, Louis) : l'angle d'impact le remplace */ parRotation: 0.15, recul: 0.02, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 1, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 3, rebondStat: 0, elanEndurance: 0, percage: 5, percageExpo: 2.8, renvoi: 0, trainee: 0, fougue: 0.2, feuToupie: 0.009, souffleDuel: 1, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.03, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserCout: 0, arcToupie: 0.011, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2, murVitesse: 0, murVref: 0.6, frictionRotation: 0 };
 // Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
 // Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
 // (30/11, Louis) : le poids NE protège PAS des dégâts (blindage 0) : une toupie légère est seulement plus projetée (elle gagne de l'élan) ;
@@ -324,19 +324,22 @@ export function majToupies(dt, cb) {
     // q = 1 avec un Rebond de base (60 %), vers 0 quand le Rebond approche 100 %.
     const q = Math.min(1, Math.max(0, (1 - s.rebond) / 0.4));
     const mur = () => {
+      // Triangle (3/12, Louis, piste 1) : un choc contre le bord coûte d'autant plus de rotation que la toupie y arrive VITE
+      // (×(vitesse ÷ murVref)^murVitesse ; en exponentielle : sans plafond, jamais sous 0). Une toupie légère projetée fort par un attaquant s'écrase contre le bord : l'attaque bat l'endurance.
+      const forceMur = CHOC.murVitesse ? (Math.hypot(t.vx, t.vz) / CHOC.murVref) ** CHOC.murVitesse : 1;
       if (terrain === 'rebond') { // bords rebondissants : AUCUNE perte (vitesse de déplacement et rotation gardées à 100 %), mais pas d'accélération
         // (avec rebondBoost 1, k = 1 : la vitesse ne change pas au rebond).
         // Stat Rebond (30/11) : léger GAIN de vitesse au rebond (jusqu'à +5 % par bande), jamais au-delà de la vitesse de lancer de la toupie
         const v = Math.max(Math.hypot(t.vx, t.vz), 1e-6), cible = Math.min(v * CHOC.rebondBoost * (1 + BORDS.trampolineGain * (1 - q)), s.vitesse * CHOC.rebondPlafond);
         const k = Math.max(1, cible / v);
         t.vx *= k; t.vz *= k;
-        t.rotation *= 1 - BORDS.neutreRotation * facteurBord(s.rebond); // trampoline : garde l'ÉLAN, pas la rotation (la stat Rebond la protège)
+        t.rotation *= Math.exp(-BORDS.neutreRotation * facteurBord(s.rebond) * forceMur); // trampoline : garde l'ÉLAN, pas la rotation (la stat Rebond la protège)
       } else if (terrain === 'collant') { // bords collants : la toupie s'englue ; un bon Rebond limite la perte (jusqu'à moitié moins de vitesse perdue)
         const kv = BORDS.collantVitesse + (1 - BORDS.collantVitesse) * 0.7 * (1 - q); // 15 % gardée → jusqu'à 75 % avec beaucoup de Rebond
-        t.vx *= kv; t.vz *= kv; t.rotation *= 1 - BORDS.collantRotation * Math.max(0.15, q);
+        t.vx *= kv; t.vz *= kv; t.rotation *= Math.exp(-BORDS.collantRotation * Math.max(0.15, q) * forceMur);
       } else { // bord ordinaire : un rebond élastique (stat Rebond) coûte moins de rotation qu'un choc mou
         t.vx *= s.rebond; t.vz *= s.rebond; // vitesse de déplacement gardée = stat Rebond (60 % de base → vers 100 %), en plus de la rotation (Louis, 30/11)
-        t.rotation *= 1 - BORDS.neutreRotation * facteurBord(s.rebond); // (au carré, 30/11 : le Rebond protège vite)
+        t.rotation *= Math.exp(-BORDS.neutreRotation * facteurBord(s.rebond) * forceMur); // (au carré, 30/11 : le Rebond protège vite)
       }
       if (s.laser) nouveauSegment(t); // laser : une ligne du point précédent (lanceur ou mur) jusqu'à ce mur
       cb.mur?.(t);
@@ -452,7 +455,10 @@ export function majToupies(dt, cb) {
       const parElan = duel && CHOC.elanEndurance ? 1 + CHOC.elanEndurance * 0.15 * (s.elanNiv || 0) : 1; // Élan : moins d'usure en duel
       const trainee = duel ? (1 + CHOC.trainee * Math.max(0, s.lames - 1)) * (1 + CHOC.fougue * (s.attraction || 0)) : 1; // les lames freinent dans l'air : la toupie s'use seule
       const lourdeur = duel && (CHOC.usurePoids || CHOC.usureLeger) ? (s.masse / 20) ** (s.masse > 20 ? CHOC.usurePoids : CHOC.usureLeger) : 1; // Louis 29/11 : le poids N'INFLUE PAS sur le ralentissement (plus lourde = plus de frottement, mais plus d'inertie : ça s'égalise) → 0
-      t.rotation -= t.rotation * usure * (duel ? CHOC.usureDuel : 1) * trainee * lourdeur / parElan * dt;
+      // Triangle (3/12, Louis, piste 2) : une pointe qui ACCROCHE le plateau (malus de Glisse) freine aussi la rotation ;
+      // une pointe fine qui glisse l'use moins : ×(frottement ÷ frottement de base)^frictionRotation. L'endurance bat la défense.
+      const accroche = CHOC.frictionRotation ? (s.frottement / 0.32) ** CHOC.frictionRotation : 1;
+      t.rotation -= t.rotation * usure * (duel ? CHOC.usureDuel : 1) * trainee * lourdeur * accroche / parElan * dt;
     }
     if (t.age > 25) t.rotation -= t.rotation * 0.08 * (t.age - 25) * dt;
     if (t.rotation < t.rotationMax * s.seuilChute) { t.tombe = 0.001; cb.chute?.(t); }
