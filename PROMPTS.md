@@ -1790,3 +1790,9 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Le menu propose ▶ Reprendre, ⚙️ Paramètres et 🏳️ Quitter la partie, avec la conséquence de l'abandon indiquée.
 - Les paramètres s'ouvrent dans le menu, sans quitter la partie (le panneau est prêté puis rendu).
 - Échap ouvre et ferme le menu sur PC. Testé sur Pixel 7.
+
+## 2026-12-03 — Toiles dessinées sur les cafards (vidéo) ; calcul des dégâts et de la défense
+**Prompt optimisé** : (dev graphismes et game designer) Regarder la vidéo : défaut d'affichage des toiles d'araignée. Donner aussi le calcul des dégâts et de la défense au moment des contacts entre toupies.
+**Fait** :
+- Défaut : depuis le correctif du 1/12 (toiles dessinées en dernier), les fils passaient par-dessus le corps des cafards. Cafards et toupies ont maintenant `renderOrder` 7 (après les toiles, 5) ; les halos et auras du sol restent dessous. Vérifié en capture.
+- Calcul des dégâts et de la défense expliqué avec 2 exemples chiffrés (réponse).

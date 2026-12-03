@@ -140,6 +140,7 @@ export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 
     g, pattes,
   };
   g.position.set(c.x, c.chute, c.z);
+  g.traverse(o => { o.renderOrder = 7; }); // dessiné APRÈS les toiles (3/12 : les fils passaient par-dessus le corps des cafards)
   scene.add(g);
   cafards.push(c);
   return c;

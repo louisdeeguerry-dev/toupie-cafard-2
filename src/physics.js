@@ -87,6 +87,7 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
     mesh.racine.add(aura);
   }
   mesh.racine.visible = false;
+  mesh.racine.traverse(o => { if (!o.userData.halo && !o.userData.aura) o.renderOrder = 7; }); // toupie dessinée après les toiles
   scene.add(mesh.racine);
   const t = {
     camp, equipe, s, passif: passifToupie(equipe), mesh, echelle: k,
