@@ -1881,3 +1881,4 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
   - Nid : le plancher passe de −6 à −9 ;
   - Tirelire : le malus devient continu (avant, il était gratuit au-delà de −3).
 - Après : 0 problème.
+- Suite : AJUST_PIECES abandonné. IMPACT recalé par régression en 2 passes sur 3 × 600 parties : écart-type des places 0,59 → 0,47 → 0,38.

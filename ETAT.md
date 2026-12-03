@@ -27,6 +27,11 @@
   - Âme dragon : son propre visuel (forme `dragon` dans topMesh.js, dragon enroulé sur des pièces d'or) ;
   - plus de coup glissant ; l'angle d'impact compte (face à face > même sens) ;
   - le poids en défense ne change que la projection, pas la rotation perdue.
+- **Règle du budget des pièces (3/12, Louis)** : chaque pièce fait perdre exactement autant de POINTS qu'elle en fait gagner (points = niveaux × `IMPACT` dans pieces.js).
+  - `AJUST_PIECES` n'est plus appliqué (obsolète) : on équilibre uniquement par la valeur en points des stats.
+  - Test : `node tests/equilibrage/budget-pieces.mjs` (1,5 million de combinaisons, à relancer après chaque nouvelle pièce).
+  - `IMPACT` a été recalé en 2 passes de régression sur 600 parties. Écart-type des places entre pièces : 0,59 → 0,47 → 0,38.
+  - Restent hors norme : âme cyclone 3,39 et âme avare 3,52 (trop fortes) ; base noyau 5,32 et pointe foreuse 5,68 (trop faibles).
 - **À vérifier ensuite** :
   - un 3e grand test (`VISER=1 PREC=0.7`, 1000 parties) après les derniers IMPACT et AJUST ;
   - la matrice des styles : avant ces changements, Endurance/Tesla étaient vers 80 % et Feu/Rapide vers 10 %.
