@@ -1899,3 +1899,4 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - *Résumé* : 68/68 pièces à l'équilibre, plus gros écart 0, et les totaux gagnés/perdus ;
 - *Valeur des stats* : points par niveau, modifiables ;
 - *Pièces* : les niveaux de chaque pièce, avec des formules SUMPRODUCT pour les points gagnés, les points perdus et le bilan, et une case ✅/❌.
+- Ajout (demande de Louis) : feuille *Détail par pièce*, une ligne par bonus ou malus (niveaux × points par niveau = coût du bonus ou rapport du malus), puis le total et le bilan de chaque pièce.
