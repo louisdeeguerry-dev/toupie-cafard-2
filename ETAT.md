@@ -1,7 +1,7 @@
 # État du projet — Toupie Cafard 2
 
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
-> Dernière mise à jour : 2026-11-28.
+> Dernière mise à jour : 2026-12-03.
 
 
 ## ⚡ Reprise rapide (3/12) — à lire en premier dans une nouvelle session
@@ -15,6 +15,21 @@
 - **Transparence** : toutes les formules sont générées depuis les vrais réglages (`aideCalculs` dans src/data/aide-stats.js). Toute nouvelle règle doit y être ajoutée.
 - **Outils d'équilibrage** : tests/equilibrage/README.md (simulations, matrice des styles, lanceurs, double, Excel, test multijoueur).
 - **En cours au 3/12** : rééquilibrage après les deux changements « toupie identique en duel » et « aucun min/max ». Les duels sont plus courts ; les styles d'attaque et d'endurance sont à vérifier avec la matrice et 800 parties.
+- **Fait le 3/12** :
+  - **écran VS avant chaque duel** (`src/presentation.js`, appelé par `commencerManche` dans match.js, phase `'presentation'`, puis `ui.presentation` dans main.js) :
+    - 3,2 s, moitiés feu et acier, toupie, lanceur et pseudo ;
+    - rotation au doigt, bouton Passer ;
+    - portrait : moitiés en haut et en bas ;
+    - désactivable dans les tests avec `__tc2.sansPresentation` ;
+  - `#duelHud` : barre de % de chaque camp en duel ;
+  - panneau 📊 : infobulle instantanée, valeurs sous les barres, bloc « ⏱️ En direct » et section Adversaire ;
+  - menu ⋯ (Reprendre, Paramètres, Quitter) et bouton ⏩ accélérer ;
+  - Âme dragon : son propre visuel (forme `dragon` dans topMesh.js, dragon enroulé sur des pièces d'or) ;
+  - plus de coup glissant ; l'angle d'impact compte (face à face > même sens) ;
+  - le poids en défense ne change que la projection, pas la rotation perdue.
+- **À vérifier ensuite** :
+  - un 3e grand test (`VISER=1 PREC=0.7`, 1000 parties) après les derniers IMPACT et AJUST ;
+  - la matrice des styles : avant ces changements, Endurance/Tesla étaient vers 80 % et Feu/Rapide vers 10 %.
 - **Chantiers ouverts** :
   - duel JcJ pré-calculé puis rejoué (docs/DUEL-REJOUE.md) ;
   - cause exacte du NaN avec le fantôme en multijoueur (`globalThis.__nanInfo`) ;
