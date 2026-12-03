@@ -1822,3 +1822,11 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-03 — Question : qu'est-ce qu'un coup glissant ?
 **Prompt optimisé** : (game designer) Expliquer le « coup glissant » du calcul des dégâts.
 **Fait** : réponse donnée. Une cible qui se déplace vite n'est qu'effleurée : dégâts ÷ (1 + 0,8 × sa vitesse en m/s), sans seuil depuis le 3/12.
+
+## 2026-12-03 — Coup glissant retiré ; angle et direction de l'impact
+**Prompt optimisé** : (dev physique) Retirer le coup glissant. À chaque contact, estimer la force de l'impact à partir de l'angle et de la direction des deux toupies, de leur vitesse, de leur poids, de leur vitesse de rotation et de leurs Lames : deux toupies qui vont dans le même sens se tapent moins fort que deux toupies face à face.
+**Fait** :
+- Vitesse d'impact = vitesse de rapprochement le long de la ligne des centres (angle et direction), plus 0,15 m/s × rotation moyenne des deux ÷ 600 (frottement des bords).
+- Chaque toupie reçoit le choc avec le poids et les Lames de l'autre.
+- Coup glissant supprimé ; aide mise à jour.
+- Test (même vitesse 0,5 m/s) : face à face 22,9 %, de côté 17,3 %, même sens 11,2 %.
