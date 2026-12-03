@@ -91,7 +91,8 @@ ${bloc('⚔️ Un choc entre deux toupies (rotation perdue par la cible)', `
 4. × défense de la cible = Inertie^${n(C.inertieDuel)} × garde d'Endurance, avec garde = (usure ÷ 12 %)^(${n(C.enduranceChoc)} ÷ Lames de l'attaquant^${n(C.percageExpo, 1)}) — une cible endurante encaisse moins, une cible fragile (malus d'Endurance) encaisse PLUS<br>
 
 5. Blocage de la cible : chance d'annuler TOUT le coup (rien d'autre ne se passe : ni dégâts, ni recul)<br>
-6. L'attaquant paie aussi : ${pc(C.renvoiDefense)} du coup (en % de sa rotation) × (poids cible ÷ poids attaquant) ÷ Inertie de la cible, et un recul de ${pc(C.recul)} × (seuil de l'attaquant ÷ seuil de la cible)<br>
+6. L'attaquant paie aussi : ${pc(C.renvoiDefense)} du coup (en % de sa rotation) ÷ Inertie de la cible, et un recul de ${pc(C.recul)} × (seuil de l'attaquant ÷ seuil de la cible)<br>
+<b>Le POIDS d'une toupie ne change JAMAIS la rotation qu'elle perd quand on la frappe</b> : en attaque, il fait la force du coup ; en défense, il ne sert qu'à moins être projetée.<br>
 7. Projection : la cible part à ${n(C.projection, 3)} × rotation perdue ÷ (poids ÷ 20 g) m/s · les deux toupies se repoussent sur le côté (${n(C.poussee)} × rotation la plus faible) · un même duo ne se refrappe pas avant ${n(C.delai)} s`)}
 ${bloc('🌀 Usure, chute, fin de duel', `
 · Hors duel : usure = 12 %/s ÷ Endurance. Après 25 s de lancer : ${pc(0.08)} de plus par seconde au-delà (le lancer ne traîne jamais)<br>

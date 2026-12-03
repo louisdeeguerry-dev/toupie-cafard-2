@@ -603,7 +603,7 @@ function frapperToupie(att, cible, approche, cb, contact) {
   // Blocage (avant le recul : un coup bloqué ne fait RIEN, ni dégâts ni recul — comme l'explique l'aide)
   if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
   if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
-    * (cible.s.masse / att.s.masse) / cible.s.inertie;
+    / cible.s.inertie; // (3/12, Louis) le POIDS de la cible ne change pas les pertes de rotation : il ne joue que sur la projection
   if (CHOC.recul) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.recul * (att.s.seuilChute / cible.s.seuilChute); // recul : plus l'attaquant est instable face à sa cible, plus il recule (sans seuil ni plafond)
   // Blocage (1/12) : un % des coups reçus est ANNULÉ (remplace l'ancienne carapace « 1er gros choc annulé », trop forte)
   // Projection (Louis, 29/11) : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient

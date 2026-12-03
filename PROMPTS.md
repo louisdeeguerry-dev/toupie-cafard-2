@@ -1830,3 +1830,11 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Chaque toupie reçoit le choc avec le poids et les Lames de l'autre.
 - Coup glissant supprimé ; aide mise à jour.
 - Test (même vitesse 0,5 m/s) : face à face 22,9 %, de côté 17,3 %, même sens 11,2 %.
+
+## 2026-12-03 — Le poids en défense ne joue que sur la projection
+**Prompt optimisé** : (dev physique) Se renseigner sur la physique des chocs et refaire le calcul des dégâts. Le poids de la toupie qui reçoit le coup ne doit pas changer sa perte de rotation, seulement la vitesse à laquelle elle est projetée.
+**Fait** :
+- Recherche (impulsion, masse réduite, coefficient de restitution) : la masse décide de la VITESSE donnée à chaque toupie (Δv = impulsion ÷ masse).
+- Audit : seul le renvoi subi par l'attaquant utilisait le poids de la cible. Retiré.
+- Dégâts : force du coup = vitesse d'impact × poids de l'ATTAQUANT. Projection : ÷ poids de la cible, plus le rebond élastique pondéré par les masses.
+- Aide mise à jour.
