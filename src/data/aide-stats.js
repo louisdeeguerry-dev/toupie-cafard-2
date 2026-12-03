@@ -84,14 +84,15 @@ Frapper coûte à la toupie ${n(CHOC_COUT_CAFARD(C), 1)} tours/s × Inertie. Un 
 ${bloc('⚔️ Un choc entre deux toupies (rotation perdue par la cible)', `
 1. Coup brut = R × (${pc(C.base)} + ${pc(C.parImpact)} × <b>force d'impact</b>) × Lames de l'attaquant<br>
 &nbsp;&nbsp;· R = 600^${n(1 - C.partRelative)} × (rotation de départ de la cible)^${n(C.partRelative)} : un coup se mesure surtout en % de la rotation de la cible (85 %), pour que la Puissance ne rende pas une toupie quasi invincible ; elle protège un peu (15 %). Le DIAMÈTRE ne compte pas<br>
-&nbsp;&nbsp;· force d'impact = vitesse de rapprochement (m/s ; au-delà de 1 m/s : à la puissance ${n(C.vitesseExpo)}) × poids de l'attaquant ÷ 20 g<br>
+&nbsp;&nbsp;· force d'impact = <b>vitesse d'impact</b> (m/s ; au-delà de 1 m/s : à la puissance ${n(C.vitesseExpo)}) × poids de l'attaquant ÷ 20 g<br>
+&nbsp;&nbsp;· <b>vitesse d'impact</b> = vitesse de RAPPROCHEMENT des deux toupies le long de la ligne qui relie leurs centres (face à face : les vitesses s'additionnent ; dans le même sens : elles se soustraient ; de biais : seule la part qui pousse vers l'autre compte) + ${n(C.parRotation)} m/s × rotation moyenne des deux toupies ÷ 600 tours/s (leurs bords tournent l'un contre l'autre). Les deux toupies reçoivent le choc à la même vitesse d'impact, chacune avec le poids et les Lames de l'AUTRE<br>
 2. Adoucissement : au-delà de ${pc(C.coupDoux)} de la rotation de la cible, le surplus compte en logarithme<br>
 3. × 2 si critique<br>
 4. × défense de la cible = Inertie^${n(C.inertieDuel)} × garde d'Endurance, avec garde = (usure ÷ 12 %)^(${n(C.enduranceChoc)} ÷ Lames de l'attaquant^${n(C.percageExpo, 1)}) — une cible endurante encaisse moins, une cible fragile (malus d'Endurance) encaisse PLUS<br>
-5. Coup glissant : ÷ (1 + ${n(C.glissant)} × vitesse de la cible en m/s)<br>
-6. Blocage de la cible : chance d'annuler TOUT le coup (rien d'autre ne se passe : ni dégâts, ni recul)<br>
-7. L'attaquant paie aussi : ${pc(C.renvoiDefense)} du coup (en % de sa rotation) × (poids cible ÷ poids attaquant) ÷ Inertie de la cible, et un recul de ${pc(C.recul)} × (seuil de l'attaquant ÷ seuil de la cible)<br>
-8. Projection : la cible part à ${n(C.projection, 3)} × rotation perdue ÷ (poids ÷ 20 g) m/s · les deux toupies se repoussent sur le côté (${n(C.poussee)} × rotation la plus faible) · un même duo ne se refrappe pas avant ${n(C.delai)} s`)}
+
+5. Blocage de la cible : chance d'annuler TOUT le coup (rien d'autre ne se passe : ni dégâts, ni recul)<br>
+6. L'attaquant paie aussi : ${pc(C.renvoiDefense)} du coup (en % de sa rotation) × (poids cible ÷ poids attaquant) ÷ Inertie de la cible, et un recul de ${pc(C.recul)} × (seuil de l'attaquant ÷ seuil de la cible)<br>
+7. Projection : la cible part à ${n(C.projection, 3)} × rotation perdue ÷ (poids ÷ 20 g) m/s · les deux toupies se repoussent sur le côté (${n(C.poussee)} × rotation la plus faible) · un même duo ne se refrappe pas avant ${n(C.delai)} s`)}
 ${bloc('🌀 Usure, chute, fin de duel', `
 · Hors duel : usure = 12 %/s ÷ Endurance. Après 25 s de lancer : ${pc(0.08)} de plus par seconde au-delà (le lancer ne traîne jamais)<br>
 · <b>En duel, la toupie est EXACTEMENT la même que contre les cafards</b> : même usure, même dérive, mêmes pouvoirs. Seule différence : l'usure ne démarre que quand les DEUX camps ont lancé (l'ordre des lancers ne décide pas du duel)<br>

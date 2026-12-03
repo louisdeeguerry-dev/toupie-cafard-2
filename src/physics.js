@@ -49,7 +49,7 @@ export const BORDS = { neutreVitesse: 0.6, trampolineGain: 0.05, collantVitesse:
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 0, partRelative: 0.85, usureTassee: 0, /* 3/12 (Louis) : la toupie est IDENTIQUE contre les cafards et en duel — plus aucun réglage propre au duel */ deriveDuel: 1, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.26, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.04, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 1, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 3, rebondStat: 0, elanEndurance: 0, percage: 5, percageExpo: 2.8, renvoi: 0, trainee: 0, fougue: 0.2, feuToupie: 0.005, souffleDuel: 1, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.06, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.01, laserCout: 0, arcToupie: 0.011, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2 };
+  cuvette: 0, partRelative: 0.85, usureTassee: 0, /* 3/12 (Louis) : la toupie est IDENTIQUE contre les cafards et en duel — plus aucun réglage propre au duel */ deriveDuel: 1, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.26, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0, /* coup glissant retiré (3/12, Louis) : l'angle d'impact le remplace */ parRotation: 0.15, recul: 0.04, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 1, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 3, rebondStat: 0, elanEndurance: 0, percage: 5, percageExpo: 2.8, renvoi: 0, trainee: 0, fougue: 0.2, feuToupie: 0.005, souffleDuel: 1, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.06, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.01, laserCout: 0, arcToupie: 0.011, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2 };
 // Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
 // Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
 // (30/11, Louis) : le poids NE protège PAS des dégâts (blindage 0) : une toupie légère est seulement plus projetée (elle gagne de l'élan) ;
@@ -501,8 +501,7 @@ export function majToupies(dt, cb) {
     a.x -= nx * chev * (mb / (ma + mb)); a.z -= nz * chev * (mb / (ma + mb));
     b.x += nx * chev * (ma / (ma + mb)); b.z += nz * chev * (ma / (ma + mb));
     // Vitesses d'approche AVANT le rebond (après, l'attaquant repart en arrière et sa charge ne compterait plus)
-    const approcheA = Math.max(0, a.vx * nx + a.vz * nz), approcheB = Math.max(0, -(b.vx * nx + b.vz * nz));
-    const vrel = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
+    const vrel = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz, vrelChoc = vrel;
     if (vrel < 0) {
       // En duel, rebond amorti : les toupies restent proches et se percutent plusieurs fois
       // Duel : la stat Rebond rend aussi le choc entre toupies plus élastique (une toupie « rebondissante » ressort et revient frapper)
@@ -518,8 +517,14 @@ export function majToupies(dt, cb) {
     const k = CHOC.poussee * Math.min(a.rotation / a.rotationMax, b.rotation / b.rotationMax);
     a.vx += -nz * k; a.vz += nx * k; b.vx -= -nz * k; b.vz -= nx * k;
     const contact = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
-    frapperToupie(a, b, approcheA, cb, contact);
-    frapperToupie(b, a, approcheB, cb, contact);
+    // VITESSE D'IMPACT (3/12, Louis) : angle et direction comptent. On prend la vitesse de RAPPROCHEMENT des deux toupies le long
+    // de la ligne qui relie leurs centres : face à face, les vitesses s'additionnent ; dans le même sens, elles se soustraient ;
+    // un choc de biais n'en garde que la part qui pousse vers l'autre. S'y ajoute le frottement des rotations : les deux toupies
+    // tournent dans le même sens, donc au point de contact leurs bords se croisent (plus elles tournent vite, plus ça frappe).
+    const fermeture = vrelChoc < 0 ? -vrelChoc : 0; // (vrelChoc ≥ 0 : elles s'éloignent déjà, plus de poussée l'une vers l'autre)
+    const vImpact = fermeture + CHOC.parRotation * (a.rotation + b.rotation) / (2 * CHOC.ref);
+    frapperToupie(a, b, vImpact, cb, contact);
+    frapperToupie(b, a, vImpact, cb, contact);
     a.flash = b.flash = 1;
   }
 
@@ -599,7 +604,6 @@ function frapperToupie(att, cible, approche, cb, contact) {
   if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
   if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
     * (cible.s.masse / att.s.masse) / cible.s.inertie;
-  if (CHOC.glissant) perte /= 1 + CHOC.glissant * Math.hypot(cible.vx, cible.vz); // coups glissants : plus la cible file, moins elle encaisse (sans seuil, 3/12)
   if (CHOC.recul) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.recul * (att.s.seuilChute / cible.s.seuilChute); // recul : plus l'attaquant est instable face à sa cible, plus il recule (sans seuil ni plafond)
   // Blocage (1/12) : un % des coups reçus est ANNULÉ (remplace l'ancienne carapace « 1er gros choc annulé », trop forte)
   // Projection (Louis, 29/11) : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient
