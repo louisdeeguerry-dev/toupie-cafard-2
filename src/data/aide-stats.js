@@ -88,7 +88,7 @@ ${bloc('⚔️ Un choc entre deux toupies (rotation perdue par la cible)', `
 &nbsp;&nbsp;· <b>vitesse d'impact</b> = vitesse de RAPPROCHEMENT des deux toupies le long de la ligne qui relie leurs centres (face à face : les vitesses s'additionnent ; dans le même sens : elles se soustraient ; de biais : seule la part qui pousse vers l'autre compte) + ${n(C.parRotation)} m/s × rotation moyenne des deux toupies ÷ 600 tours/s (leurs bords tournent l'un contre l'autre). Les deux toupies reçoivent le choc à la même vitesse d'impact, chacune avec le poids et les Lames de l'AUTRE<br>
 2. Adoucissement : au-delà de ${pc(C.coupDoux)} de la rotation de la cible, le surplus compte en logarithme<br>
 3. × 2 si critique<br>
-4. × défense de la cible = Inertie^${n(C.inertieDuel)} × garde d'Endurance, avec garde = (usure ÷ 12 %)^(${n(C.enduranceChoc)} ÷ Lames de l'attaquant^${n(C.percageExpo, 1)}) — une cible endurante encaisse moins, une cible fragile (malus d'Endurance) encaisse PLUS<br>
+4. × défense de la cible = Inertie^${n(C.inertieDuel)} × garde d'Endurance, avec garde = (usure ÷ 12 %)^(${n(C.enduranceChoc)} ÷ Lames de l'attaquant^${n(C.percageExpo, 1)}) si la cible est endurante, et ^(${n(C.enduranceChoc)} × Lames^${n(C.percageExpo, 1)}) si elle est fragile — une cible endurante encaisse moins, une cible fragile (malus d'Endurance) encaisse PLUS ; des lames affûtées percent la protection et creusent la faiblesse, des lames émoussées font l'inverse<br>
 
 5. Blocage de la cible : chance d'annuler TOUT le coup (rien d'autre ne se passe : ni dégâts, ni recul)<br>
 6. L'attaquant paie aussi : ${pc(C.renvoiDefense)} du coup (en % de sa rotation) ÷ Inertie de la cible, et un recul de ${pc(C.recul)} × (seuil de l'attaquant ÷ seuil de la cible)<br>

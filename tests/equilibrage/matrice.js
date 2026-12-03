@@ -67,5 +67,5 @@ const STYLES = {
   const M = Object.fromEntries(lignes);
   require('fs').writeFileSync(SORTIE, JSON.stringify({ STYLES, CHOC, N, M }, null, 1));
   // Résumé : victoire moyenne de chaque style, coups reçus moyens
-  for (const A of noms) { const r = Object.values(M[A]); const m = k => r.reduce((s, x) => s + x[k], 0) / r.length; console.log(A.padEnd(16), 'victoires', Math.round(100 * m('v')) + '%', '· coups reçus', m('coupsRecus').toFixed(1), '· donnés', m('coupsDonnes').toFixed(1), '· durée', m('duree').toFixed(1) + 's'); }
+  for (const A of noms) { const r = Object.values(M[A]); const m = k => r.reduce((s, x) => s + x[k], 0) / r.length; console.log(A.padEnd(16), 'score', Math.round(100 * (m('v') + m('eg') / 2)) + '% (égalité = ½)', '· victoires', Math.round(100 * m('v')) + '%', '· coups reçus', m('coupsRecus').toFixed(1), '· donnés', m('coupsDonnes').toFixed(1), '· durée', m('duree').toFixed(1) + 's'); }
 })();

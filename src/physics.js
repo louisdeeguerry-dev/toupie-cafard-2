@@ -573,7 +573,10 @@ function frapperToupie(att, cible, approche, cb, contact) {
   let defenseCible = cible.s.inertie ** CHOC.inertieDuel; // Inertie de la cible
   if (CHOC.enduranceChoc) {
     // (3/12, Louis : AUCUN min ni max dans les dégâts) un malus d'Endurance fait aussi encaisser PLUS ; les Lames percent en douceur
-    const garde = (cible.s.usure / 0.12) ** (CHOC.enduranceChoc / att.s.lames ** CHOC.percageExpo); // Lames ×1,75 → protection ÷ 4,8 (comme avant), sans seuil
+    // Lames : des lames AFFÛTÉES percent la protection d'une cible endurante et creusent la faiblesse d'une cible fragile ;
+    // des lames ÉMOUSSÉES font l'inverse (3/12 : avant, un malus de Lames multipliait l'exposant — jusqu'à ×20 000 de dégâts
+    // sur une cible au malus d'Endurance, des toupies à −80 000 % : la toupie la plus émoussée était la plus meurtrière)
+    const u = cible.s.usure / 0.12, garde = u ** (CHOC.enduranceChoc * att.s.lames ** (u >= 1 ? CHOC.percageExpo : -CHOC.percageExpo));
     // Renvoi : une partie du choc absorbé par la toupie endurante revient sur l'attaquant (frapper un roc fait mal)
     if (CHOC.renvoi) att.rotation -= (perte * (1 - garde) / cible.rotationMax) * att.rotationMax * CHOC.renvoi;
     defenseCible *= garde;
