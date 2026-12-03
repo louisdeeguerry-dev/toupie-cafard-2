@@ -1892,3 +1892,10 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-03 — Équilibrage de la physique des duels, puis duels de 10 à 20 s
 **Prompt optimisé** : *Rôle* : responsable de l'équilibrage des duels. Rééquilibrer la physique des duels pour rapprocher les styles de combat (objectif 35-65 %), puis allonger les duels à 10-20 s, sans règle propre au duel (la toupie est identique contre les cafards et en duel). Chaque réglage est vérifié en parties simulées.
 **Fait** : bug ×20 000 des Lames émoussées corrigé ; recul ÷2 ; Feu et Laser plus forts contre les toupies ; Endurance, Équilibre et usure réglables, et baissés ; dégâts par choc ÷3 ; 1,2 💰 par cafard. Duels : 7,8 → 14,4 s. Pièces : écart-type 0,337. Les styles purs d'endurance restent dominants dans la matrice (problème de triangle, à traiter).
+
+## 2026-12-03 — Tableau Excel du budget des pièces
+**Prompt optimisé** : *Rôle* : responsable de l'équilibrage. Produire un tableau Excel avec toutes les pièces, la valeur en points de chaque stat, et la preuve, par des formules vérifiables, que chaque pièce est à l'équilibre (points gagnés = points perdus).
+**Fait** : `docs/budget-pieces.xlsx`, en 3 feuilles :
+- *Résumé* : 68/68 pièces à l'équilibre, plus gros écart 0, et les totaux gagnés/perdus ;
+- *Valeur des stats* : points par niveau, modifiables ;
+- *Pièces* : les niveaux de chaque pièce, avec des formules SUMPRODUCT pour les points gagnés, les points perdus et le bilan, et une case ✅/❌.
