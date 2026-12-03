@@ -64,69 +64,118 @@ def aile(nom, sx, T):
 
 
 def ame_dragon():
-    """Dragon couché sur son trésor (Tirelire +, Nid −) : il s'enroule autour d'une pile de pièces d'or,
-    tête dressée pour chasser les cafards. Écailles = corps (couleur + lueur de l'âme), trésor = or, griffes/pics = sombre."""
+    """Dragon gardien de trésor (Tirelire +, Nid −), v3 (3/12, après critique) : enroulé sur sa pile de pièces d'or,
+    pattes avant posées dessus, cou en S, crâne en coin tourné vers le bas (il guette les cafards), mâchoire entrouverte.
+    Rôles : corps = écailles (couleur de l'âme), or = pièces, cornes, griffes, yeux, plaques ventrales ; sombre = crête, doigts d'ailes ; blanc = crocs."""
     vider(); socle()
-    # Le trésor : 6 pièces empilées un peu de travers
-    for i in range(6):
+    for i in range(6):  # le trésor
         a = i * 2.3
         c = cylindre(f'piece{i}_or', 0.0033 - i * 0.0002, 0.0009, 0.0006 * math.cos(a), 0.0006 * math.sin(a), 0.0040 + i * 0.0010, 24)
         c.rotation_euler = (0.08 * math.sin(a), 0.08 * math.cos(a), 0)
-    # Le corps : de la queue (fine) au cou (épais), 1,3 tour autour du trésor en montant, puis le cou se dresse
+    # corps enroulé : 1,3 tour autour du trésor, de la queue fine au cou épais
     pts, ray = [], []
     for i in range(26):
         t = i / 25
         a = math.pi * 0.2 + t * 2.6 * math.pi
         r = 0.0068 - 0.0012 * t
         pts.append((r * math.cos(a), r * math.sin(a), 0.0046 + 0.0026 * t))
-        ray.append(0.0004 + 0.0013 * min(1, t * 1.6))
+        ray.append(0.0004 + 0.0011 * min(1, t * 1.5))
     a = math.pi * 0.2 + 2.6 * math.pi
-    for j, (dr, dz) in enumerate([(0.0004, 0.0030), (0.0010, 0.0058), (0.0018, 0.0080)]):
-        pts.append(((0.0056 - dr) * math.cos(a + 0.25 * (j + 1)), (0.0056 - dr) * math.sin(a + 0.25 * (j + 1)), 0.0072 + dz))
-        ray.append(0.0015 - 0.0002 * j)
+    h = a + 1.0  # cap du regard : vers l'extérieur
+    f, sd = (math.cos(h), math.sin(h)), (-math.sin(h), math.cos(h))
+    B = pts[-1]
+    L = lambda fw, sw, z, o=B: (o[0] + fw * f[0] + sw * sd[0], o[1] + fw * f[1] + sw * sd[1], o[2] + z)
+    # cou en S (col de cygne) : recule, monte, puis plonge vers l'avant
+    cou = [(-0.0004, 0.0016), (-0.0007, 0.0033), (-0.0002, 0.0049), (0.0011, 0.0058)]
+    for k, (fw, z) in enumerate(cou):
+        pts.append(L(fw, 0, z)); ray.append(0.0013 - 0.00015 * (k + 1))
     tube('corps_corps', pts, ray, 3)
-    # La tête, au bout du cou, regarde vers l'extérieur (vers les cafards)
-    hx, hy, hz = pts[-1]
-    dirx, diry = math.cos(a + 1.0), math.sin(a + 1.0)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=1.0, location=(hx + 0.0010 * dirx, hy + 0.0010 * diry, hz + 0.0008))
-    tete = objet_actif('tete_corps'); tete.scale = (0.0030, 0.0021, 0.0020); tete.rotation_euler = (0, 0, a + 1.0); lisser(tete, 80)
-    # Museau allongé et mâchoire
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=1.0, location=(hx + 0.0037 * dirx, hy + 0.0037 * diry, hz + 0.0004))
-    mus = objet_actif('museau_corps'); mus.scale = (0.0024, 0.0013, 0.0011); mus.rotation_euler = (0, 0.15, a + 1.0); lisser(mus, 80)
-    # Deux cornes recourbées vers l'arrière (or) et deux yeux (blanc lumineux)
-    for s in (-1, 1):
-        px, py = -diry * s, dirx * s
-        # corne recourbée vers l'arrière, épaisse à la base, effilée au bout
-        P = lambda f, l, z: (hx + f * dirx + l * px, hy + f * diry + l * py, hz + z)
-        tube(f'corne{s}_or', [P(-0.0004, 0.0009, 0.0020), P(-0.0016, 0.0013, 0.0036), P(-0.0034, 0.0017, 0.0045), P(-0.0050, 0.0018, 0.0042)], [0.00062, 0.00045, 0.00028, 0.00008], 3)
-        # arcade sourcilière : un bourrelet au-dessus de l'œil (regard sévère)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=1.0, location=P(0.0022, 0.0010, 0.0021))
-        ar = objet_actif(f'arcade{s}_corps'); ar.scale = (0.0011, 0.0005, 0.0004); ar.rotation_euler = (0, -0.3, a + 1.0); lisser(ar, 80)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.00055, location=(hx + 0.0024 * dirx + 0.0011 * px, hy + 0.0024 * diry + 0.0011 * py, hz + 0.0016))
-        objet_actif(f'oeil{s}_blanc')
-        # Naseaux
-        # naseaux ENFONCÉS dans le dessus du museau (et non plus devant)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.00028, location=(hx + 0.0054 * dirx + 0.00045 * px, hy + 0.0054 * diry + 0.00045 * py, hz + 0.00095))
-        n = objet_actif(f'naseau{s}_sombre'); n.scale = (1.3, 1, 0.7)
-    # Pics le long de l'échine (sombre), de plus en plus petits vers la queue
-    # Crête dorsale : plaques triangulaires minces, alignées sur l'échine, de plus en plus grandes vers le cou
-    for i in range(3, 27, 2):
-        x, y, z = pts[i]
-        nx, ny, _ = pts[i + 1]
-        th = math.atan2(ny - y, nx - x)
-        h = 0.0007 + 0.0013 * (i / 26)
-        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.0006 + 0.0004 * (i / 26), radius2=0, depth=h, location=(x, y, z + ray[i] * 0.9 + h * 0.4), rotation=(0, 0, th))
-        pl = objet_actif(f'plaque{i}_sombre'); pl.scale = (1.0, 0.22, 1.0)
-    # Pointe de queue en fer de lance
+    H = pts[-1]
+    # crâne en coin : large derrière (2,2 mm), museau fin (0,9 mm), 4 mm de long, incliné de 25° vers le bas
+    tilt = math.radians(25)
+    def oriente(ob, t):
+        ob.rotation_euler = (0, math.pi / 2 + t, h)
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.0015, radius2=0.0006, depth=0.0052, location=L(0.0024, 0, -0.0001, H))
+    crane = objet_actif('crane_corps'); oriente(crane, tilt); crane.scale = (0.7, 1, 1)
+    crane.modifiers.new('lisse', 'SUBSURF').levels = 1; lisser(crane, 80)
+    # mâchoire inférieure entrouverte (+13°) et crocs
+    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=0.0011, radius2=0.00040, depth=0.0045, location=L(0.0021, 0, -0.0014, H))
+    mach = objet_actif('machoire_corps'); oriente(mach, tilt + math.radians(24)); mach.scale = (0.5, 1, 1)
+    mach.modifiers.new('lisse', 'SUBSURF').levels = 1; lisser(mach, 80)
+    for s_ in (-1, 1):
+        for j, fw in enumerate((0.0030, 0.0037, 0.0044)):  # crocs du haut (vers le bas) et du bas (vers le haut)
+            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00014, radius2=0, depth=0.0006, location=L(fw, s_ * 0.00040, -0.0009 - 0.0005 * (fw - 0.0030) / 0.001, H), rotation=(math.pi, 0, 0))
+            objet_actif(f'crocH{s_}{j}_blanc')
+            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00012, radius2=0, depth=0.0005, location=L(fw - 0.0003, s_ * 0.00036, -0.0018 - 0.0009 * (fw - 0.0030) / 0.001, H))
+            objet_actif(f'croc{s_}{j}_blanc')
+        # yeux en amande, dorés, enfoncés sous une arcade sourcilière
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.00036, location=L(0.0013, s_ * 0.00105, 0.00045, H))
+        oe = objet_actif(f'oeil{s_}_or'); oe.scale = (1.6, 1, 0.5); oe.rotation_euler = (0, 0.2, h)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1.0, location=L(0.0012, s_ * 0.00100, 0.00092, H))
+        ar = objet_actif(f'arcade{s_}_corps'); ar.scale = (0.0014, 0.00050, 0.00036); ar.rotation_euler = (0, 0.35, h + s_ * 0.25); lisser(ar, 80)
+        # naseaux creusés sur le dessus du museau
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.00020, location=L(0.0046, s_ * 0.00030, -0.00068, H))
+        objet_actif(f'naseau{s_}_sombre')
+        # cornes : partent de l'arrière du crâne, rabattues vers l'arrière, fines
+        tube(f'corne{s_}_or', [L(0.0004, s_ * 0.0008, 0.0010, H), L(-0.0012, s_ * 0.0011, 0.0019, H), L(-0.0030, s_ * 0.0012, 0.0023, H), L(-0.0044, s_ * 0.0010, 0.0019, H)],
+             [0.00045, 0.00034, 0.00020, 0.00005], 3)
+        # couronne de pics derrière le crâne (comme la référence de Louis) : 3 pics par côté, en éventail vers l'arrière
+        for q_, (sw, z, ln) in enumerate(((0.0005, 0.0009, 0.0016), (0.0011, 0.0004, 0.0013), (0.0013, -0.0002, 0.0010))):
+            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00017, radius2=0, depth=ln, location=L(-0.0004 - ln * 0.4, s_ * sw, z, H), rotation=(0, -math.pi / 2 - 0.35, h + s_ * (0.25 + 0.2 * q_)))
+            objet_actif(f'pic{s_}{q_}_sombre')
+        # petites cornes de joue
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00014, radius2=0, depth=0.0011, location=L(0.0006, s_ * 0.0014, -0.0004, H), rotation=(0, -math.pi / 2 - 0.3, h + s_ * 0.6))
+        objet_actif(f'jouecorne{s_}_or')
+    # plaques ventrales dorées sous le cou
+    for k in range(1, len(cou) + 1):
+        x, y, z = pts[-k - 1] if k < len(cou) else pts[-len(cou) - 1]
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=1.0, location=(x + 0.0009 * f[0], y + 0.0009 * f[1], z))
+        pv = objet_actif(f'ventre{k}_or'); pv.scale = (0.00045, 0.0008, 0.00035); pv.rotation_euler = (0, 0, h)
+    # crête continue de la nuque au dard : plaques fines, serrées, décroissantes vers la queue
+    for i in range(len(pts) - 2):
+        x0, y0, z0 = pts[i]; x1, y1, z1 = pts[i + 1]
+        n = max(1, int(math.dist(pts[i], pts[i + 1]) / 0.0006))
+        for j in range(n):
+            u = j / n
+            x, y, z = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * u
+            rr = ray[i] + (ray[i + 1] - ray[i]) * u
+            hh = 0.0002 + 0.0003 * (i + u) / (len(pts) - 2)
+            bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=hh * 0.9, radius2=0, depth=hh * 1.6, location=(x, y, z + rr * 0.95 + hh * 0.5), rotation=(0, 0, math.atan2(y1 - y0, x1 - x0)))
+            pl = objet_actif(f'crete{i}_{j}_sombre'); pl.scale = (1.0, 0.25, 1.0)
     x, y, z = pts[0]
-    cone('dard_sombre', 0.0009, 0.0024, (x + 0.0010, y - 0.0012, z), (math.pi / 2, 0, math.pi * 0.2))
-    # Deux petites ailes repliées sur le dos (membrane = corps, doigts = sombre)
-    # repère du dos : au début du cou, x = vers la tête, y = sur le côté
-    bx, by, bz = pts[24]
-    ux, uy = math.cos(a + 1.0), math.sin(a + 1.0)
-    T = lambda p: (bx + p[0] * ux - p[1] * uy, by + p[0] * uy + p[1] * ux, bz + ray[24] * 0.8 + p[2])
-    for s in (-1, 1):
-        aile(f'aile{s}_corps', s, T)
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.0008, radius2=0, depth=0.0022, location=(x + 0.0009, y - 0.0011, z), rotation=(math.pi / 2, 0, math.pi * 0.2))
+    d = objet_actif('dard_sombre'); d.scale = (1, 0.3, 1)
+    # ailes repliées : épaule à la base du cou, bras avec coude, 3 doigts, membrane légèrement creusée
+    import bmesh
+    S = L(-0.0004, 0, 0.0012)
+    for s_ in (-1, 1):
+        E = L(-0.0010, s_ * 0.0022, 0.0040)
+        T = [L(-0.0032, s_ * 0.0040, 0.0030), L(-0.0046, s_ * 0.0034, 0.0012), L(-0.0040, s_ * 0.0016, 0.0002)]
+        tube(f'bras{s_}_sombre', [S, L(-0.0006, s_ * 0.0012, 0.0028), E], [0.00035, 0.0003, 0.00025], 2)
+        for k, t_ in enumerate(T):
+            mid = ((E[0] + t_[0]) / 2, (E[1] + t_[1]) / 2, (E[2] + t_[2]) / 2 + 0.0004)
+            tube(f'doigt{s_}{k}_sombre', [E, mid, t_], [0.0002, 0.00015, 0.00005], 2)
+        me = bpy.data.meshes.new(f'aile{s_}'); bm = bmesh.new()
+        vE, vS = bm.verts.new(E), bm.verts.new(S); vT = [bm.verts.new(t_) for t_ in T]
+        # membrane creusée : un point milieu enfoncé entre chaque paire de doigts
+        for A_, B_ in ((vT[0], vT[1]), (vT[1], vT[2]), (vT[2], vS)):
+            m = bm.verts.new(((A_.co.x + B_.co.x + vE.co.x) / 3 - 0.0003 * f[0], (A_.co.y + B_.co.y + vE.co.y) / 3 - 0.0003 * f[1], (A_.co.z + B_.co.z + vE.co.z) / 3 - 0.0003))
+            for tri in ((vE, A_, m), (A_, B_, m), (B_, vE, m)):
+                bm.faces.new(tri if s_ > 0 else tri[::-1])
+        bm.to_mesh(me); ob = bpy.data.objects.new(f'membrane{s_}_corps', me); bpy.context.collection.objects.link(ob)
+        ob.modifiers.new('epaisseur', 'SOLIDIFY').thickness = 0.0003
+    # pattes avant posées sur le trésor, griffes dorées
+    for s_ in (-1, 1):
+        hanche = L(-0.0002, s_ * 0.0008, -0.0001)
+        cx, cy = 0.0, 0.0
+        dx, dy = cx - hanche[0], cy - hanche[1]; dn = math.hypot(dx, dy)
+        patte = (hanche[0] + dx / dn * (dn - 0.0019), hanche[1] + dy / dn * (dn - 0.0019), 0.0096)
+        genou = ((hanche[0] + patte[0]) / 2, (hanche[1] + patte[1]) / 2, max(hanche[2], patte[2]) + 0.0009)
+        tube(f'patte{s_}_corps', [hanche, genou, patte], [0.00055, 0.0004, 0.0003], 2)
+        for g in range(3):
+            ang = math.atan2(dy, dx) + (g - 1) * 0.5
+            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00012, radius2=0, depth=0.0006, location=(patte[0] + 0.0003 * math.cos(ang), patte[1] + 0.0003 * math.sin(ang), patte[2] - 0.0001), rotation=(0, math.pi / 2 + 0.6, ang))
+            objet_actif(f'griffe{s_}{g}_or')
     exporter('ame-dragon')
 
 

@@ -81,7 +81,7 @@ export const PIECES = [
     niveaux: { endurance: 4, glisse: 2, prime: -3 }, desc: 'Accroche le plateau et tourne longtemps, mais écrase mal les cafards (prime réduite).' },
   { id: 'ame-epouvantail', slot: 'ame', nom: 'Âme épouvantail', rarete: 'rare', forme: 'oeil', couleur: 0xc0392b,
     niveaux: { critique: 3, endurance: 3, nid: -5 }, desc: 'Un œil menaçant : les cafards fuient le bureau (5 de moins), mais la toupie, sans distraction, frappe juste et tient longtemps.' },
-  { id: 'ame-dragon', slot: 'ame', nom: 'Âme dragon', rarete: 'epique', forme: 'dragon', couleur: 0x2e9e57,
+  { id: 'ame-dragon', slot: 'ame', nom: 'Âme dragon', rarete: 'epique', forme: 'dragon', couleur: 0x1f4a35,
     niveaux: { tirelire: 4, nid: -4 }, desc: 'Un dragon couché sur son trésor : il chasse les cafards du bureau, mais fait fructifier l\'or (beaucoup plus d\'intérêts).' },
   // 1/12 (Louis) : l'ANCIENNE Couronne bouclier (avant l'ajout du Blocage), gardée comme pièce à part entière
   { id: 'couronne-galet', slot: 'couronne', nom: 'Couronne galet', rarete: 'rare', forme: 'bouclier', couleur: 0x7d8a96,

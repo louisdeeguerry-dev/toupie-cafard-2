@@ -198,6 +198,7 @@ const MOTIF_PIECE = {
   'ame-dragon': 'ecailles', 'ame-carapace': 'ecailles', 'ame-coeur': 'craquelure',
 };
 const motifDe = (p, defaut) => MOTIF_PIECE[p?.id] ?? defaut;
+export const ECAILLES_DRAGON = [24, 3]; // répétition des écailles le long du corps du dragon (UV du modèle Blender : u = longueur)
 // Finition selon la rareté : épique = reflet satiné ; légendaire = irisé (comme une pièce de collection)
 function finition(m, p) {
   if (!p) return m;
@@ -520,6 +521,12 @@ function ame(p, y, k = 1) {
   const g = new THREE.Group();
   // Modèle détaillé (Blender) : socle vissé + symbole, qui garde la couleur et la LUEUR de niveau de l'âme
   const matA = finition(p.forme === 'vide' ? mat(p.couleur) : mat(p.couleur, { emissive: p.couleur, emissiveIntensity: 0.6 + 0.3 * k }, motifDe(p, null)), p);
+  if (p.forme === 'dragon') { // 3/12 (Louis) : écailles bien marquées, couleur sombre et épique (plus de vert fluo), à peine lumineux
+    const rep = ECAILLES_DRAGON, carte = matA.map.clone(), relief = matA.bumpMap.clone();
+    carte.repeat.set(...rep); relief.repeat.set(...rep); carte.needsUpdate = relief.needsUpdate = true;
+    Object.assign(matA, { map: carte, bumpMap: relief, roughnessMap: relief, bumpScale: 0.006, emissiveIntensity: 0.05 + 0.03 * k, metalness: 0.55, roughness: 0.42,
+      sheen: 0.8, sheenRoughness: 0.3, sheenColor: new THREE.Color(0xd4a017), clearcoat: 0.5, clearcoatRoughness: 0.25 });
+  }
   const md = modele('ame-' + p.forme, matA, y);
   if (md) { g.add(md); return { g }; }
   matA.dispose();
