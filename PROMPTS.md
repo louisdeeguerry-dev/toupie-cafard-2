@@ -1900,3 +1900,9 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - *Valeur des stats* : points par niveau, modifiables ;
 - *Pièces* : les niveaux de chaque pièce, avec des formules SUMPRODUCT pour les points gagnés, les points perdus et le bilan, et une case ✅/❌.
 - Ajout (demande de Louis) : feuille *Détail par pièce*, une ligne par bonus ou malus (niveaux × points par niveau = coût du bonus ou rapport du malus), puis le total et le bilan de chaque pièce.
+
+## 2026-12-03 — Tableau « que vaut 1 point » (unité commune)
+**Prompt optimisé** : *Rôle* : responsable de l'équilibrage, en pédagogue. Expliquer l'unité commune du budget : pour chaque stat, ce que vaut 1 point en unité réelle (g, % de dégâts, cafards, tr/min…), et inversement combien de points vaut une unité, avec la méthode de calcul. Exemple de Louis : 10 % de dégâts de Lames = 1 point, donc on retire 1 g pour compenser. *Contrainte* : ne rien modifier dans le jeu, seulement expliquer l'existant.
+**Fait** : nouvelle feuille *Que vaut 1 point* en tête de `docs/budget-pieces.xlsx`.
+- Colonnes : effet mesuré de +5 et de −1 niveau sur la toupie de base, points par niveau, 1 point de bonus ou de malus en unité réelle, prix d'une unité en points, exemple.
+- Exemples : 1 g = 0,60 point ; 10 % de dégâts de Lames = 2,20 points ; 1 s de rotation = 4,31 points ; 1 cafard = 1,93 point.
