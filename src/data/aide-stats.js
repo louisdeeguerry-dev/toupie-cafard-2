@@ -94,8 +94,7 @@ ${bloc('⚔️ Un choc entre deux toupies (rotation perdue par la cible)', `
 8. Projection : la cible part à ${n(C.projection, 3)} × rotation perdue ÷ (poids ÷ 20 g) m/s · les deux toupies se repoussent sur le côté (${n(C.poussee)} × rotation la plus faible) · un même duo ne se refrappe pas avant ${n(C.delai)} s`)}
 ${bloc('🌀 Usure, chute, fin de duel', `
 · Hors duel : usure = 12 %/s ÷ Endurance. Après 25 s de lancer : ${pc(0.08)} de plus par seconde au-delà (le lancer ne traîne jamais)<br>
-· En duel (l'usure ne démarre que quand les DEUX camps ont lancé) : usure = 12 %^${n(C.usureTassee)} × (usure normale)^${n(1 - C.usureTassee)} × ${n(C.usureDuel)}
-× (1 + ${n(C.trainee)} × (Lames − 1)) [les lames freinent dans l'air] ÷ (1 + ${n(C.elanEndurance * 0.15, 3)} × niveaux d'Élan). Les extrêmes se rapprochent de la moyenne : une toupie d'attaque fragile n'est pas condamnée d'avance<br>
+· <b>En duel, la toupie est EXACTEMENT la même que contre les cafards</b> : même usure, même dérive, mêmes pouvoirs. Seule différence : l'usure ne démarre que quand les DEUX camps ont lancé (l'ordre des lancers ne décide pas du duel)<br>
 · Une toupie tombe sous son seuil (Équilibre). Égalité si l'autre camp tombe moins de ${n(P.fenetreEgalite)} s après<br>
 · Au bout de ${P.dureeMaxDuel} s : <b>mort subite</b>, chaque toupie perd ${pc(P.mortSubite)} × (secondes écoulées depuis ${P.dureeMaxDuel} s) de sa rotation par seconde ; filet : à ${P.dureeMaxDuel + P.dureeMortSubite} s, la plus forte gagne`)}
 ${bloc('❤️ Points de vie', `Départ : ${P.pv} PV (+ Vitalité). Défaite = le % qui reste AU-DESSUS du seuil de chute de la (des) toupie(s) gagnante(s), arrondi au %.
