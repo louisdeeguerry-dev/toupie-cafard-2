@@ -107,9 +107,11 @@ function modele(nom, matCorps, y) {
 const motifs = {};
 const alea = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
 function dessiner(nom) {
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d'), img = g.createImageData(256, 256), d = img.data;
-  const ecrire = f => { for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const v = Math.max(0, Math.min(255, f(x, y) * 255)), i = (y * 256 + x) * 4; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } };
+  // 3/12 : 512 px (au lieu de 256) — les motifs restent définis sur 256 unités, échantillonnés 2× plus finement
+  const T = 512, K = T / 256;
+  const c = document.createElement('canvas'); c.width = c.height = T;
+  const g = c.getContext('2d'), img = g.createImageData(T, T), d = img.data;
+  const ecrire = f => { for (let Y = 0; Y < T; Y++) for (let X = 0; X < T; X++) { const v = Math.max(0, Math.min(255, f(X / K, Y / K) * 255)), i = (Y * T + X) * 4; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } };
   // Bruit de valeur raccordable (la texture se répète sans couture), sommé sur plusieurs octaves
   const grille = n => { const t = Array.from({ length: n * n }, () => alea()); return (x, y) => {
     const fx = x * n / 256, fy = y * n / 256, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
@@ -122,9 +124,11 @@ function dessiner(nom) {
     for (const [px, py] of pts) for (let ox = -256; ox <= 256; ox += 256) for (let oy = -256; oy <= 256; oy += 256) {
       const dd = Math.hypot(x - px - ox, y - py - oy); if (dd < d1) { d2 = d1; d1 = dd; } else if (dd < d2) d2 = dd; }
     return d2 - d1; }; };
-  if (nom === 'tourne') { const l = Array.from({ length: 256 }, () => alea()); ecrire((x, y) => 0.72 + 0.18 * Math.sin(y * 1.6) * Math.sin(y * 0.23) + 0.1 * l[y]); }
+  const rayures = Array.from({ length: 14 }, () => ({ x0: alea() * 256, y0: alea() * 256, a: (alea() - 0.5) * 0.6, l: 30 + alea() * 90 }));
+  const rayure = (x, y) => rayures.some(r => { const dx = x - r.x0, dy = y - r.y0, t = dx * Math.cos(r.a) + dy * Math.sin(r.a); return t > 0 && t < r.l && Math.abs(-dx * Math.sin(r.a) + dy * Math.cos(r.a)) < 0.35; });
+  if (nom === 'tourne') { const l = Array.from({ length: 256 }, () => alea()); ecrire((x, y) => 0.72 + 0.18 * Math.sin(y * 1.6) * Math.sin(y * 0.23) + 0.1 * l[y | 0]); }
   else if (nom === 'moletage') ecrire((x, y) => { const k = (Math.PI * 2 * 16) / 256, a = Math.abs(Math.sin(x * k + y * k)), b = Math.abs(Math.sin(x * k - y * k)); return 0.45 + 0.55 * Math.min(a, b) ** 0.6; });
-  else if (nom === 'brosse') { const l = Array.from({ length: 256 }, () => alea()); ecrire((x, y) => 0.68 + 0.27 * l[y] + 0.05 * alea()); }
+  else if (nom === 'brosse') { const l = Array.from({ length: 256 }, () => alea()); ecrire((x, y) => 0.68 + 0.27 * l[y | 0] + 0.05 * alea() - (rayure(x, y) ? 0.25 : 0)); }
   // « roche » : météorite (noyau) — bosses et creux irréguliers
   else if (nom === 'roche') { const n = fbm(4, 8, 16, 32); ecrire((x, y) => 0.25 + 0.95 * n(x, y) ** 1.4); }
   // « craquelure » : émail de céramique (tirelire) — fines fissures du vernis
@@ -132,10 +136,38 @@ function dessiner(nom) {
   // « grene » : plastique grené (pièces sombres, lanceur) — grain fin et serré
   else if (nom === 'grene') { const n = fbm(64, 128); ecrire((x, y) => 0.55 + 0.45 * n(x, y) + 0.08 * alea()); }
   // « anodise » : aluminium anodisé (base légère) — très fin brossage + piqûres
-  else if (nom === 'anodise') { const l = Array.from({ length: 256 }, () => alea()), n = grille(96); ecrire((x, y) => 0.86 + 0.05 * l[y] - 0.1 * (n(x, y) > 0.86 ? 1 : 0)); }
+  else if (nom === 'anodise') { const l = Array.from({ length: 256 }, () => alea()), n = grille(96); ecrire((x, y) => 0.86 + 0.05 * l[y | 0] - 0.1 * (n(x, y) > 0.86 ? 1 : 0)); }
+  // ---- 3/12 : nouvelles matières (Louis : « ajoute vraiment de la texture sur les pièces ») ----
+  // « ecailles » : écailles imbriquées (dragon, carapace, base à écailles) — rangées décalées, bord sombre, bombé au centre
+  else if (nom === 'ecailles') { const S = 32, R = 19; ecrire((x, y) => {
+    const r0 = Math.floor(y / (S / 2));
+    for (const r of [r0 + 1, r0]) { const cy = r * S / 2, dec = (r % 2) * S / 2, cx = Math.round((x - dec) / S) * S + dec, dd = Math.hypot(x - cx, y - cy);
+      if (dd < R && y <= cy) { const k = dd / R; return 0.35 + 0.6 * (1 - k * k) + (k > 0.86 ? -0.25 : 0); } }
+    return 0.3; }); }
+  // « carbone » : fibre de carbone tissée en sergé (pièces légères, ailettes) — mèches qui alternent de sens
+  else if (nom === 'carbone') ecrire((x, y) => { const u = Math.floor(x / 8), v = Math.floor(y / 8), sens = ((u + v) & 3) < 2;
+    const t = sens ? y % 8 : x % 8, fibre = 0.5 + 0.5 * Math.sin((sens ? x : y) * 2.4);
+    return 0.35 + 0.4 * Math.sin(Math.PI * t / 8) + 0.12 * fibre; });
+  // « maille » : cotte de mailles et chaîne — anneaux entrelacés en quinconce
+  else if (nom === 'maille') ecrire((x, y) => { let m = 0; const S = 16;
+    for (const [ox, oy] of [[0, 0], [S / 2, S / 2]]) { const cx = Math.round((x - ox) / S) * S + ox, cy = Math.round((y - oy) / S) * S + oy, e = Math.abs(Math.hypot(x - cx, y - cy) - 6);
+      m = Math.max(m, e < 1.8 ? 1 - e / 1.8 : 0); }
+    return 0.2 + 0.8 * m; });
+  // « grave » : gravure ornementale (pièces d'or, gyroscope, pendule) — frises de losanges et de points entre deux filets
+  else if (nom === 'grave') ecrire((x, y) => { const v = y % 32, filet = v < 2 || (v > 14 && v < 16) ? 0.35 : 0;
+    const u = x % 16, w = v < 15 ? v : v - 16, losange = Math.abs(u - 8) + Math.abs(w - 7.5) < 5 ? 0.25 : 0, point = Math.hypot(u - 8, w - 7.5) < 1.5 ? 0.3 : 0;
+    return 0.9 - filet - losange + point; });
+  // « cuivre » : cuivre patiné (bobines) — taches de vert-de-gris et marbrures
+  else if (nom === 'cuivre') { const n = fbm(8, 16, 32), t = fbm(4, 8); ecrire((x, y) => 0.7 + 0.2 * n(x, y) - (t(x, y) > 0.62 ? 0.35 : 0)); }
+  // « cristal » : cristal taillé (pointes de cristal, diamant) — facettes aux arêtes vives
+  else if (nom === 'cristal') { const c1 = cellules(18); ecrire((x, y) => { const e = c1(x, y); return e < 1.4 ? 1 : 0.55 + 0.25 * Math.min(1, e / 20); }); }
+  // « cuir » : caoutchouc grainé (ventouse, caoutchouc, friction) — grain serré et petits plis
+  else if (nom === 'cuir') { const n = fbm(32, 64, 128), c1 = cellules(40); ecrire((x, y) => 0.5 + 0.35 * n(x, y) - (c1(x, y) < 1.2 ? 0.25 : 0)); }
+  // « bois » : bois veiné (crayon) — cernes ondulés
+  else if (nom === 'bois') { const n = fbm(4, 8); ecrire((x, y) => { const v = Math.sin((y + 40 * n(x, y)) * 0.55); return 0.55 + 0.3 * v * v + 0.1 * n(x * 4 % 256, y); }); }
   else if (nom === 'martele') {
     ecrire(() => 0.85);
-    g.putImageData(img, 0, 0);
+    g.putImageData(img, 0, 0); g.scale(K, K);
     for (let i = 0; i < 70; i++) { // coups de marteau : petites cuvettes rondes
       const x = alea() * 256, y = alea() * 256, r = 8 + alea() * 14, rg = g.createRadialGradient(x, y, 0, x, y, r);
       rg.addColorStop(0, 'rgba(40,40,40,.55)'); rg.addColorStop(0.7, 'rgba(120,120,120,.2)'); rg.addColorStop(1, 'rgba(255,255,255,.15)');
@@ -146,14 +178,32 @@ function dessiner(nom) {
   g.putImageData(img, 0, 0);
   return c;
 }
-const REPET = { tourne: [1, 1], moletage: [10, 1], brosse: [1, 1], martele: [2, 1], roche: [2, 1], craquelure: [3, 1], grene: [4, 2], anodise: [1, 1] };
+const REPET = { tourne: [1, 1], moletage: [10, 1], brosse: [1, 1], martele: [2, 1], roche: [2, 1], craquelure: [3, 1], grene: [4, 2], anodise: [1, 1], ecailles: [6, 2], carbone: [6, 2], maille: [8, 2], grave: [8, 2], cuivre: [2, 1], cristal: [2, 1], cuir: [3, 1], bois: [2, 1] };
 // Profondeur du relief selon le motif (un moletage ou une roche se sentent davantage qu'un brossage)
-const RELIEF = { tourne: 0.0014, moletage: 0.0022, brosse: 0.0012, martele: 0.0018, roche: 0.006, craquelure: 0.0012, grene: 0.0008, anodise: 0.0005 };
+const RELIEF = { tourne: 0.0014, moletage: 0.0022, brosse: 0.0012, martele: 0.0018, roche: 0.006, craquelure: 0.0012, grene: 0.0008, anodise: 0.0005, ecailles: 0.0025, carbone: 0.0009, maille: 0.0024, grave: 0.0016, cuivre: 0.001, cristal: 0.0015, cuir: 0.0014, bois: 0.0012 };
 function textures(nom) {
   if (motifs[nom]) return motifs[nom];
   const c = dessiner(nom);
   const fab = srgb => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...REPET[nom]); t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   return (motifs[nom] = { map: fab(true), relief: fab(false) });
+}
+// 3/12 : chaque pièce a SA matière (ce qu'on voit dit de quoi elle est faite — règle 5) ; sinon le motif de sa forme
+const MOTIF_PIECE = {
+  'pointe-ventouse': 'cuir', 'pointe-caoutchouc': 'cuir', 'pointe-friction': 'cuir', 'pointe-crayon': 'bois', 'pointe-silex': 'roche', 'pointe-cristal': 'cristal',
+  'pointe-diamant': 'cristal', 'pointe-foreuse': 'tourne', 'pointe-ressort': 'tourne', 'pointe-patin': 'brosse',
+  'base-ecailles': 'ecailles', 'base-cotte': 'maille', 'base-braise': 'roche', 'base-coffre': 'martele', 'base-pendule': 'grave', 'base-gyro': 'grave',
+  'base-plume': 'carbone', 'base-tresor': 'grave', 'base-coeur': 'craquelure', 'base-lestee': 'martele', 'base-aimantee': 'brosse',
+  'couronne-crocs': 'ecailles', 'couronne-chaine': 'maille', 'couronne-or': 'grave', 'couronne-galet': 'roche', 'couronne-broyeuse': 'martele',
+  'couronne-epines': 'martele', 'couronne-bobinee': 'cuivre', 'couronne-ailettes': 'carbone', 'couronne-tisseuse': 'grene',
+  'ame-dragon': 'ecailles', 'ame-carapace': 'ecailles', 'ame-coeur': 'craquelure',
+};
+const motifDe = (p, defaut) => MOTIF_PIECE[p?.id] ?? defaut;
+// Finition selon la rareté : épique = reflet satiné ; légendaire = irisé (comme une pièce de collection)
+function finition(m, p) {
+  if (!p) return m;
+  if (p.rarete === 'legendaire' || p.rarete === 'mythique') Object.assign(m, { iridescence: 0.7, iridescenceIOR: 1.6, clearcoat: 1, clearcoatRoughness: 0.08 });
+  else if (p.rarete === 'epique') Object.assign(m, { sheen: 0.6, sheenRoughness: 0.35, sheenColor: new THREE.Color(0xffffff), clearcoat: Math.max(m.clearcoat, 0.8) });
+  return m;
 }
 const mat = (couleur, o = {}, motif = null) => {
   // Matériau « vernis » : une couche de vernis brillante sur la peinture métallisée (reflets nets, détails lisibles)
@@ -201,12 +251,12 @@ function rivetsNiveau(g, k, rayon, y) {
 }
 
 function pointe(p, k = 1) {
-  const g = new THREE.Group(), m = mat(p.couleur, {}, 'brosse');
+  const g = new THREE.Group(), m = finition(mat(p.couleur, {}, motifDe(p, 'brosse')), p);
   let h = 0.018;
   // Modèle détaillé (Blender) s'il est chargé, avec le matériau propre à la forme
-  const matM = p.forme === 'diamant' ? mat(p.couleur, { metalness: 0.2, roughness: 0.05, emissive: 0x2a5a6a, emissiveIntensity: 0.4 })
+  const matM = p.forme === 'diamant' ? finition(mat(p.couleur, { metalness: 0.2, roughness: 0.05, emissive: 0x2a5a6a, emissiveIntensity: 0.4 }, motifDe(p, 'cristal')), p)
     : p.forme === 'bille' ? mat(p.couleur, { metalness: 0.9, roughness: 0.1 })
-    : p.forme === 'ventouse' ? mat(p.couleur, { metalness: 0.1, roughness: 0.7 }) : m;
+    : p.forme === 'ventouse' ? finition(mat(p.couleur, { metalness: 0.1, roughness: 0.7 }, motifDe(p, 'cuir')), p) : m;
   const md = modele('pointe-' + p.forme, matM, 0);
   if (md) { g.add(md); return { g, h: p.forme === 'clou' ? 0.022 : p.forme === 'diamant' ? 0.02 : 0.018 }; }
   if (matM !== m) matM.dispose();
@@ -271,8 +321,8 @@ function pointe(p, k = 1) {
 function base(p, y, k = 1) {
   // Chaque base montre comment elle est faite : acier martelé (lourde), alu anodisé (légère), émail craquelé (tirelire),
   // or martelé (trésor), roche (météorite), métal tourné (les autres)
-  const motif = { lourde: 'martele', legere: 'anodise', tirelire: 'craquelure', tresor: 'martele', noyau: 'roche' }[p.forme] || 'tourne';
-  const g = new THREE.Group(), m = mat(p.couleur, p.forme === 'tirelire' ? { metalness: 0.05, roughness: 0.25, clearcoat: 1 } : {}, motif);
+  const motif = motifDe(p, { lourde: 'martele', legere: 'anodise', tirelire: 'craquelure', tresor: 'martele', noyau: 'roche' }[p.forme] || 'tourne');
+  const g = new THREE.Group(), m = finition(mat(p.couleur, p.forme === 'tirelire' ? { metalness: 0.05, roughness: 0.25, clearcoat: 1 } : {}, motif), p);
   let r = 0.026, h = 0.014;
   const matN = p.forme === 'noyau' ? mat(p.couleur, { emissive: 0x4a1a7a, emissiveIntensity: 0.5, flatShading: true }, 'roche') : m;
   const md = modele('base-' + p.forme, matN, y);
@@ -348,10 +398,10 @@ function geoCoeur(t, e) {
 }
 
 function couronne(p, y, k = 1) {
-  const g = new THREE.Group(), m = mat(p.couleur, {}, 'moletage');
+  const g = new THREE.Group(), m = finition(mat(p.couleur, {}, motifDe(p, 'moletage')), p);
   const R = 0.034;
   // Modèle détaillé (Blender) : il remplace l'anneau ; les dents et les lames (nombre selon le niveau) restent ajoutées ici
-  const matC = p.forme === 'bouclier' ? mat(p.couleur, {}, 'brosse') : p.forme === 'inertie' ? mat(p.couleur, { metalness: 1, roughness: 0.2 }, 'tourne') : m;
+  const matC = MOTIF_PIECE[p.id] ? m : p.forme === 'bouclier' ? finition(mat(p.couleur, {}, 'brosse'), p) : p.forme === 'inertie' ? finition(mat(p.couleur, { metalness: 1, roughness: 0.2 }, 'tourne'), p) : m;
   const md = modele('couronne-' + p.forme, matC, y);
   if (md) g.add(md); else if (matC !== m) matC.dispose();
   switch (md && !['dents', 'lames'].includes(p.forme) ? 'modele' : p.forme) {
@@ -469,7 +519,7 @@ function couronne(p, y, k = 1) {
 function ame(p, y, k = 1) {
   const g = new THREE.Group();
   // Modèle détaillé (Blender) : socle vissé + symbole, qui garde la couleur et la LUEUR de niveau de l'âme
-  const matA = p.forme === 'vide' ? mat(p.couleur) : mat(p.couleur, { emissive: p.couleur, emissiveIntensity: 0.6 + 0.3 * k });
+  const matA = finition(p.forme === 'vide' ? mat(p.couleur) : mat(p.couleur, { emissive: p.couleur, emissiveIntensity: 0.6 + 0.3 * k }, motifDe(p, null)), p);
   const md = modele('ame-' + p.forme, matA, y);
   if (md) { g.add(md); return { g }; }
   matA.dispose();
