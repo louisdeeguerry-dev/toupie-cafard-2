@@ -1809,3 +1809,12 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Cause : la toile naissait à l'échelle 1 (1 m de large) jusqu'à sa première animation ; pendant un arrêt sur image (choc), elle restait géante. Elle naît maintenant minuscule et se déploie.
 - Formule de taille remise comme avant (+0,3 cm par niveau, poids ×0,5 à ×2) : je l'avais changée à tort.
 - La Traînée de feu ne détruit plus les toiles (physics.js et texte de l'aide).
+
+## 2026-12-03 — Toupie identique contre les cafards et en duel ; travailler le plus efficacement possible
+**Prompts optimisés** :
+1. (équilibrage) La toupie se comporte autrement en duel (une toupie à 2 s d'endurance tenait 10 à 20 s contre des joueurs) : elle doit être exactement la même contre les cafards et contre les joueurs.
+2. (cofondateur) Tout faire pour réfléchir et répondre le plus efficacement et le plus justement possible : nouveau dossier, nouvel environnement, autres dépôts…
+
+**Fait** :
+1. Suppression de tous les réglages propres au duel : usure ×0,55, usure tassée, usure réduite par l'Élan, traînée des Lames, dérive ×0,2, Second souffle ÷2. L'aide est mise à jour. Rééquilibrage en cours.
+2. Outils de simulation rapatriés du dossier temporaire vers tests/equilibrage/ (README, chemins relatifs). Section « Reprise rapide » ajoutée en tête d'ETAT.md. Recommandation : nouvelle session.
