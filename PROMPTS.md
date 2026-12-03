@@ -1864,3 +1864,20 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - PRÊT avec barre de compte à rebours de 6 s ; état ⏳ / ✅ de chaque joueur ;
 - message réseau `vs-pret` (envoi triple) en duel humain ; un bot se décide en 1,3 à 3,8 s ;
 - animations : moitiés qui entrent, toupies qui tombent et rebondissent, lanceurs qui glissent ; VS qui claque avec flash, secousse et éclair ; braises et étincelles ; « COMBAT ! » au départ.
+
+## 2026-12-03 — Règle du budget des pièces : aucun gain gratuit
+**Prompt optimisé** : *Rôle* : game designer et équilibrage. Garantir par des tests que, quelle que soit la combinaison de pièces de l'atelier, on ne gagne jamais de stats. Chaque stat vaut un nombre de points par unité (1 niveau de Poids = x points, 1 niveau d'Inertie = y points…). Chaque pièce vaut autant de points en gain qu'en perte : il y a toujours un compromis, et aucune toupie n'est meilleure que la toupie de base sur toutes les stats. *Livrables* : un test automatique sur toutes les combinaisons, des corrections des pièces fautives, et une vérification en simulation.
+**Fait** :
+- `tests/equilibrage/budget-pieces.mjs` vérifie :
+  - le bilan de chaque pièce aux niveaux 1 à 5 ;
+  - les malus sur des stats à 0 par défaut ;
+  - les planchers ;
+  - 1 490 580 combinaisons au niveau 1, plus 200 000 combinaisons à niveaux au hasard.
+- Avant : 262 problèmes, dont une combinaison à +58 points et 6 combinaisons qui battent la toupie de base (engrenage rouillé + ressort matelas).
+- Corrections :
+  - `AJUST_PIECES` devient symétrique : il règle seulement l'intensité d'une pièce ;
+  - plus d'arrondi dans le budget ;
+  - Bobine Tesla : son malus de Critique (gratuit quand on n'a pas de critique) devient un malus d'Équilibre ;
+  - Nid : le plancher passe de −6 à −9 ;
+  - Tirelire : le malus devient continu (avant, il était gratuit au-delà de −3).
+- Après : 0 problème.

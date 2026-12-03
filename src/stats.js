@@ -24,7 +24,7 @@ export const PV_PAR_VITALITE = 2; // (30/11 : 3, puis 0,8 avec 40 PV ; 2 avec 10
 export const TIRELIRE_PAR_NIVEAU = 0.35; // 0,25 → 0,35 (30/11, Louis : encore un peu faible)
 export function interets(argent, s, pour = 5) {
   const T = Math.floor(Math.max(0, argent) / pour);
-  if (!s.tauxInteret) return Math.min(T, s.interetMax);
+  if (!s.tauxInteret) return Math.floor(Math.min(T, s.interetMax) + 1e-9);
   return Math.floor(s.tauxInteret * (T <= 4 ? T : 4 + 4 * Math.log(1 + (T - 4) / 4))); // décroissant au-delà de 4 tranches (20 💰) : 3 → 4 le 30/11
 }
 export const STATS = [
@@ -83,7 +83,7 @@ export const STATS = [
   { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (${PV_PAR_VITALITE} PV par niveau). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
     fmt: s => s.pvBonus ? `+${s.pvBonus} PV au départ` : '—' },
   { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches. Sans Tirelire : +1 💰 par tranche de 5 💰, 3 💰 max. Dès le 1er niveau : PLUS DE PLAFOND et chaque tranche rapporte plus (+35 % par niveau). Au-delà de 4 tranches, chaque tranche compte un peu moins (pour que garder une fortune ne devienne pas trop fort).',
-    fmt: s => s.tauxInteret ? `×${s.tauxInteret.toFixed(2).replace('.', ',')} 💰 par tranche, sans plafond` : `${s.interetMax} 💰 d'intérêts max` },
+    fmt: s => s.tauxInteret ? `×${s.tauxInteret.toFixed(2).replace('.', ',')} 💰 par tranche, sans plafond` : `${String(Math.round(s.interetMax * 10) / 10).replace('.', ',')} 💰 d'intérêts max` },
   { id: 'veine', groupe: 'bureau', nom: 'Chance', icone: '🎲', desc: 'Les améliorations de la boutique sortent plus souvent rares, épiques ou légendaires : effet ×1,5, ×2 ou ×3, pour un prix ×1,3, ×1,6 ou ×2,2.',
     fmt: s => `${Math.round(probaMieux(s.veine) * 100)} % d'offres rares ou mieux` },
 ];
@@ -142,12 +142,12 @@ export function calculer(niv) {
     // Bureau
     // Nid : +1 cafard par niveau jusqu'à 5 (Âme de miel : 1 à 5), puis de moins en moins (5 + 5·ln(1 + (n − 5)/5)) :
     // au 30e niveau, un Nid légendaire (+3 niveaux) n'ajoute plus qu'environ un demi-cafard (demande de Louis, 28/11)
-    nid: Math.max(-6, Math.floor(nidCafards(niv.nid || 0) + 1e-6)), // jusqu'à 6 cafards de moins (1/12 : pièces qui chassent les cafards)
+    nid: Math.max(-9, Math.floor(nidCafards(niv.nid || 0) + 1e-6)), // jusqu'à 9 cafards de moins, il en reste toujours 1 (3/12 : à −6, le malus de l'Âme épouvantail au niveau 5 ne coûtait plus rien)
     prime: f(0.12, L('prime')),
     chanceDore: P('chance') ? 1 - Math.exp(-(0.025 + 0.015 * P('chance'))) : 0, // un peu relevé (29/11, doré et combo additionnés) // 29/11 : moitié moins de dorés (10 niveaux : 13 % au lieu de 24 %) // série 28/11 : Chance dernière (place 8) // probabilité : se rapproche de 100 % sans l'atteindre
     comboFenetre: Math.max(0.6, 1.0 + 0.15 * L('combo')),
     comboBonus: Math.max(0, 0.06 + 0.035 * L('combo')), // un peu relevé (29/11, doré et combo additionnés)
-    interetMax: Math.max(0, Math.floor(3 + Math.min(0, L('tirelire')))),
+    interetMax: L('tirelire') < 0 ? 3 / (1 + 0.35 * -L('tirelire')) : 3, // 3/12 : malus continu (avant : plancher à 0 dès −3, le reste du malus était gratuit)
     tauxInteret: L('tirelire') > 0 ? 1 + TIRELIRE_PAR_NIVEAU * L('tirelire') : 0,
     pvBonus: Math.round(PV_PAR_VITALITE * P('vitalite')),
     veine: P('veine'),

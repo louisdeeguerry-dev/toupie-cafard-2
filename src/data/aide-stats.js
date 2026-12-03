@@ -78,7 +78,7 @@ ${bloc('📊 Chaque stat', `
 · <b>Critique</b> : chance = 1 − e^(−0,06 L) (26 % au niveau 5, 45 % au niveau 10, 70 % au niveau 20) ; un critique = coup ×2, contre les cafards comme en duel<br>
 · <b>Blocage</b> : 60 % × (1 − e^(−0,12 L)) des chocs annulés en duel · <b>Rebond</b> : vitesse gardée au bord = 100 % − 40 % × e^(−0,12 L)<br>
 · <b>Précision</b> : taille de la zone PARFAIT = 100 % − 90 % × e^(−0,022 L) de la jauge · zone PARFAIT : +25 % de Puissance et d'Élan ; plus on s'en éloigne, plus le lancer est faible (jusqu'à 35 %)<br>
-· <b>Vitalité</b> : +${n(PV_PAR_VITALITE)} PV de départ par niveau · <b>Nid</b> : +1 cafard par niveau (au-delà de 5, de moins en moins), de −6 à +∞`)}
+· <b>Vitalité</b> : +${n(PV_PAR_VITALITE)} PV de départ par niveau · <b>Nid</b> : +1 cafard par niveau (au-delà de 5, de moins en moins), de −9 (il reste toujours 1 cafard) à +∞`)}
 ${bloc('🪳 Un coup sur un cafard', `Dégâts = 2,6 × Lames × (1 + 0,45 × (vitesse ÷ 0,95 m/s) × (poids ÷ 20 g)) × hasard (0,9 à 1,1) × critique.
 Frapper coûte à la toupie ${n(CHOC_COUT_CAFARD(C), 1)} tours/s × Inertie. Un cafard blindé : dégâts × dégâts ÷ (dégâts + armure) — l'armure absorbe surtout les petits coups.`)}
 ${bloc('⚔️ Un choc entre deux toupies (rotation perdue par la cible)', `
@@ -114,6 +114,6 @@ ${bloc('🧱 Bords', `Bord normal : vitesse gardée = Rebond ; rotation −${pc(
 Trampoline : vitesse gardée à 100 % (+ jusqu'à ${pc(B.trampolineGain)} avec le Rebond, jamais plus vite que le lancer), rotation comme un bord normal.
 Collant : vitesse gardée ${pc(B.collantVitesse)} → jusqu'à 75 % avec le Rebond ; rotation −${pc(B.collantRotation)} × max(0,15 ; q).`)}
 ${bloc('💰 Argent', `Cafard : ${n(CF.prime)} 💰 × bonus d'étape × espèce × Prime × (1 + doré +80 % + combo). Fin de manche : +${E.revenuManche} 💰 + intérêts.
-Intérêts : sans Tirelire 1 💰 par tranche de ${E.interetPour} 💰 gardés (3 au plus) ; avec : × (1 + ${n(TIRELIRE_PAR_NIVEAU)} × niveau) par tranche, sans plafond, de moins en moins au-delà de 4 tranches (4 + 4 × ln(1 + (tranches − 4) ÷ 4)).`)}`;
+Intérêts : sans Tirelire 1 💰 par tranche de ${E.interetPour} 💰 gardés (3 au plus ; un MALUS de Tirelire baisse ce maximum : 3 ÷ (1 + 0,35 × malus), arrondi à l'inférieur) ; avec : × (1 + ${n(TIRELIRE_PAR_NIVEAU)} × niveau) par tranche, sans plafond, de moins en moins au-delà de 4 tranches (4 + 4 × ln(1 + (tranches − 4) ÷ 4)).`)}`;
 }
 const CHOC_COUT_CAFARD = C => C.ref * 0.012;

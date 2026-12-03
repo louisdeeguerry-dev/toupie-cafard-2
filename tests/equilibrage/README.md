@@ -6,6 +6,7 @@ Les résultats vont dans `tests/equilibrage/sorties/` (ignoré par git), ou dans
 |---|---|---|
 | `../monte-carlo.js` | Parties complètes à 8 joueurs | `DEG_MIN=5 PV=100 node tests/monte-carlo.js 800 8 sortie.json` |
 | ↳ options | `LANCEUR=1` : toupie standard, lanceurs aléatoires ; `PREC=0.7` : joueur précis à 70 % ; `ARC=1` : force et vitesse des tirs Tesla et toile | |
+| `budget-pieces.mjs` | Règle du budget (Louis, 3/12) : chaque pièce perd autant de points qu'elle en gagne ; aucune des 1,5 million de combinaisons de l'atelier ne bat la toupie de base | `node tests/equilibrage/budget-pieces.mjs` (10 s, code de sortie 1 en cas d'échec) |
 | `../monte-carlo-analyse.js` | Place moyenne par pièce et par stat (4,5 = neutre ; plus bas = plus fort) | `node tests/monte-carlo-analyse.js sortie.json` |
 | `pv-analyse.js` | Étapes par partie, % restant au gagnant, joueurs économie vs combat | `node tests/equilibrage/pv-analyse.js sortie.json` |
 | `lanceur-analyse.js` | Classement des engrenages, des ressorts et des combinaisons | `node tests/equilibrage/lanceur-analyse.js sortie.json` |

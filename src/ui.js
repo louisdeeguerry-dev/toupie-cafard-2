@@ -77,7 +77,7 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
 // 3/12 (Louis) : valeur COURTE écrite à droite de la barre (la phrase complète reste dans l'infobulle)
 const COURT = {
   rebond: s => `${Math.round(s.rebond * 100)} %`, inertie: s => Math.abs(s.inertie - 1) < 0.005 ? '0 %' : `${s.inertie < 1 ? '−' : '+'}${Math.round(Math.abs(1 - s.inertie) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
-  laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => s.tauxInteret ? `×${s.tauxInteret.toFixed(2).replace('.', ',')}` : `${s.interetMax} 💰`,
+  laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => s.tauxInteret ? `×${s.tauxInteret.toFixed(2).replace('.', ',')}` : `${String(Math.round(s.interetMax * 10) / 10).replace('.', ',')} 💰`,
   blocage: s => s.blocage ? `${Math.round(s.blocage * 100)} %` : '—', feu: s => s.feu ? `${Math.round(s.feu * 100)} %` : '—', nid: s => `${10 + (s.nid || 0)}`,
 };
 const valCourte = (st, v) => { if (COURT[st.id]) return COURT[st.id](v); const t = st.fmt(v); const m = t.match(/[−+×]?\d[\d\s ,.]*(\s?(%|s\b|cm\/s|cm|g\b|tr\/min))?/); return m ? m[0].trim() : t; };

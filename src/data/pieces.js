@@ -44,7 +44,7 @@ export function niveauxPiece(p, k = 1) {
   // Multi-lancer : une pièce lance au plus UNE toupie de plus. Son effet est donc plafonné (bonus et malus ensemble,
   // pour rester équilibrée) : l'engrenage double ne monte plus au-delà du niveau où il atteint exactement 1 toupie.
   const mm = p.niveaux.multi ? Math.min(m, 1 / p.niveaux.multi) : m;
-  for (const [s, v] of Object.entries(p.niveaux)) r[s] = Math.round(v * mm * 100) / 100;
+  for (const [s, v] of Object.entries(p.niveaux)) r[s] = v * mm; // sans arrondi : l'affichage arrondit, le budget reste exact
   return r;
 }
 
@@ -173,7 +173,7 @@ export const PIECES = [
   { id: 'couronne-chaine', slot: 'couronne', nom: 'Couronne à chaîne', rarete: 'rare', forme: 'large', couleur: 0x95a5a6,
     niveaux: { combo: 5, diametre: 2, equilibre: -3, endurance: -4 }, desc: 'Enchaîne les cafards : gros bonus de combo, mais s\'épuise vite.' },
   { id: 'ame-tesla', slot: 'ame', nom: 'Bobine Tesla', rarete: 'epique', forme: 'tesla', couleur: 0x7fd4ff,
-    niveaux: { arc: 6, endurance: -3, critique: -3 }, desc: 'Une bobine de cuivre : la rotation de la toupie la charge, et elle décharge un éclair sur l\'ennemi le plus proche. Elle puise dans la rotation.' },
+    niveaux: { arc: 6, endurance: -3, equilibre: -3 }, desc: 'Une bobine de cuivre : la rotation de la toupie la charge, et elle décharge un éclair sur l\'ennemi le plus proche. Elle puise dans la rotation, et perchée en haut, elle remonte le centre de gravité (moins d\'Équilibre).' },
   { id: 'ame-filiere', slot: 'ame', nom: 'Filière d\'araignée', rarete: 'epique', forme: 'filiere', couleur: 0xd8f0ff,
     niveaux: { toile: 6, endurance: 2, elan: -4, lames: -3 }, desc: 'Une bobine de fil de soie et sa buse : la rotation tire le fil, et la toupie lance des toiles qui piègent les adversaires. Faite pour les toupies d\'endurance qui tiennent le centre.' },
   { id: 'couronne-prisme', slot: 'couronne', nom: 'Prisme miroir', rarete: 'epique', forme: 'prisme', couleur: 0xffb3c0,
@@ -220,8 +220,8 @@ for (const p of PIECES) {
   if (!moins || !plus) continue;
   // Malus trop lourds : on les allège. Bonus trop lourds : on réduit les BONUS (gonfler les malus rendait par exemple
   // les pièces de défense presque immobiles, avec un malus d'Élan triplé)
-  if (plus <= moins || p.niveaux.multi) { for (const [s, v] of Object.entries(p.niveaux)) if (v < 0) p.niveaux[s] = Math.round(v * (plus / moins) * 100) / 100; }
-  else for (const [s, v] of Object.entries(p.niveaux)) if (v > 0) p.niveaux[s] = Math.round(v * (moins / plus) * 100) / 100;
+  if (plus <= moins || p.niveaux.multi) { for (const [s, v] of Object.entries(p.niveaux)) if (v < 0) p.niveaux[s] = v * (plus / moins); }
+  else for (const [s, v] of Object.entries(p.niveaux)) if (v > 0) p.niveaux[s] = v * (moins / plus);
 }
 
 // Correctifs mesurés pièce par pièce (Monte-Carlo, 29/11) : après la normalisation, les BONUS sont multipliés par ce facteur
@@ -231,8 +231,13 @@ export const AJUST_PIECES = { 'base-plume': 0.8, 'pointe-diamant': 0.45, 'couron
   'pointe-patin': 1.5, 'couronne-crocs': 1.35, 'pointe-crayon': 1.7, 'ame-tesla': 1.5, 'ame-flamme': 1.2, 'couronne-chaine': 1.55, 'pointe-clou': 1.3,
   'ame-trefle': 1.25, 'base-tirelire': 1.3, 'base-ressorts': 1.3, 'base-gyro': 0.9, 'ame-fer': 1.1, 'ressort-matelas': 4.5, 'base-coeur': 1.5, 'base-ecailles': 1.4, 'base-alu': 1.4, 'ame-meute': 1.3, 'ame-epouvantail': 0.6, /* 2/12 test des lanceurs (toupie standard, joueurs précis à 70 %) */ 'ressort-catapulte': 0.75, 'ressort-renforce': 0.85, 'ressort-titane': 0.9, 'ressort-detente': 1.1, 'ressort-souple': 1.4, 'engrenage-turbo': 1.4, 'engrenage-grand': 1.15, 'ame-dragon': 0.7,
   /* 30/11 (1000 parties, 100 PV) */ 'engrenage-rouille': 0.75, 'couronne-prisme': 1.3 }; // 29/11 (Louis) : trèfle doré trop fort, tirelire trop faible
-// k > 1 : bonus ×k ET malus ÷k (la base-noyau était plombée par ses malus, pas par ses bonus)
-for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const [s, v] of Object.entries(p.niveaux)) p.niveaux[s] = Math.round(v * (v > 0 ? k : k > 1 ? 1 / k : 1) * 100) / 100; }
+// 3/12 (Louis) : RÈGLE DU BUDGET — ce qu'une pièce fait gagner vaut EXACTEMENT ce qu'elle fait perdre, en points
+// (points = niveaux × IMPACT de la stat). Avant, AJUST_PIECES gonflait les bonus et dégonflait les malus : 45 pièces
+// étaient « gratuites » en partie, et deux pièces aux malus opposés donnaient une toupie meilleure que celle de base.
+// Désormais AJUST_PIECES ne règle que l'INTENSITÉ de la pièce (bonus ET malus ×k) : elle reste un vrai compromis.
+// L'équilibre entre pièces se règle par les points de chaque stat (IMPACT), jamais pièce par pièce.
+// Vérification : node tests/equilibrage/budget-pieces.mjs (toutes les combinaisons de l'atelier)
+for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const s of Object.keys(p.niveaux)) p.niveaux[s] *= k; }
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const DEPART = {
