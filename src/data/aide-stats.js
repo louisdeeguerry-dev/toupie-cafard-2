@@ -83,7 +83,7 @@ ${bloc('🪳 Un coup sur un cafard', `Dégâts = 2,6 × Lames × (1 + 0,45 × (v
 Frapper coûte à la toupie ${n(CHOC_COUT_CAFARD(C), 1)} tours/s × Inertie. Un cafard blindé retire son armure des dégâts (au moins 15 % passent).`)}
 ${bloc('⚔️ Un choc entre deux toupies (rotation perdue par la cible)', `
 1. Coup brut = R × (${pc(C.base)} + ${pc(C.parImpact)} × <b>force d'impact</b>) × Lames de l'attaquant<br>
-&nbsp;&nbsp;· R = 600^${n(1 - C.partRelative)} × (rotation de départ de la cible)^${n(C.partRelative)} (le coup suit surtout la taille de la cible)<br>
+&nbsp;&nbsp;· R = 600^${n(1 - C.partRelative)} × (rotation de départ de la cible)^${n(C.partRelative)} : un coup se mesure surtout en % de la rotation de la cible (85 %), pour que la Puissance ne rende pas une toupie quasi invincible ; elle protège un peu (15 %). Le DIAMÈTRE ne compte pas<br>
 &nbsp;&nbsp;· force d'impact = vitesse de rapprochement (m/s ; au-delà de 1 m/s : à la puissance ${n(C.vitesseExpo)}) × poids de l'attaquant ÷ 20 g<br>
 2. Adoucissement : au-delà de ${pc(C.coupDoux)} de la rotation de la cible, le surplus compte en logarithme<br>
 3. × 2 si critique<br>
@@ -106,7 +106,7 @@ Le prix est payé par le LANCEUR : l'Engrenage double retire beaucoup d'Élan et
 ${bloc('⚡ Pouvoirs', `
 · <b>Cadence</b> (Bobine Tesla et Lance-toile) : 1 tir tous les ${TOURS_ECLAIR} tours (Tesla) / ${TOURS_TOILE} tours (toile) × frottement = 0,5 + 0,5 × min(3 ; vitesse de déplacement ÷ ${n(C.vRefPouvoir, 3)} m/s)<br>
 · <b>Éclair</b> : la cible perd ${pc(C.arcToupie)} × Lames × Arc × (poids ÷ ${n(20 * C.masseRef, 1)} g) de sa rotation (Arc = 0,6 + 0,1 × niveau ; portée 22 cm + 1,5 cm/niveau) ; ignore la défense et le Blocage<br>
-· <b>Toile</b> : taille 3,5 cm + 0,3 cm/niveau × √(poids ÷ ${n(20 * C.masseRef, 1)} g) ; dure 6 s + 1 s/niveau ; une toupie ennemie qui passe dessus : vitesse × (1 − ${n(C.toileFrein)} × min(1 ; force ÷ poids)), rotation −${pc(C.toileRotation)} × force (force = 0,5 + 0,08 × niveau). Tes toiles (bleues) ne te gênent pas<br>
+· <b>Toile</b> : rayon 3,5 cm + 3 cm × (1 − e^(−0,12 × niveau)) (6,5 cm au plus), × √(poids ÷ ${n(20 * C.masseRef, 1)} g) borné entre ×0,7 et ×1,4 ; dure 6 s + 1 s/niveau ; une toupie ennemie qui passe dessus : vitesse × (1 − ${n(C.toileFrein)} × min(1 ; force ÷ poids)), rotation −${pc(C.toileRotation)} × force (force = 0,5 + 0,08 × niveau). Tes toiles (bleues) ne te gênent pas<br>
 · <b>Laser</b> : chaque rebond tend une ligne ; la 1re chose qui la traverse perd ${pc(C.laserToupie)} × Laser × longueur (en diamètres d'arène × ${n(C.laserLong)}) de sa rotation (Laser = 0,35 + 0,05 × niveau)<br>
 · <b>Feu</b> : les flammes brûlent ${pc(C.feuToupie)} × force de la rotation par seconde aux toupies ennemies (l'Endurance protège à moitié)<br>
 · <b>Tornade</b> : attire les toupies ennemies (${n(C.tornadeToupie)} × Tornade × poids relatif) · <b>Second souffle</b> en duel : rend ${pc(C.souffleDuel)} du gain normal, ÷ 2 à chaque coup`)}

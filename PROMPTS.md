@@ -1796,3 +1796,9 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 **Fait** :
 - Défaut : depuis le correctif du 1/12 (toiles dessinées en dernier), les fils passaient par-dessus le corps des cafards. Cafards et toupies ont maintenant `renderOrder` 7 (après les toiles, 5) ; les halos et auras du sol restent dessous. Vérifié en capture.
 - Calcul des dégâts et de la défense expliqué avec 2 exemples chiffrés (réponse).
+
+## 2026-12-03 — Toiles géantes ; « taille de la cible » dans le calcul des dégâts
+**Prompt optimisé** : (équilibrage et explication) La toile était démesurée (vidéo, mode test). Expliquer aussi pourquoi la « taille de la cible » compte dans le calcul des dégâts.
+**Fait** :
+- Rayon de la toile : 3,5 cm + 3 cm × (1 − e^(−0,12·niv)), soit 6,5 cm au plus (avant : +0,3 cm par niveau sans limite) ; facteur de poids ×0,7 à ×1,4 (avant ×0,5 à ×2).
+- Réponse : la « taille » est en fait la ROTATION DE DÉPART de la cible (le mot était trompeur), pas son diamètre. Le texte de l'aide a été corrigé.

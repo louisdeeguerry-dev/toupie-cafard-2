@@ -126,7 +126,7 @@ export function calculer(niv) {
     arcPortee: 0.22 + 0.015 * P('arc'),
     // Lance-toile : force du piège (freinage), taille, durée, portée du lancer
     toile: P('toile') ? 0.5 + 0.08 * P('toile') : 0,
-    toileR: 0.035 + 0.003 * P('toile'), toileDuree: 6 + P('toile'), toilePortee: 0.25,
+    toileR: 0.035 + 0.03 * (1 - Math.exp(-0.12 * P('toile'))), // 3/12 : rayon 3,5 cm → 6,5 cm au plus (avant +0,3 cm/niveau sans limite : toiles géantes en mode test) toileDuree: 6 + P('toile'), toilePortee: 0.25,
     // Laser : dégâts d'une ligne (part d'un coup normal), nombre de lignes actives et durée de vie (idée de Louis, docs/IDEES-STATS.md)
     laser: P('laser') ? 0.35 + 0.05 * P('laser') : 0, // pas de limite de lignes (Louis) : beaucoup de rebonds = beaucoup de lignes, donc petits dégâts par ligne
     laserDuree: 12 + P('laser'), // une ligne reste armée jusqu'à ce qu'on la traverse (ou ce délai)
