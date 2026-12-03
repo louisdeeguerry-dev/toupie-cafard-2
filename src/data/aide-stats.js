@@ -75,23 +75,22 @@ ${bloc('📊 Chaque stat', `
 · <b>Inertie</b> : rotation perdue aux chocs ÷ (1 + 0,12 L) (en duel, compte à la puissance ${n(C.inertieDuel)}) · <b>Endurance</b> : usure 12 %/s ÷ (1 + 0,15 L)<br>
 · <b>Glisse</b> : frottement ÷ (1 + 0,1 L), balade × (1 + 0,1 L) · <b>Puissance</b> : rotation de départ 600 tours/s × (1 + 0,19 L) · <b>Élan</b> : vitesse de lancer 0,95 m/s × (1 + 0,1 L)<br>
 · <b>Équilibre</b> : tombe sous 25 % ÷ (1 + 0,06 L) de sa rotation (malus : 25 % × (1 + 0,025 |L|), jamais plus de 95 %)<br>
-· <b>Critique</b> : 5 % de chance par niveau ; au-delà de 100 %, les critiques frappent plus fort (×2 × chance). Un critique = coup ×2, contre les cafards comme en duel<br>
+· <b>Critique</b> : chance = 1 − e^(−0,06 L) (26 % au niveau 5, 45 % au niveau 10, 70 % au niveau 20) ; un critique = coup ×2, contre les cafards comme en duel<br>
 · <b>Blocage</b> : 60 % × (1 − e^(−0,12 L)) des chocs annulés en duel · <b>Rebond</b> : vitesse gardée au bord = 100 % − 40 % × e^(−0,12 L)<br>
 · <b>Précision</b> : taille de la zone PARFAIT = 100 % − 90 % × e^(−0,022 L) de la jauge · zone PARFAIT : +25 % de Puissance et d'Élan ; plus on s'en éloigne, plus le lancer est faible (jusqu'à 35 %)<br>
 · <b>Vitalité</b> : +${n(PV_PAR_VITALITE)} PV de départ par niveau · <b>Nid</b> : +1 cafard par niveau (au-delà de 5, de moins en moins), de −6 à +∞`)}
 ${bloc('🪳 Un coup sur un cafard', `Dégâts = 2,6 × Lames × (1 + 0,45 × (vitesse ÷ 0,95 m/s) × (poids ÷ 20 g)) × hasard (0,9 à 1,1) × critique.
-Frapper coûte à la toupie ${n(CHOC_COUT_CAFARD(C), 1)} tours/s × Inertie. Un cafard blindé retire son armure des dégâts (au moins 15 % passent).`)}
+Frapper coûte à la toupie ${n(CHOC_COUT_CAFARD(C), 1)} tours/s × Inertie. Un cafard blindé : dégâts × dégâts ÷ (dégâts + armure) — l'armure absorbe surtout les petits coups.`)}
 ${bloc('⚔️ Un choc entre deux toupies (rotation perdue par la cible)', `
 1. Coup brut = R × (${pc(C.base)} + ${pc(C.parImpact)} × <b>force d'impact</b>) × Lames de l'attaquant<br>
 &nbsp;&nbsp;· R = 600^${n(1 - C.partRelative)} × (rotation de départ de la cible)^${n(C.partRelative)} : un coup se mesure surtout en % de la rotation de la cible (85 %), pour que la Puissance ne rende pas une toupie quasi invincible ; elle protège un peu (15 %). Le DIAMÈTRE ne compte pas<br>
 &nbsp;&nbsp;· force d'impact = vitesse de rapprochement (m/s ; au-delà de 1 m/s : à la puissance ${n(C.vitesseExpo)}) × poids de l'attaquant ÷ 20 g<br>
 2. Adoucissement : au-delà de ${pc(C.coupDoux)} de la rotation de la cible, le surplus compte en logarithme<br>
 3. × 2 si critique<br>
-4. × défense de la cible = Inertie^${n(C.inertieDuel)} × garde d'Endurance, avec garde = min(1, usure ÷ 12 %)^(${n(C.enduranceChoc)} ÷ (1 + ${n(C.percage)} × (Lames de l'attaquant − 1)))<br>
-5. Coup glissant : ÷ (1 + ${n(C.glissant)} × max(0, vitesse de la cible − ${n(C.glissantSeuil)} m/s))<br>
+4. × défense de la cible = Inertie^${n(C.inertieDuel)} × garde d'Endurance, avec garde = (usure ÷ 12 %)^(${n(C.enduranceChoc)} ÷ Lames de l'attaquant^${n(C.percageExpo, 1)}) — une cible endurante encaisse moins, une cible fragile (malus d'Endurance) encaisse PLUS<br>
+5. Coup glissant : ÷ (1 + ${n(C.glissant)} × vitesse de la cible en m/s)<br>
 6. Blocage de la cible : chance d'annuler TOUT le coup (rien d'autre ne se passe : ni dégâts, ni recul)<br>
-7. L'attaquant paie aussi : ${pc(C.renvoiDefense)} du coup (en % de sa rotation) × min(2,5 ; poids cible ÷ poids attaquant) ÷ max(0,4 ; Inertie de la cible),
-et un recul de ${pc(C.recul)} × min(2 ; max(0 ; seuil de l'attaquant ÷ seuil de la cible − 1))<br>
+7. L'attaquant paie aussi : ${pc(C.renvoiDefense)} du coup (en % de sa rotation) × (poids cible ÷ poids attaquant) ÷ Inertie de la cible, et un recul de ${pc(C.recul)} × (seuil de l'attaquant ÷ seuil de la cible)<br>
 8. Projection : la cible part à ${n(C.projection, 3)} × rotation perdue ÷ (poids ÷ 20 g) m/s · les deux toupies se repoussent sur le côté (${n(C.poussee)} × rotation la plus faible) · un même duo ne se refrappe pas avant ${n(C.delai)} s`)}
 ${bloc('🌀 Usure, chute, fin de duel', `
 · Hors duel : usure = 12 %/s ÷ Endurance. Après 25 s de lancer : ${pc(0.08)} de plus par seconde au-delà (le lancer ne traîne jamais)<br>
@@ -100,13 +99,13 @@ ${bloc('🌀 Usure, chute, fin de duel', `
 · Une toupie tombe sous son seuil (Équilibre). Égalité si l'autre camp tombe moins de ${n(P.fenetreEgalite)} s après<br>
 · Au bout de ${P.dureeMaxDuel} s : <b>mort subite</b>, chaque toupie perd ${pc(P.mortSubite)} × (secondes écoulées depuis ${P.dureeMaxDuel} s) de sa rotation par seconde ; filet : à ${P.dureeMaxDuel + P.dureeMortSubite} s, la plus forte gagne`)}
 ${bloc('❤️ Points de vie', `Départ : ${P.pv} PV (+ Vitalité). Défaite = le % qui reste AU-DESSUS du seuil de chute de la (des) toupie(s) gagnante(s), arrondi au %.
-Plusieurs toupies : somme des % ÷ √(nombre de toupies). × ${P.multDegats(6)} à partir de l'étape 6. Au moins ${P.degatsMin} PV ; égalité : ${P.degatsMin} PV chacun.`)}
+Plusieurs toupies : somme des % ÷ √(nombre de toupies). × ${P.multDegats(6)} à partir de l'étape 6. Aucun minimum. Égalité : ${P.degatsMin} PV chacun.`)}
 ${bloc('🎯 Plusieurs toupies (Engrenage double, Multi-lancer)', `Chaque toupie est ENTIÈRE (mêmes stats, même force, même seuil : ×${n(P.multiPartage)} aux coups, ×${n(P.multiRotation)} à la rotation).
 Le prix est payé par le LANCEUR : l'Engrenage double retire beaucoup d'Élan et de Puissance (voir la pièce). Entre elles, tes toupies se bousculent sans se blesser.`)}
 ${bloc('⚡ Pouvoirs', `
 · <b>Cadence</b> (Bobine Tesla et Lance-toile) : 1 tir tous les ${TOURS_ECLAIR} tours (Tesla) / ${TOURS_TOILE} tours (toile) × frottement = 0,5 + 0,5 × min(3 ; vitesse de déplacement ÷ ${n(C.vRefPouvoir, 3)} m/s)<br>
 · <b>Éclair</b> : la cible perd ${pc(C.arcToupie)} × Lames × Arc × (poids ÷ ${n(20 * C.masseRef, 1)} g) de sa rotation (Arc = 0,6 + 0,1 × niveau ; portée 22 cm + 1,5 cm/niveau) ; ignore la défense et le Blocage<br>
-· <b>Toile</b> : rayon 3,5 cm + 0,3 cm/niveau, × √(poids ÷ ${n(20 * C.masseRef, 1)} g) (entre ×0,5 et ×2) ; dure 6 s + 1 s/niveau ; une toupie ennemie qui passe dessus : vitesse × (1 − ${n(C.toileFrein)} × min(1 ; force ÷ poids)), rotation −${pc(C.toileRotation)} × force (force = 0,5 + 0,08 × niveau). Tes toiles (bleues) ne te gênent pas<br>
+· <b>Toile</b> : rayon 3,5 cm + 0,3 cm/niveau, × √(poids ÷ ${n(20 * C.masseRef, 1)} g) (entre ×0,5 et ×2) ; dure 6 s + 1 s/niveau ; une toupie ennemie qui passe dessus : vitesse × (1 − ${n(C.toileFrein)} × force ÷ (force + poids ÷ 20 g)), rotation −${pc(C.toileRotation)} × force (force = 0,5 + 0,08 × niveau). Tes toiles (bleues) ne te gênent pas<br>
 · <b>Laser</b> : chaque rebond tend une ligne ; la 1re chose qui la traverse perd ${pc(C.laserToupie)} × Laser × longueur (en diamètres d'arène × ${n(C.laserLong)}) de sa rotation (Laser = 0,35 + 0,05 × niveau)<br>
 · <b>Feu</b> : les flammes brûlent ${pc(C.feuToupie)} × force de la rotation par seconde aux toupies ennemies (l'Endurance protège à moitié)<br>
 · <b>Tornade</b> : attire les toupies ennemies (${n(C.tornadeToupie)} × Tornade × poids relatif) · <b>Second souffle</b> en duel : rend ${pc(C.souffleDuel)} du gain normal, ÷ 2 à chaque coup`)}

@@ -518,7 +518,7 @@ function animerPV(gagne) {
   // · +0,6 s vol (0,65 s) vers la ligne du perdant · impact : ses PV descendent dans le tableau · tableau gardé 1,4 s.
   annulerPV();
   const r = partie.resultat || {}, egal = gagne == null, e = partie.multi?.e ?? etapeMatch(), mult = PARTIE_CFG.multDegats(e);
-  const reste = egal ? 0 : (r.reste ?? partie.ami?.reste ?? 0), brut = Math.round(reste * 100);
+  const reste = egal ? null : (r.reste ?? partie.ami?.reste ?? 0), brut = Math.round((reste || 0) * 100);
   const deg = degatsPV(reste, e);
   const gagnantes = egal ? [] : toupiesGagnantes();
   const parToupie = gagnantes.map(t => Math.round(restePct(t) * 100));
@@ -553,7 +553,7 @@ function animerPV(gagne) {
     T(cacherTableau, 4300);
     return;
   }
-  const calcul = [mult > 1 ? `${brut} % ×2 (étape 6+)` : '', deg > brut * mult ? 'minimum 5 PV' : ''].filter(Boolean).join(' · ');
+  const calcul = mult > 1 ? `${brut} % ×2 (étape 6+)` : '';
   const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les ${parToupie.length} toupies : la somme ÷ √${parToupie.length}</small>` : `<b>0 %</b><small>de rotation restante</small>`);
   let tConv;
   if (parToupie.length > 1) {

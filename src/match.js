@@ -82,7 +82,8 @@ function choisirAdversaire() {
 export const restePct = x => Math.round(100 * Math.max(0, Math.min(1, x.rotation / x.rotationMax - (x.s?.seuilChute ?? 0)))) / 100;
 // 1/12 (Louis) : plusieurs toupies (Engrenage double…) : SOMME des % ÷ √(nombre de toupies lancées) — 2 toupies ÷ √2, 3 ÷ √3
 const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0) / Math.sqrt(Math.max(1, l.length));
-export const degatsPV = (reste, e) => Math.max(PARTIE.degatsMin, Math.round(100 * (reste || 0) * PARTIE.multDegats(e)));
+// (3/12, Louis : aucun minimum) PV = % restant au gagnant ; reste = null → ÉGALITÉ : PARTIE.degatsMin PV chacun (règle fixe, pas un minimum)
+export const degatsPV = (reste, e) => (reste == null ? PARTIE.degatsMin : Math.round(100 * reste * PARTIE.multDegats(e)));
 // Duel simulé (bots entre eux) : rotation restante au gagnant, d'après les duels mesurés (≈ 20 à 70 %)
 export const resteSimule = () => 0.2 + Math.random() * 0.5;
 
@@ -354,7 +355,7 @@ export function majPartie(dt, t) {
     const egalite = toutesTombees && saTombe;
     if ((toutesTombees || saTombe) && !partie.resultat && (egalite || partie.chrono - partie.premiereChute >= PARTIE.fenetreEgalite)) {
       const gagne = egalite ? null : saTombe; // null = égalité
-      partie.resultat = { gagne, egalite, reste: egalite ? 0 : resteCamp(gagne ? mes : ses) };
+      partie.resultat = { gagne, egalite, reste: egalite ? null : resteCamp(gagne ? mes : ses) };
       if (!egalite) victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
       partie.finReel = performance.now() + PARTIE.dureeFinDuel / (window.__tc2?.acceleration ?? 1); // 2,6 s : animation des PV (animerPV, main.js)
       ui.finDuel?.(gagne); // (plus de ralenti : l'image est figée, la critique l'a jugé noyé dans le zoom)
@@ -709,7 +710,7 @@ function finDuelAmi(gagne) {
   if (partie.phase === 'bilan' && !A.hote) return;
   partie.phase = 'bilan'; lanceur.actif = false;
   if (A.hote) { // envoyé 3 fois : un message perdu sur le relais ne doit pas bloquer l'invité
-    const m = { type: 'fin', gagneHote: gagne, reste: partie.resultat?.reste ?? 0 };
+    const m = { type: 'fin', gagneHote: gagne, reste: partie.resultat?.reste ?? null };
     A.envoyer(m); setTimeout(() => partie.ami === A && A.envoyer(m), 500); setTimeout(() => partie.ami === A && A.envoyer(m), 1500);
   } else if (!A.verdictVu) ui.finDuel?.(gagne);
   if (partie.multi) { partie.multi.finDuel(gagne); return; } // multijoueur : l'hôte de la partie tranche les vies

@@ -49,7 +49,7 @@ export const BORDS = { neutreVitesse: 0.6, trampolineGain: 0.05, collantVitesse:
 export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
  
   // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 0, partRelative: 0.85, usureTassee: 0.55, deriveDuel: 0.2, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.26, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.04, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 3, rebondStat: 0, elanEndurance: 0.45, percage: 5, renvoi: 0, trainee: 0.02, fougue: 0.2, feuToupie: 0.005, souffleDuel: 0.5, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.06, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.01, laserCout: 0, arcToupie: 0.011, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2 };
+  cuvette: 0, partRelative: 0.85, usureTassee: 0.55, deriveDuel: 0.2, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.26, coupDoux: 0.1, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0.8, recul: 0.04, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 0.55, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 3, rebondStat: 0, elanEndurance: 0.45, percage: 5, percageExpo: 2.8, renvoi: 0, trainee: 0.02, fougue: 0.2, feuToupie: 0.005, souffleDuel: 0.5, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.06, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.01, laserCout: 0, arcToupie: 0.011, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2 };
 // Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
 // Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
 // (30/11, Louis) : le poids NE protège PAS des dégâts (blindage 0) : une toupie légère est seulement plus projetée (elle gagne de l'élan) ;
@@ -245,7 +245,7 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false) {
   let crit = false;
   if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) { degats *= t.s.critMult; crit = true; }
   if (t.partage) degats *= t.partage; // Multi-lancer : la force du lanceur se partage entre les toupies
-  if (c.armure) degats = Math.max(degats * 0.15, degats - c.armure); // cafard blindé : il faut frapper fort
+  if (c.armure) degats = (degats * degats) / (degats + c.armure); // cafard blindé : l'armure absorbe surtout les petits coups (3/12 : sans plancher)
   c.vie -= degats; c.flash = 1;
   if (c.vie <= 0 && !c.mort) {
     c.mort = 0.001;
@@ -434,7 +434,7 @@ export function majToupies(dt, cb) {
       if (w.vie <= 0 || w.used || w.camp === t.camp || Math.hypot(t.x - w.x, t.z - w.z) > w.r + r * 0.5) continue; // ses propres toiles : aucun effet
       // (3/12, Louis) la Traînée de feu ne détruit plus les toiles
       if (w.camp) { // toile LANCÉE (piège à usage unique) : freine d'un coup, coûte un peu de rotation, puis se déchire
-        const k = 1 - CHOC.toileFrein * Math.min(1, w.force / Math.max(0.5, m));
+        const k = 1 - CHOC.toileFrein * w.force / (w.force + m); // (3/12 : sans min ni max)
         t.vx *= k; t.vz *= k; t.rotation -= t.rotationMax * CHOC.toileRotation * w.force; t.flash = 1; w.prise = { x: t.x, z: t.z }; relais('p', { x: w.x, z: w.z, tx: t.x, tz: t.z }); // elle se referme sur la toupie (animation)
         w.used = true; continue;
       }
@@ -472,7 +472,7 @@ export function majToupies(dt, cb) {
     // L'Endurance protège un peu (comme pour les chocs) ; ses propres flammes ne brûlent jamais une toupie.
     for (const t of toupies) {
       if (!t.lancee || t.tombe || t.camp === f.toupie?.camp || Math.hypot(t.x - f.x, t.z - f.z) > f.r + t.s.rayon * 0.6) continue;
-      const garde = CHOC.enduranceChoc ? Math.min(1, t.s.usure / 0.12) ** (CHOC.enduranceChoc * 0.5) : 1;
+      const garde = CHOC.enduranceChoc ? (t.s.usure / 0.12) ** (CHOC.enduranceChoc * 0.5) : 1;
       t.rotation -= t.rotationMax * CHOC.feuToupie * f.force * garde * dt;
       t.brulure = 0.3; // repère visuel (lueur orange)
     }
@@ -567,7 +567,8 @@ function frapperToupie(att, cible, approche, cb, contact) {
   // Endurance : une toupie endurante encaisse aussi mieux les coups (un malus d'Endurance, lui, ne fait qu'user la toupie plus vite)
   let defenseCible = cible.s.inertie ** CHOC.inertieDuel; // Inertie de la cible
   if (CHOC.enduranceChoc) {
-    const garde = Math.min(1, cible.s.usure / 0.12) ** (CHOC.enduranceChoc / (1 + CHOC.percage * Math.max(0, att.s.lames - 1))); // les lames percent la protection
+    // (3/12, Louis : AUCUN min ni max dans les dégâts) un malus d'Endurance fait aussi encaisser PLUS ; les Lames percent en douceur
+    const garde = (cible.s.usure / 0.12) ** (CHOC.enduranceChoc / att.s.lames ** CHOC.percageExpo); // Lames ×1,75 → protection ÷ 4,8 (comme avant), sans seuil
     // Renvoi : une partie du choc absorbé par la toupie endurante revient sur l'attaquant (frapper un roc fait mal)
     if (CHOC.renvoi) att.rotation -= (perte * (1 - garde) / cible.rotationMax) * att.rotationMax * CHOC.renvoi;
     defenseCible *= garde;
@@ -597,9 +598,9 @@ function frapperToupie(att, cible, approche, cb, contact) {
   // Blocage (avant le recul : un coup bloqué ne fait RIEN, ni dégâts ni recul — comme l'explique l'aide)
   if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
   if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
-    * Math.min(2.5, cible.s.masse / att.s.masse) / Math.max(0.4, cible.s.inertie);
-  if (CHOC.glissant) perte /= 1 + CHOC.glissant * Math.max(0, Math.hypot(cible.vx, cible.vz) - CHOC.glissantSeuil); // coups glissants : une toupie qui file encaisse moins
-  if (CHOC.recul) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.recul * Math.min(2, Math.max(0, att.s.seuilChute / cible.s.seuilChute - 1)); // une toupie plus stable que son attaquant ne bronche pas : c'est lui qui recule
+    * (cible.s.masse / att.s.masse) / cible.s.inertie;
+  if (CHOC.glissant) perte /= 1 + CHOC.glissant * Math.hypot(cible.vx, cible.vz); // coups glissants : plus la cible file, moins elle encaisse (sans seuil, 3/12)
+  if (CHOC.recul) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.recul * (att.s.seuilChute / cible.s.seuilChute); // recul : plus l'attaquant est instable face à sa cible, plus il recule (sans seuil ni plafond)
   // Blocage (1/12) : un % des coups reçus est ANNULÉ (remplace l'ancienne carapace « 1er gros choc annulé », trop forte)
   // Projection (Louis, 29/11) : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient
   // (vitesse ajoutée = projection × dégâts ÷ (poids / 20 g), plafonnée). Une plume frappée fort valse, une lourde bouge peu.

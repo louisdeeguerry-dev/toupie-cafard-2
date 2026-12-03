@@ -115,8 +115,8 @@ export function calculer(niv) {
     attraction: 0, // Agressivité retirée (29/11) ; le Tourbillon reste la seule attraction
     // Blocage (1/12, Louis) : % de coups annulés en duel ; 0,6·(1 − e^(−0,12·niveau)) : 13 % au niv. 2, 27 % au niv. 5, 42 % au niv. 10, max 60 %
     blocage: P('blocage') ? 0.6 * (1 - Math.exp(-0.12 * P('blocage'))) : 0,
-    crit: Math.min(1, 0.05 * P('critique')), // 5 % par niveau (série du 28/11 : Critique trop faible), jusqu'à 100 %…
-    critMult: 2 * Math.max(1, 0.05 * P('critique')), // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×2,5). Même règle contre cafards et toupies (Louis, 29/11)
+    crit: 1 - Math.exp(-0.06 * P('critique')), // (3/12 : sans plafond brutal) 26 % au niv. 5, 45 % au niv. 10, 70 % au niv. 20… // 5 % par niveau (série du 28/11 : Critique trop faible), jusqu'à 100 %…
+    critMult: 2, // un critique double toujours le coup // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×2,5). Même règle contre cafards et toupies (Louis, 29/11)
     feu: P('feu') ? 0.33 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)
     feuDuree: 1 + 0.08 * P('feu'),
     // Arc électrique (bobine Tesla) : recharge (s, à pleine rotation), portée (m), rebonds sur des cafards voisins, dégâts (part d'un coup)

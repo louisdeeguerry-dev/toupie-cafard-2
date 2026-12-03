@@ -264,10 +264,10 @@ function recevoirDuels(m) {
 function finDuel(gagne) {
   const mu = partie.multi; if (!mu || mu.attente || mu.conclu === mu.e) return;
   const reste = partie.ami ? (partie.ami.hote ? partie.resultat?.reste : partie.ami.reste) : partie.resultat?.reste;
-  mu.attente = { gagne, adversaire: mu.adv?.nom, contacts: partie.contacts, duree: partie.chrono, degats: degatsPV(gagne == null ? 0 : reste, mu.e || 1) };
+  mu.attente = { gagne, adversaire: mu.adv?.nom, contacts: partie.contacts, duree: partie.chrono, degats: degatsPV(gagne == null ? null : reste, mu.e || 1) };
   partie.phase = 'attente';
   afficherAttente('⏳ Les autres duels se terminent…');
-  const d = { type: 'resultat', adv: mu.adv?.id, gagne, e: mu.e, reste: gagne == null ? 0 : reste || 0 };
+  const d = { type: 'resultat', adv: mu.adv?.id, gagne, e: mu.e, reste: gagne == null ? null : reste || 0 };
   if (S.hote) recevoirResultat(S.id, d.adv, gagne, d.reste); else triple('h', d);
 }
 function recevoirResultat(de, advId, gagne, reste = 0) {
@@ -278,7 +278,7 @@ function recevoirResultat(de, advId, gagne, reste = 0) {
   if (M.resolus[cle]) return; // l'autre joueur l'a déjà annoncé
   M.resolus[cle] = true;
   const gagneA = gagne == null ? null : paire[0].id === de ? gagne : !gagne;
-  appliquer(paire[0], paire[1], gagneA, degatsPV(gagne == null ? 0 : reste, M.round));
+  appliquer(paire[0], paire[1], gagneA, degatsPV(gagne == null ? null : reste, M.round));
   if (Object.keys(M.resolus).length === M.paires.length) finirRound();
 }
 // Toutes les paires ont un verdict : éliminations, places, achats des bots, puis classement envoyé à tous
