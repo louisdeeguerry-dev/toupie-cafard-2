@@ -210,7 +210,8 @@ export const PIECES = [
 // Poids des stats dans le budget des pièces. Recalés le 28/11 sur 1000 parties aléatoires (tests/monte-carlo.js) :
 // les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
 // 29/11 (Monte-Carlo 400 parties) : endurance sous-cotée (pointe-diamant/bille trop fortes), poids et équilibre sur-cotés (plomb, noyau, foreuse trop faibles), argent sous-coté (tirelire, couronne-or)
-export const IMPACT = { prime: 1.4, endurance: 1.8, lames: 1.6, poids: 1.0, inertie: 1.0, equilibre: 1.0, agressivite: 1.0, puissance: 0.7, /* 2/12 : 1,2 → 0,7 (test des lanceurs : la rotation pèse peu) */
+// 3/12 (toupie identique en duel, 10 048 résultats) : Endurance 1,8 → 2,6, Équilibre 1 → 2, Inertie 1 → 1,4, Lames 1,6 → 1,2
+export const IMPACT = { prime: 1.4, endurance: 2.6, lames: 1.2, poids: 1.0, inertie: 1.4, equilibre: 2.0, agressivite: 1.0, puissance: 0.7, /* 2/12 : 1,2 → 0,7 (test des lanceurs : la rotation pèse peu) */
   critique: 1.0, diametre: 0.9, glisse: 0.7, precision: 0.15, /* 2/12 (Louis) : un joueur expérimenté atteint la zone PARFAIT même petite : perdre de la Précision ne coûte presque rien (0,6 → 0,15) ; 30/11 : la zone PARFAIT donne +25 % */ elan: 1.3, /* 2/12 : 0,6 → 1,3 (test des lanceurs, joueurs précis à 70 % : l'Élan domine) */ rebond: 0.3, tornade: 2.0, arc: 1.5, veine: 0.4, combo: 0.5, laser: 0.7, chance: 0.8, souffle: 1.4, toile: 1.2, vitalite: 1.0, blocage: 1.5, nid: 1.5, tirelire: 0.9 };
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
