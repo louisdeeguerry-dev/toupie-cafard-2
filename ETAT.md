@@ -60,9 +60,12 @@
   - **Atelier** : recherche de pièces par stat (champ 🔎 ou clic sur une barre de stat).
   - **Physique** :
     - pas de triangle de styles (décision de Louis) ; la Glisse n'influe pas sur l'endurance (`frictionRotation` 0) ;
-    - choc au bord selon la vitesse (`murVitesse` 1,5, `murVref` 1,3) et `projection` 0,05 : on peut pousser l'adversaire dans les bords ;
+    - projection revenue à 0,008 et 2 % de rotation par contact au bord, comme avant (Louis : trop de projection, toupies trampoline) ;
+    - PLUS DE FATIGUE ni de MORT SUBITE (Louis : on ne nerfe pas les toupies) : le temps accélère après 8 s, jusqu'à ×8 ; filet de sécurité à 120 s de jeu ;
+    - aucun plancher ni plafond artificiel (Combo, bords, trampoline) ;
     - renvoi du blocage 0,5, Tesla 0,02 contre les toupies, usure de base 6,5 %/s.
-  - **Équilibrage jugé au classement** (`tests/equilibrage/places.py`) : 6 passes sur `IMPACT`. Écart-type des places entre pièces : 0,435 avant la 6e passe ; duels de 11,2 s en moyenne.
+  - **Équilibrage jugé au classement** (`tests/equilibrage/places.py`) : 7 passes sur `IMPACT`. Écart-type des places entre pièces : 0,42 avant la 7e passe ; duels de 13,6 s en moyenne (14 % < 5 s).
+  - **Âme dragon v3** (critique d'un agent + référence de Louis) : crâne en coin, gueule ouverte, couronne de pics, pattes sur le trésor.
   - Dégressivité : les malus et les achats sont dégressifs ; les bonus des pièces sont linéaires pour 18 stats (réponse donnée à Louis).
   - Page d'aperçu 3D locale : `_ames.html?t=pièce+pièce,…` (ignorée par git).
 - **À vérifier ensuite** :
