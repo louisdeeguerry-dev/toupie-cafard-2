@@ -512,6 +512,21 @@ function ame(p, y, k = 1) {
       }
       break;
     }
+    case 'dragon': { // Dragon couché sur son trésor : pile de pièces d'or (Tirelire +) et corps enroulé autour, tête dressée qui chasse les cafards (Nid −)
+      sym = new THREE.Group();
+      const or = mat(0xf5c542, { metalness: 0.5, roughness: 0.3, emissive: 0xb07800, emissiveIntensity: 0.5 + 0.2 * k });
+      for (let i = 0; i < 4; i++) { const pc = new THREE.Mesh(new THREE.CylinderGeometry(0.0034, 0.0034, 0.0011, 16), or); pc.position.set(Math.cos(i * 2.1) * 0.0007, s + i * 0.0012, Math.sin(i * 2.1) * 0.0007); sym.add(pc); }
+      const ecaille = mat(0x1f7a3c, { metalness: 0.5, roughness: 0.4, emissive: 0x0b3d1c, emissiveIntensity: 0.4 + 0.2 * k });
+      const corps = new THREE.Mesh(new THREE.TorusGeometry(0.0062, 0.0017, 8, 28, Math.PI * 1.65), ecaille); corps.rotation.x = Math.PI / 2; corps.position.y = s + 0.0012; sym.add(corps);
+      const queue = new THREE.Mesh(new THREE.ConeGeometry(0.0014, 0.005, 8), ecaille); queue.rotation.z = Math.PI / 2; queue.position.set(0.0068, s + 0.0012, -0.0024); sym.add(queue);
+      const cou = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0016, 0.006, 8), ecaille); cou.position.set(0.0062, s + 0.0038, 0); cou.rotation.z = 0.35; sym.add(cou);
+      const tete = new THREE.Mesh(new THREE.BoxGeometry(0.0045, 0.0026, 0.003), ecaille); tete.position.set(0.0068, s + 0.0068, 0); sym.add(tete);
+      for (const dz of [-0.0009, 0.0009]) {
+        const corne = new THREE.Mesh(new THREE.ConeGeometry(0.0005, 0.0026, 6), or); corne.position.set(0.0056, s + 0.0089, dz); corne.rotation.z = 0.5; sym.add(corne);
+        const oeil = new THREE.Mesh(new THREE.SphereGeometry(0.00045, 6, 4), mat(0xff3b1a, { emissive: 0xff3b1a, emissiveIntensity: 1.2 })); oeil.position.set(0.0091, s + 0.0074, dz); sym.add(oeil);
+      }
+      break;
+    }
     case 'coeur': sym = new THREE.Mesh(geoCoeur(0.006, 0.003), mat(p.couleur, lum)); sym.rotation.x = -Math.PI / 2; sym.position.y = s; break;
     case 'carapace': sym = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.003, 6), mat(p.couleur, lum)); sym.position.y = s; break;
     default: sym = new THREE.Mesh(new THREE.SphereGeometry(0.004, 12, 8), mat(p.couleur)); sym.position.y = s;

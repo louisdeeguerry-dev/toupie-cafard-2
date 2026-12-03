@@ -8,6 +8,7 @@ import { PARTIE as PARTIE_CFG } from './config.js';
 import { partie, nouvellePartie, commencerManche, majPartie, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
+import { presenterDuel } from './presentation.js';
 import { Vector3 as THREE_V } from 'three';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID } from './data/pieces.js';
@@ -283,6 +284,7 @@ function demarrer(opts = {}) {
 }
 
 brancherInterface({
+  presentation(moi, adv, fin) { presenterDuel(moi, adv, fin); },
   manche() {
     UI.majHud();
     if (partie.type === 'duel' && partie.melee) {
@@ -491,6 +493,13 @@ function boucle(maintenant) {
         ecart: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) };
     }
     majCamera(dtReel, suivi);
+    { // Barres des deux camps en duel : % de rotation AU-DESSUS du seuil de chute (somme ÷ √n avec plusieurs toupies, = les PV en jeu)
+      const dh = document.getElementById('duelHud'), voirD = mode === 'partie' && partie.type === 'duel' && !partie.melee && ['jeu', 'bilan'].includes(partie.phase) && partie.lachees !== undefined && partie.adversaire;
+      if (dh) { dh.classList.toggle('cache', !voirD);
+        if (voirD) { const pct = l => { const v = l.filter(t => t.lancee).map(t => t.tombe ? 0 : Math.max(0, t.rotation / t.rotationMax - t.s.seuilChute) / (1 - t.s.seuilChute)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : 1; };
+          for (const [cls, j, l] of [['moi', partie.moi, partie.mesToupies], ['adv', partie.adversaire, partie.sesToupies]]) {
+            const c = dh.querySelector('.' + cls), p = pct(l || []); c.querySelector('.dh-nom').textContent = j.nom; c.querySelector('i').style.width = (100 * p).toFixed(1) + '%';
+            c.querySelector('.dh-pct').textContent = l?.some(t => t.lancee) ? Math.round(100 * Math.max(0, ...(l.filter(t => t.lancee && !t.tombe).map(t => t.rotation / t.rotationMax - t.s.seuilChute)), 0)) + ' %' : ''; } } } }
     { const bA = document.getElementById('accelerer'), voir = mode === 'partie' && partie.type === 'cafards' && partie.phase === 'jeu' && !partie.tuto;
       if (bA && bA.classList.contains('cache') === voir) bA.classList.toggle('cache', !voir); }
     // Ronronnement des toupies : seulement pendant le jeu (silence dès que le lancer ou le duel est fini : bilan, boutique, défi)

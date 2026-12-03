@@ -520,7 +520,8 @@ function rendrePanneauStats() {
     <div class="petit">${SLOTS.map(s => `${s.icone} ${esc(PIECE[p.equipe[s.id]].nom)}${p.nivPieces[p.equipe[s.id]] > 1 ? ' niv ' + p.nivPieces[p.equipe[s.id]] : ''}`).join(' · ')} — verrouillée pour la partie</div>
     <div class="petit">🏟️ Terrain de duel : ${TERRAIN[p.terrain].icone} ${TERRAIN[p.terrain].nom}${p.terrain !== 'aucun' ? ` · priorité ${p.niveaux.priorite || 0} pt (secret)` : ''}</div>
     <div id="statsDirect" class="direct"></div>
-    <div class="stats avec-valeurs">${tableauStats(niveauxToupie(p.equipe, p.niveaux, p.nivPieces), null, true)}</div>`;
+    <div class="stats avec-valeurs">${tableauStats(niveauxToupie(p.equipe, p.niveaux, p.nivPieces), null, true)}</div>
+    ${partie.type === 'duel' && partie.adversaire?.equipe ? `<h2 style="margin-top:12px">⚔️ ${esc(partie.adversaire.nom)}</h2><div class="petit">${SLOTS.map(s => `${s.icone} ${esc(PIECE[partie.adversaire.equipe[s.id]]?.nom || '?')}`).join(' · ')}</div><div class="stats avec-valeurs">${tableauStats(niveauxToupie(partie.adversaire.equipe, partie.adversaire.niveaux || {}, partie.adversaire.nivPieces || {}), null, true)}</div>` : ''}`;
   $('fermerStats').onclick = () => montrer('panneauStats', false);
   // EN DIRECT (3/12, Louis) : rotation, vitesse, PV et argent de ta toupie pendant le lancer ou le duel, rafraîchis 5 fois/s
   clearInterval(rendrePanneauStats.t);

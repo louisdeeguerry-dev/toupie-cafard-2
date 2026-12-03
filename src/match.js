@@ -147,10 +147,13 @@ export function commencerManche() {
     partie.botLanceDans = partie.ami ? 0 : 1 + Math.random() * 4; // le bot choisit son lancer pendant tes 7 s
   }
   partie.lancers = 1; // un seul lancer par manche
-  partie.phase = 'jeu';
-  lanceur.actif = true;
   lanceur.zoneParfait = mesStats().parfait;
-  ui.manche?.();
+  const go = () => { partie.phase = 'jeu'; lanceur.actif = true; partie.horloge = null; ui.manche?.(); };
+  // Duel (hors mêlée et tutoriel) : présentation « VS » de ~3 s avant de lancer (3/12, Louis) ; le minuteur ne tourne pas pendant
+  if (partie.type === 'duel' && !partie.melee && !partie.tuto && partie.adversaire && ui.presentation && !window.__tc2?.sansPresentation) {
+    partie.phase = 'presentation'; lanceur.actif = false;
+    ui.presentation(partie.moi, partie.adversaire, go);
+  } else go();
 }
 
 // Lance les N toupies d'un joueur (Multi-lancer : en éventail, chacune plus faible)
