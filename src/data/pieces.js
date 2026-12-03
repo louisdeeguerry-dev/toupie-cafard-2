@@ -218,7 +218,8 @@ export const PIECES = [
 // 1re passe (budget.json, écart-type des places 0,59 → 0,47 sur budget2.json) : { prime: 1.85, endurance: 4.94, lames: 2.12, poids: 1.84, inertie: 1.8, equilibre: 2.33, agressivite: 1, puissance: 0.82, critique: 1.17, diametre: 1.43, glisse: 0.51, precision: 0.17, elan: 1.18, rebond: 0.46, tornade: 3.15, arc: 1.55, veine: 0.27, combo: 0.25, laser: 0.83, chance: 0.91, souffle: 1.95, toile: 1.21, vitalite: 1.04, blocage: 1.57, nid: 1.31, tirelire: 1.12, feu: 1.26, multi: 0.78 }
 // 2e passe (régression sur budget2.json) :
 // 3e passe (3/12, après la nouvelle physique des duels, grand4.json) :
-export const IMPACT = { prime: 2.34, endurance: 6.95, lames: 3.06, poids: 1.92, inertie: 1.88, equilibre: 2.3, agressivite: 1, puissance: 0.93, critique: 1.12, diametre: 1.4, glisse: 0.1, precision: 0.3, elan: 1.08, rebond: 0.4, tornade: 4.74, arc: 1.43, veine: 0.15, combo: 0.19, laser: 1.02, chance: 0.77, souffle: 2.56, toile: 0.82, vitalite: 0.85, blocage: 1.62, nid: 1.63, tirelire: 1.5, feu: 1.53, multi: 0.24 };
+// 4e passe (3/12, duels de 10-20 s, grand6.json) :
+export const IMPACT = { prime: 2.66, endurance: 7.46, lames: 3.3, poids: 1.8, inertie: 1.63, equilibre: 2.17, agressivite: 1, puissance: 0.92, critique: 1.04, diametre: 1.43, glisse: 0.1, precision: 0.3, elan: 0.97, rebond: 0.45, tornade: 5.27, arc: 1.65, veine: 0.1, combo: 0.15, laser: 1.31, chance: 0.73, souffle: 2.65, toile: 0.81, vitalite: 0.7, blocage: 1.2, nid: 1.93, tirelire: 1.6, feu: 1.73, multi: 0.18 }; // multi : 0,1 calculé, modéré à 0,18 (lanceur double un peu faible : 4,84)
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;
