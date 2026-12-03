@@ -2,15 +2,15 @@
 # Balayage de réglages CHOC sur la matrice des styles (3/12) : node matrice.js N '<json>' ; synthèse dans sorties/balayage.txt
 N=${N:-24}
 declare -a CONF=(
- '{}'
- '{"murVitesse":1,"frictionRotation":0.5}'
- '{"murVitesse":1,"frictionRotation":1,"projection":0.02}'
  '{"murVitesse":1.5,"frictionRotation":1,"projection":0.03}'
- '{"murVitesse":1,"frictionRotation":1.5,"projection":0.02}'
+ '{"murVitesse":1.5,"frictionRotation":1,"projection":0.04,"recul":0.04,"renvoiDefense":0.06}'
+ '{"murVitesse":2,"frictionRotation":1,"projection":0.04,"recul":0.04}'
+ '{"murVitesse":1.5,"frictionRotation":0.8,"projection":0.04,"recul":0.04}'
 )
 echo "== série $(date +%H:%M)" >> sorties/balayage.txt
 for c in "${CONF[@]}"; do
-  node matrice.js $N "$c" sorties/bal.json > sorties/bal.log 2>&1
+  rm -f sorties/bal.json; node matrice.js $N "$c" sorties/bal.json > sorties/bal.log 2>&1 || node matrice.js $N "$c" sorties/bal.json > sorties/bal.log 2>&1
+  [ -f sorties/bal.json ] || { echo "$c | ÉCHEC" >> sorties/balayage.txt; continue; }
   python3 - "$c" >> sorties/balayage.txt <<'PY'
 import json,sys,statistics as st
 d=json.load(open('sorties/bal.json'))['M']
