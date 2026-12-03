@@ -459,7 +459,8 @@ export function majToupies(dt, cb) {
       const lourdeur = duel && (CHOC.usurePoids || CHOC.usureLeger) ? (s.masse / 20) ** (s.masse > 20 ? CHOC.usurePoids : CHOC.usureLeger) : 1; // Louis 29/11 : le poids N'INFLUE PAS sur le ralentissement (plus lourde = plus de frottement, mais plus d'inertie : ça s'égalise) → 0
       // Triangle (3/12, Louis, piste 2) : une pointe qui ACCROCHE le plateau (malus de Glisse) freine aussi la rotation ;
       // une pointe fine qui glisse l'use moins : ×(frottement ÷ frottement de base)^frictionRotation. L'endurance bat la défense.
-      const accroche = CHOC.frictionRotation ? // 3/12 (Louis) : DÉSACTIVÉ (frictionRotation 0) — la Glisse ne doit pas influer sur l'endurance ; (s.frottement / 0.32) ** CHOC.frictionRotation : 1;
+      // 3/12 (Louis) : DÉSACTIVÉ (frictionRotation 0) — la Glisse ne doit pas influer sur l'endurance
+      const accroche = CHOC.frictionRotation ? (s.frottement / 0.32) ** CHOC.frictionRotation : 1;
       t.rotation -= t.rotation * usure * (duel ? CHOC.usureDuel : 1) * trainee * lourdeur * accroche / parElan * dt;
     }
     if (t.age > 25) t.rotation -= t.rotation * 0.08 * (t.age - 25) * dt;
