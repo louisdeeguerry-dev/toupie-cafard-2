@@ -1932,3 +1932,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - (4) Dans l'atelier, cliquer sur une stat ou taper son nom liste les pièces qui la modifient.
 - (5) Plus tard : beaucoup de nouvelles pièces modélisées avec Blender, chaque stat montée ou baissée par plusieurs pièces, refaire l'Âme dragon, revoir l'esthétique.
 **Fait** : (2) et (4) ; (5) noté dans ETAT.md pour une session dédiée.
+
+## 2026-12-03 — Question : la Glisse freine la rotation ?
+**Prompt optimisé** : expliquer pourquoi la Glisse influe maintenant sur la rotation (piste 2 du triangle), avec des chiffres. Explication seulement.
+**Fait** : explication donnée.
