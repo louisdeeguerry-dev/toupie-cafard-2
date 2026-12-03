@@ -261,7 +261,8 @@ export const PIECES = [
 // 3e passe (3/12, après la nouvelle physique des duels, grand4.json) :
 // 4e passe (3/12, duels de 10-20 s, grand6.json) :
 // 5e passe (3/12, 85 pièces, Glisse sans effet sur l'endurance, grand9.json) :
-export const IMPACT = { prime: 2.7, endurance: 7.49, lames: 3.5, poids: 2.59, inertie: 1.51, equilibre: 2.16, agressivite: 1, puissance: 0.63, critique: 1.12, diametre: 1.54, glisse: 0.1, precision: 0.27, elan: 0.89, rebond: 0.97, tornade: 5.47, arc: 1.72, veine: 0.1, combo: 0.1, laser: 1.62, chance: 0.8, souffle: 2.82, toile: 0.68, vitalite: 0.72, blocage: 1.42, nid: 1.98, tirelire: 1.75, feu: 1.89, multi: 0.18 }; // multi : plancher 0,18 (lanceur double)
+// 6e passe (3/12, malus remélangés, sans triangle, grand11.json) :
+export const IMPACT = { prime: 2.75, endurance: 7.44, lames: 3.7, poids: 3.29, inertie: 1.42, equilibre: 2.1, agressivite: 1, puissance: 0.35, critique: 1.2, diametre: 1.75, glisse: 0.12, precision: 0.29, elan: 0.84, rebond: 1.4, tornade: 5.64, arc: 1.79, veine: 0.18, combo: 0.1, laser: 1.92, chance: 0.87, souffle: 3.0, toile: 0.56, vitalite: 0.67, blocage: 1.69, nid: 2.06, tirelire: 1.84, feu: 2.24, multi: 0.18 }; // multi : plancher 0,18 (lanceur double)
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;
