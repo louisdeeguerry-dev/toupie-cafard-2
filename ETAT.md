@@ -28,7 +28,7 @@
   - **Mesure** : mode GRILLE de tests/monte-carlo.js (toupie de départ + une seule stat à ±3, ±6, +12 niveaux) → `tests/equilibrage/courbes-stats.py`.
   - **Budget des pièces** : chaque pièce gagne autant de places qu'elle en perd, au niveau 5 ; prix bonus = prix malus = le plus grand des deux (sinon deux pièces opposées battaient la base) ; plancher 0,05.
   - **Corrections** : `tests/equilibrage/impact-par-pieces.mjs` (signal des pièces trop fortes ou trop faibles → valeur des stats).
-  - **Validation** : UNE=1 + `une-piece.py` ; écart-type des places des pièces 0,94 → ~0,6-0,7.
+  - **Validation** : UNE=1 + `une-piece.py` ; écart-type des places des pièces 0,94 → ~0,6-0,7. Grosse simulation aléatoire (2000 parties, niveau 5) : écart-type 0,37 (avant ~0,45), duels 16,3 s, 6,6 % < 5 s ; Âme de miel neutre (4,50).
   - **Restent hors norme** : Âme ressort et Base en plomb (faibles), Âme cyclone (forte). La Glisse en bonus nuit (mesure), et le Blocage et l'Élan valent presque rien dans la simulation.
   - **Valeur de base** : perte de vitesse de déplacement 0,5 (−39 %/s). Blocage sans plafond (1 − 1/(1 + ln(1 + 0,03 L))). Cadence des éclairs et des toiles linéaire avec la vitesse de déplacement.
   - **Chaîne complète** : `tests/equilibrage/chaine-valeurs.sh`. ⚠️ monte-carlo.js ne simule qu'UNE toupie pour l'engrenage double.
