@@ -2039,3 +2039,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Anneau d'inertie sans Inertie + agent testeur téléphone
 **Prompt optimisé** : *Rôle* : game designer puis QA mobile. L'Anneau d'inertie ne donne pas d'Inertie : corriger sa composition pour qu'elle soit mécaniquement logique. Ensuite, un agent parcourt tous les menus sur téléphone (Pixel 7) et liste ce qui est mal cadré.
 **Fait** : Anneau d'inertie = Inertie +5, Perte de vitesse −3, Poids +3 (la Rotation + est retirée : un anneau lourd ne tourne pas plus vite) ; budget OK. Agent testeur lancé (Sonnet, 5 captures max).
+
+## 2026-12-04 — Équilibrer par la valeur des stats, pas pièce par pièce
+**Prompt optimisé** : *Rôle* : équilibrage. Quand un type de pièce est trop fort (par exemple toutes celles qui ont des Lames), ne pas baisser les pièces une à une : rendre la STAT plus chère en points (IMPACT), pour que toutes ces pièces reçoivent moins de bonus. Les stats elles-mêmes peuvent être mal équilibrées.
+**Fait** : correctif pièce par pièce abandonné (table gardée pour l'historique) ; nouvel outil tests/equilibrage/impact-par-pieces.mjs (chaque pièce trop forte rend ses stats bonus plus chères et ses stats malus moins chères, et inversement) ; passe 1 écrite (Tornade, Arc, Rotation plus chères ; Toile, Vitalité, Souffle, Blocage moins chères) ; test « une pièce changée » relancé.
