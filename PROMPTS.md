@@ -2006,3 +2006,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Confirmation : dégâts au contact sans rapprochement
 **Prompt optimisé** : vérifier qu une toupie à l arrêt inflige des dégâts selon son poids et ses lames, et que deux toupies qui vont dans le même sens et se touchent s infligent des dégâts.
 **Fait** : vérifié par le calcul (frottement des rotations × poids × lames) ; rien à changer.
+
+## 2026-12-04 — Plus d adoucissement des gros coups
+**Prompt optimisé** : supprimer l adoucissement des gros coups (au-delà de 6 % de la rotation de la cible, le surplus comptait en logarithme) : un coup 2× plus fort doit faire 2× plus mal. Mettre à jour l aide, publier, mesurer l effet sur la durée des duels.
+**Fait** : coupDoux 0, aide conditionnelle, publié ; mesure lancée.
