@@ -2071,3 +2071,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Glisse en % de vitesse de déplacement perdue par seconde
 **Prompt optimisé** : *Rôle* : game designer. Exprimer la Glisse en % de vitesse de DÉPLACEMENT perdue par seconde : une toupie qui glisse mal perd par exemple 50 %/s, une qui glisse très bien garde sa vitesse. La vitesse se regagne par les chocs, les trampolines, etc.
 **Fait** : la physique faisait déjà ça (traînée exponentielle) ; c'est désormais affiché en %/s (−27 %/s de base, −47 %/s à −10, −17 %/s à +10, −13 %/s à +30, sans jamais 0) dans l'atelier, les pièces et l'Explication des stats.
+
+## 2026-12-04 — Valeurs de la Glisse à fixer par l'équilibrage
+**Prompt optimisé** : *Rôle* : équilibrage. Les 50 %/s n'étaient qu'un exemple : la perte de vitesse de déplacement de base et l'effet de chaque niveau de Glisse doivent être fixés par l'équilibrage.
+**Fait** : Glisse rendue réglable (COEF.frottement = perte de base, COEF.glisse = effet par niveau) ; un balayage est prévu après les passes en cours.
