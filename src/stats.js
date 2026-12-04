@@ -34,8 +34,8 @@ export const STATS = [
     fmt: s => `${(s.rayon * 200).toFixed(1)} cm` },
   { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Attaque : avec de la vitesse (force d\'impact = vitesse × poids). Touchée, une toupie lourde est moins projetée ; une légère part loin et gagne de l\'élan.',
     fmt: s => `${Math.round(s.masse)} g` },
-  { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Pointe plus fine : glisse plus loin et se promène plus vite.',
-    fmt: s => `balade ${Math.round((s.derive / s.frottement) * 100)} cm/s` },
+  { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Part de la vitesse de DÉPLACEMENT perdue chaque seconde (frottement de la pointe sur le plateau). Une toupie qui glisse mal perd vite son élan ; une toupie qui glisse très bien le garde (sans jamais atteindre 0 % de perte). Les chocs, les bords trampoline et l\'Élan peuvent lui redonner de la vitesse.',
+    fmt: s => `−${Math.round(s.perteDepl * 100)} %/s de vitesse de déplacement` },
   { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: 'Plus de dégâts par contact (environ +5 % par niveau, dégressif), sur les cafards comme sur les toupies.',
     fmt: s => `×${s.lames.toFixed(2)} dégâts` },
   { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (cafards et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
@@ -118,6 +118,7 @@ export function calculer(niv) {
     perte: COEF.perte / f(COEF.endurance, L('endurance')) / f(0.12, L('inertie')), // part de la vitesse de départ perdue par seconde sans contact
     frottement: 0.32 / f(0.1, L('glisse')),
     derive: 0.14 * f(0.1, L('glisse')),
+    perteDepl: 1 - Math.exp(-0.32 / f(0.1, L('glisse'))), // 4/12 (Louis) : la Glisse se lit en % de vitesse de déplacement perdue par seconde
     lames: f(0.05, L('lames')), // 4/12 (Louis) : environ +5 % de dégâts par niveau, dégressif (avant +15 %)
     // Seuil de chute : l'Équilibre le baisse (0,25 / (1 + 0,06 × niv)) ; un MALUS le monte doucement (+2,5 % du seuil par niveau), sans plafond dur
     seuilChute: (x => (x <= 0.5 ? x : 0.5 + 0.45 * (1 - Math.exp(-(x - 0.5) / 0.45))))(L('equilibre') >= 0 ? 0.25 / (1 + COEF.equilibre * L('equilibre')) : 0.25 * (1 - 0.025 * L('equilibre'))),
@@ -225,7 +226,7 @@ export function effet(id, n) {
     case 'endurance': return `${sg(r1((b.perte - a.perte) * 100)).replace('.', ',')} %/s de perte de vitesse (${sg(r1(tempsRotation(b) - tempsRotation(a))).replace('.', ',')} s de rotation)`;
     case 'diametre': return `${sg(r1((b.rayon - a.rayon) * 200))} cm de diamètre`;
     case 'poids': return `${sg(r0(b.masse - a.masse))} g`;
-    case 'glisse': return `${sg(r0((b.derive / b.frottement - a.derive / a.frottement) * 100))} cm/s de balade`;
+    case 'glisse': return `${sg(r1((b.perteDepl - a.perteDepl) * 100)).replace('.', ',')} %/s de perte de vitesse de déplacement`;
     case 'lames': return `${sg(r0((b.lames / a.lames - 1) * 100))} % de dégâts`;
     case 'inertie': return `${sg(r0((b.inertie - a.inertie) * 100))} % de perte au choc`;
     case 'equilibre': { const f = Math.abs(b.seuilChute - a.seuilChute) < 0.02 ? r1 : r0; return `tombe sous ${f(b.seuilChute * 100)} % (au lieu de ${f(a.seuilChute * 100)} %)`; }

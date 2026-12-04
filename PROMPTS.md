@@ -2067,3 +2067,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Blocage sans plafond, comme l'Inertie, mais en grind très dur
 **Prompt optimisé** : *Rôle* : game designer. Supprimer le plafond de 60 % du Blocage : le % doit s'approcher de 100 % sans l'atteindre, comme l'Inertie, mais avec une progression bien plus lente.
 **Fait** : blocage = 1 − 1 ÷ (1 + ln(1 + 0,03 × niveaux)), soit 12 % au niveau 5, 24 % à 12, 48 % à 50, 58 % à 100 et 77 % à 1000. Textes de l'atelier et de l'aide mis à jour ; la valeur en points du Blocage se recale dans les passes d'équilibrage en cours.
+
+## 2026-12-04 — Glisse en % de vitesse de déplacement perdue par seconde
+**Prompt optimisé** : *Rôle* : game designer. Exprimer la Glisse en % de vitesse de DÉPLACEMENT perdue par seconde : une toupie qui glisse mal perd par exemple 50 %/s, une qui glisse très bien garde sa vitesse. La vitesse se regagne par les chocs, les trampolines, etc.
+**Fait** : la physique faisait déjà ça (traînée exponentielle) ; c'est désormais affiché en %/s (−27 %/s de base, −47 %/s à −10, −17 %/s à +10, −13 %/s à +30, sans jamais 0) dans l'atelier, les pièces et l'Explication des stats.
