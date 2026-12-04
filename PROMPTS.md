@@ -1998,3 +1998,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Question : le « frottement des rotations »
 **Prompt optimisé** : expliquer ce qu est le frottement des rotations dans la vitesse d impact des duels. Explication seulement.
 **Fait** : explication donnée.
+
+## 2026-12-04 — Questions : toupies qui se frôlent, vitesse en racine carrée
+**Prompt optimisé** : expliquer pourquoi deux toupies qui se frôlent sans se rapprocher ne se feraient aucun dégât sans le frottement des rotations, et pourquoi la vitesse d impact compte en racine carrée au-delà de 1 m/s. Explication seulement.
+**Fait** : explication donnée.
