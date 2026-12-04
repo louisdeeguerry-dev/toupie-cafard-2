@@ -28,8 +28,8 @@ export function interets(argent, s, pour = 5) {
   return Math.floor(s.tauxInteret * (T <= 4 ? T : 4 + 4 * Math.log(1 + (T - 4) / 4))); // décroissant au-delà de 4 tranches (20 💰) : 3 → 4 le 30/11
 }
 export const STATS = [
-  { id: 'endurance', groupe: 'toupie', nom: 'Endurance', icone: '🔋', desc: 'Baisse la perte de vitesse (% de la vitesse de départ perdu chaque seconde sans contact). Endurance affichée = temps restant avant la chute = (% de vitesse restant − seuil) ÷ % de perte par seconde, quelle que soit la vitesse en tr/min.',
-    fmt: s => `${tempsRotation(s).toFixed(1).replace('.', ',')} s de rotation (perd ${pctPerte(s)} % de sa vitesse de départ par s)` },
+  { id: 'endurance', groupe: 'toupie', nom: 'Perte de vitesse', icone: '🔋', desc: 'Des niveaux en plus = MOINS de perte de vitesse (% de la vitesse de départ perdu chaque seconde sans contact). Endurance affichée = temps restant avant la chute = (% de vitesse restant − seuil) ÷ % de perte par seconde, quelle que soit la vitesse en tr/min.',
+    fmt: s => `perd ${pctPerte(s)} % de sa vitesse de départ par s (Endurance : ${tempsRotation(s).toFixed(1).replace('.', ',')} s sans choc)` },
   { id: 'diametre', groupe: 'toupie', nom: 'Diamètre', icone: '📏', desc: 'Une toupie plus large touche plus de cafards.',
     fmt: s => `${(s.rayon * 200).toFixed(1)} cm` },
   { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Attaque : avec de la vitesse (force d\'impact = vitesse × poids). Touchée, une toupie lourde est moins projetée ; une légère part loin et gagne de l\'élan.',
@@ -63,7 +63,7 @@ export const STATS = [
     fmt: s => s.souffle ? `+${Math.round(s.souffle * 100)} % au 1er cafard, puis ÷2 à chaque fois (${Math.round(s.souffleMax * 100)} % max)` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les cafards proches vers elle.',
     fmt: s => s.tornade ? `${Math.round((s.tornadeRayon - 0.046) * 100)} cm autour du bord` : '—' },
-  { id: 'puissance', groupe: 'lanceur', nom: 'Puissance', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle encaisse de coups (comptés en tr/min) et plus ses coups font mal (dégâts × tr/min actuels). Elle ne change pas la durée sans choc.',
+  { id: 'puissance', groupe: 'lanceur', nom: 'Rotation', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle encaisse de coups (comptés en tr/min) et plus ses coups font mal (dégâts × tr/min actuels). Elle ne change pas la durée sans choc.',
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
     fmt: s => `${Math.round(s.vitesse * 100)} cm/s` },

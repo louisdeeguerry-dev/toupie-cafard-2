@@ -78,6 +78,7 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
 
 // 3/12 (Louis) : valeur COURTE écrite à droite de la barre (la phrase complète reste dans l'infobulle)
 const COURT = {
+  endurance: s => `${String(Math.round(s.perte * 1000) / 10).replace('.', ',')} %/s`, puissance: s => `${Math.round(s.tours)} tr/min`, // 4/12 : libellés « Perte de vitesse » et « Rotation »
   rebond: s => `${Math.round(s.rebond * 100)} %`, inertie: s => Math.abs(s.inertie - 1) < 0.005 ? '0 %' : `${s.inertie < 1 ? '−' : '+'}${Math.round(Math.abs(1 - s.inertie) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
   laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => s.tauxInteret ? `×${s.tauxInteret.toFixed(2).replace('.', ',')}` : `${String(Math.round(s.interetMax * 10) / 10).replace('.', ',')} 💰`,
   blocage: s => s.blocage ? `${Math.round(s.blocage * 100)} %` : '—', feu: s => s.feu ? `${Math.round(s.feu * 100)} %` : '—', nid: s => `${10 + (s.nid || 0)}`,
