@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R } from './config.js';
-import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, COEF } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
@@ -51,10 +51,14 @@ export const BORDS = { neutreVitesse: 0.6, trampolineGain: 0.05, collantVitesse:
 // 3/12 (triangle des styles, pistes 1 et 2 de Louis) : murVitesse 1,5, frictionRotation 0,8, projection 0,008 → 0,04, recul 0,02 → 0,04
 // 3/12 (Louis : duels de 10 à 20 s) : parImpact 0,26 → 0,08, coupDoux 0,1 → 0,06, usure de base 12 → 8 %/s (stats.js COEF) : duels 7,8 → 13,8 s
 // 3/12 (matrice des styles, balayage de 9 réglages) : recul 0,04 → 0,02, renvoiDefense 0,06 → 0,03, feuToupie 0,005 → 0,009, laserToupie 0,01 → 0,025
-export const CHOC = { ref: 600, base: 0.01, parLames: 0.0375, parVitesse: 0.2, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
- 
-  // Réglages calés au simulateur (tests/duels-sim.js, 27/11, 2e passe) : Élan 46 % (77 % sur terrain rebondissant), Puissance 69 %
-  cuvette: 0, partRelative: 0.85, usureTassee: 0, /* 3/12 (Louis) : la toupie est IDENTIQUE contre les cafards et en duel — plus aucun réglage propre au duel */ deriveDuel: 1, inertieDuel: 0.8, masseDuel: 0.5, seuilMaxDuel: 1, approcheMax: Infinity, vitesseExpo: 0.5, blindage: 0, parImpact: 0.06, coupDoux: 0, /* plus aucun plafond (Louis 29/11) */ frottementDuel: 1, glissementDuel: 0, glissant: 0, /* coup glissant retiré (3/12, Louis) : l'angle d'impact le remplace */ parRotation: 0.15, recul: 0.04, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, usureDuel: 1, enduranceChoc: 0.25, lamesSurplus: 0, lamesMult: 1, critDuel: 3, rebondStat: 0, elanEndurance: 0, percage: 5, percageExpo: 2.8, renvoi: 0, trainee: 0, fougue: 0.2, feuToupie: 0.009, souffleDuel: 1, coupMax: 0, glissantSeuil: 0.5, charge: 0, lourd: 0.3, renvoiDefense: 0.03, usurePoids: 0, usureLeger: 0, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserCout: 0, arcToupie: 0.02, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2, murVitesse: 0, murVref: 1.3, frictionRotation: 0, blocageRenvoi: 0.5 }; // 3/12 (Louis) : PAS de triangle de styles — chaque style peut battre tous les autres s'il est bien joué ; la projection et le choc au bord servent à « pousser l'adversaire dans les bords »
+// 4/12 (MODÈLE « TOURS PAR MINUTE », validé par Louis, docs/DEGATS-SIMPLES.md) : la vie d'une toupie = sa rotation en tr/min.
+// Au contact, chacune fait perdre à l'autre Δω = K × vitesse d'impact × poids ÷ 20 g × Lames × tr/min actuels ÷ 600 × Inertie de la cible.
+// Plus aucun adoucissement, plafond, garde d'Endurance, perçage, recul ni renvoi (retirés : partRelative, vitesseExpo, coupDoux, coupMax,
+// enduranceChoc, percage, recul, renvoiDefense, renvoi, blindage, base, blocageRenvoi, usureTassee, trainee…).
+// K : seul réglage global des dégâts (tr/min par m/s d'impact), recalé au Monte-Carlo (tests/equilibrage/places.py).
+// parRotation : frottement des rotations (m/s d'impact équivalents par tr/min moyen ÷ 600) : une toupie à l'arrêt frappe quand même.
+export const CHOC = { ref: 600, K: 60, parRotation: 0.15, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
+  cuvette: 0, deriveDuel: 1, frottementDuel: 1, glissementDuel: 0, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, rebondStat: 0, feuToupie: 0.009, souffleDuel: 1, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserCout: 0, arcToupie: 0.02, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2, murVitesse: 0, murVref: 1.3 };
 // Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
 // Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
 // (30/11, Louis) : le poids NE protège PAS des dégâts (blindage 0) : une toupie légère est seulement plus projetée (elle gagne de l'élan) ;
@@ -451,18 +455,10 @@ export function majToupies(dt, cb) {
       t.rotation -= t.rotation * 0.12 * f * dt;
     }
 
-    // Usure de la rotation (Endurance) ; plus de fatigue (3/12)
+    // Perte de vitesse (4/12, modèle « tours par minute ») : LINÉAIRE, s.perte tr/min par seconde (l'Endurance des pièces la baisse)
     if (usureActive) {
       t.age += dt;
-      const usure = duel && CHOC.usureTassee ? 0.12 ** CHOC.usureTassee * s.usure ** (1 - CHOC.usureTassee) : s.usure;
-      const parElan = duel && CHOC.elanEndurance ? 1 + CHOC.elanEndurance * 0.15 * (s.elanNiv || 0) : 1; // Élan : moins d'usure en duel
-      const trainee = duel ? (1 + CHOC.trainee * Math.max(0, s.lames - 1)) * (1 + CHOC.fougue * (s.attraction || 0)) : 1; // les lames freinent dans l'air : la toupie s'use seule
-      const lourdeur = duel && (CHOC.usurePoids || CHOC.usureLeger) ? (s.masse / 20) ** (s.masse > 20 ? CHOC.usurePoids : CHOC.usureLeger) : 1; // Louis 29/11 : le poids N'INFLUE PAS sur le ralentissement (plus lourde = plus de frottement, mais plus d'inertie : ça s'égalise) → 0
-      // Triangle (3/12, Louis, piste 2) : une pointe qui ACCROCHE le plateau (malus de Glisse) freine aussi la rotation ;
-      // une pointe fine qui glisse l'use moins : ×(frottement ÷ frottement de base)^frictionRotation. L'endurance bat la défense.
-      // 3/12 (Louis) : DÉSACTIVÉ (frictionRotation 0) — la Glisse ne doit pas influer sur l'endurance
-      const accroche = CHOC.frictionRotation ? (s.frottement / 0.32) ** CHOC.frictionRotation : 1;
-      t.rotation -= t.rotation * usure * (duel ? CHOC.usureDuel : 1) * trainee * lourdeur * accroche / parElan * dt;
+      t.rotation -= s.perte * dt;
     }
     // (3/12, Louis : « on ne nerfe pas les toupies ») plus de fatigue au-delà de 25 s : un lancer long est raccourci par l'ACCÉLÉRATION du temps (match.js), pas en abîmant la toupie
     if (t.rotation < t.rotationMax * s.seuilChute) { t.tombe = 0.001; cb.chute?.(t); }
@@ -484,8 +480,7 @@ export function majToupies(dt, cb) {
     // L'Endurance protège un peu (comme pour les chocs) ; ses propres flammes ne brûlent jamais une toupie.
     for (const t of toupies) {
       if (!t.lancee || t.tombe || t.camp === f.toupie?.camp || Math.hypot(t.x - f.x, t.z - f.z) > f.r + t.s.rayon * 0.6) continue;
-      const garde = CHOC.enduranceChoc ? (t.s.usure / COEF.usure) ** (CHOC.enduranceChoc * 0.5) : 1;
-      t.rotation -= t.rotationMax * CHOC.feuToupie * f.force * garde * dt;
+      t.rotation -= t.rotationMax * CHOC.feuToupie * f.force * dt;
       t.brulure = 0.3; // repère visuel (lueur orange)
     }
   }
@@ -535,8 +530,10 @@ export function majToupies(dt, cb) {
     // tournent dans le même sens, donc au point de contact leurs bords se croisent (plus elles tournent vite, plus ça frappe).
     const fermeture = vrelChoc < 0 ? -vrelChoc : 0; // (vrelChoc ≥ 0 : elles s'éloignent déjà, plus de poussée l'une vers l'autre)
     const vImpact = fermeture + CHOC.parRotation * (a.rotation + b.rotation) / (2 * CHOC.ref);
-    frapperToupie(a, b, vImpact, cb, contact);
-    frapperToupie(b, a, vImpact, cb, contact);
+    // Coup RÉCIPROQUE et simultané : chacune frappe avec ses tr/min d'AVANT le choc
+    const wa = a.rotation, wb = b.rotation;
+    frapperToupie(a, b, vImpact, wa, cb, contact);
+    frapperToupie(b, a, vImpact, wb, cb, contact);
     a.flash = b.flash = 1;
   }
 
@@ -567,74 +564,27 @@ export function majToupies(dt, cb) {
   for (const t of toupies) if (t.fige && !t.tombe) { if (t.rotFige == null) t.rotFige = t.rotation; t.rotation = t.rotFige; t.vx = 0; t.vz = 0; }
 }
 
-// Une toupie en frappe une autre : la cible perd de la rotation (moins avec l'Inertie, plus si l'attaquant est lourd)
-// approche : vitesse à laquelle l'attaquant fonce sur la cible (m/s)
-function frapperToupie(att, cible, approche, cb, contact) {
-  const ref = CHOC.ref ** (1 - CHOC.partRelative) * cible.rotationMax ** CHOC.partRelative;
-  // DÉGÂTS (Louis, 30/11) : la FORCE D'IMPACT = (vitesse de déplacement × poids), puis × Lames × le reste. Une toupie lourde mais
-  // lente ne fait pas plus mal qu'une légère lente ; une toupie à l'arrêt ne tire aucun avantage de son poids ; la vitesse de
-  // ROTATION n'augmente pas les dégâts. Vitesse d'approche en m/s (en racine au-delà de 1 m/s, sans limite), poids ÷ 20 g.
-  const vitesseImpact = approche <= 1 ? approche : approche ** CHOC.vitesseExpo;
-  const forceImpact = vitesseImpact * (att.s.masse / 20);
-  let perte = ref * (CHOC.base + CHOC.parImpact * forceImpact); // (Inertie et Endurance de la cible : appliquées sur le coup RÉEL, plus bas)
-  if (CHOC.lamesMult) perte *= att.s.lames ** CHOC.lamesMult; // Lames : chaque niveau multiplie les dégâts infligés
+// Une toupie en frappe une autre (4/12, modèle « tours par minute », Louis) : la cible perd
+//   Δω (tr/min) = K × vitesse d'impact × (poids de l'attaquant ÷ 20 g) × Lames × (tr/min actuels de l'attaquant ÷ 600) × Inertie de la cible
+// (s.inertie < 1 avec un bonus d'Inertie : c'est la seule défense ; le poids de la cible ne joue que sur la projection).
+// vImpact : vitesse de rapprochement sur la ligne des centres (celle qui rattrape frappe avec la différence) + frottement des rotations.
+// Ensuite : Critique (×2), Blocage (coup annulé), Multi-lancer (force partagée). Rien d'autre : aucun plafond, adoucissement ni renvoi.
+function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
+  let perte = CHOC.K * vImpact * (att.s.masse / 20) * att.s.lames * (Math.max(0, wAtt) / ROTATION_REF) * cible.s.inertie;
   if (att.partage) perte *= att.partage; // Multi-lancer : chaque toupie frappe moins fort (la force du lanceur se partage)
-  // Blindage (29/11) : une toupie lourde encaisse mieux (la lame mord moins dans un corps épais) : ×(20 g / masse de la cible)^blindage
-  if (CHOC.blindage) perte *= (20 / cible.s.masse) ** CHOC.blindage;
-  // Endurance : une toupie endurante encaisse aussi mieux les coups (un malus d'Endurance, lui, ne fait qu'user la toupie plus vite)
-  let defenseCible = cible.s.inertie ** CHOC.inertieDuel; // Inertie de la cible
-  if (CHOC.enduranceChoc) {
-    // (3/12, Louis : AUCUN min ni max dans les dégâts) un malus d'Endurance fait aussi encaisser PLUS ; les Lames percent en douceur
-    // Lames : des lames AFFÛTÉES percent la protection d'une cible endurante et creusent la faiblesse d'une cible fragile ;
-    // des lames ÉMOUSSÉES font l'inverse (3/12 : avant, un malus de Lames multipliait l'exposant — jusqu'à ×20 000 de dégâts
-    // sur une cible au malus d'Endurance, des toupies à −80 000 % : la toupie la plus émoussée était la plus meurtrière)
-    const u = cible.s.usure / COEF.usure, garde = u ** (CHOC.enduranceChoc * att.s.lames ** (u >= 1 ? CHOC.percageExpo : -CHOC.percageExpo));
-    // Renvoi : une partie du choc absorbé par la toupie endurante revient sur l'attaquant (frapper un roc fait mal)
-    if (CHOC.renvoi) att.rotation -= (perte * (1 - garde) / cible.rotationMax) * att.rotationMax * CHOC.renvoi;
-    defenseCible *= garde;
-  }
-  let crit = false;
-  if (att.s.crit && Math.random() < att.s.crit) crit = true; // mêmes critiques que contre les cafards (Louis, 29/11) ; appliqué APRÈS l'adoucissement
-  // Second souffle : en duel, chaque coup porté redonne un peu de rotation (même plafond que contre les cafards)
+  // Second souffle : chaque coup porté redonne un peu de rotation (÷2 à chaque coup)
   if (att.s.souffle) {
-    const gain = att.s.souffle * CHOC.souffleDuel * att.rotationMax * 0.5 ** (att.souffleN || 0); // dégressif : ÷2 à chaque coup
+    const gain = att.s.souffle * CHOC.souffleDuel * att.rotationMax * 0.5 ** (att.souffleN || 0);
     att.souffleN = (att.souffleN || 0) + 1; att.rotation = Math.min(att.rotationMax, att.rotation + gain); att.souffleRendu += gain;
   }
-  // Charge d'élan : le PREMIER coup porté du duel garde tout l'élan du lancer (plus de dégâts selon l'Élan)
-  if (CHOC.charge && !att.aCharge) { att.aCharge = true; perte *= 1 + CHOC.charge * (att.s.elanNiv || 0); }
-  // Défense (Poids, Inertie) : frapper une toupie lourde et stable coûte de la rotation à l'attaquant (recul) — c'est ainsi
-  // qu'en compétition la défense bat l'attaque. Calculé avant le plafond : un coup énorme fait reculer fort.
-
-  // Plafond progressif d'un coup (28/11) : vitesse et lames se multipliaient (jusqu'à 4× la rotation adverse en UN coup).
-  // Les petits coups ne changent presque pas ; un coup énorme tend vers coupMax de la rotation de la cible : un duel reste un échange.
-  if (CHOC.coupMax) { const pm = CHOC.coupMax * cible.rotationMax; perte = pm * (1 - Math.exp(-perte / pm)); } // coupMax 0 depuis le 29/11 : plus de plafond
-  // Coups énormes adoucis SANS plafond (29/11, combats épiques) : au-delà de « coupDoux » de la rotation, la perte croît en logarithme
-  // (un coup 2× plus fort fait toujours plus mal, mais pas 2× plus) : on n'élimine plus une toupie pleine d'un seul contact
-  if (CHOC.coupDoux) { const pm = CHOC.coupDoux * cible.rotationMax; if (perte > pm) perte = pm * (1 + Math.log(perte / pm)); }
-  if (crit) perte *= att.s.critMult; // un critique double VRAIMENT le coup (30/11 : avant l'adoucissement, il ne rapportait presque rien)
-  perte *= defenseCible; // Défense de la cible (Inertie, Endurance) sur le coup RÉEL : un tank encaisse vraiment (30/11)
-  // Recul (Défense) : calculé sur le coup RÉEL (après adoucissement). Avant le 30/11, il l'était sur le coup brut : une toupie
-  // d'attaque qui frappait à 500 % prenait un recul énorme et se tuait elle-même au premier contact.
-  // Blocage (avant le recul : un coup bloqué ne fait RIEN, ni dégâts ni recul — comme l'explique l'aide)
-  if (cible.s.blocage && Math.random() < cible.s.blocage) {
-    // Renvoi (3/12, Louis) : la lame glisse sur la protection et l'ATTAQUANT encaisse une part du coup qu'il voulait porter
-    // (blocageRenvoi × ce coup, rapporté à sa propre rotation), et il est repoussé (même projection qu'un coup normal)
-    if (CHOC.blocageRenvoi) {
-      att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.blocageRenvoi;
-      const dx = att.x - cible.x, dz = att.z - cible.z, d = Math.hypot(dx, dz) || 1, dv = (CHOC.projection * perte * CHOC.blocageRenvoi) / (att.s.masse / 20);
-      att.vx += (dx / d) * dv; att.vz += (dz / d) * dv;
-    }
-    cb.choc?.(att, cible, 0, true, false, contact); return;
-  }
-  if (CHOC.renvoiDefense) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.renvoiDefense
-    / cible.s.inertie; // (3/12, Louis) le POIDS de la cible ne change pas les pertes de rotation : il ne joue que sur la projection
-  if (CHOC.recul) att.rotation -= (perte / cible.rotationMax) * att.rotationMax * CHOC.recul * (att.s.seuilChute / cible.s.seuilChute); // recul : plus l'attaquant est instable face à sa cible, plus il recule (sans seuil ni plafond)
-  // Blocage (1/12) : un % des coups reçus est ANNULÉ (remplace l'ancienne carapace « 1er gros choc annulé », trop forte)
-  // Projection (Louis, 29/11) : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient
-  // (vitesse ajoutée = projection × dégâts ÷ (poids / 20 g), plafonnée). Une plume frappée fort valse, une lourde bouge peu.
+  const crit = !!(att.s.crit && Math.random() < att.s.crit); // mêmes critiques que contre les cafards
+  if (crit) perte *= att.s.critMult;
+  // Blocage : un % des coups reçus est ANNULÉ (ni dégâts, ni projection)
+  if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
+  // Projection : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient
   if (CHOC.projection && perte > 0) {
     const dx = cible.x - att.x, dz = cible.z - att.z, d = Math.hypot(dx, dz) || 1;
-    const dv = (CHOC.projection * perte) / (cible.s.masse / 20); // sans plafond (Louis 29/11)
+    const dv = (CHOC.projection * perte) / (cible.s.masse / 20); // (vitesse ajoutée en m/s, sans plafond)
     cible.vx += (dx / d) * dv; cible.vz += (dz / d) * dv;
   }
   cible.rotation -= perte;

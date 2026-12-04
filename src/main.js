@@ -33,7 +33,7 @@ const BUREAUX_IDS = () => BUREAUX.map(b => b.id);
 import { AIDE_STATS, AIDE_CALCULS, aideCalculs } from './data/aide-stats.js';
 import { CHOC as CHOC_AIDE, BORDS as BORDS_AIDE } from './physics.js';
 import { PARTIE as PARTIE_AIDE, CAFARDS as CAFARDS_AIDE, ECONOMIE as ECONOMIE_AIDE } from './config.js';
-import { TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU, COEF } from './stats.js';
+import { TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU, COEF, tempsRotation } from './stats.js';
 import { STATS, GROUPES } from './stats.js';
 import { TYPES } from './data/cafards.js';
 
@@ -499,7 +499,8 @@ function boucle(maintenant) {
         if (voirD) { const pct = l => { const v = l.filter(t => t.lancee).map(t => t.tombe ? 0 : Math.max(0, t.rotation / t.rotationMax - t.s.seuilChute) / (1 - t.s.seuilChute)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : 1; };
           for (const [cls, j, l] of [['moi', partie.moi, partie.mesToupies], ['adv', partie.adversaire, partie.sesToupies]]) {
             const c = dh.querySelector('.' + cls), p = pct(l || []); c.querySelector('.dh-nom').textContent = j.nom; c.querySelector('i').style.width = (100 * p).toFixed(1) + '%';
-            c.querySelector('.dh-pct').textContent = l?.some(t => t.lancee) ? Math.round(100 * Math.max(0, ...(l.filter(t => t.lancee && !t.tombe).map(t => t.rotation / t.rotationMax - t.s.seuilChute)), 0)) + ' %' : ''; } } } }
+            { const vv = (l || []).filter(t => t.lancee && !t.tombe), m = vv.reduce((a, t) => (!a || t.rotation > a.rotation ? t : a), null); // 4/12 : tr/min actuels et Endurance calculée (s) de la toupie la plus rapide
+              c.querySelector('.dh-pct').textContent = l?.some(t => t.lancee) ? (m ? `${Math.round(m.rotation)} tr/min · ${String(Math.round(tempsRotation(m.s, m.rotation, m.rotationMax) * 10) / 10).replace('.', ',')} s` : '0 tr/min') : ''; } } } } }
     { const bA = document.getElementById('accelerer'), voir = mode === 'partie' && partie.type === 'cafards' && partie.phase === 'jeu' && !partie.tuto;
       if (bA && bA.classList.contains('cache') === voir) bA.classList.toggle('cache', !voir); }
     // Ronronnement des toupies : seulement pendant le jeu (silence dès que le lancer ou le duel est fini : bilan, boutique, défi)

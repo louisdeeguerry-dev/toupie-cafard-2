@@ -65,7 +65,7 @@ export function jouerLancerBot(b, n, etape) {
   const comp = compositionEtape(etape);
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
   const coups = Math.max(1, vieMoy / (2.6 * s.lames * (1 + s.crit * (s.critMult - 1))));
-  const couverture = (s.rayon / 0.04) * Math.sqrt(s.vitesse / 0.95) * Math.min(1.3, Math.sqrt(tempsRotation(s) / 11.6));
+  const couverture = (s.rayon / 0.04) * Math.sqrt(s.vitesse / 0.95) * Math.min(1.3, Math.sqrt(tempsRotation(s) / 22.5));
   const taux = Math.min(0.6, Math.max(0.05, b.habilete * 0.75 * couverture / Math.pow(coups, 0.7) * entre(0.75, 1.25)));
   const capacite = Math.max(4, CAFARDS.capacite + s.nid);
   // Un lancer ne traverse qu'une partie du bureau : plafond « géométrique » (≈ ce qu'un vrai lancer bien visé écrase),
@@ -133,7 +133,7 @@ export function lancerDuelBot(b, cible) {
 // × habileté × hasard. Les stats du Bureau ne comptent pas.
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);
-  return (s.tours / 600) * Math.sqrt(tempsRotation(s) / 11.6) * Math.sqrt(s.lames) * Math.pow(s.masse / 20, 0.3) / Math.sqrt(s.inertie)
+  return (s.tours / 600) * Math.sqrt(tempsRotation(s) / 22.5) * Math.sqrt(s.lames) * Math.pow(s.masse / 20, 0.3) / Math.sqrt(s.inertie)
     * Math.pow(0.7, s.toupies - 1) * s.toupies;
 }
 export function duelSimule(a, b) {

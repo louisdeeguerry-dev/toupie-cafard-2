@@ -192,6 +192,9 @@
   #duelHud .moi .dh-barre i { background: linear-gradient(90deg, #ff7a1a, #ffd24a); }
   #duelHud .adv .dh-barre i { background: linear-gradient(270deg, #5aa9ff, #cfe6ff); margin-left: auto; }
   #duelHud .adv { flex-direction: row; }
+  #duelHud .dh-pct { white-space: nowrap; font-size: 12px; text-align: center; line-height: 1.1; }
+  @media (max-width: 520px) { #duelHud { gap: 8px; } #duelHud .dh-nom { max-width: 26%; font-size: 11px; } #duelHud .dh-pct { font-size: 10px; } }
+  .rpm-resume { background: rgba(90,169,255,.12); border: 1px solid rgba(90,169,255,.35); border-radius: 8px; padding: 4px 8px; margin: 0 0 6px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #infobulle { position: fixed; z-index: 200; max-width: min(320px, 90vw); background: rgba(18,12,8,.96); color: #fff; border: 1px solid #ffae3c; border-radius: 8px; padding: 6px 9px; font-size: 13px; line-height: 1.35; pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
   #infobulle div { font-size: 12px; opacity: .8; margin-top: 3px; }
   .direct { background: rgba(255,170,60,.1); border: 1px solid rgba(255,170,60,.35); border-radius: 8px; padding: 6px 8px; margin: 6px 0; font-size: 13px; }

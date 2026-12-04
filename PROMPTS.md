@@ -2023,3 +2023,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Endurance = valeur calculée (RPM, perte/s, équilibre)
 **Prompt optimisé** : *Rôle* : game designer. Formaliser la rotation. Trois stats de base : RPM de départ, perte de RPM par seconde, seuil d'équilibre en % du départ. L'Endurance devient le temps restant calculé, contacts compris. Au contact, la perte dépend des Lames, du poids, de la vitesse de déplacement, de la rotation et de l'Inertie des deux toupies.
 **Fait** : précision ajoutée dans docs/DEGATS-SIMPLES.md ; à coder dans une nouvelle session.
+
+## 2026-12-04 — Implémentation du modèle « tours par minute »
+**Prompt optimisé** : *Rôle* : dev gameplay Three.js + équilibrage. *Objectif* : coder le modèle validé (docs/DEGATS-SIMPLES.md) : vie = tr/min ; perte de vitesse linéaire (tr/min/s, baissée par l'Endurance des pièces) ; seuil = Équilibre × départ ; Endurance affichée = (tr/min − seuil) ÷ perte ; contact réciproque Δω = K × vitesse d'impact (rapprochement + frottement des rotations) × poids × Lames (~+5 %/niv) × tr/min de l'attaquant ÷ Inertie de la cible ; Blocage, Critique, pouvoirs gardés ; retirer adoucissement, garde, perçage, recul, renvoi. *Livrables* : physics.js, stats.js, HUD, atelier, aide-stats.js ; recalage K et IMPACT (places.py, budget-pieces.mjs ; duels 10-20 s, σ places ≲ 0,45) ; smoke test PC + Pixel 7 ; publication ; ETAT.md.
+**Fait** : voir ETAT.md (section du 4/12 soir) — résumé en fin de session.

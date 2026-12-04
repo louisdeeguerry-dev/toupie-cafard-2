@@ -62,9 +62,11 @@ const pctStat = (st, n) => {
 })();
 export function tableauStats(niv, nivApres = null, valeurs = false) {
   const v = calcul(niv), w = nivApres ? calcul(nivApres) : null;
-  const t = tempsRotation(w || v);
-  const alerte = t < 4 ? `<div class="alerte">⚠️ Toupie très instable : ${t.toFixed(1)} s de rotation seulement.</div>` : '';
-  return alerte + GROUPES.map(g => `<div class="groupe g-${g.id}"><h3>${g.icone} ${g.nom}</h3>` + STATS.filter(st => st.groupe === g.id).map(st => {
+  const x = w || v, t = tempsRotation(x), vir = n => String(Math.round(n * 10) / 10).replace('.', ',');
+  const alerte = t < 4 ? `<div class="alerte">⚠️ Toupie très instable : ${vir(t)} s de rotation seulement.</div>` : '';
+  // 4/12 (modèle « tours par minute ») : vitesse de départ, perte par seconde, seuil de chute et Endurance calculée
+  const rpm = `<div class="rpm-resume" title="${esc('Rotation sans contact\nDépart ' + Math.round(x.tours) + ' tr/min, perd ' + vir(x.perte) + ' tr/min par seconde, tombe sous ' + Math.round(x.seuilChute * x.tours) + ' tr/min : Endurance = (' + Math.round(x.tours) + ' − ' + Math.round(x.seuilChute * x.tours) + ') ÷ ' + vir(x.perte) + ' = ' + vir(t) + ' s.')}">🌀 <b>${Math.round(x.tours)}</b> tr/min · −${vir(x.perte)}/s · chute à ${Math.round(x.seuilChute * x.tours)} · 🔋 <b>${vir(t)} s</b></div>`;
+  return alerte + rpm + GROUPES.map(g => `<div class="groupe g-${g.id}"><h3>${g.icone} ${g.nom}</h3>` + STATS.filter(st => st.groupe === g.id).map(st => {
     const a = niv[st.id] || 0, b = nivApres ? nivApres[st.id] || 0 : a;
     const pa = pctStat(st, a) * 100, pb = pctStat(st, b) * 100, lo = Math.min(pa, pb), hi = Math.max(pa, pb);
     const titre = `${st.nom} : ${st.fmt(w || v)} (niveau ${b > 0 ? '+' : ''}${b})\n${st.desc}`;
@@ -593,7 +595,7 @@ function rendrePanneauStats() {
     const el = $('statsDirect'); if (!el || $('panneauStats').classList.contains('cache')) return clearInterval(rendrePanneauStats.t);
     const ts = (partie.mesToupies || []).filter(t => t.lancee && !t.tombe);
     el.innerHTML = `<b>⏱️ En direct</b> · ❤️ ${Math.round(p.vies)} PV · 💰 ${Math.floor(partie.argent)}` + (ts.length ? ts.map((t, i) =>
-      `<div>${ts.length > 1 ? `Toupie ${i + 1} : ` : ''}🌀 ${Math.round(t.rotation)} tours/s (<b>${Math.round(100 * (t.rotation / t.rotationMax - t.s.seuilChute))} %</b> avant la chute) · 🏃 ${Math.round(Math.hypot(t.vx, t.vz) * 100)} cm/s</div>`).join('')
+      `<div>${ts.length > 1 ? `Toupie ${i + 1} : ` : ''}🌀 <b>${Math.round(t.rotation)}</b> tr/min (départ ${Math.round(t.rotationMax)}, chute à ${Math.round(t.s.seuilChute * t.rotationMax)}, −${String(Math.round(t.s.perte * 10) / 10).replace('.', ',')}/s) · 🔋 <b>${String(Math.round(tempsRotation(t.s, t.rotation, t.rotationMax) * 10) / 10).replace('.', ',')} s</b> · 🏃 ${Math.round(Math.hypot(t.vx, t.vz) * 100)} cm/s</div>`).join('')
       : '<div class="petit">Aucune toupie en jeu : lance pour voir sa rotation et sa vitesse en direct.</div>');
   };
   direct(); rendrePanneauStats.t = setInterval(direct, 200);
