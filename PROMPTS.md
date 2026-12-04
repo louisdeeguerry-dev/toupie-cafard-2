@@ -2031,3 +2031,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Niveaux absents dans la recherche par stat + Base plume
 **Prompt optimisé** : *Rôle* : dev UI. Réafficher les niveaux des pièces (puces 1 à 5) dans les résultats de la recherche par stat de l'atelier. Noter qu'il faudra refaire la Base plume (détails et texture).
 **Fait** : puces de niveau dans la recherche (fonction `chipsNiveaux` partagée) ; le seuil d'Équilibre s'affiche avec une décimale quand l'écart est petit ; Base plume ajoutée à « À faire plus tard » dans ETAT.md.
+
+## 2026-12-04 — Test « une seule pièce changée »
+**Prompt optimisé** : *Rôle* : game designer et équilibrage. Tester chaque pièce isolément : toupie et lanceur entièrement de départ, sauf UNE pièce changée (une âme au hasard, ou une base au hasard, etc.). Comparer chaque pièce à la toupie toute de base, au classement final, puis rééquilibrer en conséquence.
+**Fait** : option `UNE=1` dans tests/monte-carlo.js et analyse tests/equilibrage/une-piece.py ; 1600 parties lancées (résultats et ajustements : voir l'entrée suivante ou ETAT).
