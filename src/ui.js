@@ -120,17 +120,24 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     const trouve = PIECES.map(p => {
       const n = niveauxPiece(p, 1), cle = Object.keys(n).find(k => ids.has(k));
       return cle ? { p, v: n[cle], st: STAT[cle] } : sansAccent(p.nom).includes(q) ? { p, v: 0, st: null } : null;
-    }).filter(Boolean).sort((a, b) => b.v - a.v);
+    }).filter(Boolean).sort((a, b) => b.v - a.v)
+      // 4/12 (Louis) : rangé par type de pièce. Dans un emplacement ouvert (ex. Couronne), seules les pièces de cet emplacement ;
+      // sinon, toutes, groupées par emplacement de l'onglet en cours (Toupie : base, couronne, pointe, âme ; Lanceur : engrenage, ressort)
+      .filter(r => slotChoisi ? r.p.slot === slotChoisi : SLOTS.find(sl => sl.id === r.p.slot)?.groupe === onglet);
     const possedees = trouve.filter(r => save.collection[r.p.id]), manquent = trouve.length - possedees.length;
-    const tete = `<button class="retour-menu retour-recherche">← Retour</button><h3>🔎 ${esc(stats.length === 1 ? stats[0].icone + ' ' + stats[0].nom : recherche)}</h3>
+    const slotsVus = SLOTS.filter(sl => trouve.some(r => r.p.slot === sl.id));
+    const ou = slotChoisi ? SLOTS.find(sl => sl.id === slotChoisi) : null;
+    const tete = `<button class="retour-menu retour-recherche">← Retour</button><h3>🔎 ${esc(stats.length === 1 ? stats[0].icone + ' ' + stats[0].nom : recherche)}${ou ? ` · ${ou.icone} ${esc(ou.nom)}` : ''}</h3>
       <div class="petit">${possedees.length} pièce${possedees.length > 1 ? 's' : ''} trouvée${possedees.length > 1 ? 's' : ''} dans ta collection${manquent ? ` · ${manquent} encore à trouver (en gris)` : ''} — bonus d'abord, puis malus. Clique sur une pièce pour l'équiper.</div>`;
-    return tete + trouve.map(({ p, v, st }) => {
+    const carte = ({ p, v, st }) => {
       const a = !!save.collection[p.id], k = a ? nivDe(save, p.id) : 1;
       const badge = st ? `<span class="res-stat ${v > 0 ? 'plus' : 'moins'}">${st.icone} ${v > 0 ? 'bonus' : 'malus'}</span>` : '';
       return `<div class="carte ${a ? '' : 'manquante'} ${save.equipe[p.slot] === p.id ? 'equipee' : ''}" ${a ? `data-piece="${p.id}" data-niv="${k}"` : ''} style="--rar:${RARETES[p.rarete].couleur}">
         <div class="petit">${SLOTS.find(s => s.id === p.slot).icone} ${SLOTS.find(s => s.id === p.slot).nom}${badge}${a ? '' : ' · 🔒 pas encore trouvée'}</div>${carteHtml(p, k)}
         <button class="loupe" data-inspecter="${p.id}" title="Voir la pièce en grand">🔍</button></div>`;
-    }).join('') || '<p class="petit">Aucune pièce ne correspond.</p>';
+    };
+    if (!trouve.length) return tete + `<p class="petit">Aucune pièce ${ou ? `de type ${esc(ou.nom.toLowerCase())} ` : ''}ne correspond.</p>`;
+    return tete + slotsVus.map(sl => `${slotChoisi ? '' : `<h4 class="res-groupe">${sl.icone} ${esc(sl.nom)}</h4>`}${trouve.filter(r => r.p.slot === sl.id).map(carte).join('')}`).join('');
   }
 
   function rendre() {
@@ -246,8 +253,8 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     son('choix', { volume: 0.5 }); son('toc', { volume: 0.45, hauteur: slotChoisi ? 1.25 : 0.9 });
     rendre(); onSelection(onglet, slotChoisi);
   });
-  const chercher = q => { recherche = q; $('recherchePieces').value = q; slotChoisi = null; apercu = null; rendre(); };
-  $('recherchePieces').addEventListener('input', e => { recherche = e.target.value; slotChoisi = null; rendre(); });
+  const chercher = q => { recherche = q; $('recherchePieces').value = q; apercu = null; rendre(); }; // (4/12 : on reste dans l'emplacement ouvert)
+  $('recherchePieces').addEventListener('input', e => { recherche = e.target.value; rendre(); });
   for (const id of ['stats', 'statsGauche']) $(id).addEventListener('click', e => {
     const b = e.target.closest('.sb[data-stat]');
     if (!b) return;

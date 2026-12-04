@@ -1982,3 +1982,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Retour à l Âme dragon v3, à refaire plus tard
 **Prompt optimisé** : remettre l Âme dragon comme avant (v3) ; elle sera refaite sur le PC de Louis, avec Blender. Noter dans ETAT.md qu il faudra aussi refaire le physique de la Couronne tirelire et de la Pointe pièce d or.
 **Fait** : modèle et script du dragon remis en v3, publiés ; rappel ajouté dans ETAT.md.
+
+## 2026-12-04 — Recherche par stat rangée par type de pièce
+**Prompt optimisé** : dans l atelier, le clic sur une stat (ex. Tirelire) doit respecter l emplacement ouvert (dans Couronne : seulement les couronnes) ; sans emplacement ouvert, les résultats sont groupés par type de pièce.
+**Fait** : filtre par emplacement ouvert, groupes par emplacement de l onglet en cours ; vérifié sur PC et téléphone.
