@@ -2083,3 +2083,6 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 2. Courbe de valeur mesurée de chaque stat (mode GRILLE : toupie de départ + une seule stat à ±3, ±6 ou +12 niveaux).
 3. Budget des pièces en places au niveau 5 (VALEUR_STATS).
 4. Validation « une pièce changée » ; puis grosse simulation aléatoire.
+## 2026-12-04 — Question : « simulation à deux toupies » ?
+**Prompt optimisé** : *Rôle* : dev équilibrage. Expliquer simplement ce que veut dire « simulation à 2 toupies réelles pour l'engrenage double », en vérifiant dans tests/monte-carlo.js comment les duels sont simulés.
+**Fait** : vérifié : le simulateur ne lance qu'une toupie par joueur, même avec l'engrenage double ; explication et correctif proposé.
