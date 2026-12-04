@@ -11,9 +11,9 @@ export const GROUPES = [
 ];
 
 // special : pouvoir à 0 par défaut (affiché « — » tant qu'on ne l'a pas)
-// Bobine Tesla : nombre de tours de toupie pour charger un éclair (600 tours/s → 1 éclair / 3 s)
+// Bobine Tesla : nombre de tours de toupie pour charger un éclair (600 tr/min à vitesse moyenne → 1 éclair / 3 s)
 export const TOURS_ECLAIR = 1800;
-// Lance-toile : nombre de tours pour tisser et lancer une toile (600 tours/s → 1 toile / 4 s)
+// Lance-toile : nombre de tours pour tisser et lancer une toile (600 tr/min à vitesse moyenne → 1 toile / 4 s)
 export const TOURS_TOILE = 2400;
 // Vitalité (30/11, Louis) : PV de départ en plus, apportés seulement par des pièces
 // Rebond (30/11, Louis) : la stat CONSERVE LA ROTATION aux bords. Perte par choc contre un bord : 2 % de base
@@ -53,9 +53,9 @@ export const STATS = [
     fmt: s => s.blocage ? `${Math.round(s.blocage * 100)} % des coups bloqués en duel (niveau ${(Math.log(1 - s.blocage / 0.6) / -0.12).toFixed(1).replace('.', ',')})` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûlure ${Math.round(s.feu * 100)} % d'un coup/s, ${s.feuDuree.toFixed(1)} s` : '—' },
-  { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} tours : à 600 tours/s, un éclair toutes les 3 s ; à 1200 tours/s, toutes les 1,5 s. L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
+  { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} « tours » : à 600 tr/min et à vitesse moyenne (24 cm/s), un éclair toutes les 3 s ; à 1200 tr/min, toutes les 1,5 s. Plus la toupie se déplace vite, plus elle tire souvent (linéaire, sans plafond : à l'arrêt deux fois moins, à 73 cm/s deux fois plus). L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
     fmt: s => s.arc ? `1 éclair tous les ${TOURS_ECLAIR} tours, ${Math.round(s.arc * 100)} % d'un coup, portée ${Math.round(s.arcPortee * 100)} cm` : '—' },
-  { id: 'toile', groupe: 'toupie', nom: 'Lance-toile', icone: '🕸️', special: true, desc: `Filière d'araignée : chaque tour de la toupie tire du fil. Une toile tous les ${TOURS_TOILE} tours (à 600 tours/s : toutes les 4 s), lancée vers l'ennemi le plus proche. C'est un piège au sol : la toupie adverse qui passe dessus est freinée et perd de la rotation ; un cafard s'y englue. Idéal pour une toupie d'endurance qui reste au centre.`,
+  { id: 'toile', groupe: 'toupie', nom: 'Lance-toile', icone: '🕸️', special: true, desc: `Filière d'araignée : chaque tour de la toupie tire du fil. Une toile tous les ${TOURS_TOILE} « tours » (à 600 tr/min et vitesse moyenne : toutes les 4 s ; plus la toupie se déplace vite, plus elle en lance, linéairement), lancée vers l'ennemi le plus proche. C'est un piège au sol : la toupie adverse qui passe dessus est freinée et perd de la rotation ; un cafard s'y englue. Idéal pour une toupie d'endurance qui reste au centre.`,
     fmt: s => s.toile ? `1 toile tous les ${TOURS_TOILE} tours, force ×${s.toile.toFixed(2).replace('.', ',')}, ${Math.round(s.toileR * 200)} cm, ${s.toileDuree} s` : '—' },
   { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie : à chaque rebond sur un mur, une ligne de laser se tend (départ → mur, mur → mur). Le premier cafard ou la première toupie adverse qui la traverse la casse et prend de gros dégâts.',
     fmt: s => s.laser ? `${Math.round(s.laser * 100)} % d'un coup par ligne traversée, lignes de ${Math.round(s.laserDuree)} s` : '—' },

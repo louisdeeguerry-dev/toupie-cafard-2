@@ -2055,3 +2055,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - bouton Fermer de l'aide collé en haut pendant le défilement ;
 - placeholder de la recherche raccourci ;
 - texte d'aide de la rotation passé en tr/min.
+
+## 2026-12-04 — Cadence des éclairs et des toiles : linéaire avec la vitesse de déplacement
+**Prompt optimisé** : *Rôle* : dev gameplay. La fréquence des éclairs (Bobine Tesla) et des toiles (Filière d'araignée) doit croître linéairement avec la vitesse de déplacement de la toupie, sans plafond : plus elle se déplace vite, plus elle tire.
+**Fait** : le facteur de déplacement vaut 0,5 + 0,5 × v ÷ 24,4 cm/s (le plafond ×2 est retiré) ; textes alignés sur les tr/min (stats.js, aide-stats.js).

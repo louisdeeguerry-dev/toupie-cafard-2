@@ -166,7 +166,8 @@ const facteurBord = r => { const q = (1 - r) / 0.4; return q <= 1 ? q * q : q; }
 // · CADENCE (éclairs, toiles) = vitesse de ROTATION (tours) × FROTTEMENT (vitesse de DÉPLACEMENT) : voir frottement().
 // · FORCE (dégâts de l'éclair, taille de la toile) = poids (une toupie lourde génère plus d'électricité / de soie) × Lames × Arc,
 //   SANS les vitesses. ÷ CHOC.masseRef (poids moyen des tireurs, mesuré) : en moyenne, rien ne change.
-const frottement = t => 0.5 + 0.5 * Math.min(3, Math.hypot(t.vx, t.vz) / CHOC.vRefPouvoir); // ×0,5 à l'arrêt, ×1 en moyenne, ×2 au plus
+// 4/12 (Louis) : la cadence des éclairs et des toiles croît LINÉAIREMENT avec la vitesse de déplacement, sans plafond
+const frottement = t => 0.5 + 0.5 * Math.hypot(t.vx, t.vz) / CHOC.vRefPouvoir; // ×0,5 à l'arrêt, ×1 à 24 cm/s, ×1,5 à 49 cm/s, ×2 à 73 cm/s…
 function forceElectrique(t) {
   const m = t.s.masse / 20;
   if (globalThis.__arcMesures) globalThis.__arcMesures.push(m);
