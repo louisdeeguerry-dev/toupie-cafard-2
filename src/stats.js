@@ -227,7 +227,7 @@ export function effet(id, n) {
     case 'glisse': return `${sg(r0((b.derive / b.frottement - a.derive / a.frottement) * 100))} cm/s de balade`;
     case 'lames': return `${sg(r0((b.lames / a.lames - 1) * 100))} % de dégâts`;
     case 'inertie': return `${sg(r0((b.inertie - a.inertie) * 100))} % de perte au choc`;
-    case 'equilibre': return `tombe sous ${r0(b.seuilChute * 100)} % (au lieu de ${r0(a.seuilChute * 100)} %)`;
+    case 'equilibre': { const f = Math.abs(b.seuilChute - a.seuilChute) < 0.02 ? r1 : r0; return `tombe sous ${f(b.seuilChute * 100)} % (au lieu de ${f(a.seuilChute * 100)} %)`; }
     case 'rebond': return `${(100 * (perteBord(a) - perteBord(b))).toFixed(2).replace('.', ',')} % de rotation en moins perdue par bord, ${sg(r0((b.rebond - a.rebond) * 100))} % de vitesse gardée`;
     case 'agressivite': return `${sg(r1(b.attraction))} d'attraction vers les cibles`;
     // (2/12, Louis) on affiche des NIVEAUX : les % ne s'additionnent pas (3 pièces à « 26 + 23 + 19 % » ≠ 68 %)

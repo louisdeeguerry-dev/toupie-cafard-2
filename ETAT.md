@@ -26,6 +26,7 @@
 - **✅ FAIT (4/12)** : modèle « tours par minute » codé, équilibré et publié (voir plus haut). **Pistes** : engrenage double encore trop faible (simulation à 2 toupies réelles), plomb/écailles/âme ressort un peu faibles ; mettre `docs/budget-pieces.xlsx` à jour.
 - **📌 À FAIRE PLUS TARD (Louis, 4/12)** :
   - refaire l'**Âme dragon** sur le PC de Louis avec Blender (version en ligne : v3 ; v5 annulée). Retours déjà recueillis : agents critiques (tête trop fine, gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon : gueule ouverte, couronne de pics, arcades lourdes, cou en S) ;
+  - refaire la **Base plume** (Louis, 4/12 : « ça ne va pas du tout ») : ajouter des détails et de la texture ;
   - refaire le **physique de la Couronne tirelire** (anneau de céramique rose à fentes) et de la **Pointe pièce d'or** (pièce sur sa tranche + collier), provisoires.
 - **Propositions en attente de Louis** (agent game design) : parties plus courtes (cycle, PV), récompense minimale garantie, série quotidienne, pitié visible, mission « défi de build », pièce du jour.
 - **Outils** : tests/equilibrage/README.md. ⚠️ `tests/monte-carlo.js` n'applique pas le multiplicateur d'étape des PV (`MULT_ETAPE` inutilisé) : sa durée de partie (18 étapes) est surestimée, à corriger.

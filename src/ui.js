@@ -116,6 +116,14 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
   // Recherche (3/12, Louis) : taper une stat (« endurance ») ou cliquer sur une barre de stat → toutes les pièces qui la modifient
   let recherche = '';
   const sansAccent = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  // Toujours les 5 niveaux : ceux pas encore débloqués sont grisés (un exemplaire de plus = un niveau de plus)
+  function chipsNiveaux(p) {
+    const k = nivDe(save, p.id), max = nivMax(save, p.id);
+    return estDepart(p.id) ? `<div class="petit">Pièce de départ</div>` : `<div class="chips">Niveau : ${Array.from({ length: nivMaxPiece(p) }, (_, i) => i + 1).map(n => n <= max
+        ? `<span class="chip ${n === k ? 'on' : ''}" data-piece="${p.id}" data-niv="${n}" title="Tout ×${multiplicateurNiveau(n)}">${n}</span>`
+        : `<span class="chip verrou" title="Niveau ${n} : il faut ${n} exemplaires de cette pièce (boîtes mystère)">🔒${n}</span>`).join('')}
+      <span class="petit">(${save.collection[p.id]} exemplaire${save.collection[p.id] > 1 ? 's' : ''} — tout ×${multiplicateurNiveau(k)})</span></div>`;
+  }
   function resultatsRecherche() {
     const q = sansAccent(recherche);
     const stats = STATS.filter(st => sansAccent(st.nom).includes(q) || st.id.includes(q));
@@ -136,7 +144,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
       const a = !!save.collection[p.id], k = a ? nivDe(save, p.id) : 1;
       const badge = st ? `<span class="res-stat ${v > 0 ? 'plus' : 'moins'}">${st.icone} ${v > 0 ? 'bonus' : 'malus'}</span>` : '';
       return `<div class="carte ${a ? '' : 'manquante'} ${save.equipe[p.slot] === p.id ? 'equipee' : ''}" ${a ? `data-piece="${p.id}" data-niv="${k}"` : ''} style="--rar:${RARETES[p.rarete].couleur}">
-        <div class="petit">${SLOTS.find(s => s.id === p.slot).icone} ${SLOTS.find(s => s.id === p.slot).nom}${badge}${a ? '' : ' · 🔒 pas encore trouvée'}</div>${carteHtml(p, k)}
+        <div class="petit">${SLOTS.find(s => s.id === p.slot).icone} ${SLOTS.find(s => s.id === p.slot).nom}${badge}${a ? '' : ' · 🔒 pas encore trouvée'}</div>${carteHtml(p, k)}${a ? chipsNiveaux(p) : ''}
         <button class="loupe" data-inspecter="${p.id}" title="Voir la pièce en grand">🔍</button></div>`;
     };
     if (!trouve.length) return tete + `<p class="petit">Aucune pièce ${ou ? `de type ${esc(ou.nom.toLowerCase())} ` : ''}ne correspond.</p>`;
@@ -170,12 +178,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     const total = PIECES.filter(p => p.slot === slotChoisi).length;
     $('choix').innerHTML = !slot ? '' : `<button class="retour-menu retour-piece">← Retour</button>
       <h3>${slot.icone} ${slot.nom}</h3><div class="petit">${esc(slot.desc)} — ${possedees.length}/${total} trouvées</div>` + possedees.map(p => {
-      const k = nivDe(save, p.id), max = nivMax(save, p.id);
-      // Toujours les 5 niveaux : ceux pas encore débloqués sont grisés (un exemplaire de plus = un niveau de plus)
-      const chips = estDepart(p.id) ? `<div class="petit">Pièce de départ</div>` : `<div class="chips">Niveau : ${Array.from({ length: nivMaxPiece(p) }, (_, i) => i + 1).map(n => n <= max
-          ? `<span class="chip ${n === k ? 'on' : ''}" data-piece="${p.id}" data-niv="${n}" title="Tout ×${multiplicateurNiveau(n)}">${n}</span>`
-          : `<span class="chip verrou" title="Niveau ${n} : il faut ${n} exemplaires de cette pièce (boîtes mystère)">🔒${n}</span>`).join('')}
-        <span class="petit">(${save.collection[p.id]} exemplaire${save.collection[p.id] > 1 ? 's' : ''} — tout ×${multiplicateurNiveau(k)})</span></div>`;
+      const k = nivDe(save, p.id), chips = chipsNiveaux(p);
       return `<div class="carte ${eq[slotChoisi] === p.id ? 'equipee' : ''}" data-piece="${p.id}" data-niv="${k}" style="--rar:${RARETES[p.rarete].couleur}">${carteHtml(p, k)}${chips}
         <button class="loupe" data-inspecter="${p.id}" title="Voir la pièce en grand">🔍</button></div>`;
     }).join('');
