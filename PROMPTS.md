@@ -2059,3 +2059,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Cadence des éclairs et des toiles : linéaire avec la vitesse de déplacement
 **Prompt optimisé** : *Rôle* : dev gameplay. La fréquence des éclairs (Bobine Tesla) et des toiles (Filière d'araignée) doit croître linéairement avec la vitesse de déplacement de la toupie, sans plafond : plus elle se déplace vite, plus elle tire.
 **Fait** : le facteur de déplacement vaut 0,5 + 0,5 × v ÷ 24,4 cm/s (le plafond ×2 est retiré) ; textes alignés sur les tr/min (stats.js, aide-stats.js).
+
+## 2026-12-04 — Afficher la cadence linéaire dans l'aide et dans les âmes
+**Prompt optimisé** : *Rôle* : rédaction de l'interface. Afficher la nouvelle cadence des éclairs et des toiles (linéaire avec la vitesse de déplacement, sans plafond) dans « Explication des stats » et dans la description de la Bobine Tesla et de la Filière d'araignée. Continuer l'équilibrage.
+**Fait** : textes d'aide mis à jour (vérifiés dans la page) ; descriptions des deux âmes mises à jour avec des exemples chiffrés.
