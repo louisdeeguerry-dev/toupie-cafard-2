@@ -25,7 +25,7 @@ export const PARTIE = {
   vies: 5, // (ancien système, plus utilisé : voir pv)
   // POINTS DE VIE en % (Louis, 30/11) : un duel perdu fait perdre le % de rotation qui reste aux toupies gagnantes (additionné
   // si elles sont plusieurs), ×2 à partir de l'étape 6, au moins degatsMin ; égalité : les deux perdent degatsMin.
-  pv: 100, degatsMin: 5, multDegats: e => (e >= 6 ? 2 : 1),
+  pv: 100, degatsMin: 5, multDegats: e => (e >= 6 ? 2.5 : 1.25), // 4/12 : ×1/×2 → ×1,25/×2,5 (bonus dégressifs : duels plus serrés, parties de 19 étapes → ~15)
   // Une étape = 3 LANCERS contre les cafards (un lancer par manche, boutique entre chaque), puis 1 duel.
   cycle: ['cafards', 'cafards', 'cafards', 'duel'],
   // À partir de l'étape 8, l'économie est en place : plus que 2 lancers contre les cafards avant le duel (Louis, 28/11)
@@ -58,7 +58,7 @@ export const CAFARDS = {
   multDore: 1.8, // un cafard doré (stat Chance 🍀) rapporte +80 % ; depuis le 29/11 ce bonus S'AJOUTE à celui du Combo (il se multipliait)
   // +12 % de vie par étape jusqu'à l'étape 3, puis +6 % (les parties durent maintenant 7 étapes et plus)
   vieCafard: (n, etape) => 1.7 * Math.pow(1.03, n - 1) * Math.pow(1.12, Math.min(etape, 3) - 1) * Math.pow(1.06, Math.max(0, etape - 3)),
-  prime: 1.2, // 3/12 : 1,5 → 1,2 (les toupies tournent plus longtemps : 3,2 → 4,0 cafards par lancer, même argent qu'avant) — 💰 par cafard normal (les autres espèces rapportent plus ; les centimes sont gardés)
+  prime: 1.5, // 4/12 : revenu à 1,5 (bonus dégressifs : 3,2 cafards par lancer, comme avant) ; 3/12 : 1,5 → 1,2 (les toupies tournent plus longtemps : 3,2 → 4,0 cafards par lancer, même argent qu'avant) — 💰 par cafard normal (les autres espèces rapportent plus ; les centimes sont gardés)
   primeEtape: etape => 1 + 0.2 * (etape - 1), // les cafards évolués rapportent plus : investir dans la toupie reste rentable
 };
 

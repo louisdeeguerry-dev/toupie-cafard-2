@@ -56,7 +56,7 @@ Une toupie tombe quand sa rotation passe sous son <b>seuil</b> (25 % de sa rotat
 <div class="aide"><b>🏁 Qui gagne un duel</b><br>
 Le premier camp dont toutes les toupies sont tombées perd. Si l'autre tombe moins de 0,3 s après : <b>égalité</b>, les deux perdent 5 PV. Pas de mort subite : on joue jusqu'à la vraie chute (le temps accélère si le duel dure). <b>Points de vie</b> : chaque joueur commence avec 100 PV (plus avec la Vitalité). Le perdant perd le <b>% de rotation qui reste aux toupies gagnantes</b> (additionné si elles sont plusieurs) : une gagnante à 30 % lui retire 30 PV. ×2 à partir de l'étape 6. Au moins 5 PV ; égalité : 5 PV chacun. À 0 PV, on est éliminé.</div>
 <div class="aide"><b>💰 L'argent d'un cafard</b><br>
-Gain = 1,2 💰 × bonus d'étape (+20 % par étape) × espèce (les gros cafards rapportent plus) × Prime × (1 + <b>bonus doré</b> + <b>bonus de combo</b>). Les deux bonus <b>s'additionnent</b> : un cafard doré (+80 %) dans un combo à +50 % rapporte +130 %. Les centimes sont gardés. En fin de manche : revenu fixe + intérêts (Tirelire).</div>
+Gain = 1,5 💰 × bonus d'étape (+20 % par étape) × espèce (les gros cafards rapportent plus) × Prime × (1 + <b>bonus doré</b> + <b>bonus de combo</b>). Les deux bonus <b>s'additionnent</b> : un cafard doré (+80 %) dans un combo à +50 % rapporte +130 %. Les centimes sont gardés. En fin de manche : revenu fixe + intérêts (Tirelire).</div>
 <div class="aide"><b>🛒 Les achats</b><br>
 Chaque niveau acheté d'une même stat compte un peu moins que le précédent : effet total = ln(1 + 0,06 × niveaux) ÷ 0,06 (1er ≈ 0,97 ; 3e ≈ 0,87 ; 10e ≈ 0,64). Les niveaux des pièces comptent en entier. Offres rares : effet ×1,5 / ×2 / ×3 pour un prix ×1,3 / ×1,6 / ×2,2.</div>`;
 
@@ -100,7 +100,7 @@ ${bloc('🌀 Usure, chute, fin de duel', `
 · Une toupie tombe sous son seuil (Équilibre). Égalité si l'autre camp tombe moins de ${n(P.fenetreEgalite)} s après<br>
 · Aucune mort subite : le duel dure jusqu'à la vraie chute, montré en accéléré si besoin (après ${P.accelererApres} s, jusqu'à ×${P.accelerationMax}) ; simple filet de sécurité à ${P.dureeMaxDuel} s de jeu : la plus forte gagne`)}
 ${bloc('❤️ Points de vie', `Départ : ${P.pv} PV (+ Vitalité). Défaite = le % qui reste AU-DESSUS du seuil de chute de la (des) toupie(s) gagnante(s), arrondi au %.
-Plusieurs toupies : somme des % ÷ √(nombre de toupies). × ${P.multDegats(6)} à partir de l'étape 6. Aucun minimum. Égalité : ${P.degatsMin} PV chacun.`)}
+Plusieurs toupies : somme des % ÷ √(nombre de toupies). × ${n(P.multDegats(1))} avant l'étape 6, × ${n(P.multDegats(6))} à partir de l'étape 6. Aucun minimum. Égalité : ${P.degatsMin} PV chacun.`)}
 ${bloc('🎯 Plusieurs toupies (Engrenage double, Multi-lancer)', `Chaque toupie est ENTIÈRE (mêmes stats, même force, même seuil : ×${n(P.multiPartage)} aux coups, ×${n(P.multiRotation)} à la rotation).
 Le prix est payé par le LANCEUR : l'Engrenage double retire beaucoup d'Élan et de Puissance (voir la pièce). Entre elles, tes toupies se bousculent sans se blesser.`)}
 ${bloc('⚡ Pouvoirs', `
