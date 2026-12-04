@@ -263,6 +263,10 @@ function pointeBrut(p, k = 1) {
   if (md) { g.add(md); return { g, h: p.forme === 'clou' ? 0.022 : p.forme === 'diamant' ? 0.02 : 0.018 }; }
   if (matM !== m) matM.dispose();
   switch (p.forme) {
+    case 'piece': { // Pointe pièce d'or (4/12) : pas de cône — juste un collier qui tient la pièce ; la pièce (signature) touche le sol par sa tranche
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.006, 0.004, 24), m); col.position.y = h - 0.002; g.add(col);
+      break;
+    }
     case 'clou': {
       h = 0.022;
       const tige = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.016, 12), m);
@@ -735,7 +739,7 @@ const SIG = (() => {
       anneauDe(g, 12, (i, a) => add(g, geo, or, Math.cos(a) * (d.R + 0.002), d.y + 0.004, Math.sin(a) * (d.R + 0.002), Math.PI / 2, 0, -a + Math.PI / 2)); },
     // ---- pointes (d.h = hauteur de la pointe)
     'pointe-piece': (g, p, d) => { const or = M(0xf1c40f, { metalness: 1, roughness: 0.18 }, 'grave');
-      add(g, new THREE.CylinderGeometry(0.0095, 0.0095, 0.0018, 40), or, 0, 0.0035, 0, 0, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(0.0095, 0.0007, 6, 40), M(0xd4a017, { metalness: 1, roughness: 0.3 }), 0, 0.0035, 0, 0, Math.PI / 2, 0); }, // la toupie tourne sur la TRANCHE de la pièce (le bord touche le sol)
+      const r = 0.0082, cy = r + 0.0007; add(g, new THREE.CylinderGeometry(r, r, 0.0018, 40), or, 0, cy, 0, 0, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(r, 0.0007, 6, 40), M(0xd4a017, { metalness: 1, roughness: 0.3 }), 0, cy, 0, 0, Math.PI / 2, 0); }, // la toupie tourne sur la TRANCHE de la pièce (le bord touche le sol)
     'pointe-friction': (g, p, d) => { const m = M(0x2b2b2b, { metalness: 0, roughness: 0.95 }, 'cuir'); for (let j = 0; j < 3; j++) add(g, new THREE.TorusGeometry(0.0075 - j * 0.0018, 0.0011, 6, 24), m, 0, d.h * (0.55 - j * 0.15), 0, Math.PI / 2, 0, 0); },
     'pointe-caoutchouc': (g, p, d) => add(g, new THREE.SphereGeometry(0.0045, 16, 12), M(0x7a1e1e, { metalness: 0, roughness: 0.85 }, 'cuir'), 0, 0.002, 0, 0, 0, 0, 1, 0.8, 1),
     'pointe-crayon': (g, p, d) => { add(g, new THREE.CylinderGeometry(0.0085, 0.006, d.h * 0.45, 6), M(0xd8a65a, { metalness: 0, roughness: 0.8 }, 'bois'), 0, d.h * 0.62, 0);

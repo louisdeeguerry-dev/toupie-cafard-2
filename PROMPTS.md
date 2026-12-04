@@ -1986,3 +1986,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Recherche par stat rangée par type de pièce
 **Prompt optimisé** : dans l atelier, le clic sur une stat (ex. Tirelire) doit respecter l emplacement ouvert (dans Couronne : seulement les couronnes) ; sans emplacement ouvert, les résultats sont groupés par type de pièce.
 **Fait** : filtre par emplacement ouvert, groupes par emplacement de l onglet en cours ; vérifié sur PC et téléphone.
+
+## 2026-12-04 — La Pointe pièce d or s enfonçait dans le sol
+**Prompt optimisé** : corriger la Pointe pièce d or, dont la moitié passait sous le plateau.
+**Fait** : pièce posée sur sa tranche (le bord touche le sol), cône retiré et remplacé par un collier qui tient la pièce ; vérifié dans l atelier et publié.
