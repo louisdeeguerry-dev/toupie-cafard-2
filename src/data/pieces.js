@@ -283,11 +283,12 @@ export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // A × 4 ln(1 + L/4) (dégressive, comme dans le jeu) ; valeur d'un malus : B × L. Chaque pièce, au niveau 5 (le niveau
 // où on la joue), fait gagner EXACTEMENT autant de places par ses bonus qu'elle en fait perdre par ses malus.
 // La valeur d'une stat est donc mesurée en jeu, pas estimée ; aucune correction pièce par pièce.
-export const VALEUR_STATS = null; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT)
-const PLANCHER_VALEUR = 0.01;
+export const VALEUR_STATS = { agressivite: 0.050, arc: 0.397, blocage: 0.050, chance: 0.054, combo: 0.050, critique: 0.244, diametre: 0.169, elan: 0.050, endurance: 0.434, equilibre: 0.138, feu: 0.214, glisse: 0.050, inertie: 0.518, lames: 0.226, laser: 0.210, nid: 0.214, poids: 0.223, precision: 0.054, prime: 0.390, puissance: 0.358, rebond: 0.451, souffle: 0.268, tirelire: 0.315, toile: 0.057, tornade: 0.584, veine: 0.050, vitalite: 0.098 }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT)
+// Valeur SYMÉTRIQUE : V(L) = C × 4 ln(1 + |L|/4), signée (un bonus et un malus de même taille valent autant : aucune paire
+// de pièces aux effets opposés ne peut battre la toupie de base).
 export const valeurStat = (s, L) => {
-  const c = VALEUR_STATS?.[s]; if (!c) return L * 0.05 * poidsStat(s);
-  return L > 0 ? Math.max(PLANCHER_VALEUR, c.A) * 4 * Math.log(1 + L / 4) : Math.max(PLANCHER_VALEUR, c.B ?? c.A) * L;
+  const c = VALEUR_STATS?.[s]; if (c == null) return L * 0.05 * poidsStat(s);
+  return Math.sign(L) * c * 4 * Math.log(1 + Math.abs(L) / 4);
 };
 const NIV5 = () => multiplicateurNiveau(5) * FORCE_PIECES;
 export function bilanValeur(niv) { // niveaux AU NIVEAU 5 → { gain, perte } en places
@@ -300,12 +301,14 @@ for (const p of PIECES) {
   const n5 = Object.fromEntries(Object.entries(p.niveaux).map(([s, v]) => [s, v * NIV5()]));
   const { gain, perte } = bilanValeur(n5);
   if (!gain || !perte) continue;
-  if (perte >= gain) { for (const [s, v] of Object.entries(p.niveaux)) if (v < 0) p.niveaux[s] = v * (gain / perte); } // malus linéaires : simple règle de trois
-  else { // bonus dégressifs : on cherche le facteur k des bonus qui égalise (dichotomie)
-    let a = 0, b = 1;
-    for (let i = 0; i < 40; i++) { const k = (a + b) / 2, g = bilanValeur(Object.fromEntries(Object.entries(n5).map(([s, v]) => [s, v > 0 ? v * k : v]))).gain; g > perte ? (b = k) : (a = k); }
-    for (const [s, v] of Object.entries(p.niveaux)) if (v > 0) p.niveaux[s] = v * (a + b) / 2;
+  // on réduit le côté le plus lourd (bonus ou malus) d'un facteur k trouvé par dichotomie, jusqu'à l'égalité
+  const reduireBonus = gain > perte, cible = reduireBonus ? perte : gain;
+  let a = 0, b = 1;
+  for (let i = 0; i < 40; i++) {
+    const k = (a + b) / 2, r = bilanValeur(Object.fromEntries(Object.entries(n5).map(([s, v]) => [s, (v > 0) === reduireBonus ? v * k : v])));
+    (reduireBonus ? r.gain : r.perte) > cible ? (b = k) : (a = k);
   }
+  for (const [s, v] of Object.entries(p.niveaux)) if ((v > 0) === reduireBonus) p.niveaux[s] = v * (a + b) / 2;
 }
 for (const p of PIECES) {
   if (VALEUR_STATS && !p.niveaux.multi) continue; // déjà équilibrée par les courbes

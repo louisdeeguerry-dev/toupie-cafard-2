@@ -19,6 +19,9 @@ for s, l in sorted(pts.items()):
     g = lambda L: 4 * math.log(1 + L / 4)
     A = sum(n * v * g(L) for L, v, n in pos) / max(1e-9, sum(n * g(L) ** 2 for L, v, n in pos)) if pos else 0
     B = sum(n * v * L for L, v, n in neg) / max(1e-9, sum(n * L * L for L, v, n in neg)) if neg else None
-    out[s] = {'A': round(A, 4), **({'B': round(B, 4)} if B is not None else {})}
-    print(f"{s:12s} " + '  '.join(f"{int(L):+d}:{v:+.2f}±{e:.2f}" for L, v, n, e in sorted(l)) + f"   → A {A:+.3f}" + (f"  B {B:+.3f}" if B is not None else ''))
+    # Valeur SYMÉTRIQUE (4/12) : un bonus et un malus de même taille valent autant → aucune paire de pièces ne bat la toupie de base
+    G = lambda L: math.copysign(4 * math.log(1 + abs(L) / 4), L)
+    C = sum(n * v * G(L) for L, v, n, e in l) / max(1e-9, sum(n * G(L) ** 2 for L, v, n, e in l))
+    out[s] = {'C': round(C, 4)}
+    print(f"{s:12s} " + '  '.join(f"{int(L):+d}:{v:+.2f}±{e:.2f}" for L, v, n, e in sorted(l)) + f"   → A {A:+.3f}" + (f"  B {B:+.3f}" if B is not None else '') + f"  C {out[s]['C']:+.3f}")
 if len(sys.argv) > 2: json.dump(out, open(sys.argv[2], 'w'), indent=0)
