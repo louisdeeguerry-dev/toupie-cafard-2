@@ -728,6 +728,7 @@ export function afficherFin({ place, mode }, r, onRetour) {
     <div class="recomp">${MONNAIE.icone} +${r.ecrous} ${MONNAIE.nom}</div>
     <div class="recomp">⭐ +${r.xp} XP${r.niveaux ? ` — <b>niveau supérieur !</b>` : ''}</div>
     ${r.boites ? `<div class="recomp">📦 +${r.boites} boîte${r.boites > 1 ? 's' : ''} mystère</div>` : ''}
+    ${(f => f && (f.coup || f.duel || f.combo) ? `<div class="forts"><b>⭐ Tes moments forts</b><div>${f.coup ? `<span>💥 Plus gros coup<b>−${Math.round(f.coup)} %</b></span>` : ''}${f.duel ? `<span>⏱️ Plus long duel<b>${f.duel.toFixed(1).replace('.', ',')} s</b></span>` : ''}${f.combo > 1 ? `<span>🔗 Meilleur combo<b>×${f.combo}</b></span>` : ''}</div></div>` : '')(partie.forts)}
     ${rang}
     <div class="actions" style="margin-top:14px"><button class="btn" id="retour">Retour à l'atelier</button></div>`;
   $('retour').onclick = () => { montrer('fin', false); onRetour(); };

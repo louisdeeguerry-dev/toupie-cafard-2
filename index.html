@@ -40,6 +40,9 @@
   .slot .lib { color: var(--doux); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
   .slot .nom { font-weight: 700; }
   .choix { display: flex; flex-direction: column; gap: 6px; }
+  /* 4/12 : récap « moments forts » en fin de partie */
+  .forts { margin: 10px 0; padding: 8px 10px; border-radius: 12px; background: linear-gradient(135deg, rgba(255,174,60,.18), rgba(181,108,255,.15)); border: 1px solid rgba(255,174,60,.4); }
+  .forts > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; } .forts span { display: flex; flex-direction: column; align-items: center; min-width: 96px; font-size: 12px; } .forts span b { font-size: 20px; color: #ffd36b; }
   /* 3/12 (Louis) : recherche de pièces par stat (champ + clic sur une barre de stat) */
   .recherche-pieces { width: 100%; min-height: 40px; box-sizing: border-box; margin: 4px 0 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--bord, #6b4a2f); background: rgba(255,255,255,.08); color: inherit; font: inherit; font-size: 14px; }
   .recherche-pieces:focus { outline: 2px solid #ffae3c; }

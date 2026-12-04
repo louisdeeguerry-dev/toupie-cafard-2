@@ -43,7 +43,7 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
     argent: avecTerrain ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain,
     phase: 'attente', type: null, lancers: 0, tues: 0,
     adversaire: null, mesToupies: [], sesToupies: [], attenteRelance: 0, resultat: null, chrono: 0, gainsManche: 0,
-    combo: 0, dernierKill: -9, renfortT: 0, tempsJeu: 0, contacts: 0,
+    combo: 0, dernierKill: -9, renfortT: 0, tempsJeu: 0, contacts: 0, forts: { coup: 0, duel: 0, combo: 0 }, // forts : moments forts de la partie (récap de fin, 4/12)
   });
   return partie;
 }
@@ -231,6 +231,7 @@ const rappels = {
     // Combo : plusieurs cafards à la suite rapportent de plus en plus
     const st = mesStats(), fenetre = st.comboFenetre, bonusCombo = st.comboBonus;
     partie.combo = partie.tempsJeu - partie.dernierKill < fenetre ? partie.combo + 1 : 1;
+    if (partie.forts && partie.combo > partie.forts.combo) partie.forts.combo = partie.combo;
     partie.dernierKill = partie.tempsJeu;
     // Doré et Combo s'AJOUTENT (Louis 29/11 : multipliés, ils faisaient exploser l'argent) : doré +80 %, combo +X %, total +80 % + X %
     const bonusDore = c.dore ? CAFARDS.multDore - 1 : 0, bonusChaine = multCombo(1 + bonusCombo * (partie.combo - 1)) - 1;
@@ -278,6 +279,7 @@ const rappels = {
       sfx.metal(Math.min(1, pct / 10), p.x / ARENE_R); // métal contre métal, placé à gauche ou à droite
       if (pct > 5) son('critique', { volume: 0.3, hauteur: 0.7, pan: p.x / ARENE_R });
     }
+    if (partie.forts && a.camp === 'joueur' && !bloque && pct > partie.forts.coup) partie.forts.coup = pct;
     popup(bloque ? '🛡️ Bloqué' : `${crit ? '💥 ' : ''}−${Math.max(1, Math.round(pct))} %`, b.x, b.z, b.camp === 'joueur' ? 'degat-moi' : 'degat');
     if (partie.ami) { const p = contact || { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; partie.ami.envoyer({ type: 'choc', x: p.x, z: p.z, bx: b.x, bz: b.z, pct, crit, bloque, cible: b.camp }); }
   },
@@ -365,6 +367,7 @@ export function majPartie(dt, t) {
     if ((toutesTombees || saTombe) && !partie.resultat && (egalite || partie.chrono - partie.premiereChute >= PARTIE.fenetreEgalite)) {
       const gagne = egalite ? null : saTombe; // null = égalité
       partie.resultat = { gagne, egalite, reste: egalite ? null : resteCamp(gagne ? mes : ses) };
+      if (partie.forts && partie.chrono > partie.forts.duel) partie.forts.duel = partie.chrono;
       if (!egalite) victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
       partie.finReel = performance.now() + PARTIE.dureeFinDuel / (window.__tc2?.acceleration ?? 1); // 2,6 s : animation des PV (animerPV, main.js)
       ui.finDuel?.(gagne); // (plus de ralenti : l'image est figée, la critique l'a jugé noyé dans le zoom)
