@@ -690,8 +690,8 @@ const SIG = (() => {
       for (const [rang, dy] of [[0, 0.35], [1, 0.7]]) anneauDe(g, 16, (i, a) => { a += rang * 0.2; add(g, geo, m, Math.cos(a) * (d.r - 0.0005), d.y0 + (d.y1 - d.y0) * dy, Math.sin(a) * (d.r - 0.0005), 0, -a, -0.5, 0.35, 1, 0.9); }); },
     'base-cotte': (g, p, d) => { const m = M(0xb8c0c8, { metalness: 1, roughness: 0.3 }), geo = new THREE.TorusGeometry(0.0021, 0.0006, 6, 12);
       for (const dy of [0.35, 0.65]) anneauDe(g, 28, (i, a) => add(g, geo, m, Math.cos(a) * (d.r + 0.0008), d.y0 + (d.y1 - d.y0) * dy, Math.sin(a) * (d.r + 0.0008), 0, -a + (i % 2) * Math.PI / 2, 0)); },
-    'base-plume': (g, p, d) => { const m = M(0xf5f1e6, { metalness: 0, roughness: 0.8 }, 'carbone'), geo = new THREE.ConeGeometry(0.0032, 0.017, 8);
-      anneauDe(g, 6, (i, a) => add(g, geo, m, Math.cos(a) * d.r * 0.62, d.y1 + 0.001, Math.sin(a) * d.r * 0.62, Math.PI / 2, 0, -a - Math.PI / 2 + 0.5, 1, 1, 0.25)); },
+    'base-plume': (g, p, d) => { const m = M(0xf5f1e6, { metalness: 0, roughness: 0.8, transparent: true, opacity: 0.75, side: THREE.DoubleSide }, 'carbone'), geo = new THREE.ConeGeometry(0.0032, 0.017, 8);
+      anneauDe(g, 8, (i, a) => { const o = add(g, geo, m, Math.cos(a) * d.r * 0.85, d.y1 + 0.001, Math.sin(a) * d.r * 0.85, Math.PI / 2, 0, -a - Math.PI / 2 + 0.5, 1.2, 1.3, 0.2); o.userData.ondule = i; }); },
     'base-ressorts': (g, p, d) => { const m = M(0xd0d6dd, { metalness: 1, roughness: 0.2 }), geo = new THREE.TorusGeometry(0.0028, 0.0007, 6, 14);
       anneauDe(g, 5, (i, a) => { for (let j = 0; j < 4; j++) add(g, geo, m, Math.cos(a) * (d.r + 0.002), d.y0 + 0.003 + j * 0.0028, Math.sin(a) * (d.r + 0.002), Math.PI / 2, 0, 0); }); },
     'base-aimantee': (g, p, d) => { const rouge = M(0xd63031, { metalness: 0.4 }), acier = M(0xc9d0d8, { metalness: 1, roughness: 0.25 }), geo = new THREE.TorusGeometry(0.0034, 0.0013, 8, 16, Math.PI), pole = new THREE.CylinderGeometry(0.0013, 0.0013, 0.002, 10);
@@ -734,6 +734,18 @@ const SIG = (() => {
       add(g, new THREE.CylinderGeometry(0.003, 0.003, 0.012, 6), m, 0, 0.007, 0); for (const s of [-1, 1]) add(g, new THREE.CylinderGeometry(0.0018, 0.0018, 0.008, 6), m, s * 0.0035, 0.008, 0, 0, 0, s * 0.35); },
     'pointe-ressort': (g, p, d) => { const m = M(0x0abde3, { metalness: 1, roughness: 0.2 }); for (let j = 0; j < 4; j++) add(g, new THREE.TorusGeometry(0.0045, 0.0008, 6, 18), m, 0, 0.007 + j * 0.0022, 0, Math.PI / 2, 0, 0); },
     'pointe-bille-folle': (g, p, d) => { const m = M(0xfdcb6e, { metalness: 1, roughness: 0.2 }); for (const r of [0, Math.PI / 2]) add(g, new THREE.TorusGeometry(0.008, 0.0007, 6, 24), m, 0, 0.007, 0, 0, r, 0); },
+    // ---- 4/12 (critique visuelle) : les pièces dont l'aspect trompait
+    'base-noyau': (g, p, d) => { const roc = M(0x1c1a22, { metalness: 0.2, roughness: 0.9, flatShading: true }, 'roche'), lave = pulse(M(0xff4a14, { emissive: 0xff3300, emissiveIntensity: 1.1 }), 1.1, 2.5);
+      add(g, new THREE.IcosahedronGeometry(0.011, 0), roc, 0, d.y1 + 0.003, 0, 0.3, 0.5, 0.2, 1.25, 0.75, 1.25);
+      anneauDe(g, 5, (i, a) => add(g, new THREE.BoxGeometry(0.010, 0.0012, 0.0012), lave, Math.cos(a) * 0.0045, d.y1 + 0.004 + 0.0015 * (i % 2), Math.sin(a) * 0.0045, 0.4, -a, 0.3)); },
+    'couronne-inertie': (g, p, d) => add(g, new THREE.TorusGeometry(d.R + 0.002, 0.0075, 16, 48), M(0x3b3f46, { metalness: 1, roughness: 0.25 }, 'tourne'), 0, d.y, 0, Math.PI / 2, 0, 0, 1, 1, 1.6),
+    'pointe-diamant': (g, p, d) => add(g, new THREE.OctahedronGeometry(0.0085, 0), M(0xdff6ff, { metalness: 0.1, roughness: 0.02, emissive: 0x6fbcd6, emissiveIntensity: 0.35, flatShading: true, transparent: true, opacity: 0.9 }, 'cristal'), 0, 0.0065, 0, 0, 0.4, 0, 1, 1.25, 1),
+    'pointe-foreuse': (g, p, d) => { const m = M(0x4a4f57, { metalness: 1, roughness: 0.3 }, 'tourne'); add(g, new THREE.ConeGeometry(0.0055, 0.018, 16), m, 0, -0.003, 0, Math.PI, 0, 0);
+      for (let j = 0; j < 5; j++) add(g, new THREE.TorusGeometry(0.0048 - j * 0.0009, 0.0006, 6, 16), m, 0, 0.004 - j * 0.0028, 0, Math.PI / 2 + 0.25, 0, j * 0.6); },
+    'pointe-ventouse': (g, p, d) => add(g, new THREE.SphereGeometry(0.0085, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0x55efc4, { metalness: 0, roughness: 0.2, transparent: true, opacity: 0.6, side: THREE.DoubleSide }), 0, 0.0005, 0, Math.PI, 0, 0, 1, 0.6, 1),
+    'pointe-bille': (g, p, d) => add(g, new THREE.SphereGeometry(0.006, 24, 16), M(0xe8edf2, { metalness: 1, roughness: 0.05 }), 0, 0.0035, 0),
+    'pointe-clou': (g, p, d) => add(g, new THREE.CylinderGeometry(0.0012, 0.0004, 0.014, 8), M(0xc9d0d8, { metalness: 1, roughness: 0.25 }, 'brosse'), 0, -0.004, 0),
+    'base-coeur': (g, p, d) => { const c = add(g, new THREE.Mesh(geoCoeur(0.007, 0.004)).geometry, pulse(M(0xe8435a, { emissive: 0xc0392b, emissiveIntensity: 0.6 }), 0.6, 4), 0, d.y1 + 0.004, d.r * 0.4, -Math.PI / 2, 0, 0); c.userData.bat = true; },
     // ---- âmes (d.y = haut de la base)
     'ame-epouvantail': (g, p, d) => { const m = pulse(M(0xff2a2a, { emissive: 0xff0000, emissiveIntensity: 0.8 }), 0.8, 5), noir = M(0x111111);
       add(g, new THREE.SphereGeometry(0.0024, 12, 8), m, 0, d.y + 0.009, 0); anneauDe(g, 8, (i, a) => add(g, new THREE.ConeGeometry(0.0006, 0.003, 5), noir, Math.cos(a) * 0.0075, d.y + 0.0085, Math.sin(a) * 0.0075, 0, -a, -Math.PI / 2)); },
@@ -743,7 +755,13 @@ function signature(p, g, d) { const f = p && SIG[p.id]; if (f) f(g, p, d); }
 function pointe(p, k = 1) { const r = pointeBrut(p, k); signature(p, r.g, { h: r.h }); return r; }
 function base(p, y, k = 1) { const r = baseBrut(p, y, k); signature(p, r.g, { y0: y, y1: r.top, r: p?.forme === 'lourde' ? 0.029 : 0.026 }); return r; }
 function couronne(p, y, k = 1) { const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034 }); return r; }
-function ame(p, y, k = 1) { const r = ameBrut(p, y, k); signature(p, r.g, { y }); return r; }
+function ame(p, y, k = 1) {
+  const r = ameBrut(p, y, k); signature(p, r.g, { y });
+  // 4/12 (critique visuelle : âmes illisibles) : le symbole est agrandi ×1,3 autour de son socle
+  const piv = new THREE.Group(); piv.position.y = y; piv.scale.setScalar(1.3);
+  for (const c of [...r.g.children]) { c.position.y -= y; piv.add(c); }
+  r.g.add(piv); return r;
+}
 
 // Renvoie { racine, inclinaison, rotor } : racine = position sur le bureau, inclinaison = penche quand la toupie faiblit,
 // rotor = ce qui tourne.

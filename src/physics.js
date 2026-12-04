@@ -550,7 +550,7 @@ export function majToupies(dt, cb) {
     t.precession += (3 + 6 * (1 - ratio)) * dt;
     const penche = Math.min(0.5, (1 - ratio) * 0.06 / t.s.seuilChute);
     t.mesh.inclinaison.rotation.set(Math.cos(t.precession) * penche, 0, Math.sin(t.precession) * penche);
-    t.mesh.rotor.traverse(o => { if (o.userData.gyro) o.rotation.z += dt * 9; if (o.userData.fixe) o.rotation.y = -t.mesh.rotor.rotation.y * 0.97; if (o.userData.balancier) o.rotation.z = Math.sin(t.age * 5) * 0.5; if (o.material?.userData?.pulse) { const q = o.material.userData.pulse; o.material.emissiveIntensity = q.base * (0.65 + 0.35 * Math.sin(t.age * q.vit + o.id)); } }); // couronne à roulement, pendule, lueurs qui palpitent (braises, cristal, œil) // couronne à roulement : l'anneau extérieur reste presque immobile (il dérive à peine)
+    t.mesh.rotor.traverse(o => { if (o.userData.gyro) o.rotation.z += dt * 9; if (o.userData.fixe) o.rotation.y = -t.mesh.rotor.rotation.y * 0.97; if (o.userData.balancier) o.rotation.z = Math.sin(t.age * 5) * 0.5; if (o.userData.ondule != null) o.rotation.x = Math.PI / 2 + Math.sin(t.age * 6 + o.userData.ondule) * 0.25; if (o.userData.bat) o.scale.setScalar(1 + 0.12 * Math.max(0, Math.sin(t.age * 7)) ** 8); if (o.material?.userData?.pulse) { const q = o.material.userData.pulse; o.material.emissiveIntensity = q.base * (0.65 + 0.35 * Math.sin(t.age * q.vit + o.id)); } }); // couronne à roulement, pendule, lueurs qui palpitent (braises, cristal, œil) // couronne à roulement : l'anneau extérieur reste presque immobile (il dérive à peine)
     // Flash d'impact : la toupie « gonfle » un instant
     t.flash = Math.max(0, (t.flash || 0) - dt * 7);
     // Traînée du skin : une particule tous les ~3 cm parcourus (rien quand la toupie est immobile)
