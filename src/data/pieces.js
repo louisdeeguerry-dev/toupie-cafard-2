@@ -96,7 +96,7 @@ export const PIECES = [
   { id: 'couronne-lames', slot: 'couronne', nom: 'Couronne à lames', rarete: 'epique', forme: 'lames', couleur: 0xd8dde4,
     niveaux: { lames: 8, critique: 4, equilibre: -6, endurance: -4, inertie: -2 }, desc: 'Des lames de faucille : 2 au niveau 1, une de plus à chaque niveau. Dangereuse… pour tout le monde.' },
   { id: 'couronne-inertie', slot: 'couronne', nom: 'Anneau d\'inertie', rarete: 'legendaire', forme: 'inertie', couleur: 0xffc531,
-    niveaux: { endurance: 5, poids: 3, puissance: 3, lames: -3, precision: -3, rebond: -2 }, desc: 'Un anneau massif qui garde sa rotation longtemps ; lisse (Lames −), il déséquilibre le lancer (Précision −) et rebondit mal (Rebond −).' },
+    niveaux: { inertie: 5, endurance: 3, poids: 3, lames: -3, precision: -3, rebond: -2 }, desc: 'Un anneau massif, toute sa masse au bord : grosse Inertie (encaisse les chocs et perd moins de vitesse) ; lisse (Lames −), il déséquilibre le lancer (Précision −) et rebondit mal (Rebond −).' },
 
   // ---------- POINTES ----------
   { id: 'pointe-standard', slot: 'pointe', nom: 'Pointe standard', rarete: 'commune', forme: 'standard', couleur: 0x7f8c8d,
