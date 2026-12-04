@@ -1990,3 +1990,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — La Pointe pièce d or s enfonçait dans le sol
 **Prompt optimisé** : corriger la Pointe pièce d or, dont la moitié passait sous le plateau.
 **Fait** : pièce posée sur sa tranche (le bord touche le sol), cône retiré et remplacé par un collier qui tient la pièce ; vérifié dans l atelier et publié.
+
+## 2026-12-04 — ETAT.md à jour avant nouvelle session ; question sur la perte de % en duel
+**Prompt optimisé** : mettre ETAT.md à jour pour repartir dans une nouvelle session (règles en vigueur, état, rappels) ; expliquer le calcul de la perte de % lors d un choc entre deux toupies.
+**Fait** : « Reprise rapide » réécrite (l ancien bloc est archivé dans docs/HISTORIQUE-ETAT.md) ; calcul expliqué avec les valeurs actuelles.

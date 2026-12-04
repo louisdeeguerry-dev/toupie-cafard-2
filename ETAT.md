@@ -1,92 +1,37 @@
 # État du projet — Toupie Cafard 2
 
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
-> Dernière mise à jour : 2026-12-03.
+> Dernière mise à jour : 2026-12-04.
 
 
-## ⚡ Reprise rapide (3/12) — à lire en premier dans une nouvelle session
-- **Règles de jeu récentes** :
-  - toupie IDENTIQUE contre les cafards et en duel (plus aucun réglage propre au duel) ;
-  - plus aucun min ni max dans les dégâts ;
-  - PV = % au-dessus du seuil ÷ √(nombre de toupies), ×2 dès l'étape 6, égalité 5 PV, 100 PV ;
-  - Blocage en % ;
-  - lanceur double = toupies entières et lanceur très affaibli ;
-  - Tesla et toile : cadence = rotation × déplacement, force = poids.
+## ⚡ Reprise rapide (4/12) — à lire en premier dans une nouvelle session
+- **Règles décidées par Louis (toujours valables)** :
+  - toupie IDENTIQUE contre les cafards et en duel ; aucune règle propre au duel ;
+  - aucun min ni max dans les dégâts ; **aucune fatigue, aucune mort subite, aucun plafond artificiel** (seules limites naturelles : Blocage 60 %, au moins 1 cafard…) ; un lancer ou un duel long passe **en accéléré** (après 8 s, jusqu'à ×8) ;
+  - **toutes les stats sont dégressives** : bonus 1 + ln(1 + a·L), malus ÷ (1 + a·|L|) ; pouvoirs, Vitalité, Veine, Tirelire, Combo, Nid : D(L) = ln(1 + 0,06·L) ÷ 0,06 ;
+  - **pas de triangle de styles** : chaque style peut gagner contre tous s'il est bien joué ;
+  - **la Glisse n'influe pas sur l'endurance** ; le poids ne change pas l'usure de rotation (seulement la projection) ;
+  - projection 0,008 et 2 % de rotation par contact au bord, comme avant ; bords trampoline sans plafond de vitesse (gain dégressif) ;
+  - **règle du budget** : chaque pièce perd autant de points qu'elle en gagne (`IMPACT` dans pieces.js ; test `node tests/equilibrage/budget-pieces.mjs`, ~5 millions de combinaisons) ; équilibrage **jugé au classement en fin de partie** (`tests/equilibrage/places.py`), pas sur les duels gagnés ;
+  - PV : 100 ; perte = % au-dessus du seuil ÷ √(nombre de toupies) × 1,25 (× 2,5 dès l'étape 6) ; égalité 5 PV ; 1,5 💰 par cafard ; récompenses lentes (fin de partie ≤ 80 🔩).
 - **Transparence** : toutes les formules sont générées depuis les vrais réglages (`aideCalculs` dans src/data/aide-stats.js). Toute nouvelle règle doit y être ajoutée.
-- **Outils d'équilibrage** : tests/equilibrage/README.md (simulations, matrice des styles, lanceurs, double, Excel, test multijoueur).
-- **En cours au 3/12** : rééquilibrage après les deux changements « toupie identique en duel » et « aucun min/max ». Les duels sont plus courts ; les styles d'attaque et d'endurance sont à vérifier avec la matrice et 800 parties.
-- **Fait le 3/12** :
-  - **écran VS avant chaque duel** (`src/presentation.js`, appelé par `commencerManche` dans match.js, phase `'presentation'`, puis `ui.presentation` dans main.js) :
-    - 3,2 s, moitiés feu et acier, toupie, lanceur et pseudo ;
-    - rotation au doigt, bouton Passer ;
-    - portrait : moitiés en haut et en bas ;
-    - désactivable dans les tests avec `__tc2.sansPresentation` ;
-  - `#duelHud` : barre de % de chaque camp en duel ;
-  - panneau 📊 : infobulle instantanée, valeurs sous les barres, bloc « ⏱️ En direct » et section Adversaire ;
-  - menu ⋯ (Reprendre, Paramètres, Quitter) et bouton ⏩ accélérer ;
-  - Âme dragon : son propre visuel (forme `dragon` dans topMesh.js, dragon enroulé sur des pièces d'or) ;
-  - plus de coup glissant ; l'angle d'impact compte (face à face > même sens) ;
-  - le poids en défense ne change que la projection, pas la rotation perdue.
-- **Règle du budget des pièces (3/12, Louis)** : chaque pièce fait perdre exactement autant de POINTS qu'elle en fait gagner (points = niveaux × `IMPACT` dans pieces.js).
-  - `AJUST_PIECES` n'est plus appliqué (obsolète) : on équilibre uniquement par la valeur en points des stats.
-  - Test : `node tests/equilibrage/budget-pieces.mjs` (1,5 million de combinaisons, à relancer après chaque nouvelle pièce).
-  - `IMPACT` a été recalé en 2 passes de régression sur 600 parties. Écart-type des places entre pièces : 0,59 → 0,47 → 0,38.
-  - Restent hors norme : âme cyclone 3,39 et âme avare 3,52 (trop fortes) ; base noyau 5,32 et pointe foreuse 5,68 (trop faibles).
-- **Grande série du 3/12 (après la règle du budget)** :
-  - 1000 parties (`sorties/grand3-*.txt`) : pièces de 3,23 à 5,56, écart-type 0,385 ; duels de 9 s en moyenne (31 % durent moins de 5 s) ; 16 étapes par partie ; lanceurs de 4,23 à 5,03 (ressort double détente le plus faible).
-  - Matrice des styles (`sorties/matrice-budget.log`) : très déséquilibrée.
-    - Styles d'attaque battus et morts en 1 à 3 s : Laser 3 %, Feu 8 %, Rebond 13 %, Critique 14 %, Rapide 16 %, Attaque lourde 19 %.
-    - Styles stables dominants : Équilibrée 69 %, Endurance 57 %, Tank 56 %, Blocage 52 %.
-    - Les styles de la matrice n'utilisent pas les pièces : c'est la PHYSIQUE DES DUELS qui avantage la stabilité.
-  - Les pièces les plus faibles (pointe foreuse, base noyau, base alu, pointe clou) sont aussi des pièces d'attaque : même cause.
-  - **Fait le 3/12, même session** : physique des duels.
-    - Bug corrigé : les Lames émoussées multipliaient les dégâts jusqu'à ×20 000.
-    - Recul et renvoi divisés par 2 ; Feu (0,009) et Laser (0,025) plus forts contre les toupies.
-    - `COEF` dans stats.js : Endurance 0,1/niv, Équilibre 0,03/niv, usure de base 8 %/s (avant 12 %).
-    - Dégâts par choc `parImpact` 0,08, `coupDoux` 0,06 ; 1,2 💰 par cafard (avant 1,5).
-    - `IMPACT` recalé 4 fois.
-  - **Bilan (grand7, 800 parties)** :
-    - duels de 14,4 s en moyenne (11 % < 5 s, 5 % au chrono) ;
-    - pièces de 3,33 à 5,52, écart-type 0,337 ; lanceur double 4,75 ;
-    - 3,6 cafards par lancer.
-  - **Reste (matrice-final)** : les styles PURS d'endurance et de défense dominent (Endurance 80 %, Lance-toile 76 %, Tank 74 %) ; l'attaque pure est entre 26 et 34 %.
-    - Cause : le Tank paie avec des Lames et de l'Élan, qui ne lui servent pas en duel ; l'attaque paie avec de l'Endurance et de l'Équilibre et tombe seule.
-    - En partie complète, c'est compensé (pièces de tank faibles contre les cafards).
-    - Piste : un vrai triangle Attaque > Endurance > Défense > Attaque (par ex. les dégâts de l'attaquant croissent avec la légèreté de la cible).
-- **Fait le 3/12 (fin de session)** :
-  - **85 pièces** (16 nouvelles) : chaque stat rare (Feu, Souffle, Tourbillon, Arc, Toile, Laser, Veine, Tirelire, Nid, Vitalité…) est donnée par 2 à 4 pièces. S'y ajoutent la Couronne à roulement et 19 pièces aux malus remélangés : une pièce lourde ne perd plus d'office de l'Élan ou de la Glisse.
-  - **Blender** (`env/bin/python outils/blender/ames2.py`, bpy dans `env/`, à réinstaller dans chaque nouvelle session : `python3 -m venv env && env/bin/pip install bpy`) : Âme dragon, gland, phénix, boussole, ruche.
-  - **Textures** (topMesh.js) : 512 px, 8 nouvelles matières (écailles, carbone, mailles, gravure, cuivre, cristal, caoutchouc, bois), une matière par pièce (`MOTIF_PIECE`), finition selon la rareté (`finition`).
-  - **Atelier** : recherche de pièces par stat (champ 🔎 ou clic sur une barre de stat).
-  - **Physique** :
-    - pas de triangle de styles (décision de Louis) ; la Glisse n'influe pas sur l'endurance (`frictionRotation` 0) ;
-    - projection revenue à 0,008 et 2 % de rotation par contact au bord, comme avant (Louis : trop de projection, toupies trampoline) ;
-    - PLUS DE FATIGUE ni de MORT SUBITE (Louis : on ne nerfe pas les toupies) : le temps accélère après 8 s, jusqu'à ×8 ; filet de sécurité à 120 s de jeu ;
-    - aucun plancher ni plafond artificiel (Combo, bords, trampoline) ;
-    - renvoi du blocage 0,5, Tesla 0,02 contre les toupies, usure de base 6,5 %/s.
-  - **Équilibrage jugé au classement** (`tests/equilibrage/places.py`) : 7 passes sur `IMPACT`. Écart-type des places entre pièces : 0,42 avant la 7e passe ; duels de 13,6 s en moyenne (14 % < 5 s).
-  - **Âme dragon v3** (critique d'un agent + référence de Louis) : crâne en coin, gueule ouverte, couronne de pics, pattes sur le trésor.
-- **4/12** :
-  - **toutes les stats sont dégressives** (bonus : 1 + ln(1 + a·L) ; pouvoirs, Vitalité, Veine, Tirelire, Combo, Nid : D(L) = ln(1 + 0,06·L) ÷ 0,06), annoté dans « Explication des stats » ;
-  - **identité visuelle** : `SIG` dans topMesh.js, une signature par pièce qui partageait une forme. Plus 4 âmes à forme propre (trèfle, bourse, patte, pot), des effets animés (`userData.pulse`, `balancier`, `ondule`, `bat`), des âmes ×1,3 et des corrections tirées de la critique d'un agent ;
-  - **récap « moments forts »** en fin de partie (`partie.forts`) ;
-  - **dégâts en PV** ×1,25 avant l'étape 6, ×2,5 ensuite ; 1,5 💰 par cafard ; 8e passe sur `IMPACT`.
-  - Vérification (800 parties) : duels de 15,7 s (5 % < 5 s) ; écart-type des places entre pièces 0,43 ; 3,6 cafards par lancer.
-    ⚠️ La simulation n'applique pas le multiplicateur d'étape des PV (`MULT_ETAPE` n'est pas utilisé dans tests/monte-carlo.js) : ses 18,4 étapes par partie surestiment la vraie durée. À corriger dans l'outil.
-  - Propositions de l'agent game design laissées à la décision de Louis : parties plus courtes (cycle, PV), récompense minimale, série quotidienne, pitié visible, défi de build, pièce du jour.
-  - Dégressivité : les malus et les achats sont dégressifs ; les bonus des pièces sont linéaires pour 18 stats (réponse donnée à Louis).
-  - Page d'aperçu 3D locale : `_ames.html?t=pièce+pièce,…` (ignorée par git).
+- **État au 4/12** :
+  - **87 pièces**, chacune avec une identité visuelle propre (`SIG` dans topMesh.js : signatures, effets animés `pulse`/`balancier`/`ondule`/`bat`) ; matières dessinées en 512 px (`MOTIF_PIECE`), finition selon la rareté ;
+  - âmes modélisées dans Blender : `outils/blender/ames2.py` (bpy : `python3 -m venv env && env/bin/pip install bpy`, à réinstaller dans chaque nouvelle session cloud) ;
+  - atelier : recherche par stat (champ 🔎 ou clic sur une barre), filtrée sur l'emplacement ouvert, sinon groupée par type de pièce ;
+  - fin de partie : récap « moments forts » ; avant un duel : écran VS (bouton PRÊT, 6 s max) ; panneau 📊 en deux colonnes en duel ;
+  - dernière vérification (800 parties) : duels de 15,7 s en moyenne (5 % < 5 s), écart-type des places entre pièces 0,43 ;
+  - Excel du budget : `docs/budget-pieces.xlsx` (que vaut 1 point, détail pièce par pièce) ; le script qui le génère était dans le scratchpad : à recréer si besoin.
 - **📌 À FAIRE PLUS TARD (Louis, 4/12)** :
-  - Refaire l'**Âme dragon** sur le PC de Louis, avec Blender. La version en ligne est la v3 (« crâne en coin, gueule ouverte… ») ; la v5 a été annulée à sa demande. Retours déjà recueillis : agents critiques (tête trop fine en lame, gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon : gueule ouverte, couronne de pics, arcades lourdes, cou en S).
-  - Refaire le **physique de la Couronne tirelire** (aujourd'hui un simple anneau de céramique rose à fentes) et de la **Pointe pièce d'or** (aujourd'hui un cône beige et une pièce sur la tranche), qui sont provisoires.
-- **À vérifier ensuite** :
-  - un 3e grand test (`VISER=1 PREC=0.7`, 1000 parties) après les derniers IMPACT et AJUST ;
-  - la matrice des styles : avant ces changements, Endurance/Tesla étaient vers 80 % et Feu/Rapide vers 10 %.
+  - refaire l'**Âme dragon** sur le PC de Louis avec Blender (version en ligne : v3 ; v5 annulée). Retours déjà recueillis : agents critiques (tête trop fine, gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon : gueule ouverte, couronne de pics, arcades lourdes, cou en S) ;
+  - refaire le **physique de la Couronne tirelire** (anneau de céramique rose à fentes) et de la **Pointe pièce d'or** (pièce sur sa tranche + collier), provisoires.
+- **Propositions en attente de Louis** (agent game design) : parties plus courtes (cycle, PV), récompense minimale garantie, série quotidienne, pitié visible, mission « défi de build », pièce du jour.
+- **Outils** : tests/equilibrage/README.md. ⚠️ `tests/monte-carlo.js` n'applique pas le multiplicateur d'étape des PV (`MULT_ETAPE` inutilisé) : sa durée de partie (18 étapes) est surestimée, à corriger.
 - **Chantiers ouverts** :
   - duel JcJ pré-calculé puis rejoué (docs/DUEL-REJOUE.md) ;
   - cause exacte du NaN avec le fantôme en multijoueur (`globalThis.__nanInfo`) ;
-  - vérifier les pièces de toupie après la refonte Élan/Puissance ;
   - simulation à 2 toupies réelles pour l'engrenage double.
+- L'historique détaillé des réglages des 1er au 4/12 est archivé dans `docs/HISTORIQUE-ETAT.md` (ne pas le lire au démarrage).
 
 ## Le jeu en bref
 - **Jeu de toupies en ligne façon auto-battler** (TFT) avec un côté **gacha / deck-building** (SPAM). Partie à **8 joueurs**
