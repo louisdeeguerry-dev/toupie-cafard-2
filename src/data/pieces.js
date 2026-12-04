@@ -283,12 +283,18 @@ export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // A × 4 ln(1 + L/4) (dégressive, comme dans le jeu) ; valeur d'un malus : B × L. Chaque pièce, au niveau 5 (le niveau
 // où on la joue), fait gagner EXACTEMENT autant de places par ses bonus qu'elle en fait perdre par ses malus.
 // La valeur d'une stat est donc mesurée en jeu, pas estimée ; aucune correction pièce par pièce.
-export const VALEUR_STATS = { agressivite: 0.050, arc: 0.397, blocage: 0.050, chance: 0.054, combo: 0.050, critique: 0.244, diametre: 0.169, elan: 0.050, endurance: 0.434, equilibre: 0.138, feu: 0.214, glisse: 0.050, inertie: 0.518, lames: 0.226, laser: 0.210, nid: 0.214, poids: 0.223, precision: 0.054, prime: 0.390, puissance: 0.358, rebond: 0.451, souffle: 0.268, tirelire: 0.315, toile: 0.057, tornade: 0.584, veine: 0.050, vitalite: 0.098 }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT)
+export const VALEUR_STATS = { agressivite: { A: 0.050, B: 0.050 }, arc: { A: 0.397, B: 0.397 }, blocage: { A: 0.050, B: 0.050 }, chance: { A: 0.054, B: 0.054 }, combo: { A: 0.050, B: 0.050 }, critique: { A: 0.244, B: 0.244 }, diametre: { A: 0.174, B: 0.174 }, elan: { A: 0.061, B: 0.061 }, endurance: { A: 0.661, B: 0.661 }, equilibre: { A: 0.185, B: 0.185 }, feu: { A: 0.214, B: 0.214 }, glisse: { A: 0.050, B: 0.050 }, inertie: { A: 0.843, B: 0.843 }, lames: { A: 0.238, B: 0.238 }, laser: { A: 0.210, B: 0.210 }, nid: { A: 0.309, B: 0.309 }, poids: { A: 0.248, B: 0.248 }, precision: { A: 0.141, B: 0.141 }, prime: { A: 0.419, B: 0.419 }, puissance: { A: 0.475, B: 0.475 }, rebond: { A: 0.538, B: 0.538 }, souffle: { A: 0.268, B: 0.268 }, tirelire: { A: 0.361, B: 0.361 }, toile: { A: 0.057, B: 0.057 }, tornade: { A: 0.584, B: 0.584 }, veine: { A: 0.050, B: 0.050 }, vitalite: { A: 0.098, B: 0.098 } }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT)
 // Valeur SYMÉTRIQUE : V(L) = C × 4 ln(1 + |L|/4), signée (un bonus et un malus de même taille valent autant : aucune paire
 // de pièces aux effets opposés ne peut battre la toupie de base).
+// 4/12 (soir) : la version symétrique (un seul nombre C par stat) donnait un moins bon équilibre (0,69 contre 0,58) : le malus
+// d'Inertie, très punitif, y était sous-évalué. On garde donc bonus (A, dégressif) et malus (B, linéaire) mesurés SÉPARÉMENT,
+// avec un plancher de prix (0,05) pour qu'aucun malus ne soit gratuit. Puis A = B = le plus grand des deux (un bonus ne vaut jamais
+// moins qu'un malus de même taille) : c'est la condition pour qu'aucune paire de pièces opposées ne batte la toupie de base.
+const PLANCHER_VALEUR = 0.05;
 export const valeurStat = (s, L) => {
   const c = VALEUR_STATS?.[s]; if (c == null) return L * 0.05 * poidsStat(s);
-  return Math.sign(L) * c * 4 * Math.log(1 + Math.abs(L) / 4);
+  if (typeof c === 'number') return Math.sign(L) * c * 4 * Math.log(1 + Math.abs(L) / 4);
+  return (L > 0 ? Math.max(PLANCHER_VALEUR, c.A) : Math.max(PLANCHER_VALEUR, c.B ?? c.A)) * Math.sign(L) * 4 * Math.log(1 + Math.abs(L) / 4); // même forme dégressive des deux côtés
 };
 const NIV5 = () => multiplicateurNiveau(5) * FORCE_PIECES;
 export function bilanValeur(niv) { // niveaux AU NIVEAU 5 → { gain, perte } en places
