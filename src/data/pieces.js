@@ -277,7 +277,38 @@ export const PIECES = [
 // 14e passe (4/12, à la main, 320 parties) : Rebond 0,65 → 1, Équilibre 0,9 → 0,7, Tourbillon 1 → 1,3, Lames 1,15 → 0,95, multi 0,45 → 0,3
 export const IMPACT = {prime: 1.13, endurance: 3.31, lames: 1.02, poids: 0.89, inertie: 2.36, equilibre: 0.65, agressivite: 1, puissance: 1.92, critique: 0.55, diametre: 0.61, glisse: 0.08, precision: 0.15, elan: 0.3, rebond: 1.14, tornade: 1.88, arc: 1.24, veine: 0.27, combo: 0.14, laser: 1, chance: 0.47, souffle: 1.03, toile: 0.59, vitalite: 0.46, blocage: 0.94, nid: 0.81, tirelire: 0.76, feu: 1.13, multi: 0.3}; // multi : plancher 0,18 (lanceur double)
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
+// 4/12 (Louis : « l'équilibrage le plus complet et le plus juste ») : BUDGET PAR COURBES DE VALEUR MESURÉES.
+// Pour chaque stat, on a mesuré (tests/equilibrage/courbes-stats.py, test GRILLE) combien de PLACES fait gagner une toupie
+// de départ à laquelle on ajoute +3, +6, +12 niveaux (ou −3, −6) de cette seule stat. Valeur d'un bonus de L niveaux :
+// A × 4 ln(1 + L/4) (dégressive, comme dans le jeu) ; valeur d'un malus : B × L. Chaque pièce, au niveau 5 (le niveau
+// où on la joue), fait gagner EXACTEMENT autant de places par ses bonus qu'elle en fait perdre par ses malus.
+// La valeur d'une stat est donc mesurée en jeu, pas estimée ; aucune correction pièce par pièce.
+export const VALEUR_STATS = null; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT)
+const PLANCHER_VALEUR = 0.01;
+export const valeurStat = (s, L) => {
+  const c = VALEUR_STATS?.[s]; if (!c) return L * 0.05 * poidsStat(s);
+  return L > 0 ? Math.max(PLANCHER_VALEUR, c.A) * 4 * Math.log(1 + L / 4) : Math.max(PLANCHER_VALEUR, c.B ?? c.A) * L;
+};
+const NIV5 = () => multiplicateurNiveau(5) * FORCE_PIECES;
+export function bilanValeur(niv) { // niveaux AU NIVEAU 5 → { gain, perte } en places
+  let gain = 0, perte = 0;
+  for (const [s, v] of Object.entries(niv)) { const x = valeurStat(s, v); x > 0 ? (gain += x) : (perte -= x); }
+  return { gain, perte };
+}
 for (const p of PIECES) {
+  if (!VALEUR_STATS || p.niveaux.multi) continue;
+  const n5 = Object.fromEntries(Object.entries(p.niveaux).map(([s, v]) => [s, v * NIV5()]));
+  const { gain, perte } = bilanValeur(n5);
+  if (!gain || !perte) continue;
+  if (perte >= gain) { for (const [s, v] of Object.entries(p.niveaux)) if (v < 0) p.niveaux[s] = v * (gain / perte); } // malus linéaires : simple règle de trois
+  else { // bonus dégressifs : on cherche le facteur k des bonus qui égalise (dichotomie)
+    let a = 0, b = 1;
+    for (let i = 0; i < 40; i++) { const k = (a + b) / 2, g = bilanValeur(Object.fromEntries(Object.entries(n5).map(([s, v]) => [s, v > 0 ? v * k : v]))).gain; g > perte ? (b = k) : (a = k); }
+    for (const [s, v] of Object.entries(p.niveaux)) if (v > 0) p.niveaux[s] = v * (a + b) / 2;
+  }
+}
+for (const p of PIECES) {
+  if (VALEUR_STATS && !p.niveaux.multi) continue; // déjà équilibrée par les courbes
   let plus = 0, moins = 0;
   for (const [s, v] of Object.entries(p.niveaux)) if (v > 0) plus += v * poidsStat(s); else moins -= v * poidsStat(s);
   if (!moins || !plus) continue;
