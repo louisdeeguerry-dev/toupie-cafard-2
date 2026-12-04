@@ -12,6 +12,7 @@
   - **pas de triangle de styles** : chaque style peut gagner contre tous s'il est bien joué ;
   - **la Glisse n'influe pas sur l'endurance** ; le poids ne change pas l'usure de rotation (seulement la projection) ;
   - projection 0,008 et 2 % de rotation par contact au bord, comme avant ; bords trampoline sans plafond de vitesse (gain dégressif) ;
+  - plus d'adoucissement des gros coups (4/12) : dégâts par choc `parImpact` 0,06 ; un simple contact abîme toujours (frottement des rotations × poids × lames, + 1 % de base) ;
   - **règle du budget** : chaque pièce perd autant de points qu'elle en gagne (`IMPACT` dans pieces.js ; test `node tests/equilibrage/budget-pieces.mjs`, ~5 millions de combinaisons) ; équilibrage **jugé au classement en fin de partie** (`tests/equilibrage/places.py`), pas sur les duels gagnés ;
   - PV : 100 ; perte = % au-dessus du seuil ÷ √(nombre de toupies) × 1,25 (× 2,5 dès l'étape 6) ; égalité 5 PV ; 1,5 💰 par cafard ; récompenses lentes (fin de partie ≤ 80 🔩).
 - **Transparence** : toutes les formules sont générées depuis les vrais réglages (`aideCalculs` dans src/data/aide-stats.js). Toute nouvelle règle doit y être ajoutée.
@@ -20,7 +21,7 @@
   - âmes modélisées dans Blender : `outils/blender/ames2.py` (bpy : `python3 -m venv env && env/bin/pip install bpy`, à réinstaller dans chaque nouvelle session cloud) ;
   - atelier : recherche par stat (champ 🔎 ou clic sur une barre), filtrée sur l'emplacement ouvert, sinon groupée par type de pièce ;
   - fin de partie : récap « moments forts » ; avant un duel : écran VS (bouton PRÊT, 6 s max) ; panneau 📊 en deux colonnes en duel ;
-  - dernière vérification (800 parties) : duels de 15,7 s en moyenne (5 % < 5 s), écart-type des places entre pièces 0,43 ;
+  - dernière vérification : duels de 15,4 s en moyenne (8 % < 5 s), écart-type des places entre pièces 0,44 (300 parties, sans adoucissement) ;
   - Excel du budget : `docs/budget-pieces.xlsx` (que vaut 1 point, détail pièce par pièce) ; le script qui le génère était dans le scratchpad : à recréer si besoin.
 - **📌 À FAIRE PLUS TARD (Louis, 4/12)** :
   - refaire l'**Âme dragon** sur le PC de Louis avec Blender (version en ligne : v3 ; v5 annulée). Retours déjà recueillis : agents critiques (tête trop fine, gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon : gueule ouverte, couronne de pics, arcades lourdes, cou en S) ;
