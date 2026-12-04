@@ -55,3 +55,16 @@ Il remplace les points 1, 2, 4 et 6 ci-dessus. Les points 3 (vitesse d'impact, r
 - HUD et atelier : afficher les tr/min et la durée sans choc.
 - aide-stats.js : réécrire les textes Endurance, Équilibre, Inertie, Lames et Puissance.
 - Recaler K et `IMPACT` en Monte-Carlo, puis faire un smoke test PC et téléphone, versionner et publier.
+
+### Précision de Louis (4/12, suite) : l'Endurance devient une valeur calculée
+- Trois stats de base gouvernent la rotation sans contact :
+  - **Rotation (RPM de départ)** : par exemple 1000 RPM ;
+  - **Perte de vitesse** : RPM perdus par seconde, par exemple 100 RPM/s, donc arrêt théorique en 10 s ;
+  - **Équilibre** : seuil de chute en % de la vitesse de départ, par exemple 10 % de 1000, donc chute à 100 RPM.
+- **L'Endurance n'est plus une stat fixe.** C'est le résultat affiché : temps restant = (vitesse actuelle − seuil de chute) ÷ perte par seconde. Elle est recalculée en continu, contacts compris.
+  - Exemple : 1000 RPM, 100 RPM/s et un seuil de 10 % donnent (1000 − 100) ÷ 100 = 9 s.
+- **Contact** : chacune perd des RPM et en fait perdre à l'autre selon les stats des deux : Lames, poids, vitesse de déplacement (vitesse d'impact, rattrapage compris), vitesse de rotation actuelle et Inertie.
+- Implémentation :
+  - le bonus « Endurance » des pièces devient une **baisse de la perte de vitesse** ;
+  - l'atelier et le HUD affichent les RPM de départ, la perte par seconde, le seuil, et l'Endurance calculée (en s) ;
+  - l'aide des stats est à réécrire en ce sens.

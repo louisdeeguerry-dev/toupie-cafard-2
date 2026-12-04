@@ -2019,3 +2019,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Modèle de combat en tours par minute (validé)
 **Prompt optimisé** : *Rôle* : game designer. Lier la vitesse de rotation et l'Endurance. La vie devient les tr/min. L'Endurance est une perte de tr/min par seconde sans contact. Chaque contact retire des tr/min selon les Lames, le poids, la rotation et l'Inertie. On tombe sous Équilibre × vitesse de départ.
 **Fait** : modèle consigné dans docs/DEGATS-SIMPLES.md (section « MODÈLE VALIDÉ ») ; ETAT.md mis à jour ; à coder dans une nouvelle session.
+
+## 2026-12-04 — Endurance = valeur calculée (RPM, perte/s, équilibre)
+**Prompt optimisé** : *Rôle* : game designer. Formaliser la rotation. Trois stats de base : RPM de départ, perte de RPM par seconde, seuil d'équilibre en % du départ. L'Endurance devient le temps restant calculé, contacts compris. Au contact, la perte dépend des Lames, du poids, de la vitesse de déplacement, de la rotation et de l'Inertie des deux toupies.
+**Fait** : précision ajoutée dans docs/DEGATS-SIMPLES.md ; à coder dans une nouvelle session.
