@@ -2075,3 +2075,11 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Valeurs de la Glisse à fixer par l'équilibrage
 **Prompt optimisé** : *Rôle* : équilibrage. Les 50 %/s n'étaient qu'un exemple : la perte de vitesse de déplacement de base et l'effet de chaque niveau de Glisse doivent être fixés par l'équilibrage.
 **Fait** : Glisse rendue réglable (COEF.frottement = perte de base, COEF.glisse = effet par niveau) ; un balayage est prévu après les passes en cours.
+
+## 2026-12-04 — Équilibrage le plus complet et le plus juste (avant la présentation de ce soir)
+**Prompt optimisé** : *Rôle* : responsable équilibrage. Trouver et appliquer la méthode la plus complète et la plus juste. On ne change pas les formules : on revoit les valeurs de base et la valeur de chaque stat par rapport aux autres. Les étapes s'enchaînent sans attendre, puis topo.
+**Méthode** :
+1. Valeurs de base : balayage de 7 réglages (dégâts, usure, glisse) jugés sur la durée des duels et l'écart entre pièces. Résultat : seule la perte de vitesse de déplacement change (0,32 → 0,5, soit −39 %/s), avec moins de duels éclair (8,4 → 5,9 %).
+2. Courbe de valeur mesurée de chaque stat (mode GRILLE : toupie de départ + une seule stat à ±3, ±6 ou +12 niveaux).
+3. Budget des pièces en places au niveau 5 (VALEUR_STATS).
+4. Validation « une pièce changée » ; puis grosse simulation aléatoire.
