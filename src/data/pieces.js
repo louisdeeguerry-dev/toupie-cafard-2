@@ -271,7 +271,8 @@ export const PIECES = [
 // 8e passe (ancien barème) :  prime: 2.55, endurance: 7.13, lames: 3.53, poids: 2.13, inertie: 1.0, equilibre: 2.41, agressivite: 1, puissance: 0.58, critique: 0.93, diametre: 1.87, glisse: 0.1, precision: 0.42, elan: 0.99, rebond: 1.58, tornade: 6.79, arc: 1.9, veine: 0.1, combo: 0.1, laser: 1.94, chance: 1.15, souffle: 2.21, toile: 0.67, vitalite: 0.78, blocage: 1.35, nid: 1.85, tirelire: 1.72, feu: 2.04, multi: 0.42 
 // 9e passe (4/12, modèle « tours par minute », K = 40, régression sur 480 parties : tests/equilibrage/regression-impact.mjs, η = 0,6 ; multi limité à 1,5) :
 // 10e passe (4/12, régression sur 240 parties de la 9e, η = 0,5 ; multi baissé à 0,8 : l'engrenage double finissait dernier) :
-export const IMPACT = { prime: 0.37, endurance: 3.77, lames: 1.55, poids: 1.11, inertie: 0.83, equilibre: 1.31, agressivite: 1, puissance: 0.46, critique: 0.57, diametre: 0.77, glisse: 0.1, precision: 0.15, elan: 0.35, rebond: 0.95, tornade: 0.61, arc: 0.94, veine: 0.34, combo: 0.14, laser: 0.95, chance: 0.31, souffle: 1.36, toile: 0.79, vitalite: 0.61, blocage: 1.24, nid: 0.35, tirelire: 0.18, feu: 1.11, multi: 0.8 }; // multi : plancher 0,18 (lanceur double)
+// 11e passe (4/12, à la main d'après places.py) : Inertie 0,83 → 2 (elle baisse aussi le % de perte par seconde), Rotation 0,46 → 0,9, Lames 1,55 → 1,15
+export const IMPACT = { prime: 0.37, endurance: 3.77, lames: 1.15, poids: 1.11, inertie: 2.0, equilibre: 1.31, agressivite: 1, puissance: 0.9, critique: 0.57, diametre: 0.77, glisse: 0.1, precision: 0.15, elan: 0.35, rebond: 0.95, tornade: 0.61, arc: 0.94, veine: 0.34, combo: 0.14, laser: 0.95, chance: 0.31, souffle: 1.36, toile: 0.79, vitalite: 0.61, blocage: 1.24, nid: 0.35, tirelire: 0.18, feu: 1.11, multi: 0.8 }; // multi : plancher 0,18 (lanceur double)
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 for (const p of PIECES) {
   let plus = 0, moins = 0;
