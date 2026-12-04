@@ -16,6 +16,7 @@ echo "== courbes écrites $(date +%T)" >> $J
 UNE=1 MC ${2:-1600} 4 $S/valid.json
 python3 tests/equilibrage/une-piece.py $S/valid.json > $S/valid.txt
 echo "validation : $(tail -1 $S/valid.txt) · miel $(grep '^ame-miel ' $S/valid.txt | awk '{print $2}') · témoin $(grep TOUT $S/valid.txt | awk '{print $2}') $(date +%T)" >> $J
+[ "${3:-2500}" = 0 ] && exit 0
 MC ${3:-2500} 4 $S/gros.json
 python3 tests/equilibrage/places.py $S/gros.json > $S/gros.txt
 echo "grosse simulation : $(head -1 $S/gros.txt) · $(tail -1 $S/gros.txt) $(date +%T)" >> $J
