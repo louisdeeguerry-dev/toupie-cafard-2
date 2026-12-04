@@ -57,7 +57,7 @@ export const BORDS = { neutreVitesse: 0.6, trampolineGain: 0.05, collantVitesse:
 // enduranceChoc, percage, recul, renvoiDefense, renvoi, blindage, base, blocageRenvoi, usureTassee, trainee…).
 // K : seul réglage global des dégâts (tr/min par m/s d'impact), recalé au Monte-Carlo (tests/equilibrage/places.py).
 // parRotation : frottement des rotations (m/s d'impact équivalents par tr/min moyen ÷ 600) : une toupie à l'arrêt frappe quand même.
-export const CHOC = { ref: 600, K: 60, parRotation: 0.15, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
+export const CHOC = { ref: 600, K: 40, parRotation: 0.15, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
   cuvette: 0, deriveDuel: 1, frottementDuel: 1, glissementDuel: 0, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, rebondStat: 0, feuToupie: 0.009, souffleDuel: 1, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserCout: 0, arcToupie: 0.02, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2, murVitesse: 0, murVref: 1.3 };
 // Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
 // Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
