@@ -2086,3 +2086,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Question : « simulation à deux toupies » ?
 **Prompt optimisé** : *Rôle* : dev équilibrage. Expliquer simplement ce que veut dire « simulation à 2 toupies réelles pour l'engrenage double », en vérifiant dans tests/monte-carlo.js comment les duels sont simulés.
 **Fait** : vérifié : le simulateur ne lance qu'une toupie par joueur, même avec l'engrenage double ; explication et correctif proposé.
+
+## 2026-12-04 — « J'ai bien deux toupies en jeu, revérifie »
+**Prompt optimisé** : *Rôle* : dev équilibrage. Revérifier, sur la dernière version de main, si le simulateur de classement (tests/monte-carlo.js) lance 2 toupies avec l'engrenage double, et distinguer le jeu du simulateur.
+**Fait** : revérifié : le jeu lance bien 2 toupies (lancerGroupe, match.js) ; monte-carlo.js n'en crée qu'une par joueur (lignes 42, 55, 56) ; seul tests/equilibrage/double.js simule les 2 toupies, en duel uniquement.
