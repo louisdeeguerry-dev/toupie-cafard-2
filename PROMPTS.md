@@ -2002,3 +2002,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Questions : toupies qui se frôlent, vitesse en racine carrée
 **Prompt optimisé** : expliquer pourquoi deux toupies qui se frôlent sans se rapprocher ne se feraient aucun dégât sans le frottement des rotations, et pourquoi la vitesse d impact compte en racine carrée au-delà de 1 m/s. Explication seulement.
 **Fait** : explication donnée.
+
+## 2026-12-04 — Confirmation : dégâts au contact sans rapprochement
+**Prompt optimisé** : vérifier qu une toupie à l arrêt inflige des dégâts selon son poids et ses lames, et que deux toupies qui vont dans le même sens et se touchent s infligent des dégâts.
+**Fait** : vérifié par le calcul (frottement des rotations × poids × lames) ; rien à changer.
