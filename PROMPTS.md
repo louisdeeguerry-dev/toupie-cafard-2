@@ -2043,3 +2043,15 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Équilibrer par la valeur des stats, pas pièce par pièce
 **Prompt optimisé** : *Rôle* : équilibrage. Quand un type de pièce est trop fort (par exemple toutes celles qui ont des Lames), ne pas baisser les pièces une à une : rendre la STAT plus chère en points (IMPACT), pour que toutes ces pièces reçoivent moins de bonus. Les stats elles-mêmes peuvent être mal équilibrées.
 **Fait** : correctif pièce par pièce abandonné (table gardée pour l'historique) ; nouvel outil tests/equilibrage/impact-par-pieces.mjs (chaque pièce trop forte rend ses stats bonus plus chères et ses stats malus moins chères, et inversement) ; passe 1 écrite (Tornade, Arc, Rotation plus chères ; Toile, Vitalité, Souffle, Blocage moins chères) ; test « une pièce changée » relancé.
+
+## 2026-12-04 — Corriger les problèmes de cadrage téléphone (rapport de l'agent) et publier
+**Prompt optimisé** : *Rôle* : intégrateur mobile. Corriger tout ce que l'agent testeur a trouvé sur Pixel 7, vérifier sur PC et sur téléphone, puis publier.
+**Fait** :
+- vue éclatée cadrée dans la bande libre entre le bandeau de stats et le panneau (la pièce du haut ne passe plus sous les stats) ;
+- marge basse du panneau de l'atelier élargie (112 px) ;
+- texte « Clique pour ouvrir la boîte » au-dessus de la barre de navigation ;
+- onglets de l'atelier à 44 px et champ pseudo à 40 px ;
+- filtres de la collection sur plusieurs lignes ;
+- bouton Fermer de l'aide collé en haut pendant le défilement ;
+- placeholder de la recherche raccourci ;
+- texte d'aide de la rotation passé en tr/min.

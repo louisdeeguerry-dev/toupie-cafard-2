@@ -243,8 +243,10 @@ function cadrerLanceur(L, slot) {
   const cible = centre.lerp(v, 0.25);
   const demi = Math.tan(THREE.MathUtils.degToRad(vitrineCam.fov / 2));
   const dLarg = (tailleL.x * 0.56) / (demi * vitrineCam.aspect * zoneLibre.part);
-  const dHaut = (tailleL.y * 0.75) / demi;
-  return { cible, pos: cible.clone().addScaledVector(DIR_L, Math.max(dLarg, dHaut, 0.12)) };
+  const dHaut = (tailleL.y * 0.75) / (demi * (innerWidth > 720 ? 1 : zoneLibre.bande.part));
+  const d = Math.max(dLarg, dHaut, 0.12);
+  recentrerBande(cible, d, demi);
+  return { cible, pos: cible.clone().addScaledVector(DIR_L, d) };
 }
 
 // Toupie éclatée : même principe que le lanceur. On vise le milieu de toute la pile (un peu tiré vers la pièce choisie)
@@ -259,19 +261,35 @@ function cadrerToupie(T, slot) {
   if (innerWidth > 720) cible.y += tailleL.y * 0.08; // PC : le bandeau de navigation couvre le haut, on descend la pile
   const demi = Math.tan(THREE.MathUtils.degToRad(vitrineCam.fov / 2));
   const dLarg = (Math.max(tailleL.x, tailleL.z) * 0.62) / (demi * vitrineCam.aspect * zoneLibre.part);
-  const dHaut = (tailleL.y * 0.8) / demi; // marge : la pile entière plus un peu d'air au-dessus et au-dessous
-  return { cible, pos: cible.clone().addScaledVector(DIR_T, Math.max(dLarg, dHaut, 0.16)) };
+  const dHaut = (tailleL.y * (innerWidth > 720 ? 0.8 : 0.62)) / (demi * (innerWidth > 720 ? 1 : zoneLibre.bande.part)); // marge : la pile entière plus un peu d'air
+  const d = Math.max(dLarg, dHaut, 0.16);
+  recentrerBande(cible, d, demi);
+  return { cible, pos: cible.clone().addScaledVector(DIR_T, d) };
 }
 
 // Zone libre entre le panneau des stats (gauche) et celui des pièces (droite) : on y centre la 3D
-const zoneLibre = { part: 0.5, minuteur: 0 };
+// Téléphone (4/12, retour testeur) : bande libre VERTICALE entre le bandeau de stats (haut) et le panneau (bas) ;
+// la vue éclatée y tient entière (avant, la pièce du haut passait sous les stats).
+const zoneLibre = { part: 0.5, minuteur: 0, bande: { part: 1, centre: 0.5 } };
+function recentrerBande(cible, d, demi) {
+  if (innerWidth > 720) return;
+  const h = innerHeight, oy = vitrineCam.view?.enabled ? vitrineCam.view.offsetY : 0;
+  const yCible = 0.5 - oy / h; // où la cible tombe à l'écran (fraction de la hauteur)
+  cible.y += (yCible - zoneLibre.bande.centre) * 2 * d * demi; // décale la visée pour que la pile soit au milieu de la bande
+}
 function majZoneLibre(dt) {
   if ((zoneLibre.minuteur -= dt) > 0) return;
   zoneLibre.minuteur = 0.3;
   const w = innerWidth, h = innerHeight;
   const g = document.querySelector('#atelier .gauche')?.getBoundingClientRect();
   const d = document.querySelector('#atelier .cote')?.getBoundingClientRect();
-  if (w <= 720 || !d?.width) return; // portrait : réglage de scene.js
+  if (w <= 720) { // portrait : le décalage vient de scene.js ; on mesure seulement la bande libre
+    const st = document.querySelector('#atelier .stats-mobile')?.getBoundingClientRect();
+    const haut = st?.height ? st.bottom : h * 0.1, bas = d?.height ? Math.min(h, d.top) : h * 0.55;
+    if (bas - haut > 40) zoneLibre.bande = { part: (bas - haut) / h, centre: (haut + bas) / 2 / h };
+    return;
+  }
+  if (!d?.width) return;
   // Stats rangées dans la colonne de droite (28/11) : la zone libre va du bord gauche à la colonne ; le décalage
   // horizontal est alors celui de placerVitrine (scene.js)
   if (!g?.width || g.left >= d.left) { zoneLibre.part = d.left / w; return; }
