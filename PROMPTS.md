@@ -1974,3 +1974,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - (4) Recaler, vérifier, publier, faire le topo.
 - Agents critiques (visuel + plaisir de jeu) : corrections visuelles appliquées ; récap « moments forts » en fin de partie ajouté ; propositions d économie et de durée laissées à Louis.
 - Vérification finale : duels 15,7 s, écart-type 0,43 ; topo envoyé.
+
+## 2026-12-04 — Âme dragon v5 ; Tirelire sur pointe et couronne
+**Prompt optimisé** : retravailler encore l esthétique de l Âme dragon ; ajouter une pointe et une couronne qui augmentent la Tirelire, avec une logique mécanique et sans casser le budget.
+**Fait** : crâne sculpté massif, gueule ouverte à 42°, intérieur rouge et langue, 4 crocs par côté, yeux ambre lumineux, couronne de 6 pics d acier par côté, cou plus puissant, crête en pointes (2 critiques d agent, 5,5/10 puis corrections) ; Couronne tirelire (céramique à fentes) et Pointe pièce d or (tourne sur la tranche) ajoutées : 87 pièces.

@@ -240,6 +240,10 @@ export const PIECES = [
     niveaux: { nid: 4, combo: 2, tirelire: -2, prime: -2 }, desc: 'Une ruche qui attire les cafards en essaim (Nid) et les fait arriver groupés (Combo), mais il faut les nourrir (Tirelire −, Prime −).' },
   { id: 'ressort-spirale', slot: 'ressort', nom: 'Ressort spirale', rarete: 'rare', forme: 'souple', couleur: 0xa29bfe,
     niveaux: { elan: 3, rebond: 2, puissance: -3 }, desc: 'Un long ressort spiral : il pousse la toupie loin (Élan) et lui laisse du ressort au bord (Rebond), mais il tend moins la ficelle (Puissance −).' },
+  { id: 'couronne-tirelire', slot: 'couronne', nom: 'Couronne tirelire', rarete: 'rare', forme: 'tirelire', couleur: 0xf3a6c8,
+    niveaux: { tirelire: 4, prime: 1, lames: -3, inertie: -2 }, desc: 'Un anneau de céramique creux, percé de fentes : chaque choc y fait tomber une pièce (Tirelire, un peu de Prime). Mais la céramique ne coupe pas (Lames −) et se fêle aux chocs (Inertie −).' },
+  { id: 'pointe-piece', slot: 'pointe', nom: 'Pointe pièce d\'or', rarete: 'epique', forme: 'piece', couleur: 0xf1c40f,
+    niveaux: { tirelire: 4, glisse: 1, equilibre: -3, precision: -2 }, desc: 'La toupie tourne sur la tranche d\'une pièce d\'or : un trésor qui rapporte (Tirelire) et glisse bien, mais l\'appui est étroit (Équilibre −) et le lancer délicat (Précision −).' },
 ];
 
 // 3/12 (Louis) : la Glisse N'INFLUE PAS sur l'endurance ; plus de triangle de styles ; malus REMÉLANGÉS (fini « lourd = moins d'Élan

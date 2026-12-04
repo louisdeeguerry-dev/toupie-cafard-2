@@ -53,14 +53,14 @@ export function chargerModeles() {
     FUSION[nom] = fusionner(parts);
   }).catch(() => { /* modèle absent : formes simples */ }))));
 }
-let matAcierM = null, matSombreM = null, matBlancM = null, matOrM = null;
+let matAcierM = null, matSombreM = null, matBlancM = null, matOrM = null, matOeilM = null;
 // Ajoute un motif (relief + rugosité) à un matériau partagé des modèles
 function detailler(m, motif) {
   const t = textures(motif);
   return Object.assign(m, { bumpMap: t.relief, bumpScale: RELIEF[motif] * 0.7, roughnessMap: t.relief, roughness: Math.min(1, m.roughness * 1.3) });
 }
 const PIERRES_ROLES = ['rubis', 'saphir', 'emeraude', 'perle'];
-const ROLES = ['acier', 'sombre', 'or', 'blanc', 'rubis', 'saphir', 'emeraude', 'perle'];
+const ROLES = ['acier', 'sombre', 'or', 'blanc', 'oeil', 'rubis', 'saphir', 'emeraude', 'perle'];
 // Le rôle est le SUFFIXE du nom (« vis0_acier ») : chercher le mot n'importe où trouvait « or » dans « c-or-ps » (tout devenait doré)
 const RE_ROLE = new RegExp(`_(${ROLES.join('|')})(?:[._]\\d+)*$`);
 // Pierres et perles (base au trésor) : matériaux partagés, brillants
@@ -87,10 +87,11 @@ function modele(nom, matCorps, y) {
   matSombreM ||= detailler(new THREE.MeshStandardMaterial({ color: 0x23272e, metalness: 0.4, roughness: 0.5 }), 'grene');
   matOrM ||= detailler(matRivetOr.clone(), 'martele');
   matBlancM ||= new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x555555, roughness: 0.3 });
+  matOeilM ||= new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0xff8a00, emissiveIntensity: 1.6, roughness: 0.2 }); // yeux qui brillent (dragon)
   const g = new THREE.Group();
   g.position.y = y;
   for (const p of parts) {
-    const m = new THREE.Mesh(p.geo, p.role === 'acier' ? matAcierM : p.role === 'sombre' ? matSombreM : p.role === 'or' ? matOrM : p.role === 'blanc' ? matBlancM : PIERRES_ROLES.includes(p.role) ? pierre(p.role) : matCorps);
+    const m = new THREE.Mesh(p.geo, p.role === 'acier' ? matAcierM : p.role === 'sombre' ? matSombreM : p.role === 'or' ? matOrM : p.role === 'blanc' ? matBlancM : p.role === 'oeil' ? matOeilM : PIERRES_ROLES.includes(p.role) ? pierre(p.role) : matCorps);
     p.matrice.decompose(m.position, m.quaternion, m.scale);
     m.userData.geoPartagee = true; // géométrie partagée entre toutes les toupies : ne pas la détruire
     m.userData.matPartage = p.role !== 'corps';
@@ -190,7 +191,7 @@ function textures(nom) {
 // 3/12 : chaque pièce a SA matière (ce qu'on voit dit de quoi elle est faite — règle 5) ; sinon le motif de sa forme
 const MOTIF_PIECE = {
   'pointe-ventouse': 'cuir', 'pointe-caoutchouc': 'cuir', 'pointe-friction': 'cuir', 'pointe-crayon': 'bois', 'pointe-silex': 'roche', 'pointe-cristal': 'cristal',
-  'pointe-diamant': 'cristal', 'pointe-foreuse': 'tourne', 'pointe-ressort': 'tourne', 'pointe-patin': 'brosse',
+  'pointe-diamant': 'cristal', 'pointe-foreuse': 'tourne', 'pointe-piece': 'grave', 'pointe-ressort': 'tourne', 'pointe-patin': 'brosse',
   'base-ecailles': 'ecailles', 'base-cotte': 'maille', 'base-braise': 'roche', 'base-coffre': 'martele', 'base-pendule': 'grave', 'base-gyro': 'grave',
   'base-plume': 'carbone', 'base-tresor': 'grave', 'base-coeur': 'craquelure', 'base-lestee': 'martele', 'base-aimantee': 'brosse',
   'couronne-crocs': 'ecailles', 'couronne-chaine': 'maille', 'couronne-or': 'grave', 'couronne-galet': 'roche', 'couronne-broyeuse': 'martele',
@@ -407,6 +408,15 @@ function couronneBrut(p, y, k = 1) {
   if (md) g.add(md); else if (matC !== m) matC.dispose();
   switch (md && !['dents', 'lames'].includes(p.forme) ? 'modele' : p.forme) {
     case 'modele': break;
+    case 'tirelire': { // Couronne tirelire : anneau de céramique creux et vernis, fentes à pièces et pièces qui dépassent
+      const cer = mat(p.couleur, { metalness: 0.05, roughness: 0.25, clearcoat: 1 }, 'craquelure');
+      const anneau = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0065, 14, 48), cer); anneau.rotation.x = Math.PI / 2; anneau.position.y = y; g.add(anneau);
+      const fente = mat(0x2a1a22), or = mat(0xf1c40f, { metalness: 1, roughness: 0.2 });
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2;
+        const f = new THREE.Mesh(new THREE.BoxGeometry(0.0075, 0.0012, 0.0016), fente); f.position.set(Math.cos(a) * R, y + 0.0064, Math.sin(a) * R); f.rotation.y = -a + Math.PI / 2; g.add(f);
+        if (i % 2 === 0) { const pc = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.0008, 16), or); pc.position.set(Math.cos(a) * R, y + 0.0078, Math.sin(a) * R); pc.rotation.set(Math.PI / 2, 0, -a); g.add(pc); } }
+      break;
+    }
     case 'bobine': { // Couronne bobinée (Arc) : anneau de cuivre enroulé de fil — elle charge la bobine Tesla en tournant
       const cuivre = mat(0xc8742a, { metalness: 0.9, roughness: 0.3 });
       const ame = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0035, 10, 48), mat(p.couleur, { metalness: 0.6, roughness: 0.4 }));
@@ -724,6 +734,8 @@ const SIG = (() => {
     'couronne-or': (g, p, d) => { const or = M(0xf1c40f, { metalness: 1, roughness: 0.18 }, 'grave'), geo = new THREE.CylinderGeometry(0.0045, 0.0045, 0.0009, 20);
       anneauDe(g, 12, (i, a) => add(g, geo, or, Math.cos(a) * (d.R + 0.002), d.y + 0.004, Math.sin(a) * (d.R + 0.002), Math.PI / 2, 0, -a + Math.PI / 2)); },
     // ---- pointes (d.h = hauteur de la pointe)
+    'pointe-piece': (g, p, d) => { const or = M(0xf1c40f, { metalness: 1, roughness: 0.18 }, 'grave');
+      add(g, new THREE.CylinderGeometry(0.0095, 0.0095, 0.0018, 40), or, 0, 0.0035, 0, 0, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(0.0095, 0.0007, 6, 40), M(0xd4a017, { metalness: 1, roughness: 0.3 }), 0, 0.0035, 0, 0, Math.PI / 2, 0); }, // la toupie tourne sur la TRANCHE de la pièce (le bord touche le sol)
     'pointe-friction': (g, p, d) => { const m = M(0x2b2b2b, { metalness: 0, roughness: 0.95 }, 'cuir'); for (let j = 0; j < 3; j++) add(g, new THREE.TorusGeometry(0.0075 - j * 0.0018, 0.0011, 6, 24), m, 0, d.h * (0.55 - j * 0.15), 0, Math.PI / 2, 0, 0); },
     'pointe-caoutchouc': (g, p, d) => add(g, new THREE.SphereGeometry(0.0045, 16, 12), M(0x7a1e1e, { metalness: 0, roughness: 0.85 }, 'cuir'), 0, 0.002, 0, 0, 0, 0, 1, 0.8, 1),
     'pointe-crayon': (g, p, d) => { add(g, new THREE.CylinderGeometry(0.0085, 0.006, d.h * 0.45, 6), M(0xd8a65a, { metalness: 0, roughness: 0.8 }, 'bois'), 0, d.h * 0.62, 0);
