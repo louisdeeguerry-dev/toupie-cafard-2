@@ -24,6 +24,14 @@
   - dernière vérification (4/12, modèle tr/min, K = 40) : duels de 16,3 s en moyenne (médiane 15,7 s, 9 % < 5 s, 6 % > 30 s), écart-type des places entre pièces 0,46 (400 parties) ; IMPACT : 14e passe (pieces.js) ; régression : `node tests/equilibrage/regression-impact.mjs sortie.json` ; engrenage double toujours dernier (5,85)
   - Excel du budget : `docs/budget-pieces.xlsx` (que vaut 1 point, détail pièce par pièce) ; le script qui le génère était dans le scratchpad : à recréer si besoin.
 - **✅ FAIT (4/12)** : modèle « tours par minute » codé, équilibré et publié (voir plus haut). **Pistes** : engrenage double encore trop faible (simulation à 2 toupies réelles), plomb/écailles/âme ressort un peu faibles ; mettre `docs/budget-pieces.xlsx` à jour.
+- **⚖️ ÉQUILIBRAGE (4/12, soir)** : la valeur de chaque stat est MESURÉE (`VALEUR_STATS` dans src/data/pieces.js), jamais corrigée pièce par pièce, et les formules ne changent plus.
+  - **Mesure** : mode GRILLE de tests/monte-carlo.js (toupie de départ + une seule stat à ±3, ±6, +12 niveaux) → `tests/equilibrage/courbes-stats.py`.
+  - **Budget des pièces** : chaque pièce gagne autant de places qu'elle en perd, au niveau 5 ; prix bonus = prix malus = le plus grand des deux (sinon deux pièces opposées battaient la base) ; plancher 0,05.
+  - **Corrections** : `tests/equilibrage/impact-par-pieces.mjs` (signal des pièces trop fortes ou trop faibles → valeur des stats).
+  - **Validation** : UNE=1 + `une-piece.py` ; écart-type des places des pièces 0,94 → ~0,6-0,7.
+  - **Restent hors norme** : Âme ressort et Base en plomb (faibles), Âme cyclone (forte). La Glisse en bonus nuit (mesure), et le Blocage et l'Élan valent presque rien dans la simulation.
+  - **Valeur de base** : perte de vitesse de déplacement 0,5 (−39 %/s). Blocage sans plafond (1 − 1/(1 + ln(1 + 0,03 L))). Cadence des éclairs et des toiles linéaire avec la vitesse de déplacement.
+  - **Chaîne complète** : `tests/equilibrage/chaine-valeurs.sh`. ⚠️ monte-carlo.js ne simule qu'UNE toupie pour l'engrenage double.
 - **📌 À FAIRE PLUS TARD (Louis, 4/12)** :
   - refaire l'**Âme dragon** sur le PC de Louis avec Blender (version en ligne : v3 ; v5 annulée). Retours déjà recueillis : agents critiques (tête trop fine, gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon : gueule ouverte, couronne de pics, arcades lourdes, cou en S) ;
   - refaire la **Base plume** (Louis, 4/12 : « ça ne va pas du tout ») : ajouter des détails et de la texture ;

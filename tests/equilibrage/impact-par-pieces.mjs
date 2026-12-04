@@ -22,13 +22,14 @@ const BASE = V || IMPACT, nouv = { ...BASE };
 for (const s of Object.keys(somme)) {
   const g = Math.max(-0.5, Math.min(0.5, ETA * somme[s] / Math.max(1, poids[s])));
   if (BASE[s] == null) continue;
-  nouv[s] = Math.max(0.05, +(BASE[s] * Math.exp(g)).toFixed(3));
+  const e = Math.exp(g), r = x => Math.max(0.05, +(x * e).toFixed(3));
+  nouv[s] = typeof BASE[s] === 'object' ? { A: r(BASE[s].A), B: r(BASE[s].B ?? BASE[s].A) } : r(BASE[s]);
 }
 for (const s of Object.keys(somme).sort((a, b) => somme[b] / poids[b] - somme[a] / poids[a]))
-  console.log(`${s.padEnd(12)} signal ${(somme[s] / poids[s]).toFixed(2).padStart(6)} (pièces ${poids[s].toFixed(1)})  ${BASE[s]} → ${nouv[s]}`);
+  console.log(`${s.padEnd(12)} signal ${(somme[s] / poids[s]).toFixed(2).padStart(6)} (pièces ${poids[s].toFixed(1)})  ${JSON.stringify(BASE[s])} → ${JSON.stringify(nouv[s])}`);
 if (process.argv.includes('--ecrire')) {
   const f = new URL('../../src/data/pieces.js', import.meta.url), src = fs.readFileSync(f, 'utf8');
-  const obj = JSON.stringify(nouv).replace(/"/g, '').replace(/,/g, ', ').replace(/:/g, ': ');
+  const obj = JSON.stringify(nouv).replace(/"/g, '').replace(/,/g, ', ').replace(/:/g, ': ').replace(/\{/g, '{ ').replace(/\}/g, ' }');
   fs.writeFileSync(f, V ? src.replace(/^export const VALEUR_STATS = [^;]*;/m, `export const VALEUR_STATS = ${obj};`) : src.replace(/^export const IMPACT = \{[^}]*\}/m, 'export const IMPACT = ' + obj));
   console.log('IMPACT écrit dans src/data/pieces.js');
 }

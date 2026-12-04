@@ -2090,3 +2090,6 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — « J'ai bien deux toupies en jeu, revérifie »
 **Prompt optimisé** : *Rôle* : dev équilibrage. Revérifier, sur la dernière version de main, si le simulateur de classement (tests/monte-carlo.js) lance 2 toupies avec l'engrenage double, et distinguer le jeu du simulateur.
 **Fait** : revérifié : le jeu lance bien 2 toupies (lancerGroupe, match.js) ; monte-carlo.js n'en crée qu'une par joueur (lignes 42, 55, 56) ; seul tests/equilibrage/double.js simule les 2 toupies, en duel uniquement.
+**Fait** (suite) :
+- versions mesurées : IMPACT linéaire 0,94 → 0,82 ; courbes mesurées 0,58, mais 11 combinaisons battaient la base ; courbes symétriques 0,79 → 0,69 ; A = B = max, puis 1 correction, retenue (budget OK) ;
+- publié ; grosse simulation aléatoire de 2000 parties lancée pour le topo.
