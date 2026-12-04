@@ -2063,3 +2063,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Afficher la cadence linéaire dans l'aide et dans les âmes
 **Prompt optimisé** : *Rôle* : rédaction de l'interface. Afficher la nouvelle cadence des éclairs et des toiles (linéaire avec la vitesse de déplacement, sans plafond) dans « Explication des stats » et dans la description de la Bobine Tesla et de la Filière d'araignée. Continuer l'équilibrage.
 **Fait** : textes d'aide mis à jour (vérifiés dans la page) ; descriptions des deux âmes mises à jour avec des exemples chiffrés.
+
+## 2026-12-04 — Blocage sans plafond, comme l'Inertie, mais en grind très dur
+**Prompt optimisé** : *Rôle* : game designer. Supprimer le plafond de 60 % du Blocage : le % doit s'approcher de 100 % sans l'atteindre, comme l'Inertie, mais avec une progression bien plus lente.
+**Fait** : blocage = 1 − 1 ÷ (1 + ln(1 + 0,03 × niveaux)), soit 12 % au niveau 5, 24 % à 12, 48 % à 50, 58 % à 100 et 77 % à 1000. Textes de l'atelier et de l'aide mis à jour ; la valeur en points du Blocage se recale dans les passes d'équilibrage en cours.
