@@ -92,7 +92,12 @@ export const STAT = Object.fromEntries(STATS.map(s => [s.id, s]));
 // Niveaux → valeurs réelles (mêmes formules que le jeu 1, recalées pour des parties courtes).
 // Symétrie : +L niveaux multiplient par (1 + a×L), −L niveaux divisent par le même nombre. Un malus ne pèse donc
 // jamais plus lourd que le bonus équivalent (important pour l'équilibre des pièces et de leurs niveaux).
-const f = (a, L) => (L >= 0 ? 1 + a * L : 1 / (1 + a * -L));
+// 3/12 (Louis) : TOUTES les stats sont dégressives, dans les deux sens. Bonus : 1 + ln(1 + a·L) (le 1er niveau vaut a, comme avant,
+// puis chaque niveau ajoute un peu moins) ; malus : 1 ÷ (1 + a·|L|) (chaque niveau perdu retire un peu moins). Aucun plafond.
+const f = (a, L) => (L >= 0 ? 1 + Math.log(1 + a * L) : 1 / (1 + a * -L));
+// Même courbe pour les stats comptées en niveaux bruts (pouvoirs, Vitalité, Veine, Tirelire, Combo, Nid) : D(L) = ln(1 + 0,06·L) ÷ 0,06
+export const DEGRESSIF_BONUS = 0.06;
+const D = L => (L > 0 ? Math.log(1 + DEGRESSIF_BONUS * L) / DEGRESSIF_BONUS : L);
 
 export const SEUIL_DEGRESSIF = 10;
 export const nidCafards = n => (n <= 5 ? n : 5 + 5 * Math.log(1 + (n - 5) / 5));
@@ -102,7 +107,7 @@ export const COEF = { endurance: 0.1, equilibre: 0.03, usure: 0.065 }; // 3/12 :
 export function calculer(niv) {
   // Plus de dégressivité sur le TOTAL (29/11) : elle se fait achat par achat (achatsDegressifs) ; les pièces comptent en entier.
   // (aucun plafond : chaque achat ajoute toujours quelque chose)
-  const L = id => niv[id] || 0, P = id => Math.max(0, niv[id] || 0); // (la dégressivité est maintenant PAR ACHAT : voir achatsDegressifs)
+  const L = id => niv[id] || 0, P = id => D(Math.max(0, niv[id] || 0)), LD = id => D(L(id)); // P et LD : niveaux après dégressivité (3/12) // (la dégressivité est maintenant PAR ACHAT : voir achatsDegressifs)
   return {
     rayon: 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
@@ -144,14 +149,14 @@ export function calculer(niv) {
     // Bureau
     // Nid : +1 cafard par niveau jusqu'à 5 (Âme de miel : 1 à 5), puis de moins en moins (5 + 5·ln(1 + (n − 5)/5)) :
     // au 30e niveau, un Nid légendaire (+3 niveaux) n'ajoute plus qu'environ un demi-cafard (demande de Louis, 28/11)
-    nid: Math.max(-9, Math.floor(nidCafards(niv.nid || 0) + 1e-6)), // jusqu'à 9 cafards de moins, il en reste toujours 1 (3/12 : à −6, le malus de l'Âme épouvantail au niveau 5 ne coûtait plus rien)
+    nid: Math.max(-9, Math.floor(nidCafards(LD('nid')) + 1e-6)), // jusqu'à 9 cafards de moins, il en reste toujours 1 (3/12 : à −6, le malus de l'Âme épouvantail au niveau 5 ne coûtait plus rien)
     prime: f(0.12, L('prime')),
     chanceDore: P('chance') ? 1 - Math.exp(-(0.025 + 0.015 * P('chance'))) : 0, // un peu relevé (29/11, doré et combo additionnés) // 29/11 : moitié moins de dorés (10 niveaux : 13 % au lieu de 24 %) // série 28/11 : Chance dernière (place 8) // probabilité : se rapproche de 100 % sans l'atteindre
     // 3/12 (Louis : aucun plancher) : un MALUS de Combo réduit en douceur, sans jamais tomber à 0 (dégressif, comme les autres malus)
-    comboFenetre: L('combo') >= 0 ? 1.0 + 0.15 * L('combo') : 1.0 / (1 + 0.15 * -L('combo')),
-    comboBonus: L('combo') >= 0 ? 0.06 + 0.035 * L('combo') : 0.06 / (1 + (0.035 / 0.06) * -L('combo')), // un peu relevé (29/11, doré et combo additionnés)
+    comboFenetre: L('combo') >= 0 ? 1.0 + 0.15 * LD('combo') : 1.0 / (1 + 0.15 * -L('combo')),
+    comboBonus: L('combo') >= 0 ? 0.06 + 0.035 * LD('combo') : 0.06 / (1 + (0.035 / 0.06) * -L('combo')), // un peu relevé (29/11, doré et combo additionnés)
     interetMax: L('tirelire') < 0 ? 3 / (1 + 0.35 * -L('tirelire')) : 3, // 3/12 : malus continu (avant : plancher à 0 dès −3, le reste du malus était gratuit)
-    tauxInteret: L('tirelire') > 0 ? 1 + TIRELIRE_PAR_NIVEAU * L('tirelire') : 0,
+    tauxInteret: L('tirelire') > 0 ? 1 + TIRELIRE_PAR_NIVEAU * LD('tirelire') : 0,
     pvBonus: Math.round(PV_PAR_VITALITE * P('vitalite')),
     veine: P('veine'),
   };

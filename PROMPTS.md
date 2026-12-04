@@ -1965,3 +1965,10 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 **Prompt optimisé** : rendre le dragon plus écaillé, plus sombre et plus épique, sans rien de détaché (naseaux). Faire critiquer le modèle par un agent qui le compare à des dragons de référence, puis suivre la référence envoyée par Louis : gueule ouverte, crocs, couronne de pics, arcades lourdes, cou en S, plaques sous la gorge.
 **Fait** : critique de l agent (4/10, tête = galet) ; modèle refait : crâne en coin agrandi, mâchoire ouverte à 24°, crocs, yeux dorés sous arcades, cornes rabattues, couronne de pics, cornes de joue, cou en S, plaques ventrales dorées, crête continue, ailes avec bras, pattes avant à griffes dorées sur le trésor. Écailles 4× plus grandes (UV le long du corps), vert sombre avec reflet doré.
 - Fin : 7e passe sur les points publiée, Excel régénéré, ETAT à jour ; topo envoyé à Louis.
+
+## 2026-12-04 — Bonus dégressifs, identité des pièces, agents critiques
+**Prompt optimisé** : *Rôle* : game designer, artiste 3D et responsable de l équilibrage.
+- (1) Rendre les bonus des pièces dégressifs comme les malus : plus on monte une stat, moins chaque niveau ajoute. L annoter dans « Explication des stats ».
+- (2) Donner à chaque pièce sa propre identité (forme, texture, effet) : plus de pièces jumelles comme le noyau de météorite et la base à braises.
+- (3) Faire relire le jeu par des agents critiques (plaisir de jeu, envie d y revenir, identité visuelle), appliquer les retours utiles.
+- (4) Recaler, vérifier, publier, faire le topo.
