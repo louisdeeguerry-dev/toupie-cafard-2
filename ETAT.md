@@ -23,6 +23,7 @@
   - fin de partie : récap « moments forts » ; avant un duel : écran VS (bouton PRÊT, 6 s max) ; panneau 📊 en deux colonnes en duel ;
   - dernière vérification : duels de 15,4 s en moyenne (8 % < 5 s), écart-type des places entre pièces 0,44 (300 parties, sans adoucissement) ;
   - Excel du budget : `docs/budget-pieces.xlsx` (que vaut 1 point, détail pièce par pièce) ; le script qui le génère était dans le scratchpad : à recréer si besoin.
+- **🔜 PROCHAIN CHANTIER (4/12)** : refondre le calcul des dégâts entre toupies en un modèle simple et « naturel », selon la vision de Louis → **`docs/DEGATS-SIMPLES.md`** (modèle proposé, ce qu'il faut retirer, questions ouvertes). À valider avec Louis avant de coder.
 - **📌 À FAIRE PLUS TARD (Louis, 4/12)** :
   - refaire l'**Âme dragon** sur le PC de Louis avec Blender (version en ligne : v3 ; v5 annulée). Retours déjà recueillis : agents critiques (tête trop fine, gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon : gueule ouverte, couronne de pics, arcades lourdes, cou en S) ;
   - refaire le **physique de la Couronne tirelire** (anneau de céramique rose à fentes) et de la **Pointe pièce d'or** (pièce sur sa tranche + collier), provisoires.

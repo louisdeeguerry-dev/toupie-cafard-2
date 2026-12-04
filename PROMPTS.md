@@ -2011,3 +2011,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 **Prompt optimisé** : supprimer l adoucissement des gros coups (au-delà de 6 % de la rotation de la cible, le surplus comptait en logarithme) : un coup 2× plus fort doit faire 2× plus mal. Mettre à jour l aide, publier, mesurer l effet sur la durée des duels.
 **Fait** : coupDoux 0, aide conditionnelle, publié ; mesure lancée.
 - Suite : dégâts par choc 0,08 → 0,06 (duels 15,4 s, 8 % < 5 s) ; ETAT à jour.
+
+## 2026-12-04 — Vision de Louis : dégâts naturels et simples
+**Prompt optimisé** : *Rôle* : game designer et dev gameplay. Refondre le calcul des dégâts entre toupies pour qu il soit simple et naturel : aucun adoucissement, aucune fatigue, aucune règle d équilibrage superflue ; usure linéaire selon la durée de rotation ; dégâts au choc selon la vitesse de rapprochement (rattrapage compris), la rotation, le poids et les lames de celui qui frappe ; Lames moins fortes ; équilibre par les stats seulement. Les builds extrêmes doivent être possibles (one-shot si très amélioré).
+**Fait** : constat vérifié (Lames ×2,65 en attaque contre ×0,25 en défense, soit ~×10) ; modèle proposé dans docs/DEGATS-SIMPLES.md ; ETAT.md pointe vers ce prochain chantier.
