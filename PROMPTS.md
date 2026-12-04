@@ -1973,3 +1973,4 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - (3) Faire relire le jeu par des agents critiques (plaisir de jeu, envie d y revenir, identité visuelle), appliquer les retours utiles.
 - (4) Recaler, vérifier, publier, faire le topo.
 - Agents critiques (visuel + plaisir de jeu) : corrections visuelles appliquées ; récap « moments forts » en fin de partie ajouté ; propositions d économie et de durée laissées à Louis.
+- Vérification finale : duels 15,7 s, écart-type 0,43 ; topo envoyé.

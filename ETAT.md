@@ -66,6 +66,14 @@
     - renvoi du blocage 0,5, Tesla 0,02 contre les toupies, usure de base 6,5 %/s.
   - **Équilibrage jugé au classement** (`tests/equilibrage/places.py`) : 7 passes sur `IMPACT`. Écart-type des places entre pièces : 0,42 avant la 7e passe ; duels de 13,6 s en moyenne (14 % < 5 s).
   - **Âme dragon v3** (critique d'un agent + référence de Louis) : crâne en coin, gueule ouverte, couronne de pics, pattes sur le trésor.
+- **4/12** :
+  - **toutes les stats sont dégressives** (bonus : 1 + ln(1 + a·L) ; pouvoirs, Vitalité, Veine, Tirelire, Combo, Nid : D(L) = ln(1 + 0,06·L) ÷ 0,06), annoté dans « Explication des stats » ;
+  - **identité visuelle** : `SIG` dans topMesh.js, une signature par pièce qui partageait une forme. Plus 4 âmes à forme propre (trèfle, bourse, patte, pot), des effets animés (`userData.pulse`, `balancier`, `ondule`, `bat`), des âmes ×1,3 et des corrections tirées de la critique d'un agent ;
+  - **récap « moments forts »** en fin de partie (`partie.forts`) ;
+  - **dégâts en PV** ×1,25 avant l'étape 6, ×2,5 ensuite ; 1,5 💰 par cafard ; 8e passe sur `IMPACT`.
+  - Vérification (800 parties) : duels de 15,7 s (5 % < 5 s) ; écart-type des places entre pièces 0,43 ; 3,6 cafards par lancer.
+    ⚠️ La simulation n'applique pas le multiplicateur d'étape des PV (`MULT_ETAPE` n'est pas utilisé dans tests/monte-carlo.js) : ses 18,4 étapes par partie surestiment la vraie durée. À corriger dans l'outil.
+  - Propositions de l'agent game design laissées à la décision de Louis : parties plus courtes (cycle, PV), récompense minimale, série quotidienne, pitié visible, défi de build, pièce du jour.
   - Dégressivité : les malus et les achats sont dégressifs ; les bonus des pièces sont linéaires pour 18 stats (réponse donnée à Louis).
   - Page d'aperçu 3D locale : `_ames.html?t=pièce+pièce,…` (ignorée par git).
 - **À vérifier ensuite** :
