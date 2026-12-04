@@ -1978,3 +1978,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-04 — Âme dragon v5 ; Tirelire sur pointe et couronne
 **Prompt optimisé** : retravailler encore l esthétique de l Âme dragon ; ajouter une pointe et une couronne qui augmentent la Tirelire, avec une logique mécanique et sans casser le budget.
 **Fait** : crâne sculpté massif, gueule ouverte à 42°, intérieur rouge et langue, 4 crocs par côté, yeux ambre lumineux, couronne de 6 pics d acier par côté, cou plus puissant, crête en pointes (2 critiques d agent, 5,5/10 puis corrections) ; Couronne tirelire (céramique à fentes) et Pointe pièce d or (tourne sur la tranche) ajoutées : 87 pièces.
+
+## 2026-12-04 — Retour à l Âme dragon v3, à refaire plus tard
+**Prompt optimisé** : remettre l Âme dragon comme avant (v3) ; elle sera refaite sur le PC de Louis, avec Blender. Noter dans ETAT.md qu il faudra aussi refaire le physique de la Couronne tirelire et de la Pointe pièce d or.
+**Fait** : modèle et script du dragon remis en v3, publiés ; rappel ajouté dans ETAT.md.

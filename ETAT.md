@@ -76,6 +76,9 @@
   - Propositions de l'agent game design laissées à la décision de Louis : parties plus courtes (cycle, PV), récompense minimale, série quotidienne, pitié visible, défi de build, pièce du jour.
   - Dégressivité : les malus et les achats sont dégressifs ; les bonus des pièces sont linéaires pour 18 stats (réponse donnée à Louis).
   - Page d'aperçu 3D locale : `_ames.html?t=pièce+pièce,…` (ignorée par git).
+- **📌 À FAIRE PLUS TARD (Louis, 4/12)** :
+  - Refaire l'**Âme dragon** sur le PC de Louis, avec Blender. La version en ligne est la v3 (« crâne en coin, gueule ouverte… ») ; la v5 a été annulée à sa demande. Retours déjà recueillis : agents critiques (tête trop fine en lame, gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon : gueule ouverte, couronne de pics, arcades lourdes, cou en S).
+  - Refaire le **physique de la Couronne tirelire** (aujourd'hui un simple anneau de céramique rose à fentes) et de la **Pointe pièce d'or** (aujourd'hui un cône beige et une pièce sur la tranche), qui sont provisoires.
 - **À vérifier ensuite** :
   - un 3e grand test (`VISER=1 PREC=0.7`, 1000 parties) après les derniers IMPACT et AJUST ;
   - la matrice des styles : avant ces changements, Endurance/Tesla étaient vers 80 % et Feu/Rapide vers 10 %.

@@ -79,7 +79,7 @@ def ame_dragon():
         a = math.pi * 0.2 + t * 2.6 * math.pi
         r = 0.0068 - 0.0012 * t
         pts.append((r * math.cos(a), r * math.sin(a), 0.0046 + 0.0026 * t))
-        ray.append(0.0004 + 0.0014 * min(1, t * 1.5))
+        ray.append(0.0004 + 0.0011 * min(1, t * 1.5))
     a = math.pi * 0.2 + 2.6 * math.pi
     h = a + 1.0  # cap du regard : vers l'extérieur
     f, sd = (math.cos(h), math.sin(h)), (-math.sin(h), math.cos(h))
@@ -88,67 +88,41 @@ def ame_dragon():
     # cou en S (col de cygne) : recule, monte, puis plonge vers l'avant
     cou = [(-0.0004, 0.0016), (-0.0007, 0.0033), (-0.0002, 0.0049), (0.0011, 0.0058)]
     for k, (fw, z) in enumerate(cou):
-        pts.append(L(fw, 0, z)); ray.append(0.0019 - 0.0002 * (k + 1))
+        pts.append(L(fw, 0, z)); ray.append(0.0013 - 0.00015 * (k + 1))
     tube('corps_corps', pts, ray, 3)
     H = pts[-1]
     # crâne en coin : large derrière (2,2 mm), museau fin (0,9 mm), 4 mm de long, incliné de 25° vers le bas
     tilt = math.radians(25)
     def oriente(ob, t):
         ob.rotation_euler = (0, math.pi / 2 + t, h)
-    def sculpte(nom, centre, longueur, largeur, hauteur, t_incl, machoire=False):
-        """Crâne (ou mâchoire) SCULPTÉ à partir d'une sphère : arrière large, museau effilé, front plat,
-        arcades sourcilières en relief, pommettes saillantes, bosse du nez. x = vers l'avant."""
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=1.0, location=(0, 0, 0))
-        ob = objet_actif(nom)
-        for v in ob.data.vertices:
-            x, y, z = v.co
-            t = (x + 1) / 2  # 0 = nuque, 1 = bout du museau
-            w = 1.0 - 0.45 * t
-            hh = (0.95 - 0.5 * t) * (0.75 if z > 0 else 1.0)
-            yy, zz = y * w, z * hh
-            if not machoire:
-                if z > 0.15 and 0.28 < t < 0.56:  # arcades sourcilières : deux bourrelets au-dessus des yeux
-                    zz += 0.2 * (1 - abs(t - 0.42) / 0.14) * (0.4 + 0.6 * min(1, abs(y) * 1.6))
-                if abs(y) > 0.55 and -0.25 < z < 0.25 and 0.22 < t < 0.5:  # pommettes
-                    yy *= 1.12
-                if t > 0.82 and z > 0:  # bosse du nez
-                    zz += 0.06
-            else:
-                zz = z * (0.45 - 0.2 * t)  # mâchoire : plus plate et fine
-            v.co = (x * longueur / 2, yy * largeur / 2, zz * hauteur / 2)
-        ob.location = centre
-        ob.rotation_euler = (0, t_incl, h)
-        ob.modifiers.new('lisse', 'SUBSURF').levels = 1
-        lisser(ob, 80)
-        return ob
-    # tête nettement plus grande et sculptée (5,8 mm), inclinée vers le bas, gueule grande ouverte
-    sculpte('crane_corps', L(0.0026, 0, 0.0004, H), 0.0058, 0.0037, 0.0030, tilt - math.radians(8))
-    sculpte('machoire_corps', L(0.0021, 0, -0.0015, H), 0.0043, 0.0027, 0.0017, tilt + math.radians(42), machoire=True)
-    # intérieur de la gueule rouge sombre et langue
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1.0, location=L(0.0024, 0, -0.0009, H))
-    gu = objet_actif('gueule_rubis'); gu.scale = (0.0018, 0.0011, 0.0005); gu.rotation_euler = (0, tilt + math.radians(20), h)
-    tube('langue_rubis', [L(0.0016, 0, -0.0010, H), L(0.0032, 0, -0.0016, H), L(0.0042, 0.0003, -0.0013, H)], [0.00035, 0.00025, 0.00008], 2)
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.0015, radius2=0.0006, depth=0.0052, location=L(0.0024, 0, -0.0001, H))
+    crane = objet_actif('crane_corps'); oriente(crane, tilt); crane.scale = (0.7, 1, 1)
+    crane.modifiers.new('lisse', 'SUBSURF').levels = 1; lisser(crane, 80)
+    # mâchoire inférieure entrouverte (+13°) et crocs
+    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=0.0011, radius2=0.00040, depth=0.0045, location=L(0.0021, 0, -0.0014, H))
+    mach = objet_actif('machoire_corps'); oriente(mach, tilt + math.radians(24)); mach.scale = (0.5, 1, 1)
+    mach.modifiers.new('lisse', 'SUBSURF').levels = 1; lisser(mach, 80)
     for s_ in (-1, 1):
-        for j, fw in enumerate((0.0026, 0.0032, 0.0038, 0.0044)):  # crocs du haut (vers le bas) et du bas (vers le haut)
-            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00018, radius2=0, depth=0.0009, location=L(fw, s_ * 0.00055, -0.0009 - 0.0005 * (fw - 0.0030) / 0.001, H), rotation=(math.pi, 0, 0))
+        for j, fw in enumerate((0.0030, 0.0037, 0.0044)):  # crocs du haut (vers le bas) et du bas (vers le haut)
+            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00014, radius2=0, depth=0.0006, location=L(fw, s_ * 0.00040, -0.0009 - 0.0005 * (fw - 0.0030) / 0.001, H), rotation=(math.pi, 0, 0))
             objet_actif(f'crocH{s_}{j}_blanc')
-            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00015, radius2=0, depth=0.0007, location=L(fw - 0.0004, s_ * 0.00050, -0.0021 - 0.0011 * (fw - 0.0026) / 0.001, H))
+            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00012, radius2=0, depth=0.0005, location=L(fw - 0.0003, s_ * 0.00036, -0.0018 - 0.0009 * (fw - 0.0030) / 0.001, H))
             objet_actif(f'croc{s_}{j}_blanc')
         # yeux en amande, dorés, enfoncés sous une arcade sourcilière
         bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.00036, location=L(0.0013, s_ * 0.00105, 0.00045, H))
-        oe = objet_actif(f'oeil{s_}_oeil'); oe.scale = (1.6, 1, 0.5); oe.rotation_euler = (0, 0.2, h)
+        oe = objet_actif(f'oeil{s_}_or'); oe.scale = (1.6, 1, 0.5); oe.rotation_euler = (0, 0.2, h)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1.0, location=L(0.0012, s_ * 0.00100, 0.00092, H))
         ar = objet_actif(f'arcade{s_}_corps'); ar.scale = (0.0014, 0.00050, 0.00036); ar.rotation_euler = (0, 0.35, h + s_ * 0.25); lisser(ar, 80)
         # naseaux creusés sur le dessus du museau
         bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.00020, location=L(0.0046, s_ * 0.00030, -0.00068, H))
         objet_actif(f'naseau{s_}_sombre')
         # cornes : partent de l'arrière du crâne, rabattues vers l'arrière, fines
-        tube(f'corne{s_}_or', [L(0.0004, s_ * 0.0008, 0.0010, H), L(-0.0012, s_ * 0.0011, 0.0019, H), L(-0.0026, s_ * 0.0013, 0.0023, H), L(-0.0036, s_ * 0.0011, 0.0019, H)],
-             [0.00062, 0.00046, 0.00026, 0.00006], 3)
+        tube(f'corne{s_}_or', [L(0.0004, s_ * 0.0008, 0.0010, H), L(-0.0012, s_ * 0.0011, 0.0019, H), L(-0.0030, s_ * 0.0012, 0.0023, H), L(-0.0044, s_ * 0.0010, 0.0019, H)],
+             [0.00045, 0.00034, 0.00020, 0.00005], 3)
         # couronne de pics derrière le crâne (comme la référence de Louis) : 3 pics par côté, en éventail vers l'arrière
-        for q_, (sw, z, ln) in enumerate(((0.0003, 0.0014, 0.0024), (0.0008, 0.0011, 0.0030), (0.0012, 0.0006, 0.0022), (0.0015, 0.0001, 0.0026), (0.0016, -0.0004, 0.0016), (0.0014, -0.0009, 0.0012))):
-            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00026, radius2=0, depth=ln, location=L(-0.0006 - ln * 0.4, s_ * sw, z, H), rotation=(0, -math.pi / 2 - 0.25 + 0.08 * q_, h + s_ * (0.2 + 0.16 * q_)))
-            objet_actif(f'pic{s_}{q_}_acier')
+        for q_, (sw, z, ln) in enumerate(((0.0005, 0.0009, 0.0016), (0.0011, 0.0004, 0.0013), (0.0013, -0.0002, 0.0010))):
+            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00017, radius2=0, depth=ln, location=L(-0.0004 - ln * 0.4, s_ * sw, z, H), rotation=(0, -math.pi / 2 - 0.35, h + s_ * (0.25 + 0.2 * q_)))
+            objet_actif(f'pic{s_}{q_}_sombre')
         # petites cornes de joue
         bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00014, radius2=0, depth=0.0011, location=L(0.0006, s_ * 0.0014, -0.0004, H), rotation=(0, -math.pi / 2 - 0.3, h + s_ * 0.6))
         objet_actif(f'jouecorne{s_}_or')
@@ -156,16 +130,16 @@ def ame_dragon():
     for k in range(1, len(cou) + 1):
         x, y, z = pts[-k - 1] if k < len(cou) else pts[-len(cou) - 1]
         bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=1.0, location=(x + 0.0009 * f[0], y + 0.0009 * f[1], z))
-        pv = objet_actif(f'ventre{k}_or'); pv.scale = (0.0006, 0.0012, 0.00045); pv.rotation_euler = (0, 0, h)
+        pv = objet_actif(f'ventre{k}_or'); pv.scale = (0.00045, 0.0008, 0.00035); pv.rotation_euler = (0, 0, h)
     # crête continue de la nuque au dard : plaques fines, serrées, décroissantes vers la queue
     for i in range(len(pts) - 2):
         x0, y0, z0 = pts[i]; x1, y1, z1 = pts[i + 1]
-        n = max(1, int(math.dist(pts[i], pts[i + 1]) / 0.0009))
+        n = max(1, int(math.dist(pts[i], pts[i + 1]) / 0.0006))
         for j in range(n):
             u = j / n
             x, y, z = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * u
             rr = ray[i] + (ray[i + 1] - ray[i]) * u
-            hh = 0.0003 + 0.0006 * (i + u) / (len(pts) - 2)
+            hh = 0.0002 + 0.0003 * (i + u) / (len(pts) - 2)
             bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=hh * 0.9, radius2=0, depth=hh * 1.6, location=(x, y, z + rr * 0.95 + hh * 0.5), rotation=(0, 0, math.atan2(y1 - y0, x1 - x0)))
             pl = objet_actif(f'crete{i}_{j}_sombre'); pl.scale = (1.0, 0.25, 1.0)
     x, y, z = pts[0]
