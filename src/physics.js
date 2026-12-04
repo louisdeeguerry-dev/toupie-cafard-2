@@ -455,10 +455,10 @@ export function majToupies(dt, cb) {
       t.rotation -= t.rotation * 0.12 * f * dt;
     }
 
-    // Perte de vitesse (4/12, modèle « tours par minute ») : LINÉAIRE, s.perte tr/min par seconde (l'Endurance des pièces la baisse)
+    // Perte de vitesse (4/12, modèle « tours par minute ») : LINÉAIRE, s.perte × vitesse de DÉPART par seconde (Endurance et Inertie la baissent)
     if (usureActive) {
       t.age += dt;
-      t.rotation -= s.perte * dt;
+      t.rotation -= s.perte * t.rotationMax * dt;
     }
     // (3/12, Louis : « on ne nerfe pas les toupies ») plus de fatigue au-delà de 25 s : un lancer long est raccourci par l'ACCÉLÉRATION du temps (match.js), pas en abîmant la toupie
     if (t.rotation < t.rotationMax * s.seuilChute) { t.tombe = 0.001; cb.chute?.(t); }

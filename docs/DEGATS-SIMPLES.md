@@ -68,3 +68,11 @@ Il remplace les points 1, 2, 4 et 6 ci-dessus. Les points 3 (vitesse d'impact, r
   - le bonus « Endurance » des pièces devient une **baisse de la perte de vitesse** ;
   - l'atelier et le HUD affichent les RPM de départ, la perte par seconde, le seuil, et l'Endurance calculée (en s) ;
   - l'aide des stats est à réécrire en ce sens.
+
+### Correction de Louis (4/12, pendant l'implémentation) : la vitesse ne change pas l'endurance
+- La perte de vitesse est un **% de la vitesse de DÉPART par seconde**, linéaire. Exemple : 1 000 000 tr/min et 50 %/s → 2 s.
+- Durée sans choc = (100 % − Équilibre) ÷ % de perte par seconde, **indépendante des tr/min**.
+- Le bonus Endurance des pièces réduit ce % ; **l'Inertie le réduit aussi**.
+- Les tr/min servent au combat : une toupie qui tourne vite frappe plus fort, et les pertes au contact se comptent en tr/min.
+- Affichage : % de perte par seconde, seuil d'Équilibre, Endurance calculée en secondes.
+- **Implémenté** (4/12) : `perte` dans stats.js (3,33 %/s de base ÷ Endurance ÷ Inertie), `tempsRotation` dans stats.js, usure dans physics.js.

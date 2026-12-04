@@ -28,8 +28,8 @@ export function interets(argent, s, pour = 5) {
   return Math.floor(s.tauxInteret * (T <= 4 ? T : 4 + 4 * Math.log(1 + (T - 4) / 4))); // décroissant au-delà de 4 tranches (20 💰) : 3 → 4 le 30/11
 }
 export const STATS = [
-  { id: 'endurance', groupe: 'toupie', nom: 'Endurance', icone: '🔋', desc: 'Baisse la perte de vitesse (tr/min perdus chaque seconde sans contact). Endurance affichée = temps restant avant la chute = (tr/min actuels − seuil) ÷ perte par seconde.',
-    fmt: s => `${tempsRotation(s).toFixed(1).replace('.', ',')} s de rotation (perd ${String(Math.round(s.perte * 10) / 10).replace('.', ',')} tr/min par s)` },
+  { id: 'endurance', groupe: 'toupie', nom: 'Endurance', icone: '🔋', desc: 'Baisse la perte de vitesse (% de la vitesse de départ perdu chaque seconde sans contact). Endurance affichée = temps restant avant la chute = (% de vitesse restant − seuil) ÷ % de perte par seconde, quelle que soit la vitesse en tr/min.',
+    fmt: s => `${tempsRotation(s).toFixed(1).replace('.', ',')} s de rotation (perd ${pctPerte(s)} % de sa vitesse de départ par s)` },
   { id: 'diametre', groupe: 'toupie', nom: 'Diamètre', icone: '📏', desc: 'Une toupie plus large touche plus de cafards.',
     fmt: s => `${(s.rayon * 200).toFixed(1)} cm` },
   { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Attaque : avec de la vitesse (force d\'impact = vitesse × poids). Touchée, une toupie lourde est moins projetée ; une légère part loin et gagne de l\'élan.',
@@ -38,7 +38,7 @@ export const STATS = [
     fmt: s => `balade ${Math.round((s.derive / s.frottement) * 100)} cm/s` },
   { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: 'Plus de dégâts par contact (environ +5 % par niveau, dégressif), sur les cafards comme sur les toupies.',
     fmt: s => `×${s.lames.toFixed(2)} dégâts` },
-  { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (cafards et toupies adverses) : la seule défense contre les coups.',
+  { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (cafards et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'perte au choc normale' : s.inertie < 1 ? `−${Math.round((1 - s.inertie) * 100)} % de perte au choc` : `+${Math.round((s.inertie - 1) * 100)} % de perte au choc` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Seuil de chute : la toupie tombe quand sa vitesse passe sous ce % de sa vitesse de départ. Plus il est bas, plus elle tient longtemps.',
     fmt: s => `tombe sous ${Math.round(s.seuilChute * 100)} % de sa vitesse de départ (${Math.round(s.seuilChute * s.tours)} tr/min)` },
@@ -63,7 +63,7 @@ export const STATS = [
     fmt: s => s.souffle ? `+${Math.round(s.souffle * 100)} % au 1er cafard, puis ÷2 à chaque fois (${Math.round(s.souffleMax * 100)} % max)` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les cafards proches vers elle.',
     fmt: s => s.tornade ? `${Math.round((s.tornadeRayon - 0.046) * 100)} cm autour du bord` : '—' },
-  { id: 'puissance', groupe: 'lanceur', nom: 'Puissance', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle a de tours à perdre, et plus ses coups font mal (dégâts × tr/min actuels).',
+  { id: 'puissance', groupe: 'lanceur', nom: 'Puissance', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle encaisse de coups (comptés en tr/min) et plus ses coups font mal (dégâts × tr/min actuels). Elle ne change pas la durée sans choc.',
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
     fmt: s => `${Math.round(s.vitesse * 100)} cm/s` },
@@ -103,9 +103,10 @@ export const SEUIL_DEGRESSIF = 10;
 export const nidCafards = n => (n <= 5 ? n : 5 + 5 * Math.log(1 + (n - 5) / 5));
 export const degressif = x => (x <= SEUIL_DEGRESSIF ? x : SEUIL_DEGRESSIF * (1 + Math.log(1 + (x - SEUIL_DEGRESSIF) / SEUIL_DEGRESSIF)));
 // Coefficients par niveau réglables par les outils d'équilibrage (tests/equilibrage/matrice.js : clé COEF du JSON CHOC)
-// 4/12 (modèle « tours par minute », Louis) : perte = tr/min perdus par seconde sans contact par une toupie de base (linéaire) ;
-// le bonus Endurance des pièces la divise. equilibre : seuil de chute. (avant : usure exponentielle de 6,5 %/s)
-export const COEF = { endurance: 0.1, equilibre: 0.03, perte: 20 };
+// 4/12 (modèle « tours par minute », Louis, avec sa correction) : perte = part de la vitesse de DÉPART perdue chaque seconde sans
+// contact (linéaire), indépendante des tr/min : durée sans choc = (100 % − Équilibre) ÷ perte. L'Endurance des pièces ET l'Inertie la baissent.
+// equilibre : seuil de chute. (avant : usure exponentielle de 6,5 %/s)
+export const COEF = { endurance: 0.1, equilibre: 0.03, perte: 0.0333 };
 export function calculer(niv) {
   // Plus de dégressivité sur le TOTAL (29/11) : elle se fait achat par achat (achatsDegressifs) ; les pièces comptent en entier.
   // (aucun plafond : chaque achat ajoute toujours quelque chose)
@@ -114,7 +115,7 @@ export function calculer(niv) {
     rayon: 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
     inertie: 1 / f(0.12, L('inertie')),
-    perte: COEF.perte / f(COEF.endurance, L('endurance')), // tr/min perdus par seconde sans contact (Endurance des pièces : moins de perte)
+    perte: COEF.perte / f(COEF.endurance, L('endurance')) / f(0.12, L('inertie')), // part de la vitesse de départ perdue par seconde sans contact
     frottement: 0.32 / f(0.1, L('glisse')),
     derive: 0.14 * f(0.1, L('glisse')),
     lames: f(0.05, L('lames')), // 4/12 (Louis) : environ +5 % de dégâts par niveau, dégressif (avant +15 %)
@@ -164,9 +165,10 @@ export function calculer(niv) {
   };
 }
 
-// ENDURANCE CALCULÉE (4/12, Louis) : temps restant avant la chute = (tr/min actuels − seuil de chute) ÷ perte par seconde.
-// Sans argument : au départ d'un lancer à pleine puissance. w : rotation actuelle ; w0 : rotation de départ (seuil = Équilibre × w0).
-export function tempsRotation(s, w = s.tours, w0 = s.tours) { return Math.max(0, w - s.seuilChute * w0) / s.perte; }
+// ENDURANCE CALCULÉE (4/12, Louis) : temps restant avant la chute = (tr/min actuels ÷ départ − seuil) ÷ % de perte par seconde.
+// Indépendante de la vitesse de rotation. Sans argument : au départ. w : rotation actuelle ; w0 : rotation de départ.
+export function tempsRotation(s, w = s.tours, w0 = s.tours) { return Math.max(0, w / w0 - s.seuilChute) / s.perte; }
+export const pctPerte = s => String(Math.round(s.perte * 1000) / 10).replace('.', ','); // « 3,3 » (%/s)
 
 // Niveaux d'une toupie = somme des niveaux de ses pièces (selon le niveau de chaque pièce) + améliorations achetées en partie
 // nivPieces : { idPiece: niveau de la pièce (1 par défaut) }
@@ -219,7 +221,7 @@ export function effet(id, n) {
   const a = calculer({}), b = calculer({ [id]: n });
   const r1 = x => Math.round(x * 10) / 10, r0 = Math.round;
   switch (id) {
-    case 'endurance': return `${sg(r1(b.perte - a.perte)).replace('.', ',')} tr/min perdus par s (${sg(r1(tempsRotation(b) - tempsRotation(a))).replace('.', ',')} s de rotation)`;
+    case 'endurance': return `${sg(r1((b.perte - a.perte) * 100)).replace('.', ',')} %/s de perte de vitesse (${sg(r1(tempsRotation(b) - tempsRotation(a))).replace('.', ',')} s de rotation)`;
     case 'diametre': return `${sg(r1((b.rayon - a.rayon) * 200))} cm de diamètre`;
     case 'poids': return `${sg(r0(b.masse - a.masse))} g`;
     case 'glisse': return `${sg(r0((b.derive / b.frottement - a.derive / a.frottement) * 100))} cm/s de balade`;
