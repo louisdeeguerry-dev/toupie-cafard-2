@@ -27,3 +27,31 @@
 ## Questions ouvertes pour Louis
 - Le poids de la CIBLE doit-il réduire les dégâts reçus ? Le 29/11, Louis avait dit : non, il ne change que la projection.
 - La vitesse de rotation de l'attaquant doit-elle multiplier ses dégâts (proposé : oui, ce que Louis vient de demander) ?
+
+---
+
+## ✅ MODÈLE VALIDÉ PAR LOUIS (4/12, soir) : tout en tours par minute
+Il remplace les points 1, 2, 4 et 6 ci-dessus. Les points 3 (vitesse d'impact, rattrapage), 5 (Lames à environ +5 %/niveau) et 7 (Critique, Feu, Arc, Laser, Toile) restent valables.
+
+1. **La vie d'une toupie, c'est sa vitesse de rotation en tr/min** (affichée telle quelle).
+   - Au lancer, elle part à ω₀, donnée par la Puissance et le lanceur.
+2. **Endurance = perte de tr/min par seconde, sans contact.** La perte est linéaire, sans fatigue.
+3. **Équilibre = seuil de chute** : la toupie tombe quand ω < Équilibre × ω₀.
+   - Exemple : avec 20 % d'Équilibre et un départ à 1000 tr/min, elle tombe à 200 tr/min.
+4. **Vitesse et durée sont liées naturellement** : durée sans choc = ω₀ × (1 − Équilibre) ÷ perte par seconde.
+   - Une toupie très rapide mais peu endurante ne tombe donc pas en 1 s : elle a beaucoup de tours à perdre.
+5. **Contact : chaque toupie perd un nombre de tr/min.**
+   - Δω de B = K × vitesse d'impact × poids de A × tranchant de A (Lames) × facteur de rotation de A ÷ Inertie de B.
+   - Le coup est réciproque : A perd aussi, selon le poids, les Lames et la rotation de B, et sa propre Inertie.
+   - Exemple de Louis : deux toupies à 1000 tr/min se touchent ; en sortant du choc, l'une est à 500 et l'autre à 700-800, parce qu'elle a plus d'Inertie, plus de Lames, etc.
+   - L'Inertie de la cible (son moment d'inertie : masse × rayon²) est la seule défense. Le Blocage reste une chance d'annuler le coup.
+   - Une toupie à l'arrêt, ou qui va dans le même sens que l'autre, inflige quand même des dégâts par le frottement des rotations (voir point 3).
+6. **Cafards** : leurs morsures retirent aussi des tr/min.
+7. **Rien d'autre** : pas d'adoucissement, de plafond, de garde ni de recul artificiel. Équilibrage par K et `IMPACT` seulement (places.py et budget-pieces.mjs).
+
+### À faire à l'implémentation
+- physics.js : remplacer `rot` en % par `w` en tr/min. Brancher l'usure linéaire, le seuil d'Équilibre et le Δω au contact dans `frapperToupie`.
+- stats.js : convertir Puissance → ω₀, Endurance → perte par seconde, Inertie → résistance au Δω.
+- HUD et atelier : afficher les tr/min et la durée sans choc.
+- aide-stats.js : réécrire les textes Endurance, Équilibre, Inertie, Lames et Puissance.
+- Recaler K et `IMPACT` en Monte-Carlo, puis faire un smoke test PC et téléphone, versionner et publier.
