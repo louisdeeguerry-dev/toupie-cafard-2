@@ -303,6 +303,77 @@ export const AJUST_PIECES = { 'base-plume': 0.8, 'pointe-diamant': 0.45, 'couron
 // (obsolète depuis le 3/12) AJUST_PIECES n'est plus appliqué : une pièce trop forte ou trop faible se corrige par la valeur
 // en points de ses stats (IMPACT), pour toutes les pièces à la fois. Le tableau est gardé pour l'historique des mesures.
 // for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const s of Object.keys(p.niveaux)) p.niveaux[s] *= k; }
+// 4/12 (Louis) : CORRECTIF MESURÉ pièce par pièce, d'après le test « une seule pièce changée » (tests/equilibrage/une-piece.py) :
+// toupie toute de départ sauf la pièce testée, toutes au niveau 5, jugée au classement final. Le budget en points (ci-dessus)
+// est la base théorique ; il ne capte pas la dégressivité (un gros bonus sur une seule stat rapporte moins que prévu) ni les synergies.
+// Valeur k > 0 : pièce trop FAIBLE → ses MALUS sont multipliés par k (< 1). Valeur k < 0 : pièce trop FORTE → ses BONUS sont multipliés par |k|.
+// Les niveaux d'avant correctif restent dans p.niveauxBudget (test du budget).
+export const CORRECTIF_MESURE = {'ame-cyclone': -0.67,
+  'ame-tesla': -0.71,
+  'ame-ecureuil': -0.74,
+  'couronne-ailettes': -0.78,
+  'couronne-tirelire': -0.8,
+  'pointe-ventouse': -0.81,
+  'pointe-piece': -0.82,
+  'couronne-bobinee': -0.83,
+  'pointe-crayon': -0.84,
+  'pointe-silex': -0.85,
+  'pointe-ressort': -0.85,
+  'ame-miel': -0.85,
+  'couronne-or': -0.86,
+  'engrenage-grand': -0.89,
+  'engrenage-turbo': -0.9,
+  'base-tresor': -0.9,
+  'pointe-cristal': -0.92,
+  'couronne-crocs': -0.92,
+  'ressort-detente': 0.93,
+  'ame-fer': 0.9,
+  'base-plume': 0.9,
+  'ame-phenix': 0.89,
+  'base-braise': 0.87,
+  'pointe-clou': 0.87,
+  'ame-oeil': 0.87,
+  'ame-dragon': 0.86,
+  'ame-meute': 0.85,
+  'ressort-renforce': 0.85,
+  'ame-carapace': 0.85,
+  'engrenage-horloger': 0.84,
+  'couronne-roulement': 0.84,
+  'couronne-lames': 0.82,
+  'base-alu': 0.81,
+  'pointe-patin': 0.8,
+  'ame-ruche': 0.8,
+  'base-coffre': 0.78,
+  'base-pendule': 0.77,
+  'pointe-bille': 0.77,
+  'pointe-diamant': 0.75,
+  'ressort-spirale': 0.74,
+  'ame-filiere': 0.74,
+  'base-gyro': 0.74,
+  'ame-sangsue': 0.73,
+  'couronne-broyeuse': 0.73,
+  'pointe-friction': 0.73,
+  'couronne-epines': 0.72,
+  'ame-trefle': 0.72,
+  'ressort-titane': 0.72,
+  'ame-epouvantail': 0.71,
+  'couronne-galet': 0.7,
+  'ame-boussole': 0.7,
+  'ressort-catapulte': 0.68,
+  'base-aimantee': 0.68,
+  'couronne-tisseuse': 0.67,
+  'couronne-inertie': 0.64,
+  'base-coeur': 0.61,
+  'base-ecailles': 0.6,
+  'couronne-large': 0.58,
+  'base-plomb': 0.54,
+  'ame-ressort': 0.5};
+for (const p of PIECES) {
+  p.niveauxBudget = { ...p.niveaux };
+  const k = CORRECTIF_MESURE[p.id]; if (!k) continue;
+  for (const [s, v] of Object.entries(p.niveaux)) if (k > 0 ? v < 0 : v > 0) p.niveaux[s] = v * Math.abs(k);
+}
+
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const DEPART = {

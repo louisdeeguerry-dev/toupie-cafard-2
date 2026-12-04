@@ -13,6 +13,8 @@
 // Usage : node tests/equilibrage/budget-pieces.mjs
 import { PIECES, SLOTS, niveauxPiece, poidsStat, nivMaxPiece } from '../../src/data/pieces.js';
 import { STAT } from '../../src/stats.js';
+// 4/12 : le test porte sur le budget THÉORIQUE (avant le correctif mesuré CORRECTIF_MESURE de pieces.js)
+for (const p of PIECES) if (p.niveauxBudget) p.niveaux = { ...p.niveauxBudget };
 
 const EPS = 1e-6;
 const points = n => { let g = 0, p = 0; for (const [s, v] of Object.entries(n)) v > 0 ? (g += v * poidsStat(s)) : (p -= v * poidsStat(s)); return { g, p }; };
