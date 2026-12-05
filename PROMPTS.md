@@ -2176,3 +2176,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — Question : calcul de l'endurance sans contact
 **Prompt optimisé** : *Rôle* : game designer. Expliquer simplement comment est calculée l'Endurance (durée de rotation) d'une toupie sans contact, d'après le code actuel, avec des exemples chiffrés.
 **Fait** : explication avec la formule et des exemples calculés par le jeu (stats.js).
+
+## 2026-12-05 — Dégâts de fin de duel : 11 % restants doivent faire 11 PV
+**Prompt optimisé** : *Rôle* : dev gameplay. Une défaite a retiré ~100 PV alors que la toupie gagnante n'avait plus que 11 % de vie : appliquer la règle « X % de vie restante au gagnant = X PV perdus », sans multiplicateur.
+**Fait** : cause = multiplicateur ×4 / ×8 (étape 6+) ajouté au rééquilibrage pour raccourcir les parties ; retiré (multDegats = 1), aide mise à jour ; vérifié sur 4 duels (−4, −2, égalité 5, −4 PV). Conséquence : duels serrés → parties plus longues (~26 étapes en simulation). Publié.

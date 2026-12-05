@@ -65,7 +65,7 @@ ${bloc('🌀 Perte de vitesse, chute, fin de duel', `
 · Une toupie tombe sous son seuil (Équilibre × vitesse de départ). Égalité si l'autre camp tombe moins de ${n(P.fenetreEgalite)} s après<br>
 · Aucune mort subite : le duel dure jusqu'à la vraie chute (après ${P.accelererApres} s, jusqu'à ×${P.accelerationMax}) ; garde-fou anti-bug à ${P.dureeMaxDuel} s de jeu`)}
 ${bloc('❤️ Points de vie', `Départ : ${P.pv} PV (+ Vitalité). Défaite = le % de vie qui reste à la (aux) toupie(s) gagnante(s), le même que sa barre en duel (0 % = seuil de chute, 100 % = vitesse de départ), arrondi au %.
-Plusieurs toupies : somme des % ÷ √(nombre de toupies). × ${n(P.multDegats(1))} avant l'étape 6, × ${n(P.multDegats(6))} à partir de l'étape 6. Aucun minimum. Égalité : ${P.degatsMin} PV chacun.`)}
+Plusieurs toupies : somme des % ÷ √(nombre de toupies). X % restant = X PV perdus, à toutes les étapes. Aucun minimum. Égalité : ${P.degatsMin} PV chacun.`)}
 ${bloc('🎯 Plusieurs toupies (Engrenage double, Multi-lancer)', `Chaque toupie est ENTIÈRE (mêmes stats, même force, même seuil). Chaque achat de l'offre Multi-lancer ajoute une toupie : 400 💰, puis ×2,5 à chaque fois.
 Le prix est payé par le LANCEUR : l'Engrenage double retire beaucoup d'Élan et de Rotation (voir la pièce). Entre elles, tes toupies se bousculent sans se blesser.`)}
 ${bloc('⚡ Pouvoirs', `
