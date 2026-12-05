@@ -2120,3 +2120,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - confirmé par le calcul : à 1 m/s contre une toupie de base, un attaquant à +20 niveaux en Lames, Poids et Rotation retire 92 % de la vie de la cible en un coup (184 % sur un critique), sans plafond ;
 - `normaliserNiveaux` exportée et mode VARIANTES dans monte-carlo.js ;
 - 20 compositions testées (3 nouvelles par pièce + l'actuelle).
+**Résultat** :
+- écarts à la toupie de base : Base en plomb +0,03, ailettes −0,15, spirale +0,2, Âme ressort +0,5 (au lieu de +1,8) ;
+- Âme cyclone interpolée (Perte de vitesse +1,6) ;
+- publié.

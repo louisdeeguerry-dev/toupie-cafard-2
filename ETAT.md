@@ -36,7 +36,12 @@
     - Glisse découplée de la danse aléatoire (`COEF.deriveGlisse` = 0) : elle faisait perdre des places, elle en fait maintenant gagner ;
     - Âme ressort (Rebond, avec Lames − et Équilibre −) et Base en plomb (Poids et Inertie, avec Rebond −, Glisse − et Élan −) repensées ;
     - 2 passes de correction de la valeur des stats : plateau à 0,68 en test « une pièce » (bruit ≈ 0,2).
-    - Restent hors norme, à traiter par leur COMPOSITION (interactions que la valeur des stats ne capte pas) : Âme cyclone (2,5e, trop forte), Base en plomb, Âme ressort, Ressort spirale, Couronne à ailettes (≈ 6e).
+    - 5 pièces RECOMPOSÉES (mode VARIANTES, 20 puis 6 compositions testées), écart à la toupie de base :
+      - Base en plomb (Élan −, Précision −) : +0,03 ;
+      - Couronne à ailettes (Inertie −1) : −0,15 ;
+      - Ressort spirale (Précision −) : +0,2 ;
+      - Âme ressort (Précision −, Lames −) : +0,5 ;
+      - Âme cyclone (Perte de vitesse +1,6) : interpolée entre −1,0 et +0,6, à confirmer.
   - **Parties exceptionnelles (5/12)** : les 2 % de joueurs les plus riches finissent 1,4e de moyenne (68 % de victoires), mais perdent autant de duels que la moyenne (3,8) ; seuls 5 % des gagnants ne perdent aucun duel. Piste (à valider par Louis, c'est une valeur mathématique) : moins de dégressivité des achats (`DEGRESSIF_ACHAT` 0,06).
   - **Chaîne complète** : `tests/equilibrage/chaine-valeurs.sh`. ⚠️ monte-carlo.js ne simule qu'UNE toupie pour l'engrenage double.
 - **📌 À FAIRE PLUS TARD (Louis, 4/12)** :
