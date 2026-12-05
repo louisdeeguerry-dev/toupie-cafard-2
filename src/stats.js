@@ -106,7 +106,7 @@ export const degressif = x => (x <= SEUIL_DEGRESSIF ? x : SEUIL_DEGRESSIF * (1 +
 // 4/12 (modèle « tours par minute », Louis, avec sa correction) : perte = part de la vitesse de DÉPART perdue chaque seconde sans
 // contact (linéaire), indépendante des tr/min : durée sans choc = (100 % − Équilibre) ÷ perte. L'Endurance des pièces ET l'Inertie la baissent.
 // equilibre : seuil de chute. (avant : usure exponentielle de 6,5 %/s)
-export const COEF = { glisse: 0.1, frottement: 0.5, /* 4/12 : Glisse réglable (à recaler par l'équilibrage) */ endurance: 0.1, equilibre: 0.03, perte: 0.0333 };
+export const COEF = { glisse: 0.1, frottement: 0.32, deriveGlisse: 0.1, /* 4/12 : Glisse réglable (à recaler par l'équilibrage) */ endurance: 0.1, equilibre: 0.03, perte: 0.0333 };
 export function calculer(niv) {
   // Plus de dégressivité sur le TOTAL (29/11) : elle se fait achat par achat (achatsDegressifs) ; les pièces comptent en entier.
   // (aucun plafond : chaque achat ajoute toujours quelque chose)
@@ -117,7 +117,7 @@ export function calculer(niv) {
     inertie: 1 / f(0.12, L('inertie')),
     perte: COEF.perte / f(COEF.endurance, L('endurance')) / f(0.12, L('inertie')), // part de la vitesse de départ perdue par seconde sans contact
     frottement: COEF.frottement / f(COEF.glisse, L('glisse')),
-    derive: 0.14 * f(0.1, L('glisse')),
+    derive: 0.14 * f(COEF.deriveGlisse, L('glisse')), // petite « danse » aléatoire (COEF.deriveGlisse = 0 : la Glisse n'agit plus dessus)
     perteDepl: 1 - Math.exp(-COEF.frottement / f(COEF.glisse, L('glisse'))), // 4/12 (Louis) : la Glisse se lit en % de vitesse de déplacement perdue par seconde
     lames: f(0.05, L('lames')), // 4/12 (Louis) : environ +5 % de dégâts par niveau, dégressif (avant +15 %)
     // Seuil de chute : l'Équilibre le baisse (0,25 / (1 + 0,06 × niv)) ; un MALUS le monte doucement (+2,5 % du seuil par niveau), sans plafond dur

@@ -54,7 +54,7 @@ export const PIECES = [
   { id: 'base-standard', slot: 'base', nom: 'Base standard', rarete: 'commune', forme: 'standard', couleur: 0x8f99a5,
     niveaux: {}, desc: 'Équilibrée, sans surprise.' },
   { id: 'base-plomb', slot: 'base', nom: 'Base en plomb', rarete: 'rare', forme: 'lourde', couleur: 0x4f5864,
-    niveaux: { poids: 6, inertie: 3, puissance: -4, rebond: -3 }, desc: 'Très lourde : dure à bousculer et parfaite pour pousser l\'adversaire dans les bords ; mais il faut plus de force pour la mettre en rotation (Rotation −) et le plomb mou amortit les rebonds (Rebond −).' },
+    niveaux: { poids: 6, inertie: 3, rebond: -4, glisse: -2, elan: -2 }, desc: 'Très lourde : dure à bousculer et parfaite pour pousser l\'adversaire dans les bords ; mais le plomb mou amortit les rebonds (Rebond −), son poids appuie la pointe sur le plateau (Glisse −) et elle sort plus lentement du lanceur (Élan −).' }, // 5/12 : ancien malus Rotation/Rebond (5,7e : lourde ET lente à tourner, elle frappait mou)
   { id: 'base-alu', slot: 'base', nom: 'Base alu ajourée', rarete: 'rare', forme: 'legere', couleur: 0xd7dde3,
     niveaux: { elan: 4, glisse: 3, poids: -4, inertie: -3 }, desc: 'Légère et rapide, mais facile à repousser.' },
   { id: 'base-gyro', slot: 'base', nom: 'Base gyroscope', rarete: 'epique', forme: 'gyro', couleur: 0x2e8b7a,
@@ -120,7 +120,7 @@ export const PIECES = [
   { id: 'ame-aimant', slot: 'ame', nom: 'Âme aimant', rarete: 'rare', forme: 'aimant', couleur: 0xe74c3c,
     niveaux: { poids: 4, inertie: 2, precision: -3, combo: -2 }, desc: 'Un gros aimant en fer au cœur de la toupie : lourde et stable, mais il dévie le lanceur (Précision −) et repousse les cafards en file (Combo −).' }, // (29/11 : l'Agressivité est retirée du jeu)
   { id: 'ame-ressort', slot: 'ame', nom: 'Âme ressort', rarete: 'rare', forme: 'ressort', couleur: 0x3498db,
-    niveaux: { rebond: 8, inertie: -4, poids: -4 }, desc: 'Garde presque toute sa vitesse sur les bords, mais devient légère.' },
+    niveaux: { rebond: 8, lames: -6, equilibre: -5 }, desc: 'Un ressort dans l\'axe : il renvoie la toupie sur les bords en gardant sa vitesse ; mais il amortit aussi ses propres coups (Lames −) et la fait vaciller en se comprimant (Équilibre −).' }, // 5/12 : ancien malus Inertie/Poids (6,2e de moyenne : une toupie légère ET molle était broyée)
   { id: 'ame-flamme', slot: 'ame', nom: 'Âme de flamme', rarete: 'epique', forme: 'flamme', couleur: 0xff6b1a,
     niveaux: { feu: 6, endurance: -3, equilibre: -3 }, desc: 'Laisse une traînée de feu qui brûle les cafards… et se consume.' },
   { id: 'ame-sangsue', slot: 'ame', nom: 'Âme sangsue', rarete: 'epique', forme: 'sangsue', couleur: 0x2ecc71,
