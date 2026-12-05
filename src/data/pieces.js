@@ -275,7 +275,8 @@ export const PIECES = [
 // 12e passe (4/12, à la main) : Prime 0,37 → 0,9, Tirelire 0,18 → 0,7, Tourbillon 0,61 → 1, Rebond 0,95 → 0,65, multi 0,8 → 0,45, Rotation 0,9 → 1,2
 // 13e passe (4/12, à la main, 320 parties) : Équilibre 1,31 → 0,9, Nid 0,35 → 0,7, Poids 1,11 → 0,95, Inertie 2 → 2,4, Rotation 1,2 → 1,5, Chance 0,31 → 0,5
 // 14e passe (4/12, à la main, 320 parties) : Rebond 0,65 → 1, Équilibre 0,9 → 0,7, Tourbillon 1 → 1,3, Lames 1,15 → 0,95, multi 0,45 → 0,3
-export const IMPACT = {prime: 1.13, endurance: 3.31, lames: 1.02, poids: 0.89, inertie: 2.36, equilibre: 0.65, agressivite: 1, puissance: 1.92, critique: 0.55, diametre: 0.61, glisse: 0.08, precision: 0.15, elan: 0.3, rebond: 1.14, tornade: 1.88, arc: 1.24, veine: 0.27, combo: 0.14, laser: 1, chance: 0.47, souffle: 1.03, toile: 0.59, vitalite: 0.46, blocage: 0.94, nid: 0.81, tirelire: 0.76, feu: 1.13, multi: 0.3}; // multi : plancher 0,18 (lanceur double)
+// 15e passe (5/12, lanceur double, 2 vraies toupies simulées, 50 % des joueurs, 80 % de lancers parfaits) : multi 0,3 → 0,5 (place 3,68 → 4,53, autres 4,48)
+export const IMPACT = {prime: 1.13, endurance: 3.31, lames: 1.02, poids: 0.89, inertie: 2.36, equilibre: 0.65, agressivite: 1, puissance: 1.92, critique: 0.55, diametre: 0.61, glisse: 0.08, precision: 0.15, elan: 0.3, rebond: 1.14, tornade: 1.88, arc: 1.24, veine: 0.27, combo: 0.14, laser: 1, chance: 0.47, souffle: 1.03, toile: 0.59, vitalite: 0.46, blocage: 0.94, nid: 0.81, tirelire: 0.76, feu: 1.13, multi: 0.5}; // multi : plancher 0,18 (lanceur double)
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // 4/12 (Louis : « l'équilibrage le plus complet et le plus juste ») : BUDGET PAR COURBES DE VALEUR MESURÉES.
 // Pour chaque stat, on a mesuré (tests/equilibrage/courbes-stats.py, test GRILLE) combien de PLACES fait gagner une toupie
