@@ -27,7 +27,7 @@ export const TIRELIRE_PAR_NIVEAU = 0.35; // 0,25 → 0,35 (30/11, Louis : encore
 export function interets(argent, s, pour = 5) {
   const T = Math.floor(Math.max(0, argent) / pour);
   if (!s.tauxInteret) return Math.floor(Math.min(T, s.interetMax) + 1e-9);
-  return Math.floor(s.tauxInteret * (T <= 4 ? T : 4 + 4 * Math.log(1 + (T - 4) / 4))); // décroissant au-delà de 4 tranches (20 💰) : 3 → 4 le 30/11
+  return Math.floor(s.tauxInteret * T); // 5/12 : linéaire (avant : de moins en moins au-delà de 4 tranches) // décroissant au-delà de 4 tranches (20 💰) : 3 → 4 le 30/11
 }
 export const STATS = [
   { id: 'endurance', groupe: 'toupie', nom: 'Perte de vitesse', icone: '🔋', desc: 'Des niveaux en plus = MOINS de perte de vitesse (% de la vitesse de départ perdu chaque seconde sans contact). Endurance affichée = temps restant avant la chute = (% de vitesse restant − seuil) ÷ % de perte par seconde, quelle que soit la vitesse en tr/min.',
@@ -38,7 +38,7 @@ export const STATS = [
     fmt: s => `${Math.round(s.masse)} g` },
   { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Part de la vitesse de DÉPLACEMENT perdue chaque seconde (frottement de la pointe sur le plateau). Une toupie qui glisse mal perd vite son élan ; une toupie qui glisse très bien le garde (sans jamais atteindre 0 % de perte). Les chocs, les bords trampoline et l\'Élan peuvent lui redonner de la vitesse.',
     fmt: s => `−${Math.round(s.perteDepl * 100)} %/s de vitesse de déplacement` },
-  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: 'Plus de dégâts par contact (environ +5 % par niveau, dégressif), sur les cafards comme sur les toupies.',
+  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: 'Plus de dégâts par contact (+5 % par niveau, toujours), sur les cafards comme sur les toupies.',
     fmt: s => `×${s.lames.toFixed(2)} dégâts` },
   { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (cafards et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'perte au choc normale' : s.inertie < 1 ? `−${Math.round((1 - s.inertie) * 100)} % de perte au choc` : `+${Math.round((s.inertie - 1) * 100)} % de perte au choc` },
@@ -52,7 +52,7 @@ export const STATS = [
   { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Au-delà de 100 %, le surplus rend les critiques encore plus forts.',
     fmt: s => s.crit ? `${Math.round(s.crit * 100)} % de chance${s.critMult > 2 ? `, coups ×${s.critMult.toFixed(2)}` : ''}` : '—' },
   { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Les NIVEAUX de toutes tes pièces et de tes achats s\'additionnent, puis deviennent un % qui monte de plus en plus lentement, vers 100 % sans jamais l\'atteindre : 12 niveaux ≈ 24 %, 50 niveaux ≈ 48 %, 100 niveaux ≈ 58 %.',
-    fmt: s => s.blocage ? `${Math.round(s.blocage * 100)} % des coups bloqués en duel (niveau ${((Math.exp(1 / (1 - s.blocage) - 1) - 1) / 0.03).toFixed(1).replace('.', ',')})` : '—' },
+    fmt: s => s.blocage ? `${Math.round(s.blocage * 100)} % des coups bloqués en duel (niveau ${((1 / (1 - s.blocage) - 1) / 0.03).toFixed(1).replace('.', ',')})` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûlure ${Math.round(s.feu * 100)} % d'un coup/s, ${s.feuDuree.toFixed(1)} s` : '—' },
   { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} « tours » : à 600 tr/min et à vitesse moyenne (24 cm/s), un éclair toutes les 3 s ; à 1200 tr/min, toutes les 1,5 s. Plus la toupie se déplace vite, plus elle tire souvent (linéaire, sans plafond : à l'arrêt deux fois moins, à 73 cm/s deux fois plus). L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
@@ -96,13 +96,16 @@ export const STAT = Object.fromEntries(STATS.map(s => [s.id, s]));
 // jamais plus lourd que le bonus équivalent (important pour l'équilibre des pièces et de leurs niveaux).
 // 3/12 (Louis) : TOUTES les stats sont dégressives, dans les deux sens. Bonus : 1 + ln(1 + a·L) (le 1er niveau vaut a, comme avant,
 // puis chaque niveau ajoute un peu moins) ; malus : 1 ÷ (1 + a·|L|) (chaque niveau perdu retire un peu moins). Aucun plafond.
-const f = (a, L) => (L >= 0 ? 1 + Math.log(1 + a * L) : 1 / (1 + a * -L));
+// 5/12 (Louis) : PLUS AUCUNE DÉGRESSIVITÉ. Chaque niveau vaut toujours la même chose : × (1 + a·L), bonus comme malus (linéaire strict).
+// Une stat ne doit jamais tomber à 0 : c'est le BUDGET des pièces qui le garantit (tests/equilibrage/budget-pieces.mjs), pas un plancher.
+// (avant : bonus 1 + ln(1 + a·L), malus ÷ (1 + a·|L|))
+const f = (a, L) => 1 + a * L;
 // Même courbe pour les stats comptées en niveaux bruts (pouvoirs, Vitalité, Veine, Tirelire, Combo, Nid) : D(L) = ln(1 + 0,06·L) ÷ 0,06
 export const DEGRESSIF_BONUS = 0.06;
-const D = L => (L > 0 ? Math.log(1 + DEGRESSIF_BONUS * L) / DEGRESSIF_BONUS : L);
+const D = L => L; // 5/12 : linéaire (avant : ln(1 + 0,06·L) ÷ 0,06)
 
 export const SEUIL_DEGRESSIF = 10;
-export const nidCafards = n => (n <= 5 ? n : 5 + 5 * Math.log(1 + (n - 5) / 5));
+export const nidCafards = n => n; // 5/12 : +1 cafard par niveau, toujours (avant : de moins en moins au-delà de 5)
 export const degressif = x => (x <= SEUIL_DEGRESSIF ? x : SEUIL_DEGRESSIF * (1 + Math.log(1 + (x - SEUIL_DEGRESSIF) / SEUIL_DEGRESSIF)));
 // Coefficients par niveau réglables par les outils d'équilibrage (tests/equilibrage/matrice.js : clé COEF du JSON CHOC)
 // 4/12 (modèle « tours par minute », Louis, avec sa correction) : perte = part de la vitesse de DÉPART perdue chaque seconde sans
@@ -123,12 +126,12 @@ export function calculer(niv) {
     perteDepl: 1 - Math.exp(-COEF.frottement / f(COEF.glisse, L('glisse'))), // 4/12 (Louis) : la Glisse se lit en % de vitesse de déplacement perdue par seconde
     lames: f(0.05, L('lames')), // 4/12 (Louis) : environ +5 % de dégâts par niveau, dégressif (avant +15 %)
     // Seuil de chute : l'Équilibre le baisse (0,25 / (1 + 0,06 × niv)) ; un MALUS le monte doucement (+2,5 % du seuil par niveau), sans plafond dur
-    seuilChute: (x => (x <= 0.5 ? x : 0.5 + 0.45 * (1 - Math.exp(-(x - 0.5) / 0.45))))(L('equilibre') >= 0 ? 0.25 / (1 + COEF.equilibre * L('equilibre')) : 0.25 * (1 - 0.025 * L('equilibre'))),
+    seuilChute: 0.25 / f(COEF.equilibre, L('equilibre')), // 5/12 : linéaire (un malus monte le seuil d'autant qu'un bonus le baisse)
     rebond: L('rebond') >= 0 ? 1 - (1 - REBOND_BASE) * Math.exp(-0.12 * L('rebond')) : REBOND_BASE * Math.exp(0.067 * L('rebond')), // sans plafond : se rapproche de 100 % (jamais au-delà : un bord n'accélère pas)
     attraction: 0, // Agressivité retirée (29/11) ; le Tourbillon reste la seule attraction
     // Blocage (1/12, Louis) : % de coups annulés en duel ; (ancien : 0,6·(1 − e^(−0,12·niveau)), plafond 60 %, remplacé le 4/12), max 60 %
     // 4/12 (Louis) : plus de plafond à 60 % ; comme l'Inertie, le % s'approche de 100 % sans jamais l'atteindre, mais le grind est bien plus dur
-    blocage: P('blocage') ? 1 - 1 / (1 + Math.log(1 + 0.03 * P('blocage'))) : 0,
+    blocage: P('blocage') ? 1 - 1 / (1 + 0.03 * P('blocage')) : 0, // 5/12 : sans ln ; une probabilité s'approche de 100 % sans l'atteindre
     crit: 1 - Math.exp(-0.06 * P('critique')), // (3/12 : sans plafond brutal) 26 % au niv. 5, 45 % au niv. 10, 70 % au niv. 20… // 5 % par niveau (série du 28/11 : Critique trop faible), jusqu'à 100 %…
     critMult: 2, // un critique double toujours le coup // …et tout ce qui dépasse 100 % rend les critiques plus forts (125 % → coups ×2,5). Même règle contre cafards et toupies (Louis, 29/11)
     feu: P('feu') ? 0.33 + 0.1 * P('feu') : 0, // 28/11 : base relevée (0,25 → 0,38) ; à 0,5 + flammes larges, le Feu devenait 1er (place 2,0)
@@ -156,13 +159,13 @@ export function calculer(niv) {
     // Bureau
     // Nid : +1 cafard par niveau jusqu'à 5 (Âme de miel : 1 à 5), puis de moins en moins (5 + 5·ln(1 + (n − 5)/5)) :
     // au 30e niveau, un Nid légendaire (+3 niveaux) n'ajoute plus qu'environ un demi-cafard (demande de Louis, 28/11)
-    nid: Math.max(-9, Math.floor(nidCafards(LD('nid')) + 1e-6)), // jusqu'à 9 cafards de moins, il en reste toujours 1 (3/12 : à −6, le malus de l'Âme épouvantail au niveau 5 ne coûtait plus rien)
+    nid: Math.max(-9, Math.floor(L('nid') + 1e-6)), // jusqu'à 9 cafards de moins, il en reste toujours 1 (3/12 : à −6, le malus de l'Âme épouvantail au niveau 5 ne coûtait plus rien)
     prime: f(0.12, L('prime')),
     chanceDore: P('chance') ? 1 - Math.exp(-(0.025 + 0.015 * P('chance'))) : 0, // un peu relevé (29/11, doré et combo additionnés) // 29/11 : moitié moins de dorés (10 niveaux : 13 % au lieu de 24 %) // série 28/11 : Chance dernière (place 8) // probabilité : se rapproche de 100 % sans l'atteindre
     // 3/12 (Louis : aucun plancher) : un MALUS de Combo réduit en douceur, sans jamais tomber à 0 (dégressif, comme les autres malus)
-    comboFenetre: L('combo') >= 0 ? 1.0 + 0.15 * LD('combo') : 1.0 / (1 + 0.15 * -L('combo')),
-    comboBonus: L('combo') >= 0 ? 0.06 + 0.035 * LD('combo') : 0.06 / (1 + (0.035 / 0.06) * -L('combo')), // un peu relevé (29/11, doré et combo additionnés)
-    interetMax: L('tirelire') < 0 ? 3 / (1 + 0.35 * -L('tirelire')) : 3, // 3/12 : malus continu (avant : plancher à 0 dès −3, le reste du malus était gratuit)
+    comboFenetre: f(0.15, L('combo')), // 5/12 : linéaire
+    comboBonus: 0.06 * f(0.035 / 0.06, L('combo')), // 5/12 : linéaire // un peu relevé (29/11, doré et combo additionnés)
+    interetMax: L('tirelire') < 0 ? 3 * f(0.35, L('tirelire')) : 3, // 5/12 : linéaire // 3/12 : malus continu (avant : plancher à 0 dès −3, le reste du malus était gratuit)
     tauxInteret: L('tirelire') > 0 ? 1 + TIRELIRE_PAR_NIVEAU * LD('tirelire') : 0,
     pvBonus: Math.round(PV_PAR_VITALITE * P('vitalite')),
     veine: P('veine'),
@@ -180,7 +183,7 @@ export const pctPerte = s => String(Math.round(s.perte * 1000) / 10).replace('.'
 // (1er niveau ≈ 0,97 ; 2e ≈ 0,92 ; 3e ≈ 0,87 ; 10e ≈ 0,65…), sans jamais s'arrêter. Les niveaux des PIÈCES ne baissent pas.
 // Formule continue (les offres rares donnent des fractions de niveau) : effet(n) = ln(1 + 0,06 n) / 0,06.
 export const DEGRESSIF_ACHAT = 0.06;
-export const achatsDegressifs = n => (n > 0 ? Math.log(1 + DEGRESSIF_ACHAT * n) / DEGRESSIF_ACHAT : n);
+export const achatsDegressifs = n => n; // 5/12 (Louis) : chaque niveau acheté compte autant que le premier (avant : ln(1 + 0,06·n) ÷ 0,06)
 export function niveauxToupie(equipe, achats = {}, nivPieces = {}) {
   const n = {};
   for (const id of Object.values(equipe)) {

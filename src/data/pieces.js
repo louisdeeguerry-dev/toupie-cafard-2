@@ -37,13 +37,13 @@ export const CHANCE_PIECE_MYTHIQUE = 0.01; // par boîte : une pièce mythique (
 export const POIDS_EQUILIBRAGE = { multi: 60 }; // 2/12 : 9 → 60 : le lanceur double perd beaucoup d'Élan et de Rotation (vitesse ×0,38), les toupies restent entières (480 duels : double 37 % / simple 33 %) // 14 → 11 (28/11) : engrenage double trop puni
 export const multiplicateurNiveau = k => 1 + 0.5 * (Math.max(1, k) - 1);
 // Les pièces agissent en douceur : leurs niveaux sont ×0,6 (sans arrondi : bonus et malus restent exactement équilibrés)
-export const FORCE_PIECES = 0.6;
+export const FORCE_PIECES = 0.45; // 5/12 (Louis : stats linéaires, spécialisations moins fortes) : 0,6 → 0,45
 export function niveauxPiece(p, k = 1) {
   k = Math.min(k, nivMaxPiece(p));
   const m = multiplicateurNiveau(k) * FORCE_PIECES, r = {};
   // Multi-lancer : une pièce lance au plus UNE toupie de plus. Son effet est donc plafonné (bonus et malus ensemble,
   // pour rester équilibrée) : l'engrenage double ne monte plus au-delà du niveau où il atteint exactement 1 toupie.
-  const mm = p.niveaux.multi ? Math.min(m, 1 / p.niveaux.multi) : m;
+  const mm = p.niveaux.multi ? 1 / p.niveaux.multi : m; // 5/12 : une pièce Multi donne EXACTEMENT 1 toupie (sans FORCE_PIECES ni niveau), malus fixés dans sa définition
   for (const [s, v] of Object.entries(p.niveaux)) r[s] = v * mm; // sans arrondi : l'affichage arrondit, le budget reste exact
   return r;
 }
@@ -144,7 +144,8 @@ export const PIECES = [
   { id: 'engrenage-turbo', slot: 'engrenage', nom: 'Engrenage turbo', rarete: 'epique', forme: 'turbo', couleur: 0xe74c3c,
     niveaux: { puissance: 8, elan: -5, precision: -3 }, desc: 'Rotation énorme, mais lancer mou et jauge capricieuse.' },
   { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'mythique', niveauMax: 1, forme: 'double', couleur: 0xffc531, // mythique, 1 seul niveau (29/11)
-    niveaux: { multi: 1, puissance: -8, elan: -6 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
+    // 5/12 (stats linéaires) : 600 → 231 tr/min (×0,385) et 0,95 → 0,53 m/s, l'effet mesuré équilibré (simulation à 2 vraies toupies)
+    niveaux: { multi: 1, puissance: -3.24, elan: -4.4 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
 
   // ---------- LANCEUR : RESSORTS (élan) ----------
   { id: 'ressort-standard', slot: 'ressort', nom: 'Ressort standard', rarete: 'commune', forme: 'standard', couleur: 0x9aa3ad,
@@ -278,6 +279,9 @@ export const PIECES = [
 // 15e passe (5/12, lanceur double, 2 vraies toupies simulées, 50 % des joueurs, 80 % de lancers parfaits) : multi 0,3 → 0,5 (place 3,68 → 4,53, autres 4,48)
 export const IMPACT = {prime: 1.13, endurance: 3.31, lames: 1.02, poids: 0.89, inertie: 2.36, equilibre: 0.65, agressivite: 1, puissance: 1.92, critique: 0.55, diametre: 0.61, glisse: 0.08, precision: 0.15, elan: 0.3, rebond: 1.14, tornade: 1.88, arc: 1.24, veine: 0.27, combo: 0.14, laser: 1, chance: 0.47, souffle: 1.03, toile: 0.59, vitalite: 0.46, blocage: 0.94, nid: 0.81, tirelire: 0.76, feu: 1.13, multi: 0.5}; // multi : plancher 0,18 (lanceur double)
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
+// 5/12 : la valeur de « +1 toupie » est celle de son malus FIXÉ (engrenage double) : le budget reste exact sans changer son effet
+{ const d = PIECES.find(p => p.niveaux.multi), m = Object.entries(d.niveaux).reduce((t, [st, v]) => t + (v < 0 ? -v * poidsStat(st) : 0), 0);
+  IMPACT.multi = m / ((POIDS_EQUILIBRAGE.multi || 1) * d.niveaux.multi); }
 // 4/12 (Louis : « l'équilibrage le plus complet et le plus juste ») : BUDGET PAR COURBES DE VALEUR MESURÉES.
 // Pour chaque stat, on a mesuré (tests/equilibrage/courbes-stats.py, test GRILLE) combien de PLACES fait gagner une toupie
 // de départ à laquelle on ajoute +3, +6, +12 niveaux (ou −3, −6) de cette seule stat. Valeur d'un bonus de L niveaux :
@@ -318,6 +322,18 @@ export function normaliserNiveaux(niveaux) {
   }
   for (const [s, v] of Object.entries(r)) if ((v > 0) === reduireBonus) r[s] = v * (a + b) / 2;
   return r;
+}
+// 5/12 (Louis : stats LINÉAIRES strictes, × (1 + a·L) bonus comme malus) : aucune stat ne doit tomber à 0, même avec le PIRE
+// assortiment de pièces (une par emplacement, niveau max). Les MALUS d'une stat sont donc réduits (toutes les pièces d'un coup)
+// jusqu'à garder au moins FACTEUR_MIN de la stat ; la normalisation du budget (plus bas) baisse ensuite les bonus des pièces
+// concernées, ce qui calme les spécialisations. PENTES = les « a » de src/stats.js (vérifié par budget-pieces.mjs).
+export const PENTES = { diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35 };
+const FACTEUR_MIN = { inertie: 0.4, endurance: 0.4, glisse: 0.4, equilibre: 0.4 }; // stats qui DIVISENT (perte, frottement, seuil) : au plus ×2,5 ; les autres : 25 %
+for (const [st, a] of Object.entries(PENTES)) {
+  const pire = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => niveauxPiece(p, nivMaxPiece(p))[st] || 0)), 0);
+  const fixe = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id && p.niveaux.multi).map(p => niveauxPiece(p, 1)[st] || 0)), 0);
+  const marge = (1 - (FACTEUR_MIN[st] ?? 0.25)) / a, k = Math.min(1, Math.max(0, marge + fixe) / (fixe - pire || 1e-9));
+  if (k < 1) for (const p of PIECES) if (p.niveaux[st] < 0 && !p.niveaux.multi) p.niveaux[st] *= k; // (l'engrenage double garde son effet fixé)
 }
 for (const p of PIECES) if (VALEUR_STATS && !p.niveaux.multi) p.niveaux = normaliserNiveaux(p.niveaux);
 for (const p of PIECES) {
