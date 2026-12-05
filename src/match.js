@@ -149,8 +149,8 @@ export function commencerManche() {
   partie.lancers = 1; // un seul lancer par manche
   lanceur.zoneParfait = mesStats().parfait;
   const go = () => { partie.phase = 'jeu'; lanceur.actif = true; partie.horloge = null; ui.manche?.(); };
-  // Duel (hors mêlée et tutoriel) : présentation « VS » (chacun appuie sur PRÊT, 6 s max) avant de lancer (3/12, Louis) ; le minuteur ne tourne pas pendant
-  if (partie.type === 'duel' && !partie.melee && !partie.tuto && partie.adversaire && ui.presentation && !window.__tc2?.sansPresentation) {
+  // Duel (hors mêlée ; aussi dans le tutoriel depuis le 5/12) : présentation « VS » (chacun appuie sur PRÊT, 6 s max) avant de lancer (3/12, Louis) ; le minuteur ne tourne pas pendant
+  if (partie.type === 'duel' && !partie.melee && partie.adversaire && ui.presentation && !window.__tc2?.sansPresentation) {
     partie.phase = 'presentation'; lanceur.actif = false;
     // Duel contre un humain : chacun prévient l'autre quand il est prêt (envoi triple, comme les autres messages importants)
     const A = partie.ami, n = partie.vsN = (partie.vsN || 0) + 1;

@@ -25,13 +25,13 @@ function scene(j, chaud) {
 }
 
 // moi, adv : { nom, equipe, nivPieces, skins, bot } ; fin() : lance le duel ; reseau : { envoyerPret(), surPretAdv(cb) } (duel humain)
-export function presenterDuel(moi, adv, fin, reseau = null) {
+export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_MAX_PRET } = {}) {
   const el = document.createElement('div'); el.id = 'vsEcran';
   const braises = (n, cls) => Array.from({ length: n }, () => `<i class="${cls}" style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s;animation-duration:${(1.6 + Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
   el.innerHTML = `<div class="vs-moitie vs-gauche">${braises(16, 'vs-braise')}<div class="vs-nom">${esc(moi.nom)}</div><div class="vs-etat" id="vsEtatMoi">⏳</div></div>
     <div class="vs-moitie vs-droite">${braises(14, 'vs-etincelle')}<div class="vs-nom">${esc(adv.nom)}${adv.bot ? ' 🤖' : ''}</div><div class="vs-etat" id="vsEtatLui">⏳</div></div>
     <div class="vs-eclair"></div><div class="vs-centre">VS</div><div class="vs-flash"></div><div class="vs-go">COMBAT !</div>
-    <button class="btn vs-pret" style="--t:${DUREE_MAX_PRET}ms">PRÊT !</button>`;
+    <button class="btn vs-pret" style="--t:${dureeMax}ms">PRÊT !</button>`;
   document.body.appendChild(el);
   const rendu = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   rendu.setPixelRatio(Math.min(2, devicePixelRatio)); rendu.setScissorTest(true);
@@ -68,7 +68,7 @@ export function presenterDuel(moi, adv, fin, reseau = null) {
     if (fini) return;
     const dt = Math.min(0.05, (now - dernier) / 1000); dernier = now;
     const age = (now - t0) / 1000;
-    if (!depart && now - t0 >= DUREE_MAX_PRET) partir();
+    if (!depart && now - t0 >= dureeMax) partir();
     const L = innerWidth, H = innerHeight, por = H > L;
     S.forEach((s, i) => {
       if (!tire || tire.i !== i) { s.vy *= 0.9; s.yaw += s.vy; } // élan du glissé, puis s'arrête : rien ne tourne tout seul

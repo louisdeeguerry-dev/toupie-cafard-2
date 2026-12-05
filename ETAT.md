@@ -23,6 +23,7 @@
   - fin de partie : récap « moments forts » ; avant un duel : écran VS (bouton PRÊT, 6 s max) ; panneau 📊 en deux colonnes en duel ;
   - dernière vérification (4/12, modèle tr/min, K = 40) : duels de 16,3 s en moyenne (médiane 15,7 s, 9 % < 5 s, 6 % > 30 s), écart-type des places entre pièces 0,46 (400 parties) ; IMPACT : 14e passe (pieces.js) ; régression : `node tests/equilibrage/regression-impact.mjs sortie.json` ; engrenage double toujours dernier (5,85)
   - Excel du budget : `docs/budget-pieces.xlsx` (que vaut 1 point, détail pièce par pièce) ; le script qui le génère était dans le scratchpad : à recréer si besoin.
+- **✅ FAIT (5/12)** : tutoriel — bulles fermées au toucher, lancer expliqué en 2 étapes (placer le lanceur, puis viser sur le plateau ; doigt 👆 sur le lanceur via `window.__lanceurEcran`), écran VS « préparation du combat » ajouté aux duels du tutoriel (30 s max).
 - **✅ FAIT (4/12)** : modèle « tours par minute » codé, équilibré et publié (voir plus haut). **Pistes** : engrenage double encore trop faible (simulation à 2 toupies réelles), plomb/écailles/âme ressort un peu faibles ; mettre `docs/budget-pieces.xlsx` à jour.
 - **⚖️ ÉQUILIBRAGE (4/12, soir)** : la valeur de chaque stat est MESURÉE (`VALEUR_STATS` dans src/data/pieces.js), jamais corrigée pièce par pièce, et les formules ne changent plus.
   - **Mesure** : mode GRILLE de tests/monte-carlo.js (toupie de départ + une seule stat à ±3, ±6, +12 niveaux) → `tests/equilibrage/courbes-stats.py`.

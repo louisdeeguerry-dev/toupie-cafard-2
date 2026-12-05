@@ -2124,3 +2124,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - écarts à la toupie de base : Base en plomb +0,03, ailettes −0,15, spirale +0,2, Âme ressort +0,5 (au lieu de +1,8) ;
 - Âme cyclone interpolée (Perte de vitesse +1,6) ;
 - publié.
+
+## 2026-12-05 — Tutoriel : bulles qui se ferment, lancer en 2 étapes, écran VS
+**Prompt optimisé** : *Rôle* : dev UI/gameplay. Dans le tutoriel (src/tutoriel.js) : 1) une bulle violette disparaît quand on la touche ; 2) expliquer le lancer en 2 étapes : toucher le lanceur pour le placer, puis toucher le plateau pour diriger (garder appuyé = jauge, relâcher = lancer), texte adapté PC/tactile, doigt 👆 sur le lanceur ; 3) ajouter la préparation de combat (écran VS, bouton PRÊT) aux duels du tutoriel, avec une bulle qui l'explique. Vérifier PC + Pixel 7.
+**Fait** : bulle fermée au toucher (le doigt reste) ; étapes « place » (événement émis par launcher.js) et « lance », avec saut si on lance directement ; écran VS dans le tutoriel (30 s max au lieu de 6) + bulle « Préparation du combat » ; bulle et doigt au-dessus de l'écran VS ; testé PC + Pixel 7 sans erreur ; publié.

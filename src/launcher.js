@@ -60,10 +60,15 @@ function viser(h) {
 }
 
 const canvas = renderer.domElement;
+let dejaBouge = 0; // souris : distance parcourue par le lanceur (tutoriel : « lanceur placé »)
+// Position du lanceur à l'écran (doigt 👆 du tutoriel)
+const _v = new THREE.Vector3();
+window.__lanceurEcran = () => { if (!lanceur.actif) return null; corps.getWorldPosition(_v); _v.project(camera); const r = canvas.getBoundingClientRect();
+  return { x: r.left + (_v.x + 1) / 2 * r.width, y: r.top + (1 - _v.y) / 2 * r.height }; };
 canvas.addEventListener('pointermove', e => {
   const h = versBureau(e);
   if (!h) return;
-  if (lanceur.etat === 'libre' && e.pointerType === 'mouse') lanceur.x = borneX(h.x);
+  if (lanceur.etat === 'libre' && e.pointerType === 'mouse') { const x0 = lanceur.x; lanceur.x = borneX(h.x); if (lanceur.actif) { dejaBouge += Math.abs(lanceur.x - x0); if (dejaBouge > 0.12) { dejaBouge = -1e9; window.__tuto?.('place'); } } }
   else if (lanceur.etat === 'place') lanceur.x = borneX(h.x);
   else if (lanceur.etat === 'charge') viser(h);
 });
@@ -85,7 +90,7 @@ canvas.addEventListener('pointerdown', e => {
   if (h && e.pointerType !== 'mouse') viser(h);
 });
 function relacher() {
-  if (lanceur.etat === 'place') { lanceur.etat = 'libre'; return; } // lanceur placé : on attend le tir
+  if (lanceur.etat === 'place') { lanceur.etat = 'libre'; window.__tuto?.('place'); return; } // lanceur placé : on attend le tir
   if (lanceur.etat !== 'charge') return;
   lanceur.etat = 'libre';
   if (!lanceur.actif) return;

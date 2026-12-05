@@ -284,7 +284,7 @@ function demarrer(opts = {}) {
 }
 
 brancherInterface({
-  presentation(moi, adv, fin, reseau) { presenterDuel(moi, adv, fin, reseau); },
+  presentation(moi, adv, fin, reseau) { presenterDuel(moi, adv, fin, reseau, { dureeMax: partie.tuto ? 30000 : undefined }); window.__tuto?.('vs'); },
   manche() {
     UI.majHud();
     if (partie.type === 'duel' && partie.melee) {
