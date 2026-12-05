@@ -2184,3 +2184,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — 100 PV perdus à l'étape 2 avec 11 % ; dégâts reçus par le lanceur double
 **Prompt optimisé** : *Rôle* : dev gameplay. Trouver pourquoi une défaite à l'étape 2 a retiré ~100 PV avec 11 % de vie affichée, et vérifier si le lanceur double modifie les dégâts reçus.
 **Fait** : incohérence trouvée avec plusieurs toupies : la barre affichait la MOYENNE des toupies, les PV comptaient la SOMME ÷ √n (×1,41 avec 2 toupies), en plus du ×4 de l'étape 2 (retiré juste avant) ; PV = moyenne (= la barre) partout ; le HUD du duel affiche maintenant le % de vie (puis tr/min et Endurance en s). Lanceur double : aucune formule spéciale ; ses toupies tournent moins vite (264 tr/min), donc un même coup (en tr/min) leur retire plus de % de vie (41 % contre 23 % au 1er coup). Vérifié en jeu ; publié.
+
+## 2026-12-05 — Multiplicateur de dégâts : seulement ×2 à partir de l'étape 6
+**Prompt optimisé** : *Rôle* : dev gameplay. Les PV perdus en fin de duel = % de vie restant au gagnant, multiplié uniquement par 2 à partir de l'étape (manche) 6, aucun autre multiplicateur.
+**Fait** : multDegats = ×1 puis ×2 dès l'étape 6 ; ancienne règle en vies (multijoueur) alignée (le ×3 de l'étape 10 retiré) ; texte « défaite : −1 ❤️ » périmé remplacé ; aide mise à jour ; publié.
