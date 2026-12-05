@@ -87,7 +87,7 @@ const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0) /
 // (3/12, Louis : aucun minimum) PV = % restant au gagnant ; reste = null → ÉGALITÉ : PARTIE.degatsMin PV chacun (règle fixe, pas un minimum)
 export const degatsPV = (reste, e) => (reste == null ? PARTIE.degatsMin : Math.round(100 * reste * PARTIE.multDegats(e)));
 // Duel simulé (bots entre eux) : rotation restante au gagnant, d'après les duels mesurés (≈ 20 à 70 %)
-export const resteSimule = () => 0.27 + Math.random() * 0.66; // (5/12 : en % de la barre, ex-0,2 à 0,7 au-dessus du seuil)
+export const resteSimule = () => 0.02 + Math.random() * 0.08; // duels entre bots (non joués) : vie restante du gagnant comme en simulation (~6 % en moyenne)
 
 // ---------------------------------------------------------------- Manches
 export function commencerManche() {

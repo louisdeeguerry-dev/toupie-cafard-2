@@ -149,8 +149,8 @@ export const PIECES = [
   { id: 'engrenage-turbo', slot: 'engrenage', nom: 'Engrenage turbo', rarete: 'epique', forme: 'turbo', couleur: 0xe74c3c,
     niveaux: { puissance: 8, elan: -5, precision: -3 }, desc: 'Rotation énorme, mais lancer mou et jauge capricieuse.' },
   { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'mythique', niveauMax: 1, forme: 'double', couleur: 0xffc531, // mythique, 1 seul niveau (29/11)
-    // 5/12 (stats linéaires) : 600 → 231 tr/min (×0,385) et 0,95 → 0,53 m/s, l'effet mesuré équilibré (simulation à 2 vraies toupies)
-    niveaux: { multi: 1, puissance: -3.24, elan: -4.4 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
+    // 5/12 (stats linéaires) : 600 → 300 tr/min (×0,5) et 0,95 → 0,62 m/s, l'effet mesuré équilibré (simulation à 2 vraies toupies)
+    niveaux: { multi: 1, puissance: -2.63, elan: -3.5 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
 
   // ---------- LANCEUR : RESSORTS (élan) ----------
   { id: 'ressort-standard', slot: 'ressort', nom: 'Ressort standard', rarete: 'commune', forme: 'standard', couleur: 0x9aa3ad,
