@@ -15,7 +15,7 @@ import { PIECES, SLOTS, niveauxPiece, poidsStat, nivMaxPiece, VALEUR_STATS, bila
 // 4/12 : avec les COURBES de valeur mesurées (VALEUR_STATS), l'égalité gain = perte se vérifie au niveau 5 (niveau de jeu),
 // en places ; les combinaisons ne s'additionnent plus exactement (courbes dégressives) : leur bilan est seulement affiché.
 import { STAT, calculer } from '../../src/stats.js';
-// 4/12 : le test porte sur le budget THÉORIQUE (avant le correctif mesuré CORRECTIF_MESURE de pieces.js)
+// le test porte sur le budget théorique des pièces (niveauxBudget)
 for (const p of PIECES) if (p.niveauxBudget) p.niveaux = { ...p.niveauxBudget };
 
 const EPS = 1e-6;

@@ -26,7 +26,7 @@ async function jouer(b, n, graine) {
     // 5/12 : PLUSIEURS toupies par joueur (engrenage double, Multi-lancer), comme src/match.js (lancerGroupe) : avant, 1 seule
     function groupe(j, camp, duel) {
       const nb = st.calculer(st.niveauxToupie(j.equipe, j.niveaux, j.nivPieces)).toupies;
-      return Array.from({ length: nb }, () => { const t = ph.creerToupieJeu(j.equipe, j.niveaux, camp, j.nivPieces, { duel }); if (nb > 1) t.partage = PARTIE.multiPartage ** (nb - 1); return t; });
+      return Array.from({ length: nb }, () => { const t = ph.creerToupieJeu(j.equipe, j.niveaux, camp, j.nivPieces, { duel }); return t; });
     }
     const enJeuG = g => g.some(ph.enJeu);
     function lancerG(g, haut = false, viserCafards = false) { // même point de départ, en éventail (0,22 rad), comme le jeu
@@ -69,9 +69,8 @@ async function jouer(b, n, graine) {
       const ga = groupe(A, 'joueur', true), gc = groupe(B, 'adverse', true); // 5/12 : toutes les toupies de chaque joueur
       lancerG(ga, false); lancerG(gc, true);
       let temps = 0, chuteA = null, chuteC = null;
-      while (temps < PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite) {
+      while (temps < PARTIE.dureeMaxDuel) {
         ph.majToupies(dt, {}); temps += dt;
-        if (temps > PARTIE.dureeMaxDuel) for (const t of [...ga, ...gc]) if (ph.enJeu(t)) t.rotation -= t.rotationMax * PARTIE.mortSubite * (temps - PARTIE.dureeMaxDuel) * dt; // mort subite
         if (chuteA == null && !enJeuG(ga)) chuteA = temps;
         if (chuteC == null && !enJeuG(gc)) chuteC = temps;
         if ((chuteA != null || chuteC != null) && temps - Math.min(chuteA ?? 99, chuteC ?? 99) >= PARTIE.fenetreEgalite) break;

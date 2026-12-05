@@ -184,17 +184,13 @@ function prechargerDuel() {
 // Lance les N toupies d'un joueur (Multi-lancer : en éventail, chacune plus faible)
 function lancerGroupe(joueur, camp, x, z, dx, dz, puiss) {
   const n = statsToupie(joueur.equipe, joueur.niveaux, joueur.nivPieces).toupies, liste = [];
-  const a0 = Math.atan2(dz, dx), affaibli = Math.pow(PARTIE.multiRotation, n - 1), partage = Math.pow(PARTIE.multiPartage, n - 1);
+  const a0 = Math.atan2(dz, dx);
   const reserve = partie.reserve?.[camp] || [];
   for (let i = 0; i < n; i++) {
     let t = reserve.shift();
     if (!t || !t.mesh.racine.parent || t.lancee) t = creerToupieJeu(joueur.equipe, joueur.niveaux, camp, joueur.nivPieces, { duel: partie.type === 'duel', skins: joueur.skins || [] });
     const a = a0 + (i - (n - 1) / 2) * 0.22;
     lancerToupie(t, x + (i - (n - 1) / 2) * 0.03, z, Math.cos(a), Math.sin(a), puiss);
-    t.rotationMax *= affaibli; t.rotation = t.rotationMax;
-    // 1/12 : une toupie tombe sous une VRAIE vitesse de rotation : lancée moins vite (énergie partagée), elle tombe plus tôt en %
-    if (n > 1) t.s.seuilChute = Math.min(0.8, t.s.seuilChute / affaibli);
-    if (n > 1) t.partage = partage; // chaque toupie frappe moins fort (29/11 : engrenage double trop fort)
     liste.push(t);
   }
   return liste;
@@ -393,12 +389,7 @@ export function majPartie(dt, t) {
       if (!egalite) victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
       partie.finReel = performance.now() + PARTIE.dureeFinDuel / (window.__tc2?.acceleration ?? 1); // 2,6 s : animation des PV (animerPV, main.js)
       ui.finDuel?.(gagne); // (plus de ralenti : l'image est figée, la critique l'a jugé noyé dans le zoom)
-    } else if (partie.chrono > PARTIE.dureeMaxDuel && !partie.resultat && partie.chrono <= PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite) {
-      // Mort subite : les toupies encore debout perdent de plus en plus vite leur rotation, jusqu'à une vraie chute
-      const k = PARTIE.mortSubite * (partie.chrono - PARTIE.dureeMaxDuel) * dt;
-      for (const t of [...mes, ...ses]) if (enJeu(t)) t.rotation -= t.rotationMax * k;
-      if (!partie.annonceMortSubite) { partie.annonceMortSubite = true; ui.minuteur?.('⚡ Mort subite !', true); }
-    } else if (partie.chrono > PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite && !partie.resultat) {
+    } else if (partie.chrono > PARTIE.dureeMaxDuel && !partie.resultat) { // garde-fou anti-bug (une toupie finit toujours par tomber)
       { const g = force(mes) >= force(ses); partie.resultat = { gagne: g, tempsEcoule: true, reste: resteCamp(g ? mes : ses) }; }
       partie.finReel = performance.now() + PARTIE.dureeFinDuel / (window.__tc2?.acceleration ?? 1);
       ui.finDuel?.(partie.resultat.gagne);
@@ -856,11 +847,7 @@ function majMelee(dt) {
   }
   for (const [id, ts] of Object.entries(M.parId)) if (M.chutes[id] == null && !ts.some(enJeu)) M.chutes[id] = partie.chrono;
   const debout = M.ids.filter(id => M.chutes[id] == null), derniere = Math.max(0, ...Object.values(M.chutes));
-  if (partie.chrono > PARTIE.dureeMaxDuel) { // mort subite (comme en duel)
-    const k = PARTIE.mortSubite * (partie.chrono - PARTIE.dureeMaxDuel) * dt;
-    for (const ts of Object.values(M.parId)) for (const o of ts) if (enJeu(o)) o.rotation -= o.rotationMax * k;
-  }
-  if ((debout.length <= 1 && partie.chrono - derniere >= PARTIE.fenetreEgalite) || partie.chrono > PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite) {
+  if ((debout.length <= 1 && partie.chrono - derniere >= PARTIE.fenetreEgalite) || partie.chrono > PARTIE.dureeMaxDuel) {
     const force = id => (M.parId[id] || []).reduce((a, o) => Math.max(a, enJeu(o) ? o.rotation / o.rotationMax : 0), 0);
     const tc = id => M.chutes[id] ?? Infinity;
     const ordre = [...M.ids].sort((a, b) => (tc(a) === tc(b) ? force(b) - force(a) : tc(b) - tc(a))); // du dernier debout au premier tombé

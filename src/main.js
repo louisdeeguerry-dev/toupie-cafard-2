@@ -11,7 +11,7 @@ import { majCamera, rendre, secouer } from './scene.js';
 import { presenterDuel } from './presentation.js';
 import { Vector3 as THREE_V } from 'three';
 import { tutoriel } from './tutoriel.js';
-import { PIECES, estDepart, PIECE as PIECE_PAR_ID } from './data/pieces.js';
+import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE } from './data/pieces.js';
 import { creerToupie, libererToupie, chargerModeles, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau } from './scene.js';
@@ -30,7 +30,7 @@ import { recompenser } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
 import { BUREAU, BUREAUX } from './data/bureaux.js';
 const BUREAUX_IDS = () => BUREAUX.map(b => b.id);
-import { AIDE_STATS, AIDE_CALCULS, aideCalculs } from './data/aide-stats.js';
+import { AIDE_STATS, aideCalculs } from './data/aide-stats.js';
 import { CHOC as CHOC_AIDE, BORDS as BORDS_AIDE } from './physics.js';
 import { PARTIE as PARTIE_AIDE, CAFARDS as CAFARDS_AIDE, ECONOMIE as ECONOMIE_AIDE } from './config.js';
 import { TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU, COEF, tempsRotation } from './stats.js';
@@ -109,7 +109,7 @@ function allerA(ecran) {
 
 // Réglages : explication détaillée de chaque stat, par famille (couleurs de l'atelier)
 document.getElementById('aideStats').innerHTML = GROUPES.map(g => `<div class="g-${g.id}"><h4>${g.icone} ${g.nom}</h4>` + STATS.filter(s => s.groupe === g.id)
-  .map(s => `<div class="aide"><b>${s.icone} ${s.nom}</b><br>${AIDE_STATS[s.id] || s.desc}</div>`).join('') + '</div>').join('') + aideCalculs({ CHOC: CHOC_AIDE, BORDS: BORDS_AIDE, PARTIE: PARTIE_AIDE, CAFARDS: CAFARDS_AIDE, ECONOMIE: ECONOMIE_AIDE, TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU, COEF }); // (AIDE_CALCULS : ancien texte, obsolète)
+  .map(s => `<div class="aide"><b>${s.icone} ${s.nom}</b><br>${AIDE_STATS[s.id] || s.desc}</div>`).join('') + '</div>').join('') + aideCalculs({ PENTE_GLOBALE, CHOC: CHOC_AIDE, BORDS: BORDS_AIDE, PARTIE: PARTIE_AIDE, CAFARDS: CAFARDS_AIDE, ECONOMIE: ECONOMIE_AIDE, TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU, COEF }); // (AIDE_CALCULS : ancien texte, obsolète)
 // Atelier : lien « 📖 Explication des stats » → fenêtre avec le même contenu
 document.getElementById('aideStatsFenetre').innerHTML = document.getElementById('aideStats').innerHTML;
 const fenetreAide = document.getElementById('fenetreAide');

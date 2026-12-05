@@ -21,7 +21,7 @@ const REGLES = {
 // Toupie et lanceur : +1 niveau dans une stat (les pouvoirs spéciaux coûtent plus cher)
 export const STAT_ACHATS = STATS.filter(s => !s.piece /* Vitalité : pièces seulement */).map(s => ({
   id: s.id, stat: true, groupe: s.groupe, nom: s.nom, icone: s.icone, desc: s.desc,
-  // Pas de plafond : les prix montent (n²) et chaque niveau acheté compte un peu moins que le précédent (achatsDegressifs, stats.js).
+  // Pas de plafond : les prix montent (n²) et chaque niveau acheté compte autant que le premier (linéaire depuis le 5/12, stats.js).
   max: REGLES[s.id]?.max ?? Infinity,
   prix: REGLES[s.id]?.prix || (s.special ? n => 6 + n * 3 + Math.floor((n * n) / 2) : n => 3 + n * 2 + Math.floor((n * n) / 4)),
 }));
@@ -44,6 +44,10 @@ export const SANS_RARETE = id => id === 'multi' || id === 'priorite';
 // Le Nid s'achète cafard par cafard, et n'existe qu'en rare (+1 cafard), épique (+2) ou légendaire (+3)
 const UNITAIRE = ['nid'];
 const MULT_NID = { rare: 1, epique: 2, legendaire: 3 };
+// 5/12 (Louis, game design) : un niveau ACHETÉ vaut NIVEAU_ACHAT niveau de pièce (linéaire : chaque achat vaut pareil).
+// Réglé pour qu'une toupie « cheatée » (one-shot garanti d'une toupie fragile) coûte ~2 700 💰 tout en attaque, le budget d'un
+// vainqueur (tests/equilibrage/premier-coup.mjs avec des achats) ; Multi-lancer, Nid, Priorité : 1 achat = 1 (ce sont des nombres).
+export const NIVEAU_ACHAT = 0.5;
 export function paquet(a, n, rarete = 'commune') {
   const k = SANS_RARETE(a.id) || UNITAIRE.includes(a.id) ? 1 : Math.min(PAQUET, a.max - n);
   if (k <= 0) return null;
@@ -52,7 +56,8 @@ export function paquet(a, n, rarete = 'commune') {
   const mult = SANS_RARETE(a.id) ? 1 : a.id === 'nid' ? MULT_NID[rarete] || 1 : RARETE_OFFRE[rarete]?.mult || 1;
   // Plus rare = plus cher, mais pas au prorata : effet ×1,5 → prix ×1,3 ; ×2 → ×1,6 ; ×3 → ×2,2 (Louis 29/11 : Chance trop forte)
   const surcout = 1 + (mult - 1) * 0.6;
-  return { achats: k, niveaux: Math.round(k * mult * 10) / 10, prix: Math.round((k > 1 ? prix * 0.85 : prix) * surcout) };
+  const v = a.id === 'multi' || a.id === 'nid' || a.id === 'priorite' ? 1 : NIVEAU_ACHAT;
+  return { achats: k, niveaux: Math.round(k * mult * v * 10) / 10, prix: Math.round((k > 1 ? prix * 0.85 : prix) * surcout) };
 }
 
 // Les offres de la boutique (joueur ET bots, mêmes règles) : 4 stats au hasard parmi celles pas encore au plafond,

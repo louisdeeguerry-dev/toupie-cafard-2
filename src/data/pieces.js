@@ -252,36 +252,8 @@ export const PIECES = [
     niveaux: { tirelire: 4, glisse: 1, equilibre: -3, precision: -2 }, desc: 'La toupie tourne sur la tranche d\'une pièce d\'or : un trésor qui rapporte (Tirelire) et glisse bien, mais l\'appui est étroit (Équilibre −) et le lancer délicat (Précision −).' },
 ];
 
-// 3/12 (Louis) : la Glisse N'INFLUE PAS sur l'endurance ; plus de triangle de styles ; malus REMÉLANGÉS (fini « lourd = moins d'Élan
-// et de Glisse » : une toupie lourde peut être lancée fort pour pousser l'adversaire dans les bords). Malus variés et logiques :
-// Puissance (plus de masse à mettre en rotation), Rebond (matière molle), Précision (lancer déséquilibré), Équilibre, Combo…
-// Pondération par IMPACT : un niveau d'Équilibre ou d'Endurance pèse bien plus lourd qu'un niveau d'Élan (mesuré en duel au
-// simulateur : node tests/duels-sim.js 150 avec MARGE=1 ; estimé contre les cafards). Les MALUS de chaque pièce sont
-// recalculés pour que bonus et malus pèsent autant en effet réel. Les stats et les signes ne changent pas (règle 5).
-// Poids des stats dans le budget des pièces. Recalés le 28/11 sur 1000 parties aléatoires (tests/monte-carlo.js) :
-// les Lames étaient sous-évaluées (épines, dentée, lames trop fortes ; bouclier, gyro, Œil trop punis), Tourbillon et Arc aussi.
-// 29/11 (Monte-Carlo 400 parties) : endurance sous-cotée (pointe-diamant/bille trop fortes), poids et équilibre sur-cotés (plomb, noyau, foreuse trop faibles), argent sous-coté (tirelire, couronne-or)
-// 3/12 (toupie identique en duel, 10 048 résultats) : Endurance 1,8 → 2,6, Équilibre 1 → 2, Inertie 1 → 1,4, Lames 1,6 → 1,2
-// 3/12 (règle du budget, Louis) : valeur en POINTS d'un niveau de chaque stat, recalée par régression sur 600 parties
-// (tests/equilibrage/sorties/budget-analyse.txt : place de chaque pièce ≈ somme de ses niveaux × valeur réelle de la stat).
-// Endurance 2,6 → 4,94 (les pièces d'endurance gagnaient trop), Tourbillon 2 → 3,15, Lames 1,4 → 2,12, Combo 0,5 → 0,25… Ancien barème :
-//   prime 1,4, endurance 2,6, lames 1,4, poids 1,6, inertie 1,4, equilibre 2, puissance 0,7, critique 1, diametre 0,9, glisse 0,7, precision 0,15, elan 1,3, rebond 0,3, tornade 2, arc 1,5, veine 0,4, combo 0,5, laser 0,7, chance 0,8, souffle 1,4, toile 1,2, vitalite 1, blocage 1,5, nid 1,5, tirelire 0,9.
-// 1re passe (budget.json, écart-type des places 0,59 → 0,47 sur budget2.json) : { prime: 1.85, endurance: 4.94, lames: 2.12, poids: 1.84, inertie: 1.8, equilibre: 2.33, agressivite: 1, puissance: 0.82, critique: 1.17, diametre: 1.43, glisse: 0.51, precision: 0.17, elan: 1.18, rebond: 0.46, tornade: 3.15, arc: 1.55, veine: 0.27, combo: 0.25, laser: 0.83, chance: 0.91, souffle: 1.95, toile: 1.21, vitalite: 1.04, blocage: 1.57, nid: 1.31, tirelire: 1.12, feu: 1.26, multi: 0.78 }
-// 2e passe (régression sur budget2.json) :
-// 3e passe (3/12, après la nouvelle physique des duels, grand4.json) :
-// 4e passe (3/12, duels de 10-20 s, grand6.json) :
-// 5e passe (3/12, 85 pièces, Glisse sans effet sur l'endurance, grand9.json) :
-// 6e passe (3/12, malus remélangés, sans triangle, grand11.json) :
-// 7e passe (3/12, sans fatigue ni mort subite, projection d'avant, grand13.json) :
-// 8e passe (4/12, bonus dégressifs, grand14.json) :
-// 8e passe (ancien barème) :  prime: 2.55, endurance: 7.13, lames: 3.53, poids: 2.13, inertie: 1.0, equilibre: 2.41, agressivite: 1, puissance: 0.58, critique: 0.93, diametre: 1.87, glisse: 0.1, precision: 0.42, elan: 0.99, rebond: 1.58, tornade: 6.79, arc: 1.9, veine: 0.1, combo: 0.1, laser: 1.94, chance: 1.15, souffle: 2.21, toile: 0.67, vitalite: 0.78, blocage: 1.35, nid: 1.85, tirelire: 1.72, feu: 2.04, multi: 0.42 
-// 9e passe (4/12, modèle « tours par minute », K = 40, régression sur 480 parties : tests/equilibrage/regression-impact.mjs, η = 0,6 ; multi limité à 1,5) :
-// 10e passe (4/12, régression sur 240 parties de la 9e, η = 0,5 ; multi baissé à 0,8 : l'engrenage double finissait dernier) :
-// 11e passe (4/12, à la main d'après places.py) : Inertie 0,83 → 2 (elle baisse aussi le % de perte par seconde), Rotation 0,46 → 0,9, Lames 1,55 → 1,15
-// 12e passe (4/12, à la main) : Prime 0,37 → 0,9, Tirelire 0,18 → 0,7, Tourbillon 0,61 → 1, Rebond 0,95 → 0,65, multi 0,8 → 0,45, Rotation 0,9 → 1,2
-// 13e passe (4/12, à la main, 320 parties) : Équilibre 1,31 → 0,9, Nid 0,35 → 0,7, Poids 1,11 → 0,95, Inertie 2 → 2,4, Rotation 1,2 → 1,5, Chance 0,31 → 0,5
-// 14e passe (4/12, à la main, 320 parties) : Rebond 0,65 → 1, Équilibre 0,9 → 0,7, Tourbillon 1 → 1,3, Lames 1,15 → 0,95, multi 0,45 → 0,3
-// 15e passe (5/12, lanceur double, 2 vraies toupies simulées, 50 % des joueurs, 80 % de lancers parfaits) : multi 0,3 → 0,5 (place 3,68 → 4,53, autres 4,48)
+// IMPACT : valeur en points d'un niveau de chaque stat (budget des pièces : bonus = malus en points). Recalée au Monte-Carlo
+// (tests/equilibrage/regression-impact.mjs, places.py) ; l'historique des passes est dans git.
 export const IMPACT = {prime: 1.13, endurance: 3.31, lames: 1.02, poids: 0.89, inertie: 2.36, equilibre: 0.65, agressivite: 1, puissance: 1.92, critique: 0.55, diametre: 0.61, glisse: 0.08, precision: 0.15, elan: 0.3, rebond: 1.14, tornade: 1.88, arc: 1.24, veine: 0.27, combo: 0.14, laser: 1, chance: 0.47, souffle: 1.03, toile: 0.59, vitalite: 0.46, blocage: 0.94, nid: 0.81, tirelire: 0.76, feu: 1.13, multi: 0.5}; // multi : plancher 0,18 (lanceur double)
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // 5/12 : la valeur de « +1 toupie » est celle de son malus FIXÉ (engrenage double) : le budget reste exact sans changer son effet
@@ -332,7 +304,7 @@ export function normaliserNiveaux(niveaux) {
 // assortiment de pièces (une par emplacement, niveau max). Les MALUS d'une stat sont donc réduits (toutes les pièces d'un coup)
 // jusqu'à garder au moins FACTEUR_MIN de la stat ; la normalisation du budget (plus bas) baisse ensuite les bonus des pièces
 // concernées, ce qui calme les spécialisations. PENTES = les « a » de src/stats.js (vérifié par budget-pieces.mjs).
-export const PENTES = { diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35 };
+export const PENTES = { rebond: 0.04, diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35 };
 const FACTEUR_MIN = { inertie: 0.4, endurance: 0.4, glisse: 0.4, equilibre: 0.4 }; // stats qui DIVISENT (perte, frottement, seuil) : au plus ×2,5 ; les autres : 25 %
 for (const [st, a] of Object.entries(PENTES)) {
   const pire = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => niveauxPiece(p, nivMaxPiece(p))[st] || 0)), 0);
@@ -353,106 +325,7 @@ for (const p of PIECES) {
   else for (const [s, v] of Object.entries(p.niveaux)) if (v > 0) p.niveaux[s] = v * (moins / plus);
 }
 
-// Correctifs mesurés pièce par pièce (Monte-Carlo, 29/11) : après la normalisation, les BONUS sont multipliés par ce facteur
-// (< 1 : pièce trop forte ; > 1 : pièce trop faible).
-export const AJUST_PIECES = { 'base-plume': 0.8, 'pointe-diamant': 0.45, 'couronne-or': 1.1, 'ame-cyclone': 0.4, 'pointe-bille': 0.6, 'couronne-inertie': 0.5,
-  'couronne-epines': 0.5, 'pointe-ventouse': 0.6, 'couronne-large': 0.85,   'base-noyau': 1.2, 'ame-aimant': 1.1, 'couronne-lames': 1.35, 'base-plomb': 1.1, 'couronne-dents': 1.4, 'pointe-foreuse': 1.4, 'base-tresor': 1.9,
-  'pointe-patin': 1.5, 'couronne-crocs': 1.35, 'pointe-crayon': 1.7, 'ame-tesla': 1.5, 'ame-flamme': 1.2, 'couronne-chaine': 1.55, 'pointe-clou': 1.3,
-  'ame-trefle': 1.25, 'base-tirelire': 1.3, 'base-ressorts': 1.3, 'base-gyro': 0.9, 'ame-fer': 1.1, 'ressort-matelas': 4.5, 'base-coeur': 1.5, 'base-ecailles': 1.4, 'base-alu': 1.4, 'ame-meute': 1.3, 'ame-epouvantail': 0.6, /* 2/12 test des lanceurs (toupie standard, joueurs précis à 70 %) */ 'ressort-catapulte': 0.75, 'ressort-renforce': 0.85, 'ressort-titane': 0.9, 'ressort-detente': 1.1, 'ressort-souple': 1.4, 'engrenage-turbo': 1.4, 'engrenage-grand': 1.15, 'ame-dragon': 0.7,
-  /* 30/11 (1000 parties, 100 PV) */ 'engrenage-rouille': 0.75, 'couronne-prisme': 1.3 }; // 29/11 (Louis) : trèfle doré trop fort, tirelire trop faible
-// 3/12 (Louis) : RÈGLE DU BUDGET — ce qu'une pièce fait gagner vaut EXACTEMENT ce qu'elle fait perdre, en points
-// (points = niveaux × IMPACT de la stat). Avant, AJUST_PIECES gonflait les bonus et dégonflait les malus : 45 pièces
-// étaient « gratuites » en partie, et deux pièces aux malus opposés donnaient une toupie meilleure que celle de base.
-// Désormais AJUST_PIECES ne règle que l'INTENSITÉ de la pièce (bonus ET malus ×k) : elle reste un vrai compromis.
-// L'équilibre entre pièces se règle par les points de chaque stat (IMPACT), jamais pièce par pièce.
-// Vérification : node tests/equilibrage/budget-pieces.mjs (toutes les combinaisons de l'atelier)
-// (obsolète depuis le 3/12) AJUST_PIECES n'est plus appliqué : une pièce trop forte ou trop faible se corrige par la valeur
-// en points de ses stats (IMPACT), pour toutes les pièces à la fois. Le tableau est gardé pour l'historique des mesures.
-// for (const p of PIECES) { const k = AJUST_PIECES[p.id]; if (k) for (const s of Object.keys(p.niveaux)) p.niveaux[s] *= k; }
-// 4/12 (Louis) : CORRECTIF MESURÉ pièce par pièce, d'après le test « une seule pièce changée » (tests/equilibrage/une-piece.py) :
-// toupie toute de départ sauf la pièce testée, toutes au niveau 5, jugée au classement final. Le budget en points (ci-dessus)
-// est la base théorique ; il ne capte pas la dégressivité (un gros bonus sur une seule stat rapporte moins que prévu) ni les synergies.
-// Valeur k > 0 : pièce trop FAIBLE → ses MALUS sont multipliés par k (< 1). Valeur k < 0 : pièce trop FORTE → ses BONUS sont multipliés par |k|.
-// Les niveaux d'avant correctif restent dans p.niveauxBudget (test du budget).
-export const CORRECTIF_MESURE = {'ame-aimant': 0.89,
-  'ame-boussole': 0.47,
-  'ame-carapace': 0.85,
-  'ame-coeur': 0.73,
-  'ame-cyclone': -0.32,
-  'ame-dragon': 0.86,
-  'ame-ecureuil': -0.56,
-  'ame-epouvantail': 0.45,
-  'ame-fer': 0.83,
-  'ame-filiere': 0.55,
-  'ame-flamme': 0.93,
-  'ame-meute': 0.66,
-  'ame-miel': -0.79,
-  'ame-oeil': 0.87,
-  'ame-phenix': 0.79,
-  'ame-ressort': 0.35,
-  'ame-ruche': 0.55,
-  'ame-sangsue': 0.56,
-  'ame-tesla': -0.52,
-  'ame-trefle': 0.61,
-  'base-aimantee': 0.42,
-  'base-alu': 0.68,
-  'base-braise': 0.76,
-  'base-coeur': 0.32,
-  'base-coffre': 0.71,
-  'base-cotte': -0.87,
-  'base-ecailles': 0.33,
-  'base-gyro': 0.61,
-  'base-lestee': -0.86,
-  'base-noyau': 0.9,
-  'base-pendule': 0.65,
-  'base-plomb': 0.33,
-  'base-plume': 0.67,
-  'base-ressorts': 0.92,
-  'base-tresor': -0.9,
-  'couronne-ailettes': -0.68,
-  'couronne-bobinee': -0.72,
-  'couronne-bouclier': 0.93,
-  'couronne-broyeuse': 0.53,
-  'couronne-crocs': -0.78,
-  'couronne-dents': -0.85,
-  'couronne-epines': 0.64,
-  'couronne-galet': 0.55,
-  'couronne-inertie': 0.43,
-  'couronne-lames': 0.87,
-  'couronne-large': 0.46,
-  'couronne-or': -0.8,
-  'couronne-roulement': 0.74,
-  'couronne-tirelire': -0.8,
-  'couronne-tisseuse': 0.45,
-  'engrenage-grand': -0.89,
-  'engrenage-horloger': 0.84,
-  'engrenage-rouille': 0.91,
-  'engrenage-turbo': -0.96,
-  'pointe-bille': 0.55,
-  'pointe-bille-folle': 0.83,
-  'pointe-clou': 0.78,
-  'pointe-crayon': -0.67,
-  'pointe-cristal': -0.92,
-  'pointe-diamant': 0.52,
-  'pointe-friction': 0.49,
-  'pointe-patin': 0.5,
-  'pointe-piece': -0.65,
-  'pointe-ressort': -0.75,
-  'pointe-silex': -0.85,
-  'pointe-ventouse': -0.56,
-  'ressort-catapulte': 0.43,
-  'ressort-detente': 0.77,
-  'ressort-renforce': 0.57,
-  'ressort-souple': -0.82,
-  'ressort-spirale': 0.65,
-  'ressort-titane': 0.48};
-// (abandonné le 4/12, Louis : on corrige la valeur des STATS, IMPACT, jamais pièce par pièce) — tableau gardé pour l'historique
-for (const p of PIECES) {
-  p.niveauxBudget = { ...p.niveaux };
-  const k = 0 && CORRECTIF_MESURE[p.id]; if (!k) continue;
-  for (const [s, v] of Object.entries(p.niveaux)) if (k > 0 ? v < 0 : v > 0) p.niveaux[s] = v * Math.abs(k);
-}
-
+for (const p of PIECES) p.niveauxBudget = { ...p.niveaux }; // (outils d'équilibrage)
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const DEPART = {

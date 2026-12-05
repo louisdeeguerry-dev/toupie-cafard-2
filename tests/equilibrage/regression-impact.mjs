@@ -5,7 +5,6 @@
 // Usage : node tests/equilibrage/regression-impact.mjs sortie.json [η = 0.5]
 import fs from 'fs';
 import { PIECE, niveauxPiece, IMPACT } from '../../src/data/pieces.js';
-import { achatsDegressifs } from '../../src/stats.js';
 
 const d = JSON.parse(fs.readFileSync(process.argv[2]));
 const ETA = +(process.argv[3] || 0.5);
@@ -13,7 +12,7 @@ const lignes = [];
 for (const g of d) for (const j of g.joueurs) {
   const x = {};
   for (const id of Object.values(j.equipe)) for (const [s, v] of Object.entries(niveauxPiece(PIECE[id], 5))) x[s] = (x[s] || 0) + v;
-  for (const [s, n] of Object.entries(j.niveaux || {})) x[s] = (x[s] || 0) + achatsDegressifs(n);
+  for (const [s, n] of Object.entries(j.niveaux || {})) x[s] = (x[s] || 0) + n;
   lignes.push({ x, y: j.place });
 }
 const stats = Object.keys(IMPACT).filter(s => lignes.filter(l => Math.abs(l.x[s] || 0) > 1e-9).length >= 30);

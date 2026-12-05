@@ -24,56 +24,31 @@ export function choisirTerrain(t) { terrain = t || null; }
 // En duel, les toupies se cherchent un peu (pour qu'il y ait plusieurs contacts)
 let duel = false;
 export function modeDuel(oui) { duel = !!oui; }
-// Réglages des chocs entre toupies : perte de rotation de la cible par contact, en part de sa rotation de départ.
-// Visé : 6 à 12 contacts par duel, et l'arrêt d'une toupie après 8 à 20 s.
-// Pertes en tr/min ABSOLUS (référence : 600 tr/min) : une toupie qui tourne plus vite (Puissance) encaisse plus de chocs.
-// parVitesse porte sur la vitesse d'approche de l'ATTAQUANT : celui qui charge fait plus mal.
-// Mesures visées : ~4-6 % de barre par choc, plus de la moitié de la chute due aux chocs, 10-15 contacts, 10-20 s.
-// cuvette : en duel, l'arène est légèrement creusée (pente vers le centre, en m/s² par m) : les toupies qui ralentissent
-// finissent par se retrouver au milieu, comme dans une vraie arène de toupies (la Cuve est la version très creusée).
-// partRelative : 0 = pertes en tr/min absolus, 1 = en part de la rotation de la cible ; entre les deux, moyenne géométrique.
-// deriveDuel : part de la « danse » aléatoire gardée en duel (moins de danse = la toupie ralentie finit au fond de l'arène).
-// tornadeToupie : force du Tourbillon sur une toupie adverse de 20 g (accélération en m/s² par point de tourbillon).
-// glissant : coup glissant, une toupie qui file vite (au-delà de 0,5 m/s) encaisse moins (contact bref).
-// recul : frapper une toupie stable (Inertie, Équilibre) fait perdre de la rotation à l'attaquant (comme cogner un mur).
-// glissementDuel : 0 = frottement en traînée (la vitesse fond d'une même part chaque seconde) ; 1 = vrai frottement de
-// glissement (freinage constant : une toupie lancée 3× plus vite file 3× plus longtemps, ce qui donne sa valeur à l'Élan).
-// frottementDuel : part du frottement au sol gardée en duel (arène lisse : les toupies gardent leur élan plus longtemps).
-// approcheMax : vitesse d'approche (m/s) au-delà de laquelle une charge ne fait pas plus mal (évite les coups qui tuent d'un coup).
-// masseDuel : exposant du rapport de masses sur les pertes (1 = plein effet) ; seuilMaxDuel : seuil de chute maximal en duel.
-// inertieDuel : exposant de l'Inertie de la cible sur les pertes (1 = plein effet, 0,5 = effet adouci).
-// usureTassee : 0 = usure de duel selon l'Endurance seule ; 1 = même usure pour tous (les malus d'Endurance comptent moins).
+// ---------------------------------------------------------------- Règles du jeu (5/12, version nettoyée)
+// UNE seule formule pour chaque chose, partout et tout le temps (contre les cafards comme en duel), sans plafond ni adoucissement.
+// · Vie d'une toupie = sa rotation (tr/min). Sans contact, elle perd chaque seconde s.perte × sa vitesse de départ (stats.js).
+//   Elle tombe sous son seuil (Équilibre × vitesse de départ). Elle ne « danse » que dans les derniers danseSeuil de sa marge.
+// · Contact entre toupies (coup réciproque, chacune avec ses tr/min d'avant le choc) :
+//   Δω de la cible = K × vitesse d'impact × poids ÷ 20 g × Lames × tr/min de l'attaquant ÷ 600 × Inertie de la cible,
+//   vitesse d'impact = vitesse de rapprochement sur la ligne des centres + parRotation × tr/min moyens ÷ 600 (frottement des rotations).
+//   Puis : critique (× critMult), Blocage (coup annulé), projection de la cible (projection × Δω ÷ poids).
+// · Coup sur un cafard = DEGATS_BASE × Lames × (1 + 0,45 × vitesse ÷ 0,95 × poids ÷ 20 g) × tr/min ÷ ROTATION_CAFARD × critique.
+// · Bords : vitesse gardée = Rebond (trampoline : gardée, + trampolineGain × la part de Rebond au-dessus de la base ; collant : englue),
+//   rotation perdue = neutreRotation × q (q = 1 avec le Rebond de base, 0 à 100 %).
+// K : seul réglage global des dégâts entre toupies (tests/equilibrage/premier-coup.mjs et places.py).
 const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 // Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
-export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.02 }; // neutreRotation 1,5 % → 3 % → 2 % (30/11, matrice des styles : 3 % écrasait les styles mobiles)
-// 3/12 (Louis : « on se projette beaucoup trop », bords trampoline) : projection revenue à 0,008, choc au bord selon la vitesse DÉSACTIVÉ (murVitesse 0 : 2 % par contact, comme avant)
-// 3/12 (jugé au CLASSEMENT, 3 × 300 parties) : murVref 0,6 → 1,3, projection 0,05, renvoi du blocage 0,5, Tesla contre les toupies 0,011 → 0,02
-// 3/12 (triangle des styles, pistes 1 et 2 de Louis) : murVitesse 1,5, frictionRotation 0,8, projection 0,008 → 0,04, recul 0,02 → 0,04
-// 3/12 (Louis : duels de 10 à 20 s) : parImpact 0,26 → 0,08, coupDoux 0,1 → 0,06, usure de base 12 → 8 %/s (stats.js COEF) : duels 7,8 → 13,8 s
-// 3/12 (matrice des styles, balayage de 9 réglages) : recul 0,04 → 0,02, renvoiDefense 0,06 → 0,03, feuToupie 0,005 → 0,009, laserToupie 0,01 → 0,025
-// 4/12 (MODÈLE « TOURS PAR MINUTE », validé par Louis, docs/DEGATS-SIMPLES.md) : la vie d'une toupie = sa rotation en tr/min.
-// Au contact, chacune fait perdre à l'autre Δω = K × vitesse d'impact × poids ÷ 20 g × Lames × tr/min actuels ÷ 600 × Inertie de la cible.
-// Plus aucun adoucissement, plafond, garde d'Endurance, perçage, recul ni renvoi (retirés : partRelative, vitesseExpo, coupDoux, coupMax,
-// enduranceChoc, percage, recul, renvoiDefense, renvoi, blindage, base, blocageRenvoi, usureTassee, trainee…).
-// K : seul réglage global des dégâts (tr/min par m/s d'impact), recalé au Monte-Carlo (tests/equilibrage/places.py).
-// parRotation : frottement des rotations (m/s d'impact équivalents par tr/min moyen ÷ 600) : une toupie à l'arrêt frappe quand même.
-export const CHOC = { ref: 600, K: 40, parRotation: 0.15, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
-  cuvette: 0, danseSeuil: 0.2, deriveDuel: 1, frottementDuel: 1, glissementDuel: 0, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, rebondStat: 0, feuToupie: 0.009, souffleDuel: 1, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserCout: 0, arcToupie: 0.02, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2, murVitesse: 0, murVref: 1.3 };
-// Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
-// Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
-// (30/11, Louis) : le poids NE protège PAS des dégâts (blindage 0) : une toupie légère est seulement plus projetée (elle gagne de l'élan) ;
-// l'Endurance protège aussi des coups (enduranceChoc 0,5, percée par les Lames).
-// Combats épiques (29/11, avis de l'agent critique) : Inertie à plein effet (exposant 1), Lames ^0,5 (elles comptaient au carré),
-// vitesse d'impact en racine au-delà de 1 m/s, blindage (une toupie lourde encaisse mieux), coups énormes adoucis en logarithme (coupDoux) :
-// aucun plafond, mais on ne s'élimine plus d'un seul contact.
-const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours) // coupMax / approcheMax / parVitesse : anti one-shot (28/11, cas lames + vitesse + terrain rebondissant) // feuToupie : rotation perdue par seconde dans les flammes adverses, par point de force du feu 
-// Styles de jeu en duel (28/11, 2e version, comme en compétition : docs/DUELS-STYLES.md) : Attaque > Endurance > Défense > Attaque.
-// renvoiDefense : frapper une toupie lourde/stable coûte de la rotation ; usurePoids : une toupie lourde s'use plus ; lourd : coups
-// plus lourds quand la toupie tourne vite (Puissance). enduranceChoc et renvoi (1re version : l'Endurance protégeait) sont à 0.
-// enduranceChoc : l'Endurance protège des coups ; percage : les lames percent cette protection ; renvoi : le choc absorbé revient
-// sur l'attaquant ; lamesMult : les lames multiplient les dégâts ; trainee : les lames freinent (la toupie s'use seule) ;
-// fougue : chasser l'adversaire (Agressivité) use la toupie ; elanEndurance : l'Élan use moins en duel ; critDuel : critiques ×2.
+export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.02 };
+export const CHOC = {
+  K: 40, parRotation: 0.15, // dégâts entre toupies (voir plus haut)
+  danseSeuil: 0.2, // la toupie ne danse que dans les derniers 20 % de sa marge avant la chute
+  rebond: 0.5, // élasticité d'un choc entre deux toupies adverses (0,85 entre ses propres toupies)
+  poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
+  tornadeToupie: 0.4, feuToupie: 0.009, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
+  masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge (mesurés)
+};
+const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours)
 
 // Les toupies sont un peu étirées en hauteur pour être lisibles vues de haut (la hauteur ne compte pas dans la physique)
 const HAUTEUR_VUE = 1.35;
@@ -161,8 +136,6 @@ function lancerToile(t) {
   jetToile(t, x, z, t.camp, 0.3, () => poserToile(x, z, rayon, s.toileDuree, t.camp, s.toile));
   relais('j', { dx: t.x, dz: t.z, x, z, r: rayon, vie: s.toileDuree, camp: t.camp });
 }
-// Rotation perdue au bord : au CARRÉ pour un bonus de Rebond (protège vite), LINÉAIRE pour un malus (sinon un malus explose la perte)
-const facteurBord = r => { const q = (1 - r) / (1 - REBOND_BASE); return q <= 1 ? q * q : q; }; // (3/12 : sans plancher)
 // Bobine Tesla et Lance-toile (Louis, 30/11) : chaque stat ne compte qu'UNE fois.
 // · CADENCE (éclairs, toiles) = vitesse de ROTATION (tours) × FROTTEMENT (vitesse de DÉPLACEMENT) : voir frottement().
 // · FORCE (dégâts de l'éclair, taille de la toile) = poids (une toupie lourde génère plus d'électricité / de soie) × Lames × Arc,
@@ -172,7 +145,7 @@ const frottement = t => 0.5 + 0.5 * Math.hypot(t.vx, t.vz) / CHOC.vRefPouvoir; /
 function forceElectrique(t) {
   const m = t.s.masse / 20;
   if (globalThis.__arcMesures) globalThis.__arcMesures.push(m);
-  return (m / CHOC.masseRef) * (t.partage || 1);
+  return m / CHOC.masseRef;
 }
 function tirerArc(t, cb) {
   const s = t.s, portee = s.arcPortee;
@@ -255,7 +228,6 @@ function dessinerEclair(a, b) {
 function frapperCafard(t, c, degats, cb, depuisEclair = false) {
   let crit = false;
   if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) { degats *= t.s.critMult; crit = true; }
-  if (t.partage) degats *= t.partage; // Multi-lancer : la force du lanceur se partage entre les toupies
   if (c.armure) degats = (degats * degats) / (degats + c.armure); // cafard blindé : l'armure absorbe surtout les petits coups (3/12 : sans plancher)
   c.vie -= degats; c.flash = 1;
   if (c.vie <= 0 && !c.mort) {
@@ -299,60 +271,39 @@ export function majToupies(dt, cb) {
     // CHOC.danseSeuil (20 %) de sa marge avant la chute, de plus en plus ; une toupie lourde danse moins (× 20 g ÷ poids).
     // Une toupie endurante et lourde lancée au centre y reste immobile. (Avant : elle dansait d'autant plus qu'elle tournait vite.)
     const marge = (ratio - s.seuilChute) / (1 - s.seuilChute), vacille = marge >= CHOC.danseSeuil ? 0 : 1 - Math.max(0, marge) / CHOC.danseSeuil;
-    const danse = s.derive * vacille * (20 / s.masse) * (duel ? CHOC.deriveDuel : 1);
+    const danse = s.derive * vacille * (20 / s.masse);
     let ax = Math.cos(t.errance) * danse, az = Math.sin(t.errance) * danse;
 
-    // Agressivité contre les cafards : attirée par le cafard le plus proche. Toute toupie a un petit flair de base
-    // pour les cafards (moins de temps morts dans un coin). En duel, c'est le bloc suivant (plafonné) qui s'applique.
+    // Flair : contre les cafards, la toupie est un peu attirée par le cafard le plus proche (moins de temps morts dans un coin)
     if (!duel) {
       let best = null, bd = 0.5;
       for (const c of cafards) if (!c.mort && c.chute <= 0) { const d = Math.hypot(c.x - t.x, c.z - t.z); if (d < bd) { bd = d; best = c; } }
       for (const o of toupies) if (o.camp !== t.camp && enJeu(o)) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; best = o; } }
-      const att = s.attraction + (duel ? 0 : 0.06);
+      const att = 0.06;
       if (best) { ax += ((best.x - t.x) / bd) * att * ratio; az += ((best.z - t.z) / bd) * att * ratio; }
     }
-    // Duel : attraction vers la toupie adverse la plus proche, SEULEMENT si la toupie a de l'Agressivité
-    // (sans Agressivité, elle part tout droit et suit son élan : les toupies d'élan ne sont plus désavantagées)
-    if (duel && s.attraction > 0) {
-      let best = null, bd = 9;
-      for (const o of toupies) if (o.camp !== t.camp && enJeu(o)) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; best = o; } }
-      if (best && bd > 0.001) { const att = Math.min(CHOC.attraction, s.attraction * CHOC.parAgressivite); ax += ((best.x - t.x) / bd) * att * ratio; az += ((best.z - t.z) / bd) * att * ratio; }
-    }
-    // Terrain « cuve » : le plateau est creusé, les toupies glissent vers le centre ; en duel, l'arène l'est un peu partout
+    // Terrain « cuve » : le plateau est creusé, les toupies glissent vers le centre
     if (terrain === 'cuve') { ax -= t.x * 1.1; az -= t.z * 1.1; }
-    else if (duel && CHOC.cuvette) { ax -= t.x * CHOC.cuvette; az -= t.z * CHOC.cuvette; }
     t.vx += ax * dt; t.vz += az * dt;
-    const frot = s.frottement * (duel ? CHOC.frottementDuel : 1), g = duel ? CHOC.glissementDuel : 0;
-    const fr = Math.exp(-frot * (1 - g) * dt);
+    const fr = Math.exp(-s.frottement * dt); // frottement au sol (Glisse)
     t.vx *= fr; t.vz *= fr;
-    if (g) { // part « glissement » : freinage constant (référence : 0,5 m/s, la vitesse d'une toupie standard en cours de duel)
-      const v = Math.hypot(t.vx, t.vz), k = v > 1e-6 ? Math.max(0, v - frot * g * 0.5 * dt) / v : 0;
-      t.vx *= k; t.vz *= k;
-    }
     t.x += t.vx * dt; t.z += t.vz * dt;
 
     // Rebonds sur les bords (Rebond ; en duel, le terrain peut changer les bords)
     const r = s.rayon;
-    // Stat Rebond (30/11, Louis) : elle CONSERVE LA ROTATION au contact des bords, sur tous les terrains.
-    // q = 1 avec un Rebond de base (60 %), vers 0 quand le Rebond approche 100 %.
-    const q = Math.min(1, Math.max(0, (1 - s.rebond) / (1 - REBOND_BASE))); // (5/12 : Rebond de base 75 %)
+    // Stat Rebond : q = 1 avec le Rebond de base, 0 à 100 % (moins de rotation perdue au bord) ; un malus le fait dépasser 1
+    const q = (1 - s.rebond) / (1 - REBOND_BASE);
     const mur = () => {
-      // Choc au bord (3/12) : il coûte d'autant plus de rotation que la toupie y arrive VITE
-      // (×(vitesse ÷ murVref)^murVitesse ; en exponentielle : sans plafond, jamais sous 0). Pousser fort l'adversaire dans un bord (collant, normal…) lui fait vraiment mal.
-      const forceMur = CHOC.murVitesse ? (Math.hypot(t.vx, t.vz) / CHOC.murVref) ** CHOC.murVitesse : 1;
-      if (terrain === 'rebond') { // bords rebondissants : AUCUNE perte (vitesse de déplacement et rotation gardées à 100 %), mais pas d'accélération
-        // (avec rebondBoost 1, k = 1 : la vitesse ne change pas au rebond).
-        // Stat Rebond (30/11) : léger GAIN de vitesse au rebond (jusqu'à +5 % par bande), jamais au-delà de la vitesse de lancer de la toupie
-        const v = Math.max(Math.hypot(t.vx, t.vz), 1e-6), cible = v * CHOC.rebondBoost * (1 + BORDS.trampolineGain * (1 - q) * (s.vitesse / Math.max(v, s.vitesse)) ** 2); // 3/12 (Louis : taper les trampolines pour s'accélérer) : plus de plafond à la vitesse de lancer — le gain diminue en douceur quand on va déjà plus vite
-        const k = Math.max(1, cible / v);
+      if (terrain === 'rebond') { // trampoline : la vitesse est gardée, et un Rebond au-dessus de la base la relance un peu
+        const k = 1 + BORDS.trampolineGain * Math.max(0, 1 - q);
         t.vx *= k; t.vz *= k;
-        t.rotation *= Math.exp(-BORDS.neutreRotation * facteurBord(s.rebond) * forceMur); // trampoline : garde l'ÉLAN, pas la rotation (la stat Rebond la protège)
-      } else if (terrain === 'collant') { // bords collants : la toupie s'englue ; un bon Rebond limite la perte (jusqu'à moitié moins de vitesse perdue)
-        const kv = BORDS.collantVitesse + (1 - BORDS.collantVitesse) * 0.7 * (1 - q); // 15 % gardée → jusqu'à 75 % avec beaucoup de Rebond
-        t.vx *= kv; t.vz *= kv; t.rotation *= Math.exp(-BORDS.collantRotation * Math.max(0.15, q) * forceMur);
-      } else { // bord ordinaire : un rebond élastique (stat Rebond) coûte moins de rotation qu'un choc mou
-        t.vx *= s.rebond; t.vz *= s.rebond; // vitesse de déplacement gardée = stat Rebond (60 % de base → vers 100 %), en plus de la rotation (Louis, 30/11)
-        t.rotation *= Math.exp(-BORDS.neutreRotation * facteurBord(s.rebond) * forceMur); // (au carré, 30/11 : le Rebond protège vite)
+        t.rotation *= 1 - BORDS.neutreRotation * q;
+      } else if (terrain === 'collant') { // collant : la toupie s'englue ; le Rebond limite la perte de vitesse
+        const kv = BORDS.collantVitesse + (1 - BORDS.collantVitesse) * 0.7 * Math.max(0, 1 - q);
+        t.vx *= kv; t.vz *= kv; t.rotation *= 1 - BORDS.collantRotation * q;
+      } else { // bord ordinaire : vitesse gardée = Rebond
+        t.vx *= s.rebond; t.vz *= s.rebond;
+        t.rotation *= 1 - BORDS.neutreRotation * q;
       }
       if (s.laser) nouveauSegment(t); // laser : une ligne du point précédent (lanceur ou mur) jusqu'à ce mur
       cb.mur?.(t);
@@ -435,7 +386,7 @@ export function majToupies(dt, cb) {
       if (d >= min + 0.004) continue;
       if (c.coup <= 0) {
         c.coup = 0.12;
-        t.rotation -= CHOC.ref * 0.012 * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
+        t.rotation -= ROTATION_REF * 0.012 * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
         frapperCafard(t, c, DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
       }
       if (d > 0 && d < min) { // on se sépare et on se repousse
@@ -520,8 +471,7 @@ export function majToupies(dt, cb) {
     if (vrel < 0) {
       // En duel, rebond amorti : les toupies restent proches et se percutent plusieurs fois
       // Duel : la stat Rebond rend aussi le choc entre toupies plus élastique (une toupie « rebondissante » ressort et revient frapper)
-      const eDuel = Math.min(0.95, CHOC.rebond * (1 + CHOC.rebondStat * ((a.s.rebond + b.s.rebond) / 2 - 0.6) / 0.4));
-      const jj = -((1 + (duel && a.camp !== b.camp ? eDuel : 0.85)) * vrel) / (1 / ma + 1 / mb);
+      const jj = -((1 + (a.camp !== b.camp ? CHOC.rebond : 0.85)) * vrel) / (1 / ma + 1 / mb);
       a.vx -= (jj / ma) * nx; a.vz -= (jj / ma) * nz;
       b.vx += (jj / mb) * nx; b.vz += (jj / mb) * nz;
     }
@@ -537,7 +487,7 @@ export function majToupies(dt, cb) {
     // un choc de biais n'en garde que la part qui pousse vers l'autre. S'y ajoute le frottement des rotations : les deux toupies
     // tournent dans le même sens, donc au point de contact leurs bords se croisent (plus elles tournent vite, plus ça frappe).
     const fermeture = vrelChoc < 0 ? -vrelChoc : 0; // (vrelChoc ≥ 0 : elles s'éloignent déjà, plus de poussée l'une vers l'autre)
-    const vImpact = fermeture + CHOC.parRotation * (a.rotation + b.rotation) / (2 * CHOC.ref);
+    const vImpact = fermeture + CHOC.parRotation * (a.rotation + b.rotation) / (2 * ROTATION_REF);
     // Coup RÉCIPROQUE et simultané : chacune frappe avec ses tr/min d'AVANT le choc
     const wa = a.rotation, wb = b.rotation;
     frapperToupie(a, b, vImpact, wa, cb, contact);
@@ -579,10 +529,9 @@ export function majToupies(dt, cb) {
 // Ensuite : Critique (×2), Blocage (coup annulé), Multi-lancer (force partagée). Rien d'autre : aucun plafond, adoucissement ni renvoi.
 function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
   let perte = CHOC.K * vImpact * (att.s.masse / 20) * att.s.lames * (Math.max(0, wAtt) / ROTATION_REF) * cible.s.inertie;
-  if (att.partage) perte *= att.partage; // Multi-lancer : chaque toupie frappe moins fort (la force du lanceur se partage)
   // Second souffle : chaque coup porté redonne un peu de rotation (÷2 à chaque coup)
   if (att.s.souffle) {
-    const gain = att.s.souffle * CHOC.souffleDuel * att.rotationMax * 0.5 ** (att.souffleN || 0);
+    const gain = att.s.souffle * att.rotationMax * 0.5 ** (att.souffleN || 0);
     att.souffleN = (att.souffleN || 0) + 1; att.rotation = Math.min(att.rotationMax, att.rotation + gain); att.souffleRendu += gain;
   }
   const crit = !!(att.s.crit && Math.random() < att.s.crit); // mêmes critiques que contre les cafards

@@ -41,12 +41,8 @@ export const PARTIE = {
   accelererApres: 8, // 3/12 (Louis : agréable, pas trop long, sans brider les toupies) : // s après le lancer : si une toupie tourne encore, le temps accélère…
   accelerationMax: 8, // …progressivement, jusqu'à ×8
   tempsBoutique: 25, // s pour faire ses achats entre deux manches ; au-delà, on passe à la suite
-  dureeMaxDuel: 120, // 3/12 : plus de mort subite (Louis) ; 120 s de jeu = simple filet de sécurité (le temps accélère jusqu'à ×8) // s : au-delà, MORT SUBITE (30/11, Louis : le verdict tombait alors que les toupies tournaient encore)
+  dureeMaxDuel: 300, // garde-fou anti-bug seulement (s de jeu) : sans contact, toute toupie tombe au bout de (100 % − seuil) ÷ perte par seconde
   dureeFinDuel: 5600, // ms : animation des PV (animerPV, main.js) avant le bilan
-  mortSubite: 0, // 3/12 : SUPPRIMÉE (Louis) // perte de rotation (fraction du max) par s², qui accélère : une toupie tombe en ~4 s
-  dureeMortSubite: 0, // s : filet de sécurité, ensuite la toupie qui tourne le plus fort gagne
-  multiRotation: 1, // (2/12, Louis : les 2 toupies gardent TOUTES leurs stats ; c'est le LANCEUR qui est affaibli : voir engrenage-double) — avant 0,96 // Multi-lancer (1/12) : chaque toupie ×0,96 de rotation et tombe sous la même vitesse réelle (double 37 % / simple 40 % sur 480 duels)
-  multiPartage: 1, // (2/12 : plus de dégâts partagés ; avant ×0,45) // Multi-lancer : dégâts de chaque toupie ×0,45 par toupie en plus (29/11 : 2 toupies gagnaient 2 duels sur 3)
   fenetreEgalite: 0.3, // s : deux toupies qui tombent à moins de 0,3 s d'écart = égalité (les deux joueurs perdent leurs vies)
 };
 
