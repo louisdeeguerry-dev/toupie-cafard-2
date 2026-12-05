@@ -241,10 +241,10 @@ function cadrerLanceur(L, slot) {
   const centre = boiteL.getCenter(new THREE.Vector3());
   boiteL.getSize(tailleL);
   boiteVisee.setFromObject(L.parts[slot]).getCenter(v);
-  const cible = centre.lerp(v, 0.25);
+  const cible = innerWidth > 720 ? centre.lerp(v, 0.25) : centre; // téléphone : on vise le centre de tout le lanceur (il tient entier dans la bande)
   const demi = Math.tan(THREE.MathUtils.degToRad(vitrineCam.fov / 2));
-  const dLarg = (tailleL.x * 0.56) / (demi * vitrineCam.aspect * zoneLibre.part);
-  const dHaut = (tailleL.y * 0.75) / (demi * (innerWidth > 720 ? 1 : zoneLibre.bande.part));
+  const dLarg = (tailleL.x * 0.56) / (demi * vitrineCam.aspect * (innerWidth > 720 ? zoneLibre.part : 0.9));
+  const dHaut = (tailleL.y * (innerWidth > 720 ? 0.75 : 0.85)) / (demi * (innerWidth > 720 ? 1 : zoneLibre.bande.part)); // téléphone : plus serré (QA 5/12 : lanceur trop petit)
   const d = Math.max(dLarg, dHaut, 0.12);
   recentrerBande(cible, d, demi);
   return { cible, pos: cible.clone().addScaledVector(DIR_L, d) };
@@ -261,7 +261,7 @@ function cadrerToupie(T, slot) {
   const cible = centre.lerp(v, 0.2);
   if (innerWidth > 720) cible.y += tailleL.y * 0.08; // PC : le bandeau de navigation couvre le haut, on descend la pile
   const demi = Math.tan(THREE.MathUtils.degToRad(vitrineCam.fov / 2));
-  const dLarg = (Math.max(tailleL.x, tailleL.z) * 0.62) / (demi * vitrineCam.aspect * zoneLibre.part);
+  const dLarg = (Math.max(tailleL.x, tailleL.z) * 0.62) / (demi * vitrineCam.aspect * (innerWidth > 720 ? zoneLibre.part : 0.9));
   const dHaut = (tailleL.y * (innerWidth > 720 ? 0.8 : 0.62)) / (demi * (innerWidth > 720 ? 1 : zoneLibre.bande.part)); // marge : la pile entière plus un peu d'air
   const d = Math.max(dLarg, dHaut, 0.16);
   recentrerBande(cible, d, demi);
