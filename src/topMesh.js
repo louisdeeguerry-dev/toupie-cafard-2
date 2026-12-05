@@ -4,6 +4,7 @@ import { PIECE } from './data/pieces.js';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from '../vendor/jsm/loaders/BufferGeometryUtils.js';
 import { habillerSkin, familleSkin } from './skins.js';
+import { sansVernis } from './compat.js'; // mode sûr : pas de vernis ni d'irisation (pilotes PowerVR)
 // Skins mythiques portés par le joueur (ids de pièces) : défaut des toupies créées sans liste explicite
 export const mesSkins = new Map(); // skins portés par le joueur : id de pièce → famille
 export function definirMesSkins(skins) { mesSkins.clear(); for (const [id, f] of Object.entries(skins || {})) mesSkins.set(id, f); }
@@ -65,9 +66,9 @@ const ROLES = ['acier', 'sombre', 'or', 'blanc', 'oeil', 'rubis', 'saphir', 'eme
 const RE_ROLE = new RegExp(`_(${ROLES.join('|')})(?:[._]\\d+)*$`);
 // Pierres et perles (base au trésor) : matériaux partagés, brillants
 const PIERRES = {};
-const pierre = role => (PIERRES[role] ||= new THREE.MeshPhysicalMaterial(role === 'perle'
+const pierre = role => (PIERRES[role] ||= sansVernis(new THREE.MeshPhysicalMaterial(role === 'perle'
   ? { color: 0xf6efe4, roughness: 0.25, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, sheen: 1, sheenColor: 0xffe6f0 }
-  : { color: { rubis: 0xd4102c, saphir: 0x1f4fe0, emeraude: 0x10a858 }[role], roughness: 0.05, metalness: 0.1, clearcoat: 1, emissive: { rubis: 0x4a0008, saphir: 0x08164a, emeraude: 0x053a1c }[role] }));
+  : { color: { rubis: 0xd4102c, saphir: 0x1f4fe0, emeraude: 0x10a858 }[role], roughness: 0.05, metalness: 0.1, clearcoat: 1, emissive: { rubis: 0x4a0008, saphir: 0x08164a, emeraude: 0x053a1c }[role] })));
 // Les modèles Blender n'ont pas de coordonnées de texture : projection cylindrique autour de l'axe (u = tour, v = hauteur),
 // pour que les motifs du jeu (tourné, moleté, brossé, martelé) apparaissent sur les pièces
 function uvCylindre(geo) {
@@ -209,7 +210,7 @@ function finition(m, p) {
 }
 const mat = (couleur, o = {}, motif = null) => {
   // Matériau « vernis » : une couche de vernis brillante sur la peinture métallisée (reflets nets, détails lisibles)
-  const m = new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.35, metalness: 0.55, clearcoat: 0.6, clearcoatRoughness: 0.18, ...o });
+  const m = sansVernis(new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.35, metalness: 0.55, clearcoat: 0.6, clearcoatRoughness: 0.18, ...o }));
   if (motif) {
     const t = textures(motif);
     Object.assign(m, { map: t.map, bumpMap: t.relief, bumpScale: RELIEF[motif], roughnessMap: t.relief, roughness: Math.min(1, m.roughness * 1.4) });
@@ -447,7 +448,7 @@ function couronneBrut(p, y, k = 1) {
       break;
     }
     case 'prisme': { // Prisme miroir : anneau de verre à facettes ; 3 miroirs inclinés renvoient le rayon du lanceur vers le sol (laser)
-      const verre = new THREE.MeshPhysicalMaterial({ color: 0xffd6dc, roughness: 0.05, metalness: 0.1, clearcoat: 1, iridescence: 1, transparent: true, opacity: 0.85, flatShading: true, emissive: 0x5a0010, emissiveIntensity: 0.5 });
+      const verre = sansVernis(new THREE.MeshPhysicalMaterial({ color: 0xffd6dc, roughness: 0.05, metalness: 0.1, clearcoat: 1, iridescence: 1, transparent: true, opacity: 0.85, flatShading: true, emissive: 0x5a0010, emissiveIntensity: 0.5 }));
       const anneau = new THREE.Mesh(new THREE.TorusGeometry(R, 0.006, 6, 12), verre); // 12 facettes : du verre taillé
       anneau.rotation.x = Math.PI / 2; anneau.position.y = y; g.add(anneau);
       for (let i = 0; i < 12; i++) {

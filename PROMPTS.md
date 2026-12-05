@@ -2140,3 +2140,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — Question : « alléger tout ça » ?
 **Prompt optimisé** : *Rôle* : dev perf web mobile. Expliquer simplement, sans jargon, ce que veut dire « alléger » la 3D pour les téléphones dans la correction précédente.
 **Fait** : explication donnée (moteurs 3D en double, qualité d'image, rien de supprimé du jeu).
+
+## 2026-12-05 — Écran noir : c'est un Google Pixel 10 Pro
+**Prompt optimisé** : *Rôle* : dev graphismes web mobile. Le téléphone de l'ami est un Pixel 10 Pro (puce graphique Imagination PowerVR, pas un vieux Pixel : « Android 10 » est la version masquée de Chrome). Trouver quel effet 3D fait planter son pilote, et le faire jouer quand même.
+**Fait** : page diag.html (teste un à un : rendu simple, ombres, PMREM, HDRI, vernis, irisation, velours, bloom, vraie toupie, 2e contexte ; retient l'étape du plantage même après un crash) ; mode sûr (src/compat.js) automatique sur PowerVR/Imagination, après une perte de contexte ou avec ?sur : sans ombres, halo, reflets calculés, vernis/irisation/velours ni anticrénelage ; ?complet le désactive. Testé ; publié.

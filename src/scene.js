@@ -1,6 +1,7 @@
 // La scène 3D : rendu, caméra, bureau de jeu, et la vitrine de l'atelier.
 import * as THREE from 'three';
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
+import { MODE_SUR, retenirModeSur } from './compat.js';
 import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene } from './config.js';
 import { EffectComposer } from '../vendor/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from '../vendor/jsm/postprocessing/RenderPass.js';
@@ -10,10 +11,10 @@ import { OutputPass } from '../vendor/jsm/postprocessing/OutputPass.js';
 export const conteneur = document.getElementById('jeu');
 // Anticrénelage coûteux et peu utile sur les écrans de téléphone très denses : coupé sur les appareils tactiles à forte densité
 const ECRAN_DENSE_TACTILE = (window.devicePixelRatio || 1) >= 2 && matchMedia('(pointer: coarse)').matches;
-export const renderer = new THREE.WebGLRenderer({ antialias: !ECRAN_DENSE_TACTILE, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+export const renderer = new THREE.WebGLRenderer({ antialias: !ECRAN_DENSE_TACTILE && !MODE_SUR, powerPreference: MODE_SUR ? 'default' : 'high-performance' });
+renderer.setPixelRatio(Math.min(MODE_SUR ? 1.5 : 2, window.devicePixelRatio || 1));
 renderer.debug.checkShaderErrors = false; // la vérification synchrone des shaders fige l'image à chaque compilation (saccades)
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !MODE_SUR; // mode sûr (compat.js) : pas d'ombres
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -24,6 +25,7 @@ renderer.domElement.addEventListener('webglcontextlost', e => {
   e.preventDefault();
   // La prochaine fois, on démarre en qualité minimale (moins de mémoire graphique)
   try { const p = JSON.parse(localStorage.getItem('tc2-parametres') || '{}'); p.cranAuto = 'minimale'; localStorage.setItem('tc2-parametres', JSON.stringify(p)); } catch { /* stockage bloqué */ }
+  retenirModeSur(); // et en mode sûr (compat.js)
   setTimeout(() => { if (renderer.getContext().isContextLost()) window.__ecranPanne?.('La 3D s\'est arrêtée : le téléphone a manqué de mémoire graphique', 'memoire'); }, 3000);
 });
 
@@ -36,6 +38,7 @@ composeur.addPass(passeRendu); composeur.addPass(halo); composeur.addPass(new Ou
 // Réglages graphiques (Paramètres) : qualité d'image (résolution), ombres, halo lumineux
 const graph = { halo: true };
 export function reglerGraphismes({ qualite = 'haute', ombres = true, halo = true } = {}) {
+  if (MODE_SUR) { ombres = false; halo = false; if (qualite === 'haute') qualite = 'moyenne'; } // mode sûr : jamais d'ombres ni de halo
   const dpr = window.devicePixelRatio || 1;
   renderer.setPixelRatio(qualite === 'basse' ? Math.min(0.75, dpr) : qualite === 'moyenne' ? Math.min(1, dpr) : Math.min(2, dpr));
   renderer.shadowMap.enabled = ombres;
@@ -332,13 +335,15 @@ function studio() {
   pm.dispose(); boite.dispose();
   return tex;
 }
-const reflets = studio();
+// Mode sûr : pas de carte d'environnement calculée (PMREM), on éclaire plus fort à la place
+const reflets = MODE_SUR ? null : studio();
 scene.environment = reflets;
 vitrine.environment = reflets;
+if (MODE_SUR) { hemi.intensity = 1.6; scene.add(new THREE.AmbientLight(0xffffff, 0.6)); vitrine.add(new THREE.AmbientLight(0xffffff, 0.8)); }
 // Éclairage HDRI : photo à 360° d'un vrai studio (Poly Haven « Studio Small 09 », CC0) pour des reflets réalistes sur les
 // métaux et les vernis. Chargée en arrière-plan ; si elle manque, le studio généré ci-dessus reste en place.
 const V_HDRI = new URL(import.meta.url).searchParams.get('v') || '0';
-new RGBELoader().loadAsync(`assets/hdri/studio_small_09_1k.hdr?v=${V_HDRI}`).then(tex => {
+if (!MODE_SUR) new RGBELoader().loadAsync(`assets/hdri/studio_small_09_1k.hdr?v=${V_HDRI}`).then(tex => {
   tex.mapping = THREE.EquirectangularReflectionMapping;
   const pm = new THREE.PMREMGenerator(renderer), env = pm.fromEquirectangular(tex).texture;
   scene.environment = env; vitrine.environment = env;

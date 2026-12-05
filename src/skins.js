@@ -3,6 +3,7 @@
 // 8 familles (idées de l'agent créatif, docs/IDEES-SKINS-BUREAUX.md) : un matériau partagé par famille et par teinte,
 // textures dessinées une seule fois → léger sur téléphone.
 import * as THREE from 'three';
+import { sansVernis } from './compat.js';
 
 export const FAMILLES = {
   G: { nom: 'Galaxie', icone: '🌌' }, L: { nom: 'Lave', icone: '🌋' }, N: { nom: 'Néon', icone: '💡' }, C: { nom: 'Cristal', icone: '💎' },
@@ -79,7 +80,7 @@ function materiau(famille, couleur, id = '') {
     case 'B': m = new THREE.MeshPhysicalMaterial({ map: texture('boisSculpte'), bumpMap: texture('boisSculpte'), bumpScale: 0.002, roughness: 0.45, clearcoat: 0.8 }); break;
     case 'X': m = new THREE.MeshStandardMaterial({ map: texture('glitch'), emissiveMap: texture('glitch'), emissive: 0xffffff, emissiveIntensity: 0.7, roughness: 0.5 }); m.userData.glitch = true; break;
   }
-  return (MATS[cle] = m);
+  return (MATS[cle] = sansVernis(m)); // mode sûr (compat.js)
 }
 
 // Applique le skin de la pièce `id` à son groupe 3D : seules les matières propres à la pièce changent (corps, lueurs),

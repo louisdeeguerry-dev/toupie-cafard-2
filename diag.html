@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toupie Cafard 2 — diagnostic 3D</title>
+<style>
+  body { margin: 0; background: #15110e; color: #f6ead8; font: 15px/1.4 system-ui, sans-serif; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  #liste div { padding: 6px 0; border-bottom: 1px solid #3a2c20; }
+  #info { font-size: 12px; opacity: .75; word-break: break-all; margin-top: 12px; }
+  canvas { width: 160px; height: 120px; border: 1px solid #5a4330; border-radius: 8px; margin-top: 8px; display: block; }
+  button { font: inherit; font-weight: 700; padding: 10px 14px; border: 0; border-radius: 10px; background: #ff8a1f; color: #1b0f05; margin-top: 12px; }
+  .ok { color: #3fcf6e; } .ko { color: #ff4d4d; font-weight: 700; }
+</style>
+</head>
+<body>
+<!-- 5/12 : diagnostic de l'écran noir sur Google Pixel 10 Pro (puce Imagination PowerVR). Teste les effets 3D du jeu UN PAR UN
+     et retient où il s'arrête, même si le téléphone plante (la page s'en souvient au rechargement). -->
+<h1>🔧 Diagnostic 3D</h1>
+<p>Laisse la page tourner environ 20 secondes, puis envoie une capture d'écran à Louis.</p>
+<div id="liste"></div>
+<div id="vue"></div>
+<button id="re">🔄 Recommencer le test</button>
+<div id="info"></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const CLE = 'tc2-diag', $ = id => document.getElementById(id);
+const ligne = (txt, cls = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = txt; $('liste').appendChild(d); return d; };
+$('re').onclick = () => { localStorage.removeItem(CLE); location.reload(); };
+let etat = {}; try { etat = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch { etat = {}; }
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* rien */ } };
+// Session précédente interrompue pendant une étape : c'est elle qui a fait planter le téléphone
+if (etat.enCours) ligne(`💥 La dernière fois, le téléphone a planté pendant : <b>${etat.enCours}</b>`, 'ko');
+
+const c0 = document.createElement('canvas'), g0 = c0.getContext('webgl2');
+const ext = g0?.getExtension('WEBGL_debug_renderer_info');
+const puce = g0 ? String(ext ? g0.getParameter(ext.UNMASKED_RENDERER_WEBGL) : g0.getParameter(g0.RENDERER)) : 'aucun WebGL 2';
+$('info').innerHTML = `Puce : <b>${puce}</b><br>${navigator.userAgent}<br>Mémoire : ${navigator.deviceMemory || '?'} Go · écran ×${devicePixelRatio}`;
+g0?.getExtension('WEBGL_lose_context')?.loseContext();
+if (!g0) { ligne('❌ WebGL 2 indisponible : Chrome bloque la 3D. Ferme complètement Chrome puis rouvre cette page.', 'ko'); throw new Error('pas de WebGL'); }
+
+const toile = document.createElement('canvas'); $('vue').appendChild(toile);
+const renderer = new THREE.WebGLRenderer({ canvas: toile, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(160, 120, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 4 / 3, 0.1, 50); cam.position.set(0, 1.2, 3); cam.lookAt(0, 0, 0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x302018, 1));
+const lampe = new THREE.DirectionalLight(0xffffff, 2); lampe.position.set(2, 4, 2); scene.add(lampe);
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshStandardMaterial({ color: 0x8a6040 })); sol.rotation.x = -Math.PI / 2; sol.position.y = -0.6; scene.add(sol);
+const cube = new THREE.Mesh(new THREE.TorusKnotGeometry(0.45, 0.15, 128, 16), new THREE.MeshStandardMaterial({ color: 0xff8a1f, metalness: 0.6, roughness: 0.3 }));
+scene.add(cube);
+let rendre = () => renderer.render(scene, cam);
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+async function tourner(ms = 1500) {
+  const t0 = performance.now();
+  while (performance.now() - t0 < ms) { cube.rotation.y += 0.05; rendre(); await new Promise(r => requestAnimationFrame(r)); if (renderer.getContext().isContextLost()) return false; }
+  return !renderer.getContext().isContextLost();
+}
+const ETAPES = [
+  ['Rendu 3D simple', async () => {}],
+  ['Ombres (PCF douces)', async () => { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; lampe.castShadow = true; lampe.shadow.mapSize.set(2048, 2048); cube.castShadow = true; sol.receiveShadow = true; cube.material.needsUpdate = sol.material.needsUpdate = true; }],
+  ['Reflets calculés (PMREM)', async () => { const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }))); scene.environment = pm.fromScene(s, 0.035).texture; pm.dispose(); }],
+  ['Photo d\'éclairage HDRI', async () => { const { RGBELoader } = await import('./vendor/jsm/loaders/RGBELoader.js'); const tex = await new RGBELoader().loadAsync('assets/hdri/studio_small_09_1k.hdr'); tex.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(tex).texture; pm.dispose(); }],
+  ['Vernis (clearcoat)', async () => { cube.material = new THREE.MeshPhysicalMaterial({ color: 0xff8a1f, metalness: 0.5, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }); cube.castShadow = true; }],
+  ['Irisation + transparence', async () => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.05, 6, 24), new THREE.MeshPhysicalMaterial({ color: 0xffd6dc, iridescence: 1, clearcoat: 1, transparent: true, opacity: 0.8 })); m.rotation.x = Math.PI / 2; scene.add(m); }],
+  ['Velours (sheen)', async () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), new THREE.MeshPhysicalMaterial({ color: 0xf6efe4, sheen: 1, sheenColor: 0xffe6f0, clearcoat: 1 })); m.position.set(0.9, 0, 0); scene.add(m); }],
+  ['Halo lumineux (bloom)', async () => {
+    const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all(['postprocessing/EffectComposer', 'postprocessing/RenderPass', 'postprocessing/UnrealBloomPass', 'postprocessing/OutputPass'].map(m => import(`./vendor/jsm/${m}.js`)));
+    const comp = new EffectComposer(renderer); comp.addPass(new RenderPass(scene, cam)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 0.92)); comp.addPass(new OutputPass());
+    comp.setSize(160, 120); rendre = () => comp.render();
+  }],
+  ['Vraie toupie du jeu', async () => { const { creerToupie } = await import('./src/topMesh.js'); const t = creerToupie({ base: 'base-standard', couronne: 'couronne-standard', pointe: 'pointe-standard', ame: 'ame-vide' }); t.racine.scale.setScalar(12); scene.add(t.racine); }],
+  ['2e contexte 3D (écran VS)', async () => { const r2 = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r2.setSize(160, 120); r2.render(scene, cam); $('vue').appendChild(r2.domElement); }],
+];
+for (const [nom, preparer] of ETAPES) {
+  const d = ligne(`⏳ ${nom}…`);
+  etat.enCours = nom; sauver(); await attendre(50);
+  let ok = false, err = '';
+  try { await preparer(); ok = await tourner(); } catch (e) { err = e.message || String(e); }
+  etat.enCours = null; sauver();
+  if (ok) d.innerHTML = `✅ ${nom}`, d.className = 'ok';
+  else { d.innerHTML = `❌ <b>${nom}</b> : ${err || 'contexte 3D perdu (le pilote graphique a planté)'}`; d.className = 'ko'; break; }
+}
+ligne('Fin du test.');
+</script>
+</body>
+</html>

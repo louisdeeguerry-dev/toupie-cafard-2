@@ -1,6 +1,7 @@
 // Les cafards : ils tombent du ciel sur le bureau et s'y promènent. Plusieurs espèces (voir src/data/cafards.js) :
 // gros, blindés, coureurs qui fuient, araignées qui tissent des toiles.
 import * as THREE from 'three';
+import { sansVernis } from './compat.js';
 import { creerToileMesh, animerToile } from './pouvoirsFx.js';
 import { scene } from './scene.js';
 import { ARENE_R } from './config.js';
@@ -42,11 +43,11 @@ function carapace() {
   return texCarapace;
 }
 const matsCorps = {};
-const matCorps = t => matsCorps[t] ||= new THREE.MeshPhysicalMaterial({
+const matCorps = t => matsCorps[t] ||= sansVernis(new THREE.MeshPhysicalMaterial({
   color: TYPES[t].couleur, map: carapace(), roughness: TYPES[t].metal ? 0.25 : 0.45, metalness: TYPES[t].metal ? 0.8 : 0.1,
   clearcoat: 0.8, clearcoatRoughness: 0.25,
-});
-const matPronotum = new THREE.MeshPhysicalMaterial({ color: 0x3a2412, roughness: 0.4, clearcoat: 0.9, clearcoatRoughness: 0.2 });
+}));
+const matPronotum = sansVernis(new THREE.MeshPhysicalMaterial({ color: 0x3a2412, roughness: 0.4, clearcoat: 0.9, clearcoatRoughness: 0.2 }));
 // Antenne courbe (fouet), géométrie partagée, mise à l'échelle par cafard
 const antenneGeo = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(
   new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.25, 0.35, 0.9), new THREE.Vector3(0.9, 0.1, 1.6)), 12, 0.035, 4);
