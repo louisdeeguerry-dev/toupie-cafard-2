@@ -1,7 +1,7 @@
 // Les stats de la toupie : TOUTES celles de Toupie contre Cafards (jeu 1), avec les mêmes noms et la même
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
-import { PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX } from './data/pieces.js';
+import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX } from './data/pieces.js';
 import { probaMieux } from './config.js';
 
 export const GROUPES = [
@@ -99,7 +99,7 @@ export const STAT = Object.fromEntries(STATS.map(s => [s.id, s]));
 // 5/12 (Louis) : PLUS AUCUNE DÉGRESSIVITÉ. Chaque niveau vaut toujours la même chose : × (1 + a·L), bonus comme malus (linéaire strict).
 // Une stat ne doit jamais tomber à 0 : c'est le BUDGET des pièces qui le garantit (tests/equilibrage/budget-pieces.mjs), pas un plancher.
 // (avant : bonus 1 + ln(1 + a·L), malus ÷ (1 + a·|L|))
-const f = (a, L) => 1 + a * L;
+const f = (a, L) => 1 + a * PENTE_GLOBALE * L; // PENTE_GLOBALE : src/data/pieces.js
 // Même courbe pour les stats comptées en niveaux bruts (pouvoirs, Vitalité, Veine, Tirelire, Combo, Nid) : D(L) = ln(1 + 0,06·L) ÷ 0,06
 export const DEGRESSIF_BONUS = 0.06;
 const D = L => L; // 5/12 : linéaire (avant : ln(1 + 0,06·L) ÷ 0,06)

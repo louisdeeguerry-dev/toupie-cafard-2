@@ -37,13 +37,18 @@ export const CHANCE_PIECE_MYTHIQUE = 0.01; // par boîte : une pièce mythique (
 export const POIDS_EQUILIBRAGE = { multi: 60 }; // 2/12 : 9 → 60 : le lanceur double perd beaucoup d'Élan et de Rotation (vitesse ×0,38), les toupies restent entières (480 duels : double 37 % / simple 33 %) // 14 → 11 (28/11) : engrenage double trop puni
 export const multiplicateurNiveau = k => 1 + 0.5 * (Math.max(1, k) - 1);
 // Les pièces agissent en douceur : leurs niveaux sont ×0,6 (sans arrondi : bonus et malus restent exactement équilibrés)
+// 5/12 (Louis : combats épiques, pas de one-shot) : PENTE GLOBALE = valeur d'UN niveau, pour toutes les stats linéaires (pièces ET
+// achats). Réglée pour que le pire 1er coup (toupie la plus offensive contre la plus fragile, pièces niveau 5) reste vers 60 %
+// de la vie (tests/equilibrage/premier-coup.mjs). La formule des dégâts ne change pas.
+export const PENTE_GLOBALE = globalThis.__PENTE_GLOBALE ?? 0.19;
 export const FORCE_PIECES = 0.45; // 5/12 (Louis : stats linéaires, spécialisations moins fortes) : 0,6 → 0,45
 export function niveauxPiece(p, k = 1) {
   k = Math.min(k, nivMaxPiece(p));
   const m = multiplicateurNiveau(k) * FORCE_PIECES, r = {};
   // Multi-lancer : une pièce lance au plus UNE toupie de plus. Son effet est donc plafonné (bonus et malus ensemble,
   // pour rester équilibrée) : l'engrenage double ne monte plus au-delà du niveau où il atteint exactement 1 toupie.
-  const mm = p.niveaux.multi ? 1 / p.niveaux.multi : m; // 5/12 : une pièce Multi donne EXACTEMENT 1 toupie (sans FORCE_PIECES ni niveau), malus fixés dans sa définition
+  const mm = p.niveaux.multi ? 1 / p.niveaux.multi : m;
+  if (p.niveaux.multi) { for (const [s, v] of Object.entries(p.niveaux)) r[s] = s === 'multi' ? 1 : v / PENTE_GLOBALE; return r; } // effet FIXE quelle que soit la pente globale // 5/12 : une pièce Multi donne EXACTEMENT 1 toupie (sans FORCE_PIECES ni niveau), malus fixés dans sa définition
   for (const [s, v] of Object.entries(p.niveaux)) r[s] = v * mm; // sans arrondi : l'affichage arrondit, le budget reste exact
   return r;
 }
@@ -281,7 +286,7 @@ export const IMPACT = {prime: 1.13, endurance: 3.31, lames: 1.02, poids: 0.89, i
 export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // 5/12 : la valeur de « +1 toupie » est celle de son malus FIXÉ (engrenage double) : le budget reste exact sans changer son effet
 { const d = PIECES.find(p => p.niveaux.multi), m = Object.entries(d.niveaux).reduce((t, [st, v]) => t + (v < 0 ? -v * poidsStat(st) : 0), 0);
-  IMPACT.multi = m / ((POIDS_EQUILIBRAGE.multi || 1) * d.niveaux.multi); }
+  IMPACT.multi = m / ((POIDS_EQUILIBRAGE.multi || 1) * d.niveaux.multi * PENTE_GLOBALE); } // (malus réels = définition ÷ PENTE_GLOBALE)
 // 4/12 (Louis : « l'équilibrage le plus complet et le plus juste ») : BUDGET PAR COURBES DE VALEUR MESURÉES.
 // Pour chaque stat, on a mesuré (tests/equilibrage/courbes-stats.py, test GRILLE) combien de PLACES fait gagner une toupie
 // de départ à laquelle on ajoute +3, +6, +12 niveaux (ou −3, −6) de cette seule stat. Valeur d'un bonus de L niveaux :
@@ -332,12 +337,13 @@ const FACTEUR_MIN = { inertie: 0.4, endurance: 0.4, glisse: 0.4, equilibre: 0.4 
 for (const [st, a] of Object.entries(PENTES)) {
   const pire = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => niveauxPiece(p, nivMaxPiece(p))[st] || 0)), 0);
   const fixe = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id && p.niveaux.multi).map(p => niveauxPiece(p, 1)[st] || 0)), 0);
-  const marge = (1 - (FACTEUR_MIN[st] ?? 0.25)) / a, k = Math.min(1, Math.max(0, marge + fixe) / (fixe - pire || 1e-9));
+  const marge = (1 - (FACTEUR_MIN[st] ?? 0.25)) / (a * PENTE_GLOBALE), k = Math.min(1, Math.max(0, marge + fixe) / (fixe - pire || 1e-9));
   if (k < 1) for (const p of PIECES) if (p.niveaux[st] < 0 && !p.niveaux.multi) p.niveaux[st] *= k; // (l'engrenage double garde son effet fixé)
 }
 for (const p of PIECES) if (VALEUR_STATS && !p.niveaux.multi) p.niveaux = normaliserNiveaux(p.niveaux);
 for (const p of PIECES) {
   if (VALEUR_STATS && !p.niveaux.multi) continue; // déjà équilibrée par les courbes
+  if (p.niveaux.multi) continue; // 5/12 : engrenage double à effet FIXÉ, sa valeur en points (IMPACT.multi) est calculée pour l'équilibrer
   let plus = 0, moins = 0;
   for (const [s, v] of Object.entries(p.niveaux)) if (v > 0) plus += v * poidsStat(s); else moins -= v * poidsStat(s);
   if (!moins || !plus) continue;

@@ -11,7 +11,7 @@
 //  4. TOUTES les combinaisons de l'atelier (1 pièce par emplacement) au niveau 1, puis 200 000 combinaisons à niveaux au hasard :
 //     bilan en points = 0, et aucune ne domine la toupie de base (toutes les stats ≥ base et au moins une au-dessus).
 // Usage : node tests/equilibrage/budget-pieces.mjs
-import { PIECES, SLOTS, niveauxPiece, poidsStat, nivMaxPiece, VALEUR_STATS, bilanValeur, PENTES } from '../../src/data/pieces.js';
+import { PIECES, SLOTS, niveauxPiece, poidsStat, nivMaxPiece, VALEUR_STATS, bilanValeur, PENTES, PENTE_GLOBALE } from '../../src/data/pieces.js';
 // 4/12 : avec les COURBES de valeur mesurées (VALEUR_STATS), l'égalité gain = perte se vérifie au niveau 5 (niveau de jeu),
 // en places ; les combinaisons ne s'additionnent plus exactement (courbes dégressives) : leur bilan est seulement affiché.
 import { STAT, calculer } from '../../src/stats.js';
@@ -40,10 +40,10 @@ for (const [s, min] of Object.entries(PLANCHERS)) {
 }
 // 3 bis (5/12, stats linéaires) : même avec le PIRE assortiment, aucune stat ne tombe à 0 (× (1 + a·L) > 0)
 { const champ = { diametre: 'rayon', poids: 'masse', lames: 'lames', puissance: 'tours', elan: 'vitesse', prime: 'prime' }, base = calculer({});
-  for (const [st, c] of Object.entries(champ)) if (Math.abs(calculer({ [st]: 1 })[c] / base[c] - 1 - PENTES[st]) > 1e-9) ko(`PENTES.${st} (${PENTES[st]}) ≠ pente réelle de stats.js`);
+  for (const [st, c] of Object.entries(champ)) if (Math.abs(calculer({ [st]: 1 })[c] / base[c] - 1 - PENTES[st] * PENTE_GLOBALE) > 1e-9) ko(`PENTES.${st} (${PENTES[st]}) ≠ pente réelle de stats.js`);
   for (const [st, a] of Object.entries(PENTES)) {
     const pire = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => niveauxPiece(p, nivMaxPiece(p))[st] || 0)), 0);
-    if (1 + a * pire < 0.2) ko(`${st} : le pire assortiment donne × ${(1 + a * pire).toFixed(2)} (la stat tombe presque à 0)`);
+    if (1 + a * PENTE_GLOBALE * pire < 0.2) ko(`${st} : le pire assortiment donne × ${(1 + a * pire).toFixed(2)} (la stat tombe presque à 0)`);
   }
   console.log('✔ aucune stat linéaire ne tombe sous 20 % avec le pire assortiment'); }
 // 4
