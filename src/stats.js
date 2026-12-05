@@ -106,7 +106,7 @@ export const degressif = x => (x <= SEUIL_DEGRESSIF ? x : SEUIL_DEGRESSIF * (1 +
 // 4/12 (modèle « tours par minute », Louis, avec sa correction) : perte = part de la vitesse de DÉPART perdue chaque seconde sans
 // contact (linéaire), indépendante des tr/min : durée sans choc = (100 % − Équilibre) ÷ perte. L'Endurance des pièces ET l'Inertie la baissent.
 // equilibre : seuil de chute. (avant : usure exponentielle de 6,5 %/s)
-export const COEF = { glisse: 0.1, frottement: 0.32, deriveGlisse: 0.1, /* 4/12 : Glisse réglable (à recaler par l'équilibrage) */ endurance: 0.1, equilibre: 0.03, perte: 0.0333 };
+export const COEF = { glisse: 0.1, frottement: 0.32, deriveGlisse: 0, /* 5/12 : la Glisse n'agit plus sur la danse aléatoire (elle faisait perdre des places : test GRILLE) */ /* 4/12 : Glisse réglable (à recaler par l'équilibrage) */ endurance: 0.1, equilibre: 0.03, perte: 0.0333 };
 export function calculer(niv) {
   // Plus de dégressivité sur le TOTAL (29/11) : elle se fait achat par achat (achatsDegressifs) ; les pièces comptent en entier.
   // (aucun plafond : chaque achat ajoute toujours quelque chose)
