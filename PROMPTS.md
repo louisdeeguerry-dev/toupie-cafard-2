@@ -2188,3 +2188,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — Multiplicateur de dégâts : seulement ×2 à partir de l'étape 6
 **Prompt optimisé** : *Rôle* : dev gameplay. Les PV perdus en fin de duel = % de vie restant au gagnant, multiplié uniquement par 2 à partir de l'étape (manche) 6, aucun autre multiplicateur.
 **Fait** : multDegats = ×1 puis ×2 dès l'étape 6 ; ancienne règle en vies (multijoueur) alignée (le ×3 de l'étape 10 retiré) ; texte « défaite : −1 ❤️ » périmé remplacé ; aide mise à jour ; publié.
+
+## 2026-12-05 — Améliorations trop faibles : ×3, et mise en ligne
+**Prompt optimisé** : *Rôle* : équilibrage. Les améliorations (pièces de l'atelier et achats en partie) sont presque invisibles : les rendre 3 fois plus fortes et publier tout de suite.
+**Fait** : pente globale 0,19 → 0,57 (×3), niveau acheté 0,6 : 1 niveau de Rotation +10,8 %, lot de boutique +19,5 % ; toupie de base inchangée (23 % au 1er coup) ; pire 1er coup avec les pièces seules 151 % ; publié tout de suite, coût des pièces encore celui mesuré à 0,19 (rééquilibrage en cours, republication ensuite).
