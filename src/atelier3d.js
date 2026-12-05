@@ -60,7 +60,8 @@ export function initControles(canvas) {
       const [p1, p2] = [...doigts.values()], d0 = Math.hypot(p1.x - p2.x, p1.y - p2.y);
       a.x = e.clientX; a.y = e.clientY;
       const [q1, q2] = [...doigts.values()];
-      vue.zoom = Math.max(0.45, Math.min(2.2, vue.zoom * Math.hypot(q1.x - q2.x, q1.y - q2.y) / Math.max(1, d0)));
+      // 5/12 (Louis) : écarter les doigts RAPPROCHE la caméra (vue.zoom multiplie la distance : on divise)
+      vue.zoom = Math.max(0.45, Math.min(2.2, vue.zoom * Math.max(1, d0) / Math.max(1, Math.hypot(q1.x - q2.x, q1.y - q2.y))));
       return;
     }
     vue.yaw -= (e.clientX - a.x) * 0.008;

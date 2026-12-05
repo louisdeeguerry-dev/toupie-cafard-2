@@ -2093,3 +2093,19 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 **Fait** (suite) :
 - versions mesurées : IMPACT linéaire 0,94 → 0,82 ; courbes mesurées 0,58, mais 11 combinaisons battaient la base ; courbes symétriques 0,79 → 0,69 ; A = B = max, puis 1 correction, retenue (budget OK) ;
 - publié ; grosse simulation aléatoire de 2000 parties lancée pour le topo.
+
+## 2026-12-05 — Valeurs de base, parties exceptionnelles, Âme ressort, Base en plomb, Glisse, QA téléphone, pincement
+**Prompt optimisé** : *Rôle* : responsable équilibrage et intégrateur mobile.
+- Remettre la valeur de base (perte de vitesse de déplacement à 27 %/s).
+- Tester les « parties exceptionnelles » : un joueur qui gagne beaucoup d'argent écrase-t-il les autres, et s'amuse-t-il ?
+- Rééquilibrer l'Âme ressort et la Base en plomb sans changer les formules ; régler la Glisse, qui fait perdre des places en bonus.
+- Faire vérifier par l'agent téléphone ce qui est RÉELLEMENT visible (panneaux par-dessus, défilement).
+- Inverser le zoom au pincement dans l'atelier.
+**Fait** :
+- 0,32 remis ;
+- analyse : les 2 % les plus riches finissent 1,4e de moyenne, mais seuls 5 % des gagnants ne perdent aucun duel ;
+- Âme ressort : Rebond, avec Lames − et Équilibre − (ressort qui amortit et fait vaciller) ;
+- Base en plomb : Poids et Inertie, avec Rebond −, Glisse − et Élan − ;
+- test de la Glisse lancé ;
+- agent lancé ;
+- pincement corrigé dans l'atelier (la loupe était déjà dans le bon sens).
