@@ -19,6 +19,8 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.85; // l'HDRI de studio éclaire plus que l'ancien studio généré
 conteneur.appendChild(renderer.domElement);
+// 5/12 : contexte 3D perdu (trop de contextes ouverts, appli en arrière-plan, pilote graphique…) : on le dit au lieu d'un écran noir
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => { if (renderer.getContext().isContextLost()) window.__ecranPanne?.('La 3D s\'est arrêtée (contexte graphique perdu)'); }, 3000); });
 
 // Post-traitement : un halo doux (bloom) autour de ce qui brille (voyants, étincelles, néons, lueurs des pièces).
 // Un seul « composeur » pour le bureau et la vitrine : on change juste la scène et la caméra à chaque image.

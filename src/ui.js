@@ -108,7 +108,7 @@ function statsBords(id) {
   const st = id === 'rebond' ? [['🤸', 'Aucune perte de vitesse au rebond (léger gain avec ta stat Rebond)', 'plus'], ['🔄', 'Perte de rotation au rebond (réduite par ta stat Rebond)', 'moins'], ['⬛', 'Arène carrée', '']]
     : id === 'collant' ? [['🐌', `Vitesse −${100 - pc(BORDS.collantVitesse)} % au contact`, 'moins'], ['🔄', `−${pc(BORDS.collantRotation)} % de rotation par contact`, 'moins'], ['🏓', 'Ta stat Rebond limite ces deux pertes', 'plus']]
     : id === 'cuve' ? [['🥣', 'Pente vers le centre : les toupies se rejoignent', ''], ['↩️', 'Bords ordinaires (stat Rebond)', '']]
-    : [['↩️', 'Vitesse gardée au rebond = ta stat Rebond (60 % de base)', ''], ['🔄', `−${String(BORDS.neutreRotation * 100).replace('.', ',')} % de rotation par rebond (moins avec ta stat Rebond)`, 'moins']];
+    : [['↩️', 'Vitesse gardée au rebond = ta stat Rebond (75 % de base)', ''], ['🔄', `−${String(BORDS.neutreRotation * 100).replace('.', ',')} % de rotation par rebond (moins avec ta stat Rebond)`, 'moins']];
   return `<span class="bords">${st.map(([i, t, c]) => `<span class="pastille ${c}">${i} ${t}</span>`).join('')}</span>`;
 }
 export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = () => {}, onEquipe = () => {}, onBureau = () => {} }) {

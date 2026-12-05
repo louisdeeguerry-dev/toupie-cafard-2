@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R } from './config.js';
-import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
@@ -45,7 +45,7 @@ export function modeDuel(oui) { duel = !!oui; }
 const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 // Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
-export const BORDS = { neutreVitesse: 0.6, trampolineGain: 0.05, collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.02 }; // neutreRotation 1,5 % → 3 % → 2 % (30/11, matrice des styles : 3 % écrasait les styles mobiles)
+export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.02 }; // neutreRotation 1,5 % → 3 % → 2 % (30/11, matrice des styles : 3 % écrasait les styles mobiles)
 // 3/12 (Louis : « on se projette beaucoup trop », bords trampoline) : projection revenue à 0,008, choc au bord selon la vitesse DÉSACTIVÉ (murVitesse 0 : 2 % par contact, comme avant)
 // 3/12 (jugé au CLASSEMENT, 3 × 300 parties) : murVref 0,6 → 1,3, projection 0,05, renvoi du blocage 0,5, Tesla contre les toupies 0,011 → 0,02
 // 3/12 (triangle des styles, pistes 1 et 2 de Louis) : murVitesse 1,5, frictionRotation 0,8, projection 0,008 → 0,04, recul 0,02 → 0,04
@@ -161,7 +161,7 @@ function lancerToile(t) {
   relais('j', { dx: t.x, dz: t.z, x, z, r: rayon, vie: s.toileDuree, camp: t.camp });
 }
 // Rotation perdue au bord : au CARRÉ pour un bonus de Rebond (protège vite), LINÉAIRE pour un malus (sinon un malus explose la perte)
-const facteurBord = r => { const q = (1 - r) / 0.4; return q <= 1 ? q * q : q; }; // (3/12 : sans plancher)
+const facteurBord = r => { const q = (1 - r) / (1 - REBOND_BASE); return q <= 1 ? q * q : q; }; // (3/12 : sans plancher)
 // Bobine Tesla et Lance-toile (Louis, 30/11) : chaque stat ne compte qu'UNE fois.
 // · CADENCE (éclairs, toiles) = vitesse de ROTATION (tours) × FROTTEMENT (vitesse de DÉPLACEMENT) : voir frottement().
 // · FORCE (dégâts de l'éclair, taille de la toile) = poids (une toupie lourde génère plus d'électricité / de soie) × Lames × Arc,
@@ -330,7 +330,7 @@ export function majToupies(dt, cb) {
     const r = s.rayon;
     // Stat Rebond (30/11, Louis) : elle CONSERVE LA ROTATION au contact des bords, sur tous les terrains.
     // q = 1 avec un Rebond de base (60 %), vers 0 quand le Rebond approche 100 %.
-    const q = Math.min(1, Math.max(0, (1 - s.rebond) / 0.4));
+    const q = Math.min(1, Math.max(0, (1 - s.rebond) / (1 - REBOND_BASE))); // (5/12 : Rebond de base 75 %)
     const mur = () => {
       // Choc au bord (3/12) : il coûte d'autant plus de rotation que la toupie y arrive VITE
       // (×(vitesse ÷ murVref)^murVitesse ; en exponentielle : sans plafond, jamais sous 0). Pousser fort l'adversaire dans un bord (collant, normal…) lui fait vraiment mal.

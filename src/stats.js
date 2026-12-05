@@ -17,7 +17,9 @@ export const TOURS_ECLAIR = 1800;
 export const TOURS_TOILE = 2400;
 // Vitalité (30/11, Louis) : PV de départ en plus, apportés seulement par des pièces
 // Rebond (30/11, Louis) : la stat CONSERVE LA ROTATION aux bords. Perte par choc contre un bord : 2 % de base
-export const perteBord = s => { const q = (1 - s.rebond) / 0.4; return 0.02 * (q <= 1 ? q * q : q); }; // (malus : linéaire ; 3/12 : sans plancher)
+// 5/12 (Louis : « on finit souvent collé contre un mur ») : Rebond de base 60 % → 75 % de vitesse gardée au bord
+export const REBOND_BASE = 0.75;
+export const perteBord = s => { const q = (1 - s.rebond) / (1 - REBOND_BASE); return 0.02 * (q <= 1 ? q * q : q); }; // (malus : linéaire ; 3/12 : sans plancher)
 export const PV_PAR_VITALITE = 2; // (30/11 : 3, puis 0,8 avec 40 PV ; 2 avec 100 PV)
 // Tirelire (30/11, Louis : trop faible) : dès le 1er niveau, plus de plafond d'intérêts ; +25 % par tranche et par niveau.
 // Au-delà de 3 tranches, rendement décroissant (3 + 3·ln(1 + (T−3)/3)) pour éviter l'emballement des intérêts composés.
@@ -122,7 +124,7 @@ export function calculer(niv) {
     lames: f(0.05, L('lames')), // 4/12 (Louis) : environ +5 % de dégâts par niveau, dégressif (avant +15 %)
     // Seuil de chute : l'Équilibre le baisse (0,25 / (1 + 0,06 × niv)) ; un MALUS le monte doucement (+2,5 % du seuil par niveau), sans plafond dur
     seuilChute: (x => (x <= 0.5 ? x : 0.5 + 0.45 * (1 - Math.exp(-(x - 0.5) / 0.45))))(L('equilibre') >= 0 ? 0.25 / (1 + COEF.equilibre * L('equilibre')) : 0.25 * (1 - 0.025 * L('equilibre'))),
-    rebond: L('rebond') >= 0 ? 1 - 0.4 * Math.exp(-0.12 * L('rebond')) : 0.6 * Math.exp(0.067 * L('rebond')), // sans plafond : se rapproche de 100 % (jamais au-delà : un bord n'accélère pas)
+    rebond: L('rebond') >= 0 ? 1 - (1 - REBOND_BASE) * Math.exp(-0.12 * L('rebond')) : REBOND_BASE * Math.exp(0.067 * L('rebond')), // sans plafond : se rapproche de 100 % (jamais au-delà : un bord n'accélère pas)
     attraction: 0, // Agressivité retirée (29/11) ; le Tourbillon reste la seule attraction
     // Blocage (1/12, Louis) : % de coups annulés en duel ; (ancien : 0,6·(1 − e^(−0,12·niveau)), plafond 60 %, remplacé le 4/12), max 60 %
     // 4/12 (Louis) : plus de plafond à 60 % ; comme l'Inertie, le % s'approche de 100 % sans jamais l'atteindre, mais le grind est bien plus dur

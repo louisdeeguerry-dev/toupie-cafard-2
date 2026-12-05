@@ -143,6 +143,7 @@ export function commencerManche() {
     decorTerrain(partie.terrainDuel.terrain, true);
     modeDuel(true);
     railAdverse.visible = true;
+    prechargerDuel();
     partie.botLance = false;
     partie.botLanceDans = partie.ami ? 0 : 1 + Math.random() * 4; // le bot choisit son lancer pendant tes 7 s
   }
@@ -162,12 +163,29 @@ export function commencerManche() {
   } else go();
 }
 
+// 5/12 (Louis : du lag au début des duels) : les toupies du duel sont créées AVANT le lancer, pendant l'écran VS, et dessinées
+// sous le plateau (invisibles) : géométries, textures et shaders sont envoyés à la carte graphique avant que le combat parte.
+function prechargerDuel() {
+  partie.reserve = {};
+  for (const [j, camp] of [[partie.moi, 'joueur'], [partie.adversaire, 'adverse']]) {
+    if (!j) continue;
+    const n = statsToupie(j.equipe, j.niveaux, j.nivPieces).toupies;
+    partie.reserve[camp] = Array.from({ length: n }, () => {
+      const t = creerToupieJeu(j.equipe, j.niveaux, camp, j.nivPieces, { duel: true, skins: j.skins || [] });
+      t.mesh.racine.visible = true; t.mesh.racine.position.set(0, -0.25, 0); // sous le bureau : dessinée mais cachée
+      return t;
+    });
+  }
+}
+
 // Lance les N toupies d'un joueur (Multi-lancer : en éventail, chacune plus faible)
 function lancerGroupe(joueur, camp, x, z, dx, dz, puiss) {
   const n = statsToupie(joueur.equipe, joueur.niveaux, joueur.nivPieces).toupies, liste = [];
   const a0 = Math.atan2(dz, dx), affaibli = Math.pow(PARTIE.multiRotation, n - 1), partage = Math.pow(PARTIE.multiPartage, n - 1);
+  const reserve = partie.reserve?.[camp] || [];
   for (let i = 0; i < n; i++) {
-    const t = creerToupieJeu(joueur.equipe, joueur.niveaux, camp, joueur.nivPieces, { duel: partie.type === 'duel', skins: joueur.skins || [] });
+    let t = reserve.shift();
+    if (!t || !t.mesh.racine.parent || t.lancee) t = creerToupieJeu(joueur.equipe, joueur.niveaux, camp, joueur.nivPieces, { duel: partie.type === 'duel', skins: joueur.skins || [] });
     const a = a0 + (i - (n - 1) / 2) * 0.22;
     lancerToupie(t, x + (i - (n - 1) / 2) * 0.03, z, Math.cos(a), Math.sin(a), puiss);
     t.rotationMax *= affaibli; t.rotation = t.rotationMax;
@@ -271,10 +289,11 @@ const rappels = {
       partie.contacts++;
       // Impact : étincelles, arrêt sur image et secousse proportionnels à la force du choc
       const p = contact || { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
-      etincelles(p.x, p.z, 8 + Math.round(pct), crit ? 0xfff27a : 0xffc46a, 0.8 + pct / 10);
-      gerbe(p.x, p.z, a.effet, 6 + Math.round(pct / 2)); // skin de l'attaquant
+      // 5/12 (lag en duel) : nombre de particules plafonné, arrêt sur image réservé aux gros coups
+      etincelles(p.x, p.z, Math.min(22, 8 + Math.round(pct)), crit ? 0xfff27a : 0xffc46a, 0.8 + Math.min(pct, 30) / 10);
+      gerbe(p.x, p.z, a.effet, Math.min(12, 6 + Math.round(pct / 2))); // skin de l'attaquant
       if (a.effet) sfx.skin(a.effet.famille, Math.min(1, 0.3 + pct / 15));
-      geler(Math.min(90, 30 + pct * 6));
+      if (pct >= 8 || crit) geler(Math.min(70, 20 + pct * 3));
       secouer(Math.min(0.02, 0.004 + pct * 0.0015));
       sfx.metal(Math.min(1, pct / 10), p.x / ARENE_R); // métal contre métal, placé à gauche ou à droite
       if (pct > 5) son('critique', { volume: 0.3, hauteur: 0.7, pan: p.x / ARENE_R });

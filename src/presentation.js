@@ -60,7 +60,7 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
   function partir() { depart = performance.now(); el.classList.add('vs-depart'); setTimeout(fermer, 650); }
   function fermer() {
     if (fini) return; fini = true; el.classList.add('vs-sortie'); removeEventListener('pointerup', lacher);
-    setTimeout(() => { for (const s of S) libererToupie(s.t); rendu.dispose(); el.remove(); removeEventListener('resize', taille); }, 350);
+    setTimeout(() => { for (const s of S) libererToupie(s.t); rendu.dispose(); rendu.forceContextLoss(); el.remove(); removeEventListener('resize', taille); }, 350);
     fin();
   }
   let dernier = t0;

@@ -125,6 +125,7 @@ export function majLanceur(dt) {
   corps.visible = lanceur.actif;
   visee.visible = lanceur.actif;
   jauge.classList.toggle('visible', lanceur.actif && lanceur.etat === 'charge');
+  document.body.classList.toggle('vise', lanceur.actif && lanceur.etat === 'charge'); // 5/12 : la bulle du tutoriel s'efface pendant la visée (elle cachait la jauge)
   if (!lanceur.actif) return;
   if (lanceur.etat === 'charge') lanceur.t += dt;
   corps.position.set(lanceur.x, 0, railZ(lanceur.x));
