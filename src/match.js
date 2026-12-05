@@ -502,7 +502,7 @@ function finPartie(place) {
 // La priorité de terrain n'est pas une offre : elle a son bouton à part.
 export function tirerOffres() {
   if (!BOUTIQUE.offres) { partie.offres = null; return; }
-  partie.offres = tirerOffresPour(partie.moi.achats, mesStats().veine, partie.bannies);
+  partie.offres = tirerOffresPour(partie.moi.achats, mesStats().veine, partie.bannies, mesStats().toupies >= 2);
 }
 // Bannir une amélioration : elle ne sortira plus jamais en offre de toute la partie (gratuit, mais sa case reste
 // vide jusqu'au prochain tirage : ce n'est pas une relance gratuite). Un seul bannissement par partie.

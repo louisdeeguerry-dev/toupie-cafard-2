@@ -2148,3 +2148,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — Diagnostic du Pixel 10 Pro : tout passe
 **Prompt optimisé** : *Rôle* : dev graphismes web mobile. La page diag.html passe entièrement sur le Pixel 10 Pro (PowerVR D-Series DXT-48-1536, 8 Go) : aucun effet isolé ne plante. Localiser le plantage dans le vrai jeu.
 **Fait** : fil d'Ariane (dernières étapes : écrans, manches, écran VS, ouverture de boîtes, perte de contexte) et état de la carte graphique (shaders, textures, géométries, dessins, résolution, mode sûr) affichés sur l'écran de panne ; testé ; publié.
+
+## 2026-12-05 — Double lancer de la boutique : plus cher, 2 toupies au plus, rotation entière
+**Prompt optimisé** : *Rôle* : game designer / dev. L'offre mythique « Double lancer » (Multi-lancer) de la boutique : la rendre plus chère, sans réduire la rotation des toupies, et garder 2 toupies au maximum.
+**Fait** : prix 220 → 320 💰 ; 2 toupies au plus (avant 3 avec l'engrenage double) ; l'offre ne sort plus si l'engrenage double donne déjà 2 toupies (joueur et bots) ; rotation entière vérifiée (multiRotation et multiPartage à 1) et textes corrigés (la stat affichait « −30 % de rotation chacune », périmé). Publié.
