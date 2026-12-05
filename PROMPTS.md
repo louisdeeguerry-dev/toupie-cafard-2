@@ -2156,3 +2156,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — Multi-lancer sans limite, prix exponentiel
 **Prompt optimisé** : *Rôle* : game designer / dev. Annuler la limite de 2 toupies : l'engrenage double et l'offre mythique Multi-lancer s'additionnent, l'offre se rachète sans fin (3, 4… toupies), aucune rotation retirée ; prix exponentiel : environ 400 💰 pour la 2e toupie, beaucoup plus pour la 3e.
 **Fait** : prix 400 × 2,5^achats (400, 1000, 2500, 6250…), achats illimités, plus de plafond de toupies ; 1 achat = exactement 1 toupie (pas de dégressivité) ; rotation entière vérifiée en jeu (3 toupies à pleine rotation) ; textes mis à jour. Publié.
+
+## 2026-12-05 — La danse seulement en fin de course
+**Prompt optimisé** : *Rôle* : dev gameplay. La « danse » (dérive aléatoire) ne doit s'activer qu'à l'approche de la chute (environ 20 % avant le seuil), pour qu'une toupie très endurante et lourde puisse rester immobile au centre.
+**Fait** : danse nulle tant que la marge avant la chute dépasse CHOC.danseSeuil (20 %), puis croissante jusqu'à la chute, × 20 g ÷ poids (une lourde vacille moins) ; avant, elle dansait d'autant plus qu'elle tournait vite. Mesuré : immobile jusqu'à 20 %, fin de course 0,135 m/s (standard) contre 0,04 m/s (lourde). Le flair vers les cafards (contre les cafards) est inchangé. Aide mise à jour ; publié.

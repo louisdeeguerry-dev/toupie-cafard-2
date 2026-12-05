@@ -59,7 +59,7 @@ export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse
 // K : seul réglage global des dégâts (tr/min par m/s d'impact), recalé au Monte-Carlo (tests/equilibrage/places.py).
 // parRotation : frottement des rotations (m/s d'impact équivalents par tr/min moyen ÷ 600) : une toupie à l'arrêt frappe quand même.
 export const CHOC = { ref: 600, K: 40, parRotation: 0.15, attraction: 0.1, parAgressivite: 0.3, rebondBoost: 1, rebondPlafond: 1, // bords rebondissants : 100 % de l'élan gardé, sans accélération (Louis 29/11)
-  cuvette: 0, deriveDuel: 1, frottementDuel: 1, glissementDuel: 0, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, rebondStat: 0, feuToupie: 0.009, souffleDuel: 1, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserCout: 0, arcToupie: 0.02, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2, murVitesse: 0, murVref: 1.3 };
+  cuvette: 0, danseSeuil: 0.2, deriveDuel: 1, frottementDuel: 1, glissementDuel: 0, tornadeToupie: 0.4, poussee: 0.12, delai: 0.2, rebond: 0.5, rebondStat: 0, feuToupie: 0.009, souffleDuel: 1, projection: 0.008, projectionMax: 1.2, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserCout: 0, arcToupie: 0.02, masseRef: 1.72, vRefPouvoir: 0.244 /* poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge : 24 800 éclairs, 311 000 relevés simulés */, arcPeriode: 3, laserLong: 2, murVitesse: 0, murVref: 1.3 };
 // Matrice des 10 styles (30/11, 4000 duels) : recul 0,1, renvoi 0,06, Inertie ^0,8, Endurance 0,25, frein des lames 0,02, Tesla 0,018,
 // Laser 0,017 → chaque style entre ~30 et ~55 % de victoires.
 // (30/11, Louis) : le poids NE protège PAS des dégâts (blindage 0) : une toupie légère est seulement plus projetée (elle gagne de l'élan) ;
@@ -295,7 +295,11 @@ export function majToupies(dt, cb) {
     // Dérive : la toupie « danse »
     t.erranceVit = Math.max(-2.5, Math.min(2.5, t.erranceVit + (Math.random() - 0.5) * 10 * dt));
     t.errance += t.erranceVit * dt;
-    const danse = s.derive * ratio * (duel ? CHOC.deriveDuel : 1);
+    // 5/12 (Louis) : une toupie qui tourne vite est STABLE, elle ne danse qu'en fin de course : à partir des derniers
+    // CHOC.danseSeuil (20 %) de sa marge avant la chute, de plus en plus ; une toupie lourde danse moins (× 20 g ÷ poids).
+    // Une toupie endurante et lourde lancée au centre y reste immobile. (Avant : elle dansait d'autant plus qu'elle tournait vite.)
+    const marge = (ratio - s.seuilChute) / (1 - s.seuilChute), vacille = marge >= CHOC.danseSeuil ? 0 : 1 - Math.max(0, marge) / CHOC.danseSeuil;
+    const danse = s.derive * vacille * (20 / s.masse) * (duel ? CHOC.deriveDuel : 1);
     let ax = Math.cos(t.errance) * danse, az = Math.sin(t.errance) * danse;
 
     // Agressivité contre les cafards : attirée par le cafard le plus proche. Toute toupie a un petit flair de base

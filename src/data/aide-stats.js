@@ -92,6 +92,7 @@ ${bloc('⚔️ Un choc entre deux toupies (modèle « tours par minute »)', `Au
 ${bloc('🌀 Perte de vitesse, chute, fin de duel', `
 · Sans contact : la toupie perd ${n(K.COEF.perte * 100, 2)} % de sa vitesse de départ par seconde ÷ Endurance ÷ Inertie (perte LINÉAIRE, sans fatigue). Un lancer long est simplement montré en accéléré (le temps accélère après ${P.accelererApres} s, jusqu'à ×${P.accelerationMax})<br>
 · <b>En duel, la toupie est EXACTEMENT la même que contre les cafards</b>. Seule différence : la perte ne démarre que quand les DEUX camps ont lancé<br>
+· <b>Danse</b> : une toupie qui tourne vite reste stable. Elle ne commence à danser (dériver au hasard) que dans les derniers ${n(C.danseSeuil * 100, 0)} % de sa marge avant la chute, de plus en plus fort, et d'autant moins qu'elle est lourde (× 20 g ÷ poids)<br>
 · Une toupie tombe sous son seuil (Équilibre × vitesse de départ). Égalité si l'autre camp tombe moins de ${n(P.fenetreEgalite)} s après<br>
 · Aucune mort subite : le duel dure jusqu'à la vraie chute (après ${P.accelererApres} s, jusqu'à ×${P.accelerationMax}) ; simple filet de sécurité à ${P.dureeMaxDuel} s de jeu : la plus forte gagne`)}
 ${bloc('❤️ Points de vie', `Départ : ${P.pv} PV (+ Vitalité). Défaite = le % qui reste AU-DESSUS du seuil de chute de la (des) toupie(s) gagnante(s), arrondi au %.
