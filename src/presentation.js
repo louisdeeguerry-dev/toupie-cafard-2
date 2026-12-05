@@ -25,6 +25,15 @@ function scene(j, chaud) {
 }
 
 // moi, adv : { nom, equipe, nivPieces, skins, bot } ; fin() : lance le duel ; reseau : { envoyerPret(), surPretAdv(cb) } (duel humain)
+// 5/12 (écran noir sur un Pixel : mémoire graphique épuisée) : UN SEUL contexte 3D pour l'écran VS, créé au premier duel puis
+// réutilisé (avant : un nouveau contexte à chaque duel), plus léger sur téléphone (pas d'anticrénelage, résolution 1,5 au plus).
+const TACTILE_VS = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+let renduVS = null;
+function renduPartage() {
+  if (!renduVS || renduVS.getContext().isContextLost()) { renduVS = new THREE.WebGLRenderer({ antialias: !TACTILE_VS, alpha: true }); renduVS.setScissorTest(true); }
+  renduVS.setPixelRatio(Math.min(TACTILE_VS ? 1.5 : 2, devicePixelRatio));
+  return renduVS;
+}
 export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_MAX_PRET } = {}) {
   const el = document.createElement('div'); el.id = 'vsEcran';
   const braises = (n, cls) => Array.from({ length: n }, () => `<i class="${cls}" style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s;animation-duration:${(1.6 + Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
@@ -33,8 +42,7 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
     <div class="vs-eclair"></div><div class="vs-centre">VS</div><div class="vs-flash"></div><div class="vs-go">COMBAT !</div>
     <button class="btn vs-pret" style="--t:${dureeMax}ms">PRÊT !</button>`;
   document.body.appendChild(el);
-  const rendu = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  rendu.setPixelRatio(Math.min(2, devicePixelRatio)); rendu.setScissorTest(true);
+  const rendu = renduPartage();
   el.prepend(rendu.domElement);
   const cam = new THREE.PerspectiveCamera(32, 1, 0.01, 5);
   const S = [scene(moi, true), scene(adv, false)];
@@ -60,7 +68,7 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
   function partir() { depart = performance.now(); el.classList.add('vs-depart'); setTimeout(fermer, 650); }
   function fermer() {
     if (fini) return; fini = true; el.classList.add('vs-sortie'); removeEventListener('pointerup', lacher);
-    setTimeout(() => { for (const s of S) libererToupie(s.t); rendu.dispose(); rendu.forceContextLoss(); el.remove(); removeEventListener('resize', taille); }, 350);
+    setTimeout(() => { for (const s of S) libererToupie(s.t); rendu.renderLists.dispose(); rendu.domElement.remove(); el.remove(); removeEventListener('resize', taille); }, 350);
     fin();
   }
   let dernier = t0;

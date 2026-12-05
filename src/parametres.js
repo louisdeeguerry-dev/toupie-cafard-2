@@ -8,7 +8,9 @@ const CLE = 'tc2-parametres';
 // d'un cran si les images saccadent (moins de ~36 images/s pendant 3 s). Le cran atteint est retenu pour la fois suivante.
 const CRANS = ['haute', 'moyenne', 'basse', 'minimale'];
 const tactile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const DEFAUT = { qualite: 'auto', cranAuto: tactile ? 'moyenne' : 'haute', ombres: true, halo: true, secousses: true, effets: 80, musique: 60 };
+// 5/12 : téléphone avec peu de mémoire (navigator.deviceMemory ≤ 4 Go) : on démarre en « basse »
+const petiteMemoire = tactile && (navigator.deviceMemory || 8) <= 4;
+const DEFAUT = { qualite: 'auto', cranAuto: petiteMemoire ? 'basse' : tactile ? 'moyenne' : 'haute', ombres: true, halo: true, secousses: true, effets: 80, musique: 60 };
 export const parametres = (() => { try { return { ...DEFAUT, ...JSON.parse(localStorage.getItem(CLE) || '{}') }; } catch { return { ...DEFAUT }; } })();
 
 function reglagesEffectifs() {

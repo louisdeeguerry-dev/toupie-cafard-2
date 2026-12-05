@@ -12,10 +12,16 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const voile = $('inspecteur'), toile = $('inspecteurToile');
 
-const renderer = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+// 5/12 : contexte 3D créé seulement à la première ouverture de l'inspecteur (avant : dès le chargement, un contexte de plus en mémoire)
+let _rendu = null;
+const rendu = () => {
+  if (_rendu) return _rendu;
+  _rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: !matchMedia('(pointer: coarse)').matches, alpha: true });
+  _rendu.setPixelRatio(Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 2, window.devicePixelRatio || 1));
+  _rendu.outputColorSpace = THREE.SRGBColorSpace;
+  _rendu.toneMapping = THREE.ACESFilmicToneMapping;
+  return _rendu;
+};
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 20);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x403020, 1.3));
@@ -28,7 +34,7 @@ const st = { ouvert: false, t: 0, fermeture: 0, rotX: 0.35, rotY: 0, vitY: 0.6, 
 
 function taille() {
   const w = toile.clientWidth, h = toile.clientHeight;
-  renderer.setSize(w, h, false);
+  rendu().setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 
@@ -132,7 +138,7 @@ function boucle(t) {
   pivot.scale.setScalar(Math.max(0.01, echelle));
   camera.position.set(0, 0, 2.6 / st.zoom);
   camera.lookAt(0, 0, 0);
-  renderer.render(scene, camera);
+  rendu().render(scene, camera);
   requestAnimationFrame(boucle);
 }
 window.addEventListener('resize', () => st.ouvert && taille());
