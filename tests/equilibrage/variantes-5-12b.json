@@ -1,0 +1,8 @@
+{
+ "cyclone-4": {"slot":"ame","niveaux":{"tornade":6,"endurance":-1,"equilibre":-2,"poids":-2}},
+ "ailettes-4": {"slot":"couronne","niveaux":{"tornade":2,"glisse":2,"poids":-3,"inertie":-1}},
+ "ailettes-5": {"slot":"couronne","niveaux":{"tornade":3,"glisse":2,"poids":-3,"inertie":-1}},
+ "plomb-3": {"slot":"base","niveaux":{"poids":6,"inertie":4,"elan":-3,"precision":-2}},
+ "ressort-3": {"slot":"ame","niveaux":{"rebond":8,"precision":-4,"lames":-2}},
+ "spirale-1": {"slot":"ressort","niveaux":{"elan":3,"rebond":2,"precision":-3}}
+}
