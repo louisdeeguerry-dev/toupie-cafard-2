@@ -2136,3 +2136,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — Écran noir du Pixel : capture de l'écran de panne
 **Prompt optimisé** : *Rôle* : dev perf web mobile. D'après la capture (Android 10, Chrome 158, « contexte graphique perdu », puis « AUCUN WebGL », 17 onglets), corriger la cause : mémoire graphique épuisée, et rendre la reprise possible.
 **Fait** : écran VS : un seul contexte 3D réutilisé (avant : un par duel), allégé sur téléphone ; inspecteur : contexte créé à la 1re ouverture ; téléphone à ≤ 4 Go de mémoire : qualité « basse » d'office ; après une perte de contexte : redémarrage en qualité minimale + message adapté (fermer des onglets, fermer complètement Chrome) ; boutons de l'écran de panne lisibles. Testé (Pixel 7 simulé) ; publié.
+
+## 2026-12-05 — Question : « alléger tout ça » ?
+**Prompt optimisé** : *Rôle* : dev perf web mobile. Expliquer simplement, sans jargon, ce que veut dire « alléger » la 3D pour les téléphones dans la correction précédente.
+**Fait** : explication donnée (moteurs 3D en double, qualité d'image, rien de supprimé du jeu).
