@@ -2152,3 +2152,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — Double lancer de la boutique : plus cher, 2 toupies au plus, rotation entière
 **Prompt optimisé** : *Rôle* : game designer / dev. L'offre mythique « Double lancer » (Multi-lancer) de la boutique : la rendre plus chère, sans réduire la rotation des toupies, et garder 2 toupies au maximum.
 **Fait** : prix 220 → 320 💰 ; 2 toupies au plus (avant 3 avec l'engrenage double) ; l'offre ne sort plus si l'engrenage double donne déjà 2 toupies (joueur et bots) ; rotation entière vérifiée (multiRotation et multiPartage à 1) et textes corrigés (la stat affichait « −30 % de rotation chacune », périmé). Publié.
+
+## 2026-12-05 — Multi-lancer sans limite, prix exponentiel
+**Prompt optimisé** : *Rôle* : game designer / dev. Annuler la limite de 2 toupies : l'engrenage double et l'offre mythique Multi-lancer s'additionnent, l'offre se rachète sans fin (3, 4… toupies), aucune rotation retirée ; prix exponentiel : environ 400 💰 pour la 2e toupie, beaucoup plus pour la 3e.
+**Fait** : prix 400 × 2,5^achats (400, 1000, 2500, 6250…), achats illimités, plus de plafond de toupies ; 1 achat = exactement 1 toupie (pas de dégressivité) ; rotation entière vérifiée en jeu (3 toupies à pleine rotation) ; textes mis à jour. Publié.

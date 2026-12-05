@@ -8,7 +8,7 @@ import { RARETE_OFFRE, BOUTIQUE, tirerRarete, chanceMythique } from '../config.j
 // (voir src/stats.js) : certaines pièces en donnent ou en retirent aussi.
 // Les prix montent de plus en plus vite (n² ) : impossible de tout acheter d'un coup en fin de partie.
 const REGLES = {
-  multi: { prix: () => 320, max: 1 }, // 5/12 (Louis) : 220 → 320 💰, les 2 toupies gardent toute leur rotation ; rareté mythique, un seul achat : une toupie de plus, c'est énorme (60 💰 avant le 28/11)
+  multi: { prix: n => Math.round(400 * 2.5 ** n), max: Infinity }, // 5/12 (Louis) : SANS LIMITE, prix exponentiel (+1 toupie : 400, puis 1000, 2500, 6250…) ; chaque toupie garde toute sa rotation ; rareté mythique, un seul achat : une toupie de plus, c'est énorme (60 💰 avant le 28/11)
   nid: { prix: n => 5 + n * 4 + n * n }, /* 5, 10, 17, 26, 37… : chaque cafard de plus coûte plus cher */ prime: { prix: n => 4 + n * 3 + n * n }, chance: { prix: n => Math.round(1.2 * (6 + n * 4 + n * n)) }, // (30/11 : prime et chance étaient commentées par erreur)
   // Équilibrage 30/11 (1000 parties) : pouvoirs trop rentables → 25 % plus chers
   endurance: { prix: n => Math.round(1.25 * (3 + n * 2 + Math.floor((n * n) / 4))) }, // 3e passe : Endurance trop rentable
@@ -58,9 +58,8 @@ export function paquet(a, n, rarete = 'commune') {
 // Les offres de la boutique (joueur ET bots, mêmes règles) : 4 stats au hasard parmi celles pas encore au plafond,
 // chacune avec une rareté tirée selon la Chance.
 // bannies : stats exilées par le joueur pour toute la partie (elles ne sortent plus jamais en offre)
-// dejaDeux : la toupie lance déjà 2 toupies (Engrenage double) : le Double lancer ne sort plus (2 toupies au plus, Louis 5/12)
-export function tirerOffresPour(achats = {}, veine = 0, bannies = [], dejaDeux = false) {
-  const dispo = STAT_ACHATS.filter(a => (achats[a.id] || 0) < a.max && !bannies.includes(a.id) && !(a.id === 'multi' && dejaDeux));
+export function tirerOffresPour(achats = {}, veine = 0, bannies = []) {
+  const dispo = STAT_ACHATS.filter(a => (achats[a.id] || 0) < a.max && !bannies.includes(a.id));
   const multiDispo = dispo.some(a => a.id === 'multi');
   const poids = a => (a.prix(0) >= 6 ? 0.6 : 1);
   const offres = [];

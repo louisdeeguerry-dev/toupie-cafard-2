@@ -91,7 +91,7 @@ export function finMancheBot(b, manche, etape) {
   const garde = b.style === 'eco' && etape < 3 ? 10 : 0; // l'économe garde de quoi toucher des intérêts
   // Même boutique que le joueur : 4 offres au hasard (raretés selon sa Chance), relance après chaque achat,
   // relances payantes (prix croissant) quand rien ne lui convient
-  const tirer = () => { const s = statsToupie(b.equipe, b.niveaux, b.nivPieces); return tirerOffresPour(b.achats, s.veine, [], s.toupies >= 2); };
+  const tirer = () => tirerOffresPour(b.achats, statsToupie(b.equipe, b.niveaux, b.nivPieces).veine);
   let offres = tirer(), relances = 0;
   for (let essais = 0; essais < 30; essais++) {
     const voulus = voulu();

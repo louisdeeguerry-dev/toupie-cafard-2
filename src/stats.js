@@ -71,7 +71,7 @@ export const STATS = [
     fmt: s => `${Math.round(s.vitesse * 100)} cm/s` },
   { id: 'precision', groupe: 'lanceur', nom: 'Précision', icone: '🎯', desc: 'Zone « PARFAIT » de la jauge plus large (+8 % de puissance).',
     fmt: s => `zone de ${Math.round(s.parfait * 100)} %` },
-  { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance 2 toupies d\'un coup (Engrenage double ou offre mythique de la boutique, 2 au plus). Chacune garde toute sa rotation et toutes ses stats.',
+  { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat de l\'offre mythique aussi (sans limite, prix 400 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
     fmt: s => s.toupies > 1 ? `${s.toupies} toupies par lancer, rotation entière chacune` : '1 toupie par lancer' },
   // Bureau (économie, repris de l'atelier du jeu 1) : améliorables en partie, et donnés ou retirés par certaines pièces
   { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de cafards sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent).',
@@ -152,7 +152,7 @@ export function calculer(niv) {
     vitesse: 0.95 * f(0.1, L('elan')),
     elanNiv: P('elan'), // en duel, l'Élan donne aussi un peu d'endurance (physics.js, CHOC.elanEndurance)
     parfait: L('precision') >= 0 ? 1 - 0.9 * Math.exp(-0.022 * L('precision')) : 0.1 * Math.exp(0.2 * L('precision')), // sans plafond : se rapproche de 100 %
-    toupies: Math.min(2, 1 + Math.round(P('multi'))), // 5/12 (Louis) : 2 toupies au plus (engrenage double OU offre mythique Double lancer) ; avant 3
+    toupies: 1 + Math.round(Math.max(0, L('multi'))), // 5/12 (Louis) : AUCUNE limite : engrenage double (+1) et chaque achat de Multi-lancer (+1) s'additionnent
     // Bureau
     // Nid : +1 cafard par niveau jusqu'à 5 (Âme de miel : 1 à 5), puis de moins en moins (5 + 5·ln(1 + (n − 5)/5)) :
     // au 30e niveau, un Nid légendaire (+3 niveaux) n'ajoute plus qu'environ un demi-cafard (demande de Louis, 28/11)
@@ -187,7 +187,7 @@ export function niveauxToupie(equipe, achats = {}, nivPieces = {}) {
     if (!PIECE[id]) continue;
     for (const [k, v] of Object.entries(niveauxPiece(PIECE[id], nivPieces[id] || 1))) n[k] = (n[k] || 0) + v;
   }
-  for (const st of STATS) if (achats[st.id]) n[st.id] = (n[st.id] || 0) + achatsDegressifs(achats[st.id]);
+  for (const st of STATS) if (achats[st.id]) n[st.id] = (n[st.id] || 0) + (st.id === 'multi' ? achats[st.id] : achatsDegressifs(achats[st.id])); // Multi-lancer : 1 achat = 1 toupie de plus, sans dégressivité
   return n;
 }
 
