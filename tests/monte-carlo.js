@@ -82,7 +82,7 @@ async function jouer(b, n, graine) {
       else if (chuteA != null || chuteC != null) gagneA = chuteA == null;
       else gagneA = force(ga) >= force(gc);
       // PV : somme des % des toupies gagnantes ÷ √(nombre de toupies), comme le jeu
-      const reste = g => g.reduce((s, x) => s + pct(x), 0) / Math.sqrt(g.length);
+      const reste = g => g.reduce((s, x) => s + pct(x), 0) / g.length; // moyenne, comme la barre du duel
       return { gagneA, duree: temps, chrono: chuteA == null && chuteC == null, reste: gagneA === true ? reste(ga) : gagneA === false ? reste(gc) : 0 };
     }
 

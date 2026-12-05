@@ -494,14 +494,14 @@ function boucle(maintenant) {
         ecart: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) };
     }
     majCamera(dtReel, suivi);
-    { // Barres des deux camps en duel : % de rotation AU-DESSUS du seuil de chute (somme ÷ √n avec plusieurs toupies, = les PV en jeu)
+    { // Barres des deux camps en duel : % de rotation AU-DESSUS du seuil de chute (moyenne avec plusieurs toupies, = les PV en jeu)
       const dh = document.getElementById('duelHud'), voirD = mode === 'partie' && partie.type === 'duel' && !partie.melee && ['jeu', 'bilan'].includes(partie.phase) && partie.lachees !== undefined && partie.adversaire;
       if (dh) { dh.classList.toggle('cache', !voirD);
         if (voirD) { const pct = l => { const v = l.filter(t => t.lancee).map(t => t.tombe ? 0 : Math.max(0, t.rotation / t.rotationMax - t.s.seuilChute) / (1 - t.s.seuilChute)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : 1; };
           for (const [cls, j, l] of [['moi', partie.moi, partie.mesToupies], ['adv', partie.adversaire, partie.sesToupies]]) {
             const c = dh.querySelector('.' + cls), p = pct(l || []); c.querySelector('.dh-nom').textContent = j.nom; c.querySelector('i').style.width = (100 * p).toFixed(1) + '%';
             { const vv = (l || []).filter(t => t.lancee && !t.tombe), m = vv.reduce((a, t) => (!a || t.rotation > a.rotation ? t : a), null); // 4/12 : tr/min actuels et Endurance calculée (s) de la toupie la plus rapide
-              c.querySelector('.dh-pct').textContent = l?.some(t => t.lancee) ? (m ? `${Math.round(m.rotation)} tr/min · ${String(Math.round(tempsRotation(m.s, m.rotation, m.rotationMax) * 10) / 10).replace('.', ',')} s` : '0 tr/min') : ''; } } } } }
+              c.querySelector('.dh-pct').textContent = l?.some(t => t.lancee) ? `${Math.round(100 * p)} %` + (m ? (innerWidth > 600 ? ` · ${Math.round(m.rotation)} tr/min` : '') + ` · ${String(Math.round(tempsRotation(m.s, m.rotation, m.rotationMax) * 10) / 10).replace('.', ',')} s` : '') : ''; } } } } } // 5/12 : % de vie (= PV en jeu) d'abord
     { const bA = document.getElementById('accelerer'), voir = mode === 'partie' && partie.type === 'cafards' && partie.phase === 'jeu' && !partie.tuto;
       if (bA && bA.classList.contains('cache') === voir) bA.classList.toggle('cache', !voir); }
     // Ronronnement des toupies : seulement pendant le jeu (silence dès que le lancer ou le duel est fini : bilan, boutique, défi)
@@ -565,11 +565,11 @@ function animerPV(gagne) {
     return;
   }
   const calcul = mult !== 1 ? `${brut} % × ${String(mult).replace('.', ',')} (étape ${e}${e >= 6 ? ', 6 et plus' : ''})` : `${brut} % de vie restante`;
-  const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les ${parToupie.length} toupies : la somme ÷ √${parToupie.length}</small>` : `<b>0 %</b><small>de rotation restante</small>`);
+  const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les ${parToupie.length} toupies : la moyenne</small>` : `<b>0 %</b><small>de rotation restante</small>`);
   let tConv;
   if (parToupie.length > 1) {
     T(() => el.classList.add('gros'), 150);
-    T(() => { el.innerHTML = `<b>= ${brut} %</b><small>(${parToupie.join(' + ')}) ÷ √${parToupie.length}</small>`; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 1300);
+    T(() => { el.innerHTML = `<b>= ${brut} %</b><small>(${parToupie.join(' + ')}) ÷ ${parToupie.length}</small>`; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 1300);
     tConv = 2500;
   } else {
     T(() => { // pop + compteur 0 → brut

@@ -82,8 +82,8 @@ function choisirAdversaire() {
 // 5/12 (Louis : la barre montrait 56 %, la fin annonçait 42 %) : MÊME mesure que la barre du duel = part de la vie restante
 // entre le seuil de chute (0 %) et la vitesse de départ (100 %)
 export const restePct = x => { const sc = x.s?.seuilChute ?? 0; return Math.round(100 * Math.max(0, Math.min(1, (x.rotation / x.rotationMax - sc) / (1 - sc)))) / 100; };
-// 1/12 (Louis) : plusieurs toupies (Engrenage double…) : SOMME des % ÷ √(nombre de toupies lancées) — 2 toupies ÷ √2, 3 ÷ √3
-const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0) / Math.sqrt(Math.max(1, l.length));
+// 5/12 (Louis : X % de vie = X PV) : plusieurs toupies → MOYENNE de leurs % (exactement la barre du duel)
+const resteCamp = l => l.length ? l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0) / l.length : 0; // 5/12 (Louis : X % = X PV) : MOYENNE des toupies, exactement la barre du duel (une toupie tombée compte 0 %)
 // (3/12, Louis : aucun minimum) PV = % restant au gagnant ; reste = null → ÉGALITÉ : PARTIE.degatsMin PV chacun (règle fixe, pas un minimum)
 export const degatsPV = (reste, e) => (reste == null ? PARTIE.degatsMin : Math.round(100 * reste * PARTIE.multDegats(e)));
 // Duel simulé (bots entre eux) : rotation restante au gagnant, d'après les duels mesurés (≈ 20 à 70 %)

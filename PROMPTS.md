@@ -2180,3 +2180,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — Dégâts de fin de duel : 11 % restants doivent faire 11 PV
 **Prompt optimisé** : *Rôle* : dev gameplay. Une défaite a retiré ~100 PV alors que la toupie gagnante n'avait plus que 11 % de vie : appliquer la règle « X % de vie restante au gagnant = X PV perdus », sans multiplicateur.
 **Fait** : cause = multiplicateur ×4 / ×8 (étape 6+) ajouté au rééquilibrage pour raccourcir les parties ; retiré (multDegats = 1), aide mise à jour ; vérifié sur 4 duels (−4, −2, égalité 5, −4 PV). Conséquence : duels serrés → parties plus longues (~26 étapes en simulation). Publié.
+
+## 2026-12-05 — 100 PV perdus à l'étape 2 avec 11 % ; dégâts reçus par le lanceur double
+**Prompt optimisé** : *Rôle* : dev gameplay. Trouver pourquoi une défaite à l'étape 2 a retiré ~100 PV avec 11 % de vie affichée, et vérifier si le lanceur double modifie les dégâts reçus.
+**Fait** : incohérence trouvée avec plusieurs toupies : la barre affichait la MOYENNE des toupies, les PV comptaient la SOMME ÷ √n (×1,41 avec 2 toupies), en plus du ×4 de l'étape 2 (retiré juste avant) ; PV = moyenne (= la barre) partout ; le HUD du duel affiche maintenant le % de vie (puis tr/min et Endurance en s). Lanceur double : aucune formule spéciale ; ses toupies tournent moins vite (264 tr/min), donc un même coup (en tr/min) leur retire plus de % de vie (41 % contre 23 % au 1er coup). Vérifié en jeu ; publié.
