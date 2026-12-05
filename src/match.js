@@ -91,6 +91,7 @@ export const resteSimule = () => 0.2 + Math.random() * 0.5;
 export function commencerManche() {
   partie.mancheAffichee = null;
   partie.type = typeManche();
+  window.__fil?.(`manche ${partie.manche} (${partie.type})`);
   if (partie.entrainement) return mancheEntrainement();
   // Défi entre amis : chacun joue ses cafards de son côté ; au duel, on s'attend (les deux doivent être prêts)
   // Partie multijoueur (multi.js) : avant chaque duel, on attend que tous les joueurs soient prêts ; l'hôte forme les paires

@@ -86,6 +86,7 @@ function modeleLot(lot, coul) {
 
 // Tire les lots (sauvegarde mise à jour) et installe les boîtes sur la table
 export function demarrerOuverture(save, n) {
+  window.__fil?.(`ouverture de ${n} boîte(s)`);
   for (const b of etat.boites) b.g.removeFromParent();
   etat.boites = [];
   const lots = [];

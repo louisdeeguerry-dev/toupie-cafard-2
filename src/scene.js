@@ -21,7 +21,10 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.85; // l'HDRI de studio éclaire plus que l'ancien studio généré
 conteneur.appendChild(renderer.domElement);
 // 5/12 : contexte 3D perdu (trop de contextes ouverts, appli en arrière-plan, pilote graphique…) : on le dit au lieu d'un écran noir
+// État de la carte graphique pour l'écran de panne (programmes = shaders compilés, textures, géométries, objets dessinés)
+window.__infoGpu = () => { const i = renderer.info; return `GPU : ${i.programs?.length ?? '?'} shaders · ${i.memory.textures} textures · ${i.memory.geometries} géométries · ${i.render.calls} dessins/image · ${i.render.triangles} triangles · résolution ×${renderer.getPixelRatio()} · mode sûr ${MODE_SUR ? 'oui' : 'non'}`; };
 renderer.domElement.addEventListener('webglcontextlost', e => {
+  window.__fil?.('💥 contexte 3D perdu');
   e.preventDefault();
   // La prochaine fois, on démarre en qualité minimale (moins de mémoire graphique)
   try { const p = JSON.parse(localStorage.getItem('tc2-parametres') || '{}'); p.cranAuto = 'minimale'; localStorage.setItem('tc2-parametres', JSON.stringify(p)); } catch { /* stockage bloqué */ }

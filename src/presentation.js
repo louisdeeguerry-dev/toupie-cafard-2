@@ -35,6 +35,7 @@ function renduPartage() {
   return renduVS;
 }
 export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_MAX_PRET } = {}) {
+  window.__fil?.('écran VS');
   const el = document.createElement('div'); el.id = 'vsEcran';
   const braises = (n, cls) => Array.from({ length: n }, () => `<i class="${cls}" style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s;animation-duration:${(1.6 + Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
   el.innerHTML = `<div class="vs-moitie vs-gauche">${braises(16, 'vs-braise')}<div class="vs-nom">${esc(moi.nom)}</div><div class="vs-etat" id="vsEtatMoi">⏳</div></div>

@@ -92,6 +92,7 @@ const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', '
 initControles(renderer.domElement);
 initParametres();
 function allerA(ecran) {
+  window.__fil?.('écran ' + ecran);
   for (const e of ECRANS) UI.montrer(e, e === ecran);
   document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === ecran));
   placerVitrine({ menu: 0.24, parametres: 0.16, ami: 0.2, missions: 0.2 }[ecran] || 0);

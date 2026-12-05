@@ -2144,3 +2144,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — Écran noir : c'est un Google Pixel 10 Pro
 **Prompt optimisé** : *Rôle* : dev graphismes web mobile. Le téléphone de l'ami est un Pixel 10 Pro (puce graphique Imagination PowerVR, pas un vieux Pixel : « Android 10 » est la version masquée de Chrome). Trouver quel effet 3D fait planter son pilote, et le faire jouer quand même.
 **Fait** : page diag.html (teste un à un : rendu simple, ombres, PMREM, HDRI, vernis, irisation, velours, bloom, vraie toupie, 2e contexte ; retient l'étape du plantage même après un crash) ; mode sûr (src/compat.js) automatique sur PowerVR/Imagination, après une perte de contexte ou avec ?sur : sans ombres, halo, reflets calculés, vernis/irisation/velours ni anticrénelage ; ?complet le désactive. Testé ; publié.
+
+## 2026-12-05 — Diagnostic du Pixel 10 Pro : tout passe
+**Prompt optimisé** : *Rôle* : dev graphismes web mobile. La page diag.html passe entièrement sur le Pixel 10 Pro (PowerVR D-Series DXT-48-1536, 8 Go) : aucun effet isolé ne plante. Localiser le plantage dans le vrai jeu.
+**Fait** : fil d'Ariane (dernières étapes : écrans, manches, écran VS, ouverture de boîtes, perte de contexte) et état de la carte graphique (shaders, textures, géométries, dessins, résolution, mode sûr) affichés sur l'écran de panne ; testé ; publié.
