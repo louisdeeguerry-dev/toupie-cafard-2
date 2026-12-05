@@ -2113,3 +2113,10 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - Glisse découplée de la danse (test : −0,6 place à +12 avant, +0,4 après) ;
 - 2 passes de correction (0,757 → 0,676 → 0,692), la meilleure est gardée et publiée ;
 - QA téléphone corrigée : bannière du tutoriel sous le HUD, réglages ≥ 40 px, lanceur éclaté cadré.
+
+## 2026-12-05 — Recomposer les 5 pièces hors norme ; dégâts proportionnels à l'écart de stats
+**Prompt optimisé** : *Rôle* : responsable équilibrage. Recomposer l'Âme cyclone, la Base en plomb, l'Âme ressort, le Ressort spirale et la Couronne à ailettes, de façon mécaniquement logique. Garder la dégressivité des achats. Confirmer qu'un très gros écart de stats donne des dégâts proportionnels (80 % ou plus en un coup).
+**Fait** :
+- confirmé par le calcul : à 1 m/s contre une toupie de base, un attaquant à +20 niveaux en Lames, Poids et Rotation retire 92 % de la vie de la cible en un coup (184 % sur un critique), sans plafond ;
+- `normaliserNiveaux` exportée et mode VARIANTES dans monte-carlo.js ;
+- 20 compositions testées (3 nouvelles par pièce + l'actuelle).

@@ -11,11 +11,11 @@ const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORT
 async function jouer(b, n, graine) {
   const p = await b.newPage({ viewport: { width: 200, height: 150 } });
   await p.goto('http://localhost:8123/'); await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE }) => {
+  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES }) => {
     if (ARC) { globalThis.__arcMesures = []; globalThis.__toileMesures = []; } // ARC=1 : mesure de la force électrique de la Bobine Tesla à chaque tir
     __tc2.acceleration = 0;
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
-    const { PIECES, SLOTS, DEPART, PIECE, multiplicateurNiveau, FORCE_PIECES } = await import('./src/data/pieces.js'), bt = await import('./src/data/boutique.js');
+    const { PIECES, SLOTS, DEPART, PIECE, multiplicateurNiveau, FORCE_PIECES, normaliserNiveaux } = await import('./src/data/pieces.js'), bt = await import('./src/data/boutique.js');
     const cfg = await import('./src/config.js'), cd = await import('./src/data/cafards.js');
     { const { COEF, ...autres } = CHOC; Object.assign(ph.CHOC, autres); if (COEF) Object.assign((await import('./src/stats.js')).COEF, COEF); }
     const { PARTIE, CAFARDS, ECONOMIE, RAIL_XMAX, railZ } = cfg;
@@ -107,6 +107,16 @@ async function jouer(b, n, graine) {
             equipe.test = id; change = `${s} ${L}`;
           } else change = 'TOUT-DE-BASE';
         }
+        // VARIANTES (5/12) : toupie de départ + UNE pièce recomposée à l'essai ({ nom: { slot, niveaux } }, normalisée comme le jeu)
+        if (VARIANTES) {
+          Object.assign(equipe, DEPART);
+          const noms = Object.keys(VARIANTES);
+          if (Math.random() > 1 / (noms.length + 1)) {
+            const nom = hasard(noms), id = `__v_${nom}`;
+            if (!PIECE[id]) PIECE[id] = { id, slot: VARIANTES[nom].slot, rarete: 'commune', nom, niveaux: normaliserNiveaux(VARIANTES[nom].niveaux) };
+            equipe[VARIANTES[nom].slot] = id; change = nom;
+          } else change = 'TOUT-DE-BASE';
+        }
         const nivPieces = Object.fromEntries(Object.values(equipe).map(id => [id, 5]));
         return { i, equipe, change, nivPieces, niveaux: {}, achats: {}, depense: {},
           argent: PARTIE.argentSansTerrain, vies: PV ? st.pvDepart(PV, equipe, nivPieces) : PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
@@ -139,7 +149,7 @@ async function jouer(b, n, graine) {
       parties.push({ durees, restes, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, change: j.change, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
     }
     return parties;
-  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null });
+  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
   if (process.env.ARC) { ARCS.push(...await p.evaluate(() => globalThis.__arcMesures || [])); TOILES.push(...await p.evaluate(() => globalThis.__toileMesures || [])); }
   await p.close();
   return res;

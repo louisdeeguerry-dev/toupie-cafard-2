@@ -302,20 +302,23 @@ export function bilanValeur(niv) { // niveaux AU NIVEAU 5 → { gain, perte } en
   for (const [s, v] of Object.entries(niv)) { const x = valeurStat(s, v); x > 0 ? (gain += x) : (perte -= x); }
   return { gain, perte };
 }
-for (const p of PIECES) {
-  if (!VALEUR_STATS || p.niveaux.multi) continue;
-  const n5 = Object.fromEntries(Object.entries(p.niveaux).map(([s, v]) => [s, v * NIV5()]));
+// Normalise une composition (niveaux de niveau 1) : bonus et malus valent autant de places au niveau 5. Exportée pour les tests.
+export function normaliserNiveaux(niveaux) {
+  const r = { ...niveaux };
+  if (!VALEUR_STATS || r.multi) return r;
+  const n5 = Object.fromEntries(Object.entries(r).map(([s, v]) => [s, v * NIV5()]));
   const { gain, perte } = bilanValeur(n5);
-  if (!gain || !perte) continue;
-  // on réduit le côté le plus lourd (bonus ou malus) d'un facteur k trouvé par dichotomie, jusqu'à l'égalité
+  if (!gain || !perte) return r;
   const reduireBonus = gain > perte, cible = reduireBonus ? perte : gain;
   let a = 0, b = 1;
   for (let i = 0; i < 40; i++) {
-    const k = (a + b) / 2, r = bilanValeur(Object.fromEntries(Object.entries(n5).map(([s, v]) => [s, (v > 0) === reduireBonus ? v * k : v])));
-    (reduireBonus ? r.gain : r.perte) > cible ? (b = k) : (a = k);
+    const k = (a + b) / 2, x = bilanValeur(Object.fromEntries(Object.entries(n5).map(([s, v]) => [s, (v > 0) === reduireBonus ? v * k : v])));
+    (reduireBonus ? x.gain : x.perte) > cible ? (b = k) : (a = k);
   }
-  for (const [s, v] of Object.entries(p.niveaux)) if ((v > 0) === reduireBonus) p.niveaux[s] = v * (a + b) / 2;
+  for (const [s, v] of Object.entries(r)) if ((v > 0) === reduireBonus) r[s] = v * (a + b) / 2;
+  return r;
 }
+for (const p of PIECES) if (VALEUR_STATS && !p.niveaux.multi) p.niveaux = normaliserNiveaux(p.niveaux);
 for (const p of PIECES) {
   if (VALEUR_STATS && !p.niveaux.multi) continue; // déjà équilibrée par les courbes
   let plus = 0, moins = 0;

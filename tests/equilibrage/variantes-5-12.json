@@ -1,0 +1,22 @@
+{
+ "cyclone-actuel": {"slot":"ame","niveaux":{"tornade":6,"poids":-2,"equilibre":-2}},
+ "cyclone-1": {"slot":"ame","niveaux":{"tornade":6,"endurance":-3,"poids":-2}},
+ "cyclone-2": {"slot":"ame","niveaux":{"tornade":6,"endurance":-2,"equilibre":-2,"poids":-2}},
+ "cyclone-3": {"slot":"ame","niveaux":{"tornade":6,"puissance":-3,"poids":-2}},
+ "plomb-actuel": {"slot":"base","niveaux":{"poids":6,"inertie":3,"rebond":-4,"glisse":-2,"elan":-2}},
+ "plomb-1": {"slot":"base","niveaux":{"poids":6,"inertie":3,"rebond":-4}},
+ "plomb-2": {"slot":"base","niveaux":{"poids":6,"inertie":3,"puissance":-2,"rebond":-3}},
+ "plomb-3": {"slot":"base","niveaux":{"poids":6,"inertie":4,"elan":-3,"precision":-2}},
+ "ressort-actuel": {"slot":"ame","niveaux":{"rebond":8,"lames":-6,"equilibre":-5}},
+ "ressort-1": {"slot":"ame","niveaux":{"rebond":8,"lames":-4}},
+ "ressort-2": {"slot":"ame","niveaux":{"rebond":8,"equilibre":-5}},
+ "ressort-3": {"slot":"ame","niveaux":{"rebond":8,"precision":-4,"lames":-2}},
+ "spirale-actuel": {"slot":"ressort","niveaux":{"elan":3,"rebond":2,"puissance":-3}},
+ "spirale-1": {"slot":"ressort","niveaux":{"elan":3,"rebond":2,"precision":-3}},
+ "spirale-2": {"slot":"ressort","niveaux":{"elan":4,"rebond":3,"puissance":-2}},
+ "spirale-3": {"slot":"ressort","niveaux":{"elan":3,"rebond":2,"puissance":-1,"precision":-2}},
+ "ailettes-actuel": {"slot":"couronne","niveaux":{"tornade":2,"glisse":2,"poids":-3,"inertie":-2}},
+ "ailettes-1": {"slot":"couronne","niveaux":{"tornade":3,"glisse":2,"poids":-3}},
+ "ailettes-2": {"slot":"couronne","niveaux":{"tornade":2,"glisse":2,"lames":-3}},
+ "ailettes-3": {"slot":"couronne","niveaux":{"tornade":3,"glisse":2,"equilibre":-2,"poids":-1}}
+}
