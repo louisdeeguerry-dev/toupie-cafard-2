@@ -3,7 +3,7 @@
 // Formule du jeu (physics.js, frapperToupie), inchangée : Δω = K × vitesse d'impact × poids ÷ 20 g × Lames × tr/min ÷ 600 × Inertie de la cible.
 // Vitesse d'impact = vitesses de lancer additionnées (face à face, lancers PARFAITS ×1,25) + parRotation × tr/min moyens ÷ 600.
 // Vie perdue = Δω ÷ (tr/min de départ de la cible × (1 − seuil de chute)), comme la barre du duel. Objectif de Louis : ≤ ~60 %.
-// Usage : node tests/equilibrage/premier-coup.mjs [nombre d'achats par stat = 0]
+// Usage : node tests/equilibrage/premier-coup.mjs [nombre de niveaux ACHETÉS par stat d'attaque = 0]
 if (process.env.PENTE) globalThis.__PENTE_GLOBALE = +process.env.PENTE; // essai d'une pente globale sans toucher au code
 const { PIECES, SLOTS, niveauxPiece, nivMaxPiece } = await import('../../src/data/pieces.js');
 const { calculer } = await import('../../src/stats.js');
@@ -12,7 +12,8 @@ import { readFileSync } from 'fs';
 const src = readFileSync(new URL('../../src/physics.js', import.meta.url), 'utf8');
 const CHOC = { K: +src.match(/\bK: ([\d.]+)/)[1], parRotation: +src.match(/parRotation: ([\d.]+)/)[1] };
 
-const ACHATS = +(process.argv[2] || 0), P = 1.25; // lancer parfait
+const { NIVEAU_ACHAT } = await import('../../src/data/boutique.js');
+const ACHATS = +(process.argv[2] || 0) * NIVEAU_ACHAT, P = 1.25; // achats → niveaux ; lancer parfait
 const parSlot = SLOTS.map(sl => PIECES.filter(p => p.slot === sl.id).map(p => ({ p, n: niveauxPiece(p, nivMaxPiece(p)) })));
 const somme = choix => { const t = {}; for (const { n } of choix) for (const [s, v] of Object.entries(n)) t[s] = (t[s] || 0) + v; return t; };
 const avecAchats = (niv, stats) => { const r = { ...niv }; for (const s of stats) r[s] = (r[s] || 0) + ACHATS; return r; };
@@ -34,7 +35,7 @@ let meilA = null, meilD = null, sa = -1, sd = -1;
 const statsDe = ids => calculer(somme(ids.map(id => parSlot.flat().find(c => c.p.id === id))));
 const A = calculer(avecAchats(somme(meilA.map(id => parSlot.flat().find(c => c.p.id === id))), ['lames', 'poids', 'elan', 'puissance'])), D = statsDe(meilD);
 const pc = x => Math.round(x * 100) + ' %';
-console.log(`Attaquant : ${meilA.join(', ')}${ACHATS ? ` (+${ACHATS} achats en Lames, Poids, Élan, Rotation)` : ''}`);
+console.log(`Attaquant : ${meilA.join(', ')}${ACHATS ? ` (+${process.argv[2]} achats = +${ACHATS} niveaux en Lames, Poids, Élan, Rotation)` : ''}`);
 console.log(`  ${Math.round(A.tours * P)} tr/min, ${A.vitesse * P >= 1 ? (A.vitesse * P).toFixed(2) : (A.vitesse * P).toFixed(2)} m/s, ${A.masse.toFixed(0)} g, Lames ×${A.lames.toFixed(2)}`);
 console.log(`Cible : ${meilD.join(', ')}`);
 console.log(`  ${Math.round(D.tours * P)} tr/min, seuil ${pc(D.seuilChute)}, Inertie ×${D.inertie.toFixed(2)} aux coups reçus`);

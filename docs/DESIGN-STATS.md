@@ -23,7 +23,7 @@ plutôt qu'ailleurs), pas un hasard gratuit : la chance de critique d'une toupie
 
 ## Réglages qui en découlent
 - `PENTE_GLOBALE` = 0,19 (`src/data/pieces.js`) : valeur d'un niveau pour toutes les stats.
-- `NIVEAU_ACHAT` = 0,5 (`src/data/boutique.js`) : un niveau acheté vaut un demi-niveau de pièce.
+- `NIVEAU_ACHAT` = 0,6 (`src/data/boutique.js`) : un niveau acheté vaut 0,6 niveau de pièce (16 achats par stat d’attaque ≈ 2 700 💰 → 97 %).
 - `FORCE_PIECES` = 0,45 : intensité de toutes les pièces.
 - Engrenage double : effet fixé (2 toupies, 231 tr/min, ~0,55 m/s), équilibré par simulation à 2 vraies toupies.
 - Coût de chaque pièce : budget en places mesuré (`VALEUR_STATS`, chaîne `tests/equilibrage/chaine-valeurs.sh`).

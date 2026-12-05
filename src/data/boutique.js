@@ -47,7 +47,7 @@ const MULT_NID = { rare: 1, epique: 2, legendaire: 3 };
 // 5/12 (Louis, game design) : un niveau ACHETÉ vaut NIVEAU_ACHAT niveau de pièce (linéaire : chaque achat vaut pareil).
 // Réglé pour qu'une toupie « cheatée » (one-shot garanti d'une toupie fragile) coûte ~2 700 💰 tout en attaque, le budget d'un
 // vainqueur (tests/equilibrage/premier-coup.mjs avec des achats) ; Multi-lancer, Nid, Priorité : 1 achat = 1 (ce sont des nombres).
-export const NIVEAU_ACHAT = 0.5;
+export const NIVEAU_ACHAT = 0.6;
 export function paquet(a, n, rarete = 'commune') {
   const k = SANS_RARETE(a.id) || UNITAIRE.includes(a.id) ? 1 : Math.min(PAQUET, a.max - n);
   if (k <= 0) return null;
