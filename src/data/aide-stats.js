@@ -95,7 +95,7 @@ ${bloc('🌀 Perte de vitesse, chute, fin de duel', `
 · <b>Danse</b> : une toupie qui tourne vite reste stable. Elle ne commence à danser (dériver au hasard) que dans les derniers ${n(C.danseSeuil * 100, 0)} % de sa marge avant la chute, de plus en plus fort, et d'autant moins qu'elle est lourde (× 20 g ÷ poids)<br>
 · Une toupie tombe sous son seuil (Équilibre × vitesse de départ). Égalité si l'autre camp tombe moins de ${n(P.fenetreEgalite)} s après<br>
 · Aucune mort subite : le duel dure jusqu'à la vraie chute (après ${P.accelererApres} s, jusqu'à ×${P.accelerationMax}) ; simple filet de sécurité à ${P.dureeMaxDuel} s de jeu : la plus forte gagne`)}
-${bloc('❤️ Points de vie', `Départ : ${P.pv} PV (+ Vitalité). Défaite = le % qui reste AU-DESSUS du seuil de chute de la (des) toupie(s) gagnante(s), arrondi au %.
+${bloc('❤️ Points de vie', `Départ : ${P.pv} PV (+ Vitalité). Défaite = le % de vie qui reste à la (aux) toupie(s) gagnante(s), le même que sa barre en duel (0 % = seuil de chute, 100 % = vitesse de départ), arrondi au %.
 Plusieurs toupies : somme des % ÷ √(nombre de toupies). × ${n(P.multDegats(1))} avant l'étape 6, × ${n(P.multDegats(6))} à partir de l'étape 6. Aucun minimum. Égalité : ${P.degatsMin} PV chacun.`)}
 ${bloc('🎯 Plusieurs toupies (Engrenage double, Multi-lancer)', `Chaque toupie est ENTIÈRE (mêmes stats, même force, même seuil : ×${n(P.multiPartage)} aux coups, ×${n(P.multiRotation)} à la rotation).
 Le prix est payé par le LANCEUR : l'Engrenage double retire beaucoup d'Élan et de Rotation (voir la pièce). Entre elles, tes toupies se bousculent sans se blesser.`)}

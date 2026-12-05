@@ -76,7 +76,7 @@ async function jouer(b, n, graine) {
         if (chuteC == null && !enJeuG(gc)) chuteC = temps;
         if ((chuteA != null || chuteC != null) && temps - Math.min(chuteA ?? 99, chuteC ?? 99) >= PARTIE.fenetreEgalite) break;
       }
-      const pct = x => (ph.enJeu(x) ? Math.max(0, x.rotation / x.rotationMax - x.s.seuilChute) : 0); // % affiché (depuis le seuil de chute)
+      const pct = x => (ph.enJeu(x) ? Math.max(0, (x.rotation / x.rotationMax - x.s.seuilChute) / (1 - x.s.seuilChute)) : 0); // % de la barre du duel (5/12)
       const force = g => Math.max(...g.map(x => (ph.enJeu(x) ? x.rotation / x.rotationMax : 0)));
       let gagneA;
       if (chuteA != null && chuteC != null && Math.abs(chuteA - chuteC) < PARTIE.fenetreEgalite) gagneA = null;
@@ -150,7 +150,7 @@ async function jouer(b, n, graine) {
         for (let k = 0; k + 1 < vivants.length; k += 2) {
           const A = vivants[k], B = vivants[k + 1], d = duel(A, B);
           // PV (en %) : le perdant perd le % de rotation qui reste au gagnant (au moins DEG_MIN) ; égalité : les deux perdent DEG_MIN
-          const deg = PV ? (d.gagneA === null ? DEG_MIN : Math.round(100 * d.reste * (e >= 6 ? 2 : 1))) : PARTIE.degatsDuel(e); // ×2 à partir de l'étape 6 (Louis)
+          const deg = PV ? (d.gagneA === null ? DEG_MIN : Math.round(100 * d.reste * PARTIE.multDegats(e))) : PARTIE.degatsDuel(e); // ×2 à partir de l'étape 6 (Louis)
           restes.push(+d.reste.toFixed(2));
           durees.push(+d.duree.toFixed(2));
           if (d.gagneA !== false) B.vies -= deg; if (d.gagneA !== true) A.vies -= deg;

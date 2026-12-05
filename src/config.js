@@ -25,7 +25,7 @@ export const PARTIE = {
   vies: 5, // (ancien système, plus utilisé : voir pv)
   // POINTS DE VIE en % (Louis, 30/11) : un duel perdu fait perdre le % de rotation qui reste aux toupies gagnantes (additionné
   // si elles sont plusieurs), ×2 à partir de l'étape 6, au moins degatsMin ; égalité : les deux perdent degatsMin.
-  pv: 100, degatsMin: 5, multDegats: e => (e >= 6 ? 2.5 : 1.25), // 4/12 : ×1/×2 → ×1,25/×2,5 (bonus dégressifs : duels plus serrés, parties de 19 étapes → ~15)
+  pv: 100, degatsMin: 5, multDegats: e => (e >= 6 ? 2 : 1), // 5/12 : le % est maintenant celui de la barre (÷ (1 − seuil)) : ×1,25/×2,5 → ×1/×2, mêmes PV en moyenne // 4/12 : ×1/×2 → ×1,25/×2,5 (bonus dégressifs : duels plus serrés, parties de 19 étapes → ~15)
   // Une étape = 3 LANCERS contre les cafards (un lancer par manche, boutique entre chaque), puis 1 duel.
   cycle: ['cafards', 'cafards', 'cafards', 'duel'],
   // À partir de l'étape 8, l'économie est en place : plus que 2 lancers contre les cafards avant le duel (Louis, 28/11)

@@ -79,13 +79,15 @@ function choisirAdversaire() {
 // % AFFICHÉ (jauge au-dessus de la toupie, fx.js) : mesuré depuis le seuil de chute, pas depuis zéro (bug du 30/11 : 3 % affichés, 24 PV perdus)
 // (30/11, Louis) en POINTS de % : tombe à 24 %, en a 30 % → 6 % affichés → 6 PV
 // Arrondi au % entier : la somme des % affichés (une barre par toupie) = le total affiché = les PV retirés
-export const restePct = x => Math.round(100 * Math.max(0, Math.min(1, x.rotation / x.rotationMax - (x.s?.seuilChute ?? 0)))) / 100;
+// 5/12 (Louis : la barre montrait 56 %, la fin annonçait 42 %) : MÊME mesure que la barre du duel = part de la vie restante
+// entre le seuil de chute (0 %) et la vitesse de départ (100 %)
+export const restePct = x => { const sc = x.s?.seuilChute ?? 0; return Math.round(100 * Math.max(0, Math.min(1, (x.rotation / x.rotationMax - sc) / (1 - sc)))) / 100; };
 // 1/12 (Louis) : plusieurs toupies (Engrenage double…) : SOMME des % ÷ √(nombre de toupies lancées) — 2 toupies ÷ √2, 3 ÷ √3
 const resteCamp = l => l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0) / Math.sqrt(Math.max(1, l.length));
 // (3/12, Louis : aucun minimum) PV = % restant au gagnant ; reste = null → ÉGALITÉ : PARTIE.degatsMin PV chacun (règle fixe, pas un minimum)
 export const degatsPV = (reste, e) => (reste == null ? PARTIE.degatsMin : Math.round(100 * reste * PARTIE.multDegats(e)));
 // Duel simulé (bots entre eux) : rotation restante au gagnant, d'après les duels mesurés (≈ 20 à 70 %)
-export const resteSimule = () => 0.2 + Math.random() * 0.5;
+export const resteSimule = () => 0.27 + Math.random() * 0.66; // (5/12 : en % de la barre, ex-0,2 à 0,7 au-dessus du seuil)
 
 // ---------------------------------------------------------------- Manches
 export function commencerManche() {
