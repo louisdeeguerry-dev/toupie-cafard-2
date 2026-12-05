@@ -16,6 +16,7 @@ export const relaisFx = { f: null };
 const relais = (k, d) => relaisFx.f?.(k, d);
 let idLaser = 0;
 const DEGATS_BASE = 2.6; // dégâts d'un coup avec des lames ×1
+const ROTATION_CAFARD = 400; // tr/min pour lesquels un coup sur un cafard vaut ×1 (5/12)
 
 // Terrain de duel actif (null = bureau neutre). Contre les cafards, toujours neutre.
 let terrain = null;
@@ -421,7 +422,9 @@ export function majToupies(dt, cb) {
     const elan = 1 + 0.45 * (vitesse / 0.95) * (s.masse / 20);
     // Rotation : une toupie qui tourne à fond frappe plus fort qu'une toupie qui s'essouffle (×0,6 → ×1)
     // (30/11) la vitesse de ROTATION ne change pas les dégâts : seule la force d impact (vitesse × poids) compte
-    const m = s.masse / 20, poids = 1, tourne = 1; // (30/11) le poids est dans la force d'impact ; la vitesse de rotation ne change pas les dégâts
+    // 5/12 (Louis : les dégâts suivent la vitesse de ROTATION, comme contre les toupies) : × tr/min actuels ÷ ROTATION_CAFARD
+    // (400 : une toupie de base vaut ×1,5 au lancer et ×0,4 près de sa chute, environ ×0,9 en moyenne, comme avant)
+    const m = s.masse / 20, poids = 1, tourne = Math.max(0, t.rotation) / ROTATION_CAFARD;
     for (const c of cafards) {
       if (c.mort || c.chute > 0) continue;
       const dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz), min = r + c.r * 0.85;

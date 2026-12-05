@@ -11,7 +11,7 @@ const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORT
 async function jouer(b, n, graine) {
   const p = await b.newPage({ viewport: { width: 200, height: 150 } });
   await p.goto('http://localhost:8123/'); await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES }) => {
+  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES, DOUBLE, PARFAIT }) => {
     if (ARC) { globalThis.__arcMesures = []; globalThis.__toileMesures = []; } // ARC=1 : mesure de la force électrique de la Bobine Tesla à chaque tir
     __tc2.acceleration = 0;
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
@@ -23,6 +23,17 @@ async function jouer(b, n, graine) {
     const ACHETABLES = bt.STAT_ACHATS.filter(a => a.id !== 'priorite');
     const lancersEtape = e => (e >= PARTIE.etapeCourte ? 2 : 3);
     const dt = 1 / 60, rnd = (a, c) => a + Math.random() * (c - a);
+    // 5/12 : PLUSIEURS toupies par joueur (engrenage double, Multi-lancer), comme src/match.js (lancerGroupe) : avant, 1 seule
+    function groupe(j, camp, duel) {
+      const nb = st.calculer(st.niveauxToupie(j.equipe, j.niveaux, j.nivPieces)).toupies;
+      return Array.from({ length: nb }, () => { const t = ph.creerToupieJeu(j.equipe, j.niveaux, camp, j.nivPieces, { duel }); if (nb > 1) t.partage = PARTIE.multiPartage ** (nb - 1); return t; });
+    }
+    const enJeuG = g => g.some(ph.enJeu);
+    function lancerG(g, haut = false, viserCafards = false) { // même point de départ, en éventail (0,22 rad), comme le jeu
+      const a = g[0]; lancer(a, haut, viserCafards);
+      const ang = Math.atan2(a.vz, a.vx);
+      g.forEach((t, i) => { if (!i) return; const da = (i - (g.length - 1) / 2) * 0.22; ph.lancerToupie(t, a.x + (i - (g.length - 1) / 2) * 0.03, a.z, Math.cos(ang + da), Math.sin(ang + da), a.__p || 1); });
+    }
     function lancer(t, haut = false, viserCafards = false) {
       let x = rnd(-0.8, 0.8) * RAIL_XMAX, z = railZ(x, haut) * 0.92, ang = Math.atan2(-z, -x) + rnd(-0.35, 0.35);
       // BON JOUEUR (3/12) : vise le cafard qui a le plus de voisins (le plus gros paquet), depuis le meilleur endroit du rail
@@ -34,44 +45,48 @@ async function jouer(b, n, graine) {
       }
       // PREC (2/12) : joueur précis à PREC (ex. 0,7) : il touche la zone PARFAIT (+25 %) avec PREC × √(taille de zone ÷ 10 %), sinon lancer moyen
       const zone = t.s.parfait, p = PREC ? Math.min(0.97, PREC * Math.sqrt(zone / 0.1)) : 0;
-      ph.lancerToupie(t, x, z, Math.cos(ang), Math.sin(ang), PREC ? (Math.random() < p ? 1.25 : rnd(0.55, 0.95)) : rnd(0.75, 1));
+      // PARFAIT (5/12) : probabilité fixe de lancer parfait (ex. 0,8), sinon un lancer correct
+      const puiss = PARFAIT ? (Math.random() < PARFAIT ? 1.25 : rnd(0.7, 0.95)) : PREC ? (Math.random() < p ? 1.25 : rnd(0.55, 0.95)) : rnd(0.75, 1);
+      t.__p = puiss;
+      ph.lancerToupie(t, x, z, Math.cos(ang), Math.sin(ang), puiss);
     }
     // Un lancer contre les cafards : argent gagné (prime × étape × espèce × doré), comme src/match.js (sans le combo)
     function lancerCafards(j, e, numLancer) {
       ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(false);
-      const t = ph.creerToupieJeu(j.equipe, j.niveaux, 'joueur', j.nivPieces, { duel: false });
+      const g = groupe(j, 'joueur', false), t = g[0];
       const s = t.s, nb = Math.max(4, 10 + (s.nid || 0)), vieBase = CAFARDS.vieCafard(numLancer, e);
       cd.especesVague(nb, e).forEach(type => bugs.ajouterCafard({ vieBase, type, dore: Math.random() < (s.chanceDore || 0) }));
       let argent = 0, tues = 0, temps = 0;
       const cb = { tue: (c) => { tues++; argent += CAFARDS.prime * CAFARDS.primeEtape(e) * (c.t?.prime || 1) * s.prime * (c.dore ? CAFARDS.multDore : 1); } };
       for (let k = 0; k < 30; k++) bugs.majCafards(dt, k * dt, []); // les cafards se posent avant le lancer (comme en jeu)
-      lancer(t, false, VISER);
-      while (temps < 30 && ph.enJeu(t) && bugs.cafards.some(c => !c.mort)) { ph.majToupies(dt, cb); bugs.majCafards(dt, temps, [t]); temps += dt; }
+      lancerG(g, false, VISER);
+      while (temps < 30 && enJeuG(g) && bugs.cafards.some(c => !c.mort)) { ph.majToupies(dt, cb); bugs.majCafards(dt, temps, g); temps += dt; }
       return { argent, tues };
     }
     // Un duel : la première toupie arrêtée perd ; à moins de 0,3 s d'écart = égalité ; au chrono, la plus forte rotation relative
     function duel(A, B) {
       ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(true);
-      const a = ph.creerToupieJeu(A.equipe, A.niveaux, 'joueur', A.nivPieces, { duel: true });
-      const c = ph.creerToupieJeu(B.equipe, B.niveaux, 'adverse', B.nivPieces, { duel: true });
-      lancer(a, false); lancer(c, true);
+      const ga = groupe(A, 'joueur', true), gc = groupe(B, 'adverse', true); // 5/12 : toutes les toupies de chaque joueur
+      lancerG(ga, false); lancerG(gc, true);
       let temps = 0, chuteA = null, chuteC = null;
       while (temps < PARTIE.dureeMaxDuel + PARTIE.dureeMortSubite) {
         ph.majToupies(dt, {}); temps += dt;
-        if (temps > PARTIE.dureeMaxDuel) for (const t of [a, c]) if (ph.enJeu(t)) t.rotation -= t.rotationMax * PARTIE.mortSubite * (temps - PARTIE.dureeMaxDuel) * dt; // mort subite
-        if (chuteA == null && !ph.enJeu(a)) chuteA = temps;
-        if (chuteC == null && !ph.enJeu(c)) chuteC = temps;
+        if (temps > PARTIE.dureeMaxDuel) for (const t of [...ga, ...gc]) if (ph.enJeu(t)) t.rotation -= t.rotationMax * PARTIE.mortSubite * (temps - PARTIE.dureeMaxDuel) * dt; // mort subite
+        if (chuteA == null && !enJeuG(ga)) chuteA = temps;
+        if (chuteC == null && !enJeuG(gc)) chuteC = temps;
         if ((chuteA != null || chuteC != null) && temps - Math.min(chuteA ?? 99, chuteC ?? 99) >= PARTIE.fenetreEgalite) break;
       }
+      const pct = x => (ph.enJeu(x) ? Math.max(0, x.rotation / x.rotationMax - x.s.seuilChute) : 0); // % affiché (depuis le seuil de chute)
+      const force = g => Math.max(...g.map(x => (ph.enJeu(x) ? x.rotation / x.rotationMax : 0)));
       let gagneA;
       if (chuteA != null && chuteC != null && Math.abs(chuteA - chuteC) < PARTIE.fenetreEgalite) gagneA = null;
       else if (chuteA != null || chuteC != null) gagneA = chuteA == null;
-      else gagneA = a.rotation / a.rotationMax >= c.rotation / c.rotationMax;
-      // Rotation qui reste à la toupie gagnante (0 à 1) : sert au système de points de vie en %
-      const pct = x => x.rotation / x.rotationMax - x.s.seuilChute; // % affiché (depuis le seuil de chute)
-      const reste = gagneA === true ? pct(a) : gagneA === false ? pct(c) : 0;
-      return { gagneA, duree: temps, chrono: chuteA == null && chuteC == null, reste: Math.max(0, reste) };
+      else gagneA = force(ga) >= force(gc);
+      // PV : somme des % des toupies gagnantes ÷ √(nombre de toupies), comme le jeu
+      const reste = g => g.reduce((s, x) => s + pct(x), 0) / Math.sqrt(g.length);
+      return { gagneA, duree: temps, chrono: chuteA == null && chuteC == null, reste: gagneA === true ? reste(ga) : gagneA === false ? reste(gc) : 0 };
     }
+
     // Fin de manche : revenu + intérêts, puis achats au hasard tant qu'il peut payer (pas de relance)
     function boutique(j) {
       const s = st.calculer(st.niveauxToupie(j.equipe, j.niveaux, j.nivPieces));
@@ -117,6 +132,8 @@ async function jouer(b, n, graine) {
             equipe[VARIANTES[nom].slot] = id; change = nom;
           } else change = 'TOUT-DE-BASE';
         }
+        // DOUBLE (5/12) : part des joueurs qui jouent l'engrenage double (les autres : un autre engrenage au hasard)
+        if (DOUBLE) equipe.engrenage = Math.random() < DOUBLE ? 'engrenage-double' : hasard(PIECES.filter(p => p.slot === 'engrenage' && p.id !== 'engrenage-double')).id;
         const nivPieces = Object.fromEntries(Object.values(equipe).map(id => [id, 5]));
         return { i, equipe, change, nivPieces, niveaux: {}, achats: {}, depense: {},
           argent: PARTIE.argentSansTerrain, vies: PV ? st.pvDepart(PV, equipe, nivPieces) : PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
@@ -149,7 +166,7 @@ async function jouer(b, n, graine) {
       parties.push({ durees, restes, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, change: j.change, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
     }
     return parties;
-  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
+  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, DOUBLE: +(process.env.DOUBLE || 0), PARFAIT: +(process.env.PARFAIT || 0), VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
   if (process.env.ARC) { ARCS.push(...await p.evaluate(() => globalThis.__arcMesures || [])); TOILES.push(...await p.evaluate(() => globalThis.__toileMesures || [])); }
   await p.close();
   return res;
