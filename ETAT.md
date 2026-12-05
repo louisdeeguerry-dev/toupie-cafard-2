@@ -31,6 +31,13 @@
   - **Validation** : UNE=1 + `une-piece.py` ; écart-type des places des pièces 0,94 → ~0,6-0,7. Grosse simulation aléatoire (2000 parties, niveau 5) : écart-type 0,37 (avant ~0,45), duels 16,3 s, 6,6 % < 5 s ; Âme de miel neutre (4,50).
   - **Restent hors norme** : Âme ressort et Base en plomb (faibles), Âme cyclone (forte). La Glisse en bonus nuit (mesure), et le Blocage et l'Élan valent presque rien dans la simulation.
   - **Valeur de base** : perte de vitesse de déplacement 0,5 (−39 %/s). Blocage sans plafond (1 − 1/(1 + ln(1 + 0,03 L))). Cadence des éclairs et des toiles linéaire avec la vitesse de déplacement.
+  - **5/12** :
+    - perte de vitesse de déplacement revenue à 0,32 (27 %/s) ;
+    - Glisse découplée de la danse aléatoire (`COEF.deriveGlisse` = 0) : elle faisait perdre des places, elle en fait maintenant gagner ;
+    - Âme ressort (Rebond, avec Lames − et Équilibre −) et Base en plomb (Poids et Inertie, avec Rebond −, Glisse − et Élan −) repensées ;
+    - 2 passes de correction de la valeur des stats : plateau à 0,68 en test « une pièce » (bruit ≈ 0,2).
+    - Restent hors norme, à traiter par leur COMPOSITION (interactions que la valeur des stats ne capte pas) : Âme cyclone (2,5e, trop forte), Base en plomb, Âme ressort, Ressort spirale, Couronne à ailettes (≈ 6e).
+  - **Parties exceptionnelles (5/12)** : les 2 % de joueurs les plus riches finissent 1,4e de moyenne (68 % de victoires), mais perdent autant de duels que la moyenne (3,8) ; seuls 5 % des gagnants ne perdent aucun duel. Piste (à valider par Louis, c'est une valeur mathématique) : moins de dégressivité des achats (`DEGRESSIF_ACHAT` 0,06).
   - **Chaîne complète** : `tests/equilibrage/chaine-valeurs.sh`. ⚠️ monte-carlo.js ne simule qu'UNE toupie pour l'engrenage double.
 - **📌 À FAIRE PLUS TARD (Louis, 4/12)** :
   - refaire l'**Âme dragon** sur le PC de Louis avec Blender (version en ligne : v3 ; v5 annulée). Retours déjà recueillis : agents critiques (tête trop fine, gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon : gueule ouverte, couronne de pics, arcades lourdes, cou en S) ;

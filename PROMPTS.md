@@ -2109,3 +2109,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 - test de la Glisse lancé ;
 - agent lancé ;
 - pincement corrigé dans l'atelier (la loupe était déjà dans le bon sens).
+**Suite (5/12)** :
+- Glisse découplée de la danse (test : −0,6 place à +12 avant, +0,4 après) ;
+- 2 passes de correction (0,757 → 0,676 → 0,692), la meilleure est gardée et publiée ;
+- QA téléphone corrigée : bannière du tutoriel sous le HUD, réglages ≥ 40 px, lanceur éclaté cadré.
