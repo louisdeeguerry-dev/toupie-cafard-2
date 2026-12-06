@@ -43,7 +43,7 @@ export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse
 export const CHOC = {
   K: 40, parRotation: 0.15, // dégâts entre toupies (voir plus haut)
   danseSeuil: 0.2, // la toupie ne danse que dans les derniers 20 % de sa marge avant la chute
-  cuvette: 0, // pente de l'arène de duel vers le centre (m/s² par m) : plus de contacts
+  cuvette: 1, // pente de l'arène de duel vers le centre (m/s² par m) : 6,6 contacts par duel au lieu de 1,8 (6/12, 40 parties par réglage)
   rebond: 0.5, // élasticité d'un choc entre deux toupies adverses (0,85 entre ses propres toupies)
   poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
   tornadeToupie: 0.4, feuToupie: 0.009, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
