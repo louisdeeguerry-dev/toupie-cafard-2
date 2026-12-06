@@ -5,7 +5,7 @@ export const VERSION = '0.1.0-proto';
 // Le plateau est ROND (contre les cafards comme en duel) — en mètres
 // Rayon du plateau : 60 cm contre les cafards ; en DUEL sur le terrain neutre, un peu plus petit (plus de contacts, Louis 29/11).
 // Les autres terrains de duel gardent 60 cm. ARENE_R / RAIL_R / RAIL_XMAX sont des liaisons vivantes : rayonArene() les change.
-export const ARENE_R_BASE = 0.6, ARENE_R_DUEL_NEUTRE = 0.55; // 300 duels simulés : sans contact 30 % → 21 %
+export const ARENE_R_BASE = 0.6, ARENE_R_DUEL_NEUTRE = globalThis.__ARENE_DUEL ?? 0.55; // rayon de TOUTES les arènes de duel (6/12) // 300 duels simulés : sans contact 30 % → 21 %
 export let ARENE_R = ARENE_R_BASE;
 export let RAIL_R = ARENE_R - 0.07; // le lanceur glisse sur un arc, près du bord
 export const RAIL_ANGLE_BASE = (50 * Math.PI) / 180;

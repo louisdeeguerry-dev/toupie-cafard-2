@@ -235,7 +235,7 @@ export function decorTerrain(id, duel = false) {
   creux.visible = duel && id !== 'cuve';
   carre.visible = id === 'rebond'; plateau.visible = rebordRond.visible = id !== 'rebond';
   // Duel sur le terrain neutre : plateau, rebord, rails et creux réduits à l'échelle (la physique suit : rayonArene)
-  rayonArene(duel && (!id || id === 'aucun') ? ARENE_R_DUEL_NEUTRE : ARENE_R_BASE);
+  rayonArene(duel ? ARENE_R_DUEL_NEUTRE : ARENE_R_BASE); // 6/12 : toutes les arènes de duel à la même taille (terrains compris)
   const k = ARENE_R / ARENE_R_BASE;
   plateau.scale.set(k, 1, k); rebordRond.scale.set(k, k, 1);
   for (const o of [railJoueur, railAdverse, creux]) o.scale.set(k, 1, k);

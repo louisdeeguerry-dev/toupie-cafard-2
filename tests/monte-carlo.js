@@ -11,14 +11,15 @@ const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORT
 async function jouer(b, n, graine) {
   const p = await b.newPage({ viewport: { width: 200, height: 150 } });
   await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ({ n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES, DOUBLE, PARFAIT }) => {
+  const res = await p.evaluate(async ({ ARENE, n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES, DOUBLE, PARFAIT }) => {
     if (ARC) { globalThis.__arcMesures = []; globalThis.__toileMesures = []; } // ARC=1 : mesure de la force électrique de la Bobine Tesla à chaque tir
     __tc2.acceleration = 0;
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
     const { PIECES, SLOTS, DEPART, PIECE, multiplicateurNiveau, FORCE_PIECES, normaliserNiveaux } = await import('./src/data/pieces.js'), bt = await import('./src/data/boutique.js');
     const cfg = await import('./src/config.js'), cd = await import('./src/data/cafards.js');
     { const { COEF, ...autres } = CHOC; Object.assign(ph.CHOC, autres); if (COEF) Object.assign((await import('./src/stats.js')).COEF, COEF); }
-    const { PARTIE, CAFARDS, ECONOMIE, RAIL_XMAX, railZ } = cfg;
+    const { PARTIE, CAFARDS, ECONOMIE, railZ } = cfg; // (RAIL_XMAX lu en direct : il change avec la taille de l'arène)
+    const ARENE_DUEL = ARENE || cfg.ARENE_R_DUEL_NEUTRE; // 6/12 : les duels se jouent dans l'arène de duel (comme le jeu), les cafards dans le grand bureau
     const hasard = a => a[Math.floor(Math.random() * a.length)];
     const ACHETABLES = bt.STAT_ACHATS.filter(a => a.id !== 'priorite');
     const lancersEtape = e => (e >= PARTIE.etapeCourte ? 2 : 3);
@@ -35,12 +36,12 @@ async function jouer(b, n, graine) {
       g.forEach((t, i) => { if (!i) return; const da = (i - (g.length - 1) / 2) * 0.22; ph.lancerToupie(t, a.x + (i - (g.length - 1) / 2) * 0.03, a.z, Math.cos(ang + da), Math.sin(ang + da), a.__p || 1); });
     }
     function lancer(t, haut = false, viserCafards = false) {
-      let x = rnd(-0.8, 0.8) * RAIL_XMAX, z = railZ(x, haut) * 0.92, ang = Math.atan2(-z, -x) + rnd(-0.35, 0.35);
+      let x = rnd(-0.8, 0.8) * cfg.RAIL_XMAX, z = railZ(x, haut) * 0.92, ang = Math.atan2(-z, -x) + rnd(-0.35, 0.35);
       // BON JOUEUR (3/12) : vise le cafard qui a le plus de voisins (le plus gros paquet), depuis le meilleur endroit du rail
       if (viserCafards && bugs.cafards.length) {
         const vivants = bugs.cafards.filter(c => !c.mort), voisins = c => vivants.filter(o => Math.hypot(o.x - c.x, o.z - c.z) < 0.12).length;
         const cible = vivants.reduce((b, c) => (voisins(c) > voisins(b) ? c : b), vivants[0]);
-        x = Math.max(-0.8, Math.min(0.8, cible.x / RAIL_XMAX)) * RAIL_XMAX; z = railZ(x, haut) * 0.92;
+        x = Math.max(-0.8, Math.min(0.8, cible.x / cfg.RAIL_XMAX)) * cfg.RAIL_XMAX; z = railZ(x, haut) * 0.92;
         ang = Math.atan2(cible.z - z, cible.x - x) + rnd(-0.08, 0.08); // petite erreur de visée
       }
       // PREC (2/12) : joueur précis à PREC (ex. 0,7) : il touche la zone PARFAIT (+25 %) avec PREC × √(taille de zone ÷ 10 %), sinon lancer moyen
@@ -52,7 +53,7 @@ async function jouer(b, n, graine) {
     }
     // Un lancer contre les cafards : argent gagné (prime × étape × espèce × doré), comme src/match.js (sans le combo)
     function lancerCafards(j, e, numLancer) {
-      ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(false);
+      ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(false); cfg.rayonArene(cfg.ARENE_R_BASE);
       const g = groupe(j, 'joueur', false), t = g[0];
       const s = t.s, nb = Math.max(4, 10 + (s.nid || 0)), vieBase = CAFARDS.vieCafard(numLancer, e);
       cd.especesVague(nb, e).forEach(type => bugs.ajouterCafard({ vieBase, type, dore: Math.random() < (s.chanceDore || 0) }));
@@ -65,7 +66,7 @@ async function jouer(b, n, graine) {
     }
     // Un duel : la première toupie arrêtée perd ; à moins de 0,3 s d'écart = égalité ; au chrono, la plus forte rotation relative
     function duel(A, B) {
-      ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(true);
+      ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(true); cfg.rayonArene(ARENE_DUEL);
       const ga = groupe(A, 'joueur', true), gc = groupe(B, 'adverse', true); // 5/12 : toutes les toupies de chaque joueur
       lancerG(ga, false); lancerG(gc, true);
       let temps = 0, chuteA = null, chuteC = null, contacts = 0, premier = null;
@@ -166,7 +167,7 @@ async function jouer(b, n, graine) {
       parties.push({ durees, restes, contacts: contactsL, premiers, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, change: j.change, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
     }
     return parties;
-  }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, DOUBLE: +(process.env.DOUBLE || 0), PARFAIT: +(process.env.PARFAIT || 0), VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
+  }, { ARENE: +(process.env.ARENE || 0), n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, DOUBLE: +(process.env.DOUBLE || 0), PARFAIT: +(process.env.PARFAIT || 0), VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
   if (process.env.ARC) { ARCS.push(...await p.evaluate(() => globalThis.__arcMesures || [])); TOILES.push(...await p.evaluate(() => globalThis.__toileMesures || [])); }
   await p.close();
   return res;
