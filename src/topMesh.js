@@ -12,9 +12,11 @@ export function definirMesSkins(skins) { mesSkins.clear(); for (const [id, f] of
 // ---------------------------------------------------------------- Modèles détaillés (Blender : outils/blender/toupies.py)
 // Chargés au démarrage ; tant qu'ils ne sont pas là (ou s'ils manquent), le jeu garde les formes simples.
 // Chaque objet du modèle a un RÔLE (corps / acier / sombre) : on lui applique les matériaux du jeu (couleur de la pièce…).
-export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille', 'ventouse'].map(f => 'pointe-' + f)
-  .concat(['standard', 'lourde', 'legere', 'gyro', 'noyau', 'tresor', 'tirelire'].map(f => 'base-' + f))
-  .concat(['standard', 'large', 'dents', 'bouclier', 'lames', 'inertie'].map(f => 'couronne-' + f), ['lanceur-boitier'])
+// 6/12 : pointe-piece, couronne-tirelire et base-plume (outils/blender/pieces4.py) ; une pièce dont l'id a son propre modèle
+// (base-plume) le prend à la place du modèle de sa forme (voir nomModele)
+export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille', 'ventouse', 'piece'].map(f => 'pointe-' + f)
+  .concat(['standard', 'lourde', 'legere', 'gyro', 'noyau', 'tresor', 'tirelire', 'plume'].map(f => 'base-' + f))
+  .concat(['standard', 'large', 'dents', 'bouclier', 'lames', 'inertie', 'tirelire'].map(f => 'couronne-' + f), ['lanceur-boitier'])
   .concat(['vide', 'oeil', 'aimant', 'ressort', 'flamme', 'sangsue', 'cyclone', 'fer', 'carapace', 'dragon', 'gland', 'phenix', 'boussole', 'ruche'].map(f => 'ame-' + f))
   .concat(['lanceur-pied', 'lanceur-manche', 'cafard', 'decor-bureau', 'terrain-rebond', 'terrain-collant', 'terrain-cuve', 'boite-ferrures']);
 const SCENES = {};
@@ -81,6 +83,8 @@ function uvCylindre(geo) {
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
 export const modeleDetaille = (nom, matCorps, y = 0) => modele(nom, matCorps, y);
+// Modèle d'une pièce : le sien s'il existe (ex. base-plume), sinon celui de sa forme (ex. base-legere)
+const nomModele = (slot, p) => MODELES_DISPO.includes(p.id) ? p.id : slot + '-' + p.forme;
 function modele(nom, matCorps, y) {
   const parts = FUSION[nom] || MODELES[nom];
   if (!parts) return null;
@@ -167,6 +171,12 @@ function dessiner(nom) {
   else if (nom === 'cuir') { const n = fbm(32, 64, 128), c1 = cellules(40); ecrire((x, y) => 0.5 + 0.35 * n(x, y) - (c1(x, y) < 1.2 ? 0.25 : 0)); }
   // « bois » : bois veiné (crayon) — cernes ondulés
   else if (nom === 'bois') { const n = fbm(4, 8); ecrire((x, y) => { const v = Math.sin((y + 40 * n(x, y)) * 0.55); return 0.55 + 0.3 * v * v + 0.1 * n(x * 4 % 256, y); }); }
+  // « plume » (6/12, base plume) : UV du modèle Blender (u = le long de la plume, v = en travers, rachis au milieu) —
+  // barbes fines en chevrons vers le bout, quelques barbes séparées, rachis clair
+  else if (nom === 'plume') { const n = grille(24), b = grille(64); ecrire((x, y) => { const e = Math.abs(y - 128), c = x * 1.6 - e * 1.4;
+    if (e < 2.2) return 0.98;
+    const fil = 0.5 + 0.5 * Math.sin(c * 2.1), trou = n(c, c * 0.5) > 0.78 && e > 30 ? 0.3 : 0;
+    return 0.62 + 0.22 * fil + 0.1 * b(x, y) - trou - 0.12 * (e / 128) ** 3; }); }
   else if (nom === 'martele') {
     ecrire(() => 0.85);
     g.putImageData(img, 0, 0); g.scale(K, K);
@@ -180,9 +190,9 @@ function dessiner(nom) {
   g.putImageData(img, 0, 0);
   return c;
 }
-const REPET = { tourne: [1, 1], moletage: [10, 1], brosse: [1, 1], martele: [2, 1], roche: [2, 1], craquelure: [3, 1], grene: [4, 2], anodise: [1, 1], ecailles: [6, 2], carbone: [6, 2], maille: [8, 2], grave: [8, 2], cuivre: [2, 1], cristal: [2, 1], cuir: [3, 1], bois: [2, 1] };
+const REPET = { plume: [1, 1], tourne: [1, 1], moletage: [10, 1], brosse: [1, 1], martele: [2, 1], roche: [2, 1], craquelure: [3, 1], grene: [4, 2], anodise: [1, 1], ecailles: [6, 2], carbone: [6, 2], maille: [8, 2], grave: [8, 2], cuivre: [2, 1], cristal: [2, 1], cuir: [3, 1], bois: [2, 1] };
 // Profondeur du relief selon le motif (un moletage ou une roche se sentent davantage qu'un brossage)
-const RELIEF = { tourne: 0.0014, moletage: 0.0022, brosse: 0.0012, martele: 0.0018, roche: 0.006, craquelure: 0.0012, grene: 0.0008, anodise: 0.0005, ecailles: 0.0025, carbone: 0.0009, maille: 0.0024, grave: 0.0016, cuivre: 0.001, cristal: 0.0015, cuir: 0.0014, bois: 0.0012 };
+const RELIEF = { plume: 0.0008, tourne: 0.0014, moletage: 0.0022, brosse: 0.0012, martele: 0.0018, roche: 0.006, craquelure: 0.0012, grene: 0.0008, anodise: 0.0005, ecailles: 0.0025, carbone: 0.0009, maille: 0.0024, grave: 0.0016, cuivre: 0.001, cristal: 0.0015, cuir: 0.0014, bois: 0.0012 };
 function textures(nom) {
   if (motifs[nom]) return motifs[nom];
   const c = dessiner(nom);
@@ -194,7 +204,7 @@ const MOTIF_PIECE = {
   'pointe-ventouse': 'cuir', 'pointe-caoutchouc': 'cuir', 'pointe-friction': 'cuir', 'pointe-crayon': 'bois', 'pointe-silex': 'roche', 'pointe-cristal': 'cristal',
   'pointe-diamant': 'cristal', 'pointe-foreuse': 'tourne', 'pointe-piece': 'grave', 'pointe-ressort': 'tourne', 'pointe-patin': 'brosse',
   'base-ecailles': 'ecailles', 'base-cotte': 'maille', 'base-braise': 'roche', 'base-coffre': 'martele', 'base-pendule': 'grave', 'base-gyro': 'grave',
-  'base-plume': 'carbone', 'base-tresor': 'grave', 'base-coeur': 'craquelure', 'base-lestee': 'martele', 'base-aimantee': 'brosse',
+  'base-plume': 'plume', 'couronne-tirelire': 'craquelure', 'base-tresor': 'grave', 'base-coeur': 'craquelure', 'base-lestee': 'martele', 'base-aimantee': 'brosse',
   'couronne-crocs': 'ecailles', 'couronne-chaine': 'maille', 'couronne-or': 'grave', 'couronne-galet': 'roche', 'couronne-broyeuse': 'martele',
   'couronne-epines': 'martele', 'couronne-bobinee': 'cuivre', 'couronne-ailettes': 'carbone', 'couronne-tisseuse': 'grene',
   'ame-dragon': 'ecailles', 'ame-carapace': 'ecailles', 'ame-coeur': 'craquelure',
@@ -259,8 +269,9 @@ function pointeBrut(p, k = 1) {
   // Modèle détaillé (Blender) s'il est chargé, avec le matériau propre à la forme
   const matM = p.forme === 'diamant' ? finition(mat(p.couleur, { metalness: 0.2, roughness: 0.05, emissive: 0x2a5a6a, emissiveIntensity: 0.4 }, motifDe(p, 'cristal')), p)
     : p.forme === 'bille' ? mat(p.couleur, { metalness: 0.9, roughness: 0.1 })
-    : p.forme === 'ventouse' ? finition(mat(p.couleur, { metalness: 0.1, roughness: 0.7 }, motifDe(p, 'cuir')), p) : m;
-  const md = modele('pointe-' + p.forme, matM, 0);
+    : p.forme === 'ventouse' ? finition(mat(p.couleur, { metalness: 0.1, roughness: 0.7 }, motifDe(p, 'cuir')), p)
+    : p.forme === 'piece' ? finition(mat(p.couleur, { metalness: 0.85, roughness: 0.22 }, motifDe(p, 'grave')), p) : m;
+  const md = modele(nomModele('pointe', p), matM, 0);
   if (md) { g.add(md); return { g, h: p.forme === 'clou' ? 0.022 : p.forme === 'diamant' ? 0.02 : 0.018 }; }
   if (matM !== m) matM.dispose();
   switch (p.forme) {
@@ -331,8 +342,10 @@ function baseBrut(p, y, k = 1) {
   const motif = motifDe(p, { lourde: 'martele', legere: 'anodise', tirelire: 'craquelure', tresor: 'martele', noyau: 'roche' }[p.forme] || 'tourne');
   const g = new THREE.Group(), m = finition(mat(p.couleur, p.forme === 'tirelire' ? { metalness: 0.05, roughness: 0.25, clearcoat: 1 } : {}, motif), p);
   let r = 0.026, h = 0.014;
-  const matN = p.forme === 'noyau' ? mat(p.couleur, { emissive: 0x4a1a7a, emissiveIntensity: 0.5, flatShading: true }, 'roche') : m;
-  const md = modele('base-' + p.forme, matN, y);
+  const matN = p.forme === 'noyau' ? mat(p.couleur, { emissive: 0x4a1a7a, emissiveIntensity: 0.5, flatShading: true }, 'roche')
+    // base plume : vraies plumes (mates, duveteuses, visibles des deux côtés)
+    : p.id === 'base-plume' && modeleCharge('base-plume') ? finition(mat(p.couleur, { metalness: 0, roughness: 0.8, clearcoat: 0, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide }, 'plume'), p) : m;
+  const md = modele(nomModele('base', p), matN, y);
   if (md) {
     g.add(md);
     if (p.forme === 'gyro') { // le gyroscope reste animé par le jeu (il tourne dans sa fenêtre)
@@ -405,11 +418,11 @@ function geoCoeur(t, e) {
 }
 
 function couronneBrut(p, y, k = 1) {
-  const g = new THREE.Group(), m = finition(mat(p.couleur, {}, motifDe(p, 'moletage')), p);
+  const g = new THREE.Group(), m = finition(mat(p.couleur, p.forme === 'tirelire' ? { metalness: 0.05, roughness: 0.25, clearcoat: 1 } : {}, motifDe(p, 'moletage')), p);
   const R = 0.034;
   // Modèle détaillé (Blender) : il remplace l'anneau ; les dents et les lames (nombre selon le niveau) restent ajoutées ici
   const matC = MOTIF_PIECE[p.id] ? m : p.forme === 'bouclier' ? finition(mat(p.couleur, {}, 'brosse'), p) : p.forme === 'inertie' ? finition(mat(p.couleur, { metalness: 1, roughness: 0.2 }, 'tourne'), p) : m;
-  const md = modele('couronne-' + p.forme, matC, y);
+  const md = modele(nomModele('couronne', p), matC, y);
   if (md) g.add(md); else if (matC !== m) matC.dispose();
   switch (md && !['dents', 'lames'].includes(p.forme) ? 'modele' : p.forme) {
     case 'modele': break;
@@ -705,7 +718,8 @@ const SIG = (() => {
       for (const [rang, dy] of [[0, 0.35], [1, 0.7]]) anneauDe(g, 16, (i, a) => { a += rang * 0.2; add(g, geo, m, Math.cos(a) * (d.r - 0.0005), d.y0 + (d.y1 - d.y0) * dy, Math.sin(a) * (d.r - 0.0005), 0, -a, -0.5, 0.35, 1, 0.9); }); },
     'base-cotte': (g, p, d) => { const m = M(0xb8c0c8, { metalness: 1, roughness: 0.3 }), geo = new THREE.TorusGeometry(0.0021, 0.0006, 6, 12);
       for (const dy of [0.35, 0.65]) anneauDe(g, 28, (i, a) => add(g, geo, m, Math.cos(a) * (d.r + 0.0008), d.y0 + (d.y1 - d.y0) * dy, Math.sin(a) * (d.r + 0.0008), 0, -a + (i % 2) * Math.PI / 2, 0)); },
-    'base-plume': (g, p, d) => { const m = M(0xf5f1e6, { metalness: 0, roughness: 0.8, transparent: true, opacity: 0.75, side: THREE.DoubleSide }, 'carbone'), geo = new THREE.ConeGeometry(0.0032, 0.017, 8);
+    'base-plume': (g, p, d) => { if (modeleCharge('base-plume')) return; // 6/12 : modèle Blender (vraies plumes) ; sinon l'ancien repli
+      const m = M(0xf5f1e6, { metalness: 0, roughness: 0.8, transparent: true, opacity: 0.75, side: THREE.DoubleSide }, 'carbone'), geo = new THREE.ConeGeometry(0.0032, 0.017, 8);
       anneauDe(g, 8, (i, a) => { const o = add(g, geo, m, Math.cos(a) * d.r * 0.85, d.y1 + 0.001, Math.sin(a) * d.r * 0.85, Math.PI / 2, 0, -a - Math.PI / 2 + 0.5, 1.2, 1.3, 0.2); o.userData.ondule = i; }); },
     'base-ressorts': (g, p, d) => { const m = M(0xd0d6dd, { metalness: 1, roughness: 0.2 }), geo = new THREE.TorusGeometry(0.0028, 0.0007, 6, 14);
       anneauDe(g, 5, (i, a) => { for (let j = 0; j < 4; j++) add(g, geo, m, Math.cos(a) * (d.r + 0.002), d.y0 + 0.003 + j * 0.0028, Math.sin(a) * (d.r + 0.002), Math.PI / 2, 0, 0); }); },
@@ -739,7 +753,8 @@ const SIG = (() => {
     'couronne-or': (g, p, d) => { const or = M(0xf1c40f, { metalness: 1, roughness: 0.18 }, 'grave'), geo = new THREE.CylinderGeometry(0.0045, 0.0045, 0.0009, 20);
       anneauDe(g, 12, (i, a) => add(g, geo, or, Math.cos(a) * (d.R + 0.002), d.y + 0.004, Math.sin(a) * (d.R + 0.002), Math.PI / 2, 0, -a + Math.PI / 2)); },
     // ---- pointes (d.h = hauteur de la pointe)
-    'pointe-piece': (g, p, d) => { const or = M(0xf1c40f, { metalness: 1, roughness: 0.18 }, 'grave');
+    'pointe-piece': (g, p, d) => { if (modeleCharge('pointe-piece')) return; // 6/12 : modèle Blender (pièce frappée + mâchoires) ; sinon l'ancien repli
+      const or = M(0xf1c40f, { metalness: 1, roughness: 0.18 }, 'grave');
       const r = 0.0082, cy = r + 0.0007; add(g, new THREE.CylinderGeometry(r, r, 0.0018, 40), or, 0, cy, 0, 0, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(r, 0.0007, 6, 40), M(0xd4a017, { metalness: 1, roughness: 0.3 }), 0, cy, 0, 0, Math.PI / 2, 0); }, // la toupie tourne sur la TRANCHE de la pièce (le bord touche le sol)
     'pointe-friction': (g, p, d) => { const m = M(0x2b2b2b, { metalness: 0, roughness: 0.95 }, 'cuir'); for (let j = 0; j < 3; j++) add(g, new THREE.TorusGeometry(0.0075 - j * 0.0018, 0.0011, 6, 24), m, 0, d.h * (0.55 - j * 0.15), 0, Math.PI / 2, 0, 0); },
     'pointe-caoutchouc': (g, p, d) => add(g, new THREE.SphereGeometry(0.0045, 16, 12), M(0x7a1e1e, { metalness: 0, roughness: 0.85 }, 'cuir'), 0, 0.002, 0, 0, 0, 0, 1, 0.8, 1),

@@ -1,7 +1,22 @@
 # État du projet — Toupie Cafard 2
 
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
-> Dernière mise à jour : 2026-12-04.
+> Dernière mise à jour : 2026-12-06 (soir, session sur le PC de Louis).
+
+## 🆕 Topo pour la session Cloud (6/12, soir) — fait sur le PC de Louis avec Blender 5.3
+- **4 pièces refaites dans Blender** (la liste « À FAIRE PLUS TARD » ci-dessous est soldée) :
+  - **Âme dragon v4** (`ame_dragon` dans `outils/blender/ames2.py` ; l'ancienne est gardée en `ame_dragon_v3`) : tête refaite en volumes déformés — crâne en coin massif (4,2 mm de large derrière), arcades lourdes qui débordent, mâchoire articulée ouverte à 40°, gorge sombre, langue (rôle `rubis`), 9 crocs du haut et 8 du bas (2 crocs géants), yeux rôle `oeil` (lumineux), couronne de 7 pics en éventail, cornes rabattues, éperons de joue, barbe ; cou en S plus épais (1,7 → 1,35 mm). Corps, trésor, ailes et pattes : ceux de la v3. Nouvel outil `pique(nom, a, b, r)`.
+  - **Base plume** (`base_plume`, `outils/blender/pieces4.py` → `assets/modeles/base-plume.glb`) : construite comme un volant de badminton — moyeu d'alu percé, axe fin, 16 vraies plumes en tuiles (étendard bombé avec UV u = le long / v = en travers, rachis blanc, quelques barbes séparées), fil rouge + fil sombre, jante fine et 5 rayons de carbone. Nouvelle texture **`plume`** dans `topMesh.js` (barbes en chevrons) ; matériau mat, doux, double face.
+  - **Couronne tirelire** (`couronne_tirelire` → `couronne-tirelire.glb`) : anneau de céramique rose dodu, 6 fentes cerclées d'or (3 pièces moletées à moitié glissées), filet doré à l'équateur, 6 fleurs d'émail peintes, 2 bouchons dessous ; matériau céramique vernie + `craquelure`.
+  - **Pointe pièce d'or** (`pointe_piece` → `pointe-piece.glb`) : pièce debout sur sa tranche (90 stries fines, listel, grènetis, cafard frappé sur chaque face), pincée entre deux mâchoires d'acier serrées par 2 vis dorées, sous un collier sombre.
+- **Code** (`src/topMesh.js`) : `MODELES_DISPO` + `pointe-piece`, `base-plume`, `couronne-tirelire` ; `nomModele(slot, p)` : une pièce dont l'**id** a son propre .glb le prend à la place du modèle de sa forme (base-plume ≠ base-legere) ; les signatures `SIG['base-plume']` et `SIG['pointe-piece']` ne servent plus que de repli si le modèle n'est pas chargé.
+- **Outils ajoutés** : `outils/serveur-local.js` (serveur statique Node, port 8123 : le PC de Louis n'a pas Python) ; dans `pieces4.py`, mode **`apercu`** = rendu de contrôle EEVEE des .glb avec rôles colorés (`APERCU_FOCUS="crane,machoire"` pour un gros plan, `APERCU_VUES="90:15;0:10"`).
+- **Commandes sur le PC de Louis** (Blender complet, pas le module bpy) :
+  `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P outils/blender/pieces4.py -- base_plume couronne_tirelire pointe_piece`
+  `… -b -P outils/blender/ames2.py -- ame_dragon` · aperçu : `… -b -P outils/blender/pieces4.py -- apercu <dossier> ame-dragon base-plume`
+  (dans le cloud : `env/bin/python outils/blender/pieces4.py base_plume …` marche aussi, les deux scripts lisent les arguments après `--` ou directement).
+- Poids : base-plume 409 Ko, couronne-tirelire 326 Ko, pointe-piece 334 Ko, ame-dragon 463 Ko (de l'ordre de base-tirelire, 413 Ko).
+- ⚠️ **Refonte graphique en cours dans une autre session** (pièces toutes uniques, boîtes, sortie de pièce) : ces 4 pièces sont déjà faites, ne pas les refaire ; si elle touche `topMesh.js`, garder `nomModele` et les 3 nouvelles entrées de `MODELES_DISPO`.
 
 
 ## ⚡ Reprise rapide (4/12) — à lire en premier dans une nouvelle session
@@ -50,7 +65,7 @@
       - Âme cyclone (Perte de vitesse +1,6) : interpolée entre −1,0 et +0,6, à confirmer.
   - **Parties exceptionnelles (5/12)** : les 2 % de joueurs les plus riches finissent 1,4e de moyenne (68 % de victoires), mais perdent autant de duels que la moyenne (3,8) ; seuls 5 % des gagnants ne perdent aucun duel. Piste (à valider par Louis, c'est une valeur mathématique) : moins de dégressivité des achats (`DEGRESSIF_ACHAT` 0,06).
   - **Chaîne complète** : `tests/equilibrage/chaine-valeurs.sh`. ⚠️ monte-carlo.js ne simule qu'UNE toupie pour l'engrenage double.
-- **📌 À FAIRE PLUS TARD (Louis, 4/12)** :
+- **📌 À FAIRE PLUS TARD (Louis, 4/12)** — ✅ **les 4 points sont FAITS le 6/12** (voir « Topo pour la session Cloud » en haut) :
   - refaire l'**Âme dragon** sur le PC de Louis avec Blender (version en ligne : v3 ; v5 annulée). Retours déjà recueillis : agents critiques (tête trop fine, gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon : gueule ouverte, couronne de pics, arcades lourdes, cou en S) ;
   - refaire la **Base plume** (Louis, 4/12 : « ça ne va pas du tout ») : ajouter des détails et de la texture ;
   - refaire le **physique de la Couronne tirelire** (anneau de céramique rose à fentes) et de la **Pointe pièce d'or** (pièce sur sa tranche + collier), provisoires.

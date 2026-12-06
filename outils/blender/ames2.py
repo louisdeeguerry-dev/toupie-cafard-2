@@ -63,7 +63,175 @@ def aile(nom, sx, T):
     return ob
 
 
+def pique(nom, a, b, r, v=6):
+    """Cône de la base `a` à la pointe `b` (crocs, pics, griffes)."""
+    from mathutils import Vector
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    bpy.ops.mesh.primitive_cone_add(vertices=v, radius1=r, radius2=0, depth=d.length, location=(a + b) / 2)
+    ob = objet_actif(nom)
+    ob.rotation_mode = 'QUATERNION'
+    ob.rotation_quaternion = d.to_track_quat('Z', 'Y')
+    return ob
+
+
 def ame_dragon():
+    """Âme dragon v4 (6/12, sur le PC de Louis, Blender 5.3) : retours des agents critiques sur la v3 (tête trop fine,
+    gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon :
+    gueule ouverte, couronne de pics, arcades lourdes, cou en S). Le corps enroulé, le trésor, les ailes et les pattes
+    restent ceux de la v3 ; la tête est refaite en volumes déformés (crâne en coin massif, mâchoire articulée).
+    Rôles : corps = écailles, or = pièces, cornes, griffes, plaques ventrales ; oeil = yeux qui brillent ; sombre = pics,
+    crête, intérieur de la gueule ; blanc = crocs ; rubis = langue."""
+    vider(); socle()
+    for i in range(6):  # le trésor
+        a = i * 2.3
+        c = cylindre(f'piece{i}_or', 0.0033 - i * 0.0002, 0.0009, 0.0006 * math.cos(a), 0.0006 * math.sin(a), 0.0040 + i * 0.0010, 24)
+        c.rotation_euler = (0.08 * math.sin(a), 0.08 * math.cos(a), 0)
+    pts, ray = [], []
+    for i in range(26):
+        t = i / 25
+        a = math.pi * 0.2 + t * 2.6 * math.pi
+        r = 0.0068 - 0.0012 * t
+        pts.append((r * math.cos(a), r * math.sin(a), 0.0046 + 0.0026 * t))
+        ray.append(0.0004 + 0.0012 * min(1, t * 1.5))
+    a = math.pi * 0.2 + 2.6 * math.pi
+    h = a + 1.0  # cap du regard : vers l'extérieur
+    f, sd = (math.cos(h), math.sin(h)), (-math.sin(h), math.cos(h))
+    B = pts[-1]
+    L = lambda fw, sw, z, o=B: (o[0] + fw * f[0] + sw * sd[0], o[1] + fw * f[1] + sw * sd[1], o[2] + z)
+    # cou en S, épais (1,7 → 1,35 mm) : recule, monte, puis se penche vers l'avant
+    cou = [(-0.0005, 0.0016), (-0.0009, 0.0033), (-0.0004, 0.0050), (0.0009, 0.0061)]
+    for k, (fw, z) in enumerate(cou):
+        pts.append(L(fw, 0, z)); ray.append(0.0017 - 0.0001 * (k + 1))
+    tube('corps_corps', pts, ray, 3)
+    H = pts[-1]
+    # ---- tête : repère local (avant, côté, haut) autour de la nuque H, inclinée de 12° vers le bas ; la mâchoire s'ouvre de 40°
+    tilt, gueule = math.radians(12), math.radians(40)
+    charn = (-0.0004, -0.0006)  # charnière de la mâchoire (avant, haut)
+
+    def P(fw, sw, z, ouvre=False):
+        if ouvre:  # rotation de la mâchoire autour de la charnière
+            dx, dz = fw - charn[0], z - charn[1]
+            fw, z = charn[0] + dx * math.cos(gueule) + dz * math.sin(gueule), charn[1] - dx * math.sin(gueule) + dz * math.cos(gueule)
+        return L(fw * math.cos(tilt) + z * math.sin(tilt), sw, -fw * math.sin(tilt) + z * math.cos(tilt), H)
+
+    def volume(nom, fn, seg=24, rings=14):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=rings, radius=1.0, location=(0, 0, 0))
+        ob = objet_actif(nom)
+        for v in ob.data.vertices:
+            v.co = fn(v.co.x, v.co.y, v.co.z)
+        lisser(ob, 80)
+        return ob
+
+    def ell(nom, c, s, ouvre=False, seg=12, rings=8):
+        return volume(nom, lambda x, y, z: P(c[0] + x * s[0], c[1] + y * s[1], c[2] + z * s[2], ouvre), seg, rings)
+
+    # crâne en coin : 6,4 mm de long, 4,2 mm de large derrière, 1,8 mm au museau ; dessus bombé, palais plat
+    Lc, f0 = 0.0064, -0.0008
+    lc = lambda u: 0.0021 * (1 - u) + 0.0009 * u
+    hc = lambda u: 0.0019 * (1 - u) + 0.0008 * u
+    fwc = lambda u: f0 + u * Lc
+
+    def crane(x, y, z):
+        u = (x + 1) / 2
+        return P(fwc(u), y * lc(u) * (1 + 0.15 * max(0, z)), z * hc(u) * (1 if z > 0 else 0.45))
+    volume('crane_corps', crane, 28, 16)
+    # mâchoire inférieure (ouverte de 40°) : 5,4 mm, plus fine que le crâne
+    Lm, m0 = 0.0054, -0.0004
+    lm = lambda u: 0.0017 * (1 - u) + 0.0007 * u
+    hm = lambda u: 0.0010 * (1 - u) + 0.0005 * u
+    zm = -0.0009
+
+    def machoire(x, y, z):
+        u = (x + 1) / 2
+        return P(m0 + u * Lm, y * lm(u), zm + z * hm(u) * (0.4 if z > 0 else 1), True)
+    volume('machoire_corps', machoire, 22, 12)
+    # intérieur de la gueule (sombre) et langue (rubis)
+    volume('gorge_sombre', lambda x, y, z: P(0.0016 + x * 0.0024, y * 0.0011, -0.0010 + z * 0.0005 - (0.0006 + x * 0.0024) * math.tan(gueule / 2) * 0.5), 14, 8)
+    ell('langue_rubis', (0.0020, 0, zm + 0.00035), (0.0020, 0.00055, 0.00022), True)
+    for s_ in (-1, 1):
+        # crocs du haut (le long du palais, vers le bas) et du bas (vers le haut, sur la mâchoire ouverte) ; un croc géant de chaque côté
+        for j, u in enumerate((0.35, 0.5, 0.64, 0.78, 0.9)):
+            lg = 0.0010 if j == 3 else 0.0005
+            b = (fwc(u), s_ * 0.82 * lc(u), -0.40 * hc(u))
+            pique(f'crocH{s_}{j}_blanc', P(*b), P(b[0], b[1] * 0.96, b[2] - lg), 0.00016 if j == 3 else 0.00012)
+        for j, u in enumerate((0.4, 0.58, 0.74, 0.88)):
+            lg = 0.0008 if j == 2 else 0.0004
+            b = (m0 + u * Lm, s_ * 0.80 * lm(u), zm + 0.3 * hm(u))
+            pique(f'crocB{s_}{j}_blanc', P(*b, True), P(b[0], b[1] * 0.96, b[2] + lg, True), 0.00014 if j == 2 else 0.0001)
+        # yeux qui brillent, enfoncés sous des arcades LOURDES qui débordent
+        ell(f'oeil{s_}_oeil', (0.0013, s_ * 0.00150, 0.00070), (0.00042, 0.00018, 0.00022))
+        ell(f'arcade{s_}_corps', (0.0011, s_ * 0.00135, 0.00118), (0.0017, 0.00060, 0.00045))
+        # naseaux au bout du museau
+        ell(f'naseau{s_}_sombre', (fwc(0.93), s_ * 0.00045, 0.00038), (0.00030, 0.00016, 0.00014))
+        # cornes principales, rabattues vers l'arrière
+        tube(f'corne{s_}_or', [P(0.0000, s_ * 0.0012, 0.0012), P(-0.0016, s_ * 0.0016, 0.0022), P(-0.0034, s_ * 0.0017, 0.0024), P(-0.0046, s_ * 0.0014, 0.0018)],
+             [0.00050, 0.00038, 0.00022, 0.00005], 3)
+        # éperons de joue
+        pique(f'joue{s_}_or', P(-0.0003, s_ * 0.0018, 0.0000), P(-0.0019, s_ * 0.0029, -0.0003), 0.00022)
+        # petites écailles pointues sous la mâchoire (barbe)
+        for j, u in enumerate((0.3, 0.55)):
+            b = (m0 + u * Lm, s_ * 0.5 * lm(u), zm - 0.9 * hm(u))
+            pique(f'barbe{s_}{j}_sombre', P(*b, True), P(b[0] - 0.0005, b[1], b[2] - 0.0008, True), 0.00016)
+    # couronne de 7 pics en éventail derrière le crâne (le plus long au centre)
+    for j in range(7):
+        ang = math.radians(-78 + j * 26)
+        lg = 0.0027 - 0.00035 * abs(j - 3)
+        b = (-0.0006, math.sin(ang) * 0.0016, 0.0003 + math.cos(ang) * 0.0013)
+        pique(f'pic{j}_sombre', P(*b), P(b[0] - lg * 0.75, b[1] + math.sin(ang) * lg * 0.6, b[2] + math.cos(ang) * lg * 0.55), 0.00032)
+    # plaques ventrales dorées sous le cou
+    for k in range(1, len(cou) + 1):
+        x, y, z = pts[-k - 1] if k < len(cou) else pts[-len(cou) - 1]
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=1.0, location=(x + 0.0011 * f[0], y + 0.0011 * f[1], z))
+        pv = objet_actif(f'ventre{k}_or'); pv.scale = (0.00050, 0.0009, 0.00038); pv.rotation_euler = (0, 0, h)
+    # crête continue de la nuque au dard
+    for i in range(len(pts) - 2):
+        x0, y0, z0 = pts[i]; x1, y1, z1 = pts[i + 1]
+        n = max(1, int(math.dist(pts[i], pts[i + 1]) / 0.0006))
+        for j in range(n):
+            u = j / n
+            x, y, z = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * u
+            rr = ray[i] + (ray[i + 1] - ray[i]) * u
+            hh = 0.0002 + 0.0003 * (i + u) / (len(pts) - 2)
+            bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=hh * 0.9, radius2=0, depth=hh * 1.6, location=(x, y, z + rr * 0.95 + hh * 0.5), rotation=(0, 0, math.atan2(y1 - y0, x1 - x0)))
+            pl = objet_actif(f'crete{i}_{j}_sombre'); pl.scale = (1.0, 0.25, 1.0)
+    x, y, z = pts[0]
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.0008, radius2=0, depth=0.0022, location=(x + 0.0009, y - 0.0011, z), rotation=(math.pi / 2, 0, math.pi * 0.2))
+    d = objet_actif('dard_sombre'); d.scale = (1, 0.3, 1)
+    # ailes repliées
+    import bmesh
+    S = L(-0.0005, 0, 0.0012)
+    for s_ in (-1, 1):
+        E = L(-0.0011, s_ * 0.0024, 0.0040)
+        T = [L(-0.0033, s_ * 0.0042, 0.0030), L(-0.0047, s_ * 0.0036, 0.0012), L(-0.0041, s_ * 0.0018, 0.0002)]
+        tube(f'bras{s_}_sombre', [S, L(-0.0007, s_ * 0.0013, 0.0028), E], [0.0004, 0.00034, 0.00028], 2)
+        for k, t_ in enumerate(T):
+            mid = ((E[0] + t_[0]) / 2, (E[1] + t_[1]) / 2, (E[2] + t_[2]) / 2 + 0.0004)
+            tube(f'doigt{s_}{k}_sombre', [E, mid, t_], [0.0002, 0.00015, 0.00005], 2)
+        pique(f'griffeaile{s_}_or', E, (E[0], E[1], E[2] + 0.0007), 0.00015)
+        me = bpy.data.meshes.new(f'aile{s_}'); bm = bmesh.new()
+        vE, vS = bm.verts.new(E), bm.verts.new(S); vT = [bm.verts.new(t_) for t_ in T]
+        for A_, B_ in ((vT[0], vT[1]), (vT[1], vT[2]), (vT[2], vS)):
+            m = bm.verts.new(((A_.co.x + B_.co.x + vE.co.x) / 3 - 0.0003 * f[0], (A_.co.y + B_.co.y + vE.co.y) / 3 - 0.0003 * f[1], (A_.co.z + B_.co.z + vE.co.z) / 3 - 0.0003))
+            for tri in ((vE, A_, m), (A_, B_, m), (B_, vE, m)):
+                bm.faces.new(tri if s_ > 0 else tri[::-1])
+        bm.to_mesh(me); ob = bpy.data.objects.new(f'membrane{s_}_corps', me); bpy.context.collection.objects.link(ob)
+        ob.modifiers.new('epaisseur', 'SOLIDIFY').thickness = 0.0003
+    # pattes avant posées sur le trésor, griffes dorées
+    for s_ in (-1, 1):
+        hanche = L(-0.0002, s_ * 0.0009, -0.0001)
+        dx, dy = -hanche[0], -hanche[1]; dn = math.hypot(dx, dy)
+        patte = (hanche[0] + dx / dn * (dn - 0.0019), hanche[1] + dy / dn * (dn - 0.0019), 0.0096)
+        genou = ((hanche[0] + patte[0]) / 2, (hanche[1] + patte[1]) / 2, max(hanche[2], patte[2]) + 0.0009)
+        tube(f'patte{s_}_corps', [hanche, genou, patte], [0.00062, 0.00045, 0.00034], 2)
+        for g in range(3):
+            ang = math.atan2(dy, dx) + (g - 1) * 0.5
+            pique(f'griffe{s_}{g}_or', (patte[0] + 0.0002 * math.cos(ang), patte[1] + 0.0002 * math.sin(ang), patte[2]),
+                  (patte[0] + 0.0008 * math.cos(ang), patte[1] + 0.0008 * math.sin(ang), patte[2] - 0.0005), 0.00013)
+    exporter('ame-dragon')
+
+
+def ame_dragon_v3():
     """Dragon gardien de trésor (Tirelire +, Nid −), v3 (3/12, après critique) : enroulé sur sa pile de pièces d'or,
     pattes avant posées dessus, cou en S, crâne en coin tourné vers le bas (il guette les cafards), mâchoire entrouverte.
     Rôles : corps = écailles (couleur de l'âme), or = pièces, cornes, griffes, yeux, plaques ventrales ; sombre = crête, doigts d'ailes ; blanc = crocs."""
@@ -249,5 +417,6 @@ def ame_ruche():
 
 
 if __name__ == '__main__':
-    for f in sys.argv[1:] or ['ame_dragon']:
+    # Blender complet : blender.exe -b -P outils/blender/ames2.py -- ame_dragon   (bpy en module : python ames2.py ame_dragon)
+    for f in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]) or ['ame_dragon']:
         globals()[f]()
