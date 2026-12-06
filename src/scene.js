@@ -239,6 +239,7 @@ export function decorTerrain(id, duel = false) {
   const k = ARENE_R / ARENE_R_BASE;
   plateau.scale.set(k, 1, k); rebordRond.scale.set(k, k, 1);
   for (const o of [railJoueur, railAdverse, creux]) o.scale.set(k, 1, k);
+  for (const o of [carre, cuve, habits.collant, habits.cuve]) o?.scale.set(k, k, k); // 6/12 : les terrains de duel suivent la taille de l'arène
 }
 
 // ---------------------------------------------------------------- Caméra adaptée à l'écran
@@ -248,9 +249,11 @@ const cam = { pos: new THREE.Vector3(), cible: new THREE.Vector3(0, 0, 0.07), se
 export function secouer(force) { if (window.__tc2Secousses === false) return; cam.secousse = Math.max(cam.secousse, force); } // désactivable (Paramètres)
 // suivi : null (vue normale) ou { x, z, ecart } (milieu des toupies et distance entre elles)
 export function majCamera(dt, suivi) {
-  let pos = base.pos, cible = base.cible;
+  // 6/12 : arène de duel plus petite → la caméra se rapproche d'autant (kz = taille de l'arène ÷ celle du bureau)
+  const kz = Math.min(1, 0.25 + 0.75 * ARENE_R / ARENE_R_BASE);
+  let pos = kz < 1 ? base.cible.clone().lerp(base.pos, kz) : base.pos, cible = base.cible;
   if (suivi) {
-    const d = suivi.zoom ? 0.24 : Math.min(1, Math.max(0.42, 0.42 + suivi.ecart * 0.9)); // zoom : fin de duel, gros plan sur le % du gagnant
+    const d = suivi.zoom ? 0.24 : Math.min(kz, Math.max(0.42, 0.42 + suivi.ecart * 0.9)); // zoom : fin de duel, gros plan sur le % du gagnant
     cible = suivi.zoom ? new THREE.Vector3(suivi.x, 0, suivi.z) : new THREE.Vector3(suivi.x * 0.85, 0, suivi.z * 0.85); // zoom : pile sur le gagnant
     pos = cible.clone().add(new THREE.Vector3(0, base.pos.y, base.pos.z - 0.02).normalize().multiplyScalar(base.pos.length() * d));
   }
