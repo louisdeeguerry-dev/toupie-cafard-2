@@ -2219,3 +2219,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-06 — Le ruban doit se dénouer, pas sauter
 **Prompt optimisé** : *Rôle* : animateur 3D Three.js. Au 1er clic, le ruban de la boîte mystère se dénoue (on tire un pan, les boucles se défont, les 4 bras glissent et retombent sur la table) au lieu de sauter d'un bloc ; vérifier PC + Pixel 7, publier.
 **Fait** : ruban en 4 bras articulés (charnière au pied + charnière sur l'arête du couvercle) et nœud animé (`denouer`, ouverture3d.js) : pan tiré 0–0,45 s, bras qui se déplient et tombent 0,35–1,25 s, puis effacement (sinon ils traversaient les boîtes voisines).
+
+## 2026-12-06 — Cadrage de la vue éclatée (âme sous les stats sur iPhone)
+**Prompt optimisé** : *Rôle* : dev Three.js (caméra de l'atelier). Sur téléphone, quand on choisit un emplacement (âme…), toute la toupie éclatée doit tenir dans la zone libre entre le bandeau des stats et le panneau des pièces ; idem lanceur et PC ; publier.
+**Fait** : `cadrerBoite` (atelier3d.js) : projection des 8 coins de la vue éclatée avec la vraie caméra, recul trouvé par dichotomie et visée recentrée dans la zone libre mesurée (remplace les coefficients approximatifs) ; vérifié Pixel 7 (6 emplacements), iPhone SE, PC 1000×650.

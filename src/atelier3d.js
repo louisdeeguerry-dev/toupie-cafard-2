@@ -236,48 +236,44 @@ function cibleDe(parts, slot, echelle, decalVue, centre, versCentre = 0.15) {
 // Lanceur éclaté : on vise le milieu de tout l'ensemble (un peu tiré vers la pièce choisie)
 // et on recule assez pour qu'il tienne en largeur dans la zone libre entre les deux panneaux
 const boiteL = new THREE.Box3(), tailleL = new THREE.Vector3(), DIR_L = new THREE.Vector3(0.02, 0.3, 1).normalize();
-function cadrerLanceur(L, slot) {
-  boiteL.setFromObject(L.racine);
-  const centre = boiteL.getCenter(new THREE.Vector3());
-  boiteL.getSize(tailleL);
-  boiteVisee.setFromObject(L.parts[slot]).getCenter(v);
-  const cible = innerWidth > 720 ? centre.lerp(v, 0.25) : centre; // téléphone : on vise le centre de tout le lanceur (il tient entier dans la bande)
-  const demi = Math.tan(THREE.MathUtils.degToRad(vitrineCam.fov / 2));
-  const dLarg = (tailleL.x * 0.56) / (demi * vitrineCam.aspect * (innerWidth > 720 ? zoneLibre.part : 0.9));
-  const dHaut = (tailleL.y * (innerWidth > 720 ? 0.75 : 0.85)) / (demi * (innerWidth > 720 ? 1 : zoneLibre.bande.part)); // téléphone : plus serré (QA 5/12 : lanceur trop petit)
-  const d = Math.max(dLarg, dHaut, 0.12);
-  recentrerBande(cible, d, demi);
-  return { cible, pos: cible.clone().addScaledVector(DIR_L, d) };
+// 6/12 (Louis, iPhone : l'âme passait sous les stats) : cadrage EXACT. On projette les 8 coins de la vue éclatée avec la
+// vraie caméra (même champ, même décalage d'écran) et on ajuste le recul et la visée jusqu'à ce que tout tienne, avec de l'air,
+// dans la zone libre MESURÉE : entre le bandeau des stats et le panneau des pièces (téléphone), à droite des panneaux (PC).
+const camTest = new THREE.PerspectiveCamera(), coin = new THREE.Vector3(), coins = Array.from({ length: 8 }, () => new THREE.Vector3());
+function etendue(boite, cible, dir, d) {
+  camTest.copy(vitrineCam); camTest.position.copy(cible).addScaledVector(dir, d); camTest.lookAt(cible); camTest.updateMatrixWorld();
+  let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+  for (let i = 0; i < 8; i++) {
+    coin.set(i & 1 ? boite.max.x : boite.min.x, i & 2 ? boite.max.y : boite.min.y, i & 4 ? boite.max.z : boite.min.z).project(camTest);
+    const x = (coin.x + 1) / 2, y = (1 - coin.y) / 2; // fractions de l'écran (y depuis le haut)
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  return { x0, x1, y0, y1 };
 }
-
-// Toupie éclatée : même principe que le lanceur. On vise le milieu de toute la pile (un peu tiré vers la pièce choisie)
-// et on recule assez pour que TOUTE la vue éclatée tienne en hauteur et en largeur (la couronne ne sort plus de l'écran)
+function cadrerBoite(boite, dir, air = 0.86) {
+  const cible = boite.getCenter(new THREE.Vector3()), demi = Math.tan(THREE.MathUtils.degToRad(vitrineCam.fov / 2));
+  const pc = innerWidth > 720, haut = pc ? 64 / innerHeight : zoneLibre.bande.centre - zoneLibre.bande.part / 2, bas = pc ? 0.98 : zoneLibre.bande.centre + zoneLibre.bande.part / 2;
+  const off = vitrineCam.view?.enabled ? vitrineCam.view.offsetX / innerWidth : 0; // PC : la zone libre est déjà centrée par le décalage d'écran
+  const xl0 = pc ? 0.5 - zoneLibre.part / 2 + off : 0.04, xl1 = pc ? 0.5 + zoneLibre.part / 2 + off : 0.96;
+  let d = 0.3;
+  for (let passe = 0; passe < 3; passe++) {
+    let lo = 0.08, hi = 4; // recul minimal qui fait tout tenir (dichotomie)
+    for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2, e = etendue(boite, cible, dir, m); if (e.y1 - e.y0 <= (bas - haut) * air && e.x1 - e.x0 <= (xl1 - xl0) * air) hi = m; else lo = m; }
+    d = hi;
+    const e = etendue(boite, cible, dir, d); // puis on recentre verticalement la pile dans la zone libre
+    cible.y -= ((e.y0 + e.y1) / 2 - (haut + bas) / 2) * 2 * d * demi;
+  }
+  return { cible, pos: cible.clone().addScaledVector(dir, d) };
+}
+function cadrerLanceur(L, slot) { return cadrerBoite(boiteL.setFromObject(L.racine), DIR_L); }
+// Toupie éclatée : toute la pile (pointe → âme) tient dans la zone libre
 const DIR_T = new THREE.Vector3(0.15, 0.22, 1).normalize();
-function cadrerToupie(T, slot) {
-  boiteL.setFromObject(T.racine);
-  const centre = boiteL.getCenter(new THREE.Vector3());
-  boiteL.getSize(tailleL);
-  boiteVisee.setFromObject(T.parts[slot]).getCenter(v);
-  const cible = centre.lerp(v, 0.2);
-  if (innerWidth > 720) cible.y += tailleL.y * 0.08; // PC : le bandeau de navigation couvre le haut, on descend la pile
-  const demi = Math.tan(THREE.MathUtils.degToRad(vitrineCam.fov / 2));
-  const dLarg = (Math.max(tailleL.x, tailleL.z) * 0.62) / (demi * vitrineCam.aspect * (innerWidth > 720 ? zoneLibre.part : 0.9));
-  const dHaut = (tailleL.y * (innerWidth > 720 ? 0.8 : 0.62)) / (demi * (innerWidth > 720 ? 1 : zoneLibre.bande.part)); // marge : la pile entière plus un peu d'air
-  const d = Math.max(dLarg, dHaut, 0.16);
-  recentrerBande(cible, d, demi);
-  return { cible, pos: cible.clone().addScaledVector(DIR_T, d) };
-}
+function cadrerToupie(T, slot) { return cadrerBoite(boiteL.setFromObject(T.racine), DIR_T); }
 
 // Zone libre entre le panneau des stats (gauche) et celui des pièces (droite) : on y centre la 3D
 // Téléphone (4/12, retour testeur) : bande libre VERTICALE entre le bandeau de stats (haut) et le panneau (bas) ;
 // la vue éclatée y tient entière (avant, la pièce du haut passait sous les stats).
 const zoneLibre = { part: 0.5, minuteur: 0, bande: { part: 1, centre: 0.5 } };
-function recentrerBande(cible, d, demi) {
-  if (innerWidth > 720) return;
-  const h = innerHeight, oy = vitrineCam.view?.enabled ? vitrineCam.view.offsetY : 0;
-  const yCible = 0.5 - oy / h; // où la cible tombe à l'écran (fraction de la hauteur)
-  cible.y += (yCible - zoneLibre.bande.centre) * 2 * d * demi; // décale la visée pour que la pile soit au milieu de la bande
-}
 function majZoneLibre(dt) {
   if ((zoneLibre.minuteur -= dt) > 0) return;
   zoneLibre.minuteur = 0.3;
