@@ -217,6 +217,18 @@ function nouvelleFlamme(x, z, r, duree, force, toupie) {
   flammes.push({ x, z, r, t: 0, duree, force, toupie, mesh });
 }
 
+// Flammes PUREMENT visuelles (6/12) : chez l'invité d'un duel entre joueurs, qui n'a pas la physique, la traînée de feu de chaque
+// toupie est redessinée le long de son trajet (match.js, majInvite). Elles ne brûlent rien : c'est l'hôte qui calcule les dégâts.
+const flammesFx = [];
+export function flammeFx(x, z, r, duree) { nouvelleFlamme(x, z, r, duree, 0, null); flammesFx.push(flammes.pop()); }
+export function majFlammesFx(dt) {
+  for (let i = flammesFx.length - 1; i >= 0; i--) {
+    const f = flammesFx[i]; f.t += dt;
+    f.mesh.material.opacity = 0.7 * (1 - f.t / f.duree); f.mesh.scale.setScalar(f.r * (1 + 0.3 * Math.sin(f.t * 20)));
+    if (f.t > f.duree) { f.mesh.visible = false; flammesFx.splice(i, 1); }
+  }
+}
+
 // ---------------------------------------------------------------- Éclairs (visuels)
 const eclairs = [];
 const eclairMat = new THREE.LineBasicMaterial({ color: 0xbfe8ff, transparent: true });

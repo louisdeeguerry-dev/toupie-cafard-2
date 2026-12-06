@@ -3,7 +3,7 @@
 // - un gros carton (5 pièces mystère).
 // Les emballages reprennent le style de la boîte mystère (couleurs vives, aucune marque).
 import * as THREE from 'three';
-import { vitrine } from './scene.js';
+import { vitrine, vitrineCam } from './scene.js';
 
 export const PRODUITS = {
   paquet: { id: 'paquet', nom: 'Petit paquet', pieces: 1, prix: 100, desc: '1 pièce mystère' },
@@ -127,14 +127,29 @@ export function majMagasin(dt, t, actif) {
     const s = vise ? 1.08 : 1; p.scale.setScalar(p.scale.x + (s - p.scale.x) * (1 - Math.exp(-10 * dt)));
   });
 }
-// Caméra de la boutique : face au comptoir
-export const vueBoutique = () => innerWidth > 720 ? {
-  pos: POSITION_BOUTIQUE.clone().add(new THREE.Vector3(-0.1, 0.38, 1.0)), // un peu à gauche : le panneau de gauche ne cache pas le petit paquet
-  cible: POSITION_BOUTIQUE.clone().add(new THREE.Vector3(-0.1, 0.27, 0)),
-} : { // téléphone (portrait) : plus de recul, comptoir centré dans la moitié haute (le panneau occupe le bas)
-  pos: POSITION_BOUTIQUE.clone().add(new THREE.Vector3(0.08, 0.42, 1.9)),
-  cible: POSITION_BOUTIQUE.clone().add(new THREE.Vector3(0.08, 0.1, 0)),
-};
+// Caméra de la boutique (6/12, recadrage) : le comptoir et ses deux produits sont placés au CENTRE de la zone d'écran laissée libre
+// par le panneau (à droite de lui sur PC, au-dessus de lui sur téléphone), à la distance qui les fait tenir entiers avec un peu d'air.
+const DIR_B = new THREE.Vector3(0, 0.32, 1).normalize(); // la caméra regarde le comptoir de face, légèrement d'en haut
+const boiteB = new THREE.Box3(), centreB = new THREE.Vector3(), tailleB = new THREE.Vector3();
+export function vueBoutique() {
+  boiteB.makeEmpty();
+  for (const o of groupe.children) if (o !== mur) boiteB.expandByObject(o); // comptoir, produits et enseigne (pas le grand mur du fond)
+  boiteB.getCenter(centreB); boiteB.getSize(tailleB);
+  const W = innerWidth, H = innerHeight, pc = W > 720;
+  const r = document.querySelector('#boutiqueMeta .panneau')?.getBoundingClientRect();
+  // zone libre en pixels : [x0, x1] × [y0, y1]
+  const x0 = pc && r && r.width ? r.right + 12 : 0, x1 = W;
+  const y0 = pc ? 64 : 34, y1 = !pc && r && r.height ? r.top - 8 : H - (pc ? 10 : 70);
+  const demi = Math.tan(THREE.MathUtils.degToRad(vitrineCam.fov / 2)), aspect = W / H;
+  const fx = (x1 - x0) / W, fy = (y1 - y0) / H;
+  const dLarg = (tailleB.x * 0.55) / (demi * aspect * fx), dHaut = (tailleB.y * 0.62 + tailleB.z * 0.2) / (demi * fy);
+  const d = Math.max(dLarg, dHaut);
+  // décalage : le centre de la boîte doit tomber au centre de la zone libre (coordonnées écran normalisées)
+  const cx = ((x0 + x1) / 2 / W) * 2 - 1, cy = 1 - ((y0 + y1) / 2 / H) * 2;
+  const droite = new THREE.Vector3(1, 0, 0), haut = new THREE.Vector3().crossVectors(DIR_B, droite).normalize();
+  const cible = centreB.clone().addScaledVector(droite, -cx * d * demi * aspect).addScaledVector(haut, -cy * d * demi);
+  return { cible, pos: cible.clone().addScaledVector(DIR_B, d) };
+}
 // Quel produit est sous le pointeur (coordonnées écran normalisées -1…1) ?
 const ray = new THREE.Raycaster();
 export function produitSous(ndc, camera) {

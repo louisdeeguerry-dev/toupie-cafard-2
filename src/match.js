@@ -7,7 +7,7 @@ import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPou
 import { statsToupie, pvDepart, interets as interetsDe } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
-import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx } from './physics.js';
+import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx } from './physics.js';
 import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
 import { poserToile, toiles } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
@@ -663,6 +663,9 @@ function majInvite(dt) {
       partie.lachees = true; if (camp === 'adverse') partie.botLance = true; // la caméra suit le duel
       (camp === 'joueur' ? partie.mesToupies : partie.sesToupies).push(f);
     }
+    // traînée de feu redessinée ici (visuelle) : l'hôte n'envoie pas chaque flamme
+    if (f.s.feu && !tombe && f.__px != null) { f.__fd = (f.__fd || 0) + Math.hypot(-x - f.__px, -z - f.__pz); if (f.__fd > 0.03) { f.__fd = 0; flammeFx(-x, -z, f.s.rayon * 0.9, f.s.feuDuree); } }
+    f.__px = -x; f.__pz = -z;
     f.x = -x; f.z = -z; f.vx = 0; f.vz = 0;
     f.rotation = ratio * f.rotationMax; f.tombe = tombe;
     f.mesh.racine.position.set(f.x, 0, f.z);
@@ -670,7 +673,7 @@ function majInvite(dt) {
     f.mesh.inclinaison.rotation.set(-ix, 0, -iz);
     f.mesh.rotor.rotation.y += dt * (6 + 30 * ratio);
   }
-  majPouvoirsFx(dt);
+  majPouvoirsFx(dt); majFlammesFx(dt);
   for (const [id, l] of A.lasers || []) { l.t += dt; if (l.t >= l.duree) { casserLaser(l.g, false); A.lasers.delete(id); } else pulserLaser(l.g, Math.min(1, l.duree - l.t), dt); }
 }
 
@@ -695,7 +698,7 @@ function effetRecu(A, m) {
   const d = m.d;
   if (m.k === 'e') eclairFx({ x: -d.ax, z: -d.az }, { x: -d.bx, z: -d.bz });
   else if (m.k === 'j') jetToile({ x: -d.dx, z: -d.dz }, -d.x, -d.z, campInverse(d.camp), 0.3, () => poserToile(-d.x, -d.z, d.r, d.vie, campInverse(d.camp), 0));
-  else if (m.k === 'l') A.lasers?.set(d.id, { g: creerLaser({ x: -d.a.x, z: -d.a.z }, { x: -d.b.x, z: -d.b.z }), t: 0, duree: d.duree });
+  else if (m.k === 'l') (A.lasers ||= new Map()).set(d.id, { g: creerLaser({ x: -d.a.x, z: -d.a.z }, { x: -d.b.x, z: -d.b.z }), t: 0, duree: d.duree }); // (6/12 : en multijoueur, la liste n'existait pas → aucun laser)
   else if (m.k === 'lc') { const l = A.lasers?.get(d.id); if (l) { casserLaser(l.g, d.eclate); A.lasers.delete(d.id); } }
   else if (m.k === 'p') { let w = null, bd = 0.05; for (const o of toiles) { const q = Math.hypot(o.x + d.x, o.z + d.z); if (q < bd && !o.prise) { bd = q; w = o; } } if (w) { w.prise = { x: -d.tx, z: -d.tz }; w.used = true; } }
 }
