@@ -149,8 +149,8 @@ export const PIECES = [
   { id: 'engrenage-turbo', slot: 'engrenage', nom: 'Engrenage turbo', rarete: 'epique', forme: 'turbo', couleur: 0xe74c3c,
     niveaux: { puissance: 8, elan: -5, precision: -3 }, desc: 'Rotation énorme, mais lancer mou et jauge capricieuse.' },
   { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'mythique', niveauMax: 1, forme: 'double', couleur: 0xffc531, // mythique, 1 seul niveau (29/11)
-    // 5/12 (stats linéaires) : 600 → 264 tr/min (×0,44) et 0,95 → 0,57 m/s, l'effet mesuré équilibré (simulation à 2 vraies toupies)
-    niveaux: { multi: 1, puissance: -2.95, elan: -3.95 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
+    // 5/12 (stats linéaires) : 600 → 241 tr/min (×0,4) et 0,95 → 0,55 m/s, l'effet mesuré équilibré (simulation à 2 vraies toupies)
+    niveaux: { multi: 1, puissance: -3.15, elan: -4.25 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
 
   // ---------- LANCEUR : RESSORTS (élan) ----------
   { id: 'ressort-standard', slot: 'ressort', nom: 'Ressort standard', rarete: 'commune', forme: 'standard', couleur: 0x9aa3ad,
@@ -265,7 +265,7 @@ export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // A × 4 ln(1 + L/4) (dégressive, comme dans le jeu) ; valeur d'un malus : B × L. Chaque pièce, au niveau 5 (le niveau
 // où on la joue), fait gagner EXACTEMENT autant de places par ses bonus qu'elle en fait perdre par ses malus.
 // La valeur d'une stat est donc mesurée en jeu, pas estimée ; aucune correction pièce par pièce.
-export const VALEUR_STATS = { agressivite: 0.050, arc: 0.177, blocage: 0.050, chance: 0.050, combo: 0.050, critique: 0.071, diametre: 0.055, elan: 0.050, endurance: 0.776, equilibre: 0.189, feu: 0.106, glisse: 0.050, inertie: 0.857, lames: 0.100, laser: 0.116, nid: 0.300, poids: 0.300, precision: 0.080, prime: 0.207, puissance: 0.667, rebond: 0.131, souffle: 0.447, tirelire: 0.177, toile: 0.050, tornade: 0.535, veine: 0.050, vitalite: 0.050 }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT)
+export const VALEUR_STATS = { agressivite: 0.050, arc: 0.238, blocage: 0.132, chance: 0.050, combo: 0.050, critique: 0.262, diametre: 0.103, elan: 0.050, endurance: 0.600, equilibre: 0.124, feu: 0.260, glisse: 0.050, inertie: 0.836, lames: 0.283, laser: 0.154, nid: 0.326, poids: 0.445, precision: 0.184, prime: 0.481, puissance: 0.826, rebond: 0.188, souffle: 0.553, tirelire: 0.371, toile: 0.050, tornade: 0.588, veine: 0.050, vitalite: 0.050 }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT)
 // Valeur SYMÉTRIQUE : V(L) = C × 4 ln(1 + |L|/4), signée (un bonus et un malus de même taille valent autant : aucune paire
 // de pièces aux effets opposés ne peut battre la toupie de base).
 // 4/12 (soir) : la version symétrique (un seul nombre C par stat) donnait un moins bon équilibre (0,69 contre 0,58) : le malus
