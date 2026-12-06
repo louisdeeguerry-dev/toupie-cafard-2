@@ -57,14 +57,26 @@ function creerBoite(lot) {
   couvercle.position.set(0, 0.003, P / 2); couvercle.castShadow = true; charniere.add(couvercle);
   const qm = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.05), new THREE.MeshBasicMaterial({ map: textureQuestion(), transparent: true, depthWrite: false }));
   qm.rotation.x = -Math.PI / 2; qm.position.set(0, 0.0064, P / 2); charniere.add(qm);
-  // Ruban de satin noué (le scellé) : deux bandes en croix et un gros nœud ; il saute au 1er clic
-  const noeud = new THREE.Group(); corps.add(noeud);
-  const satin = new THREE.MeshPhysicalMaterial({ color: 0xffd23f, roughness: 0.35, metalness: 0.1, sheen: 1, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.3 });
-  const bande = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), satin); m.position.set(x, y, z); noeud.add(m); };
-  bande(0.012, 0.0016, P + 0.012, 0, H + 0.0068, 0); bande(L + 0.012, 0.0016, 0.012, 0, H + 0.0068, 0);
-  for (const s of [-1, 1]) { bande(0.012, H, 0.0016, 0, H / 2, s * (P / 2 + 0.0025)); bande(0.0016, H, 0.012, s * (L / 2 + 0.0025), H / 2, 0); }
-  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0035, 8, 20), satin); b.scale.set(1, 0.55, 1); b.position.set(s * 0.011, H + 0.012, 0); b.rotation.set(0, 0, s * 0.35); noeud.add(b); }
-  const coeurNoeud = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 12, 8), satin); coeurNoeud.position.set(0, H + 0.011, 0); noeud.add(coeurNoeud);
+  // Ruban de satin noué (le scellé). 6/12 (Louis : « le ruban saute, c'est moche ») : il SE DÉNOUE au 1er clic —
+  // on tire un pan, les boucles du nœud se défont, puis les 4 bras du ruban glissent du couvercle et retombent à plat sur la table.
+  // Chaque bras : charnière au pied de la boîte (B, il tombe vers l'extérieur) portant le brin vertical, et au sommet
+  // une seconde charnière (A, sur l'arête du couvercle) portant le brin du dessus, qui se déplie dans le prolongement.
+  const satin = new THREE.MeshPhysicalMaterial({ color: 0xffd23f, roughness: 0.35, metalness: 0.1, sheen: 1, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.3, transparent: true });
+  const LR = 0.012, ER = 0.0016, bras = [];
+  for (const [ang, e, dy] of [[0, L / 2, 0], [Math.PI, L / 2, 0], [Math.PI / 2, P / 2, 0.0008], [-Math.PI / 2, P / 2, 0.0008]]) {
+    const dir = new THREE.Group(); dir.rotation.y = -ang; corps.add(dir); // +x local = vers l'extérieur
+    const B = new THREE.Group(); B.position.set(e + 0.0025, 0.001, 0); dir.add(B);
+    const cote = new THREE.Mesh(new THREE.BoxGeometry(ER, H + 0.0058 + dy, LR), satin); cote.position.y = (H + 0.0058 + dy) / 2; B.add(cote);
+    const A = new THREE.Group(); A.position.y = H + 0.0058 + dy; B.add(A);
+    const dessus = new THREE.Mesh(new THREE.BoxGeometry(e + 0.0025, ER, LR), satin); dessus.position.x = -(e + 0.0025) / 2; A.add(dessus);
+    bras.push({ A, B, delai: bras.length * 0.06 });
+  }
+  const noeud = new THREE.Group(); noeud.position.y = H + 0.0078; corps.add(noeud);
+  const boucles = [-1, 1].map(s => { const b = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0035, 8, 20), satin); b.scale.set(1, 0.55, 1); b.position.set(s * 0.011, 0.0042, 0); b.rotation.set(0, 0, s * 0.35); noeud.add(b); return b; });
+  const pans = [-1, 1].map(s => { const p = new THREE.Group(); p.position.set(0, 0.003, 0); p.rotation.set(0, s * 0.5, 0); noeud.add(p);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.009, ER, 0.022), satin); m.position.set(0, 0, 0.011); m.rotation.x = -0.35; p.add(m); return p; });
+  const coeurNoeud = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 12, 8), satin); coeurNoeud.position.set(0, 0.0032, 0); noeud.add(coeurNoeud);
+  const ruban = { noeud, boucles, pans, coeurNoeud, bras, satin, t: -1 };
   // Lumière de la rareté : fuites par les joints du couvercle et les coins, rayons au-dessus, lampe intérieure
   const r = RARETES[lot.rarete] || RARETES.commune, coul = new THREE.Color(r.couleur), rang = RANG[lot.rarete] ?? 0;
   const fuite = additif(coul), fuites = new THREE.Group(); corps.add(fuites);
@@ -79,7 +91,7 @@ function creerBoite(lot) {
   // La pièce, cachée au fond de la boîte
   const piece = modeleLot(lot, coul);
   piece.position.set(0, H * 0.35, 0); piece.visible = false; g.add(piece);
-  return { g, corps, charniere, noeud, neon, fuite, rayons, lumiere, halo, piece, H, lot, coul, rang, echelle: piece.scale.x, sortie: 0, attente: 0.35 + 0.45 * rang, eclate: false, vol: null };
+  return { g, corps, charniere, ruban, neon, fuite, rayons, lumiere, halo, piece, H, lot, coul, rang, echelle: piece.scale.x, sortie: 0, attente: 0.35 + 0.45 * rang, eclate: false };
 }
 function canevas(n, f) { const c = document.createElement('canvas'); c.width = c.height = n; f(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 let texQ = null, texR = null;
@@ -168,7 +180,7 @@ export const definirFin = f => { surFin = f; }; // appelé une fois, quand toute
 export function cliquerOuverture() {
   if (!etat.actif || etat.etape >= 4) return etat.etape;
   etat.etape++; etat.secousse = 1;
-  if (etat.etape === 1) for (const b of etat.boites) b.vol = { v: new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.9, 0.25), rot: (Math.random() - 0.5) * 12, t: 0 };
+  if (etat.etape === 1) for (const b of etat.boites) b.ruban.t = 0; // le ruban se dénoue
   if (etat.etape === 4) { etat.t4 = 0; etat.fini = false; }
   return etat.etape;
 }
@@ -220,6 +232,22 @@ function eclat(b) {
 let texC = null;
 const textureColonne = () => texC ||= canevas(64, (x, n) => { const d = x.createLinearGradient(0, n, 0, 0); d.addColorStop(0, 'rgba(255,255,255,1)'); d.addColorStop(0.5, 'rgba(255,255,255,.35)'); d.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = d; x.fillRect(0, 0, n, n); });
 
+// Le ruban se dénoue : 0–0,45 s on tire un pan (il file), les boucles se resserrent et disparaissent dans le nœud ;
+// 0,35–1,25 s chaque bras se déplie (A) en tombant vers l'extérieur (B, accéléré comme une chute) et finit à plat sur la table
+const lisse = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+function denouer(r, dt) {
+  if (r.t > 2) return;
+  r.t += dt; const t = r.t, k = lisse(t / 0.45);
+  r.pans[0].position.x = -0.03 * k; r.pans[0].position.y = 0.003 + 0.012 * Math.sin(Math.PI * k); r.pans[0].rotation.y = -0.5 - 1.2 * k; // le pan qu'on tire
+  r.pans[1].scale.setScalar(Math.max(0.001, 1 - k)); r.pans[0].scale.setScalar(Math.max(0.001, 1 - lisse((t - 0.3) / 0.2)));
+  r.boucles.forEach((b, i) => { b.scale.set(Math.max(0.001, 1 - k), 0.55 * Math.max(0.001, 1 - k), 1); b.position.x = (i ? 1 : -1) * 0.011 * (1 - k); b.rotation.z = (i ? 1 : -1) * (0.35 + 2 * k); });
+  r.coeurNoeud.scale.setScalar(Math.max(0.001, 1 - lisse((t - 0.25) / 0.2)));
+  for (const b of r.bras) { const u = Math.max(0, Math.min(1, (t - 0.35 - b.delai) / 0.85));
+    b.A.rotation.z = -Math.PI / 2 * lisse(u * 1.4); // le brin du dessus se déplie dans le prolongement
+    b.B.rotation.z = -(Math.PI / 2 - 0.03) * u * u; } // le bras tombe (accélère) et se pose à plat
+  r.satin.opacity = 1 - lisse((t - 1.35) / 0.5); // une fois posé, il s'efface (sinon il traverserait les boîtes voisines)
+  if (t > 1.9) for (const b of r.bras) b.B.visible = false;
+}
 // Angle du couvercle à chaque étape : il ne fait que se soulever (le suspense), il s'ouvre à l'éclat
 const ANGLE = [0, 0, -0.1, -0.2, -0.24];
 const LUEUR = [0, 0, 0.35, 0.7, 1]; // fuites de lumière par étape
@@ -232,7 +260,7 @@ export function majOuverture(dt, t) {
   for (const [i, b] of etat.boites.entries()) {
     b.neon.color.setHSL((t * 0.25 + i * 0.13) % 1, 1, 0.6); // arêtes néon qui défilent
     // le ruban saute au 1er clic
-    if (b.vol && b.noeud.visible) { const v = b.vol; v.t += dt; v.v.y -= dt * 2.6; b.noeud.position.addScaledVector(v.v, dt); b.noeud.rotation.z += v.rot * dt; b.noeud.scale.setScalar(Math.max(0.01, 1 - v.t * 1.2)); if (v.t > 0.85) b.noeud.visible = false; }
+    if (b.ruban.t >= 0) denouer(b.ruban, dt);
     const suspense = etat.etape === 4 && !b.eclate ? Math.min(1, etat.t4 / b.attente) : 0; // 0 → 1 pendant l'attente
     // tremblement : petit en attente, plus fort à chaque étape, violent juste avant l'éclat (et selon la rareté)
     const amp = etat.etape < 2 ? 0.035 * etat.secousse : b.eclate ? 0 : (etat.etape === 2 ? 0.012 : 0.022) * (1 + 0.25 * b.rang) + suspense * suspense * (0.05 + 0.012 * b.rang) + 0.03 * etat.secousse;
