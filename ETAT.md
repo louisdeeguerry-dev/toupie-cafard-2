@@ -15,6 +15,7 @@
   `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P outils/blender/pieces4.py -- base_plume couronne_tirelire pointe_piece`
   `… -b -P outils/blender/ames2.py -- ame_dragon` · aperçu : `… -b -P outils/blender/pieces4.py -- apercu <dossier> ame-dragon base-plume`
   (dans le cloud : `env/bin/python outils/blender/pieces4.py base_plume …` marche aussi, les deux scripts lisent les arguments après `--` ou directement).
+- **`outils/versionner.mjs` corrigé** : il plantait sous Windows (chemin `/C:/…`, barres obliques inverses dans la carte d'imports) ; les empreintes ignorent maintenant les fins de ligne (CRLF/LF), donc PC et cloud donnent les mêmes `?v=`.
 - Poids : base-plume 409 Ko, couronne-tirelire 326 Ko, pointe-piece 334 Ko, ame-dragon 463 Ko (de l'ordre de base-tirelire, 413 Ko).
 - ⚠️ **Refonte graphique en cours dans une autre session** (pièces toutes uniques, boîtes, sortie de pièce) : ces 4 pièces sont déjà faites, ne pas les refaire ; si elle touche `topMesh.js`, garder `nomModele` et les 3 nouvelles entrées de `MODELES_DISPO`.
 

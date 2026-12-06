@@ -3,16 +3,18 @@
 // À lancer avant chaque publication : node outils/versionner.mjs
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const racine = new URL('..', import.meta.url).pathname;
+const racine = fileURLToPath(new URL('..', import.meta.url)); // fileURLToPath : marche aussi sous Windows (PC de Louis)
 const fichiers = [];
 const parcourir = d => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) parcourir(p); else if (p.endsWith('.js')) fichiers.push(p); } };
 parcourir(join(racine, 'src'));
 parcourir(join(racine, 'vendor', 'jsm'));
-const empreinte = p => createHash('md5').update(readFileSync(p)).digest('hex').slice(0, 8);
+// fins de ligne normalisées : même empreinte sous Windows (CRLF) et Linux (LF)
+const empreinte = p => createHash('md5').update(readFileSync(p, 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
 const imports = { three: './vendor/three.module.js?v=' + empreinte(join(racine, 'vendor', 'three.module.js')) };
-for (const p of fichiers) { const r = './' + relative(racine, p); imports[r] = r + '?v=' + empreinte(p); }
+for (const p of fichiers) { const r = './' + relative(racine, p).split(sep).join('/'); imports[r] = r + '?v=' + empreinte(p); }
 const carte = `<script type="importmap">${JSON.stringify({ imports })}</script>`;
 let html = readFileSync(join(racine, 'index.html'), 'utf8');
 html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/, carte);
