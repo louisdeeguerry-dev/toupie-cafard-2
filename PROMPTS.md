@@ -2192,3 +2192,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-05 — Améliorations trop faibles : ×3, et mise en ligne
 **Prompt optimisé** : *Rôle* : équilibrage. Les améliorations (pièces de l'atelier et achats en partie) sont presque invisibles : les rendre 3 fois plus fortes et publier tout de suite.
 **Fait** : pente globale 0,19 → 0,57 (×3), niveau acheté 0,6 : 1 niveau de Rotation +10,8 %, lot de boutique +19,5 % ; toupie de base inchangée (23 % au 1er coup) ; pire 1er coup avec les pièces seules 151 % ; publié tout de suite, coût des pièces encore celui mesuré à 0,19 (rééquilibrage en cours, republication ensuite).
+
+## 2026-12-06 — Améliorations ×2,5, arène de duel plus petite (plus de contacts)
+**Prompt optimisé** : *Rôle* : équilibrage. Améliorations ×2,5 (au lieu de ×3) ; plus de contacts dès le début des duels (les joueurs « investissement » évitaient le combat) : d'abord réduire la taille des arènes de duel plutôt que les creuser ; rééquilibrer et publier.
+**Fait** : pente globale 0,475 ; arène de duel 0,55 → 0,4 pour tous les terrains (2 → 3,5 contacts par duel, 18 → 5 % sans contact) ; caméra et décors des terrains à l'échelle ; simulateur : duels dans l'arène de duel + comptage des contacts ; creux d'arène réglable mais à 0 (pente 1 testée : 6,6 contacts) ; VALEUR_STATS remesurées ; engrenage double 241 tr/min / 0,55 m/s ; contrôle : écart-type 0,444 (300 parties), duels 17,9 s, 15,9 étapes, lanceur double 4,34 contre 4,57. Publié.
