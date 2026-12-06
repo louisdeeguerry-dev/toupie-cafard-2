@@ -2200,3 +2200,10 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-06 — Recadrer la boutique ; effets invisibles en duel entre joueurs (iPhone)
 **Prompt optimisé** : *Rôle* : dev 3D/réseau. 1) Recadrer la boutique 3D sur téléphone et PC. 2) En duel entre joueurs, le laser, la bobine Tesla, etc. ne s'affichent pas (signalé sur iPhone) : trouver et corriger.
 **Fait** : 1) caméra de la boutique calculée : comptoir, produits et enseigne au centre de la zone libre (à droite du panneau sur PC, au-dessus sur téléphone), à la bonne distance ; vérifié PC + Pixel 7. 2) bug reproduit en duel multijoueur à 2 onglets (pas propre à l'iPhone) : l'hôte envoyait les lasers, mais la liste des lasers reçus n'était pas créée en partie multijoueur → aucun laser chez l'autre ; corrigé (0 → 4 lasers affichés) ; la traînée de feu, jamais envoyée, est redessinée chez l'invité le long du trajet de la toupie (visuel seulement). Publié.
+## 2026-12-06 — Refonte graphique : pièces toutes uniques, boîtes, animation de sortie, effets en duel sur téléphone
+**Prompt optimisé** : *Rôle* : artiste 3D et dev Three.js.
+- Rendre toutes les pièces uniques : 19 groupes partagent aujourd'hui une forme et ne diffèrent que par la couleur.
+- Refaire le visuel des boîtes de la boutique (couleurs flashy).
+- Rendre la sortie de la pièce plus épique (suspense, puis révélation).
+- Vérifier que les lasers, éclairs et toiles se voient en duel joueur contre joueur sur téléphone, iPhone compris.
+**Fait** : chantier confié à une nouvelle session dédiée (règle 4 : une session par chantier), avec la liste exacte des formes partagées et la piste des éclairs en lignes de 1 px.
