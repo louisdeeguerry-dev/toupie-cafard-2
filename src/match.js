@@ -695,7 +695,7 @@ function preparerFantomes(A) {
 // Invité : effets reçus de l'hôte (en miroir, camps inversés), joués avec les mêmes visuels (pouvoirsFx.js)
 const campInverse = c => (c === 'joueur' ? 'adverse' : c === 'adverse' ? 'joueur' : c);
 function effetRecu(A, m) {
-  const d = m.d;
+  const d = m.d; const n = (globalThis.__fxRecus ||= {}); n[m.k] = (n[m.k] || 0) + 1; // compteur pour les tests (effets vus par l'invité)
   if (m.k === 'e') eclairFx({ x: -d.ax, z: -d.az }, { x: -d.bx, z: -d.bz });
   else if (m.k === 'j') jetToile({ x: -d.dx, z: -d.dz }, -d.x, -d.z, campInverse(d.camp), 0.3, () => poserToile(-d.x, -d.z, d.r, d.vie, campInverse(d.camp), 0));
   else if (m.k === 'l') (A.lasers ||= new Map()).set(d.id, { g: creerLaser({ x: -d.a.x, z: -d.a.z }, { x: -d.b.x, z: -d.b.z }), t: 0, duree: d.duree }); // (6/12 : en multijoueur, la liste n'existait pas → aucun laser)

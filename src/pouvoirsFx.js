@@ -160,18 +160,19 @@ function ligneBrisee(g, pts, largeur, couleur, map, opacity) {
     g.add(s);
   }
 }
-const eclairs = [];
+const eclairs = [], DUREE_ECLAIR = 0.55;
 function dessiner(e) {
   e.g.traverse(o => { if (o !== e.g) o.material?.dispose(); }); e.g.clear();
   const pts = [e.a]; zigzag(e.a, e.b, 0.35, 4, pts);
-  ligneBrisee(e.g, pts, 0.014, 0x3fa0ff, texFaisceau, 0.9); // halo
-  ligneBrisee(e.g, pts, 0.0035, 0xf4fbff, null, 1); // cœur
+  // 6/12 : plus épais (lisible sur un écran de téléphone, aussi chez l'invité d'un duel) — halo 2,6 cm, cœur 6 mm
+  ligneBrisee(e.g, pts, 0.026, 0x3fa0ff, texFaisceau, 0.9); // halo
+  ligneBrisee(e.g, pts, 0.006, 0xf4fbff, null, 1); // cœur
   for (let r = 0; r < 1 + (Math.random() < 0.6); r++) { // ramifications
     const p = pts[2 + Math.floor(Math.random() * (pts.length - 4))], a = Math.random() * Math.PI * 2, l = 0.02 + Math.random() * 0.03;
     const q = [p]; zigzag(p, { x: p.x + Math.cos(a) * l, z: p.z + Math.sin(a) * l }, 0.5, 2, q);
-    ligneBrisee(e.g, q, 0.007, 0x3fa0ff, texFaisceau, 0.6); ligneBrisee(e.g, q, 0.002, 0xdff2ff, null, 0.8);
+    ligneBrisee(e.g, q, 0.012, 0x3fa0ff, texFaisceau, 0.6); ligneBrisee(e.g, q, 0.0035, 0xdff2ff, null, 0.8);
   }
-  for (const [p, t] of [[e.a, 0.035], [e.b, 0.07]]) { const h = new THREE.Mesh(planSol, add(0x7cc4ff, texHalo, 1)); h.position.set(p.x, 0.021, p.z); h.scale.setScalar(t); h.renderOrder = 6; e.g.add(h); }
+  for (const [p, t] of [[e.a, 0.05], [e.b, 0.11]]) { const h = new THREE.Mesh(planSol, add(0x7cc4ff, texHalo, 1)); h.position.set(p.x, 0.021, p.z); h.scale.setScalar(t); h.renderOrder = 6; e.g.add(h); }
 }
 export function eclairFx(a, b) {
   const e = { a: { x: a.x, z: a.z }, b: { x: b.x, z: b.z }, t: 0, n: 0, g: new THREE.Group() };
@@ -180,10 +181,10 @@ export function eclairFx(a, b) {
 function majEclairs(dt) {
   for (let i = eclairs.length - 1; i >= 0; i--) {
     const e = eclairs[i]; e.t += dt;
-    if (e.t > 0.08 * (e.n + 1) && e.n < 2) { e.n++; dessiner(e); } // scintillement
-    const o = Math.max(0, 1 - e.t / 0.32) * (0.75 + 0.25 * Math.random());
+    if (e.t > 0.09 * (e.n + 1) && e.n < 4) { e.n++; dessiner(e); } // scintillement
+    const o = Math.max(0, 1 - (e.t / DUREE_ECLAIR) ** 2) * (0.75 + 0.25 * Math.random()); // reste vif plus longtemps (0,55 s au lieu de 0,32)
     e.g.traverse(m => { if (m.material) m.material.opacity = (m.material.userData.o ?? 1) * o; });
-    if (e.t > 0.32) { e.g.traverse(m => m.material?.dispose()); e.g.removeFromParent(); eclairs.splice(i, 1); }
+    if (e.t > DUREE_ECLAIR) { e.g.traverse(m => m.material?.dispose()); e.g.removeFromParent(); eclairs.splice(i, 1); }
   }
 }
 

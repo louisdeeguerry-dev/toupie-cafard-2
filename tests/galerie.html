@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Galerie de contrôle visuel des pièces (6/12) : ?ids=a,b,c (sinon toutes), ?k=niveau, ?cols=6.
+     Servir le dépôt (python3 -m http.server 8123) puis ouvrir http://localhost:8123/tests/galerie.html -->
+<html><head><meta charset="utf-8"><base href="../"><title>Galerie des pièces</title>
+<style>body{margin:0;background:#2b2f36;font:11px sans-serif;color:#fff}canvas{display:block}#l{position:absolute;inset:0;pointer-events:none}#l div{position:absolute;text-align:center;text-shadow:0 1px 2px #000}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><div id="l"></div><script type="module">
+import * as THREE from 'three';
+import { PIECES } from './src/data/pieces.js';
+import { creerPieceToupie, chargerModeles } from './src/topMesh.js';
+import { creerPieceLanceur } from './src/lanceurMesh.js';
+const q = new URLSearchParams(location.search), k = +(q.get('k') || 3);
+const ids = q.get('ids') ? q.get('ids').split(',') : PIECES.map(p => p.id);
+const cols = +(q.get('cols') || Math.ceil(Math.sqrt(ids.length * 1.6))), rows = Math.ceil(ids.length / cols);
+const W = innerWidth, H = innerHeight, cw = W / cols, ch = H / rows;
+const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setSize(W, H); ren.setScissorTest(true); document.body.prepend(ren.domElement);
+ren.toneMapping = THREE.ACESFilmicToneMapping;
+try { await chargerModeles(); } catch (e) {}
+const cellules = ids.map((id, i) => {
+  const p = PIECES.find(x => x.id === id), sc = new THREE.Scene(); sc.background = new THREE.Color(0x3a3f48);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6)); const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(1, 2, 1.5); sc.add(d);
+  const o = p.slot === 'engrenage' || p.slot === 'ressort' ? creerPieceLanceur(id) : creerPieceToupie(id, k);
+  const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length();
+  o.position.sub(c); sc.add(o);
+  const cam = new THREE.PerspectiveCamera(32, cw / ch, s * 0.1, s * 10); cam.position.set(s * 0.95, s * 0.75, s * 1.35); cam.lookAt(0, 0, 0);
+  const lab = document.createElement('div'); lab.textContent = p.nom; Object.assign(lab.style, { left: (i % cols) * cw + 'px', top: (Math.floor(i / cols) * ch + 2) + 'px', width: cw + 'px' }); document.getElementById('l').append(lab);
+  return { sc, cam, o, x: (i % cols) * cw, y: H - (Math.floor(i / cols) + 1) * ch };
+});
+const rendre = (t = 0) => { for (const c of cellules) { c.o.rotation.y = 0.5 + t * 0.0005; ren.setViewport(c.x, c.y, cw, ch); ren.setScissor(c.x, c.y, cw, ch); ren.render(c.sc, c.cam); } };
+rendre(); window.__pret = true;
+if (q.has('anim')) ren.setAnimationLoop(rendre);
+</script></body></html>

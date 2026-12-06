@@ -20,7 +20,7 @@ import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, bai
 import * as UI from './ui.js';
 import { VERSION } from './config.js';
 import { initParametres, surveillerPerf } from './parametres.js';
-import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces } from './ouverture3d.js';
+import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces, definirEclat, definirFin } from './ouverture3d.js';
 import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
@@ -186,6 +186,8 @@ allerA('menu');
 
 // Ouverture des boîtes en 3D (1 ou 5 à la fois, toutes ensemble) : voir src/ouverture3d.js
 let ouverture = null;
+definirEclat(rang => { UI.son?.('boite', { volume: 0.5 + 0.12 * rang }); if (rang >= 2) sfx.legendaire(); }); // l'éclat de chaque boîte : plus fort selon la rareté
+definirFin(() => { if (!ouverture) return; setTimeout(recapLots, 300); setTimeout(() => { if (!ouverture) return; const a = $('ouvertureAide'); a.textContent = '↔ Glisse pour faire pivoter les pièces'; a.style.bottom = 'auto'; a.style.top = '24px'; }, 400); });
 function boite(n = Math.min(5, save.boites)) {
   window.__tuto?.('ouverture');
   if (save.boites <= 0) return;
@@ -207,7 +209,8 @@ function cliquerBoites() {
   const e = ouverture.etape = cliquerOuverture();
   UI.son?.('toc', { volume: 0.6, hauteur: 0.7 + e * 0.2 }); UI.son?.('choix', { volume: 0.4, hauteur: 0.8 + e * 0.15 });
   $('ouvertureAide').textContent = ['', 'Encore !', 'Ça s\'ouvre…', 'Dernier clic !', ''][e];
-  if (e === 4) { window.__tuto?.('boiteOuverte'); sfx.legendaire(); UI.son?.('boite'); setTimeout(recapLots, 1700); setTimeout(() => { if (!ouverture) return; const a = $('ouvertureAide'); a.textContent = '↔ Glisse pour faire pivoter les pièces'; a.style.bottom = 'auto'; a.style.top = '24px'; }, 1800); }
+  if (e === 4) { // 6/12 : suspense puis éclat (le son part à l'éclat de chaque boîte, voir definirEclat)
+    window.__tuto?.('boiteOuverte'); $('ouvertureAide').textContent = ''; }
 }
 function recapLots() {
   const R = id => RARETES[id] || RARETES.commune;
@@ -640,6 +643,7 @@ window.visualViewport?.addEventListener('resize', () => { if (innerWidth + 'x' +
 
 // Accès pour les tests automatiques (Playwright) et le débogage dans la console
 window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, acheter, interne: _interne,
+  ouvrirBoites(n = 1) { save.boites = Math.max(save.boites, n); allerA('boutiqueMeta'); boite(n); }, cliquerBoites, allerA, // tests visuels (6/12)
   // Démarre directement une manche donnée (ex. 3 = premier duel) sans passer par l'atelier
   demarrerTest(manche = 3) {
     nouvellePartie({ ...save.equipe }, { mode: 'normale', nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() });

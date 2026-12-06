@@ -4,6 +4,7 @@
 // Les emballages reprennent le style de la boîte mystère (couleurs vives, aucune marque).
 import * as THREE from 'three';
 import { vitrine, vitrineCam } from './scene.js';
+import { sansVernis } from './compat.js';
 
 export const PRODUITS = {
   paquet: { id: 'paquet', nom: 'Petit paquet', pieces: 1, prix: 100, desc: '1 pièce mystère' },
@@ -29,6 +30,18 @@ function texteAjuste(g, txt, x, y, largeurMax, taille, { remplir = '#fff', conto
   if (contour) { g.lineJoin = 'round'; g.lineWidth = epais || t * 0.18; g.strokeStyle = contour; g.strokeText(txt, x, y); }
   g.fillStyle = remplir; g.fillText(txt, x, y);
 }
+// 6/12 (refonte des boîtes) : soleil rayonnant derrière l'emblème, étincelles, damier « course » en bas
+function soleil(g, cx, cy, r, n = 18) {
+  g.save(); g.translate(cx, cy);
+  for (let i = 0; i < n; i++) { g.rotate(Math.PI * 2 / n); g.fillStyle = i % 2 ? 'rgba(255,224,102,.22)' : 'rgba(0,229,255,.16)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-r * 0.2, -r); g.lineTo(r * 0.2, -r); g.fill(); }
+  g.restore();
+}
+function etincelles(g, l, h, n = 14, graine = 3) {
+  let s = graine; const a = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < n; i++) { const x = a() * l, y = a() * h, r = (0.012 + a() * 0.03) * l; g.fillStyle = ['#fff', '#ffe066', '#00e5ff', '#ff7bd8'][i % 4];
+    g.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * 0.25 : r, an = k * Math.PI / 4; g.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } g.fill(); }
+}
+function damier(g, l, y, hb) { const c = hb / 2; for (let x = 0; x < l; x += c) for (let k = 0; k < 2; k++) { g.fillStyle = ((x / c + k) | 0) % 2 ? '#111' : '#fff'; g.fillRect(x, y + k * c, c, c); } }
 function cadre(g, l, h) { // liseré blanc intérieur, comme une boîte de jouet
   g.lineWidth = l * 0.025; g.strokeStyle = 'rgba(255,255,255,.55)';
   g.strokeRect(l * 0.03, l * 0.03, l - l * 0.06, h - l * 0.06);
@@ -42,13 +55,15 @@ export function texture(produit, l, h, type = 'face') {
   if (type === 'cote') { // bande verticale : « PIÈCE MYSTÈRE »
     g.save(); g.translate(cx, h / 2); g.rotate(-Math.PI / 2);
     texteAjuste(g, produit.pieces > 1 ? 'GROS CARTON · 5 PIÈCES' : 'PIÈCE MYSTÈRE', 0, 0, h * 0.86, l * 0.32, { remplir: '#ffe066', contour: '#3a0ca3' });
-    g.restore(); cadre(g, l, h);
+    g.restore(); etincelles(g, l, h, 8, 11); cadre(g, l, h);
     return fin(c);
   }
-  if (type === 'dessus') { cadre(g, l, h); return fin(c); }
+  if (type === 'dessus') { soleil(g, cx, h / 2, Math.max(l, h) * 0.75, 24); etincelles(g, l, h, 10, 5); texteAjuste(g, '?', cx, h / 2, l * 0.5, h * 0.62, { remplir: '#ffe066', contour: '#3a0ca3' }); cadre(g, l, h); return fin(c); }
   // Face avant
-  cadre(g, l, h);
   const cy = h * 0.34, r = Math.min(utile * 0.42, h * 0.2);
+  soleil(g, cx, cy, Math.max(l, h) * 0.7); etincelles(g, l, h, 16, 7);
+  damier(g, l, h - l * 0.1, l * 0.06);
+  cadre(g, l, h);
   const cols = ['#ffd23f', '#ff7b00', '#e8005a', '#7209b7', '#00e5ff'];
   g.save(); g.shadowColor = 'rgba(0,229,255,.8)'; g.shadowBlur = r * 0.4;
   cols.forEach((col, i) => { g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, (i / 5) * Math.PI * 2, ((i + 1) / 5) * Math.PI * 2); g.fillStyle = col; g.fill(); });
@@ -89,6 +104,24 @@ function boite(produit, l, h, p) {
   const trou = new THREE.Mesh(new THREE.CylinderGeometry(l * 0.06, l * 0.06, 0.006, 16), new THREE.MeshBasicMaterial({ color: 0x14100c }));
   trou.rotation.x = Math.PI / 2; trou.scale.set(2.2, 1, 0.8); trou.position.set(0, h / 2 + h * 0.1, 0);
   m.add(carte, trou);
+  // 6/12 : bandeau holographique, arêtes néon ; ruban noué (paquet) ou ruban adhésif et autocollant « NEUF » (carton)
+  const holo = sansVernis(new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.18, iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [200, 900], clearcoat: 1 }));
+  const bandeau = new THREE.Mesh(new THREE.BoxGeometry(l + 0.003, h * 0.09, p + 0.003), holo); bandeau.position.y = -h * 0.36; m.add(bandeau);
+  const neon = new THREE.MeshBasicMaterial({ color: 0xff2bd6 }); m.userData.neon = neon;
+  for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.003, h, 0.003), neon); a.position.set(x * l / 2, 0, z * p / 2); m.add(a); }
+  if (produit.pieces === 1) {
+    const satin = new THREE.MeshPhysicalMaterial({ color: 0xffd23f, roughness: 0.35, sheen: 1, sheenColor: new THREE.Color(0xffffff) });
+    for (const [w, d] of [[0.012, p + 0.004], [l + 0.004, 0.012]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(w, h + 0.004, d), satin); m.add(r); }
+    for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.004, 8, 20), satin); b.scale.set(1, 0.55, 1); b.position.set(s * 0.013, h / 2 + 0.006, 0); b.rotation.z = s * 0.35; m.add(b); }
+  } else {
+    const scotch = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.002, p + 0.004), new THREE.MeshStandardMaterial({ color: 0xffe066, roughness: 0.3, transparent: true, opacity: 0.85 }));
+    scotch.position.y = h / 2 + 0.001; m.add(scotch);
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    g.fillStyle = '#ff1f6d'; g.beginPath(); for (let k = 0; k < 24; k++) { const rr = k % 2 ? 50 : 62, an = k * Math.PI / 12; g.lineTo(64 + Math.cos(an) * rr, 64 + Math.sin(an) * rr); } g.fill();
+    g.font = '900 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('×5', 64, 52); g.font = '900 20px sans-serif'; g.fillText('MÉGA', 64, 82);
+    const auto = new THREE.Mesh(new THREE.CircleGeometry(l * 0.17, 32), new THREE.MeshBasicMaterial({ map: fin(c), transparent: true }));
+    auto.position.set(-l * 0.32, h * 0.33, p / 2 + 0.002); auto.rotation.z = 0.3; m.add(auto);
+  }
   return m;
 }
 
@@ -125,6 +158,7 @@ export function majMagasin(dt, t, actif) {
     p.rotation.y += ((vise ? 0.35 : -0.25 + i * 0.4) - p.rotation.y) * (1 - Math.exp(-6 * dt));
     p.position.y = p.userData.y0 + (vise ? 0.015 + Math.sin(t * 4) * 0.004 : 0);
     const s = vise ? 1.08 : 1; p.scale.setScalar(p.scale.x + (s - p.scale.x) * (1 - Math.exp(-10 * dt)));
+    p.userData.neon?.color.setHSL((t * 0.25 + i * 0.4) % 1, 1, 0.6); // arêtes néon qui défilent
   });
 }
 // Caméra de la boutique (6/12, recadrage) : le comptoir et ses deux produits sont placés au CENTRE de la zone d'écran laissée libre

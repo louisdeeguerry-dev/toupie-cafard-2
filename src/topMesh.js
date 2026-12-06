@@ -4,6 +4,7 @@ import { PIECE } from './data/pieces.js';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from '../vendor/jsm/loaders/BufferGeometryUtils.js';
 import { habillerSkin, familleSkin } from './skins.js';
+import { fabriquesUniques } from './piecesUniques.js';
 import { sansVernis } from './compat.js'; // mode sûr : pas de vernis ni d'irisation (pilotes PowerVR)
 // Skins mythiques portés par le joueur (ids de pièces) : défaut des toupies créées sans liste explicite
 export const mesSkins = new Map(); // skins portés par le joueur : id de pièce → famille
@@ -177,6 +178,8 @@ function dessiner(nom) {
     if (e < 2.2) return 0.98;
     const fil = 0.5 + 0.5 * Math.sin(c * 2.1), trou = n(c, c * 0.5) > 0.78 && e > 30 ? 0.3 : 0;
     return 0.62 + 0.22 * fil + 0.1 * b(x, y) - trou - 0.12 * (e / 128) ** 3; }); }
+  // « rouille » (6/12) : métal piqué et taché de rouille (engrenage rouillé)
+  else if (nom === 'rouille') { const n = fbm(8, 16, 32, 64), c1 = cellules(30); ecrire((x, y) => 0.35 + 0.55 * n(x, y) ** 1.6 - (c1(x, y) < 1.5 ? 0.2 : 0)); }
   else if (nom === 'martele') {
     ecrire(() => 0.85);
     g.putImageData(img, 0, 0); g.scale(K, K);
@@ -190,9 +193,9 @@ function dessiner(nom) {
   g.putImageData(img, 0, 0);
   return c;
 }
-const REPET = { plume: [1, 1], tourne: [1, 1], moletage: [10, 1], brosse: [1, 1], martele: [2, 1], roche: [2, 1], craquelure: [3, 1], grene: [4, 2], anodise: [1, 1], ecailles: [6, 2], carbone: [6, 2], maille: [8, 2], grave: [8, 2], cuivre: [2, 1], cristal: [2, 1], cuir: [3, 1], bois: [2, 1] };
+const REPET = { plume: [1, 1], tourne: [1, 1], moletage: [10, 1], brosse: [1, 1], martele: [2, 1], roche: [2, 1], craquelure: [3, 1], grene: [4, 2], anodise: [1, 1], ecailles: [6, 2], carbone: [6, 2], maille: [8, 2], grave: [8, 2], cuivre: [2, 1], cristal: [2, 1], cuir: [3, 1], bois: [2, 1], rouille: [2, 2] };
 // Profondeur du relief selon le motif (un moletage ou une roche se sentent davantage qu'un brossage)
-const RELIEF = { plume: 0.0008, tourne: 0.0014, moletage: 0.0022, brosse: 0.0012, martele: 0.0018, roche: 0.006, craquelure: 0.0012, grene: 0.0008, anodise: 0.0005, ecailles: 0.0025, carbone: 0.0009, maille: 0.0024, grave: 0.0016, cuivre: 0.001, cristal: 0.0015, cuir: 0.0014, bois: 0.0012 };
+const RELIEF = { plume: 0.0008, tourne: 0.0014, moletage: 0.0022, brosse: 0.0012, martele: 0.0018, roche: 0.006, craquelure: 0.0012, grene: 0.0008, anodise: 0.0005, ecailles: 0.0025, carbone: 0.0009, maille: 0.0024, grave: 0.0016, cuivre: 0.001, cristal: 0.0015, cuir: 0.0014, bois: 0.0012, rouille: 0.0022 };
 function textures(nom) {
   if (motifs[nom]) return motifs[nom];
   const c = dessiner(nom);
@@ -218,6 +221,7 @@ function finition(m, p) {
   else if (p.rarete === 'epique') Object.assign(m, { sheen: 0.6, sheenRoughness: 0.35, sheenColor: new THREE.Color(0xffffff), clearcoat: Math.max(m.clearcoat, 0.8) });
   return m;
 }
+export const matPiece = (...a) => mat(...a); // matière vernie + texture (aussi pour le lanceur)
 const mat = (couleur, o = {}, motif = null) => {
   // Matériau « vernis » : une couche de vernis brillante sur la peinture métallisée (reflets nets, détails lisibles)
   const m = sansVernis(new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.35, metalness: 0.55, clearcoat: 0.6, clearcoatRoughness: 0.18, ...o }));
@@ -712,60 +716,14 @@ const SIG = (() => {
   const add = (g, geo, m, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); g.add(o); return o; };
   return {
     // ---- bases (d.y0 = bas, d.y1 = haut, d.r = rayon)
-    'base-lestee': (g, p, d) => { const m = M(0x4a4f57, { metalness: 0.6, roughness: 0.6 }, 'martele'), geo = new THREE.CylinderGeometry(0.0042, 0.0042, 0.0075, 14);
-      anneauDe(g, 6, (i, a) => add(g, geo, m, Math.cos(a) * (d.r + 0.001), (d.y0 + d.y1) / 2, Math.sin(a) * (d.r + 0.001))); },
-    'base-ecailles': (g, p, d) => { const m = M(p.couleur, { metalness: 0.85, roughness: 0.25 }, 'ecailles'), geo = new THREE.SphereGeometry(0.0055, 12, 8);
-      for (const [rang, dy] of [[0, 0.35], [1, 0.7]]) anneauDe(g, 16, (i, a) => { a += rang * 0.2; add(g, geo, m, Math.cos(a) * (d.r - 0.0005), d.y0 + (d.y1 - d.y0) * dy, Math.sin(a) * (d.r - 0.0005), 0, -a, -0.5, 0.35, 1, 0.9); }); },
-    'base-cotte': (g, p, d) => { const m = M(0xb8c0c8, { metalness: 1, roughness: 0.3 }), geo = new THREE.TorusGeometry(0.0021, 0.0006, 6, 12);
-      for (const dy of [0.35, 0.65]) anneauDe(g, 28, (i, a) => add(g, geo, m, Math.cos(a) * (d.r + 0.0008), d.y0 + (d.y1 - d.y0) * dy, Math.sin(a) * (d.r + 0.0008), 0, -a + (i % 2) * Math.PI / 2, 0)); },
     'base-plume': (g, p, d) => { if (modeleCharge('base-plume')) return; // 6/12 : modèle Blender (vraies plumes) ; sinon l'ancien repli
       const m = M(0xf5f1e6, { metalness: 0, roughness: 0.8, transparent: true, opacity: 0.75, side: THREE.DoubleSide }, 'carbone'), geo = new THREE.ConeGeometry(0.0032, 0.017, 8);
       anneauDe(g, 8, (i, a) => { const o = add(g, geo, m, Math.cos(a) * d.r * 0.85, d.y1 + 0.001, Math.sin(a) * d.r * 0.85, Math.PI / 2, 0, -a - Math.PI / 2 + 0.5, 1.2, 1.3, 0.2); o.userData.ondule = i; }); },
-    'base-ressorts': (g, p, d) => { const m = M(0xd0d6dd, { metalness: 1, roughness: 0.2 }), geo = new THREE.TorusGeometry(0.0028, 0.0007, 6, 14);
-      anneauDe(g, 5, (i, a) => { for (let j = 0; j < 4; j++) add(g, geo, m, Math.cos(a) * (d.r + 0.002), d.y0 + 0.003 + j * 0.0028, Math.sin(a) * (d.r + 0.002), Math.PI / 2, 0, 0); }); },
-    'base-aimantee': (g, p, d) => { const rouge = M(0xd63031, { metalness: 0.4 }), acier = M(0xc9d0d8, { metalness: 1, roughness: 0.25 }), geo = new THREE.TorusGeometry(0.0034, 0.0013, 8, 16, Math.PI), pole = new THREE.CylinderGeometry(0.0013, 0.0013, 0.002, 10);
-      anneauDe(g, 4, (i, a) => { const x = Math.cos(a) * (d.r + 0.0015), z = Math.sin(a) * (d.r + 0.0015), y = (d.y0 + d.y1) / 2; add(g, geo, rouge, x, y + 0.001, z, 0, -a + Math.PI / 2, 0);
-        for (const s of [-1, 1]) add(g, pole, acier, x + Math.sin(a) * 0.0034 * s, y, z - Math.cos(a) * 0.0034 * s); }); },
-    'base-pendule': (g, p, d) => { const or = M(0xd4a017, { metalness: 1, roughness: 0.2 }), b = new THREE.Group(); b.position.set(0, d.y1 + 0.009, d.r * 0.55); b.userData.balancier = true;
-      add(b, new THREE.CylinderGeometry(0.0005, 0.0005, 0.009, 6), or, 0, -0.0045, 0); add(b, new THREE.SphereGeometry(0.0022, 14, 10), or, 0, -0.0095, 0); g.add(b);
-      add(g, new THREE.TorusGeometry(0.006, 0.0007, 6, 20, Math.PI), M(0x6c5ce7, { metalness: 0.7 }), 0, d.y1 + 0.003, d.r * 0.55, 0, 0, 0); },
-    'base-braise': (g, p, d) => { const fer = M(0x1e1e1e, { metalness: 0.7, roughness: 0.5 }), braise = pulse(M(0xff5a1f, { emissive: 0xff3b0a, emissiveIntensity: 1.2, flatShading: true }), 1.2, 4);
-      anneauDe(g, 8, (i, a) => add(g, new THREE.BoxGeometry(d.r * 0.9, 0.0012, 0.0016), fer, Math.cos(a) * d.r * 0.5, d.y1 + 0.0008, Math.sin(a) * d.r * 0.5, 0, -a, 0));
-      anneauDe(g, 7, (i, a) => add(g, new THREE.DodecahedronGeometry(0.0022 + 0.0008 * (i % 3), 0), braise, Math.cos(a + 0.4) * d.r * 0.55, d.y1 + 0.0005, Math.sin(a + 0.4) * d.r * 0.55, i, i * 2, 0)); },
-    'base-coffre': (g, p, d) => { const acier = M(0x9aa3ad, { metalness: 1, roughness: 0.3 }, 'brosse'), noir = M(0x1b1e23, { metalness: 0.5 });
-      for (const dy of [0.25, 0.75]) add(g, new THREE.TorusGeometry(d.r + 0.0012, 0.0011, 8, 40), acier, 0, d.y0 + (d.y1 - d.y0) * dy, 0, Math.PI / 2, 0, 0);
-      const cad = add(g, new THREE.CylinderGeometry(0.0055, 0.0055, 0.0018, 24), acier, 0, (d.y0 + d.y1) / 2, d.r + 0.0012, Math.PI / 2, 0, 0);
-      add(g, new THREE.CylinderGeometry(0.0022, 0.0022, 0.003, 12), noir, 0, (d.y0 + d.y1) / 2, d.r + 0.0028, Math.PI / 2, 0, 0); },
     // ---- couronnes (d.y = hauteur, d.R = rayon)
-    'couronne-tisseuse': (g, p, d) => { const soie = M(0xf4fbff, { metalness: 0, roughness: 0.6, transparent: true, opacity: 0.8 }), buse = M(0xd9e2ec, { metalness: 0.8 });
-      anneauDe(g, 12, (i, a) => add(g, new THREE.CylinderGeometry(0.00035, 0.00035, d.R * 0.7, 4), soie, Math.cos(a) * d.R * 0.62, d.y + 0.004, Math.sin(a) * d.R * 0.62, 0, -a, Math.PI / 2));
-      anneauDe(g, 3, (i, a) => add(g, new THREE.ConeGeometry(0.002, 0.005, 10), buse, Math.cos(a) * d.R, d.y + 0.004, Math.sin(a) * d.R)); },
-    'couronne-chaine': (g, p, d) => { const m = M(0xb8c0c8, { metalness: 1, roughness: 0.25 }), geo = new THREE.TorusGeometry(0.0034, 0.0011, 8, 16);
-      anneauDe(g, 22, (i, a) => { const o = add(g, geo, m, Math.cos(a) * (d.R + 0.003), d.y, Math.sin(a) * (d.R + 0.003), 0, -a, 0, 1.6, 1, 1); if (i % 2) o.rotation.x = Math.PI / 2; }); },
-    'couronne-broyeuse': (g, p, d) => { const m = M(0xe8e1d0, { metalness: 0.3, roughness: 0.5 }, 'martele');
-      anneauDe(g, 8, (i, a) => add(g, new THREE.BoxGeometry(0.008, 0.007, 0.007), m, Math.cos(a) * (d.R + 0.005), d.y, Math.sin(a) * (d.R + 0.005), 0, -a, 0)); },
-    'couronne-epines': (g, p, d) => { const m = M(0x2d3436, { metalness: 0.9, roughness: 0.3 }), geo = new THREE.ConeGeometry(0.0012, 0.013, 6);
-      anneauDe(g, 18, (i, a) => add(g, geo, m, Math.cos(a) * (d.R + 0.007), d.y + 0.001, Math.sin(a) * (d.R + 0.007), 0, -a, -Math.PI / 2 + 0.15)); },
-    'couronne-crocs': (g, p, d) => { const m = M(0xf2ead8, { metalness: 0.1, roughness: 0.35 }), geo = new THREE.ConeGeometry(0.0026, 0.011, 10);
-      anneauDe(g, 6, (i, a) => add(g, geo, m, Math.cos(a) * (d.R + 0.004), d.y - 0.003, Math.sin(a) * (d.R + 0.004), 0, -a, -Math.PI + 0.5)); },
-    'couronne-galet': (g, p, d) => { const tons = [0x8a8f96, 0xb8ab94, 0x6d7278, 0xa39e93];
-      anneauDe(g, 11, (i, a) => add(g, new THREE.SphereGeometry(0.0045 + 0.0012 * (i % 3), 12, 8), M(tons[i % 4], { metalness: 0.05, roughness: 0.9 }, 'roche'), Math.cos(a) * d.R, d.y + 0.002, Math.sin(a) * d.R, 0, i, 0, 1.2, 0.55, 1)); },
-    'couronne-or': (g, p, d) => { const or = M(0xf1c40f, { metalness: 1, roughness: 0.18 }, 'grave'), geo = new THREE.CylinderGeometry(0.0045, 0.0045, 0.0009, 20);
-      anneauDe(g, 12, (i, a) => add(g, geo, or, Math.cos(a) * (d.R + 0.002), d.y + 0.004, Math.sin(a) * (d.R + 0.002), Math.PI / 2, 0, -a + Math.PI / 2)); },
     // ---- pointes (d.h = hauteur de la pointe)
     'pointe-piece': (g, p, d) => { if (modeleCharge('pointe-piece')) return; // 6/12 : modèle Blender (pièce frappée + mâchoires) ; sinon l'ancien repli
       const or = M(0xf1c40f, { metalness: 1, roughness: 0.18 }, 'grave');
       const r = 0.0082, cy = r + 0.0007; add(g, new THREE.CylinderGeometry(r, r, 0.0018, 40), or, 0, cy, 0, 0, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(r, 0.0007, 6, 40), M(0xd4a017, { metalness: 1, roughness: 0.3 }), 0, cy, 0, 0, Math.PI / 2, 0); }, // la toupie tourne sur la TRANCHE de la pièce (le bord touche le sol)
-    'pointe-friction': (g, p, d) => { const m = M(0x2b2b2b, { metalness: 0, roughness: 0.95 }, 'cuir'); for (let j = 0; j < 3; j++) add(g, new THREE.TorusGeometry(0.0075 - j * 0.0018, 0.0011, 6, 24), m, 0, d.h * (0.55 - j * 0.15), 0, Math.PI / 2, 0, 0); },
-    'pointe-caoutchouc': (g, p, d) => add(g, new THREE.SphereGeometry(0.0045, 16, 12), M(0x7a1e1e, { metalness: 0, roughness: 0.85 }, 'cuir'), 0, 0.002, 0, 0, 0, 0, 1, 0.8, 1),
-    'pointe-crayon': (g, p, d) => { add(g, new THREE.CylinderGeometry(0.0085, 0.006, d.h * 0.45, 6), M(0xd8a65a, { metalness: 0, roughness: 0.8 }, 'bois'), 0, d.h * 0.62, 0);
-      add(g, new THREE.ConeGeometry(0.0025, 0.006, 6), M(0x3a3a3a, { metalness: 0.6, roughness: 0.4 }), 0, 0.0028, 0, Math.PI, 0, 0); },
-    'pointe-patin': (g, p, d) => add(g, new THREE.CylinderGeometry(0.0075, 0.0075, 0.0008, 32), M(0xe6edf3, { metalness: 1, roughness: 0.1 }), 0, 0.004, 0, 0, 0, Math.PI / 2),
-    'pointe-silex': (g, p, d) => add(g, new THREE.DodecahedronGeometry(0.0062, 0), M(0x3d3a36, { metalness: 0.1, roughness: 0.6, flatShading: true }, 'roche'), 0, 0.004, 0, 0.4, 0.7, 0, 1, 1.4, 1),
-    'pointe-cristal': (g, p, d) => { const m = pulse(M(p.couleur, { metalness: 0.1, roughness: 0.05, emissive: p.couleur, emissiveIntensity: 0.6, transparent: true, opacity: 0.85, flatShading: true }, 'cristal'), 0.6, 2.2);
-      add(g, new THREE.CylinderGeometry(0.003, 0.003, 0.012, 6), m, 0, 0.007, 0); for (const s of [-1, 1]) add(g, new THREE.CylinderGeometry(0.0018, 0.0018, 0.008, 6), m, s * 0.0035, 0.008, 0, 0, 0, s * 0.35); },
-    'pointe-ressort': (g, p, d) => { const m = M(0x0abde3, { metalness: 1, roughness: 0.2 }); for (let j = 0; j < 4; j++) add(g, new THREE.TorusGeometry(0.0045, 0.0008, 6, 18), m, 0, 0.007 + j * 0.0022, 0, Math.PI / 2, 0, 0); },
-    'pointe-bille-folle': (g, p, d) => { const m = M(0xfdcb6e, { metalness: 1, roughness: 0.2 }); for (const r of [0, Math.PI / 2]) add(g, new THREE.TorusGeometry(0.008, 0.0007, 6, 24), m, 0, 0.007, 0, 0, r, 0); },
     // ---- 4/12 (critique visuelle) : les pièces dont l'aspect trompait
     'base-noyau': (g, p, d) => { const roc = M(0x1c1a22, { metalness: 0.2, roughness: 0.9, flatShading: true }, 'roche'), lave = pulse(M(0xff4a14, { emissive: 0xff3300, emissiveIntensity: 1.1 }), 1.1, 2.5);
       add(g, new THREE.IcosahedronGeometry(0.011, 0), roc, 0, d.y1 + 0.003, 0, 0.3, 0.5, 0.2, 1.25, 0.75, 1.25);
@@ -779,16 +737,18 @@ const SIG = (() => {
     'pointe-clou': (g, p, d) => add(g, new THREE.CylinderGeometry(0.0012, 0.0004, 0.014, 8), M(0xc9d0d8, { metalness: 1, roughness: 0.25 }, 'brosse'), 0, -0.004, 0),
     'base-coeur': (g, p, d) => { const c = add(g, new THREE.Mesh(geoCoeur(0.007, 0.004)).geometry, pulse(M(0xe8435a, { emissive: 0xc0392b, emissiveIntensity: 0.6 }), 0.6, 4), 0, d.y1 + 0.004, d.r * 0.4, -Math.PI / 2, 0, 0); c.userData.bat = true; },
     // ---- âmes (d.y = haut de la base)
-    'ame-epouvantail': (g, p, d) => { const m = pulse(M(0xff2a2a, { emissive: 0xff0000, emissiveIntensity: 0.8 }), 0.8, 5), noir = M(0x111111);
-      add(g, new THREE.SphereGeometry(0.0024, 12, 8), m, 0, d.y + 0.009, 0); anneauDe(g, 8, (i, a) => add(g, new THREE.ConeGeometry(0.0006, 0.003, 5), noir, Math.cos(a) * 0.0075, d.y + 0.0085, Math.sin(a) * 0.0075, 0, -a, -Math.PI / 2)); },
   };
 })();
 function signature(p, g, d) { const f = p && SIG[p.id]; if (f) f(g, p, d); }
-function pointe(p, k = 1) { const r = pointeBrut(p, k); signature(p, r.g, { h: r.h }); return r; }
-function base(p, y, k = 1) { const r = baseBrut(p, y, k); signature(p, r.g, { y0: y, y1: r.top, r: p?.forme === 'lourde' ? 0.029 : 0.026 }); return r; }
-function couronne(p, y, k = 1) { const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034 }); return r; }
+// 6/12 : pièces à silhouette propre (src/piecesUniques.js) — elles remplacent la forme partagée ET la signature
+let UNIQUE = null;
+const unique = p => p && (UNIQUE ||= fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }))[p.id];
+export const aSilhouettePropre = id => !!unique(PIECE[id]);
+function pointe(p, k = 1) { if (unique(p)) return unique(p)(p, k); const r = pointeBrut(p, k); signature(p, r.g, { h: r.h }); return r; }
+function base(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = baseBrut(p, y, k); signature(p, r.g, { y0: y, y1: r.top, r: p?.forme === 'lourde' ? 0.029 : 0.026 }); return r; }
+function couronne(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034 }); return r; }
 function ame(p, y, k = 1) {
-  const r = ameBrut(p, y, k); signature(p, r.g, { y });
+  const r = unique(p) ? unique(p)(p, y, k) : ameBrut(p, y, k); if (!unique(p)) signature(p, r.g, { y });
   // 4/12 (critique visuelle : âmes illisibles) : le symbole est agrandi ×1,3 autour de son socle
   const piv = new THREE.Group(); piv.position.y = y; piv.scale.setScalar(1.3);
   for (const c of [...r.g.children]) { c.position.y -= y; piv.add(c); }

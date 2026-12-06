@@ -21,6 +21,7 @@
 
 
 ## ⚡ Reprise rapide (4/12) — à lire en premier dans une nouvelle session
+- **✅ FAIT (6/12, refonte graphique)** : toutes les pièces ont une silhouette propre. Celles qui partageaient un modèle sont dessinées dans `src/piecesUniques.js` (24 pièces : elles remplacent la forme partagée ET la signature `SIG` ; plume, tirelire et pièce d'or restent les modèles Blender de Louis) ; engrenages rouillé/horloger et ressorts matelas/spirale/titane par id dans `src/lanceurMesh.js` (`ROUES[id]`, `ruban`). Contrôle visuel : `tests/galerie.html?ids=a,b` (serveur 8123). Boîtes mystère (`src/ouverture3d.js`, emballages `src/magasin3d.js`) : holo, néons, ruban ; ouverture en suspense selon la rareté puis éclat (`definirEclat`, `definirFin` dans main.js). Effets en duel entre joueurs vérifiés chez l'invité (laser, Tesla, toile ; compteur `globalThis.__fxRecus`) ; éclairs élargis. Test : `__tc2.ouvrirBoites(5)`, `__tc2.cliquerBoites()`.
 - **Règles décidées par Louis (toujours valables)** :
   - toupie IDENTIQUE contre les cafards et en duel ; aucune règle propre au duel ;
   - aucun min ni max dans les dégâts ; **aucune fatigue, aucune mort subite, aucun plafond artificiel** (seules limites naturelles : Blocage 60 %, au moins 1 cafard…) ; un lancer ou un duel long passe **en accéléré** (après 8 s, jusqu'à ×8) ;
@@ -68,8 +69,7 @@
   - **Chaîne complète** : `tests/equilibrage/chaine-valeurs.sh`. ⚠️ monte-carlo.js ne simule qu'UNE toupie pour l'engrenage double.
 - **📌 À FAIRE PLUS TARD (Louis, 4/12)** — ✅ **les 4 points sont FAITS le 6/12** (voir « Topo pour la session Cloud » en haut) :
   - refaire l'**Âme dragon** sur le PC de Louis avec Blender (version en ligne : v3 ; v5 annulée). Retours déjà recueillis : agents critiques (tête trop fine, gueule à ouvrir à 40°, couronne de 5 à 7 pics, cou plus épais) et photo de référence de Louis (buste de dragon : gueule ouverte, couronne de pics, arcades lourdes, cou en S) ;
-  - refaire la **Base plume** (Louis, 4/12 : « ça ne va pas du tout ») : ajouter des détails et de la texture ;
-  - refaire le **physique de la Couronne tirelire** (anneau de céramique rose à fentes) et de la **Pointe pièce d'or** (pièce sur sa tranche + collier), provisoires.
+  - ~~refaire la Base plume, la Couronne tirelire et la Pointe pièce d'or~~ (fait le 6/12 : volant de badminton ; tirelire à têtes de cochon ; pièce debout dans une fourche).
 - **Propositions en attente de Louis** (agent game design) : parties plus courtes (cycle, PV), récompense minimale garantie, série quotidienne, pitié visible, mission « défi de build », pièce du jour.
 - **Outils** : tests/equilibrage/README.md. ⚠️ `tests/monte-carlo.js` n'applique pas le multiplicateur d'étape des PV (`MULT_ETAPE` inutilisé) : sa durée de partie (18 étapes) est surestimée, à corriger.
 - **Chantiers ouverts** :

@@ -231,7 +231,6 @@ export function majFlammesFx(dt) {
 
 // ---------------------------------------------------------------- Éclairs (visuels)
 const eclairs = [];
-const eclairMat = new THREE.LineBasicMaterial({ color: 0xbfe8ff, transparent: true });
 function dessinerEclair(a, b) {
   eclairFx(a, b); // vrai zigzag scintillant (pouvoirsFx.js)
   relais('e', { ax: a.x, az: a.z, bx: b.x, bz: b.z });
