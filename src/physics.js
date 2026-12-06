@@ -43,6 +43,7 @@ export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse
 export const CHOC = {
   K: 40, parRotation: 0.15, // dégâts entre toupies (voir plus haut)
   danseSeuil: 0.2, // la toupie ne danse que dans les derniers 20 % de sa marge avant la chute
+  cuvette: 0, // pente de l'arène de duel vers le centre (m/s² par m) : plus de contacts
   rebond: 0.5, // élasticité d'un choc entre deux toupies adverses (0,85 entre ses propres toupies)
   poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
   tornadeToupie: 0.4, feuToupie: 0.009, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
@@ -283,7 +284,8 @@ export function majToupies(dt, cb) {
       if (best) { ax += ((best.x - t.x) / bd) * att * ratio; az += ((best.z - t.z) / bd) * att * ratio; }
     }
     // Terrain « cuve » : le plateau est creusé, les toupies glissent vers le centre
-    if (terrain === 'cuve') { ax -= t.x * 1.1; az -= t.z * 1.1; }
+    // Arène de duel légèrement creusée (CHOC.cuvette, cercles au sol) : les toupies qui ralentissent glissent vers le centre et s'y rencontrent
+    if (terrain === 'cuve') { ax -= t.x * 1.1; az -= t.z * 1.1; } else if (duel) { ax -= t.x * CHOC.cuvette; az -= t.z * CHOC.cuvette; }
     t.vx += ax * dt; t.vz += az * dt;
     const fr = Math.exp(-s.frottement * dt); // frottement au sol (Glisse)
     t.vx *= fr; t.vz *= fr;

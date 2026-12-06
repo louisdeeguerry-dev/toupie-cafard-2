@@ -68,9 +68,10 @@ async function jouer(b, n, graine) {
       ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(true);
       const ga = groupe(A, 'joueur', true), gc = groupe(B, 'adverse', true); // 5/12 : toutes les toupies de chaque joueur
       lancerG(ga, false); lancerG(gc, true);
-      let temps = 0, chuteA = null, chuteC = null;
+      let temps = 0, chuteA = null, chuteC = null, contacts = 0, premier = null;
+      const cbD = { choc: (a, b, p) => { if (a.camp === 'joueur') { contacts++; if (premier == null) premier = temps; } } }; // (un choc compté une fois)
       while (temps < PARTIE.dureeMaxDuel) {
-        ph.majToupies(dt, {}); temps += dt;
+        ph.majToupies(dt, cbD); temps += dt;
         if (chuteA == null && !enJeuG(ga)) chuteA = temps;
         if (chuteC == null && !enJeuG(gc)) chuteC = temps;
         if ((chuteA != null || chuteC != null) && temps - Math.min(chuteA ?? 99, chuteC ?? 99) >= PARTIE.fenetreEgalite) break;
@@ -83,7 +84,7 @@ async function jouer(b, n, graine) {
       else gagneA = force(ga) >= force(gc);
       // PV : somme des % des toupies gagnantes ÷ √(nombre de toupies), comme le jeu
       const reste = g => g.reduce((s, x) => s + pct(x), 0) / g.length; // moyenne, comme la barre du duel
-      return { gagneA, duree: temps, chrono: chuteA == null && chuteC == null, reste: gagneA === true ? reste(ga) : gagneA === false ? reste(gc) : 0 };
+      return { contacts, premier, gagneA, duree: temps, chrono: chuteA == null && chuteC == null, reste: gagneA === true ? reste(ga) : gagneA === false ? reste(gc) : 0 };
     }
 
     // Fin de manche : revenu + intérêts, puis achats au hasard tant qu'il peut payer (pas de relance)
@@ -137,7 +138,7 @@ async function jouer(b, n, graine) {
         return { i, equipe, change, nivPieces, niveaux: {}, achats: {}, depense: {},
           argent: PARTIE.argentSansTerrain, vies: PV ? st.pvDepart(PV, equipe, nivPieces) : PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
       });
-      const durees = [], restes = [];
+      const durees = [], restes = [], contactsL = [], premiers = [];
       let elimines = 0, numLancer = 0;
       let e = 1;
       for (e = 1; e <= 30 && joueurs.filter(j => !j.place).length > 1; e++) {
@@ -150,7 +151,7 @@ async function jouer(b, n, graine) {
           const A = vivants[k], B = vivants[k + 1], d = duel(A, B);
           // PV (en %) : le perdant perd le % de rotation qui reste au gagnant (au moins DEG_MIN) ; égalité : les deux perdent DEG_MIN
           const deg = PV ? (d.gagneA === null ? DEG_MIN : Math.round(100 * d.reste * PARTIE.multDegats(e))) : PARTIE.degatsDuel(e); // ×2 à partir de l'étape 6 (Louis)
-          restes.push(+d.reste.toFixed(2));
+          restes.push(+d.reste.toFixed(2)); contactsL.push(d.contacts); premiers.push(d.premier);
           durees.push(+d.duree.toFixed(2));
           if (d.gagneA !== false) B.vies -= deg; if (d.gagneA !== true) A.vies -= deg;
           if (d.gagneA === true) { A.duelsG++; B.duelsP++; } else if (d.gagneA === false) { B.duelsG++; A.duelsP++; } else { A.duelsE++; B.duelsE++; }
@@ -162,7 +163,7 @@ async function jouer(b, n, graine) {
       }
       const restants = joueurs.filter(j => !j.place).sort((a, b) => b.vies - a.vies);
       restants.forEach((j, k) => { j.place = k + 1; });
-      parties.push({ durees, restes, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, change: j.change, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
+      parties.push({ durees, restes, contacts: contactsL, premiers, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, change: j.change, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
     }
     return parties;
   }, { n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, DOUBLE: +(process.env.DOUBLE || 0), PARFAIT: +(process.env.PARFAIT || 0), VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
