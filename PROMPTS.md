@@ -2239,3 +2239,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-07 — Roue du skin mythique ; plus de nœud sur le paquet de la boutique
 **Prompt optimisé** : *Rôle* : dev gameplay/UI. Quand une pièce déjà au niveau 5 ressort d'une boîte, ce doublon devient un skin tiré au hasard parmi les familles pas encore possédées : le montrer par une roue qui tourne et s'arrête sur le skin obtenu (familles possédées grisées), avant le récapitulatif ; une roue par skin. Retirer aussi le ruban/nœud du petit paquet en boutique (garder le ruban qui se dénoue à l'ouverture). PC + Pixel 7 ; publier.
 **Fait** : `roueSkin` (main.js) : roue des 8 familles dessinée sur un canevas, 5 tours puis arrêt sur la famille déjà tirée (`lot.deja` = familles grisées, ouverture3d.js), cliquetis à chaque secteur, son du skin à l'arrêt, bouton « Super ! » ; règles inchangées. Petit paquet de la boutique : ruban adhésif au lieu du ruban noué.
+
+## 2026-12-07 — Retirer le bandeau « MODE TEST » omniprésent
+**Prompt optimisé** : *Rôle* : dev interface. En mode test, le bandeau violet « 🧪 MODE TEST — sauvegarde mise de côté », fixé en haut de l'écran, est affiché partout (PC et téléphone) et gêne : le retirer, sans toucher au fonctionnement du mode test.
+**Fait** : règle CSS `body.mode-test::after` supprimée (index.html) ; la classe `mode-test` reste (repère pour les tests) ; le mode test se voit dans ⚙️ Réglages (« 🧪 Quitter le mode test ») et aux 100 000 écrous. Vérifié PC + téléphone ; publié.
