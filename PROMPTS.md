@@ -2231,3 +2231,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-07 — Barre noire qui scintille sur les boîtes
 **Prompt optimisé** : *Rôle* : dev Three.js. Retirer la bande noire scintillante au bas des boîtes de la boutique ; vérifier ; publier.
 **Fait** : bandeau holographique (métal irisé, rendu noir et clignotant) retiré des emballages de la boutique et des boîtes de l'écran d'ouverture ; la ligne « 5 pièces mystère » qu'il masquait réapparaît ; vérifié PC + Pixel 7.
+
+## 2026-12-07 — Taux de drop mythique à 1/500
+**Prompt optimisé** : *Rôle* : game design / économie. Baisser le tirage du rang mythique à 1 chance sur 500 par boîte (pièce mythique et bureau mythique) ; skins (doublons au niveau 5) inchangés ; publier.
+**Fait** : `CHANCE_PIECE_MYTHIQUE` et `CHANCE_BUREAU` 0,01 → 0,002 (src/data/pieces.js).

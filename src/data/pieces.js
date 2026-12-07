@@ -26,14 +26,14 @@ export const RARETES = {
   mythique: { nom: 'Mythique', couleur: '#ff4fd8', chance: 0 }, // tirés à part : skins et bureaux (ouverture3d.js), pièces mythiques (tirerBoite)
 };
 export const CHANCE_SKIN = 0.006; // (obsolète depuis le 29/11 : un skin = doublon d'une pièce déjà au niveau 5, voir ouverture3d.js)
-export const CHANCE_BUREAU = 0.01; // par boîte : un bureau mythique pas encore gagné (très rare)
+export const CHANCE_BUREAU = 0.002; // par boîte : un bureau mythique pas encore gagné (7/12, Louis : 1/100 → 1/500)
 
 // Niveaux de pièce : avec N exemplaires, on peut jouer la pièce jusqu'au niveau N (max 5).
 // Niveau k : tous les bonus ET tous les malus ×(1 + 0,5 × (k − 1)) → ×1,5 au niveau 2, ×2 au niveau 3…
 export const NIVEAU_PIECE_MAX = 5;
 // Certaines pièces n'ont qu'un niveau (pièces mythiques, ex. l'engrenage double : Louis, 29/11)
 export const nivMaxPiece = p => p?.niveauMax || NIVEAU_PIECE_MAX;
-export const CHANCE_PIECE_MYTHIQUE = 0.01; // par boîte : une pièce mythique (très rare)
+export const CHANCE_PIECE_MYTHIQUE = 0.002; // par boîte : une pièce mythique (7/12, Louis : 1/100 → 1/500)
 export const POIDS_EQUILIBRAGE = { multi: 60 }; // 2/12 : 9 → 60 : le lanceur double perd beaucoup d'Élan et de Rotation (vitesse ×0,38), les toupies restent entières (480 duels : double 37 % / simple 33 %) // 14 → 11 (28/11) : engrenage double trop puni
 export const multiplicateurNiveau = k => 1 + 0.5 * (Math.max(1, k) - 1);
 // Les pièces agissent en douceur : leurs niveaux sont ×0,6 (sans arrondi : bonus et malus restent exactement équilibrés)
