@@ -12,6 +12,7 @@ import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, priorite
 import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE } from './config.js';
 import { PIECE as PIECES_PAR_ID } from './data/pieces.js';
 import { TYPES } from './data/cafards.js';
+import { PRODUITS } from './magasin3d.js';
 import { MODES, MONNAIE, PRIX_BOITE, rangDe, RANGS, xpPourNiveau, acheterBoite } from './progression.js';
 import { son, sfx } from './audio.js';
 import { inspecter } from './inspecteur.js';
@@ -184,11 +185,21 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     }).join('');
     rendreStats();
     $('bilanCollection').textContent = `${Object.keys(save.collection).length}/${PIECES.length} pièces`;
-    $('ouvrirBoite').textContent = `📦 Ouvrir (${save.boites})`;
-    $('soldeEcrous').textContent = `${save.ecrous} ${MONNAIE.icone} ${MONNAIE.nom}`;
+    // Boutique (7/12) : solde, prix (grisés s'il manque des écrous), stock à ouvrir, jauge de la garantie
+    const nb = n => n.toLocaleString('fr-FR');
+    $('soldeEcrous').textContent = `${nb(save.ecrous)} ${MONNAIE.icone}`;
+    for (const [id, el] of [['paquet', 'prixPaquet'], ['carton', 'prixCarton']]) { const p = PRODUITS[id], manque = p.prix - save.ecrous;
+      $(el).textContent = manque > 0 ? `Il manque ${nb(manque)} ${MONNAIE.icone}` : `${nb(p.prix)} ${MONNAIE.icone}`;
+      $(el).closest('.carte-produit').classList.toggle('trop-cher', manque > 0); }
+    $('stockBoites').textContent = save.boites || 'Aucune';
+    $('stockTexte').textContent = save.boites ? `boîte${save.boites > 1 ? 's' : ''} à ouvrir` : 'boîte en stock';
+    $('ouvrirBoite').textContent = save.boites > 1 ? `📦 Ouvrir (${Math.min(5, save.boites)})` : '📦 Ouvrir';
+    $('bmStock').classList.toggle('vide', save.boites <= 0);
     const reste = GARANTIE_LEGENDAIRE - save.boitesSansLegendaire;
-    $('garantie').innerHTML = `✨ Lot légendaire garanti ${reste <= 1 ? '<b>à la prochaine boîte</b>' : `dans <b>${reste}</b> boîtes au plus`}
-      — pièce légendaire, coffre d'écrous ou terrain de duel (${TERRAINS.filter(t => t.rarete && !save.terrains.includes(t.id)).length} terrain(s) à trouver, même chance chacun).`;
+    $('garantie').innerHTML = `✨ Légendaire garanti ${reste <= 1 ? '<b>à la prochaine boîte</b>' : `dans <b>${reste}</b> boîtes au plus`}`;
+    $('jaugeGarantie').style.width = `${Math.round(100 * save.boitesSansLegendaire / GARANTIE_LEGENDAIRE)}%`;
+    const terr = TERRAINS.filter(t => t.rarete && !save.terrains.includes(t.id)).length;
+    $('garantieDetail').textContent = `Pièce légendaire, coffre d'écrous${terr ? ` ou terrain de duel (${terr} à trouver)` : ''}.`;
     $('ouvrirBoite').disabled = save.boites <= 0;
     $('acheterBoite').textContent = `+1 📦 ${PRIX_BOITE} ${MONNAIE.icone}`;
     $('acheterBoite').disabled = save.ecrous < PRIX_BOITE;

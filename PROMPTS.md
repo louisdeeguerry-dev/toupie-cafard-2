@@ -2223,3 +2223,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-06 — Cadrage de la vue éclatée (âme sous les stats sur iPhone)
 **Prompt optimisé** : *Rôle* : dev Three.js (caméra de l'atelier). Sur téléphone, quand on choisit un emplacement (âme…), toute la toupie éclatée doit tenir dans la zone libre entre le bandeau des stats et le panneau des pièces ; idem lanceur et PC ; publier.
 **Fait** : `cadrerBoite` (atelier3d.js) : projection des 8 coins de la vue éclatée avec la vraie caméra, recul trouvé par dichotomie et visée recentrée dans la zone libre mesurée (remplace les coefficients approximatifs) ; vérifié Pixel 7 (6 emplacements), iPhone SE, PC 1000×650.
+
+## 2026-12-07 — Refaire l'écran Boutique (boutons, ergonomie)
+**Prompt optimisé** : *Rôle* : designer UI/UX + dev front. Refaire le panneau Boutique et la fenêtre d'achat : boutons clairs et hiérarchisés, prix lisibles, plus de fenêtre posée sur le comptoir ; PC + Pixel 7 ; aucune règle de jeu changée.
+**Fait** : cartes produits colorées (icône, contenu, pastille de prix, « Il manque X » si trop cher, badge « 1 offerte ») ; solde en pastille ; stock et bouton Ouvrir regroupés (masqué sans boîte) ; jauge de la garantie légendaire ; bouton de test discret ; confirmation en fenêtre centrée sur un voile (prix, solde après achat, « Acheter et ouvrir » en grand, « Acheter et garder » en second, ✕ / Échap / clic à côté, Entrée).

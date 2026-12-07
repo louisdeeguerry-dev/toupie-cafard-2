@@ -832,29 +832,37 @@ renderer.domElement.addEventListener('click', e => {
 });
 // Les mêmes paquets en boutons dans le panneau (plus simple au doigt et au clavier)
 document.getElementById('produitsMeta').addEventListener('click', e => { const b = e.target.closest('[data-produit]'); if (b) proposerAchat(b.dataset.produit); });
+// Confirmation d'achat (7/12) : fenêtre centrée sur un voile — prix, solde après achat, « Acheter et ouvrir » en grand,
+// « Acheter et garder » en second, ✕ / Échap / clic à côté pour annuler, Entrée pour acheter et ouvrir
+function fermerAchat() { $('achatVoile').classList.add('cache'); removeEventListener('keydown', toucheAchat); }
+function toucheAchat(e) { if ($('achatVoile').offsetParent === null) return fermerAchat(); if (e.key === 'Escape') fermerAchat(); else if (e.key === 'Enter' && !$('confirmerAchat')?.disabled) { e.preventDefault(); $('confirmerAchat').click(); } }
 function proposerAchat(id) {
   activerAudio(); UI.son?.('choix', { volume: 0.6 });
-  const p = PRODUITS[id], ok = save.ecrous >= p.prix, el = $('achatPaquet');
-  el.innerHTML = `<div class="grand">${p.pieces > 1 ? '📦📦' : '📦'} ${p.nom}</div><div>${p.desc}</div>
-    <div class="petit" style="margin:6px 0">Prix : <b>${p.prix} ${MONNAIE.icone}</b> · tu as ${save.ecrous} ${MONNAIE.icone}</div>
-    <div class="actions"><button class="btn second" id="annulerAchat">Annuler</button>
-    ${ok ? '<button class="btn second" id="garderAchat">📥 Acheter et garder</button>' : ''}
-    <button class="btn" id="confirmerAchat" ${ok ? '' : 'disabled'}>${ok ? 'Acheter et ouvrir' : `Il manque ${p.prix - save.ecrous} ${MONNAIE.icone}`}</button></div>
-    ${ok ? `<div class="petit">Tu as <b>${save.boites}</b> boîte${save.boites > 1 ? 's' : ''} en stock. « Garder » : elles s'ajoutent au stock, à ouvrir quand tu veux (bouton 📦 Ouvrir).</div>` : ''}`;
-  el.classList.remove('cache');
-  $('annulerAchat').onclick = () => el.classList.add('cache');
+  const p = PRODUITS[id], ok = save.ecrous >= p.prix, el = $('achatPaquet'), nb = n => n.toLocaleString('fr-FR'), M = MONNAIE.icone;
+  el.innerHTML = `<button class="fermer" id="annulerAchat" aria-label="Annuler">✕</button>
+    <div class="ap-icone">${p.pieces > 1 ? '📦📦' : '📦'}</div><div class="grand">${p.nom}</div><div class="ap-contenu">${p.desc}</div>
+    <div class="ap-lignes"><div><span>Prix</span><b>${nb(p.prix)} ${M}</b></div>
+      ${ok ? `<div><span>Ton solde après l'achat</span><b>${nb(save.ecrous - p.prix)} ${M}</b></div>` : `<div class="manque"><span>Il te manque</span><b>${nb(p.prix - save.ecrous)} ${M}</b></div>`}</div>
+    <button class="btn large" id="confirmerAchat" ${ok ? '' : 'disabled'}>${ok ? `📦 Acheter et ouvrir` : 'Pas assez d\'écrous'}</button>
+    ${ok ? `<button class="btn second large" id="garderAchat">📥 Acheter et garder pour plus tard</button>
+      <div class="petit">Gardées, ${p.pieces > 1 ? 'elles s\'ajoutent' : 'elle s\'ajoute'} à ton stock (${save.boites} en ce moment) : bouton 📦 Ouvrir de la boutique.</div>` : '<div class="petit">Gagne des écrous en jouant des parties.</div>'}`;
+  $('achatVoile').classList.remove('cache');
+  $('achatVoile').onclick = e => { if (e.target.id === 'achatVoile') fermerAchat(); };
+  addEventListener('keydown', toucheAchat);
+  $('annulerAchat').onclick = fermerAchat;
   // Acheter et GARDER (30/11) : les boîtes vont au stock, pour les ouvrir plus tard (toutes d'un coup si on veut)
   if ($('garderAchat')) $('garderAchat').onclick = () => {
     if (!acheterProduit(save, p)) return;
-    el.classList.add('cache'); sauver(save); atelier.rendre();
+    fermerAchat(); sauver(save); atelier.rendre();
     UI.son?.('piece'); UI.bandeau(`📥 +${p.pieces} boîte${p.pieces > 1 ? 's' : ''} en stock`, `Tu en as ${save.boites} à ouvrir`, 1800);
   };
   $('confirmerAchat').onclick = () => {
     if (!acheterProduit(save, p)) return;
-    el.classList.add('cache'); sauver(save); atelier.rendre();
+    fermerAchat(); sauver(save); atelier.rendre();
     UI.son?.('piece');
     boite(p.pieces);
   };
+  (ok ? $('confirmerAchat') : $('annulerAchat')).focus({ preventScroll: true });
 }
 
 // Numéro de version affiché au menu (empreinte de main.js) : permet de vérifier qu'on a bien la dernière version en ligne
