@@ -212,7 +212,46 @@ function cliquerBoites() {
   if (e === 4) { // 6/12 : suspense puis éclat (le son part à l'éclat de chaque boîte, voir definirEclat)
     window.__tuto?.('boiteOuverte'); $('ouvertureAide').textContent = ''; }
 }
+// 7/12 (Louis) : un doublon d'une pièce au niveau 5 devient un skin — une ROUE des 8 familles tourne et s'arrête sur celui obtenu
+// (déjà tiré dans demarrerOuverture ; les familles déjà possédées sont grisées et la roue ne s'y arrête jamais). Une roue par skin.
 function recapLots() {
+  const skins = ouverture?.lots.filter(l => l.type === 'skin') || [];
+  const suite = i => { if (!ouverture) return; if (i >= skins.length) return afficherRecap(); roueSkin(skins[i], () => suite(i + 1)); };
+  suite(0);
+}
+function roueSkin(lot, fini) {
+  const fams = Object.keys(FAMILLES), n = fams.length, seg = Math.PI * 2 / n, cible = fams.indexOf(lot.famille);
+  const v = document.createElement('div'); v.className = 'roue-voile';
+  v.innerHTML = `<div class="roue-boite panneau"><div class="roue-titre">✨ Pièce au niveau max : skin mythique !</div>
+    <div class="roue-piece">${lot.piece.nom}</div><div class="roue-zone"><div class="roue-fleche">▼</div><canvas width="600" height="600"></canvas></div>
+    <div class="roue-res">La roue choisit ton skin…</div><button class="btn large cache" id="roueOk">Super !</button></div>`;
+  document.body.append(v);
+  const cv = v.querySelector('canvas'), g = cv.getContext('2d'), C = 300, COUL = { G: '#3b2a8f', L: '#d8431b', N: '#00b8d9', C: '#7fd6ff', H: '#c86bff', O: '#e8b320', B: '#8a5a2b', X: '#2bd66b' };
+  const dessiner = rot => {
+    g.clearRect(0, 0, 600, 600);
+    fams.forEach((f, i) => { const a0 = rot + i * seg - Math.PI / 2 - seg / 2, deja = lot.deja?.includes(f);
+      g.beginPath(); g.moveTo(C, C); g.arc(C, C, 288, a0, a0 + seg); g.closePath(); g.fillStyle = deja ? '#3a332d' : COUL[f]; g.fill();
+      g.lineWidth = 6; g.strokeStyle = '#fff3'; g.stroke();
+      g.save(); g.translate(C, C); g.rotate(a0 + seg / 2); g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '64px sans-serif'; g.globalAlpha = deja ? 0.35 : 1; g.fillText(FAMILLES[f].icone, 200, 0);
+      g.font = '900 26px sans-serif'; g.fillStyle = '#fff'; g.fillText(deja ? '✔ déjà' : FAMILLES[f].nom.split(' ')[0], 112, 0); g.restore(); });
+    g.beginPath(); g.arc(C, C, 52, 0, Math.PI * 2); g.fillStyle = '#1b1464'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#ffd23f'; g.stroke();
+    g.font = '900 44px sans-serif'; g.fillStyle = '#ffd23f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', C, C + 2);
+  };
+  // Arrêt : le centre du secteur choisi sous la flèche, avec un petit décalage au hasard (dans le secteur), après 5 tours
+  const fin = -(cible * seg) - Math.PI * 2 * 5 + (Math.random() - 0.5) * seg * 0.6, D = 3.8;
+  let t0 = null, dernier = 0;
+  const pas = now => { if (!v.isConnected) return; t0 ??= now; const k = Math.min(1, (now - t0) / 1000 / D), e = 1 - (1 - k) ** 4, rot = fin * e;
+    dessiner(rot);
+    const cran = Math.floor(-rot / seg + 0.5); if (cran !== dernier) { dernier = cran; UI.son?.('toc', { volume: 0.35, hauteur: 1.3 + 0.4 * (1 - k) }); }
+    if (k < 1) return requestAnimationFrame(pas);
+    v.querySelector('.roue-res').innerHTML = `${FAMILLES[lot.famille].icone} <b>${nomSkin(lot.piece.id, lot.famille)}</b> débloqué !`;
+    v.classList.add('gagne'); UI.son?.('boite'); sfx.skin?.(lot.famille, 1);
+    const ok = v.querySelector('#roueOk'); ok.classList.remove('cache'); ok.focus({ preventScroll: true });
+    ok.onclick = () => { v.remove(); fini(); }; };
+  dessiner(0); requestAnimationFrame(pas);
+}
+function afficherRecap() {
   const R = id => RARETES[id] || RARETES.commune;
   const carte = (lot, i) => {
     const r = R(lot.rarete);

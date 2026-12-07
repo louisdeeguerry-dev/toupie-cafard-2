@@ -146,9 +146,10 @@ export function demarrerOuverture(save, n) {
       const id = lot.piece.id, a = ((save.skins ||= {})[id] ||= []), libres = Object.keys(FAMILLES).filter(f => !a.includes(f));
       if (libres.length) {
         const famille = libres[Math.floor(Math.random() * libres.length)];
+        const deja = [...a]; // familles déjà possédées (grisées sur la roue du skin, main.js)
         a.push(famille); (save.skinsChoisis ||= {})[id] ??= famille; // porté tout de suite s'il n'en portait aucun
         save.boitesSansLegendaire = lot.rarete === 'legendaire' ? 0 : save.boitesSansLegendaire + 1;
-        lots.push({ type: 'skin', piece: lot.piece, famille, rarete: 'mythique' }); continue;
+        lots.push({ type: 'skin', piece: lot.piece, famille, deja, rarete: 'mythique' }); continue;
       }
     }
     save.boitesSansLegendaire = lot.rarete === 'legendaire' ? 0 : save.boitesSansLegendaire + 1;

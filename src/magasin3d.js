@@ -103,17 +103,14 @@ function boite(produit, l, h, p) {
   const trou = new THREE.Mesh(new THREE.CylinderGeometry(l * 0.06, l * 0.06, 0.006, 16), new THREE.MeshBasicMaterial({ color: 0x14100c }));
   trou.rotation.x = Math.PI / 2; trou.scale.set(2.2, 1, 0.8); trou.position.set(0, h / 2 + h * 0.1, 0);
   m.add(carte, trou);
-  // 6/12 : arêtes néon ; ruban noué (paquet) ou ruban adhésif et autocollant « NEUF » (carton)
+  // 6/12 : arêtes néon ; ruban adhésif, autocollant « MÉGA » (carton)
   // (7/12, Louis : le bandeau holographique du bas faisait une barre noire qui scintillait : retiré)
   const neon = new THREE.MeshBasicMaterial({ color: 0xff2bd6 }); m.userData.neon = neon;
   for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.003, h, 0.003), neon); a.position.set(x * l / 2, 0, z * p / 2); m.add(a); }
-  if (produit.pieces === 1) {
-    const satin = new THREE.MeshPhysicalMaterial({ color: 0xffd23f, roughness: 0.35, sheen: 1, sheenColor: new THREE.Color(0xffffff) });
-    for (const [w, d] of [[0.012, p + 0.004], [l + 0.004, 0.012]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(w, h + 0.004, d), satin); m.add(r); }
-    for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.004, 8, 20), satin); b.scale.set(1, 0.55, 1); b.position.set(s * 0.013, h / 2 + 0.006, 0); b.rotation.z = s * 0.35; m.add(b); }
-  } else {
-    const scotch = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.002, p + 0.004), new THREE.MeshStandardMaterial({ color: 0xffe066, roughness: 0.3, transparent: true, opacity: 0.85 }));
-    scotch.position.y = h / 2 + 0.001; m.add(scotch);
+  // 7/12 (Louis) : plus de ruban ni de nœud en boutique (le ruban qui se dénoue est gardé pour l'ouverture) — ruban adhésif, comme le carton
+  const scotch = new THREE.Mesh(new THREE.BoxGeometry(produit.pieces === 1 ? 0.022 : 0.035, 0.002, p + 0.004), new THREE.MeshStandardMaterial({ color: 0xffe066, roughness: 0.3, transparent: true, opacity: 0.85 }));
+  scotch.position.y = h / 2 + 0.001; m.add(scotch);
+  if (produit.pieces > 1) {
     const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
     g.fillStyle = '#ff1f6d'; g.beginPath(); for (let k = 0; k < 24; k++) { const rr = k % 2 ? 50 : 62, an = k * Math.PI / 12; g.lineTo(64 + Math.cos(an) * rr, 64 + Math.sin(an) * rr); } g.fill();
     g.font = '900 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('×5', 64, 52); g.font = '900 20px sans-serif'; g.fillText('MÉGA', 64, 82);
