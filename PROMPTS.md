@@ -2227,3 +2227,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-07 — Refaire l'écran Boutique (boutons, ergonomie)
 **Prompt optimisé** : *Rôle* : designer UI/UX + dev front. Refaire le panneau Boutique et la fenêtre d'achat : boutons clairs et hiérarchisés, prix lisibles, plus de fenêtre posée sur le comptoir ; PC + Pixel 7 ; aucune règle de jeu changée.
 **Fait** : cartes produits colorées (icône, contenu, pastille de prix, « Il manque X » si trop cher, badge « 1 offerte ») ; solde en pastille ; stock et bouton Ouvrir regroupés (masqué sans boîte) ; jauge de la garantie légendaire ; bouton de test discret ; confirmation en fenêtre centrée sur un voile (prix, solde après achat, « Acheter et ouvrir » en grand, « Acheter et garder » en second, ✕ / Échap / clic à côté, Entrée).
+
+## 2026-12-07 — Barre noire qui scintille sur les boîtes
+**Prompt optimisé** : *Rôle* : dev Three.js. Retirer la bande noire scintillante au bas des boîtes de la boutique ; vérifier ; publier.
+**Fait** : bandeau holographique (métal irisé, rendu noir et clignotant) retiré des emballages de la boutique et des boîtes de l'écran d'ouverture ; la ligne « 5 pièces mystère » qu'il masquait réapparaît ; vérifié PC + Pixel 7.

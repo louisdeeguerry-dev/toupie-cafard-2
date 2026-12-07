@@ -25,7 +25,7 @@ const spot = new THREE.SpotLight(0xfff1dc, 2.2, 1.6, 0.7, 0.6); spot.position.se
 const PRODUIT_BOITE = { pieces: 1, prix: '' };
 const etat = { boites: [], etape: 0, t: 0, actif: false };
 
-// 6/12 (refonte) : la boîte est un vrai jouet de collection — bandeau holographique, arêtes néon qui changent de couleur,
+// 6/12 (refonte) : la boîte est un vrai jouet de collection — arêtes néon qui changent de couleur,
 // ruban de satin noué (c'est lui le « scellé »), gros « ? » lumineux sur le couvercle. Pendant l'attente, la lumière de la
 // rareté FILTRE par les joints du couvercle et les coins avant l'éclat.
 const RANG = { commune: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4 };
@@ -45,9 +45,7 @@ function creerBoite(lot) {
   paroi(L, ep, P, 0, ep / 2, 0, dessous);                // fond
   const ferrures = modeleDetaille('boite-ferrures', dessous, 0); // coins rivetés, charnières, fermoir (Blender)
   if (ferrures) { ferrures.traverse(o => { o.castShadow = true; }); corps.add(ferrures); }
-  // Bandeau holographique en bas (irisé) et arêtes néon
-  const holo = sansVernis(new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.18, iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [200, 900], clearcoat: 1 }));
-  for (const [w, d, x, z] of [[L + 0.002, 0.001, 0, P / 2 + 0.002], [L + 0.002, 0.001, 0, -P / 2 - 0.002], [0.001, P + 0.002, L / 2 + 0.002, 0], [0.001, P + 0.002, -L / 2 - 0.002, 0]]) paroi(w, 0.014, d, x, 0.016, z, holo);
+  // Arêtes néon (7/12 : bandeau holographique retiré, il scintillait en barre noire)
   const neon = new THREE.MeshBasicMaterial({ color: 0xff2bd6 });
   for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) paroi(0.0026, H - 0.004, 0.0026, x * (L / 2 + 0.0004), H / 2, z * (P / 2 + 0.0004), neon);
   // Couvercle à charnière (arête arrière) avec un gros « ? » lumineux

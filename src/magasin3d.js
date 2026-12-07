@@ -4,7 +4,6 @@
 // Les emballages reprennent le style de la boîte mystère (couleurs vives, aucune marque).
 import * as THREE from 'three';
 import { vitrine, vitrineCam } from './scene.js';
-import { sansVernis } from './compat.js';
 
 export const PRODUITS = {
   paquet: { id: 'paquet', nom: 'Petit paquet', pieces: 1, prix: 100, desc: '1 pièce mystère' },
@@ -104,9 +103,8 @@ function boite(produit, l, h, p) {
   const trou = new THREE.Mesh(new THREE.CylinderGeometry(l * 0.06, l * 0.06, 0.006, 16), new THREE.MeshBasicMaterial({ color: 0x14100c }));
   trou.rotation.x = Math.PI / 2; trou.scale.set(2.2, 1, 0.8); trou.position.set(0, h / 2 + h * 0.1, 0);
   m.add(carte, trou);
-  // 6/12 : bandeau holographique, arêtes néon ; ruban noué (paquet) ou ruban adhésif et autocollant « NEUF » (carton)
-  const holo = sansVernis(new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.18, iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [200, 900], clearcoat: 1 }));
-  const bandeau = new THREE.Mesh(new THREE.BoxGeometry(l + 0.003, h * 0.09, p + 0.003), holo); bandeau.position.y = -h * 0.36; m.add(bandeau);
+  // 6/12 : arêtes néon ; ruban noué (paquet) ou ruban adhésif et autocollant « NEUF » (carton)
+  // (7/12, Louis : le bandeau holographique du bas faisait une barre noire qui scintillait : retiré)
   const neon = new THREE.MeshBasicMaterial({ color: 0xff2bd6 }); m.userData.neon = neon;
   for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.003, h, 0.003), neon); a.position.set(x * l / 2, 0, z * p / 2); m.add(a); }
   if (produit.pieces === 1) {
