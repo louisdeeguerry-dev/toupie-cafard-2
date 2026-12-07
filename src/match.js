@@ -379,12 +379,18 @@ export function majPartie(dt, t) {
     if (lancees && ses.length) partie.chrono += dt;
     // Au chrono : on compare la MEILLEURE toupie de chaque camp (additionner avantageait le Multi-lancer : 2 toupies = 2 fois plus de « force »)
     const force = (l, toutes = false) => l.reduce((a, x) => Math.max(a, toutes || enJeu(x) ? x.rotation / x.rotationMax : 0), 0);
-    if ((toutesTombees || saTombe) && !partie.resultat && partie.premiereChute == null) partie.premiereChute = partie.chrono;
+    // 7/12 (Louis : « quand une toupie tombe, le combat se met en pause ») : le % des toupies debout est RELEVÉ à l'instant de la
+    // 1re chute ; pendant les 0,3 s d'attente de l'égalité elles s'usent encore un peu, puis on les remet à cette valeur et on fige.
+    if ((toutesTombees || saTombe) && !partie.resultat && partie.premiereChute == null) {
+      partie.premiereChute = partie.chrono;
+      for (const t of [...mes, ...ses]) if (enJeu(t)) t.rotChute = t.rotation;
+    }
     // Le premier camp dont toutes les toupies se sont arrêtées a perdu. ÉGALITÉ si l'autre tombe aussi moins de
     // 0,3 s après (ou en même temps) : les deux joueurs perdent leurs vies. On attend donc 0,3 s avant de trancher.
     const egalite = toutesTombees && saTombe;
     if ((toutesTombees || saTombe) && !partie.resultat && (egalite || partie.chrono - partie.premiereChute >= PARTIE.fenetreEgalite)) {
       const gagne = egalite ? null : saTombe; // null = égalité
+      for (const t of [...mes, ...ses]) if (enJeu(t)) { if (t.rotChute != null) t.rotation = t.rotChute; t.fige = true; t.rotFige = t.rotation; }
       partie.resultat = { gagne, egalite, reste: egalite ? null : resteCamp(gagne ? mes : ses) };
       if (partie.forts && partie.chrono > partie.forts.duel) partie.forts.duel = partie.chrono;
       if (!egalite) victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
@@ -633,7 +639,7 @@ function majInvite(dt) {
   if (!e) return;
   // Résultat connu par l'état de l'hôte : verdict tout de suite ; si le message « fin » n'arrive pas, on conclut seul
   if (e.fin && partie.phase === 'jeu') {
-    if (!A.verdictVu) { A.verdictVu = true; A.reste = e.fin.reste; partie.resultat = { gagne: inverse(e.fin.gagneHote), reste: e.fin.reste }; ui.finDuel?.(inverse(e.fin.gagneHote)); A.finAuto = performance.now() + 3000; }
+    if (!A.verdictVu) { A.verdictVu = true; A.reste = e.fin.reste; partie.resultat = { gagne: inverse(e.fin.gagneHote), reste: e.fin.reste }; ui.finDuel?.(inverse(e.fin.gagneHote)); A.finAuto = performance.now() + PARTIE.dureeFinDuel + 1500; } // 7/12 : attend l'animation entière (avant : 3 s, coupait la fin)
     else if (performance.now() > A.finAuto) { A.reste = e.fin.reste; finDuelAmi(inverse(e.fin.gagneHote)); return; }
   }
   // Lecture FLUIDE (1/12) : on affiche l'état d'il y a ~0,15 s (0,22 s en salon, 10 états/s) en interpolant entre les deux

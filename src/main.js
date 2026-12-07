@@ -6,7 +6,7 @@ import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js'
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
 import { partie, nouvellePartie, commencerManche, majPartie, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
-import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees } from './fx.js';
+import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
 import { presenterDuel } from './presentation.js';
 import { Vector3 as THREE_V } from 'three';
@@ -362,11 +362,18 @@ brancherInterface({
   minuteur: UI.minuteur,
   lance() { UI.aide(''); partie.lancesFaits = (partie.lancesFaits || 0) + 1; window.__tuto?.('lance'); },
   finDuel(gagne) {
-    baisserMusique(2); (gagne ? sfx.victoire : sfx.defaite)();
-    animerPV(gagne);
-    UI.verdict(gagne, partie.resultat?.tempsEcoule ? (gagne ? 'Mort subite : ta toupie tournait encore le plus fort' : 'Mort subite : la toupie adverse tournait encore le plus fort')
-      : gagne == null ? 'Les deux toupies sont tombées en même temps : chacun perd 5 PV'
-      : gagne ? 'La toupie adverse s\'est arrêtée la première' : 'Ta toupie s\'est arrêtée la première');
+    // 7/12 (Louis) : fin de duel ÉPIQUE en 3 temps. 1) tout se fige, gros plan sur la toupie qui tombe (secousse, choc) ;
+    // 2) gros plan sur la gagnante : « VICTOIRE », gerbes d'étincelles dorées ; 3) son % devient les PV perdus (animerPV).
+    const acc = window.__tc2?.acceleration || 1, melee = partie.resultat?.melee != null; // Mêlée : son propre rythme (finMelee, 2,2 s)
+    const t1 = melee ? 0 : PARTIE_CFG.finChute / acc, t2 = melee ? 0 : (PARTIE_CFG.finChute + PARTIE_CFG.finVainqueur) / acc;
+    const r0 = partie.resultat, ici = () => partie.active && partie.resultat === r0;
+    partie.finAnim = { t0: performance.now(), chute: t1 };
+    baisserMusique(2); secouer(0.006); sfx.metal?.(1);
+    const sous = partie.resultat?.tempsEcoule ? (gagne ? 'Mort subite : ta toupie tournait encore le plus fort' : 'Mort subite : la toupie adverse tournait encore le plus fort')
+      : gagne == null ? `Les deux toupies sont tombées en même temps : chacun perd ${PARTIE_CFG.degatsMin} PV`
+      : gagne ? 'La toupie adverse est tombée la première' : 'Ta toupie est tombée la première';
+    setTimeout(() => { if (!ici()) return; (gagne ? sfx.victoire : sfx.defaite)(); UI.verdict(gagne, sous, Math.max(1000, t2 - t1 + 300)); gerbesVictoire(gagne, t2 - t1); }, t1);
+    setTimeout(() => { if (ici()) animerPV(gagne); }, t2);
   },
   bilan(b) {
     UI.majHud();
@@ -529,7 +536,9 @@ function boucle(maintenant) {
     let suivi = null;
     // Fin de duel : gros plan sur la (les) toupie(s) gagnante(s), dont le % devient les PV infligés
     const gagnantes = partie.type === 'duel' ? toupiesGagnantes() : [];
-    if (gagnantes.length) suivi = { x: gagnantes.reduce((a, x) => a + x.x, 0) / gagnantes.length, z: gagnantes.reduce((a, x) => a + x.z, 0) / gagnantes.length, ecart: 0, zoom: true };
+    const tombees = partie.type === 'duel' && partie.finAnim && performance.now() - partie.finAnim.t0 < partie.finAnim.chute ? toupiesTombees() : [];
+    if (tombees.length) suivi = { x: tombees.reduce((a, x) => a + x.x, 0) / tombees.length, z: tombees.reduce((a, x) => a + x.z, 0) / tombees.length, ecart: 0, zoom: true }; // 1) la chute
+    else if (gagnantes.length) suivi = { x: gagnantes.reduce((a, x) => a + x.x, 0) / gagnantes.length, z: gagnantes.reduce((a, x) => a + x.z, 0) / gagnantes.length, ecart: 0, zoom: true };
     else if (duelEnCours) {
       const xs = enJeuT.map(x => x.x), zs = enJeuT.map(x => x.z);
       suivi = { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2,
@@ -559,6 +568,19 @@ requestAnimationFrame(boucle);
 // ---------------------------------------------------------------- Fin de duel : le % de la toupie gagnante devient des PV perdus
 // (Louis, 30/11) : zoom sur le % de la (des) toupie(s) gagnante(s), puis « −X PV » s'envole vers les cœurs du perdant.
 // Toupies du camp gagnant encore debout (duel, ami, salon ; en mêlée : celles du 1er)
+// 7/12 : toupie(s) du camp perdant (égalité : toutes), pour le gros plan sur la chute ; Mêlée : pas de gros plan de chute
+function toupiesTombees() {
+  const r = partie.resultat; if (!r || r.melee != null) return [];
+  return (r.gagne == null ? [...partie.mesToupies, ...partie.sesToupies] : r.gagne ? partie.sesToupies : partie.mesToupies).filter(x => x.lancee && x.tombe);
+}
+// 7/12 : gerbes d'étincelles dorées autour de la gagnante, pendant le « VICTOIRE » (égalité : petites gerbes neutres)
+function gerbesVictoire(gagne, duree) {
+  const n = 5;
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    for (const t of toupiesGagnantes()) etincelles(t.x, t.z, 18, gagne === false ? 0xff7a6a : 0xffd36b, 1.6);
+    if (i === 0) secouer(0.004);
+  }, (i * duree) / (n + 1));
+}
 function toupiesGagnantes() {
   const r = partie.resultat; if (!r || r.gagne == null) return [];
   const l = r.melee != null && partie.melee ? partie.melee.parId[r.melee] || [] : r.gagne ? partie.mesToupies : partie.sesToupies;

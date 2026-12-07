@@ -11,6 +11,10 @@ import { creerLanceur } from './lanceurMesh.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const DUREE_MAX_PRET = 6000;
+// 7/12 (Louis : « rajouter du délai au lancement entre deux joueurs, pour que ce soit plus fluide sur certains téléphones ») :
+// contre un humain, compte à rebours 3-2-1 avant « COMBAT ! » ; pendant ce temps les toupies du duel, déjà créées sous le
+// plateau (prechargerDuel, match.js), sont envoyées à la carte graphique. Contre un bot : départ direct comme avant.
+export const COMPTE_A_REBOURS_HUMAIN = 3; // secondes (0 = pas de compte à rebours)
 
 function scene(j, chaud) {
   const sc = new THREE.Scene();
@@ -66,7 +70,13 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
   const advPret = () => { if (pretLui || fini) return; pretLui = true; marquer('#vsEtatLui', true); verifier(); };
   if (adv.bot || !reseau) setTimeout(advPret, 1300 + Math.random() * 2500); // un bot se décide vite
   else reseau.surPretAdv(advPret);
-  function partir() { depart = performance.now(); el.classList.add('vs-depart'); setTimeout(fermer, 650); }
+  function partir() {
+    depart = performance.now();
+    const n = reseau && !adv.bot ? COMPTE_A_REBOURS_HUMAIN : 0, go = el.querySelector('.vs-go');
+    if (!n) { el.classList.add('vs-depart'); setTimeout(fermer, 650); return; }
+    for (let i = 0; i < n; i++) setTimeout(() => { if (fini) return; go.textContent = String(n - i); go.classList.remove('vs-compte'); void go.offsetWidth; go.classList.add('vs-compte'); }, i * 800);
+    setTimeout(() => { if (fini) return; go.textContent = 'COMBAT !'; go.classList.remove('vs-compte'); el.classList.add('vs-depart'); setTimeout(fermer, 650); }, n * 800);
+  }
   function fermer() {
     if (fini) return; fini = true; el.classList.add('vs-sortie'); removeEventListener('pointerup', lacher);
     setTimeout(() => { for (const s of S) libererToupie(s.t); rendu.renderLists.dispose(); rendu.domElement.remove(); el.remove(); removeEventListener('resize', taille); }, 350);

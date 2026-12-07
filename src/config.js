@@ -42,7 +42,10 @@ export const PARTIE = {
   accelerationMax: 8, // …progressivement, jusqu'à ×8
   tempsBoutique: 25, // s pour faire ses achats entre deux manches ; au-delà, on passe à la suite
   dureeMaxDuel: 300, // garde-fou anti-bug seulement (s de jeu) : sans contact, toute toupie tombe au bout de (100 % − seuil) ÷ perte par seconde
-  dureeFinDuel: 5600, // ms : animation des PV (animerPV, main.js) avant le bilan
+  // 7/12 (Louis : « gros zoom sur la toupie qui tombe, animation épique, toupie winner, puis les dégâts ») : fin de duel en 3 temps
+  finChute: 1100, // ms : 1) image figée, gros plan sur la toupie qui tombe
+  finVainqueur: 1400, // ms : 2) gros plan sur la gagnante, « VICTOIRE » épique ; 3) puis les PV (animerPV, main.js : ~5,6 s)
+  dureeFinDuel: 8100, // ms : les 3 temps en tout, avant le bilan (5600 avant le 7/12)
   fenetreEgalite: 0.3, // s : deux toupies qui tombent à moins de 0,3 s d'écart = égalité (les deux joueurs perdent leurs vies)
 };
 
