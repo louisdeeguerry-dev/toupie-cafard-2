@@ -1,9 +1,15 @@
 # État du projet — Toupie Cafard 2
 
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
-> Dernière mise à jour : 2026-12-06 (soir, session sur le PC de Louis).
+> Dernière mise à jour : 2026-12-07 (session sur le PC de Louis).
 
-## 🆕 Topo pour la session Cloud (6/12, soir) — fait sur le PC de Louis avec Blender 5.3
+## 🆕 Topo pour la session Cloud (7/12) — règles changées par Louis sur son PC
+- **Minimum de PV remis** (Louis, 7/12 ; il avait été retiré le 3/12) : défaite = % de vie restant au gagnant, **au moins 5 PV**, puis × 2 dès l'étape 6 (donc au moins 10 PV) ; égalité 5 PV. `degatsPV` (match.js) ; texte de l'aide, du prochain duel (ui.js) et ligne « X % → minimum 5 PV » de l'écran de fin de duel (`animerPV`, main.js) remis ; `tests/monte-carlo.js` aligné. La règle « aucun min ni max dans les dégâts » ci-dessous ne vaut plus pour les PV.
+- **Améliorations ×3** (Louis, 7/12 : ×2,5 trop faible) : `PENTE_GLOBALE` 0,475 → **0,57** (niveau acheté 0,6 inchangé). Pire 1er coup 131 % → 163 % ; base contre base 23 % (inchangé) ; `budget-pieces.mjs` OK. **⚠️ À FAIRE (Cloud)** : `VALEUR_STATS` sont encore celles mesurées à 0,475 → refaire la chaîne d'équilibrage (`tests/equilibrage/chaine-valeurs.sh`, Monte-Carlo) ; le PC de Louis n'a ni Python ni Playwright.
+- `tests/equilibre.mjs` affiche 392 erreurs AVANT comme APRÈS ces changements (ancien budget linéaire, remplacé par `budget-pieces.mjs`) : test obsolète.
+- Le bandeau « MODE TEST » fixé à l'écran est retiré (7/12).
+
+## Topo pour la session Cloud (6/12, soir) — fait sur le PC de Louis avec Blender 5.3
 - **4 pièces refaites dans Blender** (la liste « À FAIRE PLUS TARD » ci-dessous est soldée) :
   - **Âme dragon v4** (`ame_dragon` dans `outils/blender/ames2.py` ; l'ancienne est gardée en `ame_dragon_v3`) : tête refaite en volumes déformés — crâne en coin massif (4,2 mm de large derrière), arcades lourdes qui débordent, mâchoire articulée ouverte à 40°, gorge sombre, langue (rôle `rubis`), 9 crocs du haut et 8 du bas (2 crocs géants), yeux rôle `oeil` (lumineux), couronne de 7 pics en éventail, cornes rabattues, éperons de joue, barbe ; cou en S plus épais (1,7 → 1,35 mm). Corps, trésor, ailes et pattes : ceux de la v3. Nouvel outil `pique(nom, a, b, r)`.
   - **Base plume** (`base_plume`, `outils/blender/pieces4.py` → `assets/modeles/base-plume.glb`) : construite comme un volant de badminton — moyeu d'alu percé, axe fin, 16 vraies plumes en tuiles (étendard bombé avec UV u = le long / v = en travers, rachis blanc, quelques barbes séparées), fil rouge + fil sombre, jante fine et 5 rayons de carbone. Nouvelle texture **`plume`** dans `topMesh.js` (barbes en chevrons) ; matériau mat, doux, double face.

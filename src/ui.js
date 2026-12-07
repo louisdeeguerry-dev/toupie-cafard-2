@@ -636,7 +636,7 @@ export function afficherBilan(bilan, onPret) {
   if (bilan.elimines?.length) resultat += ` · 💀 ${bilan.elimines.map(esc).join(', ')}`;
   const ap = bilan.apercu, adv = bilan.adversaireSuivant;
   const st = adv ? STYLES[styleToupie(niveauxToupie(adv.equipe, adv.niveaux, adv.nivPieces))] : null;
-  const suite = adv ? `Prochain : ⚔️ duel contre <b>${esc(adv.nom)}</b> · style ${st.icone} <b>${st.nom}</b> <span class="petit">(il craint : ${st.contre})</span> (défaite : PV = % de vie restant au gagnant${PARTIE.multDegats(etape()) > 1 ? ' × 2' : ''})`
+  const suite = adv ? `Prochain : ⚔️ duel contre <b>${esc(adv.nom)}</b> · style ${st.icone} <b>${st.nom}</b> <span class="petit">(il craint : ${st.contre})</span> (défaite : PV = % de vie restant au gagnant, au moins ${PARTIE.degatsMin}${PARTIE.multDegats(etape()) > 1 ? ', × 2' : ''})`
     : bilan.prochaine === 'duel' ? 'Prochain : ⚔️ duel · adversaire tiré au sort quand tous les joueurs sont prêts'
     : ap ? `Prochain : 🪳 lancer ${ap.lancer}/${ap.sur || 3} · ${ap.capacite} cafards${ap.evolution?.length ? ` · 🧬 nouveaux : ${ap.evolution.map(t => TYPES[t].icone + ' ' + TYPES[t].nom).join(', ')}` : ''}` : '';
 

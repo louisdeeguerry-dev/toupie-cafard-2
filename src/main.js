@@ -606,7 +606,9 @@ function animerPV(gagne) {
     T(cacherTableau, 4300);
     return;
   }
-  const calcul = mult !== 1 ? `${brut} % × ${String(mult).replace('.', ',')} (étape ${e}${e >= 6 ? ', 6 et plus' : ''})` : `${brut} % de vie restante`;
+  // 7/12 (Louis) : ligne « minimum 5 PV » remise quand le minimum s'applique (elle avait disparu avec le minimum, le 3/12)
+  const mini = brut < PARTIE_CFG.degatsMin, base = mini ? `${brut} % → minimum ${PARTIE_CFG.degatsMin} PV` : `${brut} %`;
+  const calcul = mult !== 1 ? `${base} × ${String(mult).replace('.', ',')} (étape ${e}${e >= 6 ? ', 6 et plus' : ''})` : mini ? base : `${brut} % de vie restante`;
   const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les ${parToupie.length} toupies : la moyenne</small>` : `<b>0 %</b><small>de rotation restante</small>`);
   let tConv;
   if (parToupie.length > 1) {

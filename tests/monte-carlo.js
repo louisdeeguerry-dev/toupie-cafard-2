@@ -151,7 +151,7 @@ async function jouer(b, n, graine) {
         for (let k = 0; k + 1 < vivants.length; k += 2) {
           const A = vivants[k], B = vivants[k + 1], d = duel(A, B);
           // PV (en %) : le perdant perd le % de rotation qui reste au gagnant (au moins DEG_MIN) ; égalité : les deux perdent DEG_MIN
-          const deg = PV ? (d.gagneA === null ? DEG_MIN : Math.round(100 * d.reste * PARTIE.multDegats(e))) : PARTIE.degatsDuel(e); // ×2 à partir de l'étape 6 (Louis)
+          const deg = PV ? (d.gagneA === null ? DEG_MIN : Math.round(Math.max(PARTIE.degatsMin, 100 * d.reste) * PARTIE.multDegats(e))) : PARTIE.degatsDuel(e); // au moins degatsMin (7/12), ×2 à partir de l'étape 6 (Louis)
           restes.push(+d.reste.toFixed(2)); contactsL.push(d.contacts); premiers.push(d.premier);
           durees.push(+d.duree.toFixed(2));
           if (d.gagneA !== false) B.vies -= deg; if (d.gagneA !== true) A.vies -= deg;
