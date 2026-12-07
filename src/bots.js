@@ -8,6 +8,9 @@ import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
 import { statsToupie, tempsRotation, pvDepart, interets } from './stats.js';
 import { compositionEtape, TYPES } from './data/cafards.js';
+import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
+// 7/12 (Louis) : la plupart des bots jouent une STRATÉGIE de build (src/strategies.js) ; les autres gardent un style au hasard
+export const PART_BOTS_STRATEGES = 0.75;
 
 const hasard = a => a[Math.floor(Math.random() * a.length)];
 const entre = (a, b) => a + Math.random() * (b - a);
@@ -47,6 +50,12 @@ export function creerBot(nom) {
     const r = Math.random();
     nivPieces[p.id] = r < 0.6 ? 1 : r < 0.88 ? 2 : 3; // certains bots jouent leurs doublons
   }
+  // Stratège : il prend les pièces de sa stratégie quand il les « possède » (une chance sur deux pour chacune)
+  const strategie = Math.random() < PART_BOTS_STRATEGES ? hasard(STRATEGIES) : null;
+  if (strategie) {
+    const avant = { ...equipe }; Object.assign(equipe, piecesDe(strategie, equipe, () => Math.random() < 0.55));
+    for (const s of SLOTS) if (equipe[s.id] !== avant[s.id]) { delete nivPieces[avant[s.id]]; const r = Math.random(); nivPieces[equipe[s.id]] = r < 0.6 ? 1 : r < 0.88 ? 2 : 3; }
+  }
   const terrain = Math.random() < 0.35 ? hasard(TERRAINS.filter(t => t.id !== 'aucun')).id : 'aucun';
   // Habileté : la plupart des bots sont moyens, quelques-uns très bons ou très mauvais
   const habilete = Math.min(0.95, Math.max(0.2, (Math.random() + Math.random() + Math.random()) / 3 * 0.9 + 0.1));
@@ -54,7 +63,7 @@ export function creerBot(nom) {
   const focus = style === 'specialiste' ? [...COMBAT].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)) : null;
   return {
     nom, bot: true, vies: pvDepart(PARTIE.pv, equipe, nivPieces), pvMax: pvDepart(PARTIE.pv, equipe, nivPieces), equipe, nivPieces, terrain, niveaux: {}, achats: {}, elimine: false, place: 0,
-    habilete, style, focus, argent: terrain !== 'aucun' ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain,
+    habilete, style, focus, strategie: strategie?.id || null, depense: 0, interetsTouches: 0, argent: terrain !== 'aucun' ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain,
   };
 }
 
@@ -81,7 +90,9 @@ export function jouerLancerBot(b, n, etape) {
 // Fin de manche : revenu + intérêts, puis achats selon le style
 export function finMancheBot(b, manche, etape) {
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
-  b.argent += ECONOMIE.revenuManche + interets(b.argent, s, ECONOMIE.interetPour);
+  const int = interets(b.argent, s, ECONOMIE.interetPour);
+  b.argent += ECONOMIE.revenuManche + int; b.interetsTouches = (b.interetsTouches || 0) + int;
+  if (b.strategie && STRATEGIE[b.strategie]) return achatsStrategie(b, etape, s);
   const voulu = () => {
     if (b.style === 'eco') return etape < 3 ? BUREAU : COMBAT;
     if (b.style === 'force') return COMBAT;
@@ -99,7 +110,7 @@ export function finMancheBot(b, manche, etape) {
       .filter(({ o, pq }) => pq && voulus.includes(o.id) && b.argent - pq.prix >= garde);
     if (ok.length) {
       const { o, pq } = ok.sort((x, y) => y.pq.niveaux / y.pq.prix - x.pq.niveaux / x.pq.prix)[0]; // la meilleure affaire
-      b.argent -= pq.prix;
+      b.argent -= pq.prix; b.depense = (b.depense || 0) + pq.prix;
       b.niveaux[o.id] = (b.niveaux[o.id] || 0) + pq.niveaux;
       b.achats[o.id] = (b.achats[o.id] || 0) + pq.achats;
       offres = tirer();
@@ -113,6 +124,29 @@ export function finMancheBot(b, manche, etape) {
   if (b.terrain !== 'aucun' && manche >= MANCHE_PRIORITE && b.argent >= 4 && Math.random() < 0.4) {
     const n = b.niveaux.priorite || 0, prix = AMELIO.priorite.prix(n);
     if (b.argent >= prix) { b.argent -= prix; b.niveaux.priorite = n + 1; }
+  }
+}
+
+// Achats d'un bot stratège : la phase de sa stratégie (selon ses PV, l'étape, son argent) dit quoi acheter, combien garder
+// pour les intérêts, quelle part dépenser et combien de relances (src/strategies.js)
+function achatsStrategie(b, etape, s) {
+  const strat = STRATEGIE[b.strategie];
+  const ctx = { argent: b.argent, pv: b.vies, etape, interetMax: s.interetMax, pour: ECONOMIE.interetPour };
+  const phase = phaseDe(strat, ctx);
+  let budget = budgetDe(phase, ctx), relances = 0;
+  const tirer = () => tirerOffresPour(b.achats, statsToupie(b.equipe, b.niveaux, b.nivPieces).veine)
+    .map(o => { const pq = paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete); return pq && { id: o.id, prix: pq.prix, niveaux: pq.niveaux, pq }; }).filter(Boolean);
+  let offres = tirer();
+  for (let k = 0; k < 30; k++) {
+    const o = choisirAchat(phase, offres, Math.min(budget, b.argent));
+    if (o) {
+      b.argent -= o.prix; budget -= o.prix; b.depense = (b.depense || 0) + o.prix;
+      b.niveaux[o.id] = (b.niveaux[o.id] || 0) + o.pq.niveaux; b.achats[o.id] = (b.achats[o.id] || 0) + o.pq.achats;
+      offres = tirer(); continue;
+    }
+    const prixR = BOUTIQUE.relance(relances);
+    if (relances < (phase.relances || 0) && prixR <= budget) { b.argent -= prixR; budget -= prixR; b.depense = (b.depense || 0) + prixR; relances++; offres = tirer(); continue; }
+    break;
   }
 }
 

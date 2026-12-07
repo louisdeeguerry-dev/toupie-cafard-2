@@ -2,6 +2,7 @@
 // Chaque joueur : 6 pièces tirées au hasard (toutes au niveau 5), achats au hasard en fin de manche tant qu'il peut payer
 // (jamais de relance, de priorité de terrain ni de bannissement), puis « prêt ». Vraie physique (src/physics.js), vrais cafards,
 // vrais prix (boutique.js), sans affichage. On relève : pièces, achats, place finale, durée des duels.
+// STRATEGIES=1 (7/12) : chaque joueur joue une stratégie de src/data/strategies.js (pièces + achats) ; sortie : strat par joueur.
 // THESAURISE=1 [SEUIL=1000] [PART=0.5] (7/12) : le joueur 0 = meilleures pièces Tirelire, n'achète rien avant SEUIL 💰 puis dépense PART de son argent.
 // Lancer d'abord : python3 -m http.server 8123   puis : node tests/monte-carlo.js [parties = 100] [pages en parallèle = 4] [sortie.json]
 const { chromium } = require('playwright');
@@ -12,12 +13,13 @@ const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORT
 async function jouer(b, n, graine) {
   const p = await b.newPage({ viewport: { width: 200, height: 150 } });
   await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ({ ARENE, n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES, DOUBLE, PARFAIT, THES }) => {
+  const res = await p.evaluate(async ({ ARENE, n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES, DOUBLE, PARFAIT, THES, STRATS }) => {
     if (ARC) { globalThis.__arcMesures = []; globalThis.__toileMesures = []; } // ARC=1 : mesure de la force électrique de la Bobine Tesla à chaque tir
     __tc2.acceleration = 0;
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
     const { PIECES, SLOTS, DEPART, PIECE, multiplicateurNiveau, FORCE_PIECES, normaliserNiveaux } = await import('./src/data/pieces.js'), bt = await import('./src/data/boutique.js');
     const cfg = await import('./src/config.js'), cd = await import('./src/data/cafards.js');
+    const SG = STRATS ? await import('./src/strategies.js') : null; // STRATEGIES=1 (7/12) : chaque joueur joue une stratégie de build
     { const { COEF, ...autres } = CHOC; Object.assign(ph.CHOC, autres); if (COEF) Object.assign((await import('./src/stats.js')).COEF, COEF); }
     const { PARTIE, CAFARDS, ECONOMIE, railZ } = cfg; // (RAIL_XMAX lu en direct : il change avec la taille de l'arène)
     const ARENE_DUEL = ARENE || cfg.ARENE_R_DUEL_NEUTRE; // 6/12 : les duels se jouent dans l'arène de duel (comme le jeu), les cafards dans le grand bureau
@@ -95,7 +97,17 @@ async function jouer(b, n, graine) {
       const int = st.interets(j.argent, s, ECONOMIE.interetPour);
       j.argent += ECONOMIE.revenuManche + int; j.interets += int; j.argentMax = Math.max(j.argentMax, j.argent);
       // THESAURISE (7/12, Louis) : le thésauriseur n'achète rien sous THES.seuil 💰, puis ne dépense que THES.part de son argent
-      const garde = j.thes ? (j.argent < THES.seuil ? Infinity : j.argent * (1 - THES.part)) : 0;
+      let garde = j.thes ? (j.argent < THES.seuil ? Infinity : j.argent * (1 - THES.part)) : 0;
+      if (j.strat) { // stratège : la phase de sa stratégie fixe le budget et l'ordre des achats
+        const st = SG.STRATEGIE[j.strat], ph = SG.phaseDe(st, { argent: j.argent, pv: j.vies, etape: j.etape || 1 });
+        let budget = SG.budgetDe(ph, { argent: j.argent, pv: j.vies, etape: j.etape || 1, interetMax: s.interetMax, pour: ECONOMIE.interetPour });
+        for (let k = 0; k < 40; k++) {
+          const offres = ACHETABLES.map(a => ({ a, pq: bt.paquet(bt.AMELIO[a.id], j.achats[a.id] || 0) })).filter(o => o.pq && (j.achats[o.a.id] || 0) < o.a.max).map(o => ({ id: o.a.id, prix: o.pq.prix, niveaux: o.pq.niveaux, o }));
+          const c = SG.choisirAchat(ph, offres, Math.min(budget, j.argent)); if (!c) break;
+          j.argent -= c.prix; budget -= c.prix; j.achats[c.id] = (j.achats[c.id] || 0) + c.o.pq.achats; j.niveaux[c.id] = (j.niveaux[c.id] || 0) + c.o.pq.niveaux; j.depense[c.id] = (j.depense[c.id] || 0) + c.prix;
+        }
+        return;
+      }
       for (let k = 0; k < 40; k++) {
         const possibles = ACHETABLES.map(a => ({ a, pq: bt.paquet(bt.AMELIO[a.id], j.achats[a.id] || 0) })).filter(o => o.pq && o.pq.prix <= j.argent - garde && (j.achats[o.a.id] || 0) < o.a.max);
         if (!possibles.length) break;
@@ -140,10 +152,13 @@ async function jouer(b, n, graine) {
         // DOUBLE (5/12) : part des joueurs qui jouent l'engrenage double (les autres : un autre engrenage au hasard)
         if (DOUBLE) equipe.engrenage = Math.random() < DOUBLE ? 'engrenage-double' : hasard(PIECES.filter(p => p.slot === 'engrenage' && p.id !== 'engrenage-double')).id;
         // THESAURISE (7/12, Louis) : le joueur 0 prend les MEILLEURES pièces Tirelire (pointe, base, couronne, âme) et thésaurise (voir boutique)
+        // STRATEGIES (7/12) : chaque joueur prend une stratégie (à tour de rôle) et ses pièces préférées
+        const strat = SG ? SG.STRATEGIES[(g * 8 + i) % SG.STRATEGIES.length] : null;
+        if (strat) { Object.assign(equipe, SG.piecesDe(strat, equipe)); change = 'STRAT ' + strat.id; }
         const thes = !!(THES && i === 0);
         if (thes) { for (const sl of ['pointe', 'base', 'couronne', 'ame']) equipe[sl] = PIECES.filter(p => p.slot === sl).sort((a, b) => (b.niveaux.tirelire || 0) - (a.niveaux.tirelire || 0))[0].id; change = 'THESAURISE'; }
         const nivPieces = Object.fromEntries(Object.values(equipe).map(id => [id, 5]));
-        return { i, equipe, change, nivPieces, niveaux: {}, achats: {}, depense: {}, thes, interets: 0, argentMax: 0,
+        return { i, equipe, change, nivPieces, niveaux: {}, achats: {}, depense: {}, thes, strat: strat?.id || null, interets: 0, argentMax: 0,
           argent: PARTIE.argentSansTerrain, vies: PV ? st.pvDepart(PV, equipe, nivPieces) : PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
       });
       const durees = [], restes = [], contactsL = [], premiers = [];
@@ -152,7 +167,7 @@ async function jouer(b, n, graine) {
       for (e = 1; e <= 30 && joueurs.filter(j => !j.place).length > 1; e++) {
         for (let r = 0; r < lancersEtape(e); r++) {
           numLancer++;
-          for (const j of joueurs) if (!j.place) { const l = lancerCafards(j, e, numLancer); j.argent += l.argent; j.tues += l.tues; j.lancers++; boutique(j); }
+          for (const j of joueurs) if (!j.place) { const l = lancerCafards(j, e, numLancer); j.argent += l.argent; j.tues += l.tues; j.lancers++; j.etape = e; boutique(j); }
         }
         const vivants = joueurs.filter(j => !j.place).sort(() => Math.random() - 0.5);
         for (let k = 0; k + 1 < vivants.length; k += 2) {
@@ -171,10 +186,10 @@ async function jouer(b, n, graine) {
       }
       const restants = joueurs.filter(j => !j.place).sort((a, b) => b.vies - a.vies);
       restants.forEach((j, k) => { j.place = k + 1; });
-      parties.push({ durees, restes, contacts: contactsL, premiers, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, change: j.change, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE, thes: j.thes, interets: j.interets, argentMax: j.argentMax })) });
+      parties.push({ durees, restes, contacts: contactsL, premiers, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, change: j.change, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE, thes: j.thes, strat: j.strat, interets: j.interets, argentMax: j.argentMax })) });
     }
     return parties;
-  }, { THES: process.env.THESAURISE ? { seuil: +(process.env.SEUIL || 1000), part: +(process.env.PART || 0.5) } : null, ARENE: +(process.env.ARENE || 0), n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, DOUBLE: +(process.env.DOUBLE || 0), PARFAIT: +(process.env.PARFAIT || 0), VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
+  }, { STRATS: !!process.env.STRATEGIES, THES: process.env.THESAURISE ? { seuil: +(process.env.SEUIL || 1000), part: +(process.env.PART || 0.5) } : null, ARENE: +(process.env.ARENE || 0), n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, DOUBLE: +(process.env.DOUBLE || 0), PARFAIT: +(process.env.PARFAIT || 0), VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
   if (process.env.ARC) { ARCS.push(...await p.evaluate(() => globalThis.__arcMesures || [])); TOILES.push(...await p.evaluate(() => globalThis.__toileMesures || [])); }
   await p.close();
   return res;

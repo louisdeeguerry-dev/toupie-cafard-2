@@ -21,11 +21,11 @@ export const TOURS_TOILE = 2400;
 export const REBOND_BASE = 0.75;
 export const perteBord = s => 0.02 * (1 - s.rebond) / (1 - REBOND_BASE); // rotation perdue par bord (physics.js : BORDS.neutreRotation × q), linéaire
 export const PV_PAR_VITALITE = 2; // (30/11 : 3, puis 0,8 avec 40 PV ; 2 avec 100 PV)
-// Tirelire : +1 💰 par tranche de 5 💰 gardés, TOUJOURS plafonné ; la Tirelire monte le plafond : 3 × (1 + 0,35 × PENTE × niveau), arrondi.
+// Tirelire : +1 💰 par tranche de 5 💰 gardés, TOUJOURS plafonné ; la Tirelire monte le plafond : 3 × (1 + 0,25 × PENTE × niveau), arrondi.
 // 7/12 (Louis : « on génère beaucoup trop d'argent sans jouer ») : l'ancien « plus de plafond dès le 1er niveau, × taux par tranche »
 // faisait des intérêts composés (Âme dragon niv 1 seule : 8 → 406 000 💰 en 45 manches sans écraser un cafard, voir
 // tests/equilibrage/argent-passif.mjs). Le revenu passif est maintenant linéaire : au plus revenuManche + interetMax par manche.
-export const TIRELIRE_PAR_NIVEAU = 0.35; // 0,25 → 0,35 (30/11, Louis : encore un peu faible) ; s'applique au plafond depuis le 7/12
+export const TIRELIRE_PAR_NIVEAU = 0.25; // 7/12 : 0,35 → 0,25 (Louis : la génération d'argent reste trop forte ; tournoi des stratégies) // 0,25 → 0,35 (30/11, Louis : encore un peu faible) ; s'applique au plafond depuis le 7/12
 export function interets(argent, s, pour = 5) {
   const T = Math.floor(Math.max(0, argent) / pour);
   return Math.max(0, Math.min(T, s.interetMax));
@@ -141,11 +141,11 @@ export function calculer(niv) {
     vitesse: 0.95 * f(0.1, L('elan')),
     parfait: Math.max(0, 0.1 * f(0.2, L('precision'))),
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
-    nid: Math.max(-9, Math.floor(L('nid') + 1e-6)),
+    nid: Math.max(-9, Math.trunc(0.85 * L('nid') + Math.sign(L('nid')) * 1e-6)), // 7/12 : ×0,85 (Louis : Nid un peu fort) ; arrondi vers 0 (un malus −5,4 = −5, plus −6)
     prime: f(0.12, L('prime')),
     chanceDore: P('chance') ? 0.025 + 0.015 * PENTE_GLOBALE * P('chance') : 0,
     comboFenetre: f(0.15, L('combo')),
-    comboBonus: 0.06 * f(0.035 / 0.06, L('combo')),
+    comboBonus: 0.06 * f(0.03 / 0.06, L('combo')), // 7/12 : pente 0,035 → 0,03 (Louis : Combo un peu fort)
     interetMax: Math.max(0, Math.round(3 * f(TIRELIRE_PAR_NIVEAU, L('tirelire')))), // plafond d'intérêts (bonus ET malus)
     pvBonus: Math.round(PV_PAR_VITALITE * PENTE_GLOBALE * P('vitalite')),
     veine: P('veine'),
