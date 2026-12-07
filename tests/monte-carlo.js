@@ -2,6 +2,7 @@
 // Chaque joueur : 6 pièces tirées au hasard (toutes au niveau 5), achats au hasard en fin de manche tant qu'il peut payer
 // (jamais de relance, de priorité de terrain ni de bannissement), puis « prêt ». Vraie physique (src/physics.js), vrais cafards,
 // vrais prix (boutique.js), sans affichage. On relève : pièces, achats, place finale, durée des duels.
+// THESAURISE=1 [SEUIL=1000] [PART=0.5] (7/12) : le joueur 0 = meilleures pièces Tirelire, n'achète rien avant SEUIL 💰 puis dépense PART de son argent.
 // Lancer d'abord : python3 -m http.server 8123   puis : node tests/monte-carlo.js [parties = 100] [pages en parallèle = 4] [sortie.json]
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -11,7 +12,7 @@ const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORT
 async function jouer(b, n, graine) {
   const p = await b.newPage({ viewport: { width: 200, height: 150 } });
   await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ({ ARENE, n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES, DOUBLE, PARFAIT }) => {
+  const res = await p.evaluate(async ({ ARENE, n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES, DOUBLE, PARFAIT, THES }) => {
     if (ARC) { globalThis.__arcMesures = []; globalThis.__toileMesures = []; } // ARC=1 : mesure de la force électrique de la Bobine Tesla à chaque tir
     __tc2.acceleration = 0;
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
@@ -91,9 +92,12 @@ async function jouer(b, n, graine) {
     // Fin de manche : revenu + intérêts, puis achats au hasard tant qu'il peut payer (pas de relance)
     function boutique(j) {
       const s = st.calculer(st.niveauxToupie(j.equipe, j.niveaux, j.nivPieces));
-      j.argent += ECONOMIE.revenuManche + st.interets(j.argent, s, ECONOMIE.interetPour);
+      const int = st.interets(j.argent, s, ECONOMIE.interetPour);
+      j.argent += ECONOMIE.revenuManche + int; j.interets += int; j.argentMax = Math.max(j.argentMax, j.argent);
+      // THESAURISE (7/12, Louis) : le thésauriseur n'achète rien sous THES.seuil 💰, puis ne dépense que THES.part de son argent
+      const garde = j.thes ? (j.argent < THES.seuil ? Infinity : j.argent * (1 - THES.part)) : 0;
       for (let k = 0; k < 40; k++) {
-        const possibles = ACHETABLES.map(a => ({ a, pq: bt.paquet(bt.AMELIO[a.id], j.achats[a.id] || 0) })).filter(o => o.pq && o.pq.prix <= j.argent && (j.achats[o.a.id] || 0) < o.a.max);
+        const possibles = ACHETABLES.map(a => ({ a, pq: bt.paquet(bt.AMELIO[a.id], j.achats[a.id] || 0) })).filter(o => o.pq && o.pq.prix <= j.argent - garde && (j.achats[o.a.id] || 0) < o.a.max);
         if (!possibles.length) break;
         const o = hasard(possibles);
         j.argent -= o.pq.prix; j.achats[o.a.id] = (j.achats[o.a.id] || 0) + o.pq.achats; j.niveaux[o.a.id] = (j.niveaux[o.a.id] || 0) + o.pq.niveaux;
@@ -135,8 +139,11 @@ async function jouer(b, n, graine) {
         }
         // DOUBLE (5/12) : part des joueurs qui jouent l'engrenage double (les autres : un autre engrenage au hasard)
         if (DOUBLE) equipe.engrenage = Math.random() < DOUBLE ? 'engrenage-double' : hasard(PIECES.filter(p => p.slot === 'engrenage' && p.id !== 'engrenage-double')).id;
+        // THESAURISE (7/12, Louis) : le joueur 0 prend les MEILLEURES pièces Tirelire (pointe, base, couronne, âme) et thésaurise (voir boutique)
+        const thes = !!(THES && i === 0);
+        if (thes) { for (const sl of ['pointe', 'base', 'couronne', 'ame']) equipe[sl] = PIECES.filter(p => p.slot === sl).sort((a, b) => (b.niveaux.tirelire || 0) - (a.niveaux.tirelire || 0))[0].id; change = 'THESAURISE'; }
         const nivPieces = Object.fromEntries(Object.values(equipe).map(id => [id, 5]));
-        return { i, equipe, change, nivPieces, niveaux: {}, achats: {}, depense: {},
+        return { i, equipe, change, nivPieces, niveaux: {}, achats: {}, depense: {}, thes, interets: 0, argentMax: 0,
           argent: PARTIE.argentSansTerrain, vies: PV ? st.pvDepart(PV, equipe, nivPieces) : PARTIE.vies, place: 0, tues: 0, lancers: 0, duelsG: 0, duelsP: 0, duelsE: 0 };
       });
       const durees = [], restes = [], contactsL = [], premiers = [];
@@ -164,10 +171,10 @@ async function jouer(b, n, graine) {
       }
       const restants = joueurs.filter(j => !j.place).sort((a, b) => b.vies - a.vies);
       restants.forEach((j, k) => { j.place = k + 1; });
-      parties.push({ durees, restes, contacts: contactsL, premiers, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, change: j.change, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE })) });
+      parties.push({ durees, restes, contacts: contactsL, premiers, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, change: j.change, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE, thes: j.thes, interets: j.interets, argentMax: j.argentMax })) });
     }
     return parties;
-  }, { ARENE: +(process.env.ARENE || 0), n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, DOUBLE: +(process.env.DOUBLE || 0), PARFAIT: +(process.env.PARFAIT || 0), VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
+  }, { THES: process.env.THESAURISE ? { seuil: +(process.env.SEUIL || 1000), part: +(process.env.PART || 0.5) } : null, ARENE: +(process.env.ARENE || 0), n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, DOUBLE: +(process.env.DOUBLE || 0), PARFAIT: +(process.env.PARFAIT || 0), VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
   if (process.env.ARC) { ARCS.push(...await p.evaluate(() => globalThis.__arcMesures || [])); TOILES.push(...await p.evaluate(() => globalThis.__toileMesures || [])); }
   await p.close();
   return res;
