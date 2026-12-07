@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { creerLanceur } from './lanceurMesh.js';
 
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { esc } from './outils.js';
 export const DUREE_MAX_PRET = 6000;
 // 7/12 (Louis : « rajouter du délai au lancement entre deux joueurs, pour que ce soit plus fluide sur certains téléphones ») :
 // contre un humain, compte à rebours 3-2-1 avant « COMBAT ! » ; pendant ce temps les toupies du duel, déjà créées sous le

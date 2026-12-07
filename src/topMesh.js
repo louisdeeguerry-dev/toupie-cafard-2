@@ -743,7 +743,6 @@ function signature(p, g, d) { const f = p && SIG[p.id]; if (f) f(g, p, d); }
 // 6/12 : pièces à silhouette propre (src/piecesUniques.js) — elles remplacent la forme partagée ET la signature
 let UNIQUE = null;
 const unique = p => p && (UNIQUE ||= fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }))[p.id];
-export const aSilhouettePropre = id => !!unique(PIECE[id]);
 function pointe(p, k = 1) { if (unique(p)) return unique(p)(p, k); const r = pointeBrut(p, k); signature(p, r.g, { h: r.h }); return r; }
 function base(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = baseBrut(p, y, k); signature(p, r.g, { y0: y, y1: r.top, r: p?.forme === 'lourde' ? 0.029 : 0.026 }); return r; }
 function couronne(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034 }); return r; }

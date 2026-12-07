@@ -17,7 +17,6 @@ export function rayonArene(r) { ARENE_R = r; RAIL_R = r * (0.53 / 0.6); RAIL_XMA
 export const railZ = (x, haut = false) => (haut ? -1 : 1) * Math.sqrt(Math.max(0, RAIL_R * RAIL_R - x * x));
 // Anciennes dimensions (cadrage de la caméra)
 export const DESK_X = ARENE_R_BASE;
-export const DESK_Z = ARENE_R_BASE;
 
 // La partie
 export const PARTIE = {
@@ -102,6 +101,3 @@ export const ECONOMIE = {
   // Un duel ne rapporte ni ne coûte d'argent : il ne fait perdre que des vies.
 };
 
-// Stats : chaque stat de toupie vaut 5 de base, puis les pièces et les améliorations la modifient
-export const STAT_BASE = 5;
-export const STAT_MIN = 1;

@@ -17,8 +17,7 @@ import { MODES, MONNAIE, PRIX_BOITE, rangDe, RANGS, xpPourNiveau, acheterBoite }
 import { son, sfx } from './audio.js';
 import { inspecter } from './inspecteur.js';
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { $, esc } from './outils.js';
 
 export function montrer(id, oui = true) {
   $(id).classList.toggle('cache', !oui);

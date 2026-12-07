@@ -23,7 +23,7 @@ export const partie = { active: false };
 let ui = {}; // rappels vers l'interface (posés par main.js)
 export function brancherInterface(u) { ui = u; }
 
-const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+import { melanger } from './outils.js';
 
 // ---------------------------------------------------------------- Début de partie
 // Tout ce qui est choisi à l'atelier (pièces, niveaux de pièces, terrain) est gelé jusqu'à la fin de la partie

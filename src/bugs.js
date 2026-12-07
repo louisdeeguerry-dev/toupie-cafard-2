@@ -155,7 +155,6 @@ function tisser(c) {
   m.position.set(c.x, 0.002, c.z);
   toiles.push({ x: c.x, z: c.z, r: 0.05, vie: 8, m });
 }
-export function detruireToile(w) { w.vie = 0; }
 // Toile LANCÉE par une toupie (stat Lance-toile, 29/11) : un piège posé au sol, qui n'englue que les ennemis de son camp
 const toileMatJoueur = new THREE.MeshBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.55, depthWrite: false, wireframe: true });
 export function poserToile(x, z, r, vie, camp, force) {

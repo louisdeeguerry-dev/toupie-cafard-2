@@ -25,7 +25,6 @@ export const RARETES = {
   legendaire: { nom: 'Légendaire', couleur: '#ffb020', chance: 3 },
   mythique: { nom: 'Mythique', couleur: '#ff4fd8', chance: 0 }, // tirés à part : skins et bureaux (ouverture3d.js), pièces mythiques (tirerBoite)
 };
-export const CHANCE_SKIN = 0.006; // (obsolète depuis le 29/11 : un skin = doublon d'une pièce déjà au niveau 5, voir ouverture3d.js)
 export const CHANCE_BUREAU = 0.002; // par boîte : un bureau mythique pas encore gagné (7/12, Louis : 1/100 → 1/500)
 
 // Niveaux de pièce : avec N exemplaires, on peut jouer la pièce jusqu'au niveau N (max 5).

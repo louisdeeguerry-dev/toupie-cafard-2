@@ -8,8 +8,7 @@ import { creerPieceToupie } from './topMesh.js';
 import { creerPieceLanceur } from './lanceurMesh.js';
 import { son } from './audio.js';
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { $, esc } from './outils.js';
 const voile = $('inspecteur'), toile = $('inspecteurToile');
 
 // 5/12 : contexte 3D créé seulement à la première ouverture de l'inspecteur (avant : dès le chargement, un contexte de plus en mémoire)

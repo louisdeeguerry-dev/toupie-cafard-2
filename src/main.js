@@ -120,7 +120,7 @@ fenetreAide.addEventListener('click', e => { if (e.target === fenetreAide) fenet
 // ---------------------------------------------------------------- Builds : colonne de gauche (noms), aperçu 3D à droite
 // Un clic sur une ligne équipe ce build (la toupie et le lanceur changent à droite) ; « Ouvrir » (ou double-clic) passe
 // à l'édition : toupie à gauche, colonne des emplacements à droite.
-const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+import { $, esc } from './outils.js';
 let renomme = -1, enListeBuilds = false, dernierClic = { i: -1, t: 0 };
 function pageBuilds(ouvrir) {
   enListeBuilds = ouvrir;
@@ -722,7 +722,6 @@ window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, acheter, inter
 // ---------------------------------------------------------------- Défier un ami (temps réel)
 let defi = null, conn = null;
 function finirDefi() { const c = conn; conn = null; try { c?.close(); } catch { /* déjà fermé */ } try { defi?.fermer(); } catch { /* rien */ } defi = null; }
-const $ = id => document.getElementById(id);
 $('pseudo').value = save.pseudo || '';
 $('pseudo').oninput = e => { save.pseudo = e.target.value.trim().slice(0, 16); sauver(save); };
 const statut = t => { $('statutDefi').textContent = t; };

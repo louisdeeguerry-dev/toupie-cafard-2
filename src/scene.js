@@ -465,7 +465,6 @@ export function animerBureau(t) {
     if (o.userData.lave) o.material.color.setHSL(0.05, 1, 0.5 + 0.08 * Math.sin(t * 3));
   }
 }
-export const bureauCourant = () => bureauActuel;
 // Aperçu dans l'atelier : le fond et la matière du plateau du thème (la vitrine a sa propre arène)
 export function texturesBureau(id) {
   if (!THEMES[id] || id === 'bois') return { fond: null, plateau: null };
