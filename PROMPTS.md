@@ -2259,3 +2259,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-07 — PV retirés plus élevés que le % affiché sur la jauge
 **Prompt optimisé** : *Rôle* : dev gameplay / débogage. En duel, ma toupie gagnante avait environ 30 % de durabilité affichée et l'adversaire a perdu 43 PV au lieu d'une trentaine : trouver l'écart entre le % affiché et le calcul des dégâts, corriger pour que % affiché = PV retirés, vérifier, publier.
 **Fait** : le texte de la jauge (fx.js) montrait (rotation − seuil) au lieu de (rotation − seuil) ÷ (1 − seuil) ; corrigé, jauge = barre = PV (vérifié : seuil 30 %, rotation 60 % → « 43 % » et 43 PV).
+
+## 2026-12-07 — Lasers et toile figés pendant l'attente des autres joueurs
+**Prompt optimisé** : *Rôle* : dev multijoueur / affichage. Capture : pendant « En attente des autres joueurs (1/2 prêts) », les lasers et une toile du lancer précédent restent figés sur le plateau. Vider le plateau (sauf les cafards) à chaque attente, vérifier, publier.
+**Fait** : `plateauVide()` (match.js) appelée dans les 3 attentes ; `viderToilesToupies()` (bugs.js) ; les lasers de l'ami sont aussi vidés.

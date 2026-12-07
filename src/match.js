@@ -9,7 +9,7 @@ import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
 import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx } from './physics.js';
 import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
-import { poserToile, toiles } from './bugs.js';
+import { poserToile, toiles, viderToilesToupies } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
 import { lanceur, lancerDirect, valeurJauge, puissanceJauge, BONUS_PARFAIT } from './launcher.js';
 import { railAdverse, decorTerrain, appliquerBureau, majRail } from './scene.js';
@@ -101,7 +101,7 @@ export function commencerManche() {
   if (partie.multi && partie.type === 'duel' && !partie.multi.go) return attendreDuelMulti();
   // Multijoueur (2/12) : chaque lancer contre les cafards attend que TOUS les joueurs en vie aient fini leur boutique
   if (partie.multi && partie.type === 'cafards' && !partie.moi.elimine && partie.multi.synchro < partie.manche) {
-    partie.phase = 'attente'; lanceur.actif = false;
+    partie.phase = 'attente'; lanceur.actif = false; plateauVide();
     ui.minuteur?.('⏳ En attente des autres joueurs…', false);
     partie.multi.pretCafards(partie.manche); return;
   }
@@ -706,10 +706,19 @@ function effetRecu(A, m) {
 
 // Duel entre amis : on attend que les deux aient fini leurs lancers et leur boutique (les améliorations achetées
 // sont échangées pour que chacun voie la vraie toupie de l'autre), puis l'hôte donne le départ
+// Plateau vidé pendant une ATTENTE (7/12, Louis : « bug d'affichage entre les parties ») : rien n'avance pendant l'attente
+// (lasers, toiles et lasers de l'ami ne vieillissent qu'en jeu), donc tout ce que le lancer précédent a laissé restait figé.
+// Toupies, lasers, flammes, effets, toiles des toupies et lasers reçus de l'ami ; les cafards (et leurs toiles) restent.
+function plateauVide() {
+  viderToupies(); partie.mesToupies = []; partie.sesToupies = [];
+  viderToilesToupies();
+  for (const [, l] of partie.ami?.lasers || []) casserLaser(l.g, false);
+  partie.ami?.lasers?.clear?.();
+}
 // ---------------------------------------------------------------- Multijoueur (multi.js)
 function attendreDuelMulti() {
   partie.phase = 'attente'; lanceur.actif = false;
-  viderToupies(); partie.mesToupies = []; partie.sesToupies = [];
+  plateauVide();
   ui.minuteur?.('⏳ En attente des autres joueurs…', false);
   partie.multi.pret();
 }
@@ -718,7 +727,7 @@ export function conclureDuelMulti(bilan) { partie.phase = 'bilan'; lanceur.actif
 function attendreDuelAmi() {
   const A = partie.ami;
   partie.phase = 'attente'; lanceur.actif = false;
-  viderToupies(); partie.mesToupies = []; partie.sesToupies = [];
+  plateauVide();
   A.moiPret = true;
   A.envoyer({ type: 'pret-duel', niveaux: partie.moi.niveaux });
   ui.minuteur?.(`⏳ En attente de ${A.joueur.nom} (il finit ses lancers)…`, false);

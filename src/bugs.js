@@ -164,6 +164,11 @@ export function poserToile(x, z, r, vie, camp, force) {
   toiles.push({ x, z, r, vie, camp, force, m, max: 0.95 });
 }
 
+// Toiles posées par les TOUPIES (pas celles des araignées, qui restent avec leurs cafards) : retirées pendant les attentes
+// (7/12, Louis : en multijoueur, lasers et toiles du lancer précédent restaient figés sur le plateau « En attente des autres joueurs »)
+export function viderToilesToupies() {
+  for (let i = toiles.length - 1; i >= 0; i--) if (toiles[i].camp) { toiles[i].m.material.dispose(); toiles[i].m.removeFromParent(); toiles.splice(i, 1); }
+}
 export function viderCafards() {
   for (const c of cafards) c.g.removeFromParent();
   cafards.length = 0;
