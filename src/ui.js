@@ -7,7 +7,7 @@ import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { CHOC, BORDS } from './physics.js';
 import { STYLES, styleToupie } from './stats.js';
-import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES } from './stats.js';
+import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES, nb } from './stats.js';
 import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, niveauxAchat, mesStats as mesStatsUI } from './match.js';
 import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE } from './config.js';
 import { PIECE as PIECES_PAR_ID } from './data/pieces.js';
@@ -33,10 +33,12 @@ function modsHtml(niveaux) {
 }
 
 let aBannir = null; // bannissement en attente de confirmation (2e clic), hors de la boutique qui se redessine
+// 7/12 (Louis : « trop d'informations, il faut que ça aille vite ») : la carte ne montre que les STATS ; l'histoire de la pièce
+// s'ouvre en touchant ℹ️ (et reste dans la loupe 🔍).
 function carteHtml(p, k = 1) {
   const r = RARETES[p.rarete];
-  return `<div class="rar" style="color:${r.couleur}">${r.nom}</div><div class="nom"><b>${esc(p.nom)}</b>${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div>
-    <div class="desc">${esc(p.desc)}</div><div class="mods">${modsHtml(niveauxPiece(p, k))}</div>`;
+  return `<div class="rar" style="color:${r.couleur}">${r.nom}</div><div class="nom"><b>${esc(p.nom)}</b>${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}<button class="info-piece" title="L'histoire de la pièce">ℹ️</button></div>
+    <div class="mods">${modsHtml(niveauxPiece(p, k))}</div><div class="desc cache">${esc(p.desc)}</div>`;
 }
 
 // Tableau de TOUTES les stats (celles du jeu 1), avec niveau et valeur réelle ; « apres » = aperçu d'un changement
@@ -79,12 +81,12 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
 
 // 3/12 (Louis) : valeur COURTE écrite à droite de la barre (la phrase complète reste dans l'infobulle)
 const COURT = {
-  endurance: s => `${String(Math.round(s.perte * 1000) / 10).replace('.', ',')} %/s`, puissance: s => `${Math.round(s.tours)} tr/min`, // 4/12 : libellés « Perte de vitesse » et « Rotation »
-  rebond: s => `${Math.round(s.rebond * 100)} %`, inertie: s => Math.abs(s.inertie - 1) < 0.005 ? '0 %' : `${s.inertie < 1 ? '−' : '+'}${Math.round(Math.abs(1 - s.inertie) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
+  endurance: s => `${nb(s.perte * 100)} %/s`, puissance: s => `${Math.round(s.tours)} tr/min`, // 4/12 : libellés « Perte de vitesse » et « Rotation »
+  rebond: s => `${nb(s.rebond * 100)} %`, inertie: s => Math.abs(s.inertie - 1) < 0.0005 ? '0 %' : `${s.inertie < 1 ? '' : '+'}${nb((s.inertie - 1) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
   laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => `${s.interetMax} 💰`,
   blocage: s => s.blocage ? `${Math.round(s.blocage * 100)} %` : '—', feu: s => s.feu ? `${Math.round(s.feu * 100)} %` : '—', nid: s => `${10 + (s.nid || 0)}`,
 };
-const valCourte = (st, v) => { if (COURT[st.id]) return COURT[st.id](v); const t = st.fmt(v); const m = t.match(/[−+×]?\d[\d\s ,.]*(\s?(%|s\b|cm\/s|cm|g\b|tr\/min))?/); return m ? m[0].trim() : t; };
+const valCourte = (st, v) => { if (COURT[st.id]) return COURT[st.id](v); const t = st.fmt(v); const m = t.match(/[−+×]?\d[\d\s ,.]*(\s?(%|s\b|cm\/s|cm|g\b|tr\/min))?/); return (m ? m[0].trim() : t).replace(/(\d)\.(\d)/g, '$1,$2'); }; // 7/12 : virgule française partout
 // Tableau de duel : une ligne par stat, ta barre (côté feu) et celle de l'adversaire (côté acier), chiffres à droite des barres
 export function tableauDuel(nivA, nivB, nomA, nomB) {
   const va = calcul(nivA), vb = calcul(nivB);
@@ -123,7 +125,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     return estDepart(p.id) ? `<div class="petit">Pièce de départ</div>` : `<div class="chips">Niveau : ${Array.from({ length: nivMaxPiece(p) }, (_, i) => i + 1).map(n => n <= max
         ? `<span class="chip ${n === k ? 'on' : ''}" data-piece="${p.id}" data-niv="${n}" title="Tout ×${multiplicateurNiveau(n)}">${n}</span>`
         : `<span class="chip verrou" title="Niveau ${n} : il faut ${n} exemplaires de cette pièce (boîtes mystère)">🔒${n}</span>`).join('')}
-      <span class="petit">(${save.collection[p.id]} exemplaire${save.collection[p.id] > 1 ? 's' : ''} — tout ×${multiplicateurNiveau(k)})</span></div>`;
+      <span class="petit" title="${save.collection[p.id]} exemplaire${save.collection[p.id] > 1 ? 's' : ''} ; niveau ${k} : tout ×${multiplicateurNiveau(k)}">×${multiplicateurNiveau(k)}</span></div>`;
   }
   function resultatsRecherche() {
     const q = sansAccent(recherche);
@@ -279,6 +281,8 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     son('choix', { volume: 0.4 }); chercher(sansAccent(recherche) === sansAccent(nom) ? '' : nom); // re-cliquer la même stat efface la recherche
   });
   $('choix').addEventListener('click', e => {
+    const info = e.target.closest('.info-piece'); // ℹ️ : montre / cache l'histoire de la pièce, sans l'équiper
+    if (info) { e.stopPropagation(); info.closest('.carte, .col-carte, div')?.parentElement?.querySelector('.desc')?.classList.toggle('cache'); son('toc', { volume: 0.35 }); return; }
     if (e.target.closest('.retour-recherche')) { son('toc', { volume: 0.45, hauteur: 0.9 }); return chercher(''); }
     const loupe = e.target.closest('[data-inspecter]');
     if (loupe) return inspecter(loupe.dataset.inspecter, { save, onEquiper: (id, k) => equiper(id, k) });
@@ -630,14 +634,15 @@ export function afficherBilan(bilan, onPret) {
   if (bilan.type === 'cafards') {
     resultat = `🪳 Lancer ${bilan.lancer}/${bilan.sur || 3} : <b>${bilan.tues}</b> cafard${bilan.tues > 1 ? 's' : ''} écrasé${bilan.tues > 1 ? 's' : ''} · +${bilan.gains} 💰`;
   } else {
-    resultat = bilan.gagne == null ? `⚔️ <b>Égalité</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} PV chacun)`
-      : bilan.gagne ? `⚔️ <b class="plus">Victoire</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} PV pour lui : le % de rotation qui te restait)`
-      : `⚔️ <b class="moins">Défaite</b> contre ${esc(bilan.adversaire)} (−${bilan.degats} PV : le % de rotation qui lui restait)`;
+    // 7/12 (Louis : simplifier) : une ligne courte ; l'explication reste dans l'infobulle
+    resultat = bilan.gagne == null ? `<span title="Les deux toupies sont tombées en même temps">⚔️ <b>Égalité</b> contre ${esc(bilan.adversaire)} · −${bilan.degats} PV chacun</span>`
+      : bilan.gagne ? `<span title="PV perdus = le % de vie qui restait à ta toupie">⚔️ <b class="plus">Victoire</b> contre ${esc(bilan.adversaire)} · −${bilan.degats} PV pour lui</span>`
+      : `<span title="PV perdus = le % de vie qui restait à sa toupie">⚔️ <b class="moins">Défaite</b> contre ${esc(bilan.adversaire)} · −${bilan.degats} PV</span>`;
   }
   if (bilan.elimines?.length) resultat += ` · 💀 ${bilan.elimines.map(esc).join(', ')}`;
   const ap = bilan.apercu, adv = bilan.adversaireSuivant;
   const st = adv ? STYLES[styleToupie(niveauxToupie(adv.equipe, adv.niveaux, adv.nivPieces))] : null;
-  const suite = adv ? `Prochain : ⚔️ duel contre <b>${esc(adv.nom)}</b> · style ${st.icone} <b>${st.nom}</b> <span class="petit">(il craint : ${st.contre})</span> (défaite : PV = % de vie restant au gagnant, au moins ${PARTIE.degatsMin}${PARTIE.multDegats(etape()) > 1 ? ', × 2' : ''})`
+  const suite = adv ? `Prochain : ⚔️ duel contre <b>${esc(adv.nom)}</b> · ${st.icone} <b>${st.nom}</b> <span class="petit" title="Défaite : PV perdus = % de vie restant au gagnant, au moins ${PARTIE.degatsMin}${PARTIE.multDegats(etape()) > 1 ? ', × 2' : ''}">(il craint : ${st.contre})</span>`
     : bilan.prochaine === 'duel' ? 'Prochain : ⚔️ duel · adversaire tiré au sort quand tous les joueurs sont prêts'
     : ap ? `Prochain : 🪳 lancer ${ap.lancer}/${ap.sur || 3} · ${ap.capacite} cafards${ap.evolution?.length ? ` · 🧬 nouveaux : ${ap.evolution.map(t => TYPES[t].icone + ' ' + TYPES[t].nom).join(', ')}` : ''}` : '';
 
@@ -648,6 +653,9 @@ export function afficherBilan(bilan, onPret) {
     const niv = niveauxToupie(p.equipe, p.niveaux, p.nivPieces);
     let avant = STAT[id].fmt(calcul(niv)); const apres = STAT[id].fmt(calcul({ ...niv, [id]: (niv[id] || 0) + k }));
     if (avant === '—') avant = 'pas encore';
+    // 7/12 (Louis : « trop d'informations ») : valeurs courtes (comme les barres de stats) ; la phrase complète en infobulle
+    const vAv = calcul(niv), vAp = calcul({ ...niv, [id]: (niv[id] || 0) + k });
+    const court = (texte, q) => texte === 'pas encore' ? texte : valCourte(STAT[id], q === 'avant' ? vAv : vAp);
     const manque = prix != null && prix > partie.argent ? prix - partie.argent : 0;
     const conseil = (partie.conseils || []).includes(id);
     const fmtK = String(k).replace('.', ',');
@@ -655,7 +663,7 @@ export function afficherBilan(bilan, onPret) {
       <span class="badge-rarete">${R.nom}${id === 'nid' ? ` · +${k} cafard${k > 1 ? 's' : ''}` : R.mult > 1 ? ` · effet ×${String(R.mult).replace('.', ',')}` : ''}</span>
       ${conseil ? '<span class="badge-conseil">conseillé</span>' : ''}
       <span class="ic">${a.icone}</span><b>${esc(a.nom)}</b>${k > 1 ? `<span class="paquet" title="Un achat = un lot de ${fmtK} niveaux d'un coup">lot de +${fmtK} niveaux</span>` : ''}
-      <span class="effet">${esc(avant)}<br>→ <span class="plus">${esc(apres)}</span></span>
+      <span class="effet" title="${esc(avant)} → ${esc(apres)}">${esc(court(avant, 'avant'))} → <span class="plus">${esc(court(apres, 'apres'))}</span></span>
       <span class="px">${prix == null ? 'MAX' : prix + ' 💰'}</span>${manque ? `<span class="manque">il manque ${manque} 💰</span>` : ''}</button>${peutBannir() && partie.offres ? `<span class="bannir" data-bannir="${id}" role="button" title="Bannir ${esc(a.nom)} : cette amélioration ne sortira plus de toute la partie (1 seul bannissement par partie)">🚫</span>` : ''}</div>`;
   };
 
