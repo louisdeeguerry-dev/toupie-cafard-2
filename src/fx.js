@@ -112,9 +112,11 @@ export function majBarres(cafards = [], toupies = []) {
   }
   for (const t of toupies) {
     if (!t.lancee || t.tombe) continue;
-    // Barre : 100 % = rotation de départ, 0 % = seuil de chute. Texte (30/11) : points de % AU-DESSUS du seuil (= PV infligés)
+    // Barre : 100 % = rotation de départ, 0 % = seuil de chute. Texte = le MÊME % que la barre et que les PV infligés (restePct, match.js).
+    // 7/12 (Louis : « il restait 30 %, j'ai enlevé 43 PV ») : le texte montrait les points AU-DESSUS du seuil, sans diviser par
+    // (1 − seuil) : avec un seuil de 30 %, « 30 % » affichés = 43 % de vie réelle = 43 PV. Maintenant texte = barre = PV.
     const frac = (t.rotation / t.rotationMax - t.s.seuilChute) / (1 - t.s.seuilChute);
-    placer(barre(), t.x, 0.075, t.z, frac, (t.camp === 'joueur' ? 'toupie moi' : 'toupie adv') + (t.montrePct ? ' zoom' : frac < 0.25 ? ' alerte' : ''), !t.fige && frac < 0.5 ? `${Math.max(0, Math.round((t.rotation / t.rotationMax - t.s.seuilChute) * 100))} %` : ''); // le % seulement quand ça devient serré
+    placer(barre(), t.x, 0.075, t.z, frac, (t.camp === 'joueur' ? 'toupie moi' : 'toupie adv') + (t.montrePct ? ' zoom' : frac < 0.25 ? ' alerte' : ''), !t.fige && frac < 0.5 ? `${Math.round(100 * Math.max(0, Math.min(1, frac)))} %` : ''); // le % seulement quand ça devient serré
   }
   for (let i = utilisees; i < reserve.length; i++) reserve[i].style.display = 'none';
 }

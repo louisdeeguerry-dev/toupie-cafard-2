@@ -2255,3 +2255,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-07 — Tirelire : tester avec un joueur qui thésaurise
 **Prompt optimisé** : *Rôle* : équilibrage / outils de test. Pour mesurer la vraie force de la Tirelire, le robot ne doit pas acheter : il garde son argent et ne dépense qu'à partir de 1000 💰, et alors seulement 50 % ; sa toupie prend toutes les meilleures pièces Tirelire. Comparer l'ancienne et la nouvelle règle, et ajouter ce joueur au Monte-Carlo.
 **Fait** : `tests/equilibrage/argent-thesaurise.mjs` : ancienne règle, 6 831 💰 dépensés à la manche 20 contre 237 (×29) ; règle actuelle (plafond), 1000 💰 jamais atteints. Option `THESAURISE=1` dans `tests/monte-carlo.js` (joueur 0), à lancer en Cloud.
+
+## 2026-12-07 — PV retirés plus élevés que le % affiché sur la jauge
+**Prompt optimisé** : *Rôle* : dev gameplay / débogage. En duel, ma toupie gagnante avait environ 30 % de durabilité affichée et l'adversaire a perdu 43 PV au lieu d'une trentaine : trouver l'écart entre le % affiché et le calcul des dégâts, corriger pour que % affiché = PV retirés, vérifier, publier.
+**Fait** : le texte de la jauge (fx.js) montrait (rotation − seuil) au lieu de (rotation − seuil) ÷ (1 − seuil) ; corrigé, jauge = barre = PV (vérifié : seuil 30 %, rotation 60 % → « 43 % » et 43 PV).
