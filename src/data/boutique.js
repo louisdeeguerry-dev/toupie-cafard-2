@@ -18,13 +18,17 @@ const REGLES = {
   tirelire: { prix: n => 6 + n * 5 + n * n },
   veine: { prix: n => 4 + n * 3 + n * n }, // Chance : un investissement, rentable si on achète beaucoup ensuite
 };
+// 8/12 (Louis : « on ne change pas les calculs, uniquement le coût des améliorations, en valeur les unes par rapport aux autres ») :
+// coefficient de prix par stat = valeur mesurée d'un paquet (Monte-Carlo, 8 bots stratèges, vraie physique) ÷ son prix, ramené à
+// une moyenne géométrique de 1 (le niveau général des prix ne bouge pas). Écrit par tests/equilibrage/prix-depuis-valeurs.mjs.
+export const PRIX_VALEUR = { arc: 0.7, blocage: 0.6, chance: 0.6, combo: 0.65, critique: 0.85, diametre: 0.85, elan: 0.85, endurance: 2, equilibre: 1.15, feu: 0.95, glisse: 0.85, inertie: 2, lames: 0.85, laser: 0.85, nid: 1.2, poids: 2, precision: 1.7, prime: 0.65, puissance: 2, rebond: 0.85, souffle: 1.4, tirelire: 0.6, toile: 0.7, tornade: 0.8, veine: 0.65 };
 // Toupie et lanceur : +1 niveau dans une stat (les pouvoirs spéciaux coûtent plus cher)
 export const STAT_ACHATS = STATS.filter(s => !s.piece /* Vitalité : pièces seulement */).map(s => ({
   id: s.id, stat: true, groupe: s.groupe, nom: s.nom, icone: s.icone, desc: s.desc,
   // Pas de plafond : les prix montent (n²) et chaque niveau acheté compte autant que le premier (linéaire depuis le 5/12, stats.js).
   max: REGLES[s.id]?.max ?? Infinity,
-  prix: REGLES[s.id]?.prix || (s.special ? n => 6 + n * 3 + Math.floor((n * n) / 2) : n => 3 + n * 2 + Math.floor((n * n) / 4)),
-}));
+  base: REGLES[s.id]?.prix || (s.special ? n => 6 + n * 3 + Math.floor((n * n) / 2) : n => 3 + n * 2 + Math.floor((n * n) / 4)),
+})).map(a => ({ ...a, prix: PRIX_VALEUR[a.id] ? n => Math.max(1, Math.round(a.base(n) * PRIX_VALEUR[a.id])) : a.base }));
 export const BUREAU = STAT_ACHATS.filter(a => a.groupe === 'bureau');
 
 // Priorité de terrain : achetable à tout moment (bouton à part dans la boutique), seulement si on a choisi un terrain. Points CACHÉS à l'adversaire.
@@ -66,7 +70,7 @@ export function paquet(a, n, rarete = 'commune') {
 export function tirerOffresPour(achats = {}, veine = 0, bannies = []) {
   const dispo = STAT_ACHATS.filter(a => (achats[a.id] || 0) < a.max && !bannies.includes(a.id));
   const multiDispo = dispo.some(a => a.id === 'multi');
-  const poids = a => (a.prix(0) >= 6 ? 0.6 : 1);
+  const poids = a => ((a.base || a.prix)(0) >= 6 ? 0.6 : 1); // prix de BASE : le coefficient de valeur ne change pas la fréquence des offres
   const offres = [];
   while (offres.length < BOUTIQUE.offres && offres.length < dispo.length) {
     // Multi-lancer : seulement en rareté MYTHIQUE, très rare (la Chance 🎲 aide), un seul achat par partie

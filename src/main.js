@@ -1,7 +1,7 @@
 // Point d'entrée : relie l'atelier, la partie et la boucle de rendu.
 import { renderer, scene, camera, vitrine, vitrineCam } from './scene.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
-import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuild } from './save.js';
+import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
@@ -102,6 +102,7 @@ function allerA(ecran) {
   if (ecran === 'boutiqueMeta') selectionAtelier('boutique', null); // la caméra va au comptoir
   else if (ecran !== 'atelier') selectionAtelier('toupie', null); // hors atelier : la toupie tourne, montée
   else { const et = atelier.etat(); selectionAtelier(et.onglet, et.slot); }
+  if (ecran === 'atelier') { niveauxAuMax(save); majVitrine(); } // 8/12 : les pièces s'affichent à leur niveau max
   pageBuilds(ecran === 'atelier'); // en entrant dans l'atelier : d'abord le choix du build
   if (ecran === 'atelier') window.__tuto?.('atelier');
   atelier.rendre();
@@ -536,8 +537,10 @@ function boucle(maintenant) {
     let suivi = null;
     // Fin de duel : gros plan sur la (les) toupie(s) gagnante(s), dont le % devient les PV infligés
     const gagnantes = partie.type === 'duel' ? toupiesGagnantes() : [];
-    const tombees = partie.type === 'duel' && partie.finAnim && performance.now() - partie.finAnim.t0 < partie.finAnim.chute ? toupiesTombees() : [];
-    if (tombees.length) suivi = { x: tombees.reduce((a, x) => a + x.x, 0) / tombees.length, z: tombees.reduce((a, x) => a + x.z, 0) / tombees.length, ecart: 0, zoom: true }; // 1) la chute
+    const vueChute = partie.type === 'duel' && !partie.melee && partie.chuteVue && performance.now() < partie.chuteVue.fin; // 8/12 : ralenti de la chute, avant même le verdict
+    const tombees = vueChute ? [...partie.mesToupies, ...partie.sesToupies].filter(x => x.lancee && x.tombe)
+      : partie.type === 'duel' && partie.finAnim && performance.now() - partie.finAnim.t0 < partie.finAnim.chute ? toupiesTombees() : [];
+    if (tombees.length) suivi = { x: tombees.reduce((a, x) => a + x.x, 0) / tombees.length, z: tombees.reduce((a, x) => a + x.z, 0) / tombees.length, ecart: 0, zoom: 0.15 }; // 1) la chute, au ralenti, en très gros plan
     else if (gagnantes.length) suivi = { x: gagnantes.reduce((a, x) => a + x.x, 0) / gagnantes.length, z: gagnantes.reduce((a, x) => a + x.z, 0) / gagnantes.length, ecart: 0, zoom: true };
     else if (duelEnCours) {
       const xs = enJeuT.map(x => x.x), zs = enJeuT.map(x => x.z);
@@ -619,6 +622,28 @@ function animerPV(gagne) {
     }, 650);
   };
   const montrerTableau = () => salon.classList.add('montre'), cacherTableau = () => salon.classList.remove('montre');
+  // 8/12 : le % se VIDE en gouttes qui volent jusqu'à la ligne du perdant ; ses PV descendent goutte après goutte
+  const drainer = (el, nom, moi, ms = 1200) => {
+    const l = ligne(nom); if (!l) { el.classList.add('fin'); return; }
+    const rc = l.getBoundingClientRect(), r0 = el.querySelector('b')?.getBoundingClientRect() || el.getBoundingClientRect();
+    const N = 14, v0 = pv0.get(nom) ?? 0, v1 = Math.max(0, Math.round(v0 - deg)), sp = l.lastElementChild, b = el.querySelector('b');
+    const de = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2 }, vers = { x: rc.left + rc.width / 2, y: rc.top + rc.height / 2 };
+    for (let i = 0; i < N; i++) T(() => {
+      const g = document.createElement('div'); g.className = 'pv-goutte'; document.body.appendChild(g); animPV.els.push(g);
+      const a = g.animate([{ left: de.x + 'px', top: de.y + 'px', transform: 'translate(-50%,-50%) scale(1.2)' },
+        { left: (de.x + vers.x) / 2 + (Math.random() - 0.5) * 120 + 'px', top: Math.min(de.y, vers.y) - 40 + 'px', transform: 'translate(-50%,-50%) scale(1)', offset: 0.45 },
+        { left: vers.x + 'px', top: vers.y + 'px', transform: 'translate(-50%,-50%) scale(.5)' }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
+      const k = (i + 1) / N; if (b) b.textContent = Math.round(brutDrain * (1 - k)) + ' %';
+      a.onfinish = () => {
+        g.remove(); sp.textContent = '❤️' + Math.round(v0 + (v1 - v0) * k); l.classList.remove('touche'); void l.offsetWidth; l.classList.add('touche');
+        if (i % 3 === 0) sfx.metal?.(0.35);
+        if (i === N - 1) {
+          if (moi) { const h = document.getElementById('vies'); h.textContent = `❤️ ${v1}${innerWidth > 600 ? ` / ${partie.moi.pvMax || ''} PV` : ''}`; h.classList.remove('touche'); void h.offsetWidth; h.classList.add('touche'); }
+          secouer(0.004); sfx.metal(0.9); el.innerHTML = `💔 −${deg} PV<small>${esc(nom)}</small>`; el.classList.add('degats', 'flash'); T(() => el.classList.add('fin'), 700);
+        }
+      };
+    }, (i * ms) / N);
+  };
   animPV.fin = cacherTableau;
   if (egal) {
     const el = etiquette(`🤝 <b>Égalité</b><small>5 PV chacun</small>`);
@@ -629,9 +654,21 @@ function animerPV(gagne) {
     return;
   }
   // 7/12 (Louis) : ligne « minimum 5 PV » remise quand le minimum s'applique (elle avait disparu avec le minimum, le 3/12)
-  const mini = brut < PARTIE_CFG.degatsMin, base = mini ? `${brut} % → minimum ${PARTIE_CFG.degatsMin} PV` : `${brut} %`;
+  const brutDrain = brut, mini = brut < PARTIE_CFG.degatsMin, base = mini ? `${brut} % → minimum ${PARTIE_CFG.degatsMin} PV` : `${brut} %`;
   const calcul = mult !== 1 ? `${base} × ${String(mult).replace('.', ',')} (étape ${e}${e >= 6 ? ', 6 et plus' : ''})` : mini ? base : `${brut} % de vie restante`;
-  const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les ${parToupie.length} toupies : la moyenne</small>` : `<b>0 %</b><small>de rotation restante</small>`);
+  // 8/12 (Louis : « on revient sur notre toupie, les % affichés clairement, drainés, qui vont taper la vie de l'autre, avec un
+  // affichage qui l'explique ») : le % naît AU-DESSUS de la toupie gagnante, s'explique, puis se vide goutte à goutte vers la ligne
+  // du perdant dans le tableau, dont les PV descendent à chaque goutte.
+  const perdant = gagne ? adv?.nom : partie.moi.nom, qui = gagne ? 'Ta toupie' : 'La toupie adverse';
+  const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les ${parToupie.length} toupies : la moyenne</small>` : `<b>0 %</b><small>de rotation restante</small>`, 'sur-toupie');
+  { // suit la toupie gagnante pendant que la caméra la rejoint, sans sortir de l'écran (8/12 : le texte était coupé en haut)
+    const t0 = performance.now(), suivre = () => {
+      const p = surEcran(gagnantes); if (!el.isConnected || !p) return;
+      const w = el.offsetWidth, h = el.offsetHeight;
+      Object.assign(el.style, { left: Math.min(innerWidth - w / 2 - 8, Math.max(w / 2 + 8, p.x)) + 'px', top: Math.min(innerHeight - h / 2 - 10, Math.max(70 + h / 2, p.y - Math.min(110, innerHeight * 0.13) - h / 2)) + 'px' });
+      if (performance.now() - t0 < (parToupie.length > 1 ? 3400 : 2400)) requestAnimationFrame(suivre); // jusqu'au drainage
+    };
+    suivre(); }
   let tConv;
   if (parToupie.length > 1) {
     T(() => el.classList.add('gros'), 150);
@@ -643,12 +680,21 @@ function animerPV(gagne) {
       const pas = () => { const k = Math.min(1, (performance.now() - t0) / 700); b.textContent = Math.round(brut * k) + ' %'; if (k < 1 && el.isConnected) requestAnimationFrame(pas); };
       requestAnimationFrame(pas);
     }, 150);
-    tConv = 2000;
+    tConv = 1500;
   }
-  T(() => { el.innerHTML = `💔 −${deg} PV${calcul ? `<small>${calcul}</small>` : ''}`; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('degats', 'flash'); montrerTableau(); }, tConv);
-  const perdant = gagne ? adv?.nom : partie.moi.nom;
-  T(() => voler(el, perdant, !gagne), tConv + 700);
-  T(cacherTableau, tConv + 700 + 650 + 1400);
+  T(() => { // l'explication
+    el.innerHTML = `<b>${brut} %</b><small>${qui} tourne encore à ${brut} %</small><small class="pv-cible">→ <em>${esc(perdant || '')}</em> perd <em>${deg} PV</em></small>${mult !== 1 || mini ? `<small class="pv-calc">${calcul}</small>` : ''}`;
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); montrerTableau(); sfx.metal?.(0.5);
+  }, tConv);
+  T(() => drainer(el, perdant, !gagne), tConv + 1000);
+  T(cacherTableau, tConv + 1000 + 1200 + 1500);
+}
+// Position à l'écran (px) au-dessus d'un groupe de toupies
+function surEcran(l) {
+  if (!l?.length) return null;
+  const v = new THREE_V(l.reduce((a, t) => a + t.x, 0) / l.length, 0.035, l.reduce((a, t) => a + t.z, 0) / l.length).project(camera);
+  const r = renderer.domElement.getBoundingClientRect();
+  return v.z < 1 ? { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height } : null;
 }
 const animPV = { timers: [], els: [] };
 function annulerPV() { animPV.timers.forEach(clearTimeout); animPV.els.forEach(x => x.remove()); animPV.fin?.(); animPV.timers = []; animPV.els = []; animPV.fin = null; }

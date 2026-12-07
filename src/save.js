@@ -1,6 +1,6 @@
 // Sauvegarde de la progression hors partie : collection de pièces, toupie équipée, boîtes à ouvrir.
 // localStorage peut être indisponible (navigation privée…) : le jeu fonctionne quand même, sans mémoire.
-import { DEPART, PIECE } from './data/pieces.js';
+import { DEPART, PIECE, nivMaxPiece } from './data/pieces.js';
 
 const KEY = 'toupie-cafard-2-v1';
 // REMISE À ZÉRO générale (demande de Louis, 28/11) : toute sauvegarde d'une autre « époque » est effacée au chargement →
@@ -77,7 +77,15 @@ export function verifierBuilds(s) {
   }
   s.builds.length = Math.min(MAX_BUILDS, s.builds.length);
   s.buildActif = Math.max(0, Math.min(s.builds.length - 1, s.buildActif || 0));
+  niveauxAuMax(s);
   return s;
+}
+// 8/12 (Louis) : chaque pièce se montre et se joue d'office à son NIVEAU MAX (exemplaires possédés) : au chargement et à chaque
+// entrée dans l'atelier ; cliquer un niveau plus bas reste possible (pour voir ses stats ou le jouer), jusqu'à la prochaine entrée.
+export function niveauxAuMax(s) {
+  const max = id => Math.min(nivMaxPiece(PIECE[id]), s.collection?.[id] || 0);
+  for (const n of [s.niveauxPieces ||= {}, ...(s.builds || []).map(b => (b.niveauxPieces ||= {}))])
+    for (const id of Object.keys(s.collection || {})) if (PIECE[id] && max(id) > 0) n[id] = max(id);
 }
 // Recopie l'équipement actif dans son emplacement (appelé à chaque sauvegarde)
 function noterBuild(s) {

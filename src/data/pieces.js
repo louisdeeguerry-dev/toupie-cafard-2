@@ -264,7 +264,7 @@ export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // A × 4 ln(1 + L/4) (dégressive, comme dans le jeu) ; valeur d'un malus : B × L. Chaque pièce, au niveau 5 (le niveau
 // où on la joue), fait gagner EXACTEMENT autant de places par ses bonus qu'elle en fait perdre par ses malus.
 // La valeur d'une stat est donc mesurée en jeu, pas estimée ; aucune correction pièce par pièce.
-export const VALEUR_STATS = { agressivite: 0.050, arc: 0.238, blocage: 0.132, chance: 0.050, combo: 0.050, critique: 0.262, diametre: 0.103, elan: 0.050, endurance: 0.600, equilibre: 0.124, feu: 0.260, glisse: 0.050, inertie: 0.836, lames: 0.283, laser: 0.154, nid: 0.326, poids: 0.445, precision: 0.184, prime: 0.481, puissance: 0.826, rebond: 0.188, souffle: 0.553, tirelire: 0.371, toile: 0.050, tornade: 0.588, veine: 0.050, vitalite: 0.050 }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT)
+export const VALEUR_STATS = { agressivite: 0.070, arc: 0.210, blocage: 0.114, chance: 0.070, combo: 0.070, critique: 0.211, diametre: 0.101, elan: 0.070, endurance: 0.691, equilibre: 0.144, feu: 0.280, glisse: 0.070, inertie: 0.950, lames: 0.167, laser: 0.164, nid: 0.186, poids: 0.473, precision: 0.242, prime: 0.217, puissance: 0.722, rebond: 0.136, souffle: 0.557, tirelire: 0.191, toile: 0.081, tornade: 0.477, veine: 0.070, vitalite: 0.070 }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT)
 // Valeur SYMÉTRIQUE : V(L) = C × 4 ln(1 + |L|/4), signée (un bonus et un malus de même taille valent autant : aucune paire
 // de pièces aux effets opposés ne peut battre la toupie de base).
 // 4/12 (soir) : la version symétrique (un seul nombre C par stat) donnait un moins bon équilibre (0,69 contre 0,58) : le malus

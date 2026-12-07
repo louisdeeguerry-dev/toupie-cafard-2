@@ -4,7 +4,7 @@
 import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
-import { statsToupie, pvDepart, interets as interetsDe } from './stats.js';
+import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
 import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx } from './physics.js';
@@ -40,7 +40,7 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
   const avecTerrain = terrain && terrain !== 'aucun';
   Object.assign(partie, {
     active: true, mode, joueurs, moi: joueurs[0], manche: 0, lancerCafards: 0, ami: null, multi: null, melee: null, entrainement: null,
-    argent: avecTerrain ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain,
+    argent: avecTerrain ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain, resteInterets: 0,
     phase: 'attente', type: null, lancers: 0, tues: 0,
     adversaire: null, mesToupies: [], sesToupies: [], attenteRelance: 0, resultat: null, chrono: 0, gainsManche: 0,
     combo: 0, dernierKill: -9, renfortT: 0, tempsJeu: 0, contacts: 0, forts: { coup: 0, duel: 0, combo: 0 }, // forts : moments forts de la partie (récap de fin, 4/12)
@@ -109,7 +109,7 @@ export function commencerManche() {
   if (partie.ami) partie.ami.go = false;
   Object.assign(partie, { annonceMortSubite: false, gainsManche: 0, resultat: null, chrono: 0, combo: 0, renfortT: 0, tues: 0, contacts: 0, attenteRelance: 0,
     tempsLancer: 0, depuisLancer: 0, acceleration: 1, horloge: null, lanceEnvoye: false,
-    monLancer: null, sonLancer: null, lachees: false, premiereChute: null });
+    monLancer: null, sonLancer: null, lachees: false, premiereChute: null, chuteVue: null });
   if (partie.ami) { partie.ami.fantomes.clear(); partie.ami.etat = null; }
   if (!(partie.melee && partie.type === 'duel')) { angleRail(RAIL_ANGLE_BASE); majRail(RAIL_ANGLE_BASE); } // le rail normal (hors Mêlée)
   // Le plateau : on retire les toupies ; les cafards survivants restent d'un lancer à l'autre dans une même étape
@@ -342,8 +342,11 @@ function minuteurs(dt, lancees) {
   }
   partie.depuisLancer += d;
   const surplus = partie.depuisLancer - PARTIE.accelererApres;
-  partie.acceleration = surplus > 0 && !partie.resultat ? Math.min(PARTIE.accelerationMax, 1 + surplus * 0.6) : 1; // (vitesse d'affichage, pas une stat)
-  if (partie.type === 'cafards' && !partie.resultat) partie.acceleration = Math.max(partie.acceleration, partie.accelManuelle || 1); // bouton ⏩ (2/12)
+  partie.acceleration = surplus > 0 && !partie.resultat && partie.premiereChute == null ? Math.min(PARTIE.accelerationMax, 1 + surplus * 0.6) : 1; // (vitesse d'affichage, pas une stat) ; 8/12 : retour à ×1 dès la 1re chute, sinon le ralenti de la chute passait en ×8 (invisible)
+  if (partie.type === 'cafards' && !partie.resultat) {
+    const auto = PARTIE.accelCafards.reduce((v, [t, x]) => (partie.depuisLancer >= t ? x : v), 1); // ×2 puis ×3 d'office, très tôt (8/12)
+    partie.acceleration = Math.max(partie.acceleration, auto, partie.accelManuelle || 1); // bouton ⏩ (2/12)
+  }
   ui.minuteur?.(partie.acceleration > 1.05 ? `⏩ Accéléré ×${Math.round(partie.acceleration)}` : '', false);
 }
 
@@ -384,6 +387,7 @@ export function majPartie(dt, t) {
     if ((toutesTombees || saTombe) && !partie.resultat && partie.premiereChute == null) {
       partie.premiereChute = partie.chrono;
       for (const t of [...mes, ...ses]) if (enJeu(t)) t.rotChute = t.rotation;
+      if (!partie.tuto) { const acc = window.__tc2?.acceleration || 1; ralentir(PARTIE.ralentiChute, PARTIE.dureeRalentiChute / 1000 / acc); partie.chuteVue = { fin: performance.now() + (PARTIE.dureeRalentiChute + 300) / acc }; sfx.metal?.(0.7); } // 8/12 : ralenti + gros plan sur la chute (main.js)
     }
     // Le premier camp dont toutes les toupies se sont arrêtées a perdu. ÉGALITÉ si l'autre tombe aussi moins de
     // 0,3 s après (ou en même temps) : les deux joueurs perdent leurs vies. On attend donc 0,3 s avant de trancher.
@@ -441,7 +445,7 @@ function terminerManche(bilan) {
   }
   if (!partie.tuto) for (const b of bots) finMancheBot(b, partie.manche + 1, e); // tutoriel : les bots n'achètent rien
   // Revenus de fin de manche + intérêts
-  const interets = interetsDe(partie.argent, mesStats(), ECONOMIE.interetPour);
+  const [interets, reste] = interetsManche(partie.argent, mesStats(), ECONOMIE.interetPour, partie.resteInterets); partie.resteInterets = reste; // fraction reportée (8/12)
   partie.argent += ECONOMIE.revenuManche + interets;
   if (!partie.tuto) window.__missions?.('or', ECONOMIE.revenuManche + interets);
   Object.assign(bilan, { revenu: ECONOMIE.revenuManche, interets, gains: partie.gainsManche });

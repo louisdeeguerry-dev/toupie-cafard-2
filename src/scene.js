@@ -253,7 +253,7 @@ export function majCamera(dt, suivi) {
   const kz = Math.min(1, 0.25 + 0.75 * ARENE_R / ARENE_R_BASE);
   let pos = kz < 1 ? base.cible.clone().lerp(base.pos, kz) : base.pos, cible = base.cible;
   if (suivi) {
-    const d = suivi.zoom ? 0.24 : Math.min(kz, Math.max(0.42, 0.42 + suivi.ecart * 0.9)); // zoom : fin de duel, gros plan sur le % du gagnant
+    const d = suivi.zoom ? (typeof suivi.zoom === 'number' ? suivi.zoom : 0.24) : Math.min(kz, Math.max(0.42, 0.42 + suivi.ecart * 0.9)); // zoom : fin de duel, gros plan sur le % du gagnant
     cible = suivi.zoom ? new THREE.Vector3(suivi.x, 0, suivi.z) : new THREE.Vector3(suivi.x * 0.85, 0, suivi.z * 0.85); // zoom : pile sur le gagnant
     pos = cible.clone().add(new THREE.Vector3(0, base.pos.y, base.pos.z - 0.02).normalize().multiplyScalar(base.pos.length() * d));
   }

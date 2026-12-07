@@ -93,7 +93,7 @@ function modele(nom, matCorps, y) {
   matSombreM ||= detailler(new THREE.MeshStandardMaterial({ color: 0x23272e, metalness: 0.4, roughness: 0.5 }), 'grene');
   matOrM ||= detailler(matRivetOr.clone(), 'martele');
   matBlancM ||= new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x555555, roughness: 0.3 });
-  matOeilM ||= new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0xff8a00, emissiveIntensity: 1.6, roughness: 0.2 }); // yeux qui brillent (dragon)
+  if (!matOeilM) { matOeilM = new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0xff8a00, emissiveIntensity: 1.6, roughness: 0.2 }); matOeilM.userData.pulse = { base: 1.6, vit: 2.5 }; } // yeux et runes qui brillent (dragon) ; 8/12 : ils palpitent en jeu (physics.js)
   const g = new THREE.Group();
   g.position.y = y;
   for (const p of parts) {

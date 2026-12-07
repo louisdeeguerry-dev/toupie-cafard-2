@@ -39,12 +39,14 @@ export const PARTIE = {
   tempsLancerDuel: 7, // s pour lancer en duel : les deux lancers partent ENSEMBLE quand les deux joueurs ont lancé
   accelererApres: 8, // 3/12 (Louis : agréable, pas trop long, sans brider les toupies) : // s après le lancer : si une toupie tourne encore, le temps accélère…
   accelerationMax: 8, // …progressivement, jusqu'à ×8
+  accelCafards: [[1.5, 2], [4, 3]], // 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8)
   tempsBoutique: 25, // s pour faire ses achats entre deux manches ; au-delà, on passe à la suite
   dureeMaxDuel: 300, // garde-fou anti-bug seulement (s de jeu) : sans contact, toute toupie tombe au bout de (100 % − seuil) ÷ perte par seconde
   // 7/12 (Louis : « gros zoom sur la toupie qui tombe, animation épique, toupie winner, puis les dégâts ») : fin de duel en 3 temps
-  finChute: 1100, // ms : 1) image figée, gros plan sur la toupie qui tombe
+  ralentiChute: 0.25, dureeRalentiChute: 1500, // 8/12 (Louis : « un slow-mo au moment où la toupie tombe ») : à la 1re chute, le temps passe à ×0,25 pendant 1,5 s (réelles), caméra collée à la toupie qui tombe
+  finChute: 600, // ms : 1) après le verdict, gros plan sur la toupie qui finit de tomber (1100 avant le 8/12 : le ralenti la montre déjà)
   finVainqueur: 1400, // ms : 2) gros plan sur la gagnante, « VICTOIRE » épique ; 3) puis les PV (animerPV, main.js : ~5,6 s)
-  dureeFinDuel: 8100, // ms : les 3 temps en tout, avant le bilan (5600 avant le 7/12)
+  dureeFinDuel: 8600, // ms : les 3 temps en tout, avant le bilan (5600 avant le 7/12, 8100 avant le 8/12 : le % s'affiche sur la toupie gagnante puis se draine vers la vie du perdant)
   fenetreEgalite: 0.3, // s : deux toupies qui tombent à moins de 0,3 s d'écart = égalité (les deux joueurs perdent leurs vies)
 };
 

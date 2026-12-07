@@ -6,7 +6,7 @@ import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE } from './config.js';
 import { PIECES, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
-import { statsToupie, tempsRotation, pvDepart, interets } from './stats.js';
+import { statsToupie, tempsRotation, pvDepart, interets, interetsManche } from './stats.js';
 import { compositionEtape, TYPES } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
 // 7/12 (Louis) : la plupart des bots jouent une STRATÉGIE de build (src/strategies.js) ; les autres gardent un style au hasard
@@ -90,7 +90,7 @@ export function jouerLancerBot(b, n, etape) {
 // Fin de manche : revenu + intérêts, puis achats selon le style
 export function finMancheBot(b, manche, etape) {
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
-  const int = interets(b.argent, s, ECONOMIE.interetPour);
+  const [int, reste] = interetsManche(b.argent, s, ECONOMIE.interetPour, b.resteInterets); b.resteInterets = reste;
   b.argent += ECONOMIE.revenuManche + int; b.interetsTouches = (b.interetsTouches || 0) + int;
   if (b.strategie && STRATEGIE[b.strategie]) return achatsStrategie(b, etape, s);
   const voulu = () => {

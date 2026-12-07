@@ -154,7 +154,7 @@ async function jouer(b, n, graine) {
         // THESAURISE (7/12, Louis) : le joueur 0 prend les MEILLEURES pièces Tirelire (pointe, base, couronne, âme) et thésaurise (voir boutique)
         // STRATEGIES (7/12) : chaque joueur prend une stratégie (à tour de rôle) et ses pièces préférées
         const strat = SG ? SG.STRATEGIES[(g * 8 + i) % SG.STRATEGIES.length] : null;
-        if (strat) { Object.assign(equipe, SG.piecesDe(strat, equipe)); change = 'STRAT ' + strat.id; }
+        if (strat) { Object.assign(equipe, SG.piecesDe(strat, equipe)); change = change || 'STRAT ' + strat.id; } // avec GRILLE : on garde l'étiquette de la stat testée (la stratégie est dans strat)
         const thes = !!(THES && i === 0);
         if (thes) { for (const sl of ['pointe', 'base', 'couronne', 'ame']) equipe[sl] = PIECES.filter(p => p.slot === sl).sort((a, b) => (b.niveaux.tirelire || 0) - (a.niveaux.tirelire || 0))[0].id; change = 'THESAURISE'; }
         const nivPieces = Object.fromEntries(Object.values(equipe).map(id => [id, 5]));

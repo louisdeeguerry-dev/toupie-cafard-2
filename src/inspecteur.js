@@ -52,7 +52,7 @@ function modelePiece() {
 export function inspecter(id, ctx) {
   const p = PIECE[id];
   st.piece = p; st.ctx = ctx;
-  st.niv = Math.max(1, Math.min(nivMaxPiece(PIECE[id]), ctx.save.niveauxPieces?.[id] || 1));
+  st.niv = Math.max(1, Math.min(nivMaxPiece(PIECE[id]), ctx.save.collection?.[id] || 1)); // 8/12 (Louis) : d'office au niveau max possédé
   modelePiece();
   Object.assign(st, { ouvert: true, t: 0, fermeture: 0, rotX: 0.35, rotY: 0, vitY: 0.6, zoom: 1 });
   voile.classList.remove('cache', 'ferme');

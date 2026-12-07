@@ -21,14 +21,21 @@ export const TOURS_TOILE = 2400;
 export const REBOND_BASE = 0.75;
 export const perteBord = s => 0.02 * (1 - s.rebond) / (1 - REBOND_BASE); // rotation perdue par bord (physics.js : BORDS.neutreRotation × q), linéaire
 export const PV_PAR_VITALITE = 2; // (30/11 : 3, puis 0,8 avec 40 PV ; 2 avec 100 PV)
-// Tirelire : +1 💰 par tranche de 5 💰 gardés, TOUJOURS plafonné ; la Tirelire monte le plafond : 3 × (1 + 0,25 × PENTE × niveau), arrondi.
+// Tirelire : +1 💰 par tranche de 5 💰 gardés, TOUJOURS plafonné ; la Tirelire monte le plafond : 3 × (1 + 0,25 × PENTE × niveau), au dixième près.
+// 8/12 (Louis : entre niveau 1 et 2 de l'Âme dragon on voyait « +1 » des deux côtés) : le plafond n'est plus arrondi à l'entier ;
+// la fraction s'ACCUMULE de manche en manche (interetsManche) : un plafond de 3,4 rapporte 3, 3, 4, 3, 3… soit 3,4 en moyenne.
 // 7/12 (Louis : « on génère beaucoup trop d'argent sans jouer ») : l'ancien « plus de plafond dès le 1er niveau, × taux par tranche »
 // faisait des intérêts composés (Âme dragon niv 1 seule : 8 → 406 000 💰 en 45 manches sans écraser un cafard, voir
 // tests/equilibrage/argent-passif.mjs). Le revenu passif est maintenant linéaire : au plus revenuManche + interetMax par manche.
 export const TIRELIRE_PAR_NIVEAU = 0.25; // 7/12 : 0,35 → 0,25 (Louis : la génération d'argent reste trop forte ; tournoi des stratégies) // 0,25 → 0,35 (30/11, Louis : encore un peu faible) ; s'applique au plafond depuis le 7/12
-export function interets(argent, s, pour = 5) {
+export function interets(argent, s, pour = 5) { // intérêts « exacts » de la manche (peut être décimal : 3,4)
   const T = Math.floor(Math.max(0, argent) / pour);
   return Math.max(0, Math.min(T, s.interetMax));
+}
+// Ce qui est VERSÉ (entier) et le reste à reporter : [versé, nouveau reste]
+export function interetsManche(argent, s, pour = 5, reste = 0) {
+  const x = interets(argent, s, pour) + (reste || 0), verse = Math.floor(x + 1e-9);
+  return [verse, x - verse];
 }
 export const STATS = [
   { id: 'endurance', groupe: 'toupie', nom: 'Perte de vitesse', icone: '🔋', desc: 'Des niveaux en plus = MOINS de perte de vitesse (% de la vitesse de départ perdu chaque seconde sans contact). Endurance affichée = temps restant avant la chute = (% de vitesse restant − seuil) ÷ % de perte par seconde, quelle que soit la vitesse en tr/min.',
@@ -85,8 +92,8 @@ export const STATS = [
     fmt: s => `+${nb(s.comboBonus * 100)} % / cafard, ${nb(s.comboFenetre)} s` },
   { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (${PV_PAR_VITALITE} PV par niveau). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
     fmt: s => s.pvBonus ? `+${s.pvBonus} PV au départ` : '—' },
-  { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches. +1 💰 par tranche de 5 💰 gardés, jusqu\'à un maximum : 3 💰 sans Tirelire, chaque niveau de Tirelire monte ce maximum (+35 % par niveau). Il faut donc garder plus d\'argent pour toucher tout.',
-    fmt: s => `${s.interetMax} 💰 d'intérêts max (en gardant ${s.interetMax * 5} 💰)` },
+  { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches. +1 💰 par tranche de 5 💰 gardés, jusqu\'à un maximum : 3 💰 sans Tirelire, chaque niveau de Tirelire monte ce maximum (au dixième près : un maximum de 3,4 rapporte 3,4 💰 en moyenne, la fraction s\'accumule de manche en manche). Il faut donc garder plus d\'argent pour toucher tout.',
+    fmt: s => `${nb(s.interetMax, 1)} 💰 d'intérêts max (en gardant ${Math.ceil(s.interetMax) * 5} 💰)` },
   { id: 'veine', groupe: 'bureau', nom: 'Chance', icone: '🎲', desc: 'Les améliorations de la boutique sortent plus souvent rares, épiques ou légendaires : effet ×1,5, ×2 ou ×3, pour un prix ×1,3, ×1,6 ou ×2,2.',
     fmt: s => `${nb(probaMieux(s.veine) * 100)} % d'offres rares ou mieux` },
 ];
@@ -141,12 +148,12 @@ export function calculer(niv) {
     vitesse: 0.95 * f(0.1, L('elan')),
     parfait: Math.max(0, 0.1 * f(0.2, L('precision'))),
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
-    nid: Math.max(-9, Math.trunc(0.85 * L('nid') + Math.sign(L('nid')) * 1e-6)), // 7/12 : ×0,85 (Louis : Nid un peu fort) ; arrondi vers 0 (un malus −5,4 = −5, plus −6)
+    nid: Math.max(-9, Math.trunc(L('nid') + Math.sign(L('nid')) * 1e-6)), // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
     prime: f(0.12, L('prime')),
     chanceDore: P('chance') ? 0.025 + 0.015 * PENTE_GLOBALE * P('chance') : 0,
     comboFenetre: f(0.15, L('combo')),
     comboBonus: 0.06 * f(0.03 / 0.06, L('combo')), // 7/12 : pente 0,035 → 0,03 (Louis : Combo un peu fort)
-    interetMax: Math.max(0, Math.round(3 * f(TIRELIRE_PAR_NIVEAU, L('tirelire')))), // plafond d'intérêts (bonus ET malus)
+    interetMax: Math.max(0, Math.round(30 * f(TIRELIRE_PAR_NIVEAU, L('tirelire'))) / 10), // au dixième (8/12) ; // plafond d'intérêts (bonus ET malus)
     pvBonus: Math.round(PV_PAR_VITALITE * PENTE_GLOBALE * P('vitalite')),
     veine: P('veine'),
   };

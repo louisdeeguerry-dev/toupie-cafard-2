@@ -2275,3 +2275,27 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-07 — Les pièces changent plus les stats (force 0,6)
 **Prompt optimisé** : *Rôle* : game design / équilibrage. Remonter la force des pièces de 0,45 à 0,6 pour que chaque pièce change nettement les stats ; vérifier le budget des pièces, le pire 1er coup et le tournoi des stratégies ; vérifier en jeu ; publier.
 **Fait** : `FORCE_PIECES` 0,6 (src/data/pieces.js) ; budget des pièces OK ; pire 1er coup 163 % → 231 % ; classement du tournoi inchangé ; carte Base au trésor : Prime +9,2 % → +12,3 %.
+
+## 2026-12-08 — Grande passe d'équilibrage : valeur des stats et prix des améliorations, avec des bots stratèges
+**Prompt optimisé** : *Rôle* : game designer / équilibrage. Relancer une grande passe Monte-Carlo en vraie physique où chaque bot joue sa stratégie de build ; en déduire la valeur de chaque stat (1 g = x points, +10 % de dégâts = y points…) et ne changer QUE le prix des améliorations, les unes par rapport aux autres (aucune formule de stat ne bouge), pour un jeu agréable et assez linéaire. Puis, sans rien modifier, faire réfléchir des agents critiques (game designer, joueur compétitif) sur comment mieux récompenser les toupies « early » contre les cafards en partie à 8 (en 1 contre 1 elles gagnent, à 8 elles se font rattraper par les égalités), et rendre un topo très bref.
+**Fait** : Monte-Carlo dans les onglets du navigateur (pas de Python sur le PC) : 1 067 parties à 8 bots stratèges + grille de stats ; nouveaux outils `valeurs-depuis-agregat.mjs`, `melanger-valeurs.mjs`, `prix-depuis-valeurs.mjs`. Endurance, Inertie, Puissance, Poids valaient bien plus que leur prix (Marathonien 1er à 63 %) → prix ×2 ; Précision ×1,7, Souffle ×1,4 ; argent (Prime, Tirelire, Veine, Chance, Combo) et Blocage, Arc, Toile ×0,6-0,7 (`PRIX_VALEUR`, boutique.js). VALEUR_STATS mélangées à moitié (ancienne × nouvelle). Idées early-game : proposées seulement (topo), rien de codé.
+
+## 2026-12-08 — Âme du dragon : aile dans le trésor, plus belles pièces, socle fantasy
+**Prompt optimisé** : *Rôle* : artiste 3D Blender. L'aile du dragon traverse les pièces : la sortir du trésor ; rendre les pièces plus jolies ; refaire le socle plus fantasy (ou animé).
+**Fait** : `dragon5.py` : socle de pierre taillée à anneau d'or, 12 runes lumineuses qui pulsent en jeu, 12 cristaux ; trésor en dôme de 56 pièces inclinées, 5 gemmes et une coupe ; bouts d'ailes relevés (contrôle : 0 sommet d'aile dans le trésor). GLB 1,27 Mo.
+
+## 2026-12-08 — Âme du dragon : décimales des intérêts, pièces au niveau max dans l'atelier
+**Prompt optimisé** : *Rôle* : dev UI. La carte de l'Âme du dragon affiche « +1 d'intérêts » aux niveaux 1 et 2 alors que le tableau des stats montre la différence : remettre la virgule. Dans l'atelier, chaque pièce doit s'afficher d'office à son niveau max possédé (je clique si je veux voir un niveau plus bas).
+**Fait** : plafond d'intérêts décimal (`interetMax` à 0,1 près, le reste des intérêts se cumule d'une manche à l'autre : `interetsManche`) ; cartes +0,8 / +1,3 / +1,7 / +2,1 / +2,5 ; `niveauxAuMax` (save.js) à chaque ouverture de l'atelier ; inspecteur ouvert au niveau max.
+
+## 2026-12-08 — Contre les cafards : vitesse ×2 puis ×3 automatique très tôt
+**Prompt optimisé** : *Rôle* : dev gameplay. Beaucoup de joueurs attendent les autres contre les cafards : passer tout seul en ×2 puis ×3 très tôt dans le lancer, même si le joueur n'a rien touché.
+**Fait** : `PARTIE.accelCafards` = ×2 à 1,5 s, ×3 à 4 s (config.js, match.js) ; le choix manuel plus rapide est gardé. Vérifié en jeu.
+
+## 2026-12-08 — Fin de duel épique : ralenti sur la chute, % drainés vers les PV adverses
+**Prompt optimisé** : *Rôle* : dev gameplay / mise en scène. À la chute (contact qui fait passer à 0 ou toupie qui tombe) : ralenti et zoom sur la toupie qui tombe ; puis retour sur MA toupie, le % restant affiché clairement, drainé en gouttes qui vont frapper les PV de l'adversaire, avec un texte qui explique.
+**Fait** : ralenti ×0,25 pendant 1,5 s et zoom serré sur la toupie qui tombe (`ralentiChute`, `chuteVue`) ; le % apparaît au-dessus de la toupie gagnante (« Ta toupie tourne encore à X % → Untel perd Y PV », ligne de calcul si ×2 ou minimum) ; 14 gouttes rouges volent vers la ligne de l'adversaire, ses PV descendent goutte à goutte, fin « 💔 −Y PV ». Corrigé après essai : retour à la vitesse ×1 dès la chute (le ralenti passait en ×8) et % qui suit la toupie sans sortir de l'écran. Vérifié PC et téléphone.
+
+## 2026-12-08 — Bug : 1 Nid acheté ne donnait aucun cafard
+**Prompt optimisé** : *Rôle* : dev gameplay. (Trouvé en préparant les prix.) Le ×0,85 du Nid (7/12) faisait 1 niveau → 0,85 → 0 cafard : le retirer, le Nid s'équilibre par son prix.
+**Fait** : `nid` = niveaux arrondis vers 0, sans ×0,85 (stats.js) ; prix du Nid ×1,2.

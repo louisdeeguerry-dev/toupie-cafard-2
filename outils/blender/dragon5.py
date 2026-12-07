@@ -17,7 +17,7 @@ from mathutils import Vector
 from mathutils.kdtree import KDTree
 
 sys.path.insert(0, os.path.dirname(__file__))
-from toupies import vider, socle, objet_actif, exporter, lisser, cylindre  # noqa: E402
+from toupies import vider, objet_actif, exporter, lisser, cylindre, revolution  # noqa: E402
 from ames2 import tube, pique  # noqa: E402
 
 VOXEL = float(os.environ.get('DRAGON_VOXEL', '0.00008'))  # finesse de la fusion (m)
@@ -94,14 +94,80 @@ def uv_colonne(ob, colonne):
         uvl.data[loop.index].uv = par_sommet[loop.vertex_index]
 
 
+def socle_fantasy():
+    """Socle de pierre runique (8/12, Louis : « plus fantasy, ou animé ») : même encombrement que socle() (rayon 12 mm,
+    creux à 3,4 mm), anneau d'or sur le bord, 12 runes qui BRILLENT et palpitent en jeu (rôle oeil : topMesh.js les fait
+    pulser), 6 cristaux d'émeraude à la place des vis."""
+    revolution('socle_sombre', [(0.0, 0.0), (0.0119, 0.0), (0.0123, 0.0005), (0.0121, 0.0010), (0.0115, 0.0039), (0.0108, 0.0043),
+                                (0.0084, 0.0043), (0.0079, 0.0035), (0.0, 0.0035)])
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.0096, minor_radius=0.00034, major_segments=72, minor_segments=8, location=(0, 0, 0.0043))
+    lisser(objet_actif('anneau_or'), 80)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.0121, minor_radius=0.00022, major_segments=72, minor_segments=6, location=(0, 0, 0.0006))
+    lisser(objet_actif('liseré_or'), 80)
+    # runes : petits traits lumineux gravés sur la paroi inclinée (un trait vertical + un ou deux obliques, motifs variés)
+    pente = math.atan2(0.0121 - 0.0115, 0.0039 - 0.0010)
+    for k in range(12):
+        a = k * math.tau / 12 + math.tau / 24
+        R, z0 = 0.01186, 0.0024
+        traits = [(0, 0, 0.0021, 0)] + list([((0, 0.0004, 0.0011, 0.7), (0, -0.0003, 0.0011, -0.7)), ((0, 0.0003, 0.0010, 0.9),),
+                                         ((0, 0.0002, 0.0009, -0.8), (0, -0.0004, 0.0009, 0.8)), ((0, 0.00045, 0.0008, 0.0),)][k % 4])
+        for j, (_, dz, lg, inc) in enumerate(traits):
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(R * math.cos(a), R * math.sin(a), z0 + dz))
+            r = objet_actif(f'rune{k}_{j}_oeil'); r.scale = (0.00022, 0.00028, lg)
+            r.rotation_euler = (0, pente, a); r.rotation_mode = 'ZYX'; r.rotation_euler = (inc, pente, a)
+    for k in range(6):  # cristaux d'émeraude plantés dans le bord
+        a = k * math.tau / 6
+        x, y = 0.0101 * math.cos(a), 0.0101 * math.sin(a)
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00055, radius2=0, depth=0.0026, location=(x, y, 0.0050))
+        c = objet_actif(f'cristal{k}_emeraude'); c.rotation_euler = (0.25 * math.sin(a), -0.25 * math.cos(a), a)
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.00038, radius2=0, depth=0.0016, location=(x + 0.0005 * math.cos(a + 1.2), y + 0.0005 * math.sin(a + 1.2), 0.0047))
+        c = objet_actif(f'cristalb{k}_emeraude'); c.rotation_euler = (0.5 * math.sin(a + 1.2), -0.5 * math.cos(a + 1.2), a)
+
+
+def tresor():
+    """Le trésor : un tas d'or en dôme couvert de pièces éparpillées et inclinées, des gemmes et une coupe (8/12)."""
+    import random
+    rnd = random.Random(7)
+    Rt, z0, H = 0.0038, 0.0037, 0.0042  # rayon du tas, base, hauteur
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=14, radius=1.0, location=(0, 0, 0))
+    tas = objet_actif('tas_or')
+    for v in tas.data.vertices:
+        x, y, z = v.co
+        bosse = 1 + 0.08 * math.sin(5 * math.atan2(y, x)) * (1 - abs(z))
+        v.co = (x * Rt * bosse, y * Rt * bosse, z0 + max(-0.1, z) * H)
+    lisser(tas, 80)
+    dome = lambda r: z0 + H * math.sqrt(max(0.0, 1 - (r / Rt) ** 2))
+    for i in range(46):  # pièces posées sur le dôme, suivant la pente (+ un peu de désordre)
+        r = Rt * math.sqrt(rnd.random()) * 0.97
+        a = rnd.random() * math.tau
+        x, y = r * math.cos(a), r * math.sin(a)
+        z = dome(r) + 0.00005
+        pente = math.atan2(r / Rt, math.sqrt(max(1e-6, 1 - (r / Rt) ** 2)))
+        c = cylindre(f'piece{i}_or', 0.00058 + 0.0001 * rnd.random(), 0.00016, x, y, z, 18)
+        c.rotation_mode = 'ZYX'
+        c.rotation_euler = (rnd.uniform(-0.35, 0.35), pente * 0.85 + rnd.uniform(-0.3, 0.3), a)
+    for i in range(10):  # quelques pièces glissées au pied du tas
+        a = rnd.random() * math.tau
+        r = Rt + rnd.uniform(0.0, 0.0008)
+        c = cylindre(f'pied{i}_or', 0.0006, 0.00016, r * math.cos(a), r * math.sin(a), z0 + 0.0001, 18)
+        c.rotation_euler = (rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6), 0)
+    for i, (role, r, a, t) in enumerate((('rubis', 0.0, 0.0, 0.00078), ('saphir', 0.0021, 1.1, 0.00058), ('emeraude', 0.0024, 3.3, 0.00055),
+                                         ('rubis', 0.0026, 4.9, 0.00042), ('saphir', 0.0015, 2.4, 0.00040))):
+        x, y = r * math.cos(a), r * math.sin(a)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=t, location=(x, y, dome(r) + t * 0.35))
+        g = objet_actif(f'gemme{i}_{role}'); g.scale = (1, 1, 1.25); g.rotation_euler = (0.3 * i, 0.5 * i, 0.7 * i)
+    # coupe d'or penchée, à moitié enfouie dans le tas
+    revolution('coupe_or', [(0.0, 0.0), (0.0007, 0.0), (0.0006, 0.00015), (0.00018, 0.0003), (0.00016, 0.0011), (0.0004, 0.0013),
+                            (0.0009, 0.0021), (0.00085, 0.0022), (0.0, 0.0016)])
+    cp = bpy.context.object
+    cp.location = (0.0025 * math.cos(5.6), 0.0025 * math.sin(5.6), dome(0.0025) - 0.0006)
+    cp.rotation_euler = (0.35, -0.3, 0)
+
+
 def ame_dragon():
-    vider(); socle()
+    vider(); socle_fantasy()
     chair = []
-    # ---- le trésor (pièces d'or empilées au centre)
-    for i in range(7):
-        a = i * 2.3
-        c = cylindre(f'piece{i}_or', 0.0033 - i * 0.00018, 0.0008, 0.0006 * math.cos(a), 0.0006 * math.sin(a), 0.0040 + i * 0.0009, 28)
-        c.rotation_euler = (0.09 * math.sin(a), 0.09 * math.cos(a), 0)
+    tresor()
     # ---- corps enroulé autour du trésor (épais au milieu, effilé vers la queue)
     pts, ray = [], []
     for i in range(30):
@@ -263,6 +329,8 @@ def ame_dragon():
     for s_ in (-1, 1):
         E = coudes[s_]
         T = [L(-0.0037, s_ * 0.0054, 0.0044), L(-0.0058, s_ * 0.0046, 0.0018), L(-0.0047, s_ * 0.0020, 0.0002)]
+        # 8/12 (Louis : l'aile passait à travers les pièces) : un bout d'aile au-dessus du trésor est relevé au-dessus du tas
+        T = [t_ if math.hypot(t_[0], t_[1]) > 0.0050 else (t_[0], t_[1], max(t_[2], 0.0102)) for t_ in T]
         for k, t_ in enumerate(T):
             mid = ((E[0] + t_[0]) / 2, (E[1] + t_[1]) / 2, (E[2] + t_[2]) / 2 + 0.0004)
             tube(f'doigt{s_}{k}_sombre', [E, mid, t_], [0.00022, 0.00016, 0.00005], 2)
@@ -275,6 +343,16 @@ def ame_dragon():
                 bm.faces.new(tri if s_ > 0 else tri[::-1])
         bm.to_mesh(me); ob = bpy.data.objects.new(f'membrane{s_}_corps', me); bpy.context.collection.objects.link(ob)
         ob.modifiers.new('epaisseur', 'SOLIDIFY').thickness = 0.0002
+    # contrôle : aucune partie d'aile dans le trésor (dôme de 3,6 mm de rayon, sommet à 6,8 mm + pièces)
+    dedans = 0
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o.name.startswith(('membrane', 'doigt', 'griffeaile')):
+            for v in o.data.vertices:
+                w = o.matrix_world @ v.co
+                r = math.hypot(w.x, w.y)
+                if r < 0.0042 and w.z < 0.0037 + 0.0042 * math.sqrt(max(0.0, 1 - (r / 0.0042) ** 2)) + 0.0005:
+                    dedans += 1
+    print('sommets d aile dans le trésor :', dedans)
     exporter('ame-dragon')
 
 
