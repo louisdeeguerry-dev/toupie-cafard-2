@@ -79,6 +79,6 @@ ${bloc('🧱 Bords', `Bord normal : vitesse gardée = Rebond ; rotation −${pc(
 Trampoline : vitesse gardée à 100 % (+ jusqu'à ${pc(B.trampolineGain)} avec le Rebond, jamais plus vite que le lancer), rotation comme un bord normal.
 Collant : vitesse gardée ${pc(B.collantVitesse)} → jusqu'à 75 % avec le Rebond ; rotation −${pc(B.collantRotation)} × max(0,15 ; q).`)}
 ${bloc('💰 Argent', `Cafard : ${n(CF.prime)} 💰 × bonus d'étape × espèce × Prime × (1 + doré +80 % + combo). Fin de manche : +${E.revenuManche} 💰 + intérêts.
-Intérêts : sans Tirelire 1 💰 par tranche de ${E.interetPour} 💰 gardés (3 au plus ; un MALUS de Tirelire baisse ce maximum : 3 × (1 + ${q(0.35)} × malus), arrondi à l'inférieur) ; avec : × (1 + ${q(TIRELIRE_PAR_NIVEAU)} × niveau) par tranche, sans plafond.`)}`;
+Intérêts : 1 💰 par tranche de ${E.interetPour} 💰 gardés jusqu'à un maximum de 3 × (1 + ${q(TIRELIRE_PAR_NIVEAU)} × Tirelire), arrondi (3 sans Tirelire ; un malus le baisse). Toujours plafonné : le revenu sans jouer reste linéaire.`)}`;
 }
 const CHOC_COUT_CAFARD = C => C.ref * 0.012;

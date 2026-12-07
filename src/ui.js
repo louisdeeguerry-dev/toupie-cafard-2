@@ -81,7 +81,7 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
 const COURT = {
   endurance: s => `${String(Math.round(s.perte * 1000) / 10).replace('.', ',')} %/s`, puissance: s => `${Math.round(s.tours)} tr/min`, // 4/12 : libellés « Perte de vitesse » et « Rotation »
   rebond: s => `${Math.round(s.rebond * 100)} %`, inertie: s => Math.abs(s.inertie - 1) < 0.005 ? '0 %' : `${s.inertie < 1 ? '−' : '+'}${Math.round(Math.abs(1 - s.inertie) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
-  laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => s.tauxInteret ? `×${s.tauxInteret.toFixed(2).replace('.', ',')}` : `${String(Math.round(s.interetMax * 10) / 10).replace('.', ',')} 💰`,
+  laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => `${s.interetMax} 💰`,
   blocage: s => s.blocage ? `${Math.round(s.blocage * 100)} %` : '—', feu: s => s.feu ? `${Math.round(s.feu * 100)} %` : '—', nid: s => `${10 + (s.nid || 0)}`,
 };
 const valCourte = (st, v) => { if (COURT[st.id]) return COURT[st.id](v); const t = st.fmt(v); const m = t.match(/[−+×]?\d[\d\s ,.]*(\s?(%|s\b|cm\/s|cm|g\b|tr\/min))?/); return m ? m[0].trim() : t; };
@@ -670,7 +670,7 @@ export function afficherBilan(bilan, onPret) {
         <div class="cote-boutique">
           <div class="argent-gros">💰 ${partie.argent}</div>
           <div class="petit" title="À la fin de chaque manche : +1 💰 par tranche de ${ECONOMIE.interetPour} 💰 gardés (3 max sans Tirelire ; avec Tirelire : sans plafond, plus par tranche)">
-            Intérêts : <b>+${interets} 💰</b> à la fin de la manche<br>(${mesStatsUI().tauxInteret ? `×${mesStatsUI().tauxInteret.toFixed(2).replace('.', ',')} par ${ECONOMIE.interetPour} 💰 gardés, sans plafond` : `+1 par ${ECONOMIE.interetPour} 💰 gardés, max ${mesStatsUI().interetMax}`})</div>
+            Intérêts : <b>+${interets} 💰</b> à la fin de la manche<br>(+1 par ${ECONOMIE.interetPour} 💰 gardés, max ${mesStatsUI().interetMax})</div>
           <button class="btn second" id="relancer" ${partie.argent < prixR ? 'disabled' : ''}>🎲 Relancer · ${prixR} 💰</button>
           <button class="btn" id="pret">Prêt ▶ <span id="chronoBoutique"></span></button>
           <div class="barre-temps"><i id="barreTempsBoutique"></i></div>
