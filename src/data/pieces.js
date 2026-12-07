@@ -40,7 +40,7 @@ export const multiplicateurNiveau = k => 1 + 0.5 * (Math.max(1, k) - 1);
 // achats). Réglée pour que le pire 1er coup (toupie la plus offensive contre la plus fragile, pièces niveau 5) reste vers 60 %
 // de la vie (tests/equilibrage/premier-coup.mjs). La formule des dégâts ne change pas.
 export const PENTE_GLOBALE = globalThis.__PENTE_GLOBALE ?? 0.57; // 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud)
-export const FORCE_PIECES = 0.45; // 5/12 (Louis : stats linéaires, spécialisations moins fortes) : 0,6 → 0,45
+export const FORCE_PIECES = 0.6; // 7/12 (Louis : les pièces ne changent pas assez les stats) : 0,45 → 0,6 // 5/12 (Louis : stats linéaires, spécialisations moins fortes) : 0,6 → 0,45
 export function niveauxPiece(p, k = 1) {
   k = Math.min(k, nivMaxPiece(p));
   const m = multiplicateurNiveau(k) * FORCE_PIECES, r = {};

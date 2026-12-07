@@ -2271,3 +2271,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-07 — Âme du dragon refaite proprement (tête), avec un agent critique
 **Prompt optimisé** : *Rôle* : artiste 3D Blender. Rouvrir l'âme du dragon et passer beaucoup de temps sur la tête : la rendre jolie, retravailler visuel et texture, AUCUN creux entre les formes ; un agent critique juge à chaque passe si ça ressemble à un dragon.
 **Fait** : `outils/blender/dragon5.py` : chair fondue en une seule surface (remaillage voxel + lissage), UV le long de la colonne pour les écailles du jeu ; 3 passes avec l'agent critique (ressemblance 5 → 6 → 7/10, beauté de la tête 4 → 6/10) : arcades en V, grands yeux en amande à pupille fendue, museau plus court et épais, mâchoire raccordée par la joue, crocs plantés dans les lèvres, langue plate, 5 pics en couronne, ailes plus grandes, queue effilée.
+
+## 2026-12-07 — Les pièces changent plus les stats (force 0,6)
+**Prompt optimisé** : *Rôle* : game design / équilibrage. Remonter la force des pièces de 0,45 à 0,6 pour que chaque pièce change nettement les stats ; vérifier le budget des pièces, le pire 1er coup et le tournoi des stratégies ; vérifier en jeu ; publier.
+**Fait** : `FORCE_PIECES` 0,6 (src/data/pieces.js) ; budget des pièces OK ; pire 1er coup 163 % → 231 % ; classement du tournoi inchangé ; carte Base au trésor : Prime +9,2 % → +12,3 %.
