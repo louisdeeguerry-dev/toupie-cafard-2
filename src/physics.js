@@ -246,7 +246,7 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false) {
   if (c.vie <= 0 && !c.mort) {
     c.mort = 0.001;
     if (t.s.souffle) { // Second souffle
-      const gain = t.s.souffle * t.rotationMax; // 8/12 (Louis) : LINÉAIRE — le même gain à chaque cafard, sans maximum
+      const gain = t.s.souffle * t.rotationMax * 0.5 ** (t.souffleN || 0); // ÷2 à chaque cafard (Louis, 8/12 : sinon la toupie tourne à l'infini) ; le 1er gain, lui, n'a pas de maximum
       t.souffleN = (t.souffleN || 0) + 1; t.rotation += gain; /* 8/12 : plus de maximum (Louis) — le souffle peut dépasser la rotation de départ */ t.souffleRendu += gain;
     }
     cb.tue?.(c, t, crit);
@@ -543,9 +543,9 @@ export function majToupies(dt, cb) {
 // Ensuite : Critique (×2), Blocage (coup annulé), Multi-lancer (force partagée). Rien d'autre : aucun plafond, adoucissement ni renvoi.
 function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
   let perte = CHOC.K * vImpact * (att.s.masse / 20) * att.s.lames * (Math.max(0, wAtt) / ROTATION_REF) * cible.s.inertie;
-  // Second souffle : chaque coup porté redonne un peu de rotation (toujours le même gain)
+  // Second souffle : chaque coup porté redonne de la rotation, ÷2 à chaque coup
   if (att.s.souffle) {
-    const gain = att.s.souffle * att.rotationMax; // 8/12 : linéaire, même gain à chaque coup porté
+    const gain = att.s.souffle * att.rotationMax * 0.5 ** (att.souffleN || 0); // ÷2 à chaque coup porté
     att.souffleN = (att.souffleN || 0) + 1; att.rotation += gain; /* 8/12 : plus de maximum (Louis) — le souffle peut dépasser la rotation de départ */ att.souffleRendu += gain;
   }
   const crit = !!(att.s.crit && Math.random() < att.s.crit); // mêmes critiques que contre les cafards
