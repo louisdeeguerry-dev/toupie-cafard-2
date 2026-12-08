@@ -786,10 +786,11 @@ function majSalon({ ouvert = true } = {}) {
   $('salonCompo').innerHTML = L.length ? `<b>${c.humains}</b> joueur${c.humains > 1 ? 's' : ''} + <b>${c.bots}</b> bot${c.bots > 1 ? 's' : ''}${c.force ? ' <span class="petit">(1 bot pour que chacun ait un adversaire)</span>' : ''}` : '';
   const melee = SALON.mode === 'melee';
   document.querySelectorAll('[data-mode-salon]').forEach(b => { b.classList.toggle('on', b.dataset.modeSalon === SALON.mode); b.disabled = !SALON.hote; });
-  $('salonModeTexte').textContent = melee ? '🌪️ Mêlée : à chaque combat, TOUS les joueurs lancent en même temps dans la même arène, chacun depuis sa part du bord. Jamais de bots. La moitié qui tombe la première perd ses vies.'
+  $('salonModeTexte').textContent = melee ? '🌪️ Mêlée : à chaque combat, TOUS les joueurs lancent en même temps dans la même arène, chacun depuis sa part du bord, avec ou sans bots. La moitié qui tombe la première perd ses vies.'
     : '⚔️ Duels : à chaque combat, des duels 1 contre 1 tirés au sort (avec des bots si vous le voulez).';
-  if (melee && L.length) $('salonCompo').innerHTML = `<b>${c.humains}</b> joueur${c.humains > 1 ? 's' : ''} dans la même arène <span class="petit">(sans bots)</span>`;
-  $('salonBotsLigne').classList.toggle('cache', !SALON.hote || melee);
+  if (melee && L.length) $('salonCompo').innerHTML = `<b>${c.humains}</b> joueur${c.humains > 1 ? 's' : ''}${c.bots ? ` + <b>${c.bots}</b> bot${c.bots > 1 ? 's' : ''}` : ''} dans la même arène <span class="petit">(${c.bots ? 'avec' : 'sans'} bots)</span>`;
+  $('salonBotsLigne').classList.toggle('cache', !SALON.hote);
+  $('salonBotsTexte').innerHTML = melee ? 'Ajouter des bots jusqu\'à 8 dans l\'arène' : 'Compléter avec des bots jusqu\'à 8 <span class="petit">(sinon : 1 bot seulement si vous êtes en nombre impair)</span>';
   $('salonBots').checked = SALON.bots;
   $('lancerDefi').classList.toggle('cache', !SALON.hote);
   $('lancerDefi').disabled = L.length < 2;

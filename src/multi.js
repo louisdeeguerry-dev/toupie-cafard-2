@@ -25,7 +25,7 @@ const triple = (a, d) => { envoyer(a, d); setTimeout(() => envoyer(a, d), 400); 
 // Composition au lancement : avec l'option bots, on complète jusqu'à 8 ; sinon, 1 bot seulement si le nombre est impair
 export function compo() {
   const h = S.joueurs.length;
-  if (S.mode === 'melee') return { humains: h, bots: 0, force: false }; // Mêlée : jamais de bots
+  if (S.mode === 'melee') return { humains: h, bots: S.bots ? MAX_JOUEURS - h : 0, force: false }; // Mêlée (8/12) : bots au choix, jusqu'à 8 dans l'arène
   const b = S.bots ? MAX_JOUEURS - h : h % 2;
   return { humains: h, bots: b, force: !S.bots && b > 0 };
 }

@@ -806,7 +806,8 @@ function victoireSet(toupiesGagnantes) {
   popup(`✨ Set ${FAMILLES[t.famSet].nom} !`, t.x, t.z, 'dore');
 }
 
-// ---------------------------------------------------------------- Mêlée (multijoueur, sans bots) : tous dans la même arène
+// ---------------------------------------------------------------- Mêlée (multijoueur, bots au choix) : tous dans la même arène
+// Bots (8/12) : l'arbitre choisit leur lancer dès le début de la mêlée (depuis leur part du bord, vers le centre, selon leur habileté).
 // Chaque joueur lance depuis SA part du bord (360° / nombre de joueurs) ; chacun se voit en bas (repère tourné de theta).
 // L'ARBITRE (un des joueurs) calcule la physique de toutes les toupies et envoie l'état 10 fois/s ; à la fin, l'ordre des
 // chutes décide : la moitié tombée la première perd ses vies (comme un duel : la moitié des joueurs perd à chaque étape).
@@ -823,6 +824,10 @@ function debutMelee() {
   angleRail(Math.PI / M.N); majRail(Math.PI / M.N); // ma part du bord
   railAdverse.visible = false;
   Object.assign(M, { lancers: {}, chutes: {}, parId: {}, etat: null, fantomes: new Map(), fin: null, tEnvoi: 0 });
+  if (M.autorite) M.ids.forEach((id, k) => { const b = joueurId(id); if (!b?.bot) return;
+    const xm = Math.min(RAIL_XMAX * 0.8, railZ(0) * Math.tan(Math.PI / M.N) * 0.7), x = (Math.random() * 2 - 1) * xm, z = railZ(x) * 0.92;
+    const { tx, tz, puiss } = lancerDuelBot(b, null); // repère du bot : il est « en bas » comme un joueur, il vise le centre
+    M.lancers[id] = versGlobal({ x, z, dx: tx - x, dz: -tz - z, puiss }, M.angles[k]); });
   partie.lancers = 1; partie.phase = 'jeu';
   lanceur.actif = true; lanceur.zoneParfait = mesStats().parfait;
   ui.manche?.();
