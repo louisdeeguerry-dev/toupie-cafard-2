@@ -2303,3 +2303,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-08 — Topo du dernier gros chantier
 **Prompt optimisé** : *Rôle* : chef de projet. Résumer à Louis, en clair et court, ce qui a changé dans le dernier gros chantier (refonte graphique du 6–7/12 et ses retouches), et signaler ce que d'autres sessions ont poussé depuis.
 **Fait** : topo donné dans la conversation (aucun changement de code).
+
+## 2026-12-08 — Pourquoi les stats ont un maximum ?
+**Prompt optimisé** : *Rôle* : game designer / dev. Expliquer pourquoi les barres de stats semblent plafonnées (règle de Louis : aucun plafond artificiel), dire si le plafond est dans le calcul ou seulement à l'affichage, et proposer une correction.
+**Fait** : diagnostic — barres à l'échelle du meilleur assortiment de pièces au niveau 5 (`BORNES`, `pctStat` coupe à 100 %) ; calcul sans plafond sauf Rebond ≤ 100 % (`Math.min(1, …)` dans stats.js) ; propositions envoyées à Louis, rien modifié.
