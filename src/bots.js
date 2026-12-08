@@ -131,7 +131,7 @@ export function finMancheBot(b, manche, etape) {
 // pour les intérêts, quelle part dépenser et combien de relances (src/strategies.js)
 function achatsStrategie(b, etape, s) {
   const strat = STRATEGIE[b.strategie];
-  const ctx = { argent: b.argent, pv: b.vies, etape, interetMax: s.interetMax, pour: ECONOMIE.interetPour };
+  const ctx = { argent: b.argent, pv: b.vies, etape, tauxInteret: s.tauxInteret };
   const phase = phaseDe(strat, ctx);
   let budget = budgetDe(phase, ctx), relances = 0;
   const tirer = () => tirerOffresPour(b.achats, statsToupie(b.equipe, b.niveaux, b.nivPieces).veine)

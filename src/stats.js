@@ -21,16 +21,13 @@ export const TOURS_TOILE = 2400;
 export const REBOND_BASE = 0.75;
 export const perteBord = s => 0.02 * (1 - s.rebond) / (1 - REBOND_BASE); // rotation perdue par bord (physics.js : BORDS.neutreRotation × q), linéaire
 export const PV_PAR_VITALITE = 2; // (30/11 : 3, puis 0,8 avec 40 PV ; 2 avec 100 PV)
-// Tirelire : +1 💰 par tranche de 5 💰 gardés, TOUJOURS plafonné ; la Tirelire monte le plafond : 3 × (1 + 0,25 × PENTE × niveau), au dixième près.
-// 8/12 (Louis : entre niveau 1 et 2 de l'Âme dragon on voyait « +1 » des deux côtés) : le plafond n'est plus arrondi à l'entier ;
-// la fraction s'ACCUMULE de manche en manche (interetsManche) : un plafond de 3,4 rapporte 3, 3, 4, 3, 3… soit 3,4 en moyenne.
-// 7/12 (Louis : « on génère beaucoup trop d'argent sans jouer ») : l'ancien « plus de plafond dès le 1er niveau, × taux par tranche »
-// faisait des intérêts composés (Âme dragon niv 1 seule : 8 → 406 000 💰 en 45 manches sans écraser un cafard, voir
-// tests/equilibrage/argent-passif.mjs). Le revenu passif est maintenant linéaire : au plus revenuManche + interetMax par manche.
+// Tirelire : historique — 7/12 intérêts plafonnés (fin des 406 000 💰 sans jouer) ; 8/12 (Louis) : plus aucun plafond, option A (taux bas × argent gardé).
 export const TIRELIRE_PAR_NIVEAU = 0.25; // 7/12 : 0,35 → 0,25 (Louis : la génération d'argent reste trop forte ; tournoi des stratégies) // 0,25 → 0,35 (30/11, Louis : encore un peu faible) ; s'applique au plafond depuis le 7/12
-export function interets(argent, s, pour = 5) { // intérêts « exacts » de la manche (peut être décimal : 3,4)
-  const T = Math.floor(Math.max(0, argent) / pour);
-  return Math.max(0, Math.min(T, s.interetMax));
+// 8/12 (Louis : aucune stat n'a de maximum, option A) : intérêts = argent gardé × taux, SANS plafond ; taux de base bas (5 %/manche),
+// la Tirelire le monte de façon linéaire. Les intérêts se cumulent (on garde plus → on gagne plus) : c'est le prix de la Tirelire qui équilibre.
+export const TAUX_INTERET = 0.05;
+export function interets(argent, s) { // intérêts « exacts » de la manche (décimaux : la fraction est reportée, voir interetsManche)
+  return Math.max(0, argent) * s.tauxInteret;
 }
 // Ce qui est VERSÉ (entier) et le reste à reporter : [versé, nouveau reste]
 export function interetsManche(argent, s, pour = 5, reste = 0) {
@@ -69,8 +66,8 @@ export const STATS = [
     fmt: s => s.toile ? `1 toile tous les ${TOURS_TOILE} tours, force ×${nb(s.toile)}, ${nb(s.toileR * 200)} cm, ${s.toileDuree} s` : '—' },
   { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie : à chaque rebond sur un mur, une ligne de laser se tend (départ → mur, mur → mur). Le premier cafard ou la première toupie adverse qui la traverse la casse et prend de gros dégâts.',
     fmt: s => s.laser ? `${nb(s.laser * 100)} % d'un coup par ligne traversée, lignes de ${nb(s.laserDuree)} s` : '—' },
-  { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne de la rotation, de moins en moins : le 1er donne tout, le 2e la moitié, le 3e le quart… En duel : pareil à chaque coup porté (moitié moins fort).',
-    fmt: s => s.souffle ? `+${nb(s.souffle * 100)} % au 1er cafard, puis ÷2 à chaque fois (${nb(s.souffleMax * 100)} % au total)` : '—' },
+  { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne de la rotation, toujours autant (linéaire, sans maximum : la rotation peut dépasser celle du départ). En duel : pareil à chaque coup porté.',
+    fmt: s => s.souffle ? `+${nb(s.souffle * 100)} % de rotation à chaque cafard écrasé ou coup porté` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les cafards proches vers elle.',
     fmt: s => s.tornade ? `${nb((s.tornadeRayon - 0.046) * 100)} cm autour du bord` : '—' },
   { id: 'puissance', groupe: 'lanceur', nom: 'Rotation', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle encaisse de coups (comptés en tr/min) et plus ses coups font mal (dégâts × tr/min actuels). Elle ne change pas la durée sans choc.',
@@ -92,8 +89,8 @@ export const STATS = [
     fmt: s => `+${nb(s.comboBonus * 100)} % / cafard, ${nb(s.comboFenetre)} s` },
   { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (${PV_PAR_VITALITE} PV par niveau). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
     fmt: s => s.pvBonus ? `+${s.pvBonus} PV au départ` : '—' },
-  { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches. +1 💰 par tranche de 5 💰 gardés, jusqu\'à un maximum : 3 💰 sans Tirelire, chaque niveau de Tirelire monte ce maximum (au dixième près : un maximum de 3,4 rapporte 3,4 💰 en moyenne, la fraction s\'accumule de manche en manche). Il faut donc garder plus d\'argent pour toucher tout.',
-    fmt: s => `${nb(s.interetMax, 1)} 💰 d'intérêts max (en gardant ${Math.ceil(s.interetMax) * 5} 💰)` },
+  { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches, SANS plafond : 5 % de ce que tu gardes à chaque manche, et chaque niveau de Tirelire monte ce taux (linéaire). Plus tu gardes, plus tu gagnes (la fraction s\'accumule de manche en manche).',
+    fmt: s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche sur l'argent gardé (100 💰 gardés → ${nb(100 * s.tauxInteret)} 💰)` },
   { id: 'veine', groupe: 'bureau', nom: 'Chance', icone: '🎲', desc: 'Les améliorations de la boutique sortent plus souvent rares, épiques ou légendaires : effet ×1,5, ×2 ou ×3, pour un prix ×1,3, ×1,6 ou ×2,2.',
     fmt: s => `${nb(probaMieux(s.veine) * 100)} % d'offres rares ou mieux` },
 ];
@@ -141,7 +138,6 @@ export function calculer(niv) {
     laser: P('laser') ? 0.35 + 0.05 * PENTE_GLOBALE * P('laser') : 0,
     laserDuree: 12 + PENTE_GLOBALE * P('laser'),
     souffle: P('souffle') ? 0.06 + 0.025 * PENTE_GLOBALE * P('souffle') : 0,
-    souffleMax: P('souffle') ? 2 * (0.06 + 0.025 * PENTE_GLOBALE * P('souffle')) : 0,
     tornade: P('tornade') ? 0.12 + 0.03 * PENTE_GLOBALE * P('tornade') : 0,
     tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * P('tornade'),
     tours: 600 * f(0.19, L('puissance')),
@@ -153,7 +149,7 @@ export function calculer(niv) {
     chanceDore: P('chance') ? 0.025 + 0.015 * PENTE_GLOBALE * P('chance') : 0,
     comboFenetre: f(0.15, L('combo')),
     comboBonus: 0.06 * f(0.03 / 0.06, L('combo')), // 7/12 : pente 0,035 → 0,03 (Louis : Combo un peu fort)
-    interetMax: Math.max(0, Math.round(30 * f(TIRELIRE_PAR_NIVEAU, L('tirelire'))) / 10), // au dixième (8/12) ; // plafond d'intérêts (bonus ET malus)
+    tauxInteret: TAUX_INTERET * f(TIRELIRE_PAR_NIVEAU, L('tirelire')), // 8/12 : taux d'intérêts par manche, sans plafond
     pvBonus: Math.round(PV_PAR_VITALITE * PENTE_GLOBALE * P('vitalite')),
     veine: P('veine'),
   };
@@ -243,7 +239,7 @@ export function effet(id, n) {
     case 'chance': return `${nb(b.chanceDore * 100)} % de cafards dorés`;
     case 'combo': return `${sg((b.comboBonus - a.comboBonus) * 100)} % par cafard en combo`;
     case 'vitalite': return `${sg(b.pvBonus - a.pvBonus)} PV au départ`;
-    case 'tirelire': return `${sg(b.interetMax - a.interetMax)} 💰 d'intérêts max`;
+    case 'tirelire': return `${sg((b.tauxInteret - a.tauxInteret) * 100)} % d'intérêts par manche`;
     case 'veine': return `${sg((probaMieux(b.veine) - probaMieux(a.veine)) * 100)} % d'offres rares ou mieux`;
     default: return STAT[id].fmt(b); // pouvoirs (feu, souffle, éclairs, tourbillon) : la valeur obtenue
   }

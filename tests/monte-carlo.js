@@ -100,7 +100,7 @@ async function jouer(b, n, graine) {
       let garde = j.thes ? (j.argent < THES.seuil ? Infinity : j.argent * (1 - THES.part)) : 0;
       if (j.strat) { // stratège : la phase de sa stratégie fixe le budget et l'ordre des achats
         const st = SG.STRATEGIE[j.strat], ph = SG.phaseDe(st, { argent: j.argent, pv: j.vies, etape: j.etape || 1 });
-        let budget = SG.budgetDe(ph, { argent: j.argent, pv: j.vies, etape: j.etape || 1, interetMax: s.interetMax, pour: ECONOMIE.interetPour });
+        let budget = SG.budgetDe(ph, { argent: j.argent, pv: j.vies, etape: j.etape || 1, tauxInteret: s.tauxInteret });
         for (let k = 0; k < 40; k++) {
           const offres = ACHETABLES.map(a => ({ a, pq: bt.paquet(bt.AMELIO[a.id], j.achats[a.id] || 0) })).filter(o => o.pq && (j.achats[o.a.id] || 0) < o.a.max).map(o => ({ id: o.a.id, prix: o.pq.prix, niveaux: o.pq.niveaux, o }));
           const c = SG.choisirAchat(ph, offres, Math.min(budget, j.argent)); if (!c) break;

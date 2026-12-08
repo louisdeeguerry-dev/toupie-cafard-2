@@ -21,10 +21,11 @@ export function phaseDe(strat, ctx) {
   return strat.phases.find(ok) || strat.phases[strat.phases.length - 1];
 }
 
-// Argent qu'on s'autorise à dépenser cette manche (ctx.interetMax : plafond d'intérêts de la toupie ; pour : 💰 par tranche)
+// Argent qu'on s'autorise à dépenser cette manche. « interetsMax » (8/12, intérêts sans plafond) : garder une part de l'argent qui
+// suit le taux d'intérêts de la toupie (5 % → 40 % gardés, 10 % et plus → 80 %)
 export function budgetDe(phase, ctx) {
   if (ctx.argent < (phase.seuil || 0)) return 0;
-  const garde = phase.garde === 'interetsMax' ? (ctx.interetMax || 0) * (ctx.pour || 5) : phase.garde || 0;
+  const garde = phase.garde === 'interetsMax' ? ctx.argent * Math.min(0.8, 8 * (ctx.tauxInteret || 0)) : phase.garde || 0;
   return Math.max(0, Math.floor((ctx.argent - garde) * (phase.partMax ?? 1)));
 }
 

@@ -99,7 +99,7 @@ export const probaMieux = veine => { const w = poidsRaretes(veine); return 1 - w
 // Économie entre les manches
 export const ECONOMIE = {
   revenuManche: 2, // 💰 donnés à chaque fin de manche
-  interetPour: 5, // +1 💰 par tranche de 5 💰 gardés (3 max sans Tirelire, la Tirelire monte ce max ; toujours plafonné depuis le 7/12, voir interets() dans stats.js)
+  interetPour: 5, // (obsolète depuis le 8/12 : intérêts = argent gardé × taux, sans plafond, voir interets() dans stats.js)
   // Un duel ne rapporte ni ne coûte d'argent : il ne fait perdre que des vies.
 };
 

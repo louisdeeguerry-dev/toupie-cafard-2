@@ -26,6 +26,6 @@ for (const [nom, [eq, niv]] of Object.entries(BUILDS)) {
   let a = depart; const jalons = {};
   for (let m = 1; m <= manches; m++) { a += ECONOMIE.revenuManche + interets(a, s, ECONOMIE.interetPour); if ([6, 12, 18, 24, 30, 45].includes(m)) jalons[m] = a; }
   const L = niveauxToupie(eq, {}, niv).tirelire || 0;
-  console.log(`${nom.padEnd(30)} Tirelire ${L.toFixed(2).padStart(5)} · max ${s.interetMax} · ` +
+  console.log(`${nom.padEnd(30)} Tirelire ${L.toFixed(2).padStart(5)} · taux ${(s.tauxInteret * 100).toFixed(1)} % · ` +
     Object.entries(jalons).map(([m, v]) => `m${m} ${v >= 1e6 ? v.toExponential(1) : Math.round(v)}`).join(' · '));
 }

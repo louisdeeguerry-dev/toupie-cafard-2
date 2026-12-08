@@ -88,7 +88,7 @@ const COURT = {
   precision: s => s.parfait > 0 ? `${nb(s.parfait * 100)} %` : `${nb(s.parfait * 100)} % ⛔`, // 8/12 : négative = aucun lancer parfait
   endurance: s => `${nb(s.perte * 100)} %/s`, puissance: s => `${Math.round(s.tours)} tr/min`, // 4/12 : libellés « Perte de vitesse » et « Rotation »
   rebond: s => `${nb(s.rebond * 100)} %`, inertie: s => Math.abs(s.inertie - 1) < 0.0005 ? '0 %' : `${s.inertie < 1 ? '' : '+'}${nb((s.inertie - 1) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
-  laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => `${nb(s.interetMax, 1)} 💰`,
+  laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => `${nb(s.tauxInteret * 100)} %`,
   blocage: s => s.blocage ? `${Math.round(s.blocage * 100)} %` : '—', feu: s => s.feu ? `${Math.round(s.feu * 100)} %` : '—', nid: s => `${10 + (s.nid || 0)}`,
 };
 const valCourte = (st, v) => { if (COURT[st.id]) return COURT[st.id](v); const t = st.fmt(v); const m = t.match(/[−+×]?\d[\d\s ,.]*(\s?(%|s\b|cm\/s|cm|g\b|tr\/min))?/); return (m ? m[0].trim() : t).replace(/(\d)\.(\d)/g, '$1,$2'); }; // 7/12 : virgule française partout
@@ -683,8 +683,8 @@ export function afficherBilan(bilan, onPret) {
         <div class="offres">${offres.map(carte).join('')}</div>
         <div class="cote-boutique">
           <div class="argent-gros">💰 ${partie.argent}</div>
-          <div class="petit" title="À la fin de chaque manche : +1 💰 par tranche de ${ECONOMIE.interetPour} 💰 gardés (3 max sans Tirelire ; la Tirelire monte ce max, au dixième près : la fraction s'accumule)">
-            Intérêts : <b>+${nb(interets)} 💰</b> à la fin de la manche<br>(+1 par ${ECONOMIE.interetPour} 💰 gardés, max ${nb(mesStatsUI().interetMax, 1)})</div>
+          <div class="petit" title="À la fin de chaque manche : un pourcentage de l'argent gardé, sans plafond (5 % sans Tirelire ; la Tirelire monte ce taux ; la fraction s'accumule)">
+            Intérêts : <b>+${nb(interets)} 💰</b> à la fin de la manche<br>(${nb(mesStatsUI().tauxInteret * 100)} % de l'argent gardé, sans plafond)</div>
           <button class="btn second" id="relancer" ${partie.argent < prixR ? 'disabled' : ''}>🎲 Relancer · ${prixR} 💰</button>
           <button class="btn" id="pret">Prêt ▶ <span id="chronoBoutique"></span></button>
           <div class="barre-temps"><i id="barreTempsBoutique"></i></div>
