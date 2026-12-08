@@ -1,7 +1,7 @@
 // Les stats de la toupie : TOUTES celles de Toupie contre Cafards (jeu 1), avec les mêmes noms et la même
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
-import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX } from './data/pieces.js';
+import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, VALEUR_STATS } from './data/pieces.js';
 import { probaMieux } from './config.js';
 
 export const GROUPES = [
@@ -58,10 +58,10 @@ export const STATS = [
   /* Agressivité RETIRÉE (Louis, 29/11 : impossible à équilibrer, la toupie poursuivait et détruisait tous les cafards).
   { id: 'agressivite', groupe: 'toupie', nom: 'Agressivité', icone: '😠', special: true, desc: 'La toupie se dirige vers les cafards et les toupies proches. En duel, elle force ses virages pour foncer sur l\'adversaire : elle s\'use plus vite toute seule.',
     fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}, +${Math.round(40 * s.attraction)} % d'usure en duel` : '—' }, */
-  { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Au-delà de 100 %, le surplus rend les critiques encore plus forts.',
+  { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Au-delà de 100 % (tous les coups sont critiques), le SURPLUS devient des dégâts critiques : 120 % = coups ×2,2 (chaque niveau vaut exactement autant avant et après 100 %).',
     fmt: s => s.crit ? `${nb(s.crit * 100)} % de chance${s.critMult > 2 ? `, coups ×${nb(s.critMult, 2)}` : ''}` : '—' },
-  { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Les NIVEAUX de toutes tes pièces et de tes achats s\'additionnent, puis deviennent un % qui monte de plus en plus lentement, vers 100 % sans jamais l\'atteindre : 12 niveaux ≈ 24 %, 50 niveaux ≈ 48 %, 100 niveaux ≈ 58 %.',
-    fmt: s => s.blocage ? `${nb(s.blocage * 100)} % des coups bloqués en duel (niveau ${nb(((1 / (1 - s.blocage) - 1) / 0.03))})` : '—' },
+  { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Linéaire : chaque niveau ajoute le même %. Au-delà de 100 % (tous les coups bloqués), le SURPLUS devient du Second souffle, au même prix par niveau (8/12).',
+    fmt: s => s.blocage ? `${nb(s.blocage * 100)} % des coups bloqués en duel${s.blocageSurplus > 0 ? ` (surplus ${nb(s.blocageSurplus * 100)} % → +${nb(s.souffleBlocage * 100)} % de Second souffle)` : ''}` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûlure ${nb(s.feu * 100)} % d'un coup/s, ${nb(s.feuDuree)} s` : '—' },
   { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} « tours » : à 600 tr/min et à vitesse moyenne (24 cm/s), un éclair toutes les 3 s ; à 1200 tr/min, toutes les 1,5 s. Plus la toupie se déplace vite, plus elle tire souvent (linéaire, sans plafond : à l'arrêt deux fois moins, à 73 cm/s deux fois plus). L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
@@ -117,8 +117,13 @@ export const COEF = { glisse: 0.1, frottement: 0.32, deriveGlisse: 0, /* 5/12 : 
 // stat = base × (1 + a × PENTE_GLOBALE × niveaux) (un malus = niveaux négatifs ; les pièces sont limitées pour qu'aucune stat ne tombe à 0),
 // ou base ÷ (…) pour ce qui doit baisser (perte de vitesse, frottement, seuil de chute, dégâts reçus). Probabilités : a × niveaux
 // (au-delà de 100 % : toujours ; le critique devient plus fort). (8/12 : un bord peut relancer une toupie — toujours en trampoline, très difficilement sur un bord normal.)
+// 8/12 (Louis) : Blocage au-delà de 100 % → le surplus devient du Second souffle. Taux de conversion « à valeur égale » : un niveau de
+// Blocage en trop rend autant de places qu'il en vaut (VALEUR_STATS), converti en niveaux de Souffle (1er gain : 0,025 × pente par niveau).
+export const CONVERSION_BLOCAGE_SOUFFLE = () => ((VALEUR_STATS?.blocage ?? 0.114) / (VALEUR_STATS?.souffle ?? 0.557)) * (0.025 / 0.03);
 export function calculer(niv) {
   const L = id => niv[id] || 0, P = id => Math.max(0, L(id));
+  const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = Math.max(0, blocageBrut - 1), souffleBlocage = blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE();
+  const souffleNiv = P('souffle') ? 0.06 + 0.025 * PENTE_GLOBALE * P('souffle') : 0;
   return {
     rayon: 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
@@ -131,7 +136,7 @@ export function calculer(niv) {
     seuilChute: 0.25 / f(COEF.equilibre, L('equilibre')),
     rebond: REBOND_BASE * f(0.04, L('rebond')), // protège la ROTATION au bord (q dans physics.js) ; sans maximum (8/12)
     vitesseBord: REBOND_BASE * f(PENTE_VITESSE_BORD, L('rebond')), // 8/12 (Louis) : vitesse gardée sur un bord NORMAL, 100 % très dur à atteindre
-    blocage: 0.03 * PENTE_GLOBALE * P('blocage'),
+    blocage: Math.min(1, blocageBrut), blocageSurplus, souffleBlocage, // au-delà de 100 % : tout est bloqué, le surplus va au Second souffle
     crit: 0.06 * PENTE_GLOBALE * P('critique'),
     critMult: Math.max(2, 1 + 0.06 * PENTE_GLOBALE * P('critique')),
     feu: P('feu') ? 0.33 + 0.1 * PENTE_GLOBALE * P('feu') : 0,
@@ -142,7 +147,7 @@ export function calculer(niv) {
     toileR: 0.035 + 0.003 * PENTE_GLOBALE * P('toile'), toileDuree: 6 + PENTE_GLOBALE * P('toile'), toilePortee: 0.25,
     laser: P('laser') ? 0.35 + 0.05 * PENTE_GLOBALE * P('laser') : 0,
     laserDuree: 12 + PENTE_GLOBALE * P('laser'),
-    souffle: P('souffle') ? 0.06 + 0.025 * PENTE_GLOBALE * P('souffle') : 0,
+    souffle: souffleNiv + souffleBlocage,
     tornade: P('tornade') ? 0.12 + 0.03 * PENTE_GLOBALE * P('tornade') : 0,
     tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * P('tornade'),
     tours: 600 * f(0.19, L('puissance')),
