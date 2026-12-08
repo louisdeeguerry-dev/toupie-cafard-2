@@ -5,7 +5,7 @@
 - **Tout est linéaire, sans plafond** : stat = base × (1 + a × PENTE_GLOBALE × niveaux) (ou ÷ pour ce qui doit baisser).
   Pièces et achats s'additionnent ; un malus = niveaux négatifs. Aucune dégressivité, aucun adoucissement, aucun plafond.
 - **Probabilités** (Critique, Blocage, Chance, Précision) : a × niveaux ; au-delà de 100 % c'est « toujours » (le critique devient plus fort).
-- **Seules limites physiques** : un bord ne relance pas une toupie (Rebond ≤ 100 %), on ne peut pas avoir moins d'un cafard (Nid ≥ −9),
+- **Seules limites physiques** : on ne peut pas avoir moins d'un cafard (Nid ≥ −9),
   une zone PARFAIT ne peut pas être négative.
 - **Aucune stat ne tombe à 0** : ce sont les malus des pièces qui sont limités (le pire assemblage garde ≥ 25 % de chaque stat,
   ≥ 40 % pour les stats qui divisent), pas un plancher dans la formule. Vérifié par `tests/equilibrage/budget-pieces.mjs`.

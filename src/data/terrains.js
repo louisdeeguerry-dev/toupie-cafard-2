@@ -9,7 +9,7 @@ export const TERRAINS = [
   { id: 'aucun', nom: 'Aucun terrain', icone: '🪵', rarete: null,
     desc: 'Bureau neutre en duel. Tu commences la partie avec plus d\'argent.' },
   { id: 'rebond', nom: 'Bords rebondissants', icone: '🤸', rarete: 'legendaire',
-    desc: 'Arène carrée : les bandes trampoline renvoient la toupie sans lui faire perdre de vitesse de déplacement (léger gain avec la stat Rebond, jamais plus vite que son lancer). La rotation, elle, s\'use au contact comme sur un bord normal : la stat Rebond la protège. Idéal pour les toupies d\'Élan.' },
+    desc: 'Arène carrée : les bandes trampoline relancent la toupie : elle ACCÉLÈRE à chaque bande (+5 %, davantage avec la stat Rebond, sans maximum). La rotation, elle, s\'use au contact comme sur un bord normal : la stat Rebond la protège. Idéal pour les toupies d\'Élan.' },
   { id: 'collant', nom: 'Bords collants', icone: '🍯', rarete: 'legendaire',
     desc: 'Les bords engluent les toupies : celle qui touche un bord perd beaucoup de vitesse et de rotation. Un bon Rebond limite ces pertes.' },
   { id: 'cuve', nom: 'Cuve', icone: '🥣', rarete: 'legendaire',

@@ -33,7 +33,8 @@ export function modeDuel(oui) { duel = !!oui; }
 //   vitesse d'impact = vitesse de rapprochement sur la ligne des centres + parRotation × tr/min moyens ÷ 600 (frottement des rotations).
 //   Puis : critique (× critMult), Blocage (coup annulé), projection de la cible (projection × Δω ÷ poids).
 // · Coup sur un cafard = DEGATS_BASE × Lames × (1 + 0,45 × vitesse ÷ 0,95 × poids ÷ 20 g) × tr/min ÷ ROTATION_CAFARD × critique.
-// · Bords : vitesse gardée = Rebond (trampoline : gardée, + trampolineGain × la part de Rebond au-dessus de la base ; collant : englue),
+// · Bords (8/12, Louis) : bord normal : vitesse gardée = vitesseBord (75 % de base, il faut ÉNORMÉMENT de Rebond pour dépasser 100 %) ;
+//   trampoline : la toupie ACCÉLÈRE à chaque bande (+trampolineGain × (2 − q) : +5 % de base, +10 % à q = 0, sans maximum) ; collant : englue.
 //   rotation perdue = neutreRotation × q (q = 1 avec le Rebond de base, 0 à 100 %).
 // K : seul réglage global des dégâts entre toupies (tests/equilibrage/premier-coup.mjs et places.py).
 const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
@@ -307,15 +308,15 @@ export function majToupies(dt, cb) {
     // Stat Rebond : q = 1 avec le Rebond de base, 0 à 100 % (moins de rotation perdue au bord) ; un malus le fait dépasser 1
     const q = (1 - s.rebond) / (1 - REBOND_BASE);
     const mur = () => {
-      if (terrain === 'rebond') { // trampoline : la vitesse est gardée, et un Rebond au-dessus de la base la relance un peu
-        const k = 1 + BORDS.trampolineGain * Math.max(0, 1 - q);
+      if (terrain === 'rebond') { // trampoline : la toupie repart plus vite qu'elle n'est arrivée
+        const k = 1 + BORDS.trampolineGain * Math.max(0, 2 - q); // 8/12 : accélère déjà au Rebond de base, plus avec du Rebond (sans maximum)
         t.vx *= k; t.vz *= k;
         t.rotation *= 1 - BORDS.neutreRotation * q;
       } else if (terrain === 'collant') { // collant : la toupie s'englue ; le Rebond limite la perte de vitesse
         const kv = BORDS.collantVitesse + (1 - BORDS.collantVitesse) * 0.7 * Math.max(0, 1 - q);
         t.vx *= kv; t.vz *= kv; t.rotation *= 1 - BORDS.collantRotation * q;
       } else { // bord ordinaire : vitesse gardée = Rebond
-        t.vx *= s.rebond; t.vz *= s.rebond;
+        t.vx *= s.vitesseBord; t.vz *= s.vitesseBord; // 8/12 : accélérer sur un bord normal demande énormément de Rebond
         t.rotation *= 1 - BORDS.neutreRotation * q;
       }
       if (s.laser) nouveauSegment(t); // laser : une ligne du point précédent (lanceur ou mur) jusqu'à ce mur

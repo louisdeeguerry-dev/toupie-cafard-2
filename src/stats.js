@@ -19,6 +19,10 @@ export const TOURS_TOILE = 2400;
 // Rebond (30/11, Louis) : la stat CONSERVE LA ROTATION aux bords. Perte par choc contre un bord : 2 % de base
 // 5/12 (Louis : « on finit souvent collé contre un mur ») : Rebond de base 60 % → 75 % de vitesse gardée au bord
 export const REBOND_BASE = 0.75;
+// 8/12 (Louis) : sur un bord NORMAL, la toupie peut théoriquement accélérer (vitesse gardée > 100 %), mais il faut énormément de Rebond :
+// pente 4× plus faible que celle de la rotation → 100 % vers 58 niveaux de Rebond (pente globale 0,57). Les bords trampoline, eux, accélèrent toujours.
+export const PENTE_VITESSE_BORD = 0.01;
+const BORDS_TRAMPOLINE = 0.05; // = BORDS.trampolineGain (physics.js) : gain de vitesse par bande trampoline au Rebond de base
 export const perteBord = s => 0.02 * (1 - s.rebond) / (1 - REBOND_BASE); // rotation perdue par bord (physics.js : BORDS.neutreRotation × q), linéaire
 export const PV_PAR_VITALITE = 2; // (30/11 : 3, puis 0,8 avec 40 PV ; 2 avec 100 PV)
 // Tirelire : historique — 7/12 intérêts plafonnés (fin des 406 000 💰 sans jouer) ; 8/12 (Louis) : plus aucun plafond, option A (taux bas × argent gardé).
@@ -49,8 +53,8 @@ export const STATS = [
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'perte au choc normale' : s.inertie < 1 ? `−${nb((1 - s.inertie) * 100)} % de perte au choc` : `+${nb((s.inertie - 1) * 100)} % de perte au choc` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Seuil de chute : la toupie tombe quand sa vitesse passe sous ce % de sa vitesse de départ. Plus il est bas, plus elle tient longtemps.',
     fmt: s => `tombe sous ${nb(s.seuilChute * 100)} % de sa vitesse de départ (${nb(s.seuilChute * s.tours)} tr/min)` },
-  { id: 'rebond', groupe: 'toupie', nom: 'Rebond', icone: '🏓', desc: 'Contre un bord, la toupie garde plus de sa vitesse de ROTATION (chaque choc coûte moins) et de sa vitesse de DÉPLACEMENT (bord normal : 60 % gardée de base, vers 100 %). Trampoline : un léger gain de vitesse à chaque bande (jusqu\'à +5 %, jamais plus vite que son lancer). Collant : elle s\'englue moins.',
-    fmt: s => `−${nb((100 * perteBord(s)))} % de rotation par bord · ${nb(s.rebond * 100)} % de vitesse gardée` },
+  { id: 'rebond', groupe: 'toupie', nom: 'Rebond', icone: '🏓', desc: 'Contre un bord, la toupie garde plus de sa vitesse de ROTATION (chaque choc coûte moins) et un peu plus de sa vitesse de DÉPLACEMENT. Bord normal : 75 % gardée de base ; repartir plus vite qu\'on n\'est arrivé demande énormément de Rebond. Trampoline : la toupie ACCÉLÈRE à chaque bande (+5 % de base, plus avec du Rebond, sans maximum). Collant : elle s\'englue moins.',
+    fmt: s => `${perteBord(s) >= 0 ? `−${nb(100 * perteBord(s))} % de rotation par bord` : `+${nb(-100 * perteBord(s))} % de rotation regagnée par bord`} · bord normal : ${nb(s.vitesseBord * 100)} % de vitesse gardée · trampoline : +${nb(100 * BORDS_TRAMPOLINE * Math.max(0, 2 - (1 - s.rebond) / (1 - REBOND_BASE)))} %` },
   /* Agressivité RETIRÉE (Louis, 29/11 : impossible à équilibrer, la toupie poursuivait et détruisait tous les cafards).
   { id: 'agressivite', groupe: 'toupie', nom: 'Agressivité', icone: '😠', special: true, desc: 'La toupie se dirige vers les cafards et les toupies proches. En duel, elle force ses virages pour foncer sur l\'adversaire : elle s\'use plus vite toute seule.',
     fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}, +${Math.round(40 * s.attraction)} % d'usure en duel` : '—' }, */
@@ -112,7 +116,7 @@ export const COEF = { glisse: 0.1, frottement: 0.32, deriveGlisse: 0, /* 5/12 : 
 // Stats d'une toupie à partir de ses niveaux (pièces + achats additionnés). 5/12 : UNE règle pour tout, LINÉAIRE et sans plafond :
 // stat = base × (1 + a × PENTE_GLOBALE × niveaux) (un malus = niveaux négatifs ; les pièces sont limitées pour qu'aucune stat ne tombe à 0),
 // ou base ÷ (…) pour ce qui doit baisser (perte de vitesse, frottement, seuil de chute, dégâts reçus). Probabilités : a × niveaux
-// (au-delà de 100 % : toujours ; le critique devient plus fort). Seule limite physique : un bord ne relance pas une toupie (Rebond ≤ 100 %).
+// (au-delà de 100 % : toujours ; le critique devient plus fort). (8/12 : un bord peut relancer une toupie — toujours en trampoline, très difficilement sur un bord normal.)
 export function calculer(niv) {
   const L = id => niv[id] || 0, P = id => Math.max(0, L(id));
   return {
@@ -125,7 +129,8 @@ export function calculer(niv) {
     perteDepl: 1 - Math.exp(-COEF.frottement / f(COEF.glisse, L('glisse'))),
     lames: f(0.05, L('lames')),
     seuilChute: 0.25 / f(COEF.equilibre, L('equilibre')),
-    rebond: REBOND_BASE * f(0.04, L('rebond')), // 8/12 (Louis : aucune stat n'a de max) : plus de plafond à 100 % — au-delà, chaque bord relance la toupie (vitesse et rotation)
+    rebond: REBOND_BASE * f(0.04, L('rebond')), // protège la ROTATION au bord (q dans physics.js) ; sans maximum (8/12)
+    vitesseBord: REBOND_BASE * f(PENTE_VITESSE_BORD, L('rebond')), // 8/12 (Louis) : vitesse gardée sur un bord NORMAL, 100 % très dur à atteindre
     blocage: 0.03 * PENTE_GLOBALE * P('blocage'),
     crit: 0.06 * PENTE_GLOBALE * P('critique'),
     critMult: Math.max(2, 1 + 0.06 * PENTE_GLOBALE * P('critique')),
@@ -225,7 +230,7 @@ export function effet(id, n) {
     case 'lames': return `${sg((b.lames / a.lames - 1) * 100)} % de dégâts`;
     case 'inertie': return `${sg((b.inertie - a.inertie) * 100)} % de perte au choc`;
     case 'equilibre': return `tombe sous ${nb(b.seuilChute * 100, 1)} % (au lieu de ${nb(a.seuilChute * 100, 1)} %)`;
-    case 'rebond': return `${sg(100 * (perteBord(a) - perteBord(b)))} % de rotation en moins perdue par bord, ${sg((b.rebond - a.rebond) * 100)} % de vitesse gardée`;
+    case 'rebond': return `${sg(100 * (perteBord(a) - perteBord(b)))} % de rotation en moins perdue par bord, ${sg((b.vitesseBord - a.vitesseBord) * 100)} % de vitesse gardée (bord normal)`;
     case 'agressivite': return `${sg(b.attraction)} d'attraction vers les cibles`;
     // (2/12, Louis) on affiche des NIVEAUX : les % ne s'additionnent pas (3 pièces à « 26 + 23 + 19 % » ≠ 68 %)
     case 'blocage': return `${sg(n)} niv. de Blocage (≈ ${nb(b.blocage * 100)} % à lui seul)`;

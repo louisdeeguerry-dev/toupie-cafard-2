@@ -87,7 +87,7 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
 const COURT = {
   precision: s => s.parfait > 0 ? `${nb(s.parfait * 100)} %` : `${nb(s.parfait * 100)} % ⛔`, // 8/12 : négative = aucun lancer parfait
   endurance: s => `${nb(s.perte * 100)} %/s`, puissance: s => `${Math.round(s.tours)} tr/min`, // 4/12 : libellés « Perte de vitesse » et « Rotation »
-  rebond: s => `${nb(s.rebond * 100)} %`, inertie: s => Math.abs(s.inertie - 1) < 0.0005 ? '0 %' : `${s.inertie < 1 ? '' : '+'}${nb((s.inertie - 1) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
+  rebond: s => `${nb(s.vitesseBord * 100)} %`, // 8/12 : vitesse gardée sur un bord normal inertie: s => Math.abs(s.inertie - 1) < 0.0005 ? '0 %' : `${s.inertie < 1 ? '' : '+'}${nb((s.inertie - 1) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
   laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => `${nb(s.tauxInteret * 100)} %`,
   blocage: s => s.blocage ? `${Math.round(s.blocage * 100)} %` : '—', feu: s => s.feu ? `${Math.round(s.feu * 100)} %` : '—', nid: s => `${10 + (s.nid || 0)}`,
 };
