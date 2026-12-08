@@ -2299,3 +2299,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-08 — Bug : 1 Nid acheté ne donnait aucun cafard
 **Prompt optimisé** : *Rôle* : dev gameplay. (Trouvé en préparant les prix.) Le ×0,85 du Nid (7/12) faisait 1 niveau → 0,85 → 0 cafard : le retirer, le Nid s'équilibre par son prix.
 **Fait** : `nid` = niveaux arrondis vers 0, sans ×0,85 (stats.js) ; prix du Nid ×1,2.
+
+## 2026-12-08 — Topo du dernier gros chantier
+**Prompt optimisé** : *Rôle* : chef de projet. Résumer à Louis, en clair et court, ce qui a changé dans le dernier gros chantier (refonte graphique du 6–7/12 et ses retouches), et signaler ce que d'autres sessions ont poussé depuis.
+**Fait** : topo donné dans la conversation (aucun changement de code).
