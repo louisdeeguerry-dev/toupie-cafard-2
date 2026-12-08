@@ -78,7 +78,7 @@ export const STATS = [
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
     fmt: s => `${nb(s.vitesse * 100)} cm/s` },
   { id: 'precision', groupe: 'lanceur', nom: 'Précision', icone: '🎯', desc: 'Zone « PARFAIT » de la jauge plus large (+8 % de puissance).',
-    fmt: s => `zone de ${nb(s.parfait * 100)} %` },
+    fmt: s => s.parfait > 0 ? `zone de ${nb(s.parfait * 100)} %` : `aucun lancer PARFAIT (${nb(s.parfait * 100)} % : rachète de la Précision pour la retrouver)` },
   { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat de l\'offre mythique aussi (sans limite, prix 400 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
     fmt: s => s.toupies > 1 ? `${s.toupies} toupies par lancer, rotation entière chacune` : '1 toupie par lancer' },
   // Bureau (économie, repris de l'atelier du jeu 1) : améliorables en partie, et donnés ou retirés par certaines pièces
@@ -146,7 +146,7 @@ export function calculer(niv) {
     tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * P('tornade'),
     tours: 600 * f(0.19, L('puissance')),
     vitesse: 0.95 * f(0.1, L('elan')),
-    parfait: Math.max(0, 0.1 * f(0.2, L('precision'))),
+    parfait: 0.1 * f(0.2, L('precision')), // 8/12 (Louis) : peut devenir NÉGATIVE → aucun lancer parfait tant qu'elle n'est pas rattrapée en boutique
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
     nid: Math.max(-9, Math.trunc(L('nid') + Math.sign(L('nid')) * 1e-6)), // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
     prime: f(0.12, L('prime')),
@@ -236,7 +236,7 @@ export function effet(id, n) {
     case 'critique': return `${sg(b.crit * 100)} % de chance de critique`;
     case 'puissance': return `${sg(b.tours - a.tours)} tr/min`;
     case 'elan': return `${sg((b.vitesse - a.vitesse) * 100)} cm/s d'élan`;
-    case 'precision': return `${sg((b.parfait - a.parfait) * 100)} % de zone PARFAIT`;
+    case 'precision': return `${sg((b.parfait - a.parfait) * 100)} % de zone PARFAIT${b.parfait <= 0 ? ' (toujours aucun lancer parfait)' : a.parfait <= 0 ? ' (le lancer parfait revient !)' : ''}`;
     case 'multi': return `${sg(b.toupies - a.toupies)} toupie par lancer`;
     case 'nid': return `${sg(b.nid - a.nid)} cafards sur le bureau`;
     case 'prime': return `${sg((b.prime - 1) * 100)} % d'argent par cafard`;

@@ -76,7 +76,8 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
     const a = niv[st.id] || 0, b = nivApres ? nivApres[st.id] || 0 : a;
     const pa0 = pctStat(st, a) * 100, pb0 = pctStat(st, b) * 100, S = echelle(pa0, pb0), pa = pa0 * 100 / S, pb = pb0 * 100 / S, lo = Math.min(pa, pb), hi = Math.max(pa, pb);
     const titre = `${st.nom} : ${st.fmt(w || v)} (niveau ${b > 0 ? '+' : ''}${b})\n${st.desc}`;
-    return `<div class="sb ${st.special && !a && !b ? 'vide' : ''}" data-stat="${st.id}" data-info="${esc(titre)}">
+    const neg = st.id === 'precision' && (w || v).parfait <= 0; // 8/12 : Précision négative = aucun lancer parfait
+    return `<div class="sb ${st.special && !a && !b ? 'vide' : ''} ${neg ? 'negatif' : ''}" data-stat="${st.id}" data-info="${esc(titre)}">
       <span class="ic">${st.icone}</span><span class="n">${st.nom}</span>
       <span class="barre-stat ${S > 100 ? 'deborde' : ''}"><i style="width:${lo}%"></i>${repere(S)}${hi > lo ? `<b class="${pb > pa ? 'plus' : 'moins'}" style="left:${lo}%;width:${hi - lo}%"></b>` : ''}</span>${valeurs ? `<span class="val">${esc(valCourte(st, w || v))}</span>` : ''}</div>`;
   }).join('') + '</div>').join('');
@@ -84,6 +85,7 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
 
 // 3/12 (Louis) : valeur COURTE écrite à droite de la barre (la phrase complète reste dans l'infobulle)
 const COURT = {
+  precision: s => s.parfait > 0 ? `${nb(s.parfait * 100)} %` : `${nb(s.parfait * 100)} % ⛔`, // 8/12 : négative = aucun lancer parfait
   endurance: s => `${nb(s.perte * 100)} %/s`, puissance: s => `${Math.round(s.tours)} tr/min`, // 4/12 : libellés « Perte de vitesse » et « Rotation »
   rebond: s => `${nb(s.rebond * 100)} %`, inertie: s => Math.abs(s.inertie - 1) < 0.0005 ? '0 %' : `${s.inertie < 1 ? '' : '+'}${nb((s.inertie - 1) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
   laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => `${nb(s.interetMax, 1)} 💰`,

@@ -2315,3 +2315,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-08 — Plus aucun maximum (rappel de Louis)
 **Prompt optimisé** : *Rôle* : dev gameplay. Aucune stat ne doit être bloquée à 100 % ni avoir de maximum : Rebond et toutes les autres ; vérifier tout le code, publier.
 **Fait** : Rebond, barres, toiles, projection déjà déplafonnés (828208e) ; Second souffle : la rotation rendue peut maintenant dépasser la rotation de départ (plus de `Math.min(rotationMax)`). Restent à trancher avec Louis : intérêts de la Tirelire (le revenu est borné par la stat, qui elle n'a pas de maximum) et souffle ÷2 à chaque fois (total borné à 2 × la stat).
+
+## 2026-12-08 — Précision négative = plus de lancer parfait
+**Prompt optimisé** : *Rôle* : dev gameplay/UI. Une stat peut devenir négative : une Précision négative supprime le lancer PARFAIT jusqu'à ce que le joueur rachète assez de Précision en boutique pour repasser au-dessus de zéro ; l'appliquer et l'afficher ; publier.
+**Fait** : `parfait` peut être négatif (stats.js) ; lanceur : zone = max(0, …), aucune zone si ≤ 0, et plus de largeur maximale à 90 % (au-delà de la jauge = toujours parfait) ; affichage « −X % ⛔ », barre hachurée rouge, texte « aucun lancer PARFAIT… », aide à jour. Testé : Précision −15 niveaux → zone −7,1 %, 0 lancer parfait sur la jauge. Note : avec les pièces actuelles, la protection « au moins 25 % de chaque stat » (normaliserNiveaux) empêche encore d'atteindre une Précision négative.

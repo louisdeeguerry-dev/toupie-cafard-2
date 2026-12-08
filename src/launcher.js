@@ -104,11 +104,14 @@ canvas.addEventListener('pointercancel', () => { lanceur.etat = 'libre'; });
 // Zone PARFAIT (Louis, 30/11) : placée au hasard sur la jauge à chaque lancer. Dedans : +25 % de Puissance et d'Élan.
 // Dehors : plus on en est loin, moins le lancer est puissant (de 100 % au bord de la zone à 35 % au plus loin).
 export const BONUS_PARFAIT = 1.25;
-export function nouvelleZone() { const z = Math.min(0.9, lanceur.zoneParfait); lanceur.zoneCentre = z / 2 + Math.random() * (1 - z); }
-const dansZone = (g = valeurJauge()) => Math.abs(g - lanceur.zoneCentre) <= Math.min(0.9, lanceur.zoneParfait) / 2;
+// 8/12 (Louis) : Précision NÉGATIVE = aucune zone PARFAIT tant que le joueur n'a pas racheté assez de Précision ;
+// plus de largeur maximale à 90 % : une zone plus large que la jauge = tous les lancers sont parfaits.
+const largeurZone = () => Math.max(0, Math.min(1, lanceur.zoneParfait));
+export function nouvelleZone() { const z = largeurZone(); lanceur.zoneCentre = z / 2 + Math.random() * (1 - z); }
+const dansZone = (g = valeurJauge()) => largeurZone() > 0 && Math.abs(g - lanceur.zoneCentre) <= largeurZone() / 2;
 export function puissanceJauge(g = valeurJauge()) {
   if (dansZone(g)) return BONUS_PARFAIT;
-  const d = Math.abs(g - lanceur.zoneCentre) - Math.min(0.9, lanceur.zoneParfait) / 2; // distance au bord de la zone (0 à ~1)
+  const d = Math.abs(g - lanceur.zoneCentre) - largeurZone() / 2; // distance au bord de la zone (0 à ~1)
   return Math.max(0.35, 1 - 1.3 * d);
 }
 export function valeurJauge() { return 0.5 - 0.5 * Math.cos((lanceur.t / 1.1) * Math.PI * 2); }
@@ -138,6 +141,6 @@ export function majLanceur(dt) {
   if (modele) animerLanceur(modele, dt, lanceur.etat === 'charge' ? valeurJauge() : 0, lanceur.etat === 'charge');
   jaugeRemplie.style.width = (valeurJauge() * 100).toFixed(1) + '%';
   jauge.classList.toggle('parfait', dansZone());
-  const zl = Math.min(0.9, lanceur.zoneParfait);
+  const zl = largeurZone();
   zoneEl.style.left = ((lanceur.zoneCentre - zl / 2) * 100).toFixed(1) + '%'; zoneEl.style.width = (zl * 100).toFixed(1) + '%';
 }
