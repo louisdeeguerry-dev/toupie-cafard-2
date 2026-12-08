@@ -21,6 +21,7 @@
 ## 🆕 8/12 — plafonds levés + équilibrage ESTIMÉ (sans simulation)
 - Plus aucun maximum : barres qui débordent, Rebond, Second souffle ÷2 à chaque coup mais 1er gain sans maximum et rotation au-delà du départ, Tirelire option A (5 %/manche × Tirelire, sans plafond), zone PARFAIT, toiles et projection ; Précision négative = aucun lancer parfait ; trampoline = accélère toujours, bord normal = 100 % vers 58 niveaux de Rebond (`PENTE_VITESSE_BORD` 0,01).
 - Valeurs estimées : `VALEUR_STATS` tirelire 0,191 → 0,23, rebond 0,136 → 0,09 ; `PRIX_VALEUR` tirelire 0,6 → 0,7, rebond 0,85 → 0,6. budget-pieces OK, pire 1er coup 238 %. Revenu de base −10 % (intérêts 5 % au lieu de 3 💰 fixes).
+- Protection des 20 % des pièces retirée (8/12) ; stats physiques en malus « ÷ (1 + a·|L|) » (`g()`, stats.js), Précision/Prime/Combo/Tirelire peuvent être négatives ; pire 1er coup 439 %.
 - **À faire en priorité** : vraie passe Monte-Carlo (chaine-valeurs.sh + prix-depuis-valeurs.mjs) pour confirmer ces estimations, et thésauriseur (`THESAURISE=1`) avec la nouvelle Tirelire.
 
 ## 🆕 Topo pour la session Cloud (7/12) — tout ce que Louis a fait changer sur son PC

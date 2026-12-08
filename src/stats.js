@@ -107,6 +107,11 @@ export const STAT = Object.fromEntries(STATS.map(s => [s.id, s]));
 // Une stat ne doit jamais tomber à 0 : c'est le BUDGET des pièces qui le garantit (tests/equilibrage/budget-pieces.mjs), pas un plancher.
 // (avant : bonus 1 + ln(1 + a·L), malus ÷ (1 + a·|L|))
 const f = (a, L) => 1 + a * PENTE_GLOBALE * L; // PENTE_GLOBALE : src/data/pieces.js
+// 8/12 (Louis : plus de protection des 20 % sur les pièces) : pour les stats PHYSIQUES (poids, taille, vitesses, rotation, perte…),
+// un malus s'applique en DIVISION : ÷ (1 + a·|L|). Petit malus : même effet qu'avant ; gros malus : la stat continue de baisser,
+// sans plancher, mais ne passe jamais sous zéro (une masse ou une vitesse négative n'a pas de sens). Les bonus restent × (1 + a·L).
+// Les stats où le négatif a un sens restent LINÉAIRES et peuvent devenir négatives : Précision, Prime, Combo, Tirelire.
+const g = (a, L) => L >= 0 ? f(a, L) : 1 / (1 + a * PENTE_GLOBALE * -L);
 
 // Coefficients par niveau réglables par les outils d'équilibrage (tests/equilibrage/matrice.js : clé COEF du JSON CHOC)
 // 4/12 (modèle « tours par minute », Louis, avec sa correction) : perte = part de la vitesse de DÉPART perdue chaque seconde sans
@@ -125,17 +130,17 @@ export function calculer(niv) {
   const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = Math.max(0, blocageBrut - 1), souffleBlocage = blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE();
   const souffleNiv = P('souffle') ? 0.06 + 0.025 * PENTE_GLOBALE * P('souffle') : 0;
   return {
-    rayon: 0.046 * f(0.08, L('diametre')),
-    masse: 20 * f(0.15, L('poids')),
-    inertie: 1 / f(0.12, L('inertie')),
-    perte: COEF.perte / f(COEF.endurance, L('endurance')) / f(0.12, L('inertie')),
-    frottement: COEF.frottement / f(COEF.glisse, L('glisse')),
-    derive: 0.14 * f(COEF.deriveGlisse, L('glisse')),
-    perteDepl: 1 - Math.exp(-COEF.frottement / f(COEF.glisse, L('glisse'))),
-    lames: f(0.05, L('lames')),
-    seuilChute: 0.25 / f(COEF.equilibre, L('equilibre')),
-    rebond: REBOND_BASE * f(0.04, L('rebond')), // protège la ROTATION au bord (q dans physics.js) ; sans maximum (8/12)
-    vitesseBord: REBOND_BASE * f(PENTE_VITESSE_BORD, L('rebond')), // 8/12 (Louis) : vitesse gardée sur un bord NORMAL, 100 % très dur à atteindre
+    rayon: 0.046 * g(0.08, L('diametre')),
+    masse: 20 * g(0.15, L('poids')),
+    inertie: 1 / g(0.12, L('inertie')),
+    perte: COEF.perte / g(COEF.endurance, L('endurance')) / g(0.12, L('inertie')),
+    frottement: COEF.frottement / g(COEF.glisse, L('glisse')),
+    derive: 0.14 * g(COEF.deriveGlisse, L('glisse')),
+    perteDepl: 1 - Math.exp(-COEF.frottement / g(COEF.glisse, L('glisse'))),
+    lames: g(0.05, L('lames')),
+    seuilChute: 0.25 / g(COEF.equilibre, L('equilibre')),
+    rebond: REBOND_BASE * g(0.04, L('rebond')), // protège la ROTATION au bord (q dans physics.js) ; sans maximum (8/12)
+    vitesseBord: REBOND_BASE * g(PENTE_VITESSE_BORD, L('rebond')), // 8/12 (Louis) : vitesse gardée sur un bord NORMAL, 100 % très dur à atteindre
     blocage: Math.min(1, blocageBrut), blocageSurplus, souffleBlocage, // au-delà de 100 % : tout est bloqué, le surplus va au Second souffle
     crit: 0.06 * PENTE_GLOBALE * P('critique'),
     critMult: Math.max(2, 1 + 0.06 * PENTE_GLOBALE * P('critique')),
@@ -150,8 +155,8 @@ export function calculer(niv) {
     souffle: souffleNiv + souffleBlocage,
     tornade: P('tornade') ? 0.12 + 0.03 * PENTE_GLOBALE * P('tornade') : 0,
     tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * P('tornade'),
-    tours: 600 * f(0.19, L('puissance')),
-    vitesse: 0.95 * f(0.1, L('elan')),
+    tours: 600 * g(0.19, L('puissance')),
+    vitesse: 0.95 * g(0.1, L('elan')),
     parfait: 0.1 * f(0.2, L('precision')), // 8/12 (Louis) : peut devenir NÉGATIVE → aucun lancer parfait tant qu'elle n'est pas rattrapée en boutique
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
     nid: Math.max(-9, Math.trunc(L('nid') + Math.sign(L('nid')) * 1e-6)), // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
