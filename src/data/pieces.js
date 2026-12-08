@@ -300,9 +300,17 @@ export function normaliserNiveaux(niveaux) {
   return r;
 }
 // PENTES = les « a » de src/stats.js (vérifié par budget-pieces.mjs).
-// 8/12 (Louis) : la protection « aucune stat sous 20-25 % avec le pire assortiment » (FACTEUR_MIN, malus réduits) est RETIRÉE ;
-// les stats physiques ne passent jamais sous zéro grâce aux malus en division (g() dans src/stats.js).
-export const PENTES = { rebond: 0.04, diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35 };
+// Protection : les MALUS d'une stat sont réduits (toutes les pièces d'un coup) pour que même le PIRE assortiment (une pièce par
+// emplacement, niveau max) garde au moins 1 % de la stat (8/12, Louis : plus 20-25 %) : aucune stat nulle ni négative.
+export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35 };
+const FACTEUR_MIN = {}; // 8/12 (Louis : « minimum à 1, pas 20 % ») : le pire assortiment garde 1 % de CHAQUE stat (STAT_MINI), jamais moins, jamais négatif
+const STAT_MINI = 0.01;
+for (const [st, a] of Object.entries(PENTES)) {
+  const pire = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => niveauxPiece(p, nivMaxPiece(p))[st] || 0)), 0);
+  const fixe = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id && p.niveaux.multi).map(p => niveauxPiece(p, 1)[st] || 0)), 0);
+  const marge = (1 - (FACTEUR_MIN[st] ?? STAT_MINI)) / (a * PENTE_GLOBALE), k = Math.min(1, Math.max(0, marge + fixe) / (fixe - pire || 1e-9));
+  if (k < 1) for (const p of PIECES) if (p.niveaux[st] < 0 && !p.niveaux.multi) p.niveaux[st] *= k; // (l'engrenage double garde son effet fixé)
+}
 for (const p of PIECES) if (VALEUR_STATS && !p.niveaux.multi) p.niveaux = normaliserNiveaux(p.niveaux);
 for (const p of PIECES) {
   if (VALEUR_STATS && !p.niveaux.multi) continue; // déjà équilibrée par les courbes

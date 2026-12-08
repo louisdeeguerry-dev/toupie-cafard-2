@@ -38,14 +38,14 @@ for (const [s, min] of Object.entries(PLANCHERS)) {
   if (pire < min - EPS) ko(`${s} : les pires malus cumulés font ${pire.toFixed(2)}, sous le plancher ${min} (malus en partie gratuit)`);
   else console.log(`✔ ${s} : pires malus cumulés ${pire.toFixed(2)} ≥ plancher ${min}`);
 }
-// 3 bis (8/12, protection des 20 % retirée) : pentes de stats.js vérifiées ; avec le PIRE assortiment, les stats PHYSIQUES restent > 0
-// (malus en division) ; Précision, Prime, Combo, Tirelire peuvent devenir négatives (voulu par Louis)
+// 3 bis (8/12, Louis : minimum 1 %) : même avec le PIRE assortiment, aucune stat ne tombe sous 1 % (× (1 + a·L) ≥ 0,01), jamais négative
 { const champ = { diametre: 'rayon', poids: 'masse', lames: 'lames', puissance: 'tours', elan: 'vitesse', prime: 'prime' }, base = calculer({});
   for (const [st, c] of Object.entries(champ)) if (Math.abs(calculer({ [st]: 1 })[c] / base[c] - 1 - PENTES[st] * PENTE_GLOBALE) > 1e-9) ko(`PENTES.${st} (${PENTES[st]}) ≠ pente réelle de stats.js`);
-  const pire = {}; for (const st of Object.keys(PENTES).concat(['precision'])) pire[st] = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => niveauxPiece(p, nivMaxPiece(p))[st] || 0)), 0);
-  const c = calculer(pire);
-  for (const k of ['rayon', 'masse', 'lames', 'tours', 'vitesse', 'perte', 'frottement', 'seuilChute', 'inertie', 'rebond']) if (!(c[k] > 0) || !isFinite(c[k])) ko(`${k} : ${c[k]} avec le pire assortiment (doit rester > 0)`);
-  console.log(`✔ pire assortiment : stats physiques > 0 (masse ${c.masse.toFixed(1)} g, ${Math.round(c.tours)} tr/min, vitesse ${c.vitesse.toFixed(2)} m/s) ; négatives possibles : zone PARFAIT ${(c.parfait * 100).toFixed(1)} %, prime ×${c.prime.toFixed(2)}, intérêts ${(c.tauxInteret * 100).toFixed(1)} %`); }
+  for (const [st, a] of Object.entries(PENTES)) {
+    const pire = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => niveauxPiece(p, nivMaxPiece(p))[st] || 0)), 0);
+    if (1 + a * PENTE_GLOBALE * pire < 0.01 - 1e-9) ko(`${st} : le pire assortiment donne × ${(1 + a * PENTE_GLOBALE * pire).toFixed(3)} (sous 1 %)`);
+  }
+  console.log('✔ aucune stat ne tombe sous 1 % avec le pire assortiment (jamais négative)'); }
 // 4
 const parSlot = SLOTS.map(sl => PIECES.filter(p => p.slot === sl.id));
 const stats = [...new Set(PIECES.flatMap(p => Object.keys(p.niveaux)))];
