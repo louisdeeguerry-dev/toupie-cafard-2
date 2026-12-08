@@ -58,7 +58,7 @@ export const PIECES = [
   { id: 'base-standard', slot: 'base', nom: 'Base standard', rarete: 'commune', forme: 'standard', couleur: 0x8f99a5,
     niveaux: {}, desc: 'Équilibrée, sans surprise.' },
   { id: 'base-plomb', slot: 'base', nom: 'Base en plomb', rarete: 'rare', forme: 'lourde', couleur: 0x4f5864,
-    niveaux: { poids: 6, inertie: 4, elan: -3, precision: -2 }, desc: 'Très lourde : dure à bousculer et parfaite pour pousser l\'adversaire dans les bords ; mais elle sort lentement du lanceur (Élan −) et son poids fait dévier le lancer (Précision −).' }, // 5/12 : ancien malus Rotation/Rebond (5,7e : lourde ET lente à tourner, elle frappait mou)
+    niveaux: { poids: 6, inertie: 4, elan: -3, precision: -2, rebond: -3 }, desc: 'Très lourde : dure à bousculer et parfaite pour pousser l\'adversaire dans les bords ; mais elle sort lentement du lanceur (Élan −) et son poids fait dévier le lancer (Précision −) ; le plomb, mou, amortit les chocs contre les bords (Rebond −).' }, // 5/12 : ancien malus Rotation/Rebond (5,7e : lourde ET lente à tourner, elle frappait mou)
   { id: 'base-alu', slot: 'base', nom: 'Base alu ajourée', rarete: 'rare', forme: 'legere', couleur: 0xd7dde3,
     niveaux: { elan: 4, glisse: 3, poids: -4, inertie: -3 }, desc: 'Légère et rapide, mais facile à repousser.' },
   { id: 'base-gyro', slot: 'base', nom: 'Base gyroscope', rarete: 'epique', forme: 'gyro', couleur: 0x2e8b7a,
@@ -80,7 +80,7 @@ export const PIECES = [
   { id: 'couronne-broyeuse', slot: 'couronne', nom: 'Couronne broyeuse', rarete: 'epique', forme: 'dents', couleur: 0x8e2b2b,
     niveaux: { lames: 5, poids: 2, prime: -4 }, desc: 'Ses dents broient les cafards : il n\'en reste rien à revendre (prime réduite), mais elle frappe très fort.' },
   { id: 'base-lestee', slot: 'base', nom: 'Base lestée', rarete: 'rare', forme: 'lourde', couleur: 0x3b3f46,
-    niveaux: { poids: 4, inertie: 3, equilibre: 2, tirelire: -4 }, desc: 'Son compartiment à pièces est coulé dans le plomb : très stable, mais plus d\'épargne (intérêts réduits).' },
+    niveaux: { poids: 4, inertie: 3, equilibre: 2, tirelire: -4, rebond: -2 }, desc: 'Son compartiment à pièces est coulé dans le plomb : très stable, mais plus d\'épargne (intérêts réduits) et le lest étouffe les rebonds (Rebond −).' },
   { id: 'pointe-friction', slot: 'pointe', nom: 'Pointe à friction', rarete: 'rare', forme: 'ventouse', couleur: 0x6b4b2b,
     niveaux: { endurance: 4, glisse: 2, prime: -3 }, desc: 'Accroche le plateau et tourne longtemps, mais écrase mal les cafards (prime réduite).' },
   { id: 'ame-epouvantail', slot: 'ame', nom: 'Âme épouvantail', rarete: 'rare', forme: 'oeil', couleur: 0xc0392b,
@@ -106,7 +106,7 @@ export const PIECES = [
   { id: 'pointe-standard', slot: 'pointe', nom: 'Pointe standard', rarete: 'commune', forme: 'standard', couleur: 0x7f8c8d,
     niveaux: {}, desc: 'Ni trop fine, ni trop large.' },
   { id: 'pointe-ventouse', slot: 'pointe', nom: 'Pointe ventouse', rarete: 'commune', forme: 'ventouse', couleur: 0x27ae60,
-    niveaux: { equilibre: 4, inertie: 1, glisse: -5 }, desc: 'Colle un peu au bureau : stable, mais glisse mal.' },
+    niveaux: { equilibre: 4, inertie: 1, glisse: -5, rebond: -3 }, desc: 'Colle un peu au bureau : stable, mais glisse mal et rebondit peu contre les bords (elle colle).' },
   { id: 'pointe-clou', slot: 'pointe', nom: 'Pointe clou', rarete: 'rare', forme: 'clou', couleur: 0xaab4bd,
     niveaux: { elan: 6, glisse: 5, equilibre: -8, endurance: -3 }, desc: 'Très fine : énormément de vitesse, mais énormément moins d\'équilibre.' },
   { id: 'pointe-foreuse', slot: 'pointe', nom: 'Pointe foreuse', rarete: 'rare', forme: 'foreuse', couleur: 0xb8860b,
@@ -122,7 +122,7 @@ export const PIECES = [
   { id: 'ame-oeil', slot: 'ame', nom: 'Œil de lynx', rarete: 'rare', forme: 'oeil', couleur: 0x1abc9c,
     niveaux: { precision: 5, critique: 3, poids: -4, lames: -4 }, desc: 'Vise juste et frappe là où ça fait mal, mais tape moins fort.' },
   { id: 'ame-aimant', slot: 'ame', nom: 'Âme aimant', rarete: 'rare', forme: 'aimant', couleur: 0xe74c3c,
-    niveaux: { poids: 4, inertie: 2, precision: -3, combo: -2 }, desc: 'Un gros aimant en fer au cœur de la toupie : lourde et stable, mais il dévie le lanceur (Précision −) et repousse les cafards en file (Combo −).' }, // (29/11 : l'Agressivité est retirée du jeu)
+    niveaux: { poids: 4, inertie: 2, precision: -3, combo: -2, rebond: -2 }, desc: 'Un gros aimant en fer au cœur de la toupie : lourde et stable, mais il dévie le lanceur (Précision −) et repousse les cafards en file (Combo −) ; il « colle » aux bords métalliques (Rebond −).' }, // (29/11 : l'Agressivité est retirée du jeu)
   { id: 'ame-ressort', slot: 'ame', nom: 'Âme ressort', rarete: 'rare', forme: 'ressort', couleur: 0x3498db,
     niveaux: { rebond: 8, precision: -4, lames: -2 }, desc: 'Un ressort dans l\'axe : il renvoie la toupie sur les bords en gardant sa vitesse ; mais il oscille au lancer (Précision −) et amortit un peu ses propres coups (Lames −).' }, // 5/12 : ancien malus Inertie/Poids (6,2e de moyenne : une toupie légère ET molle était broyée)
   { id: 'ame-flamme', slot: 'ame', nom: 'Âme de flamme', rarete: 'epique', forme: 'flamme', couleur: 0xff6b1a,
@@ -144,7 +144,7 @@ export const PIECES = [
   { id: 'engrenage-fin', slot: 'engrenage', nom: 'Engrenage fin', rarete: 'commune', forme: 'fin', couleur: 0x7fb3d5,
     niveaux: { precision: 3, puissance: -3 }, desc: 'Petites dents régulières : jauge plus facile, rotation plus faible.' },
   { id: 'engrenage-grand', slot: 'engrenage', nom: 'Grand engrenage', rarete: 'rare', forme: 'grand', couleur: 0xb08d57,
-    niveaux: { puissance: 5, elan: -5 }, desc: 'Fait tourner la toupie bien plus vite, mais laisse peu de place au ressort.' },
+    niveaux: { puissance: 5, elan: -5, precision: -2 }, desc: 'Grande roue : fait tourner la toupie bien plus vite, mais elle est lourde à lancer (Élan −) et moins facile à viser (Précision −).' },
   { id: 'engrenage-turbo', slot: 'engrenage', nom: 'Engrenage turbo', rarete: 'epique', forme: 'turbo', couleur: 0xe74c3c,
     niveaux: { puissance: 8, elan: -5, precision: -3 }, desc: 'Rotation énorme, mais lancer mou et jauge capricieuse.' },
   { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'mythique', niveauMax: 1, forme: 'double', couleur: 0xffc531, // mythique, 1 seul niveau (29/11)
@@ -155,7 +155,7 @@ export const PIECES = [
   { id: 'ressort-standard', slot: 'ressort', nom: 'Ressort standard', rarete: 'commune', forme: 'standard', couleur: 0x9aa3ad,
     niveaux: {}, desc: 'Moyen en tout.' },
   { id: 'ressort-souple', slot: 'ressort', nom: 'Ressort souple', rarete: 'commune', forme: 'souple', couleur: 0x82e0aa,
-    niveaux: { puissance: 3, elan: -3 }, desc: 'Petit ressort : laisse de la place à l\'engrenage, mais lance doucement.' },
+    niveaux: { puissance: 3, elan: -3, precision: -2 }, desc: 'Petit ressort mou : laisse de la place à l\'engrenage (Rotation +), mais lance doucement (Élan −) et fléchit de côté (Précision −).' },
   { id: 'ressort-renforce', slot: 'ressort', nom: 'Ressort renforcé', rarete: 'rare', forme: 'renforce', couleur: 0x5d6d7e,
     niveaux: { elan: 5, puissance: -5 }, desc: 'Lance fort et loin, mais prend la place de l\'engrenage.' },
   { id: 'ressort-catapulte', slot: 'ressort', nom: 'Ressort catapulte', rarete: 'epique', forme: 'catapulte', couleur: 0xd35400,
@@ -209,7 +209,7 @@ export const PIECES = [
   { id: 'engrenage-horloger', slot: 'engrenage', nom: 'Engrenage horloger', rarete: 'rare', forme: 'fin', couleur: 0xdfe6e9,
     niveaux: { precision: 8, puissance: -5, elan: -3 }, desc: 'Mécanisme de précision : PARFAIT presque à chaque fois.' },
   { id: 'ressort-matelas', slot: 'ressort', nom: 'Ressort de matelas', rarete: 'commune', forme: 'souple', couleur: 0xdcdde1,
-    niveaux: { precision: 5, elan: -5 }, desc: 'Mou et régulier : lancers doux et précis.' },
+    niveaux: { precision: 5, elan: -4, puissance: -2 }, desc: 'Large et plat, régulier : lancers précis (Précision +), mais il amortit et rend moins d\'énergie (Élan −, Rotation −).' },
   { id: 'ressort-titane', slot: 'ressort', nom: 'Ressort en titane', rarete: 'epique', forme: 'renforce', couleur: 0xb2bec3,
     niveaux: { elan: 7, puissance: -4, precision: -3 }, desc: 'Raide et nerveux : la toupie part comme une flèche, mais ce gros ressort prend la place de l\'engrenage et la détente est brutale (jauge moins précise).' },
   // ---------- 3/12 (Louis : « ajoute plein de pièces », chaque stat montée ou baissée par plusieurs pièces) ----------
@@ -244,7 +244,7 @@ export const PIECES = [
   { id: 'ame-ruche', slot: 'ame', nom: 'Âme ruche', rarete: 'rare', forme: 'ruche', couleur: 0xf1c40f,
     niveaux: { nid: 4, combo: 2, tirelire: -2, prime: -2 }, desc: 'Une ruche qui attire les cafards en essaim (Nid) et les fait arriver groupés (Combo), mais il faut les nourrir (Tirelire −, Prime −).' },
   { id: 'ressort-spirale', slot: 'ressort', nom: 'Ressort spirale', rarete: 'rare', forme: 'souple', couleur: 0xa29bfe,
-    niveaux: { elan: 3, rebond: 2, precision: -3 }, desc: 'Un long ressort spiral : il pousse la toupie loin (Élan) et lui laisse du ressort au bord (Rebond), mais il se tord en se détendant et dévie le lancer (Précision −).' },
+    niveaux: { elan: 3, rebond: 2, precision: -3, puissance: -1 }, desc: 'Un long ressort spiral : il pousse la toupie loin (Élan) et lui laisse du ressort au bord (Rebond), mais il se tord en se détendant et dévie le lancer (Précision −) en perdant un peu d\'énergie (Rotation −).' },
   { id: 'couronne-tirelire', slot: 'couronne', nom: 'Couronne tirelire', rarete: 'rare', forme: 'tirelire', couleur: 0xf3a6c8,
     niveaux: { tirelire: 4, prime: 1, lames: -3, inertie: -2 }, desc: 'Un anneau de céramique creux, percé de fentes : chaque choc y fait tomber une pièce (Tirelire, un peu de Prime). Mais la céramique ne coupe pas (Lames −) et se fêle aux chocs (Inertie −).' },
   { id: 'pointe-piece', slot: 'pointe', nom: 'Pointe pièce d\'or', rarete: 'epique', forme: 'piece', couleur: 0xf1c40f,
@@ -303,15 +303,42 @@ export function normaliserNiveaux(niveaux) {
 // Protection : les MALUS d'une stat sont réduits (toutes les pièces d'un coup) pour que même le PIRE assortiment (une pièce par
 // emplacement, niveau max) garde au moins 1 % de la stat (8/12, Louis : plus 20-25 %) : aucune stat nulle ni négative.
 export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35 };
-const FACTEUR_MIN = {}; // 8/12 (Louis : « minimum à 1, pas 20 % ») : le pire assortiment garde 1 % de CHAQUE stat (STAT_MINI), jamais moins, jamais négatif
+// 8/12 (Louis) : minimum 1 % ET des pièces qui gardent un vrai intérêt.
+// 1) RABOT : pour chaque stat, seuls les malus les plus extrêmes sont rabotés (plafond commun −c à tous les emplacements, le plus grand
+//    possible) pour que le PIRE assortiment garde STAT_MINI de la stat. Avant, TOUS les malus de la stat étaient réduits d'un coup,
+//    ce qui rendait inutiles les pièces à malus d'Élan, de Précision, de Glisse… (les autres pièces gardent maintenant leurs malus).
+// 2) AMPLEUR MINIMALE : une pièce trop discrète (moins de AMPLEUR_MINI place gagnée au niveau 5, une fois équilibrée) voit TOUS ses
+//    niveaux (bonus ET malus, mêmes proportions) agrandis, en plusieurs passes (rabot et budget recalculés à chaque passe).
+// 3) Budget : chaque pièce gagne exactement autant de places qu'elle en perd (normaliserNiveaux). p.ampleur = multiplicateur appliqué.
 const STAT_MINI = 0.01;
-for (const [st, a] of Object.entries(PENTES)) {
-  const pire = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => niveauxPiece(p, nivMaxPiece(p))[st] || 0)), 0);
-  const fixe = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id && p.niveaux.multi).map(p => niveauxPiece(p, 1)[st] || 0)), 0);
-  const marge = (1 - (FACTEUR_MIN[st] ?? STAT_MINI)) / (a * PENTE_GLOBALE), k = Math.min(1, Math.max(0, marge + fixe) / (fixe - pire || 1e-9));
-  if (k < 1) for (const p of PIECES) if (p.niveaux[st] < 0 && !p.niveaux.multi) p.niveaux[st] *= k; // (l'engrenage double garde son effet fixé)
+export const AMPLEUR_MINI = 0.55;
+{
+  const libres = PIECES.filter(p => !p.niveaux.multi && Object.keys(p.niveaux).length);
+  const brut = new Map(libres.map(p => [p, { ...p.niveaux }])), amp = new Map(libres.map(p => [p, 1]));
+  const M = p => multiplicateurNiveau(nivMaxPiece(p)) * FORCE_PIECES;
+  const construire = () => {
+    const niv = new Map(libres.map(p => [p, Object.fromEntries(Object.entries(brut.get(p)).map(([st, v]) => [st, v * amp.get(p)]))]));
+    for (const [st, a] of Object.entries(PENTES)) {
+      const autorise = (1 - STAT_MINI) / (a * PENTE_GLOBALE); // une seule pièce par emplacement : le pire de chaque emplacement (Engrenage double compris, malus fixe)
+      const pire = c => SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : Math.max(-c, ((niv.get(p) || {})[st] || 0) * M(p)))), 0);
+      if (-pire(Infinity) <= autorise) continue;
+      let lo = 0, hi = 1e3;
+      for (let i = 0; i < 50; i++) { const c = (lo + hi) / 2; -pire(c) > autorise ? (hi = c) : (lo = c); }
+      for (const p of libres) { const v = niv.get(p)[st]; if (v < 0 && v * M(p) < -lo) niv.get(p)[st] = -lo / M(p); }
+    }
+    for (const p of libres) if (VALEUR_STATS) niv.set(p, normaliserNiveaux(niv.get(p)));
+    return niv;
+  };
+  const gainDe = n => bilanValeur(Object.fromEntries(Object.entries(n).map(([st, v]) => [st, v * NIV5()]))).gain;
+  let niv = construire();
+  if (VALEUR_STATS) for (let passe = 0; passe < 8; passe++) {
+    let change = false;
+    for (const p of libres) { const g = gainDe(niv.get(p)); if (g < AMPLEUR_MINI - 0.01 && amp.get(p) < 6) { amp.set(p, Math.min(6, amp.get(p) * Math.min(2, (AMPLEUR_MINI / Math.max(g, 0.05)) ** 1.5))); change = true; } }
+    if (!change) break;
+    niv = construire();
+  }
+  for (const p of libres) { p.niveaux = niv.get(p); if (amp.get(p) > 1.001) p.ampleur = Math.round(amp.get(p) * 100) / 100; }
 }
-for (const p of PIECES) if (VALEUR_STATS && !p.niveaux.multi) p.niveaux = normaliserNiveaux(p.niveaux);
 for (const p of PIECES) {
   if (VALEUR_STATS && !p.niveaux.multi) continue; // déjà équilibrée par les courbes
   if (p.niveaux.multi) continue; // 5/12 : engrenage double à effet FIXÉ, sa valeur en points (IMPACT.multi) est calculée pour l'équilibrer
