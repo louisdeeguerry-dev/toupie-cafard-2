@@ -18,6 +18,11 @@
 - **Âme du dragon v9** : socle fantasy (runes qui pulsent en jeu via `userData.pulse`, cristaux, anneau d'or), trésor refait, ailes hors du trésor.
 - **Idées pour récompenser l'early-game à 8 (proposées à Louis, PAS codées)** — 2 agents critiques. Cause principale selon le joueur critique : entre bots, `resteSimule` = 2-10 % → parties de ~25 étapes où l'économie (Orpailleur, Ferme) rattrape tout. Pistes : dégâts réalistes entre bots (`0,15 + 0,5 × (1 − force perdant/force gagnant)`, borné 0,1-0,7) ; égalité = minimum × multiplicateur d'étape ; or de victoire + séries (`bonusSerie [0,1,1,2,3]`) ; pillage (10 % de l'argent gardé du perdant, max 5) ; minimum 4 + étape. Plus de PV aux cafards : effet faible au modèle. Le tournoi passe aussi le n° du lancer dans l'étape au lieu du compteur global (à vérifier).
 
+## 🆕 8/12 — plafonds levés + équilibrage ESTIMÉ (sans simulation)
+- Plus aucun maximum : barres qui débordent, Rebond, Second souffle LINÉAIRE, Tirelire option A (5 %/manche × Tirelire, sans plafond), zone PARFAIT, toiles et projection ; Précision négative = aucun lancer parfait ; trampoline = accélère toujours, bord normal = 100 % vers 58 niveaux de Rebond (`PENTE_VITESSE_BORD` 0,01).
+- Valeurs estimées : `VALEUR_STATS` souffle 0,557 → 1,0, tirelire 0,191 → 0,23, rebond 0,136 → 0,09 ; `PRIX_VALEUR` souffle 1,4 → 2,5, tirelire 0,6 → 0,7, rebond 0,85 → 0,6. budget-pieces OK, pire 1er coup 238 %. Revenu de base −10 % (intérêts 5 % au lieu de 3 💰 fixes).
+- **À faire en priorité** : vraie passe Monte-Carlo (chaine-valeurs.sh + prix-depuis-valeurs.mjs) pour confirmer ces estimations, et thésauriseur (`THESAURISE=1`) avec la nouvelle Tirelire.
+
 ## 🆕 Topo pour la session Cloud (7/12) — tout ce que Louis a fait changer sur son PC
 > Session PC du 7/12, commits c28fff8 → d1a3b15, tous publiés (main + gh-pages). Le PC n'a ni Python ni Playwright : **toutes les mesures Monte-Carlo sont pour toi.**
 
