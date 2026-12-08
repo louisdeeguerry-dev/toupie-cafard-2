@@ -128,7 +128,7 @@ export function calculer(niv) {
     perteDepl: 1 - Math.exp(-COEF.frottement / f(COEF.glisse, L('glisse'))),
     lames: f(0.05, L('lames')),
     seuilChute: 0.25 / f(COEF.equilibre, L('equilibre')),
-    rebond: Math.min(1, REBOND_BASE * f(0.04, L('rebond'))),
+    rebond: REBOND_BASE * f(0.04, L('rebond')), // 8/12 (Louis : aucune stat n'a de max) : plus de plafond à 100 % — au-delà, chaque bord relance la toupie (vitesse et rotation)
     blocage: 0.03 * PENTE_GLOBALE * P('blocage'),
     crit: 0.06 * PENTE_GLOBALE * P('critique'),
     critMult: Math.max(2, 1 + 0.06 * PENTE_GLOBALE * P('critique')),

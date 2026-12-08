@@ -45,11 +45,15 @@ function carteHtml(p, k = 1) {
 // Pouvoirs (stats spéciales) : vides tant qu'on ne les a pas.
 // Barres : 1 % = le pire assortiment de pièces possible pour cette stat, 100 % = le meilleur assortiment au niveau max
 // (calculés sur toutes les combinaisons, voir BORNES). Les pouvoirs (stats spéciales) sont vides tant qu'on ne les a pas.
+// 8/12 (Louis : « aucune stat ne doit avoir de max ») : AU-DELÀ du meilleur assortiment (achats en partie), la barre n'est plus
+// bloquée : l'échelle s'agrandit (la barre reste entière), un trait marque l'ancien maximum et la barre brille (classe « deborde »).
 const pctStat = (st, n) => {
   const { min, max } = BORNES[st.id];
-  if (st.special) return max > 0 ? Math.max(0, Math.min(1, n / max)) : 0;
-  return max > min ? Math.max(0.01, Math.min(1, 0.01 + 0.99 * (n - min) / (max - min))) : 0.5;
+  if (st.special) return max > 0 ? Math.max(0, n / max) : 0;
+  return max > min ? Math.max(0.01, 0.01 + 0.99 * (n - min) / (max - min)) : 0.5;
 };
+const echelle = (...p) => Math.max(100, ...p); // en % : 100 tant qu'on ne dépasse pas le meilleur assortiment
+const repere = S => S > 100 ? `<s class="ancien-max" style="left:${100 * 100 / S}%"></s>` : '';
 // Infobulle INSTANTANÉE sur les barres de stats (3/12, Louis) : survol à la souris, appui sur téléphone
 (() => {
   const b = document.createElement('div'); b.id = 'infobulle'; b.className = 'cache'; document.body.appendChild(b);
@@ -70,11 +74,11 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
   const rpm = `<div class="rpm-resume" title="${esc('Rotation sans contact\nDépart ' + Math.round(x.tours) + ' tr/min, perd ' + vir(x.perte * 100) + ' % de sa vitesse de départ par seconde, tombe sous ' + Math.round(x.seuilChute * 100) + ' % : Endurance = (100 − ' + Math.round(x.seuilChute * 100) + ') ÷ ' + vir(x.perte * 100) + ' = ' + vir(t) + ' s.')}">🌀 <b>${Math.round(x.tours)}</b> tr/min · −${vir(x.perte * 100)} %/s · chute à ${Math.round(x.seuilChute * 100)} % · 🔋 <b>${vir(t)} s</b></div>`;
   return alerte + rpm + GROUPES.map(g => `<div class="groupe g-${g.id}"><h3>${g.icone} ${g.nom}</h3>` + STATS.filter(st => st.groupe === g.id).map(st => {
     const a = niv[st.id] || 0, b = nivApres ? nivApres[st.id] || 0 : a;
-    const pa = pctStat(st, a) * 100, pb = pctStat(st, b) * 100, lo = Math.min(pa, pb), hi = Math.max(pa, pb);
+    const pa0 = pctStat(st, a) * 100, pb0 = pctStat(st, b) * 100, S = echelle(pa0, pb0), pa = pa0 * 100 / S, pb = pb0 * 100 / S, lo = Math.min(pa, pb), hi = Math.max(pa, pb);
     const titre = `${st.nom} : ${st.fmt(w || v)} (niveau ${b > 0 ? '+' : ''}${b})\n${st.desc}`;
     return `<div class="sb ${st.special && !a && !b ? 'vide' : ''}" data-stat="${st.id}" data-info="${esc(titre)}">
       <span class="ic">${st.icone}</span><span class="n">${st.nom}</span>
-      <span class="barre-stat"><i style="width:${lo}%"></i>${hi > lo ? `<b class="${pb > pa ? 'plus' : 'moins'}" style="left:${lo}%;width:${hi - lo}%"></b>` : ''}</span>${valeurs ? `<span class="val">${esc(valCourte(st, w || v))}</span>` : ''}</div>`;
+      <span class="barre-stat ${S > 100 ? 'deborde' : ''}"><i style="width:${lo}%"></i>${repere(S)}${hi > lo ? `<b class="${pb > pa ? 'plus' : 'moins'}" style="left:${lo}%;width:${hi - lo}%"></b>` : ''}</span>${valeurs ? `<span class="val">${esc(valCourte(st, w || v))}</span>` : ''}</div>`;
   }).join('') + '</div>').join('');
 }
 
@@ -89,7 +93,7 @@ const valCourte = (st, v) => { if (COURT[st.id]) return COURT[st.id](v); const t
 // Tableau de duel : une ligne par stat, ta barre (côté feu) et celle de l'adversaire (côté acier), chiffres à droite des barres
 export function tableauDuel(nivA, nivB, nomA, nomB) {
   const va = calcul(nivA), vb = calcul(nivB);
-  const barre = (st, n, v, cls, mieux) => `<span class="barre-stat ${cls}"><i style="width:${pctStat(st, n) * 100}%"></i></span><span class="val ${mieux ? 'mieux' : ''}">${esc(valCourte(st, v))}</span>`;
+  const barre = (st, n, v, cls, mieux, S = echelle(pctStat(st, n) * 100)) => `<span class="barre-stat ${cls} ${S > 100 ? 'deborde' : ''}"><i style="width:${pctStat(st, n) * 100 * 100 / S}%"></i>${repere(S)}</span><span class="val ${mieux ? 'mieux' : ''}">${esc(valCourte(st, v))}</span>`;
   return `<div class="duo-tete"><span></span><span class="moi">🔥 ${esc(nomA)}</span><span class="lui">⚙️ ${esc(nomB)}</span></div>` +
     GROUPES.map(g => `<div class="groupe g-${g.id}"><h3>${g.icone} ${g.nom}</h3>` + STATS.filter(st => st.groupe === g.id).map(st => {
       const a = nivA[st.id] || 0, b = nivB[st.id] || 0;

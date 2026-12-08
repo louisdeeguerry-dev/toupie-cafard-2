@@ -130,7 +130,7 @@ function lancerToile(t) {
   const a = cible ? Math.atan2(cible.z - t.z, cible.x - t.x) + (Math.random() - 0.5) * 0.6 : Math.random() * Math.PI * 2;
   const d = Math.min(cible ? bd : s.toilePortee * 0.6, s.toilePortee);
   // Taille de la toile (Louis, 30/11) : suit le POIDS de la toupie (÷ poids moyen mesuré), pas sa vitesse (qui fait la cadence)
-  const rayon = s.toileR * Math.min(2, Math.max(0.5, Math.sqrt(s.masse / 20 / CHOC.masseRef))); // racine : la SURFACE suit le poids // racine : la SURFACE suit le poids
+  const rayon = s.toileR * Math.max(0.5, Math.sqrt(s.masse / 20 / CHOC.masseRef)); // 8/12 : plus de taille maximale (Louis : aucune stat n'a de max) // racine : la SURFACE suit le poids // racine : la SURFACE suit le poids
   let x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
   const dc = Math.hypot(x, z), lim = ARENE_R - rayon; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
   // Jet de soie : la toile vole jusqu'au point visé (0,3 s) et ne devient un piège qu'à l'arrivée
@@ -409,7 +409,7 @@ export function majToupies(dt, cb) {
         if (!fixe) { c.x += nx * chev * (m / (m + mc)); c.z += nz * chev * (m / (m + mc)); }
         const vn = t.vx * nx + t.vz * nz;
         if (vn > 0) { const k = 1.2 * vn * (1.6 / (m + 1.6)); t.vx -= k * nx; t.vz -= k * nz; }
-        c.kx += nx * 0.12 * Math.min(2, m); c.kz += nz * 0.12 * Math.min(2, m);
+        c.kx += nx * 0.12 * m; c.kz += nz * 0.12 * m; // 8/12 : le poids projette les cafards sans maximum
       }
     }
 
