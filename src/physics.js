@@ -246,7 +246,7 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false) {
     c.mort = 0.001;
     if (t.s.souffle) { // Second souffle
       const gain = t.s.souffle * t.rotationMax * 0.5 ** (t.souffleN || 0); // dégressif : 1er cafard plein, puis ÷2 à chaque fois
-      t.souffleN = (t.souffleN || 0) + 1; t.rotation = Math.min(t.rotationMax, t.rotation + gain); t.souffleRendu += gain;
+      t.souffleN = (t.souffleN || 0) + 1; t.rotation += gain; /* 8/12 : plus de maximum (Louis) — le souffle peut dépasser la rotation de départ */ t.souffleRendu += gain;
     }
     cb.tue?.(c, t, crit);
   } else if (c.vie > 0) cb.touche?.(c, t, degats, crit);
@@ -545,7 +545,7 @@ function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
   // Second souffle : chaque coup porté redonne un peu de rotation (÷2 à chaque coup)
   if (att.s.souffle) {
     const gain = att.s.souffle * att.rotationMax * 0.5 ** (att.souffleN || 0);
-    att.souffleN = (att.souffleN || 0) + 1; att.rotation = Math.min(att.rotationMax, att.rotation + gain); att.souffleRendu += gain;
+    att.souffleN = (att.souffleN || 0) + 1; att.rotation += gain; /* 8/12 : plus de maximum (Louis) — le souffle peut dépasser la rotation de départ */ att.souffleRendu += gain;
   }
   const crit = !!(att.s.crit && Math.random() < att.s.crit); // mêmes critiques que contre les cafards
   if (crit) perte *= att.s.critMult;

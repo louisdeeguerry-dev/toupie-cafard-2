@@ -2311,3 +2311,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 ## 2026-12-08 — Aucune stat ne doit avoir de maximum ; Tirelire oubliée dans le topo
 **Prompt optimisé** : *Rôle* : game designer / dev. Appliquer la règle de Louis : aucune stat n'a de maximum (affichage et calcul). Retirer tous les plafonds de stats, faire déborder les barres au-delà du meilleur assortiment ; signaler clairement le changement de la Tirelire du 7/12 oublié dans le topo (plafond d'intérêts) et demander à Louis comment l'adapter.
 **Fait** : Rebond sans plafond (au-delà de 100 %, le bord relance la toupie) ; taille des toiles et projection des cafards selon le poids sans maximum ; barres : échelle qui s'agrandit au-delà du meilleur assortiment, trait blanc = ancien maximum, barre dorée (`echelle`, `repere`, ui.js) ; textes d'aide mis à jour. Tirelire (intérêts plafonnés depuis le 7/12) : question posée à Louis, rien changé.
+
+## 2026-12-08 — Plus aucun maximum (rappel de Louis)
+**Prompt optimisé** : *Rôle* : dev gameplay. Aucune stat ne doit être bloquée à 100 % ni avoir de maximum : Rebond et toutes les autres ; vérifier tout le code, publier.
+**Fait** : Rebond, barres, toiles, projection déjà déplafonnés (828208e) ; Second souffle : la rotation rendue peut maintenant dépasser la rotation de départ (plus de `Math.min(rotationMax)`). Restent à trancher avec Louis : intérêts de la Tirelire (le revenu est borné par la stat, qui elle n'a pas de maximum) et souffle ÷2 à chaque fois (total borné à 2 × la stat).

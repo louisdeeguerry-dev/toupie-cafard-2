@@ -70,7 +70,7 @@ export const STATS = [
   { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie : à chaque rebond sur un mur, une ligne de laser se tend (départ → mur, mur → mur). Le premier cafard ou la première toupie adverse qui la traverse la casse et prend de gros dégâts.',
     fmt: s => s.laser ? `${nb(s.laser * 100)} % d'un coup par ligne traversée, lignes de ${nb(s.laserDuree)} s` : '—' },
   { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne de la rotation, de moins en moins : le 1er donne tout, le 2e la moitié, le 3e le quart… En duel : pareil à chaque coup porté (moitié moins fort).',
-    fmt: s => s.souffle ? `+${nb(s.souffle * 100)} % au 1er cafard, puis ÷2 à chaque fois (${nb(s.souffleMax * 100)} % max)` : '—' },
+    fmt: s => s.souffle ? `+${nb(s.souffle * 100)} % au 1er cafard, puis ÷2 à chaque fois (${nb(s.souffleMax * 100)} % au total)` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les cafards proches vers elle.',
     fmt: s => s.tornade ? `${nb((s.tornadeRayon - 0.046) * 100)} cm autour du bord` : '—' },
   { id: 'puissance', groupe: 'lanceur', nom: 'Rotation', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle encaisse de coups (comptés en tr/min) et plus ses coups font mal (dégâts × tr/min actuels). Elle ne change pas la durée sans choc.',
