@@ -84,14 +84,21 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
 }
 
 // 3/12 (Louis) : valeur COURTE écrite à droite de la barre (la phrase complète reste dans l'infobulle)
+// 9/12 (relecture critique) : chaque valeur courte dit ce qu'elle mesure ; une valeur qui BAISSE en bien porte un mot (« perd », « chute à », « choc »)
+const pcC = x => `${nb(x * 100)} %`, sgPc = x => `${x >= 0 ? '+' : '−'}${nb(Math.abs(x) * 100)} %`;
 const COURT = {
-  precision: s => s.parfait > 0 ? `${nb(s.parfait * 100)} %` : `${nb(s.parfait * 100)} % ⛔`, // 8/12 : négative = aucun lancer parfait
-  endurance: s => `${nb(s.perte * 100)} %/s`, puissance: s => `${Math.round(s.tours)} tr/min`, // 4/12 : libellés « Perte de vitesse » et « Rotation »
-  rebond: s => `${nb(s.vitesseBord * 100)} %`, // 8/12 : vitesse gardée sur un bord normal inertie: s => Math.abs(s.inertie - 1) < 0.0005 ? '0 %' : `${s.inertie < 1 ? '' : '+'}${nb((s.inertie - 1) * 100)} %`, arc: s => s.arc ? `${Math.round(s.arc * 100)} %` : '—', toile: s => s.toile ? `×${s.toile.toFixed(2).replace('.', ',')}` : '—',
-  laser: s => s.laser ? `${Math.round(s.laser * 100)} %` : '—', multi: s => `${s.toupies}`, tirelire: s => `${nb(s.tauxInteret * 100)} %`,
-  blocage: s => s.blocage ? `${Math.round(s.blocage * 100)} %` : '—', feu: s => s.feu ? `${Math.round(s.feu * 100)} %` : '—', nid: s => `${10 + (s.nid || 0)}`,
+  endurance: s => `perd ${nb(s.perte * 100)} %/s`, puissance: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min`, glisse: s => `perd ${pcC(s.perteDepl)}/s`,
+  lames: s => `${sgPc(s.lames - 1)} dégâts`, inertie: s => `choc ${pcC(s.inertie)}`, equilibre: s => `chute à ${pcC(s.seuilChute)}`,
+  rebond: s => `garde ${pcC(s.vitesseBord)}`, precision: s => `zone ${pcC(Math.max(0, s.parfait))}`, // 8/12 : vitesse gardée sur un bord normal
+  critique: s => s.crit ? `${pcC(s.crit)} chance` : '—', blocage: s => s.blocage ? `${pcC(s.blocage)} bloqués` : '—',
+  feu: s => s.feu ? `brûle ${pcC(s.feu)}` : '—', arc: s => s.arc ? `${pcC(s.arc)} dégâts` : '—', laser: s => s.laser ? `${pcC(s.laser)} dégâts` : '—',
+  toile: s => s.toile ? `force ×${nb(s.toile)}` : '—', souffle: s => s.souffle ? `+${pcC(s.souffle)}` : '—', tornade: s => s.tornade ? `${nb((s.tornadeRayon - 0.046) * 100)} cm` : '—',
+  multi: s => `${s.toupies} toupie${s.toupies > 1 ? 's' : ''}`, nid: s => `${10 + (s.nid || 0)} cafards`, prime: s => `${sgPc(s.prime - 1)} 💰`,
+  combo: s => `+${pcC(s.comboBonus)}/cafard`, tirelire: s => `${pcC(s.tauxInteret)}/manche`,
+  chance: s => s.chanceDore ? `${pcC(s.chanceDore)} dorés` : '—', veine: s => `${valCourteBrute('veine', s)} rares`,
 };
-const valCourte = (st, v) => { if (COURT[st.id]) return COURT[st.id](v); const t = st.fmt(v); const m = t.match(/[−+×]?\d[\d\s ,.]*(\s?(%|s\b|cm\/s|cm|g\b|tr\/min))?/); return (m ? m[0].trim() : t).replace(/(\d)\.(\d)/g, '$1,$2'); }; // 7/12 : virgule française partout
+const valCourteBrute = (id, v) => { const m = STAT[id].fmt(v).match(/\d[\d\s ,.]*\s?%/); return m ? m[0].trim() : '—'; };
+export const valCourte = (st, v) => { if (COURT[st.id]) return COURT[st.id](v); const t = st.fmt(v); const m = t.match(/[−+×]?\d[\d\s ,.]*(\s?(%|s\b|cm\/s|cm|g\b|tr\/min))?/); return (m ? m[0].trim() : t).replace(/(\d)\.(\d)/g, '$1,$2'); }; // 7/12 : virgule française partout
 // Tableau de duel : une ligne par stat, ta barre (côté feu) et celle de l'adversaire (côté acier), chiffres à droite des barres
 export function tableauDuel(nivA, nivB, nomA, nomB) {
   const va = calcul(nivA), vb = calcul(nivB);
