@@ -155,7 +155,7 @@ function tirerArc(t, cb) {
   for (const o of toupies) if (o.lancee && !o.tombe && o.camp !== t.camp) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
   if (cible) { // duel : comme un coup de la toupie (ses lames comptent)
     dessinerEclair(t, cible);
-    cible.rotation -= cible.rotationMax * CHOC.arcToupie * s.lames * s.arc * forceElectrique(t) * cible.s.inertie; cible.flash = 1; // Lames de l'attaquant × Inertie de la cible
+    cible.rotation -= cible.rotationMax * CHOC.arcToupie * s.lames * s.arc * forceElectrique(t); cible.flash = 1;
     cb.eclair?.(cible); return true;
   }
   let c = null; bd = portee;
@@ -196,7 +196,7 @@ function majLaser(dt, cb) {
     const longueur = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z) / (2 * ARENE_R) * CHOC.laserLong; // plus la ligne est longue, plus elle fait mal (une diagonale ≈ 2 coups)
     if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * T.s.lames * T.s.laser * longueur, cb, true); continue; }
     victime = toupies.find(o => o.lancee && !o.tombe && o.camp !== T.camp && distSeg(o, s.a, s.b) < o.s.rayon * 0.7);
-    if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * T.s.laser * longueur * T.s.lames * victime.s.inertie; victime.brulure = 0.3; } // 9/12 : Lames × Inertie, comme un choc
+    if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * T.s.laser * longueur; victime.brulure = 0.3; }
   }
 }
 
@@ -400,7 +400,7 @@ export function majToupies(dt, cb) {
       if (d >= min + 0.004) continue;
       if (c.coup <= 0) {
         c.coup = 0.12;
-        t.rotation -= ROTATION_REF * 0.012; // frapper coûte un peu de rotation, en tr/min absolus (9/12 : l'Inertie ne joue plus ici, seulement sur les dégâts reçus)
+        t.rotation -= ROTATION_REF * 0.012 * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
         frapperCafard(t, c, DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
       }
       if (d > 0 && d < min) { // on se sépare et on se repousse
@@ -453,7 +453,7 @@ export function majToupies(dt, cb) {
     // L'Endurance protège un peu (comme pour les chocs) ; ses propres flammes ne brûlent jamais une toupie.
     for (const t of toupies) {
       if (!t.lancee || t.tombe || t.camp === f.toupie?.camp || Math.hypot(t.x - f.x, t.z - f.z) > f.r + t.s.rayon * 0.6) continue;
-      t.rotation -= t.rotationMax * CHOC.feuToupie * f.force * dt * t.s.inertie; // (f.force contient déjà les Lames du lanceur de flammes)
+      t.rotation -= t.rotationMax * CHOC.feuToupie * f.force * dt;
       t.brulure = 0.3; // repère visuel (lueur orange)
     }
   }

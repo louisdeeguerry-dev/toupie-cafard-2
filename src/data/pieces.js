@@ -279,7 +279,7 @@ export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // A × 4 ln(1 + L/4) (dégressive, comme dans le jeu) ; valeur d'un malus : B × L. Chaque pièce, au niveau 5 (le niveau
 // où on la joue), fait gagner EXACTEMENT autant de places par ses bonus qu'elle en fait perdre par ses malus.
 // La valeur d'une stat est donc mesurée en jeu, pas estimée ; aucune correction pièce par pièce.
-export const VALEUR_STATS = { agressivite: 0.070, arc: 0.210, blocage: 0.114, chance: 0.070, combo: 0.070, critique: 0.211, diametre: 0.101, elan: 0.070, endurance: 0.691, equilibre: 0.144, feu: 0.280, glisse: 0.070, inertie: 0.120, lames: 0.167, laser: 0.164, nid: 0.450, poids: 0.473, precision: 0.242, prime: 0.217, puissance: 0.722, rebond: 0.090, souffle: 0.557, tirelire: 0.230, toile: 0.081, tornade: 0.477, veine: 0.070, vitalite: 0.070 }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT) ; 8/12 : rebond, tirelire ESTIMÉS après la levée des plafonds (sans simulation, voir ETAT.md)
+export const VALEUR_STATS = { agressivite: 0.070, arc: 0.210, blocage: 0.114, chance: 0.070, combo: 0.070, critique: 0.211, diametre: 0.101, elan: 0.070, endurance: 0.691, equilibre: 0.144, feu: 0.280, glisse: 0.070, inertie: 0.950, lames: 0.167, laser: 0.164, nid: 0.450, poids: 0.473, precision: 0.242, prime: 0.217, puissance: 0.722, rebond: 0.090, souffle: 0.557, tirelire: 0.230, toile: 0.081, tornade: 0.477, veine: 0.070, vitalite: 0.070 }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT) ; 8/12 : rebond, tirelire ESTIMÉS après la levée des plafonds (sans simulation, voir ETAT.md)
 // Valeur SYMÉTRIQUE : V(L) = C × 4 ln(1 + |L|/4), signée (un bonus et un malus de même taille valent autant : aucune paire
 // de pièces aux effets opposés ne peut battre la toupie de base).
 // 4/12 (soir) : la version symétrique (un seul nombre C par stat) donnait un moins bon équilibre (0,69 contre 0,58) : le malus
@@ -317,7 +317,7 @@ export function normaliserNiveaux(niveaux) {
 // PENTES = les « a » de src/stats.js (vérifié par budget-pieces.mjs).
 // Protection : les MALUS d'une stat sont réduits (toutes les pièces d'un coup) pour que même le PIRE assortiment (une pièce par
 // emplacement, niveau max) garde au moins 1 % de la stat (8/12, Louis : plus 20-25 %) : aucune stat nulle ni négative.
-export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.15, inertie: 0.05, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35 };
+export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35 };
 // 8/12 (Louis) : minimum 1 % ET des pièces qui gardent un vrai intérêt.
 // 1) RABOT : pour chaque stat, seuls les malus les plus extrêmes sont rabotés (plafond commun −c à tous les emplacements, le plus grand
 //    possible) pour que le PIRE assortiment garde STAT_MINI de la stat. Avant, TOUS les malus de la stat étaient réduits d'un coup,

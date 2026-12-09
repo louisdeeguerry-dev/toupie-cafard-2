@@ -24,7 +24,6 @@
 - Plancher des stats : 1 % (8/12, Louis) — protection des pièces avec `STAT_MINI` 0,01 (pieces.js) : le pire assortiment garde au moins 1 % de chaque stat, aucune stat négative ; pire 1er coup 214 %.
 - Pièces (8/12) : rabot ciblé des malus extrêmes + ampleur minimale 0,55 place (`AMPLEUR_MINI`, `p.ampleur`, pieces.js) ; 8 pièces avec un 2e malus (Rebond, Précision ou Rotation) ; effet médian 0,78 place, minimum 0,30 (Engrenage rouillé, puis Grand engrenage, Turbo, Ressort souple 0,43 : malus déjà au plancher) ; pire 1er coup 317 %.
 - Nid (9/12) : demi-cafards (boutique rare 0,5 / épique 1 / légendaire 1,5), valeur 0,45 ; boutique : même taux par rareté pour toutes les stats, Multi mythique 0,5 % ; vie des cafards ×2,35/×1,9/×1,45 aux étapes 1-3 ; argent de départ 15 💰.
-- Inertie = exact inverse des Lames (9/12) : pente 0,05, divise tous les dégâts reçus d'une toupie, plus d'effet sur la perte de vitesse ; test miroir `tests/equilibrage/miroir-lames-inertie.js` ; valeur 0,12 et prix 0,7 estimés ; pire 1er coup 437 %.
 - **À faire en priorité** : vraie passe Monte-Carlo (chaine-valeurs.sh + prix-depuis-valeurs.mjs) pour confirmer ces estimations, et thésauriseur (`THESAURISE=1`) avec la nouvelle Tirelire.
 
 ## 🆕 Topo pour la session Cloud (7/12) — tout ce que Louis a fait changer sur son PC
