@@ -22,7 +22,7 @@ const REGLES = {
 // coefficient de prix par stat = valeur mesurée d'un paquet (Monte-Carlo, 8 bots stratèges, vraie physique) ÷ son prix, ramené à
 // une moyenne géométrique de 1 (le niveau général des prix ne bouge pas). Écrit par tests/equilibrage/prix-depuis-valeurs.mjs.
 // 8/12 : rebond 0,85 → 0,6, tirelire 0,6 → 0,7 ESTIMÉS après la levée des plafonds (sans simulation ; à remesurer)
-export const PRIX_VALEUR = { arc: 0.7, blocage: 0.65, chance: 0.6, combo: 0.6, critique: 0.9, diametre: 0.8, elan: 0.75, endurance: 2, equilibre: 1, feu: 0.85, glisse: 0.75, inertie: 2, lames: 1.05, laser: 0.9, nid: 2, poids: 2, precision: 1.45, prime: 0.85, puissance: 2, rebond: 0.85, souffle: 1.6, tirelire: 0.8, toile: 0.6, tornade: 0.75, veine: 0.6 };
+export const PRIX_VALEUR = { arc: 0.8, blocage: 0.7, chance: 0.6, combo: 0.6, critique: 0.75, diametre: 0.75, elan: 0.75, endurance: 2, equilibre: 1, feu: 0.9, glisse: 0.7, inertie: 2, lames: 1.2, laser: 1.05, nid: 1.7, poids: 1.9, precision: 1.25, prime: 0.95, puissance: 2, rebond: 1.05, souffle: 1.65, tirelire: 0.7, toile: 0.65, tornade: 0.65, veine: 0.6 };
 // Toupie et lanceur : +1 niveau dans une stat (les pouvoirs spéciaux coûtent plus cher)
 export const STAT_ACHATS = STATS.filter(s => !s.piece /* Vitalité : pièces seulement */).map(s => ({
   id: s.id, stat: true, groupe: s.groupe, nom: s.nom, icone: s.icone, desc: s.desc,
