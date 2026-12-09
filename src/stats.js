@@ -49,7 +49,7 @@ export const STATS = [
     fmt: s => `perd ${nb(s.perteDepl * 100)} % de sa vitesse de déplacement par seconde` },
   { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: 'Plus de dégâts par contact (+5 % par niveau, toujours), sur les cafards comme sur les toupies.',
     fmt: s => s.lames >= 1 ? `+${nb((s.lames - 1) * 100)} % de dégâts` : `−${nb((1 - s.lames) * 100)} % de dégâts` },
-  { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (cafards et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
+  { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'L\'exact inverse des Lames : divise TOUS les dégâts reçus d\'une toupie (chocs, éclairs, laser, feu), avec la même pente que les Lames. 200 % d\'Inertie contre 200 % de Lames : mêmes dégâts des deux côtés.',
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'chaque choc lui coûte la rotation normale' : `chaque choc ne lui coûte que ${nb(s.inertie * 100)} % de la rotation normale (${s.inertie < 1 ? `${nb((1 - s.inertie) * 100)} % de moins` : `${nb((s.inertie - 1) * 100)} % de plus`})` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Seuil de chute : la toupie tombe quand sa vitesse passe sous ce % de sa vitesse de départ. Plus il est bas, plus elle tient longtemps.',
     fmt: s => `ne tombe qu'en dessous de ${nb(s.seuilChute * 100)} % de sa vitesse de départ (${nb(s.seuilChute * s.tours)} tr/min) : plus c'est bas, mieux c'est` },
@@ -127,8 +127,10 @@ export function calculer(niv) {
   return {
     rayon: 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
-    inertie: 1 / f(0.12, L('inertie')),
-    perte: COEF.perte / f(COEF.endurance, L('endurance')) / f(0.12, L('inertie')),
+    // 9/12 (Louis) : l'Inertie est l'EXACT INVERSE des Lames — même pente (0,05), elle divise TOUS les dégâts reçus d'une toupie
+    // (chocs, éclairs, laser, feu) comme les Lames multiplient ceux infligés ; elle ne change plus la perte de vitesse naturelle.
+    inertie: 1 / f(0.05, L('inertie')),
+    perte: COEF.perte / f(COEF.endurance, L('endurance')),
     frottement: COEF.frottement / f(COEF.glisse, L('glisse')),
     derive: 0.14 * f(COEF.deriveGlisse, L('glisse')),
     perteDepl: 1 - Math.exp(-COEF.frottement / f(COEF.glisse, L('glisse'))),
