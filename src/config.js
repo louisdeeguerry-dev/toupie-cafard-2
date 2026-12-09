@@ -31,8 +31,10 @@ export const PARTIE = {
   etapeCourte: 8,
   // Un duel perdu coûte 1 vie, 2 vies à partir de l'étape 6, 3 à partir de l'étape 10 (Louis, 27-28/11 : parties trop longues)
   degatsDuel: e => (e >= 6 ? 2 : 1), // 5/12 (Louis) : ×2 à partir de l’étape 6, pas d’autre multiplicateur (avant : ×3 dès l’étape 10)
-  // Argent de départ : choisir un terrain de duel coûte tout l'argent de départ (à équilibrer)
-  argentSansTerrain: 8,
+  // Argent de départ : choisir un terrain de duel coûte tout l'argent de départ.
+  // 9/12 (Louis : « perdre 8, ce n'est pas un problème ») : 8 → 15 (38 % de l'argent avant le 1er duel, ~5 achats de base ; Tirelire :
+  // +37 % seulement dans le pire cas — toupie 100 % Tirelire niv 5 qui garde tout sans jouer ; 20 ferait +63 %). tests/equilibrage/argent-depart.mjs
+  argentSansTerrain: 15,
   argentAvecTerrain: 0,
   // Temps limités (le jeu sera en ligne : personne ne doit attendre)
   tempsLancer: 15, // s pour lancer (cafards) ; au-delà, la toupie part toute seule
