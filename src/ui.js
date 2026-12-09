@@ -93,7 +93,7 @@ const COURT = {
   critique: s => s.crit ? `${pcC(s.crit)} chance` : '—', blocage: s => s.blocage ? `${pcC(s.blocage)} bloqués` : '—',
   feu: s => s.feu ? `brûle ${pcC(s.feu)}` : '—', arc: s => s.arc ? `${pcC(s.arc)} dégâts` : '—', laser: s => s.laser ? `${pcC(s.laser)} dégâts` : '—',
   toile: s => s.toile ? `force ×${nb(s.toile)}` : '—', souffle: s => s.souffle ? `+${pcC(s.souffle)}` : '—', tornade: s => s.tornade ? `${nb((s.tornadeRayon - 0.046) * 100)} cm` : '—',
-  multi: s => `${s.toupies} toupie${s.toupies > 1 ? 's' : ''}`, nid: s => `${10 + (s.nid || 0)} cafards`, prime: s => `${sgPc(s.prime - 1)} 💰`,
+  multi: s => `${s.toupies} toupie${s.toupies > 1 ? 's' : ''}`, nid: s => `${nb(10 + (s.nid || 0))} cafards`, prime: s => `${sgPc(s.prime - 1)} 💰`,
   combo: s => `+${pcC(s.comboBonus)}/cafard`, tirelire: s => `${pcC(s.tauxInteret)}/manche`,
   chance: s => s.chanceDore ? `${pcC(s.chanceDore)} dorés` : '—', veine: s => `${valCourteBrute('veine', s)} rares`,
 };
@@ -677,7 +677,7 @@ export function afficherBilan(bilan, onPret) {
     const conseil = (partie.conseils || []).includes(id);
     const fmtK = String(k).replace('.', ',');
     return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${id}" data-r="${rarete}" ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}">
-      <span class="badge-rarete">${R.nom}${id === 'nid' ? ` · +${k} cafard${k > 1 ? 's' : ''}` : R.mult > 1 ? ` · effet ×${String(R.mult).replace('.', ',')}` : ''}</span>
+      <span class="badge-rarete">${R.nom}${id === 'nid' ? ` · +${String(k).replace('.', ',')} cafard${k > 1 ? 's' : ''}` : R.mult > 1 ? ` · effet ×${String(R.mult).replace('.', ',')}` : ''}</span>
       ${conseil ? '<span class="badge-conseil">conseillé</span>' : ''}
       <span class="ic">${a.icone}</span><b>${esc(a.nom)}</b>${k > 1 ? `<span class="paquet" title="Un achat = un lot de ${fmtK} niveaux d'un coup">lot de +${fmtK} niveaux</span>` : ''}
       <span class="effet" title="${esc(avant)} → ${esc(apres)}">${esc(court(avant, 'avant'))} → <span class="plus">${esc(court(apres, 'apres'))}</span></span>

@@ -46,9 +46,9 @@ export const AMELIO = Object.fromEntries(AMELIORATIONS.map(a => [a.id, a]));
 export const PAQUET = 3;
 // n = nombre d'achats déjà faits (le prix et le plafond portent sur les ACHATS) ; la rareté multiplie les niveaux gagnés.
 export const SANS_RARETE = id => id === 'multi' || id === 'priorite';
-// Le Nid s'achète cafard par cafard, et n'existe qu'en rare (+1 cafard), épique (+2) ou légendaire (+3)
+// Le Nid s'achète par DEMI-cafard (9/12, Louis : il était trop fort) : rare +0,5 cafard, épique +1, légendaire +1,5 ; pas de Nid commun
 const UNITAIRE = ['nid'];
-const MULT_NID = { rare: 1, epique: 2, legendaire: 3 };
+const MULT_NID = { rare: 0.5, epique: 1, legendaire: 1.5 };
 // 5/12 (Louis, game design) : un niveau ACHETÉ vaut NIVEAU_ACHAT niveau de pièce (linéaire : chaque achat vaut pareil).
 // Réglé pour qu'une toupie « cheatée » (one-shot garanti d'une toupie fragile) coûte ~2 700 💰 tout en attaque, le budget d'un
 // vainqueur (tests/equilibrage/premier-coup.mjs avec des achats) ; Multi-lancer, Nid, Priorité : 1 achat = 1 (ce sont des nombres).
@@ -71,17 +71,19 @@ export function paquet(a, n, rarete = 'commune') {
 export function tirerOffresPour(achats = {}, veine = 0, bannies = []) {
   const dispo = STAT_ACHATS.filter(a => (achats[a.id] || 0) < a.max && !bannies.includes(a.id));
   const multiDispo = dispo.some(a => a.id === 'multi');
-  const poids = a => ((a.base || a.prix)(0) >= 6 ? 0.6 : 1); // prix de BASE : le coefficient de valeur ne change pas la fréquence des offres
-  const offres = [];
+  // 9/12 (Louis) : à rareté égale, TOUTES les stats ont le même taux d'apparition (avant : les pouvoirs ×0,6, et le Nid jamais commun
+  // était retiré en rare ou mieux, donc sortait ~4× plus souvent que les autres stats rares)
+  const poids = () => 1;
+  const offres = [], exclus = new Set();
   while (offres.length < BOUTIQUE.offres && offres.length < dispo.length) {
     // Multi-lancer : seulement en rareté MYTHIQUE, très rare (la Chance 🎲 aide), un seul achat par partie
     if (multiDispo && !offres.some(o => o.id === 'multi') && Math.random() < chanceMythique(veine)) { offres.push({ id: 'multi', rarete: 'mythique' }); continue; }
-    const l = dispo.filter(a => a.id !== 'multi' && !offres.some(o => o.id === a.id));
+    const l = dispo.filter(a => a.id !== 'multi' && !offres.some(o => o.id === a.id) && !exclus.has(a.id));
     if (!l.length) break;
     let r = Math.random() * l.reduce((x, a) => x + poids(a), 0), choisi = l[0];
     for (const a of l) if ((r -= poids(a)) < 0) { choisi = a; break; }
-    let rarete = SANS_RARETE(choisi.id) ? 'commune' : tirerRarete(veine);
-    if (choisi.id === 'nid') while (rarete === 'commune') rarete = tirerRarete(veine); // pas de Nid commun
+    const rarete = SANS_RARETE(choisi.id) ? 'commune' : tirerRarete(veine);
+    if (choisi.id === 'nid' && rarete === 'commune') { exclus.add('nid'); continue; } // pas de Nid commun : il passe son tour, on tire une AUTRE offre (le Nid rare garde le taux des autres stats rares)
     offres.push({ id: choisi.id, rarete });
   }
   return offres;

@@ -83,8 +83,8 @@ export const STATS = [
   { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat de l\'offre mythique aussi (sans limite, prix 400 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
     fmt: s => s.toupies > 1 ? `${s.toupies} toupies par lancer, chacune à pleine vitesse` : '1 toupie par lancer' },
   // Bureau (économie, repris de l'atelier du jeu 1) : améliorables en partie, et donnés ou retirés par certaines pièces
-  { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de cafards sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent).',
-    fmt: s => s.nid ? `${10 + s.nid} cafards sur le bureau` : '10 cafards sur le bureau' },
+  { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de cafards sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-cafard : +0,5 = un cafard de plus un lancer sur deux. Boutique : rare +0,5, épique +1, légendaire +1,5.',
+    fmt: s => !s.nid ? '10 cafards sur le bureau' : s.nid % 1 ? `${nb(10 + s.nid)} cafards sur le bureau (${Math.floor(10 + s.nid)} et ${Math.ceil(10 + s.nid)}, un lancer sur deux)` : `${10 + s.nid} cafards sur le bureau` },
   { id: 'prime', groupe: 'bureau', nom: 'Prime', icone: '💰', desc: 'Chaque cafard écrasé rapporte plus.',
     fmt: s => s.prime >= 1 ? `+${nb((s.prime - 1) * 100)} % d'argent par cafard` : `−${nb((1 - s.prime) * 100)} % d'argent par cafard` },
   { id: 'chance', groupe: 'bureau', nom: 'Trèfle doré', icone: '🍀', special: true, desc: 'Des cafards dorés qui rapportent 4 fois plus.',
@@ -154,7 +154,7 @@ export function calculer(niv) {
     vitesse: 0.95 * f(0.1, L('elan')),
     parfait: 0.1 * f(0.2, L('precision')), // jamais sous 1 % de sa valeur de base (protection des pièces, pieces.js)
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
-    nid: Math.max(-9, Math.trunc(L('nid') + Math.sign(L('nid')) * 1e-6)), // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
+    nid: Math.max(-9, Math.trunc(2 * L('nid') + Math.sign(L('nid')) * 1e-6) / 2), // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur deux ; // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
     prime: f(0.12, L('prime')),
     chanceDore: P('chance') ? 0.025 + 0.015 * PENTE_GLOBALE * P('chance') : 0,
     comboFenetre: f(0.15, L('combo')),

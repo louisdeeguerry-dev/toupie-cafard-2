@@ -49,6 +49,21 @@ export function niveauxPiece(p, k = 1) {
   const mm = p.niveaux.multi ? 1 / p.niveaux.multi : m;
   if (p.niveaux.multi) { for (const [s, v] of Object.entries(p.niveaux)) r[s] = s === 'multi' ? 1 : v / PENTE_GLOBALE; return r; } // effet FIXE quelle que soit la pente globale // 5/12 : une pièce Multi donne EXACTEMENT 1 toupie (sans FORCE_PIECES ni niveau), malus fixés dans sa définition
   for (const [s, v] of Object.entries(p.niveaux)) r[s] = v * mm; // sans arrondi : l'affichage arrondit, le budget reste exact
+  // 9/12 (Louis) : le Nid ne monte que par DEMI-cafard (0,5 ; 1 ; 1,5…, vers 0). Les autres stats suivent EXACTEMENT les cafards affichés :
+  // si le Nid est un bonus, les malus sont réduits dans la même proportion de valeur (on ne paie jamais pour 0,68 cafard affiché 0,5) ;
+  // si c'est un malus, ce sont les bonus qui sont réduits.
+  if (r.nid && typeof bilanValeur === 'function' && VALEUR_STATS) {
+    const q = Math.trunc(2 * r.nid + Math.sign(r.nid) * 1e-9) / 2;
+    if (q !== r.nid) {
+      const bonus = r.nid > 0, base = { ...r, nid: q };
+      const essai = k => { const t = { ...base }; for (const s of Object.keys(t)) if (s !== 'nid' && (bonus ? t[s] < 0 : t[s] > 0)) t[s] *= k; return t; };
+      // facteur EXACT (dichotomie) : le côté opposé au Nid vaut autant que l'autre côté une fois le Nid arrondi
+      const ecart = k => { const b = bilanValeur(essai(k)); return bonus ? b.perte - b.gain : b.gain - b.perte; };
+      let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; ecart(m) > 0 ? (hi = m) : (lo = m); }
+      const k = (lo + hi) / 2;
+      Object.assign(r, essai(k));
+    }
+  }
   return r;
 }
 
@@ -236,7 +251,7 @@ export const PIECES = [
   { id: 'pointe-bille-folle', slot: 'pointe', nom: 'Pointe à bille folle', rarete: 'rare', forme: 'bille', couleur: 0xfdcb6e,
     niveaux: { combo: 4, chance: 2, equilibre: -3, precision: -2 }, desc: 'Une bille libre qui fait zigzaguer la toupie : elle enchaîne les cafards (Combo) et déniche des dorés (Trèfle doré), mais elle tangue (Équilibre −) et part n\'importe où (Précision −).' },
   { id: 'ame-ecureuil', slot: 'ame', nom: 'Âme écureuil', rarete: 'rare', forme: 'gland', couleur: 0xc8a165,
-    niveaux: { tirelire: 4, nid: 1, combo: -3, lames: -2 }, desc: 'Un gland mis de côté : l\'écureuil épargne (Tirelire) et attire quelques cafards gourmands (Nid), mais il préfère stocker que chasser (Combo −, Lames −).' },
+    niveaux: { tirelire: 2, nid: 3, combo: -3, lames: -2, poids: -2 }, desc: 'Un gland mis de côté : l\'écureuil épargne (Tirelire) et attire des cafards gourmands (Nid), mais il préfère stocker que chasser (Combo −, Lames −) et reste léger comme un écureuil (Poids −).' },
   { id: 'ame-phenix', slot: 'ame', nom: 'Âme de phénix', rarete: 'legendaire', forme: 'phenix', couleur: 0xff6b1a,
     niveaux: { souffle: 3, vitalite: 3, prime: -3, tirelire: -2 }, desc: 'Un phénix qui renaît de ses cendres : la toupie reprend de la rotation à chaque cafard (Second souffle) et a plus de PV (Vitalité), mais il brûle l\'or (Prime −, Tirelire −).' },
   { id: 'ame-boussole', slot: 'ame', nom: 'Âme boussole', rarete: 'rare', forme: 'boussole', couleur: 0xe74c3c,
@@ -264,7 +279,7 @@ export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // A × 4 ln(1 + L/4) (dégressive, comme dans le jeu) ; valeur d'un malus : B × L. Chaque pièce, au niveau 5 (le niveau
 // où on la joue), fait gagner EXACTEMENT autant de places par ses bonus qu'elle en fait perdre par ses malus.
 // La valeur d'une stat est donc mesurée en jeu, pas estimée ; aucune correction pièce par pièce.
-export const VALEUR_STATS = { agressivite: 0.070, arc: 0.210, blocage: 0.114, chance: 0.070, combo: 0.070, critique: 0.211, diametre: 0.101, elan: 0.070, endurance: 0.691, equilibre: 0.144, feu: 0.280, glisse: 0.070, inertie: 0.950, lames: 0.167, laser: 0.164, nid: 0.186, poids: 0.473, precision: 0.242, prime: 0.217, puissance: 0.722, rebond: 0.090, souffle: 0.557, tirelire: 0.230, toile: 0.081, tornade: 0.477, veine: 0.070, vitalite: 0.070 }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT) ; 8/12 : rebond, tirelire ESTIMÉS après la levée des plafonds (sans simulation, voir ETAT.md)
+export const VALEUR_STATS = { agressivite: 0.070, arc: 0.210, blocage: 0.114, chance: 0.070, combo: 0.070, critique: 0.211, diametre: 0.101, elan: 0.070, endurance: 0.691, equilibre: 0.144, feu: 0.280, glisse: 0.070, inertie: 0.950, lames: 0.167, laser: 0.164, nid: 0.450, poids: 0.473, precision: 0.242, prime: 0.217, puissance: 0.722, rebond: 0.090, souffle: 0.557, tirelire: 0.230, toile: 0.081, tornade: 0.477, veine: 0.070, vitalite: 0.070 }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT) ; 8/12 : rebond, tirelire ESTIMÉS après la levée des plafonds (sans simulation, voir ETAT.md)
 // Valeur SYMÉTRIQUE : V(L) = C × 4 ln(1 + |L|/4), signée (un bonus et un malus de même taille valent autant : aucune paire
 // de pièces aux effets opposés ne peut battre la toupie de base).
 // 4/12 (soir) : la version symétrique (un seul nombre C par stat) donnait un moins bon équilibre (0,69 contre 0,58) : le malus
@@ -333,7 +348,7 @@ export const AMPLEUR_MINI = 0.55;
   let niv = construire();
   if (VALEUR_STATS) for (let passe = 0; passe < 8; passe++) {
     let change = false;
-    for (const p of libres) { const g = gainDe(niv.get(p)); if (g < AMPLEUR_MINI - 0.01 && amp.get(p) < 6) { amp.set(p, Math.min(6, amp.get(p) * Math.min(2, (AMPLEUR_MINI / Math.max(g, 0.05)) ** 1.5))); change = true; } }
+    for (const p of libres) { const g = gainDe(niv.get(p)), nid5 = (niv.get(p).nid || 0) * NIV5(); if ((g < AMPLEUR_MINI - 0.01 || (nid5 > 0 && nid5 < 1)) && amp.get(p) < 6) { amp.set(p, Math.min(6, amp.get(p) * Math.min(2, (AMPLEUR_MINI / Math.max(g, 0.05)) ** 1.5))); change = true; } }
     if (!change) break;
     niv = construire();
   }

@@ -59,7 +59,10 @@ export const CAFARDS = {
   capacite: 10, // cafards sur le bureau au début de chaque lancer (+ Nid)
   multDore: 1.8, // un cafard doré (stat Chance 🍀) rapporte +80 % ; depuis le 29/11 ce bonus S'AJOUTE à celui du Combo (il se multipliait)
   // +12 % de vie par étape jusqu'à l'étape 3, puis +6 % (les parties durent maintenant 7 étapes et plus)
-  vieCafard: (n, etape) => 1.7 * Math.pow(1.03, n - 1) * Math.pow(1.12, Math.min(etape, 3) - 1) * Math.pow(1.06, Math.max(0, etape - 3)),
+  // 9/12 (Louis : au début, tout mourait en un coup, une toupie à argent + Engrenage double faisait ~70 💰 au 1er tour) : renfort du DÉBUT
+  // ×2,35 à l'étape 1, ×1,9 à l'étape 2, ×1,45 à l'étape 3, puis comme avant. Un coup au lancer d'une toupie de base (~5,6) tue encore
+  // un cafard de l'étape 1 (4 PV), mais en cours de lancer (~2,5-3) il en faut 2 ; une toupie lente et faible (lanceur double) en faut 3.
+  vieCafard: (n, etape) => 1.7 * (etape < 4 ? 1 + 0.45 * (4 - etape) : 1) * Math.pow(1.03, n - 1) * Math.pow(1.12, Math.min(etape, 3) - 1) * Math.pow(1.06, Math.max(0, etape - 3)),
   prime: 1.5, // 4/12 : revenu à 1,5 (bonus dégressifs : 3,2 cafards par lancer, comme avant) ; 3/12 : 1,5 → 1,2 (les toupies tournent plus longtemps : 3,2 → 4,0 cafards par lancer, même argent qu'avant) — 💰 par cafard normal (les autres espèces rapportent plus ; les centimes sont gardés)
   primeEtape: etape => 1 + 0.2 * (etape - 1), // les cafards évolués rapportent plus : investir dans la toupie reste rentable
 };
@@ -81,8 +84,8 @@ export const RARETES_OFFRE = [
 // Mythique : réservée au Multi-lancer (une toupie de plus, c'est énorme) ; jamais tirée pour les autres offres (poids 0)
 RARETES_OFFRE.push({ id: 'mythique', nom: 'Mythique', mult: 1, poids: 0, couleur: '#ff4fd8' });
 export const RARETE_OFFRE = Object.fromEntries(RARETES_OFFRE.map(r => [r.id, r]));
-// Chance qu'une offre de la boutique soit le Multi-lancer mythique : 1,5 % par offre, ×(1 + 0,25 par niveau de Chance 🎲)
-export const chanceMythique = (veine = 0) => 0.015 * (1 + 0.25 * Math.min(25, Math.max(0, veine)));
+// Chance qu'une offre de la boutique soit le Multi-lancer mythique : 0,5 % par offre, ×(1 + 0,25 par niveau de Chance 🎲)
+export const chanceMythique = (veine = 0) => 0.005 * (1 + 0.25 * Math.min(25, Math.max(0, veine))); // 9/12 (Louis : le mythique doit être plus rare que le légendaire) : 1,5 % → 0,5 % par offre
 // Chaque niveau de Chance : les raretés hautes pèsent plus, la commune moins (plafonné, rendements décroissants)
 const BONUS_CHANCE = [-0.06, 0.15, 0.3, 0.5, 0];
 export function poidsRaretes(veine = 0) {
