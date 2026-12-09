@@ -268,7 +268,7 @@ function afficherRecap() {
     if (lot.type === 'bureau') return `<div class="lot lot-skin" style="--rar:${r.couleur}"><div class="rar">✨ Bureau mythique</div><b>${lot.bureau.icone} ${lot.bureau.nom}</b>
         <div class="petit">Nouveau décor de duel · à choisir dans l'onglet Terrain</div></div>`;
     if (lot.type === 'terrain') return `<div class="lot" style="--rar:${r.couleur}"><div class="rar">${r.nom}</div><b>${lot.terrain.icone} ${lot.terrain.nom}</b>
-      <div class="petit">Terrain de duel · NOUVEAU !</div><button class="btn second" data-equiper="${i}">Choisir</button></div>`;
+      <div class="petit">Terrain de duel · NOUVEAU ! <span class="cout-terrain">💸 l'équiper coûte tes ${PARTIE_CFG.argentSansTerrain - PARTIE_CFG.argentAvecTerrain} 💰 de départ</span></div><button class="btn second" data-equiper="${i}">Choisir</button></div>`;
     return `<div class="lot" style="--rar:${r.couleur}"><div class="rar">${r.nom}</div><b>${lot.coffre.icone} ${lot.coffre.nom}</b><div class="petit">+${lot.coffre.ecrous} 🔩</div></div>`;
   };
   const el = $('ouvertureLots');

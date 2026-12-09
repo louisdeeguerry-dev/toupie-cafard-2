@@ -120,7 +120,7 @@ const nivDe = (save, id) => Math.min(nivMax(save, id), save.niveauxPieces[id] ||
 // Ce que font les bords de chaque terrain, en chiffres (valeurs lues dans physics.js : ce qui est affiché est ce qui se passe)
 const pc = x => Math.round(x * 100);
 function statsBords(id) {
-  const st = id === 'rebond' ? [['🤸', 'Aucune perte de vitesse au rebond (léger gain avec ta stat Rebond)', 'plus'], ['🔄', 'Perte de rotation au rebond (réduite par ta stat Rebond)', 'moins'], ['⬛', 'Arène carrée', '']]
+  const st = id === 'rebond' ? [['🤸', 'La toupie ACCÉLÈRE à chaque bande (+5 %, davantage avec ta stat Rebond)', 'plus'], ['🔄', 'Perte de rotation au rebond (réduite par ta stat Rebond)', 'moins'], ['⬛', 'Arène carrée', '']]
     : id === 'collant' ? [['🐌', `Vitesse −${100 - pc(BORDS.collantVitesse)} % au contact`, 'moins'], ['🔄', `−${pc(BORDS.collantRotation)} % de rotation par contact`, 'moins'], ['🏓', 'Ta stat Rebond limite ces deux pertes', 'plus']]
     : id === 'cuve' ? [['🥣', 'Pente vers le centre : les toupies se rejoignent', ''], ['↩️', 'Bords ordinaires (stat Rebond)', '']]
     : [['↩️', 'Vitesse gardée au rebond = ta stat Rebond (75 % de base)', ''], ['🔄', `−${String(BORDS.neutreRotation * 100).replace('.', ',')} % de rotation par rebond (moins avec ta stat Rebond)`, 'moins']];
@@ -234,15 +234,18 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
       const verrou = t.rarete && !save.terrains.includes(t.id), r = t.rarete && RARETES[t.rarete];
       return `<button class="terrain ${save.terrain === t.id ? 'choisi' : ''}" data-terrain="${t.id}" ${verrou ? 'disabled' : ''} title="${esc(t.desc)}">
         <span class="ic">${t.icone}</span><span><b>${t.nom}</b>${r ? ` <span class="rar" style="color:${r.couleur}">${r.nom}</span>` : ''}<br>
+        ${t.id === 'aucun' ? `<span class="cout-terrain gratuit">💰 tu gardes tes ${PARTIE.argentSansTerrain} 💰 de départ</span>` : `<span class="cout-terrain">💸 coûte ${PARTIE.argentSansTerrain - PARTIE.argentAvecTerrain} 💰 de départ à chaque partie</span>`}
         <span class="petit">${verrou ? '🔒 lot légendaire des boîtes mystère' : esc(t.desc)}</span>${statsBords(t.id)}</span></button>`;
     }).join('');
     $('bureaux').innerHTML = BUREAUX.map(b => { const verrou = !(save.bureaux || ['bois']).includes(b.id);
       return `<button class="terrain ${(save.bureau || 'bois') === b.id ? 'choisi' : ''}" data-bureau="${b.id}" ${verrou ? 'disabled' : ''} title="${esc(b.desc)}">
         <span class="ic">${b.icone}</span><span><b>${b.nom}</b>${b.delire ? ' <span class="rar" style="color:#ff5ad6">Délirant</span>' : ''}<br><span class="petit">${verrou ? '🔒 bureau mythique, très rare dans les boîtes mystère' : esc(b.desc)}</span></span></button>`; }).join('');
     const avec = save.terrain !== 'aucun';
-    $('terrainInfo').innerHTML = `Contre les cafards, le bureau est toujours neutre. ${avec
-      ? `<b>Avec un terrain, tu commences la partie à ${PARTIE.argentAvecTerrain} 💰</b> (au lieu de ${PARTIE.argentSansTerrain}).`
-      : `<b>Sans terrain, tu commences avec ${PARTIE.argentSansTerrain} 💰.</b> Choisir un terrain coûte cet argent de départ.`}
+    // 9/12 (Louis) : bien signaler qu'un terrain fait perdre l'argent de départ
+    $('terrainInfo').innerHTML = `<div class="depart-terrain ${avec ? 'avec' : ''}">${avec
+      ? `💸 Terrain équipé : tu commences chaque partie avec <b>${PARTIE.argentAvecTerrain} 💰</b> au lieu de ${PARTIE.argentSansTerrain} 💰.`
+      : `💰 Sans terrain : tu commences chaque partie avec <b>${PARTIE.argentSansTerrain} 💰</b>. Équiper un terrain coûte cet argent de départ.`}</div>
+      Contre les cafards, le bureau est toujours neutre.
       Si ton adversaire a aussi un terrain, c'est la <b>priorité de terrain</b> qui décide : des points achetés en partie à partir de la manche ${MANCHE_PRIORITE}, secrets pour l'adversaire. Le plus de points impose son terrain ; à égalité, bureau neutre. Les terrains sont des lots légendaires des boîtes mystère (même chance pour chacun, jamais en double).`;
   }
 
@@ -323,7 +326,9 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
   $('terrains').addEventListener('click', e => {
     const b = e.target.closest('[data-terrain]');
     if (!b || b.disabled) return;
-    save.terrain = b.dataset.terrain; son('choix', { volume: 0.5 }); son('toc', { volume: 0.4, hauteur: 0.7 }); rendre(); onChange(); onEquipe('terrain');
+    const avant = save.terrain; save.terrain = b.dataset.terrain; son('choix', { volume: 0.5 }); son('toc', { volume: 0.4, hauteur: 0.7 }); rendre(); onChange(); onEquipe('terrain');
+    if (avant === 'aucun' && save.terrain !== 'aucun') bandeau('💸 Terrain équipé', `Tu commenceras tes parties avec ${PARTIE.argentAvecTerrain} 💰 au lieu de ${PARTIE.argentSansTerrain} 💰`, 2600);
+    else if (avant !== 'aucun' && save.terrain === 'aucun') bandeau('💰 Sans terrain', `Tu retrouves tes ${PARTIE.argentSansTerrain} 💰 de départ`, 2000);
   });
   $('zoneSkins').addEventListener('click', e => {
     const c = e.target.closest('[data-skin-piece]');
