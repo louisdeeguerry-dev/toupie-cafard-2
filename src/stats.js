@@ -50,7 +50,7 @@ export const STATS = [
   { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: 'Plus de dégâts par contact (+5 % par niveau, toujours), sur les cafards comme sur les toupies.',
     fmt: s => s.lames >= 1 ? `+${nb((s.lames - 1) * 100)} % de dégâts` : `−${nb((1 - s.lames) * 100)} % de dégâts` },
   { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (cafards et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
-    fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'chaque choc lui coûte la rotation normale' : `chaque choc ne lui coûte que ${nb(s.inertie * 100)} % de la rotation normale (${s.inertie < 1 ? `${nb((1 - s.inertie) * 100)} % de moins` : `${nb((s.inertie - 1) * 100)} % de plus`})` },
+    fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'aucune réduction des dégâts reçus' : s.inertie < 1 ? `réduit de ${nb((1 - s.inertie) * 100)} % les dégâts reçus de la toupie adverse (et sa perte de vitesse)` : `augmente de ${nb((s.inertie - 1) * 100)} % les dégâts reçus` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Seuil de chute : la toupie tombe quand sa vitesse passe sous ce % de sa vitesse de départ. Plus il est bas, plus elle tient longtemps.',
     fmt: s => `ne tombe qu'en dessous de ${nb(s.seuilChute * 100)} % de sa vitesse de départ (${nb(s.seuilChute * s.tours)} tr/min) : plus c'est bas, mieux c'est` },
   { id: 'rebond', groupe: 'toupie', nom: 'Rebond', icone: '🏓', desc: 'Contre un bord, la toupie garde plus de sa vitesse de ROTATION (chaque choc coûte moins) et un peu plus de sa vitesse de DÉPLACEMENT. Bord normal : 75 % gardée de base ; repartir plus vite qu\'on n\'est arrivé demande énormément de Rebond. Trampoline : la toupie ACCÉLÈRE à chaque bande (+5 % de base, plus avec du Rebond, sans maximum). Collant : elle s\'englue moins.',
@@ -233,7 +233,7 @@ export function effet(id, n) {
     case 'poids': return `${sg(b.masse - a.masse)} g`;
     case 'glisse': return `perd ${nb(Math.abs(b.perteDepl - a.perteDepl) * 100)} % ${b.perteDepl <= a.perteDepl ? 'de moins' : 'de plus'} de vitesse de déplacement par seconde`;
     case 'lames': return `${sg((b.lames / a.lames - 1) * 100)} % de dégâts`;
-    case 'inertie': return `chaque choc lui coûte ${nb(Math.abs(b.inertie - a.inertie) * 100)} % ${b.inertie <= a.inertie ? 'de moins' : 'de plus'}`;
+    case 'inertie': return b.inertie <= a.inertie ? `−${nb((a.inertie - b.inertie) * 100)} % de dégâts reçus` : `+${nb((b.inertie - a.inertie) * 100)} % de dégâts reçus`;
     case 'equilibre': return `tombe sous ${nb(b.seuilChute * 100, 1)} % (au lieu de ${nb(a.seuilChute * 100, 1)} %)`;
     case 'rebond': return `${sg(100 * (perteBord(a) - perteBord(b)))} % de rotation en moins perdue par bord, ${sg((b.vitesseBord - a.vitesseBord) * 100)} % de vitesse gardée (bord normal)`;
     case 'agressivite': return `${sg(b.attraction)} d'attraction vers les cibles`;

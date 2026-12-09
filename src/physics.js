@@ -42,7 +42,7 @@ const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
 export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.02 };
 export const CHOC = {
-  K: 40, parRotation: 0.15, // dégâts entre toupies (voir plus haut)
+  K: 40, parRotation: 0.15, vitessePropre: 0.8, // dégâts entre toupies (voir plus haut) ; vitessePropre (9/12) : part de la frappe qui vient de SA propre vitesse
   danseSeuil: 0.2, // la toupie ne danse que dans les derniers 20 % de sa marge avant la chute
   cuvette: 0, // pente de l'arène de duel vers le centre (m/s² par m) ; 6/12 : Louis préfère d'abord une arène plus petite (1 → 6,6 contacts par duel au lieu de 1,8)
   rebond: 0.5, // élasticité d'un choc entre deux toupies adverses (0,85 entre ses propres toupies)
@@ -482,6 +482,7 @@ export function majToupies(dt, cb) {
     b.x += nx * chev * (ma / (ma + mb)); b.z += nz * chev * (ma / (ma + mb));
     // Vitesses d'approche AVANT le rebond (après, l'attaquant repart en arrière et sa charge ne compterait plus)
     const vrel = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz, vrelChoc = vrel;
+    const approcheA = Math.max(0, a.vx * nx + a.vz * nz), approcheB = Math.max(0, -(b.vx * nx + b.vz * nz)); // part de chacune dans le rapprochement (avant le rebond)
     if (vrel < 0) {
       // En duel, rebond amorti : les toupies restent proches et se percutent plusieurs fois
       // Duel : la stat Rebond rend aussi le choc entre toupies plus élastique (une toupie « rebondissante » ressort et revient frapper)
@@ -501,11 +502,16 @@ export function majToupies(dt, cb) {
     // un choc de biais n'en garde que la part qui pousse vers l'autre. S'y ajoute le frottement des rotations : les deux toupies
     // tournent dans le même sens, donc au point de contact leurs bords se croisent (plus elles tournent vite, plus ça frappe).
     const fermeture = vrelChoc < 0 ? -vrelChoc : 0; // (vrelChoc ≥ 0 : elles s'éloignent déjà, plus de poussée l'une vers l'autre)
-    const vImpact = fermeture + CHOC.parRotation * (a.rotation + b.rotation) / (2 * ROTATION_REF);
+    // 9/12 (Louis : les toupies rapides prenaient autant de dégâts qu'elles en donnaient, sans avoir le temps de mettre leur jeu en place) :
+    // chaque toupie frappe surtout avec SA vitesse vers l'autre (celle qui fonce frappe fort et encaisse moins ; celle qui attend frappe
+    // moins fort). Part propre CHOC.vitessePropre (0 = ancienne règle, rapprochement commun), même total pour deux toupies aussi rapides.
+    const frot = CHOC.parRotation * (a.rotation + b.rotation) / (2 * ROTATION_REF), vp = CHOC.vitessePropre;
+    const somme = approcheA + approcheB || 1, partA = vrelChoc < 0 ? approcheA / somme : 0.5;
+    const vImpactA = fermeture * ((1 - vp) + vp * 2 * partA) + frot, vImpactB = fermeture * ((1 - vp) + vp * 2 * (1 - partA)) + frot;
     // Coup RÉCIPROQUE et simultané : chacune frappe avec ses tr/min d'AVANT le choc
     const wa = a.rotation, wb = b.rotation;
-    frapperToupie(a, b, vImpact, wa, cb, contact);
-    frapperToupie(b, a, vImpact, wb, cb, contact);
+    frapperToupie(a, b, vImpactA, wa, cb, contact);
+    frapperToupie(b, a, vImpactB, wb, cb, contact);
     a.flash = b.flash = 1;
   }
 

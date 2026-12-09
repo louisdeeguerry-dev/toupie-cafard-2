@@ -38,6 +38,7 @@ export function nouveauxTypes(etape) {
 
 // Tirage d'une liste d'espèces pour une vague (répartition exacte, puis mélange)
 export function especesVague(nombre, etape, rand = Math.random) {
+  nombre = Math.max(0, Math.round(nombre)); // (sécurité : toujours un nombre entier de cafards)
   const comp = Object.entries(compositionEtape(etape)), liste = [];
   for (const [t, part] of comp) for (let i = 0; i < Math.round(part * nombre); i++) liste.push(t);
   while (liste.length < nombre) liste.push('cafard');

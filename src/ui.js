@@ -88,7 +88,7 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
 const pcC = x => `${nb(x * 100)} %`, sgPc = x => `${x >= 0 ? '+' : '−'}${nb(Math.abs(x) * 100)} %`;
 const COURT = {
   endurance: s => `perd ${nb(s.perte * 100)} %/s`, puissance: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min`, glisse: s => `perd ${pcC(s.perteDepl)}/s`,
-  lames: s => `${sgPc(s.lames - 1)} dégâts`, inertie: s => `choc ${pcC(s.inertie)}`, equilibre: s => `chute à ${pcC(s.seuilChute)}`,
+  lames: s => `${sgPc(s.lames - 1)} dégâts`, inertie: s => s.inertie <= 1 ? `−${pcC(1 - s.inertie)} reçus` : `+${pcC(s.inertie - 1)} reçus`, // 9/12 : % de réduction des dégâts reçus equilibre: s => `chute à ${pcC(s.seuilChute)}`,
   rebond: s => `garde ${pcC(s.vitesseBord)}`, precision: s => `zone ${pcC(Math.max(0, s.parfait))}`, // 8/12 : vitesse gardée sur un bord normal
   critique: s => s.crit ? `${pcC(s.crit)} chance` : '—', blocage: s => s.blocage ? `${pcC(s.blocage)} bloqués` : '—',
   feu: s => s.feu ? `brûle ${pcC(s.feu)}` : '—', arc: s => s.arc ? `${pcC(s.arc)} dégâts` : '—', laser: s => s.laser ? `${pcC(s.laser)} dégâts` : '—',

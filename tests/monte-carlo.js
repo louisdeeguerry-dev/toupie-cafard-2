@@ -58,7 +58,7 @@ async function jouer(b, n, graine) {
     function lancerCafards(j, e, numLancer) {
       ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(false); cfg.rayonArene(cfg.ARENE_R_BASE);
       const g = groupe(j, 'joueur', false), t = g[0];
-      const s = t.s, nb = Math.max(4, 10 + (s.nid || 0)), vieBase = CAFARDS.vieCafard(numLancer, e);
+      const s = t.s, nid = s.nid || 0, nb = Math.max(4, 10 + Math.trunc(nid) + (nid % 1 && numLancer % 2 === 0 ? Math.sign(nid) : 0)), /* demi-cafard : un lancer sur deux (comme match.js) */ vieBase = CAFARDS.vieCafard(numLancer, e);
       cd.especesVague(nb, e).forEach(type => bugs.ajouterCafard({ vieBase, type, dore: Math.random() < (s.chanceDore || 0) }));
       let argent = 0, tues = 0, temps = 0;
       const cb = { tue: (c) => { tues++; argent += CAFARDS.prime * CAFARDS.primeEtape(e) * (c.t?.prime || 1) * s.prime * (c.dore ? CAFARDS.multDore : 1); } };
