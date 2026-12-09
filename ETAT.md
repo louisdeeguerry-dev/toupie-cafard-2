@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-08 (session sur le PC de Louis).
 
+## 🆕 9/12 — Inertie rétablie, toupies rapides, grande passe d'équilibrage
+- Inertie = % de réduction des dégâts reçus de la toupie adverse (l'essai « inverse des Lames » est annulé).
+- `CHOC.vitessePropre` 0,8 (physics.js) : chaque toupie frappe surtout avec SA vitesse d'approche (avant, foncer faisait autant mal à soi qu'à l'autre : Élan 0 % de victoires contre la base).
+- `tests/equilibrage/grande-passe.sh N1 N2` : MC stratèges + grille → courbes → VALEUR_STATS (pieces.js) → PRIX_VALEUR (boutique.js) → budget, 1er coup → validation. ~1 h 15 pour 2 400 + 800 parties. Log : `tests/equilibrage/sorties/grande-passe.txt`.
+- Passe 1 (validation, place moyenne) : Bolide 2,60, Increvable 2,91, Marathonien 3,97, Artilleur 4,01, Assaut 4,10, Banquier 4,68, Hydre 5,00, Ferme 5,32, Orpailleur 5,93, Forteresse 6,48 (avant : 2,59 → 7,13). Duels 15,1 s, 11,3 étapes. Passe 2 en cours/à relire.
+
 ## 🆕 Topo pour la session Cloud (8/12) — grande passe d'équilibrage + fin de duel
 > **Monte-Carlo en vraie physique SANS Python sur le PC** : la fonction de `tests/monte-carlo.js` est copiée dans `tests/equilibrage/sorties/mc-fn.js` (imports en `/src/...`), lancée en boucle dans 5-6 onglets du navigateur par `mc-boucle.js` (GRILLE + stratégies) ou `mc-boucle-strat.js` (stratégies seules), résultats compacts dans `window.__rows` puis agrégés (`{change:{k:[n,Σplace,Σplace²]}, strat:{k:[n,Σplace,top1,top4,étapes]}}`). ~1 000 parties ≈ 2 h. Ces fichiers sont ignorés par git (sorties/).
 - **Mesure** (1 067 parties, 8 bots stratèges, grille de stats, prix du 7/12) : témoin 4,71. Valeur C (places par niveau, forme 4 ln(1+L/4)) : Inertie 0,55, Endurance 0,41, Puissance 0,32, Souffle 0,29, Poids 0,26, Tornade 0,20, Précision 0,16, Feu 0,15 ; tout l'argent (Prime, Tirelire, Veine, Chance, Combo, Nid) ≈ 0 à ce bruit (±0,25 place par point). Stratégies (8 premières seulement, bug de rotation corrigé depuis) : **Marathonien 1,87 (63 % de top 1)**, Artilleur 3,15, Forteresse 3,22, Bolide 3,87, Assaut 5,13, Orpailleur 5,65, Ferme 5,70, Banquier 7,41.
