@@ -226,6 +226,9 @@ export function creerLanceur(equipe) {
   racine.add(res);
 
   for (const [id, g] of [[equipe.engrenage, eng], [equipe.ressort, res]]) if (mesSkins.has(id)) habillerSkin(g, id, PIECE[id]?.couleur, mesSkins.get(id)); // skin mythique
+  // (10/12, Louis : « regarde les ombres du lanceur sur le bureau ») : les modèles détaillés (boîtier, pied, manche) et le ressort
+  // ne projetaient AUCUNE ombre (seul l'engrenage en avait une) → toute pièce opaque du lanceur fait son ombre
+  racine.traverse(o => { if (o.isMesh && ![].concat(o.material).some(m => m.transparent)) o.castShadow = true; });
   return { racine, parts: { corps, engrenage: eng, ressort: res }, voyants, base: { engrenageZ: LZ, ressortZ0: NZ0 } };
 }
 
