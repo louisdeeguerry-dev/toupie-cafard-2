@@ -5,7 +5,7 @@
 
 ## 📌 À FAIRE quand le PC de Louis (Blender) est allumé
 - **Ressort spirale** (`ressort-spirale`) : changer son look et faire en sorte qu'une fois monté sur le lanceur il ne traverse AUCUNE autre pièce (collision visuelle à vérifier sur toutes les combinaisons d'engrenages / lanceurs). Demande de Louis du 10/12.
-- **8 pièces spécialisées (10/12) à recréer sur Blender** (une seule stat positive, formes génériques provisoires) : `ame-pepite` (Chance), `couronne-rempart` (Blocage), `pointe-pivot` (Combo), `couronne-cerceau` (Diamètre), `pointe-rubis` (Endurance), `ame-enclume` (Poids), `ame-araignee` (Toile), `pointe-chercheuse` (Agressivité). Modèles dans piecesUniques.js / .glb comme les autres pièces, forme 3D cohérente avec la stat (règle 5).
+- **9 pièces spécialisées (10/12) à recréer sur Blender** (une seule stat positive, formes génériques provisoires) : `ame-pepite` (Chance), `couronne-amulettes` (Veine), `couronne-rempart` (Blocage), `pointe-pivot` (Combo), `couronne-cerceau` (Diamètre), `pointe-rubis` (Endurance), `ame-enclume` (Poids), `ame-araignee` (Toile), `pointe-chercheuse` (Agressivité). Modèles dans piecesUniques.js / .glb comme les autres pièces, forme 3D cohérente avec la stat (règle 5).
 
 ## 🆕 9/12 — Inertie rétablie, toupies rapides, grande passe d'équilibrage
 - Inertie = % de réduction des dégâts reçus de la toupie adverse (l'essai « inverse des Lames » est annulé).

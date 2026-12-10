@@ -147,7 +147,7 @@ export const PIECES = [
   { id: 'ame-cyclone', slot: 'ame', nom: 'Âme cyclone', rarete: 'epique', forme: 'cyclone', couleur: 0xb2bec3,
     niveaux: { tornade: 6, endurance: -1.6, equilibre: -2, poids: -2 }, desc: 'Aspire les cafards proches ; brasser l\'air lui coûte un peu de rotation (Perte de vitesse +), son tourbillon allège la toupie (Poids −) et la fait tanguer (Équilibre −).' },
   { id: 'ame-fer', slot: 'ame', nom: 'Fer à cheval', rarete: 'rare', forme: 'fer', couleur: 0xc0c7cf,
-    niveaux: { veine: 5, elan: -3, glisse: -2, endurance: -1 }, desc: 'Porte-bonheur : la boutique propose plus souvent des améliorations rares (Veine, et seulement elle). Ce fer massif ralentit le lancer (Élan −) et frotte le bureau (Glisse −) et pèse sur la rotation (Endurance −).' },
+    niveaux: { veine: 5, poids: 2, endurance: -3, elan: -2 }, desc: 'Porte-bonheur : la boutique propose plus souvent des améliorations rares. Ce fer alourdit la toupie (Poids +) mais pèse sur la rotation (Endurance −) et sur le lancer (Élan −).' },
   { id: 'ame-coeur', slot: 'ame', nom: 'Âme cœur', rarete: 'rare', forme: 'coeur', couleur: 0xe8435a,
     niveaux: { vitalite: 4, lames: -2 }, desc: 'Un cœur qui bat sur la toupie : tu commences la partie avec plus de PV, mais elle frappe moins fort.' },
   { id: 'ame-carapace', slot: 'ame', nom: 'Âme carapace', rarete: 'legendaire', forme: 'carapace', couleur: 0xf1c40f,
@@ -155,6 +155,8 @@ export const PIECES = [
 
   // ---------- PIÈCES SPÉCIALISÉES (10/12, Louis) : UNE seule stat positive, pour chaque stat qui n'en avait pas ----------
   // ⚠️ formes provisoires (formes génériques) : à recréer sur Blender (voir ETAT.md)
+  { id: 'couronne-amulettes', slot: 'couronne', nom: 'Couronne à amulettes', rarete: 'rare', forme: 'large', couleur: 0x6ab04c,
+    niveaux: { veine: 5, equilibre: -2, endurance: -1 }, desc: 'Une couronne garnie de petites amulettes porte-bonheur : la boutique propose plus souvent des améliorations rares (Veine, et seulement elle). Les breloques ballottent (Équilibre −) et brassent l\'air (Endurance −).' },
   { id: 'ame-pepite', slot: 'ame', nom: 'Pépite d\'or', rarete: 'rare', forme: 'pepite', couleur: 0xe6b422,
     niveaux: { chance: 5, equilibre: -2, elan: -2 }, desc: 'Une pépite d\'or brute qui brille sur la toupie : elle attire les cafards dorés (Chance, et seulement elle). Brute et dense, elle décentre la toupie (Équilibre −) et alourdit le lancer (Élan −).' },
   { id: 'couronne-rempart', slot: 'couronne', nom: 'Couronne rempart', rarete: 'rare', forme: 'bouclier', couleur: 0x7f8c8d,
