@@ -2403,3 +2403,4 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-10 — Ombres du lanceur ; stratégies Ferme et Orpailleur
 **Prompt optimisé** : *Rôle* : dev rendu + game designer. 1) Vérifier les ombres du lanceur sur le bureau (atelier et jeu). 2) Louis : « c'est une question de stratégie » → réécrire les stratégies de bots Ferme à cafards et Orpailleur (dégâts d'abord, argent ensuite, viser la victoire), puis valider.
 **Fait** : lanceurMesh.js : boîtier, pied, manche (modèles détaillés) et ressort ne projetaient aucune ombre (seul l'engrenage) → toutes les pièces opaques en projettent. strategies.js : Orpailleur (objectif top 1) et Ferme : étapes 1-3 Rotation/Lames/Inertie sans garder d'argent ; puis argent (Nid/Prime/Combo/Veine) jusqu'à l'étape 7-8 ; ensuite dégâts. Validation 800 parties lancée.
+**Validation stratégies** : Ferme 5,44 (11 % derniers, 1,7 % victoires), Orpailleur 6,39 (0 victoire).
