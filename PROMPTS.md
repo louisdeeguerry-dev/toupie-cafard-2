@@ -2395,3 +2395,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-10 — Affichage du bureau toujours pas réglé (version f1c43c15)
 **Prompt optimisé** : *Rôle* : dev rendu Three.js. Le défaut de la vidéo persiste ; trouver la vraie cause sur le bureau de l'atelier et la corriger.
 **Fait** : causes vues dans la vidéo : les poussières lumineuses de l'atelier traversaient le plateau (points sur et sous le bureau) et 3 lampes colorées tournantes (orange, bleu, rose) faisaient des taches mouvantes sur le bureau. atelier3d.js : poussières tenues hors du volume du bureau (au-dessus : dès 18 cm), lampes 0,4 → 0,25, portée 1,6 → 0,9 m, montées de 25 à 45 cm. Capture atelier propre.
+
+## 2026-12-10 — Avis : que faire pour la Ferme et l'Orpailleur ?
+**Prompt optimisé** : *Rôle* : game designer. Donner un avis argumenté sur les styles Ferme à cafards et Orpailleur, affaiblis par l'évolution des cafards ; Louis trouve sain que l'argent pur oblige à miser d'abord sur les dégâts.
+**Fait** : avis donné (pas de modification) : ne pas renforcer l'argent ; viser un style « risqué mais gagnable » (profil du Banquier : 4,9 de moyenne, 24 % de victoires) ; d'abord faire jouer ces bots comme un bon joueur (dégâts d'abord, argent ensuite), ne retoucher leurs pièces que s'ils ne gagnent toujours jamais.
