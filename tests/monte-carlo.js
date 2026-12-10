@@ -103,7 +103,7 @@ async function jouer(b, n, graine) {
         let budget = SG.budgetDe(ph, { argent: j.argent, pv: j.vies, etape: j.etape || 1, tauxInteret: s.tauxInteret });
         for (let k = 0; k < 40; k++) {
           const offres = ACHETABLES.map(a => ({ a, pq: bt.paquet(bt.AMELIO[a.id], j.achats[a.id] || 0) })).filter(o => o.pq && (j.achats[o.a.id] || 0) < o.a.max).map(o => ({ id: o.a.id, prix: o.pq.prix, niveaux: o.pq.niveaux, o }));
-          const c = SG.choisirAchat(ph, offres, Math.min(budget, j.argent)); if (!c) break;
+          const c = SG.choisirAchat(ph, offres, Math.min(budget, j.argent), j.niveaux); if (!c) break;
           j.argent -= c.prix; budget -= c.prix; j.achats[c.id] = (j.achats[c.id] || 0) + c.o.pq.achats; j.niveaux[c.id] = (j.niveaux[c.id] || 0) + c.o.pq.niveaux; j.depense[c.id] = (j.depense[c.id] || 0) + c.prix;
         }
         return;

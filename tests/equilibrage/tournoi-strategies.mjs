@@ -18,7 +18,7 @@ const reste = () => (RESTE === 'reel' ? 0.2 + Math.random() * 0.5 : 0.02 + Math.
 const degats = (r, e) => Math.round(Math.max(PARTIE.degatsMin, 100 * r) * PARTIE.multDegats(e));
 const lancersEtape = e => (e >= PARTIE.etapeCourte ? 2 : 3);
 
-const res = Object.fromEntries(STRATEGIES.map(s => [s.id, { parties: 0, places: 0, top1: 0, top4: 0, depense: 0, interets: 0, etapeSortie: 0, toupies: 0 }]));
+const res = Object.fromEntries(STRATEGIES.map(s => [s.id, { parties: 0, places: 0, top1: 0, top4: 0, depense: 0, interets: 0, etapeSortie: 0, toupies: 0, gains: 0, tues: 0, lancers: 0 }]));
 for (let g = 0; g < N; g++) {
   // 8 bots, stratégies tirées au hasard (chacune joue à peu près autant de parties)
   const joueurs = Array.from({ length: PARTIE.joueurs }, (_, i) => {
@@ -43,11 +43,11 @@ for (let g = 0; g < N; g++) {
     tombes.sort((a, b) => b.vies - a.vies).forEach((j, k) => { j.elimine = true; j.place = place + k; j.etapeSortie = e; });
   }
   for (const j of vivants()) { j.place = 1; j.etapeSortie = e; }
-  for (const j of joueurs) { const r = res[j.strategie]; r.parties++; r.places += j.place; r.top1 += j.place === 1; r.top4 += j.place <= 4; r.depense += j.depense; r.interets += j.interetsTouches; r.etapeSortie += j.etapeSortie; r.toupies += statsToupie(j.equipe, j.niveaux, j.nivPieces).toupies; }
+  for (const j of joueurs) { const r = res[j.strategie]; r.parties++; r.places += j.place; r.top1 += j.place === 1; r.top4 += j.place <= 4; r.depense += j.depense; r.interets += j.interetsTouches; r.etapeSortie += j.etapeSortie; r.toupies += statsToupie(j.equipe, j.niveaux, j.nivPieces).toupies; r.gains += j.gainsCafards || 0; r.tues += j.tuesTotal || 0; r.lancers += j.lancers || 0; }
 }
 console.log(`${N} parties à ${PARTIE.joueurs} bots · pièces niveau ${NIV} · PV entre bots : ${RESTE === 'reel' ? '20-70 % (réaliste)' : '2-10 % (comme le jeu)'} · cible équilibrée : place 4,5`);
-console.log('Stratégie            place  top1   top4   💰 dépensés  intérêts  étape de sortie  toupies (fin)');
+console.log('Stratégie            place  top1   top4   💰 dépensés  intérêts  étape de sortie  toupies (fin)  💰/lancer  cafards/lancer');
 for (const s of [...STRATEGIES].sort((a, b) => res[a.id].places / res[a.id].parties - res[b.id].places / res[b.id].parties)) {
   const r = res[s.id], n = r.parties || 1;
-  console.log(`${(s.nom + ' (' + s.id + ')').padEnd(20).slice(0, 20)} ${(r.places / n).toFixed(2).padStart(5)} ${(100 * r.top1 / n).toFixed(0).padStart(4)} % ${(100 * r.top4 / n).toFixed(0).padStart(4)} %  ${(r.depense / n).toFixed(0).padStart(10)}  ${(r.interets / n).toFixed(0).padStart(8)}  ${(r.etapeSortie / n).toFixed(1).padStart(8)}  ${(r.toupies / n).toFixed(2).padStart(12)}`);
+  console.log(`${(s.nom + ' (' + s.id + ')').padEnd(20).slice(0, 20)} ${(r.places / n).toFixed(2).padStart(5)} ${(100 * r.top1 / n).toFixed(0).padStart(4)} % ${(100 * r.top4 / n).toFixed(0).padStart(4)} %  ${(r.depense / n).toFixed(0).padStart(10)}  ${(r.interets / n).toFixed(0).padStart(8)}  ${(r.etapeSortie / n).toFixed(1).padStart(8)}  ${(r.toupies / n).toFixed(2).padStart(12)}  ${(r.gains / Math.max(1, r.lancers)).toFixed(1).padStart(9)}  ${(r.tues / Math.max(1, r.lancers)).toFixed(1).padStart(14)}`);
 }

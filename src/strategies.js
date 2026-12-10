@@ -42,9 +42,12 @@ export function piecesDe(strat, base = {}, possede = () => true) {
 
 // Choisit les achats d'une manche. offres : [{ id, prix, niveaux }] (déjà tirées) ; renvoie l'offre à acheter, ou null.
 // Les achats suivent l'ordre de priorité de la phase ; à priorité égale, la meilleure affaire (niveaux par 💰).
-export function choisirAchat(phase, offres, depenseMax) {
+// phase.max (10/12) : { stat: niveaux } au-delà desquels la phase n'achète plus cette stat (ex. Combo : les premiers paquets se
+// remboursent en quelques lancers, les derniers jamais dans une partie de ~12 étapes) ; niveaux = niveaux déjà achetés.
+export function choisirAchat(phase, offres, depenseMax, niveaux = {}) {
   const rang = id => { const i = phase.achats.indexOf(id); return i < 0 ? Infinity : i; };
-  const ok = offres.filter(o => o.prix <= depenseMax && rang(o.id) < Infinity);
+  const plein = id => phase.max?.[id] != null && (niveaux[id] || 0) >= phase.max[id];
+  const ok = offres.filter(o => o.prix <= depenseMax && rang(o.id) < Infinity && !plein(o.id));
   ok.sort((a, b) => rang(a.id) - rang(b.id) || b.niveaux / b.prix - a.niveaux / a.prix);
   return ok[0] || null;
 }

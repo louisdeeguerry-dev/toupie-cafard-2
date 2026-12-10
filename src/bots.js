@@ -78,12 +78,23 @@ export function jouerLancerBot(b, n, etape) {
   const taux = Math.min(0.6, Math.max(0.05, b.habilete * 0.75 * couverture / Math.pow(coups, 0.7) * entre(0.75, 1.25)));
   const capacite = Math.max(4, CAFARDS.capacite + s.nid);
   // Un lancer ne traverse qu'une partie du bureau : plafond « géométrique » (≈ ce qu'un vrai lancer bien visé écrase),
-  // sinon un gros Nid ferait tuer aux bots bien plus de cafards qu'un vrai joueur
-  const plafond = 3.4 * Math.min(1.3, couverture) * s.toupies ** 0.5;
+  // sinon un gros Nid ferait tuer aux bots bien plus de cafards qu'un vrai joueur.
+  // 10/12 (test réel de Louis : Nid +10, Tourbillon 2, Second souffle 1, tir au centre → 10 à 16 cafards sur 20, contre ~5 sur 10
+  // pour la toupie de base) : le plafond suit la densité du bureau (Nid), l'aspiration du Tourbillon, le Second souffle et la visée
+  // (stratégie qui vise les cafards) ; tous valent 1 pour une toupie sans ces stats (modèle inchangé pour elle).
+  const densite = Math.sqrt(Math.max(1, capacite / CAFARDS.capacite)), aspiration = 1 + 0.5 * Math.sqrt((s.tornade || 0) / 0.15);
+  const vise = STRATEGIE[b.strategie]?.vise ? 1.1 : 1;
+  const plafond = 3.4 * Math.min(1.3, couverture) * s.toupies ** 0.5 * densite * aspiration * (1 + Math.min(0.3, s.souffle || 0)) * vise;
   const tues = Math.round(Math.min(capacite * taux * s.toupies ** 0.5, plafond * entre(0.8, 1.2)));
   const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].prime, 0);
-  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + s.comboBonus) /* doré et combo s'additionnent */);
-  b.argent += gain;
+  // Combo en SÉRIE (10/12, comme rappels.tue de match.js) : un cafard tué dans la fenêtre du précédent prolonge la série ; la toupie
+  // tourne ~10 s. Longueur moyenne d'une série = 1 / (1 − p), p = chance d'enchaîner ; rang moyen dans la série ≈ 0,8 × (L + 1) / 2.
+  // Calé sur le test réel (Combo 8 : ~3,7 💰 par cafard à l'étape 2 ; Combo 14 : ~60 💰 par lancer). Jamais moins que l'ancien bonus.
+  const p = 1 - Math.exp(-(tues / 10) * s.comboFenetre), serie = Math.min(Math.max(1, tues), 1 / Math.max(0.01, 1 - p));
+  const rangSerie = Math.max(1, 0.8 * (serie + 1) / 2), x = 1 + s.comboBonus * (rangSerie - 1);
+  const bonusCombo = Math.max(s.comboBonus, (x <= 2 ? x : 2 * (1 + Math.log(x / 2))) - 1);
+  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo) /* doré et combo s'additionnent */);
+  b.argent += gain; b.gainsCafards = (b.gainsCafards || 0) + gain; b.tuesTotal = (b.tuesTotal || 0) + tues; b.lancers = (b.lancers || 0) + 1;
   return tues;
 }
 
@@ -138,7 +149,7 @@ function achatsStrategie(b, etape, s) {
     .map(o => { const pq = paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete); return pq && { id: o.id, prix: pq.prix, niveaux: pq.niveaux, pq }; }).filter(Boolean);
   let offres = tirer();
   for (let k = 0; k < 30; k++) {
-    const o = choisirAchat(phase, offres, Math.min(budget, b.argent));
+    const o = choisirAchat(phase, offres, Math.min(budget, b.argent), b.niveaux);
     if (o) {
       b.argent -= o.prix; budget -= o.prix; b.depense = (b.depense || 0) + o.prix;
       b.niveaux[o.id] = (b.niveaux[o.id] || 0) + o.pq.niveaux; b.achats[o.id] = (b.achats[o.id] || 0) + o.pq.achats;

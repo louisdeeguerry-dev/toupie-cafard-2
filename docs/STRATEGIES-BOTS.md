@@ -106,6 +106,8 @@ Résultat (niv 5) : **plafond 9 (garder 45 💰), Prime ×1,74**, mais perte au 
 
 ### 2.2 Ferme à cafards (`ferme`) : Nid + Prime + Combo, puis tout en combat — objectif top 1
 
+> **10/12 (Louis : « les bots doivent jouer l'argent »)** : version réécrite dans `src/data/strategies.js` : Nid + Combo + Tourbillon + Prime + Second souffle ENSEMBLE, premiers paquets seulement (`max` par phase), Lames pour écraser d'un coup, et elle vise les cafards (`vise`). Le modèle des lancers de bots (`jouerLancerBot`) compte maintenant Nid, Tourbillon, Second souffle et les séries de Combo. Le plan ci-dessous est l'ancienne version.
+
 | Emplacement | Pièces | Pourquoi |
 |---|---|---|
 | pointe | `pointe-bille-folle`, `pointe-patin` | Combo 5,4 + Chance 2,7 |
