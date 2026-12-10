@@ -20,17 +20,20 @@ const ciel = new THREE.Mesh(new THREE.SphereGeometry(6, 32, 16), new THREE.Shade
 vitrine.add(ciel);
 vitrine.background = null;
 const projecteurs = [0xff8a3d, 0x3dc8ff, 0xff4fa3].map((c, i) => {
-  const l = new THREE.PointLight(c, 0.4, 1.6); // projecteurs colorés discrets (ils brûlaient la toupie et rosissaient le plateau)
+  const l = new THREE.PointLight(c, 0.25, 0.9); // (10/12 : 0,4 / 1,6 → 0,25 / 0,9 et plus hauts : ils faisaient des taches roses mouvantes sur le bureau) projecteurs colorés discrets (ils brûlaient la toupie et rosissaient le plateau)
   l.userData.phase = (i / 3) * Math.PI * 2;
   vitrine.add(l);
   return l;
 });
 const poussieres = [];
+// (10/12, Louis : « problèmes d'affichage sur le bureau ») : les poussières traversaient le plateau (points lumineux SUR et SOUS le bureau) :
+// au-dessus du bureau, elles ne commencent qu'à 18 cm ; ailleurs, elles restent hors de son emprise
+function horsBureau(m) { if (Math.abs(m.position.x) < 0.5 && Math.abs(m.position.z) < 0.5 && m.position.y < 0.18) m.position.x = Math.sign(m.position.x || 1) * (0.5 + Math.random() * 0.3); }
 const poussiereGeo = new THREE.SphereGeometry(1, 6, 4);
 for (let i = 0; i < 70; i++) {
   const m = new THREE.Mesh(poussiereGeo, new THREE.MeshBasicMaterial({ color: [0xffd28a, 0x9fe0ff, 0xffa6d2][i % 3], transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
   m.scale.setScalar(0.002 + Math.random() * 0.004);
-  m.position.set((Math.random() - 0.5) * 1.6, Math.random() * 0.8 - 0.1, (Math.random() - 0.5) * 1.2 - 0.2);
+  m.position.set((Math.random() - 0.5) * 1.6, Math.random() * 0.8 - 0.1, (Math.random() - 0.5) * 1.2 - 0.2); horsBureau(m);
   m.userData.v = 0.01 + Math.random() * 0.03;
   vitrine.add(m);
   poussieres.push(m);
@@ -38,12 +41,12 @@ for (let i = 0; i < 70; i++) {
 function majDecor(dt, t) {
   for (const l of projecteurs) {
     const a = t * 0.4 + l.userData.phase;
-    l.position.set(Math.cos(a) * 0.45, 0.25 + Math.sin(t * 0.7 + l.userData.phase) * 0.08, Math.sin(a) * 0.45);
+    l.position.set(Math.cos(a) * 0.45, 0.45 + Math.sin(t * 0.7 + l.userData.phase) * 0.08, Math.sin(a) * 0.45);
   }
   for (const m of poussieres) {
     m.position.y += m.userData.v * dt;
     m.position.x += Math.sin(t + m.userData.v * 100) * 0.002 * dt;
-    if (m.position.y > 0.7) m.position.y = -0.1;
+    if (m.position.y > 0.7) { m.position.y = -0.1; horsBureau(m); }
   }
 }
 

@@ -2391,3 +2391,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-10 — « Je ne trouve pas la Ferme et l'Orpailleur dans le jeu »
 **Prompt optimisé** : *Rôle* : game designer. Expliquer où se trouvent les styles « Ferme à cafards » et « Orpailleur » cités dans l'équilibrage.
 **Fait** : explication — ce sont des stratégies de bots (src/data/strategies.js, 75 % des bots en tirent une), jamais affichées au joueur ; le joueur peut reproduire le build avec les mêmes pièces.
+
+## 2026-12-10 — Affichage du bureau toujours pas réglé (version f1c43c15)
+**Prompt optimisé** : *Rôle* : dev rendu Three.js. Le défaut de la vidéo persiste ; trouver la vraie cause sur le bureau de l'atelier et la corriger.
+**Fait** : causes vues dans la vidéo : les poussières lumineuses de l'atelier traversaient le plateau (points sur et sous le bureau) et 3 lampes colorées tournantes (orange, bleu, rose) faisaient des taches mouvantes sur le bureau. atelier3d.js : poussières tenues hors du volume du bureau (au-dessus : dès 18 cm), lampes 0,4 → 0,25, portée 1,6 → 0,9 m, montées de 25 à 45 cm. Capture atelier propre.
