@@ -147,11 +147,30 @@ export const PIECES = [
   { id: 'ame-cyclone', slot: 'ame', nom: 'Âme cyclone', rarete: 'epique', forme: 'cyclone', couleur: 0xb2bec3,
     niveaux: { tornade: 6, endurance: -1.6, equilibre: -2, poids: -2 }, desc: 'Aspire les cafards proches ; brasser l\'air lui coûte un peu de rotation (Perte de vitesse +), son tourbillon allège la toupie (Poids −) et la fait tanguer (Équilibre −).' },
   { id: 'ame-fer', slot: 'ame', nom: 'Fer à cheval', rarete: 'rare', forme: 'fer', couleur: 0xc0c7cf,
-    niveaux: { veine: 5, poids: 2, endurance: -3, elan: -2 }, desc: 'Porte-bonheur : la boutique propose plus souvent des améliorations rares. Ce fer alourdit la toupie (Poids +) mais pèse sur la rotation (Endurance −) et sur le lancer (Élan −).' },
+    niveaux: { veine: 5, elan: -3, glisse: -2, endurance: -1 }, desc: 'Porte-bonheur : la boutique propose plus souvent des améliorations rares (Veine, et seulement elle). Ce fer massif ralentit le lancer (Élan −) et frotte le bureau (Glisse −) et pèse sur la rotation (Endurance −).' },
   { id: 'ame-coeur', slot: 'ame', nom: 'Âme cœur', rarete: 'rare', forme: 'coeur', couleur: 0xe8435a,
     niveaux: { vitalite: 4, lames: -2 }, desc: 'Un cœur qui bat sur la toupie : tu commences la partie avec plus de PV, mais elle frappe moins fort.' },
   { id: 'ame-carapace', slot: 'ame', nom: 'Âme carapace', rarete: 'legendaire', forme: 'carapace', couleur: 0xf1c40f,
     niveaux: { blocage: 5, inertie: 1, lames: -2, elan: -2 }, desc: 'Une carapace dorée : une partie des coups reçus en duel sont bloqués (stat Blocage).' },
+
+  // ---------- PIÈCES SPÉCIALISÉES (10/12, Louis) : UNE seule stat positive, pour chaque stat qui n'en avait pas ----------
+  // ⚠️ formes provisoires (formes génériques) : à recréer sur Blender (voir ETAT.md)
+  { id: 'ame-pepite', slot: 'ame', nom: 'Pépite d\'or', rarete: 'rare', forme: 'pepite', couleur: 0xe6b422,
+    niveaux: { chance: 5, equilibre: -2, elan: -2 }, desc: 'Une pépite d\'or brute qui brille sur la toupie : elle attire les cafards dorés (Chance, et seulement elle). Brute et dense, elle décentre la toupie (Équilibre −) et alourdit le lancer (Élan −).' },
+  { id: 'couronne-rempart', slot: 'couronne', nom: 'Couronne rempart', rarete: 'rare', forme: 'bouclier', couleur: 0x7f8c8d,
+    niveaux: { blocage: 5, elan: -2, endurance: -2 }, desc: 'Un haut rempart de plaques rivetées : il arrête une partie des coups (Blocage, et seulement lui). Les plaques pèsent au lancer (Élan −) et le rempart prend l\'air (Endurance −).' },
+  { id: 'pointe-pivot', slot: 'pointe', nom: 'Pointe pivot', rarete: 'commune', forme: 'clou', couleur: 0xe17055,
+    niveaux: { combo: 5, equilibre: -2, precision: -2 }, desc: 'Une pointe sur pivot qui vire sec d\'un cafard à l\'autre (Combo, et seulement lui), mais elle tangue (Équilibre −) et part de travers (Précision −).' },
+  { id: 'couronne-cerceau', slot: 'couronne', nom: 'Couronne cerceau', rarete: 'commune', forme: 'large', couleur: 0xdfe6e9,
+    niveaux: { diametre: 5, endurance: -2, elan: -1 }, desc: 'Un grand cerceau d\'aluminium fin : la toupie couvre plus large (Diamètre, et seulement lui), mais le cerceau brasse l\'air (Endurance −) et se lance moins vite (Élan −).' },
+  { id: 'pointe-rubis', slot: 'pointe', nom: 'Pointe rubis', rarete: 'epique', forme: 'diamant', couleur: 0xe0115f,
+    niveaux: { endurance: 4, equilibre: -3, elan: -2 }, desc: 'Un rubis d\'horlogerie presque sans frottement : la rotation dure (Endurance, et seulement elle). Très fine, la pointe tangue (Équilibre −) et demande un lancer doux (Élan −).' },
+  { id: 'ame-enclume', slot: 'ame', nom: 'Âme enclume', rarete: 'rare', forme: 'enclume', couleur: 0x4a4a4a,
+    niveaux: { poids: 5, elan: -3, glisse: -2, endurance: -1 }, desc: 'Une petite enclume de fonte au cœur de la toupie : elle pèse lourd (Poids, et seulement lui), freine le lancer (Élan −) et appuie sur la pointe (Glisse −, Endurance −).' },
+  { id: 'ame-araignee', slot: 'ame', nom: 'Âme araignée', rarete: 'epique', forme: 'araignee', couleur: 0x2d3436,
+    niveaux: { toile: 5, endurance: -2, lames: -2 }, desc: 'Une araignée mécanique qui tisse en tournant (Toile, et seulement elle) : le fil tiré freine la rotation (Endurance −) et ses pattes remplacent les arêtes coupantes (Lames −).' },
+  { id: 'pointe-chercheuse', slot: 'pointe', nom: 'Pointe chercheuse', rarete: 'rare', forme: 'clou', couleur: 0xd63031,
+    niveaux: { agressivite: 5, equilibre: -2, precision: -2 }, desc: 'Une pointe à bec qui mord le bureau et tire la toupie vers ses proies (Agressivité, et seulement elle) ; elle accroche (Équilibre −) et part de travers (Précision −).' },
 
   // ---------- LANCEUR : ENGRENAGES (rotation) ----------
   { id: 'engrenage-standard', slot: 'engrenage', nom: 'Engrenage standard', rarete: 'commune', forme: 'standard', couleur: 0x9aa3ad,
@@ -326,7 +345,8 @@ export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.1
 //    niveaux (bonus ET malus, mêmes proportions) agrandis, en plusieurs passes (rabot et budget recalculés à chaque passe).
 // 3) Budget : chaque pièce gagne exactement autant de places qu'elle en perd (normaliserNiveaux). p.ampleur = multiplicateur appliqué.
 const STAT_MINI = 0.01;
-export const AMPLEUR_MINI = 0.55;
+export const AMPLEUR_MINI = 0.55; // (obsolète depuis le 10/12 : remplacé par BUDGET_NIV5)
+export const BUDGET_NIV5 = 0.5; // places gagnées (et perdues) par TOUTE pièce au niveau 5
 {
   const libres = PIECES.filter(p => !p.niveaux.multi && Object.keys(p.niveaux).length);
   const brut = new Map(libres.map(p => [p, { ...p.niveaux }])), amp = new Map(libres.map(p => [p, 1]));
@@ -346,13 +366,16 @@ export const AMPLEUR_MINI = 0.55;
   };
   const gainDe = n => bilanValeur(Object.fromEntries(Object.entries(n).map(([st, v]) => [st, v * NIV5()]))).gain;
   let niv = construire();
-  if (VALEUR_STATS) for (let passe = 0; passe < 8; passe++) {
+  if (VALEUR_STATS) for (let passe = 0; passe < 30; passe++) {
     let change = false;
-    for (const p of libres) { const g = gainDe(niv.get(p)), nid5 = (niv.get(p).nid || 0) * NIV5(); if ((g < AMPLEUR_MINI - 0.01 || (nid5 > 0 && nid5 < 1)) && amp.get(p) < 6) { amp.set(p, Math.min(6, amp.get(p) * Math.min(2, (AMPLEUR_MINI / Math.max(g, 0.05)) ** 1.5))); change = true; } }
+    // 10/12 (Louis) : TOUTES les pièces au niveau 5 donnent AUTANT de points de bonus (BUDGET_NIV5 places) : on agrandit OU on réduit
+    // toute la pièce (bonus et malus, mêmes proportions) jusqu'à ce budget ; la spécialisation se voit dans la répartition, pas dans la taille
+    for (const p of libres) { const g = gainDe(niv.get(p)), nid5 = (niv.get(p).nid || 0) * NIV5(); const f = nid5 > 0 && nid5 < 1 && g >= BUDGET_NIV5 ? 1 / nid5 : BUDGET_NIV5 / Math.max(g, 0.02);
+      if (Math.abs(f - 1) > 0.01 && amp.get(p) * f <= 30 && amp.get(p) * f >= 0.02) { amp.set(p, amp.get(p) * Math.min(3, Math.max(1 / 3, f))); change = true; } }
     if (!change) break;
     niv = construire();
   }
-  for (const p of libres) { p.niveaux = niv.get(p); if (amp.get(p) > 1.001) p.ampleur = Math.round(amp.get(p) * 100) / 100; }
+  for (const p of libres) { p.niveaux = niv.get(p); if (Math.abs(amp.get(p) - 1) > 0.001) p.ampleur = Math.round(amp.get(p) * 100) / 100; }
 }
 for (const p of PIECES) {
   if (VALEUR_STATS && !p.niveaux.multi) continue; // déjà équilibrée par les courbes
