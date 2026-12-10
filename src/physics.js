@@ -47,7 +47,7 @@ export const CHOC = {
   cuvette: 0, // pente de l'arène de duel vers le centre (m/s² par m) ; 6/12 : Louis préfère d'abord une arène plus petite (1 → 6,6 contacts par duel au lieu de 1,8)
   rebond: 0.5, // élasticité d'un choc entre deux toupies adverses (0,85 entre ses propres toupies)
   poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
-  tornadeToupie: 0.4, feuToupie: 0.009, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.025, laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
+  tornadeToupie: 0.4, feuToupie: 0.009, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
   masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge (mesurés)
 };
 const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours)
@@ -98,6 +98,8 @@ export function viderToupies() {
   while (toupies.length) retirerToupie(toupies[0]);
   for (const f of flammes) f.mesh.visible = false;
   flammes.length = 0;
+  for (const f of flammesFx) f.mesh.visible = false; // flammes de l'invité : sinon des taches orange restaient figées sur le bureau
+  flammesFx.length = 0;
   while (lasers.length) retirerSegment(lasers[0], false);
   viderPouvoirsFx();
 }
@@ -189,12 +191,12 @@ function majLaser(dt, cb) {
     s.t += dt;
     const reste = T.s.laserDuree - s.t;
     pulserLaser(s.ligne, Math.min(1, reste), dt);
-    if (reste <= 0) { retirerSegment(s, false); continue; }
+    if (reste <= 0 || T.tombe) { retirerSegment(s, false); continue; } // (10/12, Louis) : la toupie tombée, ses lasers s'éteignent
     if (s.t < 0.15) continue; // la ligne s'arme un instant après sa pose (la toupie qui la trace ne la casse pas)
     // La PREMIÈRE chose qui traverse la ligne la casse et prend les dégâts : un cafard, ou une toupie adverse
     let victime = cafards.find(c => !c.mort && c.chute <= 0 && distSeg(c, s.a, s.b) < c.r * 0.6);
     const longueur = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z) / (2 * ARENE_R) * CHOC.laserLong; // plus la ligne est longue, plus elle fait mal (une diagonale ≈ 2 coups)
-    if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * T.s.lames * T.s.laser * longueur, cb, true); continue; }
+    if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * T.s.lames * T.s.laser * longueur * 1.2 /* 10/12 : +20 % */, cb, true); continue; }
     victime = toupies.find(o => o.lancee && !o.tombe && o.camp !== T.camp && distSeg(o, s.a, s.b) < o.s.rayon * 0.7);
     if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * T.s.laser * longueur; victime.brulure = 0.3; }
   }
@@ -207,7 +209,8 @@ const reserveFlammes = [];
 function nouvelleFlamme(x, z, r, duree, force, toupie) {
   let mesh = reserveFlammes.find(m => !m.visible);
   if (!mesh) {
-    mesh = new THREE.Mesh(flammeGeo, new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+    mesh = new THREE.Mesh(flammeGeo, new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    mesh.renderOrder = 4; // après taches/ombres du sol, avant toiles (5) et faisceaux (6)
     mesh.rotation.x = -Math.PI / 2;
     scene.add(mesh);
     reserveFlammes.push(mesh);

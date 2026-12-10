@@ -44,9 +44,9 @@ export function pieceVolante(x, z, n = 1) {
 const tacheGeo = new THREE.CircleGeometry(1, 16);
 const taches = [];
 export function tache(x, z, r, couleur = 0x3a2a12) {
-  const m = new THREE.Mesh(tacheGeo, new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.3, transparent: true, opacity: 0.85 }));
+  const m = new THREE.Mesh(tacheGeo, new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.3, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   m.rotation.x = -Math.PI / 2;
-  m.position.set(x, 0.0008 + taches.length * 0.00001, z);
+  m.position.set(x, 0.0008, z); m.renderOrder = 2 + Math.min(taches.length, 150) * 0.001; // pas d'empilement en y (z-fighting) : ordre de dessin
   m.scale.set(r * (1 + Math.random() * 0.4), r * (1 + Math.random() * 0.4), 1);
   scene.add(m);
   taches.push({ m, t: 0 });

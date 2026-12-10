@@ -94,7 +94,8 @@ const rebord = new THREE.Mesh(new THREE.TorusGeometry(R + 0.006, 0.008, 12, 96),
 rebord.rotation.x = Math.PI / 2; rebord.position.y = 0.002;
 const anneaux = new THREE.Group();
 for (const r of [0.05, 0.1, 0.15]) {
-  const a = new THREE.Mesh(new THREE.RingGeometry(r - 0.002, r, 64), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
+  const a = new THREE.Mesh(new THREE.RingGeometry(r - 0.002, r, 64), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  a.renderOrder = 1;
   a.rotation.x = -Math.PI / 2; a.position.y = 0.0005;
   anneaux.add(a);
 }

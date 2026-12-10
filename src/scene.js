@@ -173,7 +173,8 @@ railAdverse.visible = false;
 // ---------------------------------------------------------------- Décor des terrains de duel
 const cuve = new THREE.Group();
 for (const r of [0.12, 0.24, 0.36, 0.48]) {
-  const anneau = new THREE.Mesh(new THREE.RingGeometry(r - 0.004, r, 64), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.08 + r * 0.25, depthWrite: false }));
+  const anneau = new THREE.Mesh(new THREE.RingGeometry(r - 0.004, r, 64), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.08 + r * 0.25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  anneau.renderOrder = 1;
   anneau.rotation.x = -Math.PI / 2;
   anneau.position.y = 0.0006;
   cuve.add(anneau);
@@ -184,7 +185,8 @@ scene.add(cuve);
 // légers le montrent (la Cuve, très creusée, a les siens, plus marqués)
 const creux = new THREE.Group();
 for (const r of [0.15, 0.3, 0.45]) {
-  const anneau = new THREE.Mesh(new THREE.RingGeometry(r - 0.003, r, 64), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.05 + r * 0.08, depthWrite: false }));
+  const anneau = new THREE.Mesh(new THREE.RingGeometry(r - 0.003, r, 64), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.05 + r * 0.08, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  anneau.renderOrder = 1;
   anneau.rotation.x = -Math.PI / 2;
   anneau.position.y = 0.0006;
   creux.add(anneau);
@@ -306,7 +308,7 @@ vitrineCam.lookAt(0, 0.035, 0);
 vitrine.add(new THREE.HemisphereLight(0xffffff, 0x302018, 0.55)); // éclairage adouci (28/11) : les détails des pièces ne sont plus « brûlés »
 const spot = new THREE.SpotLight(0xffe7c4, 2.6, 2, 0.6, 0.6); // plus doux et plus diffus : le plateau ne sature plus
 spot.position.set(0.15, 0.5, 0.25);
-spot.castShadow = true;
+spot.castShadow = true; spot.shadow.bias = -0.0004; spot.shadow.normalBias = 0.002; // sans biais : taches d'acné d'ombre sur le plateau de la vitrine
 vitrine.add(spot);
 const socle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.078, 0.02, 48), new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: 0.35, metalness: 0.1 }));
 socle.position.y = -0.01;
