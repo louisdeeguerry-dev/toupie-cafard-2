@@ -10,7 +10,7 @@ const C = JSON.parse(fs.readFileSync(process.argv[2]));
 const B = await import('../../src/data/boutique.js');
 const G = L => 4 * Math.log(1 + Math.abs(L) / 4);
 // EXPO < 1 : correction partielle (bruit de mesure ±0,25 place par point, et les prix actuels portent déjà des passes d'équilibrage)
-const PLANCHER = 0.05, KMIN = 0.6, KMAX = 2, EXPO = +(process.argv.find(a => a.startsWith("--expo="))?.slice(7) ?? 0.6);
+const PLANCHER = 0.05, KMIN = 0.6, KMAX = +(process.argv.find(a => a.startsWith("--kmax="))?.slice(7) ?? 2), EXPO = +(process.argv.find(a => a.startsWith("--expo="))?.slice(7) ?? 0.6);
 const lignes = [];
 for (const a of B.STAT_ACHATS) {
   if (a.id === 'multi' || !C[a.id]) continue; // Multi-lancer : prix exponentiel à part, pas dans la grille
