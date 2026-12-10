@@ -2414,3 +2414,4 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 **Fait** : Fer à cheval {Veine, Poids | Endurance, Élan −} (budget commun 0,5) ; nouvelle Couronne à amulettes (rare) {Veine | Équilibre, Endurance −}, à recréer sur Blender (ETAT.md).
 **Validation budget commun** : Marathonien 2,28 (56 % de victoires), Increvable 1,92 ; Ferme 6,17, Orpailleur 6,62 ; parties 14,3 étapes. Grande passe n°3 lancée.
 **Passe 3** : Marathonien 2,19 (61 % de victoires), Increvable 1,86 ; Endurance/Inertie/Rotation bloquées au prix maximal ×2 → plafond relevé à ×3,5 (--kmax) : Endurance ×2,55, Rotation ×2,75, Inertie ×3,2. Validation lancée.
+**Validation prix ×3,5** : Increvable 1,74 (50 % de victoires), Marathonien 2,51 (52 %) ; les prix ne suffisent pas : Endurance, Souffle, Toile dominent (duels 18 s). Essai K = 48 (dégâts +20 %) lancé.
