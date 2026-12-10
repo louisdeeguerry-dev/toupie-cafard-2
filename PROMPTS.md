@@ -2412,3 +2412,4 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-10 — Fer à cheval multi-stats rétabli ; pièce 100 % Veine
 **Prompt optimisé** : *Rôle* : game designer. Remettre le Fer à cheval à plusieurs stats (Veine + Poids) et créer à la place une NOUVELLE pièce spécialisée uniquement en Veine.
 **Fait** : Fer à cheval {Veine, Poids | Endurance, Élan −} (budget commun 0,5) ; nouvelle Couronne à amulettes (rare) {Veine | Équilibre, Endurance −}, à recréer sur Blender (ETAT.md).
+**Validation budget commun** : Marathonien 2,28 (56 % de victoires), Increvable 1,92 ; Ferme 6,17, Orpailleur 6,62 ; parties 14,3 étapes. Grande passe n°3 lancée.
