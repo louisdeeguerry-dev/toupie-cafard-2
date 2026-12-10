@@ -3,9 +3,20 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-10 (session sur le PC de Louis).
 
-## 📌 À FAIRE quand le PC de Louis (Blender) est allumé
-- **Ressort spirale** (`ressort-spirale`) : changer son look et faire en sorte qu'une fois monté sur le lanceur il ne traverse AUCUNE autre pièce (collision visuelle à vérifier sur toutes les combinaisons d'engrenages / lanceurs). Demande de Louis du 10/12.
-- **9 pièces spécialisées (10/12) à recréer sur Blender** (une seule stat positive, formes génériques provisoires) : `ame-pepite` (Chance), `couronne-amulettes` (Veine), `couronne-rempart` (Blocage), `pointe-pivot` (Combo), `couronne-cerceau` (Diamètre), `pointe-rubis` (Endurance), `ame-enclume` (Poids), `ame-araignee` (Toile), `pointe-chercheuse` (Agressivité). Modèles dans piecesUniques.js / .glb comme les autres pièces, forme 3D cohérente avec la stat (règle 5).
+## ✅ 10/12 (soir, PC de Louis) — Blender : les 9 pièces spécialisées + le ressort spirale refaits
+- Script : `outils/blender/pieces5.py` (Blender 5.3 en ligne de commande : `blender -b -P outils/blender/pieces5.py -- [fonctions]`, sans argument = les 10). Un .glb par id dans `assets/modeles/`, branchés par id dans `MODELES_DISPO` (src/topMesh.js). Forme = stat (règle 5) :
+  - `couronne-amulettes` (Veine) : jonc torsadé + 6 grosses breloques porte-bonheur (trèfle, fer à cheval, œil nazar, cœur, sapèque, dé) ;
+  - `couronne-rempart` (Blocage) : rempart de 16 plaques rivetées, merlons réguliers, écussons dorés, corniche ;
+  - `couronne-cerceau` (Diamètre) : grand cerceau tenu par 16 rayons tendus en cône (tendeurs dorés) ;
+  - `pointe-pivot` (Combo) : cardan à 2 anneaux orthogonaux autour d'une rotule, flèche courbe « vire sec » sur la platine ;
+  - `pointe-rubis` (Endurance) : gros rubis taillé serti de 4 griffes, rubis percé d'horlogerie, côtes de Genève ;
+  - `pointe-chercheuse` (Agressivité) : torpille à bec d'aigle, 4 ailettes, lentille chercheuse lumineuse ;
+  - `ame-pepite` (Chance) : pépite d'or anguleuse, prismes de quartz, grains d'or ;
+  - `ame-enclume` (Poids) : enclume classique (bigorne, taille pincée), marteau couché, fer chauffé au rouge ;
+  - `ame-araignee` (Toile) : araignée mécanique sur sa toile (12 rayons + spirale), pattes posées sur la toile.
+- 3 passes (v1 → critique → v2 → agent critique noté sur 10 → v3 sur les plus faibles : chercheuse, pivot, enclume, amulettes, pépite, rempart, cerceau, rubis, araignée, ressort).
+- **Ressort spirale** : nouveau look = ressort en VOLUTE (ruban d'acier enroulé en cône, 6 spires qui rentrent les unes dans les autres, coupelle dorée côté butée, queue recourbée côté pied), logé dans la place libre du manche (z 34-74 mm, rayon intérieur ≥ 7,3 mm, au-dessus des voyants et du pignon du pied). **Vérifié sans AUCUNE collision** avec les 7 engrenages, au repos et ressort comprimé : `tests/ressort-collisions.html` (chaque sommet du ressort testé contre toutes les autres pièces du lanceur ; `?ressort=id1,id2` pour d'autres ressorts — l'ancien `ressort-standard` traverse le boîtier au repos, c'est son look d'origine).
+- Repli sans modèle (src/lanceurMesh.js) : même volute en ruban procédural (`ruban(..., { avance, depart })`).
 
 ## 🆕 10/12 — Test réel « build argent » de Louis + retouche très légère des prix d'argent
 - Test en vraie physique dans le jeu (`__tc2.demarrerTest(0)`, niveaux réglés dans `partie.moi.niveaux`, même lancer droit au centre, puissance 0,95). Build de Louis : Nid +10 (20 cafards), Tourbillon 2, Second souffle 1, Prime 3, Combo 8, + Lames 15 / Puissance 8 pour écraser un cafard d'un coup. 💰 par lancer (hors intérêts) :

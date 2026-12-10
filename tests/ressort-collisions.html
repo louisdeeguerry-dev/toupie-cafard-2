@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Contrôle des collisions VISUELLES du ressort sur le lanceur (10/12, Louis : « le ressort spirale ne doit traverser AUCUNE
+     autre pièce, avec tous les engrenages »). Pour chaque engrenage × ressort, au repos puis à pleine charge (ressort comprimé),
+     chaque sommet du ressort est testé contre toutes les autres pièces du lanceur (rayons dans 3 directions : un point est
+     « dedans » si les 3 rayons traversent la surface un nombre impair de fois). Résultat dans la page et dans window.__resultat.
+     Servir le dépôt (node outils/serveur-local.js) puis ouvrir http://localhost:8123/tests/ressort-collisions.html (?ressort=id) -->
+<html><head><meta charset="utf-8"><base href="../"><title>Collisions du ressort</title>
+<style>body{margin:0;background:#2b2f36;font:13px monospace;color:#fff;padding:12px}td{padding:2px 10px}.ko{color:#ff6b6b}.ok{color:#7bed9f}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><div id="r">calcul…</div><script type="module">
+import * as THREE from 'three';
+import { PIECES } from './src/data/pieces.js';
+import { chargerModeles } from './src/topMesh.js';
+import { creerLanceur, animerLanceur } from './src/lanceurMesh.js';
+await chargerModeles();
+const q = new URLSearchParams(location.search);
+const engrenages = PIECES.filter(p => p.slot === 'engrenage').map(p => p.id);
+const ressorts = q.get('ressort') ? q.get('ressort').split(',') : ['ressort-spirale'];
+const DIRS = [new THREE.Vector3(1, 0.13, 0.07).normalize(), new THREE.Vector3(-0.1, 1, 0.21).normalize(), new THREE.Vector3(0.17, -0.09, 1).normalize()];
+const ray = new THREE.Raycaster();
+const lignes = [], resultat = {};
+for (const res of ressorts) for (const eng of engrenages) for (const charge of [0, 1]) {
+  const l = creerLanceur({ engrenage: eng, ressort: res });
+  animerLanceur(l, 0, charge, false);
+  l.racine.updateMatrixWorld(true);
+  const autres = [];
+  for (const [nom, g] of Object.entries(l.parts)) if (nom !== 'ressort') g.traverse(o => { if (o.isMesh && !o.material.transparent && !(o.material.blending > 1)) { o.material.side = THREE.DoubleSide; autres.push(o); } });
+  const pts = [];
+  l.parts.ressort.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i += 1) pts.push(v.fromBufferAttribute(p, i).clone().applyMatrix4(o.matrixWorld)); });
+  const touches = {};
+  for (const p of pts) for (const o of autres) {
+    const bb = new THREE.Box3().setFromObject(o); if (!bb.containsPoint(p)) continue;
+    const dedans = DIRS.every(d => { ray.set(p, d); return ray.intersectObject(o, false).length % 2 === 1; });
+    if (dedans) touches[o.name || o.parent?.name || o.geometry.type] = (touches[o.name || o.parent?.name || o.geometry.type] || 0) + 1;
+  }
+  const n = Object.values(touches).reduce((a, b) => a + b, 0);
+  resultat[`${res} · ${eng} · ${charge ? 'chargé' : 'repos'}`] = touches;
+  lignes.push(`<tr><td>${res}</td><td>${eng}</td><td>${charge ? 'chargé' : 'repos'}</td><td class="${n ? 'ko' : 'ok'}">${n ? n + ' sommets dedans : ' + JSON.stringify(touches) : 'aucune collision'} (${pts.length} sommets)</td></tr>`);
+}
+document.getElementById('r').innerHTML = `<table>${lignes.join('')}</table>`;
+window.__resultat = resultat;
+</script></body></html>

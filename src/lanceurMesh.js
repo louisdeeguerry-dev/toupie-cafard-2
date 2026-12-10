@@ -127,10 +127,10 @@ function ressort(p) {
     ajouter(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 2, fil, 10), mat);
   };
   // Bande plate (fil méplat) enroulée : largeur portée par l'axe du manche (z)
-  const ruban = (spires, r0, r1, larg, { ry = 1, avance = null } = {}) => {
+  const ruban = (spires, r0, r1, larg, { ry = 1, avance = null, depart = 0.003 } = {}) => {
     const n = spires * 32, long = NZ1 - NZ0 - 0.006 - larg, pos = [], idx = [];
     for (let k = 0; k <= n; k++) {
-      const s = k / n, a = s * spires * Math.PI * 2, r = r0 + (r1 - r0) * s, z = NZ0 + 0.003 + larg / 2 + (avance ?? long) * s;
+      const s = k / n, a = s * spires * Math.PI * 2, r = r0 + (r1 - r0) * s, z = NZ0 + depart + larg / 2 + (avance ?? long) * s;
       const x = Math.cos(a) * r, y = HY + Math.sin(a) * r * ry;
       pos.push(x, y, z - larg / 2, x, y, z + larg / 2);
       if (k) { const b = 2 * k; idx.push(b - 2, b - 1, b, b - 1, b + 1, b); }
@@ -142,7 +142,10 @@ function ressort(p) {
     // Matelas : spires larges, aplaties, en fil méplat — douce et régulière (Précision +), peu de détente (Élan −)
     case 'ressort-matelas': ruban(5, 0.0135, 0.0135, 0.0026, { ry: 0.55 }); return g;
     // Spirale : ressort en volute (bande enroulée en spirale conique, les spires rentrent les unes dans les autres) — détente et rebond, mais vrille (Précision −)
-    case 'ressort-spirale': ruban(7, 0.016, 0.0068, 0.0085, { avance: 0.036 }); return g;
+    // 10/12 (Louis) : modèle Blender (outils/blender/pieces5.py), placé dans la place LIBRE du manche (après le pied et son pignon,
+    // au-dessus des voyants) : il ne traverse aucune pièce, quel que soit l'engrenage (vérifié par tests/ressort-collisions.html)
+    case 'ressort-spirale': { const md = modeleDetaille('ressort-spirale', M(p.couleur, 0.85, 0.22), HY); if (md) { g.add(md); return g; }
+      ruban(6, 0.0076, 0.0125, 0.004, { avance: 0.0335, depart: 0.0345 }); return g; }
     // Titane : fil fin, spires fines et très serrées (Élan ++, léger) ; bagues d'extrémité anodisées bleues
     case 'ressort-titane': {
       helice(24, 0.009, 0.00075);

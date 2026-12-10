@@ -154,7 +154,7 @@ export const PIECES = [
     niveaux: { blocage: 5, inertie: 1, lames: -2, elan: -2 }, desc: 'Une carapace dorée : une partie des coups reçus en duel sont bloqués (stat Blocage).' },
 
   // ---------- PIÈCES SPÉCIALISÉES (10/12, Louis) : UNE seule stat positive, pour chaque stat qui n'en avait pas ----------
-  // ⚠️ formes provisoires (formes génériques) : à recréer sur Blender (voir ETAT.md)
+  // modèles Blender (10/12) : outils/blender/pieces5.py → assets/modeles/<id>.glb
   { id: 'couronne-amulettes', slot: 'couronne', nom: 'Couronne à amulettes', rarete: 'rare', forme: 'large', couleur: 0x6ab04c,
     niveaux: { veine: 5, equilibre: -2, endurance: -1 }, desc: 'Une couronne garnie de petites amulettes porte-bonheur : la boutique propose plus souvent des améliorations rares (Veine, et seulement elle). Les breloques ballottent (Équilibre −) et brassent l\'air (Endurance −).' },
   { id: 'ame-pepite', slot: 'ame', nom: 'Pépite d\'or', rarete: 'rare', forme: 'pepite', couleur: 0xe6b422,
