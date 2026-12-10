@@ -2387,3 +2387,7 @@ Test 2 onglets : 0 saut, 0 erreur, écart maximal par image = 3× la médiane (4
 **Fait** : physics.js : segments de laser retirés dès que leur toupie tombe (relayé en multijoueur) ; dégâts laser +20 % (toupies : `CHOC.laserToupie` 0,025 → 0,03 ; cafards ×1,2).
 Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneaux de terrain : polygonOffset + renderOrder (plus de z-fighting) ; taches non empilées en y ; biais d'ombre du spot de l'atelier (acné d'ombre). Taches rosées de la vidéo non reproduites (piste : poussière flottante de l'atelier).
 **Validation pièces revues** : Forteresse 6,01 → 5,67 ; Ferme 5,44 → 5,81 ; Orpailleur 6,25 → 6,54 (les malus sur l'Élan, peu chers, réduisent aussi les gains). Piste : stratégies d'argent.
+
+## 2026-12-10 — « Je ne trouve pas la Ferme et l'Orpailleur dans le jeu »
+**Prompt optimisé** : *Rôle* : game designer. Expliquer où se trouvent les styles « Ferme à cafards » et « Orpailleur » cités dans l'équilibrage.
+**Fait** : explication — ce sont des stratégies de bots (src/data/strategies.js, 75 % des bots en tirent une), jamais affichées au joueur ; le joueur peut reproduire le build avec les mêmes pièces.
