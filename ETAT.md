@@ -1,11 +1,22 @@
 # État du projet — Toupie Cafard 2
 
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
-> Dernière mise à jour : 2026-12-08 (session sur le PC de Louis).
+> Dernière mise à jour : 2026-12-10 (session sur le PC de Louis).
 
 ## 📌 À FAIRE quand le PC de Louis (Blender) est allumé
 - **Ressort spirale** (`ressort-spirale`) : changer son look et faire en sorte qu'une fois monté sur le lanceur il ne traverse AUCUNE autre pièce (collision visuelle à vérifier sur toutes les combinaisons d'engrenages / lanceurs). Demande de Louis du 10/12.
 - **9 pièces spécialisées (10/12) à recréer sur Blender** (une seule stat positive, formes génériques provisoires) : `ame-pepite` (Chance), `couronne-amulettes` (Veine), `couronne-rempart` (Blocage), `pointe-pivot` (Combo), `couronne-cerceau` (Diamètre), `pointe-rubis` (Endurance), `ame-enclume` (Poids), `ame-araignee` (Toile), `pointe-chercheuse` (Agressivité). Modèles dans piecesUniques.js / .glb comme les autres pièces, forme 3D cohérente avec la stat (règle 5).
+
+## 🆕 10/12 — Test réel « build argent » de Louis + retouche très légère des prix d'argent
+- Test en vraie physique dans le jeu (`__tc2.demarrerTest(0)`, niveaux réglés dans `partie.moi.niveaux`, même lancer droit au centre, puissance 0,95). Build de Louis : Nid +10 (20 cafards), Tourbillon 2, Second souffle 1, Prime 3, Combo 8, + Lames 15 / Puissance 8 pour écraser un cafard d'un coup. 💰 par lancer (hors intérêts) :
+  - toupie de base : 7, 6, 6 (étape 1) ; 13, 4 (étape 2) ;
+  - dégâts seuls (Lames 15, Puissance 8) : 11, 5, 6 ; 16, 13 ;
+  - **build de Louis, Combo 8** : 21 (10 cafards), 19, 45 ; 68, 38, 37 (étape 2) ; 44, 56 (étape 3) → **~48 💰/lancer à l'étape 2, ~145 par étape**, 10 à 16 cafards écrasés sur 20 (la toupie tourne ~10 s), combo max 4 à 10 ;
+  - Combo 14 : 42, 41 (étape 1) ; 44, 79, 57 (étape 2) → ~60 💰/lancer.
+- Coût en boutique (paquets communs) : partie argent du build ≈ 1 913 💰 (Nid +10 : 876, Combo 8 : 707, Tourbillon 165, Prime 105, Souffle 60) ; Combo 14 seul : 2 673 💰 (prix au carré : les derniers niveaux ne se remboursent jamais dans une partie de ~12 étapes). Les premiers paquets sont très rentables (Combo 13, Nid 9 puis 17, Prime 22).
+- Constat : l'argent marche bien quand on JOUE pour (×3 par rapport aux dégâts seuls) ; les bots ne savent pas le faire (src/data/strategies.js : ils n'achètent pas Nid + Combo + Tourbillon ensemble et ne visent pas). À revoir côté stratégies, pas côté prix.
+- Retouche (Louis : « très, très légèrement ») : PRIX_VALEUR nid 1,7 → 1,6, combo 0,6 → 0,55, prime 1 → 0,95 ; partie argent du build 1 913 → 1 800 💰. Tournoi rapide (300 parties, reel) : inchangé au bruit près.
+- À noter : les intérêts de base sont maintenant 5 % de l'argent gardé SANS plafond (8/12) : avec ce build, +20 💰/manche vers 400 💰 gardés (intérêts composés) — à surveiller avec le thésauriseur.
 
 ## 🆕 9/12 — Inertie rétablie, toupies rapides, grande passe d'équilibrage
 - Inertie = % de réduction des dégâts reçus de la toupie adverse (l'essai « inverse des Lames » est annulé).

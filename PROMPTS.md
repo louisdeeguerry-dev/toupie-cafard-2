@@ -2416,3 +2416,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 **Passe 3** : Marathonien 2,19 (61 % de victoires), Increvable 1,86 ; Endurance/Inertie/Rotation bloquées au prix maximal ×2 → plafond relevé à ×3,5 (--kmax) : Endurance ×2,55, Rotation ×2,75, Inertie ×3,2. Validation lancée.
 **Validation prix ×3,5** : Increvable 1,74 (50 % de victoires), Marathonien 2,51 (52 %) ; les prix ne suffisent pas : Endurance, Souffle, Toile dominent (duels 18 s). Essai K = 48 (dégâts +20 %) lancé.
 **Essai K 48** (non publié) : Increvable 1,82 (56 %), Marathonien 3,13. Piste : Vitalité sous-évaluée.
+
+## 2026-12-10 — Test réel d'un build argent (Combo, Nid, Prime, Tourbillon, Second souffle) et retouche très légère des prix
+**Prompt optimisé** : *Rôle* : game designer / équilibrage. Louis pense que les bots jouent mal l'argent alors qu'avec du Combo, du Nid et de la Prime on gagne beaucoup. Tester en vraie physique une toupie qui écrase un cafard d'un coup, 20 cafards sur le bureau, un peu de Prime, Tourbillon 2, Second souffle 1 et beaucoup de Combo ; mesurer l'argent gagné, comparer à la toupie de base, puis ne retoucher les prix d'argent que TRÈS légèrement.
+**Fait** : ~48 💰 par lancer à l'étape 2 (Combo 8), ~60 avec Combo 14, contre ~15 avec les mêmes dégâts sans stats d'argent et ~8 avec la toupie de base ; coût de la partie argent ≈ 1 900 💰 (Combo 14 seul : 2 673). PRIX_VALEUR nid 1,7 → 1,6, combo 0,6 → 0,55, prime 1 → 0,95. Les stratégies des bots sont à revoir pour jouer l'argent (signalé dans ETAT.md).
