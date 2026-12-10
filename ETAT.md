@@ -3,6 +3,9 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-08 (session sur le PC de Louis).
 
+## 📌 À FAIRE quand le PC de Louis (Blender) est allumé
+- **Ressort spirale** (`ressort-spirale`) : changer son look et faire en sorte qu'une fois monté sur le lanceur il ne traverse AUCUNE autre pièce (collision visuelle à vérifier sur toutes les combinaisons d'engrenages / lanceurs). Demande de Louis du 10/12.
+
 ## 🆕 9/12 — Inertie rétablie, toupies rapides, grande passe d'équilibrage
 - Inertie = % de réduction des dégâts reçus de la toupie adverse (l'essai « inverse des Lames » est annulé).
 - `CHOC.vitessePropre` 0,8 (physics.js) : chaque toupie frappe surtout avec SA vitesse d'approche (avant, foncer faisait autant mal à soi qu'à l'autre : Élan 0 % de victoires contre la base).
