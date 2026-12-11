@@ -2438,3 +2438,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 **Fait** : cause : la Pointe chercheuse donnait de l'Agressivité, stat RETIRÉE du jeu le 29/11 → `STAT.agressivite` indéfini → la carte plantait et toute la liste des pointes avec. Pièce retirée (sauvegardes déjà nettoyées des pièces inconnues au chargement), cartes protégées contre une stat inconnue. Agent QA (Sonnet) lancé.
 **Validation Vitalité 0,3** : Increvable 2,19 (34 %), Marathonien 2,63 (42 %), Ferme 4,53 (29 %), Orpailleur 6,38 ; écart-type 0,94.
 **Agent QA** : 0 erreur sur tout le parcours (95 pièces, partie complète de 27 manches) ; corrigé : boucles d'animation empilées dans l'inspecteur, gardes sur les stats inconnues (ui.js, stats.js, inspecteur.js), HUD de duel réécrit seulement quand il change. FPS non mesurables sans vrai GPU.
+
+## 2026-12-11 — Pourquoi le Marathonien gagne-t-il ?
+**Prompt optimisé** : *Rôle* : game designer / analyste. Expliquer, chiffres de simulation à l'appui, comment le Marathonien gagne alors qu'il est censé générer moins d'argent que les autres.
+**Fait** : analyse des 800 parties (Vitalité 0,3) : le Marathonien n'est PAS pauvre : 2e plus gros dépensier hors argent (872 💰 contre ~550 pour Bolide/Assaut), 136 cafards tués (contre ~100) : l'Endurance le garde plus longtemps sur le plateau, donc il écrase plus de cafards de chaque vague → plus d'argent ; en duel il gagne 7,8 duels pour 3,9 perdus (Endurance + Souffle + Toile). L'Endurance sert donc deux fois : argent ET duel. Pistes proposées à Louis.
