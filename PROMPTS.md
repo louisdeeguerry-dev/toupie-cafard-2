@@ -2442,3 +2442,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-11 — Pourquoi le Marathonien gagne-t-il ?
 **Prompt optimisé** : *Rôle* : game designer / analyste. Expliquer, chiffres de simulation à l'appui, comment le Marathonien gagne alors qu'il est censé générer moins d'argent que les autres.
 **Fait** : analyse des 800 parties (Vitalité 0,3) : le Marathonien n'est PAS pauvre : 2e plus gros dépensier hors argent (872 💰 contre ~550 pour Bolide/Assaut), 136 cafards tués (contre ~100) : l'Endurance le garde plus longtemps sur le plateau, donc il écrase plus de cafards de chaque vague → plus d'argent ; en duel il gagne 7,8 duels pour 3,9 perdus (Endurance + Souffle + Toile). L'Endurance sert donc deux fois : argent ET duel. Pistes proposées à Louis.
+
+## 2026-12-11 — Marathonien : on laisse tel quel
+**Prompt optimisé** : *Rôle* : game designer. Ne jamais proposer l'option « les cafards s'enfuient au bout d'un temps » ; pour l'instant, ne rien changer au Marathonien.
+**Fait** : règle notée en tête d'ETAT.md (« Décisions de Louis à respecter ») ; aucune modification du jeu.
