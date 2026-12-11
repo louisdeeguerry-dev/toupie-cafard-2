@@ -28,7 +28,8 @@ export { son };
 
 // Effets d'une pièce en unités réelles (« 💥 +7 % de chance de critique »)
 function modsHtml(niveaux) {
-  return Object.entries(niveaux).map(([k, v]) => `<span class="mod ${v > 0 ? 'plus' : 'moins'}" title="${STAT[k].nom}">${STAT[k].icone} ${esc(effet(k, v))}</span>`).join('');
+  return Object.entries(niveaux).filter(([k]) => STAT[k]).map(([k, v]) => // stat inconnue (retirée) : ignorée au lieu de planter
+    `<span class="mod ${v > 0 ? 'plus' : 'moins'}" title="${STAT[k].nom}">${STAT[k].icone} ${esc(effet(k, v))}</span>`).join('');
 }
 
 let aBannir = null; // bannissement en attente de confirmation (2e clic), hors de la boutique qui se redessine

@@ -171,8 +171,7 @@ export const PIECES = [
     niveaux: { poids: 5, elan: -3, glisse: -2, endurance: -1 }, desc: 'Une petite enclume de fonte au cœur de la toupie : elle pèse lourd (Poids, et seulement lui), freine le lancer (Élan −) et appuie sur la pointe (Glisse −, Endurance −).' },
   { id: 'ame-araignee', slot: 'ame', nom: 'Âme araignée', rarete: 'epique', forme: 'araignee', couleur: 0x2d3436,
     niveaux: { toile: 5, endurance: -2, lames: -2 }, desc: 'Une araignée mécanique qui tisse en tournant (Toile, et seulement elle) : le fil tiré freine la rotation (Endurance −) et ses pattes remplacent les arêtes coupantes (Lames −).' },
-  { id: 'pointe-chercheuse', slot: 'pointe', nom: 'Pointe chercheuse', rarete: 'rare', forme: 'clou', couleur: 0xd63031,
-    niveaux: { agressivite: 5, equilibre: -2, precision: -2 }, desc: 'Une pointe à bec qui mord le bureau et tire la toupie vers ses proies (Agressivité, et seulement elle) ; elle accroche (Équilibre −) et part de travers (Précision −).' },
+  // (11/12) Pointe chercheuse (Agressivité) RETIRÉE : la stat Agressivité est retirée du jeu depuis le 29/11 (elle faisait planter la fiche)
 
   // ---------- LANCEUR : ENGRENAGES (rotation) ----------
   { id: 'engrenage-standard', slot: 'engrenage', nom: 'Engrenage standard', rarete: 'commune', forme: 'standard', couleur: 0x9aa3ad,

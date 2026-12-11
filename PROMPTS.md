@@ -2432,3 +2432,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-11 — Vitalité corrigée, validation
 **Prompt optimisé** : *Rôle* : équilibreur. Corriger à la main la valeur de la Vitalité (mesurée 0,086, trop basse : Base cœur +13 niveaux, Increvable 50 % de victoires), puis relancer une validation de 800 parties.
 **Fait** : `VALEUR_STATS.vitalite` 0,086 → 0,3 : Base cœur et Âme cœur +13 → +2,1 niveaux au niveau 5 (≈ +2,4 PV), Âme phénix +0,5. budget-pieces OK. Validation lancée.
+
+## 2026-12-11 — Bug pointe chercheuse, atelier sans pointes ; agent de vérification ; fluidité ; rubis vs bille
+**Prompt optimisé** : *Rôle* : dev/QA. 1) Corriger le plantage au clic sur certaines pièces (Pointe chercheuse) et la liste des pointes vide à l'atelier. 2) Un agent vérifie les fonctionnalités du jeu et nettoie le code à risque ; rendre le jeu plus fluide. 3) Expliquer pourquoi la Pointe rubis a moins de gain et plus de malus affichés que la Pointe bille.
+**Fait** : cause : la Pointe chercheuse donnait de l'Agressivité, stat RETIRÉE du jeu le 29/11 → `STAT.agressivite` indéfini → la carte plantait et toute la liste des pointes avec. Pièce retirée (sauvegardes déjà nettoyées des pièces inconnues au chargement), cartes protégées contre une stat inconnue. Agent QA (Sonnet) lancé.
