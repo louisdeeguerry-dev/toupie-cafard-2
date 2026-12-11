@@ -43,7 +43,8 @@ const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', mon
 export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.02 };
 export const CHOC = {
   K: 40, parRotation: 0.15, vitessePropre: 0.8, // dégâts entre toupies (voir plus haut) ; vitessePropre (9/12) : part de la frappe qui vient de SA propre vitesse
-  danseSeuil: 0.2, // la toupie ne danse que dans les derniers 20 % de sa marge avant la chute
+  danseSeuil: 0.1, danseForce: 1.5, // la toupie ne danse que dans les derniers 10 % de sa marge avant la chute (11/12, Louis : « c'est quand elle n'a plus trop de vitesse qu'elle se met à danser » ; 20 % avant), un peu plus fort au bout
+  penchSeuil: 0.2, // affichage : la toupie reste DROITE tant qu'il lui reste plus de 20 % de marge (gyroscope), puis penche de plus en plus (au carré)
   cuvette: 0, // pente de l'arène de duel vers le centre (m/s² par m) ; 6/12 : Louis préfère d'abord une arène plus petite (1 → 6,6 contacts par duel au lieu de 1,8)
   rebond: 0.5, // élasticité d'un choc entre deux toupies adverses (0,85 entre ses propres toupies)
   poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
@@ -287,7 +288,7 @@ export function majToupies(dt, cb) {
     // CHOC.danseSeuil (20 %) de sa marge avant la chute, de plus en plus ; une toupie lourde danse moins (× 20 g ÷ poids).
     // Une toupie endurante et lourde lancée au centre y reste immobile. (Avant : elle dansait d'autant plus qu'elle tournait vite.)
     const marge = (ratio - s.seuilChute) / (1 - s.seuilChute), vacille = marge >= CHOC.danseSeuil ? 0 : 1 - Math.max(0, marge) / CHOC.danseSeuil;
-    const danse = s.derive * vacille * (20 / s.masse);
+    const danse = s.derive * vacille * CHOC.danseForce * (20 / s.masse);
     let ax = Math.cos(t.errance) * danse, az = Math.sin(t.errance) * danse;
 
     // Flair : contre les cafards, la toupie est un peu attirée par le cafard le plus proche (moins de temps morts dans un coin)
@@ -526,7 +527,9 @@ export function majToupies(dt, cb) {
     t.angle += (12 + 50 * ratio) * dt;
     t.mesh.rotor.rotation.y = t.angle;
     t.precession += (3 + 6 * (1 - ratio)) * dt;
-    const penche = Math.min(0.5, (1 - ratio) * 0.06 / t.s.seuilChute);
+    // 11/12 (Louis) : à bonne vitesse la toupie est stable (inertie) ; elle ne commence à pencher et à tourner en rond qu'à basse vitesse
+    const margeV = (ratio - t.s.seuilChute) / (1 - t.s.seuilChute), kP = Math.max(0, 1 - Math.max(0, margeV) / CHOC.penchSeuil);
+    const penche = Math.min(0.5, (1 - t.s.seuilChute) * 0.06 / t.s.seuilChute) * kP * kP;
     t.mesh.inclinaison.rotation.set(Math.cos(t.precession) * penche, 0, Math.sin(t.precession) * penche);
     t.mesh.rotor.traverse(o => { if (o.userData.gyro) o.rotation.z += dt * 9; if (o.userData.fixe) o.rotation.y = -t.mesh.rotor.rotation.y * 0.97; if (o.userData.balancier) o.rotation.z = Math.sin(t.age * 5) * 0.5; if (o.userData.ondule != null) o.rotation.x = Math.PI / 2 + Math.sin(t.age * 6 + o.userData.ondule) * 0.25; if (o.userData.bat) o.scale.setScalar(1 + 0.12 * Math.max(0, Math.sin(t.age * 7)) ** 8); if (o.material?.userData?.pulse) { const q = o.material.userData.pulse; o.material.emissiveIntensity = q.base * (0.65 + 0.35 * Math.sin(t.age * q.vit + o.id)); } }); // couronne à roulement, pendule, lueurs qui palpitent (braises, cristal, œil) // couronne à roulement : l'anneau extérieur reste presque immobile (il dérive à peine)
     // Flash d'impact : la toupie « gonfle » un instant

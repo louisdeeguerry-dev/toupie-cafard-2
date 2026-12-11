@@ -2450,3 +2450,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-11 — Les toupies se dirigent-elles vers les cafards ?
 **Prompt optimisé** : *Rôle* : dev gameplay. Vérifier si un guidage des toupies vers les cafards a été ajouté pendant la danse.
 **Fait** : oui, un « flair » existe (physics.js, hors duel) : attraction 0,06 × rotation restante vers le cafard (ou la toupie adverse) le plus proche à moins de 50 cm, ajoutée à la danse. Pas ajouté récemment : reste de l'ancien système (avant le 5/12 : Agressivité + 0,06 de base) ; conservé au retrait de l'Agressivité. Rien modifié, question posée à Louis.
+
+## 2026-12-11 — La toupie ne danse qu'à basse vitesse
+**Prompt optimisé** : *Rôle* : dev gameplay / physique. Une toupie qui tourne encore vite est stabilisée par son inertie : elle ne doit ni dériver ni pencher ; la danse (dérive + inclinaison qui tourne en rond) ne commence que quand elle n'a plus beaucoup de vitesse. Vérifier en jeu, publier. (Blender : vérifier ce qui reste à faire.)
+**Fait** : dérive limitée aux 10 derniers % de la marge avant la chute (20 % avant), un peu plus forte au bout ; inclinaison nulle tant qu'il reste plus de 20 % de marge, puis au carré. En jeu : droite jusqu'à 38 % de rotation, 4-6° à la fin. Blender : déjà fait le 10/12 (9 pièces + ressort spirale).

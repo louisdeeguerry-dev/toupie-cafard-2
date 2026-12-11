@@ -1,7 +1,11 @@
 # État du projet — Toupie Cafard 2
 
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
-> Dernière mise à jour : 2026-12-10 (session sur le PC de Louis).
+> Dernière mise à jour : 2026-12-11 (session sur le PC de Louis).
+
+## 🆕 11/12 — Danse des toupies seulement à basse vitesse
+- Louis : « à bonne vitesse, avec son inertie, une toupie ne danse pas ; c'est quand elle n'a plus trop de vitesse qu'elle se met à danser ». `src/physics.js` : dérive (`CHOC.danseSeuil`) 20 % → **10 %** de la marge avant la chute (≈ 40 % → 33 % de rotation pour un seuil de 25 %), un peu plus forte au bout (`danseForce` 1,5) ; inclinaison affichée : 0 tant qu'il reste plus de 20 % de marge (`penchSeuil`), puis au carré jusqu'au même maximum qu'avant (avant : elle penchait dès le lancer). Mesuré en jeu : droite jusqu'à 38 % de rotation, 4-6° dans les 2-3 dernières secondes. Le Monte-Carlo n'a pas été refait (la dérive est plus courte : un peu moins de contacts en fin de duel).
+- Blender (demande « ouvre Blender et fais ce qu'on avait dit ») : déjà fait le 10/12 au soir (commit bfaa586, section ci-dessous).
 
 ## ✅ 10/12 (soir, PC de Louis) — Blender : les 9 pièces spécialisées + le ressort spirale refaits
 - Script : `outils/blender/pieces5.py` (Blender 5.3 en ligne de commande : `blender -b -P outils/blender/pieces5.py -- [fonctions]`, sans argument = les 10). Un .glb par id dans `assets/modeles/`, branchés par id dans `MODELES_DISPO` (src/topMesh.js). Forme = stat (règle 5) :
