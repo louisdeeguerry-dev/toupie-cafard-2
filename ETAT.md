@@ -7,6 +7,13 @@
 - Louis : « à bonne vitesse, avec son inertie, une toupie ne danse pas ; c'est quand elle n'a plus trop de vitesse qu'elle se met à danser ». `src/physics.js` : dérive (`CHOC.danseSeuil`) 20 % → **10 %** de la marge avant la chute (≈ 40 % → 33 % de rotation pour un seuil de 25 %), un peu plus forte au bout (`danseForce` 1,5) ; inclinaison affichée : 0 tant qu'il reste plus de 20 % de marge (`penchSeuil`), puis au carré jusqu'au même maximum qu'avant (avant : elle penchait dès le lancer). Mesuré en jeu : droite jusqu'à 38 % de rotation, 4-6° dans les 2-3 dernières secondes. Le Monte-Carlo n'a pas été refait (la dérive est plus courte : un peu moins de contacts en fin de duel).
 - Blender (demande « ouvre Blender et fais ce qu'on avait dit ») : déjà fait le 10/12 au soir (commit bfaa586, section ci-dessous).
 
+## 🔎 11/12 — Audit des calculs (docs/AUDIT-CALCULS-11-12.pdf) : EN ATTENTE DE LOUIS
+- Formules validées intactes (linéaires, dégâts en tr/min, usure linéaire, pas de fatigue ni de mort subite).
+- **Écarts trouvés, NON corrigés (attendre son feu vert)** : Chance 🎲 plafonnée à 25 niveaux + plancher 0,15 des raretés (`poidsRaretes`, `chanceMythique` dans src/config.js, depuis le 26/11) ; minimum de 4 cafards (`capacite()`, src/match.js) alors que le Nid descend à −9 ; textes faux : Lames « +5 %/niveau » (réel +2,85 % par niveau de pièce) et Précision « +8 % » (réel +25 %, `BONUS_PARFAIT`).
+- **Question posée à Louis** : garder le budget des pièces en VALEUR mesurée (places, `VALEUR_STATS`) ou passer à SES points fixes (1 point = un effet fixe par stat, même nombre de points en + et en − par pièce, même prix par point) — recommandation : points fixes, avec une table de conversion remplie depuis les mesures actuelles.
+- Piste JcJ : journal de partie anonyme (Supabase/Firebase), puis adversaires « fantômes » (toupies réelles des joueurs), saisons et seuils (> 55 % de top 4 = trop fort).
+- Session locale « PC de Louis ↔ téléphone » (Remote Control) : Louis pilote ce PC (Blender compris) depuis l'appli Claude de son téléphone.
+
 ## ✅ 10/12 (soir, PC de Louis) — Blender : les 9 pièces spécialisées + le ressort spirale refaits
 - Script : `outils/blender/pieces5.py` (Blender 5.3 en ligne de commande : `blender -b -P outils/blender/pieces5.py -- [fonctions]`, sans argument = les 10). Un .glb par id dans `assets/modeles/`, branchés par id dans `MODELES_DISPO` (src/topMesh.js). Forme = stat (règle 5) :
   - `couronne-amulettes` (Veine) : jonc torsadé + 6 grosses breloques porte-bonheur (trèfle, fer à cheval, œil nazar, cœur, sapèque, dé) ;

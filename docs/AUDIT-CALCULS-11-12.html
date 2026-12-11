@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Toupie Cafard 2 — Audit des calculs (11/12)</title>
+<style>
+@page { size: A4; margin: 16mm 15mm; }
+body { font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif; color: #1d2330; }
+h1 { font-size: 19pt; margin: 0 0 2mm; color: #12305c; }
+h2 { font-size: 13.5pt; margin: 7mm 0 2mm; color: #12305c; border-bottom: 2px solid #d7e1f0; padding-bottom: 1mm; }
+h3 { font-size: 11pt; margin: 4mm 0 1mm; }
+.sous { color: #5a6475; margin-bottom: 5mm; }
+.bloc { border-radius: 6px; padding: 3mm 4mm; margin: 3mm 0; }
+.ok { background: #eaf7ee; border-left: 4px solid #2e9d52; }
+.att { background: #fff6e6; border-left: 4px solid #e09a1a; }
+.ko { background: #fdecec; border-left: 4px solid #d64545; }
+.info { background: #eef3fb; border-left: 4px solid #3d6fb6; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0; font-size: 9.5pt; }
+th, td { border: 1px solid #cfd7e3; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+th { background: #eef3fb; }
+code { font: 9pt Consolas, monospace; background: #f1f3f7; padding: 0 1mm; border-radius: 3px; }
+ul { margin: 1mm 0 1mm 5mm; padding-left: 3mm; } li { margin: 0.6mm 0; }
+.page { page-break-before: always; }
+.q { font-weight: 600; color: #12305c; }
+</style></head><body>
+
+<h1>Audit des calculs de Toupie Cafard 2</h1>
+<div class="sous">11 décembre 2026 · relu dans le code publié (<code>src/stats.js</code>, <code>src/physics.js</code>, <code>src/data/pieces.js</code>, <code>src/data/boutique.js</code>, <code>src/config.js</code>, <code>src/match.js</code>) et dans l'historique git depuis le 5/12.</div>
+
+<div class="bloc info"><b>En bref.</b>
+<ul>
+<li>Les formules que tu as validées sont <b>toujours en place</b> : dégâts en tr/min, usure linéaire, stats linéaires, aucune fatigue, aucune mort subite, aucun coup adouci.</li>
+<li>Il reste <b>7 limites</b> (minimums ou maximums) que <b>tu avais demandées</b>. Elles sont listées en partie 2 pour que tu confirmes que tu les veux toujours.</li>
+<li>J'ai trouvé <b>2 vraies limites oubliées</b>, que personne n'a demandées : la stat Chance 🎲 plafonnée et un minimum de 4 cafards. S'y ajoutent <b>2 textes faux</b> dans le jeu (Lames, Précision) et 3 petits points. Je n'ai rien corrigé : j'attends ton feu vert.</li>
+<li>Sur le « référentiel d'un point » : chaque point de stat a bien un effet <b>fixe</b>. En revanche, les pièces ne sont pas équilibrées en <b>nombre de points</b> mais en <b>valeur mesurée</b> (places gagnées en simulation). C'est une différence avec ton idée de départ, expliquée en partie 4.</li>
+</ul></div>
+
+<h2>1. Ce qui est conforme à tes règles</h2>
+<div class="bloc ok">
+<ul>
+<li><b>Une seule formule pour chaque stat, linéaire, sans dégressivité</b> (depuis le 5/12). Une stat vaut base × (1 + a × 0,57 × niveaux), et un malus revient à des niveaux négatifs. Le code tient en une ligne (<code>f</code> dans stats.js).</li>
+<li><b>Dégâts entre toupies</b> = K × vitesse d'impact × (poids ÷ 20 g) × Lames × (tr/min actuels ÷ 600) × Inertie de la cible, puis critique (×2) et blocage (coup annulé). C'est exactement le modèle « tours par minute » du 4/12, sans plafond, adoucissement ni recul ajouté. La vitesse de la toupie compte aussi dans la frappe (9/12).</li>
+<li><b>Usure</b> : la perte est linéaire, en % de la vitesse de départ par seconde. La toupie tombe sous son seuil d'Équilibre. Il n'y a plus de fatigue après 25 s ni de mort subite (le code ne les contient plus).</li>
+<li><b>Achats en boutique linéaires</b> : chaque niveau acheté vaut 0,6 niveau de pièce, le 10<sup>e</sup> autant que le 1<sup>er</sup>. Seul le <b>prix</b> monte (au carré du nombre d'achats).</li>
+<li><b>Aucun maximum</b> sur le Second souffle, la Tirelire (intérêts), le Rebond, la taille des toiles, la projection, la zone PARFAIT ou la Rotation.</li>
+<li><b>Pas de fatigue cachée côté physique</b> : les seules bornes de <code>physics.js</code> sont géométriques (distance à un segment, ratio de rotation entre 0 et 1 pour l'affichage) ou visuelles (inclinaison).</li>
+</ul></div>
+
+<h2>2. Limites que tu as demandées (à reconfirmer)</h2>
+<table>
+<tr><th>Limite</th><th>Ce qu'elle fait</th><th>Quand</th></tr>
+<tr><td>Minimum de 5 PV par défaite</td><td>Un duel perdu coûte au moins 5 PV (×2 à partir de l'étape 6), même si le gagnant n'a presque plus de vie.</td><td>7/12, « minimum remis »</td></tr>
+<tr><td>Blocage plafonné à 100 %</td><td>Au-delà, le surplus est converti en Second souffle, à valeur égale.</td><td>8/12</td></tr>
+<tr><td>Critique au-delà de 100 %</td><td>Il n'y a pas de plafond : le surplus augmente la force du coup (120 % donne des coups ×2,2).</td><td>8/12</td></tr>
+<tr><td>Nid au demi-cafard</td><td>Le Nid compte par 0,5 cafard, arrondi vers 0. Il ne peut pas descendre sous 1 cafard (Nid ≥ −9).</td><td>9/12</td></tr>
+<tr><td>Rabot des malus des pièces</td><td>Les malus les plus extrêmes sont réduits pour que le pire assemblage garde au moins 1 % de chaque stat (aucune stat nulle ou négative).</td><td>8/12, 1 % au lieu de 20-25 %</td></tr>
+<tr><td>Même budget pour toutes les pièces</td><td>Au niveau 5, chaque pièce gagne autant de valeur en bonus qu'elle en perd en malus (0,5 place).</td><td>10/12</td></tr>
+<tr><td>Engrenage double à effet fixe</td><td>Exactement +1 toupie, avec des malus fixés dans sa définition.</td><td>5/12</td></tr>
+</table>
+
+<h2>3. Écarts trouvés (non demandés ou oubliés)</h2>
+<div class="bloc ko"><b>A. La stat Chance 🎲 (Veine) est plafonnée</b> — <code>src/config.js</code>, depuis le 26/11.<br>
+Au-delà de 25 niveaux, la Chance ne fait plus rien. Les offres communes ne descendent pas non plus sous 15 % de leur poids. Le commentaire du code dit « plafonné, rendements décroissants ». Ce plafond date d'avant ta règle « aucune stat n'a de maximum » (8/12) et n'a jamais été retiré.</div>
+<div class="bloc ko"><b>B. Minimum de 4 cafards sur le bureau</b> — <code>capacite()</code> dans <code>src/match.js</code>, depuis le 25/11.<br>
+La règle dit qu'on peut descendre jusqu'à 1 cafard (Nid −9), mais le code garde toujours au moins 4 cafards. Un malus de Nid au-delà de −6 ne coûte donc rien alors qu'il est compté dans le budget de la pièce.</div>
+<div class="bloc att"><b>C. Deux textes faux dans le jeu</b> (les calculs sont bons, c'est l'aide qui se trompe) :
+<ul>
+<li><b>Lames</b> : l'aide dit « +5 % par niveau ». En réalité c'est +2,85 % par niveau de pièce (0,05 × 0,57), soit +1,7 % par achat. Le +5 % datait d'avant le passage à la pente globale.</li>
+<li><b>Précision</b> : l'aide dit que la zone PARFAIT donne « +8 % de puissance ». En réalité le lancer parfait donne <b>+25 %</b> de Rotation et d'Élan (<code>BONUS_PARFAIT</code>).</li>
+</ul></div>
+<div class="bloc att"><b>D. Trois petits points à connaître</b>
+<ul>
+<li><b>Cafards blindés</b> : leur armure absorbe surtout les petits coups (dégâts² ÷ (dégâts + armure)). C'est un adoucissement, mais il ne touche que ces ennemis, pas les stats des toupies.</li>
+<li><b>Toiles posées sur un terrain</b> : le freinage compte le poids de la toupie comme au moins 0,5 × 20 g. Cela ne touche que les toupies très légères.</li>
+<li>Un <b>commentaire obsolète</b> de <code>stats.js</code> parle d'« améliorations dégressives par achat ». Le code, lui, est bien linéaire.</li>
+</ul></div>
+<div class="bloc info"><b>E. Les stats qui « baissent quelque chose »</b> (perte de vitesse, seuil de chute, dégâts reçus, frottement) se calculent par <b>division</b> : base ÷ (1 + a × niveaux). C'est la règle du 5/12, qui empêche une stat de passer sous zéro. Conséquence : chaque niveau retire un peu moins de % que le précédent. Avec l'Inertie, 10 niveaux réduisent les dégâts reçus de 41 % et 20 niveaux de 58 % (et non 82 %). Ce n'est pas un plafond ajouté, mais ce n'est pas non plus « 1 point = X % fixe ». À toi de dire si cela te va.</div>
+
+<h2 class="page">4. Le référentiel « 1 point = un effet fixe »</h2>
+<h3>Ce qui marche déjà comme tu le veux</h3>
+<p>Un niveau de chaque stat a un effet fixe et toujours le même. C'est le coefficient <i>a</i> de la stat × la pente globale 0,57. Par niveau de pièce (un achat en boutique vaut 0,6 de ces valeurs) :</p>
+<table>
+<tr><th>Stat</th><th>1 niveau =</th><th>Stat</th><th>1 niveau =</th></tr>
+<tr><td>🚀 Rotation</td><td>+10,8 % de tr/min (+65 tr/min sur 600)</td><td>🪨 Poids</td><td>+8,55 % (+1,7 g sur 20 g)</td></tr>
+<tr><td>⚔️ Lames</td><td>+2,85 % de dégâts</td><td>📏 Diamètre</td><td>+4,6 % de diamètre</td></tr>
+<tr><td>💨 Élan</td><td>+5,7 % de vitesse de lancer</td><td>🎯 Précision</td><td>+11,4 % de zone PARFAIT</td></tr>
+<tr><td>🔋 Endurance</td><td>perte de vitesse ÷ (1 + 5,7 %)</td><td>🛞 Inertie</td><td>dégâts reçus ÷ (1 + 6,8 %)</td></tr>
+<tr><td>⚖️ Équilibre</td><td>seuil de chute ÷ (1 + 1,7 %)</td><td>🏓 Rebond</td><td>+2,3 % de Rebond (75 % de base)</td></tr>
+<tr><td>💥 Critique</td><td>+3,4 % de chance</td><td>🛡️ Blocage</td><td>+1,7 % de chance</td></tr>
+<tr><td>💰 Prime</td><td>+6,8 % d'argent par cafard</td><td>🐷 Tirelire</td><td>+0,7 point d'intérêts (5 % de base)</td></tr>
+</table>
+
+<h3>Là où le code diffère de ton idée de départ</h3>
+<p>Ton idée : 1 point = une unité commune. Par exemple, 1 point vaut 1 g de poids, ou 10 % de dégâts, ou 7 % de vitesse, et une pièce donne autant de <b>points</b> en plus qu'en moins (par exemple +4 et −4).</p>
+<p>Aujourd'hui, une pièce donne autant de <b>valeur</b> en plus qu'en moins. Cette valeur est mesurée en simulation (<code>VALEUR_STATS</code>) : combien de <b>places au classement</b> fait gagner un point de chaque stat. Un point d'Endurance vaut 0,77 place, un point de Glisse 0,07 place. Une pièce peut donc donner +3 Glisse contre −0,3 Endurance : les points ne sont pas égaux, la valeur l'est.</p>
+<p>Le prix en boutique suit la même idée (<code>PRIX_VALEUR</code>). Une remarque : pour juger cette <b>valeur</b> (pas l'effet en jeu), l'outil d'équilibrage utilise une courbe légèrement dégressive (4 ln(1 + L/4)). L'effet dans le jeu, lui, reste linéaire.</p>
+
+<div class="bloc info"><span class="q">Ta décision.</span> Deux possibilités :
+<ul>
+<li><b>Garder la valeur mesurée</b> (actuel). L'avantage : les pièces sont justes d'après les parties simulées. L'inconvénient : on ne peut pas vérifier « à la main » qu'une pièce est équilibrée, et la mesure dépend de la qualité des bots (point suivant).</li>
+<li><b>Passer à tes points fixes</b> : on décide une fois pour toutes ce que vaut 1 point de chaque stat (ton tableau Excel), chaque pièce donne le même nombre de points en + et en −, et chaque point coûte le même prix en boutique. Tout est lisible et vérifiable. On équilibre ensuite en corrigeant le <b>tableau de conversion</b> d'après ce que font les vrais joueurs, pas d'après les bots.</li>
+</ul>
+Ma recommandation : <b>tes points fixes</b>, avec le tableau de conversion rempli au départ à partir des mesures actuelles. On ne perd rien de l'équilibrage déjà fait, et tout redevient lisible.</div>
+
+<h2 class="page">5. Équilibrer avec de vrais joueurs en ligne</h2>
+<p>Tu as raison : les bots jouent trop mal pour trancher. Par exemple, la « Ferme à cafards » des bots gagne 29 💰 par lancer, ton build 48. Le jeu est déjà en ligne (GitHub Pages), et le duel entre amis existe déjà (relais MQTT et WebRTC). Ce qui manque, c'est de <b>récolter ce que font les joueurs</b>.</p>
+<h3>Étape 1 : journal de partie anonyme (peu de travail)</h3>
+<ul>
+<li>À la fin de chaque partie, le jeu envoie un petit résumé anonyme : pièces, niveaux achetés par stat, argent gagné, place finale, durée des duels, version de l'équilibrage.</li>
+<li>Stockage dans une base gratuite (Supabase ou Firebase), sans compte ni nom, avec une ligne de consentement au premier lancement (RGPD).</li>
+<li>Une page « statistiques » privée : taux de choix et place moyenne de chaque pièce et de chaque stat, comme les sites de statistiques des auto-battlers.</li>
+</ul>
+<h3>Étape 2 : adversaires « fantômes » (le vrai JcJ sans attendre les autres)</h3>
+<ul>
+<li>On enregistre la toupie de chaque joueur à chaque étape (pièces et stats). Les autres joueurs affrontent ces toupies réelles à la place des bots.</li>
+<li>On a donc tout de suite des duels contre des builds humains, même avec peu de joueurs connectés en même temps. C'est la méthode des auto-battlers asynchrones.</li>
+<li>Bonus : les bots peuvent copier les builds des meilleurs joueurs, et deviennent ainsi plus forts tout seuls.</li>
+</ul>
+<h3>Étape 3 : règles d'équilibrage simples, par saison</h3>
+<ul>
+<li>Un classement Elo pour les parties classées, et des « saisons » de 2 à 4 semaines avec un patch d'équilibrage à chaque fin de saison.</li>
+<li>Des seuils clairs, par exemple : une pièce ou une stat avec plus de 55 % de top 4 sur au moins 500 parties est trop forte, et sous 40 % elle est trop faible. La correction se fait <b>uniquement</b> dans le tableau de conversion des points ou dans les prix, jamais par une règle ajoutée.</li>
+<li>Un journal des patchs visible par les joueurs : ce qui change, et pourquoi.</li>
+</ul>
+<h3>Pour attirer des testeurs</h3>
+<ul>
+<li>Une « bêta ouverte » annoncée sur ta page Tipeee et dans des communautés de jeux web (itch.io, Reddit, Discord), avec un lien unique.</li>
+<li>Un défi de la semaine (un build imposé, un classement) : c'est ce qui fait revenir les joueurs, et cela donne des données comparables.</li>
+</ul>
+
+<h2>6. Ce que je te propose de faire ensuite</h2>
+<ol>
+<li>Corriger les 2 écarts (Chance plafonnée, minimum de 4 cafards) et les 2 textes faux (Lames, Précision). Ce sont des petites corrections, sans changer aucune formule validée.</li>
+<li>Selon ta décision de la partie 4 : passer aux points fixes, avec un tableau de conversion unique, éditable dans l'Excel du budget.</li>
+<li>Ajouter le journal de partie anonyme (étape 1 de la partie 5), puis les fantômes (étape 2).</li>
+</ol>
+<p style="color:#5a6475">Je ne change rien sans ton accord : cet audit n'a modifié aucun calcul.</p>
+</body></html>
