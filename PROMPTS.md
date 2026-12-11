@@ -2428,3 +2428,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-10 — Bots : stratégie qui joue vraiment l'argent
 **Prompt optimisé** : *Rôle* : game designer / IA des bots. Revoir les stratégies des bots pour qu'ils jouent l'argent : une stratégie qui achète ensemble Nid, Combo, Prime, Tourbillon et Second souffle, avec assez de dégâts pour écraser un cafard d'un coup, en privilégiant les premiers paquets (sans pousser le Combo au-delà de ce qui se rembourse), qui vise les cafards ; vérifier au tournoi rapide qu'elle gagne nettement plus d'argent sans devenir dominante en victoires.
 **Fait** : modèle des lancers de bots calé sur le test réel (Nid, Tourbillon, Second souffle, visée, Combo en série) ; plafonds de niveaux par phase (`max`) ; Ferme à cafards réécrite. Tournoi : 22 → 29 💰 par lancer, 4,1 → 5,0 cafards, victoires inchangées (~22 %). Signalé : en parties longues, les intérêts sans plafond rendent le Banquier dominant.
+
+## 2026-12-11 — Vitalité corrigée, validation
+**Prompt optimisé** : *Rôle* : équilibreur. Corriger à la main la valeur de la Vitalité (mesurée 0,086, trop basse : Base cœur +13 niveaux, Increvable 50 % de victoires), puis relancer une validation de 800 parties.
+**Fait** : `VALEUR_STATS.vitalite` 0,086 → 0,3 : Base cœur et Âme cœur +13 → +2,1 niveaux au niveau 5 (≈ +2,4 PV), Âme phénix +0,5. budget-pieces OK. Validation lancée.
