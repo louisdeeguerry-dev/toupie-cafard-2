@@ -2446,3 +2446,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-11 — Marathonien : on laisse tel quel
 **Prompt optimisé** : *Rôle* : game designer. Ne jamais proposer l'option « les cafards s'enfuient au bout d'un temps » ; pour l'instant, ne rien changer au Marathonien.
 **Fait** : règle notée en tête d'ETAT.md (« Décisions de Louis à respecter ») ; aucune modification du jeu.
+
+## 2026-12-11 — Les toupies se dirigent-elles vers les cafards ?
+**Prompt optimisé** : *Rôle* : dev gameplay. Vérifier si un guidage des toupies vers les cafards a été ajouté pendant la danse.
+**Fait** : oui, un « flair » existe (physics.js, hors duel) : attraction 0,06 × rotation restante vers le cafard (ou la toupie adverse) le plus proche à moins de 50 cm, ajoutée à la danse. Pas ajouté récemment : reste de l'ancien système (avant le 5/12 : Agressivité + 0,06 de base) ; conservé au retrait de l'Agressivité. Rien modifié, question posée à Louis.
