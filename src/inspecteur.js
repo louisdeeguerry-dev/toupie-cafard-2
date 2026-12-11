@@ -51,6 +51,7 @@ function modelePiece() {
 }
 export function inspecter(id, ctx) {
   const p = PIECE[id];
+  if (!p) return; // id inconnu (sauvegarde / données anciennes) : on n'ouvre rien plutôt que de planter
   st.piece = p; st.ctx = ctx;
   st.niv = Math.max(1, Math.min(nivMaxPiece(PIECE[id]), ctx.save.collection?.[id] || 1)); // 8/12 (Louis) : d'office au niveau max possédé
   modelePiece();
@@ -59,7 +60,7 @@ export function inspecter(id, ctx) {
   taille();
   panneau();
   son('choix', { volume: 0.5 }); son('toc', { volume: 0.4, hauteur: 1.5 });
-  requestAnimationFrame(boucle);
+  if (!boucleActive) { boucleActive = true; requestAnimationFrame(boucle); }
 }
 
 function panneau() {
@@ -68,7 +69,7 @@ function panneau() {
   const onglets = Array.from({ length: nivMaxPiece(p) }, (_, i) => i + 1).map(k =>
     `<button class="niv-onglet ${k === st.niv ? 'on' : ''} ${k > max ? 'verrou' : ''}" data-niv="${k}">${k > max ? '🔒 ' : ''}Niv ${k}</button>`).join('');
   const effets = Object.entries(niveauxPiece(p, st.niv)).map(([s, v]) =>
-    `<div class="effet-ligne ${v > 0 ? 'plus' : 'moins'}"><span>${STAT[s].icone} ${STAT[s].nom}</span><b>${esc(effet(s, v))}</b></div>`).join('')
+    `<div class="effet-ligne ${v > 0 ? 'plus' : 'moins'}"><span>${STAT[s]?.icone || ''} ${STAT[s]?.nom || s}</span><b>${esc(effet(s, v))}</b></div>`).join('')
     || '<div class="petit">Aucun effet : une pièce neutre.</div>';
   const peut = st.ctx.onEquiper && st.niv <= max;
   $('inspecteurPanneau').innerHTML = `
@@ -122,15 +123,16 @@ toile.addEventListener('wheel', e => { e.preventDefault(); st.zoom = Math.max(0.
 
 const sortie = x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2); // easeOutBack
 let avant = 0;
+let boucleActive = false; // une seule boucle d'animation, même si on ouvre une pièce pendant qu'une autre est déjà ouverte
 function boucle(t) {
-  if (!st.ouvert) return;
+  if (!st.ouvert) { boucleActive = false; return; }
   const dt = Math.min(0.05, avant ? (t - avant) / 1000 : 0.016); avant = t;
   st.t += dt;
   let echelle = sortie(Math.min(1, st.t / 0.45));
   if (st.fermeture) {
     st.fermeture += dt;
     echelle = Math.max(0, 1 - st.fermeture / 0.3);
-    if (st.fermeture > 0.3) { st.ouvert = false; avant = 0; voile.classList.add('cache'); voile.classList.remove('ferme'); return; }
+    if (st.fermeture > 0.3) { st.ouvert = false; boucleActive = false; avant = 0; voile.classList.add('cache'); voile.classList.remove('ferme'); return; }
   }
   st.rotY += st.vitY * dt;
   pivot.rotation.set(st.rotX, st.rotY, 0);

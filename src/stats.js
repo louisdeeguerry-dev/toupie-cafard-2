@@ -251,7 +251,7 @@ export function effet(id, n) {
     case 'vitalite': return `${sg(b.pvBonus - a.pvBonus)} PV au départ`;
     case 'tirelire': return `${sg((b.tauxInteret - a.tauxInteret) * 100)} % d'intérêts par manche`;
     case 'veine': return `${sg((probaMieux(b.veine) - probaMieux(a.veine)) * 100)} % d'offres rares ou mieux`;
-    default: return STAT[id].fmt(b); // pouvoirs (feu, souffle, éclairs, tourbillon) : la valeur obtenue
+    default: return STAT[id]?.fmt(b) ?? '—'; // pouvoirs (feu, souffle, éclairs, tourbillon) : la valeur obtenue
   }
 }
 

@@ -98,7 +98,7 @@ const COURT = {
   combo: s => `+${pcC(s.comboBonus)}/cafard`, tirelire: s => `${pcC(s.tauxInteret)}/manche`,
   chance: s => s.chanceDore ? `${pcC(s.chanceDore)} dorés` : '—', veine: s => `${valCourteBrute('veine', s)} rares`,
 };
-const valCourteBrute = (id, v) => { const m = STAT[id].fmt(v).match(/\d[\d\s ,.]*\s?%/); return m ? m[0].trim() : '—'; };
+const valCourteBrute = (id, v) => { const m = (STAT[id]?.fmt(v) || '').match(/\d[\d\s ,.]*\s?%/); return m ? m[0].trim() : '—'; };
 export const valCourte = (st, v) => { if (COURT[st.id]) return COURT[st.id](v); const t = st.fmt(v); const m = t.match(/[−+×]?\d[\d\s ,.]*(\s?(%|s\b|cm\/s|cm|g\b|tr\/min))?/); return (m ? m[0].trim() : t).replace(/(\d)\.(\d)/g, '$1,$2'); }; // 7/12 : virgule française partout
 // Tableau de duel : une ligne par stat, ta barre (côté feu) et celle de l'adversaire (côté acier), chiffres à droite des barres
 export function tableauDuel(nivA, nivB, nomA, nomB) {
