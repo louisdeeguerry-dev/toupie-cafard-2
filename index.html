@@ -254,6 +254,11 @@
   .mission .barre { height: 8px; background: #2a1d14; border-radius: 5px; overflow: hidden; } .mission .barre i { display: block; height: 100%; background: linear-gradient(90deg, #ff9d3d, #ffd36b); }
   .badge { background: #e74c3c; color: #fff; border-radius: 10px; padding: 0 6px; font-size: 12px; margin-left: 4px; }
   [data-nav] { position: relative; } [data-nav] .badge { position: absolute; top: 2px; right: 22%; margin: 0; }
+  /* 13/12 : point rouge = pièce obtenue pas encore vue dans l'atelier */
+  .point-rouge { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #e74c3c; box-shadow: 0 0 0 2px #2a1a12, 0 0 8px #e74c3caa; pointer-events: none; }
+  [data-nav] .point-rouge { top: 4px; right: 26%; } .slot { position: relative; } .slot .point-rouge { top: 6px; right: 6px; }
+  .point-rouge.cache { display: none; }
+  .carte { position: relative; } .tag-nouveau { position: absolute; top: -7px; right: 8px; z-index: 2; background: #e74c3c; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .5px; padding: 1px 6px; border-radius: 6px; box-shadow: 0 2px 6px #0006; }
   .ligne-skin { background: #1f1610; border-left: 4px solid #c06bff; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
   .ligne-skin .lib { font-size: 13px; margin-bottom: 6px; }
   .chips-skin { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -1,3 +1,4 @@
+import { marquerNouveau } from './save.js';
 import { tirerBoite } from './data/pieces.js';
 // Missions journalières, hebdomadaires et mensuelles (Louis, 30/11). Récompenses proportionnelles à l'effort demandé.
 // Tout le monde a les MÊMES missions sur une période (tirées avec une graine = la date) ; elles se renouvellent seules.
@@ -78,7 +79,7 @@ export function initMissions(s, rappel) {
 function pieceDeToupie() {
   for (let k = 0; k < 200; k++) {
     const lot = tirerBoite(save.terrains || []);
-    if (lot.type === 'piece' && ['base', 'couronne', 'pointe', 'ame'].includes(lot.piece.slot)) { save.collection[lot.piece.id] = (save.collection[lot.piece.id] || 0) + 1; return lot.piece; }
+    if (lot.type === 'piece' && ['base', 'couronne', 'pointe', 'ame'].includes(lot.piece.slot)) { save.collection[lot.piece.id] = (save.collection[lot.piece.id] || 0) + 1; marquerNouveau(save, lot.piece.id); return lot.piece; }
   }
   return null;
 }

@@ -1,4 +1,5 @@
 // Interface : atelier, boîte mystère, recherche de partie, HUD, bilan + boutique, fin de partie.
+import { marquerNouveau, sauver } from './save.js';
 import { SLOTS, PIECES, PIECE, RARETES, estDepart, tirerBoite, niveauxPiece, multiplicateurNiveau, NIVEAU_PIECE_MAX, nivMaxPiece, GARANTIE_LEGENDAIRE } from './data/pieces.js';
 import { TERRAINS, TERRAIN } from './data/terrains.js';
 import { BUREAUX } from './data/bureaux.js';
@@ -170,6 +171,9 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
   function rendre() {
     const eq = save.equipe;
     document.querySelectorAll('#onglets [data-onglet]').forEach(b => b.classList.toggle('on', b.dataset.onglet === onglet));
+    document.querySelectorAll('#onglets [data-onglet]').forEach(b => { // 13/12 : point rouge sur l'onglet qui contient une pièce pas encore vue
+      let d = b.querySelector('.point-rouge'); if (!d) { d = document.createElement('b'); d.className = 'point-rouge'; b.style.position = 'relative'; b.appendChild(d); }
+      d.classList.toggle('cache', !(save.nouveau || []).some(id => SLOTS.find(s => s.id === PIECE[id]?.slot)?.groupe === b.dataset.onglet)); d.style.top = '4px'; d.style.right = '6px'; });
     montrer('zonePieces', onglet !== 'terrain' && onglet !== 'skins');
     montrer('zoneTerrain', onglet === 'terrain');
     montrer('zoneSkins', onglet === 'skins');
@@ -182,8 +186,9 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     for (const o of ['toupie', 'lanceur', 'terrain', 'skins']) document.getElementById('atelier').classList.toggle('onglet-' + o, onglet === o); // couleur de l'onglet
     $('slots').innerHTML = SLOTS.filter(s => s.groupe === onglet).map(s => {
         const p = PIECE[eq[s.id]], k = nivDe(save, p.id);
+        const aVoir = (save.nouveau || []).some(id => PIECE[id]?.slot === s.id);
         return `<button class="slot g-${s.groupe} ${s.id === slotChoisi ? 'choisi' : ''}" data-slot="${s.id}" style="--rar:${RARETES[p.rarete].couleur}">
-          <div class="lib">${s.icone} ${s.nom}</div><div class="nom" style="color:${RARETES[p.rarete].couleur}">${esc(p.nom)}${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div>${save.skins?.[p.id]?.includes(save.skinsChoisis?.[p.id])
+          ${aVoir ? '<b class="point-rouge"></b>' : ''}<div class="lib">${s.icone} ${s.nom}</div><div class="nom" style="color:${RARETES[p.rarete].couleur}">${esc(p.nom)}${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div>${save.skins?.[p.id]?.includes(save.skinsChoisis?.[p.id])
             ? `<span class="skin-puce on" data-skin-slot="${p.id}" title="Skin porté : à changer dans l'onglet ✨ Skins">✨ ${esc(nomSkin(p.id, save.skinsChoisis[p.id]))}</span>` : ''}</button>`;
       }).join('');
     if (recherche.trim() && onglet !== 'terrain' && onglet !== 'skins') {
@@ -195,9 +200,10 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     $('choix').innerHTML = !slot ? '' : `<button class="retour-menu retour-piece">← Retour</button>
       <h3>${slot.icone} ${slot.nom}</h3><div class="petit">${esc(slot.desc)} — ${possedees.length}/${total} trouvées</div>` + possedees.map(p => {
       const k = nivDe(save, p.id), chips = chipsNiveaux(p);
-      return `<div class="carte ${eq[slotChoisi] === p.id ? 'equipee' : ''}" data-piece="${p.id}" data-niv="${k}" style="--rar:${RARETES[p.rarete].couleur}">${carteHtml(p, k)}${chips}
+      return `<div class="carte ${eq[slotChoisi] === p.id ? 'equipee' : ''}" data-piece="${p.id}" data-niv="${k}" style="--rar:${RARETES[p.rarete].couleur}">${save.nouveau?.includes(p.id) ? '<b class="tag-nouveau">NOUVEAU</b>' : ''}${carteHtml(p, k)}${chips}
         <button class="loupe" data-inspecter="${p.id}" title="Voir la pièce en grand">🔍</button></div>`;
     }).join('');
+    if (slot && save.nouveau?.some(id => PIECE[id]?.slot === slotChoisi)) { save.nouveau = save.nouveau.filter(id => PIECE[id]?.slot !== slotChoisi); sauver(save); } // vues : le point rouge s'éteint au prochain affichage
     rendreStats();
     $('bilanCollection').textContent = `${Object.keys(save.collection).length}/${PIECES.length} pièces`;
     // Boutique (7/12) : solde, prix (grisés s'il manque des écrous), stock à ouvrir, jauge de la garantie
@@ -229,6 +235,8 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
       ${save.mode === 'classee' ? `<div class="ligne petit"><span>${rang.icone} Rang <b>${rang.nom}</b> · ${save.rangPoints} pts</span><span>${suivant ? `prochain rang : ${suivant.icone} ${suivant.nom} (${suivant.min} pts)` : 'rang maximum'}</span></div>` : ''}`;
     const navB = document.querySelector('[data-nav="boutiqueMeta"]');
     if (navB) { let b = navB.querySelector('.badge'); if (!b) { b = document.createElement('b'); b.className = 'badge'; navB.appendChild(b); } b.textContent = save.boites ? String(save.boites) : ''; b.classList.toggle('cache', !save.boites); }
+    const navA = document.querySelector('[data-nav="atelier"]'); // 13/12 : point rouge tant qu'une pièce obtenue n'a pas été vue
+    if (navA) { let b = navA.querySelector('.point-rouge'); if (!b) { b = document.createElement('b'); b.className = 'point-rouge'; navA.appendChild(b); } b.classList.toggle('cache', !save.nouveau?.length); }
     $('modes').innerHTML = Object.entries(MODES).map(([id, m]) =>
       `<button class="mode ${save.mode === id ? 'choisi' : ''}" data-mode="${id}" title="${esc(m.desc)}">${m.icone} ${m.nom}</button>`).join('');
     $('terrains').innerHTML = TERRAINS.map(t => {
@@ -497,7 +505,7 @@ export function ouvrirBoite(save, { onFini }) {
     }
     const p = lot.piece;
     const neuve = !save.collection[p.id];
-    save.collection[p.id] = (save.collection[p.id] || 0) + 1;
+    save.collection[p.id] = (save.collection[p.id] || 0) + 1; marquerNouveau(save, p.id);
     setTimeout(() => {
       const r = RARETES[p.rarete], sl = SLOTS.find(s => s.id === p.slot);
       $('revelation').innerHTML = `<div class="panneau revelation" style="border-color:${r.couleur};box-shadow:0 0 40px ${r.couleur}66">

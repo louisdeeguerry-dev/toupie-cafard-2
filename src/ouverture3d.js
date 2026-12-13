@@ -1,6 +1,7 @@
 // Ouverture des boîtes EN 3D : vue plongeante inclinée sur une table, 1 ou 5 boîtes ouvertes ENSEMBLE.
 // Chaque clic ouvre un peu plus : 1 le ruban saute, 2 la boîte tremble et la lumière de la rareté filtre, 3 elle s'agite,
 // 4 suspense (selon la rareté) puis éclat : la VRAIE pièce 3D jaillit en tournant. Ensuite, le récapitulatif des lots.
+import { marquerNouveau } from './save.js';
 import * as THREE from 'three';
 import { SKINS, FAMILLES, habillerSkin } from './skins.js';
 import { BUREAUX } from './data/bureaux.js';
@@ -153,7 +154,7 @@ export function demarrerOuverture(save, n) {
       }
     }
     save.boitesSansLegendaire = lot.rarete === 'legendaire' ? 0 : save.boitesSansLegendaire + 1;
-    if (lot.type === 'piece') { lot.neuve = !save.collection[lot.piece.id]; save.collection[lot.piece.id] = (save.collection[lot.piece.id] || 0) + 1; lot.exemplaires = save.collection[lot.piece.id]; }
+    if (lot.type === 'piece') { lot.neuve = !save.collection[lot.piece.id]; save.collection[lot.piece.id] = (save.collection[lot.piece.id] || 0) + 1; lot.exemplaires = save.collection[lot.piece.id]; marquerNouveau(save, lot.piece.id); }
     if (lot.type === 'terrain') save.terrains.push(lot.terrain.id);
     if (lot.type === 'coffre') save.ecrous += lot.coffre.ecrous;
     lots.push(lot);

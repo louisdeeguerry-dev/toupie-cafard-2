@@ -12,6 +12,7 @@ function neuf() {
   return {
     collection: Object.fromEntries(Object.values(DEPART).map(id => [id, 1])),
     equipe: { ...DEPART },
+    nouveau: [], // 13/12 (Louis) : pièces obtenues pas encore vues dans l'atelier (point rouge)
     boites: 1, // une boîte mystère offerte au premier lancement
     parties: 0,
     victoires: 0,
@@ -51,6 +52,7 @@ export function charger() {
       for (const [slot, id] of Object.entries(s.equipe)) if (!PIECE[id] || !s.collection[id] || PIECE[id].slot !== slot) s.equipe[slot] = DEPART[slot];
       const r = { ...neuf(), ...s };
       if (r.terrain !== 'aucun' && !r.terrains.includes(r.terrain)) r.terrain = 'aucun'; // terrain non possédé
+      if (!Array.isArray(r.nouveau)) r.nouveau = []; else r.nouveau = r.nouveau.filter(id => PIECE[id]);
       if (!Array.isArray(r.bureaux)) r.bureaux = ['bois']; // les bureaux se gagnent désormais (29/11)
       if (!r.bureaux.includes(r.bureau)) r.bureau = 'bois';
       return verifierBuilds(r);
@@ -136,3 +138,6 @@ export function reinitialiser() {
   try { localStorage.removeItem(KEY); } catch { /* rien */ }
   return neuf();
 }
+
+// 13/12 (Louis) : une pièce obtenue (nouvelle ou doublon) reste « à voir » (point rouge dans l'atelier) jusqu'à ce qu'on l'y regarde
+export function marquerNouveau(s, id) { if (!s.nouveau) s.nouveau = []; if (!s.nouveau.includes(id)) s.nouveau.push(id); }
