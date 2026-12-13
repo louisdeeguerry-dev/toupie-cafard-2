@@ -552,7 +552,7 @@ let bandeauT = null;
 export function verdict(gagne, sous, duree = 1000) {
   const v = $('verdict');
   v.className = gagne == null ? 'egalite' : gagne ? 'gagne' : 'perdu';
-  v.innerHTML = `<b>${gagne == null ? '🤝 ÉGALITÉ' : gagne ? '🏆 VICTOIRE !' : '💥 DÉFAITE'}</b><em>${gagne == null ? '' : gagne ? 'TA TOUPIE GAGNE' : 'LA TOUPIE ADVERSE GAGNE'}</em><small>${esc(sous)}</small>`;
+  v.innerHTML = `<b>${gagne == null ? '🤝 ÉGALITÉ' : gagne ? '🏆 VICTOIRE !' : '💥 DÉFAITE'}</b><small>${esc(sous)}</small>`;
   void v.offsetWidth; v.classList.add('visible');
   clearTimeout(verdict.t); verdict.t = setTimeout(() => v.classList.remove('visible'), duree);
 }

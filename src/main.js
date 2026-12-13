@@ -595,6 +595,7 @@ function animerPV(gagne) {
   // · ~2,1 s le % devient « −X PV » (flash) et le TABLEAU des joueurs s'affiche (aussi sur téléphone)
   // · +0,6 s vol (0,65 s) vers la ligne du perdant · impact : ses PV descendent dans le tableau · tableau gardé 1,4 s.
   annulerPV();
+  document.getElementById('verdict')?.classList.remove('visible'); // 13/12 : la bannière ne chevauche plus le compteur de %
   const r = partie.resultat || {}, egal = gagne == null, e = partie.multi?.e ?? etapeMatch(), mult = PARTIE_CFG.multDegats(e);
   const reste = egal ? null : (r.reste ?? partie.ami?.reste ?? 0), brut = Math.round((reste || 0) * 100);
   const deg = degatsPV(reste, e);
@@ -623,7 +624,7 @@ function animerPV(gagne) {
   };
   const montrerTableau = () => salon.classList.add('montre'), cacherTableau = () => salon.classList.remove('montre');
   // 8/12 : le % se VIDE en gouttes qui volent jusqu'à la ligne du perdant ; ses PV descendent goutte après goutte
-  const drainer = (el, nom, moi, ms = 1200) => {
+  const drainer = (el, nom, moi, ms = 1200, { compte = true, fin = true, sous = nom } = {}) => { // 13/12 : options (égalité : 2 drainages, sans compteur de %)
     const l = ligne(nom); if (!l) { el.classList.add('fin'); return; }
     const rc = l.getBoundingClientRect(), r0 = el.querySelector('b')?.getBoundingClientRect() || el.getBoundingClientRect();
     const N = 14, v0 = pv0.get(nom) ?? 0, v1 = Math.max(0, Math.round(v0 - deg)), sp = l.lastElementChild, b = el.querySelector('b');
@@ -633,24 +634,25 @@ function animerPV(gagne) {
       const a = g.animate([{ left: de.x + 'px', top: de.y + 'px', transform: 'translate(-50%,-50%) scale(1.2)' },
         { left: (de.x + vers.x) / 2 + (Math.random() - 0.5) * 120 + 'px', top: Math.min(de.y, vers.y) - 40 + 'px', transform: 'translate(-50%,-50%) scale(1)', offset: 0.45 },
         { left: vers.x + 'px', top: vers.y + 'px', transform: 'translate(-50%,-50%) scale(.5)' }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
-      const k = (i + 1) / N; if (b) b.textContent = Math.round(brutDrain * (1 - k)) + ' %';
+      const k = (i + 1) / N; if (b && compte) b.textContent = Math.round(brutDrain * (1 - k)) + ' %';
       a.onfinish = () => {
         g.remove(); sp.textContent = '❤️' + Math.round(v0 + (v1 - v0) * k); l.classList.remove('touche'); void l.offsetWidth; l.classList.add('touche');
         if (i % 3 === 0) sfx.metal?.(0.35);
         if (i === N - 1) {
           if (moi) { const h = document.getElementById('vies'); h.textContent = `❤️ ${v1}${innerWidth > 600 ? ` / ${partie.moi.pvMax || ''} PV` : ''}`; h.classList.remove('touche'); void h.offsetWidth; h.classList.add('touche'); }
-          secouer(0.004); sfx.metal(0.9); el.innerHTML = `💔 −${deg} PV<small>${esc(nom)}</small>`; el.classList.add('degats', 'flash'); T(() => el.classList.add('fin'), 700);
+          secouer(0.004); sfx.metal(0.9); if (fin) { el.innerHTML = `💔 −${deg} PV<small>${esc(sous)}</small>`; el.classList.add('degats', 'flash'); T(() => el.classList.add('fin'), 700); }
         }
       };
     }, (i * ms) / N);
   };
   animPV.fin = cacherTableau;
-  if (egal) {
-    const el = etiquette(`🤝 <b>Égalité</b><small>5 PV chacun</small>`);
+  if (egal) { // 13/12 (Louis) : plus de 2e « Égalité » ni de texte qui vole : « −5 PV chacun » au-dessus des toupies, puis les petites boules vont vers les DEUX lignes
+    const el = etiquette(`<b>−${deg} PV</b><small>chacun : les deux toupies sont tombées ensemble</small>`, 'sur-toupie panneau-pv');
+    const p = surEcran([...partie.mesToupies, ...partie.sesToupies].filter(t => t.lancee)); if (p) Object.assign(el.style, { left: Math.min(innerWidth - 180, Math.max(180, p.x)) + 'px', top: Math.max(130, p.y - 90) + 'px' });
     T(() => el.classList.add('gros'), 150);
-    T(() => { el.innerHTML = `💔 −${deg} PV<small>chacun</small>`; el.classList.add('degats', 'flash'); montrerTableau(); }, 1600);
-    T(() => { const el2 = etiquette(`💔 −${deg} PV`, 'gros degats'); voler(el, partie.moi.nom, true); if (adv) voler(el2, adv.nom, false); else el2.classList.add('fin'); }, 2200);
-    T(cacherTableau, 4300);
+    T(() => { montrerTableau(); sfx.metal?.(0.5); }, 900);
+    T(() => { drainer(el, partie.moi.nom, true, 1200, { compte: false, fin: !adv, sous: 'chacun' }); if (adv) drainer(el, adv.nom, false, 1200, { compte: false, sous: 'chacun' }); }, 1500);
+    T(cacherTableau, 4600);
     return;
   }
   // 7/12 (Louis) : ligne « minimum 5 PV » remise quand le minimum s'applique (elle avait disparu avec le minimum, le 3/12)
@@ -660,7 +662,7 @@ function animerPV(gagne) {
   // affichage qui l'explique ») : le % naît AU-DESSUS de la toupie gagnante, s'explique, puis se vide goutte à goutte vers la ligne
   // du perdant dans le tableau, dont les PV descendent à chaque goutte.
   const perdant = gagne ? adv?.nom : partie.moi.nom, qui = gagne ? 'Ta toupie' : 'La toupie adverse';
-  const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les ${parToupie.length} toupies : la moyenne</small>` : `<b>0 %</b><small>de rotation restante</small>`, 'sur-toupie');
+  const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les ${parToupie.length} toupies : la moyenne</small>` : `<b>0 %</b><small>de rotation restante</small>`, 'sur-toupie panneau-pv');
   { // suit la toupie gagnante pendant que la caméra la rejoint, sans sortir de l'écran (8/12 : le texte était coupé en haut)
     const t0 = performance.now(), suivre = () => {
       const p = surEcran(gagnantes); if (!el.isConnected || !p) return;
@@ -683,7 +685,7 @@ function animerPV(gagne) {
     tConv = 1500;
   }
   T(() => { // l'explication
-    el.innerHTML = `<b>${brut} %</b><small>${qui} tourne encore à ${brut} %</small><small class="pv-cible">→ <em>${esc(perdant || '')}</em> perd <em>${deg} PV</em></small>${mult !== 1 || mini ? `<small class="pv-calc">${calcul}</small>` : ''}`;
+    el.innerHTML = `<b>${brut} %</b><small>${qui} tourne encore à ${brut} %</small><small class="pv-cible">→ ${gagne ? `<em>${esc(perdant || '')}</em> perd` : 'tu perds'} <em>${deg} PV</em></small>${mult !== 1 || mini ? `<small class="pv-calc">${calcul}</small>` : ''}`;
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); montrerTableau(); sfx.metal?.(0.5);
   }, tConv);
   T(() => drainer(el, perdant, !gagne), tConv + 1000);
