@@ -256,11 +256,18 @@ export function majCamera(dt, suivi) {
   let pos = kz < 1 ? base.cible.clone().lerp(base.pos, kz) : base.pos, cible = base.cible;
   if (suivi) {
     const d = suivi.zoom ? (typeof suivi.zoom === 'number' ? suivi.zoom : 0.24) : Math.min(kz, Math.max(0.42, 0.42 + suivi.ecart * 0.9)); // zoom : fin de duel, gros plan sur le % du gagnant
-    cible = suivi.zoom ? new THREE.Vector3(suivi.x, 0, suivi.z) : new THREE.Vector3(suivi.x * 0.85, 0, suivi.z * 0.85); // zoom : pile sur le gagnant
+    cible = suivi.zoom ? new THREE.Vector3(suivi.x, 0.018, suivi.z) : new THREE.Vector3(suivi.x * 0.85, 0, suivi.z * 0.85); // zoom : pile sur le gagnant (14/12 : visé à mi-hauteur de la toupie, pas à sa pointe)
     pos = cible.clone().add(new THREE.Vector3(0, base.pos.y, base.pos.z - 0.02).normalize().multiplyScalar(base.pos.length() * d));
   }
   const k = 1 - Math.exp(-(suivi?.zoom ? 7 : 3) * dt); // zoom de fin de duel : rapide (≈ 0,4 s)
-  cam.pos.lerp(pos, k); cam.cible.lerp(cible, k);
+  cam.pos.lerp(pos, k); cam.cible.lerp(cible, suivi?.zoom ? 1 - Math.exp(-14 * dt) : k); // 14/12 : en gros plan, la visée suit la toupie sans traîner
+  // 14/12 (Louis : « les zooms ne sont pas centrés ») : en gros plan, l'image est recentrée sur la zone LIBRE de l'écran
+  // (sous la barre du duel, à gauche du tableau des joueurs) au lieu du centre de la fenêtre
+  { const vise = suivi?.zoom && suivi.decal ? suivi.decal : { x: 0, y: 0 }; cam.decal ||= { x: 0, y: 0 };
+    cam.decal.x += (vise.x - cam.decal.x) * k; cam.decal.y += (vise.y - cam.decal.y) * k;
+    const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    if (Math.abs(cam.decal.x) + Math.abs(cam.decal.y) > 0.5 && w && h) { camera.setViewOffset(w, h, cam.decal.x, cam.decal.y, w, h); cam.decale = true; }
+    else if (cam.decale) { camera.clearViewOffset(); cam.decale = false; } }
   camera.position.copy(cam.pos);
   if (cam.secousse > 0) {
     camera.position.x += (Math.random() - 0.5) * cam.secousse;

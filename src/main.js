@@ -558,6 +558,12 @@ function boucle(maintenant) {
       suivi = { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2,
         ecart: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) };
     }
+    if (suivi?.zoom) { // 14/12 : centre de la zone libre (sous la barre du duel, à gauche du tableau des joueurs sur grand écran)
+      const W = innerWidth, H = innerHeight, dh = document.getElementById('duelHud'), sa = document.getElementById('salon');
+      const haut = dh && !dh.classList.contains('cache') ? dh.getBoundingClientRect().bottom + 6 : 70, bas = H - 46;
+      const droite = sa && W > 700 && sa.offsetParent ? Math.min(W, sa.getBoundingClientRect().left - 8) : W;
+      suivi.decal = { x: W / 2 - droite / 2, y: H / 2 - (haut + bas) / 2 };
+    }
     majCamera(dtReel, suivi);
     { // Barres des deux camps en duel : % de rotation AU-DESSUS du seuil de chute (moyenne avec plusieurs toupies, = les PV en jeu)
       const dh = document.getElementById('duelHud'), voirD = mode === 'partie' && partie.type === 'duel' && !partie.melee && ['jeu', 'bilan'].includes(partie.phase) && partie.lachees !== undefined && partie.adversaire;

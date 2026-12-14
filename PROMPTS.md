@@ -2466,3 +2466,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-14 — Fin de match : mieux séquencer
 **Prompt optimisé** : *Rôle* : game feel / UX. La fin de duel va trop vite et montre trop de choses à la fois. Séquencer : d'abord bien montrer la toupie qui tombe en premier et POURQUOI (coup fatal au ralenti, ou chute par épuisement avec gros plan), puis la gagnante et ses %, puis les % infligés en dégâts (la partie dégâts actuelle est bien, à garder).
 **Fait** : 3 temps qui ne se chevauchent plus : cause (gros plan + ralenti ; « 💥 Coup fatal ! » avec ralenti dès l'impact qui fait tomber, ou « 🔋 À bout de souffle ») → verdict seul → % drainé en PV (inchangé). Bandeau lisible sur fond sombre ; vérifié PC et téléphone, traduit en anglais.
+
+## 2026-12-14 — Zooms de fin de duel pas centrés
+**Prompt optimisé** : *Rôle* : dev caméra Three.js. Centrer correctement les gros plans de fin de duel (chute, gagnante, %).
+**Fait** : scene.js : visée à mi-hauteur de la toupie (et non à sa pointe), visée qui suit la toupie sans retard en gros plan, et image recentrée (setViewOffset) sur la zone LIBRE de l'écran (sous la barre du duel, à gauche du tableau des joueurs sur grand écran) ; vérifié sur les 3 temps.
