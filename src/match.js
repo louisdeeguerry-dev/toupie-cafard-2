@@ -110,7 +110,7 @@ export function commencerManche() {
   if (partie.ami) partie.ami.go = false;
   Object.assign(partie, { annonceMortSubite: false, gainsManche: 0, resultat: null, chrono: 0, combo: 0, renfortT: 0, tues: 0, contacts: 0, attenteRelance: 0,
     tempsLancer: 0, depuisLancer: 0, acceleration: 1, horloge: null, lanceEnvoye: false,
-    monLancer: null, sonLancer: null, lachees: false, premiereChute: null, chuteVue: null });
+    monLancer: null, sonLancer: null, lachees: false, premiereChute: null, chuteVue: null, coupFatalVu: false });
   if (partie.ami) { partie.ami.fantomes.clear(); partie.ami.etat = null; }
   if (!(partie.melee && partie.type === 'duel')) { angleRail(RAIL_ANGLE_BASE); majRail(RAIL_ANGLE_BASE); } // le rail normal (hors Mêlée)
   // Le plateau : on retire les toupies ; les cafards survivants restent d'un lancer à l'autre dans une même étape
@@ -305,6 +305,12 @@ const rappels = {
   },
   mur() { son('toc', { volume: 0.25, hauteur: 0.6 }); },
   chute() { son('chute', { volume: 0.6 }); },
+  // 14/12 (Louis : « le dernier contact qui l'a fait perdre, au ralenti ») : le coup fatal passe au ralenti DÈS l'impact
+  coupFatal() {
+    if (partie.type !== 'duel' || partie.melee || partie.tuto || partie.resultat || partie.coupFatalVu) return;
+    partie.coupFatalVu = true; const acc = window.__tc2?.acceleration || 1;
+    geler(90 / acc); ralentir(0.15, 1.1 / acc); secouer(0.012); sfx.metal?.(1);
+  },
 };
 
 // ---------------------------------------------------------------- Temps limités
@@ -388,7 +394,10 @@ export function majPartie(dt, t) {
     if ((toutesTombees || saTombe) && !partie.resultat && partie.premiereChute == null) {
       partie.premiereChute = partie.chrono;
       for (const t of [...mes, ...ses]) if (enJeu(t)) t.rotChute = t.rotation;
-      if (!partie.tuto) { const acc = window.__tc2?.acceleration || 1; ralentir(PARTIE.ralentiChute, PARTIE.dureeRalentiChute / 1000 / acc); partie.chuteVue = { fin: performance.now() + (PARTIE.dureeRalentiChute + 300) / acc }; sfx.metal?.(0.7); } // 8/12 : ralenti + gros plan sur la chute (main.js)
+      if (!partie.tuto) { const acc = window.__tc2?.acceleration || 1; ralentir(PARTIE.ralentiChute, PARTIE.dureeRalentiChute / 1000 / acc); partie.chuteVue = { fin: performance.now() + (PARTIE.dureeRalentiChute + 300) / acc }; sfx.metal?.(0.7);
+        // 14/12 : POURQUOI elle tombe : un coup reçu juste avant (« coup fatal ») ou l'usure (« à bout de souffle »)
+        const tombees = [...mes, ...ses].filter(t => t.lancee && t.tombe), parChoc = tombees.some(t => t.dernierChoc != null && t.age - t.dernierChoc < 0.6);
+        ui.causeChute?.(parChoc ? 'choc' : 'usure', toutesTombees && saTombe ? null : toutesTombees); } // 8/12 : ralenti + gros plan sur la chute (main.js)
     }
     // Le premier camp dont toutes les toupies se sont arrêtées a perdu. ÉGALITÉ si l'autre tombe aussi moins de
     // 0,3 s après (ou en même temps) : les deux joueurs perdent leurs vies. On attend donc 0,3 s avant de trancher.
@@ -399,7 +408,7 @@ export function majPartie(dt, t) {
       partie.resultat = { gagne, egalite, reste: egalite ? null : resteCamp(gagne ? mes : ses) };
       if (partie.forts && partie.chrono > partie.forts.duel) partie.forts.duel = partie.chrono;
       if (!egalite) victoireSet(gagne ? mes : ses); // set complet de skins : feu d'artifice de la famille pour le vainqueur
-      partie.finReel = performance.now() + PARTIE.dureeFinDuel / (window.__tc2?.acceleration ?? 1); // 2,6 s : animation des PV (animerPV, main.js)
+      partie.finReel = performance.now() + Math.max(0, (partie.chuteVue?.fin ?? 0) - performance.now()) + PARTIE.dureeFinDuel / (window.__tc2?.acceleration ?? 1); // 14/12 : après le temps de la chute (cause), puis verdict, puis PV
       ui.finDuel?.(gagne); // (plus de ralenti : l'image est figée, la critique l'a jugé noyé dans le zoom)
     } else if (partie.chrono > PARTIE.dureeMaxDuel && !partie.resultat) { // garde-fou anti-bug (une toupie finit toujours par tomber)
       { const g = force(mes) >= force(ses); partie.resultat = { gagne: g, tempsEcoule: true, reste: resteCamp(g ? mes : ses) }; }

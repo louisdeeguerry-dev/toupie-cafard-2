@@ -2,6 +2,14 @@
 // Généré à partir des textes relevés dans le jeu ; on peut corriger à la main en gardant la clé française identique.
 // Un texte absent reste en français (noms propres des bots, formules détaillées).
 export default {
+"💥 Coup fatal !": "💥 Fatal blow!",
+"🔋 À bout de souffle": "🔋 Out of breath",
+"Ta toupie a pris le coup de trop": "Your top took one hit too many",
+"La toupie adverse a pris le coup de trop": "The enemy top took one hit too many",
+"Le dernier choc les a fait tomber": "The last hit knocked them both down",
+"Ta toupie n'avait plus d'endurance": "Your top ran out of endurance",
+"La toupie adverse n'avait plus d'endurance": "The enemy top ran out of endurance",
+"Les deux toupies n'avaient plus d'endurance": "Both tops ran out of endurance",
 "Défense": "Defence",
 "🛡️ Bloqué": "🛡️ Blocked",
 "pas encore": "not yet",

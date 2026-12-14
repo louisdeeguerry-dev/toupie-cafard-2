@@ -570,7 +570,10 @@ function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
     const dv = (CHOC.projection * perte) / (cible.s.masse / 20); // (vitesse ajoutée en m/s, sans plafond)
     cible.vx += (dx / d) * dv; cible.vz += (dz / d) * dv;
   }
+  const avant = cible.rotation;
   cible.rotation -= perte;
+  cible.dernierChoc = cible.age; // 14/12 : pour savoir si une chute vient d'un coup (« coup fatal ») ou de l'usure
+  if (avant >= cible.rotationMax * cible.s.seuilChute && cible.rotation < cible.rotationMax * cible.s.seuilChute) cb.coupFatal?.(att, cible, contact);
   cb.choc?.(att, cible, perte, false, crit, contact);
 }
 

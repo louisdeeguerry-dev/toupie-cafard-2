@@ -45,9 +45,9 @@ export const PARTIE = {
   tempsBoutique: 25, // s pour faire ses achats entre deux manches ; au-delà, on passe à la suite
   dureeMaxDuel: 300, // garde-fou anti-bug seulement (s de jeu) : sans contact, toute toupie tombe au bout de (100 % − seuil) ÷ perte par seconde
   // 7/12 (Louis : « gros zoom sur la toupie qui tombe, animation épique, toupie winner, puis les dégâts ») : fin de duel en 3 temps
-  ralentiChute: 0.25, dureeRalentiChute: 1500, // 8/12 (Louis : « un slow-mo au moment où la toupie tombe ») : à la 1re chute, le temps passe à ×0,25 pendant 1,5 s (réelles), caméra collée à la toupie qui tombe
+  ralentiChute: 0.22, dureeRalentiChute: 2300, /* 14/12 : 1500 → 2300 ms, la chute et sa cause se voient avant le verdict */ // 8/12 (Louis : « un slow-mo au moment où la toupie tombe ») : à la 1re chute, le temps passe à ×0,25 pendant 1,5 s (réelles), caméra collée à la toupie qui tombe
   finChute: 600, // ms : 1) après le verdict, gros plan sur la toupie qui finit de tomber (1100 avant le 8/12 : le ralenti la montre déjà)
-  finVainqueur: 1400, // ms : 2) gros plan sur la gagnante, « VICTOIRE » épique ; 3) puis les PV (animerPV, main.js : ~5,6 s)
+  finVainqueur: 1700, /* 14/12 : 1400 → 1700, le verdict seul à l'écran */ // ms : 2) gros plan sur la gagnante, « VICTOIRE » épique ; 3) puis les PV (animerPV, main.js : ~5,6 s)
   dureeFinDuel: 8600, // ms : les 3 temps en tout, avant le bilan (5600 avant le 7/12, 8100 avant le 8/12 : le % s'affiche sur la toupie gagnante puis se draine vers la vie du perdant)
   fenetreEgalite: 0.3, // s : deux toupies qui tombent à moins de 0,3 s d'écart = égalité (les deux joueurs perdent leurs vies)
 };

@@ -363,12 +363,21 @@ brancherInterface({
     }, 2200);
   },
   minuteur: UI.minuteur,
+  causeChute(cause, mienne) { // 14/12 : le gros plan de la chute dit POURQUOI elle tombe (mienne : true = ma toupie, false = l'adverse, null = les deux)
+    const qui = mienne == null ? 'Les deux toupies' : mienne ? 'Ta toupie' : 'La toupie adverse';
+    if (cause === 'choc') UI.bandeau('💥 Coup fatal !', mienne == null ? 'Le dernier choc les a fait tomber' : `${qui} a pris le coup de trop`, 2100);
+    else UI.bandeau('🔋 À bout de souffle', `${qui} ${mienne == null ? 'n\'avaient' : 'n\'avait'} plus d'endurance`, 2100);
+    const b = document.getElementById('bandeau'); b.classList.add('cause'); setTimeout(() => b.classList.remove('cause'), 2500);
+  },
   lance() { UI.aide(''); partie.lancesFaits = (partie.lancesFaits || 0) + 1; window.__tuto?.('lance'); },
   finDuel(gagne) {
     // 7/12 (Louis) : fin de duel ÉPIQUE en 3 temps. 1) tout se fige, gros plan sur la toupie qui tombe (secousse, choc) ;
     // 2) gros plan sur la gagnante : « VICTOIRE », gerbes d'étincelles dorées ; 3) son % devient les PV perdus (animerPV).
     const acc = window.__tc2?.acceleration || 1, melee = partie.resultat?.melee != null; // Mêlée : son propre rythme (finMelee, 2,2 s)
-    const t1 = melee ? 0 : PARTIE_CFG.finChute / acc, t2 = melee ? 0 : (PARTIE_CFG.finChute + PARTIE_CFG.finVainqueur) / acc;
+    // 14/12 (Louis : « ça va trop vite, trop de choses en même temps ») : 1) la CAUSE (ralenti + gros plan sur la chute, déjà en cours)
+    // se termine ; 2) le verdict, seul ; 3) les PV. Plus rien ne se chevauche.
+    const reste = melee ? 0 : Math.max(0, (partie.chuteVue?.fin ?? 0) - performance.now());
+    const t1 = melee ? 0 : reste + 250 / acc, t2 = melee ? 0 : t1 + PARTIE_CFG.finVainqueur / acc;
     const r0 = partie.resultat, ici = () => partie.active && partie.resultat === r0;
     partie.finAnim = { t0: performance.now(), chute: t1 };
     baisserMusique(2); secouer(0.006); sfx.metal?.(1);
