@@ -2470,3 +2470,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-14 — Zooms de fin de duel pas centrés
 **Prompt optimisé** : *Rôle* : dev caméra Three.js. Centrer correctement les gros plans de fin de duel (chute, gagnante, %).
 **Fait** : scene.js : visée à mi-hauteur de la toupie (et non à sa pointe), visée qui suit la toupie sans retard en gros plan, et image recentrée (setViewOffset) sur la zone LIBRE de l'écran (sous la barre du duel, à gauche du tableau des joueurs sur grand écran) ; vérifié sur les 3 temps.
+
+## 2026-12-14 — Toupie au centre ; demande de refonte ambiance
+**Prompt optimisé** : *Rôle* : dev caméra + directeur artistique / sound designer. 1) Garder la toupie au centre exact de l'écran (en largeur) dans les gros plans. 2) Préparer une grosse refonte de l'ambiance : décors (bureaux, petits objets), musiques d'ambiance, bruitages selon les pièces (selon la couronne), pour que les joueurs se sentent bien dans le jeu.
+**Fait** : 1) décalage horizontal retiré (vertical sous la barre du duel gardé). 2) plan en 6 phases dans docs/REFONTE-AMBIANCE.md, chantier noté en tête d'ETAT.md ; proposé de l'ouvrir dans une nouvelle session.

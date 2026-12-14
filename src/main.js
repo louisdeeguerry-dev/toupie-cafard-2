@@ -562,7 +562,7 @@ function boucle(maintenant) {
       const W = innerWidth, H = innerHeight, dh = document.getElementById('duelHud'), sa = document.getElementById('salon');
       const haut = dh && !dh.classList.contains('cache') ? dh.getBoundingClientRect().bottom + 6 : 70, bas = H - 46;
       const droite = sa && W > 700 && sa.offsetParent ? Math.min(W, sa.getBoundingClientRect().left - 8) : W;
-      suivi.decal = { x: W / 2 - droite / 2, y: H / 2 - (haut + bas) / 2 };
+      suivi.decal = { x: 0, y: H / 2 - (haut + bas) / 2 }; // 14/12 (Louis) : la toupie au CENTRE de l'écran en largeur (le tableau des joueurs peut la frôler) ; en hauteur, sous la barre du duel
     }
     majCamera(dtReel, suivi);
     { // Barres des deux camps en duel : % de rotation AU-DESSUS du seuil de chute (moyenne avec plusieurs toupies, = les PV en jeu)
