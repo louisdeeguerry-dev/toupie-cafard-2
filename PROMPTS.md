@@ -2498,3 +2498,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-15 — Phénix à 5 PV
 **Prompt optimisé** : *Rôle* : équilibreur. Passer l'augmente Phénix de 10 à 5 PV, mesurer l'effet au tournoi des bots, publier.
 **Fait** : Phénix 5 PV ; place moyenne 3,69 → 3,82.
+
+## 2026-12-15 — Sursis commune, Phénix le plus rare
+**Prompt optimisé** : *Rôle* : game designer. Garder le Phénix mais en faire l'augmente la plus rare possible ; transformer Sursis en augmente commune : on esquive les dégâts du prochain duel perdu, mais le duel perdu suivant coûte double. Vérifier au tournoi, publier.
+**Fait** : Sursis en Argent (esquive puis ×2, place 4,40) ; Phénix en Prisme avec 5 fois moins de chances d'être proposé (place 3,91).

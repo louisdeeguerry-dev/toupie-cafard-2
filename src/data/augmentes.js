@@ -9,7 +9,8 @@
 //   points {stat: n} · argent n (tout de suite) · pv n (tout de suite, PV max aussi) · cafards ×n (dégâts sur les cafards SEULEMENT)
 //   prix ×n (boutique) · relances n (gratuites à chaque boutique) · parManche n 💰 · duelGagne / duelPerdu n 💰
 //   vampire f (soigne f × PV infligés) · pvInfliges ×n · pvRecus ×n · bouclier {charges, mult} (prochains duels perdus)
-//   sursis (1 fois : un duel qui ferait tomber à 0 PV ne fait rien) · phenix n (1 fois : revient à n PV)
+//   sursis (ancien, 1 fois : un duel qui ferait tomber à 0 PV ne fait rien) · esquive [×, ×…] (multiplicateurs des prochains duels perdus, dans l'ordre)
+//   phenix n (1 fois : revient à n PV) · poids (chance d'être proposée par rapport aux autres de sa rareté, 1 par défaut)
 //   mission {quoi: argent|tues|victoires|serie, seuil, argent, points, pv} · placement {manches, argent}
 //   polissage f (malus des pièces × (1 − f), 15/12 : remplace « forge », inutile avec les points fixes : elle montait aussi les malus) · gratuits n (achats) · double (une toupie de plus, comme l'Engrenage double) · hasard n (points au hasard)
 export const TIERS = [
@@ -21,7 +22,7 @@ export const TIER = Object.fromEntries(TIERS.map(t => [t.id, t]));
 export const NB_AUGMENTES = 3; // avant les duels 1, 2 et 3
 export const TEMPS_AUGMENTE = 20; // s pour choisir (en plus du temps de boutique) ; au-delà, la 1re proposition est prise
 
-const A = (tier, id, icone, nom, tags, fx, desc) => ({ tier, id, icone, nom, tags, fx, desc });
+const A = (tier, id, icone, nom, tags, fx, desc, poids = 1) => ({ tier, id, icone, nom, tags, fx, desc, poids });
 export const AUGMENTES = [
   // ---------------- 🥈 ARGENT (communes)
   A('argent', 'insecticide', '🧴', 'Insecticide', ['cafards'], { cafards: 1.6 }, 'Tes toupies font +60 % de dégâts aux cafards. Rien de plus contre les toupies.'),
@@ -38,6 +39,8 @@ export const AUGMENTES = [
   A('argent', 'nid-douillet', '🪺', 'Nid douillet', ['cafards'], { points: { nid: 4 } }, '+4 cafards sur ton bureau.'),
   A('argent', 'livret', '🐷', 'Livret d\'épargne', ['argent'], { points: { tirelire: 5 } }, '+5 points de Tirelire (intérêts).'),
   A('argent', 'exterminateur', '🪳', 'Mission : exterminateur', ['cafards', 'mission'], { mission: { quoi: 'tues', seuil: 40, argent: 70 } }, 'Écrase 40 cafards (à partir de maintenant) : +70 💰.'),
+  // 15/12 (Louis) : Sursis devient une augmente commune : on esquive le prochain duel perdu, mais le suivant coûte double
+  A('argent', 'sursis', '⏳', 'Sursis', ['survie'], { esquive: [0, 2] }, 'Ton prochain duel perdu ne te coûte aucun PV. Mais le duel perdu d\'après t\'en coûte 2 fois plus.'),
   A('argent', 'bouee', '🛟', 'Bouée', ['survie'], { bouclier: { charges: 1, mult: 0.7 } }, 'Ton prochain duel perdu te coûte 30 % de PV en moins.'),
   // ---------------- 🥇 OR (rares)
   A('or', 'preteur', '🪙', 'Prêteur sur gages', ['argent'], { parManche: 6 }, '+6 💰 à chaque fin de manche.'),
@@ -57,8 +60,7 @@ export const AUGMENTES = [
   A('or', 'serie', '🔥', 'Mission : série', ['combat', 'mission'], { mission: { quoi: 'serie', seuil: 2, points: { puissance: 3 } } }, 'Gagne 2 duels d\'affilée : +3 points de Rotation.'),
   // ---------------- 💎 PRISME (très rares)
   A('prisme', 'jumelle', '👯', 'Jumelle', ['combat', 'cafards'], { double: 0.95 }, 'Une toupie de plus à chaque lancer (avec 95 % des malus de l\'Engrenage double).'),
-  A('prisme', 'phenix', '🐦‍🔥', 'Phénix', ['survie'], { phenix: 5 /* 15/12 (Louis) : 10 → 5 */ }, 'Une fois : quand tu tombes à 0 PV, tu reviens avec 5 PV.'),
-  A('prisme', 'sursis', '⏳', 'Sursis', ['survie'], { sursis: true }, 'Une fois : si un duel devait te faire tomber à 0 PV, ses dégâts sont annulés.'),
+  A('prisme', 'phenix', '🐦‍🔥', 'Phénix', ['survie'], { phenix: 5 /* 15/12 (Louis) : 10 → 5 */ }, 'Une fois : quand tu tombes à 0 PV, tu reviens avec 5 PV.', 0.2 /* 15/12 (Louis) : la plus rare possible : 5 fois moins proposée que les autres Prismes */),
   A('prisme', 'tresor', '💎', 'Trésor', ['argent'], { argent: 220 }, '+220 💰 tout de suite.'),
   A('prisme', 'legende', '🏆', 'Mission : légende', ['argent', 'mission'], { mission: { quoi: 'argent', seuil: 120, argent: 250 } }, 'Finis une manche avec 120 💰 ou plus : +250 💰.'),
   A('prisme', 'midas', '👑', 'Midas', ['argent', 'cafards'], { points: { chance: 16, prime: 12 } }, '+16 points de Trèfle doré et +12 de Prime.'),

@@ -20,7 +20,11 @@ export function modAug(j, cle) {
 export function offresAugmente(j, tier, n = 3, rand = Math.random) {
   const pool = AUGMENTES.filter(a => a.tier === tier && !aug(j).ids.includes(a.id));
   const l = [];
-  while (l.length < n && pool.length) l.push(pool.splice(Math.floor(rand() * pool.length), 1)[0].id);
+  while (l.length < n && pool.length) { // tirage pondéré (poids : Phénix 0,2)
+    let r = rand() * pool.reduce((t, a) => t + (a.poids ?? 1), 0), i = 0;
+    while (i < pool.length - 1 && (r -= pool[i].poids ?? 1) >= 0) i++;
+    l.push(pool.splice(i, 1)[0].id);
+  }
   return l;
 }
 
@@ -49,6 +53,7 @@ export function prendreAugmente(j, id, rand = Math.random) {
   if (f.forge) j.nivPieces = Object.freeze(Object.fromEntries(Object.entries(j.nivPieces || {}).map(([p, k]) => [p, PIECE[p] ? Math.min(nivMaxPiece(PIECE[p]), k + f.forge) : k])));
   if (f.bouclier) e.bouclier = [...(e.bouclier || []), ...Array(f.bouclier.charges).fill(f.bouclier.mult)];
   if (f.sursis) e.sursis = (e.sursis || 0) + 1;
+  if (f.esquive) e.esquive = [...(e.esquive || []), ...f.esquive];
   if (f.phenix) e.phenix = [...(e.phenix || []), f.phenix];
   if (f.gratuits) e.gratuits = (e.gratuits || 0) + f.gratuits;
   if (f.placement) (e.placements ||= []).push({ reste: f.placement.manches, argent: f.placement.argent });
@@ -66,7 +71,8 @@ export const relancesGratuites = j => modAug(j, 'relances');
 export function infliger(g, p, base) {
   let d = Math.round(base * (g ? modAug(g, 'pvInfliges') : 1) * modAug(p, 'pvRecus'));
   const e = aug(p).etat, notes = [];
-  if (g && e.bouclier?.length) { d = Math.round(d * e.bouclier.shift()); notes.push('bouclier'); }
+  if (g && e.esquive?.length) { const m = e.esquive.shift(); d = Math.round(d * m); notes.push(m === 0 ? 'esquive' : 'double'); }
+  else if (g && e.bouclier?.length) { d = Math.round(d * e.bouclier.shift()); notes.push('bouclier'); }
   if (e.sursis > 0 && p.vies - d <= 0) { e.sursis--; notes.push('sursis'); d = 0; }
   p.vies -= d;
   if (g && d > 0) { const v = modAug(g, 'vampire'); if (v) { const soin = Math.round(d * v); g.vies = Math.min(g.pvMax || g.vies + soin, g.vies + soin); if (soin) notes.push('vampire'); } }
@@ -114,6 +120,7 @@ export function etatAugmente(j, id) {
     return fait == null ? `objectif : ${m.seuil} 💰` : `${Math.min(fait, m.seuil)}/${m.seuil}`;
   }
   if (f.sursis) return e.sursis > 0 ? 'prêt' : 'utilisé';
+  if (f.esquive) return e.esquive?.length === 2 ? 'prêt' : e.esquive?.length === 1 ? 'prochain ×2' : 'terminé';
   if (f.phenix) return e.phenix?.length ? 'prêt' : 'utilisé';
   if (f.bouclier) return `${e.bouclier?.length || 0} restant${(e.bouclier?.length || 0) > 1 ? 's' : ''}`;
   if (f.gratuits) return `${e.gratuits || 0} achat${(e.gratuits || 0) > 1 ? 's' : ''} gratuit${(e.gratuits || 0) > 1 ? 's' : ''}`;

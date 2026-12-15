@@ -7,6 +7,10 @@
 - Louis : « à bonne vitesse, avec son inertie, une toupie ne danse pas ; c'est quand elle n'a plus trop de vitesse qu'elle se met à danser ». `src/physics.js` : dérive (`CHOC.danseSeuil`) 20 % → **10 %** de la marge avant la chute (≈ 40 % → 33 % de rotation pour un seuil de 25 %), un peu plus forte au bout (`danseForce` 1,5) ; inclinaison affichée : 0 tant qu'il reste plus de 20 % de marge (`penchSeuil`), puis au carré jusqu'au même maximum qu'avant (avant : elle penchait dès le lancer). Mesuré en jeu : droite jusqu'à 38 % de rotation, 4-6° dans les 2-3 dernières secondes. Le Monte-Carlo n'a pas été refait (la dérive est plus courte : un peu moins de contacts en fin de duel).
 - Blender (demande « ouvre Blender et fais ce qu'on avait dit ») : déjà fait le 10/12 au soir (commit bfaa586, section ci-dessous).
 
+## ✅ 15/12 — Sursis commune + Phénix le plus rare (Louis)
+- **Sursis** passe en 🥈 Argent : le prochain duel perdu ne coûte aucun PV, mais le duel perdu d'après coûte double (fx `esquive: [0, 2]`) ; place 4,40 (pile dans la moyenne).
+- **Phénix** (5 PV) reste en 💎 Prisme avec `poids` 0,2 : proposé 5 fois moins que les autres Prismes (tirage pondéré dans `offresAugmente`) ; place 3,91.
+
 ## ✅ 15/12 — Phénix 10 → 5 PV (Louis) : tournoi 2 500 parties, Phénix 3,69 → 3,82, Sursis 3,60 (le duel de plus compte plus que les PV rendus).
 
 ## ✅ 15/12 — AUGMENTES (Louis : « comme dans TFT ») — docs/AUGMENTES.md

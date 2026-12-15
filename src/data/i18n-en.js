@@ -335,6 +335,11 @@ export default {
 "Engrenage standard": "Standard gear",
 "🪳 Lancer {n}/{n} :": "🪳 Launch {n}/{n}:",
 // 15/12 : augmentes
+"Ton prochain duel perdu ne te coûte aucun PV. Mais le duel perdu d'après t'en coûte {n} fois plus.": "Your next lost duel costs you no HP. But the lost duel after that costs you {n} times more.",
+"⏳ Sursis : aucun PV perdu ! (le prochain duel perdu coûtera double)": "⏳ Reprieve: no HP lost! (the next lost duel will cost double)",
+"⏳ Sursis : ce duel perdu coûte double": "⏳ Reprieve: this lost duel costs double",
+"prochain ×{n}": "next ×{n}",
+"terminé": "over",
 "Insecticide": "Insecticide",
 "Tes toupies font {n} % de dégâts aux cafards. Rien de plus contre les toupies.": "Your tops deal {n} % damage to roaches. Nothing more against tops.",
 "Petit pécule": "Nest egg",
