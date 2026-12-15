@@ -176,10 +176,15 @@ export function lancerDuelBot(b, cible) {
 
 // Duel entre deux bots (simulé) : stats de combat de la toupie (rotation, endurance, lames, inertie, poids)
 // × habileté × hasard. Les stats du Bureau ne comptent pas.
+// 15/12 (Hydre dernière du tournoi rapide) : force d'un groupe de N toupies = force d'une × DUEL_MULTI^(N−1), calé sur la VRAIE physique
+// (duels dans le navigateur, builds au hasard niveau 3, égalités exclues) : Engrenage double contre la même toupie simple 37-44 % sans
+// achats, 44 % avec achats ; 2 toupies pleines contre 1 : 95-97 %. L'ancien 0,7 × N (= 1,4 pour 2) donnait 2 % et 11 % au double.
+// 2,1 = l'écart le plus petit sur les deux cas mesurés (modèle : 25 % et 53 %, 2 pleines 100 %).
+export const DUEL_MULTI = 2.1;
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);
   return (s.tours / 600) * Math.sqrt(tempsRotation(s) / 22.5) * Math.sqrt(s.lames) * Math.pow(s.masse / 20, 0.3) / Math.sqrt(s.inertie)
-    * Math.pow(0.7, s.toupies - 1) * s.toupies;
+    * Math.pow(DUEL_MULTI, s.toupies - 1);
 }
 export function duelSimule(a, b) {
   const f = j => forceDuel(j) * (0.6 + 0.8 * j.habilete) * entre(0.7, 1.3);

@@ -184,7 +184,7 @@ export const PIECES = [
     niveaux: { puissance: 8, elan: -5, precision: -3 }, desc: 'Rotation énorme, mais lancer mou et jauge capricieuse.' },
   { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'mythique', niveauMax: 1, forme: 'double', couleur: 0xffc531, // mythique, 1 seul niveau (29/11)
     // 5/12 (stats linéaires) : 600 → 241 tr/min (×0,4) et 0,95 → 0,55 m/s, l'effet mesuré équilibré (simulation à 2 vraies toupies)
-    niveaux: { multi: 1, puissance: -3.15, elan: -4.25 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
+    niveaux: { multi: 1, puissance: -2.8 /* 15/12 : −3,15 → −2,8 (tournoi recalé sur la vraie physique : Hydre 6,08 avec −3,15 ; 3,80 avec −2,6 ; 2,36 avec −2,2) */, elan: -4.25 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
 
   // ---------- LANCEUR : RESSORTS (élan) ----------
   { id: 'ressort-standard', slot: 'ressort', nom: 'Ressort standard', rarete: 'commune', forme: 'standard', couleur: 0x9aa3ad,

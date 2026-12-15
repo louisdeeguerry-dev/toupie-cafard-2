@@ -2486,3 +2486,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-15 — Ajuster la table POINT (Forteresse, Banquier)
 **Prompt optimisé** : *Rôle* : équilibreur. Trouver quelles stats font la force de Forteresse et la faiblesse du Banquier, essayer quelques valeurs de la table POINT dans le tournoi des bots (sans toucher au jeu), garder le réglage le plus simple qui ramène les deux vers la moyenne sans renforcer une autre stratégie, puis confirmer sur un long tournoi et publier.
 **Fait** : Inertie 0,23 → 0,15 seule ; tournoi 1 000 parties : Forteresse 3,35 → 3,74, Banquier 5,33 → 4,95 ; test du budget ✅.
+
+## 2026-12-15 — Rééquilibrer l'Hydre
+**Prompt optimisé** : *Rôle* : équilibreur. Trouver pourquoi la stratégie Hydre (Engrenage double, 2 toupies) finit dernière du tournoi rapide : comparer le modèle rapide des duels à la vraie physique (duels dans le navigateur), recaler le modèle si c'est lui qui se trompe, puis ajuster les malus fixes de l'Engrenage double au plus juste et vérifier tournoi + vraie physique + budget.
+**Fait** : `DUEL_MULTI` 2,1 (bots.js, calé sur la vraie physique) ; Engrenage double Rotation −3,15 → −2,8 ; Hydre 7,31 → 4,63.
