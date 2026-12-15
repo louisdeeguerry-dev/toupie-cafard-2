@@ -2494,3 +2494,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-15 — Augmentes (comme dans TFT)
 **Prompt optimisé** : *Rôle* : game designer + développeur. Ajouter des AUGMENTES : avant les combats contre les joueurs, chaque joueur choisit 1 augmente sur 3 qui modifie SA partie. Raretés (commune → très rare) identiques pour tous les joueurs à chaque choix, scénarios de partie couvrant toutes les suites possibles. Mesurer combien d'augmentes et à quels duels (proposition : 3, aux 3 premiers duels). Imaginer beaucoup d'augmentes variées (argent, missions comme « 100 💰 → +50 💰 », survie comme « annuler les derniers dégâts à 0 PV », Insecticide = dégâts sur les cafards seulement…), les équilibrer au tournoi des bots, les brancher pour le joueur, les bots, le multijoueur et les amis, vérifier PC et téléphone, documenter et publier.
 **Fait** : 46 augmentes en 3 raretés, 27 scénarios A → Ω, choix avant les duels 1-3 (mesuré), équilibrage en 4 passes (Sursis/Phénix encore forts), docs/AUGMENTES.md.
+
+## 2026-12-15 — Phénix à 5 PV
+**Prompt optimisé** : *Rôle* : équilibreur. Passer l'augmente Phénix de 10 à 5 PV, mesurer l'effet au tournoi des bots, publier.
+**Fait** : Phénix 5 PV ; place moyenne 3,69 → 3,82.

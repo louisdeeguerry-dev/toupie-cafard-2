@@ -57,7 +57,7 @@ export const AUGMENTES = [
   A('or', 'serie', '🔥', 'Mission : série', ['combat', 'mission'], { mission: { quoi: 'serie', seuil: 2, points: { puissance: 3 } } }, 'Gagne 2 duels d\'affilée : +3 points de Rotation.'),
   // ---------------- 💎 PRISME (très rares)
   A('prisme', 'jumelle', '👯', 'Jumelle', ['combat', 'cafards'], { double: 0.95 }, 'Une toupie de plus à chaque lancer (avec 95 % des malus de l\'Engrenage double).'),
-  A('prisme', 'phenix', '🐦‍🔥', 'Phénix', ['survie'], { phenix: 10 }, 'Une fois : quand tu tombes à 0 PV, tu reviens avec 10 PV.'),
+  A('prisme', 'phenix', '🐦‍🔥', 'Phénix', ['survie'], { phenix: 5 /* 15/12 (Louis) : 10 → 5 */ }, 'Une fois : quand tu tombes à 0 PV, tu reviens avec 5 PV.'),
   A('prisme', 'sursis', '⏳', 'Sursis', ['survie'], { sursis: true }, 'Une fois : si un duel devait te faire tomber à 0 PV, ses dégâts sont annulés.'),
   A('prisme', 'tresor', '💎', 'Trésor', ['argent'], { argent: 220 }, '+220 💰 tout de suite.'),
   A('prisme', 'legende', '🏆', 'Mission : légende', ['argent', 'mission'], { mission: { quoi: 'argent', seuil: 120, argent: 250 } }, 'Finis une manche avec 120 💰 ou plus : +250 💰.'),

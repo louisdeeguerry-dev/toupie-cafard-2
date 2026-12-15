@@ -99,7 +99,7 @@ Place moyenne = place finale moyenne des bots qui l'ont prise (tournoi de 2 500 
 | | Augmente | Effet | Thème | Place moyenne |
 |---|---|---|---|---|
 | 👯 | **Jumelle** | Une toupie de plus à chaque lancer (avec 95 % des malus de l'Engrenage double). | combat, cafards | 4,27 |
-| 🐦‍🔥 | **Phénix** | Une fois : quand tu tombes à 0 PV, tu reviens avec 10 PV. | survie | 3,69 |
+| 🐦‍🔥 | **Phénix** | Une fois : quand tu tombes à 0 PV, tu reviens avec 5 PV. | survie | 3,82 |
 | ⏳ | **Sursis** | Une fois : si un duel devait te faire tomber à 0 PV, ses dégâts sont annulés. | survie | 3,44 |
 | 💎 | **Trésor** | +220 💰 tout de suite. | argent | 4,49 |
 | 🏆 | **Mission : légende** | Finis une manche avec 120 💰 ou plus : +250 💰. | argent, mission | 4,98 |
@@ -123,6 +123,8 @@ Place moyenne = place finale moyenne des bots qui l'ont prise (tournoi de 2 500 
 - Les Forges (+1 / +2 niveaux de pièces) ont été retirées dès le 1er essai : avec les points fixes, elles montent les malus autant que
   les bonus (place 4,76 et 5,11). Remplacées par **Polissage** / **Pièces parfaites** (malus des pièces réduits).
 - Les bots choisissent au hasard parmi leurs 3 propositions, 2 fois plus souvent ce qui va avec leur stratégie (argent, cafards, combat, survie).
+
+- 15/12 (Louis) : **Phénix 10 → 5 PV** : 3,69 → 3,82 seulement (Sursis 3,60 sur le même tournoi). Ce qui vaut cher, c'est de jouer un duel de plus, pas les PV rendus.
 
 ## Idées pour la suite
 Augmentes « héros » liées à une pièce (ex. Couronne de lames → coups critiques), augmentes de terrain (le prochain duel se joue chez toi),
