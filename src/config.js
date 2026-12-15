@@ -85,12 +85,14 @@ export const RARETES_OFFRE = [
 RARETES_OFFRE.push({ id: 'mythique', nom: 'Mythique', mult: 1, poids: 0, couleur: '#ff4fd8' });
 export const RARETE_OFFRE = Object.fromEntries(RARETES_OFFRE.map(r => [r.id, r]));
 // Chance qu'une offre de la boutique soit le Multi-lancer mythique : 0,5 % par offre, ×(1 + 0,25 par niveau de Chance 🎲)
-export const chanceMythique = (veine = 0) => 0.005 * (1 + 0.25 * Math.min(25, Math.max(0, veine))); // 9/12 (Louis : le mythique doit être plus rare que le légendaire) : 1,5 % → 0,5 % par offre
-// Chaque niveau de Chance : les raretés hautes pèsent plus, la commune moins (plafonné, rendements décroissants)
+export const chanceMythique = (veine = 0) => 0.005 * (1 + 0.25 * Math.max(0, veine)); // 15/12 (audit, Louis) : plus de plafond à 25 niveaux // 9/12 (Louis : le mythique doit être plus rare que le légendaire) : 1,5 % → 0,5 % par offre
+// Chaque niveau de Chance : les raretés hautes pèsent plus, la commune moins, LINÉAIREMENT (mêmes valeurs qu'avant jusqu'à 14 niveaux).
+// 15/12 (audit, Louis : aucune stat n'a de maximum) : plus de plafond à 25 niveaux ni de plancher à 15 % ; comme toute probabilité,
+// au-delà de 100 % c'est « toujours » : vers 17 niveaux, plus aucune offre commune.
 const BONUS_CHANCE = [-0.06, 0.15, 0.3, 0.5, 0];
 export function poidsRaretes(veine = 0) {
-  const L = Math.min(25, Math.max(0, veine));
-  return RARETES_OFFRE.map((r, i) => r.poids * Math.max(0.15, 1 + BONUS_CHANCE[i] * L));
+  const L = Math.max(0, veine);
+  return RARETES_OFFRE.map((r, i) => r.poids * Math.max(0, 1 + BONUS_CHANCE[i] * L));
 }
 export function tirerRarete(veine = 0) {
   const w = poidsRaretes(veine), tot = w.reduce((a, b) => a + b, 0);

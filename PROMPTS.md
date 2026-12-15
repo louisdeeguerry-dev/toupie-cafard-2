@@ -2474,3 +2474,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-14 — Toupie au centre ; demande de refonte ambiance
 **Prompt optimisé** : *Rôle* : dev caméra + directeur artistique / sound designer. 1) Garder la toupie au centre exact de l'écran (en largeur) dans les gros plans. 2) Préparer une grosse refonte de l'ambiance : décors (bureaux, petits objets), musiques d'ambiance, bruitages selon les pièces (selon la couronne), pour que les joueurs se sentent bien dans le jeu.
 **Fait** : 1) décalage horizontal retiré (vertical sous la barre du duel gardé). 2) plan en 6 phases dans docs/REFONTE-AMBIANCE.md, chantier noté en tête d'ETAT.md ; proposé de l'ouvrir dans une nouvelle session.
+
+## 2026-12-15 — Corriger les écarts de l'audit (après avoir revérifié le code)
+**Prompt optimisé** : *Rôle* : développeur. Revérifier d'abord le code (Louis a travaillé depuis son téléphone), puis corriger ce que l'audit du 11/12 a trouvé : plafond de la Chance 🎲, minimum de 4 cafards, textes faux des Lames et de la Précision. Ne changer aucune formule validée, garder les mêmes valeurs là où rien n'était plafonné, vérifier dans le jeu et publier.
+**Fait** : 5 fichiers remplis de zéros (écriture coupée le 11/12) restaurés depuis git ; Chance sans plafond (identique jusqu'à 14 niveaux) ; 1 cafard minimum ; textes Lames (+2,85 %) et Précision (+25 %) corrigés, traduction anglaise comprise.

@@ -7,7 +7,14 @@
 - Louis : « à bonne vitesse, avec son inertie, une toupie ne danse pas ; c'est quand elle n'a plus trop de vitesse qu'elle se met à danser ». `src/physics.js` : dérive (`CHOC.danseSeuil`) 20 % → **10 %** de la marge avant la chute (≈ 40 % → 33 % de rotation pour un seuil de 25 %), un peu plus forte au bout (`danseForce` 1,5) ; inclinaison affichée : 0 tant qu'il reste plus de 20 % de marge (`penchSeuil`), puis au carré jusqu'au même maximum qu'avant (avant : elle penchait dès le lancer). Mesuré en jeu : droite jusqu'à 38 % de rotation, 4-6° dans les 2-3 dernières secondes. Le Monte-Carlo n'a pas été refait (la dérive est plus courte : un peu moins de contacts en fin de duel).
 - Blender (demande « ouvre Blender et fais ce qu'on avait dit ») : déjà fait le 10/12 au soir (commit bfaa586, section ci-dessous).
 
-## 🔎 11/12 — Audit des calculs (docs/AUDIT-CALCULS-11-12.pdf) : EN ATTENTE DE LOUIS
+## ✅ 15/12 — Corrections de l'audit faites (Louis : « oui, corrige »)
+- Chance 🎲 : plus de plafond à 25 niveaux ni de plancher à 15 % (`poidsRaretes`, `chanceMythique`, src/config.js). Valeurs IDENTIQUES jusqu'à 14 niveaux ; au-delà, la part d'offres communes continue de baisser jusqu'à 0 vers 17 niveaux (probabilité : au-delà de 100 % = toujours). `VALEUR_STATS.veine` avait été mesurée avec le plafond (effet seulement au-delà de 14 niveaux).
+- Bureau : au moins 1 cafard (Nid ≥ −9) au lieu de 4 (`capacite()`, src/match.js, et tests/monte-carlo.js).
+- Textes : Lames « +2,85 % par niveau » (calculé depuis PENTE_GLOBALE, aide : ×1,29 à +10, ×1,8 à +28) ; Précision « lancer PARFAIT : +25 % de Rotation et d'Élan » (+ traduction anglaise) ; commentaire obsolète des achats dégressifs corrigé.
+- ⚠️ Le 11/12 à 22:31, 5 fichiers (bots, config, aide-stats, match, stats) avaient été remplis de zéros sur le PC (écriture coupée) : restaurés depuis git le 15/12, rien de publié n'était abîmé.
+- Reste en attente de Louis : choix « valeur mesurée » ou « points fixes » (partie 4 du PDF), pistes JcJ (partie 5).
+
+## 🔎 11/12 — Audit des calculs (docs/AUDIT-CALCULS-11-12.pdf)
 - Formules validées intactes (linéaires, dégâts en tr/min, usure linéaire, pas de fatigue ni de mort subite).
 - **Écarts trouvés, NON corrigés (attendre son feu vert)** : Chance 🎲 plafonnée à 25 niveaux + plancher 0,15 des raretés (`poidsRaretes`, `chanceMythique` dans src/config.js, depuis le 26/11) ; minimum de 4 cafards (`capacite()`, src/match.js) alors que le Nid descend à −9 ; textes faux : Lames « +5 %/niveau » (réel +2,85 % par niveau de pièce) et Précision « +8 % » (réel +25 %, `BONUS_PARFAIT`).
 - **Question posée à Louis** : garder le budget des pièces en VALEUR mesurée (places, `VALEUR_STATS`) ou passer à SES points fixes (1 point = un effet fixe par stat, même nombre de points en + et en − par pièce, même prix par point) — recommandation : points fixes, avec une table de conversion remplie depuis les mesures actuelles.

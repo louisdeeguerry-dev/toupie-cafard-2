@@ -494,6 +494,7 @@ export default {
 "↩️ Vitesse gardée au rebond = ta stat Rebond ({n} % de base)": "↩️ Speed kept on bounce = your Bounce stat ({n} % base)",
 "Pour s'entraîner et tester des toupies : pas de rang en jeu.": "To practise and test tops: no rank at stake.",
 "Zone « PARFAIT » de la jauge plus large ({n} % de puissance).": "Wider \"PERFECT\" zone on the gauge ({n} % power).",
+"Zone « PARFAIT » de la jauge plus large (lancer PARFAIT : {n} % de Rotation et d'Élan).": "Wider \"PERFECT\" zone on the gauge (PERFECT launch: {n} % Spin and Momentum).",
 "Vise juste et frappe là où ça fait mal, mais tape moins fort.": "Aims true and hits where it hurts, but hits less hard.",
 "Précise comme un trait : lancers parfaits et coups critiques.": "Sharp as a line: perfect launches and critical hits.",
 ": attire les toupies ennemies ({n} × Tornade × poids relatif) ·": ": pulls enemy tops ({n} × Tornado × relative weight) ·",

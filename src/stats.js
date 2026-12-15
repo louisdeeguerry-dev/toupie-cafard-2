@@ -47,7 +47,7 @@ export const STATS = [
     fmt: s => `${nb(s.masse)} g` },
   { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Part de la vitesse de DÉPLACEMENT perdue chaque seconde (frottement de la pointe sur le plateau). Une toupie qui glisse mal perd vite son élan ; une toupie qui glisse très bien le garde (sans jamais atteindre 0 % de perte). Les chocs, les bords trampoline et l\'Élan peuvent lui redonner de la vitesse.',
     fmt: s => `perd ${nb(s.perteDepl * 100)} % de sa vitesse de déplacement par seconde` },
-  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: 'Plus de dégâts par contact (+5 % par niveau, toujours), sur les cafards comme sur les toupies.',
+  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: `Plus de dégâts par contact (+${String(Math.round(5 * PENTE_GLOBALE * 100) / 100).replace('.', ',')} % par niveau, toujours), sur les cafards comme sur les toupies.`,
     fmt: s => s.lames >= 1 ? `+${nb((s.lames - 1) * 100)} % de dégâts` : `−${nb((1 - s.lames) * 100)} % de dégâts` },
   { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (cafards et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'aucune réduction des dégâts reçus' : s.inertie < 1 ? `réduit de ${nb((1 - s.inertie) * 100)} % les dégâts reçus de la toupie adverse (et sa perte de vitesse)` : `augmente de ${nb((s.inertie - 1) * 100)} % les dégâts reçus` },
@@ -78,7 +78,7 @@ export const STATS = [
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
     fmt: s => `${nb(s.vitesse * 100)} cm/s` },
-  { id: 'precision', groupe: 'lanceur', nom: 'Précision', icone: '🎯', desc: 'Zone « PARFAIT » de la jauge plus large (+8 % de puissance).',
+  { id: 'precision', groupe: 'lanceur', nom: 'Précision', icone: '🎯', desc: 'Zone « PARFAIT » de la jauge plus large (lancer PARFAIT : +25 % de Rotation et d\'Élan).',
     fmt: s => s.parfait > 0 ? `zone de ${nb(s.parfait * 100)} %` : `aucun lancer PARFAIT (${nb(s.parfait * 100)} % : rachète de la Précision pour la retrouver)` },
   { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat de l\'offre mythique aussi (sans limite, prix 400 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
     fmt: s => s.toupies > 1 ? `${s.toupies} toupies par lancer, chacune à pleine vitesse` : '1 toupie par lancer' },
@@ -172,9 +172,8 @@ export const pctPerte = s => String(Math.round(s.perte * 1000) / 10).replace('.'
 
 // Niveaux d'une toupie = somme des niveaux de ses pièces (selon le niveau de chaque pièce) + améliorations achetées en partie
 // nivPieces : { idPiece: niveau de la pièce (1 par défaut) }
-// Améliorations DÉGRESSIVES PAR ACHAT (Louis, 29/11) : chaque niveau acheté d'une stat compte un peu moins que le précédent
-// (1er niveau ≈ 0,97 ; 2e ≈ 0,92 ; 3e ≈ 0,87 ; 10e ≈ 0,65…), sans jamais s'arrêter. Les niveaux des PIÈCES ne baissent pas.
-// Formule continue (les offres rares donnent des fractions de niveau) : effet(n) = ln(1 + 0,06 n) / 0,06.
+// Achats LINÉAIRES depuis le 5/12 : chaque niveau acheté vaut autant que le premier (NIVEAU_ACHAT, boutique.js) ; seul le prix monte.
+// (historique, 29/11 : achats dégressifs ln(1 + 0,06 n) / 0,06 — retiré.)
 export function niveauxToupie(equipe, achats = {}, nivPieces = {}) {
   const n = {};
   for (const id of Object.values(equipe)) {
