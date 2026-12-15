@@ -301,8 +301,9 @@ export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // Table de départ (15/12) : tirée des valeurs mesurées au 11/12 (VALEUR_STATS, places gagnées par niveau) pour que 1 point de chaque
 // stat vaille à peu près autant que 1 g de Poids, arrondie à 2 chiffres ; Poids, Nid, Vitalité et Multi-lancer en unités rondes.
 export const POINT = { poids: 1 / (0.15 * PENTE_GLOBALE * 20) /* 1 g */, nid: 1 /* 1 cafard */, vitalite: 1 / (2 * PENTE_GLOBALE) /* 1 PV */, multi: 1 /* 1 toupie */,
-  endurance: 0.28, diametre: 2.7, glisse: 3.2, lames: 1.4, inertie: 0.23, equilibre: 1.7, rebond: 1.2, critique: 1.2, blocage: 2.3, feu: 0.91, arc: 0.89,
+  endurance: 0.28, diametre: 2.7, glisse: 3.2, lames: 1.4, inertie: 0.15 /* 15/12 : 0,23 → 0,15 (tournoi : Forteresse 3,35 → 3,86, Banquier 5,33 → 4,88) */, equilibre: 1.7, rebond: 1.2, critique: 1.2, blocage: 2.3, feu: 0.91, arc: 0.89,
   toile: 1.8, laser: 0.78, souffle: 0.27, tornade: 0.67, puissance: 0.3, elan: 2.1, precision: 1.1, prime: 0.99, chance: 3.2, combo: 3.2, tirelire: 1.1, veine: 3.2 };
+if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
 export const BUDGET_POINTS = 0.8;

@@ -2482,3 +2482,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-15 — Passer aux points fixes
 **Prompt optimisé** : *Rôle* : game designer / développeur. Appliquer le modèle de Louis : un seul référentiel, le point (1 point de Poids = 1 g), chaque stat avec un effet fixe par point ; chaque pièce avec exactement autant de points en + qu'en − ; en boutique, le même prix par point pour toutes les stats. Remplir la table de départ depuis les mesures actuelles, garder les exceptions qu'il a voulues, vérifier (test du budget, tournoi, jeu PC et téléphone), documenter et publier.
 **Fait** : table `POINT` + conversion unique dans `calculer()` ; pièces à 0,8 point de chaque côté au niveau 1 ; achat = 0,5 point au même prix pour toutes les stats ; docs/POINTS-FIXES.md ; budget-pieces ✅ ; tournoi sans casse (Forteresse un peu forte, Banquier un peu faible).
+
+## 2026-12-15 — Ajuster la table POINT (Forteresse, Banquier)
+**Prompt optimisé** : *Rôle* : équilibreur. Trouver quelles stats font la force de Forteresse et la faiblesse du Banquier, essayer quelques valeurs de la table POINT dans le tournoi des bots (sans toucher au jeu), garder le réglage le plus simple qui ramène les deux vers la moyenne sans renforcer une autre stratégie, puis confirmer sur un long tournoi et publier.
+**Fait** : Inertie 0,23 → 0,15 seule ; tournoi 1 000 parties : Forteresse 3,35 → 3,74, Banquier 5,33 → 4,95 ; test du budget ✅.

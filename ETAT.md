@@ -7,6 +7,10 @@
 - Louis : « à bonne vitesse, avec son inertie, une toupie ne danse pas ; c'est quand elle n'a plus trop de vitesse qu'elle se met à danser ». `src/physics.js` : dérive (`CHOC.danseSeuil`) 20 % → **10 %** de la marge avant la chute (≈ 40 % → 33 % de rotation pour un seuil de 25 %), un peu plus forte au bout (`danseForce` 1,5) ; inclinaison affichée : 0 tant qu'il reste plus de 20 % de marge (`penchSeuil`), puis au carré jusqu'au même maximum qu'avant (avant : elle penchait dès le lancer). Mesuré en jeu : droite jusqu'à 38 % de rotation, 4-6° dans les 2-3 dernières secondes. Le Monte-Carlo n'a pas été refait (la dérive est plus courte : un peu moins de contacts en fin de duel).
 - Blender (demande « ouvre Blender et fais ce qu'on avait dit ») : déjà fait le 10/12 au soir (commit bfaa586, section ci-dessous).
 
+## ✅ 15/12 — Table POINT ajustée : Inertie 0,23 → 0,15 (Louis : « équilibrer Forteresse et Banquier »)
+- Tournoi 1 000 parties (reel) : Orpailleur 3,52 · Forteresse 3,74 (avant 3,35) · Assaut 3,89 · Ferme 3,90 · Bolide 4,25 · Marathonien 4,36 · Increvable 4,46 · Artilleur 4,63 · Banquier 4,95 (avant 5,33) · Hydre 7,31 (cassée depuis avant, à traiter à part).
+- Nouveau : `POINT='{"stat":valeur}'` pour essayer une table dans le tournoi sans modifier le jeu (crochet de test `globalThis.__POINT`, comme `__PENTE_GLOBALE`).
+
 ## ✅ 15/12 — POINTS FIXES (Louis : « passe aux points fixes, comme je l'avais dit au départ ») — docs/POINTS-FIXES.md
 - **Un seul référentiel : le point.** 1 point de Poids = 1 g ; chaque stat a un effet FIXE par point : table `POINT` (src/data/pieces.js, en niveaux d'effet des formules). Conversion à UN seul endroit : `calculer()` (src/stats.js) ; pièces, achats, affichage, bots : tout est en points.
 - **Pièces** : exactement autant de points en + qu'en − : `BUDGET_POINTS` 0,8 au niveau 1 (2,4 au niveau 5) ; recettes converties en points (proportions de valeur gardées). Exceptions voulues par Louis : Engrenage double (fixe), Nid au demi-cafard, rabot 1 % (la pièce rabotée perd autant de bonus).

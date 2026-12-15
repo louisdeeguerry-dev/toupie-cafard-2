@@ -8,6 +8,7 @@
 //   reste = jeu  : PV perdus entre bots comme dans le jeu (resteSimule : 2 à 10 % → souvent le minimum de 5 PV)
 //   reste = reel : 20 à 70 % (ordre de grandeur des vrais duels joués)
 if (process.env.PENTE) globalThis.__PENTE_GLOBALE = +process.env.PENTE;
+if (process.env.POINT) globalThis.__POINT = JSON.parse(process.env.POINT); // 15/12 : essayer une table POINT sans toucher au fichier
 const { PARTIE } = await import('../../src/config.js');
 const { creerBot, jouerLancerBot, finMancheBot, duelSimule } = await import('../../src/bots.js');
 const { STRATEGIES, piecesDe } = await import('../../src/strategies.js');

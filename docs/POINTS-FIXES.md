@@ -12,6 +12,13 @@ bonus comme malus (un malus = des points négatifs). Tout se compte en points : 
 - **Équilibrer** = changer ce que vaut 1 point d'une stat (table `POINT` dans `src/data/pieces.js`), jamais ajouter une règle.
   La table de départ vient des valeurs mesurées au 11/12, pour que 1 point de chaque stat vaille à peu près autant que 1 g de Poids.
 
+## Réglages faits
+
+- 15/12 : **Inertie 0,23 → 0,15** (1 point = −1 % de dégâts reçus au lieu de −1,5 %). Forteresse misait tout sur l'Inertie et le Banquier
+  en perd beaucoup. Tournoi de 1 000 parties : Forteresse 3,35 → 3,74, Banquier 5,33 → 4,95 (place moyenne, 4,5 = équilibré). Essais écartés : Tirelire 1,4
+  (rien de net) et Prime 1,15 (renforce surtout l'Orpailleur, déjà 1er). Hydre (7,3) est cassée depuis avant les points fixes : ce n'est pas un problème de table.
+- Pour essayer une table sans toucher au jeu : `POINT='{"inertie":0.15}' node tests/equilibrage/tournoi-strategies.mjs 400 3 reel`.
+
 ## 1 point =
 
 | Stat | Effet d'UN point (à partir de la toupie de base) | Niveaux d'effet des formules |
@@ -21,7 +28,7 @@ bonus comme malus (un malus = des points négatifs). Tout se compte en points : 
 | 🪨 Poids | +1 g | 0,585 |
 | ⛸️ Glisse | perd 3,7 % de moins de vitesse de déplacement par seconde | 3,2 |
 | ⚔️ Lames | +4 % de dégâts | 1,4 |
-| 🛞 Inertie | −1,5 % de dégâts reçus | 0,23 |
+| 🛞 Inertie | −1 % de dégâts reçus | 0,15 |
 | ⚖️ Équilibre | tombe sous 24,3 % (au lieu de 25,0 %) | 1,7 |
 | 🏓 Rebond | +0,16 % de rotation en moins perdue par bord, +0,51 % de vitesse gardée (bord normal) | 1,2 |
 | 💥 Coup critique | +4,1 % de chance de critique | 1,2 |
@@ -47,37 +54,37 @@ bonus comme malus (un malus = des points négatifs). Tout se compte en points : 
 
 | Pièce | Bonus | Malus | Total de chaque côté |
 |---|---|---|---|
-| Base en plomb | 🪨 +0,3 🛞 +0,5 | 💨 −0,2 🎯 −0,25 🏓 −0,35 | 0,8 |
-| Base alu ajourée | 💨 +0,54 ⛸️ +0,26 | 🪨 −0,28 🛞 −0,52 | 0,8 |
-| Base gyroscope | ⚖️ +0,23 🛞 +0,57 | ⚔️ −0,18 🚀 −0,62 | 0,8 |
+| Base en plomb | 🪨 +0,22 🛞 +0,58 | 💨 −0,2 🎯 −0,25 🏓 −0,35 | 0,8 |
+| Base alu ajourée | 💨 +0,54 ⛸️ +0,26 | 🪨 −0,2 🛞 −0,6 | 0,8 |
+| Base gyroscope | ⚖️ +0,17 🛞 +0,63 | ⚔️ −0,18 🚀 −0,62 | 0,8 |
 | Noyau de météorite | 🪨 +0,32 ⚔️ +0,11 🚀 +0,37 | ⚖️ −0,13 🔋 −0,58 🎯 −0,1 | 0,8 |
 | Couronne large | 📏 +0,42 🪨 +0,38 | 🚀 −0,72 ⚖️ −0,08 | 0,8 |
 | Couronne dentée | ⚔️ +0,47 💥 +0,33 | 🔋 −0,73 ⚖️ −0,07 | 0,8 |
-| Couronne bouclier | 🛞 +0,75 📏 +0,02 🛡️ +0,03 | ⚔️ −0,53 🎯 −0,27 | 0,8 |
+| Couronne bouclier | 🛞 +0,77 📏 +0,01 🛡️ +0,02 | ⚔️ −0,53 🎯 −0,27 | 0,8 |
 | Couronne broyeuse | ⚔️ +0,41 🪨 +0,39 | 💰 −0,8 | 0,8 |
-| Base lestée | 🪨 +0,26 🛞 +0,5 ⚖️ +0,04 | 🐷 −0,55 🏓 −0,25 | 0,8 |
+| Base lestée | 🪨 +0,2 🛞 +0,57 ⚖️ +0,03 | 🐷 −0,55 🏓 −0,25 | 0,8 |
 | Pointe à friction | 🔋 +0,77 ⛸️ +0,03 | 💰 −0,8 | 0,8 |
 | Âme épouvantail | 💥 +0,09 🔋 +0,41 | 🪺 −0,5 | 0,5 |
 | Âme dragon | 🐷 +0,5 | 🪺 −0,5 | 0,5 |
-| Couronne galet | 🛞 +0,78 📏 +0,02 | ⚔️ −0,55 🏓 −0,25 | 0,8 |
+| Couronne galet | 🛞 +0,79 📏 +0,01 | ⚔️ −0,55 🏓 −0,25 | 0,8 |
 | Couronne à roulement | 🛞 +0,8 | 🔋 −0,64 ⚔️ −0,16 | 0,8 |
-| Base à écailles | 🛡️ +0,15 🪨 +0,29 🛞 +0,37 | 💨 −0,29 🏓 −0,51 | 0,8 |
-| Couronne à lames | ⚔️ +0,51 💥 +0,29 | ⚖️ −0,11 🔋 −0,43 🛞 −0,26 | 0,8 |
-| Anneau d'inertie | 🛞 +0,46 🔋 +0,23 🪨 +0,11 | ⚔️ −0,26 🎯 −0,33 🏓 −0,2 | 0,8 |
-| Pointe ventouse | ⚖️ +0,28 🛞 +0,52 | ⛸️ −0,31 🏓 −0,49 | 0,8 |
+| Base à écailles | 🛡️ +0,12 🪨 +0,23 🛞 +0,45 | 💨 −0,29 🏓 −0,51 | 0,8 |
+| Couronne à lames | ⚔️ +0,51 💥 +0,29 | ⚖️ −0,09 🔋 −0,37 🛞 −0,34 | 0,8 |
+| Anneau d'inertie | 🛞 +0,54 🔋 +0,17 🪨 +0,08 | ⚔️ −0,26 🎯 −0,33 🏓 −0,2 | 0,8 |
+| Pointe ventouse | ⚖️ +0,21 🛞 +0,59 | ⛸️ −0,31 🏓 −0,49 | 0,8 |
 | Pointe clou | 💨 +0,52 ⛸️ +0,28 | ⚖️ −0,24 🔋 −0,56 | 0,8 |
-| Pointe foreuse | ⚖️ +0,19 🛞 +0,61 | 💨 −0,23 🔋 −0,57 | 0,8 |
+| Pointe foreuse | ⚖️ +0,14 🛞 +0,66 | 💨 −0,23 🔋 −0,57 | 0,8 |
 | Pointe diamant | 🔋 +0,76 ⛸️ +0,04 | 🪨 −0,56 ⚔️ −0,24 | 0,8 |
 | Pointe bille | 🔋 +0,76 ⛸️ +0,04 | ⚔️ −0,44 ⚖️ −0,36 | 0,8 |
 | Œil de lynx | 🎯 +0,52 💥 +0,28 | 🪨 −0,56 ⚔️ −0,24 | 0,8 |
-| Âme aimant | 🪨 +0,35 🛞 +0,45 | 🎯 −0,43 🔗 −0,1 🏓 −0,27 | 0,8 |
+| Âme aimant | 🪨 +0,27 🛞 +0,53 | 🎯 −0,43 🔗 −0,1 🏓 −0,27 | 0,8 |
 | Âme ressort | 🏓 +0,7 | 🎯 −0,47 ⚔️ −0,23 | 0,7 |
 | Âme de flamme | 🔥 +0,8 | 🔋 −0,69 ⚖️ −0,11 | 0,8 |
 | Âme sangsue | 🌬️ +0,8 | ⚔️ −0,45 🏓 −0,35 | 0,8 |
 | Âme cyclone | 🌪️ +0,8 | 🔋 −0,44 ⚖️ −0,09 🪨 −0,27 | 0,8 |
 | Fer à cheval | 🎲 +0,25 🪨 +0,55 | 🔋 −0,73 💨 −0,07 | 0,8 |
 | Âme cœur | ❤️ +0,8 | ⚔️ −0,8 | 0,8 |
-| Âme carapace | 🛡️ +0,27 🛞 +0,53 | ⚔️ −0,48 💨 −0,32 | 0,8 |
+| Âme carapace | 🛡️ +0,2 🛞 +0,6 | ⚔️ −0,48 💨 −0,32 | 0,8 |
 | Couronne à amulettes | 🎲 +0,8 | ⚖️ −0,2 🔋 −0,6 | 0,8 |
 | Pépite d'or | 🍀 +0,77 | ⚖️ −0,44 💨 −0,32 | 0,77 |
 | Couronne rempart | 🛡️ +0,8 | 💨 −0,09 🔋 −0,71 | 0,8 |
@@ -95,7 +102,7 @@ bonus comme malus (un malus = des points négatifs). Tout se compte en points : 
 | Ressort à double détente | 💨 +0,09 🚀 +0,62 | 🎯 −0,47 ⚖️ −0,24 | 0,71 |
 | Base plume | 💨 +0,13 🔋 +0,67 | 🪨 −0,8 | 0,8 |
 | Base cœur de réserve | ❤️ +0,8 | 💰 −0,25 🚀 −0,55 | 0,8 |
-| Base tirelire | 💰 +0,8 | 🪨 −0,3 🛞 −0,5 | 0,8 |
+| Base tirelire | 💰 +0,8 | 🪨 −0,22 🛞 −0,58 | 0,8 |
 | Base aimantée | ⚖️ +0,8 | 🏓 −0,38 🎯 −0,42 | 0,8 |
 | Base à ressorts | 🏓 +0,8 | ⚖️ −0,25 🪨 −0,55 | 0,8 |
 | Base au trésor | 🍀 +0,12 💰 +0,29 🔗 +0,06 🪨 +0,33 | ⚖️ −0,5 💨 −0,3 | 0,8 |
@@ -107,12 +114,12 @@ bonus comme malus (un malus = des points négatifs). Tout se compte en points : 
 | Prisme miroir | 🔴 +0,8 | 🔋 −0,65 🪨 −0,15 | 0,8 |
 | Couronne de pièces d'or | 🍀 +0,17 💰 +0,22 🪨 +0,37 | 💨 −0,32 ⚖️ −0,44 | 0,77 |
 | Pointe patin | ⛸️ +0,8 | ⚖️ −0,36 ⚔️ −0,44 | 0,8 |
-| Pointe caoutchouc | 🏓 +0,22 🛞 +0,58 | ⛸️ −0,1 🚀 −0,7 | 0,8 |
+| Pointe caoutchouc | 🏓 +0,16 🛞 +0,64 | ⛸️ −0,1 🚀 −0,7 | 0,8 |
 | Pointe crayon | 🎯 +0,42 💥 +0,38 | 🔋 −0,74 ⛸️ −0,06 | 0,8 |
-| Âme avare | 💰 +0,55 🐷 +0,25 | 🛞 −0,76 🔗 −0,04 | 0,8 |
+| Âme avare | 💰 +0,55 🐷 +0,25 | 🛞 −0,78 🔗 −0,02 | 0,8 |
 | Âme de miel | 🪺 +0,5 | 🔋 −0,44 💨 −0,06 | 0,5 |
-| Âme trèfle | 🍀 +0,39 💥 +0,41 | 🪨 −0,28 🛞 −0,52 | 0,8 |
-| Âme de meute | 🔗 +0,39 💥 +0,41 | 🛞 −0,73 ⚖️ −0,07 | 0,8 |
+| Âme trèfle | 🍀 +0,39 💥 +0,41 | 🪨 −0,2 🛞 −0,6 | 0,8 |
+| Âme de meute | 🔗 +0,39 💥 +0,41 | 🛞 −0,75 ⚖️ −0,05 | 0,8 |
 | Engrenage rouillé | 🚀 +0,41 💨 +0,06 | 🎯 −0,47 | 0,47 |
 | Engrenage horloger | 🎯 +0,8 | 🚀 −0,74 💨 −0,06 | 0,8 |
 | Ressort de matelas | 🎯 +0,8 | 💨 −0,18 🚀 −0,62 | 0,8 |
@@ -120,9 +127,9 @@ bonus comme malus (un malus = des points négatifs). Tout se compte en points : 
 | Base à braises | 🔥 +0,53 🪨 +0,27 | ⛸️ −0,29 🏓 −0,51 | 0,8 |
 | Base cotte de mailles | 🛡️ +0,29 ❤️ +0,51 | ⛸️ −0,5 📏 −0,3 | 0,8 |
 | Base à pendule | 🌬️ +0,72 ⚖️ +0,08 | 🚀 −0,75 🔗 −0,05 | 0,8 |
-| Base coffre-fort | 🐷 +0,34 🛞 +0,41 | 💨 −0,32 🏓 −0,43 | 0,75 |
+| Base coffre-fort | 🐷 +0,27 🛞 +0,49 | 💨 −0,32 🏓 −0,43 | 0,75 |
 | Couronne bobinée | ⚡ +0,46 🚀 +0,34 | ⚔️ −0,59 📏 −0,21 | 0,8 |
-| Couronne à ailettes | 🌪️ +0,66 ⛸️ +0,14 | 🪨 −0,43 🛞 −0,37 | 0,8 |
+| Couronne à ailettes | 🌪️ +0,66 ⛸️ +0,14 | 🪨 −0,35 🛞 −0,45 | 0,8 |
 | Couronne tisseuse | 🕸️ +0,62 🔗 +0,18 | ⚔️ −0,45 🏓 −0,35 | 0,8 |
 | Pointe en silex | 🔥 +0,53 💥 +0,27 | 🔋 −0,74 ⛸️ −0,06 | 0,8 |
 | Pointe à ressort | 🏓 +0,65 💨 +0,15 | ⚖️ −0,39 🎯 −0,41 | 0,8 |
@@ -133,5 +140,5 @@ bonus comme malus (un malus = des points négatifs). Tout se compte en points : 
 | Âme boussole | 🎲 +0,36 🎯 +0,42 | 🔗 −0,26 🏓 −0,51 | 0,78 |
 | Âme ruche | 🪺 +0,5 🔗 +0,11 | 🐷 −0,29 💰 −0,32 | 0,61 |
 | Ressort spirale | 💨 +0,37 🏓 +0,43 | 🎯 −0,36 🚀 −0,44 | 0,8 |
-| Couronne tirelire | 🐷 +0,63 💰 +0,17 | ⚔️ −0,16 🛞 −0,64 | 0,8 |
+| Couronne tirelire | 🐷 +0,63 💰 +0,17 | ⚔️ −0,11 🛞 −0,69 | 0,8 |
 | Pointe pièce d'or | 🐷 +0,74 ⛸️ +0,06 | ⚖️ −0,39 🎯 −0,41 | 0,8 |
