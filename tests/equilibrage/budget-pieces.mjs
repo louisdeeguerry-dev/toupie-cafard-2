@@ -11,7 +11,9 @@
 //  4. TOUTES les combinaisons de l'atelier (1 pièce par emplacement) au niveau 1, puis 200 000 combinaisons à niveaux au hasard :
 //     bilan en points = 0, et aucune ne domine la toupie de base (toutes les stats ≥ base et au moins une au-dessus).
 // Usage : node tests/equilibrage/budget-pieces.mjs
-import { PIECES, SLOTS, niveauxPiece, poidsStat, nivMaxPiece, VALEUR_STATS, bilanValeur, PENTES, PENTE_GLOBALE } from '../../src/data/pieces.js';
+import { PIECES, SLOTS, niveauxPiece, nivMaxPiece, PENTES, PENTE_GLOBALE, POINT } from '../../src/data/pieces.js';
+// 15/12 (Louis : POINTS FIXES) : tout est en points, un point vaut un point. Seule exception : l'Engrenage double (+1 toupie, malus
+// FIXÉS, 5/12) : son point de Multi-lancer vaut exactement ses malus.
 // 4/12 : avec les COURBES de valeur mesurées (VALEUR_STATS), l'égalité gain = perte se vérifie au niveau 5 (niveau de jeu),
 // en places ; les combinaisons ne s'additionnent plus exactement (courbes dégressives) : leur bilan est seulement affiché.
 import { STAT, calculer } from '../../src/stats.js';
@@ -19,14 +21,16 @@ import { STAT, calculer } from '../../src/stats.js';
 for (const p of PIECES) if (p.niveauxBudget) p.niveaux = { ...p.niveauxBudget };
 
 const EPS = 1e-6;
-const points = n => { let g = 0, p = 0; for (const [s, v] of Object.entries(n)) v > 0 ? (g += v * poidsStat(s)) : (p -= v * poidsStat(s)); return { g, p }; };
+const DOUBLE = PIECES.find(p => p.niveaux.multi), W_MULTI = -Object.entries(niveauxPiece(DOUBLE, 1)).reduce((t, [st, v]) => t + (st !== 'multi' && v < 0 ? v : 0), 0);
+const poids = s => s === 'multi' ? W_MULTI : 1;
+const points = n => { let g = 0, p = 0; for (const [s, v] of Object.entries(n)) v > 0 ? (g += v * poids(s)) : (p -= v * poids(s)); return { g, p }; };
 let erreurs = 0;
 const ko = msg => { erreurs++; console.log('❌', msg); };
 
 // 1 + 2
 for (const pc of PIECES) {
-  for (let k = VALEUR_STATS && !pc.niveaux.multi ? nivMaxPiece(pc) : 1; k <= nivMaxPiece(pc); k++) {
-    const { g, p } = VALEUR_STATS && !pc.niveaux.multi ? (b => ({ g: b.gain, p: b.perte }))(bilanValeur(niveauxPiece(pc, k))) : points(niveauxPiece(pc, k));
+  for (let k = 1; k <= nivMaxPiece(pc); k++) {
+    const { g, p } = points(niveauxPiece(pc, k));
     if (Math.abs(g - p) > 0.001 * Math.max(g, p)) ko(`${pc.id} niv ${k} : gagne ${g.toFixed(3)} pts, perd ${p.toFixed(3)} pts`);
   }
   for (const [s, v] of Object.entries(pc.niveaux)) if (v < 0 && STAT[s]?.special) ko(`${pc.id} : malus sur « ${STAT[s].nom} », stat à 0 par défaut (malus gratuit)`);
@@ -40,10 +44,10 @@ for (const [s, min] of Object.entries(PLANCHERS)) {
 }
 // 3 bis (8/12, Louis : minimum 1 %) : même avec le PIRE assortiment, aucune stat ne tombe sous 1 % (× (1 + a·L) ≥ 0,01), jamais négative
 { const champ = { diametre: 'rayon', poids: 'masse', lames: 'lames', puissance: 'tours', elan: 'vitesse', prime: 'prime' }, base = calculer({});
-  for (const [st, c] of Object.entries(champ)) if (Math.abs(calculer({ [st]: 1 })[c] / base[c] - 1 - PENTES[st] * PENTE_GLOBALE) > 1e-9) ko(`PENTES.${st} (${PENTES[st]}) ≠ pente réelle de stats.js`);
+  for (const [st, c] of Object.entries(champ)) if (Math.abs(calculer({ [st]: 1 / (POINT[st] ?? 1) })[c] / base[c] - 1 - PENTES[st] * PENTE_GLOBALE) > 1e-9) ko(`PENTES.${st} (${PENTES[st]}) ≠ pente réelle de stats.js`);
   for (const [st, a] of Object.entries(PENTES)) {
     const pire = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => niveauxPiece(p, nivMaxPiece(p))[st] || 0)), 0);
-    if (1 + a * PENTE_GLOBALE * pire < 0.01 - 1e-9) ko(`${st} : le pire assortiment donne × ${(1 + a * PENTE_GLOBALE * pire).toFixed(3)} (sous 1 %)`);
+    const x = 1 + a * PENTE_GLOBALE * (POINT[st] ?? 1) * pire; if (x < 0.01 - 1e-9) ko(`${st} : le pire assortiment donne × ${x.toFixed(3)} (sous 1 %)`);
   }
   console.log('✔ aucune stat ne tombe sous 1 % avec le pire assortiment (jamais négative)'); }
 // 4
@@ -68,7 +72,7 @@ for (let t = 0; t < 200000; t++) {
 }
 console.log(`✔ ${nbN1.toLocaleString('fr-FR')} combinaisons au niveau 1 + 200 000 à niveaux au hasard`);
 console.log(`  plus gros bilan positif : ${pireBilan.toExponential(2)} point (0 = parfait)`);
-if (pireBilan > 1e-6 && !VALEUR_STATS) ko(`une combinaison gagne ${pireBilan.toFixed(4)} point`);
+if (pireBilan > 1e-6) ko(`une combinaison gagne ${pireBilan.toFixed(4)} point`);
 if (dominees) ko(`${dominees} combinaisons meilleures que la toupie de base sur toutes les stats, ex. : ${exemple}`);
 console.log(erreurs ? `\n${erreurs} problème(s)` : '\n✅ Aucune combinaison ne gagne de stats : chaque pièce est un vrai compromis.');
 process.exit(erreurs ? 1 : 0);

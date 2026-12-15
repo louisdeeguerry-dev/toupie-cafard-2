@@ -47,7 +47,7 @@ export function niveauxPiece(p, k = 1) {
   // Multi-lancer : une pièce lance au plus UNE toupie de plus. Son effet est donc plafonné (bonus et malus ensemble,
   // pour rester équilibrée) : l'engrenage double ne monte plus au-delà du niveau où il atteint exactement 1 toupie.
   const mm = p.niveaux.multi ? 1 / p.niveaux.multi : m;
-  if (p.niveaux.multi) { for (const [s, v] of Object.entries(p.niveaux)) r[s] = s === 'multi' ? 1 : v / PENTE_GLOBALE; return r; } // effet FIXE quelle que soit la pente globale // 5/12 : une pièce Multi donne EXACTEMENT 1 toupie (sans FORCE_PIECES ni niveau), malus fixés dans sa définition
+  if (p.niveaux.multi) { for (const [s, v] of Object.entries(p.niveaux)) r[s] = s === 'multi' ? 1 : v / PENTE_GLOBALE / (POINT[s] ?? 1); return r; } // 15/12 : malus fixes convertis en points // effet FIXE quelle que soit la pente globale // 5/12 : une pièce Multi donne EXACTEMENT 1 toupie (sans FORCE_PIECES ni niveau), malus fixés dans sa définition
   for (const [s, v] of Object.entries(p.niveaux)) r[s] = v * mm; // sans arrondi : l'affichage arrondit, le budget reste exact
   // 9/12 (Louis) : le Nid ne monte que par DEMI-cafard (0,5 ; 1 ; 1,5…, vers 0). Les autres stats suivent EXACTEMENT les cafards affichés :
   // si le Nid est un bonus, les malus sont réduits dans la même proportion de valeur (on ne paie jamais pour 0,68 cafard affiché 0,5) ;
@@ -293,103 +293,66 @@ export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // 5/12 : la valeur de « +1 toupie » est celle de son malus FIXÉ (engrenage double) : le budget reste exact sans changer son effet
 { const d = PIECES.find(p => p.niveaux.multi), m = Object.entries(d.niveaux).reduce((t, [st, v]) => t + (v < 0 ? -v * poidsStat(st) : 0), 0);
   IMPACT.multi = m / ((POIDS_EQUILIBRAGE.multi || 1) * d.niveaux.multi * PENTE_GLOBALE); } // (malus réels = définition ÷ PENTE_GLOBALE)
-// 4/12 (Louis : « l'équilibrage le plus complet et le plus juste ») : BUDGET PAR COURBES DE VALEUR MESURÉES.
-// Pour chaque stat, on a mesuré (tests/equilibrage/courbes-stats.py, test GRILLE) combien de PLACES fait gagner une toupie
-// de départ à laquelle on ajoute +3, +6, +12 niveaux (ou −3, −6) de cette seule stat. Valeur d'un bonus de L niveaux :
-// A × 4 ln(1 + L/4) (dégressive, comme dans le jeu) ; valeur d'un malus : B × L. Chaque pièce, au niveau 5 (le niveau
-// où on la joue), fait gagner EXACTEMENT autant de places par ses bonus qu'elle en fait perdre par ses malus.
-// La valeur d'une stat est donc mesurée en jeu, pas estimée ; aucune correction pièce par pièce.
+// ================================================================ POINTS FIXES (15/12, Louis : « comme je l'avais dit au départ »)
+// UN SEUL RÉFÉRENTIEL : le POINT. 1 point de Poids = 1 g ; 1 point de chaque autre stat a un effet FIXE, écrit dans POINT ci-dessous
+// (en « niveaux d'effet » des formules de src/stats.js : 1 point de Lames = 1,4 niveau = +4 % de dégâts, etc. ; table lisible dans
+// docs/POINTS-FIXES.md). Tout se compte en points : pièces, achats, affichage. Équilibrer = changer UNE valeur de cette table
+// (ce que vaut 1 point de la stat), jamais une règle ajoutée.
+// Table de départ (15/12) : tirée des valeurs mesurées au 11/12 (VALEUR_STATS, places gagnées par niveau) pour que 1 point de chaque
+// stat vaille à peu près autant que 1 g de Poids, arrondie à 2 chiffres ; Poids, Nid, Vitalité et Multi-lancer en unités rondes.
+export const POINT = { poids: 1 / (0.15 * PENTE_GLOBALE * 20) /* 1 g */, nid: 1 /* 1 cafard */, vitalite: 1 / (2 * PENTE_GLOBALE) /* 1 PV */, multi: 1 /* 1 toupie */,
+  endurance: 0.28, diametre: 2.7, glisse: 3.2, lames: 1.4, inertie: 0.23, equilibre: 1.7, rebond: 1.2, critique: 1.2, blocage: 2.3, feu: 0.91, arc: 0.89,
+  toile: 1.8, laser: 0.78, souffle: 0.27, tornade: 0.67, puissance: 0.3, elan: 2.1, precision: 1.1, prime: 0.99, chance: 3.2, combo: 3.2, tirelire: 1.1, veine: 3.2 };
+// Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
+// (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
+export const BUDGET_POINTS = 0.8;
+// (historique) valeurs mesurées au 11/12 en places par niveau : ont servi à remplir POINT, ne servent plus au budget
 export const VALEUR_STATS = { agressivite: 0.068, arc: 0.244, blocage: 0.096, chance: 0.068, combo: 0.068, critique: 0.177, diametre: 0.081, elan: 0.105, endurance: 0.768, equilibre: 0.128, feu: 0.239, glisse: 0.068, inertie: 0.935, lames: 0.158, laser: 0.279, nid: 0.193, poids: 0.373, precision: 0.202, prime: 0.220, puissance: 0.724, rebond: 0.177, souffle: 0.804, tirelire: 0.204, toile: 0.119, tornade: 0.324, veine: 0.068, vitalite: 0.3 /* 11/12 : corrigé à la main (mesure 0,086 : Base cœur +13 niveaux, Increvable 50 % de victoires) */ }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT) ; 8/12 : rebond, tirelire ESTIMÉS après la levée des plafonds (sans simulation, voir ETAT.md)
-// Valeur SYMÉTRIQUE : V(L) = C × 4 ln(1 + |L|/4), signée (un bonus et un malus de même taille valent autant : aucune paire
-// de pièces aux effets opposés ne peut battre la toupie de base).
-// 4/12 (soir) : la version symétrique (un seul nombre C par stat) donnait un moins bon équilibre (0,69 contre 0,58) : le malus
-// d'Inertie, très punitif, y était sous-évalué. On garde donc bonus (A, dégressif) et malus (B, linéaire) mesurés SÉPARÉMENT,
-// avec un plancher de prix (0,05) pour qu'aucun malus ne soit gratuit. Puis A = B = le plus grand des deux (un bonus ne vaut jamais
-// moins qu'un malus de même taille) : c'est la condition pour qu'aucune paire de pièces opposées ne batte la toupie de base.
-const PLANCHER_VALEUR = 0.05;
-export const valeurStat = (s, L) => {
-  const c = VALEUR_STATS?.[s]; if (c == null) return L * 0.05 * poidsStat(s);
-  if (typeof c === 'number') return Math.sign(L) * c * 4 * Math.log(1 + Math.abs(L) / 4);
-  return (L > 0 ? Math.max(PLANCHER_VALEUR, c.A) : Math.max(PLANCHER_VALEUR, c.B ?? c.A)) * Math.sign(L) * 4 * Math.log(1 + Math.abs(L) / 4); // même forme dégressive des deux côtés
-};
-const NIV5 = () => multiplicateurNiveau(5) * FORCE_PIECES;
-export function bilanValeur(niv) { // niveaux AU NIVEAU 5 → { gain, perte } en places
+export const valeurStat = (s, L) => L; // 15/12 : un point vaut un point (linéaire, même valeur pour toutes les stats)
+export function bilanValeur(niv) { // points → { gain, perte }
   let gain = 0, perte = 0;
   for (const [s, v] of Object.entries(niv)) { const x = valeurStat(s, v); x > 0 ? (gain += x) : (perte -= x); }
   return { gain, perte };
 }
-// Normalise une composition (niveaux de niveau 1) : bonus et malus valent autant de places au niveau 5. Exportée pour les tests.
+// Normalise une composition en points : autant de points de bonus que de malus (on réduit le côté le plus gros). Exportée pour les tests.
 export function normaliserNiveaux(niveaux) {
   const r = { ...niveaux };
-  if (!VALEUR_STATS || r.multi) return r;
-  const n5 = Object.fromEntries(Object.entries(r).map(([s, v]) => [s, v * NIV5()]));
-  const { gain, perte } = bilanValeur(n5);
+  if (r.multi) return r;
+  const { gain, perte } = bilanValeur(r);
   if (!gain || !perte) return r;
-  const reduireBonus = gain > perte, cible = reduireBonus ? perte : gain;
-  let a = 0, b = 1;
-  for (let i = 0; i < 40; i++) {
-    const k = (a + b) / 2, x = bilanValeur(Object.fromEntries(Object.entries(n5).map(([s, v]) => [s, (v > 0) === reduireBonus ? v * k : v])));
-    (reduireBonus ? x.gain : x.perte) > cible ? (b = k) : (a = k);
-  }
-  for (const [s, v] of Object.entries(r)) if ((v > 0) === reduireBonus) r[s] = v * (a + b) / 2;
+  const k = Math.min(gain, perte) / Math.max(gain, perte), bonus = gain > perte;
+  for (const [st, v] of Object.entries(r)) if ((v > 0) === bonus) r[st] = v * k;
   return r;
 }
 // PENTES = les « a » de src/stats.js (vérifié par budget-pieces.mjs).
-// Protection : les MALUS d'une stat sont réduits (toutes les pièces d'un coup) pour que même le PIRE assortiment (une pièce par
-// emplacement, niveau max) garde au moins 1 % de la stat (8/12, Louis : plus 20-25 %) : aucune stat nulle ni négative.
+// Protection (8/12, Louis : minimum 1 %) : les MALUS les plus extrêmes sont rabotés (plafond commun à tous les emplacements) pour que
+// même le PIRE assortiment (une pièce par emplacement, niveau max) garde au moins 1 % de la stat ; la pièce rabotée perd alors autant
+// de points de bonus (elle reste exactement équilibrée).
 export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35 };
-// 8/12 (Louis) : minimum 1 % ET des pièces qui gardent un vrai intérêt.
-// 1) RABOT : pour chaque stat, seuls les malus les plus extrêmes sont rabotés (plafond commun −c à tous les emplacements, le plus grand
-//    possible) pour que le PIRE assortiment garde STAT_MINI de la stat. Avant, TOUS les malus de la stat étaient réduits d'un coup,
-//    ce qui rendait inutiles les pièces à malus d'Élan, de Précision, de Glisse… (les autres pièces gardent maintenant leurs malus).
-// 2) AMPLEUR MINIMALE : une pièce trop discrète (moins de AMPLEUR_MINI place gagnée au niveau 5, une fois équilibrée) voit TOUS ses
-//    niveaux (bonus ET malus, mêmes proportions) agrandis, en plusieurs passes (rabot et budget recalculés à chaque passe).
-// 3) Budget : chaque pièce gagne exactement autant de places qu'elle en perd (normaliserNiveaux). p.ampleur = multiplicateur appliqué.
 const STAT_MINI = 0.01;
-export const AMPLEUR_MINI = 0.55; // (obsolète depuis le 10/12 : remplacé par BUDGET_NIV5)
-export const BUDGET_NIV5 = 0.5; // places gagnées (et perdues) par TOUTE pièce au niveau 5
+export const AMPLEUR_MINI = 0.55; // (obsolète depuis le 10/12)
+export const BUDGET_NIV5 = 0.5; // (obsolète depuis le 15/12 : remplacé par BUDGET_POINTS)
 {
   const libres = PIECES.filter(p => !p.niveaux.multi && Object.keys(p.niveaux).length);
-  const brut = new Map(libres.map(p => [p, { ...p.niveaux }])), amp = new Map(libres.map(p => [p, 1]));
   const M = p => multiplicateurNiveau(nivMaxPiece(p)) * FORCE_PIECES;
-  const construire = () => {
-    const niv = new Map(libres.map(p => [p, Object.fromEntries(Object.entries(brut.get(p)).map(([st, v]) => [st, v * amp.get(p)]))]));
-    for (const [st, a] of Object.entries(PENTES)) {
-      const autorise = (1 - STAT_MINI) / (a * PENTE_GLOBALE); // une seule pièce par emplacement : le pire de chaque emplacement (Engrenage double compris, malus fixe)
-      const pire = c => SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : Math.max(-c, ((niv.get(p) || {})[st] || 0) * M(p)))), 0);
-      if (-pire(Infinity) <= autorise) continue;
-      let lo = 0, hi = 1e3;
-      for (let i = 0; i < 50; i++) { const c = (lo + hi) / 2; -pire(c) > autorise ? (hi = c) : (lo = c); }
-      for (const p of libres) { const v = niv.get(p)[st]; if (v < 0 && v * M(p) < -lo) niv.get(p)[st] = -lo / M(p); }
-    }
-    for (const p of libres) if (VALEUR_STATS) niv.set(p, normaliserNiveaux(niv.get(p)));
-    return niv;
-  };
-  const gainDe = n => bilanValeur(Object.fromEntries(Object.entries(n).map(([st, v]) => [st, v * NIV5()]))).gain;
-  let niv = construire();
-  if (VALEUR_STATS) for (let passe = 0; passe < 30; passe++) {
-    let change = false;
-    // 10/12 (Louis) : TOUTES les pièces au niveau 5 donnent AUTANT de points de bonus (BUDGET_NIV5 places) : on agrandit OU on réduit
-    // toute la pièce (bonus et malus, mêmes proportions) jusqu'à ce budget ; la spécialisation se voit dans la répartition, pas dans la taille
-    for (const p of libres) { const g = gainDe(niv.get(p)), nid5 = (niv.get(p).nid || 0) * NIV5(); const f = nid5 > 0 && nid5 < 1 && g >= BUDGET_NIV5 ? 1 / nid5 : BUDGET_NIV5 / Math.max(g, 0.02);
-      if (Math.abs(f - 1) > 0.01 && amp.get(p) * f <= 30 && amp.get(p) * f >= 0.02) { amp.set(p, amp.get(p) * Math.min(3, Math.max(1 / 3, f))); change = true; } }
-    if (!change) break;
-    niv = construire();
+  // 1) la recette de chaque pièce (ses proportions, écrites en niveaux d'effet) passe en POINTS, puis bonus = malus = BUDGET_POINTS au niveau 1
+  const niv = new Map(libres.map(p => {
+    const pts = Object.fromEntries(Object.entries(p.niveaux).map(([st, v]) => [st, v / (POINT[st] ?? 1)]));
+    const { gain, perte } = bilanValeur(pts), b = BUDGET_POINTS / FORCE_PIECES;
+    return [p, Object.fromEntries(Object.entries(pts).map(([st, v]) => [st, v > 0 ? v * b / gain : perte ? v * b / perte : 0]))];
+  }));
+  // 2) rabot des malus extrêmes (en effet réel : points × POINT × a × pente)
+  for (const [st, a] of Object.entries(PENTES)) {
+    const autorise = (1 - STAT_MINI) / (a * PENTE_GLOBALE * (POINT[st] ?? 1)); // en points
+    const pire = c => SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : Math.max(-c, ((niv.get(p) || {})[st] || 0) * M(p)))), 0);
+    if (-pire(Infinity) <= autorise) continue;
+    let lo = 0, hi = 1e3;
+    for (let i = 0; i < 50; i++) { const c = (lo + hi) / 2; -pire(c) > autorise ? (hi = c) : (lo = c); }
+    for (const p of libres) { const v = niv.get(p)[st]; if (v < 0 && v * M(p) < -lo) niv.get(p)[st] = -lo / M(p); }
   }
-  for (const p of libres) { p.niveaux = niv.get(p); if (Math.abs(amp.get(p) - 1) > 0.001) p.ampleur = Math.round(amp.get(p) * 100) / 100; }
+  // 3) une pièce rabotée réduit ses bonus d'autant : toujours autant de points en plus qu'en moins
+  for (const p of libres) p.niveaux = normaliserNiveaux(niv.get(p));
 }
-for (const p of PIECES) {
-  if (VALEUR_STATS && !p.niveaux.multi) continue; // déjà équilibrée par les courbes
-  if (p.niveaux.multi) continue; // 5/12 : engrenage double à effet FIXÉ, sa valeur en points (IMPACT.multi) est calculée pour l'équilibrer
-  let plus = 0, moins = 0;
-  for (const [s, v] of Object.entries(p.niveaux)) if (v > 0) plus += v * poidsStat(s); else moins -= v * poidsStat(s);
-  if (!moins || !plus) continue;
-  // Malus trop lourds : on les allège. Bonus trop lourds : on réduit les BONUS (gonfler les malus rendait par exemple
-  // les pièces de défense presque immobiles, avec un malus d'Élan triplé)
-  if (plus <= moins || p.niveaux.multi) { for (const [s, v] of Object.entries(p.niveaux)) if (v < 0) p.niveaux[s] = v * (plus / moins); }
-  else for (const [s, v] of Object.entries(p.niveaux)) if (v > 0) p.niveaux[s] = v * (moins / plus);
-}
-
 for (const p of PIECES) p.niveauxBudget = { ...p.niveaux }; // (outils d'équilibrage)
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));

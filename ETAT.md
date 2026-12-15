@@ -7,6 +7,14 @@
 - Louis : « à bonne vitesse, avec son inertie, une toupie ne danse pas ; c'est quand elle n'a plus trop de vitesse qu'elle se met à danser ». `src/physics.js` : dérive (`CHOC.danseSeuil`) 20 % → **10 %** de la marge avant la chute (≈ 40 % → 33 % de rotation pour un seuil de 25 %), un peu plus forte au bout (`danseForce` 1,5) ; inclinaison affichée : 0 tant qu'il reste plus de 20 % de marge (`penchSeuil`), puis au carré jusqu'au même maximum qu'avant (avant : elle penchait dès le lancer). Mesuré en jeu : droite jusqu'à 38 % de rotation, 4-6° dans les 2-3 dernières secondes. Le Monte-Carlo n'a pas été refait (la dérive est plus courte : un peu moins de contacts en fin de duel).
 - Blender (demande « ouvre Blender et fais ce qu'on avait dit ») : déjà fait le 10/12 au soir (commit bfaa586, section ci-dessous).
 
+## ✅ 15/12 — POINTS FIXES (Louis : « passe aux points fixes, comme je l'avais dit au départ ») — docs/POINTS-FIXES.md
+- **Un seul référentiel : le point.** 1 point de Poids = 1 g ; chaque stat a un effet FIXE par point : table `POINT` (src/data/pieces.js, en niveaux d'effet des formules). Conversion à UN seul endroit : `calculer()` (src/stats.js) ; pièces, achats, affichage, bots : tout est en points.
+- **Pièces** : exactement autant de points en + qu'en − : `BUDGET_POINTS` 0,8 au niveau 1 (2,4 au niveau 5) ; recettes converties en points (proportions de valeur gardées). Exceptions voulues par Louis : Engrenage double (fixe), Nid au demi-cafard, rabot 1 % (la pièce rabotée perd autant de bonus).
+- **Boutique** : 1 achat commun = `POINTS_ACHAT` 0,5 point, MÊME prix pour toutes les stats (`PRIX_POINT` : 4, 7, 11, 16…) ; Nid = ses points au prix d'autant d'achats ; Multi à part. `PRIX_VALEUR`, `REGLES`, `VALEUR_STATS`, `IMPACT` gardés pour l'historique, plus utilisés.
+- **Équilibrer = changer une valeur de `POINT`** (ce que vaut 1 point d'une stat), jamais une règle. Table de départ : valeurs mesurées du 11/12 (1 point ≈ autant qu'1 g de Poids).
+- Tests : `budget-pieces.mjs` ✅ (8,5 M combinaisons, bilan 0, ≥ 1 % partout). Tournoi 400 parties (reel) avant → après : places 3,43-4,86 → 3,35-5,33 ; Forteresse plus forte (3,35, 29 % de top 1), Banquier plus faible (5,33) ; Hydre déjà cassée avant (7,1 → 7,3).
+- Aide du jeu (formules, Lames, Glisse, Rebond, Trèfle, Arc, Toile, intro de l'atelier) en points ; traduction anglaise des phrases changées.
+
 ## ✅ 15/12 — Corrections de l'audit faites (Louis : « oui, corrige »)
 - Chance 🎲 : plus de plafond à 25 niveaux ni de plancher à 15 % (`poidsRaretes`, `chanceMythique`, src/config.js). Valeurs IDENTIQUES jusqu'à 14 niveaux ; au-delà, la part d'offres communes continue de baisser jusqu'à 0 vers 17 niveaux (probabilité : au-delà de 100 % = toujours). `VALEUR_STATS.veine` avait été mesurée avec le plafond (effet seulement au-delà de 14 niveaux).
 - Bureau : au moins 1 cafard (Nid ≥ −9) au lieu de 4 (`capacite()`, src/match.js, et tests/monte-carlo.js).

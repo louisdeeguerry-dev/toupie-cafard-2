@@ -24,13 +24,16 @@ const REGLES = {
 // 8/12 : rebond 0,85 → 0,6, tirelire 0,6 → 0,7 ESTIMÉS après la levée des plafonds (sans simulation ; à remesurer)
 // 10/12 (Louis : « très, très légèrement », test réel build Combo/Nid/Prime/Tourbillon/Second souffle, 20 cafards) : nid 1,7 → 1,6, combo 0,6 → 0,55, prime 1 → 0,95
 export const PRIX_VALEUR = { arc: 0.85, blocage: 0.6, chance: 0.6, combo: 0.55, critique: 0.85, diametre: 0.75, elan: 0.85, endurance: 2.55, equilibre: 0.95, feu: 0.8, glisse: 0.65, inertie: 3.2, lames: 1.1, laser: 1.1, nid: 1.6, poids: 1.85, precision: 1.3, prime: 0.95, puissance: 2.75, rebond: 1.2, souffle: 1.7, tirelire: 0.8, toile: 0.65, tornade: 0.7, veine: 0.6 };
-// Toupie et lanceur : +1 niveau dans une stat (les pouvoirs spéciaux coûtent plus cher)
+// 15/12 (Louis : POINTS FIXES) : chaque achat donne POINTS_ACHAT points et coûte le MÊME prix pour toutes les stats (PRIX_POINT) :
+// un point vaut un point. REGLES et PRIX_VALEUR ci-dessus ne servent plus (historique), sauf le Multi-lancer (prix à part).
+export const PRIX_POINT = n => Math.max(1, Math.round(1.4 * (3 + n * 2 + (n * n) / 4))); // n-ième achat de la stat : 4, 7, 11, 16, 22…
+// Toupie et lanceur : +1 achat dans une stat
 export const STAT_ACHATS = STATS.filter(s => !s.piece /* Vitalité : pièces seulement */).map(s => ({
   id: s.id, stat: true, groupe: s.groupe, nom: s.nom, icone: s.icone, desc: s.desc,
   // Pas de plafond : les prix montent (n²) et chaque niveau acheté compte autant que le premier (linéaire depuis le 5/12, stats.js).
   max: REGLES[s.id]?.max ?? Infinity,
-  base: REGLES[s.id]?.prix || (s.special ? n => 6 + n * 3 + Math.floor((n * n) / 2) : n => 3 + n * 2 + Math.floor((n * n) / 4)),
-})).map(a => ({ ...a, prix: PRIX_VALEUR[a.id] ? n => Math.max(1, Math.round(a.base(n) * PRIX_VALEUR[a.id])) : a.base }));
+  base: s.id === 'multi' ? REGLES.multi.prix : PRIX_POINT,
+})).map(a => ({ ...a, prix: a.base }));
 export const BUREAU = STAT_ACHATS.filter(a => a.groupe === 'bureau');
 
 // Priorité de terrain : achetable à tout moment (bouton à part dans la boutique), seulement si on a choisi un terrain. Points CACHÉS à l'adversaire.
@@ -47,23 +50,30 @@ export const AMELIO = Object.fromEntries(AMELIORATIONS.map(a => [a.id, a]));
 export const PAQUET = 3;
 // n = nombre d'achats déjà faits (le prix et le plafond portent sur les ACHATS) ; la rareté multiplie les niveaux gagnés.
 export const SANS_RARETE = id => id === 'multi' || id === 'priorite';
-// Le Nid s'achète par DEMI-cafard (9/12, Louis : il était trop fort) : rare +0,5 cafard, épique +1, légendaire +1,5 ; pas de Nid commun
+// Le Nid s'achète par DEMI-cafard (9/12, Louis : il était trop fort) : rare +0,5 cafard, épique +1, légendaire +1,5 ; pas de Nid commun.
+// 15/12 (points fixes : 1 point = 1 cafard) : il coûte le prix de ses points, comme un achat commun de n'importe quelle stat.
 const UNITAIRE = ['nid'];
 const MULT_NID = { rare: 0.5, epique: 1, legendaire: 1.5 };
 // 5/12 (Louis, game design) : un niveau ACHETÉ vaut NIVEAU_ACHAT niveau de pièce (linéaire : chaque achat vaut pareil).
 // Réglé pour qu'une toupie « cheatée » (one-shot garanti d'une toupie fragile) coûte ~2 700 💰 tout en attaque, le budget d'un
 // vainqueur (tests/equilibrage/premier-coup.mjs avec des achats) ; Multi-lancer, Nid, Priorité : 1 achat = 1 (ce sont des nombres).
-export const NIVEAU_ACHAT = 0.6; // un niveau acheté vaut 0,6 niveau de pièce
+export const NIVEAU_ACHAT = 0.6; // (historique, avant le 15/12 : en niveaux d'effet)
+export const POINTS_ACHAT = 0.5; // 15/12 : un achat commun = 0,5 point (lot de 3 = 1,5 point), quelle que soit la stat
 export function paquet(a, n, rarete = 'commune') {
-  const k = SANS_RARETE(a.id) || UNITAIRE.includes(a.id) ? 1 : Math.min(PAQUET, a.max - n);
+  if (UNITAIRE.includes(a.id)) { // Nid : ses points (0,5 / 1 / 1,5 cafard) au prix de autant d'achats communs (1, 2 ou 3)
+    const pts = MULT_NID[rarete] || 1, m = Math.round(pts / POINTS_ACHAT); let prix = 0;
+    for (let i = 0; i < m; i++) prix += a.prix(n + i);
+    return { achats: m, niveaux: pts, prix: Math.round(m > 1 ? prix * 0.85 : prix) };
+  }
+  const k = SANS_RARETE(a.id) ? 1 : Math.min(PAQUET, a.max - n);
   if (k <= 0) return null;
   let prix = 0;
   for (let i = 0; i < k; i++) prix += a.prix(n + i);
   const mult = SANS_RARETE(a.id) ? 1 : a.id === 'nid' ? MULT_NID[rarete] || 1 : RARETE_OFFRE[rarete]?.mult || 1;
   // Plus rare = plus cher, mais pas au prorata : effet ×1,5 → prix ×1,3 ; ×2 → ×1,6 ; ×3 → ×2,2 (Louis 29/11 : Chance trop forte)
   const surcout = 1 + (mult - 1) * 0.6;
-  const v = a.id === 'multi' || a.id === 'nid' || a.id === 'priorite' ? 1 : NIVEAU_ACHAT;
-  return { achats: k, niveaux: Math.round(k * mult * v * 10) / 10, prix: Math.round((k > 1 ? prix * 0.85 : prix) * surcout) };
+  const v = a.id === 'multi' || a.id === 'priorite' ? 1 : POINTS_ACHAT;
+  return { achats: k, niveaux: Math.round(k * mult * v * 100) / 100, prix: Math.round((k > 1 ? prix * 0.85 : prix) * surcout) };
 }
 
 // Les offres de la boutique (joueur ET bots, mêmes règles) : 4 stats au hasard parmi celles pas encore au plafond,

@@ -1,7 +1,7 @@
 // Les stats de la toupie : TOUTES celles de Toupie contre Cafards (jeu 1), avec les mêmes noms et la même
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
-import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, VALEUR_STATS } from './data/pieces.js';
+import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
 import { probaMieux } from './config.js';
 
 export const GROUPES = [
@@ -47,7 +47,7 @@ export const STATS = [
     fmt: s => `${nb(s.masse)} g` },
   { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Part de la vitesse de DÉPLACEMENT perdue chaque seconde (frottement de la pointe sur le plateau). Une toupie qui glisse mal perd vite son élan ; une toupie qui glisse très bien le garde (sans jamais atteindre 0 % de perte). Les chocs, les bords trampoline et l\'Élan peuvent lui redonner de la vitesse.',
     fmt: s => `perd ${nb(s.perteDepl * 100)} % de sa vitesse de déplacement par seconde` },
-  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: `Plus de dégâts par contact (+${String(Math.round(5 * PENTE_GLOBALE * 100) / 100).replace('.', ',')} % par niveau, toujours), sur les cafards comme sur les toupies.`,
+  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: `Plus de dégâts par contact (+${String(Math.round(5 * PENTE_GLOBALE * POINT.lames * 10) / 10).replace('.', ',')} % par point, toujours), sur les cafards comme sur les toupies.`,
     fmt: s => s.lames >= 1 ? `+${nb((s.lames - 1) * 100)} % de dégâts` : `−${nb((1 - s.lames) * 100)} % de dégâts` },
   { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (cafards et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'aucune réduction des dégâts reçus' : s.inertie < 1 ? `réduit de ${nb((1 - s.inertie) * 100)} % les dégâts reçus de la toupie adverse (et sa perte de vitesse)` : `augmente de ${nb((s.inertie - 1) * 100)} % les dégâts reçus` },
@@ -91,7 +91,7 @@ export const STATS = [
     fmt: s => s.chanceDore ? `${nb(s.chanceDore * 100)} % de cafards dorés` : '—' },
   { id: 'combo', groupe: 'bureau', nom: 'Combo', icone: '🔗', desc: 'Bonus quand on écrase plusieurs cafards à la suite.',
     fmt: s => `+${nb(s.comboBonus * 100)} % par cafard de la série (${nb(s.comboFenetre)} s pour enchaîner)` },
-  { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (${PV_PAR_VITALITE} PV par niveau). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
+  { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (1 PV par point). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
     fmt: s => s.pvBonus ? `+${s.pvBonus} PV au départ` : '—' },
   { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches, SANS plafond : 5 % de ce que tu gardes à chaque manche, et chaque niveau de Tirelire monte ce taux (linéaire). Plus tu gardes, plus tu gagnes (la fraction s\'accumule de manche en manche).',
     fmt: s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche sur l'argent gardé (100 💰 gardés → ${nb(100 * s.tauxInteret)} 💰)` },
@@ -119,9 +119,11 @@ export const COEF = { glisse: 0.1, frottement: 0.32, deriveGlisse: 0, /* 5/12 : 
 // (au-delà de 100 % : toujours ; le critique devient plus fort). (8/12 : un bord peut relancer une toupie — toujours en trampoline, très difficilement sur un bord normal.)
 // 8/12 (Louis) : Blocage au-delà de 100 % → le surplus devient du Second souffle. Taux de conversion « à valeur égale » : un niveau de
 // Blocage en trop rend autant de places qu'il en vaut (VALEUR_STATS), converti en niveaux de Souffle (1er gain : 0,025 × pente par niveau).
-export const CONVERSION_BLOCAGE_SOUFFLE = () => ((VALEUR_STATS?.blocage ?? 0.114) / (VALEUR_STATS?.souffle ?? 0.557)) * (0.025 / 0.03);
+// 15/12 (points fixes) : 1 point de Blocage en trop = 1 point de Second souffle.
+export const CONVERSION_BLOCAGE_SOUFFLE = () => (POINT.souffle / POINT.blocage) * (0.025 / 0.03);
 export function calculer(niv) {
-  const L = id => niv[id] || 0, P = id => Math.max(0, L(id));
+  // 15/12 (Louis : POINTS FIXES) : niv est en POINTS ; 1 point = POINT[id] niveaux d'effet des formules ci-dessous (src/data/pieces.js)
+  const L = id => (niv[id] || 0) * (POINT[id] ?? 1), P = id => Math.max(0, L(id));
   const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = Math.max(0, blocageBrut - 1), souffleBlocage = blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE();
   const souffleNiv = P('souffle') ? 0.06 + 0.025 * PENTE_GLOBALE * P('souffle') : 0;
   return {
