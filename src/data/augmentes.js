@@ -42,6 +42,15 @@ export const AUGMENTES = [
   // 15/12 (Louis) : Sursis devient une augmente commune : on esquive le prochain duel perdu, mais le suivant coûte double
   A('argent', 'sursis', '⏳', 'Sursis', ['survie'], { esquive: [0, 2] }, 'Ton prochain duel perdu ne te coûte aucun PV. Mais le duel perdu d\'après t\'en coûte 2 fois plus.'),
   A('argent', 'bouee', '🛟', 'Bouée', ['survie'], { bouclier: { charges: 1, mult: 0.7 } }, 'Ton prochain duel perdu te coûte 30 % de PV en moins.'),
+  // 15/12 (Louis : « encore plus variées ») — compromis, revenus qui grandissent, loterie, mise, revanche, régénération, plafond…
+  A('argent', 'canon-de-verre', '🍷', 'Canon de verre', ['combat'], { points: { lames: 2, puissance: 1.5, inertie: -2.5 } }, '+2 points de Lames et +1,5 de Rotation, mais −2,5 d\'Inertie.'),
+  A('argent', 'chasseur-primes', '🪙', 'Chasseur de primes', ['cafards','argent'], { parCafard: 1 }, '+1 💰 par cafard écrasé (à partir de maintenant).'),
+  A('argent', 'regeneration', '💊', 'Régénération', ['survie'], { regen: 2 }, '+2 PV à chaque fin de manche (jusqu\'à tes PV max).'),
+  A('argent', 'revanche', '😠', 'Revanche', ['combat'], { revanche: 1.6 }, 'Après un duel perdu, ton prochain duel gagné fait perdre 60 % de PV en plus.'),
+  A('argent', 'loterie', '🎟️', 'Ticket de loterie', ['argent'], { loterie: { chance: 0.15, argent: 50 } }, 'À chaque fin de manche : 15 % de chance de gagner 50 💰.'),
+  A('argent', 'client-fidele', '🛒', 'Mission : client fidèle', ['argent','mission'], { mission: { quoi: 'achats', seuil: 8, argent: 65 } }, 'Fais 8 achats en boutique (à partir de maintenant) : +65 💰.'),
+  A('argent', 'escargot', '🐌', 'Escargot blindé', ['survie'], { points: { inertie: 3, endurance: 2, elan: -2 } }, '+3 points d\'Inertie et +2 d\'Endurance, mais −2 d\'Élan.'),
+  A('argent', 'parieur', '🃏', 'Parieur', ['combat','argent'], { duelGagne: 20, pvRecus: 1.1 }, '+20 💰 à chaque duel gagné, mais tes duels perdus te coûtent 10 % de PV en plus.'),
   // ---------------- 🥇 OR (rares)
   A('or', 'preteur', '🪙', 'Prêteur sur gages', ['argent'], { parManche: 6 }, '+6 💰 à chaque fin de manche.'),
   A('or', 'bourse', '👛', 'Bourse', ['argent'], { argent: 70 }, '+70 💰 tout de suite.'),
@@ -58,6 +67,14 @@ export const AUGMENTES = [
   A('or', 'placement', '🌱', 'Placement', ['argent'], { placement: { manches: 5, argent: 160 } }, 'Dans 5 manches : +160 💰.'),
   A('or', 'coeur-robuste', '❤️', 'Cœur robuste', ['survie'], { pv: 12 }, '+12 PV tout de suite (et PV max).'),
   A('or', 'serie', '🔥', 'Mission : série', ['combat', 'mission'], { mission: { quoi: 'serie', seuil: 2, points: { puissance: 3 } } }, 'Gagne 2 duels d\'affilée : +3 points de Rotation.'),
+  A('or', 'croissance', '🌱', 'Croissance', ['combat'], { croissance: { puissance: 0.7 } }, '+0,7 point de Rotation après chaque duel, gagné ou perdu.'),
+  A('or', 'economie-en-hausse', '📊', 'Économie en hausse', ['argent'], { croissant: 2 }, 'Chaque fin de manche rapporte 2 💰 de plus que la précédente (+2, +4, +6…).'),
+  A('or', 'sang-froid', '🧊', 'Sang-froid', ['survie'], { plafond: 45 }, 'Un duel perdu ne peut jamais te coûter plus de 45 PV.'),
+  A('or', 'outsider', '🆘', 'Outsider', ['argent','survie'], { retard: 14 }, '+14 💰 à chaque fin de manche tant que tu as moins de la moitié de tes PV max.'),
+  A('or', 'mise', '💸', 'Mise', ['combat','argent'], { mise: { gain: 120, perte: 8 } }, 'Si tu gagnes ton prochain duel : +120 💰. Si tu le perds : 8 PV de plus.'),
+  A('or', 'eleveur', '🪲', 'Éleveur de cafards', ['cafards','argent'], { points: { nid: 6, prime: 4, lames: -1.5 } }, '+6 cafards sur ton bureau et +4 points de Prime, mais −1,5 de Lames.'),
+  A('or', 'pot-de-miel', '🍯', 'Pot de miel', ['cafards','argent'], { parCafard: 2.5 }, '+2,5 💰 par cafard écrasé (à partir de maintenant).'),
+  A('or', 'adrenaline', '💉', 'Adrénaline', ['combat'], { points: { puissance: 3, elan: 2, endurance: -3 } }, '+3 points de Rotation et +2 d\'Élan, mais −3 d\'Endurance.'),
   // ---------------- 💎 PRISME (très rares)
   A('prisme', 'jumelle', '👯', 'Jumelle', ['combat', 'cafards'], { double: 0.95 }, 'Une toupie de plus à chaque lancer (avec 95 % des malus de l\'Engrenage double).'),
   A('prisme', 'phenix', '🐦‍🔥', 'Phénix', ['survie'], { phenix: 5 /* 15/12 (Louis) : 10 → 5 */ }, 'Une fois : quand tu tombes à 0 PV, tu reviens avec 5 PV.', 0.2 /* 15/12 (Louis) : la plus rare possible : 5 fois moins proposée que les autres Prismes */),
@@ -74,6 +91,14 @@ export const AUGMENTES = [
   A('prisme', 'mutation', '🧬', 'Mutation', ['combat'], { hasard: 11 }, '+11 points dans une stat de toupie tirée au hasard.'),
   A('prisme', 'banque-centrale', '🏛️', 'Banque centrale', ['argent'], { points: { tirelire: 26 } }, '+26 points de Tirelire (intérêts).'),
   A('prisme', 'marche-noir', '🕶️', 'Marché noir', ['argent'], { relances: 5, prix: 0.55 }, '5 relances gratuites à chaque boutique et −45 % sur tous les prix.'),
+  A('prisme', 'roi-des-cafards', '🤴', 'Roi des cafards', ['cafards','argent'], { parCafard: 8 }, '+8 💰 par cafard écrasé (à partir de maintenant).'),
+  A('prisme', 'croissance-folle', '🌳', 'Croissance folle', ['combat'], { croissance: { puissance: 1.2, lames: 1.2 } }, '+1,2 point de Rotation et de Lames après chaque duel, gagné ou perdu.'),
+  A('prisme', 'rempart', '🏰', 'Rempart', ['survie'], { plafond: 38 }, 'Un duel perdu ne peut jamais te coûter plus de 38 PV.'),
+  A('prisme', 'boom', '🚀', 'Boom économique', ['argent'], { croissant: 7 }, 'Chaque fin de manche rapporte 7 💰 de plus que la précédente (+7, +14, +21…).'),
+  A('prisme', 'regeneration-divine', '✨', 'Régénération divine', ['survie'], { regen: 4 }, '+4 PV à chaque fin de manche (jusqu\'à tes PV max).'),
+  A('prisme', 'jackpot', '🎰', 'Jackpot', ['argent'], { loterie: { chance: 0.25, argent: 150 } }, 'À chaque fin de manche : 25 % de chance de gagner 150 💰.'),
+  A('prisme', 'kamikaze', '💣', 'Kamikaze', ['combat'], { points: { lames: 4, puissance: 4, inertie: -4, endurance: -4 } }, '+4 points de Lames et +4 de Rotation, mais −4 d\'Inertie et −4 d\'Endurance.'),
+  A('prisme', 'vengeance', '⚡', 'Vengeance', ['combat'], { revanche: 4 }, 'Après un duel perdu, ton prochain duel gagné fait perdre 4 fois plus de PV.'),
 ];
 export const AUGMENTE = Object.fromEntries(AUGMENTES.map(a => [a.id, a]));
 // Stats tirées par « Mutation » (stats de toupie, pas d'argent)

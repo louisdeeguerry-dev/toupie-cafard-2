@@ -670,7 +670,7 @@ export function afficherBilan(bilan, onPret) {
   }
   if (bilan.elimines?.length) resultat += ` · 💀 ${bilan.elimines.map(esc).join(', ')}`;
   // augmentes : ce qu'elles ont fait pendant la manche
-  const NOTES_AUG = { sursis: '⏳ Sursis : dégâts annulés !', esquive: '⏳ Sursis : aucun PV perdu ! (le prochain duel perdu coûtera double)', double: '⏳ Sursis : ce duel perdu coûte double', bouclier: '🛟 Dégâts réduits par ton augmente', vampire: '🧛 PV récupérés (Vampire)' };
+  const NOTES_AUG = { sursis: '⏳ Sursis : dégâts annulés !', esquive: '⏳ Sursis : aucun PV perdu ! (le prochain duel perdu coûtera double)', double: '⏳ Sursis : ce duel perdu coûte double', revanche: '😠 Revanche servie : PV en plus pour l\'adversaire !', plafond: '🧊 Dégâts plafonnés par ton augmente', 'mise-perdue': '💸 Mise perdue : PV en plus', bouclier: '🛟 Dégâts réduits par ton augmente', vampire: '🧛 PV récupérés (Vampire)' };
   for (const n of new Set(bilan.notesAug || [])) resultat += `<br><span class="aug-note">${NOTES_AUG[n] || ''}</span>`;
   if (bilan.phenix?.includes(partie.moi.nom)) resultat += '<br><span class="aug-note">🐦‍🔥 Phénix : tu reviens avec des PV !</span>';
   for (const id of bilan.missionsAug || []) resultat += `<br><span class="aug-note">${AUGMENTE[id]?.icone || '🎯'} Mission réussie : ${esc(AUGMENTE[id]?.nom || id)} !</span>`;

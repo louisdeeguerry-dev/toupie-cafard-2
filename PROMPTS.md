@@ -2502,3 +2502,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-15 — Sursis commune, Phénix le plus rare
 **Prompt optimisé** : *Rôle* : game designer. Garder le Phénix mais en faire l'augmente la plus rare possible ; transformer Sursis en augmente commune : on esquive les dégâts du prochain duel perdu, mais le duel perdu suivant coûte double. Vérifier au tournoi, publier.
 **Fait** : Sursis en Argent (esquive puis ×2, place 4,40) ; Phénix en Prisme avec 5 fois moins de chances d'être proposé (place 3,91).
+
+## 2026-12-15 — Augmentes encore plus variées
+**Prompt optimisé** : *Rôle* : game designer. Ajouter beaucoup d'augmentes avec des MÉCANIQUES nouvelles (pas seulement des chiffres plus gros) : compromis, revenus qui grandissent, loterie, mise, revanche, régénération, plafond de dégâts, prime par cafard, croissance après chaque duel, bonus quand on est en difficulté, nouvelles missions. Les faire marcher pour le joueur et les bots, les équilibrer au tournoi, traduire, publier.
+**Fait** : +24 augmentes (70 en tout), 10 nouveaux types d'effets, 3 passes d'équilibrage, traduction anglaise.

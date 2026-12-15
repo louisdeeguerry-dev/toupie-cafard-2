@@ -17,7 +17,7 @@ export const MAX_JOUEURS = 8;
 const S = { net: null, id: null, hote: false, code: '', joueurs: [], bots: true, mode: 'duels' /* 'duels' | 'melee' */, rappels: {}, vus: {}, lance: false, minuteur: null, M: null };
 export const salon = S;
 import { melanger } from './outils.js';
-import { infliger, sauverPhenix, prendreAugmente, choisirAugmenteBot, offresAugmente, rangAugmente } from './augmentes.js'; // 15/12 : augmentes
+import { argentDuel, infliger, sauverPhenix, prendreAugmente, choisirAugmenteBot, offresAugmente, rangAugmente } from './augmentes.js'; // 15/12 : augmentes
 import { tirerScenario } from './data/augmentes.js';
 const idAuHasard = () => Math.random().toString(36).slice(2, 8);
 const envoyer = (a, d) => { try { S.net?.envoyer(a, d); } catch { /* coupé */ } };
@@ -247,6 +247,7 @@ function lancerDuels() {
 function appliquer(a, b, gagneA, deg) { // 15/12 : augmentes des deux joueurs (Tout ou rien, Bouée, Sursis, Vampire)
   if (gagneA !== false && !b.fantome) infliger(gagneA === true && !a.fantome ? a : null, b, deg);
   if (gagneA !== true && !a.fantome) infliger(gagneA === false && !b.fantome ? b : null, a, deg);
+  for (const [j, gg] of [[a, gagneA], [b, gagneA == null ? null : !gagneA]]) if (j.bot && !j.fantome) j.argent = (j.argent || 0) + argentDuel(j, gg); // les humains comptent le leur
 }
 
 // Chaque joueur reçoit les paires et joue SON duel

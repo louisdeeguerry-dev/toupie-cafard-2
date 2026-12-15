@@ -57,31 +57,44 @@ export function prendreAugmente(j, id, rand = Math.random) {
   if (f.phenix) e.phenix = [...(e.phenix || []), f.phenix];
   if (f.gratuits) e.gratuits = (e.gratuits || 0) + f.gratuits;
   if (f.placement) (e.placements ||= []).push({ reste: f.placement.manches, argent: f.placement.argent });
-  if (f.mission) (e.missions ||= []).push({ id, ...f.mission, depart: { tues: j.tuesTotal || 0, victoires: j.victoires || 0 }, faite: false });
+  if (f.mission) (e.missions ||= []).push({ id, ...f.mission, depart: { tues: j.tuesTotal || 0, victoires: j.victoires || 0, achats: e.achats || 0 }, faite: false });
+  if (f.parCafard && e.tuesVus == null) e.tuesVus = j.tuesTotal || 0; // prime par cafard : compte à partir de maintenant
+  if (f.mise) e.mise = { ...f.mise };
   return f.argent || 0;
 }
 
 // Prix en boutique : réductions, achats gratuits
 export const prixAug = (j, prix) => (prix == null ? prix : aug(j).etat.gratuits > 0 ? 0 : Math.round(prix * modAug(j, 'prix')));
-export function apresAchat(j) { const e = aug(j).etat; if (e.gratuits > 0) e.gratuits--; }
+export function apresAchat(j) { const e = aug(j).etat; if (e.gratuits > 0) e.gratuits--; e.achats = (e.achats || 0) + 1; }
 export const relancesGratuites = j => modAug(j, 'relances');
 
 // PV d'un duel : gagnant g (peut être null : égalité), perdant p, dégâts de base. Applique Tout ou rien, Bouée, Sursis,
 // Vampire. Renvoie les PV réellement retirés au perdant (et des messages pour le bilan).
 export function infliger(g, p, base) {
-  let d = Math.round(base * (g ? modAug(g, 'pvInfliges') : 1) * modAug(p, 'pvRecus'));
-  const e = aug(p).etat, notes = [];
+  const eg = g ? aug(g).etat : null, rev = g && eg.revanche ? modAug(g, 'revanche') : 1; // Revanche : armée par une défaite, servie à la victoire suivante
+  if (g) eg.revanche = false;
+  let d = Math.round(base * (g ? modAug(g, 'pvInfliges') : 1) * rev * modAug(p, 'pvRecus'));
+  const e = aug(p).etat, notes = rev > 1 ? ['revanche'] : [];
+  if (g && e.mise) { d += e.mise.perte || 0; e.mise = null; notes.push('mise-perdue'); } // Mise perdue : PV en plus
   if (g && e.esquive?.length) { const m = e.esquive.shift(); d = Math.round(d * m); notes.push(m === 0 ? 'esquive' : 'double'); }
   else if (g && e.bouclier?.length) { d = Math.round(d * e.bouclier.shift()); notes.push('bouclier'); }
   if (e.sursis > 0 && p.vies - d <= 0) { e.sursis--; notes.push('sursis'); d = 0; }
+  const plafond = Math.min(...fx(p).map(f => f.plafond ?? Infinity)); // Sang-froid, Rempart
+  if (g && d > plafond) { d = plafond; notes.push('plafond'); }
   p.vies -= d;
+  if (g && modAug(p, 'revanche')) e.revanche = true;
+  for (const j of [g, p]) if (j) for (const f of fx(j)) if (f.croissance) { j.niveaux = { ...(j.niveaux || {}) }; for (const [s, v] of Object.entries(f.croissance)) j.niveaux[s] = (j.niveaux[s] || 0) + v; } // Croissance : après chaque duel
   if (g && d > 0) { const v = modAug(g, 'vampire'); if (v) { const soin = Math.round(d * v); g.vies = Math.min(g.pvMax || g.vies + soin, g.vies + soin); if (soin) notes.push('vampire'); } }
   if (g) { g.victoires = (g.victoires || 0) + 1; g.serie = (g.serie || 0) + 1; }
   p.serie = 0;
   return { degats: d, notes };
 }
 // Résultat d'un duel pour l'argent des augmentes (Prime de victoire, Mauvais perdant) : renvoie l'argent gagné
-export const argentDuel = (j, gagne) => (gagne === true ? modAug(j, 'duelGagne') : gagne === false ? modAug(j, 'duelPerdu') : 0);
+export function argentDuel(j, gagne) {
+  const e = aug(j).etat; let g = gagne === true ? modAug(j, 'duelGagne') : gagne === false ? modAug(j, 'duelPerdu') : 0;
+  if (e.mise) { if (gagne === true) g += e.mise.gain || 0; e.mise = null; } // Mise : gagnée au prochain duel gagné (égalité : annulée)
+  return g;
+}
 
 // Avant de déclarer un joueur éliminé : Phénix
 export function sauverPhenix(j) {
@@ -94,13 +107,19 @@ export function sauverPhenix(j) {
 // Renvoie { argent, faites: [ids des missions réussies] }.
 export function finMancheAug(j, argentFin) {
   const e = aug(j).etat; let g = modAug(j, 'parManche'); const faites = [];
+  const pc = modAug(j, 'parCafard'); if (pc) { g += Math.round(pc * ((j.tuesTotal || 0) - (e.tuesVus || 0))); e.tuesVus = j.tuesTotal || 0; } // prime par cafard écrasé
+  const regen = modAug(j, 'regen'); if (regen && j.vies > 0) j.vies = Math.min(Math.max(j.pvMax || 0, j.vies), j.vies + regen); // Régénération (jusqu'aux PV max)
+  for (const f of fx(j)) if (f.loterie && Math.random() < f.loterie.chance) { g += f.loterie.argent; (e.lots ||= 0); e.lots++; } // Loterie
+  const cr = modAug(j, 'croissant'); if (cr) { e.croissant = (e.croissant || 0) + 1; g += cr * e.croissant; } // revenu qui grandit à chaque manche
+  const ret = modAug(j, 'retard'); if (ret && j.vies < (j.pvMax || 100) / 2) g += ret; // Outsider : quand on est en difficulté
   for (const pl of e.placements || []) if (pl.reste > 0 && --pl.reste === 0) g += pl.argent;
   for (const m of e.missions || []) {
     if (m.faite) continue;
     const ok = m.quoi === 'argent' ? argentFin + g >= m.seuil
       : m.quoi === 'tues' ? (j.tuesTotal || 0) - m.depart.tues >= m.seuil
       : m.quoi === 'victoires' ? (j.victoires || 0) - m.depart.victoires >= m.seuil
-      : m.quoi === 'serie' ? (j.serie || 0) >= m.seuil : false;
+      : m.quoi === 'serie' ? (j.serie || 0) >= m.seuil
+      : m.quoi === 'achats' ? (e.achats || 0) - (m.depart.achats || 0) >= m.seuil : false;
     if (!ok) continue;
     m.faite = true; faites.push(m.id); g += m.argent || 0;
     if (m.pv) { j.vies += m.pv; j.pvMax = (j.pvMax || 0) + m.pv; }
@@ -116,7 +135,7 @@ export function etatAugmente(j, id) {
   const m = (e.missions || []).find(x => x.id === id);
   if (m) {
     if (m.faite) return '✅ réussie';
-    const fait = m.quoi === 'tues' ? (j.tuesTotal || 0) - m.depart.tues : m.quoi === 'victoires' ? (j.victoires || 0) - m.depart.victoires : m.quoi === 'serie' ? j.serie || 0 : null;
+    const fait = m.quoi === 'tues' ? (j.tuesTotal || 0) - m.depart.tues : m.quoi === 'victoires' ? (j.victoires || 0) - m.depart.victoires : m.quoi === 'serie' ? j.serie || 0 : m.quoi === 'achats' ? (e.achats || 0) - (m.depart.achats || 0) : null;
     return fait == null ? `objectif : ${m.seuil} 💰` : `${Math.min(fait, m.seuil)}/${m.seuil}`;
   }
   if (f.sursis) return e.sursis > 0 ? 'prêt' : 'utilisé';
@@ -126,5 +145,9 @@ export function etatAugmente(j, id) {
   if (f.gratuits) return `${e.gratuits || 0} achat${(e.gratuits || 0) > 1 ? 's' : ''} gratuit${(e.gratuits || 0) > 1 ? 's' : ''}`;
   if (f.placement) { const p = (e.placements || [])[0]; return p && p.reste > 0 ? `dans ${p.reste} manche${p.reste > 1 ? 's' : ''}` : 'touché'; }
   if (f.hasard && e.mutation) return `→ ${e.mutation}`;
+  if (f.mise) return e.mise ? 'en jeu' : 'jouée';
+  if (f.revanche) return e.revanche ? 'prête' : '';
+  if (f.croissant) return `+${f.croissant * ((e.croissant || 0) + 1)} 💰 à la prochaine manche`;
+  if (f.loterie) return e.lots ? `${e.lots} gagné${e.lots > 1 ? 's' : ''}` : '';
   return '';
 }
