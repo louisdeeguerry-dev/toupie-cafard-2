@@ -121,11 +121,17 @@ export const COEF = { glisse: 0.1, frottement: 0.32, deriveGlisse: 0, /* 5/12 : 
 // Blocage en trop rend autant de places qu'il en vaut (VALEUR_STATS), converti en niveaux de Souffle (1er gain : 0,025 × pente par niveau).
 // 15/12 (points fixes) : 1 point de Blocage en trop = 1 point de Second souffle.
 export const CONVERSION_BLOCAGE_SOUFFLE = () => (POINT.souffle / POINT.blocage) * (0.025 / 0.03);
+// 15/12 (grande phase d'équilibrage, points fixes) : les POUVOIRS (feu, arc, toile, laser, second souffle, tourbillon) avaient une base
+// « offerte » dès la plus petite fraction de point (ex. Second souffle : 6 % d'office) : +2 points de Second souffle valaient 1,6 place
+// (tournoi recalé sur la physique), 6 fois plus que les autres stats, et la table POINT ne pouvait pas le corriger.
+// Maintenant l'effet est PROPORTIONNEL aux points ; il est le même qu'avant pour une pièce typique au niveau 3 (REF_POUVOIR = son niveau d'effet).
+export const REF_POUVOIR = { feu: 0.97, arc: 1.12, toile: 2.25, laser: 1.2, souffle: 0.39, tornade: 1.0 };
+const pouvoir = (id, base, pente, v) => (globalThis.__POUVOIRS_ANCIENS ? (v ? base + pente * v : 0) : (base / REF_POUVOIR[id] + pente) * v); // (ancien : base dès > 0)
 export function calculer(niv) {
   // 15/12 (Louis : POINTS FIXES) : niv est en POINTS ; 1 point = POINT[id] niveaux d'effet des formules ci-dessous (src/data/pieces.js)
   const L = id => (niv[id] || 0) * (POINT[id] ?? 1), P = id => Math.max(0, L(id));
   const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = Math.max(0, blocageBrut - 1), souffleBlocage = blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE();
-  const souffleNiv = P('souffle') ? 0.06 + 0.025 * PENTE_GLOBALE * P('souffle') : 0;
+  const souffleNiv = pouvoir('souffle', 0.06, 0.025 * PENTE_GLOBALE, P('souffle'));
   return {
     rayon: 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
@@ -141,16 +147,16 @@ export function calculer(niv) {
     blocage: Math.min(1, blocageBrut), blocageSurplus, souffleBlocage, // au-delà de 100 % : tout est bloqué, le surplus va au Second souffle
     crit: 0.06 * PENTE_GLOBALE * P('critique'),
     critMult: Math.max(2, 1 + 0.06 * PENTE_GLOBALE * P('critique')),
-    feu: P('feu') ? 0.33 + 0.1 * PENTE_GLOBALE * P('feu') : 0,
+    feu: pouvoir('feu', 0.33, 0.1 * PENTE_GLOBALE, P('feu')),
     feuDuree: 1 + 0.08 * PENTE_GLOBALE * P('feu'),
-    arc: P('arc') ? 0.6 + 0.1 * PENTE_GLOBALE * P('arc') : 0,
+    arc: pouvoir('arc', 0.6, 0.1 * PENTE_GLOBALE, P('arc')),
     arcPortee: 0.22 + 0.015 * PENTE_GLOBALE * P('arc'),
-    toile: P('toile') ? 0.5 + 0.08 * PENTE_GLOBALE * P('toile') : 0,
+    toile: pouvoir('toile', 0.5, 0.08 * PENTE_GLOBALE, P('toile')),
     toileR: 0.035 + 0.003 * PENTE_GLOBALE * P('toile'), toileDuree: 6 + PENTE_GLOBALE * P('toile'), toilePortee: 0.25,
-    laser: P('laser') ? 0.35 + 0.05 * PENTE_GLOBALE * P('laser') : 0,
+    laser: pouvoir('laser', 0.35, 0.05 * PENTE_GLOBALE, P('laser')),
     laserDuree: 12 + PENTE_GLOBALE * P('laser'),
     souffle: souffleNiv + souffleBlocage,
-    tornade: P('tornade') ? 0.12 + 0.03 * PENTE_GLOBALE * P('tornade') : 0,
+    tornade: pouvoir('tornade', 0.12, 0.03 * PENTE_GLOBALE, P('tornade')),
     tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * P('tornade'),
     tours: 600 * f(0.19, L('puissance')),
     vitesse: 0.95 * f(0.1, L('elan')),

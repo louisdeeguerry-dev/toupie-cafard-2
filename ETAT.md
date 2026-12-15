@@ -7,6 +7,15 @@
 - Louis : « à bonne vitesse, avec son inertie, une toupie ne danse pas ; c'est quand elle n'a plus trop de vitesse qu'elle se met à danser ». `src/physics.js` : dérive (`CHOC.danseSeuil`) 20 % → **10 %** de la marge avant la chute (≈ 40 % → 33 % de rotation pour un seuil de 25 %), un peu plus forte au bout (`danseForce` 1,5) ; inclinaison affichée : 0 tant qu'il reste plus de 20 % de marge (`penchSeuil`), puis au carré jusqu'au même maximum qu'avant (avant : elle penchait dès le lancer). Mesuré en jeu : droite jusqu'à 38 % de rotation, 4-6° dans les 2-3 dernières secondes. Le Monte-Carlo n'a pas été refait (la dérive est plus courte : un peu moins de contacts en fin de duel).
 - Blender (demande « ouvre Blender et fais ce qu'on avait dit ») : déjà fait le 10/12 au soir (commit bfaa586, section ci-dessous).
 
+## ✅ 16/12 — Grande phase d'équilibrage (Louis) — rapport : docs/EQUILIBRAGE-16-12.md
+- **Modèle de duel des bots recalé sur la vraie physique** (`forceDuel` : 15 grandeurs dont les pouvoirs, `POIDS_DUEL`, 78 mesures, `tests/equilibrage/caler-duel.mjs`). L'ancien ignorait les pouvoirs et sous-estimait Endurance / Inertie (tous les tournois d'avant étaient faussés côté duels).
+- **Pouvoirs proportionnels aux points** (plus de base offerte dès 0,01 point ; `REF_POUVOIR` dans src/stats.js, même effet qu'avant au niveau 3 d'une pièce typique).
+- **Table POINT** des stats de duel réglée automatiquement (`regler-point.mjs`) : souffle 0,27→0,0406, laser 0,78→0,224, endurance 0,28→0,137, inertie 0,15→0,0905, arc, feu, toile, équilibre, blocage, rebond. Budget ✅.
+- Engrenage double Rotation −2,8 → −3,2. Augmentes réglées automatiquement (`reglage-augmentes.mjs`, 16 500 parties/tour) : Argent 4,24-4,53, Or 4,23-4,59, Prisme 3,88-4,82.
+- Physique : Increvable 95 % → meilleur 71 % de duels gagnés ; écart-type 27 → 16. **Reste** : stratégies d'argent faibles (Banquier 6,43) → valider la phase cafards du modèle contre la physique.
+- **UI (Louis : moins d'infos)** : intérêts dans une bulle au survol / toucher de l'argent ; cartes sans « commune » ni « lot de points » ni « il manque » ; notes d'augmentes en icônes ; « Prochain » court ; bandeau de lancer sans « N cafards sur le bureau ».
+- Doc des augmentes : `node outils/doc-augmentes.mjs` (données : tests/equilibrage/donnees/).
+
 ## ✅ 15/12 — +24 augmentes plus variées (Louis) → 70 en tout (24 Argent, 23 Or, 23 Prisme)
 - Nouveaux effets dans `src/augmentes.js` (joueur ET bots) : `parCafard`, `regen`, `revanche` (armée par une défaite), `loterie`, `mise` (prochain duel), `croissance` (points après chaque duel), `croissant` (revenu qui grandit), `retard` (Outsider), `plafond` (dégâts max d'un duel perdu), mission `achats` ; compromis en points (bonus + malus). En multijoueur, l'argent des duels des bots de l'hôte compte aussi maintenant.
 - Tournoi 3 500 parties : Argent 4,06-4,65, Or 3,96-4,64, Prisme 3,72 (Phénix, rare)-4,97. Détail : docs/AUGMENTES.md.

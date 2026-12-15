@@ -1,0 +1,759 @@
+{
+ "k": {
+  "insecticide": 1,
+  "pecule": 1,
+  "bas-de-laine": 1,
+  "affutage": 1,
+  "carapace": 1,
+  "moteur": 1,
+  "pansement": 1,
+  "relance": 1,
+  "soldes": 1,
+  "prime-victoire": 1,
+  "mauvais-perdant": 1,
+  "nid-douillet": 1,
+  "livret": 1,
+  "exterminateur": 1,
+  "sursis": 1,
+  "bouee": 1,
+  "canon-de-verre": 1,
+  "chasseur-primes": 1,
+  "regeneration": 1,
+  "revanche": 1,
+  "loterie": 1,
+  "client-fidele": 1,
+  "escargot": 1,
+  "parieur": 1,
+  "preteur": 1,
+  "bourse": 1,
+  "coffre-fort": 1,
+  "insecticide-industriel": 1,
+  "vampire": 1,
+  "investisseur": 1,
+  "polissage": 1,
+  "gladiateur": 1,
+  "atelier": 1,
+  "rentier": 1,
+  "trefle": 1,
+  "grandes-soldes": 1,
+  "placement": 1,
+  "coeur-robuste": 1,
+  "serie": 1,
+  "croissance": 1,
+  "economie-en-hausse": 1,
+  "sang-froid": 1,
+  "outsider": 1,
+  "mise": 1,
+  "eleveur": 1,
+  "pot-de-miel": 1,
+  "adrenaline": 1,
+  "jumelle": 1,
+  "phenix": 1,
+  "tresor": 1,
+  "legende": 1,
+  "midas": 1,
+  "tout-ou-rien": 1,
+  "pieces-parfaites": 1,
+  "exterminateur-total": 1,
+  "pluie-or": 1,
+  "immortel": 1,
+  "surpuissance": 1,
+  "tout-gratuit": 1,
+  "mutation": 1,
+  "banque-centrale": 1,
+  "marche-noir": 1,
+  "roi-des-cafards": 1,
+  "croissance-folle": 1,
+  "rempart": 1,
+  "boom": 1,
+  "regeneration-divine": 1,
+  "jackpot": 1,
+  "kamikaze": 1,
+  "vengeance": 1
+ },
+ "histo": [
+  {
+   "tour": 0,
+   "cible": {
+    "argent": 4.392300425129901,
+    "or": 4.39295807033029,
+    "prisme": 4.396537467700258
+   },
+   "ligne": {
+    "insecticide": {
+     "place": 4.502,
+     "n": 7905,
+     "k": 1
+    },
+    "pecule": {
+     "place": 4.334,
+     "n": 7932,
+     "k": 1
+    },
+    "bas-de-laine": {
+     "place": 4.36,
+     "n": 8018,
+     "k": 1
+    },
+    "affutage": {
+     "place": 4.24,
+     "n": 8014,
+     "k": 1
+    },
+    "carapace": {
+     "place": 4.308,
+     "n": 7968,
+     "k": 1
+    },
+    "moteur": {
+     "place": 4.333,
+     "n": 8042,
+     "k": 1
+    },
+    "pansement": {
+     "place": 4.339,
+     "n": 7989,
+     "k": 1
+    },
+    "relance": {
+     "place": 4.42,
+     "n": 7866,
+     "k": 1
+    },
+    "soldes": {
+     "place": 4.37,
+     "n": 8014,
+     "k": 1
+    },
+    "prime-victoire": {
+     "place": 4.449,
+     "n": 7721,
+     "k": 1
+    },
+    "mauvais-perdant": {
+     "place": 4.363,
+     "n": 7989,
+     "k": 1
+    },
+    "nid-douillet": {
+     "place": 4.415,
+     "n": 7874,
+     "k": 1
+    },
+    "livret": {
+     "place": 4.526,
+     "n": 7891,
+     "k": 1
+    },
+    "exterminateur": {
+     "place": 4.459,
+     "n": 8040,
+     "k": 1
+    },
+    "sursis": {
+     "place": 4.319,
+     "n": 8023,
+     "k": 1
+    },
+    "bouee": {
+     "place": 4.391,
+     "n": 7749,
+     "k": 1
+    },
+    "canon-de-verre": {
+     "place": 4.49,
+     "n": 7957,
+     "k": 1
+    },
+    "chasseur-primes": {
+     "place": 4.341,
+     "n": 8056,
+     "k": 1
+    },
+    "regeneration": {
+     "place": 4.397,
+     "n": 8030,
+     "k": 1
+    },
+    "revanche": {
+     "place": 4.438,
+     "n": 7938,
+     "k": 1
+    },
+    "loterie": {
+     "place": 4.349,
+     "n": 7936,
+     "k": 1
+    },
+    "client-fidele": {
+     "place": 4.483,
+     "n": 7953,
+     "k": 1
+    },
+    "escargot": {
+     "place": 4.36,
+     "n": 7865,
+     "k": 1
+    },
+    "parieur": {
+     "place": 4.434,
+     "n": 7760,
+     "k": 1
+    },
+    "preteur": {
+     "place": 4.359,
+     "n": 5872,
+     "k": 1
+    },
+    "bourse": {
+     "place": 4.362,
+     "n": 5883,
+     "k": 1
+    },
+    "coffre-fort": {
+     "place": 4.381,
+     "n": 5983,
+     "k": 1
+    },
+    "insecticide-industriel": {
+     "place": 4.589,
+     "n": 5839,
+     "k": 1
+    },
+    "vampire": {
+     "place": 4.399,
+     "n": 5617,
+     "k": 1
+    },
+    "investisseur": {
+     "place": 4.375,
+     "n": 5900,
+     "k": 1
+    },
+    "polissage": {
+     "place": 4.339,
+     "n": 5914,
+     "k": 1
+    },
+    "gladiateur": {
+     "place": 4.504,
+     "n": 5769,
+     "k": 1
+    },
+    "atelier": {
+     "place": 4.23,
+     "n": 5941,
+     "k": 1
+    },
+    "rentier": {
+     "place": 4.378,
+     "n": 5876,
+     "k": 1
+    },
+    "trefle": {
+     "place": 4.395,
+     "n": 5819,
+     "k": 1
+    },
+    "grandes-soldes": {
+     "place": 4.368,
+     "n": 5902,
+     "k": 1
+    },
+    "placement": {
+     "place": 4.366,
+     "n": 5890,
+     "k": 1
+    },
+    "coeur-robuste": {
+     "place": 4.338,
+     "n": 5807,
+     "k": 1
+    },
+    "serie": {
+     "place": 4.444,
+     "n": 5813,
+     "k": 1
+    },
+    "croissance": {
+     "place": 4.425,
+     "n": 5899,
+     "k": 1
+    },
+    "economie-en-hausse": {
+     "place": 4.387,
+     "n": 5809,
+     "k": 1
+    },
+    "sang-froid": {
+     "place": 4.381,
+     "n": 5683,
+     "k": 1
+    },
+    "outsider": {
+     "place": 4.347,
+     "n": 5990,
+     "k": 1
+    },
+    "mise": {
+     "place": 4.414,
+     "n": 5892,
+     "k": 1
+    },
+    "eleveur": {
+     "place": 4.417,
+     "n": 5939,
+     "k": 1
+    },
+    "pot-de-miel": {
+     "place": 4.396,
+     "n": 5931,
+     "k": 1
+    },
+    "adrenaline": {
+     "place": 4.45,
+     "n": 5853,
+     "k": 1
+    },
+    "jumelle": {
+     "place": 3.917,
+     "n": 2657,
+     "k": 1
+    },
+    "phenix": {
+     "place": 3.885,
+     "n": 540,
+     "k": 1
+    },
+    "tresor": {
+     "place": 4.348,
+     "n": 2653,
+     "k": 1
+    },
+    "legende": {
+     "place": 4.556,
+     "n": 2616,
+     "k": 1
+    },
+    "midas": {
+     "place": 4.482,
+     "n": 2619,
+     "k": 1
+    },
+    "tout-ou-rien": {
+     "place": 4.599,
+     "n": 2454,
+     "k": 1
+    },
+    "pieces-parfaites": {
+     "place": 4.387,
+     "n": 2572,
+     "k": 1
+    },
+    "exterminateur-total": {
+     "place": 4.467,
+     "n": 2576,
+     "k": 1
+    },
+    "pluie-or": {
+     "place": 4.441,
+     "n": 2615,
+     "k": 1
+    },
+    "immortel": {
+     "place": 4.471,
+     "n": 2687,
+     "k": 1
+    },
+    "surpuissance": {
+     "place": 4.464,
+     "n": 2611,
+     "k": 1
+    },
+    "tout-gratuit": {
+     "place": 4.426,
+     "n": 2588,
+     "k": 1
+    },
+    "mutation": {
+     "place": 4.216,
+     "n": 2536,
+     "k": 1
+    },
+    "banque-centrale": {
+     "place": 4.515,
+     "n": 2614,
+     "k": 1
+    },
+    "marche-noir": {
+     "place": 4.39,
+     "n": 2590,
+     "k": 1
+    },
+    "roi-des-cafards": {
+     "place": 4.427,
+     "n": 2650,
+     "k": 1
+    },
+    "croissance-folle": {
+     "place": 4.321,
+     "n": 2709,
+     "k": 1
+    },
+    "rempart": {
+     "place": 4.317,
+     "n": 2594,
+     "k": 1
+    },
+    "boom": {
+     "place": 4.177,
+     "n": 2648,
+     "k": 1
+    },
+    "regeneration-divine": {
+     "place": 4.473,
+     "n": 2592,
+     "k": 1
+    },
+    "jackpot": {
+     "place": 4.428,
+     "n": 2663,
+     "k": 1
+    },
+    "kamikaze": {
+     "place": 4.201,
+     "n": 2612,
+     "k": 1
+    },
+    "vengeance": {
+     "place": 4.819,
+     "n": 2654,
+     "k": 1
+    }
+   }
+  }
+ ],
+ "fx": {
+  "insecticide": {
+   "cafards": 2.2
+  },
+  "pecule": {
+   "argent": 25
+  },
+  "bas-de-laine": {
+   "mission": {
+    "quoi": "argent",
+    "seuil": 60,
+    "argent": 50
+   }
+  },
+  "affutage": {
+   "points": {
+    "lames": 1
+   }
+  },
+  "carapace": {
+   "points": {
+    "inertie": 1
+   }
+  },
+  "moteur": {
+   "points": {
+    "puissance": 0.5
+   }
+  },
+  "pansement": {
+   "pv": 7
+  },
+  "relance": {
+   "relances": 6
+  },
+  "soldes": {
+   "prix": 0.85
+  },
+  "prime-victoire": {
+   "duelGagne": 16
+  },
+  "mauvais-perdant": {
+   "duelPerdu": 21
+  },
+  "nid-douillet": {
+   "points": {
+    "nid": 4
+   }
+  },
+  "livret": {
+   "points": {
+    "tirelire": 10
+   }
+  },
+  "exterminateur": {
+   "mission": {
+    "quoi": "tues",
+    "seuil": 40,
+    "argent": 140
+   }
+  },
+  "sursis": {
+   "esquive": [
+    0,
+    2
+   ]
+  },
+  "bouee": {
+   "bouclier": {
+    "charges": 1,
+    "mult": 0.85
+   }
+  },
+  "canon-de-verre": {
+   "points": {
+    "lames": 1.5,
+    "puissance": 1,
+    "inertie": -2.5
+   }
+  },
+  "chasseur-primes": {
+   "parCafard": 1
+  },
+  "regeneration": {
+   "regen": 1
+  },
+  "revanche": {
+   "revanche": 2.15
+  },
+  "loterie": {
+   "loterie": {
+    "chance": 0.15,
+    "argent": 30
+   }
+  },
+  "client-fidele": {
+   "mission": {
+    "quoi": "achats",
+    "seuil": 8,
+    "argent": 130
+   }
+  },
+  "escargot": {
+   "points": {
+    "inertie": 2,
+    "endurance": 1,
+    "elan": -2
+   }
+  },
+  "parieur": {
+   "duelGagne": 40,
+   "pvRecus": 1.1
+  },
+  "preteur": {
+   "parManche": 6
+  },
+  "bourse": {
+   "argent": 45
+  },
+  "coffre-fort": {
+   "mission": {
+    "quoi": "argent",
+    "seuil": 100,
+    "argent": 130
+   }
+  },
+  "insecticide-industriel": {
+   "cafards": 3.6
+  },
+  "vampire": {
+   "vampire": 0.45
+  },
+  "investisseur": {
+   "pv": -8,
+   "argent": 90
+  },
+  "polissage": {
+   "polissage": 0.1
+  },
+  "gladiateur": {
+   "mission": {
+    "quoi": "victoires",
+    "seuil": 3,
+    "argent": 220
+   }
+  },
+  "atelier": {
+   "points": {
+    "lames": 0.5,
+    "inertie": 0.5,
+    "puissance": 0.5
+   }
+  },
+  "rentier": {
+   "points": {
+    "tirelire": 17
+   }
+  },
+  "trefle": {
+   "points": {
+    "chance": 5,
+    "veine": 3
+   }
+  },
+  "grandes-soldes": {
+   "prix": 0.75
+  },
+  "placement": {
+   "placement": {
+    "manches": 5,
+    "argent": 95
+   }
+  },
+  "coeur-robuste": {
+   "pv": 12
+  },
+  "serie": {
+   "mission": {
+    "quoi": "serie",
+    "seuil": 2,
+    "points": {
+     "puissance": 3
+    }
+   }
+  },
+  "croissance": {
+   "croissance": {
+    "puissance": 0.5
+   }
+  },
+  "economie-en-hausse": {
+   "croissant": 1
+  },
+  "sang-froid": {
+   "plafond": 55
+  },
+  "outsider": {
+   "retard": 14
+  },
+  "mise": {
+   "mise": {
+    "gain": 150,
+    "perte": 8
+   }
+  },
+  "eleveur": {
+   "points": {
+    "nid": 11,
+    "prime": 7,
+    "lames": -1.5
+   }
+  },
+  "pot-de-miel": {
+   "parCafard": 2
+  },
+  "adrenaline": {
+   "points": {
+    "puissance": 2,
+    "elan": 1.5,
+    "endurance": -3
+   }
+  },
+  "jumelle": {
+   "double": 0.92
+  },
+  "phenix": {
+   "phenix": 5
+  },
+  "tresor": {
+   "argent": 135
+  },
+  "legende": {
+   "mission": {
+    "quoi": "argent",
+    "seuil": 120,
+    "argent": 500
+   }
+  },
+  "midas": {
+   "points": {
+    "chance": 16,
+    "prime": 10
+   }
+  },
+  "tout-ou-rien": {
+   "pvInfliges": 5
+  },
+  "pieces-parfaites": {
+   "polissage": 0.25
+  },
+  "exterminateur-total": {
+   "cafards": 3.4,
+   "points": {
+    "nid": 6,
+    "prime": 7
+   }
+  },
+  "pluie-or": {
+   "parManche": 15
+  },
+  "immortel": {
+   "bouclier": {
+    "charges": 2,
+    "mult": 0.65
+   }
+  },
+  "surpuissance": {
+   "points": {
+    "puissance": 1,
+    "lames": 1
+   }
+  },
+  "tout-gratuit": {
+   "gratuits": 3
+  },
+  "mutation": {
+   "hasard": 4
+  },
+  "banque-centrale": {
+   "points": {
+    "tirelire": 26
+   }
+  },
+  "marche-noir": {
+   "relances": 4,
+   "prix": 0.6
+  },
+  "roi-des-cafards": {
+   "parCafard": 6
+  },
+  "croissance-folle": {
+   "croissance": {
+    "puissance": 0.8,
+    "lames": 0.8
+   }
+  },
+  "rempart": {
+   "plafond": 45
+  },
+  "boom": {
+   "croissant": 4
+  },
+  "regeneration-divine": {
+   "regen": 4
+  },
+  "jackpot": {
+   "loterie": {
+    "chance": 0.25,
+    "argent": 75
+   }
+  },
+  "kamikaze": {
+   "points": {
+    "lames": 4,
+    "puissance": 4,
+    "inertie": -2.5,
+    "endurance": -2.5
+   }
+  },
+  "vengeance": {
+   "revanche": 7
+  }
+ }
+}

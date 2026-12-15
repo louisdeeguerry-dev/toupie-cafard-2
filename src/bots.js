@@ -183,13 +183,30 @@ export function lancerDuelBot(b, cible) {
 // achats, 44 % avec achats ; 2 toupies pleines contre 1 : 95-97 %. L'ancien 0,7 × N (= 1,4 pour 2) donnait 2 % et 11 % au double.
 // 2,1 = l'écart le plus petit sur les deux cas mesurés (modèle : 25 % et 53 %, 2 pleines 100 %).
 export const DUEL_MULTI = 2.1;
+// 15/12 (grande phase d'équilibrage) : RECALÉ SUR LA VRAIE PHYSIQUE (tests/equilibrage/caler-duel.mjs). L'ancien modèle ignorait les
+// pouvoirs spéciaux et sous-estimait tout ce qui fait TENIR la toupie (+2 points d'Endurance : 80 % de victoires en vrai, 53 % dans l'ancien).
+// Grandeurs du duel (ln des grandeurs physiques + pouvoirs spéciaux) et leurs poids, calés par tests/equilibrage/caler-duel.mjs
+export const NOMS_DUEL = ['tours', 'rotation', 'lames', 'masse', 'inertie', 'vitesse', 'rebond', 'feu', 'arc', 'laser', 'toile', 'souffle', 'blocage', 'critique', 'toupies'];
+export function grandeursDuel(s) {
+  return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / 20), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
+    s.feu || 0, s.arc || 0, s.laser || 0, s.toile || 0, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1];
+}
+// 78 mesures (33 « avec / sans points » + 45 paires de stratégies) : +2 points de Second souffle gagnent 91 % des duels, Laser 77 %, Endurance 80 %…
+export const POIDS_DUEL = [1.968, 7.468, 1.588, 1.109, 2.04, 0.442, 1.862, 0.27, 0.219, 0.813, 0.22, 9.666, 0.934, 0.16, 1.896];
+export const SIGMA_DUEL = 0.272;
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);
+  if (globalThis.__DUEL_ANCIEN) return forceDuelAncien(s); // tests seulement : comparer avec l'ancien modèle
+  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], 0));
+}
+// (obsolète 15/12, gardé pour comparer) ancien modèle : hasard uniforme 0,7-1,3
+function forceDuelAncien(s) {
   return (s.tours / 600) * Math.sqrt(tempsRotation(s) / 22.5) * Math.sqrt(s.lames) * Math.pow(s.masse / 20, 0.3) / Math.sqrt(s.inertie)
     * Math.pow(DUEL_MULTI, s.toupies - 1);
 }
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 export function duelSimule(a, b) {
-  const f = j => forceDuel(j) * (0.6 + 0.8 * j.habilete) * entre(0.7, 1.3);
+  const f = j => forceDuel(j) * (0.6 + 0.8 * j.habilete) * (globalThis.__DUEL_ANCIEN ? entre(0.7, 1.3) : Math.exp(SIGMA_DUEL * gauss()));
   return f(a) >= f(b) ? a : b;
 }
 

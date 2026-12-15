@@ -670,16 +670,20 @@ export function afficherBilan(bilan, onPret) {
   }
   if (bilan.elimines?.length) resultat += ` · 💀 ${bilan.elimines.map(esc).join(', ')}`;
   // augmentes : ce qu'elles ont fait pendant la manche
-  const NOTES_AUG = { sursis: '⏳ Sursis : dégâts annulés !', esquive: '⏳ Sursis : aucun PV perdu ! (le prochain duel perdu coûtera double)', double: '⏳ Sursis : ce duel perdu coûte double', revanche: '😠 Revanche servie : PV en plus pour l\'adversaire !', plafond: '🧊 Dégâts plafonnés par ton augmente', 'mise-perdue': '💸 Mise perdue : PV en plus', bouclier: '🛟 Dégâts réduits par ton augmente', vampire: '🧛 PV récupérés (Vampire)' };
-  for (const n of new Set(bilan.notesAug || [])) resultat += `<br><span class="aug-note">${NOTES_AUG[n] || ''}</span>`;
+  const NOTES_AUG = { sursis: '⏳ Sursis : dégâts annulés !', esquive: '⏳ Sursis : aucun PV perdu !', double: '⏳ Sursis : ce duel perdu coûte double', revanche: '😠 Revanche servie : PV en plus pour l\'adversaire !', plafond: '🧊 Dégâts plafonnés par ton augmente', 'mise-perdue': '💸 Mise perdue : PV en plus', bouclier: '🛟 Dégâts réduits par ton augmente', vampire: '🧛 PV récupérés (Vampire)' };
+  // 15/12 (Louis : moins d'infos) : les notes d'augmentes tiennent sur UNE ligne d'icônes courtes ; la phrase est dans l'infobulle
+  const NOTES_COURT = { sursis: '⏳ Sursis', esquive: '⏳ 0 PV perdu', double: '⏳ ×2', revanche: '😠 Revanche', plafond: '🧊 Plafond', 'mise-perdue': '💸 Mise perdue', bouclier: '🛟 Protégé', vampire: '🧛 Vampire' };
+  const notes = [...new Set(bilan.notesAug || [])].filter(n => NOTES_AUG[n]);
+  if (notes.length) resultat += `<br>${notes.map(n => `<span class="aug-note" title="${esc(NOTES_AUG[n])}${n === 'esquive' ? ' (le prochain duel perdu coûtera double)' : ''}">${NOTES_COURT[n] || NOTES_AUG[n]}</span>`).join(' · ')}`;
   if (bilan.phenix?.includes(partie.moi.nom)) resultat += '<br><span class="aug-note">🐦‍🔥 Phénix : tu reviens avec des PV !</span>';
   for (const id of bilan.missionsAug || []) resultat += `<br><span class="aug-note">${AUGMENTE[id]?.icone || '🎯'} Mission réussie : ${esc(AUGMENTE[id]?.nom || id)} !</span>`;
-  if (bilan.argentAug) resultat += ` · <span title="Argent rapporté par tes augmentes">+${bilan.argentAug} 💰 d'augmentes</span>`;
+  if (bilan.argentAug) resultat += ` · <span title="Argent rapporté par tes augmentes">+${bilan.argentAug} 💰</span>`;
   const ap = bilan.apercu, adv = bilan.adversaireSuivant;
   const st = adv ? STYLES[styleToupie(niveauxToupie(adv.equipe, adv.niveaux, adv.nivPieces))] : null;
-  const suite = adv ? `Prochain : ⚔️ duel contre <b>${esc(adv.nom)}</b> · ${st.icone} <b>${st.nom}</b> <span class="petit" title="Défaite : PV perdus = % de vie restant au gagnant, au moins ${PARTIE.degatsMin}${PARTIE.multDegats(etape()) > 1 ? ', × 2' : ''}">(il craint : ${st.contre})</span>`
-    : bilan.prochaine === 'duel' ? 'Prochain : ⚔️ duel · adversaire tiré au sort quand tous les joueurs sont prêts'
-    : ap ? `Prochain : 🪳 lancer ${ap.lancer}/${ap.sur || 3} · ${ap.capacite} cafards${ap.evolution?.length ? ` · 🧬 nouveaux : ${ap.evolution.map(t => TYPES[t].icone + ' ' + TYPES[t].nom).join(', ')}` : ''}` : '';
+  // 15/12 (Louis : « moins d'informations ») : une ligne courte ; le détail est dans l'infobulle (souris ou doigt appuyé)
+  const suite = adv ? `<span title="${esc(st.nom)} · il craint : ${esc(st.contre)} · Défaite : PV perdus = % de vie restant au gagnant, au moins ${PARTIE.degatsMin}${PARTIE.multDegats(etape()) > 1 ? ', × 2' : ''}">Prochain : ⚔️ <b>${esc(adv.nom)}</b> ${st.icone}</span>`
+    : bilan.prochaine === 'duel' ? '<span title="Adversaire tiré au sort quand tous les joueurs sont prêts">Prochain : ⚔️ duel</span>'
+    : ap ? `<span title="${ap.capacite} cafards${ap.evolution?.length ? ` · nouveaux : ${ap.evolution.map(t => TYPES[t].nom).join(', ')}` : ''}">Prochain : 🪳 ${ap.lancer}/${ap.sur || 3}${ap.evolution?.length ? ' 🧬' : ''}</span>` : '';
 
   const carte = o => {
     const { id, rarete = 'commune' } = typeof o === 'string' ? { id: o } : o;
@@ -694,12 +698,12 @@ export function afficherBilan(bilan, onPret) {
     const manque = prix != null && prix > partie.argent ? prix - partie.argent : 0;
     const conseil = (partie.conseils || []).includes(id);
     const fmtK = String(k).replace('.', ',');
-    return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${id}" data-r="${rarete}" ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}">
-      <span class="badge-rarete">${R.nom}${id === 'nid' ? ` · +${String(k).replace('.', ',')} cafard${k > 1 ? 's' : ''}` : R.mult > 1 ? ` · effet ×${String(R.mult).replace('.', ',')}` : ''}</span>
+    return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${id}" data-r="${rarete}" ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}${k > 1 ? ` (lot de +${fmtK} points)` : ''}${manque ? ` · il manque ${manque} 💰` : ''}">
+      ${rarete === 'commune' ? '' : `<span class="badge-rarete">${R.nom}${R.mult > 1 ? ` ×${String(R.mult).replace('.', ',')}` : ''}</span>`}
       ${conseil ? '<span class="badge-conseil">conseillé</span>' : ''}
-      <span class="ic">${a.icone}</span><b>${esc(a.nom)}</b>${k > 1 ? `<span class="paquet" title="Un achat = un lot de ${fmtK} points d'un coup">lot de +${fmtK} points</span>` : ''}
+      <span class="ic">${a.icone}</span><b>${esc(a.nom)}</b>
       <span class="effet" title="${esc(avant)} → ${esc(apres)}">${esc(court(avant, 'avant'))} → <span class="plus">${esc(court(apres, 'apres'))}</span></span>
-      <span class="px">${prix == null ? 'MAX' : prix + ' 💰'}</span>${manque ? `<span class="manque">il manque ${manque} 💰</span>` : ''}</button>${peutBannir() && partie.offres ? `<span class="bannir" data-bannir="${id}" role="button" title="Bannir ${esc(a.nom)} : cette amélioration ne sortira plus de toute la partie (1 seul bannissement par partie)">🚫</span>` : ''}</div>`;
+      <span class="px">${prix == null ? 'MAX' : prix + ' 💰'}</span></button>${peutBannir() && partie.offres ? `<span class="bannir" data-bannir="${id}" role="button" title="Bannir ${esc(a.nom)} : cette amélioration ne sortira plus de toute la partie (1 seul bannissement par partie)">🚫</span>` : ''}</div>`;
   };
 
   // 15/12 (Louis) : AUGMENTE à choisir avant les duels 1 à 3 (avant la boutique : on achète en sachant ce qu'on a pris)
@@ -711,10 +715,10 @@ export function afficherBilan(bilan, onPret) {
     $('bilanContenu').innerHTML = `
       <div class="resume">${resultat}</div>
       <div class="aug-choix" style="--tier:${t.couleur}">
-        <h3>${t.icone} Augmente ${o.rang + 1}/${NB_AUGMENTES} · <span class="aug-tier">${t.nom}</span> <span class="petit">(${t.rarete} — la même rareté pour tous les joueurs)</span></h3>
+        <h3>${t.icone} Augmente ${o.rang + 1}/${NB_AUGMENTES} · <span class="aug-tier" title="${t.rarete} — la même rareté pour tous les joueurs">${t.nom}</span></h3>
         <div class="aug-cartes">${o.offres.map(carteAug).join('')}</div>
         <div class="aug-bas"><button class="btn second" id="relancerAug" ${o.relance ? '' : 'disabled'}>🎲 ${o.relance ? 'Relancer (gratuit, 1 fois)' : 'Déjà relancé'}</button>
-          <span class="petit">Partie ${sc?.lettre || '?'} : ${sc ? sc.suite.map((x, i) => i < o.rang ? TIER[x].icone : i === o.rang ? `<b>${TIER[x].icone}</b>` : '❔').join(' ') : ''} · <span id="chronoAug"></span></span></div>
+          <span class="petit" title="Raretés des 3 augmentes de cette partie (Partie ${sc?.lettre || '?'})">${sc ? sc.suite.map((x, i) => i < o.rang ? TIER[x].icone : i === o.rang ? `<b>${TIER[x].icone}</b>` : '❔').join(' ') : ''} · <span id="chronoAug"></span></span></div>
         <div class="barre-temps"><i id="barreTempsAug"></i></div>
       </div>`;
     $('relancerAug').onclick = e => { e.stopPropagation(); if (relancerAugmente()) rendre(); };
@@ -735,14 +739,12 @@ export function afficherBilan(bilan, onPret) {
       <div class="boutique">
         <div class="offres">${offres.map(carte).join('')}</div>
         <div class="cote-boutique">
-          <div class="argent-gros">💰 ${partie.argent}</div>
+          <div class="argent-gros" tabindex="0" role="button">💰 ${partie.argent}<span class="bulle-interets">+${nb(interets)} 💰 d'intérêts à la fin de la manche<br><small>${nb(mesStatsUI().tauxInteret * 100)} % de l'argent gardé, sans plafond</small></span></div>
           ${mesAugmentes()}
-          <div class="petit" title="À la fin de chaque manche : un pourcentage de l'argent gardé, sans plafond (5 % sans Tirelire ; la Tirelire monte ce taux ; la fraction s'accumule)">
-            Intérêts : <b>+${nb(interets)} 💰</b> à la fin de la manche<br>(${nb(mesStatsUI().tauxInteret * 100)} % de l'argent gardé, sans plafond)</div>
           <button class="btn second" id="relancer" ${partie.argent < prixR ? 'disabled' : ''}>🎲 Relancer · ${prixR} 💰</button>
           <button class="btn" id="pret">Prêt ▶ <span id="chronoBoutique"></span></button>
           <div class="barre-temps"><i id="barreTempsBoutique"></i></div>
-          ${partie.bannies?.length ? `<div class="petit">🚫 Banni pour la partie : ${partie.bannies.map(id => STAT_ACHATS.find(x => x.id === id)?.nom || id).join(', ')}</div>` : partie.offres ? '<div class="petit">🚫 sur une offre : la bannir pour toute la partie (1 fois)</div>' : ''}
+          ${partie.bannies?.length ? `<div class="petit">🚫 Banni pour la partie : ${partie.bannies.map(id => STAT_ACHATS.find(x => x.id === id)?.nom || id).join(', ')}</div>` : ''}
           ${prioriteHtml()}
           <div class="petit">${suite}</div>
         </div>
@@ -763,6 +765,7 @@ export function afficherBilan(bilan, onPret) {
       🏟️ Priorité de terrain · ${prix == null ? 'MAX' : prix + ' 💰'}<br><span class="petit">${sansTerrain ? 'pas de terrain choisi' : PRIORITE.fmt(n)}</span></button>`;
   };
   $('bilanContenu').onclick = e => {
+    const ag = e.target.closest('.argent-gros'); if (ag) { ag.classList.toggle('ouvert'); return; } // intérêts : au toucher (téléphone)
     const ca = e.target.closest('[data-aug]');
     if (ca && partie.offreAug) { choisirAugmente(ca.dataset.aug); rendre(); majHud(); return; }
     // Bannir : 1er clic = demande de confirmation, 2e clic = banni pour toute la partie

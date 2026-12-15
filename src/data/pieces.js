@@ -184,7 +184,7 @@ export const PIECES = [
     niveaux: { puissance: 8, elan: -5, precision: -3 }, desc: 'Rotation énorme, mais lancer mou et jauge capricieuse.' },
   { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'mythique', niveauMax: 1, forme: 'double', couleur: 0xffc531, // mythique, 1 seul niveau (29/11)
     // 5/12 (stats linéaires) : 600 → 241 tr/min (×0,4) et 0,95 → 0,55 m/s, l'effet mesuré équilibré (simulation à 2 vraies toupies)
-    niveaux: { multi: 1, puissance: -2.8 /* 15/12 : −3,15 → −2,8 (tournoi recalé sur la vraie physique : Hydre 6,08 avec −3,15 ; 3,80 avec −2,6 ; 2,36 avec −2,2) */, elan: -4.25 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
+    niveaux: { multi: 1, puissance: -3.2 /* 16/12 : −2,8 → −3,2 (modèle de duel complet + table POINT réglée : Hydre 2,56 avec −2,8 ; 4,07 avec −3,2 ; 5,78 avec −3,6) · 15/12 : −3,15 → −2,8 (tournoi recalé sur la vraie physique : Hydre 6,08 avec −3,15 ; 3,80 avec −2,6 ; 2,36 avec −2,2) */, elan: -4.25 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
 
   // ---------- LANCEUR : RESSORTS (élan) ----------
   { id: 'ressort-standard', slot: 'ressort', nom: 'Ressort standard', rarete: 'commune', forme: 'standard', couleur: 0x9aa3ad,
@@ -303,6 +303,11 @@ export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 export const POINT = { poids: 1 / (0.15 * PENTE_GLOBALE * 20) /* 1 g */, nid: 1 /* 1 cafard */, vitalite: 1 / (2 * PENTE_GLOBALE) /* 1 PV */, multi: 1 /* 1 toupie */,
   endurance: 0.28, diametre: 2.7, glisse: 3.2, lames: 1.4, inertie: 0.15 /* 15/12 : 0,23 → 0,15 (tournoi : Forteresse 3,35 → 3,86, Banquier 5,33 → 4,88) */, equilibre: 1.7, rebond: 1.2, critique: 1.2, blocage: 2.3, feu: 0.91, arc: 0.89,
   toile: 1.8, laser: 0.78, souffle: 0.27, tornade: 0.67, puissance: 0.3, elan: 2.1, precision: 1.1, prime: 0.99, chance: 3.2, combo: 3.2, tirelire: 1.1, veine: 3.2 };
+// 16/12 (grande phase d'équilibrage) : stats de DUEL réglées automatiquement (tests/equilibrage/regler-point.mjs, modèle de duel recalé
+// sur la vraie physique, 4 passes de 7 700 parties) : +2 points de chacune valent maintenant 0,57 à 0,68 place (visée : Rotation, Lames, Élan,
+// Poids, non touchées). Avant : de 0,22 (Blocage) à 1,76 (Second souffle). Anciennes valeurs : endurance 0,28, inertie 0,15, équilibre 1,7,
+// souffle 0,27, laser 0,78, arc 0,89, feu 0,91, toile 1,8, blocage 2,3, rebond 1,2. Stats d'argent / cafards : inchangées (modèle non validé).
+Object.assign(POINT, {endurance: 0.137, inertie: 0.0905, equilibre: 1.37, souffle: 0.0406, laser: 0.224, arc: 0.459, feu: 0.565, toile: 1.04, blocage: 3.51, rebond: 1.38});
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).

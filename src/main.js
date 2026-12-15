@@ -346,7 +346,7 @@ brancherInterface({
       UI.aide((partie.lancesFaits || 0) < 2 ? AIDE : ''); // l'aide disparaît après 2 lancers
     } else {
       if (partie.evolution?.length) UI.bandeau('🧬 Les cafards ont évolué !', 'Nouveaux : ' + partie.evolution.map(t => TYPES[t].icone + ' ' + TYPES[t].nom).join(', '), 2600);
-      else UI.bandeau(`🪳 Lancer ${lancerDansEtape()}/${lancersDansEtape()}`, `${partie.renfort ? `+${partie.renfort} cafards : ` : ''}${capacite()} cafards sur le bureau`);
+      else UI.bandeau(`🪳 Lancer ${lancerDansEtape()}/${lancersDansEtape()}`, `${partie.renfort ? `+${partie.renfort} cafards` : ''}`); // 15/12 (Louis : moins d'infos) : seulement les renforts);
       UI.aide((partie.lancesFaits || 0) < 2 ? AIDE : ''); // l'aide disparaît après 2 lancers
     }
   },

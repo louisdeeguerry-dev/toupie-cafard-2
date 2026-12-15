@@ -9,6 +9,8 @@
 //   reste = reel : 20 à 70 % (ordre de grandeur des vrais duels joués)
 if (process.env.PENTE) globalThis.__PENTE_GLOBALE = +process.env.PENTE;
 if (process.env.POINT) globalThis.__POINT = JSON.parse(process.env.POINT); // 15/12 : essayer une table POINT sans toucher au fichier
+if (process.env.AUG_FX) globalThis.__AUG_FX = JSON.parse(require_fs().readFileSync(process.env.AUG_FX, 'utf8')); // 15/12 : réglage automatique des augmentes
+function require_fs() { return globalThis.process.getBuiltinModule('fs'); }
 const { PARTIE } = await import('../../src/config.js');
 const { creerBot, jouerLancerBot, finMancheBot, duelSimule } = await import('../../src/bots.js');
 const { STRATEGIES, piecesDe } = await import('../../src/strategies.js');
@@ -16,7 +18,9 @@ const { pvDepart, statsToupie } = await import('../../src/stats.js');
 // 15/12 : AUGMENTES (AUG=0 pour les couper) : scénario de raretés par partie, chaque bot choisit 1 augmente sur 3 avant les duels 1 à 3
 const AUGM = await import('../../src/augmentes.js'), DAUG = await import('../../src/data/augmentes.js');
 const AVEC_AUG = process.env.AUG !== '0';
+const AU_HASARD = process.env.AUG_CHOIX === 'hasard'; // mesure sans biais : chaque bot prend une des 3 offres au hasard (sinon : selon les goûts de sa stratégie)
 const parAug = {}; // id → { n, places }
+const J0 = { n: 0, places: 0 }; // place du joueur 0 (BONUS_J0)
 const N = +(process.argv[2] || 400), NIV = +(process.argv[3] || 3), RESTE = process.argv[4] || 'jeu';
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const reste = () => (RESTE === 'reel' ? 0.2 + Math.random() * 0.5 : 0.02 + Math.random() * 0.08);
@@ -35,6 +39,8 @@ for (let g = 0; g < N; g++) {
     b.strategie = strat.id; b.argent = PARTIE.argentSansTerrain; b.terrain = 'aucun'; b.habilete = 0.6; b.depense = 0; b.interetsTouches = 0;
     return b;
   });
+  const J = g % PARTIE.joueurs; // 15/12 : le joueur testé change à chaque partie (sinon il ne jouait qu'une stratégie sur deux)
+  if (process.env.BONUS_J0) joueurs[J].niveaux = { ...(joueurs[J].niveaux || {}), ...JSON.parse(process.env.BONUS_J0) }; // 15/12 : valeur d'un point (le joueur 0 a des points en plus)
   const vivants = () => joueurs.filter(j => !j.elimine);
   let manche = 0, e = 1;
   const scenario = DAUG.tirerScenario();
@@ -43,7 +49,7 @@ for (let g = 0; g < N; g++) {
     auDuel[e] = (auDuel[e] || 0) + vivants().length;
     if (AVEC_AUG && AUGM.rangAugmente(e) >= 0) for (const b of vivants()) {
       const offres = AUGM.offresAugmente(b, scenario.suite[AUGM.rangAugmente(e)]);
-      b.argent += AUGM.prendreAugmente(b, AUGM.choisirAugmenteBot(b, offres));
+      b.argent += AUGM.prendreAugmente(b, AU_HASARD ? offres[Math.floor(Math.random() * offres.length)] : AUGM.choisirAugmenteBot(b, offres));
     }
     const v = melanger(vivants());
     for (let i = 0; i + 1 < v.length; i += 2) {
@@ -59,10 +65,12 @@ for (let g = 0; g < N; g++) {
     tombes.sort((a, b) => b.vies - a.vies).forEach((j, k) => { j.elimine = true; j.place = place + k; j.etapeSortie = e; });
   }
   for (const j of vivants()) { j.place = 1; j.etapeSortie = e; }
+  J0.n++; J0.places += joueurs[J].place;
   for (const j of joueurs) for (const id of j.aug?.ids || []) { const q = (parAug[id] ||= { n: 0, places: 0 }); q.n++; q.places += j.place; }
   for (const j of joueurs) { const r = res[j.strategie]; r.parties++; r.places += j.place; r.top1 += j.place === 1; r.top4 += j.place <= 4; r.depense += j.depense; r.interets += j.interetsTouches; r.etapeSortie += j.etapeSortie; r.toupies += statsToupie(j.equipe, j.niveaux, j.nivPieces).toupies; r.gains += j.gainsCafards || 0; r.tues += j.tuesTotal || 0; r.lancers += j.lancers || 0; }
 }
 console.log(`${N} parties à ${PARTIE.joueurs} bots · pièces niveau ${NIV} · PV entre bots : ${RESTE === 'reel' ? '20-70 % (réaliste)' : '2-10 % (comme le jeu)'} · cible équilibrée : place 4,5`);
+if (process.env.SORTIE_JSON) { require_fs().writeFileSync(process.env.SORTIE_JSON, JSON.stringify({ parAug, res, J0 })); process.exit(0); }
 console.log('Stratégie            place  top1   top4   💰 dépensés  intérêts  étape de sortie  toupies (fin)  💰/lancer  cafards/lancer');
 for (const s of [...STRATEGIES].sort((a, b) => res[a.id].places / res[a.id].parties - res[b.id].places / res[b.id].parties)) {
   const r = res[s.id], n = r.parties || 1;

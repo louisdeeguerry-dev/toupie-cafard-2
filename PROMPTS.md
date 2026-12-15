@@ -2506,3 +2506,11 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-15 — Augmentes encore plus variées
 **Prompt optimisé** : *Rôle* : game designer. Ajouter beaucoup d'augmentes avec des MÉCANIQUES nouvelles (pas seulement des chiffres plus gros) : compromis, revenus qui grandissent, loterie, mise, revanche, régénération, plafond de dégâts, prime par cafard, croissance après chaque duel, bonus quand on est en difficulté, nouvelles missions. Les faire marcher pour le joueur et les bots, les équilibrer au tournoi, traduire, publier.
 **Fait** : +24 augmentes (70 en tout), 10 nouveaux types d'effets, 3 passes d'équilibrage, traduction anglaise.
+
+## 2026-12-15 — Grande phase d'équilibrage
+**Prompt optimisé** : *Rôle* : game designer / analyste. Lancer une grande phase d'équilibrage : utiliser tous les cœurs du PC, vérifier le modèle rapide des bots contre la VRAIE physique, le recaler si besoin, mesurer la valeur réelle d'un point de chaque stat en parties complètes et corriger la table POINT, puis régler automatiquement les 70 augmentes, contrôler les stratégies et publier un rapport.
+**Fait** : modèle de duel recalé sur 78 mesures de vraie physique ; pouvoirs proportionnels aux points ; table POINT des stats de duel réglée (4 passes) ; Hydre ; 70 augmentes réglées automatiquement ; rapport docs/EQUILIBRAGE-16-12.md. Physique : meilleure stratégie 95 % → 71 % de duels gagnés.
+
+## 2026-12-15 — Moins d'informations à l'écran
+**Prompt optimisé** : *Rôle* : UX designer. Alléger l'écran de fin de manche / boutique : garder les cartes numérotées 1-2-3-4, mais retirer ce qui est répété ou secondaire ; les intérêts ne s'affichent qu'au survol (souris) ou au toucher (doigt) de l'argent ; les détails restent accessibles (infobulles) sans être omniprésents. Vérifier PC et téléphone.
+**Fait** : plus d'étiquette « commune » ni de bandeau « lot de points » ni de « il manque » sur les cartes (infobulle) ; intérêts dans une bulle sur l'argent ; notes d'augmentes sur une ligne d'icônes ; « Prochain » réduit ; plus de phrase « bannir » ; écran d'augmente sans la parenthèse ; bandeau de lancer sans « N cafards sur le bureau ».
