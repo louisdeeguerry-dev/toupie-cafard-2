@@ -17,6 +17,8 @@ export const MAX_JOUEURS = 8;
 const S = { net: null, id: null, hote: false, code: '', joueurs: [], bots: true, mode: 'duels' /* 'duels' | 'melee' */, rappels: {}, vus: {}, lance: false, minuteur: null, M: null };
 export const salon = S;
 import { melanger } from './outils.js';
+import { infliger, sauverPhenix, prendreAugmente, choisirAugmenteBot, offresAugmente, rangAugmente } from './augmentes.js'; // 15/12 : augmentes
+import { tirerScenario } from './data/augmentes.js';
 const idAuHasard = () => Math.random().toString(36).slice(2, 8);
 const envoyer = (a, d) => { try { S.net?.envoyer(a, d); } catch { /* coupé */ } };
 const triple = (a, d) => { envoyer(a, d); setTimeout(() => envoyer(a, d), 400); setTimeout(() => envoyer(a, d), 1200); }; // le relais peut perdre un message
@@ -118,7 +120,7 @@ function recevoir(de, d) {
     if (d.type === 'melee') return recevoirMelee(d);
     if (d.type === 'refus') { const r = S.rappels; fermerSalon(); return r.erreur?.(d.raison); }
     if (d.type === 'fermer') { const r = S.rappels; fermerSalon(); return S.lance ? r.hoteParti?.() : r.erreur?.('L\'hôte a fermé le salon.'); }
-    if (d.type === 'depart') { S.mode = d.mode || S.mode; return demarrer(d.liste); }
+    if (d.type === 'depart') { S.mode = d.mode || S.mode; return demarrer(d.liste, d.scenario); }
     if (d.type === 'duels') return recevoirDuels(d);
     if (d.type === 'classement') return recevoirClassement(d);
     if (d.type === 'prets') return afficherAttente(`⏳ En attente des autres joueurs (${d.n}/${d.total} prêts)…`);
@@ -140,14 +142,15 @@ export function lancerPartie() {
     const b = creerBot(noms[k] || 'Bot ' + (k + 1));
     liste.push({ ...b, id: 'b' + k, bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: [] });
   }
-  triple('tous', { type: 'depart', liste, mode: S.mode });
-  demarrer(liste);
+  const scenario = tirerScenario().lettre; // augmentes : l'hôte tire les raretés, les mêmes pour tous
+  triple('tous', { type: 'depart', liste, mode: S.mode, scenario });
+  demarrer(liste, scenario);
 }
-function demarrer(liste) {
+function demarrer(liste, scenario = null) {
   if (S.lance) return;
   S.lance = true;
   const moi = liste.find(j => j.id === S.id);
-  nouvellePartie(moi.equipe, { pseudo: moi.nom, nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || {} });
+  nouvellePartie(moi.equipe, { pseudo: moi.nom, nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || {}, scenario });
   partie.moi.id = S.id;
   partie.joueurs = liste.map(j => j.id === S.id ? partie.moi : {
     ...j, bot: !!j.bot, distant: !j.bot, vies: pvDepart(PARTIE.pv, j.equipe, j.nivPieces || {}), pvMax: pvDepart(PARTIE.pv, j.equipe, j.nivPieces || {}), niveaux: {}, achats: {}, elimine: false, place: 0,
@@ -179,14 +182,14 @@ function allerCafards(k) {
   if (partie.phase === 'attente' && partie.manche === k) commencerManche();
 }
 function envoyerPret() {
-  const d = { type: 'pret', niveaux: partie.moi.niveaux, r: (partie.multi.e || 0) + 1 }; // r : le duel attendu (les doublons d'un tour passé sont ignorés)
+  const d = { type: 'pret', niveaux: partie.moi.niveaux, aug: partie.moi.aug, r: (partie.multi.e || 0) + 1 }; // r : le duel attendu (les doublons d'un tour passé sont ignorés)
   if (S.hote) recevoirPret('h', d); else triple('h', d);
 }
 const humainsVivants = () => partie.joueurs.filter(j => !j.bot && !j.elimine);
 function recevoirPret(id, d) {
   const M = S.M; if (!M || M.paires || (d.r && d.r !== M.round + 1)) return;
   const j = partie.joueurs.find(x => x.id === id);
-  if (j && id !== S.id) j.niveaux = d.niveaux || {};
+  if (j && id !== S.id) { j.niveaux = d.niveaux || {}; if (d.aug) j.aug = d.aug; }
   M.prets[id] = true;
   verifierPrets();
 }
@@ -205,6 +208,8 @@ function lancerDuels() {
   const e = M.round, lancers = e >= PARTIE.etapeCourte ? 2 : 3;
   const vivants = partie.joueurs.filter(j => !j.elimine);
   for (const b of vivants.filter(j => j.bot)) for (let r = 0; r < lancers; r++) { M.lancers++; jouerLancerBot(b, M.lancers, e); finMancheBot(b, ++M.manche, e); }
+  { const k = rangAugmente(e), sc = partie.scenarioAug; // augmentes des bots (l'hôte les fait choisir), même rareté que les joueurs
+    if (k >= 0 && sc) for (const b of vivants.filter(j => j.bot && (j.aug?.ids.length || 0) <= k)) b.argent = (b.argent || 0) + prendreAugmente(b, choisirAugmenteBot(b, offresAugmente(b, sc.suite[k]))); }
   if (S.mode === 'melee') return lancerMelee(vivants, e);
   // Paires (2/12, Louis) : les joueurs EN VIE s'affrontent en priorité, et ceux qui se sont le MOINS rencontrés passent d'abord
   // (comme un tournoi « toutes rondes » : tout le monde finit par rencontrer tout le monde). On garde le meilleur de 60 tirages.
@@ -239,9 +244,9 @@ function lancerDuels() {
   if (Object.keys(M.resolus).length === M.paires.length) finirRound();
 }
 // Vies : le perdant perd « deg » (égalité : les deux) ; un fantôme ne perd jamais rien
-function appliquer(a, b, gagneA, deg) {
-  if (gagneA !== false && !b.fantome) b.vies -= deg;
-  if (gagneA !== true && !a.fantome) a.vies -= deg;
+function appliquer(a, b, gagneA, deg) { // 15/12 : augmentes des deux joueurs (Tout ou rien, Bouée, Sursis, Vampire)
+  if (gagneA !== false && !b.fantome) infliger(gagneA === true && !a.fantome ? a : null, b, deg);
+  if (gagneA !== true && !a.fantome) infliger(gagneA === false && !b.fantome ? b : null, a, deg);
 }
 
 // Chaque joueur reçoit les paires et joue SON duel
@@ -287,11 +292,12 @@ function finirRound() {
   clearTimeout(M.minuteurDuels);
   M.paires = null;
   const vivants = partie.joueurs.filter(j => !j.elimine);
+  for (const j of vivants) if (j.vies <= 0) sauverPhenix(j); // augmente Phénix
   const tombes = vivants.filter(j => j.vies <= 0), place = vivants.length - tombes.length + 1;
   for (const j of tombes) { j.elimine = true; j.place = place; j.vies = 0; M.dernierElimine = { ...j }; }
   for (const b of partie.joueurs.filter(j => j.bot && !j.elimine)) finMancheBot(b, ++M.manche, M.round);
   if (partie.joueurs.filter(j => !j.elimine).length === 1) partie.joueurs.find(j => !j.elimine).place = 1;
-  const msg = { type: 'classement', e: M.round, joueurs: partie.joueurs.map(j => ({ id: j.id, vies: j.vies, elimine: j.elimine, place: j.place, bot: j.bot })) };
+  const msg = { type: 'classement', e: M.round, joueurs: partie.joueurs.map(j => ({ id: j.id, vies: j.vies, elimine: j.elimine, place: j.place, bot: j.bot, aug: j.bot ? undefined : j.aug })) };
   triple('tous', msg);
   recevoirClassement(msg);
 }
@@ -299,7 +305,7 @@ function recevoirClassement(m) {
   if (!partie.multi) return;
   if (partie.multi.dernierClassement === JSON.stringify(m)) return; // doublons (envoi triple)
   partie.multi.dernierClassement = JSON.stringify(m);
-  for (const c of m.joueurs) { const j = partie.joueurs.find(x => x.id === c.id); if (j) Object.assign(j, { vies: c.vies, elimine: c.elimine, place: c.place, bot: c.bot }); }
+  for (const c of m.joueurs) { const j = partie.joueurs.find(x => x.id === c.id); if (j) Object.assign(j, { vies: c.vies, elimine: c.elimine, place: c.place, bot: c.bot }, c.aug ? { aug: c.aug } : {}); } // aug : Sursis, Bouée… consommés chez l'hôte
   let a = partie.multi.attente;
   // Classement arrivé avant la fin de MON duel (l'hôte l'a tranché, ex. après une coupure) : on conclut quand même
   if (!a && m.e === partie.multi.e && partie.type === 'duel' && partie.phase !== 'bilan' && partie.multi.conclu !== m.e) {

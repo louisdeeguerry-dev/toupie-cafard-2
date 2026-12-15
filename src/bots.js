@@ -9,6 +9,7 @@ import { AMELIO, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutiqu
 import { statsToupie, tempsRotation, pvDepart, interets, interetsManche } from './stats.js';
 import { compositionEtape, TYPES } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
+import { modAug, prixAug, apresAchat, relancesGratuites, finMancheAug } from './augmentes.js'; // 15/12 : augmentes (aussi pour les bots)
 // 7/12 (Louis) : la plupart des bots jouent une STRATÉGIE de build (src/strategies.js) ; les autres gardent un style au hasard
 export const PART_BOTS_STRATEGES = 0.75;
 
@@ -73,7 +74,7 @@ export function jouerLancerBot(b, n, etape) {
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
   const comp = compositionEtape(etape);
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
-  const coups = Math.max(1, vieMoy / (2.6 * s.lames * (1 + s.crit * (s.critMult - 1))));
+  const coups = Math.max(1, vieMoy / (2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * modAug(b, 'cafards'))); // augmentes Insecticide…
   const couverture = (s.rayon / 0.04) * Math.sqrt(s.vitesse / 0.95) * Math.min(1.3, Math.sqrt(tempsRotation(s) / 22.5));
   const taux = Math.min(0.6, Math.max(0.05, b.habilete * 0.75 * couverture / Math.pow(coups, 0.7) * entre(0.75, 1.25)));
   const capacite = Math.max(4, CAFARDS.capacite + s.nid);
@@ -103,6 +104,7 @@ export function finMancheBot(b, manche, etape) {
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
   const [int, reste] = interetsManche(b.argent, s, ECONOMIE.interetPour, b.resteInterets); b.resteInterets = reste;
   b.argent += ECONOMIE.revenuManche + int; b.interetsTouches = (b.interetsTouches || 0) + int;
+  if (b.aug) { const fa = finMancheAug(b, b.argent); b.argent += fa.argent; b.gainsAug = (b.gainsAug || 0) + fa.argent; } // augmentes : Pluie d'or, placements, missions
   if (b.strategie && STRATEGIE[b.strategie]) return achatsStrategie(b, etape, s);
   const voulu = () => {
     if (b.style === 'eco') return etape < 3 ? BUREAU : COMBAT;
@@ -117,18 +119,18 @@ export function finMancheBot(b, manche, etape) {
   let offres = tirer(), relances = 0;
   for (let essais = 0; essais < 30; essais++) {
     const voulus = voulu();
-    const ok = offres.map(o => ({ o, pq: paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete) }))
+    const ok = offres.map(o => ({ o, pq: (q => q && { ...q, prix: prixAug(b, q.prix) })(paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete)) }))
       .filter(({ o, pq }) => pq && voulus.includes(o.id) && b.argent - pq.prix >= garde);
     if (ok.length) {
       const { o, pq } = ok.sort((x, y) => y.pq.niveaux / y.pq.prix - x.pq.niveaux / x.pq.prix)[0]; // la meilleure affaire
       b.argent -= pq.prix; b.depense = (b.depense || 0) + pq.prix;
       b.niveaux[o.id] = (b.niveaux[o.id] || 0) + pq.niveaux;
-      b.achats[o.id] = (b.achats[o.id] || 0) + pq.achats;
+      b.achats[o.id] = (b.achats[o.id] || 0) + pq.achats; apresAchat(b);
       offres = tirer();
       continue;
     }
-    const prixR = BOUTIQUE.relance(relances);
-    if (relances < 4 && b.argent - prixR >= garde + 6) { b.argent -= prixR; relances++; offres = tirer(); continue; }
+    const prixR = relances < relancesGratuites(b) ? 0 : BOUTIQUE.relance(relances - relancesGratuites(b));
+    if (relances < 4 + relancesGratuites(b) && b.argent - prixR >= garde + 6) { b.argent -= prixR; relances++; offres = tirer(); continue; }
     break;
   }
   // Priorité de terrain, en secret, à partir de la 3e manche
@@ -146,17 +148,17 @@ function achatsStrategie(b, etape, s) {
   const phase = phaseDe(strat, ctx);
   let budget = budgetDe(phase, ctx), relances = 0;
   const tirer = () => tirerOffresPour(b.achats, statsToupie(b.equipe, b.niveaux, b.nivPieces).veine)
-    .map(o => { const pq = paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete); return pq && { id: o.id, prix: pq.prix, niveaux: pq.niveaux, pq }; }).filter(Boolean);
+    .map(o => { const pq = paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete); return pq && { id: o.id, prix: prixAug(b, pq.prix), niveaux: pq.niveaux, pq }; }).filter(Boolean);
   let offres = tirer();
   for (let k = 0; k < 30; k++) {
     const o = choisirAchat(phase, offres, Math.min(budget, b.argent), b.niveaux);
     if (o) {
       b.argent -= o.prix; budget -= o.prix; b.depense = (b.depense || 0) + o.prix;
-      b.niveaux[o.id] = (b.niveaux[o.id] || 0) + o.pq.niveaux; b.achats[o.id] = (b.achats[o.id] || 0) + o.pq.achats;
+      b.niveaux[o.id] = (b.niveaux[o.id] || 0) + o.pq.niveaux; b.achats[o.id] = (b.achats[o.id] || 0) + o.pq.achats; apresAchat(b);
       offres = tirer(); continue;
     }
-    const prixR = BOUTIQUE.relance(relances);
-    if (relances < (phase.relances || 0) && prixR <= budget) { b.argent -= prixR; budget -= prixR; b.depense = (b.depense || 0) + prixR; relances++; offres = tirer(); continue; }
+    const prixR = relances < relancesGratuites(b) ? 0 : BOUTIQUE.relance(relances - relancesGratuites(b));
+    if (relances < (phase.relances || 0) + relancesGratuites(b) && prixR <= budget) { b.argent -= prixR; budget -= prixR; b.depense = (b.depense || 0) + prixR; relances++; offres = tirer(); continue; }
     break;
   }
 }

@@ -18,6 +18,9 @@ import { popup, tache, viderTaches, etincelles, geler, ralentir, pieceVolante, g
 import { FAMILLES, EFFETS } from './skins.js';
 import { secouer } from './scene.js';
 import { son, sfx, baisserMusique } from './audio.js';
+// 15/12 (Louis) : AUGMENTES, comme dans TFT : avant les duels 1, 2 et 3, choix d'1 augmente sur 3 (même rareté pour tous : scénario)
+import { offresAugmente, choisirAugmenteBot, prendreAugmente, modAug, prixAug, apresAchat, relancesGratuites, infliger, argentDuel, sauverPhenix, finMancheAug, rangAugmente } from './augmentes.js';
+import { tirerScenario, SCENARIO, AUGMENTES } from './data/augmentes.js';
 
 export const partie = { active: false };
 let ui = {}; // rappels vers l'interface (posés par main.js)
@@ -27,7 +30,7 @@ import { melanger } from './outils.js';
 
 // ---------------------------------------------------------------- Début de partie
 // Tout ce qui est choisi à l'atelier (pièces, niveaux de pièces, terrain) est gelé jusqu'à la fin de la partie
-export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPieces = {}, terrain = 'aucun', tuto = false, bureau = 'bois', skins = [] } = {}) {
+export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPieces = {}, terrain = 'aucun', tuto = false, bureau = 'bois', skins = [], scenario = null } = {}) {
   const noms = melanger([...NOMS_BOTS]);
   const nivEquipe = Object.fromEntries(Object.values(equipe).map(id => [id, nivPieces[id] || 1]));
   const pv0 = pvDepart(PARTIE.pv, equipe, nivEquipe);
@@ -44,7 +47,10 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
     phase: 'attente', type: null, lancers: 0, tues: 0,
     adversaire: null, mesToupies: [], sesToupies: [], attenteRelance: 0, resultat: null, chrono: 0, gainsManche: 0,
     combo: 0, dernierKill: -9, renfortT: 0, tempsJeu: 0, contacts: 0, forts: { coup: 0, duel: 0, combo: 0 }, // forts : moments forts de la partie (récap de fin, 4/12)
+    // augmentes : scénario de raretés (le même pour tous ; en multijoueur, tiré par l'hôte), proposition en cours
+    nbDuels: 0, /* 15/12 : remis à 0 à chaque partie (avant, il continuait d'une partie à l'autre) */ scenarioAug: tuto ? null : scenario ? SCENARIO(scenario) : tirerScenario(), offreAug: null,
   });
+  for (const j of joueurs) { j.aug = { ids: [], etat: {} }; j.tuesTotal = 0; j.victoires = 0; j.serie = 0; }
   return partie;
 }
 
@@ -193,6 +199,7 @@ function lancerGroupe(joueur, camp, x, z, dx, dz, puiss) {
     if (!t || !t.mesh.racine.parent || t.lancee) t = creerToupieJeu(joueur.equipe, joueur.niveaux, camp, joueur.nivPieces, { duel: partie.type === 'duel', skins: joueur.skins || [] });
     const a = a0 + (i - (n - 1) / 2) * 0.22;
     lancerToupie(t, x + (i - (n - 1) / 2) * 0.03, z, Math.cos(a), Math.sin(a), puiss);
+    t.s.multCafards = modAug(joueur, 'cafards'); // augmentes Insecticide… (cafards seulement)
     liste.push(t);
   }
   return liste;
@@ -425,6 +432,7 @@ function finLancer() {
   if (partie.entrainement) return finLancerEntrainement();
   partie.phase = 'bilan';
   lanceur.actif = false;
+  partie.moi.tuesTotal = (partie.moi.tuesTotal || 0) + (partie.tues || 0); // missions des augmentes
   terminerManche({ type: 'cafards', tues: partie.tues, restants: cafards.filter(c => !c.mort).length, lancer: lancerDansEtape(), sur: lancersDansEtape() });
 }
 
@@ -435,9 +443,11 @@ function finDuel() {
   if (partie.ami) { finDuelAmi(partie.resultat.gagne); return; }
   const adv = partie.adversaire, deg = degatsPV(partie.resultat.reste, etape());
   const gagne = partie.resultat.gagne;
-  if (gagne !== false) adv.vies -= deg; // victoire ou égalité : l'adversaire perd ses vies
-  if (gagne !== true) partie.moi.vies -= deg; // défaite ou égalité : toi aussi
-  terminerManche({ type: 'duel', gagne, adversaire: adv.nom, degats: deg, tempsEcoule: !!partie.resultat.tempsEcoule,
+  // augmentes (Tout ou rien, Bouée, Sursis, Vampire…) : PV réellement retirés
+  const rA = gagne !== false ? infliger(gagne === true ? partie.moi : null, adv, deg) : null; // victoire ou égalité : l'adversaire perd ses vies
+  const rM = gagne !== true ? infliger(gagne === false ? adv : null, partie.moi, deg) : null; // défaite ou égalité : toi aussi
+  partie.argent += argentDuel(partie.moi, gagne); adv.argent = (adv.argent || 0) + argentDuel(adv, gagne == null ? null : !gagne);
+  terminerManche({ type: 'duel', gagne, adversaire: adv.nom, degats: gagne === true ? rA.degats : rM ? rM.degats : deg, notesAug: [...(rA?.notes || []).filter(n => n === 'vampire'), ...(rM?.notes || [])], tempsEcoule: !!partie.resultat.tempsEcoule,
     contacts: partie.contacts, duree: partie.chrono });
 }
 
@@ -449,8 +459,8 @@ function terminerManche(bilan) {
   else {
     const autres = melanger(bots.filter(b => b !== partie.adversaire));
     for (let i = 0; i + 1 < autres.length; i += 2) {
-      const a = autres[i], b = autres[i + 1];
-      (duelSimule(a, b) === a ? b : a).vies -= degatsPV(resteSimule(), e);
+      const a = autres[i], b = autres[i + 1], g = duelSimule(a, b), p = g === a ? b : a;
+      infliger(g, p, degatsPV(resteSimule(), e)); g.argent += argentDuel(g, true); p.argent += argentDuel(p, false);
     }
   }
   if (!partie.tuto) for (const b of bots) finMancheBot(b, partie.manche + 1, e); // tutoriel : les bots n'achètent rien
@@ -458,7 +468,10 @@ function terminerManche(bilan) {
   const [interets, reste] = interetsManche(partie.argent, mesStats(), ECONOMIE.interetPour, partie.resteInterets); partie.resteInterets = reste; // fraction reportée (8/12)
   partie.argent += ECONOMIE.revenuManche + interets;
   if (!partie.tuto) window.__missions?.('or', ECONOMIE.revenuManche + interets);
-  Object.assign(bilan, { revenu: ECONOMIE.revenuManche, interets, gains: partie.gainsManche });
+  const fa = partie.moi.aug ? finMancheAug(partie.moi, partie.argent) : { argent: 0, faites: [] }; partie.argent += fa.argent; // augmentes : Pluie d'or, placements, missions
+  Object.assign(bilan, { revenu: ECONOMIE.revenuManche, interets, gains: partie.gainsManche, argentAug: fa.argent, missionsAug: fa.faites });
+  const phenix = vivants().filter(j => j.vies <= 0 && sauverPhenix(j)); // augmente Phénix : revient avant d'être éliminé
+  if (phenix.length) bilan.phenix = phenix.map(j => j.nom);
   // Éliminations (les joueurs éliminés en même temps se partagent la place la plus basse)
   const tombes = vivants().filter(j => j.vies <= 0);
   const place = vivants().length - tombes.length + 1;
@@ -482,6 +495,7 @@ function terminerManche(bilan) {
       evolution: nouvelle && etape() > 1 ? nouveauxTypes(etape()) : null,
     };
   }
+  if (bilan.prochaine === 'duel') preparerAugmente(bilan);
   if (bilan.prochaine === 'duel') {
     partie.prochainAdversaire = partie.multi ? null : partie.ami ? partie.ami.joueur : choisirAdversaire(); // multijoueur : paires tirées par l'hôte
     bilan.adversaireSuivant = partie.prochainAdversaire;
@@ -499,7 +513,8 @@ function finPartie(place) {
   while (!partie.multi && vivants().length > 1 && partie.moi.elimine) {
     e++;
     const v = melanger(vivants());
-    for (let i = 0; i + 1 < v.length; i += 2) (duelSimule(v[i], v[i + 1]) === v[i] ? v[i + 1] : v[i]).vies -= degatsPV(resteSimule(), e);
+    for (let i = 0; i + 1 < v.length; i += 2) { const g = duelSimule(v[i], v[i + 1]); infliger(g, g === v[i] ? v[i + 1] : v[i], degatsPV(resteSimule(), e)); }
+    for (const j of vivants()) if (j.vies <= 0) sauverPhenix(j);
     const tombes = vivants().filter(j => j.vies <= 0), pl = vivants().length - tombes.length + 1;
     for (const j of tombes) { j.elimine = true; j.place = pl; j.vies = 0; }
   }
@@ -508,6 +523,38 @@ function finPartie(place) {
   partie.active = false;
   lanceur.actif = false;
   ui.fin?.({ place, mode: partie.mode });
+}
+
+// ---------------------------------------------------------------- Augmentes (15/12)
+// Avant les duels 1 à 3 : le joueur reçoit 3 propositions dans la rareté du scénario (il choisit dans l'écran de boutique),
+// les bots choisissent tout de suite. Duel n° = duels déjà joués + 1.
+export const duelQuiVient = () => etape(); // étape = 1 + duels passés : le duel qui vient est celui de l'étape en cours (marche aussi en Mêlée)
+function preparerAugmente(bilan) {
+  const k = rangAugmente(duelQuiVient()), sc = partie.scenarioAug;
+  if (k < 0 || !sc || partie.moi.elimine || (partie.moi.aug?.ids.length || 0) > k) return;
+  const tier = sc.suite[k];
+  partie.offreAug = { rang: k, tier, offres: offresAugmente(partie.moi, tier), relance: true };
+  bilan.augmente = partie.offreAug;
+  if (!partie.multi) for (const b of vivants().filter(j => j.bot && (j.aug?.ids.length || 0) <= k)) b.argent += prendreAugmente(b, choisirAugmenteBot(b, offresAugmente(b, tier)));
+}
+// Le joueur choisit (id) ; sans id : la 1re proposition (temps écoulé)
+export function choisirAugmente(id) {
+  const o = partie.offreAug; if (!o) return false;
+  if (!o.offres.includes(id)) id = o.offres[0];
+  partie.argent += prendreAugmente(partie.moi, id);
+  partie.offreAug = null;
+  sfx.achat?.();
+  return id;
+}
+// 1 relance gratuite par choix : 3 nouvelles propositions (autres que les 3 premières si possible)
+export function relancerAugmente() {
+  const o = partie.offreAug; if (!o || !o.relance) return false;
+  const pris = new Set([...(partie.moi.aug?.ids || []), ...o.offres]);
+  const pool = AUGMENTES.filter(a => a.tier === o.tier && !pris.has(a.id)).map(a => a.id);
+  o.offres = pool.length >= 3 ? melanger(pool).slice(0, 3) : offresAugmente(partie.moi, o.tier);
+  o.relance = false;
+  son('choix');
+  return true;
 }
 
 // ---------------------------------------------------------------- Boutique
@@ -531,7 +578,7 @@ export function bannir(id) {
   return true;
 }
 
-export const prixRelance = () => BOUTIQUE.relance(partie.relances || 0);
+export const prixRelance = () => { const g = relancesGratuites(partie.moi), n = partie.relances || 0; return n < g ? 0 : BOUTIQUE.relance(n - g); }; // augmentes : relances gratuites
 export function relancerOffres() {
   const prix = prixRelance();
   if (partie.argent < prix) { son('refus'); return false; }
@@ -549,7 +596,7 @@ export const prioriteDispo = () => partie.moi.terrain !== 'aucun' && partie.manc
 export function prixAmelio(id, rarete = 'commune') {
   const a = AMELIO[id], n = ach(id);
   if (id === 'priorite' && !prioriteDispo()) return null;
-  return n >= a.max ? null : paquet(a, n, rarete).prix;
+  return n >= a.max ? null : id === 'priorite' ? paquet(a, n, rarete).prix : prixAug(partie.moi, paquet(a, n, rarete).prix); // augmentes : Soldes, Tout gratuit
 }
 export const niveauxAchat = (id, rarete = 'commune') => (paquet(AMELIO[id], ach(id), rarete)?.niveaux || 0);
 
@@ -561,6 +608,7 @@ export function acheter(id, rarete = 'commune') {
   partie.argent -= prix;
   partie.moi.niveaux[id] = niv(id) + pq.niveaux;
   partie.moi.achats = { ...(partie.moi.achats || {}), [id]: ach(id) + pq.achats };
+  if (id !== 'priorite') apresAchat(partie.moi);
   sfx.achat();
   if (!partie.tuto) window.__missions?.('achats');
   if (id !== 'priorite' && partie.offres) tirerOffres();
@@ -586,8 +634,11 @@ export { TYPES };
 // affiche des « fantômes » des toupies. Chacun se voit EN BAS du plateau : l'invité voit tout en miroir (x → −x, z → −z).
 // Partie : comme une vraie partie à 2 (3 lancers contre ses cafards, boutique, puis duel), 5 vies, 1 vie par duel perdu (2 à partir de l'étape 6).
 export function demarrerAmi({ hote, envoyer, moi, ami }) {
-  nouvellePartie(moi.equipe, { pseudo: moi.pseudo || 'Toi', nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || [] });
-  const joueurAmi = { nom: ami.pseudo || 'Ton ami', bot: false, vies: pvDepart(PARTIE.pv, ami.equipe, ami.nivPieces || {}), pvMax: pvDepart(PARTIE.pv, ami.equipe, ami.nivPieces || {}), equipe: ami.equipe, nivPieces: ami.nivPieces,
+  // augmentes : même scénario de raretés des deux côtés, calculé à partir des deux profils et du jour (aucun message en plus)
+  const graine = [JSON.stringify(moi.equipe) + (moi.pseudo || ''), JSON.stringify(ami.equipe) + (ami.pseudo || '')].sort().join('|') + new Date().toISOString().slice(0, 10);
+  let h = 2166136261; for (let i = 0; i < graine.length; i++) { h ^= graine.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  nouvellePartie(moi.equipe, { pseudo: moi.pseudo || 'Toi', nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || [], scenario: tirerScenario(h / 4294967296).lettre });
+  const joueurAmi = { aug: { ids: [], etat: {} }, tuesTotal: 0, victoires: 0, serie: 0, nom: ami.pseudo || 'Ton ami', bot: false, vies: pvDepart(PARTIE.pv, ami.equipe, ami.nivPieces || {}), pvMax: pvDepart(PARTIE.pv, ami.equipe, ami.nivPieces || {}), equipe: ami.equipe, nivPieces: ami.nivPieces,
     terrain: ami.terrain || 'aucun', bureau: ami.bureau || 'bois', skins: ami.skins || [], niveaux: {}, achats: {}, elimine: false, place: 0 };
   partie.joueurs = [partie.moi, joueurAmi];
   partie.ami = { hote, envoyer, joueur: joueurAmi, dernierEnvoi: 0, fantomes: new Map(), etat: null, moiPret: false, luiPret: false, go: false };
@@ -620,9 +671,9 @@ export function messageAmi(m) {
     partie.sonLancer = { x: -m.x, z: -m.z, dx: -m.dx, dz: -m.dz, puiss: m.puiss };
     tenterLacher();
   } else if (A.hote && m.type === 'pret-duel') {
-    A.joueur.niveaux = m.niveaux || {}; A.luiPret = true; tenterDuelAmi();
+    A.joueur.niveaux = m.niveaux || {}; if (m.aug) A.joueur.aug = m.aug; A.luiPret = true; tenterDuelAmi();
   } else if (!A.hote && m.type === 'go-duel') {
-    A.joueur.niveaux = m.niveaux || {}; A.go = true; A.moiPret = false; A.verdictVu = false; A.finAuto = 0; A.tampon = []; A.lasers = new Map(); commencerManche();
+    A.joueur.niveaux = m.niveaux || {}; if (m.aug) A.joueur.aug = m.aug; A.go = true; A.moiPret = false; A.verdictVu = false; A.finAuto = 0; A.tampon = []; A.lasers = new Map(); commencerManche();
     preparerFantomes(A);
   } else if (!A.hote && m.type === 'etat') {
     A.etat = m;
@@ -743,13 +794,13 @@ function attendreDuelMulti() {
   partie.multi.pret();
 }
 export function afficherAttente(texte) { if (partie.phase === 'attente') ui.minuteur?.(texte, false); }
-export function conclureDuelMulti(bilan) { partie.phase = 'bilan'; lanceur.actif = false; terminerManche(bilan); }
+export function conclureDuelMulti(bilan) { partie.phase = 'bilan'; lanceur.actif = false; partie.argent += argentDuel(partie.moi, bilan.gagne); terminerManche(bilan); }
 function attendreDuelAmi() {
   const A = partie.ami;
   partie.phase = 'attente'; lanceur.actif = false;
   plateauVide();
   A.moiPret = true;
-  A.envoyer({ type: 'pret-duel', niveaux: partie.moi.niveaux });
+  A.envoyer({ type: 'pret-duel', niveaux: partie.moi.niveaux, aug: partie.moi.aug });
   ui.minuteur?.(`⏳ En attente de ${A.joueur.nom} (il finit ses lancers)…`, false);
   if (A.hote) tenterDuelAmi();
 }
@@ -757,7 +808,7 @@ function tenterDuelAmi() {
   const A = partie.ami;
   if (!A?.hote || !A.moiPret || !A.luiPret || partie.phase !== 'attente') return;
   A.moiPret = A.luiPret = false; A.go = true;
-  A.envoyer({ type: 'go-duel', niveaux: partie.moi.niveaux });
+  A.envoyer({ type: 'go-duel', niveaux: partie.moi.niveaux, aug: partie.moi.aug });
   commencerManche();
 }
 
@@ -774,9 +825,11 @@ function finDuelAmi(gagne) {
   } else if (!A.verdictVu) ui.finDuel?.(gagne);
   if (partie.multi) { partie.multi.finDuel(gagne); return; } // multijoueur : l'hôte de la partie tranche les vies
   const deg = degatsPV(A.hote ? partie.resultat?.reste : A.reste, etape());
-  if (gagne !== false) A.joueur.vies -= deg; // null = égalité : les deux perdent
-  if (gagne !== true) partie.moi.vies -= deg;
-  terminerManche({ type: 'duel', gagne, adversaire: A.joueur.nom, degats: deg, contacts: partie.contacts, duree: partie.chrono });
+  // augmentes : chacun connaît celles de l'autre (envoyées avec « pret-duel » / « go-duel ») et fait le même calcul
+  const rA = gagne !== false ? infliger(gagne === true ? partie.moi : null, A.joueur, deg) : null; // null = égalité : les deux perdent
+  const rM = gagne !== true ? infliger(gagne === false ? A.joueur : null, partie.moi, deg) : null;
+  partie.argent += argentDuel(partie.moi, gagne);
+  terminerManche({ type: 'duel', gagne, adversaire: A.joueur.nom, degats: gagne === true ? rA.degats : rM ? rM.degats : deg, notesAug: rM?.notes || [], contacts: partie.contacts, duree: partie.chrono });
 }
 
 // ---------------------------------------------------------------- Entraînement : un mannequin immobile à vie infinie

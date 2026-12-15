@@ -13,6 +13,10 @@ const { PARTIE } = await import('../../src/config.js');
 const { creerBot, jouerLancerBot, finMancheBot, duelSimule } = await import('../../src/bots.js');
 const { STRATEGIES, piecesDe } = await import('../../src/strategies.js');
 const { pvDepart, statsToupie } = await import('../../src/stats.js');
+// 15/12 : AUGMENTES (AUG=0 pour les couper) : scénario de raretés par partie, chaque bot choisit 1 augmente sur 3 avant les duels 1 à 3
+const AUGM = await import('../../src/augmentes.js'), DAUG = await import('../../src/data/augmentes.js');
+const AVEC_AUG = process.env.AUG !== '0';
+const parAug = {}; // id → { n, places }
 const N = +(process.argv[2] || 400), NIV = +(process.argv[3] || 3), RESTE = process.argv[4] || 'jeu';
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const reste = () => (RESTE === 'reel' ? 0.2 + Math.random() * 0.5 : 0.02 + Math.random() * 0.08);
@@ -20,6 +24,7 @@ const degats = (r, e) => Math.round(Math.max(PARTIE.degatsMin, 100 * r) * PARTIE
 const lancersEtape = e => (e >= PARTIE.etapeCourte ? 2 : 3);
 
 const res = Object.fromEntries(STRATEGIES.map(s => [s.id, { parties: 0, places: 0, top1: 0, top4: 0, depense: 0, interets: 0, etapeSortie: 0, toupies: 0, gains: 0, tues: 0, lancers: 0 }]));
+const auDuel = []; // 15/12 (augmentes) : joueurs encore en vie au début de chaque duel, cumulés sur toutes les parties
 for (let g = 0; g < N; g++) {
   // 8 bots, stratégies tirées au hasard (chacune joue à peu près autant de parties)
   const joueurs = Array.from({ length: PARTIE.joueurs }, (_, i) => {
@@ -32,18 +37,29 @@ for (let g = 0; g < N; g++) {
   });
   const vivants = () => joueurs.filter(j => !j.elimine);
   let manche = 0, e = 1;
+  const scenario = DAUG.tirerScenario();
   for (; e <= 40 && vivants().length > 1; e++) {
     for (let l = 1; l <= lancersEtape(e); l++) { for (const b of vivants()) { jouerLancerBot(b, l, e); finMancheBot(b, ++manche, e); } }
+    auDuel[e] = (auDuel[e] || 0) + vivants().length;
+    if (AVEC_AUG && AUGM.rangAugmente(e) >= 0) for (const b of vivants()) {
+      const offres = AUGM.offresAugmente(b, scenario.suite[AUGM.rangAugmente(e)]);
+      b.argent += AUGM.prendreAugmente(b, AUGM.choisirAugmenteBot(b, offres));
+    }
     const v = melanger(vivants());
-    for (let i = 0; i + 1 < v.length; i += 2) (duelSimule(v[i], v[i + 1]) === v[i] ? v[i + 1] : v[i]).vies -= degats(reste(), e);
+    for (let i = 0; i + 1 < v.length; i += 2) {
+      const g = duelSimule(v[i], v[i + 1]), p = g === v[i] ? v[i + 1] : v[i];
+      AUGM.infliger(g, p, degats(reste(), e)); g.argent += AUGM.argentDuel(g, true); p.argent += AUGM.argentDuel(p, false);
+    }
     if (v.length % 2) v[v.length - 1].vies -= 0; // exempt
     for (const b of vivants()) finMancheBot(b, ++manche, e);
+    for (const j of vivants()) if (j.vies <= 0) AUGM.sauverPhenix(j);
     const tombes = vivants().filter(j => j.vies <= 0);
     const place = vivants().length - tombes.length + 1;
     // à égalité de chute : le plus de PV négatifs perd la meilleure place
     tombes.sort((a, b) => b.vies - a.vies).forEach((j, k) => { j.elimine = true; j.place = place + k; j.etapeSortie = e; });
   }
   for (const j of vivants()) { j.place = 1; j.etapeSortie = e; }
+  for (const j of joueurs) for (const id of j.aug?.ids || []) { const q = (parAug[id] ||= { n: 0, places: 0 }); q.n++; q.places += j.place; }
   for (const j of joueurs) { const r = res[j.strategie]; r.parties++; r.places += j.place; r.top1 += j.place === 1; r.top4 += j.place <= 4; r.depense += j.depense; r.interets += j.interetsTouches; r.etapeSortie += j.etapeSortie; r.toupies += statsToupie(j.equipe, j.niveaux, j.nivPieces).toupies; r.gains += j.gainsCafards || 0; r.tues += j.tuesTotal || 0; r.lancers += j.lancers || 0; }
 }
 console.log(`${N} parties à ${PARTIE.joueurs} bots · pièces niveau ${NIV} · PV entre bots : ${RESTE === 'reel' ? '20-70 % (réaliste)' : '2-10 % (comme le jeu)'} · cible équilibrée : place 4,5`);
@@ -51,4 +67,13 @@ console.log('Stratégie            place  top1   top4   💰 dépensés  intér�
 for (const s of [...STRATEGIES].sort((a, b) => res[a.id].places / res[a.id].parties - res[b.id].places / res[b.id].parties)) {
   const r = res[s.id], n = r.parties || 1;
   console.log(`${(s.nom + ' (' + s.id + ')').padEnd(20).slice(0, 20)} ${(r.places / n).toFixed(2).padStart(5)} ${(100 * r.top1 / n).toFixed(0).padStart(4)} % ${(100 * r.top4 / n).toFixed(0).padStart(4)} %  ${(r.depense / n).toFixed(0).padStart(10)}  ${(r.interets / n).toFixed(0).padStart(8)}  ${(r.etapeSortie / n).toFixed(1).padStart(8)}  ${(r.toupies / n).toFixed(2).padStart(12)}  ${(r.gains / Math.max(1, r.lancers)).toFixed(1).padStart(9)}  ${(r.tues / Math.max(1, r.lancers)).toFixed(1).padStart(14)}`);
+}
+console.log('Joueurs en vie au début du duel n° : ' + auDuel.map((x, e) => x ? e + ' → ' + (x / N).toFixed(1) : '').filter(Boolean).join(' · '));
+if (AVEC_AUG) {
+  console.log('\nAugmentes : place moyenne de ceux qui l\'ont prise (cible 4,5 ; écart-type du hasard ≈ ' + (2.3 / Math.sqrt(Math.max(1, N * 8 / 15))).toFixed(2) + ')');
+  for (const t of DAUG.TIERS) {
+    const l = DAUG.AUGMENTES.filter(a => a.tier === t.id).map(a => [a, parAug[a.id] || { n: 0, places: 0 }]).sort((x, y) => x[1].places / (x[1].n || 1) - y[1].places / (y[1].n || 1));
+    const tot = l.reduce((a, [, q]) => [a[0] + q.n, a[1] + q.places], [0, 0]);
+    console.log(t.icone + ' ' + t.nom + ' (moyenne ' + (tot[1] / (tot[0] || 1)).toFixed(2) + ') : ' + l.map(([a, q]) => a.id + ' ' + (q.places / (q.n || 1)).toFixed(2) + ' (' + q.n + ')').join(' · '));
+  }
 }

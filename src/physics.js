@@ -244,6 +244,7 @@ function dessinerEclair(a, b) {
 // ---------------------------------------------------------------- Coups sur les cafards
 function frapperCafard(t, c, degats, cb, depuisEclair = false) {
   let crit = false;
+  degats *= t.s.multCafards || 1; // 15/12 : augmentes Insecticide (dégâts sur les cafards seulement)
   if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) { degats *= t.s.critMult; crit = true; }
   if (c.armure) degats = (degats * degats) / (degats + c.armure); // cafard blindé : l'armure absorbe surtout les petits coups (3/12 : sans plancher)
   c.vie -= degats; c.flash = 1;

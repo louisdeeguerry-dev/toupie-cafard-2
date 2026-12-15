@@ -19,6 +19,9 @@ import { son, sfx } from './audio.js';
 import { inspecter } from './inspecteur.js';
 
 import { $, esc } from './outils.js';
+import { choisirAugmente, relancerAugmente } from './match.js';
+import { AUGMENTE, TIER, NB_AUGMENTES, TEMPS_AUGMENTE } from './data/augmentes.js';
+import { augmentesDe, etatAugmente } from './augmentes.js';
 
 export function montrer(id, oui = true) {
   $(id).classList.toggle('cache', !oui);
@@ -666,6 +669,12 @@ export function afficherBilan(bilan, onPret) {
       : `<span title="PV perdus = le % de vie qui restait à sa toupie">⚔️ <b class="moins">Défaite</b> contre ${esc(bilan.adversaire)} · −${bilan.degats} PV</span>`;
   }
   if (bilan.elimines?.length) resultat += ` · 💀 ${bilan.elimines.map(esc).join(', ')}`;
+  // augmentes : ce qu'elles ont fait pendant la manche
+  const NOTES_AUG = { sursis: '⏳ Sursis : dégâts annulés !', bouclier: '🛟 Dégâts réduits par ton augmente', vampire: '🧛 PV récupérés (Vampire)' };
+  for (const n of new Set(bilan.notesAug || [])) resultat += `<br><span class="aug-note">${NOTES_AUG[n] || ''}</span>`;
+  if (bilan.phenix?.includes(partie.moi.nom)) resultat += '<br><span class="aug-note">🐦‍🔥 Phénix : tu reviens avec des PV !</span>';
+  for (const id of bilan.missionsAug || []) resultat += `<br><span class="aug-note">${AUGMENTE[id]?.icone || '🎯'} Mission réussie : ${esc(AUGMENTE[id]?.nom || id)} !</span>`;
+  if (bilan.argentAug) resultat += ` · <span title="Argent rapporté par tes augmentes">+${bilan.argentAug} 💰 d'augmentes</span>`;
   const ap = bilan.apercu, adv = bilan.adversaireSuivant;
   const st = adv ? STYLES[styleToupie(niveauxToupie(adv.equipe, adv.niveaux, adv.nivPieces))] : null;
   const suite = adv ? `Prochain : ⚔️ duel contre <b>${esc(adv.nom)}</b> · ${st.icone} <b>${st.nom}</b> <span class="petit" title="Défaite : PV perdus = % de vie restant au gagnant, au moins ${PARTIE.degatsMin}${PARTIE.multDegats(etape()) > 1 ? ', × 2' : ''}">(il craint : ${st.contre})</span>`
@@ -693,7 +702,30 @@ export function afficherBilan(bilan, onPret) {
       <span class="px">${prix == null ? 'MAX' : prix + ' 💰'}</span>${manque ? `<span class="manque">il manque ${manque} 💰</span>` : ''}</button>${peutBannir() && partie.offres ? `<span class="bannir" data-bannir="${id}" role="button" title="Bannir ${esc(a.nom)} : cette amélioration ne sortira plus de toute la partie (1 seul bannissement par partie)">🚫</span>` : ''}</div>`;
   };
 
+  // 15/12 (Louis) : AUGMENTE à choisir avant les duels 1 à 3 (avant la boutique : on achète en sachant ce qu'on a pris)
+  let resteAug = TEMPS_AUGMENTE;
+  const carteAug = id => { const a = AUGMENTE[id], t = TIER[a.tier];
+    return `<button class="aug-carte" style="--tier:${t.couleur}" data-aug="${id}"><span class="aug-ic">${a.icone}</span><b>${esc(a.nom)}</b><span class="aug-desc">${esc(a.desc)}</span></button>`; };
+  const rendreAugmente = () => {
+    const o = partie.offreAug, t = TIER[o.tier], sc = partie.scenarioAug;
+    $('bilanContenu').innerHTML = `
+      <div class="resume">${resultat}</div>
+      <div class="aug-choix" style="--tier:${t.couleur}">
+        <h3>${t.icone} Augmente ${o.rang + 1}/${NB_AUGMENTES} · <span class="aug-tier">${t.nom}</span> <span class="petit">(${t.rarete} — la même rareté pour tous les joueurs)</span></h3>
+        <div class="aug-cartes">${o.offres.map(carteAug).join('')}</div>
+        <div class="aug-bas"><button class="btn second" id="relancerAug" ${o.relance ? '' : 'disabled'}>🎲 ${o.relance ? 'Relancer (gratuit, 1 fois)' : 'Déjà relancé'}</button>
+          <span class="petit">Partie ${sc?.lettre || '?'} : ${sc ? sc.suite.map((x, i) => i < o.rang ? TIER[x].icone : i === o.rang ? `<b>${TIER[x].icone}</b>` : '❔').join(' ') : ''} · <span id="chronoAug"></span></span></div>
+        <div class="barre-temps"><i id="barreTempsAug"></i></div>
+      </div>`;
+    $('relancerAug').onclick = e => { e.stopPropagation(); if (relancerAugmente()) rendre(); };
+    majChronoAug();
+  };
+  const majChronoAug = () => { const c = $('chronoAug'), b = $('barreTempsAug');
+    if (c) c.textContent = `${Math.ceil(resteAug)} s pour choisir`; if (b) b.style.width = `${(resteAug / TEMPS_AUGMENTE) * 100}%`; };
+  const mesAugmentes = () => { const l = augmentesDe(partie.moi); if (!l.length) return '';
+    return `<div class="mes-aug">${l.map(a => `<span class="mes-aug-1" style="--tier:${TIER[a.tier].couleur}" title="${esc(a.nom)} : ${esc(a.desc)}">${a.icone}<small>${esc(etatAugmente(partie.moi, a.id))}</small></span>`).join('')}</div>`; };
   const rendre = () => {
+    if (partie.offreAug) return rendreAugmente();
     const offres = partie.offres || STAT_ACHATS.map(a => a.id);
     if (offres.some(o => o.rarete === 'legendaire') && partie.offres !== dernieresOffres) sfx.legendaire();
     dernieresOffres = partie.offres;
@@ -704,6 +736,7 @@ export function afficherBilan(bilan, onPret) {
         <div class="offres">${offres.map(carte).join('')}</div>
         <div class="cote-boutique">
           <div class="argent-gros">💰 ${partie.argent}</div>
+          ${mesAugmentes()}
           <div class="petit" title="À la fin de chaque manche : un pourcentage de l'argent gardé, sans plafond (5 % sans Tirelire ; la Tirelire monte ce taux ; la fraction s'accumule)">
             Intérêts : <b>+${nb(interets)} 💰</b> à la fin de la manche<br>(${nb(mesStatsUI().tauxInteret * 100)} % de l'argent gardé, sans plafond)</div>
           <button class="btn second" id="relancer" ${partie.argent < prixR ? 'disabled' : ''}>🎲 Relancer · ${prixR} 💰</button>
@@ -730,6 +763,8 @@ export function afficherBilan(bilan, onPret) {
       🏟️ Priorité de terrain · ${prix == null ? 'MAX' : prix + ' 💰'}<br><span class="petit">${sansTerrain ? 'pas de terrain choisi' : PRIORITE.fmt(n)}</span></button>`;
   };
   $('bilanContenu').onclick = e => {
+    const ca = e.target.closest('[data-aug]');
+    if (ca && partie.offreAug) { choisirAugmente(ca.dataset.aug); rendre(); majHud(); return; }
     // Bannir : 1er clic = demande de confirmation, 2e clic = banni pour toute la partie
     const ban = e.target.closest('[data-bannir]');
     if (ban) {
@@ -767,6 +802,7 @@ export function afficherBilan(bilan, onPret) {
   };
   const chrono = setInterval(() => {
     if ($('bilan').classList.contains('cache') || !partie.active) { clearInterval(chrono); return; } // partie quittée
+    if (partie.offreAug) { resteAug -= 0.25; majChronoAug(); if (resteAug <= 0) { choisirAugmente(null); rendre(); majHud(); } return; } // le temps de boutique attend le choix
     reste -= 0.25;
     majChrono();
     if (reste <= 0) $('pret')?.click();

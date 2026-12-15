@@ -1,0 +1,94 @@
+// AUGMENTES (15/12, Louis : « comme dans TFT », avant les combats contre les joueurs, choix entre 3 augmentes).
+// · 3 augmentes par partie, avant les duels 1, 2 et 3 (mesure : 8 joueurs encore en vie aux duels 1-2, 7,3 au 3e, 4,9 au 5e :
+//   plus tard, la moitié des joueurs n'en profiterait pas). Voir docs/AUGMENTES.md.
+// · RARETÉ commune à tous les joueurs pour chaque choix (comme TFT) : la partie suit un SCÉNARIO (27 possibles, A à Z puis Ω),
+//   chaque joueur tire ensuite SES 3 propositions dans cette rareté (1 relance gratuite).
+// · Valeur visée par rareté (équilibrage au tournoi des bots : tests/equilibrage/tournoi-strategies.mjs AUG=1) :
+//   Argent ≈ 35 💰 ≈ 3 points · Or ≈ 70 💰 ≈ 6 points · Prisme ≈ 150 💰 ≈ 12 points.
+// Effets (fx), tous pris en charge par src/augmentes.js, pour le joueur ET pour les bots :
+//   points {stat: n} · argent n (tout de suite) · pv n (tout de suite, PV max aussi) · cafards ×n (dégâts sur les cafards SEULEMENT)
+//   prix ×n (boutique) · relances n (gratuites à chaque boutique) · parManche n 💰 · duelGagne / duelPerdu n 💰
+//   vampire f (soigne f × PV infligés) · pvInfliges ×n · pvRecus ×n · bouclier {charges, mult} (prochains duels perdus)
+//   sursis (1 fois : un duel qui ferait tomber à 0 PV ne fait rien) · phenix n (1 fois : revient à n PV)
+//   mission {quoi: argent|tues|victoires|serie, seuil, argent, points, pv} · placement {manches, argent}
+//   polissage f (malus des pièces × (1 − f), 15/12 : remplace « forge », inutile avec les points fixes : elle montait aussi les malus) · gratuits n (achats) · double (une toupie de plus, comme l'Engrenage double) · hasard n (points au hasard)
+export const TIERS = [
+  { id: 'argent', nom: 'Argent', rarete: 'commune', couleur: '#c9d2dc', icone: '🥈', poids: 0.5 },
+  { id: 'or', nom: 'Or', rarete: 'rare', couleur: '#ffc531', icone: '🥇', poids: 0.35 },
+  { id: 'prisme', nom: 'Prisme', rarete: 'très rare', couleur: '#d98cff', icone: '💎', poids: 0.15 },
+];
+export const TIER = Object.fromEntries(TIERS.map(t => [t.id, t]));
+export const NB_AUGMENTES = 3; // avant les duels 1, 2 et 3
+export const TEMPS_AUGMENTE = 20; // s pour choisir (en plus du temps de boutique) ; au-delà, la 1re proposition est prise
+
+const A = (tier, id, icone, nom, tags, fx, desc) => ({ tier, id, icone, nom, tags, fx, desc });
+export const AUGMENTES = [
+  // ---------------- 🥈 ARGENT (communes)
+  A('argent', 'insecticide', '🧴', 'Insecticide', ['cafards'], { cafards: 1.6 }, 'Tes toupies font +60 % de dégâts aux cafards. Rien de plus contre les toupies.'),
+  A('argent', 'pecule', '💰', 'Petit pécule', ['argent'], { argent: 45 }, '+45 💰 tout de suite.'),
+  A('argent', 'bas-de-laine', '🧦', 'Mission : bas de laine', ['argent', 'mission'], { mission: { quoi: 'argent', seuil: 60, argent: 55 } }, 'Finis une manche avec 60 💰 ou plus : +55 💰.'),
+  A('argent', 'affutage', '🔪', 'Affûtage', ['combat'], { points: { lames: 1.8 } }, '+1,8 point de Lames.'),
+  A('argent', 'carapace', '🐢', 'Carapace', ['survie'], { points: { inertie: 2.5 } }, '+2,5 points d\'Inertie.'),
+  A('argent', 'moteur', '⚙️', 'Petit moteur', ['combat'], { points: { puissance: 1.2 } }, '+1,2 point de Rotation.'),
+  A('argent', 'pansement', '🩹', 'Pansement', ['survie'], { pv: 8 }, '+8 PV tout de suite (et PV max).'),
+  A('argent', 'relance', '🎲', 'Dé pipé', ['argent'], { relances: 3 }, '3 relances gratuites à chaque boutique.'),
+  A('argent', 'soldes', '🏷️', 'Soldes', ['argent'], { prix: 0.85 }, '−15 % sur tous les prix de la boutique.'),
+  A('argent', 'prime-victoire', '🥇', 'Prime de victoire', ['combat', 'argent'], { duelGagne: 8 }, '+8 💰 à chaque duel gagné.'),
+  A('argent', 'mauvais-perdant', '😤', 'Mauvais perdant', ['argent'], { duelPerdu: 12 }, '+12 💰 à chaque duel perdu.'),
+  A('argent', 'nid-douillet', '🪺', 'Nid douillet', ['cafards'], { points: { nid: 4 } }, '+4 cafards sur ton bureau.'),
+  A('argent', 'livret', '🐷', 'Livret d\'épargne', ['argent'], { points: { tirelire: 5 } }, '+5 points de Tirelire (intérêts).'),
+  A('argent', 'exterminateur', '🪳', 'Mission : exterminateur', ['cafards', 'mission'], { mission: { quoi: 'tues', seuil: 40, argent: 70 } }, 'Écrase 40 cafards (à partir de maintenant) : +70 💰.'),
+  A('argent', 'bouee', '🛟', 'Bouée', ['survie'], { bouclier: { charges: 1, mult: 0.7 } }, 'Ton prochain duel perdu te coûte 30 % de PV en moins.'),
+  // ---------------- 🥇 OR (rares)
+  A('or', 'preteur', '🪙', 'Prêteur sur gages', ['argent'], { parManche: 6 }, '+6 💰 à chaque fin de manche.'),
+  A('or', 'bourse', '👛', 'Bourse', ['argent'], { argent: 70 }, '+70 💰 tout de suite.'),
+  A('or', 'coffre-fort', '🔐', 'Mission : coffre-fort', ['argent', 'mission'], { mission: { quoi: 'argent', seuil: 100, argent: 90 } }, 'Finis une manche avec 100 💰 ou plus : +90 💰.'),
+  A('or', 'insecticide-industriel', '🛢️', 'Insecticide industriel', ['cafards'], { cafards: 2.3 }, 'Tes toupies font +130 % de dégâts aux cafards. Rien de plus contre les toupies.'),
+  A('or', 'vampire', '🧛', 'Vampire', ['survie', 'combat'], { vampire: 0.35 }, 'Chaque duel gagné te rend 35 % des PV que tu as infligés.'),
+  A('or', 'investisseur', '📈', 'Investisseur', ['argent'], { pv: -8, argent: 110 }, '−8 PV, +110 💰 tout de suite.'),
+  A('or', 'polissage', '🔨', 'Polissage', ['combat', 'survie'], { polissage: 0.25 }, 'Les malus de tes pièces sont réduits d\'un quart pour la partie.'),
+  A('or', 'gladiateur', '🏟️', 'Mission : gladiateur', ['combat', 'mission'], { mission: { quoi: 'victoires', seuil: 3, argent: 110 } }, 'Gagne 3 duels (à partir de maintenant) : +110 💰.'),
+  A('or', 'atelier', '🧰', 'Atelier de poche', ['combat'], { points: { lames: 0.8, inertie: 0.8, puissance: 0.8 } }, '+0,8 point de Lames, d\'Inertie et de Rotation.'),
+  A('or', 'rentier', '🏦', 'Rentier', ['argent'], { points: { tirelire: 10 } }, '+10 points de Tirelire (intérêts).'),
+  A('or', 'trefle', '🍀', 'Trèfle à quatre feuilles', ['argent', 'cafards'], { points: { chance: 5, veine: 5 } }, '+5 points de Trèfle doré et +5 de Veine (offres rares).'),
+  A('or', 'grandes-soldes', '🛍️', 'Grandes soldes', ['argent'], { prix: 0.75 }, '−25 % sur tous les prix de la boutique.'),
+  A('or', 'placement', '🌱', 'Placement', ['argent'], { placement: { manches: 5, argent: 160 } }, 'Dans 5 manches : +160 💰.'),
+  A('or', 'coeur-robuste', '❤️', 'Cœur robuste', ['survie'], { pv: 12 }, '+12 PV tout de suite (et PV max).'),
+  A('or', 'serie', '🔥', 'Mission : série', ['combat', 'mission'], { mission: { quoi: 'serie', seuil: 2, points: { puissance: 3 } } }, 'Gagne 2 duels d\'affilée : +3 points de Rotation.'),
+  // ---------------- 💎 PRISME (très rares)
+  A('prisme', 'jumelle', '👯', 'Jumelle', ['combat', 'cafards'], { double: 0.95 }, 'Une toupie de plus à chaque lancer (avec 95 % des malus de l\'Engrenage double).'),
+  A('prisme', 'phenix', '🐦‍🔥', 'Phénix', ['survie'], { phenix: 10 }, 'Une fois : quand tu tombes à 0 PV, tu reviens avec 10 PV.'),
+  A('prisme', 'sursis', '⏳', 'Sursis', ['survie'], { sursis: true }, 'Une fois : si un duel devait te faire tomber à 0 PV, ses dégâts sont annulés.'),
+  A('prisme', 'tresor', '💎', 'Trésor', ['argent'], { argent: 220 }, '+220 💰 tout de suite.'),
+  A('prisme', 'legende', '🏆', 'Mission : légende', ['argent', 'mission'], { mission: { quoi: 'argent', seuil: 120, argent: 250 } }, 'Finis une manche avec 120 💰 ou plus : +250 💰.'),
+  A('prisme', 'midas', '👑', 'Midas', ['argent', 'cafards'], { points: { chance: 16, prime: 12 } }, '+16 points de Trèfle doré et +12 de Prime.'),
+  A('prisme', 'tout-ou-rien', '🎯', 'Tout ou rien', ['combat'], { pvInfliges: 3 }, 'Tes duels gagnés font perdre 3 fois plus de PV à l\'adversaire.'),
+  A('prisme', 'pieces-parfaites', '⚒️', 'Pièces parfaites', ['combat', 'survie'], { polissage: 0.7 }, 'Les malus de tes pièces sont réduits de 70 % pour la partie.'),
+  A('prisme', 'exterminateur-total', '☢️', 'Exterminateur total', ['cafards'], { cafards: 3, points: { nid: 5, prime: 6 } }, 'Tes toupies font +200 % de dégâts aux cafards, +5 cafards sur ton bureau et +6 points de Prime.'),
+  A('prisme', 'pluie-or', '🌧️', 'Pluie d\'or', ['argent'], { parManche: 26 }, '+26 💰 à chaque fin de manche.'),
+  A('prisme', 'immortel', '🗿', 'Presque immortel', ['survie'], { bouclier: { charges: 2, mult: 0.5 } }, 'Tes 2 prochains duels perdus te coûtent 2 fois moins de PV.'),
+  A('prisme', 'surpuissance', '💥', 'Surpuissance', ['combat'], { points: { puissance: 2, lames: 2 } }, '+2 points de Rotation et +2 de Lames.'),
+  A('prisme', 'tout-gratuit', '🎟️', 'Tout gratuit', ['argent'], { gratuits: 6 }, 'Tes 6 prochains achats en boutique sont gratuits.'),
+  A('prisme', 'mutation', '🧬', 'Mutation', ['combat'], { hasard: 11 }, '+11 points dans une stat de toupie tirée au hasard.'),
+  A('prisme', 'banque-centrale', '🏛️', 'Banque centrale', ['argent'], { points: { tirelire: 26 } }, '+26 points de Tirelire (intérêts).'),
+  A('prisme', 'marche-noir', '🕶️', 'Marché noir', ['argent'], { relances: 5, prix: 0.55 }, '5 relances gratuites à chaque boutique et −45 % sur tous les prix.'),
+];
+export const AUGMENTE = Object.fromEntries(AUGMENTES.map(a => [a.id, a]));
+// Stats tirées par « Mutation » (stats de toupie, pas d'argent)
+export const STATS_MUTATION = ['endurance', 'diametre', 'poids', 'lames', 'inertie', 'equilibre', 'rebond', 'puissance', 'elan', 'critique', 'blocage'];
+
+// SCÉNARIOS : toutes les suites de 3 raretés (3 × 3 × 3 = 27), chacune avec sa probabilité (raretés tirées une à une :
+// Argent 50 %, Or 35 %, Prisme 15 %). Lettres de la plus fréquente (A = Argent · Argent · Argent, 12,5 %) à la plus rare
+// (Ω = Prisme · Prisme · Prisme, 0,34 %).
+export const SCENARIOS = (() => {
+  const l = [];
+  for (const a of TIERS) for (const b of TIERS) for (const c of TIERS) l.push({ suite: [a.id, b.id, c.id], proba: a.poids * b.poids * c.poids });
+  l.sort((x, y) => y.proba - x.proba || x.suite.join().localeCompare(y.suite.join()));
+  l.forEach((s, i) => { s.lettre = i < 26 ? String.fromCharCode(65 + i) : 'Ω'; });
+  return l;
+})();
+export function tirerScenario(r = Math.random()) {
+  for (const s of SCENARIOS) { if (r < s.proba) return s; r -= s.proba; }
+  return SCENARIOS[0];
+}
+export const SCENARIO = l => SCENARIOS.find(s => s.lettre === l) || SCENARIOS[0];
