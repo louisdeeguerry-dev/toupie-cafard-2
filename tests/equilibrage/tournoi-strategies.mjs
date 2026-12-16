@@ -14,10 +14,13 @@ function require_fs() { return globalThis.process.getBuiltinModule('fs'); }
 const { PARTIE } = await import('../../src/config.js');
 const { creerBot, jouerLancerBot, finMancheBot, duelSimule } = await import('../../src/bots.js');
 const { STRATEGIES, piecesDe } = await import('../../src/strategies.js');
+if (process.env.STRAT) { const o = JSON.parse(process.env.STRAT); Object.assign(STRATEGIES.find(s => s.id === o.id), o); } // 16/12 : essayer une variante de stratégie (STRAT='{"id":"interets","phases":[…]}')
 const { pvDepart, statsToupie } = await import('../../src/stats.js');
+const { PIECE: PIECE_PAR_ID } = await import('../../src/data/pieces.js');
 // 15/12 : AUGMENTES (AUG=0 pour les couper) : scénario de raretés par partie, chaque bot choisit 1 augmente sur 3 avant les duels 1 à 3
 const AUGM = await import('../../src/augmentes.js'), DAUG = await import('../../src/data/augmentes.js');
 const AVEC_AUG = process.env.AUG !== '0';
+if (process.env.CAFARDS_ANCIEN) globalThis.__CAFARDS_ANCIEN = true; // 16/12 : comparer avec l'ancien modèle des cafards
 const AU_HASARD = process.env.AUG_CHOIX === 'hasard'; // mesure sans biais : chaque bot prend une des 3 offres au hasard (sinon : selon les goûts de sa stratégie)
 const parAug = {}; // id → { n, places }
 const J0 = { n: 0, places: 0 }; // place du joueur 0 (BONUS_J0)
@@ -42,6 +45,7 @@ for (let g = 0; g < N; g++) {
   const J = g % PARTIE.joueurs; // 15/12 : le joueur testé change à chaque partie (sinon il ne jouait qu'une stratégie sur deux)
   if (process.env.BONUS_J0) joueurs[J].niveaux = { ...(joueurs[J].niveaux || {}), ...JSON.parse(process.env.BONUS_J0) }; // 15/12 : valeur d'un point (le joueur 0 a des points en plus)
   if (process.env.BONUS_J0) { const j = joueurs[J], d = statsToupie(j.equipe, j.niveaux, j.nivPieces).pvBonus - statsToupie(j.equipe, {}, j.nivPieces).pvBonus; j.vies += d; j.pvMax += d; } // 16/12 : la Vitalité donne des PV au DÉPART (sinon +2 points de Vitalité ne valaient rien au test)
+  if (process.env.PIECE_J0) { const j = joueurs[J], p = PIECE_PAR_ID[process.env.PIECE_J0]; const d0 = statsToupie(j.equipe, {}, j.nivPieces).pvBonus; j.equipe = { ...j.equipe, [p.slot]: p.id }; j.nivPieces = { ...j.nivPieces, [p.id]: 3 }; const d = statsToupie(j.equipe, {}, j.nivPieces).pvBonus - d0; j.vies += d; j.pvMax += d; } // 16/12 : valeur d'une PIÈCE (le joueur testé la porte, niveau 3)
   const vivants = () => joueurs.filter(j => !j.elimine);
   let manche = 0, e = 1, lancerCafards = 0; // 16/12 : compteur CUMULÉ des lancers contre les cafards (comme partie.lancerCafards) ; avant : 1 à 3 dans l'étape (cafards trop faibles)
   const scenario = DAUG.tirerScenario();

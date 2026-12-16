@@ -83,7 +83,7 @@ export const STATS = [
   { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat de l\'offre mythique aussi (sans limite, prix 400 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
     fmt: s => s.toupies > 1 ? `${s.toupies} toupies par lancer, chacune à pleine vitesse` : '1 toupie par lancer' },
   // Bureau (économie, repris de l'atelier du jeu 1) : améliorables en partie, et donnés ou retirés par certaines pièces
-  { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de cafards sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-cafard : +0,5 = un cafard de plus un lancer sur deux. Boutique : rare +0,5, épique +1, légendaire +1,5.',
+  { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de cafards sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-cafard : +0,5 = un cafard de plus un lancer sur deux. 1 point de Nid = 4 cafards.',
     fmt: s => !s.nid ? '10 cafards sur le bureau' : s.nid % 1 ? `${nb(10 + s.nid)} cafards sur le bureau (${Math.floor(10 + s.nid)} et ${Math.ceil(10 + s.nid)}, un lancer sur deux)` : `${10 + s.nid} cafards sur le bureau` },
   { id: 'prime', groupe: 'bureau', nom: 'Prime', icone: '💰', desc: 'Chaque cafard écrasé rapporte plus.',
     fmt: s => s.prime >= 1 ? `+${nb((s.prime - 1) * 100)} % d'argent par cafard` : `−${nb((1 - s.prime) * 100)} % d'argent par cafard` },
@@ -106,7 +106,10 @@ export const STAT = Object.fromEntries(STATS.map(s => [s.id, s]));
 // 5/12 (Louis) : PLUS AUCUNE DÉGRESSIVITÉ. Chaque niveau vaut toujours la même chose : × (1 + a·L), bonus comme malus (linéaire strict).
 // Une stat ne doit jamais tomber à 0 : c'est le BUDGET des pièces qui le garantit (tests/equilibrage/budget-pieces.mjs), pas un plancher.
 // (avant : bonus 1 + ln(1 + a·L), malus ÷ (1 + a·|L|))
-const f = (a, L) => 1 + a * PENTE_GLOBALE * L; // PENTE_GLOBALE : src/data/pieces.js
+// 16/12 : PLANCHER — une stat ne descend jamais sous 1 % de sa base. Le budget des pièces le garantissait pour les pièces, mais pas les malus
+// d'augmentes : Hydre (Engrenage double) + Jumelle (ses malus une 2e fois) + Escargot blindé = −90 tours de rotation et vitesse négative.
+export const PLANCHER = 0.01;
+const f = (a, L) => Math.max(PLANCHER, 1 + a * PENTE_GLOBALE * L); // PENTE_GLOBALE : src/data/pieces.js ; (avant le 16/12 : sans plancher)
 
 // Coefficients par niveau réglables par les outils d'équilibrage (tests/equilibrage/matrice.js : clé COEF du JSON CHOC)
 // 4/12 (modèle « tours par minute », Louis, avec sa correction) : perte = part de la vitesse de DÉPART perdue chaque seconde sans

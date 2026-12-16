@@ -224,7 +224,12 @@ export function grandeursDuel(s) {
     s.feu || 0, s.arc || 0, s.laser || 0, s.toile || 0, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1];
 }
 // 78 mesures (33 « avec / sans points » + 45 paires de stratégies) : +2 points de Second souffle gagnent 91 % des duels, Laser 77 %, Endurance 80 %…
-export const POIDS_DUEL = [1.968, 7.468, 1.588, 1.109, 2.04, 0.442, 1.862, 0.27, 0.219, 0.813, 0.22, 9.666, 0.934, 0.16, 1.896];
+// 16/12 (arène de duel 40 → 35 cm) : recalé sur 33 mesures +points (1 600 duels) et 45 paires (5 800 duels) en vraie physique à 35 cm
+// (tests/equilibrage/donnees/*-16-12-arene35.json ; node tests/equilibrage/caler-duel.mjs avec PTS=… PAIRES=…). Avant (40 cm) :
+// [1.968, 7.468, 1.588, 1.109, 2.04, 0.442, 1.862, 0.27, 0.219, 0.813, 0.22, 9.666, 0.934, 0.16, 1.896]
+// Vitesse imposée à 0,5 (FIXE) : même vraisemblance (6 413 contre 6 410) mais l'Élan retrouve sa valeur physique (+2 points : 61 % contre 59 % mesuré ;
+// le calage libre donnait −0,009, soit 50 %, et le réglage des pièces aurait puni toutes les pièces d'Élan). Calage libre : [2.109, 7.122, 1.579, 0.912, 3.126, -0.009, 5.033, 0.304, 0.151, 1.319, 0.116, 14.907, 1.834, 1.351, 2.13]
+export const POIDS_DUEL = [1.86, 10.123, 2.808, 1.191, 5.609, 0.5, 7.408, 0.453, 0.129, 2.291, 0.122, 22.344, 4.565, 1.52, 2.13];
 export const SIGMA_DUEL = 0.272;
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);

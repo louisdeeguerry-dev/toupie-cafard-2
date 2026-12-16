@@ -2518,3 +2518,15 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-16 — Phase cafards en vraie physique, stats d'argent
 **Prompt optimisé** : *Rôle* : game designer / analyste. Vérifier en vraie physique la phase cafards du modèle des bots (cafards tués, argent, combo), le recaler si besoin, puis régler les stats d'argent (Prime, Chance, Combo, Tirelire, Nid…) pour que les stratégies d'argent (Banquier) soient viables ; contrôler par tournoi et publier un rapport.
 **Fait** : 14 400 vrais lancers ; modèle des cafards recalé (erreur 1,28 → 0,39) ; Chance proportionnelle aux points ; corrections des outils de mesure ; réglage des stats d'argent mesuré mais non appliqué (valeurs absurdes nécessaires) → décision demandée à Louis. Rapport docs/EQUILIBRAGE-CAFARDS-16-12.md.
+
+## 2026-12-16 — Argent plus fort par point, tableau Excel des stats
+**Prompt optimisé** : *Rôle* : game designer / analyste. Vérifier si la génération d'argent est devenue trop faible (avec les augmentes) ; sans baisser les prix, augmenter ce que donne 1 point de chaque stat d'argent (ex. Prime 15 → 25 %) ; envoyer un tableau Excel de toutes les stats et de leurs formules.
+**Fait** : argent −25 à 30 % avec le nouveau modèle des cafards ; Prime +27 %/point, Nid 4 cafards, Chance et Combo ×2 (prix inchangés) ; augmentes d'argent remises à l'échelle ; plancher 1 % (bug NaN) ; docs/STATS.xlsx.
+
+## 2026-12-16 — Stratégie d'achat du Banquier
+**Prompt optimisé** : *Rôle* : concepteur de bots. Revoir l'ordre et le moment des achats du Banquier pour qu'il joue bien l'argent sans mourir ; comparer des variantes au tournoi.
+**Fait** : 4 variantes ; retenue : survie d'abord, Tirelire/Prime aux étapes 1-3, puis duel (6,28 → 5,76 ; top 4 16 → 26 %).
+
+## 2026-12-16 — Passe d'équilibrage complète + taille des arènes
+**Prompt optimisé** : *Rôle* : équilibreur. Une fois les bots corrects : mesurer chaque stat et chaque pièce en parties complètes ; régler la stat si une stat est trop forte, retoucher un peu la pièce si c'est une pièce ; vérifier qu'un build spécialisé (Élan/vitesse + bonne pointe + Laser ou Feu) se classe bien ; proposer et tester une arène plus petite ou d'une autre forme pour rendre un peu plus rares les duels sans contact (sans les supprimer).
+**Fait** : arène 40 → 35 cm (cuvette rejetée : plus aucun duel sans contact) ; modèle de duel recalé (Élan fidèle à la physique) ; table POINT réglée pour toutes les stats ; augmentes réglées ; 2 pièces retouchées ; build Élan + Feu 2e/10 ; rapport docs/EQUILIBRAGE-PASSE-16-12.md.

@@ -1,7 +1,15 @@
 # État du projet — Toupie Cafard 2
 
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
-> Dernière mise à jour : 2026-12-11 (session sur le PC de Louis).
+> Dernière mise à jour : 2026-12-16 (session sur le PC de Louis).
+
+## ✅ 16/12 (soir) — Passe d'équilibrage : argent, Banquier, arène 35 cm, toutes les stats, pièces — docs/EQUILIBRAGE-PASSE-16-12.md
+- **Arène de duel 40 → 35 cm** (`ARENE_R_DUEL_NEUTRE`, `__ARENE_DUEL`) : sans-contact 18,7 → 15,8 %, la toupie d'endurance qui fuit gagne 44 → 38 % (physique, `phys-arene.js`). Modèle de duel recalé à 35 cm ; **vitesse imposée à 0,5** (le calage libre ignorait l'Élan).
+- **Table POINT : TOUTES les stats réglées** (Rotation, Lames, Élan, Poids compris) : stats de duel 0,57-0,74 place pour +2 points (médiane 0,64). Argent plus fort, prix inchangés : Prime +27 %/point, Nid 4 cafards, Chance et Combo 16 (plafonds). Tirelire inchangée.
+- Plancher des stats 1 % (bug Hydre + Jumelle + Escargot). Banquier : survie d'abord, argent aux étapes 1-3 (top 4 16 → 26 % ; toujours dernier). Base cotte et Âme de phénix retouchées (Élan −0,6). Augmentes réglées automatiquement + 6 à la main. 4 descriptions corrigées. « Lancer 4/3 » corrigé.
+- Stratégies (état final) 3,90 (Ferme) → 4,53 (Assaut), Orpailleur 5,01, Banquier 5,99. Build Élan + Feu : 2e, Élan + Laser : 3e. Pièces : écart typique 0,25 ; les pièces « faibles » sont celles de Précision/Glisse (bots ne visent pas), de Tirelire, de Nid ou de Chance.
+- **Excel de toutes les stats : docs/STATS.xlsx** (`EXCELJS=<dossier exceljs> node outils/excel-stats.mjs`) : réglages, formules, pièces (valeur estimée et mesurée), valeur des points, modèle des bots.
+- **À décider (Louis)** : Tirelire ≈ 0 pour les bots et Banquier dernier ; Nid, Chance et Combo sous la visée malgré les plafonds (repenser les effets ?).
 
 ## ✅ 16/12 (suite) — Phase CAFARDS du modèle des bots recalée sur la vraie physique — docs/EQUILIBRAGE-CAFARDS-16-12.md
 - Banc `tests/equilibrage/phys-cafards.js` (onglet du jeu, 14 400 vrais lancers) ; calage `tests/equilibrage/caler-cafards.mjs` ; `jouerLancerBot` = 12 grandeurs × `POIDS_CAFARDS` (ancien : `__CAFARDS_ANCIEN`). Erreur 1,28 → 0,39 cafard, argent 7,0 → 1,7 💰/lancer.

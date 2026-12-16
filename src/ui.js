@@ -604,7 +604,7 @@ export function majHud() {
     $('objectif').textContent = '🎯 Vise le mannequin : il ne bouge pas et ne meurt jamais';
     $('lancers').classList.add('cache');
   } else if (partie.type === 'cafards') {
-    $('objectif').textContent = `🪳 Lancer ${lancerDansEtape()}/${lancersDansEtape()} · ${partie.tues} écrasé${partie.tues > 1 ? 's' : ''}`;
+    $('objectif').textContent = `🪳 Lancer ${Math.min(lancerDansEtape(), lancersDansEtape()) /* 16/12 : pendant le choix d'augmente la manche a déjà avancé (« 4/3 ») */}/${lancersDansEtape()} · ${partie.tues} écrasé${partie.tues > 1 ? 's' : ''}`;
     $('objectif').style.color = '';
     $('lancers').textContent = `💰 +${partie.gainsManche}`;
     $('lancers').classList.remove('cache');

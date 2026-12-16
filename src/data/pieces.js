@@ -251,7 +251,7 @@ export const PIECES = [
   { id: 'base-braise', slot: 'base', nom: 'Base à braises', rarete: 'rare', forme: 'standard', couleur: 0xb33a1a,
     niveaux: { feu: 3, poids: 1, glisse: -3, rebond: -2 }, desc: 'Un foyer de braises serti dans la base : la toupie laisse des flammes (Feu) ; la grille qui les tient accroche le plateau (Glisse −) et amortit les rebonds (Rebond −).' },
   { id: 'base-cotte', slot: 'base', nom: 'Base cotte de mailles', rarete: 'rare', forme: 'lourde', couleur: 0x8a939e,
-    niveaux: { blocage: 3, vitalite: 2, glisse: -2, diametre: -1 }, desc: 'Une cotte de mailles serrée autour de la base : les coups glissent dessus (Blocage) et elle protège le cœur (Vitalité), mais les mailles accrochent le plateau (Glisse −) et resserrent la toupie (Diamètre −).' },
+    niveaux: { blocage: 3, vitalite: 2, glisse: -1, diametre: -1, elan: -0.6 }, desc: 'Une cotte de mailles serrée autour de la base : les coups glissent dessus (Blocage) et elle protège le cœur (Vitalité), mais les mailles accrochent le plateau (Glisse −), resserrent la toupie (Diamètre −) et l\'alourdissent au lancer (Élan −).' }, // 16/12 (mesure des pièces : +0,60 place, la plus forte) : glisse −2 → −1, + élan −0,6 (avant : { blocage: 3, vitalite: 2, glisse: -2, diametre: -1 })
   { id: 'base-pendule', slot: 'base', nom: 'Base à pendule', rarete: 'epique', forme: 'gyro', couleur: 0x6c5ce7,
     niveaux: { souffle: 3, equilibre: 2, puissance: -3, combo: -2 }, desc: 'Un pendule intérieur se relance à chaque cafard écrasé (Second souffle) et garde la toupie droite (Équilibre) ; il absorbe une partie du lancer (Rotation −) et ralentit les enchaînements (Combo −).' },
   { id: 'base-coffre', slot: 'base', nom: 'Base coffre-fort', rarete: 'epique', forme: 'lourde', couleur: 0x5a4632,
@@ -273,7 +273,7 @@ export const PIECES = [
   { id: 'ame-ecureuil', slot: 'ame', nom: 'Âme écureuil', rarete: 'rare', forme: 'gland', couleur: 0xc8a165,
     niveaux: { tirelire: 2, nid: 3, combo: -3, lames: -2, poids: -2 }, desc: 'Un gland mis de côté : l\'écureuil épargne (Tirelire) et attire des cafards gourmands (Nid), mais il préfère stocker que chasser (Combo −, Lames −) et reste léger comme un écureuil (Poids −).' },
   { id: 'ame-phenix', slot: 'ame', nom: 'Âme de phénix', rarete: 'legendaire', forme: 'phenix', couleur: 0xff6b1a,
-    niveaux: { souffle: 3, vitalite: 3, prime: -3, tirelire: -2 }, desc: 'Un phénix qui renaît de ses cendres : la toupie reprend de la rotation à chaque cafard (Second souffle) et a plus de PV (Vitalité), mais il brûle l\'or (Prime −, Tirelire −).' },
+    niveaux: { souffle: 3, vitalite: 3, prime: -3, tirelire: -1, elan: -0.6 }, desc: 'Un phénix qui renaît de ses cendres : la toupie reprend de la rotation à chaque cafard (Second souffle) et a plus de PV (Vitalité), mais il brûle l\'or (Prime −, Tirelire −) et ses ailes freinent le lancer (Élan −).' }, // 16/12 (mesure : +0,35 place) : tirelire −2 → −1, + élan −0,6 (avant : { souffle: 3, vitalite: 3, prime: -3, tirelire: -2 })
   { id: 'ame-boussole', slot: 'ame', nom: 'Âme boussole', rarete: 'rare', forme: 'boussole', couleur: 0xe74c3c,
     niveaux: { veine: 5, precision: 2, combo: -3, rebond: -2 }, desc: 'Une boussole qui indique les bonnes affaires (Veine : offres rares) et le bon geste (Précision) ; son aiguille capricieuse casse le rythme (Combo −) et elle n\'aime pas les chocs (Rebond −).' },
   { id: 'ame-ruche', slot: 'ame', nom: 'Âme ruche', rarete: 'rare', forme: 'ruche', couleur: 0xf1c40f,
@@ -308,6 +308,22 @@ export const POINT = { poids: 1 / (0.15 * PENTE_GLOBALE * 20) /* 1 g */, nid: 1 
 // Poids, non touchées). Avant : de 0,22 (Blocage) à 1,76 (Second souffle). Anciennes valeurs : endurance 0,28, inertie 0,15, équilibre 1,7,
 // souffle 0,27, laser 0,78, arc 0,89, feu 0,91, toile 1,8, blocage 2,3, rebond 1,2. Stats d'argent / cafards : inchangées (modèle non validé).
 Object.assign(POINT, {endurance: 0.137, inertie: 0.0905, equilibre: 1.37, souffle: 0.0406, laser: 0.224, arc: 0.459, feu: 0.565, toile: 1.04, blocage: 3.51, rebond: 1.38});
+// 16/12 (Louis : « l'argent doit être plus rentable : pour 1 de stat, pas 15 % d'argent en plus mais peut-être 25 », prix inchangés) :
+// stats d'argent RENFORCÉES (modèle des cafards recalé sur la physique) : +2 points valaient 0,02 à 0,12 place contre ~0,6 pour une stat
+// de duel. Prime 0,99 → 3 (1 point : +6,8 % → +21 % d'argent par cafard), Chance (dorés) 3,2 → 8, Combo 3,2 → 8, Nid 1 → 2,5 (1 point =
+// 2,5 cafards), Chance boutique (veine) 3,2 → 8. Tirelire INCHANGÉE (à ×2,5, les intérêts sans plafond font exploser l'argent).
+Object.assign(POINT, { prime: 3, chance: 8, combo: 8, nid: 2.5, veine: 8 });
+// 16/12 (2e passe, Louis : « si une stat est trop forte, on bouge cette stat ») : arène de duel 35 cm + modèle de duel recalé + Banquier revu ;
+// réglage automatique de TOUTES les stats vers la médiane (regler-point.mjs, 3 mesures de 7 700 parties), bornes de bon sens (Nid 4, Diamètre 6,
+// Critique 8, Vitalité 12, Chance 16, Combo 16, Chance boutique 10). Rotation et Lames (restées en référence par erreur : 1,00 et 0,80 place)
+// réglées à la main avec la même formule. Élan NON réglé (le modèle des bots ne voit plus son effet à 35 cm ; la physique, si : 59 % de duels gagnés).
+// Valeurs d'avant cette passe : endurance 0,137, inertie 0,0905, équilibre 1,37, souffle 0,0406, laser 0,224, arc 0,459, feu 0,565, toile 1,04,
+// blocage 3,51, rebond 1,38, lames 1,4, puissance 0,3, tornade 0,67, critique 1,2, diamètre 2,7, vitalité 0,877, nid 2,5, prime 3, chance 8, combo 8, veine 8.
+Object.assign(POINT, { endurance: 0.11, inertie: 0.0626, equilibre: 1.15, souffle: 0.0197, laser: 0.111, arc: 0.494, feu: 0.379, toile: 1.52, blocage: 1.45, rebond: 0.439,
+  lames: 1.11, puissance: 0.2, tornade: 0.52, critique: 0.937, diametre: 6, vitalite: 5.47, nid: 4, prime: 3.94, chance: 16, combo: 16, veine: 7.07 });
+// 16/12 (3e passe) : modèle de duel avec l'Élan à sa valeur physique ; TOUTES les stats réglées (Rotation, Lames, Élan, Poids compris), 2 mesures
+// de 7 700 parties + une dernière correction ; à la mesure : stats de duel 0,55 à 0,79 place pour +2 points (visée 0,64).
+Object.assign(POINT, {endurance: 0.0865, inertie: 0.0465, equilibre: 0.913, souffle: 0.0136, laser: 0.0685, arc: 0.618, feu: 0.27, toile: 1.59, blocage: 0.662, rebond: 0.293, tornade: 0.601, critique: 0.945, diametre: 6, vitalite: 11.2, nid: 4, prime: 4.91, chance: 16, combo: 16, veine: 7.33, poids: 0.515, lames: 0.668, puissance: 0.2, elan: 1.93});
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).

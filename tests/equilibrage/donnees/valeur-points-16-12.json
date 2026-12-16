@@ -1,0 +1,162 @@
+{
+ "vise": 0.64,
+ "note": "Mesures 16/12 : 26 stats × 7 700 parties, arène 35 cm. « Avant » = table POINT d'avant cette passe, même arène.",
+ "stats": {
+  "endurance": {
+   "pointAvant": 0.137,
+   "avant": 0.58,
+   "maintenant": 0.68,
+   "remarque": ""
+  },
+  "inertie": {
+   "pointAvant": 0.0905,
+   "avant": 0.69,
+   "maintenant": 0.691,
+   "remarque": ""
+  },
+  "equilibre": {
+   "pointAvant": 1.37,
+   "avant": 0.59,
+   "maintenant": 0.73,
+   "remarque": ""
+  },
+  "souffle": {
+   "pointAvant": 0.0406,
+   "avant": 1.08,
+   "maintenant": 0.69,
+   "remarque": ""
+  },
+  "laser": {
+   "pointAvant": 0.224,
+   "avant": 1.05,
+   "maintenant": 0.655,
+   "remarque": ""
+  },
+  "arc": {
+   "pointAvant": 0.459,
+   "avant": 0.46,
+   "maintenant": 0.594,
+   "remarque": ""
+  },
+  "feu": {
+   "pointAvant": 0.565,
+   "avant": 0.7,
+   "maintenant": 0.641,
+   "remarque": ""
+  },
+  "toile": {
+   "pointAvant": 1.04,
+   "avant": 0.28,
+   "maintenant": 0.736,
+   "remarque": ""
+  },
+  "blocage": {
+   "pointAvant": 3.51,
+   "avant": 1.24,
+   "maintenant": 0.682,
+   "remarque": ""
+  },
+  "rebond": {
+   "pointAvant": 1.38,
+   "avant": 1.61,
+   "maintenant": 0.675,
+   "remarque": ""
+  },
+  "tornade": {
+   "pointAvant": 0.67,
+   "avant": 0.64,
+   "maintenant": 0.569,
+   "remarque": ""
+  },
+  "critique": {
+   "pointAvant": 1.2,
+   "avant": 0.62,
+   "maintenant": 0.62,
+   "remarque": ""
+  },
+  "diametre": {
+   "pointAvant": 2.7,
+   "avant": 0.12,
+   "maintenant": 0.224,
+   "remarque": "plafonné à 6 points (sinon trop gros)"
+  },
+  "vitalite": {
+   "pointAvant": 0.877,
+   "avant": -0.01,
+   "maintenant": 0.598,
+   "remarque": "1 point ≈ 11 PV"
+  },
+  "nid": {
+   "pointAvant": 2.5,
+   "avant": 0.1,
+   "maintenant": 0.152,
+   "remarque": "plafonné à 4 cafards par point"
+  },
+  "prime": {
+   "pointAvant": 3,
+   "avant": 0.4,
+   "maintenant": 0.585,
+   "remarque": ""
+  },
+  "chance": {
+   "pointAvant": 8,
+   "avant": 0.14,
+   "maintenant": 0.296,
+   "remarque": "plafonnée à 16 points"
+  },
+  "combo": {
+   "pointAvant": 8,
+   "avant": 0.1,
+   "maintenant": 0.195,
+   "remarque": "plafonné à 16 points"
+  },
+  "veine": {
+   "pointAvant": 8,
+   "avant": 0.64,
+   "maintenant": 0.522,
+   "remarque": ""
+  },
+  "tirelire": {
+   "pointAvant": 1.1,
+   "avant": 0.02,
+   "maintenant": 0.037,
+   "remarque": "inchangée (×2,5 faisait exploser les intérêts)"
+  },
+  "poids": {
+   "pointAvant": 0.5848,
+   "avant": 0.44,
+   "maintenant": 0.666,
+   "remarque": ""
+  },
+  "lames": {
+   "pointAvant": 1.4,
+   "avant": 0.67,
+   "maintenant": 0.686,
+   "remarque": ""
+  },
+  "puissance": {
+   "pointAvant": 0.3,
+   "avant": 0.9,
+   "maintenant": 0.642,
+   "remarque": ""
+  },
+  "elan": {
+   "pointAvant": 2.1,
+   "avant": -0.03,
+   "maintenant": 0.667,
+   "remarque": "avant : modèle des bots aveugle à l'Élan (corrigé : vitesse imposée à 0,5, fidèle à la physique)"
+  },
+  "glisse": {
+   "pointAvant": 3.2,
+   "avant": 0,
+   "maintenant": 0.023,
+   "remarque": "les bots ne visent pas : utile au joueur seulement"
+  },
+  "precision": {
+   "pointAvant": 1.1,
+   "avant": 0,
+   "maintenant": -0.045,
+   "remarque": "les bots ne visent pas : utile au joueur seulement"
+  }
+ }
+}
