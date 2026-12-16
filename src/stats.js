@@ -35,7 +35,10 @@ export const TAUX_INTERET = 0.05;
 // gardé grandissait de façon EXPONENTIELLE (taux 15-30 %/manche avec Tirelire/Banque centrale → ×200 à ×20 000 sur une partie).
 // globalThis.__INTERETS_SANS_PLAFOND = true : ancien calcul (8/12, option A).
 export const PLAFOND_INTERETS = 100;
+// 17/12 (Louis : pas de maximum) : plus de plafond à 100 💰, mais une croissance LOGARITHMIQUE : 100 💰 gardés comptent pour 69,
+// 1 000 pour 240, 10 000 pour 461 : l'emballement exponentiel ne peut pas revenir.
 export function interets(argent, s) { // intérêts « exacts » de la manche (décimaux : la fraction est reportée, voir interetsManche)
+  if (EQUILIBRE_17_12 && !globalThis.__INTERETS_SANS_PLAFOND) return 100 * Math.log(1 + Math.max(0, argent) / 100) * s.tauxInteret;
   return Math.max(0, globalThis.__INTERETS_SANS_PLAFOND ? argent : Math.min(argent, PLAFOND_INTERETS)) * s.tauxInteret;
 }
 // Ce qui est VERSÉ (entier) et le reste à reporter : [versé, nouveau reste]
@@ -114,7 +117,27 @@ export const STAT = Object.fromEntries(STATS.map(s => [s.id, s]));
 // 16/12 : PLANCHER — une stat ne descend jamais sous 1 % de sa base. Le budget des pièces le garantissait pour les pièces, mais pas les malus
 // d'augmentes : Hydre (Engrenage double) + Jumelle (ses malus une 2e fois) + Escargot blindé = −90 tours de rotation et vitesse négative.
 export const PLANCHER = 0.01;
-const f = (a, L) => Math.max(PLANCHER, 1 + a * PENTE_GLOBALE * L); // PENTE_GLOBALE : src/data/pieces.js ; (avant le 16/12 : sans plancher)
+const f = (a, L) => Math.max(PLANCHER, 1 + a * PENTE_GLOBALE * L);
+// ================================================================ 17/12 (Louis : « pas de maximum, pas de minimum, mais les extrêmes très durs à atteindre »)
+// EQUILIBRE_17_12 = false (ou globalThis.__ANCIEN_17_12 = true) : formules d'avant.
+// 1) Ce qui doit BAISSER (perte de vitesse, frottement, seuil de chute, dégâts reçus) baisse de façon MULTIPLICATIVE : chaque point retire
+//    un pourcentage de la valeur ACTUELLE (3 % → 2,7 % → 2,43 %…), jamais 0, sans plancher. Même effet qu'avant pour le 1er point.
+// 2) Les PROBABILITÉS (critique, blocage, cafards dorés) : p = 1 − e^(−x), x = l'ancienne valeur linéaire. Proche de l'ancienne au début
+//    (10 % → 9,5 % ; 30 % → 26 %), puis de plus en plus dure à monter : 100 % n'est jamais atteint d'un coup (99 % demande 4,6 fois les points de « 100 % » avant).
+// 3) Ce qui AUGMENTE (dégâts, Prime, Combo, diamètre…) reste LINÉAIRE par rapport à la base (1 + a × points).
+export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
+const baisse = (a, L) => EQUILIBRE_17_12 ? Math.exp(-a * PENTE_GLOBALE * L) : 1 / f(a, L); // multiplicateur d'une stat qui baisse
+const proba = x => EQUILIBRE_17_12 ? 1 - Math.exp(-Math.max(0, x)) : Math.min(1, x); // probabilité sans plafond dur
+// Textes du jeu qui vont avec (17/12) ; les anciens restent dans STATS pour EQUILIBRE_17_12 = false
+if (EQUILIBRE_17_12) {
+  STAT.critique.desc = 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre (un critique sur deux demande deux fois plus de points qu\'avant). Au-delà de ce qui valait « 100 % » avant, les critiques deviennent aussi plus forts (×2,2, ×2,5…).';
+  STAT.blocage.desc = 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre. Les pouvoirs (Feu, Laser, Arc, Toile) ne sont pas des coups : le Blocage ne les arrête pas.';
+  STAT.chance.desc = 'Des cafards dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). La part de dorés s\'approche de 100 % sans jamais l\'atteindre.';
+  STAT.tirelire.desc = 'Intérêts touchés en appuyant sur Prêt, sur l\'argent qu\'il te reste APRÈS tes achats : 5 % par manche, et chaque niveau de Tirelire monte ce taux, sans maximum. Sans plafond non plus sur l\'argent gardé, mais chaque 💰 gardé rapporte un peu moins que le précédent (100 💰 gardés comptent pour 69, 1 000 pour 240). La fraction s\'accumule de manche en manche.';
+  STAT.endurance.desc += ' Chaque point retire un pourcentage de la perte ACTUELLE (elle baisse toujours, sans jamais arriver à 0).';
+  STAT.tirelire.fmt = s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche (100 💰 gardés → ${nb(interets(100, s))} 💰, 1 000 → ${nb(interets(1000, s))} 💰)`;
+  STAT.diametre.desc = 'Une toupie plus large touche plus de cafards. Chaque point ajoute la même SURFACE : le diamètre grandit de moins en moins vite.';
+} // PENTE_GLOBALE : src/data/pieces.js ; (avant le 16/12 : sans plancher)
 
 // Coefficients par niveau réglables par les outils d'équilibrage (tests/equilibrage/matrice.js : clé COEF du JSON CHOC)
 // 4/12 (modèle « tours par minute », Louis, avec sa correction) : perte = part de la vitesse de DÉPART perdue chaque seconde sans
@@ -138,28 +161,30 @@ const pouvoir = (id, base, pente, v) => (globalThis.__POUVOIRS_ANCIENS ? (v ? ba
 export function calculer(niv) {
   // 15/12 (Louis : POINTS FIXES) : niv est en POINTS ; 1 point = POINT[id] niveaux d'effet des formules ci-dessous (src/data/pieces.js)
   const L = id => (niv[id] || 0) * (POINT[id] ?? 1), P = id => Math.max(0, L(id));
-  const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = Math.max(0, blocageBrut - 1), souffleBlocage = globalThis.__BLOCAGE_SOUFFLE ? blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE() : 0;
+  const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = EQUILIBRE_17_12 ? 0 : Math.max(0, blocageBrut - 1), souffleBlocage = globalThis.__BLOCAGE_SOUFFLE ? blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE() : 0;
   // 16/12 nuit (Louis : « au-delà de 100 % de Blocage, que ça diminue la perte de vitesse ») : le surplus devient de l'ENDURANCE, point pour
   // point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true).
   const enduranceBlocage = globalThis.__BLOCAGE_SOUFFLE ? 0 : (blocageSurplus / (0.03 * PENTE_GLOBALE)) * (POINT.endurance / POINT.blocage); // en niveaux d'effet d'Endurance
   // 16/12 nuit (Louis : « on est trop rapidement à 100 % ; au-delà, que ça ajoute de la Prime ») : au-delà de 100 % de dorés, le surplus
   // devient de la Prime (même argent qu'un doré de plus : chaque % au-dessus de 100 vaut +(multDore − 1)/multDore % de Prime).
-  const doreBrut = pouvoir('chance', 0.025, 0.015 * PENTE_GLOBALE, P('chance')), doreSurplus = Math.max(0, doreBrut - 1);
+  const doreBrut = pouvoir('chance', 0.025, 0.015 * PENTE_GLOBALE, P('chance')), doreSurplus = EQUILIBRE_17_12 ? 0 : Math.max(0, doreBrut - 1);
   const souffleNiv = pouvoir('souffle', 0.06, 0.025 * PENTE_GLOBALE, P('souffle'));
   return {
-    rayon: 0.046 * f(0.08, L('diametre')),
+    // 17/12 (Louis : « des toupies de 3 fois l'arène ») : chaque point ajoute la même SURFACE (rayon × √…) : 5 / 10 / 20 points →
+    // 14 / 18 / 23 cm (avant : 22 / 34 / 59 cm, rayon × (1 + 0,27 par point))
+    rayon: EQUILIBRE_17_12 ? 0.046 * Math.sqrt(f(0.08, L('diametre'))) : 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
-    inertie: 1 / f(0.12, L('inertie')),
-    perte: COEF.perte / f(COEF.endurance, L('endurance') + enduranceBlocage) / f(0.12, L('inertie')), // + surplus de Blocage (16/12 nuit)
-    frottement: COEF.frottement / f(COEF.glisse, L('glisse')),
+    inertie: baisse(0.12, L('inertie')), // (avant le 17/12 : 1 / f(0.12, L('inertie')))
+    perte: COEF.perte * baisse(COEF.endurance, L('endurance') + enduranceBlocage) * baisse(0.12, L('inertie')), // + surplus de Blocage (16/12 nuit) ; avant le 17/12 : ÷ f(…)
+    frottement: COEF.frottement * baisse(COEF.glisse, L('glisse')),
     derive: 0.14 * f(COEF.deriveGlisse, L('glisse')),
-    perteDepl: 1 - Math.exp(-COEF.frottement / f(COEF.glisse, L('glisse'))),
+    perteDepl: 1 - Math.exp(-COEF.frottement * baisse(COEF.glisse, L('glisse'))),
     lames: f(0.05, L('lames')),
-    seuilChute: 0.25 / f(COEF.equilibre, L('equilibre')),
+    seuilChute: 0.25 * baisse(COEF.equilibre, L('equilibre')),
     rebond: REBOND_BASE * f(0.04, L('rebond')), // protège la ROTATION au bord (q dans physics.js) ; sans maximum (8/12)
     vitesseBord: REBOND_BASE * f(PENTE_VITESSE_BORD, L('rebond')), // 8/12 (Louis) : vitesse gardée sur un bord NORMAL, 100 % très dur à atteindre
-    blocage: Math.min(1, blocageBrut), blocageSurplus, souffleBlocage, enduranceBlocage, // au-delà de 100 % : tout est bloqué, le surplus va à l'Endurance (avant : Second souffle)
-    crit: 0.06 * PENTE_GLOBALE * P('critique'),
+    blocage: proba(blocageBrut), blocageSurplus, souffleBlocage, enduranceBlocage, // au-delà de 100 % : tout est bloqué, le surplus va à l'Endurance (avant : Second souffle)
+    crit: proba(0.06 * PENTE_GLOBALE * P('critique')), // 17/12 : 1 − e^(−x) (avant : x, « au-delà de 100 % : toujours »)
     critMult: Math.max(2, 1 + 0.06 * PENTE_GLOBALE * P('critique')),
     feu: pouvoir('feu', 0.33, 0.1 * PENTE_GLOBALE, P('feu')),
     feuDuree: 1 + 0.08 * PENTE_GLOBALE * P('feu'),
@@ -178,7 +203,7 @@ export function calculer(niv) {
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
     nid: Math.max(-9, Math.trunc(2 * L('nid') + Math.sign(L('nid')) * 1e-6) / 2), // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur deux ; // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
     prime: f(0.12, L('prime')) * (1 + doreSurplus * (CAFARDS.multDore - 1) / CAFARDS.multDore), // + le surplus de dorés au-delà de 100 % (avant : f(0.12, L('prime')))
-    chanceDore: Math.min(1, doreBrut), doreSurplus, // (avant le 16/12 nuit : sans plafond, le surplus au-delà de 100 % ne servait à rien) // 16/12 : proportionnel aux points comme les pouvoirs (avant : 2,5 % offerts dès le moindre point : P ? 0,025 + 0,015 × PENTE × P : 0) ; même effet pour l'Âme pépite niveau 3
+    chanceDore: proba(doreBrut), doreSurplus, // (avant le 16/12 nuit : sans plafond, le surplus au-delà de 100 % ne servait à rien) // 16/12 : proportionnel aux points comme les pouvoirs (avant : 2,5 % offerts dès le moindre point : P ? 0,025 + 0,015 × PENTE × P : 0) ; même effet pour l'Âme pépite niveau 3
     comboFenetre: f(0.15, L('combo')),
     comboBonus: 0.06 * f(0.03 / 0.06, L('combo')), // 7/12 : pente 0,035 → 0,03 (Louis : Combo un peu fort)
     tauxInteret: TAUX_INTERET * f(TIRELIRE_PAR_NIVEAU, L('tirelire')), // 8/12 : taux d'intérêts par manche, sans plafond
@@ -190,7 +215,8 @@ export function calculer(niv) {
 // ENDURANCE CALCULÉE (4/12, Louis) : temps restant avant la chute = (tr/min actuels ÷ départ − seuil) ÷ % de perte par seconde.
 // Indépendante de la vitesse de rotation. Sans argument : au départ. w : rotation actuelle ; w0 : rotation de départ.
 export function tempsRotation(s, w = s.tours, w0 = s.tours) { return Math.max(0, w / w0 - s.seuilChute) / s.perte; }
-export const pctPerte = s => String(Math.round(s.perte * 1000) / 10).replace('.', ','); // « 3,3 » (%/s)
+const pctPerteAncien = s => String(Math.round(s.perte * 1000) / 10).replace('.', ','); // « 3,3 » (%/s)
+export const pctPerte = s => String(Math.round(s.perte * 10000) / 100).replace('.', ','); // 17/12 (Louis : « bloqué à 3 % ») : 2 décimales, chaque achat se voit (« 3,02 »)
 
 // Niveaux d'une toupie = somme des niveaux de ses pièces (selon le niveau de chaque pièce) + améliorations achetées en partie
 // nivPieces : { idPiece: niveau de la pièce (1 par défaut) }

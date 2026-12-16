@@ -4,7 +4,7 @@ import { demarrerLangue, brancherSelecteurLangue } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
-import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct } from './match.js';
+import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
 import { partie, nouvellePartie, commencerManche, majPartie, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles } from './fx.js';
@@ -395,7 +395,10 @@ brancherInterface({
     UI.aide(''); UI.minuteur('');
     window.__tuto?.(b.type === 'duel' ? 'bilanDuel' : 'bilan');
     // Tutoriel : il s'arrête après son 2e duel (récompense) ; sinon on enchaîne la manche suivante
-    const suite = () => { window.__tuto?.('pret'); if (partie.tuto && tutoriel.duels >= 2) finTutoriel(); else commencerManche(); };
+    const suite = () => {
+      // 17/12 (Louis) : la Tirelire verse ses intérêts au Prêt, sur l'argent gardé après les achats
+      const int = toucherInterets(); if (int > 0) UI.bandeau(`🐷 +${int} 💰 d'intérêts`, '', 1400);
+      window.__tuto?.('pret'); if (partie.tuto && tutoriel.duels >= 2) finTutoriel(); else commencerManche(); };
     setTimeout(() => UI.afficherBilan(b, suite), b.type === 'duel' ? 250 : 400);
   },
   fin(r) {

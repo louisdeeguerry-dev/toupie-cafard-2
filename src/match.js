@@ -1,7 +1,7 @@
 // Le déroulement d'une partie : salon de 8 joueurs (toi + bots), étapes de 3 LANCERS contre les cafards + 1 duel,
 // économie entre les manches, vies, éliminations, classement final.
 // La toupie choisie avant la partie est VERROUILLÉE jusqu'à la fin : en partie, on n'achète que des niveaux.
-import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE } from './config.js';
+import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE, EQUILIBRE_17_12 } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { PIECE } from './data/pieces.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
@@ -262,7 +262,9 @@ const rappels = {
     partie.dernierKill = partie.tempsJeu;
     // Doré et Combo s'AJOUTENT (Louis 29/11 : multipliés, ils faisaient exploser l'argent) : doré +80 %, combo +X %, total +80 % + X %
     const bonusDore = c.dore ? CAFARDS.multDore - 1 : 0, bonusChaine = multCombo(1 + bonusCombo * (partie.combo - 1)) - 1;
-    const brut = CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * st.prime * (1 + bonusDore + bonusChaine);
+    // 17/12 (Louis : « bonus additifs, linéaires par rapport à la base ») : Prime, doré et Combo S'ADDITIONNENT (avant : Prime × (1 + doré + combo))
+    const brut = EQUILIBRE_17_12 ? CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * (st.prime + bonusDore + bonusChaine)
+      : CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * st.prime * (1 + bonusDore + bonusChaine);
     // On garde les centimes : une Prime ×1,2 finit vraiment par rapporter plus
     partie.reste = (partie.reste || 0) + brut;
     const gain = Math.floor(partie.reste);
@@ -466,8 +468,10 @@ function terminerManche(bilan) {
   }
   if (!partie.tuto) for (const b of bots) finMancheBot(b, partie.manche + 1, e); // tutoriel : les bots n'achètent rien
   // Revenus de fin de manche + intérêts
-  const [interets, reste] = interetsManche(partie.argent, mesStats(), ECONOMIE.interetPour, partie.resteInterets); partie.resteInterets = reste; // fraction reportée (8/12)
+  const [interets, reste] = ECONOMIE.interetsAuPret ? [0, partie.resteInterets] // 17/12 : touchés au bouton Prêt (toucherInterets)
+    : interetsManche(partie.argent, mesStats(), ECONOMIE.interetPour, partie.resteInterets); partie.resteInterets = reste; // fraction reportée (8/12)
   partie.argent += ECONOMIE.revenuManche + interets;
+  partie.interetsAToucher = !!ECONOMIE.interetsAuPret;
   if (!partie.tuto) window.__missions?.('or', ECONOMIE.revenuManche + interets);
   const fa = partie.moi.aug ? finMancheAug(partie.moi, partie.argent) : { argent: 0, faites: [] }; partie.argent += fa.argent; // augmentes : Pluie d'or, placements, missions
   Object.assign(bilan, { revenu: ECONOMIE.revenuManche, interets, gains: partie.gainsManche, argentAug: fa.argent, missionsAug: fa.faites });
@@ -592,6 +596,15 @@ export function relancerOffres() {
 
 // La priorité de terrain n'est disponible qu'avec un terrain choisi, et à partir de la 3e manche
 export const interetsPrevus = () => interetsDe(partie.argent, mesStats(), ECONOMIE.interetPour);
+// 17/12 (Louis) : intérêts de la Tirelire versés quand on appuie sur Prêt, sur l'argent gardé après les achats (une fois par manche)
+export function toucherInterets() {
+  if (!partie.interetsAToucher) return 0;
+  partie.interetsAToucher = false;
+  const [x, reste] = interetsManche(partie.argent, mesStats(), ECONOMIE.interetPour, partie.resteInterets); partie.resteInterets = reste;
+  partie.argent += x;
+  if (x && !partie.tuto) window.__missions?.('or', x);
+  return x;
+}
 export const prioriteDispo = () => partie.moi.terrain !== 'aucun' && partie.manche >= MANCHE_PRIORITE;
 
 export function prixAmelio(id, rarete = 'commune') {

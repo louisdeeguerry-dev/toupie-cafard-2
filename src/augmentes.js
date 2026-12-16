@@ -3,6 +3,7 @@
 // partie.argent, les bots dans b.argent) : chaque fonction qui rapporte de l'argent RENVOIE la somme, l'appelant l'ajoute.
 import { AUGMENTE, AUGMENTES, NB_AUGMENTES, STATS_MUTATION } from './data/augmentes.js';
 import { PIECE, niveauxPiece, nivMaxPiece } from './data/pieces.js';
+import { inflation } from './data/boutique.js';
 
 const aug = j => (j.aug ||= { ids: [], etat: {} });
 const fx = j => aug(j).ids.map(id => AUGMENTE[id]?.fx).filter(Boolean);
@@ -64,7 +65,7 @@ export function prendreAugmente(j, id, rand = Math.random) {
 }
 
 // Prix en boutique : réductions, achats gratuits
-export const prixAug = (j, prix) => (prix == null ? prix : aug(j).etat.gratuits > 0 ? 0 : Math.round(prix * modAug(j, 'prix')));
+export const prixAug = (j, prix) => (prix == null ? prix : aug(j).etat.gratuits > 0 ? 0 : Math.round(prix * modAug(j, 'prix') * inflation(j.achats))); // 17/12 : × inflation (boutique.js)
 export function apresAchat(j) { const e = aug(j).etat; if (e.gratuits > 0) e.gratuits--; e.achats = (e.achats || 0) + 1; }
 export const relancesGratuites = j => modAug(j, 'relances');
 

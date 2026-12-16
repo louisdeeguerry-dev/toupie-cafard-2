@@ -332,6 +332,9 @@ Object.assign(POINT, { tornade: 0.445, prime: 3.64 });
 // 16/12 nuit, 5e passe : à 0,445 le Tourbillon restait le meilleur achat (+0,31 place) : la base de son rayon d'aspiration (5,4 cm dès le 1er point)
 // pèse plus que sa pente. Essais (44 000 parties) : 0,25 → +0,15, 0,15 → +0,03 ; retenu 0,2. Avant : 0,445.
 POINT.tornade = 0.2;
+// 17/12 (critique maths : 1 lot de Chance 🎲 donnait déjà 72 % d'offres rares, 2 lots plus aucune commune) : Chance 🎲 7,33 → 2.
+// globalThis.__ANCIEN_17_12 = true → comme avant.
+if (!globalThis.__ANCIEN_17_12) Object.assign(POINT, { veine: 2 });
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).

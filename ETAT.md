@@ -1,7 +1,20 @@
 # État du projet — Toupie Cafard 2
 
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
-> Dernière mise à jour : 2026-12-16 (session sur le PC de Louis).
+> Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
+
+## ✅ 17/12 — Refonte de l'équilibrage : extrêmes très durs à atteindre, cafards plus durs, Tirelire au Prêt
+Louis (vidéo, étape 9 d'une partie normale) : 5 toupies de 22 cm, critique 56 %, Prime +730 %, Combo +600 %, ~6 000 💰 par partie, cafards trop faciles. Règles : aucun maximum ni minimum dur, extrêmes très rares (1 partie sur 5 000), ce qui baisse = multiplicatif, dégâts = linéaires. Trois agents critiques (recherche web, maths, game design) : notes dans le dossier partagé des sessions (equilibrage-17-12-*.md).
+- **Interrupteur unique** : `globalThis.__ANCIEN_17_12 = true` → tout comme avant (`EQUILIBRE_17_12` dans stats.js et config.js, `EQ17` dans boutique.js).
+- **Stats qui baissent** (perte de vitesse, frottement, seuil de chute, dégâts reçus) : `base × e^(−a·L)` (multiplicatif, jamais 0, plus de plancher) ; même effet qu'avant au 1er point. La perte de vitesse s'affiche avec 2 décimales (« bloquée à 3 % » : 1 point ne retire que 0,5 %, réglé par le duel).
+- **Probabilités** (critique, blocage, cafards dorés) : `1 − e^(−x)` (x = ancienne valeur) ; plus de surplus Blocage → Endurance ni dorés → Prime (100 % n'est jamais atteint). Le multiplicateur critique (×2, ×2,2…) continue de monter.
+- **Diamètre** : chaque point ajoute la même SURFACE (rayon × √(1 + a·L)) : 5 / 10 / 20 points → 14 / 18 / 23 cm (avant 22 / 34 / 59).
+- **Argent d'un cafard** : Prime, doré et Combo S'ADDITIONNENT (match.js `rappels.tue`, bots.js) : ×52 → ×13 aux valeurs de Louis.
+- **Boutique** : inflation 2 % par achat, toutes stats (`INFLATION`, `inflation()`, appliquée dans `prixAug`) ; un lot rare compte pour ×1,5 / ×2 / ×3 achats ; Chance 🎲 : POINT.veine 7,33 → 2, la Commune baisse en × e^(−0,06 L) (il en reste toujours) ; Multi-lancer mythique : la Chance aide 5 fois moins.
+- **Cafards** : +20 % de vie par étape dès l'étape 3 (avant +6 % après la 3 ; plus de creux à l'étape 4) ; prime par étape +15 % (avant +20 %). `REGLAGE_17_12` (config.js) pour les essais.
+- **Tirelire** : les intérêts se touchent en appuyant sur **Prêt**, sur l'argent qui reste APRÈS les achats (`ECONOMIE.interetsAuPret`, `toucherInterets`, bandeau 🐷) ; plus de plafond à 100 💰 mais croissance logarithmique (100 💰 comptent pour 69, 1 000 pour 240). Bots : pareil.
+- **Mesure** : `EXTREMES=1` dans le tournoi (médiane / 1 sur 100 / 1 sur 5 000 / max par étape). 1 000 parties, étape 9, 1 sur 5 000 : diamètre 20,5 → 12,4 cm, Prime +252 → +170 %, Combo +274 → +136 %, critique 25,6 → 20,7 %, argent par lancer 84 → 40. Ferme à cafards 1,29 (88 % de victoires) → 4,26 ; stratégies de combat 3,3 à 4,5. Toujours faibles (déjà avant) : Banquier 6,9, Orpailleur 7,0.
+- ⚠️ Les bots restent loin d'un vrai joueur (Louis : ~6 000 💰, bots max ~1 500) : à vérifier en vraie partie. Non fait : l'Arc multiplie lames × rotation × poids (produit de stats, critique maths) ; augmentes conditionnelles ; Multi-lancer qui partage la surface.
 
 ## ✅ 16/12 (nuit, 5e passe) — Tourbillon 0,2 par point ; Économie en hausse +0,5 ; Chasseur de primes +0,7
 - POINT.tornade 0,445 → 0,2 ; le rayon de base faisait toute sa force. Un achat de Tourbillon passe de +0,31 à +0,08 place.

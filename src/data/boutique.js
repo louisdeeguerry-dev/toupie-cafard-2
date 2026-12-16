@@ -26,6 +26,17 @@ const REGLES = {
 export const PRIX_VALEUR = { arc: 0.85, blocage: 0.6, chance: 0.6, combo: 0.55, critique: 0.85, diametre: 0.75, elan: 0.85, endurance: 2.55, equilibre: 0.95, feu: 0.8, glisse: 0.65, inertie: 3.2, lames: 1.1, laser: 1.1, nid: 1.6, poids: 1.85, precision: 1.3, prime: 0.95, puissance: 2.75, rebond: 1.2, souffle: 1.7, tirelire: 0.8, toile: 0.65, tornade: 0.7, veine: 0.6 };
 // 15/12 (Louis : POINTS FIXES) : chaque achat donne POINTS_ACHAT points et coûte le MÊME prix pour toutes les stats (PRIX_POINT) :
 // un point vaut un point. REGLES et PRIX_VALEUR ci-dessus ne servent plus (historique), sauf le Multi-lancer (prix à part).
+// 17/12 (Louis : « à chaque partie on est surpuissant » ; critique game design : le prix repartait à 4 💰 dans chacune des ~25 stats) :
+// INFLATION — chaque achat (toutes stats confondues, hors Multi-lancer et Priorité) rend les suivants 2 % plus chers : tout reste
+// achetable (aucun maximum), mais la puissance totale coûte de plus en plus cher. Et un lot rare compte pour plus d'achats (×1,5 / ×2 / ×3) :
+// la rareté n'échappe plus à la hausse des prix. globalThis.__ANCIEN_17_12 = true → comme avant.
+const EQ17 = !globalThis.__ANCIEN_17_12;
+export const INFLATION = globalThis.__INFLATION ?? 0.02;
+export function inflation(achats = {}) {
+  if (!EQ17) return 1;
+  let n = 0; for (const [id, k] of Object.entries(achats)) if (id !== 'multi' && id !== 'priorite') n += k || 0;
+  return Math.pow(1 + INFLATION, n);
+}
 export const PRIX_POINT = n => Math.max(1, Math.round(1.4 * (3 + n * 2 + (n * n) / 4))); // n-ième achat de la stat : 4, 7, 11, 16, 22…
 // 16/12 nuit (2e étude, 110 000 parties de toupies de base, achats au hasard, stats bannies au hasard) : un achat de Tourbillon ou de Prime
 // vaut ~0,4 place de plus qu'un achat moyen, un achat de Nid ou de Chance ~0,3 de moins. Seul le PRIX de ces 4 stats en boutique change
@@ -80,7 +91,7 @@ export function paquet(a, n, rarete = 'commune') {
   // Plus rare = plus cher, mais pas au prorata : effet ×1,5 → prix ×1,3 ; ×2 → ×1,6 ; ×3 → ×2,2 (Louis 29/11 : Chance trop forte)
   const surcout = 1 + (mult - 1) * 0.6;
   const v = a.id === 'multi' || a.id === 'priorite' ? 1 : POINTS_ACHAT;
-  return { achats: k, niveaux: Math.round(k * mult * v * 100) / 100, prix: Math.round((k > 1 ? prix * 0.85 : prix) * surcout) };
+  return { achats: EQ17 ? Math.round(k * mult) : k, niveaux: Math.round(k * mult * v * 100) / 100, prix: Math.round((k > 1 ? prix * 0.85 : prix) * surcout) };
 }
 
 // Les offres de la boutique (joueur ET bots, mêmes règles) : 4 stats au hasard parmi celles pas encore au plafond,

@@ -739,7 +739,7 @@ export function afficherBilan(bilan, onPret) {
       <div class="boutique">
         <div class="offres">${offres.map(carte).join('')}</div>
         <div class="cote-boutique">
-          <div class="argent-gros" tabindex="0" role="button">💰 ${partie.argent}<span class="bulle-interets">+${nb(interets)} 💰 d'intérêts à la fin de la manche<br><small>${nb(mesStatsUI().tauxInteret * 100)} % de l'argent gardé, sans plafond</small></span></div>
+          <div class="argent-gros" tabindex="0" role="button">💰 ${partie.argent}<span class="bulle-interets">+${nb(interets)} 💰 d'intérêts en appuyant sur Prêt<br><small>sur l'argent qu'il te reste après tes achats</small><br><small>${nb(mesStatsUI().tauxInteret * 100)} % de l'argent gardé, sans plafond</small></span></div>
           ${mesAugmentes()}
           <button class="btn second" id="relancer" ${partie.argent < prixR ? 'disabled' : ''}>🎲 Relancer · ${prixR} 💰</button>
           <button class="btn" id="pret">Prêt ▶ <span id="chronoBoutique"></span></button>

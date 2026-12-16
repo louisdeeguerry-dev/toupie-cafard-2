@@ -2,7 +2,7 @@
 // un niveau de jeu (habileté), une façon de dépenser son argent (style), parfois un terrain.
 // Pendant que tu joues tes lancers, eux « jouent » les leurs : leur argent dépend de leur toupie, de leur habileté
 // et de la résistance des cafards, et ils achètent vraiment dans la boutique (mêmes prix que toi).
-import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE } from './config.js';
+import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12 } from './config.js';
 import { PIECES, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
@@ -97,7 +97,8 @@ export function jouerLancerBot(b, n, etape) {
   const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].prime, 0);
   const primeReelle = 1 - 0.05 * (Math.min(3, etape) - 1); // mesuré : les cafards tués sont un peu moins payés que la moyenne (les gros résistent)
   const bonusCombo = COMBO_CAFARDS * s.comboBonus * Math.max(0, tues - 1) * Math.min(1, s.comboFenetre);
-  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * primeReelle * s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo));
+  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * primeReelle * (EQUILIBRE_17_12 ? s.prime + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo // 17/12 : additifs (comme match.js)
+    : s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo)));
   b.argent += gain; b.gainsCafards = (b.gainsCafards || 0) + gain; b.tuesTotal = (b.tuesTotal || 0) + tues; b.lancers = (b.lancers || 0) + 1;
   return tues;
 }
@@ -132,9 +133,18 @@ function jouerLancerBotAncien(b, n, etape) {
 }
 
 // Fin de manche : revenu + intérêts, puis achats selon le style
+// 17/12 (Louis) : comme le joueur, les intérêts se touchent APRÈS les achats (au « Prêt »), sur l'argent gardé
 export function finMancheBot(b, manche, etape) {
+  const r = finMancheBotAchats(b, manche, etape);
+  if (ECONOMIE.interetsAuPret) {
+    const [int, reste] = interetsManche(b.argent, statsToupie(b.equipe, b.niveaux, b.nivPieces), ECONOMIE.interetPour, b.resteInterets); b.resteInterets = reste;
+    b.argent += int; b.interetsTouches = (b.interetsTouches || 0) + int;
+  }
+  return r;
+}
+function finMancheBotAchats(b, manche, etape) {
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
-  const [int, reste] = interetsManche(b.argent, s, ECONOMIE.interetPour, b.resteInterets); b.resteInterets = reste;
+  const [int, reste] = ECONOMIE.interetsAuPret ? [0, b.resteInterets] : interetsManche(b.argent, s, ECONOMIE.interetPour, b.resteInterets); b.resteInterets = reste;
   b.argent += ECONOMIE.revenuManche + int; b.interetsTouches = (b.interetsTouches || 0) + int;
   if (b.aug) { const fa = finMancheAug(b, b.argent); b.argent += fa.argent; b.gainsAug = (b.gainsAug || 0) + fa.argent; } // augmentes : Pluie d'or, placements, missions
   if (b.strategie && STRATEGIE[b.strategie]) return achatsStrategie(b, etape, s);

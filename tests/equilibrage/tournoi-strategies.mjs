@@ -27,6 +27,13 @@ const J0 = { n: 0, places: 0 }; // place du joueur 0 (BONUS_J0)
 // 16/12 nuit (Louis : « on génère 200 000 💰 par manche, ce n'est pas jouable ») : REVENUS=1 → argent gagné par manche de cafards, par étape et par source
 const REVENUS = !!process.env.REVENUS, revenus = {}; // étape → [{ total, cafards, interets, aug, strat }]
 const noterRevenu = (b, e, r0) => { const c = (b.gainsCafards || 0) - r0[0], i = (b.interetsTouches || 0) - r0[1], a = (b.gainsAug || 0) - r0[2]; (revenus[e] ||= []).push([c + i + a, c, i, a, b.strategie]); };
+// 17/12 (Louis : « pas de maximum, mais les extrêmes doivent être très durs à atteindre : 1 partie sur 5000 ») : EXTREMES=1 → valeurs
+// des stats de chaque bot encore en vie à la fin de chaque étape : médiane, 1 sur 100, 1 sur 5000 (centile 99,98) et maximum.
+const EXTREMES = !!process.env.EXTREMES, extremes = {}; // étape → { stat → [valeurs] }
+const noterExtremes = (b, e) => { const s = statsToupie(b.equipe, b.niveaux, b.nivPieces), x = (extremes[e] ||= {});
+  const v = { crit: s.crit * 100, blocage: s.blocage * 100, diam: s.rayon * 200, toupies: s.toupies, prime: (s.prime - 1) * 100, combo: s.comboBonus * 100,
+    perte: s.perte * 100, dores: s.chanceDore * 100, lames: (s.lames - 1) * 100, arc: s.arc * 100, gainLancer: (b.gainsCafards || 0) / Math.max(1, b.lancers || 1), argentTotal: (b.gainsCafards || 0) + (b.interetsTouches || 0) + (b.gainsAug || 0) };
+  for (const [k, y] of Object.entries(v)) (x[k] ||= []).push(y); };
 const N = +(process.argv[2] || 400), NIV = +(process.argv[3] || 3), RESTE = process.argv[4] || 'jeu';
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const reste = () => (RESTE === 'reel' ? 0.2 + Math.random() * 0.5 : 0.02 + Math.random() * 0.08);
@@ -66,6 +73,7 @@ for (let g = 0; g < N; g++) {
     }
     if (v.length % 2) v[v.length - 1].vies -= 0; // exempt
     for (const b of vivants()) finMancheBot(b, ++manche, e);
+    if (EXTREMES) for (const b of vivants()) noterExtremes(b, e);
     for (const j of vivants()) if (j.vies <= 0) AUGM.sauverPhenix(j);
     const tombes = vivants().filter(j => j.vies <= 0);
     const place = vivants().length - tombes.length + 1;
@@ -95,3 +103,7 @@ if (AVEC_AUG) {
     console.log(t.icone + ' ' + t.nom + ' (moyenne ' + (tot[1] / (tot[0] || 1)).toFixed(2) + ') : ' + l.map(([a, q]) => a.id + ' ' + (q.places / (q.n || 1)).toFixed(2) + ' (' + q.n + ')').join(' · '));
   }
 }
+if (EXTREMES) { const q = (l, p) => l[Math.min(l.length - 1, Math.floor(p * l.length))], f = x => (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(1));
+  console.log('\nExtrêmes (bots en vie en fin d\'étape) : médiane / 1 sur 100 / 1 sur 5000 / max');
+  for (const e of [3, 6, 9, 12, 15]) { const x = extremes[e]; if (!x) continue; console.log('Étape ' + e + ' (' + x.crit.length + ' toupies)');
+    for (const [k, l] of Object.entries(x)) { l.sort((a, b) => a - b); const bas = k === 'perte'; const r = bas ? [q(l, 0.5), q(l, 0.01), q(l, 0.0002), l[0]] : [q(l, 0.5), q(l, 0.99), q(l, 0.9998), l[l.length - 1]]; console.log('  ' + k.padEnd(12) + r.map(f).join(' / ')); } } }

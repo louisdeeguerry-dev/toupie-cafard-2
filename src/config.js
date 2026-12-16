@@ -55,6 +55,10 @@ export const PARTIE = {
 // Les cafards. Avant CHAQUE lancer, le bureau est rempli jusqu'à sa capacité (10 + Nid) : les survivants restent
 // (avec leurs blessures), on complète avec des nouveaux. n = numéro du lancer contre les cafards (1, 2, 3…),
 // etape = 1 + nombre de duels passés. Après chaque duel, les cafards ÉVOLUENT (voir src/data/cafards.js).
+// 17/12 (Louis : « les augmentes ont beaucoup augmenté la progression, il faut que les cafards soient plus durs à tuer ») :
+// globalThis.__ANCIEN_17_12 = true → cafards, Chance et Multi-lancer d'avant.
+export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
+export const REGLAGE_17_12 = { vieEtape: 1.2, primeEtape: 0.15, ...(globalThis.__REGLAGE_17_12 || {}) }; // réglables par les tests
 export const CAFARDS = {
   capacite: 10, // cafards sur le bureau au début de chaque lancer (+ Nid)
   multDore: 1.8, // un cafard doré (stat Chance 🍀) rapporte +80 % ; depuis le 29/11 ce bonus S'AJOUTE à celui du Combo (il se multipliait)
@@ -62,9 +66,12 @@ export const CAFARDS = {
   // 9/12 (Louis : au début, tout mourait en un coup, une toupie à argent + Engrenage double faisait ~70 💰 au 1er tour) : renfort du DÉBUT
   // ×2,35 à l'étape 1, ×1,9 à l'étape 2, ×1,45 à l'étape 3, puis comme avant. Un coup au lancer d'une toupie de base (~5,6) tue encore
   // un cafard de l'étape 1 (4 PV), mais en cours de lancer (~2,5-3) il en faut 2 ; une toupie lente et faible (lanceur double) en faut 3.
-  vieCafard: (n, etape) => 1.7 * (etape < 4 ? 1 + 0.45 * (4 - etape) : 1) * Math.pow(1.03, n - 1) * Math.pow(1.12, Math.min(etape, 3) - 1) * Math.pow(1.06, Math.max(0, etape - 3)),
+  // 17/12 : après l'étape 3, +15 % de vie par étape (avant : +6 %) : les joueurs grandissent bien plus vite depuis les augmentes
+  // 17/12 : plus de creux à l'étape 4 (le renfort de début s'arrêtait d'un coup : 3,1 → 2,6 PV) : à partir de l'étape 3, × vieEtape par étape
+  vieCafard: (n, etape) => EQUILIBRE_17_12 ? 1.7 * (etape < 3 ? (1 + 0.45 * (4 - etape)) * Math.pow(1.12, etape - 1) : 1.45 * 1.12 * 1.12 * Math.pow(REGLAGE_17_12.vieEtape, etape - 3)) * Math.pow(1.03, n - 1) :
+    1.7 * (etape < 4 ? 1 + 0.45 * (4 - etape) : 1) * Math.pow(1.03, n - 1) * Math.pow(1.12, Math.min(etape, 3) - 1) * Math.pow(EQUILIBRE_17_12 ? REGLAGE_17_12.vieEtape : 1.06, Math.max(0, etape - 3)),
   prime: 1.5, // 4/12 : revenu à 1,5 (bonus dégressifs : 3,2 cafards par lancer, comme avant) ; 3/12 : 1,5 → 1,2 (les toupies tournent plus longtemps : 3,2 → 4,0 cafards par lancer, même argent qu'avant) — 💰 par cafard normal (les autres espèces rapportent plus ; les centimes sont gardés)
-  primeEtape: etape => 1 + 0.2 * (etape - 1), // les cafards évolués rapportent plus : investir dans la toupie reste rentable
+  primeEtape: etape => 1 + (EQUILIBRE_17_12 ? REGLAGE_17_12.primeEtape : 0.2) * (etape - 1), // 17/12 : +15 % par étape (avant : +20 %, l'argent s'emballait) // les cafards évolués rapportent plus : investir dans la toupie reste rentable
 };
 
 // Boutique : nombre d'offres tirées au hasard à chaque manche (0 = tout afficher) et prix pour relancer
@@ -85,13 +92,15 @@ export const RARETES_OFFRE = [
 RARETES_OFFRE.push({ id: 'mythique', nom: 'Mythique', mult: 1, poids: 0, couleur: '#ff4fd8' });
 export const RARETE_OFFRE = Object.fromEntries(RARETES_OFFRE.map(r => [r.id, r]));
 // Chance qu'une offre de la boutique soit le Multi-lancer mythique : 0,5 % par offre, ×(1 + 0,25 par niveau de Chance 🎲)
-export const chanceMythique = (veine = 0) => 0.005 * (1 + 0.25 * Math.max(0, veine)); // 15/12 (audit, Louis) : plus de plafond à 25 niveaux // 9/12 (Louis : le mythique doit être plus rare que le légendaire) : 1,5 % → 0,5 % par offre
+export const chanceMythique = (veine = 0) => 0.005 * (1 + (EQUILIBRE_17_12 ? 0.05 : 0.25) * Math.max(0, veine)); // 17/12 (Louis : « trop rapidement 5 toupies par joueur ») : la Chance 🎲 aide 5 fois moins (avant : +25 % par niveau) // 15/12 (audit, Louis) : plus de plafond à 25 niveaux // 9/12 (Louis : le mythique doit être plus rare que le légendaire) : 1,5 % → 0,5 % par offre
 // Chaque niveau de Chance : les raretés hautes pèsent plus, la commune moins, LINÉAIREMENT (mêmes valeurs qu'avant jusqu'à 14 niveaux).
 // 15/12 (audit, Louis : aucune stat n'a de maximum) : plus de plafond à 25 niveaux ni de plancher à 15 % ; comme toute probabilité,
 // au-delà de 100 % c'est « toujours » : vers 17 niveaux, plus aucune offre commune.
 const BONUS_CHANCE = [-0.06, 0.15, 0.3, 0.5, 0];
 export function poidsRaretes(veine = 0) {
   const L = Math.max(0, veine);
+  // 17/12 : la Commune baisse de façon MULTIPLICATIVE (× e^(−0,06 L)) : il en reste toujours (avant : 0 dès 17 niveaux)
+  if (EQUILIBRE_17_12) return RARETES_OFFRE.map((r, i) => r.poids * (i === 0 ? Math.exp(BONUS_CHANCE[0] * L) : Math.max(0, 1 + BONUS_CHANCE[i] * L)));
   return RARETES_OFFRE.map((r, i) => r.poids * Math.max(0, 1 + BONUS_CHANCE[i] * L));
 }
 export function tirerRarete(veine = 0) {
@@ -106,6 +115,9 @@ export const probaMieux = veine => { const w = poidsRaretes(veine); return 1 - w
 // Économie entre les manches
 export const ECONOMIE = {
   revenuManche: 2, // 💰 donnés à chaque fin de manche
+  // 17/12 (Louis) : les intérêts de la Tirelire se touchent en appuyant sur PRÊT, sur l'argent qui reste APRÈS les achats
+  // (false = ancien : à la fin de la manche, sur l'argent avant la boutique)
+  interetsAuPret: true,
   interetPour: 5, // (obsolète depuis le 8/12 : intérêts = argent gardé × taux, sans plafond, voir interets() dans stats.js)
   // Un duel ne rapporte ni ne coûte d'argent : il ne fait perdre que des vies.
 };
