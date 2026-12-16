@@ -37,6 +37,13 @@
 - Tournoi (augmentes au hasard) : stratégies 3,92-4,43 (Orpailleur 5,15, Banquier 5,98) ; augmentes 4,13-4,77, sauf Phénix 3,52, Jumelle 3,72 (une toupie de plus) et Tout ou rien 5,19 (risqué).
 - En parallèle (autre session, commit 7454ffa) : **migration d'hôte en ligne**, la partie continue quand un joueur (même l'hôte) quitte.
 
+## ✅ 16/12 (nuit) — En ligne : les 3 défauts du test téléphone + PC corrigés (src/multi.js)
+- **Reprise plus rapide** : hôte muet remplacé après **20 s** hors duels (`DELAI_HOTE_MUET` ; 45 s pendant les duels). **Génération d'hôte** `S.gen` (+1 à chaque migration, dans les pings de l'hôte et `nouvel-hote`) : un hôte seulement figé (téléphone en veille) qui revient apprend qu'il a été remplacé, redevient invité et récupère sa toupie (`pingHote`, `plusFort`).
+- **Bandeau « 👑 X arbitre la partie » chez tous** (`annoncerHote`), plus seulement chez le nouvel hôte.
+- **Salon d'attente** (`RETOUR_SALON`) : un joueur retiré après une coupure rentre tout seul (l'hôte lui renvoie le salon à son premier ping, il redemande à entrer).
+- **Rattrapage après une coupure** : l'hôte renvoie le dernier classement à un joueur qui revient ; départ de manche (`pcgo`) renvoyé si la manche est déjà partie ; « prêt » en retard accepté ; duel joué sans lui conclu au bilan.
+- Testé à 3 onglets (?local) avec de vraies coupures réseau de 30-35 s (salon, cafards, attente du duel, plein duel, hôte puis invité) : la partie repart à chaque fois, sans erreur console. Pas refait par le vrai relais.
+
 ## ✅ 16/12 (soir) — En ligne : MIGRATION D'HÔTE, la partie continue quand quelqu'un (même l'hôte) quitte
 - Avant : tout passait par l'hôte (identifiant fixe `h`) ; s'il fermait le jeu (souvent après avoir perdu), les autres étaient éjectés au bout de 45 s.
 - `src/multi.js` (`MIGRATION_HOTE = true` ; false = ancien comportement, l'hôte éliminé arbitrait en arrière-plan) : l'hôte diffuse une **archive** (`archiver` : joueurs et bots complets, étape, rencontres, paires en cours) au départ, aux paires et au classement. **Successeur** = joueur humain en vie au plus petit identifiant (`successeur`). Départ de l'hôte : bouton / fin de partie / onglet fermé (`pagehide`) → message `cede` (passation immédiate) ; plantage → 45 s sans nouvelles (`migrer`). Le nouvel hôte (`devenirHote`) reprend l'archive, remplace l'ancien hôte par un bot, réarme le filet de 70 s ; chacun lui renvoie son dernier message de contrôle (`versHote` / `renvoyer`). `S.hoteId` remplace le `'h'` codé en dur.

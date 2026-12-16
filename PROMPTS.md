@@ -2576,3 +2576,8 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-16 — Passe de plus : Tourbillon, Économie en hausse, Chasseur de primes
 **Prompt optimisé** : *Rôle* : équilibreur. Faire une passe sur le Tourbillon (valeur du point), Économie en hausse et Chasseur de primes, sans toucher au Nid ni à la Chance ; vérifier par étude et tournoi.
 **Fait** : Tourbillon 0,2 par point (essais 0,25 et 0,15), Économie en hausse 0,5, Chasseur de primes 0,7 ; 5e étude.
+
+
+## 2026-12-16 — En ligne : les 3 défauts vus au test téléphone + PC
+**Prompt optimisé** : *Rôle* : dev réseau du mode en ligne (src/multi.js). Corriger : (1) reprise ~40 s après le départ de l'hôte → plus rapide, sans créer deux hôtes si l'hôte n'était que figé (téléphone en veille) ; (2) bandeau « 👑 X arbitre la partie » chez tous ; (3) salon d'attente : un joueur dont la connexion saute doit être réadmis. Tester à 3 onglets, publier.
+**Fait** : hôte muet remplacé après 20 s hors duels (45 s pendant les duels) ; génération d'hôte (`S.gen`) : un hôte figé qui revient rend la main et récupère sa toupie ; bandeau chez tous ; réadmission automatique au salon (`RETOUR_SALON`). Rattrapage d'un joueur revenu d'une coupure : dernier classement renvoyé, départ de manche renvoyé, « prêt » en retard accepté, duel raté conclu. Testé à 3 onglets avec de vraies coupures de 30-35 s (salon, cafards, attente du duel, plein duel) : la partie repart à chaque fois, sans erreur.
