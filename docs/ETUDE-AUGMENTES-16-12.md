@@ -65,3 +65,29 @@ Le reste ne bouge pas (à ±0,02 près) :
 - Or : Atelier −0,26, Économie en hausse −0,24 ;
 - Argent : Carapace et Sursis −0,22, Escargot +0,19 ;
 - stats : Tourbillon +0,42, Prime +0,40, Nid −0,29, Chance −0,32.
+
+## 3e étude : après les réglages (Louis : « Oui, applique »)
+
+Les nouvelles valeurs sont dans src/data/augmentes.js ; l'ancienne valeur est en commentaire sur chaque ligne. La boutique a maintenant un prix par stat (`PRIX_STAT`, src/data/boutique.js) : Tourbillon et Prime ×1,35, Nid ×0,75, Chance ×0,8. L'effet d'un point ne change pas, pièces comprises. Mêmes 110 000 parties ; les relevés sont dans `D:\toupie-cafard-2-etudes\3-apres-reglage\`.
+
+| Augmente | Changement | Avant | Après |
+|---|---|---|---|
+| Légende | +400 → +220 💰 | −0,41 | −0,04 |
+| Roi des cafards | 3 → 2 💰 par cafard | −0,29 | −0,13 |
+| Atelier | 0,5 → 0,35 point ×3 | −0,26 | −0,15 |
+| Exterminateur total | +100 → +60 %, Prime 1,5 → 1 | −0,23 | −0,11 |
+| Carapace | 1 → 0,7 point d'Inertie | −0,22 | −0,14 |
+| Sursis | ×2 → ×2,5 ensuite | −0,22 | +0,04 |
+| Phénix | 5 → 3 PV | −0,79 | −0,80 (pas d'effet : revenir compte plus que les PV) |
+| Coffre-fort | +65 → +90 💰 | +0,07 | +0,01 |
+| Tout ou rien | +30 → +15 % de PV reçus | +0,67 | +0,44 |
+| Kamikaze | malus −1,5 → −1 | +0,28 | +0,05 |
+| Escargot | Élan −2 → −1 | +0,19 | −0,08 |
+| Vengeance | +60 → +80 % | +0,23 | +0,21 |
+| Pièces parfaites | 10 → 20 % | +0,28 | +0,29 (les toupies de base n'ont presque pas de malus) |
+
+Boutique, effet d'un ban (positif = la stat était plus rentable qu'un achat moyen) : Tourbillon +0,42 → +0,31, Prime +0,40 → +0,29, Nid −0,29 → −0,27, Chance −0,32 → −0,28.
+
+Restent hors de la fourchette ±0,15 : Phénix (rare exprès), Économie en hausse −0,26 (non touchée : le revenu est +1 💰 par manche, sans demi-valeur possible), Chasseur de primes −0,22, Tout ou rien +0,44 et Vengeance +0,21. Pièces parfaites et Polissage ne se mesurent pas avec les toupies de base.
+
+Tournoi des stratégies (2 000 parties, augmentes au hasard), place moyenne : de 4,00 à 4,48 pour les 8 stratégies de combat (avant : de 3,92 à 4,53). Ferme à cafards passe de 3,94 à 4,27 (Tourbillon et Prime plus chers). Orpailleur 5,16, Banquier 5,99.

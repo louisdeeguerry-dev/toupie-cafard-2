@@ -484,6 +484,7 @@ export default {
 "Les malus de tes pièces sont réduits de {n} % pour la partie.": "Your parts' penalties are reduced by {n} % for the game.",
 "Exterminateur total": "Total exterminator",
 "Tes toupies font {n} % de dégâts aux cafards, {n} cafards sur ton bureau et {n} points de Prime.": "Your tops deal {n} % damage to roaches, {n} roaches on your desk and {n} points of Bounty.",
+"Tes toupies font {n} % de dégâts aux cafards, {n} cafard sur ton bureau et {n} point de Prime.": "Your tops deal {n} % damage to roaches, {n} roach on your desk and {n} point of Bounty.",
 "Pluie d'or": "Golden rain",
 "Presque immortel": "Almost immortal",
 "Tes {n} prochains duels perdus te coûtent {n} fois moins de PV.": "Your next {n} lost duels cost you {n} times less HP.",

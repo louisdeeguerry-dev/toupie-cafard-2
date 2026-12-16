@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-16 (session sur le PC de Louis).
 
+## ✅ 16/12 (nuit, fin) — Réglage des augmentes et des prix de boutique d'après la 2e étude
+- 13 augmentes réglées (nerfs : Légende, Roi des cafards, Atelier, Exterminateur total, Carapace, Sursis, Phénix ; buffs : Coffre-fort, Tout ou rien, Kamikaze, Escargot, Vengeance, Pièces parfaites). L'ancienne valeur est en commentaire sur chaque ligne.
+- Boutique : `PRIX_STAT` (src/data/boutique.js) : Tourbillon et Prime ×1,35, Nid ×0,75, Chance ×0,8 ; l'effet d'un point ne change pas. Ancien comportement : `__PRIX_STAT_UNIQUE`.
+- 3e étude : presque tout est dans ±0,15 place. Voir docs/ETUDE-AUGMENTES-16-12.md ; les restes y sont listés (Phénix, Économie en hausse, Chasseur de primes, Tout ou rien, Vengeance).
+
 ## ✅ 16/12 (nuit, suite) — Jouabilité : intérêts plafonnés, Blocage → Endurance, bots qui jouent leurs missions
 - **Intérêts** (Louis : « 200 000 💰 par manche, on n'a même pas le temps de dépenser ») : seuls les **100 premiers 💰** gardés rapportent (`PLAFOND_INTERETS`, src/stats.js) ; le TAUX reste sans maximum. Avant : exponentiel (Banque centrale 18 % → 7 000 💰/manche à la manche 32, 104 000 à la 48). Ancien calcul : `__INTERETS_SANS_PLAFOND`. ⚠️ Revient sur le choix « option A » du 8/12 ; le Banquier (6,00) est encore plus faible : à revoir quand on reprendra les intérêts.
 - **Blocage au-delà de 100 %** → le surplus devient de l'**Endurance**, point pour point (avant : Second souffle, `__BLOCAGE_SOUFFLE`). Le Blocage n'arrête que les COUPS : Feu, Laser, Arc, Toile passent toujours (dit dans la description). 99,96 % ne s'affiche plus « 100 % ».

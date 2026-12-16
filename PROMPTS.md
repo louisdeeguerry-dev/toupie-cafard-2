@@ -2559,3 +2559,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-16 — Refonte ambiance : décors
 **Prompt optimisé** : *Rôle* : artiste 3D / dev Three.js. Embellir les décors des bureaux (petits objets autour de l'arène, ambiance vivante) sans gêner la lecture du jeu, sur PC et téléphone.
 **Fait** : src/ambiance3d.js : objets procéduraux dans la zone visible (bois, cuisine, établi) + particules animées par bureau (poussière, vapeur, étoiles, bulles, sucre, braises, fumée), points ronds en shader à taille réelle (PC = téléphone). Vrais modèles Blender à faire.
+
+## 2026-12-16 — Appliquer les réglages de l'étude des augmentes
+**Prompt optimisé** : *Rôle* : équilibreur. Appliquer les réglages proposés par la 2e étude : baisser les augmentes trop fortes, remonter les trop faibles, faire payer plus cher le Tourbillon et la Prime en boutique, moins cher le Nid et la Chance. Puis refaire l'étude pour vérifier.
+**Fait** : 13 augmentes et 4 prix ; 3e étude : presque tout dans ±0,15 place.

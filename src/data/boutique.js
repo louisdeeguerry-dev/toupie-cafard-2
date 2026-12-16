@@ -27,12 +27,17 @@ export const PRIX_VALEUR = { arc: 0.85, blocage: 0.6, chance: 0.6, combo: 0.55, 
 // 15/12 (Louis : POINTS FIXES) : chaque achat donne POINTS_ACHAT points et coûte le MÊME prix pour toutes les stats (PRIX_POINT) :
 // un point vaut un point. REGLES et PRIX_VALEUR ci-dessus ne servent plus (historique), sauf le Multi-lancer (prix à part).
 export const PRIX_POINT = n => Math.max(1, Math.round(1.4 * (3 + n * 2 + (n * n) / 4))); // n-ième achat de la stat : 4, 7, 11, 16, 22…
+// 16/12 nuit (2e étude, 110 000 parties de toupies de base, achats au hasard, stats bannies au hasard) : un achat de Tourbillon ou de Prime
+// vaut ~0,4 place de plus qu'un achat moyen, un achat de Nid ou de Chance ~0,3 de moins. Seul le PRIX de ces 4 stats en boutique change
+// (le point garde le même effet partout, pièces comprises). Avant : 1 pour toutes. Ancien comportement : globalThis.__PRIX_STAT_UNIQUE = true.
+export const PRIX_STAT = { tornade: 1.35, prime: 1.35, nid: 0.75, chance: 0.8 };
+const prixStat = id => globalThis.__PRIX_STAT_UNIQUE ? 1 : PRIX_STAT[id] || 1;
 // Toupie et lanceur : +1 achat dans une stat
 export const STAT_ACHATS = STATS.filter(s => !s.piece /* Vitalité : pièces seulement */).map(s => ({
   id: s.id, stat: true, groupe: s.groupe, nom: s.nom, icone: s.icone, desc: s.desc,
   // Pas de plafond : les prix montent (n²) et chaque niveau acheté compte autant que le premier (linéaire depuis le 5/12, stats.js).
   max: REGLES[s.id]?.max ?? Infinity,
-  base: s.id === 'multi' ? REGLES.multi.prix : PRIX_POINT,
+  base: s.id === 'multi' ? REGLES.multi.prix : prixStat(s.id) === 1 ? PRIX_POINT : n => Math.max(1, Math.round(PRIX_POINT(n) * prixStat(s.id))), // 16/12 nuit : × PRIX_STAT
 })).map(a => ({ ...a, prix: a.base }));
 export const BUREAU = STAT_ACHATS.filter(a => a.groupe === 'bureau');
 
