@@ -373,6 +373,7 @@ export default {
 "{n} point de Rotation après chaque duel, gagné ou perdu.": "{n} point of Spin after each duel, won or lost.",
 "Économie en hausse": "Rising economy",
 "Chaque fin de manche rapporte {n} 💰 de plus que la précédente ({n}, {n}, {n}…).": "Each end of round pays {n} 💰 more than the previous one ({n}, {n}, {n}…).",
+"Chaque fin de manche rapporte {n} 💰 de plus que la précédente ({n}, puis {n}, puis {n}…) ; les centimes s'accumulent.": "Each round end pays {n} 💰 more than the previous one ({n}, then {n}, then {n}…); the fractions add up.",
 "Sang-froid": "Cool head",
 "Un duel perdu ne peut jamais te coûter plus de {n} PV.": "A lost duel can never cost you more than {n} HP.",
 "Outsider": "Underdog",

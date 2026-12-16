@@ -110,7 +110,7 @@ export function finMancheAug(j, argentFin) {
   const pc = modAug(j, 'parCafard'); if (pc) { g += Math.round(pc * ((j.tuesTotal || 0) - (e.tuesVus || 0))); e.tuesVus = j.tuesTotal || 0; } // prime par cafard écrasé
   const regen = modAug(j, 'regen'); if (regen && j.vies > 0) j.vies = Math.min(Math.max(j.pvMax || 0, j.vies), j.vies + regen); // Régénération (jusqu'aux PV max)
   for (const f of fx(j)) if (f.loterie && Math.random() < f.loterie.chance) { g += f.loterie.argent; (e.lots ||= 0); e.lots++; } // Loterie
-  const cr = modAug(j, 'croissant'); if (cr) { e.croissant = (e.croissant || 0) + 1; g += cr * e.croissant; } // revenu qui grandit à chaque manche
+  const cr = modAug(j, 'croissant'); if (cr) { e.croissant = (e.croissant || 0) + 1; const v = cr * e.croissant + (e.croissantReste || 0), ent = Math.floor(v + 1e-9); e.croissantReste = v - ent; g += ent; } // revenu qui grandit à chaque manche ; 16/12 nuit : la fraction s'accumule (0,7 💰 → 0, 1, 2, 2, 3…) ; avant : g += cr * e.croissant
   const ret = modAug(j, 'retard'); if (ret && j.vies < (j.pvMax || 100) / 2) g += ret; // Outsider : quand on est en difficulté
   for (const pl of e.placements || []) if (pl.reste > 0 && --pl.reste === 0) g += pl.argent;
   for (const m of e.missions || []) {
@@ -150,7 +150,7 @@ export function etatAugmente(j, id) {
   if (f.hasard && e.mutation) return `→ ${e.mutation}`;
   if (f.mise) return e.mise ? 'en jeu' : 'jouée';
   if (f.revanche) return e.revanche ? 'prête' : '';
-  if (f.croissant) return `+${f.croissant * ((e.croissant || 0) + 1)} 💰 à la prochaine manche`;
+  if (f.croissant) return `+${String(Math.round(f.croissant * ((e.croissant || 0) + 1) * 10) / 10).replace('.', ',')} 💰 à la prochaine manche`; // 16/12 nuit : arrondi au dixième (0,7 💰 par manche)
   if (f.loterie) return e.lots ? `${e.lots} gagné${e.lots > 1 ? 's' : ''}` : '';
   return '';
 }

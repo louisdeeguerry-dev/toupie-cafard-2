@@ -18,940 +18,940 @@
  "parties": 110000,
  "bots": 880000,
  "placeMoy": 4.5,
- "secondes": 287,
+ "secondes": 296,
  "aug": {
   "insecticide": {
    "tier": "argent",
    "nom": "Insecticide",
-   "pris": -0.016,
+   "pris": -0.036,
    "seP": 0.01,
-   "n": 55945,
+   "n": 55500,
    "ban": -0.002,
    "seB": 0.006,
-   "nBan": 222875,
-   "regression": -1.18
+   "nBan": 223771,
+   "regression": -1.007
   },
   "pecule": {
    "tier": "argent",
    "nom": "Petit pécule",
-   "pris": -0.055,
+   "pris": -0.061,
    "seP": 0.01,
-   "n": 55587,
-   "ban": 0.007,
+   "n": 55513,
+   "ban": 0,
    "seB": 0.006,
-   "nBan": 223177,
-   "regression": -1.18
+   "nBan": 223700,
+   "regression": -0.996
   },
   "bas-de-laine": {
    "tier": "argent",
    "nom": "Mission : bas de laine",
-   "pris": -0.049,
+   "pris": -0.03,
    "seP": 0.01,
-   "n": 55464,
-   "ban": 0,
+   "n": 55070,
+   "ban": -0.002,
    "seB": 0.006,
-   "nBan": 223465,
-   "regression": -1.187
+   "nBan": 223258,
+   "regression": -0.987
   },
   "affutage": {
    "tier": "argent",
    "nom": "Affûtage",
-   "pris": -0.103,
+   "pris": -0.117,
    "seP": 0.01,
-   "n": 55422,
-   "ban": 0.01,
+   "n": 55923,
+   "ban": -0.002,
    "seB": 0.006,
-   "nBan": 223829,
-   "regression": -1.27
+   "nBan": 223303,
+   "regression": -1.091
   },
   "carapace": {
    "tier": "argent",
    "nom": "Carapace",
-   "pris": -0.143,
+   "pris": -0.156,
    "seP": 0.01,
-   "n": 55617,
-   "ban": 0.011,
+   "n": 55350,
+   "ban": -0.001,
    "seB": 0.006,
-   "nBan": 223819,
-   "regression": -1.293
+   "nBan": 223020,
+   "regression": -1.115
   },
   "moteur": {
    "tier": "argent",
    "nom": "Petit moteur",
-   "pris": -0.105,
+   "pris": -0.09,
    "seP": 0.01,
-   "n": 55718,
-   "ban": 0.004,
+   "n": 55612,
+   "ban": 0.009,
    "seB": 0.006,
-   "nBan": 223780,
-   "regression": -1.248
+   "nBan": 223424,
+   "regression": -1.064
   },
   "pansement": {
    "tier": "argent",
    "nom": "Pansement",
-   "pris": -0.085,
+   "pris": -0.101,
    "seP": 0.01,
-   "n": 55461,
-   "ban": 0.004,
+   "n": 55625,
+   "ban": 0.003,
    "seB": 0.006,
-   "nBan": 223064,
-   "regression": -1.24
+   "nBan": 223094,
+   "regression": -1.06
   },
   "relance": {
    "tier": "argent",
    "nom": "Dé pipé",
-   "pris": 0.022,
+   "pris": -0.017,
    "seP": 0.01,
-   "n": 55957,
-   "ban": -0.003,
+   "n": 55460,
+   "ban": 0,
    "seB": 0.006,
-   "nBan": 222876,
-   "regression": -1.144
+   "nBan": 222967,
+   "regression": -0.981
   },
   "soldes": {
    "tier": "argent",
    "nom": "Soldes",
-   "pris": -0.071,
+   "pris": -0.051,
    "seP": 0.01,
-   "n": 55727,
-   "ban": 0.002,
+   "n": 55628,
+   "ban": -0.008,
    "seB": 0.006,
-   "nBan": 223334,
-   "regression": -1.159
+   "nBan": 223681,
+   "regression": -0.963
   },
   "prime-victoire": {
    "tier": "argent",
    "nom": "Prime de victoire",
-   "pris": -0.033,
+   "pris": -0.053,
    "seP": 0.01,
-   "n": 55994,
-   "ban": -0.003,
+   "n": 55716,
+   "ban": 0,
    "seB": 0.006,
-   "nBan": 223515,
-   "regression": -1.174
+   "nBan": 223460,
+   "regression": -0.991
   },
   "mauvais-perdant": {
    "tier": "argent",
    "nom": "Mauvais perdant",
-   "pris": -0.059,
+   "pris": -0.036,
    "seP": 0.01,
-   "n": 55555,
-   "ban": 0.011,
+   "n": 55048,
+   "ban": 0,
    "seB": 0.006,
-   "nBan": 223117,
-   "regression": -1.163
+   "nBan": 223676,
+   "regression": -0.977
   },
   "nid-douillet": {
    "tier": "argent",
    "nom": "Nid douillet",
-   "pris": -0.017,
+   "pris": -0.011,
    "seP": 0.01,
-   "n": 55984,
-   "ban": -0.002,
+   "n": 55882,
+   "ban": -0.01,
    "seB": 0.006,
-   "nBan": 222336,
-   "regression": -1.188
+   "nBan": 222945,
+   "regression": -1.017
   },
   "exterminateur": {
    "tier": "argent",
    "nom": "Mission : exterminateur",
-   "pris": -0.083,
+   "pris": -0.091,
    "seP": 0.01,
-   "n": 55579,
-   "ban": -0.001,
+   "n": 55928,
+   "ban": 0.003,
    "seB": 0.006,
-   "nBan": 223169,
-   "regression": -1.131
+   "nBan": 223190,
+   "regression": -0.926
   },
   "sursis": {
    "tier": "argent",
    "nom": "Sursis",
-   "pris": 0.045,
+   "pris": 0.06,
    "seP": 0.01,
-   "n": 55421,
-   "ban": -0.007,
+   "n": 55229,
+   "ban": -0.018,
    "seB": 0.006,
-   "nBan": 223158,
-   "regression": -1.103
+   "nBan": 223146,
+   "regression": -0.915
   },
   "bouee": {
    "tier": "argent",
    "nom": "Bouée",
-   "pris": -0.12,
+   "pris": -0.105,
    "seP": 0.01,
-   "n": 55841,
-   "ban": 0.009,
+   "n": 55544,
+   "ban": -0.005,
    "seB": 0.006,
-   "nBan": 223374,
-   "regression": -1.25
+   "nBan": 223509,
+   "regression": -1.061
   },
   "canon-de-verre": {
    "tier": "argent",
    "nom": "Canon de verre",
-   "pris": 0.021,
+   "pris": 0.026,
    "seP": 0.01,
-   "n": 55291,
-   "ban": -0.012,
+   "n": 55615,
+   "ban": -0.007,
    "seB": 0.006,
-   "nBan": 223585,
-   "regression": -1.161
+   "nBan": 223812,
+   "regression": -0.979
   },
   "chasseur-primes": {
    "tier": "argent",
    "nom": "Chasseur de primes",
    "pris": -0.219,
    "seP": 0.01,
-   "n": 55820,
-   "ban": 0.018,
+   "n": 55879,
+   "ban": 0.013,
    "seB": 0.006,
-   "nBan": 223826,
-   "regression": -1.097
+   "nBan": 223244,
+   "regression": -0.886
   },
   "regeneration": {
    "tier": "argent",
    "nom": "Régénération",
-   "pris": -0.14,
+   "pris": -0.156,
    "seP": 0.01,
-   "n": 55894,
-   "ban": 0.015,
+   "n": 55523,
+   "ban": 0,
    "seB": 0.006,
-   "nBan": 223827,
-   "regression": -1.279
+   "nBan": 222593,
+   "regression": -1.09
   },
   "revanche": {
    "tier": "argent",
    "nom": "Revanche",
-   "pris": -0.02,
+   "pris": 0.012,
    "seP": 0.01,
-   "n": 56000,
-   "ban": -0.007,
+   "n": 55761,
+   "ban": -0.005,
    "seB": 0.006,
-   "nBan": 222942,
-   "regression": -1.241
+   "nBan": 222869,
+   "regression": -1.067
   },
   "loterie": {
    "tier": "argent",
    "nom": "Ticket de loterie",
-   "pris": -0.088,
+   "pris": -0.079,
    "seP": 0.01,
-   "n": 55498,
-   "ban": -0.003,
+   "n": 55798,
+   "ban": 0.009,
    "seB": 0.006,
-   "nBan": 223582,
-   "regression": -1.16
+   "nBan": 223630,
+   "regression": -0.961
   },
   "client-fidele": {
    "tier": "argent",
    "nom": "Mission : client fidèle",
-   "pris": -0.095,
+   "pris": -0.092,
    "seP": 0.01,
-   "n": 55563,
-   "ban": -0.002,
+   "n": 55564,
+   "ban": 0,
    "seB": 0.006,
-   "nBan": 223070,
-   "regression": -1.103
+   "nBan": 223370,
+   "regression": -0.888
   },
   "escargot": {
    "tier": "argent",
    "nom": "Escargot blindé",
-   "pris": -0.08,
+   "pris": -0.094,
    "seP": 0.01,
-   "n": 55739,
-   "ban": -0.002,
+   "n": 54918,
+   "ban": -0.005,
    "seB": 0.006,
-   "nBan": 223422,
-   "regression": -1.281
+   "nBan": 223872,
+   "regression": -1.099
   },
   "parieur": {
    "tier": "argent",
    "nom": "Parieur",
-   "pris": 0.07,
+   "pris": 0.054,
    "seP": 0.01,
-   "n": 55616,
-   "ban": -0.005,
+   "n": 55707,
+   "ban": -0.01,
    "seB": 0.006,
-   "nBan": 223184,
-   "regression": -1.023
+   "nBan": 224076,
+   "regression": -0.831
   },
   "preteur": {
    "tier": "or",
    "nom": "Prêteur sur gages",
-   "pris": -0.052,
+   "pris": -0.044,
    "seP": 0.011,
-   "n": 40807,
-   "ban": -0.003,
+   "n": 41213,
+   "ban": -0.004,
    "seB": 0.006,
-   "nBan": 222991,
-   "regression": -1.105
+   "nBan": 222718,
+   "regression": -0.899
   },
   "bourse": {
    "tier": "or",
    "nom": "Bourse",
-   "pris": -0.028,
+   "pris": -0.049,
    "seP": 0.011,
-   "n": 40913,
-   "ban": 0.005,
+   "n": 40691,
+   "ban": 0.01,
    "seB": 0.006,
-   "nBan": 223354,
-   "regression": -1.121
+   "nBan": 223016,
+   "regression": -0.925
   },
   "coffre-fort": {
    "tier": "or",
    "nom": "Mission : coffre-fort",
-   "pris": 0.005,
+   "pris": 0.002,
    "seP": 0.012,
-   "n": 40911,
-   "ban": 0.001,
+   "n": 40932,
+   "ban": -0.002,
    "seB": 0.006,
-   "nBan": 222780,
-   "regression": -1.08
+   "nBan": 223573,
+   "regression": -0.886
   },
   "insecticide-industriel": {
    "tier": "or",
    "nom": "Insecticide industriel",
-   "pris": 0.029,
+   "pris": 0.019,
    "seP": 0.011,
-   "n": 40754,
-   "ban": -0.005,
+   "n": 40626,
+   "ban": -0.003,
    "seB": 0.006,
-   "nBan": 223353,
-   "regression": -1.132
+   "nBan": 223483,
+   "regression": -0.958
   },
   "vampire": {
    "tier": "or",
    "nom": "Vampire",
-   "pris": 0,
+   "pris": -0.021,
    "seP": 0.011,
-   "n": 40825,
-   "ban": -0.006,
+   "n": 40930,
+   "ban": 0.008,
    "seB": 0.006,
-   "nBan": 222801,
-   "regression": -1.212
+   "nBan": 223681,
+   "regression": -1.042
   },
   "investisseur": {
    "tier": "or",
    "nom": "Investisseur",
-   "pris": -0.058,
+   "pris": -0.059,
    "seP": 0.012,
-   "n": 40342,
-   "ban": -0.001,
+   "n": 40692,
+   "ban": 0.008,
    "seB": 0.006,
-   "nBan": 223944,
-   "regression": -1.031
+   "nBan": 223280,
+   "regression": -0.831
   },
   "polissage": {
    "tier": "or",
    "nom": "Polissage",
-   "pris": 0.1,
+   "pris": 0.098,
    "seP": 0.011,
-   "n": 40579,
-   "ban": -0.011,
+   "n": 40999,
+   "ban": -0.009,
    "seB": 0.006,
-   "nBan": 223028,
-   "regression": -1.169
+   "nBan": 222370,
+   "regression": -0.994
   },
   "gladiateur": {
    "tier": "or",
    "nom": "Mission : gladiateur",
-   "pris": 0.028,
+   "pris": 0.006,
    "seP": 0.012,
-   "n": 40712,
-   "ban": -0.02,
+   "n": 40487,
+   "ban": 0.001,
    "seB": 0.006,
-   "nBan": 223202,
-   "regression": -1.055
+   "nBan": 223944,
+   "regression": -0.869
   },
   "atelier": {
    "tier": "or",
    "nom": "Atelier de poche",
-   "pris": -0.15,
+   "pris": -0.17,
    "seP": 0.011,
-   "n": 40545,
-   "ban": 0.017,
+   "n": 40502,
+   "ban": 0.005,
    "seB": 0.006,
-   "nBan": 223675,
-   "regression": -1.276
+   "nBan": 223428,
+   "regression": -1.106
   },
   "trefle": {
    "tier": "or",
    "nom": "Trèfle à quatre feuilles",
-   "pris": 0.033,
+   "pris": 0.028,
    "seP": 0.011,
-   "n": 40441,
-   "ban": 0.003,
+   "n": 40537,
+   "ban": -0.014,
    "seB": 0.006,
-   "nBan": 223062,
-   "regression": -1.078
+   "nBan": 223478,
+   "regression": -0.894
   },
   "grandes-soldes": {
    "tier": "or",
    "nom": "Grandes soldes",
-   "pris": -0.044,
-   "seP": 0.011,
-   "n": 41047,
-   "ban": 0.001,
+   "pris": -0.045,
+   "seP": 0.012,
+   "n": 40609,
+   "ban": -0.004,
    "seB": 0.006,
    "nBan": 223504,
-   "regression": -1.075
+   "regression": -0.894
   },
   "placement": {
    "tier": "or",
    "nom": "Placement",
-   "pris": -0.062,
+   "pris": -0.07,
    "seP": 0.011,
-   "n": 40723,
-   "ban": -0.004,
+   "n": 41138,
+   "ban": 0.003,
    "seB": 0.006,
-   "nBan": 223273,
-   "regression": -1.066
+   "nBan": 222765,
+   "regression": -0.871
   },
   "coeur-robuste": {
    "tier": "or",
    "nom": "Cœur robuste",
-   "pris": -0.084,
+   "pris": -0.063,
    "seP": 0.011,
-   "n": 40907,
-   "ban": -0.007,
+   "n": 40485,
+   "ban": 0.007,
    "seB": 0.006,
-   "nBan": 223498,
-   "regression": -1.222
+   "nBan": 223041,
+   "regression": -1.03
   },
   "serie": {
    "tier": "or",
    "nom": "Mission : série",
-   "pris": 0.001,
+   "pris": -0.013,
    "seP": 0.012,
-   "n": 40835,
-   "ban": -0.01,
+   "n": 40556,
+   "ban": -0.002,
    "seB": 0.006,
-   "nBan": 223046,
-   "regression": -1.196
+   "nBan": 223673,
+   "regression": -1.016
   },
   "croissance": {
    "tier": "or",
    "nom": "Croissance",
-   "pris": 0.026,
+   "pris": 0.014,
    "seP": 0.011,
-   "n": 40599,
-   "ban": -0.01,
+   "n": 40713,
+   "ban": -0.005,
    "seB": 0.006,
-   "nBan": 223593,
-   "regression": -1.185
+   "nBan": 223986,
+   "regression": -1.02
   },
   "economie-en-hausse": {
    "tier": "or",
    "nom": "Économie en hausse",
-   "pris": -0.261,
+   "pris": -0.198,
    "seP": 0.012,
-   "n": 40916,
-   "ban": 0.016,
+   "n": 40573,
+   "ban": 0.019,
    "seB": 0.006,
-   "nBan": 223210,
-   "regression": -0.831
+   "nBan": 223215,
+   "regression": -0.716
   },
   "sang-froid": {
    "tier": "or",
    "nom": "Sang-froid",
-   "pris": 0.049,
+   "pris": 0.015,
    "seP": 0.011,
-   "n": 40535,
-   "ban": -0.004,
+   "n": 40850,
+   "ban": -0.005,
    "seB": 0.006,
-   "nBan": 222977,
-   "regression": -1.203
+   "nBan": 222228,
+   "regression": -1.035
   },
   "outsider": {
    "tier": "or",
    "nom": "Outsider",
-   "pris": -0.036,
+   "pris": -0.052,
    "seP": 0.011,
-   "n": 40962,
-   "ban": 0,
+   "n": 40870,
+   "ban": 0.01,
    "seB": 0.006,
-   "nBan": 223304,
-   "regression": -1.071
+   "nBan": 223403,
+   "regression": -0.89
   },
   "mise": {
    "tier": "or",
    "nom": "Mise",
-   "pris": -0.015,
+   "pris": -0.02,
    "seP": 0.012,
-   "n": 40926,
-   "ban": 0.004,
+   "n": 40577,
+   "ban": -0.003,
    "seB": 0.006,
-   "nBan": 223155,
-   "regression": -1.071
+   "nBan": 223662,
+   "regression": -0.879
   },
   "eleveur": {
    "tier": "or",
    "nom": "Éleveur de cafards",
-   "pris": -0.182,
+   "pris": -0.062,
    "seP": 0.012,
-   "n": 40535,
-   "ban": 0.002,
+   "n": 40975,
+   "ban": -0.01,
    "seB": 0.006,
-   "nBan": 223374,
-   "regression": -0.685
+   "nBan": 223249,
+   "regression": -0.549
   },
   "pot-de-miel": {
    "tier": "or",
    "nom": "Pot de miel",
-   "pris": -0.139,
+   "pris": -0.134,
    "seP": 0.012,
-   "n": 41063,
-   "ban": -0.002,
+   "n": 41007,
+   "ban": 0.009,
    "seB": 0.006,
-   "nBan": 222838,
-   "regression": -1.064
+   "nBan": 222584,
+   "regression": -0.842
   },
   "adrenaline": {
    "tier": "or",
    "nom": "Adrénaline",
-   "pris": -0.109,
+   "pris": -0.146,
    "seP": 0.011,
-   "n": 40732,
-   "ban": 0.005,
+   "n": 40995,
+   "ban": 0.001,
    "seB": 0.006,
-   "nBan": 223263,
-   "regression": -1.18
+   "nBan": 223365,
+   "regression": -1.004
   },
   "jumelle": {
    "tier": "prisme",
    "nom": "Jumelle",
-   "pris": -0.128,
+   "pris": -0.144,
    "seP": 0.016,
-   "n": 17934,
-   "ban": 0.002,
+   "n": 18204,
+   "ban": 0.006,
    "seB": 0.006,
-   "nBan": 222825,
-   "regression": -2.122
+   "nBan": 223435,
+   "regression": -2.023
   },
   "phenix": {
    "tier": "prisme",
    "nom": "Phénix",
-   "pris": -0.8,
+   "pris": -0.792,
    "seP": 0.032,
-   "n": 3977,
-   "ban": -0.002,
+   "n": 3873,
+   "ban": -0.001,
    "seB": 0.006,
-   "nBan": 223445,
-   "regression": -1.32
+   "nBan": 223637,
+   "regression": -1.11
   },
   "tresor": {
    "tier": "prisme",
    "nom": "Trésor",
-   "pris": -0.122,
+   "pris": -0.18,
    "seP": 0.017,
-   "n": 18141,
-   "ban": 0.004,
+   "n": 18155,
+   "ban": 0.007,
    "seB": 0.006,
-   "nBan": 223553,
-   "regression": -0.898
+   "nBan": 222838,
+   "regression": -0.696
   },
   "legende": {
    "tier": "prisme",
    "nom": "Mission : légende",
-   "pris": -0.04,
+   "pris": -0.015,
    "seP": 0.018,
-   "n": 18042,
-   "ban": -0.004,
+   "n": 18110,
+   "ban": 0.004,
    "seB": 0.006,
-   "nBan": 222793,
-   "regression": -0.898
+   "nBan": 223286,
+   "regression": -0.676
   },
   "midas": {
    "tier": "prisme",
    "nom": "Midas",
-   "pris": -0.105,
-   "seP": 0.018,
-   "n": 18056,
-   "ban": 0.001,
+   "pris": -0.042,
+   "seP": 0.017,
+   "n": 18400,
+   "ban": 0.004,
    "seB": 0.006,
-   "nBan": 223244,
-   "regression": -0.823
+   "nBan": 223595,
+   "regression": -0.676
   },
   "tout-ou-rien": {
    "tier": "prisme",
    "nom": "Tout ou rien",
-   "pris": 0.443,
+   "pris": 0.468,
    "seP": 0.017,
-   "n": 18048,
-   "ban": -0.007,
+   "n": 18127,
+   "ban": -0.021,
    "seB": 0.006,
-   "nBan": 222985,
-   "regression": -1.183
+   "nBan": 223836,
+   "regression": -1.008
   },
   "pieces-parfaites": {
    "tier": "prisme",
    "nom": "Pièces parfaites",
-   "pris": 0.287,
-   "seP": 0.017,
-   "n": 18125,
-   "ban": -0.012,
+   "pris": 0.299,
+   "seP": 0.016,
+   "n": 18355,
+   "ban": 0.002,
    "seB": 0.006,
-   "nBan": 223291,
-   "regression": -1.093
+   "nBan": 222257,
+   "regression": -0.93
   },
   "exterminateur-total": {
    "tier": "prisme",
    "nom": "Exterminateur total",
-   "pris": -0.113,
+   "pris": -0.015,
    "seP": 0.018,
-   "n": 17902,
-   "ban": 0.006,
+   "n": 18151,
+   "ban": 0.013,
    "seB": 0.006,
-   "nBan": 223554,
-   "regression": -0.821
+   "nBan": 223455,
+   "regression": -0.677
   },
   "pluie-or": {
    "tier": "prisme",
    "nom": "Pluie d'or",
-   "pris": -0.126,
+   "pris": -0.163,
    "seP": 0.017,
-   "n": 18186,
-   "ban": 0.001,
+   "n": 18192,
+   "ban": 0.011,
    "seB": 0.006,
-   "nBan": 223580,
-   "regression": -0.839
+   "nBan": 222424,
+   "regression": -0.621
   },
   "immortel": {
    "tier": "prisme",
    "nom": "Presque immortel",
-   "pris": -0.027,
+   "pris": -0.018,
    "seP": 0.016,
-   "n": 18054,
-   "ban": 0.008,
+   "n": 18088,
+   "ban": 0,
    "seB": 0.006,
-   "nBan": 223923,
-   "regression": -1.184
+   "nBan": 223717,
+   "regression": -1.012
   },
   "surpuissance": {
    "tier": "prisme",
    "nom": "Surpuissance",
-   "pris": -0.141,
+   "pris": -0.195,
    "seP": 0.017,
-   "n": 18028,
-   "ban": -0.003,
+   "n": 18190,
+   "ban": 0.003,
    "seB": 0.006,
-   "nBan": 223336,
-   "regression": -1.253
+   "nBan": 223123,
+   "regression": -1.084
   },
   "tout-gratuit": {
    "tier": "prisme",
    "nom": "Tout gratuit",
-   "pris": -0.005,
+   "pris": 0.002,
    "seP": 0.017,
-   "n": 18073,
-   "ban": -0.001,
+   "n": 18041,
+   "ban": -0.006,
    "seB": 0.006,
-   "nBan": 223892,
-   "regression": -1.011
+   "nBan": 223736,
+   "regression": -0.801
   },
   "mutation": {
    "tier": "prisme",
    "nom": "Mutation",
-   "pris": -0.055,
+   "pris": -0.049,
    "seP": 0.017,
-   "n": 18279,
-   "ban": 0.004,
+   "n": 17943,
+   "ban": -0.002,
    "seB": 0.006,
-   "nBan": 222975,
-   "regression": -1.254
+   "nBan": 222911,
+   "regression": -1.062
   },
   "marche-noir": {
    "tier": "prisme",
    "nom": "Marché noir",
-   "pris": -0.085,
+   "pris": -0.123,
    "seP": 0.018,
-   "n": 17942,
-   "ban": -0.002,
+   "n": 18138,
+   "ban": 0.003,
    "seB": 0.006,
-   "nBan": 223043,
-   "regression": -0.779
+   "nBan": 222846,
+   "regression": -0.567
   },
   "roi-des-cafards": {
    "tier": "prisme",
    "nom": "Roi des cafards",
-   "pris": -0.132,
+   "pris": -0.129,
    "seP": 0.018,
-   "n": 17982,
-   "ban": 0.012,
+   "n": 18049,
+   "ban": 0.003,
    "seB": 0.006,
-   "nBan": 224120,
-   "regression": -0.881
+   "nBan": 223474,
+   "regression": -0.651
   },
   "croissance-folle": {
    "tier": "prisme",
    "nom": "Croissance folle",
-   "pris": 0.074,
+   "pris": 0.08,
    "seP": 0.017,
-   "n": 17742,
-   "ban": 0,
+   "n": 18123,
+   "ban": -0.007,
    "seB": 0.006,
-   "nBan": 222799,
-   "regression": -1.182
+   "nBan": 223197,
+   "regression": -0.996
   },
   "rempart": {
    "tier": "prisme",
    "nom": "Rempart",
-   "pris": 0.087,
+   "pris": 0.094,
    "seP": 0.017,
-   "n": 18096,
-   "ban": -0.009,
+   "n": 18104,
+   "ban": -0.01,
    "seB": 0.006,
-   "nBan": 223301,
-   "regression": -1.202
+   "nBan": 223457,
+   "regression": -1.005
   },
   "boom": {
    "tier": "prisme",
    "nom": "Boom économique",
-   "pris": -0.061,
+   "pris": -0.099,
    "seP": 0.018,
-   "n": 17904,
-   "ban": -0.003,
+   "n": 18037,
+   "ban": 0.008,
    "seB": 0.006,
-   "nBan": 222858,
-   "regression": -0.789
+   "nBan": 223014,
+   "regression": -0.541
   },
   "regeneration-divine": {
    "tier": "prisme",
    "nom": "Régénération divine",
-   "pris": -0.057,
+   "pris": -0.045,
    "seP": 0.017,
-   "n": 17847,
-   "ban": 0.006,
+   "n": 17796,
+   "ban": 0.004,
    "seB": 0.006,
-   "nBan": 223125,
-   "regression": -1.233
+   "nBan": 223751,
+   "regression": -1.037
   },
   "jackpot": {
    "tier": "prisme",
    "nom": "Jackpot",
-   "pris": -0.204,
+   "pris": -0.217,
    "seP": 0.018,
-   "n": 17870,
-   "ban": -0.004,
+   "n": 18259,
+   "ban": 0.009,
    "seB": 0.006,
-   "nBan": 222890,
-   "regression": -0.766
+   "nBan": 222429,
+   "regression": -0.53
   },
   "kamikaze": {
    "tier": "prisme",
    "nom": "Kamikaze",
-   "pris": 0.052,
+   "pris": 0.044,
    "seP": 0.017,
-   "n": 17752,
-   "ban": -0.003,
+   "n": 18276,
+   "ban": -0.006,
    "seB": 0.006,
-   "nBan": 223747,
-   "regression": -1.138
+   "nBan": 223122,
+   "regression": -0.958
   },
   "vengeance": {
    "tier": "prisme",
    "nom": "Vengeance",
-   "pris": 0.21,
+   "pris": 0.197,
    "seP": 0.017,
-   "n": 17944,
-   "ban": -0.007,
+   "n": 18073,
+   "ban": -0.01,
    "seB": 0.006,
-   "nBan": 223170,
-   "regression": -1.181
+   "nBan": 223204,
+   "regression": -1.005
   }
  },
  "stats": {
   "endurance": {
-   "ban": 0.059,
+   "ban": 0.058,
    "seB": 0.009,
-   "ptsMoy": 1.9,
-   "parPoint": -0.1468
+   "ptsMoy": 1.85,
+   "parPoint": -0.1613
   },
   "diametre": {
-   "ban": 0.011,
+   "ban": 0.01,
    "seB": 0.009,
-   "ptsMoy": 1.88,
-   "parPoint": 0.0289
+   "ptsMoy": 1.82,
+   "parPoint": 0.0259
   },
   "poids": {
-   "ban": 0.012,
+   "ban": 0.032,
    "seB": 0.009,
-   "ptsMoy": 1.91,
-   "parPoint": -0.156
+   "ptsMoy": 1.85,
+   "parPoint": -0.1704
   },
   "glisse": {
-   "ban": -0.41,
+   "ban": -0.406,
    "seB": 0.009,
-   "ptsMoy": 1.94,
-   "parPoint": -0.0659
+   "ptsMoy": 1.88,
+   "parPoint": -0.0807
   },
   "lames": {
-   "ban": 0.085,
+   "ban": 0.091,
    "seB": 0.009,
-   "ptsMoy": 1.9,
-   "parPoint": -0.1529
+   "ptsMoy": 1.84,
+   "parPoint": -0.1659
   },
   "inertie": {
-   "ban": 0.07,
+   "ban": 0.059,
    "seB": 0.009,
-   "ptsMoy": 1.9,
-   "parPoint": -0.1505
+   "ptsMoy": 1.85,
+   "parPoint": -0.1647
   },
   "equilibre": {
-   "ban": 0.058,
-   "seB": 0.009,
-   "ptsMoy": 1.9,
-   "parPoint": -0.1473
-  },
-  "rebond": {
-   "ban": 0.05,
-   "seB": 0.009,
-   "ptsMoy": 1.91,
-   "parPoint": -0.1463
-  },
-  "critique": {
-   "ban": 0.06,
-   "seB": 0.009,
-   "ptsMoy": 1.91,
-   "parPoint": -0.1453
-  },
-  "blocage": {
-   "ban": 0.076,
-   "seB": 0.009,
-   "ptsMoy": 1.9,
-   "parPoint": -0.1524
-  },
-  "feu": {
-   "ban": 0.044,
-   "seB": 0.009,
-   "ptsMoy": 1.9,
-   "parPoint": -0.1472
-  },
-  "arc": {
-   "ban": 0.019,
-   "seB": 0.009,
-   "ptsMoy": 1.91,
-   "parPoint": -0.1442
-  },
-  "toile": {
    "ban": 0.077,
    "seB": 0.009,
-   "ptsMoy": 1.9,
-   "parPoint": -0.1513
+   "ptsMoy": 1.85,
+   "parPoint": -0.1618
   },
-  "laser": {
-   "ban": 0.058,
+  "rebond": {
+   "ban": 0.06,
    "seB": 0.009,
-   "ptsMoy": 1.9,
-   "parPoint": -0.1502
+   "ptsMoy": 1.85,
+   "parPoint": -0.1652
   },
-  "souffle": {
-   "ban": 0.067,
+  "critique": {
+   "ban": 0.077,
    "seB": 0.009,
-   "ptsMoy": 1.9,
-   "parPoint": -0.1501
+   "ptsMoy": 1.85,
+   "parPoint": -0.1626
   },
-  "tornade": {
-   "ban": 0.312,
-   "seB": 0.008,
-   "ptsMoy": 1.46,
-   "parPoint": 0.0952
-  },
-  "puissance": {
-   "ban": 0.07,
-   "seB": 0.009,
-   "ptsMoy": 1.89,
-   "parPoint": -0.0979
-  },
-  "elan": {
+  "blocage": {
    "ban": 0.084,
    "seB": 0.009,
-   "ptsMoy": 1.9,
-   "parPoint": -0.1312
+   "ptsMoy": 1.84,
+   "parPoint": -0.1673
+  },
+  "feu": {
+   "ban": 0.054,
+   "seB": 0.009,
+   "ptsMoy": 1.85,
+   "parPoint": -0.164
+  },
+  "arc": {
+   "ban": 0.035,
+   "seB": 0.009,
+   "ptsMoy": 1.85,
+   "parPoint": -0.1631
+  },
+  "toile": {
+   "ban": 0.088,
+   "seB": 0.009,
+   "ptsMoy": 1.85,
+   "parPoint": -0.1708
+  },
+  "laser": {
+   "ban": 0.055,
+   "seB": 0.009,
+   "ptsMoy": 1.84,
+   "parPoint": -0.1685
+  },
+  "souffle": {
+   "ban": 0.091,
+   "seB": 0.009,
+   "ptsMoy": 1.84,
+   "parPoint": -0.1651
+  },
+  "tornade": {
+   "ban": 0.313,
+   "seB": 0.008,
+   "ptsMoy": 1.76,
+   "parPoint": 0.0693
+  },
+  "puissance": {
+   "ban": 0.073,
+   "seB": 0.009,
+   "ptsMoy": 1.84,
+   "parPoint": -0.1108
+  },
+  "elan": {
+   "ban": 0.1,
+   "seB": 0.009,
+   "ptsMoy": 1.84,
+   "parPoint": -0.1477
   },
   "precision": {
-   "ban": -0.413,
+   "ban": -0.411,
    "seB": 0.009,
-   "ptsMoy": 1.94,
-   "parPoint": -0.0676
+   "ptsMoy": 1.88,
+   "parPoint": -0.0821
   },
   "multi": {
-   "ban": -0.108,
+   "ban": -0.112,
    "seB": 0.009,
    "ptsMoy": 0,
-   "parPoint": 4.2072
+   "parPoint": 3.9887
   },
   "nid": {
-   "ban": -0.269,
+   "ban": -0.295,
    "seB": 0.009,
-   "ptsMoy": 2.17,
-   "parPoint": -0.2424
+   "ptsMoy": 1.86,
+   "parPoint": -0.2755
   },
   "prime": {
-   "ban": 0.293,
-   "seB": 0.008,
-   "ptsMoy": 1.45,
-   "parPoint": 0.1208
+   "ban": 0.244,
+   "seB": 0.009,
+   "ptsMoy": 1.76,
+   "parPoint": 0.0878
   },
   "chance": {
-   "ban": -0.28,
+   "ban": -0.311,
    "seB": 0.009,
-   "ptsMoy": 2.3,
-   "parPoint": -0.0476
+   "ptsMoy": 1.86,
+   "parPoint": -0.0546
   },
   "combo": {
-   "ban": 0.019,
+   "ban": -0.02,
    "seB": 0.009,
-   "ptsMoy": 1.89,
-   "parPoint": 0.0203
+   "ptsMoy": 1.82,
+   "parPoint": 0.0164
   },
   "veine": {
-   "ban": -0.048,
+   "ban": -0.042,
    "seB": 0.009,
-   "ptsMoy": 1.81,
-   "parPoint": 0.0565
+   "ptsMoy": 1.75,
+   "parPoint": 0.0427
   }
  },
  "nid": {
   "0": {
-   "n": 157609,
-   "place": 5.57,
-   "argentCafards": 308,
-   "depense": 606
+   "n": 177236,
+   "place": 5.64,
+   "argentCafards": 275,
+   "depense": 570
   },
   "1": {
-   "n": 195353,
-   "place": 5.91,
-   "argentCafards": 226,
-   "depense": 524
+   "n": 250627,
+   "place": 5.74,
+   "argentCafards": 231,
+   "depense": 527
   },
   "2": {
-   "n": 233920,
-   "place": 4.86,
-   "argentCafards": 338,
-   "depense": 639
+   "n": 238275,
+   "place": 4.24,
+   "argentCafards": 407,
+   "depense": 710
   },
   "3": {
-   "n": 166215,
-   "place": 3.21,
-   "argentCafards": 628,
-   "depense": 943
+   "n": 153249,
+   "place": 2.61,
+   "argentCafards": 707,
+   "depense": 1022
   },
   "4": {
-   "n": 93908,
-   "place": 2.18,
-   "argentCafards": 987,
-   "depense": 1315
+   "n": 54053,
+   "place": 1.91,
+   "argentCafards": 994,
+   "depense": 1319
   },
   "5": {
-   "n": 28065,
-   "place": 1.68,
-   "argentCafards": 1448,
-   "depense": 1786
+   "n": 6111,
+   "place": 1.52,
+   "argentCafards": 1484,
+   "depense": 1822
   },
   "6": {
-   "n": 4930,
-   "place": 1.33,
-   "argentCafards": 3358,
-   "depense": 3704
+   "n": 449,
+   "place": 1.18,
+   "argentCafards": 4067,
+   "depense": 4415
   }
  }
 }

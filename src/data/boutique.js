@@ -31,7 +31,9 @@ export const PRIX_POINT = n => Math.max(1, Math.round(1.4 * (3 + n * 2 + (n * n)
 // vaut ~0,4 place de plus qu'un achat moyen, un achat de Nid ou de Chance ~0,3 de moins. Seul le PRIX de ces 4 stats en boutique change
 // (le point garde le même effet partout, pièces comprises). Avant : 1 pour toutes. Ancien comportement : globalThis.__PRIX_STAT_UNIQUE = true.
 export const PRIX_STAT = { tornade: 1.35, prime: 1.35, nid: 0.75, chance: 0.8 };
-const prixStat = id => globalThis.__PRIX_STAT_UNIQUE ? 1 : PRIX_STAT[id] || 1;
+// 16/12 nuit, CORRIGÉ (Louis : « il faut que tout puisse être converti de l'un à l'autre ») : un point coûte le MÊME prix pour toutes les stats ;
+// on règle la valeur du point dans la table POINT (src/data/pieces.js), pas le prix. PRIX_STAT ne sert plus (essai : globalThis.__PRIX_STAT = true).
+const prixStat = id => globalThis.__PRIX_STAT ? PRIX_STAT[id] || 1 : 1;
 // Toupie et lanceur : +1 achat dans une stat
 export const STAT_ACHATS = STATS.filter(s => !s.piece /* Vitalité : pièces seulement */).map(s => ({
   id: s.id, stat: true, groupe: s.groupe, nom: s.nom, icone: s.icone, desc: s.desc,

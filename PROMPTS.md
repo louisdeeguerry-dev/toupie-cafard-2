@@ -2563,3 +2563,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-16 — Appliquer les réglages de l'étude des augmentes
 **Prompt optimisé** : *Rôle* : équilibreur. Appliquer les réglages proposés par la 2e étude : baisser les augmentes trop fortes, remonter les trop faibles, faire payer plus cher le Tourbillon et la Prime en boutique, moins cher le Nid et la Chance. Puis refaire l'étude pour vérifier.
 **Fait** : 13 augmentes et 4 prix ; 3e étude : presque tout dans ±0,15 place.
+
+## 2026-12-16 — Tout doit pouvoir se convertir (effet ↔ point ↔ 💰)
+**Prompt optimisé** : *Rôle* : équilibreur. Ne pas rendre une stat plus chère en boutique. Un point a un effet fixe (ex. 1 point = x % de dégâts) et un prix fixe, le même pour toutes les stats. On équilibre en changeant ce que vaut un point dans la table, pour que tout reste convertible. Économie en hausse : utiliser des décimales (ex. +0,7 💰 par manche).
+**Fait** : PRIX_STAT retiré (toggle) ; table POINT : Tourbillon 0,445, Prime 3,64 ; Économie en hausse +0,7 avec fraction cumulée ; 4e étude.

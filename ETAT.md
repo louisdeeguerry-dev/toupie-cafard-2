@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-16 (session sur le PC de Louis).
 
+## ✅ 16/12 (nuit, fin bis) — Un point = un prix partout ; Économie en hausse +0,7
+- Le prix par stat (`PRIX_STAT`) est retiré : il cassait la conversion effet ↔ point ↔ 💰 (Louis). Tourbillon et Prime sont réglés dans la table POINT : 0,601 → 0,445 et 4,91 → 3,64.
+- Économie en hausse : +0,7 💰 de plus à chaque manche ; la fraction s'accumule (`croissantReste`).
+- 4e étude : voir docs/ETUDE-AUGMENTES-16-12.md. Encore faibles par point : Nid et Chance (−0,3), Glisse et Précision (−0,41).
+
 ## ✅ 16/12 (nuit, fin) — Réglage des augmentes et des prix de boutique d'après la 2e étude
 - 13 augmentes réglées (nerfs : Légende, Roi des cafards, Atelier, Exterminateur total, Carapace, Sursis, Phénix ; buffs : Coffre-fort, Tout ou rien, Kamikaze, Escargot, Vengeance, Pièces parfaites). L'ancienne valeur est en commentaire sur chaque ligne.
 - Boutique : `PRIX_STAT` (src/data/boutique.js) : Tourbillon et Prime ×1,35, Nid ×0,75, Chance ×0,8 ; l'effet d'un point ne change pas. Ancien comportement : `__PRIX_STAT_UNIQUE`.

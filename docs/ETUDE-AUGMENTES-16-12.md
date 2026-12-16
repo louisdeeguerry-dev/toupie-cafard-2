@@ -91,3 +91,21 @@ Boutique, effet d'un ban (positif = la stat était plus rentable qu'un achat moy
 Restent hors de la fourchette ±0,15 : Phénix (rare exprès), Économie en hausse −0,26 (non touchée : le revenu est +1 💰 par manche, sans demi-valeur possible), Chasseur de primes −0,22, Tout ou rien +0,44 et Vengeance +0,21. Pièces parfaites et Polissage ne se mesurent pas avec les toupies de base.
 
 Tournoi des stratégies (2 000 parties, augmentes au hasard), place moyenne : de 4,00 à 4,48 pour les 8 stratégies de combat (avant : de 3,92 à 4,53). Ferme à cafards passe de 3,94 à 4,27 (Tourbillon et Prime plus chers). Orpailleur 5,16, Banquier 5,99.
+
+## 4e étude : un point = un prix, partout (Louis : « il faut que tout puisse être converti de l'un à l'autre »)
+
+Le prix par stat de la 3e étude (`PRIX_STAT`) cassait la règle des points fixes : un point de Tourbillon coûtait plus cher qu'un point de Lames. Il est retiré ; on peut le remettre pour un essai avec `__PRIX_STAT`. À la place, on règle ce que vaut UN point dans la table POINT : Tourbillon 0,601 → 0,445 et Prime 4,91 → 3,64 (÷1,35). Ça vaut aussi pour les pièces.
+
+Économie en hausse : +1 → **+0,7 💰** de plus à chaque manche ; la fraction s'accumule.
+
+| | 3e étude | 4e étude |
+|---|---|---|
+| Économie en hausse | −0,26 | −0,20 |
+| Exterminateur total | −0,11 | −0,01 |
+| Chasseur de primes | −0,22 | −0,22 |
+| ban Tourbillon | +0,31 | +0,31 |
+| ban Prime | +0,29 | +0,24 |
+| ban Nid | −0,27 | −0,30 |
+| ban Chance | −0,28 | −0,31 |
+
+Tournoi (2 000 parties) : de 3,84 à 4,46 pour les 8 stratégies de combat, Orpailleur 5,07, Banquier 6,16.
