@@ -1,5 +1,6 @@
 // La scène 3D : rendu, caméra, bureau de jeu, et la vitrine de l'atelier.
 import * as THREE from 'three';
+import { initAmbiance, ambianceBureau3d, animerAmbiance } from './ambiance3d.js';
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
 import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene } from './config.js';
@@ -464,9 +465,11 @@ export function appliquerBureau(id = 'bois') {
   for (const [k, g] of Object.entries(cache.decors)) g.visible = k === id;
   if (id !== 'bois' && !cache.decors[id]) { const g = new THREE.Group(); DECORS[id](g); scene.add(g); cache.decors[id] = g; }
   decorTerrain(dernierTerrain.id, dernierTerrain.duel); // le rebord neutre prend la couleur du thème
+  initAmbiance(scene); ambianceBureau3d(id); // 16/12 : petits objets et particules d'ambiance du bureau
 }
 // Petites animations du décor (astéroïdes qui tournent, algues qui ondulent, lave qui palpite)
 export function animerBureau(t) {
+  animerAmbiance(t, camera);
   const g = cache.decors[bureauActuel];
   if (!g) return;
   for (const o of g.children) {

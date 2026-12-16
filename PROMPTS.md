@@ -2555,3 +2555,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-16 — Refonte ambiance : sons et musiques
 **Prompt optimisé** : *Rôle* : sound designer / dev WebAudio. Commencer la refonte ambiance par le son : musiques d'ambiance (selon l'écran et la phase), bruitages selon les pièces (la couronne change le son des chocs), ambiance sonore des bureaux ; le tout léger (téléphone), cohérent avec la matière des pièces (règle 5).
 **Fait** : audio.js : 4 ambiances musicales fondues (menu, atelier, partie, duel) + réverbération + nappe + vinyle ; 17 matières de couronne pour les chocs ; chant de rotation selon la pointe ; signature de l'âme au lancer ; fond sonore propre à chacun des 7 bureaux. Tout synthétisé (aucun fichier). Partie complète testée sans erreur ; à écouter et régler avec Louis.
+
+## 2026-12-16 — Refonte ambiance : décors
+**Prompt optimisé** : *Rôle* : artiste 3D / dev Three.js. Embellir les décors des bureaux (petits objets autour de l'arène, ambiance vivante) sans gêner la lecture du jeu, sur PC et téléphone.
+**Fait** : src/ambiance3d.js : objets procéduraux dans la zone visible (bois, cuisine, établi) + particules animées par bureau (poussière, vapeur, étoiles, bulles, sucre, braises, fumée), points ronds en shader à taille réelle (PC = téléphone). Vrais modèles Blender à faire.

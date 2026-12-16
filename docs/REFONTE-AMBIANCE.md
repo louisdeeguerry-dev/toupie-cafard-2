@@ -38,3 +38,10 @@ lumière, une matière et un fond sonore cohérents ; chaque pièce SONNE comme 
 - **Lancer** : `sfx.ame(forme)` : signature de l'âme (Tesla grésille, flamme/phénix « fwoosh », ruche bourdonne, cœur bat, trèfle scintille…).
 - **Bureaux** : `ambianceBureau(id)` : nappe + événements (horloge et oiseaux, goutte du robinet, outils au loin, bips du vaisseau, bulles, boîte à musique, crépitements du volcan).
 - Reste : écouter et régler les volumes avec Louis ; phases 1, 2 (décors, Blender) et 6.
+
+## ✅ Fait le 16/12 (phase 2, version cloud) — `src/ambiance3d.js`
+- Petits objets procéduraux dans la bande VISIBLE autour de l'arène (x ≈ ±0,8, z −0,4 à +0,3 ; plus loin, ils sortent de l'image ou passent sous l'interface) :
+  bois (pot à crayons, carnet à élastique, gomme bicolore, post-it, plante grasse qui ondule), cuisine (bouilloire, torchon), établi (clé plate, mètre ruban).
+- Particules d'ambiance (points ronds en shader, taille réelle identique PC/téléphone) : poussière dorée (bois, établi), vapeur de la poêle (cuisine),
+  étoiles qui scintillent (espace), bulles (fond marin), sucre glace (gâteau), braises et fumée (volcan).
+- À faire sur le PC de Louis (Blender) : remplacer ces formes par de vrais modèles .glb (même placement) ; décors des menus / de l'atelier (vitrine, atelier3d.js).

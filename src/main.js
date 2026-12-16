@@ -777,7 +777,7 @@ screen.orientation?.addEventListener?.('change', apresRotation);
 window.visualViewport?.addEventListener('resize', () => { if (innerWidth + 'x' + innerHeight !== tailleVue) apresRotation(); });
 
 // Accès pour les tests automatiques (Playwright) et le débogage dans la console
-window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, acheter, interne: _interne,
+window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, acheter, interne: _interne, appliquerBureau, // (16/12 : tests des décors)
   ouvrirBoites(n = 1) { save.boites = Math.max(save.boites, n); allerA('boutiqueMeta'); boite(n); }, cliquerBoites, allerA, // tests visuels (6/12)
   // Démarre directement une manche donnée (ex. 3 = premier duel) sans passer par l'atelier
   demarrerTest(manche = 3) {
