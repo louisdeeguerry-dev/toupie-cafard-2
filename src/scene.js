@@ -1,6 +1,6 @@
 // La scène 3D : rendu, caméra, bureau de jeu, et la vitrine de l'atelier.
 import * as THREE from 'three';
-import { initAmbiance, ambianceBureau3d, animerAmbiance } from './ambiance3d.js';
+import { initAmbiance, ambianceBureau3d, animerAmbiance, DESSUS_TABLE, decorModeles, avecModeles, rendreCliquable, activerClicsDecor } from './ambiance3d.js';
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
 import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene } from './config.js';
@@ -73,7 +73,8 @@ const lampe = new THREE.DirectionalLight(0xffe2b8, 2.2);
 lampe.position.set(-0.6, 1.6, 0.5);
 lampe.castShadow = true;
 lampe.shadow.mapSize.set(2048, 2048);
-Object.assign(lampe.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1, near: 0.1, far: 4 });
+Object.assign(lampe.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 0.1, far: 4 }); // 17/12 : ±1 → ±1,3 (les objets du décor au bord de la table avaient une ombre coupée)
+lampe.shadow.normalBias = 0.003; // 17/12 : petits objets sur la table sans « acné » d'ombre
 lampe.shadow.bias = -0.0005;
 scene.add(lampe);
 const contre = new THREE.PointLight(0x7fa8ff, 0.6, 4);
@@ -199,7 +200,10 @@ scene.add(creux);
 const habits = { rebond: null, collant: null, cuve: null };
 export function habiller({ modeleDetaille, modeleBrut }) {
   const decor = modeleBrut('decor-bureau');
-  if (decor) { decor.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(decor); decorBois = decor; decor.visible = bureauActuel === 'bois'; }
+  if (decor) { decor.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); decor.position.y = DESSUS_TABLE; scene.add(decor); decorBois = decor; }
+  decorModeles(modeleBrut); // 17/12 : objets séparés et animés (decor-objets.glb) ; le décor v1 ci-dessus reste, masqué (__DECOR_V1)
+  if (decorBois) decorBois.visible = bureauActuel === 'bois' && (!avecModeles() || !!globalThis.__DECOR_V1);
+  const ga = cache.decors.atelier; if (ga) ga.visible = bureauActuel === 'atelier' && (!avecModeles() || !!globalThis.__DECOR_V1);
   const bandes = new THREE.Group();
   for (let k = 0; k < 4; k++) {
     const b = modeleDetaille('terrain-rebond', rebordMat, 0);
@@ -444,6 +448,7 @@ const DECORS = {
     const lave = poser(g, new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.015, 24), new THREE.MeshBasicMaterial({ color: 0xff6a1a })), -1.0, 0.005, -0.4); lave.userData.lave = true; },
 };
 const cache = { plateaux: {}, fonds: {}, decors: {} };
+const MATIERE_DECOR = { cuisine: 'fonte', atelier: 'acier', espace: 'pierre', marin: 'ceramique', gateau: 'soie', volcan: 'pierre' }; // bruit au clic (audio.js)
 export const bureauCourant = () => bureauActuel; // 16/12 : pour le fond sonore du bureau (audio.js)
 export function appliquerBureau(id = 'bois') {
   if (!THEMES[id]) id = 'bois';
@@ -461,9 +466,14 @@ export function appliquerBureau(id = 'bois') {
   scene.fog.color.setHex(T.fond);
   hemi.color.setHex(T.hemi[0]); hemi.groundColor.setHex(T.hemi[1]); lampe.color.setHex(T.lampe);
   REBORD_NEUTRE = { color: T.rebord, emissive: 0x000000, roughness: 0.6 };
-  if (decorBois) decorBois.visible = id === 'bois';
-  for (const [k, g] of Object.entries(cache.decors)) g.visible = k === id;
-  if (id !== 'bois' && !cache.decors[id]) { const g = new THREE.Group(); DECORS[id](g); scene.add(g); cache.decors[id] = g; }
+  const v1 = !avecModeles() || !!globalThis.__DECOR_V1; // 17/12 : avec les objets Blender v2, le décor v1 (bois) et les formes de l'établi sont masqués
+  if (decorBois) decorBois.visible = id === 'bois' && v1;
+  for (const [k, g] of Object.entries(cache.decors)) g.visible = k === id && (k !== 'atelier' || v1);
+  if (id !== 'bois' && !cache.decors[id]) {
+    const g = new THREE.Group(); g.position.y = DESSUS_TABLE; DECORS[id](g); scene.add(g); cache.decors[id] = g; // 17/12 : posé sur la table (avant : 4 cm au-dessus)
+    g.visible = id !== 'atelier' || v1;
+    for (const o of g.children) rendreCliquable(o, o.userData.tourne ? 'toupie' : o.userData.ondule !== undefined || o.userData.lave ? 'tremble' : 'saut', MATIERE_DECOR[id] || 'bois'); // tout se clique
+  }
   decorTerrain(dernierTerrain.id, dernierTerrain.duel); // le rebord neutre prend la couleur du thème
   initAmbiance(scene); ambianceBureau3d(id); // 16/12 : petits objets et particules d'ambiance du bureau
 }
@@ -483,3 +493,4 @@ export function texturesBureau(id) {
   if (!THEMES[id] || id === 'bois') return { fond: null, plateau: null };
   return { fond: (cache.fonds[id] ||= FONDS[id]()), plateau: (cache.plateaux[id] ||= PLATEAUX[id]()), reglages: THEMES[id].plateau };
 }
+activerClicsDecor(renderer.domElement, camera); // 17/12 : cliquer sur un objet du bureau l'anime (ambiance3d.js)

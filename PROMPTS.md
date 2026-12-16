@@ -2585,3 +2585,12 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Refonte de l'équilibrage : stats sans plafond mais extrêmes rares, cafards, Tirelire au Prêt
 **Prompt optimisé** : *Rôle* : équilibreur, avec trois agents critiques (recherche web sur l'équilibrage des roguelites, maths des formules, game design du plaisir de jeu). *Contexte* : vidéo de Louis à l'étape 9 (5 toupies de 22 cm, critique 56 %, Prime +730 %, Combo +600 %, ~6 000 💰 par partie, cafards trop faciles). *Règles* : aucun maximum ni minimum dur mais extrêmes très rares (1 partie sur 5 000) ; ce qui baisse = multiplicatif (3 % → 2,7 % → 2,43 %) ; dégâts linéaires par rapport à la base ; cafards plus durs ; intérêts de la Tirelire au bouton Prêt, après les achats. *Livrable* : nouvelles formules derrière un interrupteur, mesurées par simulation, publiées.
 **Fait** : stats qui baissent en multiplicatif, probabilités en 1 − e^(−x), diamètre en surface, Prime + doré + Combo additionnés, inflation des prix (2 % par achat), Chance 🎲 ÷3,7, cafards +20 %/étape, Tirelire au Prêt et sans plafond (logarithmique). Mesure `EXTREMES=1` (1 000 parties) : extrêmes de l'étape 9 divisés par ~1,5 à 2 ; Ferme à cafards ramenée de 88 % de victoires à la moyenne. Ancien calcul : `__ANCIEN_17_12`.
+
+## 2026-12-17 — Décors animés au clic, ombres, bouton Prêt, refonte des sons
+**Prompt optimisé** : *Rôle* : artiste 3D (Blender) et sound designer.
+1. Refaire dans Blender les petits objets du bureau ; chacun s'anime quand on clique dessus (crayons, gomme…), et les boulons sont bien posés sur le bureau.
+2. Corriger les ombres bizarres (tout le décor flottait au-dessus du bureau).
+3. Corriger le bouton PRÊT des duels, qui s'enfuit au survol.
+4. Supprimer les bruits (pas de cafards) qui restent après la partie.
+5. Refaire les sons avec de meilleures méthodes (acquérir la compétence) : ronron moins désagréable, musique de fond, ambiances.
+**Fait** : decor2.py (26 objets), animations et bruits au clic, décor posé sur la table, bouton PRÊT centré par translate, tic-tac retiré, ambiance coupée hors partie, ronron v2, musique v2, compétence « son ».

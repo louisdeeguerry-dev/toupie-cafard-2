@@ -588,7 +588,7 @@ function boucle(maintenant) {
     ronronPointe(mesT.length ? Math.max(...mesT.map(x => x.rotation / x.rotationMax)) : 0);
     // 16/12 : ambiance musicale selon l'écran / la phase, et fond sonore du bureau affiché
     themeMusique(mode === 'partie' ? (partie.type === 'duel' ? 'duel' : 'partie') : ecranActuel === 'atelier' ? 'atelier' : 'menu');
-    ambianceBureau(mode === 'partie' ? bureauCourant() : save.bureau || 'bois');
+    ambianceBureau(mode === 'partie' ? bureauCourant() : globalThis.__AMBIANCE_MENUS ? save.bureau || 'bois' : null); // 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans les menus
     rendre(scene, camera);
   }
   requestAnimationFrame(boucle);

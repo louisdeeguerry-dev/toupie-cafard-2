@@ -3,6 +3,19 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 — Décor du bureau refait dans Blender et animé au clic ; ombres ; bouton PRÊT ; sons, musique et ambiance v2
+- **Décor v2** : `outils/blender/decor2.py` → `assets/modeles/decor-objets.glb` (26 objets séparés). Bureau en bois : tasse et soucoupe, pot avec 5 crayons, cahier à spirale, règle graduée, gomme, post-its, plante grasse, taille-crayon, trombone, écrous, boulons COUCHÉS. Établi : étau, clé plate, mètre ruban, tournevis, boulons, écrous. Placement : `PLACEMENTS` (src/ambiance3d.js). L'ancien décor reste masqué (`__DECOR_V1`).
+- **Au clic, chaque objet s'anime avec son bruit** (`activerClicsDecor`, `sfx.decor`) : les crayons jaillissent du pot, le cahier s'ouvre, le post-it se soulève, la tasse tremble et fume, la plante frémit, la règle pivote, la gomme saute, les boulons tournent comme des toupies. Les objets des autres bureaux sautent aussi. Un clic sur un objet ne déclenche pas le lanceur.
+- **Ombres** : tout le décor était posé à y = 0 alors que la table est à −0,04 : il flottait 4 cm au-dessus et ses ombres tombaient à côté. Il est maintenant posé sur la table (`DESSUS_TABLE` ; ancien : `__DECOR_FLOTTANT`). Ombre de la lampe élargie à ±1,3 m, `normalBias`.
+- **Bouton PRÊT du duel** : au survol, le `transform` des .btn écrasait son centrage, et il sautait d'une demi-largeur. Il est centré par `translate` (index.html).
+- **Sons** :
+  - le tic-tac d'horloge du bureau en bois (« des bruits de pas ») est retiré (`__TICTAC`) ;
+  - le fond sonore du bureau s'arrête en quittant la partie (`__AMBIANCE_MENUS`) ;
+  - ronron v2 : souffle filtré qui pulse avec la rotation (avant : dent de scie ; `__RONRON_V1`) ; mesuré, il couvre la musique de 0,8 dB au lieu de 6,5 dB ;
+  - musique v2 : piano FM, basse, batterie lo-fi, motifs (`__MUSIQUE_V1`).
+- **Compétence** `.claude/skills/son/SKILL.md` : règles de mixage, carte des sons, mesure `mesurerNiveau()`, méthode.
+- **À faire avec Louis** : écouter sur le PC et sur le téléphone, puis régler les volumes ; décider s'il veut de vrais sons enregistrés (CC0, à télécharger avec son accord).
+
 ## ✅ 17/12 — Refonte de l'équilibrage : extrêmes très durs à atteindre, cafards plus durs, Tirelire au Prêt
 Louis (vidéo, étape 9 d'une partie normale) : 5 toupies de 22 cm, critique 56 %, Prime +730 %, Combo +600 %, ~6 000 💰 par partie, cafards trop faciles. Règles : aucun maximum ni minimum dur, extrêmes très rares (1 partie sur 5 000), ce qui baisse = multiplicatif, dégâts = linéaires. Trois agents critiques (recherche web, maths, game design) : notes dans le dossier partagé des sessions (equilibrage-17-12-*.md).
 - **Interrupteur unique** : `globalThis.__ANCIEN_17_12 = true` → tout comme avant (`EQUILIBRE_17_12` dans stats.js et config.js, `EQ17` dans boutique.js).

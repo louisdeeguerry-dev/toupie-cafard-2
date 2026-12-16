@@ -3,6 +3,13 @@
 // (côtés et haut, jamais sur le rail du lanceur en bas) + particules d'ambiance animées par bureau : poussière dans la lumière,
 // vapeur, bulles, braises, fumée, étincelles de sucre, étoiles. Formes provisoires : à remplacer par des modèles Blender (ETAT.md).
 import * as THREE from 'three';
+import { sfx } from './audio.js';
+
+// 17/12 (Louis : « on voit que toutes les pièces sont au-dessus du bureau et du coup font des ombres bizarres ») : le dessus de la TABLE
+// est à y = −0,04 (scene.js : table de 6 cm centrée en −0,07) ; seul le plateau de jeu monte à 0. Tout le décor posé autour se pose
+// donc sur la table (avant : posé à 0, il flottait 4 cm au-dessus et son ombre tombait à côté). Ancien placement : __DECOR_FLOTTANT.
+export const DESSUS_TABLE = globalThis.__DECOR_FLOTTANT ? 0 : -0.04;
+let sourceModeles = null; // modeleBrut (topMesh.js), donné par scene.js quand les modèles Blender sont chargés
 
 const groupes = {}; let actif = null, scene = null;
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, ...o });
@@ -87,11 +94,66 @@ const BUREAUX = {
     nuage(g, 25, 0x555050, 0.12, [-1.1, -0.8, 0.05, 0.6, -0.6, -0.2], { additif: false, opacite: 0.15, maj: monte(0.05) });
   },
 };
+// ---------------------------------------------------------------- 17/12 : objets modélisés dans Blender (outils/blender/decor2.py)
+// [nom du modèle, x, z, rotation y (rad), animation au clic, matière du bruit] ; enfants : les crayons dans le pot, la couverture sur le cahier…
+const PLACEMENTS = {
+  bois: [['plante', 0.80, -0.40, 0.3, 'plante', 'plante'], ['pot', -0.80, -0.36, 0.2, 'pot', 'alu'], ['tasse', -0.90, 0.12, -0.7, 'tasse', 'ceramique'],
+    ['cahier', 0.70, -0.13, 0.25, 'cahier', 'papier'], ['regle', -0.72, 0.36, 1.15, 'regle', 'plastique'], ['gomme', 0.74, 0.36, 0.5, 'saut', 'caoutchouc'],
+    ['postit_bloc', -0.97, -0.12, 0.25, 'postit', 'papier'], ['taille_crayon', -0.62, -0.55, 0.9, 'saut', 'alu'], ['trombone', 0.62, 0.50, 0.4, 'saut', 'alu'],
+    ['ecrou0', 0.66, -0.60, 0.2, 'saut', 'acier'], ['ecrou1', -0.98, 0.42, 0.9, 'saut', 'acier'], ['boulon0', 0.98, 0.22, 2.2, 'toupie', 'acier'], ['boulon1', -0.66, 0.54, 0.4, 'toupie', 'acier']],
+  atelier: [['etau', -0.86, -0.42, 0.25, 'tremble', 'fonte'], ['cle', -0.80, 0.26, 0.8, 'saut', 'acier'], ['metre', 0.80, 0.28, -0.4, 'saut', 'plastique'],
+    ['tournevis', 0.82, -0.10, 2.0, 'toupie', 'acier'], ['boulon0', 0.70, -0.52, 0.4, 'toupie', 'acier'], ['boulon1', -0.62, 0.52, 2.0, 'toupie', 'acier'],
+    ['boulon2', 0.96, 0.02, 1.1, 'toupie', 'acier'], ['ecrou0', 0.62, 0.50, 0.3, 'saut', 'acier'], ['ecrou1', 0.74, -0.30, 1.2, 'saut', 'acier'],
+    ['ecrou2', -0.98, 0.05, 0.5, 'saut', 'acier'], ['ecrou3', -0.68, -0.60, 0.1, 'saut', 'acier']],
+};
+const cliquables = []; // { o, anim, matiere, base: {position, rotation}, t0, parent }
+function cliquable(o, anim, matiere) { o.userData.clic = { anim, matiere }; cliquables.push(o); return o; }
+export { cliquable as rendreCliquable };
+function poserModele(g, nom, x, z, ry) {
+  const scn = sourceModeles?.('decor-objets'); if (!scn) return null;
+  const o = scn.getObjectByName(nom); if (!o) return null;
+  const c = o.clone(); c.position.set(x, 0, z); c.rotation.set(0, ry, 0);
+  c.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  g.add(c); return c;
+}
+function construireModeles(id, g) {
+  const L = PLACEMENTS[id]; if (!L || !sourceModeles?.('decor-objets')) return false;
+  for (const [nom, x, z, ry, anim, matiere] of L) {
+    const o = poserModele(g, nom, x, z, ry); if (!o) continue;
+    cliquable(o, anim, matiere).userData.clic.modele = true;
+    if (nom === 'pot') { // 5 crayons debout dans le pot, un peu penchés ; chacun se clique à part
+      for (let i = 0; i < 5; i++) { const c = poserModele(o, 'crayon' + i, Math.cos(i * 1.26) * 0.022, Math.sin(i * 1.26) * 0.022, i);
+        if (!c) continue; c.position.y = 0.008; c.rotation.set(Math.sin(i * 1.26) * 0.16, i * 0.7, -Math.cos(i * 1.26) * 0.16); cliquable(c, 'crayon', 'bois').userData.clic.modele = true; }
+    }
+    if (nom === 'cahier') { const c = poserModele(o, 'cahier_couv', 0, 0, 0); if (c) { c.position.y = 0.0142; o.userData.couverture = c; } }
+    if (nom === 'postit_bloc') { const c = poserModele(o, 'postit', 0, -0.038, 0); if (c) { c.position.y = 0.0082; o.userData.feuille = c; } }
+    if (nom === 'tasse') o.userData.vapeur = nuage(g, 14, 0xffffff, 0.035, [x - 0.02, x + 0.02, 0.07, 0.24, z - 0.02, z + 0.02], { additif: false, opacite: 0.08, maj: monte(0.05) });
+  }
+  return true;
+}
+// Particules seules (quand les objets viennent des modèles Blender)
+const PARTICULES = {
+  bois: g => nuage(g, 90, 0xffe2a8, 0.012, [-0.85, 0.85, 0.09, 0.64, -0.7, 0.4], { opacite: 0.55, maj: flotte }),
+  atelier: g => nuage(g, 50, 0xfff0d0, 0.01, [-0.9, 0.9, 0.09, 0.54, -0.8, 0.3], { opacite: 0.35, maj: flotte }),
+};
 export function initAmbiance(s) { scene = s; }
+// Appelé par scene.js (habiller) quand les modèles Blender sont prêts : on refait le décor des bureaux qui en ont
+export function decorModeles(modeleBrut) {
+  sourceModeles = modeleBrut;
+  for (const id of Object.keys(PLACEMENTS)) if (groupes[id]) { scene?.remove(groupes[id]); delete groupes[id]; }
+  for (let i = cliquables.length - 1; i >= 0; i--) if (cliquables[i].userData.clic?.modele) cliquables.splice(i, 1); // les anciens objets Blender (refaits ci-dessous)
+  const id = actif; actif = null; if (id) ambianceBureau3d(id);
+}
+export const avecModeles = () => !!sourceModeles?.('decor-objets');
 export function ambianceBureau3d(id) {
   if (!scene || id === actif) return;
   actif = id;
-  if (!groupes[id] && BUREAUX[id]) { const g = new THREE.Group(); BUREAUX[id](g); scene.add(g); groupes[id] = g; }
+  if (!groupes[id] && (BUREAUX[id] || PLACEMENTS[id])) {
+    const g = new THREE.Group(); g.position.y = DESSUS_TABLE;
+    // 17/12 : objets Blender s'ils sont chargés (les particules du bureau restent) ; sinon les formes simples d'avant (règle 3)
+    if (construireModeles(id, g)) PARTICULES[id]?.(g); else BUREAUX[id]?.(g);
+    scene.add(g); groupes[id] = g;
+  }
   for (const [k, g] of Object.entries(groupes)) g.visible = k === id;
 }
 let tPrec = 0;
@@ -102,6 +164,65 @@ export function animerAmbiance(t, camera) {
     if (o.userData.maj) o.userData.maj(dt, t);
     if (o.userData.scintille) o.material.uniforms.opacite.value = 0.5 + 0.3 * Math.sin(t * 2.3);
     if (o.material?.userData?.points) o.material.uniforms.echelle.value = innerHeight * Math.min(2, devicePixelRatio || 1) / 2 / Math.tan(((camera?.fov || 40) * Math.PI) / 360); // taille à l'écran = taille réelle (même rendu sur PC et téléphone)
-    if (o.userData.feuille !== undefined) o.rotation.z = -Math.cos(o.userData.feuille) * 0.5 + Math.sin(t * 1.2 + o.userData.feuille) * 0.06;
+    if (typeof o.userData.feuille === 'number') o.rotation.z = -Math.cos(o.userData.feuille) * 0.5 + Math.sin(t * 1.2 + o.userData.feuille) * 0.06;
   });
+  animerClics(t);
+}
+
+// ================================================================ 17/12 : chaque objet du décor s'anime quand on clique dessus
+// (Louis : « si je clique sur les crayons, ça les fait bouger ; si je clique sur la gomme, ça la fait bouger aussi »)
+const enCours = new Map(); // objet → { anim, t0, base }
+const ease = u => u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+const amorti = (u, f, k = 5) => Math.exp(-k * u) * Math.sin(u * f); // oscillation qui s'éteint
+const DUREES = { saut: 0.9, toupie: 1.4, crayon: 1.1, pot: 1.0, tasse: 1.2, cahier: 1.8, regle: 1.2, postit: 1.4, plante: 1.4, tremble: 0.8 };
+function lancerAnim(o, retard = 0) {
+  const c = o.userData.clic; if (!c) return;
+  if (enCours.has(o)) return; // déjà en mouvement
+  enCours.set(o, { anim: c.anim, t0: performance.now() / 1000 + retard, base: { p: o.position.clone(), r: o.rotation.clone() }, sens: Math.random() < 0.5 ? -1 : 1 });
+  const pan = Math.max(-1, Math.min(1, o.getWorldPosition(new THREE.Vector3()).x));
+  sfx.decor?.(c.matiere, 0.6, pan, retard);
+  if (c.anim === 'pot') o.children.forEach((e, i) => e.userData.clic?.anim === 'crayon' && lancerAnim(e, 0.06 + i * 0.07));
+  if (c.anim === 'tasse' && o.userData.vapeur) o.userData.vapeur.userData.bouffee = performance.now() / 1000;
+}
+function animerClics() {
+  const t = performance.now() / 1000;
+  for (const [o, a] of enCours) {
+    const u = (t - a.t0) / (DUREES[a.anim] || 1); if (u < 0) continue;
+    const { p, r } = a.base, s = a.sens;
+    if (u >= 1) { o.position.copy(p); o.rotation.copy(r); if (o.userData.couverture) o.userData.couverture.rotation.z = 0; if (o.userData.feuille) o.userData.feuille.rotation.x = 0; o.scale.setScalar(1); enCours.delete(o); continue; }
+    o.position.copy(p); o.rotation.copy(r); o.scale.setScalar(1);
+    switch (a.anim) {
+      case 'saut': // petit bond avec une pirouette, écrasement à l'atterrissage
+        o.position.y = p.y + 0.05 * Math.sin(Math.PI * Math.min(1, u / 0.6)) * (u < 0.6 ? 1 : 0); o.rotation.y = r.y + s * Math.PI * 2 * ease(Math.min(1, u / 0.6));
+        if (u > 0.6) { const w = (u - 0.6) / 0.4; o.scale.set(1 + 0.12 * amorti(w, 14, 4), 1 - 0.18 * amorti(w, 14, 4), 1 + 0.12 * amorti(w, 14, 4)); } break;
+      case 'toupie': // boulon / tournevis couché : il tourne sur lui-même comme une toupie, puis ralentit
+        o.rotation.y = r.y + s * 6 * Math.PI * (1 - (1 - u) ** 2); o.position.y = p.y + 0.006 * Math.abs(Math.sin(u * 30)) * (1 - u); break;
+      case 'crayon': // le crayon jaillit du pot en tournoyant puis retombe dedans
+        o.position.y = p.y + 0.11 * Math.sin(Math.PI * Math.min(1, u / 0.75)) * (u < 0.75 ? 1 : 0) + (u >= 0.75 ? 0.006 * amorti((u - 0.75) / 0.25, 20, 3) : 0);
+        o.rotation.y = r.y + s * Math.PI * 4 * ease(Math.min(1, u / 0.75)); break;
+      case 'pot': o.rotation.z = r.z + 0.12 * amorti(u, 22); o.rotation.x = r.x + 0.06 * amorti(u, 18); break;
+      case 'tasse': o.rotation.z = r.z + 0.07 * amorti(u, 26, 4); o.rotation.x = r.x + 0.05 * amorti(u, 21, 4); o.position.y = p.y + 0.008 * Math.max(0, Math.sin(u * 30)) * (1 - u); break;
+      case 'cahier': // la couverture s'ouvre (au-delà de la verticale) puis se referme
+        if (o.userData.couverture) o.userData.couverture.rotation.z = 2.2 * Math.sin(Math.PI * Math.min(1, u * 1.05)) ** 0.7;
+        if (u > 0.9) o.position.y = p.y + 0.003 * amorti((u - 0.9) * 10, 10); break;
+      case 'regle': o.rotation.y = r.y + s * Math.PI * 2 * ease(u); o.position.y = p.y + 0.012 * Math.sin(Math.PI * u); break;
+      case 'postit': if (o.userData.feuille) o.userData.feuille.rotation.x = -1.1 * Math.sin(Math.PI * Math.min(1, u * 1.2)) * (1 - 0.3 * u) - 0.15 * amorti(u, 30); break;
+      case 'plante': o.rotation.z = r.z + 0.09 * amorti(u, 24, 3); o.rotation.x = r.x + 0.07 * amorti(u, 19, 3); o.scale.set(1, 1 + 0.06 * amorti(u, 30, 4), 1); break;
+      case 'tremble': o.position.x = p.x + 0.004 * amorti(u, 60, 4); o.rotation.y = r.y + 0.03 * amorti(u, 50, 4); break;
+    }
+  }
+  // bouffée de vapeur au-dessus de la tasse
+  for (const o of cliquables) { const v = o.userData.vapeur; if (!v) continue; const b = v.userData.bouffee ? Math.max(0, 1 - (t - v.userData.bouffee) / 1.5) : 0; v.material.uniforms.opacite.value = 0.08 + 0.22 * b; }
+}
+// Clic sur le décor : rayon depuis la caméra, objets visibles du bureau actif ; le clic ne part PAS au lanceur quand il touche un objet
+const rayon = new THREE.Raycaster(), souris = new THREE.Vector2();
+let cameraClic = null;
+export function activerClicsDecor(canvas, camera) {
+  cameraClic = camera;
+  const viser = e => { const rc = canvas.getBoundingClientRect(); souris.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); rayon.setFromCamera(souris, cameraClic);
+    const vis = cliquables.filter(o => { let p = o; while (p) { if (!p.visible) return false; p = p.parent; } return true; });
+    const h = rayon.intersectObjects(vis, true)[0]; if (!h) return null;
+    let o = h.object; while (o && !o.userData.clic) o = o.parent; return o; };
+  addEventListener('pointerdown', e => { if (e.target !== canvas || e.button > 0) return; const o = viser(e); if (!o) return; lancerAnim(o); e.stopImmediatePropagation(); e.preventDefault(); }, { capture: true });
+  canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; canvas.style.cursor = viser(e) ? 'pointer' : ''; });
 }

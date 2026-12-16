@@ -143,7 +143,7 @@ export function baisserMusique(duree = 1.5) {
 }
 
 // Ronronnement de ta toupie : sa hauteur suit la rotation (on « entend » la toupie faiblir)
-let osc = null, oscGain = null, filtre = null;
+let osc = null, oscGain = null, filtre = null, ronronV2 = null;
 export function ronron(ratio) {
   if (!ctx) return;
   if (!osc) {
@@ -155,8 +155,22 @@ export function ronron(ratio) {
   }
   const t = ctx.currentTime;
   if (!Number.isFinite(ratio)) ratio = 0; // (2/12) une valeur invalide ici arrêtait toute la boucle du jeu
-  osc.frequency.setTargetAtTime(70 + 170 * Math.max(0, ratio), t, 0.05);
-  oscGain.gain.setTargetAtTime(ratio > 0 ? 0.035 + 0.03 * ratio : 0, t, 0.08);
+  if (globalThis.__RONRON_V1) { osc.frequency.setTargetAtTime(70 + 170 * Math.max(0, ratio), t, 0.05); oscGain.gain.setTargetAtTime(ratio > 0 ? 0.035 + 0.03 * ratio : 0, t, 0.08); return; }
+  // 17/12 (Louis : « rendre le son des toupies, le bruit de fond, moins désagréable ») : RONRON v2. Avant : dent de scie à 70–240 Hz
+  // en continu (bourdonnement agressif). Maintenant : un « vrombissement » doux = souffle filtré dont la hauteur suit la rotation,
+  // modulé par une pulsation lente (la toupie qui tourne), et un sinus grave très bas ; ~2 fois moins fort. Ancien : __RONRON_V1.
+  if (!ronronV2) {
+    const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    src.buffer = bruit(); src.loop = true; bp.type = 'bandpass'; bp.Q.value = 3.5; g.gain.value = 0;
+    lfo.frequency.value = 6; lg.gain.value = 0; lfo.connect(lg); lg.connect(g.gain); // pulsation (trémolo)
+    src.connect(bp); bp.connect(g); g.connect(gain); src.start(); lfo.start();
+    ronronV2 = { bp, g, lfo, lg };
+    osc.type = 'sine'; filtre.frequency.value = 300;
+  }
+  const r = Math.max(0, ratio), V = ronronV2;
+  osc.frequency.setTargetAtTime(55 + 70 * r, t, 0.08); oscGain.gain.setTargetAtTime(r > 0 ? 0.018 + 0.018 * r : 0, t, 0.1);
+  V.bp.frequency.setTargetAtTime(300 + 900 * r, t, 0.08); V.lfo.frequency.setTargetAtTime(3 + 9 * r, t, 0.1);
+  const v = r > 0 ? 0.045 + 0.06 * r : 0; // (mesuré : à 0,03 + 0,04 il passait sous la musique) V.g.gain.setTargetAtTime(v, t, 0.1); V.lg.gain.setTargetAtTime(v * 0.35, t, 0.1);
 }
 
 // ---------------------------------------------------------------- Musique d'ambiance (lo-fi douce, générée à la volée)
@@ -221,7 +235,7 @@ function vinyle(t, dens) { // craquements de vinyle : des « pops » au hasard
   s.buffer = bruit(); f.type = 'highpass'; f.frequency.value = 3000; g.gain.setValueAtTime(0.015 + Math.random() * 0.02, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.01);
   s.connect(f); f.connect(g); g.connect(musGain); s.start(t + Math.random() * 0.3, Math.random()); s.stop(t + 0.4);
 }
-function planifier() {
+function planifierV1() {
   chaine();
   while (musProchain < ctx.currentTime + 0.4) {
     const T = theme, t = musProchain, mesure = Math.floor(musPas / 8) % T.acc.length, acc = T.acc[mesure], pas = musPas % 8;
@@ -245,6 +259,92 @@ function planifier() {
       if (musiqueActive) { const g = musGain.gain, tt = musProchain; g.setTargetAtTime(0.18 * volMusique, tt - 0.4, 0.15); g.setTargetAtTime(0.5 * volMusique, tt + 0.2, 0.6); } }
   }
 }
+// ================================================================ 17/12 (Louis : « refaire tous les sons… avec de meilleures connaissances…
+// ajouter une musique de fond, des ambiances ») : MUSIQUE v2. Toujours synthétisée (aucun fichier, aucune licence), mais avec de vrais
+// instruments : piano électrique en synthèse FM (attaque brillante qui s'adoucit, légèrement stéréo), basse ronde filtrée, batterie lo-fi
+// douce (grosse caisse, caisse claire « rim », shaker), marimba à partiels, pincé ; MOTIFS mélodiques de 2 mesures qui reviennent avec de
+// petites variations (avant : notes tirées au hasard à chaque temps). Ancienne musique : globalThis.__MUSIQUE_V1 = true.
+// Règles de mixage (voir .claude/skills/son/SKILL.md) : rien au-dessus de −12 dB, basse et grosse caisse sous 120 Hz seulement,
+// mélodie dans 500–2000 Hz (au-dessus des chocs de toupies graves, en dessous des tintements), réverbération sur tout sauf la basse.
+function panneau(p) { if (!ctx.createStereoPanner) return dest(); const n = ctx.createStereoPanner(); n.pan.value = p; n.connect(dest()); return n; }
+function pianoFM(f, t, duree, vol, pan = 0) { // piano électrique : porteuse sinus + modulateur à l'unisson dont l'indice retombe
+  const sortieP = panneau(pan);
+  for (const [det, pp] of [[1, -0.25], [1.003, 0.25]]) {
+    const o = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    o.frequency.value = f * det; m.frequency.value = f * det * 1; mg.gain.setValueAtTime(f * 1.6, t); mg.gain.exponentialRampToValueAtTime(f * 0.12, t + 0.35);
+    m.connect(mg); mg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * 0.5, t + 0.006); g.gain.exponentialRampToValueAtTime(vol * 0.22, t + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    o.connect(g); if (p) { p.pan.value = pp; g.connect(p); p.connect(sortieP); } else g.connect(sortieP);
+    o.start(t); m.start(t); o.stop(t + duree + 0.05); m.stop(t + duree + 0.05);
+  }
+}
+function marimba(f, t, vol, pan = 0) { const o = panneau(pan); for (const [k, a, d] of [[1, 1, 0.45], [3.9, 0.25, 0.12], [9.2, 0.08, 0.05]]) noteMVers(f * k, t, d, vol * a, 'sine', 0.002, o); }
+function pince(f, t, vol, pan = 0, sombre = false) { // corde pincée : triangle filtré dont le filtre se referme
+  const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = sombre ? 'sawtooth' : 'triangle'; o.frequency.value = f; fl.type = 'lowpass'; fl.Q.value = 2; fl.frequency.setValueAtTime(f * 6, t); fl.frequency.exponentialRampToValueAtTime(f * 1.2, t + 0.3);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+  o.connect(fl); fl.connect(g); g.connect(panneau(pan)); o.start(t); o.stop(t + 0.7);
+}
+function noteMVers(f, t, duree, vol, type, attaque, vers) {
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attaque); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  o.connect(g); g.connect(vers); o.start(t); o.stop(t + duree + 0.05);
+}
+function basseRonde(f, t, duree, vol) { // sinus + un peu d'harmonique 2, filtrée, SANS réverbération (le grave reste net)
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.frequency.value = f; o2.type = 'triangle'; o2.frequency.value = f * 2; fl.type = 'lowpass'; fl.frequency.value = 380;
+  const g2 = ctx.createGain(); g2.gain.value = 0.25; o2.connect(g2); g2.connect(fl); o.connect(fl); fl.connect(g);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.setTargetAtTime(vol * 0.6, t + 0.05, 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  g.connect(musGain); o.start(t); o2.start(t); o.stop(t + duree + 0.05); o2.stop(t + duree + 0.05);
+}
+function batterie(t, quoi, vol = 1) {
+  const bruitC = (dur, f0, typeF, v, q = 1, vers = dest()) => { const src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = bruit(); fl.type = typeF; fl.frequency.value = f0; fl.Q.value = q; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(fl); fl.connect(g); g.connect(vers); src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.02); };
+  if (quoi === 'kick') { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16 * vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32); o.connect(g); g.connect(musGain); o.start(t); o.stop(t + 0.35); }
+  if (quoi === 'rim') { bruitC(0.07, 1900, 'bandpass', 0.05 * vol, 1.2); noteMVers(330, t, 0.05, 0.02 * vol, 'triangle', 0.001, dest()); }
+  if (quoi === 'caisse') { bruitC(0.16, 2200, 'bandpass', 0.06 * vol, 0.7); noteMVers(185, t, 0.09, 0.035 * vol, 'triangle', 0.001, dest()); }
+  if (quoi === 'shaker') bruitC(0.06, 8000, 'highpass', 0.016 * vol, 0.7, panneau(0.35));
+  if (quoi === 'charley') bruitC(0.035, 9000, 'highpass', 0.02 * vol, 0.7, panneau(-0.3));
+  if (quoi === 'claves') { bruitC(0.03, 2500, 'bandpass', 0.03 * vol, 4); noteMVers(1250, t, 0.05, 0.022 * vol, 'sine', 0.001, panneau(0.4)); }
+  if (quoi === 'tom') { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.2);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09 * vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(g); g.connect(dest()); o.start(t); o.stop(t + 0.4); }
+}
+// Grilles de batterie : 8 croches par mesure (x = coup, . = rien) ; une variante sur la 4e mesure
+const GRILLES = {
+  menu: { kick: 'x....x..', rim: '..x...x.', shaker: '.x.x.x.x' },
+  atelier: { kick: 'x...x...', claves: '..x..x.x', shaker: 'xxxxxxxx' },
+  partie: { kick: 'x..xx...', caisse: '..x...x.', charley: 'xxxxxxxx' },
+  duel: { kick: 'x..x..x.', caisse: '....x...', tom: '.......x', charley: 'x.x.x.x.' },
+};
+let motif = null, motifTheme = null;
+function nouveauMotif(T) { // 2 mesures × 8 croches : notes de l'accord (indices) ou silence ; ~40 % de notes
+  const m = []; for (let i = 0; i < 16; i++) m.push(Math.random() < (i % 2 ? 0.25 : 0.5) * (T.melodie + 0.4) ? Math.floor(Math.random() * 4) : null); return m;
+}
+function planifierV2() {
+  chaine();
+  while (musProchain < ctx.currentTime + 0.4) {
+    const T = theme, t = musProchain, nbMes = T.acc.length, mesure = Math.floor(musPas / 8) % nbMes, acc = T.acc[mesure], pas = musPas % 8, nomT = Object.keys(THEMES).find(k => THEMES[k] === T) || 'menu', G = GRILLES[nomT] || GRILLES.menu;
+    if (motifTheme !== T) { motif = nouveauMotif(T); motifTheme = T; }
+    if (pas === 0) {
+      acc.forEach((n, i) => T.sombre ? noteMVers(hz(n), t + i * 0.012, 2.2, 0.02, 'triangle', 0.02, dest()) : pianoFM(hz(n), t + i * 0.018, 2.6, 0.05, (i - 1.5) * 0.2));
+      if (T.pad) acc.slice(0, 3).forEach(n => { noteM(hz(n - 12), t, T.tempo * 8.4, T.pad * 0.8, 'sawtooth', 0.8); noteM(hz(n - 12) * 1.005, t, T.tempo * 8.4, T.pad * 0.55, 'sawtooth', 0.8); });
+      if (mesure === 0 && Math.floor(musPas / (8 * nbMes)) % 2 === 1) motif = motif.map(n => Math.random() < 0.25 ? (Math.random() < 0.5 ? null : Math.floor(Math.random() * 4)) : n); // le motif évolue un peu
+    }
+    if (T.basse.includes(pas)) basseRonde(hz(acc[pas === 6 && !T.sombre ? 2 : 0] - 24), t, T.sombre ? 0.25 : 0.8, T.sombre ? 0.1 : 0.12);
+    const variante = mesure === nbMes - 1;
+    for (const [inst, grille] of Object.entries(G)) { const c = grille[pas]; if (c === 'x' || (variante && inst === 'kick' && pas === 7)) batterie(t, inst, inst === 'shaker' || inst === 'charley' ? 0.7 + 0.3 * (pas % 2 === 0) : 1); }
+    const idx = motif[(Math.floor(musPas / 8) % 2) * 8 + pas];
+    if (idx !== null && idx !== undefined) { const n = acc[idx % acc.length] + 12 + (idx === 3 ? 0 : 0), pan = (Math.random() - 0.5) * 0.5;
+      if (T.marimba) marimba(hz(n), t, 0.035, pan); else if (T.sombre) pince(hz(n), t, 0.03, pan, true); else if (nomT === 'partie') pince(hz(n + 12), t, 0.028, pan); else pianoFM(hz(n + 12), t, 0.9, 0.035, pan); }
+    if (T.vinyle) vinyle(t, T.vinyle);
+    musPas++; musProchain += T.tempo * (pas % 2 ? 1 - T.swing : 1 + T.swing);
+    if (musPas % 8 === 0 && THEMES[themeVoulu] !== theme) { theme = THEMES[themeVoulu]; musPas = 0;
+      if (musiqueActive) { const g = musGain.gain, tt = musProchain; g.setTargetAtTime(0.18 * volMusique, tt - 0.4, 0.15); g.setTargetAtTime(0.5 * volMusique, tt + 0.2, 0.6); } }
+  }
+}
+const planifier = () => (globalThis.__MUSIQUE_V1 ? planifierV1 : planifierV2)();
 export function musique(oui = musiqueActive) {
   if (!ctx) return;
   if (!musGain) { musGain = ctx.createGain(); musGain.gain.value = 0; musGain.connect(bus); }
@@ -309,6 +409,21 @@ sfx.choc = (force = 0.5, pan = 0, couronneA, couronneB) => {
   } catch { /* silence */ }
 };
 
+// 17/12 (Louis : « si je clique sur les crayons, ça les fait bouger ») : bruit des objets du décor quand on clique dessus.
+// matiere : une des MATIERES ci-dessus, ou papier (froissement), plante (bruissement), caoutchouc (« boing » mou), plastique (règle qui vibre).
+Object.assign(MATIERES, { caoutchouc: { f: 160, p: [[1, 0.6, 0.12]], b: [700, 300, 0.8], onde: 'triangle' }, plastique: { f: 820, p: [[1, 0.7, 0.1], [2.1, 0.3, 0.06]], b: [4000, 2000, 0.7] } });
+sfx.decor = (matiere = 'bois', force = 0.5, pan = 0, delai = 0) => {
+  if (!ctx) return;
+  try {
+    const t = ctx.currentTime + delai, o = sortie(pan), v = 0.05 + force * 0.05;
+    if (matiere === 'papier') { souffle(t, 0.18, v * 2.2, 2500, 6000, o, 0.9); souffle(t + 0.12, 0.14, v * 1.4, 5000, 2500, o, 0.9); return; }
+    if (matiere === 'plante') { for (let i = 0; i < 7; i++) souffle(t + i * 0.035 + Math.random() * 0.02, 0.05, v * 1.3, 3000 + Math.random() * 3000, 1800, o, 1.5); return; }
+    if (matiere === 'caoutchouc') { ton(190, t, 0.16, v * 1.6, 'triangle', o, 120); souffle(t, 0.04, v, 900, 500, o, 1); return; }
+    if (matiere === 'plastique') { ton(140, t, 0.45, v * 1.2, 'triangle', o, 90); frappe('plastique', force, t, o, 0.6); return; }
+    frappe(matiere, force * 0.6, t, o, 0.55);
+  } catch { /* silence */ }
+};
+
 // ---------------------------------------------------------------- 2) Lancer : la signature de l'ÂME (ce qu'on voit sur la toupie s'entend)
 sfx.ame = (forme) => {
   if (!ctx || !forme || !pret('ame', 0.3)) return;
@@ -346,10 +461,13 @@ const TIMBRES = {
   ventouse: { onde: 'triangle', coupe: 280 }, // ronron feutré
   piece: { onde: 'square', coupe: 700, sifflet: 0.012 }, // tranche de pièce qui chante
 };
+// 17/12 : timbres v2 plus doux (plus de dent de scie ni de carré en continu) ; anciens : __RONRON_V1
+const TIMBRES_V2 = { standard: { onde: 'sine', coupe: 300 }, clou: { onde: 'sine', coupe: 350, sifflet: 0.004 }, bille: { onde: 'sine', coupe: 400, bruit: [1800, 0.8, 0.012] },
+  diamant: { onde: 'sine', coupe: 500, sifflet: 0.008 }, foreuse: { onde: 'triangle', coupe: 260, bruit: [900, 1.5, 0.025] }, ventouse: { onde: 'sine', coupe: 220 }, piece: { onde: 'triangle', coupe: 380, sifflet: 0.005 } };
 let timbre = null, bruitN = null, bruitF = null, bruitG = null, sifO = null, sifG = null;
 export function chantPointe(forme) {
   if (!ctx || !osc || timbre === forme) return;
-  timbre = forme; const T = TIMBRES[forme] || TIMBRES.standard;
+  timbre = forme; const TT = globalThis.__RONRON_V1 ? TIMBRES : TIMBRES_V2, T = TT[forme] || TT.standard;
   try {
     osc.type = T.onde; filtre.frequency.setTargetAtTime(T.coupe, ctx.currentTime, 0.1);
     if (!bruitN) {
@@ -365,7 +483,7 @@ const ronronBase = ronron;
 export function ronronPointe(ratio) { // (remplace ronron dans la boucle du jeu) : la base + les couches de la pointe
   ronronBase(ratio);
   if (!ctx || !bruitG) return;
-  const T = chantPointe.T || TIMBRES.standard, t = ctx.currentTime, r = Number.isFinite(ratio) ? Math.max(0, ratio) : 0;
+  const T = chantPointe.T || TIMBRES_V2.standard, t = ctx.currentTime, r = Number.isFinite(ratio) ? Math.max(0, ratio) : 0;
   bruitG.gain.setTargetAtTime(T.bruit && r > 0 ? T.bruit[2] * (0.4 + r) : 0, t, 0.08);
   sifO.frequency.setTargetAtTime(1800 + 2200 * r, t, 0.05); sifG.gain.setTargetAtTime(T.sifflet && r > 0 ? T.sifflet * r : 0, t, 0.08);
 }
@@ -378,7 +496,9 @@ const NAPPES = { bois: [400, 0.006], cuisine: [120, 0.012], atelier: [200, 0.01]
 function evenementBureau(id, t) {
   const o = ambG;
   switch (id) {
-    case 'bois': souffle(t, 0.02, 0.05, 3500, 3000, o, 8); if (Math.random() < 0.06) [2900, 3400, 3100].forEach((f, i) => ton(f, t + 0.3 + i * 0.09, 0.07, 0.012, 'sine', o, f * 1.15)); return 1; // tic-tac + oiseau
+    // 17/12 (Louis : « des bruits de pas qui restent à la fin des parties ») : le tic-tac d'horloge (toutes les secondes) ressemblait à des pas de cafard ;
+    // il est retiré (__TICTAC = true pour le remettre) : il ne reste que les oiseaux, rares, et la nappe de la pièce.
+    case 'bois': if (globalThis.__TICTAC) souffle(t, 0.02, 0.05, 3500, 3000, o, 8); if (Math.random() < (globalThis.__TICTAC ? 0.06 : 0.25)) [2900, 3400, 3100].forEach((f, i) => ton(f, t + 0.3 + i * 0.09, 0.07, 0.012, 'sine', o, f * 1.15)); return globalThis.__TICTAC ? 1 : 4 + Math.random() * 5; // oiseau (avant : tic-tac + oiseau)
     case 'cuisine': if (Math.random() < 0.3) ton(1300, t, 0.12, 0.03, 'sine', o, 500); return 2.5 + Math.random() * 3; // goutte
     case 'atelier': if (Math.random() < 0.4) { ton(240 + Math.random() * 200, t, 0.5, 0.012, 'sine', o); ton(620, t, 0.3, 0.006, 'sine', o); } else for (let i = 0; i < 3; i++) souffle(t + i * 0.06, 0.02, 0.02, 4000, 3000, o, 6); return 4 + Math.random() * 6; // clé au loin / cliquet
     case 'espace': for (let i = 0; i < 1 + Math.floor(Math.random() * 3); i++) ton(1000 + Math.floor(Math.random() * 4) * 300, t + i * 0.12, 0.07, 0.012, 'square', o); return 2 + Math.random() * 4; // bips
@@ -400,4 +520,15 @@ export function ambianceBureau(id) {
     s.connect(f); f.connect(g); g.connect(ambG); s.start(); ambNappe = { s, g };
     if (!ambTimer) ambTimer = setInterval(() => { if (!ctx || !ambId) return; if (ctx.currentTime >= ambProchain) { try { ambProchain = ctx.currentTime + evenementBureau(ambId, ctx.currentTime + 0.05); } catch { ambProchain = ctx.currentTime + 3; } } }, 200);
   } catch { /* silence */ }
+}
+
+// 17/12 : mesure du niveau de sortie (outil de réglage du mix, voir .claude/skills/son/SKILL.md) : crête et RMS en dB sur ~1 s
+let analyseur = null;
+export async function mesurerNiveau(duree = 1) {
+  if (!ctx) return null;
+  if (!analyseur) { analyseur = ctx.createAnalyser(); analyseur.fftSize = 2048; bus.connect(analyseur); }
+  const d = new Float32Array(analyseur.fftSize); let crete = 0, somme = 0, n = 0; const fin = performance.now() + duree * 1000;
+  while (performance.now() < fin) { analyseur.getFloatTimeDomainData(d); for (const x of d) { crete = Math.max(crete, Math.abs(x)); somme += x * x; n++; } await new Promise(r => setTimeout(r, 40)); }
+  const dB = x => Math.round(20 * Math.log10(Math.max(1e-6, x)) * 10) / 10;
+  return { creteDb: dB(crete), rmsDb: dB(Math.sqrt(somme / n)) };
 }

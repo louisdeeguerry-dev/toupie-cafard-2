@@ -45,3 +45,8 @@ lumière, une matière et un fond sonore cohérents ; chaque pièce SONNE comme 
 - Particules d'ambiance (points ronds en shader, taille réelle identique PC/téléphone) : poussière dorée (bois, établi), vapeur de la poêle (cuisine),
   étoiles qui scintillent (espace), bulles (fond marin), sucre glace (gâteau), braises et fumée (volcan).
 - À faire sur le PC de Louis (Blender) : remplacer ces formes par de vrais modèles .glb (même placement) ; décors des menus / de l'atelier (vitrine, atelier3d.js).
+
+## ✅ Fait le 17/12 (phase 2 dans Blender, sons v2)
+- Décor v2 : `outils/blender/decor2.py`, avec un objet par nœud, une animation au clic et un bruit de matière. Le décor est posé sur la table (avant : 4 cm au-dessus). Détails dans ETAT.md.
+- Sons v2 : ronron doux, musique à instruments (FM, batterie lo-fi, motifs), fond sonore seulement en partie, plus de tic-tac. Règles dans `.claude/skills/son/SKILL.md`.
+- Reste : décors des autres bureaux en Blender (cuisine, espace, fond marin, gâteau, volcan : formes simples, cliquables) ; écoute et réglage avec Louis.
