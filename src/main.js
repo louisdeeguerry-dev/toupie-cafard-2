@@ -423,7 +423,8 @@ brancherInterface({
 
 function retourAtelier() {
   quitterAmi(); finirDefi();
-  if (quitterPartie() === 'hote-actif') setTimeout(() => UI.bandeau('📡 Tu arbitres encore la partie de tes amis : garde le jeu ouvert', '', 4000), 300);
+  const q = quitterPartie(); // 16/12 : 'cede' = l'hôte a passé la main à un autre joueur (migration d'hôte), la partie continue sans lui
+  if (q === 'hote-actif') setTimeout(() => UI.bandeau('📡 Tu arbitres encore la partie de tes amis : garde le jeu ouvert', '', 4000), 300);
   abandonner();
   majBarres(); // plus aucune barre de vie au menu
   ronron(0); // le ronronnement de la toupie s'arrête
@@ -833,6 +834,8 @@ const rappelsSalon = st => ({
   },
   parti: nom => { if (mode === 'partie') UI.bandeau(`🔌 ${nom} ne répond plus : un bot le remplace`, '', 2500); },
   revenu: nom => { if (mode === 'partie') UI.bandeau(`✅ ${nom} est de retour`, '', 2000); },
+  // Migration d'hôte (16/12) : l'hôte est parti, un autre joueur arbitre la partie
+  nouvelHote: (nom, moi) => { if (mode === 'partie') UI.bandeau(moi ? '👑 L\'hôte est parti : tu arbitres la partie' : `👑 L'hôte est parti : ${nom} arbitre la partie`, '', 2500); },
 });
 $('quitterSalon').onclick = () => { essaiDefi++; fermerSalon(); majSalon({ ouvert: false }); statut(''); };
 $('salonBots').onchange = e => choisirBots(e.target.checked);

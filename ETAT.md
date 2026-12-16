@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-16 (session sur le PC de Louis).
 
+## ✅ 16/12 (soir) — En ligne : MIGRATION D'HÔTE, la partie continue quand quelqu'un (même l'hôte) quitte
+- Avant : tout passait par l'hôte (identifiant fixe `h`) ; s'il fermait le jeu (souvent après avoir perdu), les autres étaient éjectés au bout de 45 s.
+- `src/multi.js` (`MIGRATION_HOTE = true` ; false = ancien comportement, l'hôte éliminé arbitrait en arrière-plan) : l'hôte diffuse une **archive** (`archiver` : joueurs et bots complets, étape, rencontres, paires en cours) au départ, aux paires et au classement. **Successeur** = joueur humain en vie au plus petit identifiant (`successeur`). Départ de l'hôte : bouton / fin de partie / onglet fermé (`pagehide`) → message `cede` (passation immédiate) ; plantage → 45 s sans nouvelles (`migrer`). Le nouvel hôte (`devenirHote`) reprend l'archive, remplace l'ancien hôte par un bot, réarme le filet de 70 s ; chacun lui renvoie son dernier message de contrôle (`versHote` / `renvoyer`). `S.hoteId` remplace le `'h'` codé en dur.
+- Joueur parti en plein duel contre un humain : **victoire par forfait immédiate** (`forfait`, `adversaireParti`) ; classement arrivé pendant l'écran VS : conclu juste après (corrige un plantage `partie.adversaire` null). Éliminé qui quitte : plus de bandeau « un bot le remplace ».
+- Testé dans le navigateur à 3 onglets (`?local`) : hôte qui ferme l'onglet (reprise 45 s), hôte éliminé qui quitte (passation immédiate), hôte qui part pendant l'écran VS (passation + forfait en 1-2 s), invité éliminé qui quitte, et partie à 2. **Pas encore testé par le vrai relais MQTT entre deux appareils.**
+
 ## ✅ 16/12 (soir) — Passe d'équilibrage : argent, Banquier, arène 35 cm, toutes les stats, pièces — docs/EQUILIBRAGE-PASSE-16-12.md
 - **Arène de duel 40 → 35 cm** (`ARENE_R_DUEL_NEUTRE`, `__ARENE_DUEL`) : sans-contact 18,7 → 15,8 %, la toupie d'endurance qui fuit gagne 44 → 38 % (physique, `phys-arene.js`). Modèle de duel recalé à 35 cm ; **vitesse imposée à 0,5** (le calage libre ignorait l'Élan).
 - **Table POINT : TOUTES les stats réglées** (Rotation, Lames, Élan, Poids compris) : stats de duel 0,57-0,74 place pour +2 points (médiane 0,64). Argent plus fort, prix inchangés : Prime +27 %/point, Nid 4 cafards, Chance et Combo 16 (plafonds). Tirelire inchangée.

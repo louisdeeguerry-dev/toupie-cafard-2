@@ -14,14 +14,22 @@ import { NOMS_BOTS } from './data/boutique.js';
 import { BUREAUX } from './data/bureaux.js';
 
 export const MAX_JOUEURS = 8;
-const S = { net: null, id: null, hote: false, code: '', joueurs: [], bots: true, mode: 'duels' /* 'duels' | 'melee' */, rappels: {}, vus: {}, lance: false, minuteur: null, M: null };
+// hoteId (16/12) : l'identifiant de l'hôte du moment ('h' au départ ; un autre joueur après une migration d'hôte)
+const S = { net: null, id: null, hote: false, hoteId: 'h', code: '', joueurs: [], bots: true, mode: 'duels' /* 'duels' | 'melee' */, rappels: {}, vus: {}, lance: false, minuteur: null, M: null };
 export const salon = S;
+// MIGRATION D'HÔTE (16/12, Louis : « quand un joueur perd et quitte, la partie doit continuer pour les autres ») :
+// l'hôte diffuse une ARCHIVE de la partie (vies, bots, étape, appariements…) à chaque étape ; s'il part (bouton, onglet
+// fermé, plus de nouvelles), le joueur EN VIE au plus petit identifiant devient l'hôte et reprend depuis l'archive.
+// false = ancien comportement (l'hôte éliminé arbitre en arrière-plan ; s'il ferme, tout le monde est éjecté).
+export const MIGRATION_HOTE = true;
 import { melanger } from './outils.js';
 import { argentDuel, infliger, sauverPhenix, prendreAugmente, choisirAugmenteBot, offresAugmente, rangAugmente } from './augmentes.js'; // 15/12 : augmentes
 import { tirerScenario } from './data/augmentes.js';
 const idAuHasard = () => Math.random().toString(36).slice(2, 8);
 const envoyer = (a, d) => { try { S.net?.envoyer(a, d); } catch { /* coupé */ } };
 const triple = (a, d) => { envoyer(a, d); setTimeout(() => envoyer(a, d), 400); setTimeout(() => envoyer(a, d), 1200); }; // le relais peut perdre un message
+// Message de contrôle vers l'hôte (prêt, résultat…) : on garde le dernier, pour le renvoyer au nouvel hôte après une migration
+const versHote = d => { S.dernier = d; triple(S.hoteId, d); };
 
 // ---------------------------------------------------------------- Salon
 // Composition au lancement : avec l'option bots, on complète jusqu'à 8 ; sinon, 1 bot seulement si le nombre est impair
@@ -36,7 +44,7 @@ export function choisirMode(m) { if (!S.hote || S.lance) return; S.mode = m === 
 
 export async function creerSalon(profil, rappels) {
   fermerSalon();
-  Object.assign(S, { id: 'h', hote: true, code: nouveauCode(), joueurs: [{ id: 'h', profil }], rappels, vus: {}, lance: false, bots: true, mode: 'duels' });
+  Object.assign(S, { id: 'h', hote: true, hoteId: 'h', code: nouveauCode(), joueurs: [{ id: 'h', profil }], rappels, vus: {}, lance: false, bots: true, mode: 'duels', archive: null, dernier: null, partisVus: {} });
   S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, statut: rappels.statut });
   rappels.code?.(S.code);
   S.minuteur = setInterval(battementHote, 2000);
@@ -44,7 +52,7 @@ export async function creerSalon(profil, rappels) {
 }
 export async function rejoindreSalon(code, profil, rappels) {
   fermerSalon();
-  Object.assign(S, { id: idAuHasard(), hote: false, code: code.trim().toUpperCase(), joueurs: [], rappels, vus: { h: performance.now() }, lance: false, accueilli: false });
+  Object.assign(S, { id: idAuHasard(), hote: false, code: code.trim().toUpperCase(), joueurs: [], rappels, vus: { h: performance.now() }, lance: false, accueilli: false, hoteId: 'h', archive: null, dernier: null, partisVus: {} });
   S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, statut: rappels.statut });
   const t0 = performance.now();
   const frapper = () => {
@@ -56,7 +64,7 @@ export async function rejoindreSalon(code, profil, rappels) {
   S.minuteur = setInterval(battementInvite, 2000);
 }
 export function fermerSalon() {
-  if (S.net) { envoyer(S.hote ? 'tous' : 'h', { type: S.hote ? 'fermer' : 'quitter' }); const n = S.net; setTimeout(() => { try { n.fermer(); } catch { /* rien */ } }, 300); }
+  if (S.net) { envoyer(S.hote ? 'tous' : (S.hoteId || 'h'), { type: S.hote ? 'fermer' : 'quitter' }); const n = S.net; setTimeout(() => { try { n.fermer(); } catch { /* rien */ } }, 300); }
   clearInterval(S.minuteur); S.net = null; S.lance = false; S.M = null;
   if (partie.multi) partie.multi = null;
 }
@@ -68,11 +76,14 @@ function battementHote() {
   const now = performance.now();
   // Délai avant de déclarer un joueur parti : 25 s (45 s pendant les duels, où le relais est très chargé)
   const delai = S.M?.paires ? 45000 : 25000;
-  for (const j of [...S.joueurs]) if (j.id !== 'h' && now - (S.vus[j.id] || now) > delai) joueurParti(j.id);
+  for (const j of [...S.joueurs]) if (j.id !== S.id && now - (S.vus[j.id] || now) > delai) joueurParti(j.id); // (avant : j.id !== 'h')
 }
 function battementInvite() {
-  envoyer('h', { type: 'ping' });
-  if (S.accueilli && performance.now() - (S.vus.h || 0) > 45000) { const r = S.rappels; fermerSalon(); r.hoteParti?.(); }
+  envoyer(S.hoteId, { type: 'ping' });
+  if (S.accueilli && performance.now() - (S.vus[S.hoteId] || 0) > 45000) {
+    if (MIGRATION_HOTE && S.lance && partie.multi && migrer(S.hoteId)) return; // l'hôte ne répond plus : un autre joueur prend le relais
+    const r = S.rappels; fermerSalon(); r.hoteParti?.();
+  }
 }
 function joueurParti(id) {
   const parti = S.joueurs.find(j => j.id === id);
@@ -81,11 +92,13 @@ function joueurParti(id) {
   if (!S.lance) { diffuserSalon(); return; }
   // En partie : il est remplacé par un bot qui garde son build et ses vies
   const j = partie.joueurs?.find(x => x.id === id);
+  if (MIGRATION_HOTE && j && !j.bot && j.elimine) { j.bot = true; diffuserArchive(); return; } // un éliminé qui ferme : rien à remplacer, la partie continue sans bruit
   if (j && !j.bot) {
     const b = creerBot(j.nom);
     Object.assign(j, { bot: true, distant: false, habilete: b.habilete, style: b.style, focus: b.focus, argent: 10 });
     envoyer('tous', { type: 'parti', id, nom: j.nom });
     S.rappels.parti?.(j.nom);
+    if (MIGRATION_HOTE) { forfait(id); resoudreBotsContreBots(); diffuserArchive(); }
     verifierPrets();
   }
 }
@@ -93,6 +106,15 @@ function joueurParti(id) {
 // ---------------------------------------------------------------- Messages
 function recevoir(de, d) {
   S.vus[de] = performance.now();
+  // Migration d'hôte : archive de la partie, passation, annonce du nouvel hôte
+  if (MIGRATION_HOTE && S.lance) {
+    if (d.type === 'archive') { if (de === S.hoteId && !S.hote) S.archive = d; return; }
+    if (d.type === 'cede') { if (d.archive && !S.hote) S.archive = d.archive; return passation(de, d.a); }
+    if (d.type === 'nouvel-hote') return accueillirHote(de);
+    if (d.type === 'fermer' && de === S.hoteId && !S.hote && partie.multi) { if (migrer(de)) return; }
+    // Restes de l'ancien hôte (envoi triple) : ignorés
+    if (!S.hote && de !== S.hoteId && ['duels', 'classement', 'melee', 'pcgo', 'prets', 'fermer'].includes(d.type)) return;
+  }
   // Synchro des lancers contre les cafards (2/12, Louis) : personne ne relance tant que tout le monde n'a pas fini sa boutique
   if (d.type === 'pc') { if (S.hote) recevoirPretCafards(de, d.k); return; }
   if (d.type === 'pcgo') { allerCafards(d.k); return; }
@@ -124,8 +146,8 @@ function recevoir(de, d) {
     if (d.type === 'duels') return recevoirDuels(d);
     if (d.type === 'classement') return recevoirClassement(d);
     if (d.type === 'prets') return afficherAttente(`⏳ En attente des autres joueurs (${d.n}/${d.total} prêts)…`);
-    if (d.type === 'revenu') { const j = partie.joueurs?.find(x => x.id === d.id); if (j) { j.bot = false; j.distant = true; } return S.rappels.revenu?.(d.nom); }
-    if (d.type === 'parti') { S.rappels.parti?.(d.nom); if (partie.ami?.joueur?.id === d.id && partie.phase === 'jeu') finDuel(true); return; }
+    if (d.type === 'revenu') { delete S.partisVus?.[d.id]; const j = partie.joueurs?.find(x => x.id === d.id); if (j) { j.bot = false; j.distant = true; } return S.rappels.revenu?.(d.nom); }
+    if (d.type === 'parti') { (S.partisVus ||= {})[d.id] = true; S.rappels.parti?.(d.nom); if (MIGRATION_HOTE) adversaireParti(d.id); else if (partie.ami?.joueur?.id === d.id && partie.phase === 'jeu') finDuel(true); return; }
   }
   if (d.type === 'm-lancer' || d.type === 'm-etat' || d.type === 'm-fin') return messageMelee(de, d); // Mêlée
   // Duel entre deux humains : les messages du code « défi à 2 » (lancer, état, chocs, fin)
@@ -159,13 +181,14 @@ function demarrer(liste, scenario = null) {
   partie.mode = 'ami';
   partie.multi = { id: S.id, hote: S.hote, go: false, pret: envoyerPret, pretCafards, finDuel, melee: S.mode === 'melee', synchro: -1 };
   if (S.hote) S.M = { round: 0, lancers: 0, manche: 0, prets: {}, paires: null, resolus: null, derniers: {}, dernierElimine: null, minuteurDuels: null };
+  diffuserArchive(); // migration d'hôte : une première copie de l'état, dès le départ
   S.rappels.demarrer?.();
   setTimeout(() => commencerManche(), 600);
 }
 
 // ---------------------------------------------------------------- Avant chaque duel : tout le monde doit être prêt
 function pretCafards(k) {
-  if (S.hote) recevoirPretCafards(S.id, k); else triple('h', { type: 'pc', k });
+  S.dernier = { type: 'pc', k }; if (S.hote) recevoirPretCafards(S.id, k); else versHote({ type: 'pc', k }); // (avant : triple('h', …))
 }
 function recevoirPretCafards(id, k) {
   const M = S.M; if (!M) return;
@@ -183,7 +206,7 @@ function allerCafards(k) {
 }
 function envoyerPret() {
   const d = { type: 'pret', niveaux: partie.moi.niveaux, aug: partie.moi.aug, r: (partie.multi.e || 0) + 1 }; // r : le duel attendu (les doublons d'un tour passé sont ignorés)
-  if (S.hote) recevoirPret('h', d); else triple('h', d);
+  S.dernier = d; if (S.hote) recevoirPret(S.id, d); else versHote(d); // (avant : recevoirPret('h', d) / triple('h', d))
 }
 const humainsVivants = () => partie.joueurs.filter(j => !j.bot && !j.elimine);
 function recevoirPret(id, d) {
@@ -241,6 +264,7 @@ function lancerDuels() {
     for (const [a, b] of M.paires) { const cle = a.id + '|' + b.id; if (!M.resolus[cle]) { M.resolus[cle] = true; appliquer(a, b, duelSimule(a, b) === a, degatsPV(resteSimule(), M.round)); } }
     finirRound();
   }, 70000);
+  diffuserArchive(); // AVANT les verdicts : le nouvel hôte rejoue les résultats que les joueurs lui renvoient
   if (Object.keys(M.resolus).length === M.paires.length) finirRound();
 }
 // Vies : le perdant perd « deg » (égalité : les deux) ; un fantôme ne perd jamais rien
@@ -274,7 +298,7 @@ function finDuel(gagne) {
   partie.phase = 'attente';
   afficherAttente('⏳ Les autres duels se terminent…');
   const d = { type: 'resultat', adv: mu.adv?.id, gagne, e: mu.e, reste: gagne == null ? null : reste || 0 };
-  if (S.hote) recevoirResultat(S.id, d.adv, gagne, d.reste); else triple('h', d);
+  S.dernier = d; if (S.hote) recevoirResultat(S.id, d.adv, gagne, d.reste); else versHote(d); // (avant : triple('h', d))
 }
 function recevoirResultat(de, advId, gagne, reste = 0) {
   const M = S.M; if (!M?.paires) return;
@@ -300,6 +324,7 @@ function finirRound() {
   if (partie.joueurs.filter(j => !j.elimine).length === 1) partie.joueurs.find(j => !j.elimine).place = 1;
   const msg = { type: 'classement', e: M.round, joueurs: partie.joueurs.map(j => ({ id: j.id, vies: j.vies, elimine: j.elimine, place: j.place, bot: j.bot, aug: j.bot ? undefined : j.aug })) };
   triple('tous', msg);
+  diffuserArchive();
   recevoirClassement(msg);
 }
 function recevoirClassement(m) {
@@ -307,6 +332,11 @@ function recevoirClassement(m) {
   if (partie.multi.dernierClassement === JSON.stringify(m)) return; // doublons (envoi triple)
   partie.multi.dernierClassement = JSON.stringify(m);
   for (const c of m.joueurs) { const j = partie.joueurs.find(x => x.id === c.id); if (j) Object.assign(j, { vies: c.vies, elimine: c.elimine, place: c.place, bot: c.bot }, c.aug ? { aug: c.aug } : {}); } // aug : Sursis, Bouée… consommés chez l'hôte
+  // 16/12 : classement arrivé pendant MON écran VS (adversaire parti : forfait) : on conclut juste après l'écran, sinon sa fin
+  // relancerait le duel par-dessus le bilan (et plantait : partie.adversaire déjà vidé)
+  if (MIGRATION_HOTE && partie.phase === 'presentation' && m.e === partie.multi.e) {
+    const mu = partie.multi; setTimeout(() => { if (partie.multi === mu) { mu.dernierClassement = null; recevoirClassement(m); } }, 500); return;
+  }
   let a = partie.multi.attente;
   // Classement arrivé avant la fin de MON duel (l'hôte l'a tranché, ex. après une coupure) : on conclut quand même
   if (!a && m.e === partie.multi.e && partie.type === 'duel' && partie.phase !== 'bilan' && partie.multi.conclu !== m.e) {
@@ -321,10 +351,13 @@ function recevoirClassement(m) {
 
 // Quitter la partie en cours. Un invité qui part est remplacé par un bot (chez l'hôte). L'HÔTE qui part alors que
 // d'autres joueurs sont encore en vie : sa toupie devient un bot, et le jeu continue d'arbitrer en arrière-plan.
+// 16/12 (MIGRATION_HOTE) : l'hôte qui part CÈDE sa place (archive + nom du successeur) au joueur en vie au plus petit
+// identifiant, puis se déconnecte pour de bon. Sa toupie, si elle est encore en vie, devient un bot.
 export function quitterPartie() {
   if (!S.net) return;
   const autres = S.lance && partie.joueurs?.some(j => !j.bot && !j.elimine && j.id !== S.id);
-  if (S.hote && autres) {
+  if (MIGRATION_HOTE && S.hote && autres) return ceder();
+  if (S.hote && autres) { // ancien comportement (MIGRATION_HOTE = false)
     const moi = partie.joueurs.find(j => j.id === S.id);
     if (moi && !moi.elimine) { const b = creerBot(moi.nom); Object.assign(moi, { bot: true, habilete: b.habilete, style: b.style, focus: b.focus, argent: 10 }); }
     partie.multi = null;
@@ -334,13 +367,160 @@ export function quitterPartie() {
   fermerSalon();
 }
 
+// ---------------------------------------------------------------- Migration d'hôte (16/12)
+const cloner = o => { try { return o == null ? o : JSON.parse(JSON.stringify(o)); } catch { return null; } };
+// Ce que l'hôte garde de SA toupie dans l'archive (partie.moi porte aussi l'état local du jeu, inutile aux autres)
+const CHAMPS_MOI = ['id', 'nom', 'pseudo', 'bot', 'vies', 'pvMax', 'niveaux', 'achats', 'aug', 'elimine', 'place', 'equipe', 'nivPieces', 'terrain', 'bureau', 'skins',
+  'habilete', 'style', 'focus', 'strategie', 'argent', 'depense', 'interetsTouches', 'resteInterets', 'gainsAug'];
+const resumeMoi = j => ({ ...cloner(Object.fromEntries(CHAMPS_MOI.filter(k => k in j).map(k => [k, j[k]]))), distant: !j.bot });
+const resume = j => j === partie.moi ? resumeMoi(j) : cloner(j);
+function archiver() {
+  const M = S.M || {};
+  return { type: 'archive', e: M.round || 0, joueurs: partie.joueurs.map(resume), humains: S.joueurs, partis: S.partis || {},
+    M: { round: M.round || 0, lancers: M.lancers || 0, manche: M.manche || 0, rencontres: M.rencontres || {}, derniers: M.derniers || {},
+      dernierElimine: M.dernierElimine ? (M.dernierElimine.id === S.id ? resumeMoi(M.dernierElimine) : cloner(M.dernierElimine)) : null,
+      paires: M.paires && !M.melee ? M.paires.map(([a, b]) => [a.id, b.id]) : null, resolus: M.resolus || {}, fantome: cloner(M.fantome),
+      deg: M.deg, melee: !!(M.paires && M.melee), meleeFaite: !!M.meleeFaite, meleeIds: M.meleeIds || null } };
+}
+// À chaque étape (départ, paires formées, classement, joueur parti) : tout le monde garde une copie de l'état de la partie
+function diffuserArchive() { if (MIGRATION_HOTE && S.hote && S.lance && S.M) triple('tous', archiver()); }
+// Successeur : le joueur humain EN VIE au plus petit identifiant (le même calcul chez tout le monde)
+function successeur(ancien) {
+  return (partie.joueurs || []).filter(j => !j.bot && !j.elimine && !j.fantome && j.id && j.id !== ancien && !S.partisVus?.[j.id]).map(j => j.id).sort()[0] || null;
+}
+function ceder() {
+  const moi = partie.joueurs.find(j => j.id === S.id);
+  if (moi && !moi.elimine) { const b = creerBot(moi.nom); Object.assign(moi, { bot: true, distant: false, habilete: b.habilete, style: b.style, focus: b.focus, argent: 10 }); }
+  else if (moi) moi.bot = true;
+  const msg = { type: 'cede', a: successeur(S.id), archive: archiver() }, n = S.net;
+  const env = () => { try { n.envoyer('tous', msg); } catch { /* coupé */ } };
+  env(); setTimeout(env, 400); setTimeout(env, 1200); setTimeout(() => { try { n.fermer(); } catch { /* rien */ } }, 1800);
+  clearInterval(S.minuteur); clearTimeout(S.M?.minuteurDuels); clearTimeout(S.M?.pcMinuteur);
+  Object.assign(S, { net: null, lance: false, M: null, hote: false });
+  partie.multi = null;
+  return 'cede';
+}
+// Renvoie au nouvel hôte le dernier message de contrôle (prêt, résultat…) : ce que l'ancien hôte a pu ne jamais traiter
+function renvoyer() {
+  const d = S.dernier; if (!d) return;
+  if (!S.hote) return triple(S.hoteId, d);
+  if (d.type === 'pc') recevoirPretCafards(S.id, d.k);
+  else if (d.type === 'pret') recevoirPret(S.id, d);
+  else if (d.type === 'resultat') { if (d.e === S.M?.round) recevoirResultat(S.id, d.adv, d.gagne, d.reste); }
+  else if (d.type === 'm-resultat') recevoirMeleeResultat(d);
+}
+// L'hôte est parti sans rien dire (onglet fermé, plus de nouvelles) : true si la partie continue avec un autre hôte
+function migrer(ancien) {
+  const succ = successeur(ancien); if (!succ) return false;
+  (S.partisVus ||= {})[ancien] = true;
+  if (succ === S.id) devenirHote(ancien);
+  else { S.hoteId = succ; S.vus[succ] = performance.now(); renvoyer(); }
+  return true;
+}
+// L'hôte a cédé sa place à « a »
+function passation(ancien, a) {
+  if (ancien !== S.hoteId || !partie.multi) return; // doublon (envoi triple), ou déjà migré
+  (S.partisVus ||= {})[ancien] = true;
+  if (!a || !partie.joueurs.some(j => j.id === a && !j.elimine)) a = successeur(ancien);
+  if (!a) { const r = S.rappels; fermerSalon(); return r.hoteParti?.(); }
+  if (a === S.id) return devenirHote(ancien);
+  S.hoteId = a; S.vus[a] = performance.now(); renvoyer();
+}
+// Un joueur annonce qu'il est le nouvel hôte
+function accueillirHote(de) {
+  if (de === S.id) return;
+  if (S.hote) { if (de < S.id) { /* deux hôtes à la fois (rare) : le plus petit identifiant garde la main */ redevenirInvite(de); } else triple('tous', { type: 'nouvel-hote' }); return; }
+  const nouveau = de !== S.hoteId;
+  S.hoteId = de; S.vus[de] = performance.now();
+  renvoyer();
+  if (nouveau) S.rappels.nouvelHote?.(partie.joueurs?.find(j => j.id === de)?.nom || 'Un joueur', false);
+}
+function redevenirInvite(hote) {
+  clearTimeout(S.M?.minuteurDuels); clearTimeout(S.M?.pcMinuteur); clearInterval(S.minuteur);
+  Object.assign(S, { hote: false, hoteId: hote, M: null, accueilli: true }); S.vus[hote] = performance.now();
+  if (partie.multi) partie.multi.hote = false;
+  S.minuteur = setInterval(battementInvite, 2000);
+  renvoyer();
+}
+// Ce joueur devient l'hôte : il reprend l'état de la partie depuis la dernière archive de l'ancien hôte
+function devenirHote(ancien) {
+  const A = S.archive, M0 = A?.M || {}, now = performance.now();
+  S.hote = true; S.hoteId = S.id;
+  if (partie.multi) partie.multi.hote = true;
+  if (A) for (const a of A.joueurs) {
+    if (!a || a.id === S.id) continue;
+    const j = partie.joueurs.find(x => x.id === a.id);
+    if (j) Object.assign(j, a, { equipe: Object.freeze({ ...a.equipe }), nivPieces: Object.freeze({ ...(a.nivPieces || {}) }) }); else partie.joueurs.push(a);
+  }
+  for (const j of partie.joueurs) if (j.id !== S.id && !j.bot) j.distant = true;
+  if (A?.humains?.length) S.joueurs = A.humains; // (sinon : la liste du salon)
+  if (!S.joueurs.some(h => h.id === ancien)) S.joueurs.push({ id: ancien, profil: {} });
+  S.partis = A?.partis || {};
+  for (const h of S.joueurs) S.vus[h.id] = now;
+  const parId = id => partie.joueurs.find(j => j.id === id) || (id === 'fantome' ? M0.fantome : null);
+  S.M = { round: M0.round ?? (partie.multi?.e || 0), lancers: M0.lancers || 0, manche: M0.manche || 0, prets: {}, paires: null, resolus: null,
+    derniers: M0.derniers || {}, rencontres: M0.rencontres || {}, dernierElimine: M0.dernierElimine || null, minuteurDuels: null, deg: M0.deg };
+  const M = S.M;
+  if (M0.paires) { M.paires = M0.paires.map(([a, b]) => [parId(a), parId(b)]).filter(([a, b]) => a && b); M.resolus = { ...M0.resolus }; M.fantome = M0.fantome || null; }
+  else if (M0.melee && !M0.meleeFaite) { M.paires = [[{ id: 'melee' }, { id: 'melee' }]]; M.resolus = {}; M.melee = true; M.meleeFaite = false; M.meleeIds = M0.meleeIds; }
+  clearInterval(S.minuteur); S.minuteur = setInterval(battementHote, 2000);
+  triple('tous', { type: 'nouvel-hote' });
+  S.rappels.nouvelHote?.(partie.moi.nom, true);
+  joueurParti(ancien); // l'ancien hôte : remplacé par un bot (ou rien s'il était éliminé) ; prévient tout le monde
+  adversaireParti(ancien); // mon duel contre l'ancien hôte (deux humains) : il a abandonné, je gagne
+  if (M.paires) {
+    resoudreBotsContreBots();
+    armerFilet();
+    if (M.paires && Object.keys(M.resolus).length >= M.paires.length && !M.melee) return finirRound();
+  }
+  renvoyer();
+  diffuserArchive();
+}
+// Mon adversaire humain est parti : je gagne (finDuel), tout de suite ou dès la fin de l'écran VS (le duel démarrerait sans lui)
+function adversaireParti(id) {
+  const A = partie.ami; if (!A || A.joueur?.id !== id) return;
+  if (partie.phase === 'jeu') return finDuel(true);
+  if (partie.phase !== 'presentation') return;
+  let k = 0; const t = setInterval(() => { if (partie.ami !== A || ++k > 20) return clearInterval(t); if (partie.phase === 'jeu') { clearInterval(t); finDuel(true); } }, 500);
+}
+// Paires devenues « bot contre bot » (un joueur parti) : simulées tout de suite par l'hôte
+function resoudreBotsContreBots() {
+  const M = S.M; if (!M?.paires || M.melee) return;
+  for (const [a, b] of M.paires) { const cle = a.id + '|' + b.id; if (!M.resolus[cle] && a.bot && b.bot) { M.resolus[cle] = true; appliquer(a, b, duelSimule(a, b) === a, degatsPV(resteSimule(), M.round)); } }
+  if (Object.keys(M.resolus).length >= M.paires.length) finirRound();
+}
+// Un joueur part en plein duel contre un HUMAIN (défi à 2 : son adversaire ne peut plus jouer, la physique est peut-être
+// chez celui qui est parti) : victoire par forfait tout de suite, au lieu d'attendre le filet de 70 s. Le classement qui suit
+// conclut le duel chez l'adversaire (recevoirClassement : « classement arrivé avant la fin de MON duel »).
+function forfait(id) {
+  const M = S.M; if (!M?.paires || M.melee) return;
+  for (const [a, b] of M.paires) {
+    const cle = a.id + '|' + b.id; if (M.resolus[cle] || (a.id !== id && b.id !== id)) continue;
+    const autre = a.id === id ? b : a; if (autre.bot) continue; // contre un bot : resoudreBotsContreBots s'en charge
+    M.resolus[cle] = true; appliquer(a, b, autre === a, degatsPV(resteSimule(), M.round));
+  }
+  if (Object.keys(M.resolus).length >= M.paires.length) finirRound();
+}
+// Filet de sécurité de l'étape (le même qu'à la formation des paires) : réarmé par le nouvel hôte
+function armerFilet() {
+  const M = S.M; if (!M?.paires) return;
+  clearTimeout(M.minuteurDuels);
+  M.minuteurDuels = setTimeout(() => {
+    if (M.melee) { const ids = M.meleeIds || partie.joueurs.filter(j => !j.elimine).map(j => j.id); if (!M.meleeFaite) recevoirMeleeResultat({ e: M.round, reste: resteSimule(), perdants: melanger([...ids]).slice(0, Math.floor(ids.length / 2)) }); return; }
+    for (const [a, b] of M.paires || []) { const cle = a.id + '|' + b.id; if (!M.resolus[cle]) { M.resolus[cle] = true; appliquer(a, b, duelSimule(a, b) === a, degatsPV(resteSimule(), M.round)); } }
+    finirRound();
+  }, 70000);
+}
+// Onglet fermé en pleine partie : l'hôte cède sa place, un invité prévient l'hôte (au lieu d'attendre 25-45 s de silence)
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => { if (MIGRATION_HOTE && S.net && S.lance) quitterPartie(); });
+
 // ---------------------------------------------------------------- Mêlée : tous les survivants dans la même arène
 // L'arbitre (physique) est l'hôte s'il est encore en jeu, sinon le premier survivant humain. Chacun reçoit sa part du bord.
 function lancerMelee(vivants, e) {
   const M = S.M;
   const ids = vivants.map(j => j.id).sort((a, b) => (a === 'h' ? -1 : b === 'h' ? 1 : a < b ? -1 : 1));
   const arbitre = ids.find(id => { const j = partie.joueurs.find(x => x.id === id); return j && !j.bot; }) || ids[0];
-  M.paires = [[{ id: 'melee' }, { id: 'melee' }]]; M.resolus = {}; M.melee = true; M.meleeFaite = false; M.deg = PARTIE.degatsDuel(e);
+  M.paires = [[{ id: 'melee' }, { id: 'melee' }]]; M.resolus = {}; M.melee = true; M.meleeFaite = false; M.deg = PARTIE.degatsDuel(e); M.meleeIds = ids;
   const infos = {};
   for (const j of vivants) infos[j.id] = { niveaux: j.niveaux, vies: j.vies };
   const msg = { type: 'melee', e, ids, autorite: arbitre, infos };
@@ -350,6 +530,7 @@ function lancerMelee(vivants, e) {
   M.minuteurDuels = setTimeout(() => { // filet de sécurité : sans verdict après 70 s, une moitié tirée au sort perd
     if (!M.meleeFaite) recevoirMeleeResultat({ e: M.round, reste: resteSimule(), perdants: melanger([...ids]).slice(0, Math.floor(ids.length / 2)) });
   }, 70000);
+  diffuserArchive();
 }
 function recevoirMelee(m) {
   if (!partie.multi || partie.moi.elimine || m.e <= (partie.multi.e || 0) || !m.ids.includes(S.id)) return;
@@ -358,7 +539,7 @@ function recevoirMelee(m) {
   partie.multi.e = m.e; partie.multi.viesAvant = partie.moi.vies; partie.multi.adv = { nom: `Mêlée à ${N}` };
   partie.ami = null;
   partie.melee = { ids: m.ids, N, e: m.e, moiId: S.id, theta: angles[m.ids.indexOf(S.id)], angles, autorite: S.id === m.autorite, autoriteId: m.autorite,
-    envoyer: (a, d) => envoyer(a, d), rapporter: d => { if (S.hote) recevoirMeleeResultat(d); else triple('h', { type: 'm-resultat', e: d.e, perdants: d.perdants, reste: d.reste }); } };
+    envoyer: (a, d) => envoyer(a, d), rapporter: d => { const m = { type: 'm-resultat', e: d.e, perdants: d.perdants, reste: d.reste }; S.dernier = m; if (S.hote) recevoirMeleeResultat(d); else versHote(m); } };
   partie.multi.go = true;
   commencerManche();
 }
