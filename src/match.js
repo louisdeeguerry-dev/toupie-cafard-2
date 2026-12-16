@@ -3,6 +3,7 @@
 // La toupie choisie avant la partie est VERROUILLÉE jusqu'à la fin : en partie, on n'achète que des niveaux.
 import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE } from './config.js';
 import { terrainDuel } from './data/terrains.js';
+import { PIECE } from './data/pieces.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
@@ -209,7 +210,7 @@ function lancerGroupe(joueur, camp, x, z, dx, dz, puiss) {
 export function lancer({ x, z, dx, dz, puissance: puiss, parfait }) {
   if (partie.phase !== 'jeu' || partie.lancers <= 0 || partie.mesToupies.some(enJeu) || partie.monLancer) return;
   partie.lancers--; lanceur.actif = false;
-  sfx.lancer(puiss);
+  sfx.lancer(puiss); sfx.ame(PIECE[partie.moi?.equipe?.ame]?.forme); // 16/12 : la signature sonore de l'âme
   if (parfait) { popup('PARFAIT !', x, z - 0.06, 'parfait'); sfx.parfait(); if (!partie.entrainement && !partie.tuto) window.__missions?.('parfait'); }
   ui.lance?.();
   const l = { x, z, dx, dz, puiss: Math.min(BONUS_PARFAIT, puiss) };
@@ -285,7 +286,7 @@ const rappels = {
     if (E) { // entraînement : chaque coup affiche ses dégâts
       E.lancer += degats; E.coups++; E.meilleur = Math.max(E.meilleur, degats);
       popup(`${crit ? '💥 ' : ''}${degats.toFixed(1)}`, c.x, c.z, crit ? 'crit' : 'argent');
-      sfx.metal(Math.min(1, degats / 4), c.x / ARENE_R); ui.entrainement?.(E);
+      sfx.choc(Math.min(1, degats / 4), c.x / ARENE_R, partie.mesToupies[0]?.equipe?.couronne, 'cafard'); ui.entrainement?.(E);
       return;
     }
     if (crit) popup('💥 CRITIQUE', c.x, c.z, 'crit'); son('toc', { volume: 0.35, hauteur: 1.3 });
@@ -303,7 +304,7 @@ const rappels = {
       if (a.effet) sfx.skin(a.effet.famille, Math.min(1, 0.3 + pct / 15));
       if (pct >= 8 || crit) geler(Math.min(70, 20 + pct * 3));
       secouer(Math.min(0.02, 0.004 + pct * 0.0015));
-      sfx.metal(Math.min(1, pct / 10), p.x / ARENE_R); // métal contre métal, placé à gauche ou à droite
+      sfx.choc(Math.min(1, pct / 10), p.x / ARENE_R, a.equipe?.couronne, b.equipe?.couronne); // 16/12 : chaque couronne sonne selon SA matière (métal, bois, verre, or…)
       if (pct > 5) son('critique', { volume: 0.3, hauteur: 0.7, pan: p.x / ARENE_R });
     }
     if (partie.forts && a.camp === 'joueur' && !bloque && pct > partie.forts.coup) partie.forts.coup = pct;

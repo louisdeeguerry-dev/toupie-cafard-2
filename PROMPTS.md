@@ -2551,3 +2551,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-16 — Jouabilité de l'argent, Blocage au-delà de 100 %
 **Prompt optimisé** : *Rôle* : game designer. En partie, certains génèrent 200 000 💰 par manche : impossible de tout dépenser, plus de jouabilité. Trouver la cause et rendre la génération d'argent jouable. Vérifier aussi pourquoi un joueur à 100 % de Blocage prenait des coups, et faire passer le surplus de Blocage au-delà de 100 % en Endurance (moins de perte de vitesse) plutôt qu'en Inertie (expliquer si ce n'est pas une bonne idée).
 **Fait** : intérêts plafonnés à 100 💰 gardés (taux sans maximum) ; surplus de Blocage → Endurance ; le Blocage n'arrête pas les pouvoirs (description) ; affichage 100 % corrigé.
+
+## 2026-12-16 — Refonte ambiance : sons et musiques
+**Prompt optimisé** : *Rôle* : sound designer / dev WebAudio. Commencer la refonte ambiance par le son : musiques d'ambiance (selon l'écran et la phase), bruitages selon les pièces (la couronne change le son des chocs), ambiance sonore des bureaux ; le tout léger (téléphone), cohérent avec la matière des pièces (règle 5).
+**Fait** : audio.js : 4 ambiances musicales fondues (menu, atelier, partie, duel) + réverbération + nappe + vinyle ; 17 matières de couronne pour les chocs ; chant de rotation selon la pointe ; signature de l'âme au lancer ; fond sonore propre à chacun des 7 bureaux. Tout synthétisé (aucun fichier). Partie complète testée sans erreur ; à écouter et régler avec Louis.

@@ -15,9 +15,9 @@ import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from './data/pieces.js';
 import { creerToupie, libererToupie, chargerModeles, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
-import { habiller, placerVitrine, appliquerBureau, animerBureau } from './scene.js';
+import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
 import { adopterModeleCafard } from './bugs.js';
-import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique } from './audio.js';
+import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau } from './audio.js';
 import * as UI from './ui.js';
 import { VERSION } from './config.js';
 import { initParametres, surveillerPerf } from './parametres.js';
@@ -93,7 +93,9 @@ const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', '
 initControles(renderer.domElement);
 initParametres();
 demarrerLangue(); brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages)
+let ecranActuel = 'menu';
 function allerA(ecran) {
+  ecranActuel = ecran;
   window.__fil?.('écran ' + ecran);
   for (const e of ECRANS) UI.montrer(e, e === ecran);
   document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === ecran));
@@ -579,7 +581,11 @@ function boucle(maintenant) {
     // Ronronnement des toupies : seulement pendant le jeu (silence dès que le lancer ou le duel est fini : bilan, boutique, défi)
     const enCours = mode === 'partie' && partie.phase === 'jeu' && !partie.resultat && !partie.ami?.verdictVu;
     const mesT = enCours ? (partie.mesToupies || []).filter(x => x.lancee && !x.tombe) : [];
-    ronron(mesT.length ? Math.max(...mesT.map(x => x.rotation / x.rotationMax)) : 0);
+    if (mesT[0]) chantPointe(PIECE_PAR_ID[mesT[0].equipe?.pointe]?.forme); // 16/12 : le chant de la rotation dépend de la pointe
+    ronronPointe(mesT.length ? Math.max(...mesT.map(x => x.rotation / x.rotationMax)) : 0);
+    // 16/12 : ambiance musicale selon l'écran / la phase, et fond sonore du bureau affiché
+    themeMusique(mode === 'partie' ? (partie.type === 'duel' ? 'duel' : 'partie') : ecranActuel === 'atelier' ? 'atelier' : 'menu');
+    ambianceBureau(mode === 'partie' ? bureauCourant() : save.bureau || 'bois');
     rendre(scene, camera);
   }
   requestAnimationFrame(boucle);

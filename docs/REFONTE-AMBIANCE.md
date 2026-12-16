@@ -27,3 +27,14 @@ lumière, une matière et un fond sonore cohérents ; chaque pièce SONNE comme 
 5. **Ambiance sonore du bureau** : fond de pièce par bureau (horloge, pluie à la fenêtre, bulles du fond marin, grondement du volcan,
    bips de la station spatiale), très bas.
 6. **Vérification** : PC + Pixel 7, performances (qualité auto), test par un agent « joueur » (ressenti, ≤ 400 mots).
+
+## ✅ Fait le 16/12 (phases 3, 4, 5 — tout synthétisé en WebAudio, `src/audio.js`, aucun fichier ni licence tierce)
+- **Musique** : 4 ambiances `THEMES` (menu lo-fi + vinyle, atelier « bricolage » claves + marimba, partie rythmée, duel tendu en ostinato
+  avec tom) choisies chaque image par `themeMusique()` (main.js) et fondues à la mesure suivante ; réverbération de pièce (convolution
+  synthétique 2,4 s) et nappe désaccordée. Réglages : tempo, swing, densité de mélodie, volume de nappe et de vinyle par thème.
+- **Chocs** : `sfx.choc(force, pan, couronneA, couronneB)` : chaque couronne sonne selon sa matière (`MATIERE_COURONNE` → 17 `MATIERES` :
+  acier, blindé, fonte, pierre, roulement + billes, lame « shing », laiton, breloques, alu, bois, os, chaîne, verre, or, cuivre + grésil, soie, céramique).
+- **Rotation** : `chantPointe(forme)` + `ronronPointe()` : bille = roulement doux, diamant = sifflement, foreuse = grattement, ventouse = feutré, pièce = chant métallique.
+- **Lancer** : `sfx.ame(forme)` : signature de l'âme (Tesla grésille, flamme/phénix « fwoosh », ruche bourdonne, cœur bat, trèfle scintille…).
+- **Bureaux** : `ambianceBureau(id)` : nappe + événements (horloge et oiseaux, goutte du robinet, outils au loin, bips du vaisseau, bulles, boîte à musique, crépitements du volcan).
+- Reste : écouter et régler les volumes avec Louis ; phases 1, 2 (décors, Blender) et 6.

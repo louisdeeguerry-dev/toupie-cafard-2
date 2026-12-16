@@ -443,6 +443,7 @@ const DECORS = {
     const lave = poser(g, new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.015, 24), new THREE.MeshBasicMaterial({ color: 0xff6a1a })), -1.0, 0.005, -0.4); lave.userData.lave = true; },
 };
 const cache = { plateaux: {}, fonds: {}, decors: {} };
+export const bureauCourant = () => bureauActuel; // 16/12 : pour le fond sonore du bureau (audio.js)
 export function appliquerBureau(id = 'bois') {
   if (!THEMES[id]) id = 'bois';
   bureauActuel = id;

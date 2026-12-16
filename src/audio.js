@@ -179,15 +179,70 @@ function charleston(t, vol) {
   s.buffer = b; f.type = 'highpass'; f.frequency.value = 6000; g.gain.value = vol;
   s.connect(f); f.connect(g); g.connect(musGain); s.start(t);
 }
+// 16/12 (Louis : « des musiques d'ambiance ») : 4 AMBIANCES qui se fondent l'une dans l'autre à la mesure suivante
+// (menu calme, atelier « bricolage », partie rythmée, duel tendu), une réverbération de pièce pour la chaleur, un léger
+// craquement de vinyle (lo-fi) au menu et à l'atelier, une nappe douce derrière les accords.
+const THEMES = {
+  menu: { acc: ACCORDS, tempo: 0.36, swing: 0.15, pad: 0.018, vinyle: 0.5, melodie: 0.25, basse: [0, 5], perc: 'charleston', ep: 'triangle' },
+  atelier: { acc: [[60, 64, 67, 71], [57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65]], tempo: 0.31, swing: 0.2, pad: 0.012, vinyle: 0.35, melodie: 0.45, basse: [0, 3, 6], perc: 'bois', ep: 'sine', marimba: true }, // Cmaj7 Am7 Dm7 G7
+  partie: { acc: [[62, 65, 69, 72], [58, 62, 65, 69], [60, 64, 67, 70], [57, 60, 64, 67]], tempo: 0.27, swing: 0.1, pad: 0.012, vinyle: 0, melodie: 0.5, basse: [0, 2, 4, 6], perc: 'rythme', ep: 'triangle' }, // Dm7 B♭maj7 C7 Am7
+  duel: { acc: [[57, 60, 64], [53, 57, 60], [52, 56, 59, 62], [57, 60, 64]], tempo: 0.25, swing: 0, pad: 0.022, vinyle: 0, melodie: 0.2, basse: [0, 1, 2, 3, 4, 5, 6, 7], perc: 'tambour', ep: 'sawtooth', sombre: true }, // Am F E7 Am : ostinato tendu
+};
+let theme = THEMES.menu, themeVoulu = 'menu', reverb = null, musSec = null;
+export function themeMusique(nom) { if (THEMES[nom]) themeVoulu = nom; }
+function chaine() { // sortie de la musique : sec + réverbération (impulsion synthétique de 2,4 s)
+  if (reverb || !ctx) return;
+  const n = ctx.sampleRate * 2.4, b = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
+  reverb = ctx.createConvolver(); reverb.buffer = b;
+  const mouille = ctx.createGain(); mouille.gain.value = 0.32; musSec = ctx.createGain();
+  musSec.connect(musGain); musSec.connect(reverb); reverb.connect(mouille); mouille.connect(musGain);
+}
+const dest = () => musSec || musGain;
+function noteM(f, t, duree, vol, type = 'sine', attaque = 0.02) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attaque); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  if (type === 'sawtooth') { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 900; o.connect(fl); fl.connect(g); } else o.connect(g);
+  g.connect(dest()); o.start(t); o.stop(t + duree + 0.05);
+}
+function percM(t, type) {
+  const bruitCourt = (dur, f0, typeF, vol) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = bruit(); f.type = typeF; f.frequency.value = f0; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(dest()); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02); };
+  if (type === 'charleston') bruitCourt(0.05, 6000, 'highpass', 0.025);
+  if (type === 'bois') { bruitCourt(0.04, 1800, 'bandpass', 0.05); noteM(900, t, 0.06, 0.02, 'triangle', 0.002); } // claves de bois
+  if (type === 'rythme') bruitCourt(0.04, 7000, 'highpass', 0.03);
+  if (type === 'tambour') { noteM(110, t, 0.25, 0.08, 'sine', 0.002); bruitCourt(0.08, 400, 'lowpass', 0.05); } // tom sourd
+}
+function vinyle(t, dens) { // craquements de vinyle : des « pops » au hasard
+  if (Math.random() > dens) return;
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = bruit(); f.type = 'highpass'; f.frequency.value = 3000; g.gain.setValueAtTime(0.015 + Math.random() * 0.02, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.01);
+  s.connect(f); f.connect(g); g.connect(musGain); s.start(t + Math.random() * 0.3, Math.random()); s.stop(t + 0.4);
+}
 function planifier() {
-  const tempo = 0.36; // une croche ≈ 83 bpm, ambiance détente
+  chaine();
   while (musProchain < ctx.currentTime + 0.4) {
-    const t = musProchain, mesure = Math.floor(musPas / 8) % ACCORDS.length, acc = ACCORDS[mesure], pas = musPas % 8;
-    if (pas === 0) acc.forEach((n, i) => { note(hz(n), t + i * 0.015, 2.6, 0.05, 'triangle'); note(hz(n + 12), t + i * 0.015, 1.2, 0.012); });
-    if (pas === 0 || pas === 5) note(hz(acc[0] - 24), t, 0.9, 0.11);
-    if (pas % 2 === 1) charleston(t, 0.025);
-    if (pas === 3 || pas === 6) note(hz(acc[(musPas >> 3) % 4] + 12), t, 0.5, 0.02, 'sine'); // petite mélodie
-    musPas++; musProchain += tempo * (pas % 2 ? 0.85 : 1.15); // swing
+    const T = theme, t = musProchain, mesure = Math.floor(musPas / 8) % T.acc.length, acc = T.acc[mesure], pas = musPas % 8;
+    if (pas === 0) {
+      acc.forEach((n, i) => { noteM(hz(n), t + i * 0.015, 2.6, 0.045, T.ep); noteM(hz(n + 12), t + i * 0.015, 1.2, 0.01); });
+      if (T.pad) acc.slice(0, 3).forEach(n => { noteM(hz(n - 12), t, T.tempo * 8.4, T.pad, 'sawtooth', 0.6); noteM(hz(n - 12) * 1.004, t, T.tempo * 8.4, T.pad * 0.7, 'sawtooth', 0.6); }); // nappe désaccordée
+    }
+    if (T.basse.includes(pas)) noteM(hz(acc[0] - 24) * (T.sombre && pas % 2 ? 1 : 1), t, T.sombre ? 0.22 : 0.9, T.sombre ? 0.09 : 0.11, T.sombre ? 'triangle' : 'sine');
+    if (T.perc === 'charleston' && pas % 2 === 1) percM(t, 'charleston');
+    if (T.perc === 'bois' && (pas === 2 || pas === 5 || pas === 7)) percM(t, 'bois');
+    if (T.perc === 'rythme') { if (pas % 2 === 1) percM(t, 'rythme'); if (pas === 0 || pas === 4) noteM(55, t, 0.18, 0.08, 'sine', 0.002); }
+    if (T.perc === 'tambour' && (pas === 0 || pas === 3 || pas === 6)) percM(t, 'tambour');
+    if (Math.random() < T.melodie && pas % 2 === 1) { // petite mélodie dans la gamme de l'accord
+      const n = acc[Math.floor(Math.random() * acc.length)] + 12 + (Math.random() < 0.3 ? 12 : 0);
+      noteM(hz(n), t, T.marimba ? 0.35 : 0.6, T.marimba ? 0.03 : 0.022, T.marimba ? 'sine' : 'triangle', T.marimba ? 0.003 : 0.02);
+    }
+    if (T.vinyle) vinyle(t, T.vinyle);
+    musPas++; musProchain += T.tempo * (pas % 2 ? 1 - T.swing : 1 + T.swing);
+    // changement d'ambiance à la fin de la mesure, avec un petit creux de volume (fondu)
+    if (musPas % 8 === 0 && THEMES[themeVoulu] !== theme) { theme = THEMES[themeVoulu]; musPas = 0;
+      if (musiqueActive) { const g = musGain.gain, tt = musProchain; g.setTargetAtTime(0.18 * volMusique, tt - 0.4, 0.15); g.setTargetAtTime(0.5 * volMusique, tt + 0.2, 0.6); } }
   }
 }
 export function musique(oui = musiqueActive) {
@@ -202,4 +257,147 @@ export function basculerMusique() {
   try { localStorage.setItem('tc2-musique', musiqueActive ? 'oui' : 'non'); } catch { /* rien */ }
   musique(musiqueActive);
   return musiqueActive;
+}
+
+// ================================================================ 16/12 (Louis) : « un jeu joli, avec une ambiance, des musiques
+// d'ambiance, des bruitages selon les pièces (selon la couronne, des bruitages différents) ». Tout est SYNTHÉTISÉ (aucun fichier).
+
+// ---------------------------------------------------------------- 1) Chocs : le son vient de la MATIÈRE de la couronne (règle 5)
+// [fréquence de base, partiels [rapport, volume, durée], bruit de frappe [f0, f1, volume], extra]
+const MATIERES = {
+  acier: { f: 520, p: [[1, 1, 0.35], [2.32, 0.55, 0.22], [4.1, 0.35, 0.12], [6.8, 0.2, 0.07]], b: [6000, 2500, 0.8] },
+  blinde: { f: 210, p: [[1, 1, 0.55], [2.05, 0.5, 0.3], [3.4, 0.3, 0.16]], b: [2600, 700, 1] }, // plaques épaisses : « bong » grave
+  fonte: { f: 150, p: [[1, 1, 0.18], [2.6, 0.4, 0.1]], b: [1800, 500, 1.3] }, // fonte : sourd, mat
+  pierre: { f: 330, p: [[1, 0.7, 0.07], [2.9, 0.3, 0.05]], b: [3200, 1100, 1.6] }, // galet : « toc » sec de caillou
+  roulement: { f: 600, p: [[1, 0.8, 0.3], [2.4, 0.4, 0.18], [5.2, 0.25, 0.1]], b: [7000, 3000, 0.6], extra: 'billes' }, // + cliquetis des billes
+  lame: { f: 1350, p: [[1, 0.8, 0.7], [2.76, 0.35, 0.45], [5.4, 0.15, 0.3]], b: [4000, 9000, 0.7] }, // « shing » de lame
+  laiton: { f: 370, p: [[1, 1, 0.8], [2.0, 0.45, 0.5], [3.0, 0.25, 0.3]], b: [3000, 1200, 0.5] }, // anneau massif : cloche chaude
+  breloques: { f: 1900, p: [[1, 0.5, 0.25]], b: [8000, 5000, 0.4], extra: 'breloques' }, // amulettes qui tintent
+  alu: { f: 980, p: [[1, 0.9, 0.16], [2.7, 0.4, 0.09]], b: [8000, 4000, 0.6] }, // léger, clair
+  bois: { f: 240, p: [[1, 0.9, 0.09], [2.3, 0.35, 0.05]], b: [1400, 800, 1.4], onde: 'triangle' }, // épines de bois : « toc »
+  os: { f: 760, p: [[1, 0.7, 0.06], [3.1, 0.3, 0.04]], b: [5000, 2500, 1.1] }, // crocs : claquement sec
+  chaine: { f: 1100, p: [[1, 0.6, 0.12]], b: [6000, 3000, 0.7], extra: 'maillons' }, // maillons qui cliquettent
+  verre: { f: 2600, p: [[1, 0.8, 0.55], [2.7, 0.4, 0.35], [5.4, 0.2, 0.2]], b: [10000, 7000, 0.5] }, // prisme : « gling » de verre
+  or: { f: 1760, p: [[1, 1, 0.6], [2.4, 0.4, 0.35], [1.5, 0.5, 0.45]], b: [7000, 4000, 0.4] }, // pièces d'or qui sonnent
+  cuivre: { f: 610, p: [[1, 0.8, 0.3], [2.2, 0.35, 0.18]], b: [5000, 2000, 0.6], extra: 'gresil' }, // bobine : + grésillement
+  soie: { f: 200, p: [[1, 0.5, 0.08]], b: [900, 400, 1.2], onde: 'triangle' }, // fils : choc étouffé
+  ceramique: { f: 1300, p: [[1, 0.8, 0.22], [2.9, 0.4, 0.12]], b: [7000, 3500, 0.9] }, // tirelire : « tink » de céramique
+  cafard: { f: 170, p: [[1, 0.4, 0.05]], b: [1500, 500, 1.5], onde: 'triangle' }, // carapace d'insecte : « crac » mou
+};
+export const MATIERE_COURONNE = {
+  'couronne-standard': 'acier', 'couronne-large': 'acier', 'couronne-dents': 'acier', 'couronne-bouclier': 'blinde', 'couronne-broyeuse': 'fonte',
+  'couronne-galet': 'pierre', 'couronne-roulement': 'roulement', 'couronne-lames': 'lame', 'couronne-inertie': 'laiton', 'couronne-amulettes': 'breloques',
+  'couronne-rempart': 'blinde', 'couronne-cerceau': 'alu', 'couronne-epines': 'bois', 'couronne-crocs': 'os', 'couronne-chaine': 'chaine',
+  'couronne-prisme': 'verre', 'couronne-or': 'or', 'couronne-bobinee': 'cuivre', 'couronne-ailettes': 'alu', 'couronne-tisseuse': 'soie', 'couronne-tirelire': 'ceramique',
+};
+function frappe(mat, force, t, o, vol = 1) {
+  const m = MATIERES[mat] || MATIERES.acier, v = Math.min(0.5, 0.1 + force * 0.33) * vol, f = m.f * (0.94 + Math.random() * 0.12) * (1 - force * 0.18);
+  for (const [k, a, d] of m.p) ton(f * k, t, d + force * 0.15, v * a, m.onde || 'sine', o);
+  souffle(t, 0.05 + force * 0.03, v * m.b[2] * 0.8, m.b[0], m.b[1], o, 0.8);
+  if (m.extra === 'billes') for (let i = 0; i < 5; i++) ton(4200 + Math.random() * 1800, t + 0.02 + i * 0.022, 0.03, v * 0.25, 'sine', o);
+  if (m.extra === 'breloques') for (let i = 0; i < 4; i++) ton(1500 + Math.random() * 1600, t + i * 0.045, 0.3, v * 0.35, 'sine', o);
+  if (m.extra === 'maillons') for (let i = 0; i < 6; i++) souffle(t + i * 0.03, 0.025, v * 0.6, 5000 + Math.random() * 3000, 3000, o, 5);
+  if (m.extra === 'gresil') for (let i = 0; i < 6; i++) ton(2000 + Math.random() * 3000, t + 0.03 + i * 0.018, 0.015, v * 0.3, 'square', o);
+}
+// Choc entre deux toupies : chaque couronne sonne avec SA matière ; contre un cafard : la couronne + la carapace
+sfx.choc = (force = 0.5, pan = 0, couronneA, couronneB) => {
+  if (!ctx || !pret('metal', 0.04)) return;
+  try {
+    const t = ctx.currentTime, o = sortie(pan);
+    frappe(MATIERE_COURONNE[couronneA] || 'acier', force, t, o, couronneB ? 0.7 : 1);
+    if (couronneB) frappe(couronneB === 'cafard' ? 'cafard' : MATIERE_COURONNE[couronneB] || 'acier', force, t + 0.004, o, 0.7);
+  } catch { /* silence */ }
+};
+
+// ---------------------------------------------------------------- 2) Lancer : la signature de l'ÂME (ce qu'on voit sur la toupie s'entend)
+sfx.ame = (forme) => {
+  if (!ctx || !forme || !pret('ame', 0.3)) return;
+  try {
+    const t = ctx.currentTime + 0.12, o = sortie(), v = 0.06;
+    switch (forme) {
+      case 'tesla': for (let i = 0; i < 9; i++) ton(1500 + Math.random() * 4000, t + i * 0.025, 0.02, v, 'square', o); souffle(t, 0.3, v * 1.5, 6000, 3000, o, 2); break; // grésillement
+      case 'flamme': case 'phenix': souffle(t, 0.5, v * 2.4, 700, 2500, o, 0.6); for (let i = 0; i < 6; i++) souffle(t + 0.05 + Math.random() * 0.4, 0.02, v * 1.6, 3000, 2000, o, 4); break; // « fwoosh » + crépitement
+      case 'ruche': { const g = ctx.createGain(); g.connect(o); ton(220, t, 0.6, v * 0.8, 'sawtooth', g, 235); ton(330, t + 0.05, 0.5, v * 0.4, 'sawtooth', g, 345); break; } // bourdonnement
+      case 'dragon': ton(110, t, 0.6, v * 1.4, 'sawtooth', o, 70); souffle(t, 0.5, v * 1.6, 600, 200, o, 0.8); break; // grondement
+      case 'cyclone': souffle(t, 0.7, v * 2, 300, 2500, o, 1.5); break; // vent qui monte
+      case 'sangsue': ton(300, t, 0.18, v, 'sine', o, 120); souffle(t, 0.15, v, 900, 400, o, 3); break; // succion
+      case 'coeur': ton(70, t, 0.12, v * 2.5, 'sine', o, 50); ton(70, t + 0.22, 0.12, v * 2, 'sine', o, 50); break; // battement
+      case 'trefle': case 'pepite': case 'fer': case 'bourse': [2093, 2637, 3136].forEach((f, i) => ton(f, t + i * 0.06, 0.35, v * 0.6, 'sine', o)); break; // chance : scintillement
+      case 'araignee': case 'filiere': souffle(t, 0.25, v * 1.4, 2000, 6000, o, 6); break; // fil de soie qui file
+      case 'aimant': ton(98, t, 0.5, v * 1.2, 'triangle', o); ton(196, t, 0.4, v * 0.5, 'sine', o); break; // ronflement magnétique
+      case 'oeil': ton(660, t, 0.6, v * 0.5, 'sine', o, 440); ton(990, t + 0.1, 0.5, v * 0.3, 'sine', o, 660); break; // regard inquiétant
+      case 'ressort': ton(300, t, 0.35, v, 'triangle', o, 900); break; // « boing »
+      case 'gland': case 'pot': souffle(t, 0.05, v * 1.5, 1200, 900, o, 3); ton(520, t, 0.1, v * 0.6, 'triangle', o); break; // petit « pop »
+      case 'boussole': for (let i = 0; i < 4; i++) ton(2400, t + i * 0.08, 0.02, v * 0.6, 'square', o); break; // tic de l'aiguille
+      case 'carapace': case 'enclume': frappe(forme === 'enclume' ? 'fonte' : 'blinde', 0.4, t, o, 0.6); break;
+      case 'patte': ton(180, t, 0.3, v, 'sawtooth', o, 120); break; // grognement de loup
+      default: break;
+    }
+  } catch { /* silence */ }
+};
+
+// ---------------------------------------------------------------- 3) Rotation : le « chant » de la toupie dépend de sa POINTE
+// onde de base, coupure du filtre, couche de bruit [fréquence, Q, volume], sifflement aigu (volume)
+const TIMBRES = {
+  standard: { onde: 'sawtooth', coupe: 500 }, clou: { onde: 'sawtooth', coupe: 650, sifflet: 0.008 },
+  bille: { onde: 'sine', coupe: 900, bruit: [1800, 0.8, 0.02] }, // roulement doux
+  diamant: { onde: 'triangle', coupe: 1200, sifflet: 0.02 }, // sifflement cristallin
+  foreuse: { onde: 'sawtooth', coupe: 420, bruit: [900, 1.5, 0.05] }, // grattement de foret
+  ventouse: { onde: 'triangle', coupe: 280 }, // ronron feutré
+  piece: { onde: 'square', coupe: 700, sifflet: 0.012 }, // tranche de pièce qui chante
+};
+let timbre = null, bruitN = null, bruitF = null, bruitG = null, sifO = null, sifG = null;
+export function chantPointe(forme) {
+  if (!ctx || !osc || timbre === forme) return;
+  timbre = forme; const T = TIMBRES[forme] || TIMBRES.standard;
+  try {
+    osc.type = T.onde; filtre.frequency.setTargetAtTime(T.coupe, ctx.currentTime, 0.1);
+    if (!bruitN) {
+      bruitN = ctx.createBufferSource(); bruitN.buffer = bruit(); bruitN.loop = true; bruitF = ctx.createBiquadFilter(); bruitF.type = 'bandpass';
+      bruitG = ctx.createGain(); bruitG.gain.value = 0; bruitN.connect(bruitF); bruitF.connect(bruitG); bruitG.connect(gain); bruitN.start();
+      sifO = ctx.createOscillator(); sifO.type = 'sine'; sifG = ctx.createGain(); sifG.gain.value = 0; sifO.connect(sifG); sifG.connect(gain); sifO.start();
+    }
+    if (T.bruit) { bruitF.frequency.value = T.bruit[0]; bruitF.Q.value = T.bruit[1]; }
+    chantPointe.T = T;
+  } catch { /* silence */ }
+}
+const ronronBase = ronron;
+export function ronronPointe(ratio) { // (remplace ronron dans la boucle du jeu) : la base + les couches de la pointe
+  ronronBase(ratio);
+  if (!ctx || !bruitG) return;
+  const T = chantPointe.T || TIMBRES.standard, t = ctx.currentTime, r = Number.isFinite(ratio) ? Math.max(0, ratio) : 0;
+  bruitG.gain.setTargetAtTime(T.bruit && r > 0 ? T.bruit[2] * (0.4 + r) : 0, t, 0.08);
+  sifO.frequency.setTargetAtTime(1800 + 2200 * r, t, 0.05); sifG.gain.setTargetAtTime(T.sifflet && r > 0 ? T.sifflet * r : 0, t, 0.08);
+}
+
+// ---------------------------------------------------------------- 4) Fond sonore de chaque BUREAU (très bas, sous la musique)
+// bois : horloge + oiseaux à la fenêtre ; cuisine : frigo + goutte du robinet ; établi : néon + outils au loin ;
+// espace : ronron du vaisseau + bips ; fond marin : bulles ; gâteau : boîte à musique ; volcan : grondement + crépitements
+let ambG = null, ambNappe = null, ambId = null, ambTimer = null, ambProchain = 0;
+const NAPPES = { bois: [400, 0.006], cuisine: [120, 0.012], atelier: [200, 0.01], espace: [90, 0.02], marin: [250, 0.025], gateau: [600, 0.004], volcan: [60, 0.05] };
+function evenementBureau(id, t) {
+  const o = ambG;
+  switch (id) {
+    case 'bois': souffle(t, 0.02, 0.05, 3500, 3000, o, 8); if (Math.random() < 0.06) [2900, 3400, 3100].forEach((f, i) => ton(f, t + 0.3 + i * 0.09, 0.07, 0.012, 'sine', o, f * 1.15)); return 1; // tic-tac + oiseau
+    case 'cuisine': if (Math.random() < 0.3) ton(1300, t, 0.12, 0.03, 'sine', o, 500); return 2.5 + Math.random() * 3; // goutte
+    case 'atelier': if (Math.random() < 0.4) { ton(240 + Math.random() * 200, t, 0.5, 0.012, 'sine', o); ton(620, t, 0.3, 0.006, 'sine', o); } else for (let i = 0; i < 3; i++) souffle(t + i * 0.06, 0.02, 0.02, 4000, 3000, o, 6); return 4 + Math.random() * 6; // clé au loin / cliquet
+    case 'espace': for (let i = 0; i < 1 + Math.floor(Math.random() * 3); i++) ton(1000 + Math.floor(Math.random() * 4) * 300, t + i * 0.12, 0.07, 0.012, 'square', o); return 2 + Math.random() * 4; // bips
+    case 'marin': for (let i = 0; i < 2 + Math.floor(Math.random() * 4); i++) ton(300 + Math.random() * 300, t + i * 0.07, 0.08, 0.018, 'sine', o, 900 + Math.random() * 600); return 1.2 + Math.random() * 2.5; // bulles
+    case 'gateau': [72, 76, 79, 84, 79][Math.floor(Math.random() * 5)] && ton(hz([84, 88, 91, 96][Math.floor(Math.random() * 4)]), t, 0.8, 0.012, 'sine', o); return 1.5 + Math.random() * 2; // boîte à musique
+    case 'volcan': for (let i = 0; i < 4; i++) souffle(t + Math.random() * 0.4, 0.02, 0.04, 2500, 1500, o, 3); if (Math.random() < 0.2) ton(55, t, 1.2, 0.05, 'sine', o, 40); return 1 + Math.random() * 2; // crépitements + grondement
+  }
+  return 3;
+}
+export function ambianceBureau(id) {
+  if (!ctx || id === ambId) return;
+  ambId = id;
+  try {
+    if (!ambG) { ambG = ctx.createGain(); ambG.gain.value = 0.7; ambG.connect(gain); }
+    if (ambNappe) { const n = ambNappe; n.g.gain.setTargetAtTime(0, ctx.currentTime, 0.4); setTimeout(() => { try { n.s.stop(); } catch { /* déjà arrêtée */ } }, 2000); ambNappe = null; }
+    const N = NAPPES[id]; if (!N) return;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = bruit(); s.loop = true; f.type = 'lowpass'; f.frequency.value = N[0]; g.gain.value = 0; g.gain.setTargetAtTime(N[1], ctx.currentTime, 1);
+    s.connect(f); f.connect(g); g.connect(ambG); s.start(); ambNappe = { s, g };
+    if (!ambTimer) ambTimer = setInterval(() => { if (!ctx || !ambId) return; if (ctx.currentTime >= ambProchain) { try { ambProchain = ctx.currentTime + evenementBureau(ambId, ctx.currentTime + 0.05); } catch { ambProchain = ctx.currentTime + 3; } } }, 200);
+  } catch { /* silence */ }
 }
