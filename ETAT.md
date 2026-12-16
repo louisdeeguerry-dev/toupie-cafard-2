@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-16 (session sur le PC de Louis).
 
+## 🔬 16/12 (nuit) — Grande étude des augmentes : toupies de base, achats au hasard — docs/ETUDE-AUGMENTES-16-12.md
+- `tests/equilibrage/etude-augmentes.mjs` : 300 💰, tout dépensé au hasard, sans intérêts ni Tirelire, augmentes au hasard, 25 % des augmentes et 2 stats interdites au hasard par toupie. 110 000 parties. Relevés bruts sur **D:\toupie-cafard-2-etudes** (Louis : tout sur le disque D).
+- Stats (interdites au hasard) : Tourbillon +0,44 et Prime +0,41 = meilleurs achats ; Nid (1 point = 1 cafard) −0,30, Chance −0,31 = argent gâché ; Glisse/Précision inutiles aux bots. ⚠️ « points achetés → place » est faussé (les survivants achètent plus).
+- Augmentes : au plus ±0,3 place sauf Phénix −0,84 (rare) et Tout ou rien +0,69. Fortes : Roi des cafards, Économie en hausse, Exterminateur total, Atelier, Sursis, Carapace. Faibles : Tout ou rien, Kamikaze, Escargot, Vengeance. **Rien n'est appliqué** : proposition envoyée à Louis.
+
 ## ✅ 16/12 (nuit) — NERF des augmentes, Nid comme avant, cafards dorés plus lents (Louis : « là, il n'y a pas de jeu »)
 - Le réglage auto avait gonflé des augmentes : **Tout ou rien ×9** (un duel perdu = fin de partie), Vengeance ×13, Légende +1 000 💰. **56 augmentes réduites à ~40 %** (ancienne valeur en commentaire sur chaque ligne). Tout ou rien : +50 % de PV infligés mais +30 % de PV reçus ; Vengeance +60 % ; Revanche +25 %. Garde-fou dans `reglage-augmentes-echelle.mjs` : multiplicateurs de dégâts ≤ ×1,6, plafond de dégâts ≥ 50 PV.
 - **Nid comme avant** : 1 point = 1 cafard (boutique rare +0,5, épique +1, légendaire +1,5) ; Nid douillet +1 cafard.
