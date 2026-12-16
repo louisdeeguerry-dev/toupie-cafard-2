@@ -7,6 +7,7 @@
 //    augmentes de Tirelire (Livret, Rentier, Banque centrale) sont retirées ;
 //  - boutique : le bot achète une offre AU HASARD parmi celles qu'il peut payer, jusqu'à ne plus rien pouvoir payer
 //    (relances gratuites, puis jusqu'à 3 relances payantes) → il dépense (presque) tout ;
+//  - mission « finir une manche avec X 💰 » en cours : le bot garde X 💰 jusqu'à la réussir (MISSIONS=0 : non) ;
 //  - augmentes : avant les duels 1 à 3 (scénario de raretés tiré par partie, comme le jeu), une des 3 offres AU HASARD ;
 //  - BANS au hasard : chaque bot n'a pas accès à 25 % des augmentes (tirées au hasard) ni à 2 stats de boutique ;
 //  - duels : modèle des bots (duelSimule), PV perdus « réels » (20 à 70 % de 100 × multiplicateur d'étape), augmentes appliquées.
@@ -27,6 +28,7 @@ const ICI = path.dirname(fileURLToPath(import.meta.url));
 const SORT = process.env.SORTIE_ETUDE || (fs.existsSync('D:/') ? 'D:/toupie-cafard-2-etudes' : path.join(ICI, 'sorties'));
 const ARGENT_DEPART = +(process.env.ARGENT || 300), PART_BAN_AUG = +(process.env.BAN_AUG || 0.25), NB_BAN_STATS = +(process.env.BAN_STATS || 2);
 const JOURNAL_PARTIES = 30;
+const MISSIONS = process.env.MISSIONS !== '0'; // 16/12 nuit (Louis) : les bots jouent pour valider leur mission d'argent (MISSIONS=0 : ils dépensent tout, 1re étude)
 const SANS = ['tirelire']; // stats retirées de la boutique pour cette étude
 const AUG_SANS = ['livret', 'rentier', 'banque-centrale']; // augmentes de Tirelire retirées
 
@@ -67,7 +69,7 @@ async function coeur(N, idx) {
     let offres = tirerOffresPour(b.achats, veine(), [...SANS, ...b.banS]), relances = 0, payantes = 0;
     for (let k = 0; k < 200; k++) {
       const ok = offres.map(o => ({ o, pq: (q => q && { ...q, prix: AUGM.prixAug(b, q.prix) })(paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete)) }))
-        .filter(({ pq }) => pq && pq.prix <= b.argent);
+        .filter(({ pq }) => pq && pq.prix <= b.argent - (MISSIONS ? AUGM.reserveMission(b) : 0)); // mission d'argent en cours : le bot garde son seuil
       if (ok.length) {
         const { o, pq } = hasard(ok);
         b.argent -= pq.prix; b.depense += pq.prix;
@@ -77,7 +79,7 @@ async function coeur(N, idx) {
         offres = tirerOffresPour(b.achats, veine(), [...SANS, ...b.banS]); continue;
       }
       const gratuites = AUGM.relancesGratuites(b), prixR = relances < gratuites ? 0 : BOUTIQUE.relance(relances - gratuites);
-      if (relances < gratuites || (payantes < 3 && b.argent >= prixR + 4)) { b.argent -= prixR; relances++; if (prixR) payantes++; offres = tirerOffresPour(b.achats, veine(), [...SANS, ...b.banS]); continue; }
+      if (relances < gratuites || (payantes < 3 && b.argent - (MISSIONS ? AUGM.reserveMission(b) : 0) >= prixR + 4)) { b.argent -= prixR; relances++; if (prixR) payantes++; offres = tirerOffresPour(b.achats, veine(), [...SANS, ...b.banS]); continue; }
       break;
     }
   };

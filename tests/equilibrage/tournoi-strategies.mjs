@@ -24,6 +24,9 @@ if (process.env.CAFARDS_ANCIEN) globalThis.__CAFARDS_ANCIEN = true; // 16/12 : c
 const AU_HASARD = process.env.AUG_CHOIX === 'hasard'; // mesure sans biais : chaque bot prend une des 3 offres au hasard (sinon : selon les goûts de sa stratégie)
 const parAug = {}; // id → { n, places }
 const J0 = { n: 0, places: 0 }; // place du joueur 0 (BONUS_J0)
+// 16/12 nuit (Louis : « on génère 200 000 💰 par manche, ce n'est pas jouable ») : REVENUS=1 → argent gagné par manche de cafards, par étape et par source
+const REVENUS = !!process.env.REVENUS, revenus = {}; // étape → [{ total, cafards, interets, aug, strat }]
+const noterRevenu = (b, e, r0) => { const c = (b.gainsCafards || 0) - r0[0], i = (b.interetsTouches || 0) - r0[1], a = (b.gainsAug || 0) - r0[2]; (revenus[e] ||= []).push([c + i + a, c, i, a, b.strategie]); };
 const N = +(process.argv[2] || 400), NIV = +(process.argv[3] || 3), RESTE = process.argv[4] || 'jeu';
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const reste = () => (RESTE === 'reel' ? 0.2 + Math.random() * 0.5 : 0.02 + Math.random() * 0.08);
@@ -50,7 +53,7 @@ for (let g = 0; g < N; g++) {
   let manche = 0, e = 1, lancerCafards = 0; // 16/12 : compteur CUMULÉ des lancers contre les cafards (comme partie.lancerCafards) ; avant : 1 à 3 dans l'étape (cafards trop faibles)
   const scenario = DAUG.tirerScenario();
   for (; e <= 40 && vivants().length > 1; e++) {
-    for (let l = 1; l <= lancersEtape(e); l++) { for (const b of vivants()) { jouerLancerBot(b, lancerCafards + l, e); finMancheBot(b, ++manche, e); } } lancerCafards += lancersEtape(e);
+    for (let l = 1; l <= lancersEtape(e); l++) { for (const b of vivants()) { const r0 = REVENUS && [b.gainsCafards || 0, b.interetsTouches || 0, b.gainsAug || 0]; jouerLancerBot(b, lancerCafards + l, e); finMancheBot(b, ++manche, e); if (REVENUS) noterRevenu(b, e, r0); } } lancerCafards += lancersEtape(e);
     auDuel[e] = (auDuel[e] || 0) + vivants().length;
     if (AVEC_AUG && AUGM.rangAugmente(e) >= 0) for (const b of vivants()) {
       const offres = AUGM.offresAugmente(b, scenario.suite[AUGM.rangAugmente(e)]);
@@ -75,6 +78,8 @@ for (let g = 0; g < N; g++) {
   for (const j of joueurs) { const r = res[j.strategie]; r.parties++; r.places += j.place; r.top1 += j.place === 1; r.top4 += j.place <= 4; r.depense += j.depense; r.interets += j.interetsTouches; r.etapeSortie += j.etapeSortie; r.toupies += statsToupie(j.equipe, j.niveaux, j.nivPieces).toupies; r.gains += j.gainsCafards || 0; r.tues += j.tuesTotal || 0; r.lancers += j.lancers || 0; }
 }
 console.log(`${N} parties à ${PARTIE.joueurs} bots · pièces niveau ${NIV} · PV entre bots : ${RESTE === 'reel' ? '20-70 % (réaliste)' : '2-10 % (comme le jeu)'} · cible équilibrée : place 4,5`);
+if (REVENUS) { const q = (l, p) => l[Math.min(l.length - 1, Math.floor(p * l.length))]; console.log('étape : revenu par manche médian / 90 % / max (dont intérêts au max) · stratégie du max');
+  for (const [e, l] of Object.entries(revenus)) { l.sort((x, y) => x[0] - y[0]); const m = l[l.length - 1]; console.log(`  ${e.padStart(2)} : ${q(l, 0.5)[0]} / ${q(l, 0.9)[0]} / ${m[0]} (cafards ${m[1]}, intérêts ${m[2]}, augmentes ${m[3]}) · ${m[4]}`); } }
 if (process.env.SORTIE_JSON) { require_fs().writeFileSync(process.env.SORTIE_JSON, JSON.stringify({ parAug, res, J0 })); process.exit(0); }
 console.log('Stratégie            place  top1   top4   💰 dépensés  intérêts  étape de sortie  toupies (fin)  💰/lancer  cafards/lancer');
 for (const s of [...STRATEGIES].sort((a, b) => res[a.id].places / res[a.id].parties - res[b.id].places / res[b.id].parties)) {

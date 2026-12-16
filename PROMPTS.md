@@ -2543,3 +2543,11 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-16 — Grande étude des augmentes (toupies de base, achats au hasard)
 **Prompt optimisé** : *Rôle* : analyste d'équilibrage. Jouer un très grand nombre de parties de bots, uniquement avec des toupies de base : 300 💰 au départ, tout l'argent dépensé au hasard à chaque manche, pas d'intérêts ni de Tirelire, augmentes choisies au hasard, et chaque toupie privée au hasard de certaines augmentes (et de certaines stats). Relever toutes les actions (achats, augmentes, duels) et en déduire précisément ce qui est trop fort ou trop faible (augmentes et stats de boutique, Nid compris). Ranger les données lourdes sur le disque D.
 **Fait** : banc etude-augmentes.mjs, 110 000 parties ; rapport docs/ETUDE-AUGMENTES-16-12.md ; relevés sur D:\toupie-cafard-2-etudes. Réglages proposés, non appliqués.
+
+## 2026-12-16 — Bots qui jouent leurs missions d'argent
+**Prompt optimisé** : *Rôle* : concepteur de bots. Quand un bot obtient une augmente-mission « finis une manche avec X 💰 », son but devient de la valider (il garde l'argent nécessaire), dans les études comme dans le jeu ; refaire l'étude des augmentes et comparer.
+**Fait** : `reserveMission` (jeu et études) ; 2e étude de 110 000 parties ; Légende −0,41, Coffre-fort +0,07.
+
+## 2026-12-16 — Jouabilité de l'argent, Blocage au-delà de 100 %
+**Prompt optimisé** : *Rôle* : game designer. En partie, certains génèrent 200 000 💰 par manche : impossible de tout dépenser, plus de jouabilité. Trouver la cause et rendre la génération d'argent jouable. Vérifier aussi pourquoi un joueur à 100 % de Blocage prenait des coups, et faire passer le surplus de Blocage au-delà de 100 % en Endurance (moins de perte de vitesse) plutôt qu'en Inertie (expliquer si ce n'est pas une bonne idée).
+**Fait** : intérêts plafonnés à 100 💰 gardés (taux sans maximum) ; surplus de Blocage → Endurance ; le Blocage n'arrête pas les pouvoirs (description) ; affichage 100 % corrigé.

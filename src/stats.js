@@ -30,8 +30,13 @@ export const TIRELIRE_PAR_NIVEAU = 0.25; // 7/12 : 0,35 → 0,25 (Louis : la gé
 // 8/12 (Louis : aucune stat n'a de maximum, option A) : intérêts = argent gardé × taux, SANS plafond ; taux de base bas (5 %/manche),
 // la Tirelire le monte de façon linéaire. Les intérêts se cumulent (on garde plus → on gagne plus) : c'est le prix de la Tirelire qui équilibre.
 export const TAUX_INTERET = 0.05;
+// 16/12 nuit (Louis : « on génère 200 000 💰 par manche, on n'a même pas le temps de dépenser : pas de jouabilité ») : SEULS les
+// PLAFOND_INTERETS premiers 💰 gardés rapportent (le TAUX, lui, reste sans maximum : la Tirelire le monte toujours). Sans ça, l'argent
+// gardé grandissait de façon EXPONENTIELLE (taux 15-30 %/manche avec Tirelire/Banque centrale → ×200 à ×20 000 sur une partie).
+// globalThis.__INTERETS_SANS_PLAFOND = true : ancien calcul (8/12, option A).
+export const PLAFOND_INTERETS = 100;
 export function interets(argent, s) { // intérêts « exacts » de la manche (décimaux : la fraction est reportée, voir interetsManche)
-  return Math.max(0, argent) * s.tauxInteret;
+  return Math.max(0, globalThis.__INTERETS_SANS_PLAFOND ? argent : Math.min(argent, PLAFOND_INTERETS)) * s.tauxInteret;
 }
 // Ce qui est VERSÉ (entier) et le reste à reporter : [versé, nouveau reste]
 export function interetsManche(argent, s, pour = 5, reste = 0) {
@@ -60,8 +65,8 @@ export const STATS = [
     fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}, +${Math.round(40 * s.attraction)} % d'usure en duel` : '—' }, */
   { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Au-delà de 100 % (tous les coups sont critiques), le SURPLUS devient des dégâts critiques : 120 % = coups ×2,2 (chaque niveau vaut exactement autant avant et après 100 %).',
     fmt: s => s.crit ? `${nb(s.crit * 100)} % de chance${s.critMult > 2 ? `, coups ×${nb(s.critMult, 2)}` : ''}` : '—' },
-  { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Linéaire : chaque niveau ajoute le même %. Au-delà de 100 % (tous les coups bloqués), le SURPLUS devient du Second souffle, au même prix par niveau (8/12).',
-    fmt: s => s.blocage ? `${nb(s.blocage * 100)} % des coups bloqués en duel${s.blocageSurplus > 0 ? ` (surplus ${nb(s.blocageSurplus * 100)} % → +${nb(s.souffleBlocage * 100)} % de Second souffle)` : ''}` : '—' },
+  { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Linéaire : chaque niveau ajoute le même %. Au-delà de 100 % (tous les coups bloqués), le SURPLUS devient de l\'Endurance (moins de perte de vitesse), point pour point. Les pouvoirs (Feu, Laser, Arc, Toile) ne sont pas des coups : le Blocage ne les arrête pas.',
+    fmt: s => s.blocage ? `${s.blocage < 1 ? nb(Math.min(99.9, s.blocage * 100)) : 100} % des coups bloqués en duel${s.blocageSurplus > 0 ? ` (surplus ${nb(s.blocageSurplus * 100)} % → ${s.souffleBlocage ? `+${nb(s.souffleBlocage * 100)} % de Second souffle` : `+${nb(s.enduranceBlocage / POINT.endurance)} point${s.enduranceBlocage / POINT.endurance >= 2 ? 's' : ''} d'Endurance`})` : ''}` : '—' },
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûle de ${nb(s.feu * 100)} % d'un coup par seconde, pendant ${nb(s.feuDuree)} s` : '—' },
   { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} « tours » : à 600 tr/min et à vitesse moyenne (24 cm/s), un éclair toutes les 3 s ; à 1200 tr/min, toutes les 1,5 s. Plus la toupie se déplace vite, plus elle tire souvent (linéaire, sans plafond : à l'arrêt deux fois moins, à 73 cm/s deux fois plus). L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
@@ -93,7 +98,7 @@ export const STATS = [
     fmt: s => `+${nb(s.comboBonus * 100)} % par cafard de la série (${nb(s.comboFenetre)} s pour enchaîner)` },
   { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (1 PV par point). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
     fmt: s => s.pvBonus ? `+${s.pvBonus} PV au départ` : '—' },
-  { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches, SANS plafond : 5 % de ce que tu gardes à chaque manche, et chaque niveau de Tirelire monte ce taux (linéaire). Plus tu gardes, plus tu gagnes (la fraction s\'accumule de manche en manche).',
+  { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches : 5 % de ce que tu gardes à chaque manche (seuls les 100 premiers 💰 comptent), et chaque niveau de Tirelire monte ce taux, sans maximum. La fraction s\'accumule de manche en manche.',
     fmt: s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche sur l'argent gardé (100 💰 gardés → ${nb(100 * s.tauxInteret)} 💰)` },
   { id: 'veine', groupe: 'bureau', nom: 'Chance', icone: '🎲', desc: 'Les améliorations de la boutique sortent plus souvent rares, épiques ou légendaires : effet ×1,5, ×2 ou ×3, pour un prix ×1,3, ×1,6 ou ×2,2.',
     fmt: s => `${nb(probaMieux(s.veine) * 100)} % d'offres rares ou mieux` },
@@ -133,7 +138,10 @@ const pouvoir = (id, base, pente, v) => (globalThis.__POUVOIRS_ANCIENS ? (v ? ba
 export function calculer(niv) {
   // 15/12 (Louis : POINTS FIXES) : niv est en POINTS ; 1 point = POINT[id] niveaux d'effet des formules ci-dessous (src/data/pieces.js)
   const L = id => (niv[id] || 0) * (POINT[id] ?? 1), P = id => Math.max(0, L(id));
-  const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = Math.max(0, blocageBrut - 1), souffleBlocage = blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE();
+  const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = Math.max(0, blocageBrut - 1), souffleBlocage = globalThis.__BLOCAGE_SOUFFLE ? blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE() : 0;
+  // 16/12 nuit (Louis : « au-delà de 100 % de Blocage, que ça diminue la perte de vitesse ») : le surplus devient de l'ENDURANCE, point pour
+  // point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true).
+  const enduranceBlocage = globalThis.__BLOCAGE_SOUFFLE ? 0 : (blocageSurplus / (0.03 * PENTE_GLOBALE)) * (POINT.endurance / POINT.blocage); // en niveaux d'effet d'Endurance
   // 16/12 nuit (Louis : « on est trop rapidement à 100 % ; au-delà, que ça ajoute de la Prime ») : au-delà de 100 % de dorés, le surplus
   // devient de la Prime (même argent qu'un doré de plus : chaque % au-dessus de 100 vaut +(multDore − 1)/multDore % de Prime).
   const doreBrut = pouvoir('chance', 0.025, 0.015 * PENTE_GLOBALE, P('chance')), doreSurplus = Math.max(0, doreBrut - 1);
@@ -142,7 +150,7 @@ export function calculer(niv) {
     rayon: 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
     inertie: 1 / f(0.12, L('inertie')),
-    perte: COEF.perte / f(COEF.endurance, L('endurance')) / f(0.12, L('inertie')),
+    perte: COEF.perte / f(COEF.endurance, L('endurance') + enduranceBlocage) / f(0.12, L('inertie')), // + surplus de Blocage (16/12 nuit)
     frottement: COEF.frottement / f(COEF.glisse, L('glisse')),
     derive: 0.14 * f(COEF.deriveGlisse, L('glisse')),
     perteDepl: 1 - Math.exp(-COEF.frottement / f(COEF.glisse, L('glisse'))),
@@ -150,7 +158,7 @@ export function calculer(niv) {
     seuilChute: 0.25 / f(COEF.equilibre, L('equilibre')),
     rebond: REBOND_BASE * f(0.04, L('rebond')), // protège la ROTATION au bord (q dans physics.js) ; sans maximum (8/12)
     vitesseBord: REBOND_BASE * f(PENTE_VITESSE_BORD, L('rebond')), // 8/12 (Louis) : vitesse gardée sur un bord NORMAL, 100 % très dur à atteindre
-    blocage: Math.min(1, blocageBrut), blocageSurplus, souffleBlocage, // au-delà de 100 % : tout est bloqué, le surplus va au Second souffle
+    blocage: Math.min(1, blocageBrut), blocageSurplus, souffleBlocage, enduranceBlocage, // au-delà de 100 % : tout est bloqué, le surplus va à l'Endurance (avant : Second souffle)
     crit: 0.06 * PENTE_GLOBALE * P('critique'),
     critMult: Math.max(2, 1 + 0.06 * PENTE_GLOBALE * P('critique')),
     feu: pouvoir('feu', 0.33, 0.1 * PENTE_GLOBALE, P('feu')),

@@ -9,7 +9,7 @@ import { AMELIO, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutiqu
 import { statsToupie, tempsRotation, pvDepart, interets, interetsManche } from './stats.js';
 import { compositionEtape, TYPES } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
-import { modAug, prixAug, apresAchat, relancesGratuites, finMancheAug } from './augmentes.js'; // 15/12 : augmentes (aussi pour les bots)
+import { modAug, prixAug, apresAchat, relancesGratuites, finMancheAug, reserveMission } from './augmentes.js'; // 15/12 : augmentes (aussi pour les bots)
 // 7/12 (Louis) : la plupart des bots jouent une STRATÉGIE de build (src/strategies.js) ; les autres gardent un style au hasard
 export const PART_BOTS_STRATEGES = 0.75;
 
@@ -144,7 +144,7 @@ export function finMancheBot(b, manche, etape) {
     if (b.style === 'specialiste') return Math.random() < 0.75 ? b.focus : COMBAT;
     return Math.random() < 0.45 ? BUREAU : COMBAT;
   };
-  const garde = b.style === 'eco' && etape < 3 ? 10 : 0; // l'économe garde de quoi toucher des intérêts
+  const garde = Math.max(reserveMission(b), b.style === 'eco' && etape < 3 ? 10 : 0); // l'économe garde de quoi toucher des intérêts ; 16/12 nuit : mission d'argent en cours → il garde son seuil
   // Même boutique que le joueur : 4 offres au hasard (raretés selon sa Chance), relance après chaque achat,
   // relances payantes (prix croissant) quand rien ne lui convient
   const tirer = () => tirerOffresPour(b.achats, statsToupie(b.equipe, b.niveaux, b.nivPieces).veine);
@@ -178,7 +178,7 @@ function achatsStrategie(b, etape, s) {
   const strat = STRATEGIE[b.strategie];
   const ctx = { argent: b.argent, pv: b.vies, etape, tauxInteret: s.tauxInteret };
   const phase = phaseDe(strat, ctx);
-  let budget = budgetDe(phase, ctx), relances = 0;
+  let budget = Math.min(budgetDe(phase, ctx), b.argent - reserveMission(b)), relances = 0; // 16/12 nuit : mission d'argent en cours → il garde son seuil (avant : budgetDe(phase, ctx))
   const tirer = () => tirerOffresPour(b.achats, statsToupie(b.equipe, b.niveaux, b.nivPieces).veine)
     .map(o => { const pq = paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete); return pq && { id: o.id, prix: prixAug(b, pq.prix), niveaux: pq.niveaux, pq }; }).filter(Boolean);
   let offres = tirer();

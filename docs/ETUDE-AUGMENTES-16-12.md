@@ -49,3 +49,19 @@ Demande de Louis : uniquement des toupies de base, 300 💰 au départ, tout l'a
 - **Tout ou rien**, que le malus de +30 % de dégâts reçus rend mauvais (+0,69).
 
 Les augmentes qui rapportent de l'argent par cafard (Roi des cafards, Chasseur de primes, Pot de miel, Exterminateur total, Éleveur) ressortent parmi les plus fortes.
+
+## 2e étude : les bots jouent leurs missions d'argent (Louis)
+
+Quand un bot prend « Finis une manche avec X 💰 » (Bas de laine 60, Coffre-fort 100, Légende 120), il garde X 💰 après ses achats jusqu'à réussir la mission. La fonction `reserveMission` (src/augmentes.js) sert aussi aux bots du vrai jeu. Il y a 110 000 parties de plus ; la 1re étude est rangée dans `D:\toupie-cafard-2-etudes\1-sans-missions\`, et son résumé dans `donnees/etude-augmentes-16-12-sans-missions.json`.
+
+| Mission | Bots qui dépensent tout | Bots qui jouent la mission |
+|---|---|---|
+| Légende (120 💰 → +400 💰) | +0,12 | **−0,41** (2e plus forte du jeu) |
+| Bas de laine (60 → +20) | 0,00 | −0,05 |
+| Coffre-fort (100 → +65) | +0,02 | +0,07 (garder 100 💰 coûte plus que ça ne rapporte) |
+
+Le reste ne bouge pas (à ±0,02 près) :
+- Prisme : Phénix −0,79, Roi des cafards −0,29, Exterminateur total −0,23 ; Tout ou rien +0,67, Kamikaze +0,28, Pièces parfaites +0,28, Vengeance +0,23 ;
+- Or : Atelier −0,26, Économie en hausse −0,24 ;
+- Argent : Carapace et Sursis −0,22, Escargot +0,19 ;
+- stats : Tourbillon +0,42, Prime +0,40, Nid −0,29, Chance −0,32.

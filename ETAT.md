@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-16 (session sur le PC de Louis).
 
+## ✅ 16/12 (nuit, suite) — Jouabilité : intérêts plafonnés, Blocage → Endurance, bots qui jouent leurs missions
+- **Intérêts** (Louis : « 200 000 💰 par manche, on n'a même pas le temps de dépenser ») : seuls les **100 premiers 💰** gardés rapportent (`PLAFOND_INTERETS`, src/stats.js) ; le TAUX reste sans maximum. Avant : exponentiel (Banque centrale 18 % → 7 000 💰/manche à la manche 32, 104 000 à la 48). Ancien calcul : `__INTERETS_SANS_PLAFOND`. ⚠️ Revient sur le choix « option A » du 8/12 ; le Banquier (6,00) est encore plus faible : à revoir quand on reprendra les intérêts.
+- **Blocage au-delà de 100 %** → le surplus devient de l'**Endurance**, point pour point (avant : Second souffle, `__BLOCAGE_SOUFFLE`). Le Blocage n'arrête que les COUPS : Feu, Laser, Arc, Toile passent toujours (dit dans la description). 99,96 % ne s'affiche plus « 100 % ».
+- **Bots et missions d'argent** : avec « finir une manche avec X 💰 », ils gardent X 💰 jusqu'à réussir (`reserveMission`, jeu ET études). 2e étude (110 000 parties) : Légende −0,41 (2e plus forte), Coffre-fort +0,07.
+- Tournoi : `REVENUS=1` affiche l'argent par manche (médiane / 90 % / max) par étape.
+
 ## 🔬 16/12 (nuit) — Grande étude des augmentes : toupies de base, achats au hasard — docs/ETUDE-AUGMENTES-16-12.md
 - `tests/equilibrage/etude-augmentes.mjs` : 300 💰, tout dépensé au hasard, sans intérêts ni Tirelire, augmentes au hasard, 25 % des augmentes et 2 stats interdites au hasard par toupie. 110 000 parties. Relevés bruts sur **D:\toupie-cafard-2-etudes** (Louis : tout sur le disque D).
 - Stats (interdites au hasard) : Tourbillon +0,44 et Prime +0,41 = meilleurs achats ; Nid (1 point = 1 cafard) −0,30, Chance −0,31 = argent gâché ; Glisse/Précision inutiles aux bots. ⚠️ « points achetés → place » est faussé (les survivants achètent plus).

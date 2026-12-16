@@ -27,6 +27,8 @@ const CONST = [
   ['C_GLISSE', ST.COEF.glisse, 'Pente de la Glisse'],
   ['C_FROTTEMENT', ST.COEF.frottement, 'Frottement de base'],
   ['C_EQUILIBRE', ST.COEF.equilibre, 'Pente de l\'Équilibre'],
+  ['ENDURANCE_PAR_BLOCAGE', POINT.endurance / POINT.blocage, 'Surplus de Blocage → Endurance : niveaux d\'Endurance par niveau de Blocage en trop (1 point = 1 point, 16/12 nuit)'],
+  ['PLAFOND_INTERETS', ST.PLAFOND_INTERETS, 'Seuls les N premiers 💰 gardés rapportent des intérêts (16/12 nuit)'],
   ['MULT_DORE', CAFARDS.multDore, 'Argent d\'un cafard doré (× ; src/config.js)'],
   ...Object.entries(ST.REF_POUVOIR).map(([k, v]) => ['REF_' + k.toUpperCase(), v, `Pouvoir ${k} : niveau d'effet d'une pièce typique au niveau 3 (même effet qu'avant le 15/12 à ce niveau)`]),
 ];
@@ -35,7 +37,7 @@ const VAL = Object.fromEntries(CONST.map(([n, v]) => [n, v]));
 // ------------------------------------------------------------------ formules (syntaxe commune Excel / JS)
 // L = niveaux d'effet de la stat (points × POINT) ; P = MAX(0, L) ; L_xxx = niveaux d'effet d'une autre stat
 const F = [
-  ['endurance', 'Perte de rotation par seconde', 'C_PERTE/(1+C_ENDURANCE*PENTE*L)/(1+0.12*PENTE*L_inertie)', '0.00%', 'perte', 'moins = tourne plus longtemps (l\'Inertie la baisse aussi)'],
+  ['endurance', 'Perte de rotation par seconde', 'C_PERTE/MAX(PLANCHER,1+C_ENDURANCE*PENTE*(L+MAX(0,MAX(0,L_blocage)-1/(0.03*PENTE))*ENDURANCE_PAR_BLOCAGE))/(1+0.12*PENTE*L_inertie)', '0.00%', 'perte', 'moins = tourne plus longtemps (l\'Inertie la baisse aussi ; le Blocage au-delà de 100 % aussi, 16/12 nuit)'],
   ['diametre', 'Rayon (cm)', '4.6*(1+0.08*PENTE*L)', '0.00', s => s.rayon * 100, 'plus large : touche plus de cafards'],
   ['poids', 'Masse (g)', '20*(1+0.15*PENTE*L)', '0.0', 'masse', 'pousse plus fort en duel'],
   ['glisse', 'Frottement', 'C_FROTTEMENT/(1+C_GLISSE*PENTE*L)', '0.000', 'frottement', 'moins = garde sa vitesse de déplacement'],
@@ -46,7 +48,7 @@ const F = [
   ['rebond', 'Vitesse gardée au bord', 'REBOND_BASE*(1+PENTE_BORD*PENTE*L)', '0.000', 'vitesseBord', ''],
   ['critique', 'Chance de coup critique', '0.06*PENTE*P', '0.0%', 'crit', 'au-delà de 100 % : toujours'],
   ['critique', 'Dégâts d\'un critique (×)', 'MAX(2,1+0.06*PENTE*P)', '0.00', 'critMult', ''],
-  ['blocage', 'Coups bloqués', 'MIN(1,0.03*PENTE*P)', '0.0%', 'blocage', 'au-delà de 100 % : le surplus devient du Second souffle'],
+  ['blocage', 'Coups bloqués', 'MIN(1,0.03*PENTE*P)', '0.0%', 'blocage', 'au-delà de 100 % : le surplus devient de l\'Endurance (16/12 nuit ; avant : Second souffle)'],
   ['feu', 'Feu (force)', '(0.33/REF_FEU+0.1*PENTE)*P', '0.000', 'feu', 'proportionnel aux points (15/12)'],
   ['feu', 'Durée du feu (×)', '1+0.08*PENTE*P', '0.00', 'feuDuree', ''],
   ['arc', 'Arc électrique (force)', '(0.6/REF_ARC+0.1*PENTE)*P', '0.000', 'arc', ''],
@@ -68,7 +70,7 @@ const F = [
   ['combo', 'Fenêtre pour enchaîner (s)', 'MAX(PLANCHER,1+0.15*PENTE*L)', '0.00', 'comboFenetre', ''],
   ['combo', 'Bonus par cafard de la série', '0.06*(1+0.5*PENTE*L)', '0.0%', 'comboBonus', ''],
   ['vitalite', 'PV en plus au départ', 'ROUND(PV_VITALITE*PENTE*P,0)', '0', 'pvBonus', 'seulement par des pièces'],
-  ['tirelire', 'Intérêts par manche (argent gardé ×)', 'TAUX_INTERET*(1+TIRELIRE_NIV*PENTE*L)', '0.0%', 'tauxInteret', 'sans plafond'],
+  ['tirelire', 'Intérêts par manche (argent gardé ×)', 'TAUX_INTERET*(1+TIRELIRE_NIV*PENTE*L)', '0.0%', 'tauxInteret', 'taux sans maximum ; seuls les PLAFOND_INTERETS premiers 💰 gardés rapportent (16/12 nuit)'],
   ['veine', 'Chance boutique (niveaux d\'effet)', 'P', '0.00', 'veine', 'offres rares ou mieux plus fréquentes'],
 ];
 for (const x of F) x[2] = x[2].replace(/\(1\+([0-9A-Z_.]+\*PENTE\*L(?:_[a-z]+)?)\)/g, 'MAX(PLANCHER,1+$1)'); // f() du jeu : plancher à 1 %

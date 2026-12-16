@@ -127,6 +127,9 @@ export function finMancheAug(j, argentFin) {
   }
   return { argent: g, faites };
 }
+// 16/12 nuit (Louis : « les bots qui tombent sur une mission « finir avec X 💰 » doivent la valider ») : argent à GARDER après les
+// achats pour réussir la mission d'argent en cours (la plus haute si plusieurs) ; 0 sans mission d'argent ou une fois faite.
+export const reserveMission = j => Math.max(0, ...(aug(j).etat.missions || []).filter(m => !m.faite && m.quoi === 'argent').map(m => m.seuil));
 // Une augmente est proposée avant les duels 1 à NB_AUGMENTES : numéro du duel qui vient (1, 2, 3…) → rang de l'augmente (0, 1, 2) ou -1
 export const rangAugmente = duelQuiVient => (duelQuiVient >= 1 && duelQuiVient <= NB_AUGMENTES ? duelQuiVient - 1 : -1);
 // Texte d'état d'une augmente (missions en cours, charges restantes) pour l'interface
