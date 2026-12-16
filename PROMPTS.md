@@ -2572,3 +2572,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-16 — Test de la migration d'hôte entre le téléphone et le PC, par le vrai relais
 **Prompt optimisé** : *Rôle* : testeur du mode en ligne. Vérifier la migration d'hôte sur le jeu publié, par le vrai relais MQTT : salon ouvert sur le PC (hôte + 2e joueur), Louis rejoint avec son téléphone, partie lancée, puis l'hôte PC quitte en pleine partie ; la partie doit continuer sur le téléphone et sur l'autre PC.
 **Fait** : réussi (salon R9G4F, 3 joueurs + 1 bot). Après le 1er duel, l'hôte PC quitte la page : le téléphone devient l'hôte, remplace l'hôte par un bot, et arbitre le 2e duel (PV à jour partout). Défauts vus : reprise en ~40 s (la passation envoyée à la fermeture de la page n'est pas passée par le relais : c'est le délai de 45 s qui a joué) ; les autres joueurs n'ont pas de bandeau « X arbitre » ; dans le salon d'attente, un joueur dont la connexion au relais saute n'est pas réadmis (bug d'avant).
+
+## 2026-12-16 — Passe de plus : Tourbillon, Économie en hausse, Chasseur de primes
+**Prompt optimisé** : *Rôle* : équilibreur. Faire une passe sur le Tourbillon (valeur du point), Économie en hausse et Chasseur de primes, sans toucher au Nid ni à la Chance ; vérifier par étude et tournoi.
+**Fait** : Tourbillon 0,2 par point (essais 0,25 et 0,15), Économie en hausse 0,5, Chasseur de primes 0,7 ; 5e étude.

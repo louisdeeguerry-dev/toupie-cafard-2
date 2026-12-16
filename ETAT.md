@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-16 (session sur le PC de Louis).
 
+## ✅ 16/12 (nuit, 5e passe) — Tourbillon 0,2 par point ; Économie en hausse +0,5 ; Chasseur de primes +0,7
+- POINT.tornade 0,445 → 0,2 ; le rayon de base faisait toute sa force. Un achat de Tourbillon passe de +0,31 à +0,08 place.
+- Économie en hausse 0,7 → 0,5 (−0,12) ; Chasseur de primes 1 → 0,7 💰 par cafard (−0,16).
+- Ferme à cafards est devenue la stratégie de combat la plus faible (4,60) : à surveiller.
+- `etude-augmentes.mjs` accepte `POINT='{"tornade":0.2}'` comme le tournoi.
+
 ## ✅ 16/12 (nuit, fin bis) — Un point = un prix partout ; Économie en hausse +0,7
 - Le prix par stat (`PRIX_STAT`) est retiré : il cassait la conversion effet ↔ point ↔ 💰 (Louis). Tourbillon et Prime sont réglés dans la table POINT : 0,601 → 0,445 et 4,91 → 3,64.
 - Économie en hausse : +0,7 💰 de plus à chaque manche ; la fraction s'accumule (`croissantReste`).

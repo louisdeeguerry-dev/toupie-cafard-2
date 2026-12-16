@@ -109,3 +109,20 @@ Le prix par stat de la 3e étude (`PRIX_STAT`) cassait la règle des points fixe
 | ban Chance | −0,28 | −0,31 |
 
 Tournoi (2 000 parties) : de 3,84 à 4,46 pour les 8 stratégies de combat, Orpailleur 5,07, Banquier 6,16.
+
+## 5e étude : Tourbillon, Économie en hausse, Chasseur de primes
+
+- **Tourbillon** : un point vaut maintenant 0,2 (avant 0,445). À 0,445, il restait le meilleur achat (+0,31 place), parce que dès le 1er point il aspire dans un rayon de base de 5,4 cm, et ce rayon pèse plus que la pente. Essais à 44 000 parties : 0,25 → +0,15 et 0,15 → +0,03.
+- **Économie en hausse** : +0,7 → +0,5 💰 de plus à chaque manche.
+- **Chasseur de primes** : +1 → +0,7 💰 par cafard.
+
+| | 4e étude | 5e étude |
+|---|---|---|
+| ban Tourbillon | +0,31 | **+0,08** |
+| Économie en hausse | −0,20 | −0,12 |
+| Chasseur de primes | −0,22 | −0,16 |
+| ban Prime | +0,24 | +0,23 |
+
+Tournoi (2 000 parties) : de 3,89 à 4,60 pour les 8 stratégies de combat. Ferme à cafards est la plus basse (4,60), parce que ses pièces donnent du Tourbillon. Orpailleur 5,12, Banquier 6,00.
+
+Restent : Prime +0,23, et par point Nid −0,31 et Chance −0,30, que Louis a réglés à la main et qui ne sont pas touchés.

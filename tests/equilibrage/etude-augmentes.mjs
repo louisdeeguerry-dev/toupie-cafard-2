@@ -24,6 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ICI = path.dirname(fileURLToPath(import.meta.url));
+if (process.env.POINT) globalThis.__POINT = JSON.parse(process.env.POINT); // 16/12 nuit : essayer une valeur de point sans toucher au fichier (comme le tournoi)
 // Relevés bruts (centaines de Mo) : sur le disque D (Louis, 16/12 : « décale tout sur le disque local D »), sinon dans sorties/
 const SORT = process.env.SORTIE_ETUDE || (fs.existsSync('D:/') ? 'D:/toupie-cafard-2-etudes' : path.join(ICI, 'sorties'));
 const ARGENT_DEPART = +(process.env.ARGENT || 300), PART_BAN_AUG = +(process.env.BAN_AUG || 0.25), NB_BAN_STATS = +(process.env.BAN_STATS || 2);
