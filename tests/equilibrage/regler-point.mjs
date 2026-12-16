@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const { POINT } = await import('../../src/data/pieces.js');
-const GROUPE = ['endurance', 'inertie', 'equilibre', 'souffle', 'laser', 'arc', 'feu', 'toile', 'blocage', 'rebond', 'poids', 'lames', 'puissance', 'elan'];
+const GROUPE = process.env.GROUPE ? [...process.env.GROUPE.split(','), 'poids', 'lames', 'puissance', 'elan'] : ['endurance', 'inertie', 'equilibre', 'souffle', 'laser', 'arc', 'feu', 'toile', 'blocage', 'rebond', 'poids', 'lames', 'puissance', 'elan']; // 16/12 : GROUPE=nid,prime,… (stats d'argent / cafards, modèle des cafards recalé sur la physique) ; la référence est toujours ajoutée
 const TOURS = +(process.argv[2] || 3), PAR = process.argv[3] || '700';
 const p = Object.fromEntries(GROUPE.map(s => [s, POINT[s]])), histo = [];
 for (let t = 0; t <= TOURS; t++) {
@@ -20,6 +20,6 @@ for (let t = 0; t <= TOURS; t++) {
   histo.push({ tour: t, point: { ...p }, val, vise });
   console.log(`tour ${t} : visée ${vise.toFixed(3)} · ` + GROUPE.map(s => `${s} ${val[s].toFixed(2)}`).join(' · '));
   if (t < TOURS) for (const s of GROUPE.filter(s => !REF.includes(s))) p[s] = +(p[s] * Math.min(2.5, Math.max(0.4, Math.pow(Math.max(0.02, vise) / Math.max(0.02, val[s]), 0.8)))).toPrecision(3);
-  fs.writeFileSync(path.join(ICI, 'sorties', 'regler-point.json'), JSON.stringify({ propose: p, histo }, null, 1));
+  fs.writeFileSync(path.join(ICI, 'sorties', process.env.GROUPE ? 'regler-point-argent.json' : 'regler-point.json'), JSON.stringify({ propose: p, histo }, null, 1));
 }
 console.log('POINT proposé', JSON.stringify(p));

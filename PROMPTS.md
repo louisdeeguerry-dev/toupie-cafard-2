@@ -2514,3 +2514,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-15 — Moins d'informations à l'écran
 **Prompt optimisé** : *Rôle* : UX designer. Alléger l'écran de fin de manche / boutique : garder les cartes numérotées 1-2-3-4, mais retirer ce qui est répété ou secondaire ; les intérêts ne s'affichent qu'au survol (souris) ou au toucher (doigt) de l'argent ; les détails restent accessibles (infobulles) sans être omniprésents. Vérifier PC et téléphone.
 **Fait** : plus d'étiquette « commune » ni de bandeau « lot de points » ni de « il manque » sur les cartes (infobulle) ; intérêts dans une bulle sur l'argent ; notes d'augmentes sur une ligne d'icônes ; « Prochain » réduit ; plus de phrase « bannir » ; écran d'augmente sans la parenthèse ; bandeau de lancer sans « N cafards sur le bureau ».
+
+## 2026-12-16 — Phase cafards en vraie physique, stats d'argent
+**Prompt optimisé** : *Rôle* : game designer / analyste. Vérifier en vraie physique la phase cafards du modèle des bots (cafards tués, argent, combo), le recaler si besoin, puis régler les stats d'argent (Prime, Chance, Combo, Tirelire, Nid…) pour que les stratégies d'argent (Banquier) soient viables ; contrôler par tournoi et publier un rapport.
+**Fait** : 14 400 vrais lancers ; modèle des cafards recalé (erreur 1,28 → 0,39) ; Chance proportionnelle aux points ; corrections des outils de mesure ; réglage des stats d'argent mesuré mais non appliqué (valeurs absurdes nécessaires) → décision demandée à Louis. Rapport docs/EQUILIBRAGE-CAFARDS-16-12.md.

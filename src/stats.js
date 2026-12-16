@@ -125,7 +125,7 @@ export const CONVERSION_BLOCAGE_SOUFFLE = () => (POINT.souffle / POINT.blocage) 
 // « offerte » dès la plus petite fraction de point (ex. Second souffle : 6 % d'office) : +2 points de Second souffle valaient 1,6 place
 // (tournoi recalé sur la physique), 6 fois plus que les autres stats, et la table POINT ne pouvait pas le corriger.
 // Maintenant l'effet est PROPORTIONNEL aux points ; il est le même qu'avant pour une pièce typique au niveau 3 (REF_POUVOIR = son niveau d'effet).
-export const REF_POUVOIR = { feu: 0.97, arc: 1.12, toile: 2.25, laser: 1.2, souffle: 0.39, tornade: 1.0 };
+export const REF_POUVOIR = { feu: 0.97, arc: 1.12, toile: 2.25, laser: 1.2, souffle: 0.39, tornade: 1.0, chance: 5.1 /* 16/12 : Âme pépite niveau 3 */ };
 const pouvoir = (id, base, pente, v) => (globalThis.__POUVOIRS_ANCIENS ? (v ? base + pente * v : 0) : (base / REF_POUVOIR[id] + pente) * v); // (ancien : base dès > 0)
 export function calculer(niv) {
   // 15/12 (Louis : POINTS FIXES) : niv est en POINTS ; 1 point = POINT[id] niveaux d'effet des formules ci-dessous (src/data/pieces.js)
@@ -164,7 +164,7 @@ export function calculer(niv) {
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
     nid: Math.max(-9, Math.trunc(2 * L('nid') + Math.sign(L('nid')) * 1e-6) / 2), // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur deux ; // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
     prime: f(0.12, L('prime')),
-    chanceDore: P('chance') ? 0.025 + 0.015 * PENTE_GLOBALE * P('chance') : 0,
+    chanceDore: pouvoir('chance', 0.025, 0.015 * PENTE_GLOBALE, P('chance')), // 16/12 : proportionnel aux points comme les pouvoirs (avant : 2,5 % offerts dès le moindre point : P ? 0,025 + 0,015 × PENTE × P : 0) ; même effet pour l'Âme pépite niveau 3
     comboFenetre: f(0.15, L('combo')),
     comboBonus: 0.06 * f(0.03 / 0.06, L('combo')), // 7/12 : pente 0,035 → 0,03 (Louis : Combo un peu fort)
     tauxInteret: TAUX_INTERET * f(TIRELIRE_PAR_NIVEAU, L('tirelire')), // 8/12 : taux d'intérêts par manche, sans plafond

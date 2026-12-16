@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-11 (session sur le PC de Louis).
 
+## ✅ 16/12 (suite) — Phase CAFARDS du modèle des bots recalée sur la vraie physique — docs/EQUILIBRAGE-CAFARDS-16-12.md
+- Banc `tests/equilibrage/phys-cafards.js` (onglet du jeu, 14 400 vrais lancers) ; calage `tests/equilibrage/caler-cafards.mjs` ; `jouerLancerBot` = 12 grandeurs × `POIDS_CAFARDS` (ancien : `__CAFARDS_ANCIEN`). Erreur 1,28 → 0,39 cafard, argent 7,0 → 1,7 💰/lancer.
+- En vrai : Tourbillon très fort (+65 % de tués pour 2 points), Nid et Combo presque inutiles, étapes plus coriaces (−9 %/étape), Hydre mauvaise contre les cafards.
+- Chance (dorés) proportionnelle aux points (REF_POUVOIR.chance 5,1 = Âme pépite niv. 3). Outils : Vitalité donne ses PV dans BONUS_J0 ; tournoi : compteur de lancers cumulé ; regler-point.mjs accepte GROUPE=…
+- **À DÉCIDER (Louis)** : les stats d'argent valent ~0 place pour 2 points (visée 0,6) ; les égaliser par POINT demanderait Nid ×15, Combo ×13, Chance ×10, Tirelire ×16 (l'argent explose). Table POINT NON changée. Pistes : prix boutique, effets d'argent repensés, ou accepter.
+
 ## 🆕 11/12 — Danse des toupies seulement à basse vitesse
 - Louis : « à bonne vitesse, avec son inertie, une toupie ne danse pas ; c'est quand elle n'a plus trop de vitesse qu'elle se met à danser ». `src/physics.js` : dérive (`CHOC.danseSeuil`) 20 % → **10 %** de la marge avant la chute (≈ 40 % → 33 % de rotation pour un seuil de 25 %), un peu plus forte au bout (`danseForce` 1,5) ; inclinaison affichée : 0 tant qu'il reste plus de 20 % de marge (`penchSeuil`), puis au carré jusqu'au même maximum qu'avant (avant : elle penchait dès le lancer). Mesuré en jeu : droite jusqu'à 38 % de rotation, 4-6° dans les 2-3 dernières secondes. Le Monte-Carlo n'a pas été refait (la dérive est plus courte : un peu moins de contacts en fin de duel).
 - Blender (demande « ouvre Blender et fais ce qu'on avait dit ») : déjà fait le 10/12 au soir (commit bfaa586, section ci-dessous).

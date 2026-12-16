@@ -69,8 +69,40 @@ export function creerBot(nom) {
 }
 
 // ---------------------------------------------------------------- Manche de cafards simulée
-// Cafards tués ≈ capacité du bureau × taux de réussite (habileté, dégâts de la toupie face à la vie des cafards)
+// 16/12 (suite de la grande phase d'équilibrage) : modèle RECALÉ SUR LA VRAIE PHYSIQUE (tests/equilibrage/phys-cafards.js : 10 stratégies
+// × 9 variantes de points × étapes 1, 3, 5, 7, 40 vrais lancers par case = 14 400 lancers ; calage : tests/equilibrage/caler-cafards.mjs).
+// L'ancien modèle se trompait de 1,3 cafard en moyenne (le nouveau : 0,4, l'ordre du hasard des mesures) : il ignorait le Tourbillon
+// (+2 points = +65 % de cafards tués en vrai), surestimait le Nid (+4 cafards sur le bureau = +0,3 tué en vrai, pas +1,1), le Combo
+// (les cafards s'enchaînent rarement en moins d'une seconde) et l'étape (plus coriaces : moins de tués). Il reste ci-dessous
+// (jouerLancerBotAncien, comparaison : globalThis.__CAFARDS_ANCIEN = true).
+// log(tués) = somme des grandeurs × coefficients (pour une habileté moyenne 0,55, celle du lancer « humain » des mesures)
+export const NOMS_CAFARDS = ['1', 'coups', 'rayon', 'vitesse', 'rotation', 'tornade', 'toupies', 'capacite', 'souffle', 'masse', 'etape', 'tours'];
+export const POIDS_CAFARDS = [1.2241, -0.0635, 0.4661, 0.0902, 0.156, 0.4236, 0.9165, 0.2495, 0.8055, -0.1736, -0.0937, 1.2665];
+export const COMBO_CAFARDS = 0.1284; // bonus du combo ≈ 0,128 × comboBonus × (tués − 1) × min(1, fenêtre en s), mesuré
+export function grandeursCafards(s, n, etape, multCafards = 1) {
+  const comp = compositionEtape(etape);
+  const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
+  const coups = Math.max(1, vieMoy / (2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
+  const capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid));
+  return [1, Math.log(coups), Math.log(s.rayon / 0.04), Math.log(s.vitesse / 0.95), Math.log(Math.max(1, tempsRotation(s)) / 22.5), Math.sqrt(Math.max(0, s.tornade || 0) / 0.15),
+    Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / 20), Math.min(9, etape) - 1, Math.log(Math.max(30, s.tours) / 600)];
+}
 export function jouerLancerBot(b, n, etape) {
+  if (globalThis.__CAFARDS_ANCIEN) return jouerLancerBotAncien(b, n, etape);
+  const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
+  const comp = compositionEtape(etape), capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid));
+  const attendu = Math.exp(grandeursCafards(s, n, etape, modAug(b, 'cafards')).reduce((t, x, i) => t + x * POIDS_CAFARDS[i], 0)); // augmentes Insecticide…
+  const hab = (0.6 + 0.8 * b.habilete) / (0.6 + 0.8 * 0.55), vise = STRATEGIE[b.strategie]?.vise ? 1.1 : 1;
+  const tues = Math.max(0, Math.min(capacite, Math.round(attendu * hab * vise * entre(0.6, 1.4))));
+  const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].prime, 0);
+  const primeReelle = 1 - 0.05 * (Math.min(3, etape) - 1); // mesuré : les cafards tués sont un peu moins payés que la moyenne (les gros résistent)
+  const bonusCombo = COMBO_CAFARDS * s.comboBonus * Math.max(0, tues - 1) * Math.min(1, s.comboFenetre);
+  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * primeReelle * s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo));
+  b.argent += gain; b.gainsCafards = (b.gainsCafards || 0) + gain; b.tuesTotal = (b.tuesTotal || 0) + tues; b.lancers = (b.lancers || 0) + 1;
+  return tues;
+}
+// (ancien modèle, jusqu'au 16/12) Cafards tués ≈ capacité du bureau × taux de réussite (habileté, dégâts de la toupie face à la vie des cafards)
+function jouerLancerBotAncien(b, n, etape) {
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
   const comp = compositionEtape(etape);
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);

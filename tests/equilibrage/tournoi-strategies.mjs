@@ -41,11 +41,12 @@ for (let g = 0; g < N; g++) {
   });
   const J = g % PARTIE.joueurs; // 15/12 : le joueur testé change à chaque partie (sinon il ne jouait qu'une stratégie sur deux)
   if (process.env.BONUS_J0) joueurs[J].niveaux = { ...(joueurs[J].niveaux || {}), ...JSON.parse(process.env.BONUS_J0) }; // 15/12 : valeur d'un point (le joueur 0 a des points en plus)
+  if (process.env.BONUS_J0) { const j = joueurs[J], d = statsToupie(j.equipe, j.niveaux, j.nivPieces).pvBonus - statsToupie(j.equipe, {}, j.nivPieces).pvBonus; j.vies += d; j.pvMax += d; } // 16/12 : la Vitalité donne des PV au DÉPART (sinon +2 points de Vitalité ne valaient rien au test)
   const vivants = () => joueurs.filter(j => !j.elimine);
-  let manche = 0, e = 1;
+  let manche = 0, e = 1, lancerCafards = 0; // 16/12 : compteur CUMULÉ des lancers contre les cafards (comme partie.lancerCafards) ; avant : 1 à 3 dans l'étape (cafards trop faibles)
   const scenario = DAUG.tirerScenario();
   for (; e <= 40 && vivants().length > 1; e++) {
-    for (let l = 1; l <= lancersEtape(e); l++) { for (const b of vivants()) { jouerLancerBot(b, l, e); finMancheBot(b, ++manche, e); } }
+    for (let l = 1; l <= lancersEtape(e); l++) { for (const b of vivants()) { jouerLancerBot(b, lancerCafards + l, e); finMancheBot(b, ++manche, e); } } lancerCafards += lancersEtape(e);
     auDuel[e] = (auDuel[e] || 0) + vivants().length;
     if (AVEC_AUG && AUGM.rangAugmente(e) >= 0) for (const b of vivants()) {
       const offres = AUGM.offresAugmente(b, scenario.suite[AUGM.rangAugmente(e)]);
