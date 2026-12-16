@@ -32,7 +32,7 @@ const noterRevenu = (b, e, r0) => { const c = (b.gainsCafards || 0) - r0[0], i =
 const EXTREMES = !!process.env.EXTREMES, extremes = {}; // étape → { stat → [valeurs] }
 const noterExtremes = (b, e) => { const s = statsToupie(b.equipe, b.niveaux, b.nivPieces), x = (extremes[e] ||= {});
   const v = { crit: s.crit * 100, blocage: s.blocage * 100, diam: s.rayon * 200, toupies: s.toupies, prime: (s.prime - 1) * 100, combo: s.comboBonus * 100,
-    perte: s.perte * 100, dores: s.chanceDore * 100, lames: (s.lames - 1) * 100, arc: s.arc * 100, gainLancer: (b.gainsCafards || 0) / Math.max(1, b.lancers || 1), argentTotal: (b.gainsCafards || 0) + (b.interetsTouches || 0) + (b.gainsAug || 0) };
+    perte: s.perte * 100, glisse: s.perteDepl * 100, seuil: s.seuilChute * 100, recus: s.inertie * 100, dores: s.chanceDore * 100, lames: (s.lames - 1) * 100, arc: s.arc * 100, gainLancer: (b.gainsCafards || 0) / Math.max(1, b.lancers || 1), argentTotal: (b.gainsCafards || 0) + (b.interetsTouches || 0) + (b.gainsAug || 0) };
   for (const [k, y] of Object.entries(v)) (x[k] ||= []).push(y); };
 const N = +(process.argv[2] || 400), NIV = +(process.argv[3] || 3), RESTE = process.argv[4] || 'jeu';
 const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -106,4 +106,4 @@ if (AVEC_AUG) {
 if (EXTREMES) { const q = (l, p) => l[Math.min(l.length - 1, Math.floor(p * l.length))], f = x => (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(1));
   console.log('\nExtrêmes (bots en vie en fin d\'étape) : médiane / 1 sur 100 / 1 sur 5000 / max');
   for (const e of [3, 6, 9, 12, 15]) { const x = extremes[e]; if (!x) continue; console.log('Étape ' + e + ' (' + x.crit.length + ' toupies)');
-    for (const [k, l] of Object.entries(x)) { l.sort((a, b) => a - b); const bas = k === 'perte'; const r = bas ? [q(l, 0.5), q(l, 0.01), q(l, 0.0002), l[0]] : [q(l, 0.5), q(l, 0.99), q(l, 0.9998), l[l.length - 1]]; console.log('  ' + k.padEnd(12) + r.map(f).join(' / ')); } } }
+    for (const [k, l] of Object.entries(x)) { l.sort((a, b) => a - b); const bas = ['perte', 'glisse', 'seuil', 'recus'].includes(k); const r = bas ? [q(l, 0.5), q(l, 0.01), q(l, 0.0002), l[0]] : [q(l, 0.5), q(l, 0.99), q(l, 0.9998), l[l.length - 1]]; console.log('  ' + k.padEnd(12) + r.map(f).join(' / ')); } } }

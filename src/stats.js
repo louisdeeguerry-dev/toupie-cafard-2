@@ -120,13 +120,15 @@ export const PLANCHER = 0.01;
 const f = (a, L) => Math.max(PLANCHER, 1 + a * PENTE_GLOBALE * L);
 // ================================================================ 17/12 (Louis : « pas de maximum, pas de minimum, mais les extrêmes très durs à atteindre »)
 // EQUILIBRE_17_12 = false (ou globalThis.__ANCIEN_17_12 = true) : formules d'avant.
-// 1) Ce qui doit BAISSER (perte de vitesse, frottement, seuil de chute, dégâts reçus) baisse de façon MULTIPLICATIVE : chaque point retire
-//    un pourcentage de la valeur ACTUELLE (3 % → 2,7 % → 2,43 %…), jamais 0, sans plancher. Même effet qu'avant pour le 1er point.
+// 1) Ce qui doit BAISSER (perte de vitesse, frottement, seuil de chute, dégâts reçus) baisse LINÉAIREMENT, comme toutes les autres stats
+//    (17/12, 2e avis de Louis : « tout le temps la même baisse ; une stat ne doit pas être calculée différemment ») : chaque point retire
+//    la MÊME quantité, jusqu'à 0 (une toupie qui ne perd plus rien : possible, mais il faut énormément de points, voir POINT.glisse).
+//    Même effet qu'avant pour le 1er point. (1er essai du 17/12, multiplicatif : base × e^(−a·L), globalThis.__BAISSE_MULT = true)
 // 2) Les PROBABILITÉS (critique, blocage, cafards dorés) : p = 1 − e^(−x), x = l'ancienne valeur linéaire. Proche de l'ancienne au début
 //    (10 % → 9,5 % ; 30 % → 26 %), puis de plus en plus dure à monter : 100 % n'est jamais atteint d'un coup (99 % demande 4,6 fois les points de « 100 % » avant).
 // 3) Ce qui AUGMENTE (dégâts, Prime, Combo, diamètre…) reste LINÉAIRE par rapport à la base (1 + a × points).
 export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
-const baisse = (a, L) => EQUILIBRE_17_12 ? Math.exp(-a * PENTE_GLOBALE * L) : 1 / f(a, L); // multiplicateur d'une stat qui baisse
+const baisse = (a, L) => !EQUILIBRE_17_12 ? 1 / f(a, L) : globalThis.__BAISSE_MULT ? Math.exp(-a * PENTE_GLOBALE * L) : Math.max(0, 1 - a * PENTE_GLOBALE * L); // multiplicateur d'une stat qui baisse (jamais négatif : 0 = plus aucune perte)
 const proba = x => EQUILIBRE_17_12 ? 1 - Math.exp(-Math.max(0, x)) : Math.min(1, x); // probabilité sans plafond dur
 // Textes du jeu qui vont avec (17/12) ; les anciens restent dans STATS pour EQUILIBRE_17_12 = false
 if (EQUILIBRE_17_12) {
@@ -134,8 +136,9 @@ if (EQUILIBRE_17_12) {
   STAT.blocage.desc = 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre. Les pouvoirs (Feu, Laser, Arc, Toile) ne sont pas des coups : le Blocage ne les arrête pas.';
   STAT.chance.desc = 'Des cafards dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). La part de dorés s\'approche de 100 % sans jamais l\'atteindre.';
   STAT.tirelire.desc = 'Intérêts touchés en appuyant sur Prêt, sur l\'argent qu\'il te reste APRÈS tes achats : 5 % par manche, et chaque niveau de Tirelire monte ce taux, sans maximum. Sans plafond non plus sur l\'argent gardé, mais chaque 💰 gardé rapporte un peu moins que le précédent (100 💰 gardés comptent pour 69, 1 000 pour 240). La fraction s\'accumule de manche en manche.';
-  STAT.endurance.desc += ' Chaque point retire un pourcentage de la perte ACTUELLE (elle baisse toujours, sans jamais arriver à 0).';
+  STAT.endurance.desc += ' Chaque point retire la même quantité : avec énormément de points (une partie exceptionnelle), une toupie peut ne plus rien perdre.';
   STAT.tirelire.fmt = s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche (100 💰 gardés → ${nb(interets(100, s))} 💰, 1 000 → ${nb(interets(1000, s))} 💰)`;
+  { const f0 = STAT.endurance.fmt; STAT.endurance.fmt = s => s.perte <= 0 ? 'ne ralentit plus du tout sans choc (0 % par seconde)' : f0(s); }
   STAT.diametre.desc = 'Une toupie plus large touche plus de cafards. Chaque point ajoute la même SURFACE : le diamètre grandit de moins en moins vite.';
 } // PENTE_GLOBALE : src/data/pieces.js ; (avant le 16/12 : sans plancher)
 
@@ -214,7 +217,7 @@ export function calculer(niv) {
 
 // ENDURANCE CALCULÉE (4/12, Louis) : temps restant avant la chute = (tr/min actuels ÷ départ − seuil) ÷ % de perte par seconde.
 // Indépendante de la vitesse de rotation. Sans argument : au départ. w : rotation actuelle ; w0 : rotation de départ.
-export function tempsRotation(s, w = s.tours, w0 = s.tours) { return Math.max(0, w / w0 - s.seuilChute) / s.perte; }
+export function tempsRotation(s, w = s.tours, w0 = s.tours) { return Math.max(0, w / w0 - s.seuilChute) / Math.max(s.perte, 1e-4); } // 17/12 : perte 0 possible → au plus 10 000 s (pas d'infini)
 const pctPerteAncien = s => String(Math.round(s.perte * 1000) / 10).replace('.', ','); // « 3,3 » (%/s)
 export const pctPerte = s => String(Math.round(s.perte * 10000) / 100).replace('.', ','); // 17/12 (Louis : « bloqué à 3 % ») : 2 décimales, chaque achat se voit (« 3,02 »)
 

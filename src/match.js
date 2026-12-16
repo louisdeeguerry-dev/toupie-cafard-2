@@ -390,7 +390,8 @@ export function majPartie(dt, t) {
 
   if (partie.type === 'cafards') {
     // Le lancer est fini quand toutes mes toupies sont tombées (ou qu'il n'y a plus de cafards)
-    if (lancees && (toutesTombees || !cafards.some(c => !c.mort))) {
+    // 17/12 (Louis : une toupie à 0 % de perte de vitesse est possible, très rarement) : garde-fou, le lancer finit après dureeMaxDuel s de jeu
+    if (lancees && (toutesTombees || !cafards.some(c => !c.mort) || mes.some(t => t.age > PARTIE.dureeMaxDuel))) {
       partie.attenteRelance += dt;
       if (partie.attenteRelance > 0.8) finLancer();
     }

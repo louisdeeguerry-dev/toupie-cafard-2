@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 (suite) — Stats qui baissent : LINÉAIRES jusqu'à 0 (2e avis de Louis)
+- Louis : « tout le temps la même baisse ; je n'aime pas qu'une stat soit calculée différemment ; une toupie à 0 % de perte, ça ne me dérange pas si c'est très très rare ». Perte de vitesse, Glisse, seuil de chute, dégâts reçus : `base × max(0, 1 − a·L)` (1er essai multiplicatif : `__BAISSE_MULT`).
+- 0 atteint à : Perte de vitesse 203 points, Équilibre 64, Inertie 314, Glisse 60 (POINT.glisse 3,2 → 0,29 ; sinon 5 points suffisaient).
+- Perte 0 sans bug : `tempsRotation` borné (10 000 s), texte « ne ralentit plus du tout », lancer contre les cafards fini après `dureeMaxDuel` (300 s de jeu).
+- Tournoi 1 000 parties : personne n'approche 0 (perte la plus basse 3,1 %/s, 1 sur 5 000). Stratégies de combat 3,2 à 5,0 ; Hydre 4,96 (4,34 avant), Bolide 4,15 : la Glisse a beaucoup perdu. ⚠️ Question à Louis : 0 % est hors d'atteinte tant qu'un point d'Endurance vaut 0,5 % (valeur du duel).
+
 ## ✅ 17/12 — Décor du bureau refait dans Blender et animé au clic ; ombres ; bouton PRÊT ; sons, musique et ambiance v2
 - **Décor v2** : `outils/blender/decor2.py` → `assets/modeles/decor-objets.glb` (26 objets séparés). Bureau en bois : tasse et soucoupe, pot avec 5 crayons, cahier à spirale, règle graduée, gomme, post-its, plante grasse, taille-crayon, trombone, écrous, boulons COUCHÉS. Établi : étau, clé plate, mètre ruban, tournevis, boulons, écrous. Placement : `PLACEMENTS` (src/ambiance3d.js). L'ancien décor reste masqué (`__DECOR_V1`).
 - **Au clic, chaque objet s'anime avec son bruit** (`activerClicsDecor`, `sfx.decor`) : les crayons jaillissent du pot, le cahier s'ouvre, le post-it se soulève, la tasse tremble et fume, la plante frémit, la règle pivote, la gomme saute, les boulons tournent comme des toupies. Les objets des autres bureaux sautent aussi. Un clic sur un objet ne déclenche pas le lanceur.

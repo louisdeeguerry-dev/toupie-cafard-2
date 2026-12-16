@@ -335,6 +335,9 @@ POINT.tornade = 0.2;
 // 17/12 (critique maths : 1 lot de Chance 🎲 donnait déjà 72 % d'offres rares, 2 lots plus aucune commune) : Chance 🎲 7,33 → 2.
 // globalThis.__ANCIEN_17_12 = true → comme avant.
 if (!globalThis.__ANCIEN_17_12) Object.assign(POINT, { veine: 2 });
+// 17/12 (stats qui baissent LINÉAIRES jusqu'à 0) : à 3,2, 5 points de Glisse suffisaient pour ne plus perdre AUCUNE vitesse de déplacement
+// (−18 % par point). 0,29 : −1,7 % par point, 0 à 60 points (Perte de vitesse : 0 à 203 points, Équilibre 64, Inertie 314).
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT) Object.assign(POINT, { glisse: 0.29 });
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).

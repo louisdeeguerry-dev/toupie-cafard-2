@@ -2594,3 +2594,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 4. Supprimer les bruits (pas de cafards) qui restent après la partie.
 5. Refaire les sons avec de meilleures méthodes (acquérir la compétence) : ronron moins désagréable, musique de fond, ambiances.
 **Fait** : decor2.py (26 objets), animations et bruits au clic, décor posé sur la table, bouton PRÊT centré par translate, tic-tac retiré, ambiance coupée hors partie, ronron v2, musique v2, compétence « son ».
+
+## 2026-12-17 — Perte de vitesse : même baisse à chaque point, 0 % possible mais très rare
+**Prompt optimisé** : *Rôle* : équilibreur. Revenir sur le multiplicatif : les stats qui baissent (perte de vitesse et sa famille) baissent de la MÊME quantité à chaque point, comme toutes les autres stats, jusqu'à 0 ; 0 % doit rester très très rare. Vérifier qu'une toupie à 0 % ne casse rien.
+**Fait** : baisse linéaire jusqu'à 0 (multiplicatif gardé derrière `__BAISSE_MULT`), Glisse 0,29 par point (sinon 0 en 5 points), garde-fous perte 0 (durée affichée, lancer borné à 300 s de jeu). Tournoi : 0 % jamais approché (203 points d'Endurance nécessaires).
