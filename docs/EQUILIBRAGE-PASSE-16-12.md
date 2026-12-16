@@ -85,3 +85,7 @@ Tableau complet de toutes les stats, avec leurs formules : **docs/STATS.xlsx**, 
 - `valeur-pieces.mjs` : valeur de chaque pièce.
 - `outils/excel-stats.mjs` : l'Excel (exceljs, `EXCELJS=<dossier>`).
 - Données de la passe : `donnees/valeur-points-16-12.json` et `donnees/valeur-pieces-16-12.json`.
+
+## Correction de la nuit (Louis : « nerf énormément les augmentes »)
+
+Voir ETAT.md (16/12 nuit). Le réglage automatique visait seulement la place MOYENNE de chaque augmente. Une augmente à très gros écart (Tout ou rien ×9) pouvait donc paraître « équilibrée » tout en décidant seule de la partie. Les augmentes sont réduites à ~40 % ; le Nid revient à 1 point = 1 cafard ; la Chance à 4,3 % par point, avec le surplus au-delà de 100 % converti en Prime. La feuille « Valeur des points » de STATS.xlsx date d'avant ce changement pour le Nid et la Chance.

@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux } from './config.js';
+import { probaMieux, CAFARDS } from './config.js';
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -83,12 +83,12 @@ export const STATS = [
   { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat de l\'offre mythique aussi (sans limite, prix 400 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
     fmt: s => s.toupies > 1 ? `${s.toupies} toupies par lancer, chacune à pleine vitesse` : '1 toupie par lancer' },
   // Bureau (économie, repris de l'atelier du jeu 1) : améliorables en partie, et donnés ou retirés par certaines pièces
-  { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de cafards sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-cafard : +0,5 = un cafard de plus un lancer sur deux. 1 point de Nid = 4 cafards.',
+  { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de cafards sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-cafard : +0,5 = un cafard de plus un lancer sur deux. Boutique : rare +0,5, épique +1, légendaire +1,5.',
     fmt: s => !s.nid ? '10 cafards sur le bureau' : s.nid % 1 ? `${nb(10 + s.nid)} cafards sur le bureau (${Math.floor(10 + s.nid)} et ${Math.ceil(10 + s.nid)}, un lancer sur deux)` : `${10 + s.nid} cafards sur le bureau` },
   { id: 'prime', groupe: 'bureau', nom: 'Prime', icone: '💰', desc: 'Chaque cafard écrasé rapporte plus.',
     fmt: s => s.prime >= 1 ? `+${nb((s.prime - 1) * 100)} % d'argent par cafard` : `−${nb((1 - s.prime) * 100)} % d'argent par cafard` },
   { id: 'chance', groupe: 'bureau', nom: 'Trèfle doré', icone: '🍀', special: true, desc: 'Des cafards dorés qui rapportent 4 fois plus.',
-    fmt: s => s.chanceDore ? `${nb(s.chanceDore * 100)} % de cafards dorés` : '—' },
+    fmt: s => s.chanceDore ? `${nb(s.chanceDore * 100)} % de cafards dorés${s.doreSurplus ? ` (surplus : +${nb(s.doreSurplus * (CAFARDS.multDore - 1) / CAFARDS.multDore * 100)} % de Prime)` : ''}` : '—' },
   { id: 'combo', groupe: 'bureau', nom: 'Combo', icone: '🔗', desc: 'Bonus quand on écrase plusieurs cafards à la suite.',
     fmt: s => `+${nb(s.comboBonus * 100)} % par cafard de la série (${nb(s.comboFenetre)} s pour enchaîner)` },
   { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (1 PV par point). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
@@ -134,6 +134,9 @@ export function calculer(niv) {
   // 15/12 (Louis : POINTS FIXES) : niv est en POINTS ; 1 point = POINT[id] niveaux d'effet des formules ci-dessous (src/data/pieces.js)
   const L = id => (niv[id] || 0) * (POINT[id] ?? 1), P = id => Math.max(0, L(id));
   const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = Math.max(0, blocageBrut - 1), souffleBlocage = blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE();
+  // 16/12 nuit (Louis : « on est trop rapidement à 100 % ; au-delà, que ça ajoute de la Prime ») : au-delà de 100 % de dorés, le surplus
+  // devient de la Prime (même argent qu'un doré de plus : chaque % au-dessus de 100 vaut +(multDore − 1)/multDore % de Prime).
+  const doreBrut = pouvoir('chance', 0.025, 0.015 * PENTE_GLOBALE, P('chance')), doreSurplus = Math.max(0, doreBrut - 1);
   const souffleNiv = pouvoir('souffle', 0.06, 0.025 * PENTE_GLOBALE, P('souffle'));
   return {
     rayon: 0.046 * f(0.08, L('diametre')),
@@ -166,8 +169,8 @@ export function calculer(niv) {
     parfait: 0.1 * f(0.2, L('precision')), // jamais sous 1 % de sa valeur de base (protection des pièces, pieces.js)
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
     nid: Math.max(-9, Math.trunc(2 * L('nid') + Math.sign(L('nid')) * 1e-6) / 2), // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur deux ; // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
-    prime: f(0.12, L('prime')),
-    chanceDore: pouvoir('chance', 0.025, 0.015 * PENTE_GLOBALE, P('chance')), // 16/12 : proportionnel aux points comme les pouvoirs (avant : 2,5 % offerts dès le moindre point : P ? 0,025 + 0,015 × PENTE × P : 0) ; même effet pour l'Âme pépite niveau 3
+    prime: f(0.12, L('prime')) * (1 + doreSurplus * (CAFARDS.multDore - 1) / CAFARDS.multDore), // + le surplus de dorés au-delà de 100 % (avant : f(0.12, L('prime')))
+    chanceDore: Math.min(1, doreBrut), doreSurplus, // (avant le 16/12 nuit : sans plafond, le surplus au-delà de 100 % ne servait à rien) // 16/12 : proportionnel aux points comme les pouvoirs (avant : 2,5 % offerts dès le moindre point : P ? 0,025 + 0,015 × PENTE × P : 0) ; même effet pour l'Âme pépite niveau 3
     comboFenetre: f(0.15, L('combo')),
     comboBonus: 0.06 * f(0.03 / 0.06, L('combo')), // 7/12 : pente 0,035 → 0,03 (Louis : Combo un peu fort)
     tauxInteret: TAUX_INTERET * f(TIRELIRE_PAR_NIVEAU, L('tirelire')), // 8/12 : taux d'intérêts par manche, sans plafond

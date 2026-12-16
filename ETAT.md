@@ -3,6 +3,13 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-16 (session sur le PC de Louis).
 
+## ✅ 16/12 (nuit) — NERF des augmentes, Nid comme avant, cafards dorés plus lents (Louis : « là, il n'y a pas de jeu »)
+- Le réglage auto avait gonflé des augmentes : **Tout ou rien ×9** (un duel perdu = fin de partie), Vengeance ×13, Légende +1 000 💰. **56 augmentes réduites à ~40 %** (ancienne valeur en commentaire sur chaque ligne). Tout ou rien : +50 % de PV infligés mais +30 % de PV reçus ; Vengeance +60 % ; Revanche +25 %. Garde-fou dans `reglage-augmentes-echelle.mjs` : multiplicateurs de dégâts ≤ ×1,6, plafond de dégâts ≥ 50 PV.
+- **Nid comme avant** : 1 point = 1 cafard (boutique rare +0,5, épique +1, légendaire +1,5) ; Nid douillet +1 cafard.
+- **Cafards dorés** : POINT chance 16 → 3,2 (1 point = 4,3 %, un lot ≈ 6,5 % ; avant 21 %/point). **Au-delà de 100 %, le surplus devient de la Prime** (`doreSurplus`, même argent qu'un doré de plus).
+- Tournoi (augmentes au hasard) : stratégies 3,92-4,43 (Orpailleur 5,15, Banquier 5,98) ; augmentes 4,13-4,77, sauf Phénix 3,52, Jumelle 3,72 (une toupie de plus) et Tout ou rien 5,19 (risqué).
+- En parallèle (autre session, commit 7454ffa) : **migration d'hôte en ligne**, la partie continue quand un joueur (même l'hôte) quitte.
+
 ## ✅ 16/12 (soir) — En ligne : MIGRATION D'HÔTE, la partie continue quand quelqu'un (même l'hôte) quitte
 - Avant : tout passait par l'hôte (identifiant fixe `h`) ; s'il fermait le jeu (souvent après avoir perdu), les autres étaient éjectés au bout de 45 s.
 - `src/multi.js` (`MIGRATION_HOTE = true` ; false = ancien comportement, l'hôte éliminé arbitrait en arrière-plan) : l'hôte diffuse une **archive** (`archiver` : joueurs et bots complets, étape, rencontres, paires en cours) au départ, aux paires et au classement. **Successeur** = joueur humain en vie au plus petit identifiant (`successeur`). Départ de l'hôte : bouton / fin de partie / onglet fermé (`pagehide`) → message `cede` (passation immédiate) ; plantage → 45 s sans nouvelles (`migrer`). Le nouvel hôte (`devenirHote`) reprend l'archive, remplace l'ancien hôte par un bot, réarme le filet de 70 s ; chacun lui renvoie son dernier message de contrôle (`versHote` / `renvoyer`). `S.hoteId` remplace le `'h'` codé en dur.

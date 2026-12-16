@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const RACINE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ExcelJS = createRequire(path.join(process.env.EXCELJS || '.', 'x.js'))('exceljs');
+const { CAFARDS } = await import('../src/config.js'); // 16/12 nuit : MULT_DORE
 const ST = await import('../src/stats.js'), PI = await import('../src/data/pieces.js'), B = await import('../src/bots.js');
 const { POINT, PENTE_GLOBALE, PIECES, SLOTS, RARETES, niveauxPiece, BUDGET_POINTS } = PI;
 
@@ -26,6 +27,7 @@ const CONST = [
   ['C_GLISSE', ST.COEF.glisse, 'Pente de la Glisse'],
   ['C_FROTTEMENT', ST.COEF.frottement, 'Frottement de base'],
   ['C_EQUILIBRE', ST.COEF.equilibre, 'Pente de l\'Équilibre'],
+  ['MULT_DORE', CAFARDS.multDore, 'Argent d\'un cafard doré (× ; src/config.js)'],
   ...Object.entries(ST.REF_POUVOIR).map(([k, v]) => ['REF_' + k.toUpperCase(), v, `Pouvoir ${k} : niveau d'effet d'une pièce typique au niveau 3 (même effet qu'avant le 15/12 à ce niveau)`]),
 ];
 const VAL = Object.fromEntries(CONST.map(([n, v]) => [n, v]));
@@ -61,8 +63,8 @@ const F = [
   ['precision', 'Zone PARFAIT du lanceur', '0.1*(1+0.2*PENTE*L)', '0.000', 'parfait', ''],
   ['multi', 'Toupies lancées', '1+ROUND(MAX(0,L),0)', '0', 'toupies', ''],
   ['nid', 'Cafards en plus sur le bureau', 'MAX(-9,TRUNC(2*L+SIGN(L)*0.000001)/2)', '0.0', 'nid', 'au demi-cafard près (0,5 = 1 de plus un lancer sur deux)'],
-  ['prime', 'Argent par cafard (×)', 'MAX(PLANCHER,1+0.12*PENTE*L)', '0.000', 'prime', ''],
-  ['chance', 'Cafards dorés (+80 % d\'argent)', '(0.025/REF_CHANCE+0.015*PENTE)*P', '0.0%', 'chanceDore', 'proportionnel aux points (16/12)'],
+  ['prime', 'Argent par cafard (×)', 'MAX(PLANCHER,1+0.12*PENTE*L)*(1+MAX(0,(0.025/REF_CHANCE+0.015*PENTE)*MAX(0,L_chance)-1)*(MULT_DORE-1)/MULT_DORE)', '0.000', 'prime', 'le surplus de cafards dorés au-delà de 100 % s\'ajoute ici (16/12 nuit)'],
+  ['chance', 'Cafards dorés (+80 % d\'argent)', 'MIN(1,(0.025/REF_CHANCE+0.015*PENTE)*P)', '0.0%', 'chanceDore', 'proportionnel aux points ; plafonné à 100 %, le surplus va à la Prime (16/12 nuit)'],
   ['combo', 'Fenêtre pour enchaîner (s)', 'MAX(PLANCHER,1+0.15*PENTE*L)', '0.00', 'comboFenetre', ''],
   ['combo', 'Bonus par cafard de la série', '0.06*(1+0.5*PENTE*L)', '0.0%', 'comboBonus', ''],
   ['vitalite', 'PV en plus au départ', 'ROUND(PV_VITALITE*PENTE*P,0)', '0', 'pvBonus', 'seulement par des pièces'],

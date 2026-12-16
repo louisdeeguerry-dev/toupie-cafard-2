@@ -324,6 +324,8 @@ Object.assign(POINT, { endurance: 0.11, inertie: 0.0626, equilibre: 1.15, souffl
 // 16/12 (3e passe) : modèle de duel avec l'Élan à sa valeur physique ; TOUTES les stats réglées (Rotation, Lames, Élan, Poids compris), 2 mesures
 // de 7 700 parties + une dernière correction ; à la mesure : stats de duel 0,55 à 0,79 place pour +2 points (visée 0,64).
 Object.assign(POINT, {endurance: 0.0865, inertie: 0.0465, equilibre: 0.913, souffle: 0.0136, laser: 0.0685, arc: 0.618, feu: 0.27, toile: 1.59, blocage: 0.662, rebond: 0.293, tornade: 0.601, critique: 0.945, diametre: 6, vitalite: 11.2, nid: 4, prime: 4.91, chance: 16, combo: 16, veine: 7.33, poids: 0.515, lames: 0.668, puissance: 0.2, elan: 1.93});
+POINT.chance = 3.2; // 16/12 nuit (Louis : « on est trop rapidement à 100 % de cafards dorés ») : 16 → 3,2 (valeur d'avant la passe du soir) : 1 point = 4,3 % de dorés (avant : 21 %)
+POINT.nid = 1; // 16/12 nuit (Louis : « on garde le Nid comme c'était ») : 1 point = 1 cafard → boutique rare +0,5, épique +1, légendaire +1,5 (le 4 de la passe du soir allait beaucoup trop vite)
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
