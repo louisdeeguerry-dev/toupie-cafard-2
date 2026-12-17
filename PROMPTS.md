@@ -2706,3 +2706,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Banque de 6 émoticônes dans l'atelier + Muet (PC)
 **Prompt optimisé** : *Rôle* : dev UI. Comme le deck d'émoticônes de Clash Royale : choisir 6 émoticônes dans l'atelier parmi celles débloquées ; en partie, ces 6 + un bouton Muet.
 **Fait** : onglet Émoticônes de l'atelier, sauvegarde, grille en partie + Muet ; vérifié PC et téléphone.
+
+## 2026-12-17 — Socle des augmentes sur le bureau + page de leur apport (PC)
+**Prompt optimisé** : *Rôle* : dev 3D + UI. Un socle à 3 branches sur le bureau qui tient les augmentes ; clic dessus → page avec chaque augmente, son descriptif et ce qu'elle a apporté dans la partie (ex. dégâts bonus sur les cafards).
+**Fait** : socle 3D cliquable, page Mes augmentes, suivi de l'apport de chaque augmente ; vérifié PC et téléphone.

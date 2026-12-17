@@ -250,6 +250,7 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false) {
   if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) { degats *= t.s.critMult; crit = true; }
   if (c.armure) degats = (degats * degats) / (degats + c.armure); // cafard blindé : l'armure absorbe surtout les petits coups (3/12 : sans plancher)
   c.vie -= degats; c.flash = 1;
+  if (t.s.noterCafards && (t.s.multCafards || 1) !== 1) t.s.noterCafards(degats * (1 - 1 / t.s.multCafards)); // 17/12 soir : dégâts bonus des augmentes (socle)
   if (c.vie <= 0 && !c.mort) {
     c.mort = 0.001;
     if (t.s.souffle) { // Second souffle

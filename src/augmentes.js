@@ -8,6 +8,30 @@ import { inflation } from './data/boutique.js';
 const aug = j => (j.aug ||= { ids: [], etat: {} });
 const fx = j => aug(j).ids.map(id => AUGMENTE[id]?.fx).filter(Boolean);
 export const augmentesDe = j => aug(j).ids.map(id => AUGMENTE[id]).filter(Boolean);
+// 17/12 soir (Louis : « ce qu'elles nous ont apporté dans la partie, typiquement combien de dégâts bonus sur les cafards ») :
+// e.apport[id] = { argent, degatsCafards, pvGagnes, pvEvites, pvBonus, pvPerdus, economise, points: {stat: v} }
+export const apportDe = (j, id) => aug(j).etat.apport?.[id] || {};
+function noter(j, id, cle, v) { if (!id || !v) return; const a = ((aug(j).etat.apport ||= {})[id] ||= {}); a[cle] = (a[cle] || 0) + v; }
+function noterPoints(j, id, pts) { if (!id) return; const a = ((aug(j).etat.apport ||= {})[id] ||= {}); a.points ||= {}; for (const [s, v] of Object.entries(pts)) a.points[s] = (a.points[s] || 0) + v; }
+// Partage d'un effet multiplicatif (×1,5 et ×2 → parts selon les logarithmes) entre les augmentes qui le donnent
+function partager(j, cle, total, quoi) {
+  const l = aug(j).ids.filter(id => AUGMENTE[id]?.fx?.[cle] != null && AUGMENTE[id].fx[cle] !== 1);
+  const w = l.map(id => Math.abs(Math.log(AUGMENTE[id].fx[cle])) || 1), sw = w.reduce((a, b) => a + b, 0) || 1;
+  l.forEach((id, i) => noter(j, id, quoi, total * w[i] / sw));
+}
+// Partage d'une somme additive (parManche, parCafard…) au prorata de la valeur de chaque augmente
+function partagerSomme(j, cle, total, quoi) {
+  const l = aug(j).ids.filter(id => AUGMENTE[id]?.fx?.[cle]), s = l.reduce((t, id) => t + AUGMENTE[id].fx[cle], 0) || 1;
+  for (const id of l) noter(j, id, quoi, total * AUGMENTE[id].fx[cle] / s);
+}
+export const noterCafards = (j, bonus) => partager(j, 'cafards', bonus, 'degatsCafards'); // physics.js : dégâts bonus sur les cafards
+// Achat : ce que les réductions ont fait gagner (prixSans = prix sans augmente)
+export function noterEconomie(j, prixSans, prixPaye) {
+  const d = prixSans - prixPaye; if (d <= 0) return;
+  if (aug(j).etat.gratuits > 0) return noter(j, aug(j).ids.find(id => AUGMENTE[id]?.fx?.gratuits), 'economise', d);
+  partager(j, 'prix', d, 'economise');
+}
+export const noterRelanceGratuite = (j, prix) => partagerSomme(j, 'relances', prix, 'economise');
 
 // Modificateurs cumulés : produits pour les ×, sommes pour le reste
 const PRODUITS = new Set(['cafards', 'prix', 'pvInfliges', 'pvRecus']);
@@ -48,16 +72,17 @@ export function prendreAugmente(j, id, rand = Math.random) {
   const pts = { ...(f.points || {}) };
   if (f.hasard) { const s = STATS_MUTATION[Math.floor(rand() * STATS_MUTATION.length)]; pts[s] = (pts[s] || 0) + f.hasard; e.mutation = s; }
   if (f.double) for (const [s, v] of Object.entries(niveauxPiece(PIECE['engrenage-double'], 1))) pts[s] = (pts[s] || 0) + (s === 'multi' ? v : v * f.double); // f.double = part des malus de l'Engrenage double
-  if (Object.keys(pts).length) { j.niveaux = { ...(j.niveaux || {}) }; for (const [s, v] of Object.entries(pts)) j.niveaux[s] = (j.niveaux[s] || 0) + v; }
-  if (f.pv) { j.vies += f.pv; j.pvMax = (j.pvMax || j.vies) + Math.max(0, f.pv); }
+  if (Object.keys(pts).length) { j.niveaux = { ...(j.niveaux || {}) }; for (const [s, v] of Object.entries(pts)) j.niveaux[s] = (j.niveaux[s] || 0) + v; noterPoints(j, id, pts); }
+  if (f.pv) { j.vies += f.pv; j.pvMax = (j.pvMax || j.vies) + Math.max(0, f.pv); noter(j, id, f.pv > 0 ? 'pvGagnes' : 'pvPerdus', Math.abs(f.pv)); }
+  if (f.argent) noter(j, id, 'argent', f.argent);
   if (f.polissage) for (const [p, k] of Object.entries(j.nivPieces || {})) if (PIECE[p]) for (const [s, v] of Object.entries(niveauxPiece(PIECE[p], k))) if (v < 0 && s !== 'multi') { j.niveaux = { ...(j.niveaux || {}) }; j.niveaux[s] = (j.niveaux[s] || 0) - v * f.polissage; }
   if (f.forge) j.nivPieces = Object.freeze(Object.fromEntries(Object.entries(j.nivPieces || {}).map(([p, k]) => [p, PIECE[p] ? Math.min(nivMaxPiece(PIECE[p]), k + f.forge) : k])));
-  if (f.bouclier) e.bouclier = [...(e.bouclier || []), ...Array(f.bouclier.charges).fill(f.bouclier.mult)];
+  if (f.bouclier) { e.bouclier = [...(e.bouclier || []), ...Array(f.bouclier.charges).fill(f.bouclier.mult)]; (e.bouclierIds ||= []).push(...Array(f.bouclier.charges).fill(id)); }
   if (f.sursis) e.sursis = (e.sursis || 0) + 1;
   if (f.esquive) e.esquive = [...(e.esquive || []), ...f.esquive];
-  if (f.phenix) e.phenix = [...(e.phenix || []), f.phenix];
+  if (f.phenix) { e.phenix = [...(e.phenix || []), f.phenix]; (e.phenixIds ||= []).push(id); }
   if (f.gratuits) e.gratuits = (e.gratuits || 0) + f.gratuits;
-  if (f.placement) (e.placements ||= []).push({ reste: f.placement.manches, argent: f.placement.argent });
+  if (f.placement) (e.placements ||= []).push({ id, reste: f.placement.manches, argent: f.placement.argent });
   if (f.mission) (e.missions ||= []).push({ id, ...f.mission, depart: { tues: j.tuesTotal || 0, victoires: j.victoires || 0, achats: e.achats || 0 }, faite: false });
   if (f.parCafard && e.tuesVus == null) e.tuesVus = j.tuesTotal || 0; // prime par cafard : compte à partir de maintenant
   if (f.mise) e.mise = { ...f.mise };
@@ -74,18 +99,23 @@ export const relancesGratuites = j => modAug(j, 'relances');
 export function infliger(g, p, base) {
   const eg = g ? aug(g).etat : null, rev = g && eg.revanche ? modAug(g, 'revanche') : 1; // Revanche : armée par une défaite, servie à la victoire suivante
   if (g) eg.revanche = false;
-  let d = Math.round(base * (g ? modAug(g, 'pvInfliges') : 1) * rev * modAug(p, 'pvRecus'));
+  const mg = g ? modAug(g, 'pvInfliges') : 1, mp = modAug(p, 'pvRecus');
+  let d = Math.round(base * mg * rev * mp);
+  if (g && mg !== 1) partager(g, 'pvInfliges', base * mp * rev * (1 - 1 / mg) * (mg > 1 ? 1 : -1), 'pvBonus'); // 17/12 soir : apport des augmentes
+  if (g && rev > 1) partager(g, 'revanche', base * mp * mg * (1 - 1 / rev), 'pvBonus');
+  if (mp > 1) partager(p, 'pvRecus', base * mg * rev * (1 - 1 / mp), 'pvPerdus');
   const e = aug(p).etat, notes = rev > 1 ? ['revanche'] : [];
-  if (g && e.mise) { d += e.mise.perte || 0; e.mise = null; notes.push('mise-perdue'); } // Mise perdue : PV en plus
-  if (g && e.esquive?.length) { const m = e.esquive.shift(); d = Math.round(d * m); notes.push(m === 0 ? 'esquive' : 'double'); }
-  else if (g && e.bouclier?.length) { d = Math.round(d * e.bouclier.shift()); notes.push('bouclier'); }
-  if (e.sursis > 0 && p.vies - d <= 0) { e.sursis--; notes.push('sursis'); d = 0; }
+  if (g && e.mise) { d += e.mise.perte || 0; noter(p, aug(p).ids.find(id => AUGMENTE[id]?.fx?.mise), 'pvPerdus', e.mise.perte || 0); e.mise = null; notes.push('mise-perdue'); } // Mise perdue : PV en plus
+  const idEsq = aug(p).ids.find(id => AUGMENTE[id]?.fx?.esquive);
+  if (g && e.esquive?.length) { const m = e.esquive.shift(), d0 = d; d = Math.round(d * m); noter(p, idEsq, d < d0 ? 'pvEvites' : 'pvPerdus', Math.abs(d0 - d)); notes.push(m === 0 ? 'esquive' : 'double'); }
+  else if (g && e.bouclier?.length) { const d0 = d; d = Math.round(d * e.bouclier.shift()); noter(p, (e.bouclierIds || []).shift(), 'pvEvites', d0 - d); notes.push('bouclier'); }
+  if (e.sursis > 0 && p.vies - d <= 0) { e.sursis--; notes.push('sursis'); noter(p, aug(p).ids.find(id => AUGMENTE[id]?.fx?.sursis), 'pvEvites', d); d = 0; }
   const plafond = Math.min(...fx(p).map(f => f.plafond ?? Infinity)); // Sang-froid, Rempart
-  if (g && d > plafond) { d = plafond; notes.push('plafond'); }
+  if (g && d > plafond) { noter(p, aug(p).ids.find(id => AUGMENTE[id]?.fx?.plafond === plafond), 'pvEvites', d - plafond); d = plafond; notes.push('plafond'); }
   p.vies -= d;
   if (g && modAug(p, 'revanche')) e.revanche = true;
-  for (const j of [g, p]) if (j) for (const f of fx(j)) if (f.croissance) { j.niveaux = { ...(j.niveaux || {}) }; for (const [s, v] of Object.entries(f.croissance)) j.niveaux[s] = (j.niveaux[s] || 0) + v; } // Croissance : après chaque duel
-  if (g && d > 0) { const v = modAug(g, 'vampire'); if (v) { const soin = Math.round(d * v); g.vies = Math.min(g.pvMax || g.vies + soin, g.vies + soin); if (soin) notes.push('vampire'); } }
+  for (const j of [g, p]) if (j) for (const id of aug(j).ids) { const f = AUGMENTE[id]?.fx; if (f?.croissance) { j.niveaux = { ...(j.niveaux || {}) }; for (const [s, v] of Object.entries(f.croissance)) j.niveaux[s] = (j.niveaux[s] || 0) + v; noterPoints(j, id, f.croissance); } } // Croissance : après chaque duel
+  if (g && d > 0) { const v = modAug(g, 'vampire'); if (v) { const soin = Math.round(d * v); g.vies = Math.min(g.pvMax || g.vies + soin, g.vies + soin); if (soin) { notes.push('vampire'); partagerSomme(g, 'vampire', soin, 'pvGagnes'); } } }
   if (g) { g.victoires = (g.victoires || 0) + 1; g.serie = (g.serie || 0) + 1; }
   p.serie = 0;
   return { degats: d, notes };
@@ -93,27 +123,28 @@ export function infliger(g, p, base) {
 // Résultat d'un duel pour l'argent des augmentes (Prime de victoire, Mauvais perdant) : renvoie l'argent gagné
 export function argentDuel(j, gagne) {
   const e = aug(j).etat; let g = gagne === true ? modAug(j, 'duelGagne') : gagne === false ? modAug(j, 'duelPerdu') : 0;
-  if (e.mise) { if (gagne === true) g += e.mise.gain || 0; e.mise = null; } // Mise : gagnée au prochain duel gagné (égalité : annulée)
+  if (gagne === true) partagerSomme(j, 'duelGagne', g, 'argent'); else if (gagne === false) partagerSomme(j, 'duelPerdu', g, 'argent'); // 17/12 soir : apport
+  if (e.mise) { if (gagne === true) { g += e.mise.gain || 0; noter(j, aug(j).ids.find(id => AUGMENTE[id]?.fx?.mise), 'argent', e.mise.gain || 0); } e.mise = null; } // Mise : gagnée au prochain duel gagné (égalité : annulée)
   return g;
 }
 
 // Avant de déclarer un joueur éliminé : Phénix
 export function sauverPhenix(j) {
   const e = aug(j).etat;
-  if (j.vies <= 0 && e.phenix?.length) { j.vies = e.phenix.shift(); return true; }
+  if (j.vies <= 0 && e.phenix?.length) { j.vies = e.phenix.shift(); noter(j, (e.phenixIds || []).shift(), 'pvGagnes', j.vies); return true; }
   return false;
 }
 
 // Fin de manche (après revenus et intérêts) : Pluie d'or, Placements, Missions. argentFin = argent en fin de manche.
 // Renvoie { argent, faites: [ids des missions réussies] }.
 export function finMancheAug(j, argentFin) {
-  const e = aug(j).etat; let g = modAug(j, 'parManche'); const faites = [];
-  const pc = modAug(j, 'parCafard'); if (pc) { g += Math.round(pc * ((j.tuesTotal || 0) - (e.tuesVus || 0))); e.tuesVus = j.tuesTotal || 0; } // prime par cafard écrasé
-  const regen = modAug(j, 'regen'); if (regen && j.vies > 0) j.vies = Math.min(Math.max(j.pvMax || 0, j.vies), j.vies + regen); // Régénération (jusqu'aux PV max)
-  for (const f of fx(j)) if (f.loterie && Math.random() < f.loterie.chance) { g += f.loterie.argent; (e.lots ||= 0); e.lots++; } // Loterie
-  const cr = modAug(j, 'croissant'); if (cr) { e.croissant = (e.croissant || 0) + 1; const v = cr * e.croissant + (e.croissantReste || 0), ent = Math.floor(v + 1e-9); e.croissantReste = v - ent; g += ent; } // revenu qui grandit à chaque manche ; 16/12 nuit : la fraction s'accumule (0,7 💰 → 0, 1, 2, 2, 3…) ; avant : g += cr * e.croissant
-  const ret = modAug(j, 'retard'); if (ret && j.vies < (j.pvMax || 100) / 2) g += ret; // Outsider : quand on est en difficulté
-  for (const pl of e.placements || []) if (pl.reste > 0 && --pl.reste === 0) g += pl.argent;
+  const e = aug(j).etat; let g = modAug(j, 'parManche'); const faites = []; partagerSomme(j, 'parManche', g, 'argent');
+  const pc = modAug(j, 'parCafard'); if (pc) { const v = Math.round(pc * ((j.tuesTotal || 0) - (e.tuesVus || 0))); g += v; partagerSomme(j, 'parCafard', v, 'argent'); e.tuesVus = j.tuesTotal || 0; } // prime par cafard écrasé
+  const regen = modAug(j, 'regen'); if (regen && j.vies > 0) { const v0 = j.vies; j.vies = Math.min(Math.max(j.pvMax || 0, j.vies), j.vies + regen); partagerSomme(j, 'regen', j.vies - v0, 'pvGagnes'); } // Régénération (jusqu'aux PV max)
+  for (const id of aug(j).ids) { const f = AUGMENTE[id]?.fx; if (f?.loterie && Math.random() < f.loterie.chance) { g += f.loterie.argent; (e.lots ||= 0); e.lots++; noter(j, id, 'argent', f.loterie.argent); } } // Loterie
+  const cr = modAug(j, 'croissant'); if (cr) { e.croissant = (e.croissant || 0) + 1; const v = cr * e.croissant + (e.croissantReste || 0), ent = Math.floor(v + 1e-9); e.croissantReste = v - ent; g += ent; partagerSomme(j, 'croissant', ent, 'argent'); } // revenu qui grandit à chaque manche ; 16/12 nuit : la fraction s'accumule (0,7 💰 → 0, 1, 2, 2, 3…) ; avant : g += cr * e.croissant
+  const ret = modAug(j, 'retard'); if (ret && j.vies < (j.pvMax || 100) / 2) { g += ret; partagerSomme(j, 'retard', ret, 'argent'); } // Outsider : quand on est en difficulté
+  for (const pl of e.placements || []) if (pl.reste > 0 && --pl.reste === 0) { g += pl.argent; noter(j, pl.id || aug(j).ids.find(id => AUGMENTE[id]?.fx?.placement), 'argent', pl.argent); }
   for (const m of e.missions || []) {
     if (m.faite) continue;
     const ok = m.quoi === 'argent' ? argentFin + g >= m.seuil
@@ -122,7 +153,7 @@ export function finMancheAug(j, argentFin) {
       : m.quoi === 'serie' ? (j.serie || 0) >= m.seuil
       : m.quoi === 'achats' ? (e.achats || 0) - (m.depart.achats || 0) >= m.seuil : false;
     if (!ok) continue;
-    m.faite = true; faites.push(m.id); g += m.argent || 0;
+    m.faite = true; faites.push(m.id); g += m.argent || 0; noter(j, m.id, 'argent', m.argent || 0); if (m.points) noterPoints(j, m.id, m.points);
     if (m.pv) { j.vies += m.pv; j.pvMax = (j.pvMax || 0) + m.pv; }
     if (m.points) { j.niveaux = { ...(j.niveaux || {}) }; for (const [s, v] of Object.entries(m.points)) j.niveaux[s] = (j.niveaux[s] || 0) + v; }
   }

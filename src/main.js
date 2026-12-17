@@ -32,6 +32,7 @@ import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './mat
 import { recompenser } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
 import { BUREAU, BUREAUX } from './data/bureaux.js';
+import { initSocle } from './socle-augmentes.js';
 const BUREAUX_IDS = () => BUREAUX.map(b => b.id);
 import { AIDE_STATS, aideCalculs } from './data/aide-stats.js';
 import { CHOC as CHOC_AIDE, BORDS as BORDS_AIDE } from './physics.js';
@@ -94,7 +95,7 @@ chargerModeles().then(() => { adopterModeleCafard(geometriesModele('cafard')); h
 const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
 initControles(renderer.domElement);
 initParametres();
-initEmotes(() => save); // 17/12 soir : émoticônes en partie (banque du joueur)
+initEmotes(() => save); initSocle(scene, camera); // 17/12 soir : socle des augmentes sur le bureau // 17/12 soir : émoticônes en partie (banque du joueur)
 initIcones(); // 17/12 soir : icônes dessinées à la place des emojis
 demarrerLangue(); brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages)
 let ecranActuel = 'menu';

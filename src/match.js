@@ -4,7 +4,7 @@
 import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE, EQUILIBRE_17_12 } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { PIECE } from './data/pieces.js';
-import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
+import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPour, inflation } from './data/boutique.js';
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
@@ -20,6 +20,7 @@ import { FAMILLES, EFFETS } from './skins.js';
 import { secouer } from './scene.js';
 import { son, sfx, baisserMusique } from './audio.js';
 // 15/12 (Louis) : AUGMENTES, comme dans TFT : avant les duels 1, 2 et 3, choix d'1 augmente sur 3 (même rareté pour tous : scénario)
+import { noterCafards, noterEconomie, noterRelanceGratuite } from './augmentes.js'; // 17/12 soir
 import { offresAugmente, choisirAugmenteBot, prendreAugmente, modAug, prixAug, apresAchat, relancesGratuites, infliger, argentDuel, sauverPhenix, finMancheAug, rangAugmente } from './augmentes.js';
 import { tirerScenario, SCENARIO, AUGMENTES } from './data/augmentes.js';
 
@@ -201,6 +202,7 @@ function lancerGroupe(joueur, camp, x, z, dx, dz, puiss) {
     const a = a0 + (i - (n - 1) / 2) * 0.22;
     lancerToupie(t, x + (i - (n - 1) / 2) * 0.03, z, Math.cos(a), Math.sin(a), puiss);
     t.s.multCafards = modAug(joueur, 'cafards'); // augmentes Insecticide… (cafards seulement)
+    t.s.noterCafards = x => noterCafards(joueur, x); // 17/12 soir : ce que les augmentes ont apporté (socle)
     liste.push(t);
   }
   return liste;
@@ -590,6 +592,7 @@ export const prixRelance = () => { const g = relancesGratuites(partie.moi), n = 
 export function relancerOffres() {
   const prix = prixRelance();
   if (partie.argent < prix) { son('refus'); return false; }
+  if (prix === 0) noterRelanceGratuite(partie.moi, BOUTIQUE.relance(Math.max(0, (partie.relances || 0) - relancesGratuites(partie.moi)))); // 17/12 soir : apport du Dé pipé
   partie.argent -= prix;
   partie.relances = (partie.relances || 0) + 1;
   tirerOffres();
@@ -622,6 +625,7 @@ export function acheter(id, rarete = 'commune') {
   const prix = prixAmelio(id, rarete);
   if (prix == null || partie.argent < prix) { son('refus'); return false; }
   const pq = paquet(AMELIO[id], ach(id), rarete);
+  if (id !== 'priorite') noterEconomie(partie.moi, Math.round(pq.prix * inflation(partie.moi.achats)), prix); // 17/12 soir : apport des Soldes…
   partie.argent -= prix;
   partie.moi.niveaux[id] = niv(id) + pq.niveaux;
   partie.moi.achats = { ...(partie.moi.achats || {}), [id]: ach(id) + pq.achats };
