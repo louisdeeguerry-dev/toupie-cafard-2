@@ -3,6 +3,10 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Inflation des prix supprimée (Louis : « c'est nul »)
+- `INFLATION` = 0 dans src/data/boutique.js : le prix d'une amélioration ne dépend plus que du nombre d'achats de CETTE stat. Remettre : `globalThis.__INFLATION = 0.02`.
+- Reste en place : un lot rare compte pour plus d'achats de sa stat (×1,5 / ×2 / ×3), donc le lot suivant de cette stat coûte plus cher.
+
 ## ⚡ Reprise rapide (17/12) — à lire en premier dans une nouvelle session (PC ou téléphone)
 - **Prompts : UN SEUL journal, `PROMPTS.md`**, pour toutes les sessions (PC, Cloud depuis le téléphone, Remote Control). Chaque demande y a son entrée ; mettre **(téléphone)** ou **(PC)** dans le titre. Lisible partout, avec recherche : **https://louisdeeguerry-dev.github.io/toupie-cafard-2/journal.html** (refait par `node outils/versionner.mjs`, donc à chaque publication). Une session Cloud qui ne pousse pas sur GitHub perd ses prompts : toujours pousser.
 - **Notes entre sessions** : `docs/notes-sessions/` (plus dans un dossier du PC que le téléphone ne voit pas). **Interrupteurs** (anciennes règles gardées) : `docs/INTERRUPTEURS.md` (`node outils/interrupteurs.mjs`). **Index des documents** : `docs/README.md`. Ancien contenu d'ETAT : `docs/HISTORIQUE-ETAT.md`.
@@ -10,7 +14,7 @@
   - POINTS FIXES : chaque stat = points × `POINT[stat]` (src/data/pieces.js) × 0,57 ; **tout est linéaire** : hausse `1 + a·L`, baisse `1 − a·L` jusqu'à 0 (une toupie qui ne ralentit plus est possible mais très rare) ; pas de min ni de max, seulement des extrêmes très durs à atteindre.
   - Cafards : vie = 4,3 × (1 + 5,5 % par manche) × espèce ; un lancer parfait de la toupie de base tue d'un coup les 3 premières manches, ensuite il faut des Lames (+5,7 % de dégâts par point).
   - Toupie de base : 9,2 cm, **100 g** (`MASSE_BASE`, tous les calculs en poids ÷ MASSE_BASE).
-  - Argent : divisé par 2 le 17/12 ; prix des améliorations +2 % par achat (inflation) ; intérêts de la Tirelire touchés en appuyant sur Prêt, après les achats.
+  - Argent : divisé par 2 le 17/12 ; inflation des prix SUPPRIMÉE le 17/12 au soir (Louis) : `INFLATION` = 0 ; intérêts de la Tirelire touchés en appuyant sur Prêt, après les achats.
   - Tout l'équilibrage d'avant le 17/12 : `globalThis.__ANCIEN_17_12 = true`.
 - **Publier** : `node outils/versionner.mjs` → `git add` (seulement ses fichiers) → commit → `git pull --rebase` → `git push origin main` et `git push origin main:gh-pages`.
 - **Mesurer** : vraie physique dans un onglet du jeu (`tests/equilibrage/phys-augmentes.js`, `phys-cafards.js`) ; tournois rapides en Node (`tests/equilibrage/tournoi-strategies.mjs`).

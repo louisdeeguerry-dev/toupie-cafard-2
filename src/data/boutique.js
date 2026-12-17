@@ -31,7 +31,8 @@ export const PRIX_VALEUR = { arc: 0.85, blocage: 0.6, chance: 0.6, combo: 0.55, 
 // achetable (aucun maximum), mais la puissance totale coûte de plus en plus cher. Et un lot rare compte pour plus d'achats (×1,5 / ×2 / ×3) :
 // la rareté n'échappe plus à la hausse des prix. globalThis.__ANCIEN_17_12 = true → comme avant.
 const EQ17 = !globalThis.__ANCIEN_17_12;
-export const INFLATION = globalThis.__INFLATION ?? 0.02;
+// 17/12 soir (Louis : « enlève tout de suite l'inflation, c'est nul ») : 0 (avant : 0,02, chaque achat rendait tout 2 % plus cher). Pour la remettre : globalThis.__INFLATION = 0.02
+export const INFLATION = globalThis.__INFLATION ?? 0;
 export function inflation(achats = {}) {
   if (!EQ17) return 1;
   let n = 0; for (const [id, k] of Object.entries(achats)) if (id !== 'multi' && id !== 'priorite') n += k || 0;

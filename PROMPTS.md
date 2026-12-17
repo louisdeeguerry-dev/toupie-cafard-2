@@ -2638,3 +2638,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Comment sont calculés la valeur et le prix des améliorations (PC)
 **Prompt optimisé** : *Rôle* : game designer. Expliquer clairement comment le jeu calcule l'effet et le prix d'une amélioration achetée, selon sa rareté, et si le prix dépend des étapes.
 **Fait** : explication (src/data/boutique.js : PRIX_POINT, paquet, inflation ; src/augmentes.js : prixAug) ; le prix ne dépend pas de l'étape, seulement du nombre d'achats.
+
+## 2026-12-17 — Supprimer l'inflation des prix (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Retirer tout de suite l'inflation (+2 % sur tous les prix à chaque achat).
+**Fait** : INFLATION = 0 (src/data/boutique.js), ancienne valeur gardée derrière globalThis.__INFLATION.
