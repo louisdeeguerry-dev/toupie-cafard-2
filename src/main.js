@@ -102,6 +102,12 @@ chargerModeles().then(() => { adopterModeleCafard(geometriesModele('cafard')); h
 const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
 initControles(renderer.domElement);
 initParametres();
+// 17/12 soir (Louis : « des icônes avec de la personnalité ») : icônes maison 3D néon (Blender, outils/blender/icones) dans la barre
+// de menu, à la place des emojis. Anciens emojis : globalThis.__ICONES_MENU_EMOJI = true
+if (!globalThis.__ICONES_MENU_EMOJI) for (const [nav, n] of Object.entries({ menu: 'accueil', atelier: 'atelier', boutiqueMeta: 'boutique', collection: 'collection', ami: 'defi', parametres: 'reglages' })) {
+  const i = document.querySelector(`[data-nav="${nav}"] i`); if (!i) continue;
+  i.dataset.emojis = ''; i.innerHTML = `<img class="ico-menu" src="assets/icones-maison/128/${n}.png" alt="" draggable="false">`;
+}
 initEmotes(() => save); initSocle(scene, camera); // 17/12 soir : socle des augmentes sur le bureau // 17/12 soir : émoticônes en partie (banque du joueur)
 initIcones(); // 17/12 soir : icônes dessinées à la place des emojis
 demarrerLangue(); brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages)

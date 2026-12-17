@@ -244,6 +244,19 @@ def atelier_v3():
     scene_rendu('atelier')
 
 def boutique_v3():
+    # 17/12 soir (Louis : « la boule jaune et la barre blanche ne sont pas cohérentes ») : carton OUVERT, rabats dépliés,
+    # lumière néon qui sort de l'intérieur, une toupie neuve qui s'élève. Ancienne version (auvent + pièce) : boutique_v3_auvent.
+    carton = mat('carton', hexa('#f09a3e'), 0.6)
+    obj('cube', carton, (0, 0, 0.38), ech=(0.6, 0.5, 0.38))
+    obj('cube', neon(CYAN), (0, -0.505, 0.38), ech=(0.12, 0.01, 0.38), lisse=False)  # ruban néon
+    obj('cube', neon(CYAN, 12), (0, 0, 0.74), ech=(0.55, 0.45, 0.01), lisse=False)  # la lumière qui sort du carton
+    for loc, rot, e in (((0, -0.66, 0.95), (-35, 0, 0), (0.58, 0.02, 0.24)), ((0, 0.66, 0.95), (35, 0, 0), (0.58, 0.02, 0.24)),
+                        ((-0.76, 0, 0.95), (0, -35, 0), (0.02, 0.48, 0.24)), ((0.76, 0, 0.95), (0, 35, 0), (0.02, 0.48, 0.24))):
+        obj('cube', carton, loc, rot, e)
+    toupie((0, 0, 1.0), 0.72, VIOLET, (-12, 10, 0), CYAN)
+    scene_rendu('boutique')
+
+def boutique_v3_auvent():
     carton = mat('carton', hexa('#f09a3e'), 0.6)
     obj('cube', carton, (0, 0, 0.38), ech=(0.6, 0.5, 0.38))
     obj('cube', neon(CYAN), (0, -0.505, 0.38), ech=(0.12, 0.01, 0.38), lisse=False)  # ruban néon

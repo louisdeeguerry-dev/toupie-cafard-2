@@ -2750,3 +2750,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Icônes nettes et professionnelles (PC)
 **Prompt optimisé** : *Rôle* : directeur artistique. Remplacer les icônes pixelisées par un jeu d'icônes vectoriel professionnel (recherche d'assets libres), sans perdre les codes existants.
 **Fait** : Microsoft Fluent Emoji (MIT) pour les 164 icônes ; anciens dessins derrière __ICONES_MAISON.
+
+## 2026-12-17 — Icônes maison 3D néon (PC)
+**Prompt optimisé** : *Rôle* : directeur artistique + agent critique. Icônes avec de la personnalité et du sens, style 3D brillante premium, palette moderne/futuriste ; boutique = carton cohérent ; les mettre dans le jeu puis faire les autres.
+**Fait** : 6 icônes de menu dans la barre (PC + téléphone).

@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Icônes maison 3D néon dans la barre de menu
+- 6 icônes modelées dans Blender (outils/blender/icones/icones_menu.py, rendu Cycles, palette cyan/violet/magenta/graphite/chrome), validées par Louis après 6 passes avec un agent critique DA : accueil = l'arène, atelier = outils croisés, boutique = carton ouvert d'où sort une toupie, collection = vitrine en verre, défi = 2 toupies qui s'affrontent, réglages = engrenage-toupie.
+- Masters 512 px dans assets/icones-maison, versions web 128 px dans assets/icones-maison/128 (reduire.py). Anciens emojis : __ICONES_MENU_EMOJI. Vérifié PC (1280×800) et téléphone (375×812).
+- Suite (demande de Louis) : toutes les autres icônes du jeu dans ce style, par lots de 10 relus par le critique à 24 px.
+
 ## ✅ 17/12 soir — Icônes Microsoft Fluent Emoji (nettes, pro)
 - 164 icônes remplacées par Fluent Emoji « Color » (MIT, SVG en dégradés, mêmes codes) dans assets/icones-fluent (+ LICENCE.txt). Nos dessins gardés : __ICONES_MAISON. Taille 1,2 → 1,3 em. Socle des augmentes aussi.
 - Vérifié : 307 icônes de l'atelier chargées, aucune cassée. Comparaison : outils/icones/comparaison-fluent.html.
