@@ -263,7 +263,9 @@ const rappels = {
     // Doré et Combo s'AJOUTENT (Louis 29/11 : multipliés, ils faisaient exploser l'argent) : doré +80 %, combo +X %, total +80 % + X %
     const bonusDore = c.dore ? CAFARDS.multDore - 1 : 0, bonusChaine = multCombo(1 + bonusCombo * (partie.combo - 1)) - 1;
     // 17/12 (Louis : « bonus additifs, linéaires par rapport à la base ») : Prime, doré et Combo S'ADDITIONNENT (avant : Prime × (1 + doré + combo))
-    const brut = EQUILIBRE_17_12 ? CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * (st.prime + bonusDore + bonusChaine)
+    // 17/12 soir (Louis) : « cafard × prime × doré × combo » : tout se MULTIPLIE (l'addition du 17/12 matin : globalThis.__ARGENT_ADDITIF = true)
+    const brut = EQUILIBRE_17_12 && !globalThis.__ARGENT_ADDITIF ? CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * st.prime * (1 + bonusDore) * (1 + bonusChaine)
+      : EQUILIBRE_17_12 ? CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * (st.prime + bonusDore + bonusChaine)
       : CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * st.prime * (1 + bonusDore + bonusChaine);
     // On garde les centimes : une Prime ×1,2 finit vraiment par rapporter plus
     partie.reste = (partie.reste || 0) + brut;
@@ -391,7 +393,7 @@ export function majPartie(dt, t) {
   if (partie.type === 'cafards') {
     // Le lancer est fini quand toutes mes toupies sont tombées (ou qu'il n'y a plus de cafards)
     // 17/12 (Louis : une toupie à 0 % de perte de vitesse est possible, très rarement) : garde-fou, le lancer finit après dureeMaxDuel s de jeu
-    if (lancees && (toutesTombees || !cafards.some(c => !c.mort) || mes.some(t => t.age > PARTIE.dureeMaxDuel))) {
+    if (lancees && (toutesTombees || !cafards.some(c => !c.mort) || (globalThis.__ARRET_300S && mes.some(t => t.age > PARTIE.dureeMaxDuel)))) { // 17/12 soir (Louis) : plus d'arrêt au bout de 300 s (le temps accélère : accelCafards, config.js) ; ancien : globalThis.__ARRET_300S = true
       partie.attenteRelance += dt;
       if (partie.attenteRelance > 0.8) finLancer();
     }

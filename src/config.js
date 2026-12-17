@@ -44,7 +44,7 @@ export const PARTIE = {
   tempsLancerDuel: 7, // s pour lancer en duel : les deux lancers partent ENSEMBLE quand les deux joueurs ont lancé
   accelererApres: 8, // 3/12 (Louis : agréable, pas trop long, sans brider les toupies) : // s après le lancer : si une toupie tourne encore, le temps accélère…
   accelerationMax: 8, // …progressivement, jusqu'à ×8
-  accelCafards: [[1.5, 2], [4, 3]], // 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8)
+  accelCafards: !globalThis.__ANCIEN_17_12 && !globalThis.__ARRET_300S ? [[1.5, 2], [4, 3], [30, 10], [60, 100]] /* 17/12 soir (Louis) : quand le lancer devient trop long, ×10 dès 30 s puis ×100 dès 60 s (la rampe passe déjà par ×5 vers 15 s) */ : [[1.5, 2], [4, 3]], // 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8)
   tempsBoutique: 25, // s pour faire ses achats entre deux manches ; au-delà, on passe à la suite
   dureeMaxDuel: 300, // garde-fou anti-bug seulement (s de jeu) : sans contact, toute toupie tombe au bout de (100 % − seuil) ÷ perte par seconde
   // 7/12 (Louis : « gros zoom sur la toupie qui tombe, animation épique, toupie winner, puis les dégâts ») : fin de duel en 3 temps
@@ -79,7 +79,8 @@ export const CAFARDS = {
   vieCafard: (n, etape) => EQUILIBRE_17_12 && globalThis.__VIE_LINEAIRE /* essai du 17/12 (vie linéaire par manche), annulé le soir */ ? REGLAGE_17_12.vieDepart * (1 + REGLAGE_17_12.vieManche * (n - 1)) : EQUILIBRE_17_12 ? 1.7 * (etape < 3 ? (1 + 0.45 * (4 - etape)) * Math.pow(1.12, etape - 1) : 1.45 * 1.12 * 1.12 * Math.pow(REGLAGE_17_12.vieEtape, etape - 3)) * Math.pow(1.03, n - 1) :
     1.7 * (etape < 4 ? 1 + 0.45 * (4 - etape) : 1) * Math.pow(1.03, n - 1) * Math.pow(1.12, Math.min(etape, 3) - 1) * Math.pow(EQUILIBRE_17_12 ? REGLAGE_17_12.vieEtape : 1.06, Math.max(0, etape - 3)),
   prime: 1.5, // 4/12 : revenu à 1,5 (bonus dégressifs : 3,2 cafards par lancer, comme avant) ; 3/12 : 1,5 → 1,2 (les toupies tournent plus longtemps : 3,2 → 4,0 cafards par lancer, même argent qu'avant) — 💰 par cafard normal (les autres espèces rapportent plus ; les centimes sont gardés)
-  primeEtape: etape => 1 + (EQUILIBRE_17_12 ? REGLAGE_17_12.primeEtape : 0.2) * (etape - 1), // 17/12 : +15 % par étape (avant : +20 %, l'argent s'emballait) // les cafards évolués rapportent plus : investir dans la toupie reste rentable
+  // 17/12 soir (Louis) : « un cafard de base qui donne 1 gold en donne 1 à la vague 30 » : plus de hausse de l'argent par étape (l'argent monte avec les espèces plus grosses). Ancien : globalThis.__PRIME_ETAPE = true
+  primeEtape: etape => EQUILIBRE_17_12 && !globalThis.__PRIME_ETAPE ? 1 : 1 + (EQUILIBRE_17_12 ? REGLAGE_17_12.primeEtape : 0.2) * (etape - 1), // 17/12 : +15 % par étape (avant : +20 %, l'argent s'emballait) // les cafards évolués rapportent plus : investir dans la toupie reste rentable
 };
 
 // Boutique : nombre d'offres tirées au hasard à chaque manche (0 = tout afficher) et prix pour relancer

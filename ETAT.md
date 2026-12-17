@@ -3,6 +3,16 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Retours de Louis sur la liste « fait sans demande »
+- Intérêts de la Tirelire : LINÉAIRES (argent gardé × taux), plus de logarithme (`__INTERETS_LOG`).
+- Argent d'un cafard : cafard × Prime × doré × Combo, tout MULTIPLIÉ (`__ARGENT_ADDITIF`). Valeurs de Prime, doré, Combo inchangées (à revoir avec Louis).
+- Chance : la division par 3,7 est annulée, POINT.veine 1,26 → 4,62 (`__CHANCE_DIV37`) : ~8 points = 100 % légendaires.
+- Plus de hausse de l'argent par étape (`__PRIME_ETAPE`) : un cafard de base rapporte pareil à l'étape 1 et 30.
+- Étapes 1 à 3 : cafards de base seulement ; le mélange d'espèces est décalé de 2 étapes (`__COMPOSITION_V1`).
+- Contre les cafards : plus d'arrêt au bout de 300 s (`__ARRET_300S`) ; le temps passe à ×10 dès 30 s puis ×100 dès 60 s après le lancer.
+- Coup critique : toujours ×2 (`__CRIT_MULT`). Planchers retirés : Nid −9 (`__NID_PLANCHER`), stat ≥ 1 % (`__PLANCHER_1PC`).
+- Gardés tels quels (Louis) : Multi-lancer 0,08 ; perte de vitesse à 2 décimales ; diamètre +12 % par point ; décors des terrains ; creux de vie supprimé.
+
 ## ✅ 17/12 soir — Vie des cafards : formule d'hier soir, adoucie (1,12 → 1,08 par étape)
 - Louis : « par rapport à hier soir, les cafards gagnent trop de vie ; la hausse round par round un petit peu plus douce ; rien d'autre ». `REGLAGE_17_12.vieEtape` = 1,08 (src/config.js), même formule qu'hier soir (×1,03 par lancer en plus). Les essais du jour (1,03 par étape, puis vie linéaire par manche : `__VIE_LINEAIRE`) sont annulés.
 - Vie de base d'un cafard (hier soir → maintenant) : étapes 1-3 inchangées (4,0 / 4,0 / 3,7) ; é5 5,5 → 5,1 ; é8 9,8 → 8,2 ; é10 13,9 → 10,8 ; é12 19,6 → 14,1.

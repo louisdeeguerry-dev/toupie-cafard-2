@@ -27,7 +27,8 @@ export const COMPOSITION = [
   { cafard: 0.3, gros: 0.15, blinde: 0.2, coureur: 0.15, araignee: 0.2 },
   { cafard: 0.3, gros: 0.15, blinde: 0.2, coureur: 0.15, araignee: 0.2 },
 ];
-export const compositionEtape = etape => COMPOSITION[Math.min(COMPOSITION.length, etape) - 1];
+// 17/12 soir (Louis) : étapes 1 à 3 = cafards de base seulement, les espèces plus grosses (qui rapportent plus) arrivent ensuite : le mélange est décalé de 2 étapes. Ancien : globalThis.__COMPOSITION_V1 = true
+export const compositionEtape = etape => COMPOSITION[Math.min(COMPOSITION.length, Math.max(1, globalThis.__ANCIEN_17_12 || globalThis.__COMPOSITION_V1 ? etape : etape - 2)) - 1];
 
 // Espèces qui apparaissent pour la première fois à cette étape
 export function nouveauxTypes(etape) {

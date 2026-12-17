@@ -38,6 +38,8 @@ export const PLAFOND_INTERETS = 100;
 // 17/12 (Louis : pas de maximum) : plus de plafond à 100 💰, mais une croissance LOGARITHMIQUE : 100 💰 gardés comptent pour 69,
 // 1 000 pour 240, 10 000 pour 461 : l'emballement exponentiel ne peut pas revenir.
 export function interets(argent, s) { // intérêts « exacts » de la manche (décimaux : la fraction est reportée, voir interetsManche)
+  // 17/12 soir (Louis) : « intérêts linéaires, aucun adoucissement caché » : argent gardé × taux. Ancienne courbe logarithmique : globalThis.__INTERETS_LOG = true.
+  if (EQUILIBRE_17_12 && !globalThis.__INTERETS_LOG) return Math.max(0, argent) * s.tauxInteret;
   if (EQUILIBRE_17_12 && !globalThis.__INTERETS_SANS_PLAFOND) return 100 * Math.log(1 + Math.max(0, argent) / 100) * s.tauxInteret;
   return Math.max(0, globalThis.__INTERETS_SANS_PLAFOND ? argent : Math.min(argent, PLAFOND_INTERETS)) * s.tauxInteret;
 }
@@ -117,7 +119,7 @@ export const STAT = Object.fromEntries(STATS.map(s => [s.id, s]));
 // 16/12 : PLANCHER — une stat ne descend jamais sous 1 % de sa base. Le budget des pièces le garantissait pour les pièces, mais pas les malus
 // d'augmentes : Hydre (Engrenage double) + Jumelle (ses malus une 2e fois) + Escargot blindé = −90 tours de rotation et vitesse négative.
 export const PLANCHER = 0.01;
-const f = (a, L) => Math.max(PLANCHER, 1 + a * PENTE_GLOBALE * L);
+const f = (a, L) => globalThis.__PLANCHER_1PC ? Math.max(PLANCHER, 1 + a * PENTE_GLOBALE * L) : 1 + a * PENTE_GLOBALE * L; // 17/12 soir (Louis) : plus de plancher à 1 % (ancien : globalThis.__PLANCHER_1PC = true)
 // ================================================================ 17/12 (Louis : « pas de maximum, pas de minimum, mais les extrêmes très durs à atteindre »)
 // EQUILIBRE_17_12 = false (ou globalThis.__ANCIEN_17_12 = true) : formules d'avant.
 // 1) Ce qui doit BAISSER (perte de vitesse, frottement, seuil de chute, dégâts reçus) baisse LINÉAIREMENT, comme toutes les autres stats
@@ -196,7 +198,7 @@ export function calculer(niv) {
     vitesseBord: REBOND_BASE * f(PENTE_VITESSE_BORD, L('rebond')), // 8/12 (Louis) : vitesse gardée sur un bord NORMAL, 100 % très dur à atteindre
     blocage: proba(blocageBrut), blocageSurplus, souffleBlocage, enduranceBlocage, // au-delà de 100 % : tout est bloqué, le surplus va à l'Endurance (avant : Second souffle)
     crit: proba(0.06 * PENTE_GLOBALE * P('critique')), // 17/12 : 1 − e^(−x) (avant : x, « au-delà de 100 % : toujours »)
-    critMult: Math.max(2, 1 + 0.06 * PENTE_GLOBALE * P('critique')),
+    critMult: EQUILIBRE_17_12 && !globalThis.__CRIT_MULT ? 2 : Math.max(2, 1 + 0.06 * PENTE_GLOBALE * P('critique')), // 17/12 soir (Louis) : un coup critique fait TOUJOURS ×2 (ancien : globalThis.__CRIT_MULT = true)
     feu: pouvoir('feu', 0.33, 0.1 * PENTE_GLOBALE, P('feu')),
     feuDuree: 1 + 0.08 * PENTE_GLOBALE * P('feu'),
     arc: pouvoir('arc', 0.6, 0.1 * PENTE_GLOBALE, P('arc')),
@@ -212,7 +214,7 @@ export function calculer(niv) {
     vitesse: 0.95 * f(0.1, L('elan')),
     parfait: 0.1 * f(0.2, L('precision')), // jamais sous 1 % de sa valeur de base (protection des pièces, pieces.js)
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
-    nid: Math.max(-9, Math.trunc(2 * L('nid') + Math.sign(L('nid')) * 1e-6) / 2), // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur deux ; // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
+    nid: (n => globalThis.__NID_PLANCHER ? Math.max(-9, n) : n)(Math.trunc(2 * L('nid') + Math.sign(L('nid')) * 1e-6) / 2), // 17/12 soir (Louis) : plus de plancher à −9 (ancien : globalThis.__NID_PLANCHER = true) // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur deux ; // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
     prime: f(0.12, L('prime')) * (1 + doreSurplus * (CAFARDS.multDore - 1) / CAFARDS.multDore), // + le surplus de dorés au-delà de 100 % (avant : f(0.12, L('prime')))
     chanceDore: proba(doreBrut), doreSurplus, // (avant le 16/12 nuit : sans plafond, le surplus au-delà de 100 % ne servait à rien) // 16/12 : proportionnel aux points comme les pouvoirs (avant : 2,5 % offerts dès le moindre point : P ? 0,025 + 0,015 × PENTE × P : 0) ; même effet pour l'Âme pépite niveau 3
     comboFenetre: f(0.15, L('combo')),

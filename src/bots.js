@@ -97,7 +97,7 @@ export function jouerLancerBot(b, n, etape) {
   const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].prime, 0);
   const primeReelle = 1 - 0.05 * (Math.min(3, etape) - 1); // mesuré : les cafards tués sont un peu moins payés que la moyenne (les gros résistent)
   const bonusCombo = COMBO_CAFARDS * s.comboBonus * Math.max(0, tues - 1) * Math.min(1, s.comboFenetre);
-  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * primeReelle * (EQUILIBRE_17_12 ? s.prime + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo // 17/12 : additifs (comme match.js)
+  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * primeReelle * (EQUILIBRE_17_12 && !globalThis.__ARGENT_ADDITIF ? s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1)) * (1 + bonusCombo) /* 17/12 soir (Louis) : multiplié, comme match.js */ : EQUILIBRE_17_12 ? s.prime + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo // 17/12 : additifs (comme match.js)
     : s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo)));
   b.argent += gain; b.gainsCafards = (b.gainsCafards || 0) + gain; b.tuesTotal = (b.tuesTotal || 0) + tues; b.lancers = (b.lancers || 0) + 1;
   return tues;
