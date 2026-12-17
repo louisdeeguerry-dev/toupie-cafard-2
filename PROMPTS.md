@@ -2606,3 +2606,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Sortir d'une partie, c'est en sortir pour de bon (sons)
 **Prompt optimisé** : *Rôle* : dev audio. En revenant au menu (abandon ou fin de partie), couper net la musique de la partie et tous les bruits de la partie (cafards, fond du bureau) ; seule la musique du menu doit rester.
 **Fait** : `sortieDePartie()` dans src/audio.js (fondu court, thème du menu immédiat, fond du bureau coupé), jingle de fin annulé si on part tout de suite ; mesuré dans le jeu.
+
+## 2026-12-17 — Revoir la vie des cafards avec la toupie de base
+**Prompt optimisé** : *Rôle* : équilibreur. Refaire des tests (vraie physique) avec la toupie de base, une toupie argent et une toupie dégâts, pour 1,00 / 1,03 / 1,06 / 1,12 / 1,20 de vie par étape ; un agent calculs et un agent critique ; choisir le réglage où la toupie de base garde un taux de cafards tués stable.
+**Fait** : mesures + 2 agents ; vieEtape 1,12 → 1,03.

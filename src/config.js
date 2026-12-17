@@ -58,7 +58,7 @@ export const PARTIE = {
 // 17/12 (Louis : « les augmentes ont beaucoup augmenté la progression, il faut que les cafards soient plus durs à tuer ») :
 // globalThis.__ANCIEN_17_12 = true → cafards, Chance et Multi-lancer d'avant.
 export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
-export const REGLAGE_17_12 = { vieEtape: 1.12, /* 17/12, 3e avis de Louis (vraie partie) : un peu moins dur, 1,2 → 1,12 */ primeEtape: 0.15, ...(globalThis.__REGLAGE_17_12 || {}) }; // réglables par les tests
+export const REGLAGE_17_12 = { vieEtape: 1.03, /* 17/12, 3e avis de Louis (vraie partie) : un peu moins dur, 1,2 → 1,12 ; 4e avis (« c'est peut-être mes choix ») : mesuré en vraie physique, à 1,12 même une toupie de base équilibrée tombe de 33 % à 16 % de cafards tués entre l'étape 3 et 11 ; à 1,03 elle reste stable (~27 %) et la toupie argent tue moins (8–12 %) mais gagne autant ou plus : 1,12 → 1,03 (sans le creux de l'étape 4 d'avant) */ primeEtape: 0.15, ...(globalThis.__REGLAGE_17_12 || {}) }; // réglables par les tests
 export const CAFARDS = {
   capacite: 10, // cafards sur le bureau au début de chaque lancer (+ Nid)
   multDore: 1.8, // un cafard doré (stat Chance 🍀) rapporte +80 % ; depuis le 29/11 ce bonus S'AJOUTE à celui du Combo (il se multipliait)

@@ -3,6 +3,14 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 — Vie des cafards : 1,12 → 1,03 par étape (mesuré)
+- Louis : « peut-être que c'était une mauvaise idée de baisser… la vie des cafards ; ma toupie était orientée argent ». Vraie physique (40 lancers par case, toupies avec 4 points par étape), % de cafards du bureau tués par lancer, étapes 1/3/5/7/9/11 :
+  - base équilibrée : 1,12 → 32/33/30/18/15/16 % ; 1,06 → 32/34/26/25/24/24 % ; **1,03 → 32/33/26/27/27/28 %** ; 1,00 → monte (38 % à l'étape 11).
+  - toupie argent (Prime/Trèfle/Combo, −1 Lames) à 1,03 : 36/31/18/12/12/8 % mais 💰 par lancer ≥ la base jusqu'à l'étape 9 (17 contre 16) : vrai compromis, pas dominée ; à 1,12 elle tombe à 1 % à l'étape 11.
+  - Agent maths : la vie grimpe déjà de ×1,03 par LANCER (n cumulé ≈ +9 %/étape) alors que 10 points de dégâts ne donnent que ≈ +25 % : avec 1,12 en plus, même une toupie DÉGÂTS finit à 11 coups par cafard. Agent critique : la partie de Louis mêlait 3 freins (vie, argent ÷ 2, inflation).
+- Choisi :  = 1,03 (src/config.js ; le creux de l'étape 4 reste supprimé).
+- À voir : la toupie DÉGÂTS (Lames/Critique/Puissance) tue MOINS que la base équilibrée (Endurance/Diamètre comptent plus) : un point de Lames ou de Critique vaut peu contre les cafards.
+
 ## ✅ 17/12 — Sortie de partie : plus aucun son de la partie au menu
 - Louis : « quand on revient dans le menu, plus le bruit des cafards ni la musique de la partie ; quand on sort d'une partie, on en sort définitivement ». `sortieDePartie()` (src/audio.js), appelée par `retourAtelier` : fondu de 0,25 s de la musique (les notes déjà programmées se taisent), thème du menu tout de suite (avant : à la fin de la mesure, ~2 s de musique de partie), fond sonore du bureau coupé (avant : ~2 s de fondu). Le jingle de fin de partie en attente est annulé si on part tout de suite.
 - Vérifié dans le jeu (mesurerNiveau) : −36 dB en partie, −45 dB juste après la sortie, la musique du menu revient en 2 s.
