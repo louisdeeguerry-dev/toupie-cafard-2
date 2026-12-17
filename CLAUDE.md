@@ -63,6 +63,18 @@ Projet : **Toupie Cafard 2**, suite du jeu « Toupie contre Cafards »
 - **Tests longs** (simulations de stratégies) : en arrière-plan, **sans suivi partie par partie** ; ne lire que la synthèse finale.
 - **Agents testeurs** : uniquement à la demande de Louis ; 1 agent ciblé, modèle léger (Sonnet/Haiku) si la tâche est
   surtout de jouer/mesurer, 5 captures max, rapport ≤ 400 mots.
+- **Sous-agents économes (Louis, 17/12 : « ils coûtent beaucoup trop cher »)** — exemple à ne plus refaire : l'agent
+  mathématicien du 17/12 a consommé ~255 000 tokens (modèle le plus cher, 32 outils, il a fouillé tout le git diff et les docs).
+  1. **Modèle** : Sonnet par défaut, Haiku pour chercher / mesurer / résumer ; le modèle le plus cher seulement si Louis le demande.
+  2. **Briefing prémâché** : la session principale rassemble d'abord les données utiles (chiffres, extraits, numéros de lignes)
+     dans UN petit fichier du scratchpad ; l'agent lit ce fichier et rien d'autre, sauf besoin précis (grep ciblé, jamais un
+     fichier ou un git diff entier).
+  3. **Bornes écrites dans le prompt** : au plus ~15 appels d'outils, rapport ≤ 400 mots (tableau + conclusions), pas de
+     rapport complet en double.
+  4. **Un script plutôt qu'un agent** quand le travail est un calcul ou une mesure : la session écrit et lance le script
+     elle-même (sortie résumée).
+  5. **Jamais de « fork »** (il recopie toute la conversation) ; un seul agent à la fois ; pour une suite, relancer le même
+     agent (SendMessage) plutôt qu'en créer un nouveau.
 - **Réponses courtes** : l'essentiel, sans répéter ce qui est déjà dans le dépôt.
 - Le journal `PROMPTS.md` reste obligatoire (règle 1), mais avec des entrées courtes.
 
