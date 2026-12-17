@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux, poidsRaretes, CAFARDS, MASSE_BASE } from './config.js';
+import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE } from './config.js';
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -106,7 +106,7 @@ export const STATS = [
   { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches : 5 % de ce que tu gardes à chaque manche (seuls les 100 premiers 💰 comptent), et chaque niveau de Tirelire monte ce taux, sans maximum. La fraction s\'accumule de manche en manche.',
     fmt: s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche sur l'argent gardé (100 💰 gardés → ${nb(100 * s.tauxInteret)} 💰)` },
   { id: 'veine', groupe: 'bureau', nom: 'Chance', icone: '🎲', desc: 'Les améliorations de la boutique sortent plus souvent rares, épiques ou légendaires : effet ×1,5, ×2 ou ×3, pour un prix ×1,3, ×1,6 ou ×2,2.',
-    fmt: s => { const w = poidsRaretes(s.veine), t = w.reduce((a, b) => a + b, 0), p = i => nb(w[i] / t * 100); return `${p(0)} % communes · ${p(1)} % rares · ${p(2)} % épiques · ${p(3)} % légendaires`; } }, // 17/12 soir (Louis : pas de plafond à l'affichage) : toute la répartition ; avant : % d'offres rares ou mieux
+    fmt: s => { const w = poidsRaretes(s.veine), t = w.reduce((a, b) => a + b, 0), p = i => nb(w[i] / t * 100); return `${nb(s.veine * DECALAGE_CHANCE / 3 * 100)} % de Chance (100 % = que des légendaires) · ${p(0)} % communes · ${p(1)} % rares · ${p(2)} % épiques · ${p(3)} % légendaires`; } }, // 17/12 soir (Louis : « à 100 % de Chance, 100 % de légendaires ») : Chance % = décalage de rareté ÷ 3 paliers (30 de veine = 100 %) ; 17/12 soir (Louis : pas de plafond à l'affichage) : toute la répartition ; avant : % d'offres rares ou mieux
 ];
 export const STAT = Object.fromEntries(STATS.map(s => [s.id, s]));
 

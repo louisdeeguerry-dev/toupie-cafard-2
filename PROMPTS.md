@@ -2666,3 +2666,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Règle : vérifier tout ce qu'on affirme (PC)
 **Prompt optimisé** : *Rôle* : gardien des règles du projet. Ajouter une règle : Claude vérifie (code lu, calcul mesuré dans le jeu) chaque chiffre ou explication avant de l'affirmer, et dit clairement ce qui n'a pas été vérifié.
 **Fait** : Règle 7 dans CLAUDE.md. Diamètre : gardé tel quel (pire cas réel 7,7 cm).
+
+## 2026-12-17 — Chance : 100 % = 100 % de légendaires (PC)
+**Prompt optimisé** : *Rôle* : dev gameplay. Afficher la Chance en % de façon qu'à 100 % de Chance la boutique ne propose que des légendaires. Ne pas toucher à la valeur des points.
+**Fait** : « X % de Chance » = veine × 0,1 ÷ 3 ; 100 % = veine 30 (vérifié dans le jeu) ; POINT.veine inchangé (4,62 : 6,5 points pour 100 %).

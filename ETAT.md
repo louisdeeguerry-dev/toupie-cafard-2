@@ -3,6 +3,9 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Chance affichée en % : 100 % = que des légendaires
+- La stat Chance 🎲 affiche « X % de Chance » = veine × 0,1 ÷ 3 × 100 (src/stats.js). À 100 % (veine 30), toutes les offres sont légendaires (vérifié). Avec POINT.veine 4,62 : 1 point = 15,4 %, 6,5 points = 100 %. Valeur de POINT.veine : en cours d'estimation (agent mathématicien).
+
 ## ✅ 17/12 soir — Retours de Louis sur la liste « fait sans demande »
 - Intérêts de la Tirelire : LINÉAIRES (argent gardé × taux), plus de logarithme (`__INTERETS_LOG`).
 - Argent d'un cafard : cafard × Prime × doré × Combo, tout MULTIPLIÉ (`__ARGENT_ADDITIF`). Valeurs de Prime, doré, Combo inchangées (à revoir avec Louis).
