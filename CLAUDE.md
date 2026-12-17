@@ -31,6 +31,11 @@ Projet : **Toupie Cafard 2**, suite du jeu « Toupie contre Cafards »
    - corriger les ambiguïtés de la dictée vocale (transcription orale → texte clair),
    - rester fidèle à l'intention : ne rien inventer que l'utilisateur n'a pas demandé.
 2. **Ajouter** ce prompt au journal `PROMPTS.md` (date, prompt optimisé, résumé de ce qui a été fait).
+   C'est le **journal UNIQUE** de toutes les sessions (PC, Cloud depuis le téléphone, Remote Control) : titre
+   `## AAAA-MM-JJ — sujet (téléphone)` ou `(PC)`, ajouté **en fin de fichier**, puis **pousser sur GitHub** (une session Cloud
+   qui ne pousse pas perd ses prompts). `node outils/versionner.mjs` refait `journal.html`, la version lisible sur téléphone
+   (https://louisdeeguerry-dev.github.io/toupie-cafard-2/journal.html). Les notes d'une session pour une autre vont dans
+   `docs/notes-sessions/` (jamais dans un dossier du PC, que le téléphone ne voit pas).
 3. **Traiter** ensuite la demande en suivant ce prompt optimisé.
 
 ## Règle 2 — S'appuyer sur des ressources externes

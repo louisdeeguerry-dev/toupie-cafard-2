@@ -2630,3 +2630,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Centraliser les prompts et les notes du PC et du téléphone (PC)
 **Prompt optimisé** : *Rôle* : organisateur du projet. Louis ne retrouve pas sur le PC les prompts faits sur le téléphone, ni l'inverse. Rassembler tous les prompts et toutes les notes en un seul endroit lisible sur les deux, ranger la documentation, et mettre le code au propre sans rien supprimer.
 **Fait** : vérifié que les prompts des sessions du PC sont bien dans PROMPTS.md (seuls ceux du projet Shopify n'y sont pas) ; page journal.html (recherche, filtres téléphone/PC/mois, refaite à chaque publication) ; notes des sessions dans docs/notes-sessions/ ; ETAT.md allégé (238 lignes archivées) avec une Reprise rapide à jour ; docs/README.md (index) ; docs/INTERRUPTEURS.md (32 interrupteurs) ; .gitignore pour les caches Python.
+
+## 2026-12-17 — Règle du journal unique dans CLAUDE.md (PC)
+**Prompt optimisé** : *Rôle* : organisateur. Ajouter à CLAUDE.md la règle : un seul journal PROMPTS.md pour toutes les sessions (PC, téléphone), appareil dans le titre, toujours pousser, notes dans docs/notes-sessions/.
+**Fait** : règle 1 de CLAUDE.md complétée.
