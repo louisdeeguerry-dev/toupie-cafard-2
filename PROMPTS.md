@@ -2674,3 +2674,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Gros message : 9 demandes (cercle, son, émoticônes, emojis, socle d'augmentes, boutique, bord collant, Tirelire, skins) + règle « une à la fois » (PC)
 **Prompt optimisé** : *Rôle* : dev gameplay + DA. D'abord ajouter une règle : découper les gros messages en étapes et les traiter une par une, dans l'ordre. Puis : 1) cercle de couleur sous les toupies tout petit ; 2) couper musique et sons quand on quitte la fenêtre (PC et téléphone) ; 3) chat d'émoticônes de toupie dessinées (style Clash Royale, anti-spam) ; 4) redessiner tous les emojis du jeu avec un style propre ; 5) socle à 3 branches sur le bureau qui tient les augmentes, page détail (description + apport depuis le début de la partie) ; 6) quitter la partie pendant la boutique ferme la boutique ; 7) bord collant = inverse du rebondissant (plus on arrive fort, plus c'est dur d'en sortir) ; 8) Tirelire : intérêts après les achats (Prêt), bien calculés ; 9) skins pour toutes les pièces qui n'en ont pas.
 **Fait** : règle 8 dans CLAUDE.md ; demandes traitées une par une (voir les entrées suivantes).
+
+## 2026-12-17 — Demande 1/9 : cercle de couleur sous les toupies plus petit (PC)
+**Prompt optimisé** : *Rôle* : dev 3D. Le cercle de couleur sous la toupie gêne la vue : le réduire à un fin liseré au pied de la toupie, en gardant la couleur du camp.
+**Fait** : anneau 0,040–0,046 (avant 0,043–0,058, 3× plus large), vérifié en jeu ; ancien derrière __HALO_LARGE.

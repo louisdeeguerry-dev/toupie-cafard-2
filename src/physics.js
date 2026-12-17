@@ -62,7 +62,9 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
   mesh.racine.scale.set(k, HAUTEUR_VUE, k);
   // Halo au sol de la couleur du camp (vert = toi, rouge = adversaire) : on repère sa toupie d'un coup d'œil.
   // Il épouse le vrai rayon de la toupie (sa zone de contact), donc il ne ment pas sur la taille.
-  const halo = new THREE.Mesh(new THREE.RingGeometry(0.043, 0.058, 40), new THREE.MeshBasicMaterial({
+  // 17/12 soir (Louis : « trop large, ça gêne la vision, le mettre tout petit sous la toupie ») : fin liseré collé au bord de la toupie
+  // (0,040 → 0,046, avant 0,043 → 0,058). Ancien : globalThis.__HALO_LARGE = true
+  const halo = new THREE.Mesh(globalThis.__HALO_LARGE ? new THREE.RingGeometry(0.043, 0.058, 40) : new THREE.RingGeometry(0.040, 0.046, 48), new THREE.MeshBasicMaterial({
     color: camp === 'joueur' ? 0x3fff8a : 0xff5040, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
   halo.rotation.x = -Math.PI / 2; halo.position.y = 0.0015 / HAUTEUR_VUE; halo.userData.halo = true;
   mesh.racine.add(halo);
