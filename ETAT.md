@@ -3,6 +3,9 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Son coupé hors de la fenêtre
+- src/audio.js (sonFenetre) : onglet caché, appli en arrière-plan ou fenêtre sans focus → musique en pause et sons suspendus ; tout revient au retour. Ancien : `__SON_HORS_FENETRE`. Testé au navigateur (événements simulés) ; pas encore sur un vrai téléphone.
+
 ## ✅ 17/12 soir — Cercle de couleur sous les toupies : fin liseré
 - src/physics.js : le halo du camp (vert = toi, rouge = adversaire) passe de 0,043–0,058 à 0,040–0,046 (fin liseré au pied de la toupie). Ancien : `__HALO_LARGE`.
 

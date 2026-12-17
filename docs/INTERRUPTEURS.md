@@ -48,6 +48,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__RARETE_POIDS` | src/config.js:113, src/config.js:114, src/data/pieces.js:356 | src/data/pieces.js), qui s'applique aussi aux pièces. Ancien modèle (poids qui grossissent) : globalThis.__RARETE_POIDS = true. |
 | `__REGLAGE_17_12` | src/config.js:64 | réglables par les tests |
 | `__RONRON_V1` | src/audio.js:171, src/audio.js:524 |  |
+| `__SON_HORS_FENETRE` | src/audio.js:605, src/audio.js:608 | Ancien comportement (le son continuait) : globalThis.__SON_HORS_FENETRE = true |
 | `__SONS_SYNTH` | src/audio.js:15, src/audio.js:22 | Ils REMPLACENT les sons synthétisés équivalents ; ancienne version : globalThis.__SONS_SYNTH = true. |
 | `__TICTAC` | src/audio.js:555 | oiseau (avant : tic-tac + oiseau) |
 | `__toileMesures` | src/physics.js:361 | (tests : vitesse pendant la charge) |

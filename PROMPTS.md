@@ -2678,3 +2678,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Demande 1/9 : cercle de couleur sous les toupies plus petit (PC)
 **Prompt optimisé** : *Rôle* : dev 3D. Le cercle de couleur sous la toupie gêne la vue : le réduire à un fin liseré au pied de la toupie, en gardant la couleur du camp.
 **Fait** : anneau 0,040–0,046 (avant 0,043–0,058, 3× plus large), vérifié en jeu ; ancien derrière __HALO_LARGE.
+
+## 2026-12-17 — Demande 2/9 : couper le son quand on quitte la fenêtre (PC)
+**Prompt optimisé** : *Rôle* : dev audio web. Quand la fenêtre est fermée, cachée ou n'a plus le focus (téléphone et PC), couper musique et sons ; les remettre au retour.
+**Fait** : visibilitychange / blur / focus / pagehide / pageshow → pause de la musique + suspension du son ; vérifié dans le navigateur (onglet caché, perte de focus, clic pendant la coupure, retour).

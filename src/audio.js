@@ -37,7 +37,7 @@ async function charger(nom) {
 
 // À appeler sur un geste du joueur (les navigateurs bloquent l'audio avant)
 export function activerAudio() {
-  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  if (ctx) { if (coupeHorsFenetre) { sonFenetre(); return; } if (ctx.state === 'suspended') ctx.resume(); return; } // 17/12 soir : pas de reprise si la fenêtre est cachée
   try {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     // Bus de sortie : gain maître → compresseur (évite la saturation quand les sons s'empilent) → enceintes
@@ -387,7 +387,7 @@ function lofiJouer(oui) {
       lofi.addEventListener('ended', lofiSuivant);
       lofi.addEventListener('error', () => setTimeout(lofiSuivant, 3000)); // fichier manquant : on passe au suivant
       // Sur téléphone, le 1er appui (pointerdown) ne compte pas toujours comme un « geste » pour lancer un son : on relance au suivant
-      const relance = () => { if (musiqueActive && lofiActif() && lofi.paused) lofi.play().catch(() => {}); };
+      const relance = () => { if (coupeHorsFenetre) sonFenetre(); if (!coupeHorsFenetre && musiqueActive && lofiActif() && lofi.paused) lofi.play().catch(() => {}); };
       for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, relance, { passive: true });
       lofiSuivant();
     } catch { lofi = null; }
@@ -598,4 +598,29 @@ export async function mesurerNiveau(duree = 1) {
   while (performance.now() < fin) { analyseur.getFloatTimeDomainData(d); for (const x of d) { crete = Math.max(crete, Math.abs(x)); somme += x * x; n++; } await new Promise(r => setTimeout(r, 40)); }
   const dB = x => Math.round(20 * Math.log10(Math.max(1e-6, x)) * 10) / 10;
   return { creteDb: dB(crete), rmsDb: dB(Math.sqrt(somme / n)) };
+}
+
+// 17/12 soir (Louis : « quand je ferme la fenêtre sur téléphone, ou que je ne suis pas sur la fenêtre sur PC, le son se coupe ») :
+// fenêtre cachée (onglet changé, appli en arrière-plan, écran éteint) ou qui perd le focus → tout le son s'arrête ; il revient au retour.
+// Ancien comportement (le son continuait) : globalThis.__SON_HORS_FENETRE = true
+let coupeHorsFenetre = false, lofiAvantCoupure = false;
+function sonFenetre() {
+  if (globalThis.__SON_HORS_FENETRE || !ctx) return;
+  const absent = document.visibilityState === 'hidden' || !document.hasFocus();
+  if (absent && !coupeHorsFenetre) {
+    coupeHorsFenetre = true; lofiAvantCoupure = !!(lofi && !lofi.paused);
+    if (lofi) lofi.pause();
+    ctx.suspend().catch(() => {});
+  } else if (!absent && coupeHorsFenetre) {
+    coupeHorsFenetre = false;
+    ctx.resume().catch(() => {});
+    if (lofi && lofiAvantCoupure && musiqueActive) lofi.play().catch(() => {});
+  }
+}
+if (typeof window !== 'undefined') {
+  document.addEventListener('visibilitychange', sonFenetre);
+  window.addEventListener('blur', sonFenetre);
+  window.addEventListener('focus', sonFenetre);
+  window.addEventListener('pagehide', sonFenetre);
+  window.addEventListener('pageshow', sonFenetre);
 }
