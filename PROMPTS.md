@@ -2610,3 +2610,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Revoir la vie des cafards avec la toupie de base
 **Prompt optimisé** : *Rôle* : équilibreur. Refaire des tests (vraie physique) avec la toupie de base, une toupie argent et une toupie dégâts, pour 1,00 / 1,03 / 1,06 / 1,12 / 1,20 de vie par étape ; un agent calculs et un agent critique ; choisir le réglage où la toupie de base garde un taux de cafards tués stable.
 **Fait** : mesures + 2 agents ; vieEtape 1,12 → 1,03.
+
+## 2026-12-17 — Un lancer parfait tue d'un coup, un peu de dégâts pour la manche suivante
+**Prompt optimisé** : *Rôle* : équilibreur. Caler la vie des cafards sur la règle de Louis : la toupie de base tue d'un coup les cafards des premières manches avec un lancer parfait ; chaque manche demande un peu plus de dégâts (progression linéaire). Vérifier aussi que les Lames ne deviennent pas trop fortes en duel.
+**Fait** : vie 4,5 × (1 + 6 % par manche) ; Lames +1,9 % → +5,7 % par point ; mesuré (lancer parfait, duels, 5 toupies).

@@ -3,6 +3,14 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 — Vie des cafards LINÉAIRE par manche, calée sur « un lancer parfait tue d'un coup »
+- Louis : « la toupie de base, avec un lancer parfait, tue les cafards du début ; puis il faut un peu d'amélioration en dégâts pour tuer en un coup ceux du round 2, etc. »
+- Mesuré : le 1er coup d'un lancer parfait de la toupie de base fait 4,9 à 5,9 (médiane 5,5). Un point de Lames ne donnait que +1,9 % de dégâts : impossible de « rattraper » une manche avec un achat.
+- Maintenant (src/config.js, `REGLAGE_17_12.vieDepart` 4,5 et `vieManche` 0,06) : vie = 4,5 × (1 + 0,06 × (manche − 1)), sans facteur d'étape (les espèces gros/blindé/araignée gardent leur multiplicateur). Lames : `POINT.lames` 0,668 → 2,0 (+5,7 % de dégâts par point, src/data/pieces.js). Ancien calcul : `globalThis.__VIE_ETAPES = true`.
+- Lancer parfait, % de cafards normaux tués d'un coup : base m1 100 / m2 93 / m3 88 / m4 68 / m5 30 % ; +1 Lames → m4 89 %, m5 74 % ; +2 → m5 82 % ; +4 → m7 82 % ; +6 → m10 76 % ; +10 → m15 63 %.
+- Duels (vraie physique, 500+ duels) : +2 Lames gagnent 69 % (Puissance +2 : 68 %). 1er essai à +8 %/point : 74 %, trop fort. Le modèle rapide des bots surestime Lames (78 %).
+- % de cafards tués par lancer (étapes 1→11) : base équilibrée 34/27/20/21/23/28 % ; dégâts 37→23 % ; argent pur 28→5 % (gagne moins que la base : il faut un peu de dégâts) ; mixte argent+Lames+Endurance 30→9 % mais autant d'argent que la base en fin de partie.
+
 ## ✅ 17/12 — Vie des cafards : 1,12 → 1,03 par étape (mesuré)
 - Louis : « peut-être que c'était une mauvaise idée de baisser… la vie des cafards ; ma toupie était orientée argent ». Vraie physique (40 lancers par case, toupies avec 4 points par étape), % de cafards du bureau tués par lancer, étapes 1/3/5/7/9/11 :
   - base équilibrée : 1,12 → 32/33/30/18/15/16 % ; 1,06 → 32/34/26/25/24/24 % ; **1,03 → 32/33/26/27/27/28 %** ; 1,00 → monte (38 % à l'étape 11).

@@ -345,6 +345,9 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT) Object.assign(POINT
 // épique ») : stats d'argent divisées par 2 — Prime 3,64 → 1,8 (+12 % par point), Trèfle doré 3,2 → 1,6 (+2,1 % de dorés par point),
 // Combo 16 → 8. Diamètre 6 → 2,7 (linéaire, voir stats.js). Valeurs d'avant : prime 3,64, chance 3,2, combo 16, diametre 6.
 if (!globalThis.__ANCIEN_17_12) Object.assign(POINT, { prime: 1.8, chance: 1.6, combo: 8, ...(globalThis.__DIAMETRE_SURFACE ? {} : { diametre: 2.7 }) });
+// 17/12, 5e avis de Louis (un peu de dégâts doit suffire pour tuer en un coup les cafards de la manche suivante) : Lames 0,668 → 2,8
+// (+1,9 % → +5,7 % de dégâts par point ; 1er essai 2,8 = +8 % : +2 Lames gagnaient 74 % des duels, trop). En duel, +2 Lames ne gagnait que 60 % contre ~70 % pour les autres stats : voir ETAT.md.
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__VIE_ETAPES) Object.assign(POINT, { lames: 2.0 });
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).

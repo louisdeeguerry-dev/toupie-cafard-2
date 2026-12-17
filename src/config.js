@@ -58,7 +58,7 @@ export const PARTIE = {
 // 17/12 (Louis : « les augmentes ont beaucoup augmenté la progression, il faut que les cafards soient plus durs à tuer ») :
 // globalThis.__ANCIEN_17_12 = true → cafards, Chance et Multi-lancer d'avant.
 export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
-export const REGLAGE_17_12 = { vieEtape: 1.03, /* 17/12, 3e avis de Louis (vraie partie) : un peu moins dur, 1,2 → 1,12 ; 4e avis (« c'est peut-être mes choix ») : mesuré en vraie physique, à 1,12 même une toupie de base équilibrée tombe de 33 % à 16 % de cafards tués entre l'étape 3 et 11 ; à 1,03 elle reste stable (~27 %) et la toupie argent tue moins (8–12 %) mais gagne autant ou plus : 1,12 → 1,03 (sans le creux de l'étape 4 d'avant) */ primeEtape: 0.15, ...(globalThis.__REGLAGE_17_12 || {}) }; // réglables par les tests
+export const REGLAGE_17_12 = { vieEtape: 1.03, /* 17/12, 3e avis de Louis (vraie partie) : un peu moins dur, 1,2 → 1,12 ; 4e avis (« c'est peut-être mes choix ») : mesuré en vraie physique, à 1,12 même une toupie de base équilibrée tombe de 33 % à 16 % de cafards tués entre l'étape 3 et 11 ; à 1,03 elle reste stable (~27 %) et la toupie argent tue moins (8–12 %) mais gagne autant ou plus : 1,12 → 1,03 (sans le creux de l'étape 4 d'avant) */ primeEtape: 0.15, vieDepart: 4.5, vieManche: 0.06, /* 1er essai 0,08 avec Lames +8 % */ ...(globalThis.__REGLAGE_17_12 || {}) }; // réglables par les tests
 export const CAFARDS = {
   capacite: 10, // cafards sur le bureau au début de chaque lancer (+ Nid)
   multDore: 1.8, // un cafard doré (stat Chance 🍀) rapporte +80 % ; depuis le 29/11 ce bonus S'AJOUTE à celui du Combo (il se multipliait)
@@ -68,7 +68,12 @@ export const CAFARDS = {
   // un cafard de l'étape 1 (4 PV), mais en cours de lancer (~2,5-3) il en faut 2 ; une toupie lente et faible (lanceur double) en faut 3.
   // 17/12 : après l'étape 3, +15 % de vie par étape (avant : +6 %) : les joueurs grandissent bien plus vite depuis les augmentes
   // 17/12 : plus de creux à l'étape 4 (le renfort de début s'arrêtait d'un coup : 3,1 → 2,6 PV) : à partir de l'étape 3, × vieEtape par étape
-  vieCafard: (n, etape) => EQUILIBRE_17_12 ? 1.7 * (etape < 3 ? (1 + 0.45 * (4 - etape)) * Math.pow(1.12, etape - 1) : 1.45 * 1.12 * 1.12 * Math.pow(REGLAGE_17_12.vieEtape, etape - 3)) * Math.pow(1.03, n - 1) :
+  // 17/12, 5e avis de Louis : « la toupie de base, avec un lancer parfait, tue les cafards du début ; puis il faut un peu d'amélioration en
+  // dégâts pour tuer en un coup ceux du round 2, etc. » → vie LINÉAIRE par manche (lancer n) : 4,5 à la 1re manche (le 1er coup d'un lancer
+  // parfait de la toupie de base fait 4,9 à 5,9, médiane 5,5 : mesuré), +8 % de la vie de départ par manche ; 1 point de Lames = +8 % de
+  // dégâts (POINT.lames, pieces.js) : un point de Lames rattrape une manche. Les espèces (gros ×2,2, blindé…) gardent leur multiplicateur.
+  // Ancien calcul (étapes ×1,03 puis ×1,12, et ×1,03 par lancer) : globalThis.__VIE_ETAPES = true.
+  vieCafard: (n, etape) => EQUILIBRE_17_12 && !globalThis.__VIE_ETAPES ? REGLAGE_17_12.vieDepart * (1 + REGLAGE_17_12.vieManche * (n - 1)) : EQUILIBRE_17_12 ? 1.7 * (etape < 3 ? (1 + 0.45 * (4 - etape)) * Math.pow(1.12, etape - 1) : 1.45 * 1.12 * 1.12 * Math.pow(REGLAGE_17_12.vieEtape, etape - 3)) * Math.pow(1.03, n - 1) :
     1.7 * (etape < 4 ? 1 + 0.45 * (4 - etape) : 1) * Math.pow(1.03, n - 1) * Math.pow(1.12, Math.min(etape, 3) - 1) * Math.pow(EQUILIBRE_17_12 ? REGLAGE_17_12.vieEtape : 1.06, Math.max(0, etape - 3)),
   prime: 1.5, // 4/12 : revenu à 1,5 (bonus dégressifs : 3,2 cafards par lancer, comme avant) ; 3/12 : 1,5 → 1,2 (les toupies tournent plus longtemps : 3,2 → 4,0 cafards par lancer, même argent qu'avant) — 💰 par cafard normal (les autres espèces rapportent plus ; les centimes sont gardés)
   primeEtape: etape => 1 + (EQUILIBRE_17_12 ? REGLAGE_17_12.primeEtape : 0.2) * (etape - 1), // 17/12 : +15 % par étape (avant : +20 %, l'argent s'emballait) // les cafards évolués rapportent plus : investir dans la toupie reste rentable
