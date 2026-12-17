@@ -2670,3 +2670,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Chance : 100 % = 100 % de légendaires (PC)
 **Prompt optimisé** : *Rôle* : dev gameplay. Afficher la Chance en % de façon qu'à 100 % de Chance la boutique ne propose que des légendaires. Ne pas toucher à la valeur des points.
 **Fait** : « X % de Chance » = veine × 0,1 ÷ 3 ; 100 % = veine 30 (vérifié dans le jeu) ; POINT.veine inchangé (4,62 : 6,5 points pour 100 %).
+
+## 2026-12-17 — Gros message : 9 demandes (cercle, son, émoticônes, emojis, socle d'augmentes, boutique, bord collant, Tirelire, skins) + règle « une à la fois » (PC)
+**Prompt optimisé** : *Rôle* : dev gameplay + DA. D'abord ajouter une règle : découper les gros messages en étapes et les traiter une par une, dans l'ordre. Puis : 1) cercle de couleur sous les toupies tout petit ; 2) couper musique et sons quand on quitte la fenêtre (PC et téléphone) ; 3) chat d'émoticônes de toupie dessinées (style Clash Royale, anti-spam) ; 4) redessiner tous les emojis du jeu avec un style propre ; 5) socle à 3 branches sur le bureau qui tient les augmentes, page détail (description + apport depuis le début de la partie) ; 6) quitter la partie pendant la boutique ferme la boutique ; 7) bord collant = inverse du rebondissant (plus on arrive fort, plus c'est dur d'en sortir) ; 8) Tirelire : intérêts après les achats (Prêt), bien calculés ; 9) skins pour toutes les pièces qui n'en ont pas.
+**Fait** : règle 8 dans CLAUDE.md ; demandes traitées une par une (voir les entrées suivantes).

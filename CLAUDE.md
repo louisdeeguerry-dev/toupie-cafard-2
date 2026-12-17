@@ -92,6 +92,10 @@ Projet : **Toupie Cafard 2**, suite du jeu « Toupie contre Cafards »
 
 Avant de donner un chiffre, une limite, un risque ou une explication du code, le **vérifier** : lire le code concerné et, si c'est un calcul, le mesurer dans le jeu (onglet de test, `calculer()`, simulations). Ne jamais avancer une estimation de tête comme un fait. Si une vérification n'a pas pu être faite, le dire clairement (« non vérifié »). Exemple de l'erreur à ne plus faire : « il faut environ −30 points de Diamètre pour une taille négative » (en réalité −8, et impossible à atteindre : le pire assemblage de pièces donne −1,3 point).
 
+## Règle 8 — Une demande à la fois (Louis, 17/12)
+
+Quand un message de Louis contient plusieurs demandes : les découper en étapes numérotées (liste de tâches visible), puis les traiter **une par une, dans l'ordre du message**. Une demande est finie (codée, vérifiée PC et téléphone, publiée, PROMPTS + ETAT) avant de passer à la suivante. Après chaque demande, dire à Louis ce qui est fait et ce qui vient ensuite.
+
 ## Contexte technique de l'utilisateur (déduit des projets existants)
 - Jeux web en **Three.js** (modules ES, GLTFLoader, modèles `.glb`), HTML/JS sans framework lourd.
 - Portage mobile via **Capacitor** (Android / iOS), desktop via **Electron + Steam** (SteamPipe),
