@@ -3,6 +3,14 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 (3e passe, après la vraie partie de Louis) — Tout linéaire, argent ÷ 2, cafards un peu moins durs, Glisse équilibrée
+- **Tout est linéaire** (Louis : « vérifie que toutes les stats sont bien linéaires ») : probabilités (critique, blocage, dorés) de nouveau linéaires, 100 % = limite naturelle et le surplus se convertit comme le 16/12 (essai 1 − e^(−x) : `__PROBA_EXP`) ; diamètre linéaire avec 1 point = 2,7 (avant 6 : +12 % de rayon par point ; essai en surface : `__DIAMETRE_SURFACE`). Seule chose non linéaire restante : les intérêts selon l'argent GARDÉ (logarithme, pas la stat Tirelire elle-même) et le Combo d'une longue série (`multCombo`, d'avant).
+- **Glisse** (Louis : « il faut juste que la stat soit équilibrée ») : POINT 4,4 (−25 % de frottement par point, 0 vers 4 points). Vraie physique : +2 points = 57 % des duels gagnés (+2 Lames : 54 %). À 0,29, +30 points ne valaient que 53 %.
+- **Argent ÷ 2** : POINT prime 3,64 → 1,8, chance (Trèfle doré) 3,2 → 1,6, combo 16 → 8 ; 24 augmentes d'argent ÷ 2 (pécule, missions, loterie, Pluie d'or, Roi des cafards…, ancienne valeur en commentaire) ; Banque centrale +12 → +5 points de Tirelire.
+- **Cafards** : +12 % de vie par étape (au lieu de +20 %).
+- Tournoi 1 000 parties, étape 9, 1 sur 5 000 : Prime +92 → +89 %, Combo +73 %, dorés 10 %, argent total 961 (avant cette passe : 1 254). Max d'une manche : 155 💰 (avant 310, missions). ⚠️ Stratégies d'argent faibles : Ferme 5,10, Orpailleur 6,99, Banquier 7,04 (combat 3,2 à 4,4).
+- Prime légendaire (capture de Louis, 310 💰) : 3 achats de Prime déjà faits, 48 achats en tout (inflation ×2,59) ; en commune au même moment : 140 💰 pour +1,5 point (+37 %), en légendaire 310 💰 pour +4,5 points (+112 %).
+
 ## ✅ 17/12 (suite) — Stats qui baissent : LINÉAIRES jusqu'à 0 (2e avis de Louis)
 - Louis : « tout le temps la même baisse ; je n'aime pas qu'une stat soit calculée différemment ; une toupie à 0 % de perte, ça ne me dérange pas si c'est très très rare ». Perte de vitesse, Glisse, seuil de chute, dégâts reçus : `base × max(0, 1 − a·L)` (1er essai multiplicatif : `__BAISSE_MULT`).
 - 0 atteint à : Perte de vitesse 203 points, Équilibre 64, Inertie 314, Glisse 60 (POINT.glisse 3,2 → 0,29 ; sinon 5 points suffisaient).

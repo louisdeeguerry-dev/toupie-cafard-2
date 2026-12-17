@@ -2598,3 +2598,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Perte de vitesse : même baisse à chaque point, 0 % possible mais très rare
 **Prompt optimisé** : *Rôle* : équilibreur. Revenir sur le multiplicatif : les stats qui baissent (perte de vitesse et sa famille) baissent de la MÊME quantité à chaque point, comme toutes les autres stats, jusqu'à 0 ; 0 % doit rester très très rare. Vérifier qu'une toupie à 0 % ne casse rien.
 **Fait** : baisse linéaire jusqu'à 0 (multiplicatif gardé derrière `__BAISSE_MULT`), Glisse 0,29 par point (sinon 0 en 5 points), garde-fous perte 0 (durée affichée, lancer borné à 300 s de jeu). Tournoi : 0 % jamais approché (203 points d'Endurance nécessaires).
+
+## 2026-12-17 — Après la vraie partie : tout linéaire, argent ÷ 2, cafards un peu moins durs, Glisse équilibrée
+**Prompt optimisé** : *Rôle* : équilibreur. Après le test en vraie partie de Louis : baisser un peu la progression de vie des cafards ; baisser TOUT ce qui rapporte de l'argent (Prime, Trèfle doré — +10 % en épique, c'est trop —, Combo, augmentes d'argent, Banque centrale) ; vérifier que toutes les stats évoluent linéairement ; Glisse simplement équilibrée ; expliquer le lien rareté ↔ prix sur la Prime légendaire (310 💰).
+**Fait** : probabilités et diamètre redevenus linéaires, POINT prime 1,8 / chance 1,6 / combo 8 / diamètre 2,7 / glisse 4,4, 24 augmentes d'argent ÷ 2, Banque centrale +5, cafards +12 %/étape. Mesures : tournoi 1 000 parties et vraie physique pour la Glisse.

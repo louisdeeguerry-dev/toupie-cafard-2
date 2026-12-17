@@ -129,17 +129,23 @@ const f = (a, L) => Math.max(PLANCHER, 1 + a * PENTE_GLOBALE * L);
 // 3) Ce qui AUGMENTE (dégâts, Prime, Combo, diamètre…) reste LINÉAIRE par rapport à la base (1 + a × points).
 export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
 const baisse = (a, L) => !EQUILIBRE_17_12 ? 1 / f(a, L) : globalThis.__BAISSE_MULT ? Math.exp(-a * PENTE_GLOBALE * L) : Math.max(0, 1 - a * PENTE_GLOBALE * L); // multiplicateur d'une stat qui baisse (jamais négatif : 0 = plus aucune perte)
-const proba = x => EQUILIBRE_17_12 ? 1 - Math.exp(-Math.max(0, x)) : Math.min(1, x); // probabilité sans plafond dur
+// 17/12 (3e avis de Louis : « vérifie que toutes les stats sont bien linéaires ») : les probabilités redeviennent LINÉAIRES (chaque point ajoute
+// le même %), 100 % est une limite naturelle et le SURPLUS se convertit comme le 16/12 (Blocage → Endurance, dorés → Prime). La rareté des
+// extrêmes vient du prix (inflation) et de la valeur d'un point, pas de la formule. Essai 1 − e^(−x) : globalThis.__PROBA_EXP = true.
+const PROBA_EXP = EQUILIBRE_17_12 && !!globalThis.__PROBA_EXP;
+const proba = x => PROBA_EXP ? 1 - Math.exp(-Math.max(0, x)) : Math.min(1, x);
 // Textes du jeu qui vont avec (17/12) ; les anciens restent dans STATS pour EQUILIBRE_17_12 = false
 if (EQUILIBRE_17_12) {
-  STAT.critique.desc = 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre (un critique sur deux demande deux fois plus de points qu\'avant). Au-delà de ce qui valait « 100 % » avant, les critiques deviennent aussi plus forts (×2,2, ×2,5…).';
-  STAT.blocage.desc = 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre. Les pouvoirs (Feu, Laser, Arc, Toile) ne sont pas des coups : le Blocage ne les arrête pas.';
-  STAT.chance.desc = 'Des cafards dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). La part de dorés s\'approche de 100 % sans jamais l\'atteindre.';
+  if (PROBA_EXP) STAT.critique.desc = 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre (un critique sur deux demande deux fois plus de points qu\'avant). Au-delà de ce qui valait « 100 % » avant, les critiques deviennent aussi plus forts (×2,2, ×2,5…).';
+  if (PROBA_EXP) STAT.blocage.desc = 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre. Les pouvoirs (Feu, Laser, Arc, Toile) ne sont pas des coups : le Blocage ne les arrête pas.';
+  STAT.chance.desc = PROBA_EXP ? 'Des cafards dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). La part de dorés s\'approche de 100 % sans jamais l\'atteindre.'
+    : 'Des cafards dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). Chaque point ajoute le même % de dorés ; au-delà de 100 %, le surplus devient de la Prime.';
   STAT.tirelire.desc = 'Intérêts touchés en appuyant sur Prêt, sur l\'argent qu\'il te reste APRÈS tes achats : 5 % par manche, et chaque niveau de Tirelire monte ce taux, sans maximum. Sans plafond non plus sur l\'argent gardé, mais chaque 💰 gardé rapporte un peu moins que le précédent (100 💰 gardés comptent pour 69, 1 000 pour 240). La fraction s\'accumule de manche en manche.';
   STAT.endurance.desc += ' Chaque point retire la même quantité : avec énormément de points (une partie exceptionnelle), une toupie peut ne plus rien perdre.';
   STAT.tirelire.fmt = s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche (100 💰 gardés → ${nb(interets(100, s))} 💰, 1 000 → ${nb(interets(1000, s))} 💰)`;
   { const f0 = STAT.endurance.fmt; STAT.endurance.fmt = s => s.perte <= 0 ? 'ne ralentit plus du tout sans choc (0 % par seconde)' : f0(s); }
-  STAT.diametre.desc = 'Une toupie plus large touche plus de cafards. Chaque point ajoute la même SURFACE : le diamètre grandit de moins en moins vite.';
+  STAT.glisse.desc = STAT.glisse.desc.replace(' (sans jamais atteindre 0 % de perte)', ' (chaque point retire la même part du frottement, jusqu\'à 0 : la toupie ne ralentit plus en glissant)');
+  if (globalThis.__DIAMETRE_SURFACE) STAT.diametre.desc = 'Une toupie plus large touche plus de cafards. Chaque point ajoute la même SURFACE : le diamètre grandit de moins en moins vite.';
 } // PENTE_GLOBALE : src/data/pieces.js ; (avant le 16/12 : sans plancher)
 
 // Coefficients par niveau réglables par les outils d'équilibrage (tests/equilibrage/matrice.js : clé COEF du JSON CHOC)
@@ -164,18 +170,20 @@ const pouvoir = (id, base, pente, v) => (globalThis.__POUVOIRS_ANCIENS ? (v ? ba
 export function calculer(niv) {
   // 15/12 (Louis : POINTS FIXES) : niv est en POINTS ; 1 point = POINT[id] niveaux d'effet des formules ci-dessous (src/data/pieces.js)
   const L = id => (niv[id] || 0) * (POINT[id] ?? 1), P = id => Math.max(0, L(id));
-  const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = EQUILIBRE_17_12 ? 0 : Math.max(0, blocageBrut - 1), souffleBlocage = globalThis.__BLOCAGE_SOUFFLE ? blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE() : 0;
+  const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = PROBA_EXP ? 0 : Math.max(0, blocageBrut - 1), souffleBlocage = globalThis.__BLOCAGE_SOUFFLE ? blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE() : 0;
   // 16/12 nuit (Louis : « au-delà de 100 % de Blocage, que ça diminue la perte de vitesse ») : le surplus devient de l'ENDURANCE, point pour
   // point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true).
   const enduranceBlocage = globalThis.__BLOCAGE_SOUFFLE ? 0 : (blocageSurplus / (0.03 * PENTE_GLOBALE)) * (POINT.endurance / POINT.blocage); // en niveaux d'effet d'Endurance
   // 16/12 nuit (Louis : « on est trop rapidement à 100 % ; au-delà, que ça ajoute de la Prime ») : au-delà de 100 % de dorés, le surplus
   // devient de la Prime (même argent qu'un doré de plus : chaque % au-dessus de 100 vaut +(multDore − 1)/multDore % de Prime).
-  const doreBrut = pouvoir('chance', 0.025, 0.015 * PENTE_GLOBALE, P('chance')), doreSurplus = EQUILIBRE_17_12 ? 0 : Math.max(0, doreBrut - 1);
+  const doreBrut = pouvoir('chance', 0.025, 0.015 * PENTE_GLOBALE, P('chance')), doreSurplus = PROBA_EXP ? 0 : Math.max(0, doreBrut - 1);
   const souffleNiv = pouvoir('souffle', 0.06, 0.025 * PENTE_GLOBALE, P('souffle'));
   return {
     // 17/12 (Louis : « des toupies de 3 fois l'arène ») : chaque point ajoute la même SURFACE (rayon × √…) : 5 / 10 / 20 points →
     // 14 / 18 / 23 cm (avant : 22 / 34 / 59 cm, rayon × (1 + 0,27 par point))
-    rayon: EQUILIBRE_17_12 ? 0.046 * Math.sqrt(f(0.08, L('diametre'))) : 0.046 * f(0.08, L('diametre')),
+    // 17/12, 3e avis (tout LINÉAIRE) : rayon × (1 + a·L) comme avant, mais 1 point vaut 2,7 au lieu de 6 (pieces.js) : +12 % par point,
+    // le même effet que la version « en surface » à 2 points (mesurée équilibrée contre les cafards). Essai en surface : globalThis.__DIAMETRE_SURFACE = true.
+    rayon: EQUILIBRE_17_12 && globalThis.__DIAMETRE_SURFACE ? 0.046 * Math.sqrt(f(0.08, L('diametre'))) : 0.046 * f(0.08, L('diametre')),
     masse: 20 * f(0.15, L('poids')),
     inertie: baisse(0.12, L('inertie')), // (avant le 17/12 : 1 / f(0.12, L('inertie')))
     perte: COEF.perte * baisse(COEF.endurance, L('endurance') + enduranceBlocage) * baisse(0.12, L('inertie')), // + surplus de Blocage (16/12 nuit) ; avant le 17/12 : ÷ f(…)

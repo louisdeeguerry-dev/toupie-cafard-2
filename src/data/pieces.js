@@ -335,9 +335,16 @@ POINT.tornade = 0.2;
 // 17/12 (critique maths : 1 lot de Chance 🎲 donnait déjà 72 % d'offres rares, 2 lots plus aucune commune) : Chance 🎲 7,33 → 2.
 // globalThis.__ANCIEN_17_12 = true → comme avant.
 if (!globalThis.__ANCIEN_17_12) Object.assign(POINT, { veine: 2 });
-// 17/12 (stats qui baissent LINÉAIRES jusqu'à 0) : à 3,2, 5 points de Glisse suffisaient pour ne plus perdre AUCUNE vitesse de déplacement
-// (−18 % par point). 0,29 : −1,7 % par point, 0 à 60 points (Perte de vitesse : 0 à 203 points, Équilibre 64, Inertie 314).
-if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT) Object.assign(POINT, { glisse: 0.29 });
+// 17/12 (stats qui baissent LINÉAIRES jusqu'à 0 ; Louis : « il faut juste que la stat soit équilibrée ») : Glisse 4,4 = −25 % de frottement par
+// point, 0 vers 4 points. Mesuré en vraie physique (arène 35 cm) : +2 points de Glisse gagnent 57 % des duels contre la même toupie
+// (+2 Lames : 54 %) ; contre les cafards, écart dans le bruit. La Glisse ne compte presque que près de 0 frottement (à 0,29 par point,
+// +30 points ne valaient que 53 %) : une toupie qui ne frotte plus du tout vaut à peu près 2 points d'une autre stat, rien de cassé.
+// (1er essai du 17/12 : 0,29, 0 à 60 points ; avant : 3,2 avec la formule ÷ (1 + a·L))
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT) Object.assign(POINT, { glisse: 4.4 });
+// 17/12, 3e avis de Louis (test en vraie partie : « tout ce qui rapporte de l'argent est encore beaucoup trop fort ; Trèfle doré +10 % en
+// épique ») : stats d'argent divisées par 2 — Prime 3,64 → 1,8 (+12 % par point), Trèfle doré 3,2 → 1,6 (+2,1 % de dorés par point),
+// Combo 16 → 8. Diamètre 6 → 2,7 (linéaire, voir stats.js). Valeurs d'avant : prime 3,64, chance 3,2, combo 16, diametre 6.
+if (!globalThis.__ANCIEN_17_12) Object.assign(POINT, { prime: 1.8, chance: 1.6, combo: 8, ...(globalThis.__DIAMETRE_SURFACE ? {} : { diametre: 2.7 }) });
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
