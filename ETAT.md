@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Stats d'argent à égalité (table POINT)
+- POINT : prime 3,7 → 1,0 ; combo 8 → 5,11 ; chance (Trèfle doré) 1,6 → 6,41 ; tirelire 1,1 → 1,24. Ancien : __ARGENT_EGAL_NON.
+- À 20 points dans UNE seule stat : chacune ×2,2 d'argent sur une partie de cafards de 8 étapes (avant : Prime ×5,45, Tirelire ×2,01, Combo ×1,56, Trèfle ×1,31) ; à 10 points ×1,6.
+- Outils : tests/equilibrage/specialistes.mjs (toutes les stats, modèle des bots) et combo-reel.mjs (Combo avec la vraie formule de match.js, cafard par cafard). ⚠️ Le modèle des bots SOUS-ESTIME le Combo (COMBO_CAFARDS) : à recaler pour les tournois.
+- Suite de la passe : stats contre les cafards (Tourbillon ×2,25, Diamètre ×1,8, Rotation ×1,58, Nid ×1,32, Lames ×1,02 à 20 pts) puis stats de duel.
+
 ## 🟡 17/12 soir — Atelier : bouton ⏩ ×3 caché hors partie ; demandes en file
 - main.js retourAtelier cache #accelerer (il restait affiché dans l'atelier). En partie contre les cafards il existe toujours (accélère ×1/×2/×3) : question posée à Louis.
 - FILE D'ATTENTE (Louis, dans l'ordre) : 1) atelier « utiliser l'espace vide » (message coupé, précision demandée) ; 2) émoticônes/icônes nettes en vectoriel (« très pixelisé ») ; 3) passe d'équilibrage ; 4) boutique : achat/ouverture des cartons fluide (60 i/s, 30 min), tout charger d'avance comme pour les combats.

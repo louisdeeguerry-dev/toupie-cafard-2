@@ -358,6 +358,10 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__RARETE_POIDS) Object.assign(POIN
 // Prime 1,8 → 3,7 (+12 % → +25 % d'argent par point : l'argent des cafards a été divisé par 2 depuis le 16/12) ;
 // Chance de la boutique 4,62 → 2 (100 % de Chance = 15 points au lieu de 6,5 : très improbable). Ancien : globalThis.__MATHS_17_12_NON = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__MATHS_17_12_NON) Object.assign(POINT, { prime: 3.7, veine: 2 });
+// 17/12 soir (Louis : « chaque stat d'argent doit suffire seule ; on compare, on monte ET on baisse ») : à 20 points dans une seule stat,
+// Prime, Combo, Trèfle doré et Tirelire rapportent chacune ×2,2 d'argent sur une partie de cafards (avant : ×5,45 / ×1,56 / ×1,31 / ×2,01).
+// Mesure : modèle des bots, 1 500 parties de 8 étapes. Anciennes valeurs (prime 3,7, combo 8, chance 1,6, tirelire 1,1) : globalThis.__ARGENT_EGAL_NON
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON) Object.assign(POINT, { prime: 1.0, combo: 5.11, chance: 6.41, tirelire: 1.24 }); // combo : calé avec la VRAIE formule du jeu (match.js, cafard par cafard ; le modèle des bots le sous-estime : 17,9 y donnait ×2,2 mais ×3,48 en vrai)
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
