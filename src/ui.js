@@ -74,7 +74,8 @@ const repere = S => S > 100 ? `<s class="ancien-max" style="left:${100 * 100 / S
 })();
 // 17/12 soir (Louis : icônes maison 3D néon partout) : stats qui ont leur icône Blender (outils/blender/icones/icones_stats.py).
 // Seulement dans la liste des stats (ailleurs, ces emojis ont d'autres sens). Anciens emojis : globalThis.__ICONES_STATS_EMOJI = true
-const STATS_MAISON = new Set(['endurance', 'diametre', 'poids', 'lames', 'equilibre', 'puissance', 'prime', 'combo', 'chance', 'tirelire']);
+const STATS_MAISON = new Set(['endurance', 'diametre', 'poids', 'lames', 'equilibre', 'puissance', 'prime', 'combo', 'chance', 'tirelire',
+  'glisse', 'inertie', 'rebond', 'critique', 'blocage', 'feu', 'arc', 'toile', 'laser', 'souffle', 'tornade', 'elan', 'precision', 'multi', 'nid', 'vitalite', 'veine']); // lot 2 (17/12 soir) : les 27 stats
 const iconeStat = st => (STATS_MAISON.has(st.id) && !globalThis.__ICONES_STATS_EMOJI ? `<img class="ico ico-maison" src="assets/icones-maison/stats/128/${st.id}.png" alt="${st.icone}" draggable="false">` : st.icone);
 export function tableauStats(niv, nivApres = null, valeurs = false) {
   const v = calcul(niv), w = nivApres ? calcul(nivApres) : null;

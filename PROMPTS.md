@@ -2758,3 +2758,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Icônes 3D néon : boutique refaite, barre de menu, lot 1 des stats (PC)
 **Prompt optimisé** : *Rôle* : directeur artistique + critique. Boutique = carton cohérent ; mettre les icônes dans le jeu ; lancer les autres par lots.
 **Fait** : carton ouvert ; 6 icônes de menu ; 10 icônes de stats dans l'atelier.
+
+## 2026-12-17 — Icônes 3D néon : lot 2, les 17 autres stats (PC)
+**Prompt optimisé** : *Rôle* : directeur artistique + critique. Enchaîner le lot 2 des icônes de stats.
+**Fait** : 27/27 stats en 3D néon dans l'atelier.

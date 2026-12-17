@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Icônes 3D néon des stats, lot 2 : les 27 stats sont faites
+- 17 de plus (icones_stats.py, LOT2 : lancer avec « -- lot2 ») : glace, volant d'inertie, mur + flèche, éclat, bouclier, flammes, bobine Tesla, toile + toupie suspendue, laser en V, spirales vertes, tornade, élan, cible + toupie, 3 toupies, nid d'œufs néon, cœur, dé. 8 refaites après le critique DA.
+- Vérifié : 27/27 chargées dans l'atelier (PC).
+- Suite : les autres icônes du jeu (boutons, monnaies, missions…), par lots.
+
 ## ✅ 17/12 soir — Icônes 3D néon des stats, lot 1 (10/27)
 - outils/blender/icones/icones_stats.py (gabarit = icones_menu.py) : endurance (batterie), diamètre (flèche), poids (kettlebell), lames (lames triangulaires), équilibre (gyroscope), rotation (traînées + éclairs), prime (pièces), combo (chaîne), trèfle doré, tirelire (cochon + flèche montante). Relu 2 fois par le critique DA.
 - Affichées seulement dans la liste des stats (ui.js iconeStat) ; anciens emojis : __ICONES_STATS_EMOJI. 128 px : assets/icones-maison/stats/128.
