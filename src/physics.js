@@ -2,7 +2,7 @@
 // et les pouvoirs repris du jeu 1 (critique, feu, second souffle, éclairs, tourbillon, agressivité).
 import * as THREE from 'three';
 import { scene } from './scene.js';
-import { ARENE_R } from './config.js';
+import { ARENE_R, MASSE_BASE } from './config.js';
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
@@ -29,10 +29,10 @@ export function modeDuel(oui) { duel = !!oui; }
 // · Vie d'une toupie = sa rotation (tr/min). Sans contact, elle perd chaque seconde s.perte × sa vitesse de départ (stats.js).
 //   Elle tombe sous son seuil (Équilibre × vitesse de départ). Elle ne « danse » que dans les derniers danseSeuil de sa marge.
 // · Contact entre toupies (coup réciproque, chacune avec ses tr/min d'avant le choc) :
-//   Δω de la cible = K × vitesse d'impact × poids ÷ 20 g × Lames × tr/min de l'attaquant ÷ 600 × Inertie de la cible,
+//   Δω de la cible = K × vitesse d'impact × poids ÷ poids de base × Lames × tr/min de l'attaquant ÷ 600 × Inertie de la cible,
 //   vitesse d'impact = vitesse de rapprochement sur la ligne des centres + parRotation × tr/min moyens ÷ 600 (frottement des rotations).
 //   Puis : critique (× critMult), Blocage (coup annulé), projection de la cible (projection × Δω ÷ poids).
-// · Coup sur un cafard = DEGATS_BASE × Lames × (1 + 0,45 × vitesse ÷ 0,95 × poids ÷ 20 g) × tr/min ÷ ROTATION_CAFARD × critique.
+// · Coup sur un cafard = DEGATS_BASE × Lames × (1 + 0,45 × vitesse ÷ 0,95 × poids ÷ poids de base) × tr/min ÷ ROTATION_CAFARD × critique.
 // · Bords (8/12, Louis) : bord normal : vitesse gardée = vitesseBord (75 % de base, il faut ÉNORMÉMENT de Rebond pour dépasser 100 %) ;
 //   trampoline : la toupie ACCÉLÈRE à chaque bande (+trampolineGain × (2 − q) : +5 % de base, +10 % à q = 0, sans maximum) ; collant : englue.
 //   rotation perdue = neutreRotation × q (q = 1 avec le Rebond de base, 0 à 100 %).
@@ -49,7 +49,7 @@ export const CHOC = {
   rebond: 0.5, // élasticité d'un choc entre deux toupies adverses (0,85 entre ses propres toupies)
   poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
   tornadeToupie: 0.4, feuToupie: 0.009, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
-  masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ 20 g) des tireurs et vitesse moyenne pendant la charge (mesurés)
+  masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ poids de base) des tireurs et vitesse moyenne pendant la charge (mesurés)
 };
 const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours)
 
@@ -134,7 +134,7 @@ function lancerToile(t) {
   const a = cible ? Math.atan2(cible.z - t.z, cible.x - t.x) + (Math.random() - 0.5) * 0.6 : Math.random() * Math.PI * 2;
   const d = Math.min(cible ? bd : s.toilePortee * 0.6, s.toilePortee);
   // Taille de la toile (Louis, 30/11) : suit le POIDS de la toupie (÷ poids moyen mesuré), pas sa vitesse (qui fait la cadence)
-  const rayon = s.toileR * Math.sqrt(Math.max(0, s.masse) / 20 / CHOC.masseRef); // 8/12 : ni taille maximale ni minimale (Louis) // racine : la SURFACE suit le poids // racine : la SURFACE suit le poids
+  const rayon = s.toileR * Math.sqrt(Math.max(0, s.masse) / MASSE_BASE / CHOC.masseRef); // 8/12 : ni taille maximale ni minimale (Louis) // racine : la SURFACE suit le poids // racine : la SURFACE suit le poids
   let x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
   const dc = Math.hypot(x, z), lim = ARENE_R - rayon; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
   // Jet de soie : la toile vole jusqu'au point visé (0,3 s) et ne devient un piège qu'à l'arrivée
@@ -148,7 +148,7 @@ function lancerToile(t) {
 // 4/12 (Louis) : la cadence des éclairs et des toiles croît LINÉAIREMENT avec la vitesse de déplacement, sans plafond
 const frottement = t => 0.5 + 0.5 * Math.hypot(t.vx, t.vz) / CHOC.vRefPouvoir; // ×0,5 à l'arrêt, ×1 à 24 cm/s, ×1,5 à 49 cm/s, ×2 à 73 cm/s…
 function forceElectrique(t) {
-  const m = t.s.masse / 20;
+  const m = t.s.masse / MASSE_BASE;
   if (globalThis.__arcMesures) globalThis.__arcMesures.push(m);
   return m / CHOC.masseRef;
 }
@@ -286,10 +286,10 @@ export function majToupies(dt, cb) {
     t.erranceVit = Math.max(-2.5, Math.min(2.5, t.erranceVit + (Math.random() - 0.5) * 10 * dt));
     t.errance += t.erranceVit * dt;
     // 5/12 (Louis) : une toupie qui tourne vite est STABLE, elle ne danse qu'en fin de course : à partir des derniers
-    // CHOC.danseSeuil (20 %) de sa marge avant la chute, de plus en plus ; une toupie lourde danse moins (× 20 g ÷ poids).
+    // CHOC.danseSeuil (20 %) de sa marge avant la chute, de plus en plus ; une toupie lourde danse moins (× poids de base ÷ poids).
     // Une toupie endurante et lourde lancée au centre y reste immobile. (Avant : elle dansait d'autant plus qu'elle tournait vite.)
     const marge = (ratio - s.seuilChute) / (1 - s.seuilChute), vacille = marge >= CHOC.danseSeuil ? 0 : 1 - Math.max(0, marge) / CHOC.danseSeuil;
-    const danse = s.derive * vacille * CHOC.danseForce * (20 / s.masse);
+    const danse = s.derive * vacille * CHOC.danseForce * (MASSE_BASE / s.masse);
     let ax = Math.cos(t.errance) * danse, az = Math.sin(t.errance) * danse;
 
     // Flair : contre les cafards, la toupie est un peu attirée par le cafard le plus proche (moins de temps morts dans un coin)
@@ -382,7 +382,7 @@ export function majToupies(dt, cb) {
       if (o.camp === t.camp || !enJeu(o)) continue;
       const dx = t.x - o.x, dz = t.z - o.z, d = Math.hypot(dx, dz), bord = d - r - o.s.rayon;
       if (bord < portee && d > 0.001) {
-        const a = CHOC.tornadeToupie * s.tornade * ratio * (20 / o.s.masse) * (1 - Math.max(0, bord) / portee);
+        const a = CHOC.tornadeToupie * s.tornade * ratio * (MASSE_BASE / o.s.masse) * (1 - Math.max(0, bord) / portee);
         o.vx += (dx / d) * a * dt; o.vz += (dz / d) * a * dt;
       }
     }
@@ -393,12 +393,12 @@ export function majToupies(dt, cb) {
     const vitesse = Math.hypot(t.vx, t.vz);
     // Élan : ×1 au minimum (toupie presque arrêtée), ×1,45 pour une toupie standard lancée à fond, jusqu'à ×2,1 très rapide
     // Force d'impact (30/11) : vitesse × poids ensemble : à l'arrêt ×1 quel que soit le poids ; standard lancée à fond ×1,45 ; lourde ET rapide : beaucoup plus
-    const elan = 1 + 0.45 * (vitesse / 0.95) * (s.masse / 20);
+    const elan = 1 + 0.45 * (vitesse / 0.95) * (s.masse / MASSE_BASE);
     // Rotation : une toupie qui tourne à fond frappe plus fort qu'une toupie qui s'essouffle (×0,6 → ×1)
     // (30/11) la vitesse de ROTATION ne change pas les dégâts : seule la force d impact (vitesse × poids) compte
     // 5/12 (Louis : les dégâts suivent la vitesse de ROTATION, comme contre les toupies) : × tr/min actuels ÷ ROTATION_CAFARD
     // (400 : une toupie de base vaut ×1,5 au lancer et ×0,4 près de sa chute, environ ×0,9 en moyenne, comme avant)
-    const m = s.masse / 20, poids = 1, tourne = Math.max(0, t.rotation) / ROTATION_CAFARD;
+    const m = s.masse / MASSE_BASE, poids = 1, tourne = Math.max(0, t.rotation) / ROTATION_CAFARD;
     for (const c of cafards) {
       if (c.mort || c.chute > 0) continue;
       const dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz), min = r + c.r * 0.85;
@@ -555,7 +555,7 @@ export function majToupies(dt, cb) {
 // vImpact : vitesse de rapprochement sur la ligne des centres (celle qui rattrape frappe avec la différence) + frottement des rotations.
 // Ensuite : Critique (×2), Blocage (coup annulé), Multi-lancer (force partagée). Rien d'autre : aucun plafond, adoucissement ni renvoi.
 function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
-  let perte = CHOC.K * vImpact * (att.s.masse / 20) * att.s.lames * (Math.max(0, wAtt) / ROTATION_REF) * cible.s.inertie;
+  let perte = CHOC.K * vImpact * (att.s.masse / MASSE_BASE) * att.s.lames * (Math.max(0, wAtt) / ROTATION_REF) * cible.s.inertie;
   // Second souffle : chaque coup porté redonne de la rotation, ÷2 à chaque coup
   if (att.s.souffle) {
     const gain = att.s.souffle * att.rotationMax * 0.5 ** (att.souffleN || 0); // ÷2 à chaque coup porté
@@ -568,7 +568,7 @@ function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
   // Projection : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient
   if (CHOC.projection && perte > 0) {
     const dx = cible.x - att.x, dz = cible.z - att.z, d = Math.hypot(dx, dz) || 1;
-    const dv = (CHOC.projection * perte) / (cible.s.masse / 20); // (vitesse ajoutée en m/s, sans plafond)
+    const dv = (CHOC.projection * perte) / (cible.s.masse / MASSE_BASE); // (vitesse ajoutée en m/s, sans plafond)
     cible.vx += (dx / d) * dv; cible.vz += (dz / d) * dv;
   }
   const avant = cible.rotation;

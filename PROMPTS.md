@@ -2618,3 +2618,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Télécharger de vrais sons et une vraie musique (CC0)
 **Prompt optimisé** : *Rôle* : sound designer. Télécharger les 4 packs Kenney (chocs, interface, casino, jingles) et l'album Winter Lofi de HoliznaCC0 (CC0), garder seulement les sons utiles, les convertir, les brancher à la place des sons synthétisés (anciens derrière un interrupteur), égaliser les volumes et vérifier dans le jeu.
 **Fait** : 21 bruitages + 5 morceaux convertis avec Blender ; achat, jingles, décor, chocs ; musique lo-fi en continu, volumes mesurés.
+
+## 2026-12-17 — Poids de base 100 g, diamètre de base, cafards un peu plus doux
+**Prompt optimisé** : *Rôle* : équilibreur. Vérifier si le diamètre de la toupie de base a baissé (si oui, le remettre et réduire la progression du diamètre) ; adoucir très légèrement la vie des cafards ; afficher un poids de base de 100 g au lieu de 20 g sans changer l'équilibrage.
+**Fait** : diamètre inchangé (9,2 cm) ; vie 4,3 × (1 + 5,5 %/manche) ; MASSE_BASE = 100, calculs en poids relatif.

@@ -2,7 +2,7 @@
 // un niveau de jeu (habileté), une façon de dépenser son argent (style), parfois un terrain.
 // Pendant que tu joues tes lancers, eux « jouent » les leurs : leur argent dépend de leur toupie, de leur habileté
 // et de la résistance des cafards, et ils achètent vraiment dans la boutique (mêmes prix que toi).
-import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12 } from './config.js';
+import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE } from './config.js';
 import { PIECES, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
@@ -85,7 +85,7 @@ export function grandeursCafards(s, n, etape, multCafards = 1) {
   const coups = Math.max(1, vieMoy / (2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
   const capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid));
   return [1, Math.log(coups), Math.log(s.rayon / 0.04), Math.log(s.vitesse / 0.95), Math.log(Math.max(1, tempsRotation(s)) / 22.5), Math.sqrt(Math.max(0, s.tornade || 0) / 0.15),
-    Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / 20), Math.min(9, etape) - 1, Math.log(Math.max(30, s.tours) / 600)];
+    Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / MASSE_BASE), Math.min(9, etape) - 1, Math.log(Math.max(30, s.tours) / 600)];
 }
 export function jouerLancerBot(b, n, etape) {
   if (globalThis.__CAFARDS_ANCIEN) return jouerLancerBotAncien(b, n, etape);
@@ -230,7 +230,7 @@ export const DUEL_MULTI = 2.1;
 // Grandeurs du duel (ln des grandeurs physiques + pouvoirs spéciaux) et leurs poids, calés par tests/equilibrage/caler-duel.mjs
 export const NOMS_DUEL = ['tours', 'rotation', 'lames', 'masse', 'inertie', 'vitesse', 'rebond', 'feu', 'arc', 'laser', 'toile', 'souffle', 'blocage', 'critique', 'toupies'];
 export function grandeursDuel(s) {
-  return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / 20), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
+  return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / MASSE_BASE), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
     s.feu || 0, s.arc || 0, s.laser || 0, s.toile || 0, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1];
 }
 // 78 mesures (33 « avec / sans points » + 45 paires de stratégies) : +2 points de Second souffle gagnent 91 % des duels, Laser 77 %, Endurance 80 %…
@@ -248,7 +248,7 @@ export function forceDuel(j) {
 }
 // (obsolète 15/12, gardé pour comparer) ancien modèle : hasard uniforme 0,7-1,3
 function forceDuelAncien(s) {
-  return (s.tours / 600) * Math.sqrt(tempsRotation(s) / 22.5) * Math.sqrt(s.lames) * Math.pow(s.masse / 20, 0.3) / Math.sqrt(s.inertie)
+  return (s.tours / 600) * Math.sqrt(tempsRotation(s) / 22.5) * Math.sqrt(s.lames) * Math.pow(s.masse / MASSE_BASE, 0.3) / Math.sqrt(s.inertie)
     * Math.pow(DUEL_MULTI, s.toupies - 1);
 }
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());

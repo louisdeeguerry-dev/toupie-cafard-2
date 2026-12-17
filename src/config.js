@@ -5,6 +5,9 @@ export const VERSION = '0.1.0-proto';
 // Le plateau est ROND (contre les cafards comme en duel) — en mètres
 // Rayon du plateau : 60 cm contre les cafards ; en DUEL sur le terrain neutre, un peu plus petit (plus de contacts, Louis 29/11).
 // Les autres terrains de duel gardent 60 cm. ARENE_R / RAIL_R / RAIL_XMAX sont des liaisons vivantes : rayonArene() les change.
+// 17/12 (Louis : « le poids de base de la toupie : 100 g au lieu de 20 g ; les chiffres de l'atelier ne sont pas parlants ») : poids de la
+// toupie de base. Tous les calculs utilisent poids ÷ MASSE_BASE : l'équilibrage ne change pas. Ancien : globalThis.__MASSE_20 = true (20 g).
+export const MASSE_BASE = globalThis.__MASSE_20 ? 20 : 100;
 export const ARENE_R_BASE = 0.6, ARENE_R_DUEL_NEUTRE = globalThis.__ARENE_DUEL ?? 0.35; /* 16/12 (Louis : éviter l'adversaire est trop facile, l'endurance qui fuit trop avantagée) : 0,4 → 0,35 — vraie physique, 600 duels : sans contact 18,7 → 15,8 %, la toupie d'endurance qui évite gagne 44 → 38 % (tests/equilibrage/phys-arene.js ; la cuvette, elle, supprimait TOUS les duels sans contact) */ // rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % → 21 %
 export let ARENE_R = ARENE_R_BASE;
 export let RAIL_R = ARENE_R - 0.07; // le lanceur glisse sur un arc, près du bord
@@ -58,7 +61,7 @@ export const PARTIE = {
 // 17/12 (Louis : « les augmentes ont beaucoup augmenté la progression, il faut que les cafards soient plus durs à tuer ») :
 // globalThis.__ANCIEN_17_12 = true → cafards, Chance et Multi-lancer d'avant.
 export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
-export const REGLAGE_17_12 = { vieEtape: 1.03, /* 17/12, 3e avis de Louis (vraie partie) : un peu moins dur, 1,2 → 1,12 ; 4e avis (« c'est peut-être mes choix ») : mesuré en vraie physique, à 1,12 même une toupie de base équilibrée tombe de 33 % à 16 % de cafards tués entre l'étape 3 et 11 ; à 1,03 elle reste stable (~27 %) et la toupie argent tue moins (8–12 %) mais gagne autant ou plus : 1,12 → 1,03 (sans le creux de l'étape 4 d'avant) */ primeEtape: 0.15, vieDepart: 4.5, vieManche: 0.06, /* 1er essai 0,08 avec Lames +8 % */ ...(globalThis.__REGLAGE_17_12 || {}) }; // réglables par les tests
+export const REGLAGE_17_12 = { vieEtape: 1.03, /* 17/12, 3e avis de Louis (vraie partie) : un peu moins dur, 1,2 → 1,12 ; 4e avis (« c'est peut-être mes choix ») : mesuré en vraie physique, à 1,12 même une toupie de base équilibrée tombe de 33 % à 16 % de cafards tués entre l'étape 3 et 11 ; à 1,03 elle reste stable (~27 %) et la toupie argent tue moins (8–12 %) mais gagne autant ou plus : 1,12 → 1,03 (sans le creux de l'étape 4 d'avant) */ primeEtape: 0.15, vieDepart: 4.3, vieManche: 0.055, /* 17/12 soir (Louis : « à la limite d'un peu trop dur », adoucir un tout petit peu) : 4,5 et 0,06 → 4,3 et 0,055 (−4 à −9 %) ; 1er essai 0,08 avec Lames +8 % */ ...(globalThis.__REGLAGE_17_12 || {}) }; // réglables par les tests
 export const CAFARDS = {
   capacite: 10, // cafards sur le bureau au début de chaque lancer (+ Nid)
   multDore: 1.8, // un cafard doré (stat Chance 🍀) rapporte +80 % ; depuis le 29/11 ce bonus S'AJOUTE à celui du Combo (il se multipliait)

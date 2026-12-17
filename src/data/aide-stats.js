@@ -36,12 +36,13 @@ export const AIDE_STATS = {
 export function aideCalculs(K) {
   const { CHOC: C, BORDS: B, PARTIE: P, CAFARDS: CF, ECONOMIE: E, TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU } = K;
   const n = (x, d = 2) => String(+(+x).toFixed(d)).replace('.', ','), pc = x => n(x * 100, 1) + ' %';
+  const MB = K.MASSE_BASE ?? 20; // 17/12 : poids de la toupie de base
   const q = (a, st) => n(a * K.PENTE_GLOBALE * (K.POINT?.[st] ?? 1), 4); // 15/12 : valeur réelle d'UN POINT (pente globale et table POINT comprises)
   const bloc = (titre, corps) => `<div class="aide"><b>${titre}</b><br>${corps}</div>`;
   return `<h4>🧮 Toutes les formules du jeu (rien n'est caché)</h4>
 <p class="petit">Règle unique : tout se compte en <b>points</b> (1 point de Poids = 1 g ; chaque stat a un effet fixe par point). Une stat à <b>L</b> points (pièces + achats additionnés, L négatif pour un malus) vaut <b>base × (1 + a × L)</b>, ou base ÷ (1 + a × L) pour ce qui doit baisser. Chaque point vaut toujours la même chose : aucune dégressivité, aucun plafond. Chaque pièce donne autant de points en plus qu'en moins. Une offre rare donne ×1,5 / ×2 / ×3 points pour un prix ×1,3 / ×1,6 / ×2,2.</p>
 ${bloc('📊 Chaque stat (a = valeur d\'un point)', `<span class="petit">Aucun maximum (8/12). Minimum : 1 % — les malus des pièces sont limités pour que même le pire assemblage garde au moins 1 % de chaque stat ; aucune stat n'est nulle ni négative. Les probabilités valent a × L : au-delà de 100 %, c'est toujours (et le critique devient plus fort). Seule limite physique : un bord ne relance pas une toupie (Rebond ≤ 100 %).</span><br>
-· <b>Diamètre</b> : rayon 4,6 cm × (1 + ${q(0.08, 'diametre')} L) · <b>Poids</b> : 20 g × (1 + ${q(0.15, 'poids')} L) · <b>Lames</b> : dégâts × (1 + ${q(0.05, 'lames')} L)<br>
+· <b>Diamètre</b> : rayon 4,6 cm × (1 + ${q(0.08, 'diametre')} L) · <b>Poids</b> : ${MB} g × (1 + ${q(0.15, 'poids')} L) · <b>Lames</b> : dégâts × (1 + ${q(0.05, 'lames')} L)<br>
 · <b>Inertie</b> : tr/min perdus aux chocs ÷ (1 + ${q(0.12, 'inertie')} L) · <b>Perte de vitesse</b> : ${n(K.COEF.perte * 100, 2)} % de la vitesse de départ par seconde ÷ (1 + ${q(K.COEF.endurance, 'endurance')} × Endurance) ÷ (1 + ${q(0.12, 'inertie')} × Inertie)<br>
 · <b>Glisse</b> : vitesse de déplacement perdue par seconde = 1 − e^(−0,32 ÷ (1 + ${q(K.COEF.glisse, 'glisse')} L)) · <b>Rotation</b> : vitesse de départ 600 tr/min × (1 + ${q(0.19, 'puissance')} L) · <b>Élan</b> : vitesse de lancer 0,95 m/s × (1 + ${q(0.1, 'elan')} L)<br>
 · <b>Équilibre</b> : seuil de chute = 25 % ÷ (1 + ${q(K.COEF.equilibre, 'equilibre')} L) de la vitesse de départ<br>
@@ -49,15 +50,15 @@ ${bloc('📊 Chaque stat (a = valeur d\'un point)', `<span class="petit">Aucun m
 · <b>Critique</b> : chance = ${q(0.06, 'critique')} × L ; un critique = coup ×2 (au-delà de 100 % : × (1 + chance)), contre les cafards comme en duel · <b>Blocage</b> : ${q(0.03, 'blocage')} × L des chocs annulés (100 % = intouchable)<br>
 · <b>Rebond</b> : rotation : q = (1 − 75 % × (1 + ${q(0.04, 'rebond')} L)) ÷ 25 % ; vitesse gardée sur un bord normal = 75 % × (1 + ${q(0.01, 'rebond')} L), sans maximum (100 % vers 48 points : accélérer sur un bord normal est très dur) · <b>Précision</b> : zone PARFAIT = 10 % × (1 + ${q(0.2, 'precision')} L) de la jauge (+25 % de Rotation et d'Élan ; loin de la zone, le lancer faiblit jusqu'à 35 %)<br>
 · <b>Vitalité</b> : +1 PV de départ par point · <b>Nid</b> : +1 cafard par point, de −9 (il reste toujours 1 cafard) à +∞ · <b>Chance</b> : 2,5 % + ${q(0.015, 'chance')} × L de cafards dorés`)}
-${bloc('🪳 Un coup sur un cafard', `Dégâts = 2,6 × Lames × (1 + 0,45 × (vitesse ÷ 0,95 m/s) × (poids ÷ 20 g)) × hasard (0,9 à 1,1) × critique.
+${bloc('🪳 Un coup sur un cafard', `Dégâts = 2,6 × Lames × (1 + 0,45 × (vitesse ÷ 0,95 m/s) × (poids ÷ ${MB} g)) × hasard (0,9 à 1,1) × critique.
 Chaque contact avec un cafard (sa morsure) coûte à la toupie ${n(CHOC_COUT_CAFARD(C), 1)} tr/min × Inertie. Un cafard blindé : dégâts × dégâts ÷ (dégâts + armure) — l'armure absorbe surtout les petits coups.`)}
 ${bloc('⚔️ Un choc entre deux toupies (modèle « tours par minute »)', `Au contact, CHACUNE perd des tr/min et en fait perdre à l'autre (coup réciproque, calculé avec les tr/min d'avant le choc) :<br>
-1. tr/min perdus par B = ${n(C.K, 1)} × <b>vitesse d'impact</b> (m/s) × poids de A ÷ 20 g × Lames de A × tr/min actuels de A ÷ 600 × Inertie de B<br>
+1. tr/min perdus par B = ${n(C.K, 1)} × <b>vitesse d'impact</b> (m/s) × poids de A ÷ ${MB} g × Lames de A × tr/min actuels de A ÷ 600 × Inertie de B<br>
 &nbsp;&nbsp;· <b>vitesse d'impact</b> = vitesse de RAPPROCHEMENT le long de la ligne des centres (face à face : les vitesses s'additionnent ; celle qui en rattrape une autre frappe avec la DIFFÉRENCE des vitesses ; de biais : seule la part qui pousse vers l'autre compte) + ${n(C.parRotation)} m/s × tr/min moyens des deux ÷ 600 (frottement des rotations : une toupie à l'arrêt, ou qui va dans le même sens, frappe quand même)<br>
 2. × critique (×2, et au-delà de 100 % de chance, × (1 + chance))<br>
 3. Blocage de B : chance d'annuler TOUT le coup<br>
 <b>Rien d'autre</b> : aucun adoucissement, plafond, garde, perçage, recul ni renvoi. Le POIDS de la cible ne change pas les tr/min qu'elle perd (seulement sa projection).<br>
-4. Projection : la cible part à ${n(C.projection, 3)} × tr/min perdus ÷ (poids ÷ 20 g) m/s · les deux toupies se repoussent sur le côté (${n(C.poussee)} × rotation la plus faible) · un même duo ne se refrappe pas avant ${n(C.delai)} s`)}
+4. Projection : la cible part à ${n(C.projection, 3)} × tr/min perdus ÷ (poids ÷ ${MB} g) m/s · les deux toupies se repoussent sur le côté (${n(C.poussee)} × rotation la plus faible) · un même duo ne se refrappe pas avant ${n(C.delai)} s`)}
 ${bloc('🌀 Perte de vitesse, chute, fin de duel', `
 · Sans contact : la toupie perd ${n(K.COEF.perte * 100, 2)} % de sa vitesse de départ par seconde ÷ Endurance ÷ Inertie (perte LINÉAIRE, sans fatigue). Un lancer long est simplement montré en accéléré (le temps accélère après ${P.accelererApres} s, jusqu'à ×${P.accelerationMax})<br>
 · <b>En duel, la toupie est EXACTEMENT la même que contre les cafards</b>. Seule différence : la perte ne démarre que quand les DEUX camps ont lancé<br>
@@ -70,8 +71,8 @@ ${bloc('🎯 Plusieurs toupies (Engrenage double, Multi-lancer)', `Chaque toupie
 Le prix est payé par le LANCEUR : l'Engrenage double retire beaucoup d'Élan et de Rotation (voir la pièce). Entre elles, tes toupies se bousculent sans se blesser.`)}
 ${bloc('⚡ Pouvoirs', `
 · <b>Cadence</b> (Bobine Tesla et Lance-toile) : 1 tir tous les ${TOURS_ECLAIR} tours (Tesla) / ${TOURS_TOILE} tours (toile) × facteur de déplacement = 0,5 + 0,5 × vitesse de déplacement ÷ ${n(C.vRefPouvoir, 3)} m/s (linéaire, sans plafond)<br>
-· <b>Éclair</b> : la cible perd ${pc(C.arcToupie)} × Lames × Arc × (poids ÷ ${n(20 * C.masseRef, 1)} g) de sa rotation (Arc = 0,6 + 0,051 × points ; portée 22 cm + 0,76 cm/point) ; ignore la défense et le Blocage<br>
-· <b>Toile</b> : rayon 3,5 cm + 0,31 cm/point, × √(poids ÷ ${n(20 * C.masseRef, 1)} g) (entre ×0,5 et ×2) ; dure 6 s + 1,03 s/point ; une toupie ennemie qui passe dessus : vitesse × (1 − ${n(C.toileFrein)} × force ÷ (force + poids ÷ 20 g)), rotation −${pc(C.toileRotation)} × force (force = 0,5 + 0,082 × points). Tes toiles (bleues) ne te gênent pas<br>
+· <b>Éclair</b> : la cible perd ${pc(C.arcToupie)} × Lames × Arc × (poids ÷ ${n(MB * C.masseRef, 1)} g) de sa rotation (Arc = 0,6 + 0,051 × points ; portée 22 cm + 0,76 cm/point) ; ignore la défense et le Blocage<br>
+· <b>Toile</b> : rayon 3,5 cm + 0,31 cm/point, × √(poids ÷ ${n(MB * C.masseRef, 1)} g) (entre ×0,5 et ×2) ; dure 6 s + 1,03 s/point ; une toupie ennemie qui passe dessus : vitesse × (1 − ${n(C.toileFrein)} × force ÷ (force + poids ÷ 20 g)), rotation −${pc(C.toileRotation)} × force (force = 0,5 + 0,082 × points). Tes toiles (bleues) ne te gênent pas<br>
 · <b>Laser</b> : chaque rebond tend une ligne ; la 1re chose qui la traverse perd ${pc(C.laserToupie)} × Laser × longueur (en diamètres d'arène × ${n(C.laserLong)}) de sa rotation (Laser = 0,35 + ${q(0.05, 'laser')} × points)<br>
 · <b>Feu</b> : les flammes brûlent ${pc(C.feuToupie)} × force de la rotation par seconde aux toupies ennemies<br>
 · <b>Tornade</b> : attire les toupies ennemies (${n(C.tornadeToupie)} × Tornade × poids relatif) · <b>Second souffle</b> en duel : chaque coup porté rend le gain d'un cafard, ÷2 à chaque coup`)}

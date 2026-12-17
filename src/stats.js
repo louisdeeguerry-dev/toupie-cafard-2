@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux, CAFARDS } from './config.js';
+import { probaMieux, CAFARDS, MASSE_BASE } from './config.js';
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -184,7 +184,7 @@ export function calculer(niv) {
     // 17/12, 3e avis (tout LINÉAIRE) : rayon × (1 + a·L) comme avant, mais 1 point vaut 2,7 au lieu de 6 (pieces.js) : +12 % par point,
     // le même effet que la version « en surface » à 2 points (mesurée équilibrée contre les cafards). Essai en surface : globalThis.__DIAMETRE_SURFACE = true.
     rayon: EQUILIBRE_17_12 && globalThis.__DIAMETRE_SURFACE ? 0.046 * Math.sqrt(f(0.08, L('diametre'))) : 0.046 * f(0.08, L('diametre')),
-    masse: 20 * f(0.15, L('poids')),
+    masse: MASSE_BASE * f(0.15, L('poids')),
     inertie: baisse(0.12, L('inertie')), // (avant le 17/12 : 1 / f(0.12, L('inertie')))
     perte: COEF.perte * baisse(COEF.endurance, L('endurance') + enduranceBlocage) * baisse(0.12, L('inertie')), // + surplus de Blocage (16/12 nuit) ; avant le 17/12 : ÷ f(…)
     frottement: COEF.frottement * baisse(COEF.glisse, L('glisse')),

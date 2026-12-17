@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Poids de base 100 g, cafards un peu adoucis, diamètre vérifié
+- Poids : la toupie de base pèse 100 g (avant 20 g) pour que les chiffres de l'atelier parlent. `MASSE_BASE` (src/config.js) ; tous les calculs font poids ÷ MASSE_BASE (physics.js, bots.js, aide) : équilibrage identique (1er coup d'un lancer parfait : médiane 5,4 avant comme après). Ancien : `globalThis.__MASSE_20 = true`.
+- Vie des cafards adoucie un tout petit peu : 4,3 × (1 + 5,5 % par manche) (avant 4,5 et 6 %) : −4 % au début, −9 % à la manche 30. Lancer parfait de la toupie de base : manches 1-3 tuées d'un coup à 97-100 %, manche 5 : 57 % (+2 Lames : 97 %).
+- Diamètre de la toupie de base : PAS changé (9,2 cm, rayon 0,046 depuis fin novembre ; modèle 3D à la même échelle). Ce qui a changé le 17/12 : un point de Diamètre donne +12 % au lieu de +27 %.
+
 ## ✅ 17/12 — Vrais sons enregistrés et vraie musique de fond (CC0)
 - Téléchargés avec l'accord de Louis : 4 packs Kenney (Impact Sounds, Interface Sounds, Casino Audio, Music Jingles, CC0) et l'album « Winter Lofi » de HoliznaCC0 (CC0, freemusicarchive.org). Bruts dans le scratchpad, pas dans le dépôt.
 - Conversion SANS ffmpeg : Blender (module `aud`) écrit WAV mono 22 kHz et MP3 96 kb/s (script : `aud.Sound(f).rechannel(1).resample(22050).write(...)`). Blender a aussi servi à mesurer la hauteur des jingles (montant/descendant) et le RMS des morceaux.
