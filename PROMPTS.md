@@ -2650,3 +2650,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Annuler le changement des Lames (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Remettre les Lames à +1,9 % de dégâts par point (changement non demandé) ; ne toucher qu'à ce que Louis demande ; revenir sur la vie des cafards au point de départ de ses demandes.
 **Fait** : POINT.lames 2,0 → 0,668 (essai gardé derrière __LAMES_57). Vie des cafards : question posée à Louis sur l'état exact à retrouver.
+
+## 2026-12-17 — Vie des cafards un peu plus douce que hier soir, rien d'autre (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Par rapport à l'état d'hier soir, rendre la hausse de vie des cafards d'une manche à l'autre un petit peu plus douce. Ne toucher à AUCUN autre paramètre.
+**Fait** : formule d'hier soir remise, vieEtape 1,12 → 1,08 ; essais du jour annulés (gardés derrière __VIE_LINEAIRE).

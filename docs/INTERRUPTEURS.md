@@ -41,4 +41,5 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SONS_SYNTH` | src/audio.js:15, src/audio.js:22 | Ils REMPLACENT les sons synthétisés équivalents ; ancienne version : globalThis.__SONS_SYNTH = true. |
 | `__TICTAC` | src/audio.js:555 | oiseau (avant : tic-tac + oiseau) |
 | `__toileMesures` | src/physics.js:359 | (tests : vitesse pendant la charge) |
-| `__VIE_ETAPES` | src/config.js:78, src/config.js:79 | Ancien calcul (étapes ×1,03 puis ×1,12, et ×1,03 par lancer) : globalThis.__VIE_ETAPES = true. |
+| `__VIE_ETAPES` | src/config.js:78 | Ancien calcul (étapes ×1,03 puis ×1,12, et ×1,03 par lancer) : globalThis.__VIE_ETAPES = true. |
+| `__VIE_LINEAIRE` | src/config.js:79 |  |
