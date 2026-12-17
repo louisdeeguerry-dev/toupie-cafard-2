@@ -2654,3 +2654,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Vie des cafards un peu plus douce que hier soir, rien d'autre (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Par rapport à l'état d'hier soir, rendre la hausse de vie des cafards d'une manche à l'autre un petit peu plus douce. Ne toucher à AUCUN autre paramètre.
 **Fait** : formule d'hier soir remise, vieEtape 1,12 → 1,08 ; essais du jour annulés (gardés derrière __VIE_LINEAIRE).
+
+## 2026-12-17 — Liste de tout ce que Claude a changé sans demande (PC)
+**Prompt optimisé** : *Rôle* : auditeur. Relire les demandes de Louis et le jeu actuel ; lister tout ce que Claude a ajouté ou modifié de lui-même, sans son accord (comme les Lames ou l'ancien adoucissement des gros dégâts). Ne rien modifier, seulement lister.
+**Fait** : liste dans la réponse (session du 17/12 en entier ; formules non linéaires encore actives dans le code) ; rien modifié.
