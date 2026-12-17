@@ -3,6 +3,9 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Quitter pendant la boutique la ferme
+- main.js retourAtelier cache le panneau #bilan (boutique) et la page du socle ; ui.js afficherBilan ne s'ouvre plus si la partie est déjà quittée. Ancien comportement : __BOUTIQUE_APRES_QUITTER. Vérifié sur PC (boutique ouverte → Quitter la partie → menu propre) ; même code sur téléphone, pas testé à part.
+
 ## ✅ 17/12 soir — Socle des augmentes sur le bureau + page « Mes augmentes »
 - src/socle-augmentes.js : arbre en laiton à 3 branches posé sur le bureau pendant la partie (à droite de l'arène ; écran en hauteur : sous l'arène) ; médaillons couleur de rareté + icône. Clic/toucher → page : nom, rareté, descriptif, état, et « Apporté dans cette partie ». Interrupteur __SANS_SOCLE.
 - Suivi de l'apport (src/augmentes.js, etat.apport[id]) : dégâts bonus sur les cafards (physics.js), 💰 gagnés, 💰 économisés (soldes, relances, gratuit), PV gagnés/évités/infligés en plus/perdus en plus, points de stats. Vérifié en jeu (PC + téléphone) : +3,9 dégâts bonus mesurés sur un vrai lancer.

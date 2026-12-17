@@ -661,6 +661,7 @@ export function basculerStats() {
 // Une ligne de résultat, les 6 offres en grandes cartes, et à côté : argent, intérêts, relance, Prêt.
 let dernieresOffres = null;
 export function afficherBilan(bilan, onPret) {
+  if (!partie.active && !globalThis.__BOUTIQUE_APRES_QUITTER) return; // 17/12 soir (Louis) : partie quittée entre-temps → pas de boutique au menu
   let resultat;
   if (bilan.type === 'cafards') {
     resultat = `🪳 Lancer ${bilan.lancer}/${bilan.sur || 3} : <b>${bilan.tues}</b> cafard${bilan.tues > 1 ? 's' : ''} écrasé${bilan.tues > 1 ? 's' : ''} · +${bilan.gains} 💰`;

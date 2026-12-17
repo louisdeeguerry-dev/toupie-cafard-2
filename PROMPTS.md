@@ -2710,3 +2710,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Socle des augmentes sur le bureau + page de leur apport (PC)
 **Prompt optimisé** : *Rôle* : dev 3D + UI. Un socle à 3 branches sur le bureau qui tient les augmentes ; clic dessus → page avec chaque augmente, son descriptif et ce qu'elle a apporté dans la partie (ex. dégâts bonus sur les cafards).
 **Fait** : socle 3D cliquable, page Mes augmentes, suivi de l'apport de chaque augmente ; vérifié PC et téléphone.
+
+## 2026-12-17 — Quitter pendant la boutique : la fermer (PC)
+**Prompt optimisé** : *Rôle* : dev UI. Si on quitte la partie pendant la boutique, la boutique ne doit pas rester affichée au menu.
+**Fait** : boutique fermée en quittant, et jamais rouverte après ; vérifié sur PC.

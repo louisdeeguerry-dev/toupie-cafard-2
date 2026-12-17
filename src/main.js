@@ -445,6 +445,7 @@ function retourAtelier() {
   mode = 'atelier';
   UI.montrer('hud', false); UI.montrer('pause', false);
   UI.montrer('panneauStats', false);
+  if (!globalThis.__BOUTIQUE_APRES_QUITTER) { UI.montrer('bilan', false); document.getElementById('pageAugmentes')?.classList.add('cache'); } // 17/12 soir (Louis) : quitter pendant la boutique la ferme
   UI.minuteur('');
   allerA('menu');
   majVitrine();
