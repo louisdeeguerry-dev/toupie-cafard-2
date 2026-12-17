@@ -2730,3 +2730,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Une musique pour le menu, une contre les cafards, une en duel (PC)
 **Prompt optimisé** : *Rôle* : sound designer. Garder la musique du menu ; au lancement de la partie elle se baisse et une nouvelle démarre contre les cafards ; au duel, elle se baisse et une autre démarre, avec des rythmes différents.
 **Fait** : lo-fi au menu, musique synthétisée « cafards » puis « duel » en partie, fondus mesurés.
+
+## 2026-12-17 — Atelier : espace vide, bouton ×3 inutile (PC)
+**Prompt optimisé** : *Rôle* : dev UI. Enlever le bouton ×1/×2/×3 en bas à droite de l'atelier ; mieux utiliser l'espace vide de l'atelier.
+**Fait** : bouton caché hors partie (bug d'affichage). Espace vide : en attente de précision.

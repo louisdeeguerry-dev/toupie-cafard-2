@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 🟡 17/12 soir — Atelier : bouton ⏩ ×3 caché hors partie ; demandes en file
+- main.js retourAtelier cache #accelerer (il restait affiché dans l'atelier). En partie contre les cafards il existe toujours (accélère ×1/×2/×3) : question posée à Louis.
+- FILE D'ATTENTE (Louis, dans l'ordre) : 1) atelier « utiliser l'espace vide » (message coupé, précision demandée) ; 2) émoticônes/icônes nettes en vectoriel (« très pixelisé ») ; 3) passe d'équilibrage ; 4) boutique : achat/ouverture des cartons fluide (60 i/s, 30 min), tout charger d'avance comme pour les combats.
+- Questions en attente : bord collant (A Inertie rotation, B Rebond retarde le collage, C Inertie vitesse) ; garder les 2 💰 de fin de manche ?
+
 ## ✅ 17/12 soir — Une musique par moment : menu, cafards, duel
 - audio.js (basculerMusique2, themeMusique) : menu/atelier = morceaux lo-fi ; en partie, le lo-fi se baisse et s'arrête, puis musique synthétisée « partie » (cafards, rythmée, swing léger, 0,27 s/croche) ; au duel, baisse presque au silence puis thème « duel » (tendu, sans swing, 0,25 s/croche) ; retour au menu = lo-fi. Ancien : __MUSIQUE_UNIQUE. Test : __etatMusique().
 - Mesures : menu −34,7 dB RMS ; passage menu→partie −53 dB ; partie −33,7 ; passage cafards→duel jusqu'à −108 puis −35 ; retour menu lo-fi. Vérifié PC (navigateur) ; pas écouté sur le vrai téléphone.
