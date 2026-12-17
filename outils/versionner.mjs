@@ -23,3 +23,5 @@ const globale = createHash('md5').update(Object.values(imports).join('|')).diges
 html = html.replace(/<script type="module" src="src\/main\.js[^"]*"><\/script>/, `<script type="module" src="src/main.js?v=${globale}"></script>`);
 writeFileSync(join(racine, 'index.html'), html);
 console.log(`${fichiers.length + 1} modules versionnés`);
+// 17/12 : le journal des prompts (journal.html, lisible sur téléphone) est refait à chaque publication
+try { await import('./journal.mjs'); } catch (e) { console.warn('journal.html non refait :', e.message); }

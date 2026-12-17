@@ -2,3 +2,6 @@ resultats-strategies/
 env/
 _ames.html
 tests/equilibrage/sorties/
+
+# 17/12 : caches Python de Blender
+__pycache__/
