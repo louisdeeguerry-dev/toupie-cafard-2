@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Tirelire vérifiée (aucun code changé)
+- Mesuré en jeu : 172 💰, taux 12,05 %, bouton Prêt → 192 💰 (+20, reste 0,73 reporté). Intérêts versés au Prêt, sur l'argent gardé après achats (depuis 24907c8), linéaires.
+- Les 184 vus par Louis = ancienne formule logarithmique : 100 × ln(1+172/100) × 12 % = 12,0 💰 (remplacée par le linéaire le 17/12).
+- À la fin de la manche, il reste le revenu fixe de manche (ECONOMIE.revenuManche = 2 💰) et les gains d'augmentes : pas touchés, question posée à Louis.
+
 ## ✅ 17/12 soir — Bord collant = l'inverse du rebondissant
 - physics.js : vitesse gardée au bord collant × 1/(1+(v/v0)²), v0 = 40 % de la vitesse de lancer (BORDS.collantRef). Rebond de base : arrivée 40 % → repart à 3 % ; arrivée 100 % → 2,1 % (avant : 15 %). Rotation inchangée. Ancien : __COLLANT_FIXE. Description du terrain mise à jour. Vérifié par calcul et chargement sans erreur ; PAS vu en duel sur ce terrain.
 

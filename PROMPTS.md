@@ -2718,3 +2718,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Bord collant : l'inverse du rebondissant (PC)
 **Prompt optimisé** : *Rôle* : dev physique. Bord collant : plus la toupie arrive vite, plus elle a du mal à repartir (inverse du bord rebondissant, où elle repart plus fort).
 **Fait** : vitesse gardée qui baisse avec la vitesse d'arrivée ; rotation inchangée.
+
+## 2026-12-17 — Tirelire : intérêts au Prêt et bien calculés (PC)
+**Prompt optimisé** : *Rôle* : testeur. Vérifier que la Tirelire verse ses intérêts après les achats (au Prêt) et que le montant est juste (172 💰 à 12 % doit donner 192).
+**Fait** : mesuré en jeu 172 → 192 ; les 184 venaient de l'ancienne formule logarithmique, déjà retirée. Aucun code changé.
