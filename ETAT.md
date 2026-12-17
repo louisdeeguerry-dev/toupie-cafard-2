@@ -8,7 +8,7 @@
   - base équilibrée : 1,12 → 32/33/30/18/15/16 % ; 1,06 → 32/34/26/25/24/24 % ; **1,03 → 32/33/26/27/27/28 %** ; 1,00 → monte (38 % à l'étape 11).
   - toupie argent (Prime/Trèfle/Combo, −1 Lames) à 1,03 : 36/31/18/12/12/8 % mais 💰 par lancer ≥ la base jusqu'à l'étape 9 (17 contre 16) : vrai compromis, pas dominée ; à 1,12 elle tombe à 1 % à l'étape 11.
   - Agent maths : la vie grimpe déjà de ×1,03 par LANCER (n cumulé ≈ +9 %/étape) alors que 10 points de dégâts ne donnent que ≈ +25 % : avec 1,12 en plus, même une toupie DÉGÂTS finit à 11 coups par cafard. Agent critique : la partie de Louis mêlait 3 freins (vie, argent ÷ 2, inflation).
-- Choisi :  = 1,03 (src/config.js ; le creux de l'étape 4 reste supprimé).
+- Choisi : `REGLAGE_17_12.vieEtape` = 1,03 (src/config.js ; le creux de l'étape 4 reste supprimé).
 - À voir : la toupie DÉGÂTS (Lames/Critique/Puissance) tue MOINS que la base équilibrée (Endurance/Diamètre comptent plus) : un point de Lames ou de Critique vaut peu contre les cafards.
 
 ## ✅ 17/12 — Sortie de partie : plus aucun son de la partie au menu
