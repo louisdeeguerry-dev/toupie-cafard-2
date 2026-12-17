@@ -347,7 +347,8 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT) Object.assign(POINT
 if (!globalThis.__ANCIEN_17_12) Object.assign(POINT, { prime: 1.8, chance: 1.6, combo: 8, ...(globalThis.__DIAMETRE_SURFACE ? {} : { diametre: 2.7 }) });
 // 17/12, 5e avis de Louis (un peu de dégâts doit suffire pour tuer en un coup les cafards de la manche suivante) : Lames 0,668 → 2,8
 // (+1,9 % → +5,7 % de dégâts par point ; 1er essai 2,8 = +8 % : +2 Lames gagnaient 74 % des duels, trop). En duel, +2 Lames ne gagnait que 60 % contre ~70 % pour les autres stats : voir ETAT.md.
-if (!globalThis.__ANCIEN_17_12 && !globalThis.__VIE_ETAPES) Object.assign(POINT, { lames: 2.0 });
+// 17/12 soir (Louis : « je ne t'ai pas parlé des Lames, remets-les à 1,9 % ») : ANNULÉ, Lames revient à 0,668 (+1,9 % par point). L'essai à 2,0 : globalThis.__LAMES_57 = true.
+if (globalThis.__LAMES_57) Object.assign(POINT, { lames: 2.0 });
 // 17/12 soir : Chance par PALIERS (config.js) et un lot rare compte pour 3 achats comme un commun (la rareté vaut donc un peu plus) :
 // POINT.veine 2 → 1,26 pour garder la même valeur moyenne d'une offre par point de Chance qu'avant (×0,9 pour le lot à 3 achats).
 // Avec 1,26 : 100 % de légendaires vers 24 points de Chance (jamais vu en 1000 parties de bots : max 7,4 points).

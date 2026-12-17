@@ -3,6 +3,10 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ↩️ 17/12 soir — Lames remises à +1,9 % par point (Louis : « je ne t'ai pas parlé des Lames »)
+- `POINT.lames` revient à 0,668 (+1,9 % de dégâts par point), comme avant le 17/12. Le passage à 2,0 (+5,7 %) n'avait pas été demandé ; gardé derrière `globalThis.__LAMES_57`.
+- Vie des cafards : en attente de la décision de Louis (revenir à l'état d'avant les essais du jour).
+
 ## ✅ 17/12 soir — Chance par PALIERS (légendaires seulement si énorme Chance), un lot = 3 achats, Excel à jour
 - Louis : « tout lot compte pour 3 achats » ; « si quelqu'un investit énormément dans la Chance, il n'a que des légendaires, très très improbable ; pas de plafond à 100 % à l'affichage » ; « tout passe par le tableau ».
 - Lot rare : compte pour 3 achats de sa stat comme un commun (`paquet`, src/data/boutique.js ; ancien : `__LOT_RARE_ACHATS`).
@@ -20,7 +24,7 @@
 - **Notes entre sessions** : `docs/notes-sessions/` (plus dans un dossier du PC que le téléphone ne voit pas). **Interrupteurs** (anciennes règles gardées) : `docs/INTERRUPTEURS.md` (`node outils/interrupteurs.mjs`). **Index des documents** : `docs/README.md`. Ancien contenu d'ETAT : `docs/HISTORIQUE-ETAT.md`.
 - **Règles de jeu en vigueur (17/12)** :
   - POINTS FIXES : chaque stat = points × `POINT[stat]` (src/data/pieces.js) × 0,57 ; **tout est linéaire** : hausse `1 + a·L`, baisse `1 − a·L` jusqu'à 0 (une toupie qui ne ralentit plus est possible mais très rare) ; pas de min ni de max, seulement des extrêmes très durs à atteindre.
-  - Cafards : vie = 4,3 × (1 + 5,5 % par manche) × espèce ; un lancer parfait de la toupie de base tue d'un coup les 3 premières manches, ensuite il faut des Lames (+5,7 % de dégâts par point).
+  - Cafards : vie = 4,3 × (1 + 5,5 % par manche) × espèce ; un lancer parfait de la toupie de base tue d'un coup les 3 premières manches, Lames : +1,9 % de dégâts par point (remis le 17/12 au soir).
   - Toupie de base : 9,2 cm, **100 g** (`MASSE_BASE`, tous les calculs en poids ÷ MASSE_BASE).
   - Argent : divisé par 2 le 17/12 ; inflation des prix SUPPRIMÉE le 17/12 au soir (Louis) : `INFLATION` = 0 ; intérêts de la Tirelire touchés en appuyant sur Prêt, après les achats.
   - Tout l'équilibrage d'avant le 17/12 : `globalThis.__ANCIEN_17_12 = true`.

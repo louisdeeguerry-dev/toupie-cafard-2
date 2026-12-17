@@ -2646,3 +2646,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Un lot = 3 achats, Chance rééquilibrée par la table, légendaires seulement si énorme Chance (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Tout lot compte pour 3 achats quelle que soit sa rareté ; comme ça renforce la Chance, la rééquilibrer par sa valeur dans la table POINT (les pièces suivent) ; pas de plafond à 100 % à l'affichage ; énormément de Chance = que des légendaires, mais très très improbable ; règle : tout équilibrage passe par la table et se répercute partout.
 **Fait** : lot = 3 achats ; Chance par paliers, POINT.veine 2 → 1,26 ; affichage de la répartition complète ; tournoi ancien/nouveau identique ; règle 5 bis dans CLAUDE.md ; STATS.xlsx refait.
+
+## 2026-12-17 — Annuler le changement des Lames (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Remettre les Lames à +1,9 % de dégâts par point (changement non demandé) ; ne toucher qu'à ce que Louis demande ; revenir sur la vie des cafards au point de départ de ses demandes.
+**Fait** : POINT.lames 2,0 → 0,668 (essai gardé derrière __LAMES_57). Vie des cafards : question posée à Louis sur l'état exact à retrouver.
