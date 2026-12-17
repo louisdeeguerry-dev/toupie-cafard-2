@@ -1,0 +1,33 @@
+// Icônes 4/4
+import { p, c, e, r, l, hl, sans, etoile, yeux, OR, OR_F, ROUGE, VERT, BLEU, VIOLET, BOIS, BOIS_F, GRIS, GRIS_F, BLANC, ROSE, ORANGE, NOIR, CYAN, BRUN } from './outils-dessin.mjs';
+
+export default {
+  '🛢': r(14, 8, 36, 50, 6, '#4a6a8a') + e(32, 10, 18, 5, '#6a8aaa') + l('M14 24 H50 M14 42 H50', 3) + p('M28 30 Q32 24 36 30 Q36 36 32 36 Q28 36 28 30 Z', NOIR, 0),
+  '📈': r(6, 6, 52, 52, 8, BLANC) + l('M14 46 L26 34 L34 40 L50 18', 4.5, VERT) + p('M42 16 L52 14 L50 24 Z', VERT, 2.5),
+  '🔨': r(20, 6, 34, 16, 3, GRIS).replace('<rect', '<rect transform="rotate(-30 37 14)"') + l('M30 22 L12 58', 7, BOIS_F) + l('M30 22 L12 58', 2.5, BOIS),
+  '🏦': p('M4 24 L32 6 L60 24 Z', '#e8e3f5') + r(6, 24, 52, 6, 1, '#e8e3f5') + l('M14 30 V50 M26 30 V50 M38 30 V50 M50 30 V50', 5) + r(4, 50, 56, 8, 1, '#e8e3f5') + c(32, 17, 4, OR, 2),
+  '🛍': p('M10 20 H54 L50 58 H14 Z', ROSE) + p('M22 26 V16 Q22 6 32 6 Q42 6 42 16 V26', 'none', 3.5) + c(22, 26, 2.5, NOIR, 0) + c(42, 26, 2.5, NOIR, 0),
+  '🆘': r(4, 14, 56, 36, 6, ROUGE) + `<text x="32" y="40" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="18" fill="#fff">SOS</text>`,
+  '🪲': e(32, 38, 16, 20, '#3a7a5a') + c(32, 16, 8, '#2a5a44') + l('M32 20 V58', 2.5) + l('M17 30 L6 24 M16 40 L4 42 M18 50 L8 58 M47 30 L58 24 M48 40 L60 42 M46 50 L56 58', 3) + hl('M22 32 Q24 26 28 26', 2.5),
+  '💉': r(12, 24, 34, 14, 3, '#dff4ff').replace('<rect', '<rect transform="rotate(-45 29 31)"') + l('M42 18 L58 4 M46 22 L52 16', 3.5) + l('M16 46 L6 56', 3) + p('M20 34 L28 42 L22 48 L14 40 Z', ROUGE, 0),
+  '👯': c(20, 14, 8, '#ffd2a6') + c(44, 14, 8, '#ffd2a6') + p('M8 58 L14 28 H26 L32 58 Z', ROSE) + p('M32 58 L38 28 H50 L56 58 Z', VIOLET) + p('M14 8 L10 2 M26 8 L30 2 M38 8 L34 2 M50 8 L54 2', 'none', 2.5),
+  '⚒': l('M12 52 L44 20 M52 52 L20 20', 6, BOIS_F) + r(34, 8, 24, 10, 2, GRIS, 3).replace('<rect', '<rect transform="rotate(45 46 13)"') + p('M6 20 Q12 6 26 10 L22 18 Z', GRIS, 3),
+  '☢': c(32, 32, 26, OR) + c(32, 32, 5, NOIR, 0) + [0, 120, 240].map(a => `<path d="M32 32 L${(32 + 22 * Math.cos((a - 30) * Math.PI / 180)).toFixed(1)} ${(32 + 22 * Math.sin((a - 30) * Math.PI / 180)).toFixed(1)} A22 22 0 0 1 ${(32 + 22 * Math.cos((a + 30) * Math.PI / 180)).toFixed(1)} ${(32 + 22 * Math.sin((a + 30) * Math.PI / 180)).toFixed(1)} Z" fill="#3b200c" transform="rotate(-90 32 32)"/>`).join('') + c(32, 32, 8, OR, 0) + c(32, 32, 5, NOIR, 0),
+  '🌧': p('M14 36 Q4 36 6 26 Q8 18 18 20 Q20 8 34 8 Q48 8 48 22 Q58 20 58 30 Q58 36 50 36 Z', '#cfd8e8') + l('M18 44 L14 54 M30 44 L26 56 M42 44 L38 54', 4, BLEU),
+  '🗿': p('M18 58 V20 Q18 6 32 6 Q46 6 46 20 V58 Z', GRIS) + r(20, 20, 24, 6, 1, GRIS_F, 0) + l('M24 32 H30 M34 32 H40', 3.5) + p('M30 34 L28 44 H36', 'none', 3) + l('M26 50 H38', 3.5),
+  '🏛': p('M4 22 L32 6 L60 22 Z', BLANC) + l('M12 26 V50 M24 26 V50 M40 26 V50 M52 26 V50', 6) + l('M12 26 V50 M24 26 V50 M40 26 V50 M52 26 V50', 2, BLANC) + r(4, 50, 56, 8, 1, BLANC),
+  '🕶': p('M4 24 H60 V28 Q56 28 54 32 Q52 44 42 44 Q32 44 32 32 Q32 32 32 32 Q32 44 22 44 Q12 44 10 32 Q8 28 4 28 Z', '#2a2a34') + hl('M14 30 L20 30 M38 30 L44 30', 2.5),
+  '🤴': c(32, 36, 18, '#ffd2a6') + p('M14 22 L12 6 L22 14 L32 4 L42 14 L52 6 L50 22 Z', OR) + yeux(25, 39, 36, 2.6) + l('M26 46 Q32 50 38 46', 3) + p('M14 30 Q12 50 22 54 M50 30 Q52 50 42 54', 'none', 3),
+  '🌳': r(26, 36, 12, 24, 2, BOIS_F) + c(32, 24, 18, VERT) + c(18, 30, 10, VERT) + c(46, 30, 10, VERT) + hl('M22 16 Q26 10 32 10'),
+  '🏰': p('M6 58 V24 H14 V30 H20 V24 H28 V58 Z M36 58 V24 H44 V30 H50 V24 H58 V58 Z', GRIS) + p('M20 58 V14 H26 V20 H32 V14 H38 V20 H44 V14 H44 V58 Z', '#d4d8e4') + p('M26 58 V46 Q32 38 38 46 V58 Z', BOIS_F, 3) + p('M32 14 V4 L40 7 L32 10', ROUGE, 2),
+  '🎰': r(8, 10, 48, 46, 8, ROUGE) + r(14, 18, 36, 20, 3, BLANC, 2.5) + l('M26 18 V38 M38 18 V38', 2.5) + `<text x="20" y="33" text-anchor="middle" font-family="Arial Black" font-size="11" fill="#ef4b3c">7</text><text x="32" y="33" text-anchor="middle" font-family="Arial Black" font-size="11" fill="#ef4b3c">7</text><text x="44" y="33" text-anchor="middle" font-family="Arial Black" font-size="11" fill="#ef4b3c">7</text>` + l('M56 22 H60 V10', 3) + c(60, 8, 3.5, OR, 2) + r(20, 44, 24, 6, 2, OR, 2.5),
+  '💣': c(28, 38, 20, '#3a3a4a') + r(36, 12, 12, 10, 2, GRIS, 3).replace('<rect', '<rect transform="rotate(45 42 17)"') + l('M46 12 Q52 4 58 8', 3) + etoile(58, 6, 6, 2.2, 4, OR, 0) + hl('M16 32 Q18 24 26 22'),
+  '🍳': c(28, 36, 20, '#3a3a4a') + l('M44 24 L60 10', 6, BOIS_F) + p('M14 36 Q12 26 22 26 Q30 22 36 30 Q42 38 34 44 Q24 50 16 44 Z', BLANC, 2.5) + c(27, 36, 6, OR, 2),
+  '🔧': p('M14 50 L38 26', 'none', 8) + p('M38 26 Q32 12 44 6 L46 16 L54 18 L58 10 Q62 22 50 30 Q44 32 38 26', GRIS, 3) + c(14, 50, 5, GRIS, 3),
+  '🐙': p('M14 34 Q10 10 32 8 Q54 10 50 34 Z', '#ff7a9a') + l('M16 32 Q8 44 14 56 M24 34 Q20 48 26 58 M32 34 V58 M40 34 Q44 48 38 58 M48 32 Q56 44 50 56', 5, '#ff7a9a') + yeux(25, 39, 22, 3),
+  '🎂': r(10, 30, 44, 26, 4, ROSE) + p('M10 38 Q18 44 24 38 Q32 44 38 38 Q46 44 54 38', 'none', 3) + r(10, 50, 44, 6, 1, BOIS, 2.5) + [22, 32, 42].map(x => r(x - 2, 16, 4, 14, 1, BLEU, 2) + p(`M${x} 6 Q${x + 4} 12 ${x} 15 Q${x - 4} 12 ${x} 6 Z`, OR, 2)).join(''),
+  '😵': c(32, 32, 26, '#ffd27a') + l('M17 22 L27 32 M27 22 L17 32 M37 22 L47 32 M47 22 L37 32', 3.5) + e(32, 44, 6, 5, '#7a2a12', 3),
+  '🧹': l('M48 4 L28 34', 5, BOIS_F) + p('M22 30 L34 38 L28 60 Q14 60 8 48 Z', OR) + l('M16 46 L26 40 M14 52 L28 44 M20 56 L30 48', 2.2, OR_F),
+  '💬': p('M6 12 Q6 6 12 6 H52 Q58 6 58 12 V38 Q58 44 52 44 H26 L14 56 V44 H12 Q6 44 6 38 Z', BLANC) + c(20, 25, 3, NOIR, 0) + c(32, 25, 3, NOIR, 0) + c(44, 25, 3, NOIR, 0),
+  '🗂': p('M6 16 H24 L28 22 H58 V54 H6 Z', OR) + r(6, 26, 52, 28, 2, '#ffe08a', 3) + l('M14 36 H34', 3),
+};

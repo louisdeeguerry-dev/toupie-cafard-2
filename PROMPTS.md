@@ -2690,3 +2690,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Demande 3/9 : émoticônes de toupie en partie (PC)
 **Prompt optimisé** : *Rôle* : illustrateur + dev UI. Installer un logiciel de dessin (Inkscape), dessiner des émoticônes liées à la toupie avec une personnalité, et ajouter en partie un « chat » d'émoticônes seulement, comme Clash Royale, avec un anti-spam.
 **Fait** : Inkscape 1.4.4 installé (winget) ; 8 émoticônes de la mascotte Pivot (SVG Inkscape → PNG) ; bouton + grille + bulles, anti-spam, envoi en ligne (salon et défi à 2) ; vérifié PC et téléphone en solo.
+
+## 2026-12-17 — Demande 4/9 : redessiner tous les emojis du jeu (PC)
+**Prompt optimisé** : *Rôle* : illustrateur d'interface. Remplacer tous les emojis du jeu par des icônes dessinées soi-même, avec une personnalité et un style propres au jeu.
+**Fait** : 164 icônes SVG (style Pivot), remplacement automatique à l'affichage (src/icones.js), aucun emoji oublié (script de contrôle) ; vérifié PC et téléphone.

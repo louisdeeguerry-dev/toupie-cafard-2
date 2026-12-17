@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Planche des icônes</title>
+<style>body{margin:0;background:#2a1a10;color:#fff;font:14px sans-serif}#p{display:flex;flex-wrap:wrap;gap:6px;padding:10px}.i{text-align:center;width:78px}.i img{width:56px;height:56px;background:#4a3020;border-radius:8px}.i span{font-size:18px}</style></head>
+<body><div id="p"></div>
+<script type="module">
+// Planche de toutes les icônes dessinées (dessin à gauche, emoji d'origine dessous) : outils/icones/planche.html
+const { ICONES } = await import('../../src/data/icones.js?r=' + Date.now());
+document.getElementById('p').innerHTML = Object.entries(ICONES).map(([ch, c]) => `<div class="i"><img src="../../assets/icones/${c}.svg?r=${Date.now()}"><br><span>${ch}</span></div>`).join('');
+</script></body></html>
