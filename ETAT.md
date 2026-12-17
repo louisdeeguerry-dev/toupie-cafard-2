@@ -3,6 +3,9 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 📌 17/12 soir — À garder en tête : site avec comptes et achats, émoticônes à débloquer
+- docs/PLAN-SITE-ET-ACHATS.md : sortie d'abord sur un site (comptes, achats intégrés, serveur et matchmaking à étudier avec Louis), puis les stores ; émoticônes : 1-2 de base, d'autres par les niveaux, d'autres seulement en boutique à prix démesurés. Rien à faire maintenant.
+
 ## 🟡 17/12 soir — Émoticônes ANIMÉES (6 de départ) — banque à finir
 - 9 émoticônes animées de Pivot (SVG animés, Inkscape) : outils/emotes/dessiner-emotes-animees.mjs → assets/emotes/*.svg ; planche : outils/emotes/planche.html. Les 6 de départ en partie : salut, haha, ouin, grrr, bravo, wow. À débloquer : ecrase, etourdie, feu. Ancienne version fixe : `__EMOTES_V1`.
 - RESTE À FAIRE (demande de Louis, façon Clash Royale) : banque de 6 émoticônes choisie dans l'atelier parmi celles débloquées ; bouton Muet en partie pour couper celles de l'adversaire ; comment se débloquent les 3 autres (à demander à Louis).

@@ -2698,3 +2698,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Émoticônes animées, 6 seulement, banque façon Clash Royale (PC)
 **Prompt optimisé** : *Rôle* : illustrateur + dev UI. Refaire les émoticônes en ANIMÉ, 6 simples (salut, rire, pleurs, colère, bravo, surprise) avec des toupies personnifiées ; banque de 6 choisie dans l'atelier parmi celles débloquées, comme le deck d'émoticônes de Clash Royale.
 **Fait** : 9 émoticônes animées (6 de départ en partie, 3 à débloquer), vérifié en jeu. Reste : choix de la banque dans l'atelier, bouton Muet, déblocage.
+
+## 2026-12-17 — Plan site + achats, émoticônes à gagner ; sous-agents moins chers (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. 1) Noter pour plus tard : sortie sur un site avec comptes et achats intégrés (serveur, matchmaking à voir ensemble), puis les stores ; émoticônes : 1-2 de base, d'autres par niveaux, d'autres seulement en boutique à prix démesurés. 2) Trouver comment faire coûter beaucoup moins de tokens aux sous-agents pour un résultat proche.
+**Fait** : docs/PLAN-SITE-ET-ACHATS.md + mémoire ; règle « sous-agents économes » proposée (CLAUDE.md, en attente d'accord).
