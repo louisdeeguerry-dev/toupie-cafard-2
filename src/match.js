@@ -679,9 +679,11 @@ function envoyerEtat() {
 }
 
 // Messages reçus de l'ami
+export const relaisEmote = { f: null }; // 17/12 soir : émoticônes du défi à 2 (src/emotes.js)
 export function messageAmi(m) {
   const A = partie.ami;
   if (!A) return;
+  if (m.type === 'emote') { relaisEmote.f?.(A.joueur?.nom || 'Adversaire', m.e); return; }
   if (m.type === 'vs-pret') { A.vsPret = m.n; A.surVsPret?.(m.n); return; } // présentation VS : l'adversaire est prêt
   if (A.hote && m.type === 'lancer' && partie.type === 'duel' && partie.phase === 'jeu' && !partie.sonLancer) {
     // Le lancer de l'invité arrive dans SON repère : on le retourne (il est en face de nous), et on attend le nôtre

@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Émoticônes en partie (style Clash Royale)
+- 8 émoticônes de « Pivot », la mascotte toupie : GG, Haha, Wow, En feu, Écrasé !, Étourdie, Grrr, Ouin. Dessins vectoriels retouchables dans Inkscape (assets/emotes/src/*.svg, générés par outils/emotes/dessiner-emotes.mjs), exportés en PNG 192 px par Inkscape (outils/emotes/exporter.ps1).
+- src/emotes.js : bouton en bas à gauche → grille de 8 ; bulle « nom + émoticône » 2,6 s en haut à gauche. Anti-spam : 2,5 s entre deux, 3 sur 12 s, sinon bloqué 8 s (et réception limitée à 4 sur 10 s par joueur). Envoi à tous en salon (multi.js, type emote) et en défi à 2 (match.js messageAmi).
+- Vérifié PC + téléphone en solo ; pas encore testé à plusieurs en ligne. Les bots n'envoient pas d'émoticônes.
+
 ## ✅ 17/12 soir — 1er équilibrage par le calcul (agent mathématicien, sans combat)
 - Rapport : docs/EQUILIBRAGE-MATHS-17-12.md (tableau 16/12 → maintenant de toutes les valeurs, estimations, confiance).
 - Appliqué (table POINT, `__MATHS_17_12_NON` pour l'ancien) : Prime 1,8 → 3,7 (+25 % d'argent par point) ; Chance boutique 4,62 → 2 (100 % de Chance = 15 points).

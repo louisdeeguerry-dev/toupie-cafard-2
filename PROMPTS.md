@@ -2686,3 +2686,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — 1er équilibrage par le calcul, agent mathématicien (PC)
 **Prompt optimisé** : *Rôle* : mathématicien d'équilibrage. Sans lancer de combat, à partir des mesures du dernier équilibrage (16/12) corrigées de TOUS les changements depuis, estimer la meilleure valeur POINT de chaque stat ; 100 % de Chance = 100 % de légendaires, très improbable.
 **Fait** : rapport docs/EQUILIBRAGE-MATHS-17-12.md ; appliqué Prime 3,7 et Chance 2 (vérifié dans le jeu) ; Trèfle doré, Combo, Nid : questions à Louis.
+
+## 2026-12-17 — Demande 3/9 : émoticônes de toupie en partie (PC)
+**Prompt optimisé** : *Rôle* : illustrateur + dev UI. Installer un logiciel de dessin (Inkscape), dessiner des émoticônes liées à la toupie avec une personnalité, et ajouter en partie un « chat » d'émoticônes seulement, comme Clash Royale, avec un anti-spam.
+**Fait** : Inkscape 1.4.4 installé (winget) ; 8 émoticônes de la mascotte Pivot (SVG Inkscape → PNG) ; bouton + grille + bulles, anti-spam, envoi en ligne (salon et défi à 2) ; vérifié PC et téléphone en solo.

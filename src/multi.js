@@ -14,6 +14,7 @@ import { NOMS_BOTS } from './data/boutique.js';
 import { BUREAUX } from './data/bureaux.js';
 
 export const MAX_JOUEURS = 8;
+export const ecoute = { emote: null }; // 17/12 soir : émoticônes reçues (src/emotes.js)
 // hoteId (16/12) : l'identifiant de l'hôte du moment ('h' au départ ; un autre joueur après une migration d'hôte)
 const S = { net: null, id: null, hote: false, hoteId: 'h', code: '', joueurs: [], bots: true, mode: 'duels' /* 'duels' | 'melee' */, rappels: {}, vus: {}, lance: false, minuteur: null, M: null };
 export const salon = S;
@@ -115,6 +116,7 @@ function joueurParti(id) {
 // ---------------------------------------------------------------- Messages
 function recevoir(de, d) {
   S.vus[de] = performance.now();
+  if (d.type === 'emote') { ecoute.emote?.(de, d.e); return; } // 17/12 soir : émoticône d'un joueur
   // Migration d'hôte : archive de la partie, passation, annonce du nouvel hôte
   if (MIGRATION_HOTE && S.lance) {
     if (d.type === 'archive') { if (de === S.hoteId && !S.hote) S.archive = d; return; }

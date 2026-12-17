@@ -19,6 +19,7 @@ import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant }
 import { adopterModeleCafard } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
+import { initEmotes } from './emotes.js';
 import { VERSION } from './config.js';
 import { initParametres, surveillerPerf } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces, definirEclat, definirFin } from './ouverture3d.js';
@@ -92,6 +93,7 @@ chargerModeles().then(() => { adopterModeleCafard(geometriesModele('cafard')); h
 const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
 initControles(renderer.domElement);
 initParametres();
+initEmotes(); // 17/12 soir : émoticônes en partie
 demarrerLangue(); brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages)
 let ecranActuel = 'menu';
 function allerA(ecran) {
