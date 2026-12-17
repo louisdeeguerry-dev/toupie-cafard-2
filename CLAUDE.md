@@ -92,6 +92,16 @@ Projet : **Toupie Cafard 2**, suite du jeu « Toupie contre Cafards »
 - Quand une règle change la valeur d'une stat (prix, rareté, comptage des achats, formule), **rééquilibrer dans la foulée**
   par la table `POINT` (et `STATS.xlsx`), mesurer (tournoi + vraie physique), et dire à Louis ce qui a bougé. Jamais de
   correctif caché ailleurs (multiplicateur dans une pièce, cas particulier dans le code).
+- **Méthode (Louis, 17/12 soir) : on raisonne PAR STAT, en comparant les stats entre elles**, pas par stratégie.
+  1. À points égaux, un joueur spécialisé dans une stat doit être aussi fort qu'un joueur spécialisé dans une autre.
+     Argent : Prime, Combo et Trèfle doré doivent chacun **suffire seul** (aucun ne dépend des autres).
+  2. On **monte ET on baisse** dans la table POINT : jamais « tout augmenter » ni augmenter une seule stat sans
+     regarder les autres (ex. à ne pas refaire : Prime 1,8 → 3,7 seule le 17/12). Peur n° 1 de Louis : revenir à
+     l'argent qui s'emballe.
+  3. Garde-fous : pas trop d'argent, mais des parties exceptionnelles restent possibles.
+  4. **Seulement une fois les stats stabilisées**, si le jeu n'est pas agréable (cafards trop durs…), on change le
+     fonctionnement ou les valeurs du jeu (vie ou valeur des cafards…), comme pour la vie des cafards — ou on monte un
+     peu TOUTES les stats ensemble.
 
 ## Règle 6 — Jeu multiplateforme (PC et téléphone)
 - Le jeu est **cross-platform** : il doit être aussi jouable et lisible sur **PC** (souris, clavier, grand écran) que sur
