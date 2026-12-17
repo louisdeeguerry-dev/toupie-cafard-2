@@ -2694,3 +2694,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Demande 4/9 : redessiner tous les emojis du jeu (PC)
 **Prompt optimisé** : *Rôle* : illustrateur d'interface. Remplacer tous les emojis du jeu par des icônes dessinées soi-même, avec une personnalité et un style propres au jeu.
 **Fait** : 164 icônes SVG (style Pivot), remplacement automatique à l'affichage (src/icones.js), aucun emoji oublié (script de contrôle) ; vérifié PC et téléphone.
+
+## 2026-12-17 — Émoticônes animées, 6 seulement, banque façon Clash Royale (PC)
+**Prompt optimisé** : *Rôle* : illustrateur + dev UI. Refaire les émoticônes en ANIMÉ, 6 simples (salut, rire, pleurs, colère, bravo, surprise) avec des toupies personnifiées ; banque de 6 choisie dans l'atelier parmi celles débloquées, comme le deck d'émoticônes de Clash Royale.
+**Fait** : 9 émoticônes animées (6 de départ en partie, 3 à débloquer), vérifié en jeu. Reste : choix de la banque dans l'atelier, bouton Muet, déblocage.

@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 🟡 17/12 soir — Émoticônes ANIMÉES (6 de départ) — banque à finir
+- 9 émoticônes animées de Pivot (SVG animés, Inkscape) : outils/emotes/dessiner-emotes-animees.mjs → assets/emotes/*.svg ; planche : outils/emotes/planche.html. Les 6 de départ en partie : salut, haha, ouin, grrr, bravo, wow. À débloquer : ecrase, etourdie, feu. Ancienne version fixe : `__EMOTES_V1`.
+- RESTE À FAIRE (demande de Louis, façon Clash Royale) : banque de 6 émoticônes choisie dans l'atelier parmi celles débloquées ; bouton Muet en partie pour couper celles de l'adversaire ; comment se débloquent les 3 autres (à demander à Louis).
+- Puis demandes 5 à 9 : socle des augmentes, boutique à fermer en quittant, bord collant, Tirelire, skins des pièces.
+
 ## ✅ 17/12 soir — Les 164 emojis du jeu redessinés (icônes maison)
 - 164 icônes dessinées dans le style de la mascotte Pivot (gros trait brun, couleurs chaudes) : outils/icones/icones-1..4.mjs → assets/icones/<code>.svg (ouvrables dans Inkscape), liste src/data/icones.js ; planche de contrôle : outils/icones/planche.html.
 - src/icones.js : à l'affichage, chaque emoji du texte devient son dessin (le code continue d'écrire des emojis). Restent en emoji : bulles d'aide (title), listes déroulantes, dessins sur canvas (boîtes 3D). Ancien : `__EMOJIS_SYSTEME`.

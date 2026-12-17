@@ -8,12 +8,15 @@ import { partie, relaisEmote } from './match.js';
 import { salon, ecoute } from './multi.js';
 import { son } from './audio.js';
 
-export const EMOTES = [
+// 17/12 soir (Louis : 5 ou 6, ANIMÉES, simples) : les 6 de départ (dessins animés : outils/emotes/dessiner-emotes-animees.mjs). Ancienne liste fixe : globalThis.__EMOTES_V1
+export const EMOTES = globalThis.__EMOTES_V1 ? [
   { id: 'gg', nom: 'GG' }, { id: 'haha', nom: 'Haha' }, { id: 'wow', nom: 'Wow' }, { id: 'feu', nom: 'En feu' },
   { id: 'ecrase', nom: 'Écrasé !' }, { id: 'etourdie', nom: 'Étourdie' }, { id: 'grrr', nom: 'Grrr' }, { id: 'ouin', nom: 'Ouin' },
+] : [
+  { id: 'salut', nom: 'Salut' }, { id: 'haha', nom: 'Haha' }, { id: 'ouin', nom: 'Ouin' }, { id: 'grrr', nom: 'Grrr' }, { id: 'bravo', nom: 'Bravo' }, { id: 'wow', nom: 'Wow' },
 ];
 const ESPACE = 2500, FENETRE = 12000, MAX_FENETRE = 3, BLOCAGE = 8000;
-const image = id => `assets/emotes/${id}.png`;
+const image = id => globalThis.__EMOTES_V1 ? `assets/emotes/${id}.png` : `assets/emotes/${id}.svg`;
 let envois = [], bloqueJusqua = 0;
 const recus = new Map();
 

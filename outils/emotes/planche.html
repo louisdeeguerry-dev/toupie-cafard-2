@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Émoticônes animées</title>
+<style>body{margin:0;background:#2a1a10;color:#fff;font:15px sans-serif}#p{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.i{text-align:center}.i img{width:150px;height:150px;background:#4a3020;border-radius:14px}</style></head>
+<body><div id="p"></div>
+<script>
+// Planche des émoticônes animées (outils/emotes/planche.html)
+document.getElementById('p').innerHTML = ['salut','haha','ouin','grrr','bravo','wow','ecrase','etourdie','feu'].map(i => `<div class="i"><img src="../../assets/emotes/${i}.svg?r=${Date.now()}"><br>${i}</div>`).join('');
+</script></body></html>

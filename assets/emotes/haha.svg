@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140">
+<style>* { transform-box: view-box; } .t{transform-origin:64px 128px;animation:j .3s ease-in-out infinite alternate}@keyframes j{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-7px) rotate(4deg)}}
+    .h1,.h2{opacity:0;animation:h 1s infinite}.h2{animation-delay:.5s}@keyframes h{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0}}
+    .h1{transform-origin:112px 22px}.h2{transform-origin:14px 34px}</style>
+<g transform="translate(6 2)"><g class="t">
+  <path d="M58 122 L64 133 L70 122 Z" fill="#8d8d96" stroke="#3b200c" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+  <path d="M17 50 Q20 92 64 124 Q108 92 111 50 Z" fill="#f39a4b" stroke="#3b200c" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.5"/>
+  <path d="M30 60 Q34 92 64 116 Q50 96 44 62 Z" fill="#d9702a" opacity=".55"/>
+  <path d="M34 104 Q64 118 94 104" fill="none" stroke="#ffe29a" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <rect x="57" y="12" width="14" height="26" rx="6" fill="#9a5f2c" stroke="#3b200c" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+  <ellipse cx="64" cy="48" rx="49" ry="15" fill="#ffb866" stroke="#3b200c" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.5"/>
+  <path d="M28 44 Q64 34 100 44" fill="none" stroke="#fff4d6" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+      <path d="M36 66 L50 72 L36 78" fill="none" stroke="#3b200c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M92 66 L78 72 L92 78" fill="none" stroke="#3b200c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M42 84 Q64 84 86 84 Q84 110 64 112 Q44 110 42 84 Z" fill="#7a2a12" stroke="#3b200c" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+      <path d="M52 102 Q64 95 76 102 Q70 110 64 110 Q58 110 52 102 Z" fill="#ff7b8a"/>
+      <path d="M44 84 L84 84 L82 90 L46 90 Z" fill="#fff"/>
+      <path d="M28 76 Q20 84 24 92 Q30 94 31 86 Z" fill="#7fd3ff" stroke="#3b200c" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5"/><path d="M100 76 Q108 84 104 92 Q98 94 97 86 Z" fill="#7fd3ff" stroke="#3b200c" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5"/></g>
+     <text class="h1" x="98" y="30" font-family="Arial Black, Arial" font-weight="900" font-size="18" fill="#ffd34d" stroke="#3b200c" stroke-width="3" paint-order="stroke">HA</text>
+     <text class="h2" x="0" y="40" font-family="Arial Black, Arial" font-weight="900" font-size="15" fill="#ffd34d" stroke="#3b200c" stroke-width="3" paint-order="stroke">HA</text></g>
+</svg>
