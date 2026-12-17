@@ -2634,3 +2634,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Règle du journal unique dans CLAUDE.md (PC)
 **Prompt optimisé** : *Rôle* : organisateur. Ajouter à CLAUDE.md la règle : un seul journal PROMPTS.md pour toutes les sessions (PC, téléphone), appareil dans le titre, toujours pousser, notes dans docs/notes-sessions/.
 **Fait** : règle 1 de CLAUDE.md complétée.
+
+## 2026-12-17 — Comment sont calculés la valeur et le prix des améliorations (PC)
+**Prompt optimisé** : *Rôle* : game designer. Expliquer clairement comment le jeu calcule l'effet et le prix d'une amélioration achetée, selon sa rareté, et si le prix dépend des étapes.
+**Fait** : explication (src/data/boutique.js : PRIX_POINT, paquet, inflation ; src/augmentes.js : prixAug) ; le prix ne dépend pas de l'étape, seulement du nombre d'achats.
