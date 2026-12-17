@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Bord collant A+B, plus de revenu fixe de manche
+- Bord collant (physics.js) : A = l'Inertie réduit la rotation perdue (× s.inertie : 4 % → 3,6 % à 30 pts ; __COLLANT_SANS_INERTIE) ; B = le Rebond retarde le collage (v0 × max(0,5 ; 2 − q) ; à 30 pts, arrivée pleine vitesse → repart à 14,8 % au lieu de 7 % ; __COLLANT_SANS_REBOND). L'Inertie n'aide PAS la vitesse (Louis).
+- ECONOMIE.revenuManche 2 → 0 (Louis : supprimer les 2 💰 de fin de manche ; ancien : __REVENU_MANCHE).
+- Bouton ⏩ : caché dans menus/atelier, gardé en partie (validé par Louis).
+- Suite : atelier plus rempli et agréable ; puis icônes/visuels nets et pro (recherche, assets) — carton de la boutique et outils de l'atelier compris.
+
 ## ✅ 17/12 soir — Stats d'argent à égalité (table POINT)
 - POINT : prime 3,7 → 1,0 ; combo 8 → 5,11 ; chance (Trèfle doré) 1,6 → 6,41 ; tirelire 1,1 → 1,24. Ancien : __ARGENT_EGAL_NON.
 - À 20 points dans UNE seule stat : chacune ×2,2 d'argent sur une partie de cafards de 8 étapes (avant : Prime ×5,45, Tirelire ×2,01, Combo ×1,56, Trèfle ×1,31) ; à 10 points ×1,6.

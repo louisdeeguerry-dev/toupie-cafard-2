@@ -2738,3 +2738,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Équilibrage par stat : les 4 stats d'argent à égalité (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Comparer les stats entre elles (table POINT, monter ET baisser) pour qu'un spécialiste d'une stat soit aussi fort qu'un autre ; Prime, Combo, Trèfle doré, Tirelire doivent chacune suffire seule.
 **Fait** : POINT prime 1,0, combo 5,11, chance 6,41, tirelire 1,24 → ×2,2 d'argent chacune à 20 points.
+
+## 2026-12-17 — Bord collant A+B, suppression des 2 💰 de fin de manche (PC)
+**Prompt optimisé** : *Rôle* : dev gameplay. Bord collant : l'Inertie réduit la rotation perdue, le Rebond fait coller moins longtemps (pas l'Inertie pour la vitesse). Supprimer le revenu fixe de 2 💰 par manche.
+**Fait** : A + B dans physics.js ; revenuManche à 0. Vérifié : chargement sans erreur, revenu 0.

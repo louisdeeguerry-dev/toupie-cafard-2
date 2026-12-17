@@ -325,8 +325,9 @@ export function majToupies(dt, cb) {
         // 17/12 soir (Louis : « l'inverse du bord rebondissant : plus on arrive fort, plus c'est dur d'en sortir ») : la vitesse gardée
         // baisse avec la vitesse d'arrivée : × 1 / (1 + (v / v0)²), v0 = 40 % de la vitesse de lancer de la toupie. Au-delà de v0, arriver
         // plus vite fait REPARTIR moins vite. Ancien bord (perte fixe) : globalThis.__COLLANT_FIXE
-        const v = Math.hypot(t.vx, t.vz), v0 = BORDS.collantRef * (s.vitesse || 1), kf = globalThis.__COLLANT_FIXE ? 1 : 1 / (1 + (v / v0) ** 2);
-        t.vx *= kv * kf; t.vz *= kv * kf; t.rotation *= 1 - BORDS.collantRotation * q;
+        // 17/12 soir (Louis, B) : le Rebond retarde le collage (v0 × (2 − q) : ×1 au Rebond de base, ×1,6 à 30 points) ; ancien : __COLLANT_SANS_REBOND
+        const v = Math.hypot(t.vx, t.vz), v0 = BORDS.collantRef * (s.vitesse || 1) * (globalThis.__COLLANT_SANS_REBOND ? 1 : Math.max(0.5, 2 - q)), kf = globalThis.__COLLANT_FIXE ? 1 : 1 / (1 + (v / v0) ** 2);
+        t.vx *= kv * kf; t.vz *= kv * kf; t.rotation *= 1 - BORDS.collantRotation * q * (globalThis.__COLLANT_SANS_INERTIE ? 1 : (s.inertie ?? 1)); // 17/12 soir (Louis, A) : l'Inertie réduit la ROTATION perdue (pas la vitesse) ; ancien : __COLLANT_SANS_INERTIE
       } else { // bord ordinaire : vitesse gardée = Rebond
         t.vx *= s.vitesseBord; t.vz *= s.vitesseBord; // 8/12 : accélérer sur un bord normal demande énormément de Rebond
         t.rotation *= 1 - BORDS.neutreRotation * q;

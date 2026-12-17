@@ -139,7 +139,7 @@ export const probaMieux = veine => { const w = poidsRaretes(veine); return 1 - w
 
 // Économie entre les manches
 export const ECONOMIE = {
-  revenuManche: 2, // 💰 donnés à chaque fin de manche
+  revenuManche: globalThis.__REVENU_MANCHE ? 2 : 0, // 💰 donnés à chaque fin de manche ; 17/12 soir (Louis) : supprimé (avant : 2 → globalThis.__REVENU_MANCHE = true)
   // 17/12 (Louis) : les intérêts de la Tirelire se touchent en appuyant sur PRÊT, sur l'argent qui reste APRÈS les achats
   // (false = ancien : à la fin de la manche, sur l'argent avant la boutique)
   interetsAuPret: true,
