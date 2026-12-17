@@ -2622,3 +2622,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Poids de base 100 g, diamètre de base, cafards un peu plus doux
 **Prompt optimisé** : *Rôle* : équilibreur. Vérifier si le diamètre de la toupie de base a baissé (si oui, le remettre et réduire la progression du diamètre) ; adoucir très légèrement la vie des cafards ; afficher un poids de base de 100 g au lieu de 20 g sans changer l'équilibrage.
 **Fait** : diamètre inchangé (9,2 cm) ; vie 4,3 × (1 + 5,5 %/manche) ; MASSE_BASE = 100, calculs en poids relatif.
+
+## 2026-12-17 — Décor des terrains refait dans Blender (cuisine, espace, fond marin, gâteau, volcan)
+**Prompt optimisé** : *Rôle* : artiste 3D et dev Three.js. Refaire le décor des 5 thèmes de bureau (terrains) avec de vrais modèles Blender beaux et détaillés, qui donnent une ambiance et bougent un peu (animations, fumée, lumières) ; en priorité la poêle qui fume (cuisine), jugée moche. Suivre la méthode du bureau du 17/12 (decor2.py), garder l'ancien décor derrière un interrupteur, vérifier sur PC et téléphone (taille des fichiers, fluidité), publier.
+**Fait** : outils/blender/decor3.py → 5 fichiers decor-<thème>.glb (chargés seulement sur leur thème) ; src/decorTerrains.js : pose PC / téléphone, flammes, fumée douce, vapeur, bulles, braises, éruption, poissons, algues, lumière vacillante, clics ; ancien décor : __DECOR_TERRAINS_V1.

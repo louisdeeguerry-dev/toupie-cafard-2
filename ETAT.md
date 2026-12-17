@@ -3,6 +3,19 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 — Décor des TERRAINS refait dans Blender : cuisine, espace, fond marin, gâteau, volcan (animés)
+- Louis : « refais les terrains sur Blender, de vrais modèles beaux et très détaillés, qui donnent une ambiance, avec un peu de mouvement ; la poêle d'où sort de la fumée, c'est moche ». `outils/blender/decor3.py` → `assets/modeles/decor-cuisine / espace / marin / gateau / volcan.glb` (0,4 à 1,3 Mo, chargés SEULEMENT quand on joue sur ce thème). Jeu : `src/decorTerrains.js` (branché par ambiance3d.js). Ancien décor (scene.js DECORS, ambiance3d.js BUREAUX) en place, masqué : `globalThis.__DECOR_TERRAINS_V1 = true`.
+- **Cuisine** : réchaud à gaz (couronne de flammes bleues qui vacillent, lueur bleue), poêle en fonte avec œufs au plat et lard, fumée de cuisson douce (vraies bouffées, plus des points blancs) ; bouilloire émaillée rouge qui lâche un jet de vapeur toutes les 5 à 8 s (couvercle qui tressaute) ; planche (couteau, tomates, carotte), pot à ustensiles, coupe de fruits, torchon à carreaux, moulins.
+- **Espace** : géante gazeuse à bandes, anneaux, lune en orbite ; satellite (panneaux qui pivotent, feu qui clignote) ; astéroïdes qui tournoient ; fusée qui fait le tour de l'arène (flamme + gaz).
+- **Fond marin** : coffre au trésor qui s'entrouvre en lâchant des bulles, ancre et chaîne, coraux, algues qui ondulent, coquillages, palourde qui s'ouvre sur sa perle, 2 poissons qui nagent autour, rayons de lumière ; table couleur sable (avant 0x7a6a48).
+- **Gâteau** : 4 bougies torsadées (flammes + halo, lumière chaude), cupcake, macarons, fraise, cerises, sucette, chocolat.
+- **Volcan** : volcan qui fume et entre en éruption toutes les 9 à 15 s (braises, éclair de lumière), mare de lave à croûte qui dérive, rochers fendus au cœur de braise qui pulse, obsidienne, fumerolles.
+- **Au clic** (comme le bureau) : vapeur, fumée, éruption, coffre/palourde qui s'ouvrent, bougie soufflée, poissons qui filent, satellite qui pirouette… L'animation de clic garde maintenant l'échelle de l'objet (avant : remise à 1).
+- **Deux places par objet** (`tel:` dans decorTerrains.js) : sur PC on voit les côtés de l'arène, sur téléphone (portrait) seulement les coins et deux bandes étroites (la table s'arrête à z = ±0,9) ; quelques objets sont masqués en portrait. Vérifié par mesure de la part visible de chaque objet + captures PC 1000×650 et téléphone 375×812.
+- Coût : +25 à 30 appels de dessin et ~+15 000 triangles par rapport au bureau en bois ; une seule lumière ponctuelle (aucune en mode sûr).
+- ⚠️ Les couleurs de decor3.py sont écrites en sRGB et converties (`lin()`) ; decor2.py (bureau) ne le fait pas.
+- À faire avec Louis : regarder chaque thème en vraie partie (PC et téléphone) ; fichiers .glb compressibles (Draco/meshopt) si le chargement est lent sur téléphone.
+
 ## ✅ 17/12 soir — Poids de base 100 g, cafards un peu adoucis, diamètre vérifié
 - Poids : la toupie de base pèse 100 g (avant 20 g) pour que les chiffres de l'atelier parlent. `MASSE_BASE` (src/config.js) ; tous les calculs font poids ÷ MASSE_BASE (physics.js, bots.js, aide) : équilibrage identique (1er coup d'un lancer parfait : médiane 5,4 avant comme après). Ancien : `globalThis.__MASSE_20 = true`.
 - Vie des cafards adoucie un tout petit peu : 4,3 × (1 + 5,5 % par manche) (avant 4,5 et 6 %) : −4 % au début, −9 % à la manche 30. Lancer parfait de la toupie de base : manches 1-3 tuées d'un coup à 97-100 %, manche 5 : 57 % (+2 Lames : 97 %).

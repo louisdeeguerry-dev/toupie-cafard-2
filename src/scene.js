@@ -1,6 +1,7 @@
 // La scène 3D : rendu, caméra, bureau de jeu, et la vitrine de l'atelier.
 import * as THREE from 'three';
 import { initAmbiance, ambianceBureau3d, animerAmbiance, DESSUS_TABLE, decorModeles, avecModeles, rendreCliquable, activerClicsDecor } from './ambiance3d.js';
+import { decorTerrainPret } from './decorTerrains.js';
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
 import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene } from './config.js';
@@ -415,7 +416,7 @@ const THEMES = {
   cuisine: { fond: 0x8a979c, hemi: [0xffffff, 0x50585c], lampe: 0xffffff, rebord: 0x9aa3a8, teinte: 0xb4b4b4, table: 0x5b6266, plateau: { roughness: 0.25, metalness: 0.0 } },
   atelier: { fond: 0x2a231e, hemi: [0xffe9c9, 0x262220], lampe: 0xfff0d0, rebord: 0x2b2f35, table: 0x4a3a2c, plateau: { roughness: 0.5, metalness: 0.6 } },
   espace: { fond: 0x0b0618, hemi: [0x9ab8ff, 0x14082b], lampe: 0xd6e4ff, rebord: 0x2a3140, table: null, plateau: { roughness: 0.4, metalness: 0.7 } },
-  marin: { fond: 0x0b4a68, hemi: [0x9fe8ff, 0x0a3346], lampe: 0xc8f4ff, rebord: 0x8a6d3b, table: 0x7a6a48, plateau: { roughness: 0.9, metalness: 0.0 } },
+  marin: { fond: 0x0b4a68, hemi: [0x9fe8ff, 0x0a3346], lampe: 0xc8f4ff, rebord: 0x8a6d3b, table: 0xb89a66 /* 17/12 : sable clair (avant 0x7a6a48 : on aurait dit du bois) */, plateau: { roughness: 0.9, metalness: 0.0 } },
   gateau: { fond: 0xffc2d8, hemi: [0xffffff, 0xd98aa6], lampe: 0xfff4e8, rebord: 0xffffff, teinte: 0xd6d6d6, table: 0x6b3a22, plateau: { roughness: 0.35, metalness: 0.0 } },
   volcan: { fond: 0x3a0c06, hemi: [0xffb27a, 0x2a0805], lampe: 0xffa060, rebord: 0x1f1b1a, table: 0x3a2a24, plateau: { roughness: 0.85, metalness: 0.1 } },
 };
@@ -482,6 +483,7 @@ export function animerBureau(t) {
   animerAmbiance(t, camera);
   const g = cache.decors[bureauActuel];
   if (!g) return;
+  if (decorTerrainPret(bureauActuel)) { g.visible = false; return; } // 17/12 : le décor Blender du thème le remplace (décorTerrains.js)
   for (const o of g.children) {
     if (o.userData.tourne) { o.rotation.x = t * o.userData.tourne; o.rotation.y = t * o.userData.tourne * 0.7; }
     if (o.userData.ondule !== undefined) o.rotation.z = Math.sin(t * 1.5 + o.userData.ondule) * 0.15;

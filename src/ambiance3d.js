@@ -4,6 +4,7 @@
 // vapeur, bulles, braises, fumée, étincelles de sucre, étoiles. Formes provisoires : à remplacer par des modèles Blender (ETAT.md).
 import * as THREE from 'three';
 import { sfx } from './audio.js';
+import { initDecorTerrains, decorTerrain, decorTerrainPret, animerDecorTerrain } from './decorTerrains.js'; // 17/12 : décor Blender des terrains
 
 // 17/12 (Louis : « on voit que toutes les pièces sont au-dessus du bureau et du coup font des ombres bizarres ») : le dessus de la TABLE
 // est à y = −0,04 (scene.js : table de 6 cm centrée en −0,07) ; seul le plateau de jeu monte à 0. Tout le décor posé autour se pose
@@ -136,7 +137,7 @@ const PARTICULES = {
   bois: g => nuage(g, 90, 0xffe2a8, 0.012, [-0.85, 0.85, 0.09, 0.64, -0.7, 0.4], { opacite: 0.55, maj: flotte }),
   atelier: g => nuage(g, 50, 0xfff0d0, 0.01, [-0.9, 0.9, 0.09, 0.54, -0.8, 0.3], { opacite: 0.35, maj: flotte }),
 };
-export function initAmbiance(s) { scene = s; }
+export function initAmbiance(s) { scene = s; initDecorTerrains({ scene: s, nuage, cliquable, DESSUS_TABLE, flotte, monte }); }
 // Appelé par scene.js (habiller) quand les modèles Blender sont prêts : on refait le décor des bureaux qui en ont
 export function decorModeles(modeleBrut) {
   sourceModeles = modeleBrut;
@@ -154,12 +155,14 @@ export function ambianceBureau3d(id) {
     if (construireModeles(id, g)) PARTICULES[id]?.(g); else BUREAUX[id]?.(g);
     scene.add(g); groupes[id] = g;
   }
-  for (const [k, g] of Object.entries(groupes)) g.visible = k === id;
+  for (const [k, g] of Object.entries(groupes)) g.visible = k === id && !decorTerrainPret(k);
+  decorTerrain(id); // 17/12 : décor Blender du thème (cuisine, espace, marin, gâteau, volcan) ; l'ancien reste, masqué dès qu'il est prêt
 }
 let tPrec = 0;
 export function animerAmbiance(t, camera) {
   const g = groupes[actif]; const dt = Math.min(0.1, Math.max(0, t - tPrec)); tPrec = t;
-  if (!g || !g.visible) return;
+  animerDecorTerrain(t, dt, camera); if (g && decorTerrainPret(actif)) g.visible = false;
+  if (!g || !g.visible) { animerClics(t); return; }
   g.traverse(o => {
     if (o.userData.maj) o.userData.maj(dt, t);
     if (o.userData.scintille) o.material.uniforms.opacite.value = 0.5 + 0.3 * Math.sin(t * 2.3);
@@ -178,7 +181,8 @@ const DUREES = { saut: 0.9, toupie: 1.4, crayon: 1.1, pot: 1.0, tasse: 1.2, cahi
 function lancerAnim(o, retard = 0) {
   const c = o.userData.clic; if (!c) return;
   if (enCours.has(o)) return; // déjà en mouvement
-  enCours.set(o, { anim: c.anim, t0: performance.now() / 1000 + retard, base: { p: o.position.clone(), r: o.rotation.clone() }, sens: Math.random() < 0.5 ? -1 : 1 });
+  c.surClic?.(); // 17/12 : effet propre à l'objet (jet de vapeur, éruption, coffre qui s'ouvre…)
+  if (c.anim) enCours.set(o, { anim: c.anim, t0: performance.now() / 1000 + retard, base: { p: o.position.clone(), r: o.rotation.clone(), e: o.scale.x } /* 17/12 : échelle de départ (objets réduits des terrains) */, sens: Math.random() < 0.5 ? -1 : 1 });
   const pan = Math.max(-1, Math.min(1, o.getWorldPosition(new THREE.Vector3()).x));
   sfx.decor?.(c.matiere, 0.6, pan, retard);
   if (c.anim === 'pot') o.children.forEach((e, i) => e.userData.clic?.anim === 'crayon' && lancerAnim(e, 0.06 + i * 0.07));
@@ -188,13 +192,13 @@ function animerClics() {
   const t = performance.now() / 1000;
   for (const [o, a] of enCours) {
     const u = (t - a.t0) / (DUREES[a.anim] || 1); if (u < 0) continue;
-    const { p, r } = a.base, s = a.sens;
-    if (u >= 1) { o.position.copy(p); o.rotation.copy(r); if (o.userData.couverture) o.userData.couverture.rotation.z = 0; if (o.userData.feuille) o.userData.feuille.rotation.x = 0; o.scale.setScalar(1); enCours.delete(o); continue; }
-    o.position.copy(p); o.rotation.copy(r); o.scale.setScalar(1);
+    const { p, r } = a.base, s = a.sens, E = a.base.e ?? 1;
+    if (u >= 1) { o.position.copy(p); o.rotation.copy(r); if (o.userData.couverture) o.userData.couverture.rotation.z = 0; if (o.userData.feuille) o.userData.feuille.rotation.x = 0; o.scale.setScalar(E); enCours.delete(o); continue; }
+    o.position.copy(p); o.rotation.copy(r); o.scale.setScalar(E);
     switch (a.anim) {
       case 'saut': // petit bond avec une pirouette, écrasement à l'atterrissage
         o.position.y = p.y + 0.05 * Math.sin(Math.PI * Math.min(1, u / 0.6)) * (u < 0.6 ? 1 : 0); o.rotation.y = r.y + s * Math.PI * 2 * ease(Math.min(1, u / 0.6));
-        if (u > 0.6) { const w = (u - 0.6) / 0.4; o.scale.set(1 + 0.12 * amorti(w, 14, 4), 1 - 0.18 * amorti(w, 14, 4), 1 + 0.12 * amorti(w, 14, 4)); } break;
+        if (u > 0.6) { const w = (u - 0.6) / 0.4; o.scale.set(E * (1 + 0.12 * amorti(w, 14, 4)), E * (1 - 0.18 * amorti(w, 14, 4)), E * (1 + 0.12 * amorti(w, 14, 4))); } break;
       case 'toupie': // boulon / tournevis couché : il tourne sur lui-même comme une toupie, puis ralentit
         o.rotation.y = r.y + s * 6 * Math.PI * (1 - (1 - u) ** 2); o.position.y = p.y + 0.006 * Math.abs(Math.sin(u * 30)) * (1 - u); break;
       case 'crayon': // le crayon jaillit du pot en tournoyant puis retombe dedans
@@ -207,7 +211,7 @@ function animerClics() {
         if (u > 0.9) o.position.y = p.y + 0.003 * amorti((u - 0.9) * 10, 10); break;
       case 'regle': o.rotation.y = r.y + s * Math.PI * 2 * ease(u); o.position.y = p.y + 0.012 * Math.sin(Math.PI * u); break;
       case 'postit': if (o.userData.feuille) o.userData.feuille.rotation.x = -1.1 * Math.sin(Math.PI * Math.min(1, u * 1.2)) * (1 - 0.3 * u) - 0.15 * amorti(u, 30); break;
-      case 'plante': o.rotation.z = r.z + 0.09 * amorti(u, 24, 3); o.rotation.x = r.x + 0.07 * amorti(u, 19, 3); o.scale.set(1, 1 + 0.06 * amorti(u, 30, 4), 1); break;
+      case 'plante': o.rotation.z = r.z + 0.09 * amorti(u, 24, 3); o.rotation.x = r.x + 0.07 * amorti(u, 19, 3); o.scale.set(E, E * (1 + 0.06 * amorti(u, 30, 4)), E); break;
       case 'tremble': o.position.x = p.x + 0.004 * amorti(u, 60, 4); o.rotation.y = r.y + 0.03 * amorti(u, 50, 4); break;
     }
   }
