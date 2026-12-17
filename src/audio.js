@@ -216,7 +216,34 @@ const THEMES = {
   duel: { acc: [[57, 60, 64], [53, 57, 60], [52, 56, 59, 62], [57, 60, 64]], tempo: 0.25, swing: 0, pad: 0.022, vinyle: 0, melodie: 0.2, basse: [0, 1, 2, 3, 4, 5, 6, 7], perc: 'tambour', ep: 'sawtooth', sombre: true }, // Am F E7 Am : ostinato tendu
 };
 let theme = THEMES.menu, themeVoulu = 'menu', reverb = null, musSec = null;
-export function themeMusique(nom) { if (THEMES[nom]) themeVoulu = nom; }
+// 17/12 soir (Louis : « au menu une musique, très bien ; juste avant la partie la musique du menu se baisse et une nouvelle démarre
+// contre les cafards ; contre un joueur, elle se baisse et une autre démarre, avec des rythmes différents ») : MUSIQUE PAR MOMENT.
+// Menu et atelier : les morceaux lo-fi (v3). En partie : la musique synthétisée v2, thème « partie » (cafards, rythmé) puis « duel »
+// (tendu, sans swing). Chaque changement : fondu vers le silence, puis la nouvelle musique. Une seule musique partout (avant) :
+// globalThis.__MUSIQUE_UNIQUE = true.
+const hybride = () => lofiActif() && !globalThis.__MUSIQUE_UNIQUE;
+let modePartie = false, bascule = null;
+function basculerMusique2(enPartie) {
+  modePartie = enPartie; if (enPartie) theme = THEMES[themeVoulu] || THEMES.partie; // (même si le son n'est pas encore activé)
+  if (!ctx || !musGain) return;
+  const t = ctx.currentTime; clearTimeout(bascule);
+  if (enPartie) {
+    if (lofiGain) { lofiGain.gain.cancelScheduledValues(t); lofiGain.gain.setTargetAtTime(0, t, 0.35); } // le lo-fi du menu se baisse…
+    bascule = setTimeout(() => { if (lofi && modePartie) lofi.pause(); }, 1600);
+    theme = THEMES[themeVoulu] || THEMES.partie; musPas = 0; musProchain = t + 1.4; // …puis la musique de partie démarre
+    if (musiqueActive && !musTimer) musTimer = setInterval(planifier, 100);
+  } else {
+    if (musTimer) { clearInterval(musTimer); musTimer = null; } // plus de notes de partie
+    if (lofiGain) { lofiGain.gain.cancelScheduledValues(t); lofiGain.gain.setValueAtTime(0, t); lofiGain.gain.setTargetAtTime(lofiNiveau, t + 0.2, 0.6); }
+    if (musiqueActive && !coupeHorsFenetre) lofiJouer(true);
+  }
+}
+globalThis.__etatMusique = () => ({ voulu: themeVoulu, joue: Object.keys(THEMES).find(k => THEMES[k] === theme), modePartie, synth: !!musTimer }); // tests
+export function themeMusique(nom) {
+  if (!THEMES[nom]) return;
+  themeVoulu = nom;
+  if (hybride()) { const p = nom === 'partie' || nom === 'duel'; if (p !== modePartie) basculerMusique2(p); }
+}
 function chaine() { // sortie de la musique : sec + réverbération (impulsion synthétique de 2,4 s)
   if (reverb || !ctx) return;
   const n = ctx.sampleRate * 2.4, b = ctx.createBuffer(2, n, ctx.sampleRate);
@@ -354,7 +381,7 @@ function planifierV2() {
     if (T.vinyle) vinyle(t, T.vinyle);
     musPas++; musProchain += T.tempo * (pas % 2 ? 1 - T.swing : 1 + T.swing);
     if (musPas % 8 === 0 && THEMES[themeVoulu] !== theme) { theme = THEMES[themeVoulu]; musPas = 0;
-      if (musiqueActive) { const g = musGain.gain, tt = musProchain; g.setTargetAtTime(0.18 * volMusique, tt - 0.4, 0.15); g.setTargetAtTime(0.5 * volMusique, tt + 0.2, 0.6); } }
+      if (musiqueActive) { const g = musGain.gain, tt = musProchain, bas = hybride() ? 0.01 : 0.18; if (hybride()) musProchain += 0.8; g.setTargetAtTime(bas * volMusique, tt - 0.6, hybride() ? 0.2 : 0.15); g.setTargetAtTime(0.5 * volMusique, tt + (hybride() ? 0.9 : 0.2), 0.6); } } // 17/12 soir : nette baisse puis la nouvelle musique
   }
 }
 const planifier = () => (globalThis.__MUSIQUE_V1 ? planifierV1 : planifierV2)();
@@ -368,17 +395,18 @@ const NIVEAU_LOFI = 0.5; // (mesuré au navigateur : à 0,32 → −37 dB RMS ; 
 // Les morceaux n'ont pas le même volume (RMS mesuré dans Blender : de −11,7 dB pour Fire Place à −5,8 dB pour Snow Drift) :
 // chacun est ramené au niveau de Fire Place.
 const RMS_LOFI = { '2-hour-delay': -8.8, 'fire-place': -11.7, 'first-snow': -10.7, 'snow-drift': -5.8, 'winter-blues': -8.8 };
-let lofiGain = null;
+let lofiGain = null, lofiNiveau = NIVEAU_LOFI;
 let lofi = null, lofiPiste = Math.floor(Math.random() * LOFI.length);
 const lofiActif = () => !globalThis.__MUSIQUE_SYNTH && !globalThis.__MUSIQUE_V1 && typeof Audio !== 'undefined';
 function lofiSuivant() {
   lofiPiste = (lofiPiste + 1 + Math.floor(Math.random() * (LOFI.length - 1))) % LOFI.length; // jamais deux fois le même
   lofi.src = 'sons/musique/' + LOFI[lofiPiste] + '.mp3';
-  if (lofiGain) lofiGain.gain.value = NIVEAU_LOFI * Math.pow(10, (-11.7 - RMS_LOFI[LOFI[lofiPiste]]) / 20);
+  lofiNiveau = NIVEAU_LOFI * Math.pow(10, (-11.7 - RMS_LOFI[LOFI[lofiPiste]]) / 20); if (lofiGain && !modePartie) lofiGain.gain.value = lofiNiveau;
   lofi.play().catch(() => { /* bloqué avant un geste : repartira au prochain musique() */ });
 }
 function lofiJouer(oui) {
   if (!oui) { if (lofi) setTimeout(() => { if (!musiqueActive) lofi.pause(); }, 1500); return; }
+  if (modePartie && hybride()) return; // en partie : pas de lo-fi (musique de partie)
   if (!lofi) {
     try {
       lofi = new Audio(); lofi.preload = 'auto';
@@ -387,7 +415,7 @@ function lofiJouer(oui) {
       lofi.addEventListener('ended', lofiSuivant);
       lofi.addEventListener('error', () => setTimeout(lofiSuivant, 3000)); // fichier manquant : on passe au suivant
       // Sur téléphone, le 1er appui (pointerdown) ne compte pas toujours comme un « geste » pour lancer un son : on relance au suivant
-      const relance = () => { if (coupeHorsFenetre) sonFenetre(); if (!coupeHorsFenetre && musiqueActive && lofiActif() && lofi.paused) lofi.play().catch(() => {}); };
+      const relance = () => { if (coupeHorsFenetre) sonFenetre(); if (!coupeHorsFenetre && musiqueActive && lofiActif() && !(modePartie && hybride()) && lofi.paused) lofi.play().catch(() => {}); };
       for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, relance, { passive: true });
       lofiSuivant();
     } catch { lofi = null; }
@@ -399,7 +427,7 @@ export function musique(oui = musiqueActive) {
   if (!ctx) return;
   if (!musGain) { musGain = ctx.createGain(); musGain.gain.value = 0; musGain.connect(bus); }
   musGain.gain.setTargetAtTime(oui ? 0.5 * volMusique : 0, ctx.currentTime, 0.6);
-  if (lofiActif()) { lofiJouer(oui); return; }
+  if (lofiActif() && !(modePartie && hybride())) { lofiJouer(oui); return; } // (en partie, mode hybride : la musique synthétisée ci-dessous)
   if (oui && !musTimer) { musProchain = ctx.currentTime + 0.1; musTimer = setInterval(planifier, 100); }
   if (!oui && musTimer) setTimeout(() => { if (!musiqueActive) { clearInterval(musTimer); musTimer = null; } }, 1500);
 }
@@ -583,6 +611,7 @@ export function ambianceBureau(id) {
 export function sortieDePartie() {
   if (!ctx) return;
   const t = ctx.currentTime;
+  if (hybride()) { themeVoulu = 'menu'; basculerMusique2(false); } // 17/12 soir : retour au lo-fi du menu
   themeVoulu = 'menu'; theme = THEMES.menu; musPas = 0; musProchain = Math.max(musProchain, t + 0.6); // les prochaines notes sont celles du menu, après le fondu
   if (musGain) { const g = musGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.06); if (musiqueActive) g.setTargetAtTime(0.5 * volMusique, t + 0.6, 0.5); }
   if (ambNappe) { const n = ambNappe; n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, 0.05); setTimeout(() => { try { n.s.stop(); } catch { /* déjà arrêtée */ } }, 400); ambNappe = null; }
@@ -614,7 +643,7 @@ function sonFenetre() {
   } else if (!absent && coupeHorsFenetre) {
     coupeHorsFenetre = false;
     ctx.resume().catch(() => {});
-    if (lofi && lofiAvantCoupure && musiqueActive) lofi.play().catch(() => {});
+    if (lofi && lofiAvantCoupure && musiqueActive && !(modePartie && hybride())) lofi.play().catch(() => {});
   }
 }
 if (typeof window !== 'undefined') {

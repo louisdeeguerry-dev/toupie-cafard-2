@@ -2726,3 +2726,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Skins pour toutes les pièces (PC)
 **Prompt optimisé** : *Rôle* : directeur artistique. Donner des skins à toutes les pièces de toupie qui n'en ont pas.
 **Fait** : 36 pièces sans skin reçoivent leur skin signature et les 8 familles ; vérifié en jeu.
+
+## 2026-12-17 — Une musique pour le menu, une contre les cafards, une en duel (PC)
+**Prompt optimisé** : *Rôle* : sound designer. Garder la musique du menu ; au lancement de la partie elle se baisse et une nouvelle démarre contre les cafards ; au duel, elle se baisse et une autre démarre, avec des rythmes différents.
+**Fait** : lo-fi au menu, musique synthétisée « cafards » puis « duel » en partie, fondus mesurés.

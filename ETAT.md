@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Une musique par moment : menu, cafards, duel
+- audio.js (basculerMusique2, themeMusique) : menu/atelier = morceaux lo-fi ; en partie, le lo-fi se baisse et s'arrête, puis musique synthétisée « partie » (cafards, rythmée, swing léger, 0,27 s/croche) ; au duel, baisse presque au silence puis thème « duel » (tendu, sans swing, 0,25 s/croche) ; retour au menu = lo-fi. Ancien : __MUSIQUE_UNIQUE. Test : __etatMusique().
+- Mesures : menu −34,7 dB RMS ; passage menu→partie −53 dB ; partie −33,7 ; passage cafards→duel jusqu'à −108 puis −35 ; retour menu lo-fi. Vérifié PC (navigateur) ; pas écouté sur le vrai téléphone.
+- À FAIRE ENSUITE (Louis) : atelier (espace vide, bouton ×3 en bas à droite) ; puis émoticônes/icônes nettes (vectoriel, « très pixelisé ») ; puis une passe d'équilibrage.
+
 ## ✅ 17/12 soir — Skins pour les 36 pièces qui n'en avaient pas
 - src/skins.js : 36 pièces ajoutées à la table T (nom signature + famille) → chacune peut porter les 8 familles comme les autres (95/95 pièces). Les skins changent la matière, pas la forme : pas besoin de Blender. Vérifié en jeu : base lestée Galaxie, âme dragon Néon, couronne broyeuse Lave dans la vitrine ; onglet Skins « 1/8 ».
 
