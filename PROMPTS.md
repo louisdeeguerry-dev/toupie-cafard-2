@@ -2662,3 +2662,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Retours sur la liste « fait sans demande » (PC)
 **Prompt optimisé** : *Rôle* : équilibreur, sans aucune initiative. Intérêts linéaires ; argent = cafard × Prime × doré × Combo ; annuler la Chance ÷ 3,7 ; plus de hausse de l'argent par étape, étapes 1-3 cafards de base puis espèces plus grosses ; supprimer l'arrêt à 300 s et accélérer le temps ×5/×10/×100 ; critique toujours ×2 ; retirer les planchers Nid −9 et 1 %. Garder Multi-lancer 0,08, perte à 2 décimales, diamètre, décors.
 **Fait** : tout appliqué derrière des interrupteurs (anciens calculs gardés) ; Prime, doré et Combo non baissés (question à Louis).
+
+## 2026-12-17 — Règle : vérifier tout ce qu'on affirme (PC)
+**Prompt optimisé** : *Rôle* : gardien des règles du projet. Ajouter une règle : Claude vérifie (code lu, calcul mesuré dans le jeu) chaque chiffre ou explication avant de l'affirmer, et dit clairement ce qui n'a pas été vérifié.
+**Fait** : Règle 7 dans CLAUDE.md. Diamètre : gardé tel quel (pire cas réel 7,7 cm).

@@ -88,6 +88,10 @@ Projet : **Toupie Cafard 2**, suite du jeu « Toupie contre Cafards »
 - Sur téléphone : l'élément 3D principal (toupie, lanceur) reste visible quand on agit dessus ; les infos essentielles
   (barres de stats) restent affichées, quitte à réduire le reste ; cibles tactiles d'au moins 40 px.
 
+## Règle 7 — Vérifier tout ce qu'on affirme à Louis (Louis, 17/12)
+
+Avant de donner un chiffre, une limite, un risque ou une explication du code, le **vérifier** : lire le code concerné et, si c'est un calcul, le mesurer dans le jeu (onglet de test, `calculer()`, simulations). Ne jamais avancer une estimation de tête comme un fait. Si une vérification n'a pas pu être faite, le dire clairement (« non vérifié »). Exemple de l'erreur à ne plus faire : « il faut environ −30 points de Diamètre pour une taille négative » (en réalité −8, et impossible à atteindre : le pire assemblage de pièces donne −1,3 point).
+
 ## Contexte technique de l'utilisateur (déduit des projets existants)
 - Jeux web en **Three.js** (modules ES, GLTFLoader, modèles `.glb`), HTML/JS sans framework lourd.
 - Portage mobile via **Capacitor** (Android / iOS), desktop via **Electron + Steam** (SteamPipe),
