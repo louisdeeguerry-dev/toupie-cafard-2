@@ -2682,3 +2682,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Demande 2/9 : couper le son quand on quitte la fenêtre (PC)
 **Prompt optimisé** : *Rôle* : dev audio web. Quand la fenêtre est fermée, cachée ou n'a plus le focus (téléphone et PC), couper musique et sons ; les remettre au retour.
 **Fait** : visibilitychange / blur / focus / pagehide / pageshow → pause de la musique + suspension du son ; vérifié dans le navigateur (onglet caché, perte de focus, clic pendant la coupure, retour).
+
+## 2026-12-17 — 1er équilibrage par le calcul, agent mathématicien (PC)
+**Prompt optimisé** : *Rôle* : mathématicien d'équilibrage. Sans lancer de combat, à partir des mesures du dernier équilibrage (16/12) corrigées de TOUS les changements depuis, estimer la meilleure valeur POINT de chaque stat ; 100 % de Chance = 100 % de légendaires, très improbable.
+**Fait** : rapport docs/EQUILIBRAGE-MATHS-17-12.md ; appliqué Prime 3,7 et Chance 2 (vérifié dans le jeu) ; Trèfle doré, Combo, Nid : questions à Louis.

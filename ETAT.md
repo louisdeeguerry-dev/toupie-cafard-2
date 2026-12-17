@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — 1er équilibrage par le calcul (agent mathématicien, sans combat)
+- Rapport : docs/EQUILIBRAGE-MATHS-17-12.md (tableau 16/12 → maintenant de toutes les valeurs, estimations, confiance).
+- Appliqué (table POINT, `__MATHS_17_12_NON` pour l'ancien) : Prime 1,8 → 3,7 (+25 % d'argent par point) ; Chance boutique 4,62 → 2 (100 % de Chance = 15 points).
+- À décider avec Louis : Trèfle doré, Combo, Nid nettement trop faibles (la table seule ne suffit pas à les rendre justes) ; Tourbillon, Tirelire : gardés.
+
 ## ✅ 17/12 soir — Son coupé hors de la fenêtre
 - src/audio.js (sonFenetre) : onglet caché, appli en arrière-plan ou fenêtre sans focus → musique en pause et sons suspendus ; tout revient au retour. Ancien : `__SON_HORS_FENETRE`. Testé au navigateur (événements simulés) ; pas encore sur un vrai téléphone.
 

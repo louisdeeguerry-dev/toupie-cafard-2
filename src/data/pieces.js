@@ -354,6 +354,10 @@ if (globalThis.__LAMES_57) Object.assign(POINT, { lames: 2.0 });
 // Avec 1,26 : 100 % de légendaires vers 24 points de Chance (jamais vu en 1000 parties de bots : max 7,4 points).
 // 17/12 soir (Louis) : « on ne comprend pas pourquoi la Chance est divisée par 3,7 » : division annulée, 1 point de Chance a la même force qu'avant le 17/12 (7,33 ÷ 2 × 1,26 = 4,62 avec les paliers). Ancien : globalThis.__CHANCE_DIV37 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__RARETE_POIDS) Object.assign(POINT, { veine: globalThis.__CHANCE_DIV37 ? 1.26 : 1.26 * 7.33 / 2 });
+// 17/12 soir, 1er équilibrage par le calcul (Louis : agent mathématicien, sans combat ; rapport : docs/EQUILIBRAGE-MATHS-17-12.md) :
+// Prime 1,8 → 3,7 (+12 % → +25 % d'argent par point : l'argent des cafards a été divisé par 2 depuis le 16/12) ;
+// Chance de la boutique 4,62 → 2 (100 % de Chance = 15 points au lieu de 6,5 : très improbable). Ancien : globalThis.__MATHS_17_12_NON = true
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__MATHS_17_12_NON) Object.assign(POINT, { prime: 3.7, veine: 2 });
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
