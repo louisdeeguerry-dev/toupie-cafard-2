@@ -94,7 +94,7 @@ chargerModeles().then(() => { adopterModeleCafard(geometriesModele('cafard')); h
 const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
 initControles(renderer.domElement);
 initParametres();
-initEmotes(); // 17/12 soir : émoticônes en partie
+initEmotes(() => save); // 17/12 soir : émoticônes en partie (banque du joueur)
 initIcones(); // 17/12 soir : icônes dessinées à la place des emojis
 demarrerLangue(); brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages)
 let ecranActuel = 'menu';

@@ -3,6 +3,10 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Banque de 6 émoticônes + bouton Muet (façon Clash Royale)
+- Atelier → build → onglet « 💬 Émoticônes » : 6 cases (clic sur une case puis sur une émoticône), collection des 9 (save.banqueEmotes). En partie, la grille montre la banque + bouton Muet (ignore les émoticônes reçues). src/emotes.js (banque, rendreBanque, TOUTES).
+- Déblocage (niveaux, boutique) pas fait : toutes débloquées pour l'instant (save.emotesDebloquees prévu) ; voir docs/PLAN-SITE-ET-ACHATS.md.
+
 ## 📌 17/12 soir — À garder en tête : site avec comptes et achats, émoticônes à débloquer
 - docs/PLAN-SITE-ET-ACHATS.md : sortie d'abord sur un site (comptes, achats intégrés, serveur et matchmaking à étudier avec Louis), puis les stores ; émoticônes : 1-2 de base, d'autres par les niveaux, d'autres seulement en boutique à prix démesurés. Rien à faire maintenant.
 

@@ -15,6 +15,18 @@ export const EMOTES = globalThis.__EMOTES_V1 ? [
 ] : [
   { id: 'salut', nom: 'Salut' }, { id: 'haha', nom: 'Haha' }, { id: 'ouin', nom: 'Ouin' }, { id: 'grrr', nom: 'Grrr' }, { id: 'bravo', nom: 'Bravo' }, { id: 'wow', nom: 'Wow' },
 ];
+// 17/12 soir (Louis, façon Clash Royale) : une BANQUE de 6 émoticônes choisie dans l'atelier (onglet Émoticônes) parmi celles
+// débloquées ; en partie, bouton Muet pour ne plus voir celles des autres. Toutes les émoticônes dessinées :
+export const TOUTES = [...EMOTES, ...(globalThis.__EMOTES_V1 ? [] : [{ id: 'ecrase', nom: 'Écrasé !' }, { id: 'etourdie', nom: 'Étourdie' }, { id: 'feu', nom: 'En feu' }])];
+export const TAILLE_BANQUE = 6;
+// Déblocage (niveaux, boutique : docs/PLAN-SITE-ET-ACHATS.md) pas encore fait : pour l'instant toutes sont débloquées
+export const debloquees = save => TOUTES.filter(e => !save?.emotesDebloquees || save.emotesDebloquees.includes(e.id));
+export function banque(save) {
+  const ok = new Set(debloquees(save).map(e => e.id)), b = (save?.banqueEmotes || []).filter(id => ok.has(id));
+  for (const e of debloquees(save)) { if (b.length >= TAILLE_BANQUE) break; if (!b.includes(e.id)) b.push(e.id); }
+  return b.slice(0, TAILLE_BANQUE);
+}
+let lireSave = () => null, muet = false;
 const ESPACE = 2500, FENETRE = 12000, MAX_FENETRE = 3, BLOCAGE = 8000;
 const image = id => globalThis.__EMOTES_V1 ? `assets/emotes/${id}.png` : `assets/emotes/${id}.svg`;
 let envois = [], bloqueJusqua = 0;
@@ -29,7 +41,7 @@ function autoriseEnvoi(t = performance.now()) {
 }
 
 export function afficherEmote(nom, id, moi = false) {
-  if (!EMOTES.some(e => e.id === id)) return;
+  if (!TOUTES.some(e => e.id === id)) return;
   const flux = $('emotesFlux');
   const b = document.createElement('div');
   b.className = 'emote-bulle' + (moi ? ' moi' : '');
@@ -55,7 +67,7 @@ function envoyer(id) {
 // Réception (salon : multi.js → ecoute.emote ; défi à 2 : match.js messageAmi → recevoirEmote)
 export function recevoirEmote(nom, id, de = nom) {
   const t = performance.now(), l = (recus.get(de) || []).filter(x => t - x < 10000);
-  if (l.length >= 4) return;
+  if (l.length >= 4 || muet) return;
   l.push(t); recus.set(de, l);
   afficherEmote(nom, id);
 }
@@ -70,10 +82,33 @@ function majBouton() {
 }
 const fermerGrille = () => $('emotesGrille').classList.add('cache');
 
-export function initEmotes() {
+const nomDe = id => TOUTES.find(e => e.id === id)?.nom || id;
+function remplirGrille() { // la banque du joueur + le bouton Muet
+  $('emotesGrille').innerHTML = banque(lireSave()).map(id => `<button class="emote-choix" data-e="${id}" title="${nomDe(id)}"><img src="${image(id)}" alt="${nomDe(id)}"></button>`).join('')
+    + `<button class="emote-muet" data-muet="1" title="Ne plus voir les émoticônes des autres">${muet ? '🔇 Muet' : '🔊 Muet ?'}</button>`;
+}
+// Onglet « Émoticônes » de l'atelier : la banque (6 cases) et la collection ; clic sur une case puis sur une émoticône
+let caseChoisie = 0;
+export function rendreBanque(save, sauver) {
+  const b = banque(save), z = $('zoneEmotes');
+  z.innerHTML = `<h3>💬 Ta banque d'émoticônes (${TAILLE_BANQUE})</h3><div class="petit">Choisis une case, puis l'émoticône à y mettre. En partie, le bouton en bas à gauche les envoie.</div>
+    <div class="banque-emotes">${b.map((id, i) => `<button class="emote-case${i === caseChoisie ? ' on' : ''}" data-case="${i}"><img src="${image(id)}" alt=""><span>${nomDe(id)}</span></button>`).join('')}</div>
+    <h3>Collection (${debloquees(save).length}/${TOUTES.length})</h3>
+    <div class="collection-emotes">${TOUTES.map(e => { const ok = debloquees(save).some(x => x.id === e.id); return `<button class="emote-case${b.includes(e.id) ? ' prise' : ''}${ok ? '' : ' bloquee'}" data-emote="${e.id}" ${ok ? '' : 'disabled'}><img src="${image(e.id)}" alt=""><span>${ok ? e.nom : '🔒'}</span></button>`; }).join('')}</div>`;
+  z.onclick = ev => {
+    const c = ev.target.closest('[data-case]'), e = ev.target.closest('[data-emote]');
+    if (c) caseChoisie = +c.dataset.case;
+    else if (e) { const nb = banque(save), deja = nb.indexOf(e.dataset.emote); if (deja >= 0) nb[deja] = nb[caseChoisie]; nb[caseChoisie] = e.dataset.emote; save.banqueEmotes = nb; sauver(save); caseChoisie = (caseChoisie + 1) % TAILLE_BANQUE; son('toc', { volume: 0.4, hauteur: 1.3 }); }
+    else return;
+    rendreBanque(save, sauver);
+  };
+}
+
+export function initEmotes(getSave = () => null) {
+  lireSave = getSave;
   const g = $('emotesGrille');
-  g.innerHTML = EMOTES.map(e => `<button class="emote-choix" data-e="${e.id}" title="${e.nom}"><img src="${image(e.id)}" alt="${e.nom}"></button>`).join('');
-  g.addEventListener('click', ev => { const b = ev.target.closest('[data-e]'); if (b) envoyer(b.dataset.e); });
-  $('btnEmote').addEventListener('click', ev => { ev.stopPropagation(); if ($('btnEmote').classList.contains('attente')) return; g.classList.toggle('cache'); });
+  remplirGrille();
+  g.addEventListener('click', ev => { if (ev.target.closest('[data-muet]')) { muet = !muet; remplirGrille(); return; } const b = ev.target.closest('[data-e]'); if (b) envoyer(b.dataset.e); });
+  $('btnEmote').addEventListener('click', ev => { ev.stopPropagation(); if ($('btnEmote').classList.contains('attente')) return; if (g.classList.contains('cache')) remplirGrille(); g.classList.toggle('cache'); });
   document.addEventListener('pointerdown', ev => { if (!ev.target.closest('#emotesGrille, #btnEmote')) fermerGrille(); });
 }

@@ -17,6 +17,7 @@ import { PRODUITS } from './magasin3d.js';
 import { MODES, MONNAIE, PRIX_BOITE, rangDe, RANGS, xpPourNiveau, acheterBoite } from './progression.js';
 import { son, sfx } from './audio.js';
 import { inspecter } from './inspecteur.js';
+import { rendreBanque } from './emotes.js';
 
 import { $, esc } from './outils.js';
 import { choisirAugmente, relancerAugmente } from './match.js';
@@ -177,11 +178,12 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     document.querySelectorAll('#onglets [data-onglet]').forEach(b => { // 13/12 : point rouge sur l'onglet qui contient une pièce pas encore vue
       let d = b.querySelector('.point-rouge'); if (!d) { d = document.createElement('b'); d.className = 'point-rouge'; b.style.position = 'relative'; b.appendChild(d); }
       d.classList.toggle('cache', !(save.nouveau || []).some(id => SLOTS.find(s => s.id === PIECE[id]?.slot)?.groupe === b.dataset.onglet)); d.style.top = '4px'; d.style.right = '6px'; });
-    montrer('zonePieces', onglet !== 'terrain' && onglet !== 'skins');
+    montrer('zonePieces', onglet !== 'terrain' && onglet !== 'skins' && onglet !== 'emotes'); montrer('zoneEmotes', onglet === 'emotes'); if (onglet === 'emotes') rendreBanque(save, sauver); // 17/12 soir : banque d'émoticônes
     montrer('zoneTerrain', onglet === 'terrain');
     montrer('zoneSkins', onglet === 'skins');
     $('consigne').textContent = recherche.trim() && onglet !== 'terrain' && onglet !== 'skins' ? 'Recherche : clique sur une pièce pour l\'équiper' : onglet === 'terrain' ? 'Ton terrain pour les duels' : onglet === 'skins' ? 'Le skin porté par chaque pièce de ce build' : slotChoisi ? '' : 'Choisis une pièce à changer';
     if (onglet === 'skins') rendreSkins(save, eq);
+    if (onglet === 'emotes') $('consigne').textContent = 'Tes émoticônes pour les parties';
     // Une pièce ouverte : la liste des pièces remplace les emplacements, jusqu'au bouton Retour
     montrer('slots', !slotChoisi);
     montrer('onglets', !slotChoisi);

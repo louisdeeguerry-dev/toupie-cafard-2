@@ -2702,3 +2702,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Plan site + achats, émoticônes à gagner ; sous-agents moins chers (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. 1) Noter pour plus tard : sortie sur un site avec comptes et achats intégrés (serveur, matchmaking à voir ensemble), puis les stores ; émoticônes : 1-2 de base, d'autres par niveaux, d'autres seulement en boutique à prix démesurés. 2) Trouver comment faire coûter beaucoup moins de tokens aux sous-agents pour un résultat proche.
 **Fait** : docs/PLAN-SITE-ET-ACHATS.md + mémoire ; règle « sous-agents économes » proposée (CLAUDE.md, en attente d'accord).
+
+## 2026-12-17 — Banque de 6 émoticônes dans l'atelier + Muet (PC)
+**Prompt optimisé** : *Rôle* : dev UI. Comme le deck d'émoticônes de Clash Royale : choisir 6 émoticônes dans l'atelier parmi celles débloquées ; en partie, ces 6 + un bouton Muet.
+**Fait** : onglet Émoticônes de l'atelier, sauvegarde, grille en partie + Muet ; vérifié PC et téléphone.
