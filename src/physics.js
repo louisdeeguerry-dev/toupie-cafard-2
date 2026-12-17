@@ -40,7 +40,7 @@ export function modeDuel(oui) { duel = !!oui; }
 const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 // Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
-export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse: 0.15, collantRotation: 0.04, neutreRotation: 0.02 };
+export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse: 0.15, collantRotation: 0.04, collantRef: 0.4, neutreRotation: 0.02 };
 export const CHOC = {
   K: 40, parRotation: 0.15, vitessePropre: 0.8, // dégâts entre toupies (voir plus haut) ; vitessePropre (9/12) : part de la frappe qui vient de SA propre vitesse
   danseSeuil: 0.1, danseForce: 1.5, // la toupie ne danse que dans les derniers 10 % de sa marge avant la chute (11/12, Louis : « c'est quand elle n'a plus trop de vitesse qu'elle se met à danser » ; 20 % avant), un peu plus fort au bout
@@ -322,7 +322,11 @@ export function majToupies(dt, cb) {
         t.rotation *= 1 - BORDS.neutreRotation * q;
       } else if (terrain === 'collant') { // collant : la toupie s'englue ; le Rebond limite la perte de vitesse
         const kv = BORDS.collantVitesse + (1 - BORDS.collantVitesse) * 0.7 * Math.max(0, 1 - q);
-        t.vx *= kv; t.vz *= kv; t.rotation *= 1 - BORDS.collantRotation * q;
+        // 17/12 soir (Louis : « l'inverse du bord rebondissant : plus on arrive fort, plus c'est dur d'en sortir ») : la vitesse gardée
+        // baisse avec la vitesse d'arrivée : × 1 / (1 + (v / v0)²), v0 = 40 % de la vitesse de lancer de la toupie. Au-delà de v0, arriver
+        // plus vite fait REPARTIR moins vite. Ancien bord (perte fixe) : globalThis.__COLLANT_FIXE
+        const v = Math.hypot(t.vx, t.vz), v0 = BORDS.collantRef * (s.vitesse || 1), kf = globalThis.__COLLANT_FIXE ? 1 : 1 / (1 + (v / v0) ** 2);
+        t.vx *= kv * kf; t.vz *= kv * kf; t.rotation *= 1 - BORDS.collantRotation * q;
       } else { // bord ordinaire : vitesse gardée = Rebond
         t.vx *= s.vitesseBord; t.vz *= s.vitesseBord; // 8/12 : accélérer sur un bord normal demande énormément de Rebond
         t.rotation *= 1 - BORDS.neutreRotation * q;

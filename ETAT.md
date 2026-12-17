@@ -3,6 +3,9 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Bord collant = l'inverse du rebondissant
+- physics.js : vitesse gardée au bord collant × 1/(1+(v/v0)²), v0 = 40 % de la vitesse de lancer (BORDS.collantRef). Rebond de base : arrivée 40 % → repart à 3 % ; arrivée 100 % → 2,1 % (avant : 15 %). Rotation inchangée. Ancien : __COLLANT_FIXE. Description du terrain mise à jour. Vérifié par calcul et chargement sans erreur ; PAS vu en duel sur ce terrain.
+
 ## ✅ 17/12 soir — Quitter pendant la boutique la ferme
 - main.js retourAtelier cache le panneau #bilan (boutique) et la page du socle ; ui.js afficherBilan ne s'ouvre plus si la partie est déjà quittée. Ancien comportement : __BOUTIQUE_APRES_QUITTER. Vérifié sur PC (boutique ouverte → Quitter la partie → menu propre) ; même code sur téléphone, pas testé à part.
 

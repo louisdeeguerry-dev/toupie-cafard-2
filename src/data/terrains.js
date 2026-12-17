@@ -11,7 +11,7 @@ export const TERRAINS = [
   { id: 'rebond', nom: 'Bords rebondissants', icone: '🤸', rarete: 'legendaire',
     desc: 'Arène carrée : les bandes trampoline relancent la toupie : elle ACCÉLÈRE à chaque bande (+5 %, davantage avec la stat Rebond, sans maximum). La rotation, elle, s\'use au contact comme sur un bord normal : la stat Rebond la protège. Idéal pour les toupies d\'Élan.' },
   { id: 'collant', nom: 'Bords collants', icone: '🍯', rarete: 'legendaire',
-    desc: 'Les bords engluent les toupies : celle qui touche un bord perd beaucoup de vitesse et de rotation. Un bon Rebond limite ces pertes.' },
+    desc: globalThis.__COLLANT_FIXE ? 'Les bords engluent les toupies : celle qui touche un bord perd beaucoup de vitesse et de rotation. Un bon Rebond limite ces pertes.' : 'L\'inverse des bords rebondissants : plus une toupie arrive vite sur un bord, plus elle y reste collée (elle repart moins vite qu\'une toupie arrivée doucement). Elle y perd aussi de la rotation. Un bon Rebond limite ces pertes.' },
   { id: 'cuve', nom: 'Cuve', icone: '🥣', rarete: 'legendaire',
     desc: 'Le plateau est creusé en cuvette : les toupies glissent vers le centre et se percutent sans arrêt.' },
 ];

@@ -2714,3 +2714,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Quitter pendant la boutique : la fermer (PC)
 **Prompt optimisé** : *Rôle* : dev UI. Si on quitte la partie pendant la boutique, la boutique ne doit pas rester affichée au menu.
 **Fait** : boutique fermée en quittant, et jamais rouverte après ; vérifié sur PC.
+
+## 2026-12-17 — Bord collant : l'inverse du rebondissant (PC)
+**Prompt optimisé** : *Rôle* : dev physique. Bord collant : plus la toupie arrive vite, plus elle a du mal à repartir (inverse du bord rebondissant, où elle repart plus fort).
+**Fait** : vitesse gardée qui baisse avec la vitesse d'arrivée ; rotation inchangée.
