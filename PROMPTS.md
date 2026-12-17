@@ -2742,3 +2742,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Bord collant A+B, suppression des 2 💰 de fin de manche (PC)
 **Prompt optimisé** : *Rôle* : dev gameplay. Bord collant : l'Inertie réduit la rotation perdue, le Rebond fait coller moins longtemps (pas l'Inertie pour la vitesse). Supprimer le revenu fixe de 2 💰 par manche.
 **Fait** : A + B dans physics.js ; revenuManche à 0. Vérifié : chargement sans erreur, revenu 0.
+
+## 2026-12-17 — Atelier : combler l'espace vide (PC)
+**Prompt optimisé** : *Rôle* : designer UI. Rendre l'atelier plus rempli et agréable sans surcharger d'informations ; onglet émoticônes plus ergonomique.
+**Fait** : plaque du build sous la toupie (nom, style, 3 chiffres) ; 5 onglets sur une ligne.

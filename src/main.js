@@ -88,6 +88,13 @@ majJouer();
 // Refaire le tutoriel quand on veut (Réglages ou accueil) : il se lance tout de suite, sans rien bloquer ; la récompense n'est donnée qu'une fois
 for (const id of ['refaireTuto', 'refaireTutoMenu']) document.getElementById(id)?.addEventListener('click', () => { if (mode === 'atelier') demarrer({ tuto: true }); });
 majVitrine();
+// 17/12 soir : la plaque du build (atelier) se place juste sous la toupie de la vitrine (suit le décalage de la caméra)
+const _pp = new THREE_V(); let _ppX = null;
+function placerPlaque() {
+  const pl = document.getElementById('plaqueBuild'); if (!pl || pl.classList.contains('cache')) return;
+  _pp.set(0, 0.035, 0).project(vitrineCam); const x = Math.round((_pp.x + 1) / 2 * innerWidth);
+  if (x !== _ppX) { _ppX = x; pl.style.left = x + 'px'; pl.style.right = 'auto'; pl.style.transform = 'translateX(-50%)'; }
+}
 // Modèles détaillés des pièces (Blender) : dès qu'ils sont chargés, la vitrine de l'atelier est refaite avec eux
 chargerModeles().then(() => { adopterModeleCafard(geometriesModele('cafard')); habiller({ modeleDetaille, modeleBrut }); majVitrine(); });
 
@@ -550,6 +557,7 @@ function boucle(maintenant) {
   if (mode === 'atelier') {
     majAtelier(dt, t);
     rendre(vitrine, vitrineCam);
+    placerPlaque();
   } else {
     // Sous-pas : physique stable même si une image prend du retard
     const n = Math.ceil(dt / 0.008);

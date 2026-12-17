@@ -3,6 +3,10 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Atelier plus rempli
+- Plaque sous la toupie (PC, > 720 px) : nom du build, style, tr/min, durée de rotation, diamètre ; suit la toupie (main.js placerPlaque, projection de la vitrine). Ancien : __SANS_PLAQUE.
+- Onglets Toupie/Lanceur/Terrain/Skins/Émotes sur UNE ligne (Émoticônes → « Émotes »), PC et téléphone (375 px : tout tient).
+
 ## ✅ 17/12 soir — Bord collant A+B, plus de revenu fixe de manche
 - Bord collant (physics.js) : A = l'Inertie réduit la rotation perdue (× s.inertie : 4 % → 3,6 % à 30 pts ; __COLLANT_SANS_INERTIE) ; B = le Rebond retarde le collage (v0 × max(0,5 ; 2 − q) ; à 30 pts, arrivée pleine vitesse → repart à 14,8 % au lieu de 7 % ; __COLLANT_SANS_REBOND). L'Inertie n'aide PAS la vitesse (Louis).
 - ECONOMIE.revenuManche 2 → 0 (Louis : supprimer les 2 💰 de fin de manche ; ancien : __REVENU_MANCHE).

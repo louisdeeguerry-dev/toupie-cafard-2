@@ -269,6 +269,14 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     let apres = null;
     if (apercu) apres = niveauxToupie({ ...base, [PIECE[apercu.id].slot]: apercu.id }, {}, { ...nivs, [apercu.id]: apercu.niv });
     $('stats').innerHTML = $('statsGauche').innerHTML = tableauStats(niv, apres);
+    // 17/12 soir (Louis : « que l'espace soit un peu plus comblé, sans trop d'informations ») : plaque sous la toupie (nom du build,
+    // style et 3 chiffres clés). Ancien : globalThis.__SANS_PLAQUE
+    const pl = $('plaqueBuild');
+    if (pl && !globalThis.__SANS_PLAQUE) { const x = calcul(apres || niv), stl = STYLES[styleToupie(apres || niv)];
+      const nom = save.builds?.[save.buildActif || 0]?.nom || 'Ma toupie';
+      pl.innerHTML = `<div class="pb-nom">${esc(nom)}</div><div class="pb-style">${stl.icone} ${stl.nom}</div><div class="pb-chiffres">` +
+        `<div><b>${Math.round(x.tours).toLocaleString('fr-FR')}</b><span>tr/min</span></div><div><b>${nb(tempsRotation(x))} s</b><span>de rotation</span></div><div><b>${nb(x.rayon * 200)} cm</b><span>de diamètre</span></div></div>`;
+      pl.classList.remove('cache'); }
     if (recherche.trim()) { const q = sansAccent(recherche); for (const el of document.querySelectorAll('#stats .sb[data-stat], #statsGauche .sb[data-stat]')) el.classList.toggle('cherche', sansAccent(STAT[el.dataset.stat]?.nom || '').includes(q)); }
   }
 
