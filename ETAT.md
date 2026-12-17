@@ -3,6 +3,9 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Skins pour les 36 pièces qui n'en avaient pas
+- src/skins.js : 36 pièces ajoutées à la table T (nom signature + famille) → chacune peut porter les 8 familles comme les autres (95/95 pièces). Les skins changent la matière, pas la forme : pas besoin de Blender. Vérifié en jeu : base lestée Galaxie, âme dragon Néon, couronne broyeuse Lave dans la vitrine ; onglet Skins « 1/8 ».
+
 ## ✅ 17/12 soir — Tirelire vérifiée (aucun code changé)
 - Mesuré en jeu : 172 💰, taux 12,05 %, bouton Prêt → 192 💰 (+20, reste 0,73 reporté). Intérêts versés au Prêt, sur l'argent gardé après achats (depuis 24907c8), linéaires.
 - Les 184 vus par Louis = ancienne formule logarithmique : 100 × ln(1+172/100) × 12 % = 12,0 💰 (remplacée par le linéaire le 17/12).

@@ -26,6 +26,16 @@ const T = {
   'engrenage-double': ['Double Hélice Holo', 'H'], 'engrenage-rouille': ['Rouille Radioactive', 'X'], 'engrenage-horloger': ['Horloger du Temps', 'B'],
   'ressort-standard': ['Spirale Comète', 'G'], 'ressort-souple': ['Ressort Gelée', 'H'], 'ressort-renforce': ['Ressort Forgé', 'L'], 'ressort-catapulte': ['Catapulte Pharaon', 'O'],
   'ressort-detente': ['Détente Foudre', 'N'], 'ressort-matelas': ['Matelas Royal', 'B'], 'ressort-titane': ['Titane Prisme', 'H'],
+  // 17/12 soir (Louis : « plein de pièces n'ont pas de skin ») : les 36 pièces ajoutées depuis reçoivent leur skin signature (et donc les 8 familles)
+  'couronne-broyeuse': ['Broyeuse Magmatique', 'L'], 'base-lestee': ['Lest de Neutronium', 'G'], 'pointe-friction': ['Friction Plasma', 'N'], 'ame-epouvantail': ['Épouvantail de Paille', 'B'],
+  'ame-dragon': ['Dragon de Braise', 'L'], 'couronne-galet': ['Galet de Rivière Glacée', 'C'], 'couronne-roulement': ['Roulement Chromé Holo', 'H'], 'base-ecailles': ['Écailles de Wyverne', 'L'],
+  'ame-coeur': ['Cœur de Rubis', 'C'], 'couronne-amulettes': ['Amulettes du Pharaon', 'O'], 'ame-pepite': ['Pépite du Chercheur d\'Or', 'O'], 'couronne-rempart': ['Rempart de Chêne', 'B'],
+  'pointe-pivot': ['Pivot Pixel', 'X'], 'couronne-cerceau': ['Cerceau des Anneaux', 'G'], 'pointe-rubis': ['Rubis Arc-en-ciel', 'H'], 'ame-enclume': ['Enclume du Forgeron', 'L'],
+  'ame-araignee': ['Araignée Néon', 'N'], 'base-coeur': ['Cœur de Réserve Doré', 'O'], 'base-braise': ['Braises Éternelles', 'L'], 'base-cotte': ['Cotte de Mailles Glitch', 'X'],
+  'base-pendule': ['Pendule Hypnotique', 'H'], 'base-coffre': ['Coffre du Banquier', 'O'], 'couronne-bobinee': ['Bobine Tesla', 'N'], 'couronne-ailettes': ['Ailettes Comète', 'G'],
+  'couronne-tisseuse': ['Toile d\'Étoiles', 'G'], 'pointe-silex': ['Silex Préhistorique', 'B'], 'pointe-ressort': ['Ressort Bug', 'X'], 'pointe-cristal': ['Cristal de Glace', 'C'],
+  'pointe-bille-folle': ['Bille Folle Disco', 'N'], 'ame-ecureuil': ['Gland Sculpté', 'B'], 'ame-phenix': ['Phénix Renaissant', 'L'], 'ame-boussole': ['Boussole Stellaire', 'G'],
+  'ame-ruche': ['Ruche de Miel d\'Ambre', 'O'], 'ressort-spirale': ['Spirale Glitchée', 'X'], 'couronne-tirelire': ['Tirelire Holo', 'H'], 'pointe-piece': ['Pièce du Trésor', 'O'],
 };
 export const SKINS = Object.fromEntries(Object.entries(T).map(([id, [nom, famille]]) => [id, { id, nom, famille }]));
 // Chaque pièce peut porter un skin de CHACUNE des 8 familles (29/11, Louis) : le nom « signature » ci-dessus est celui de sa

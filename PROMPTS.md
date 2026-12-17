@@ -2722,3 +2722,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Tirelire : intérêts au Prêt et bien calculés (PC)
 **Prompt optimisé** : *Rôle* : testeur. Vérifier que la Tirelire verse ses intérêts après les achats (au Prêt) et que le montant est juste (172 💰 à 12 % doit donner 192).
 **Fait** : mesuré en jeu 172 → 192 ; les 184 venaient de l'ancienne formule logarithmique, déjà retirée. Aucun code changé.
+
+## 2026-12-17 — Skins pour toutes les pièces (PC)
+**Prompt optimisé** : *Rôle* : directeur artistique. Donner des skins à toutes les pièces de toupie qui n'en ont pas.
+**Fait** : 36 pièces sans skin reçoivent leur skin signature et les 8 familles ; vérifié en jeu.
