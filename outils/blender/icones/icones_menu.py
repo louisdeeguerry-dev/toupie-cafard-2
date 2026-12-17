@@ -55,7 +55,7 @@ def obj(prim, m, loc=(0, 0, 0), rot=(0, 0, 0), ech=(1, 1, 1), lisse=True, **kw):
     contour(o)
     return o
 
-def toupie(loc=(0, 0, 0), echelle=1.0, couleur='#ff8a2a', incl=(0, 0, 0)):
+def toupie(loc=(0, 0, 0), echelle=1.0, couleur='#ff8a2a', incl=(0, 0, 0), neon_=None):
     """La toupie du jeu : longue pointe d'acier, disque épais coloré, couronne sombre, bille chromée (v2 : plus haute)."""
     e = echelle
     corps = mat('toupie' + couleur, hexa(couleur), 0.3); acier = mat('acier', hexa('#dfe3ec'), 0.18, 0.95); sombre = mat('sombre', hexa('#2b1d18'), 0.45)
@@ -63,6 +63,7 @@ def toupie(loc=(0, 0, 0), echelle=1.0, couleur='#ff8a2a', incl=(0, 0, 0)):
              obj('cylinder', corps, (0, 0, 0.62 * e), ech=(0.8 * e, 0.8 * e, 0.17 * e), vertices=48),
              obj('cylinder', sombre, (0, 0, 0.84 * e), ech=(0.5 * e, 0.5 * e, 0.08 * e), vertices=48),
              obj('uv_sphere', acier, (0, 0, 0.98 * e), ech=(0.19 * e, 0.19 * e, 0.19 * e))]
+    if neon_: parts.append(obj('torus', neon(neon_), (0, 0, 0.62 * e), lisse=False, major_radius=0.81 * e, minor_radius=0.045 * e, major_segments=64))
     vide = bpy.data.objects.new('toupie', None); bpy.context.collection.objects.link(vide)
     for p in parts: p.parent = vide
     vide.location = loc; vide.rotation_euler = [math.radians(a) for a in incl]
@@ -105,7 +106,7 @@ def scene_rendu(nom, cadre=None):
         L = bpy.data.objects.new(nomL, bpy.data.lights.new(nomL, 'AREA')); L.data.energy = puis; L.data.size = 4; L.data.color = coul
         sc.collection.objects.link(L); L.location = centre + Vector(pos); L.rotation_euler = (centre - L.location).to_track_quat('-Z', 'Y').to_euler()
     if STYLE == 'premium':
-        sc.render.engine = 'CYCLES'; sc.cycles.samples = 96; sc.cycles.use_denoising = True
+        sc.render.engine = 'CYCLES'; sc.cycles.samples = 96; sc.cycles.use_denoising = True; sc.cycles.film_transparent_glass = True
         try: sc.cycles.device = 'GPU'
         except Exception: pass
         sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = -0.15  # AgX délavait les couleurs
@@ -185,8 +186,106 @@ def reglages():
     toupie((0, -0.2, 0.5), 0.75, '#ff8a2a', (90, 0, 0))  # le cœur de l'engrenage est une toupie, pointe vers nous
     scene_rendu('reglages')
 
+
+# ------------------------------------------------------------------ v3 (17/12 soir, Louis : « plus de sens, couleurs plus modernes, futuristes »)
+# Palette néon : cyan, violet, magenta sur graphite et chrome ; la toupie reste le fil rouge. Ancienne version : argument --v2.
+CYAN, VIOLET, MAGENTA, ORANGE = '#22e4ff', '#7b5cff', '#ff3dd8', '#ff8a2a'
+def neon(coul, force=7.0):
+    nom = 'neon' + coul
+    if nom in MATS: return MATS[nom]
+    m = mat(nom, hexa(coul), 0.3, 0, hexa(coul)); m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = force
+    return m
+def verre():
+    if 'verre' in MATS: return MATS['verre']
+    m = mat('verre', hexa('#cfefff'), 0.03); b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Transmission Weight'].default_value = 1.0; b.inputs['IOR'].default_value = 1.45
+    if 'Coat Weight' in b.inputs: b.inputs['Coat Weight'].default_value = 0.0
+    return m
+GRAPHITE = lambda: mat('graphite', hexa('#2a3042'), 0.35, 0.6)
+CHROME = lambda: mat('chrome', hexa('#e8ecf5'), 0.12, 1.0)
+
+def accueil_v3():
+    # l'accueil = l'arène du jeu : un plateau graphite cerclé de néon, une toupie qui tourne au centre
+    obj('cylinder', GRAPHITE(), (0, 0, 0.12), ech=(1.25, 1.25, 0.12), vertices=64)
+    obj('cylinder', mat('sol', hexa('#3a4466'), 0.3, 0.3), (0, 0, 0.2), ech=(1.08, 1.08, 0.06), vertices=64)
+    obj('torus', neon(CYAN), (0, 0, 0.25), lisse=False, major_radius=1.2, minor_radius=0.05, major_segments=96)
+    toupie((0, 0, 0.26), 0.95, VIOLET, (8, -6, 0), CYAN)
+    for r, z, c in ((0.98, 0.5, MAGENTA), (1.06, 0.72, CYAN)):  # traînées de vitesse autour de la toupie
+        bpy.ops.mesh.primitive_torus_add(location=(0, 0, z), major_radius=r, minor_radius=0.025, major_segments=96)
+        t = bpy.context.object; t.data.materials.append(neon(c, 5))
+        cut = obj('cube', GRAPHITE(), (0, r, z), ech=(r * 1.2, r * 0.9, 0.2), lisse=False)
+        bo = t.modifiers.new('arc', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut; cut.hide_render = True
+    scene_rendu('accueil')
+
+def atelier_v3():
+    # l'atelier = on monte sa toupie : toupie sur son support, tournevis et clé plate croisés derrière
+    obj('cylinder', GRAPHITE(), (0, 0.1, 0.08), ech=(0.75, 0.75, 0.08), vertices=48)
+    obj('torus', neon(CYAN), (0, 0.1, 0.16), lisse=False, major_radius=0.72, minor_radius=0.03, major_segments=64)
+    toupie((0, 0.3, 0.18), 0.85, ORANGE, (0, 0, 0), CYAN)
+    # tournevis et clé plate croisés en X DEVANT la toupie (on lit « outils » tout de suite)
+    d = math.radians(45); ux, uz = math.sin(d), math.cos(d)
+    p = lambda x0, z0, t, sx=1: (x0 + sx * t * ux, -0.75, z0 + t * uz)
+    obj('cylinder', mat('manche', hexa(MAGENTA), 0.2), p(-0.75, 0.2, 0.0), (0, 45, 0), (0.23, 0.23, 0.42), vertices=32)
+    obj('cylinder', neon(CYAN, 4), p(-0.75, 0.2, 0.0), (0, 45, 0), (0.24, 0.24, 0.05), lisse=False, vertices=32)
+    obj('cylinder', CHROME(), p(-0.75, 0.2, 0.85), (0, 45, 0), (0.075, 0.075, 0.5), vertices=16)
+    obj('cube', CHROME(), p(-0.75, 0.2, 1.3), (0, 45, 0), (0.1, 0.025, 0.08))
+    cle = mat('cleV', hexa(VIOLET), 0.2, 0.8)
+    obj('cube', cle, p(0.75, 0.2, 0.45, -1), (0, -45, 0), (0.14, 0.08, 0.6))
+    obj('cube', neon(MAGENTA), (p(0.75, 0.2, 0.45, -1)[0], -0.815, p(0.75, 0.2, 0.45, -1)[2]), (0, -45, 0), (0.035, 0.01, 0.45), lisse=False)
+    bpy.ops.mesh.primitive_cylinder_add(location=p(0.75, 0.2, 1.2, -1), rotation=(math.radians(90), 0, 0), vertices=48)
+    tete = bpy.context.object; tete.scale = (0.4, 0.4, 0.09); tete.data.materials.append(cle); bpy.ops.object.transform_apply(scale=True)
+    cut = obj('cube', GRAPHITE(), p(0.75, 0.2, 1.5, -1), (0, -45, 0), (0.16, 0.3, 0.35), lisse=False); cut.hide_render = True
+    trou = obj('cylinder', GRAPHITE(), p(0.75, 0.2, 1.2, -1), (90, 0, 0), (0.13, 0.13, 0.3), lisse=False); trou.hide_render = True
+    for c, n in ((cut, 'entaille'), (trou, 'trou')):
+        bo = tete.modifiers.new(n, 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = c
+    bpy.ops.object.select_all(action='DESELECT'); tete.select_set(True); bpy.context.view_layer.objects.active = tete
+    for n in ('entaille', 'trou'): bpy.ops.object.modifier_apply(modifier=n)
+    doux(tete, 1)
+    scene_rendu('atelier')
+
+def boutique_v3():
+    carton = mat('carton', hexa('#f09a3e'), 0.6)
+    obj('cube', carton, (0, 0, 0.38), ech=(0.6, 0.5, 0.38))
+    obj('cube', neon(CYAN), (0, -0.505, 0.38), ech=(0.12, 0.01, 0.38), lisse=False)  # ruban néon
+    blanc, rose = mat('rayeB', hexa('#f4f6ff'), 0.3), neon(CYAN, 3)
+    obj('cube', blanc, (0, -0.62, 0.86), (-25, 0, 0), (0.72, 0.34, 0.05))
+    for k in range(4): obj('cube', rose, (-0.54 + k * 0.36, -0.64, 0.9), (-25, 0, 0), (0.09, 0.345, 0.055))
+    toupie((-0.05, 0.1, 0.72), 0.7, VIOLET, (-10, 14, 0), CYAN)
+    obj('cylinder', mat('piece', hexa('#ffd23a'), 0.2, 1.0), (0.62, -0.62, 0.3), (80, 0, 20), (0.34, 0.34, 0.07), vertices=40)
+    scene_rendu('boutique')
+
+def collection_v3():
+    # la collection = toutes tes toupies exposées dans une vitrine en verre, sur des socles lumineux
+    obj('cube', GRAPHITE(), (0, 0, 0.08), ech=(1.25, 0.55, 0.08))
+    obj('cube', neon(CYAN), (0, -0.56, 0.08), ech=(1.2, 0.01, 0.025), lisse=False)
+    for i, (c, h) in enumerate([(MAGENTA, 0.18), (ORANGE, 0.42), (CYAN, 0.18)]):
+        x = (i - 1) * 0.78
+        obj('cylinder', CHROME(), (x, 0, 0.16 + h / 2), ech=(0.3, 0.3, h / 2), vertices=32)
+        obj('torus', neon(VIOLET, 5), (x, 0, 0.17 + h), lisse=False, major_radius=0.3, minor_radius=0.02)
+        toupie((x, 0, 0.17 + h), 0.6, c)
+    for loc, e in (((0, -0.5, 0.95), (1.2, 0.012, 0.8)), ((0, 0.5, 0.95), (1.2, 0.012, 0.8)), ((-1.2, 0, 0.95), (0.012, 0.5, 0.8)), ((1.2, 0, 0.95), (0.012, 0.5, 0.8))):
+        obj('cube', verre(), loc, ech=e, lisse=False)  # la vitrine, ouverte en haut
+    obj('cube', CHROME(), (0, 0, 1.76), ech=(1.22, 0.52, 0.02), lisse=False)  # cadre chromé du haut
+    scene_rendu('collection')
+
+def defi_v3():
+    toupie((-0.95, 0.3, 0.2), 1.0, CYAN, (30, 28, 0), '#9ff6ff')
+    toupie((0.95, 0.3, 0.2), 1.0, MAGENTA, (30, -28, 0), '#ffb3f4')
+    etincelle((0, -0.5, 0.8), 1.5)
+    scene_rendu('defi')
+
+def reglages_v3():
+    g = mat('engrenage', hexa('#c9d2e6'), 0.2, 1.0)
+    obj('cylinder', g, (0, 0, 0.5), (90, 0, 0), (0.7, 0.7, 0.18), vertices=48)
+    for k in range(8):
+        a = k * math.pi / 4
+        obj('cube', g, (0.8 * math.cos(a), 0, 0.5 + 0.8 * math.sin(a)), (0, -math.degrees(a), 0), (0.17, 0.17, 0.15))
+    obj('torus', neon(CYAN), (0, -0.19, 0.5), (90, 0, 0), lisse=False, major_radius=0.6, minor_radius=0.03, major_segments=64)
+    toupie((0, -0.2, 0.5), 0.75, VIOLET, (90, 0, 0), CYAN)
+    scene_rendu('reglages')
+
 import sys
 quoi = [a for a in sys.argv[sys.argv.index('--') + 1:] if not a.startswith('--')] if '--' in sys.argv else []
 quoi = quoi or ['accueil', 'atelier', 'boutique', 'collection', 'defi', 'reglages']
 for q in quoi:
-    vider(); MATS.clear(); globals()[q]()
+    vider(); MATS.clear(); globals()[q if '--v2' in sys.argv or q + '_v3' not in globals() else q + '_v3']()
