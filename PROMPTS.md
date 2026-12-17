@@ -2746,3 +2746,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Atelier : combler l'espace vide (PC)
 **Prompt optimisé** : *Rôle* : designer UI. Rendre l'atelier plus rempli et agréable sans surcharger d'informations ; onglet émoticônes plus ergonomique.
 **Fait** : plaque du build sous la toupie (nom, style, 3 chiffres) ; 5 onglets sur une ligne.
+
+## 2026-12-17 — Icônes nettes et professionnelles (PC)
+**Prompt optimisé** : *Rôle* : directeur artistique. Remplacer les icônes pixelisées par un jeu d'icônes vectoriel professionnel (recherche d'assets libres), sans perdre les codes existants.
+**Fait** : Microsoft Fluent Emoji (MIT) pour les 164 icônes ; anciens dessins derrière __ICONES_MAISON.

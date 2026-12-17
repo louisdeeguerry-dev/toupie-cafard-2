@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Icônes Microsoft Fluent Emoji (nettes, pro)
+- 164 icônes remplacées par Fluent Emoji « Color » (MIT, SVG en dégradés, mêmes codes) dans assets/icones-fluent (+ LICENCE.txt). Nos dessins gardés : __ICONES_MAISON. Taille 1,2 → 1,3 em. Socle des augmentes aussi.
+- Vérifié : 307 icônes de l'atelier chargées, aucune cassée. Comparaison : outils/icones/comparaison-fluent.html.
+- Reste à faire (même demande) : carton de la boutique et outils de l'atelier (modèles 3D) plus beaux ; émotes animées.
+
 ## ✅ 17/12 soir — Atelier plus rempli
 - Plaque sous la toupie (PC, > 720 px) : nom du build, style, tr/min, durée de rotation, diamètre ; suit la toupie (main.js placerPlaque, projection de la vitrine). Ancien : __SANS_PLAQUE.
 - Onglets Toupie/Lanceur/Terrain/Skins/Émotes sur UNE ligne (Émoticônes → « Émotes »), PC et téléphone (375 px : tout tient).

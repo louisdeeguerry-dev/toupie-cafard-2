@@ -4,6 +4,9 @@
 // le code du jeu continue d'écrire des emojis, rien d'autre ne change. Les bulles d'aide (title) et les listes déroulantes
 // (option) ne peuvent pas afficher d'image : elles gardent l'emoji. Ancien affichage : globalThis.__EMOJIS_SYSTEME = true.
 import { ICONES } from './data/icones.js';
+// 17/12 soir (Louis : « beaucoup moins pixelisé, vraiment net et joli, un jeu professionnel ») : icônes Microsoft Fluent Emoji
+// (licence MIT, SVG en dégradés), mêmes codes que nos dessins → assets/icones-fluent. Nos dessins : globalThis.__ICONES_MAISON = true.
+export const DOSSIER_ICONES = globalThis.__ICONES_MAISON ? 'assets/icones' : 'assets/icones-fluent';
 
 const MOTIF = /(\p{Extended_Pictographic})️?/gu;
 const SAUTER = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'SELECT', 'TITLE', 'CANVAS', 'NOSCRIPT']);
@@ -24,7 +27,7 @@ function remplacer(t) {
     if (!code) continue;
     if (m.index > i) frag.appendChild(document.createTextNode(s.slice(i, m.index)));
     const img = document.createElement('img');
-    img.className = 'ico'; img.src = `assets/icones/${code}.svg`; img.alt = m[1]; img.draggable = false;
+    img.className = 'ico'; img.src = `${DOSSIER_ICONES}/${code}.svg`; img.alt = m[1]; img.draggable = false;
     frag.appendChild(img);
     i = m.index + m[0].length; change = true;
   }

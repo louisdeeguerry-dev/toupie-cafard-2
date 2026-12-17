@@ -25,7 +25,7 @@ function textureIcone(emoji) {
   tex.colorSpace = THREE.SRGBColorSpace;
   const code = ICONES[emoji] || ICONES[emoji?.replace(/️/g, '')];
   if (code && !globalThis.__EMOJIS_SYSTEME) {
-    const img = new Image(); img.onload = () => { x.drawImage(img, 8, 8, 112, 112); tex.needsUpdate = true; }; img.src = `assets/icones/${code}.svg`;
+    const img = new Image(); img.onload = () => { x.drawImage(img, 8, 8, 112, 112); tex.needsUpdate = true; }; img.src = `${globalThis.__ICONES_MAISON ? 'assets/icones' : 'assets/icones-fluent'}/${code}.svg`;
   } else { x.font = '96px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(emoji || '?', 64, 70); tex.needsUpdate = true; }
   return tex;
 }
