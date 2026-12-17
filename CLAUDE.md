@@ -73,6 +73,14 @@ Projet : **Toupie Cafard 2**, suite du jeu « Toupie contre Cafards »
 - Pas de pièce décorative qui ne sert à rien ; les vues éclatées suivent l'axe réel de montage de chaque pièce.
 - Toute nouvelle pièce ou stat : sa forme 3D (taille, poids, dents, spires…) doit être cohérente avec ses bonus et ses malus.
 
+## Règle 5 bis — Tout équilibrage passe par la table POINT (Louis, 17/12)
+- La force d'une stat se règle **uniquement** dans la table `POINT` (src/data/pieces.js) : effet = points × `POINT[stat]`,
+  converti au seul endroit `calculer()` (src/stats.js). Pièces, achats de boutique et augmentes donnent des **points** :
+  un changement de la table se répercute partout automatiquement (pièces porte-bonheur comprises).
+- Quand une règle change la valeur d'une stat (prix, rareté, comptage des achats, formule), **rééquilibrer dans la foulée**
+  par la table `POINT` (et `STATS.xlsx`), mesurer (tournoi + vraie physique), et dire à Louis ce qui a bougé. Jamais de
+  correctif caché ailleurs (multiplicateur dans une pièce, cas particulier dans le code).
+
 ## Règle 6 — Jeu multiplateforme (PC et téléphone)
 - Le jeu est **cross-platform** : il doit être aussi jouable et lisible sur **PC** (souris, clavier, grand écran) que sur
   **téléphone** (doigt, portrait étroit, environ 390 × 800 px).

@@ -2,6 +2,7 @@
 // Onglets : Lisez-moi · Réglages (constantes du jeu) · Stats (calculateur : POINT et points en bleu, formules Excel = celles de
 // calculer() dans src/stats.js) · Pièces (points de chaque pièce) · Valeur d'un point (mesures en parties complètes) · Modèle des bots.
 // Chaque formule Excel est écrite UNE fois (petite syntaxe commune) puis vérifiée contre le vrai code du jeu avant d'écrire le fichier.
+// 17/12 soir : formules mises à jour (baisses LINÉAIRES jusqu'à 0, poids de base 100 g, critique au-delà de 100 % = toujours).
 // Usage : EXCELJS=<dossier contenant node_modules/exceljs> node outils/excel-stats.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,6 +17,7 @@ const { POINT, PENTE_GLOBALE, PIECES, SLOTS, RARETES, niveauxPiece, BUDGET_POINT
 // ------------------------------------------------------------------ constantes (onglet Réglages)
 const CONST = [
   ['PLANCHER', ST.PLANCHER, 'Plancher : une stat ne descend jamais sous 1 % de sa base (16/12, malus d\'augmentes)'],
+  ['MASSE_BASE', 100, 'Poids de la toupie de base en grammes (17/12 : 100 g au lieu de 20 g, tous les calculs en poids ÷ MASSE_BASE)'],
   ['PENTE', PENTE_GLOBALE, 'PENTE_GLOBALE (src/data/pieces.js) : pente commune de toutes les formules'],
   ['TAUX_INTERET', ST.TAUX_INTERET, 'Intérêts de base par manche (Tirelire à 0)'],
   ['TIRELIRE_NIV', ST.TIRELIRE_PAR_NIVEAU, 'Pente de la Tirelire'],
@@ -37,16 +39,16 @@ const VAL = Object.fromEntries(CONST.map(([n, v]) => [n, v]));
 // ------------------------------------------------------------------ formules (syntaxe commune Excel / JS)
 // L = niveaux d'effet de la stat (points × POINT) ; P = MAX(0, L) ; L_xxx = niveaux d'effet d'une autre stat
 const F = [
-  ['endurance', 'Perte de rotation par seconde', 'C_PERTE/MAX(PLANCHER,1+C_ENDURANCE*PENTE*(L+MAX(0,MAX(0,L_blocage)-1/(0.03*PENTE))*ENDURANCE_PAR_BLOCAGE))/(1+0.12*PENTE*L_inertie)', '0.00%', 'perte', 'moins = tourne plus longtemps (l\'Inertie la baisse aussi ; le Blocage au-delà de 100 % aussi, 16/12 nuit)'],
+  ['endurance', 'Perte de rotation par seconde', 'C_PERTE*MAX(0,1-C_ENDURANCE*PENTE*(L+MAX(0,MAX(0,L_blocage)-1/(0.03*PENTE))*ENDURANCE_PAR_BLOCAGE))*MAX(0,1-0.12*PENTE*L_inertie)', '0.00%', 'perte', 'moins = tourne plus longtemps (l\'Inertie la baisse aussi ; le Blocage au-delà de 100 % aussi, 16/12 nuit)'],
   ['diametre', 'Rayon (cm)', '4.6*(1+0.08*PENTE*L)', '0.00', s => s.rayon * 100, 'plus large : touche plus de cafards'],
-  ['poids', 'Masse (g)', '20*(1+0.15*PENTE*L)', '0.0', 'masse', 'pousse plus fort en duel'],
-  ['glisse', 'Frottement', 'C_FROTTEMENT/(1+C_GLISSE*PENTE*L)', '0.000', 'frottement', 'moins = garde sa vitesse de déplacement'],
+  ['poids', 'Masse (g)', 'MASSE_BASE*(1+0.15*PENTE*L)', '0.0', 'masse', 'pousse plus fort en duel'],
+  ['glisse', 'Frottement', 'C_FROTTEMENT*MAX(0,1-C_GLISSE*PENTE*L)', '0.000', 'frottement', 'moins = garde sa vitesse de déplacement'],
   ['lames', 'Dégâts (×)', 'MAX(PLANCHER,1+0.05*PENTE*L)', '0.000', 'lames', 'dégâts aux cafards et aux toupies'],
-  ['inertie', 'Rotation perdue aux chocs (×)', '1/(1+0.12*PENTE*L)', '0.000', 'inertie', 'moins = encaisse mieux les coups'],
-  ['equilibre', 'Seuil de chute (part de la rotation)', '0.25/(1+C_EQUILIBRE*PENTE*L)', '0.0%', 'seuilChute', 'tombe quand la rotation passe sous ce seuil'],
+  ['inertie', 'Rotation perdue aux chocs (×)', 'MAX(0,1-0.12*PENTE*L)', '0.000', 'inertie', 'moins = encaisse mieux les coups'],
+  ['equilibre', 'Seuil de chute (part de la rotation)', '0.25*MAX(0,1-C_EQUILIBRE*PENTE*L)', '0.0%', 'seuilChute', 'tombe quand la rotation passe sous ce seuil'],
   ['rebond', 'Rotation gardée au bord', 'REBOND_BASE*(1+0.04*PENTE*L)', '0.000', 'rebond', ''],
   ['rebond', 'Vitesse gardée au bord', 'REBOND_BASE*(1+PENTE_BORD*PENTE*L)', '0.000', 'vitesseBord', ''],
-  ['critique', 'Chance de coup critique', '0.06*PENTE*P', '0.0%', 'crit', 'au-delà de 100 % : toujours'],
+  ['critique', 'Chance de coup critique', 'MIN(1,0.06*PENTE*P)', '0.0%', 'crit', 'au-delà de 100 % : toujours'],
   ['critique', 'Dégâts d\'un critique (×)', 'MAX(2,1+0.06*PENTE*P)', '0.00', 'critMult', ''],
   ['blocage', 'Coups bloqués', 'MIN(1,0.03*PENTE*P)', '0.0%', 'blocage', 'au-delà de 100 % : le surplus devient de l\'Endurance (16/12 nuit ; avant : Second souffle)'],
   ['feu', 'Feu (force)', '(0.33/REF_FEU+0.1*PENTE)*P', '0.000', 'feu', 'proportionnel aux points (15/12)'],

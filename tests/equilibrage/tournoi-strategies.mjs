@@ -31,7 +31,7 @@ const noterRevenu = (b, e, r0) => { const c = (b.gainsCafards || 0) - r0[0], i =
 // des stats de chaque bot encore en vie à la fin de chaque étape : médiane, 1 sur 100, 1 sur 5000 (centile 99,98) et maximum.
 const EXTREMES = !!process.env.EXTREMES, extremes = {}; // étape → { stat → [valeurs] }
 const noterExtremes = (b, e) => { const s = statsToupie(b.equipe, b.niveaux, b.nivPieces), x = (extremes[e] ||= {});
-  const v = { crit: s.crit * 100, blocage: s.blocage * 100, diam: s.rayon * 200, toupies: s.toupies, prime: (s.prime - 1) * 100, combo: s.comboBonus * 100,
+  const v = { veine: s.veine, crit: s.crit * 100, blocage: s.blocage * 100, diam: s.rayon * 200, toupies: s.toupies, prime: (s.prime - 1) * 100, combo: s.comboBonus * 100,
     perte: s.perte * 100, glisse: s.perteDepl * 100, seuil: s.seuilChute * 100, recus: s.inertie * 100, dores: s.chanceDore * 100, lames: (s.lames - 1) * 100, arc: s.arc * 100, gainLancer: (b.gainsCafards || 0) / Math.max(1, b.lancers || 1), argentTotal: (b.gainsCafards || 0) + (b.interetsTouches || 0) + (b.gainsAug || 0) };
   for (const [k, y] of Object.entries(v)) (x[k] ||= []).push(y); };
 const N = +(process.argv[2] || 400), NIV = +(process.argv[3] || 3), RESTE = process.argv[4] || 'jeu';

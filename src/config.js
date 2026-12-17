@@ -100,13 +100,29 @@ export const RARETES_OFFRE = [
 RARETES_OFFRE.push({ id: 'mythique', nom: 'Mythique', mult: 1, poids: 0, couleur: '#ff4fd8' });
 export const RARETE_OFFRE = Object.fromEntries(RARETES_OFFRE.map(r => [r.id, r]));
 // Chance qu'une offre de la boutique soit le Multi-lancer mythique : 0,5 % par offre, ×(1 + 0,25 par niveau de Chance 🎲)
-export const chanceMythique = (veine = 0) => 0.005 * (1 + (EQUILIBRE_17_12 ? 0.05 : 0.25) * Math.max(0, veine)); // 17/12 (Louis : « trop rapidement 5 toupies par joueur ») : la Chance 🎲 aide 5 fois moins (avant : +25 % par niveau) // 15/12 (audit, Louis) : plus de plafond à 25 niveaux // 9/12 (Louis : le mythique doit être plus rare que le légendaire) : 1,5 % → 0,5 % par offre
+export const chanceMythique = (veine = 0) => 0.005 * (1 + (RARETE_PALIERS ? 0.08 /* même effet par point qu'avec POINT.veine = 2 */ : EQUILIBRE_17_12 ? 0.05 : 0.25) * Math.max(0, veine)); // 17/12 (Louis : « trop rapidement 5 toupies par joueur ») : la Chance 🎲 aide 5 fois moins (avant : +25 % par niveau) // 15/12 (audit, Louis) : plus de plafond à 25 niveaux // 9/12 (Louis : le mythique doit être plus rare que le légendaire) : 1,5 % → 0,5 % par offre
 // Chaque niveau de Chance : les raretés hautes pèsent plus, la commune moins, LINÉAIREMENT (mêmes valeurs qu'avant jusqu'à 14 niveaux).
 // 15/12 (audit, Louis : aucune stat n'a de maximum) : plus de plafond à 25 niveaux ni de plancher à 15 % ; comme toute probabilité,
 // au-delà de 100 % c'est « toujours » : vers 17 niveaux, plus aucune offre commune.
 const BONUS_CHANCE = [-0.06, 0.15, 0.3, 0.5, 0];
+// 17/12 soir (Louis : « si quelqu'un investit énormément dans la Chance, il n'a que des légendaires, mais très très improbable ;
+// pas de plafond à 100 % ») : modèle par PALIERS. Chaque offre a un « palier » (commune 0-1, rare 1-2, épique 2-3, légendaire 3+, tiré
+// selon les poids 76/18/5/1) ; la Chance le DÉCALE vers le haut de DECALAGE_CHANCE × veine (linéaire). Décalage 1 : plus aucune commune ;
+// 2 : plus que des épiques et légendaires ; 3 : 100 % légendaires. La force d'un point se règle dans la table POINT (POINT.veine,
+// src/data/pieces.js), qui s'applique aussi aux pièces. Ancien modèle (poids qui grossissent) : globalThis.__RARETE_POIDS = true.
+const RARETE_PALIERS = EQUILIBRE_17_12 && !globalThis.__RARETE_POIDS;
+export const DECALAGE_CHANCE = 0.1;
+function raretesPaliers(x) {
+  const P = RARETES_OFFRE.slice(0, 4).map(r => r.poids), tot = P.reduce((a, b) => a + b, 0), r = [0, 0, 0, 0, 0];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { // palier i (largeur 1) décalé de x, recoupé avec le palier j (le légendaire va jusqu'à l'infini)
+    const a = i + x, b = i + 1 + x, hi = j === 3 ? Infinity : j + 1;
+    r[j] += (P[i] / tot) * Math.max(0, Math.min(b, hi) - Math.max(a, j));
+  }
+  return r; // probabilités (commune, rare, épique, légendaire, mythique = 0)
+}
 export function poidsRaretes(veine = 0) {
   const L = Math.max(0, veine);
+  if (RARETE_PALIERS) return raretesPaliers(DECALAGE_CHANCE * L);
   // 17/12 : la Commune baisse de façon MULTIPLICATIVE (× e^(−0,06 L)) : il en reste toujours (avant : 0 dès 17 niveaux)
   if (EQUILIBRE_17_12) return RARETES_OFFRE.map((r, i) => r.poids * (i === 0 ? Math.exp(BONUS_CHANCE[0] * L) : Math.max(0, 1 + BONUS_CHANCE[i] * L)));
   return RARETES_OFFRE.map((r, i) => r.poids * Math.max(0, 1 + BONUS_CHANCE[i] * L));

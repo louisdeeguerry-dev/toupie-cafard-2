@@ -348,6 +348,10 @@ if (!globalThis.__ANCIEN_17_12) Object.assign(POINT, { prime: 1.8, chance: 1.6, 
 // 17/12, 5e avis de Louis (un peu de dégâts doit suffire pour tuer en un coup les cafards de la manche suivante) : Lames 0,668 → 2,8
 // (+1,9 % → +5,7 % de dégâts par point ; 1er essai 2,8 = +8 % : +2 Lames gagnaient 74 % des duels, trop). En duel, +2 Lames ne gagnait que 60 % contre ~70 % pour les autres stats : voir ETAT.md.
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__VIE_ETAPES) Object.assign(POINT, { lames: 2.0 });
+// 17/12 soir : Chance par PALIERS (config.js) et un lot rare compte pour 3 achats comme un commun (la rareté vaut donc un peu plus) :
+// POINT.veine 2 → 1,26 pour garder la même valeur moyenne d'une offre par point de Chance qu'avant (×0,9 pour le lot à 3 achats).
+// Avec 1,26 : 100 % de légendaires vers 24 points de Chance (jamais vu en 1000 parties de bots : max 7,4 points).
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__RARETE_POIDS) Object.assign(POINT, { veine: 1.26 });
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).

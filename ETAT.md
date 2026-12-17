@@ -3,6 +3,14 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Chance par PALIERS (légendaires seulement si énorme Chance), un lot = 3 achats, Excel à jour
+- Louis : « tout lot compte pour 3 achats » ; « si quelqu'un investit énormément dans la Chance, il n'a que des légendaires, très très improbable ; pas de plafond à 100 % à l'affichage » ; « tout passe par le tableau ».
+- Lot rare : compte pour 3 achats de sa stat comme un commun (`paquet`, src/data/boutique.js ; ancien : `__LOT_RARE_ACHATS`).
+- Chance 🎲 : modèle par paliers (`poidsRaretes`, src/config.js) : chaque offre a un palier (commune 0-1, rare 1-2, épique 2-3, légendaire 3+) décalé de 0,1 × Chance. Force réglée dans la table : `POINT.veine` 2 → 1,26 (même valeur moyenne d'une offre par point qu'avant, −10 % pour le lot à 3 achats) ; les pièces porte-bonheur suivent toutes seules. 0 pt : 76/18/5/1 % · 5 pts : 28/55/13/4 · 8 pts : 0/75/19/6 · 16 pts : 0/0/75/25 · **24 pts : 100 % légendaires** (jamais vu : en 1000 parties, au plus 7,5 points). Mythique : même effet par point (0,08). Ancien modèle : `__RARETE_POIDS`.
+- Affichage de la stat : toute la répartition (communes · rares · épiques · légendaires), plus de « % rares ou mieux ».
+- Tournoi 1000 parties, ancien contre nouveau : mêmes places (±0,2). **À voir** : sans l'inflation (supprimée ce soir) et avec la nouvelle vie des cafards, la Ferme à cafards domine le modèle des bots (place 2,1, 61 % de victoires ; Banquier 5,7, Orpailleur 6,6).
+- Règle 5 bis ajoutée à CLAUDE.md : tout équilibrage passe par la table POINT. docs/STATS.xlsx refait (formules linéaires, 100 g, critique ; 175 cas vérifiés contre le code, 0 écart).
+
 ## ✅ 17/12 soir — Inflation des prix supprimée (Louis : « c'est nul »)
 - `INFLATION` = 0 dans src/data/boutique.js : le prix d'une amélioration ne dépend plus que du nombre d'achats de CETTE stat. Remettre : `globalThis.__INFLATION = 0.02`.
 - Reste en place : un lot rare compte pour plus d'achats de sa stat (×1,5 / ×2 / ×3), donc le lot suivant de cette stat coûte plus cher.

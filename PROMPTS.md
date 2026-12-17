@@ -2642,3 +2642,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Supprimer l'inflation des prix (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Retirer tout de suite l'inflation (+2 % sur tous les prix à chaque achat).
 **Fait** : INFLATION = 0 (src/data/boutique.js), ancienne valeur gardée derrière globalThis.__INFLATION.
+
+## 2026-12-17 — Un lot = 3 achats, Chance rééquilibrée par la table, légendaires seulement si énorme Chance (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Tout lot compte pour 3 achats quelle que soit sa rareté ; comme ça renforce la Chance, la rééquilibrer par sa valeur dans la table POINT (les pièces suivent) ; pas de plafond à 100 % à l'affichage ; énormément de Chance = que des légendaires, mais très très improbable ; règle : tout équilibrage passe par la table et se répercute partout.
+**Fait** : lot = 3 achats ; Chance par paliers, POINT.veine 2 → 1,26 ; affichage de la répartition complète ; tournoi ancien/nouveau identique ; règle 5 bis dans CLAUDE.md ; STATS.xlsx refait.

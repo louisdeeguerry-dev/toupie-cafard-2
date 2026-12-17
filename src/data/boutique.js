@@ -92,7 +92,9 @@ export function paquet(a, n, rarete = 'commune') {
   // Plus rare = plus cher, mais pas au prorata : effet ×1,5 → prix ×1,3 ; ×2 → ×1,6 ; ×3 → ×2,2 (Louis 29/11 : Chance trop forte)
   const surcout = 1 + (mult - 1) * 0.6;
   const v = a.id === 'multi' || a.id === 'priorite' ? 1 : POINTS_ACHAT;
-  return { achats: EQ17 ? Math.round(k * mult) : k, niveaux: Math.round(k * mult * v * 100) / 100, prix: Math.round((k > 1 ? prix * 0.85 : prix) * surcout) };
+  // 17/12 soir (Louis : « oui, tout lot compte pour 3 achats ») : un lot rare ne fait plus avancer le compteur de sa stat plus vite qu'un commun
+  // (avant, depuis le matin : ×1,5 / ×2 / ×3 achats). Ancien : globalThis.__LOT_RARE_ACHATS = true.
+  return { achats: EQ17 && globalThis.__LOT_RARE_ACHATS ? Math.round(k * mult) : k, niveaux: Math.round(k * mult * v * 100) / 100, prix: Math.round((k > 1 ? prix * 0.85 : prix) * surcout) };
 }
 
 // Les offres de la boutique (joueur ET bots, mêmes règles) : 4 stats au hasard parmi celles pas encore au plafond,

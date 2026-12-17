@@ -27,7 +27,7 @@ export const AIDE_STATS = {
   chance: '« X % de cafards dorés » : chance qu\'un cafard soit doré. Un cafard doré rapporte +80 %. Ce bonus S\'AJOUTE à celui du Combo (il ne se multiplie pas) : un doré dans un combo à +50 % rapporte +130 %, pas ×2,7. 10 points de Trèfle donnent environ 30 % de cafards dorés.',
   combo: 'Écraser plusieurs cafards à la suite (dans un court délai) augmente l\'argent de chacun ; le Combo agrandit ce délai et le bonus de chaîne. Ce bonus de chaîne s\'ajoute à celui des cafards dorés (il ne se multiplie pas).',
   tirelire: 'Intérêts : à chaque fin de manche, +1 💰 par tranche de 5 💰 gardés, jusqu\'à « X 💰 d\'intérêts max ».',
-  veine: 'La boutique propose plus souvent des offres rares, épiques ou légendaires. Elles donnent plus d\'effet mais coûtent un peu plus cher : rare = effet ×1,5 pour un prix ×1,3 ; épique = effet ×2 pour un prix ×1,6 ; légendaire = effet ×3 pour un prix ×2,2. Une offre rare reste donc une bonne affaire, sans l\'être trop.',
+  veine: 'La boutique propose plus souvent des offres rares, épiques ou légendaires. Elles donnent plus d\'effet mais coûtent un peu plus cher : rare = effet ×1,5 pour un prix ×1,3 ; épique = effet ×2 pour un prix ×1,6 ; légendaire = effet ×3 pour un prix ×2,2. Une offre rare reste donc une bonne affaire, sans l\'être trop. Chaque point de Chance fait monter TOUTES les offres vers la rareté suivante, en ligne droite : d\'abord plus aucune commune, puis plus aucune rare, puis plus que des légendaires (énormément de Chance, presque impossible). Un lot compte pour 3 achats de sa stat, quelle que soit sa rareté.',
 };
 
 // Comment le jeu calcule tout (Réglages et atelier → « 📖 Explication des stats ») : formules réelles de physics.js, match.js, stats.js
