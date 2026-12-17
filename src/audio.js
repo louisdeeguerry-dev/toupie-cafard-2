@@ -522,6 +522,19 @@ export function ambianceBureau(id) {
   } catch { /* silence */ }
 }
 
+// 17/12 (Louis : « quand on revient dans le menu, je ne veux plus le bruit des cafards ni la musique de la partie ; quand on sort d'une
+// partie, on en sort définitivement ») : coupure NETTE en quittant une partie. Avant : la musique ne changeait qu'à la fin de la mesure
+// (~2 s de musique de partie au menu) et le fond sonore du bureau s'éteignait en ~2 s. Maintenant : fondu de 0,25 s de la musique (les notes
+// déjà programmées se taisent), thème du menu tout de suite, fond du bureau coupé, puis la musique du menu revient en douceur.
+export function sortieDePartie() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  themeVoulu = 'menu'; theme = THEMES.menu; musPas = 0; musProchain = Math.max(musProchain, t + 0.6); // les prochaines notes sont celles du menu, après le fondu
+  if (musGain) { const g = musGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.06); if (musiqueActive) g.setTargetAtTime(0.5 * volMusique, t + 0.6, 0.5); }
+  if (ambNappe) { const n = ambNappe; n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, 0.05); setTimeout(() => { try { n.s.stop(); } catch { /* déjà arrêtée */ } }, 400); ambNappe = null; }
+  ambId = null;
+}
+
 // 17/12 : mesure du niveau de sortie (outil de réglage du mix, voir .claude/skills/son/SKILL.md) : crête et RMS en dB sur ~1 s
 let analyseur = null;
 export async function mesurerNiveau(duree = 1) {

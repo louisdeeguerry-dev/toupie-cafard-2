@@ -2602,3 +2602,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Après la vraie partie : tout linéaire, argent ÷ 2, cafards un peu moins durs, Glisse équilibrée
 **Prompt optimisé** : *Rôle* : équilibreur. Après le test en vraie partie de Louis : baisser un peu la progression de vie des cafards ; baisser TOUT ce qui rapporte de l'argent (Prime, Trèfle doré — +10 % en épique, c'est trop —, Combo, augmentes d'argent, Banque centrale) ; vérifier que toutes les stats évoluent linéairement ; Glisse simplement équilibrée ; expliquer le lien rareté ↔ prix sur la Prime légendaire (310 💰).
 **Fait** : probabilités et diamètre redevenus linéaires, POINT prime 1,8 / chance 1,6 / combo 8 / diamètre 2,7 / glisse 4,4, 24 augmentes d'argent ÷ 2, Banque centrale +5, cafards +12 %/étape. Mesures : tournoi 1 000 parties et vraie physique pour la Glisse.
+
+## 2026-12-17 — Sortir d'une partie, c'est en sortir pour de bon (sons)
+**Prompt optimisé** : *Rôle* : dev audio. En revenant au menu (abandon ou fin de partie), couper net la musique de la partie et tous les bruits de la partie (cafards, fond du bureau) ; seule la musique du menu doit rester.
+**Fait** : `sortieDePartie()` dans src/audio.js (fondu court, thème du menu immédiat, fond du bureau coupé), jingle de fin annulé si on part tout de suite ; mesuré dans le jeu.

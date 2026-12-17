@@ -17,7 +17,7 @@ import { creerToupie, libererToupie, chargerModeles, geometriesModele, modeleDet
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
 import { adopterModeleCafard } from './bugs.js';
-import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau } from './audio.js';
+import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
 import { VERSION } from './config.js';
 import { initParametres, surveillerPerf } from './parametres.js';
@@ -418,7 +418,7 @@ brancherInterface({
     }
     if (partie.multi || r.mode === 'ami') r = { ...r, mode: 'normale' }; // partie multijoueur : récompenses et écran de fin d'une partie normale (MODES n'a pas de mode « ami » : l'écran plantait)
     const gains = recompenser(save, r.place, r.mode);
-    ronron(0); setTimeout(() => { baisserMusique(3); sfx.finPartie(r.place <= 4); }, 1400); // après le jingle du duel, pas en même temps
+    ronron(0); jingleFin = setTimeout(() => { jingleFin = null; baisserMusique(3); sfx.finPartie(r.place <= 4); }, 1400); // après le jingle du duel, pas en même temps
     sauver(save);
     UI.montrer('quitter', false); UI.montrer('pause', false);
     // Filet de sécurité : si l'écran de fin ne peut pas s'afficher, on rend le bouton Quitter (on n'est jamais bloqué)
@@ -426,8 +426,11 @@ brancherInterface({
   },
 });
 
+let jingleFin = null; // 17/12 : jingle de fin de partie en attente (annulé si on part tout de suite au menu)
 function retourAtelier() {
   quitterAmi(); finirDefi();
+  if (jingleFin) { clearTimeout(jingleFin); jingleFin = null; }
+  sortieDePartie(); // 17/12 (Louis) : plus aucun son de la partie au menu (musique de partie, fond du bureau)
   const q = quitterPartie(); // 16/12 : 'cede' = l'hôte a passé la main à un autre joueur (migration d'hôte), la partie continue sans lui
   if (q === 'hote-actif') setTimeout(() => UI.bandeau('📡 Tu arbitres encore la partie de tes amis : garde le jeu ouvert', '', 4000), 300);
   abandonner();

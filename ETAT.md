@@ -3,6 +3,10 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 — Sortie de partie : plus aucun son de la partie au menu
+- Louis : « quand on revient dans le menu, plus le bruit des cafards ni la musique de la partie ; quand on sort d'une partie, on en sort définitivement ». `sortieDePartie()` (src/audio.js), appelée par `retourAtelier` : fondu de 0,25 s de la musique (les notes déjà programmées se taisent), thème du menu tout de suite (avant : à la fin de la mesure, ~2 s de musique de partie), fond sonore du bureau coupé (avant : ~2 s de fondu). Le jingle de fin de partie en attente est annulé si on part tout de suite.
+- Vérifié dans le jeu (mesurerNiveau) : −36 dB en partie, −45 dB juste après la sortie, la musique du menu revient en 2 s.
+
 ## ✅ 17/12 (3e passe, après la vraie partie de Louis) — Tout linéaire, argent ÷ 2, cafards un peu moins durs, Glisse équilibrée
 - **Tout est linéaire** (Louis : « vérifie que toutes les stats sont bien linéaires ») : probabilités (critique, blocage, dorés) de nouveau linéaires, 100 % = limite naturelle et le surplus se convertit comme le 16/12 (essai 1 − e^(−x) : `__PROBA_EXP`) ; diamètre linéaire avec 1 point = 2,7 (avant 6 : +12 % de rayon par point ; essai en surface : `__DIAMETRE_SURFACE`). Seule chose non linéaire restante : les intérêts selon l'argent GARDÉ (logarithme, pas la stat Tirelire elle-même) et le Combo d'une longue série (`multCombo`, d'avant).
 - **Glisse** (Louis : « il faut juste que la stat soit équilibrée ») : POINT 4,4 (−25 % de frottement par point, 0 vers 4 points). Vraie physique : +2 points = 57 % des duels gagnés (+2 Lames : 54 %). À 0,29, +30 points ne valaient que 53 %.
