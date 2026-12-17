@@ -10,7 +10,16 @@ const FICHIERS = {
   refus: ['refus0.wav'],
   boite: ['evolution0.mp3'],
   critique: ['critique0.wav'],
+  // 17/12 (Louis : « refaire tous les sons… avec des meilleurs logiciels ») : vrais bruitages enregistrés, packs Kenney CC0
+  // (Impact Sounds, Interface Sounds, Casino Audio, Music Jingles), convertis avec Blender (outils : voir sons/LICENCE.txt).
+  // Ils REMPLACENT les sons synthétisés équivalents ; ancienne version : globalThis.__SONS_SYNTH = true.
+  jetons: ['jetons0.wav', 'jetons1.wav', 'jetons2.wav'], // achat : pile de jetons
+  bois: ['bois0.wav', 'bois1.wav'], metalLeger: ['metalLeger0.wav', 'metalLeger1.wav'], plastique: ['plastique0.wav'],
+  verreLeger: ['verreLeger0.wav'], mou: ['mou0.wav'], papier: ['papier0.wav', 'papier1.wav'], // objets du décor au clic
+  cloche: ['cloche0.wav'],
+  victoire: ['victoire0.wav'], defaite: ['defaite0.wav'], finBien: ['finBien0.wav'], finMal: ['finMal0.wav'], // jingles (montant / descendant)
 };
+const echantillons = () => !globalThis.__SONS_SYNTH;
 let ctx = null, gain = null, bus = null;
 let volEffets = 1, volMusique = 1; // réglés dans les Paramètres (0 à 1)
 const tampons = {};
@@ -42,10 +51,11 @@ export function activerAudio() {
 }
 
 // pan : −1 (gauche) … +1 (droite), d'après la position de l'impact sur le plateau
-export function son(nom, { volume = 1, hauteur = 1, pan = 0 } = {}) {
-  if (!ctx || !tampons[nom]?.length) return;
+// (17/12) delai : en secondes ; renvoie true si le son a été joué (sinon l'appelant garde son son synthétisé)
+export function son(nom, { volume = 1, hauteur = 1, pan = 0, delai = 0 } = {}) {
+  if (!ctx || !tampons[nom]?.length) return false;
   const t = ctx.currentTime;
-  if (dernier[nom] && t - dernier[nom] < 0.035) return; // pas d'empilement
+  if (dernier[nom] && t - dernier[nom] < 0.035) return true; // pas d'empilement
   dernier[nom] = t;
   const src = ctx.createBufferSource();
   src.buffer = tampons[nom][Math.floor(Math.random() * tampons[nom].length)];
@@ -54,8 +64,10 @@ export function son(nom, { volume = 1, hauteur = 1, pan = 0 } = {}) {
   g.gain.value = volume;
   if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); src.connect(g); g.connect(p); p.connect(gain); }
   else { src.connect(g); g.connect(gain); }
-  src.start();
+  src.start(t + delai);
+  return true;
 }
+const ech = (nom, o) => echantillons() && son(nom, o); // bruitage enregistré si chargé, sinon false
 
 // ---------------------------------------------------------------- Sons procéduraux (WebAudio, aucun fichier)
 // Chacun colle à la mécanique : le ressort se détend, le métal frappe le métal, l'engrenage cliquette.
@@ -114,17 +126,18 @@ export const sfx = {
     const t = ctx.currentTime, f = 520 + Math.random() * 120 - force * 160, v = Math.min(0.5, 0.12 + force * 0.35), o = sortie(pan);
     for (const [k, a, d] of [[1, 1, 0.35], [2.32, 0.55, 0.22], [4.1, 0.35, 0.12], [6.8, 0.2, 0.07]]) ton(f * k, t, d + force * 0.2, v * a, 'sine', o);
     souffle(t, 0.05, v * 0.8, 6000, 2500, o, 0.8);
+    ech('metalLeger', { volume: 0.25 + force * 0.45, hauteur: 1.15 - force * 0.3, pan }); // (17/12) + vrai choc de métal enregistré, sous la synthèse
   },
   // Dernières secondes du minuteur : tic d'horloge, plus aigu à la fin
   tic(urgence = 0) { if (!pret('tic', 0.2)) return; const t = ctx.currentTime; souffle(t, 0.03, 0.25, 3000 + urgence * 1500, 2500, sortie(), 6); ton(1200 + urgence * 500, t, 0.05, 0.05, 'square'); },
   // Achat : petit « ding » + caisse
-  achat() { if (!pret('achat')) return; const t = ctx.currentTime; ton(1046, t, 0.25, 0.12); ton(1568, t + 0.07, 0.35, 0.12); },
+  achat() { if (!pret('achat')) return; const t = ctx.currentTime; if (ech('jetons', { volume: 0.9 })) { ton(1568, t + 0.05, 0.3, 0.05); return; } ton(1046, t, 0.25, 0.12); ton(1568, t + 0.07, 0.35, 0.12); }, // (17/12) pile de jetons + petit « ding »
   // Offre légendaire qui apparaît : carillon scintillant
-  legendaire() { if (!pret('legendaire', 0.5)) return; const t = ctx.currentTime; [1318, 1568, 1976, 2637].forEach((f, i) => ton(f, t + i * 0.07, 0.8, 0.07)); },
+  legendaire() { if (!pret('legendaire', 0.5)) return; const t = ctx.currentTime; ech('cloche', { volume: 0.7 }); [1318, 1568, 1976, 2637].forEach((f, i) => ton(f, t + i * 0.07, 0.8, 0.07)); },
   // Jingles (accords de la musique d'ambiance) : victoire montante, défaite descendante, fin de partie
-  victoire() { const t = ctx.currentTime; [523, 659, 784, 1046].forEach((f, i) => { ton(f, t + i * 0.09, 0.5, 0.13, 'triangle'); ton(f * 2, t + i * 0.09, 0.3, 0.03); }); ton(1046, t + 0.4, 1.1, 0.12, 'triangle'); },
-  defaite() { const t = ctx.currentTime; [392, 349, 311, 262].forEach((f, i) => ton(f, t + i * 0.14, 0.5, 0.12, 'triangle')); ton(131, t + 0.56, 0.9, 0.15, 'sine'); },
-  finPartie(bien = true) { const t = ctx.currentTime; (bien ? [523, 659, 784, 988, 1046, 1318] : [440, 392, 349, 330, 294, 262]).forEach((f, i) => ton(f, t + i * 0.12, 0.6, 0.11, 'triangle')); },
+  victoire() { if (ech('victoire', { volume: 0.8 })) return; const t = ctx.currentTime; [523, 659, 784, 1046].forEach((f, i) => { ton(f, t + i * 0.09, 0.5, 0.13, 'triangle'); ton(f * 2, t + i * 0.09, 0.3, 0.03); }); ton(1046, t + 0.4, 1.1, 0.12, 'triangle'); },
+  defaite() { if (ech('defaite', { volume: 0.8 })) return; const t = ctx.currentTime; [392, 349, 311, 262].forEach((f, i) => ton(f, t + i * 0.14, 0.5, 0.12, 'triangle')); ton(131, t + 0.56, 0.9, 0.15, 'sine'); },
+  finPartie(bien = true) { if (ech(bien ? 'finBien' : 'finMal', { volume: 0.85 })) return; const t = ctx.currentTime; (bien ? [523, 659, 784, 988, 1046, 1318] : [440, 392, 349, 330, 294, 262]).forEach((f, i) => ton(f, t + i * 0.12, 0.6, 0.11, 'triangle')); },
 };
 // Sans audio activé (avant le premier clic) ou en cas d'erreur WebAudio : silence, jamais de plantage
 for (const k of Object.keys(sfx)) { const f = sfx[k]; sfx[k] = (...args) => { if (!ctx) return; try { f(...args); } catch { /* silence */ } }; }
@@ -345,10 +358,48 @@ function planifierV2() {
   }
 }
 const planifier = () => (globalThis.__MUSIQUE_V1 ? planifierV1 : planifierV2)();
+
+// 17/12 (Louis : « ajouter une musique de fond ») : MUSIQUE v3 = vrais morceaux lo-fi enregistrés, album « Winter Lofi » de
+// HoliznaCC0 (CC0, domaine public, freemusicarchive.org), réencodés en MP3 96 kb/s avec Blender (~2 Mo par morceau).
+// Lus en continu (pas chargés d'avance), dans un ordre au hasard, puis le suivant. Passent par musGain : volume des
+// Paramètres, bouton musique et baisse pendant les jingles marchent pareil. Musique synthétisée v2 : globalThis.__MUSIQUE_SYNTH = true.
+const LOFI = ['2-hour-delay', 'fire-place', 'first-snow', 'snow-drift', 'winter-blues'];
+const NIVEAU_LOFI = 0.5; // (mesuré au navigateur : à 0,32 → −37 dB RMS ; à 0,5 ≈ −33 dB, comme la musique v2)
+// Les morceaux n'ont pas le même volume (RMS mesuré dans Blender : de −11,7 dB pour Fire Place à −5,8 dB pour Snow Drift) :
+// chacun est ramené au niveau de Fire Place.
+const RMS_LOFI = { '2-hour-delay': -8.8, 'fire-place': -11.7, 'first-snow': -10.7, 'snow-drift': -5.8, 'winter-blues': -8.8 };
+let lofiGain = null;
+let lofi = null, lofiPiste = Math.floor(Math.random() * LOFI.length);
+const lofiActif = () => !globalThis.__MUSIQUE_SYNTH && !globalThis.__MUSIQUE_V1 && typeof Audio !== 'undefined';
+function lofiSuivant() {
+  lofiPiste = (lofiPiste + 1 + Math.floor(Math.random() * (LOFI.length - 1))) % LOFI.length; // jamais deux fois le même
+  lofi.src = 'sons/musique/' + LOFI[lofiPiste] + '.mp3';
+  if (lofiGain) lofiGain.gain.value = NIVEAU_LOFI * Math.pow(10, (-11.7 - RMS_LOFI[LOFI[lofiPiste]]) / 20);
+  lofi.play().catch(() => { /* bloqué avant un geste : repartira au prochain musique() */ });
+}
+function lofiJouer(oui) {
+  if (!oui) { if (lofi) setTimeout(() => { if (!musiqueActive) lofi.pause(); }, 1500); return; }
+  if (!lofi) {
+    try {
+      lofi = new Audio(); lofi.preload = 'auto';
+      const g = lofiGain = ctx.createGain(); g.gain.value = NIVEAU_LOFI;
+      ctx.createMediaElementSource(lofi).connect(g); g.connect(musGain);
+      lofi.addEventListener('ended', lofiSuivant);
+      lofi.addEventListener('error', () => setTimeout(lofiSuivant, 3000)); // fichier manquant : on passe au suivant
+      // Sur téléphone, le 1er appui (pointerdown) ne compte pas toujours comme un « geste » pour lancer un son : on relance au suivant
+      const relance = () => { if (musiqueActive && lofiActif() && lofi.paused) lofi.play().catch(() => {}); };
+      for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, relance, { passive: true });
+      lofiSuivant();
+    } catch { lofi = null; }
+  } else if (lofi.paused) lofi.play().catch(() => {});
+}
+export const musiqueEnCours = () => (lofi && !lofi.paused ? LOFI[lofiPiste] : null);
+
 export function musique(oui = musiqueActive) {
   if (!ctx) return;
   if (!musGain) { musGain = ctx.createGain(); musGain.gain.value = 0; musGain.connect(bus); }
   musGain.gain.setTargetAtTime(oui ? 0.5 * volMusique : 0, ctx.currentTime, 0.6);
+  if (lofiActif()) { lofiJouer(oui); return; }
   if (oui && !musTimer) { musProchain = ctx.currentTime + 0.1; musTimer = setInterval(planifier, 100); }
   if (!oui && musTimer) setTimeout(() => { if (!musiqueActive) { clearInterval(musTimer); musTimer = null; } }, 1500);
 }
@@ -416,6 +467,9 @@ sfx.decor = (matiere = 'bois', force = 0.5, pan = 0, delai = 0) => {
   if (!ctx) return;
   try {
     const t = ctx.currentTime + delai, o = sortie(pan), v = 0.05 + force * 0.05;
+    // (17/12) vrai bruitage enregistré selon la matière ; la plante garde son bruissement synthétisé
+    const E = { bois: 'bois', acier: 'metalLeger', fonte: 'metalLeger', laiton: 'metalLeger', alu: 'metalLeger', cuivre: 'metalLeger', plastique: 'plastique', ceramique: 'verreLeger', verre: 'verreLeger', papier: 'papier', caoutchouc: 'mou' }[matiere];
+    if (E && ech(E, { volume: 0.35 + force * 0.5, hauteur: matiere === 'fonte' ? 0.8 : 1, pan, delai })) return;
     if (matiere === 'papier') { souffle(t, 0.18, v * 2.2, 2500, 6000, o, 0.9); souffle(t + 0.12, 0.14, v * 1.4, 5000, 2500, o, 0.9); return; }
     if (matiere === 'plante') { for (let i = 0; i < 7; i++) souffle(t + i * 0.035 + Math.random() * 0.02, 0.05, v * 1.3, 3000 + Math.random() * 3000, 1800, o, 1.5); return; }
     if (matiere === 'caoutchouc') { ton(190, t, 0.16, v * 1.6, 'triangle', o, 120); souffle(t, 0.04, v, 900, 500, o, 1); return; }

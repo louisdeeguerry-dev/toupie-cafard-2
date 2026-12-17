@@ -2614,3 +2614,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Un lancer parfait tue d'un coup, un peu de dégâts pour la manche suivante
 **Prompt optimisé** : *Rôle* : équilibreur. Caler la vie des cafards sur la règle de Louis : la toupie de base tue d'un coup les cafards des premières manches avec un lancer parfait ; chaque manche demande un peu plus de dégâts (progression linéaire). Vérifier aussi que les Lames ne deviennent pas trop fortes en duel.
 **Fait** : vie 4,5 × (1 + 6 % par manche) ; Lames +1,9 % → +5,7 % par point ; mesuré (lancer parfait, duels, 5 toupies).
+
+## 2026-12-17 — Télécharger de vrais sons et une vraie musique (CC0)
+**Prompt optimisé** : *Rôle* : sound designer. Télécharger les 4 packs Kenney (chocs, interface, casino, jingles) et l'album Winter Lofi de HoliznaCC0 (CC0), garder seulement les sons utiles, les convertir, les brancher à la place des sons synthétisés (anciens derrière un interrupteur), égaliser les volumes et vérifier dans le jeu.
+**Fait** : 21 bruitages + 5 morceaux convertis avec Blender ; achat, jingles, décor, chocs ; musique lo-fi en continu, volumes mesurés.

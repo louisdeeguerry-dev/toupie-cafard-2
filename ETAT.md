@@ -3,6 +3,13 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 — Vrais sons enregistrés et vraie musique de fond (CC0)
+- Téléchargés avec l'accord de Louis : 4 packs Kenney (Impact Sounds, Interface Sounds, Casino Audio, Music Jingles, CC0) et l'album « Winter Lofi » de HoliznaCC0 (CC0, freemusicarchive.org). Bruts dans le scratchpad, pas dans le dépôt.
+- Conversion SANS ffmpeg : Blender (module `aud`) écrit WAV mono 22 kHz et MP3 96 kb/s (script : `aud.Sound(f).rechannel(1).resample(22050).write(...)`). Blender a aussi servi à mesurer la hauteur des jingles (montant/descendant) et le RMS des morceaux.
+- src/audio.js : `son()` accepte `delai` et renvoie true/false ; `ech()` joue l'échantillon s'il est chargé, sinon le son synthétisé reste. Achat → jetons ; victoire/défaite → jingles pizzicato PIZZI10/11 ; fin de partie → steel-drum STEEL02/01 ; offre légendaire + cloche ; chocs de toupies + vrai choc métal sous la synthèse ; objets du décor → bois, métal, plastique, verre, papier, caoutchouc enregistrés (la plante reste synthétisée). Ancien : `globalThis.__SONS_SYNTH = true`.
+- Musique v3 : 5 morceaux lo-fi (sons/musique/, ~10 Mo, lus en continu par un <audio> branché sur musGain), ordre au hasard, volume égalisé par morceau (RMS_LOFI). Niveau mesuré ≈ −30 à −33 dB RMS, comme la v2. Musique synthétisée : `globalThis.__MUSIQUE_SYNTH = true`. Les 4 thèmes (menu/atelier/partie/duel) ne changent plus la musique en v3.
+- Pas encore écouté par Louis.
+
 ## ✅ 17/12 — Vie des cafards LINÉAIRE par manche, calée sur « un lancer parfait tue d'un coup »
 - Louis : « la toupie de base, avec un lancer parfait, tue les cafards du début ; puis il faut un peu d'amélioration en dégâts pour tuer en un coup ceux du round 2, etc. »
 - Mesuré : le 1er coup d'un lancer parfait de la toupie de base fait 4,9 à 5,9 (médiane 5,5). Un point de Lames ne donnait que +1,9 % de dégâts : impossible de « rattraper » une manche avec un achat.
