@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 17/12 soir — Icônes 3D néon des stats, lot 1 (10/27)
+- outils/blender/icones/icones_stats.py (gabarit = icones_menu.py) : endurance (batterie), diamètre (flèche), poids (kettlebell), lames (lames triangulaires), équilibre (gyroscope), rotation (traînées + éclairs), prime (pièces), combo (chaîne), trèfle doré, tirelire (cochon + flèche montante). Relu 2 fois par le critique DA.
+- Affichées seulement dans la liste des stats (ui.js iconeStat) ; anciens emojis : __ICONES_STATS_EMOJI. 128 px : assets/icones-maison/stats/128.
+- Reste : 17 autres stats, puis les autres icônes du jeu (par lots de 10).
+
 ## ✅ 17/12 soir — Icônes maison 3D néon dans la barre de menu
 - 6 icônes modelées dans Blender (outils/blender/icones/icones_menu.py, rendu Cycles, palette cyan/violet/magenta/graphite/chrome), validées par Louis après 6 passes avec un agent critique DA : accueil = l'arène, atelier = outils croisés, boutique = carton ouvert d'où sort une toupie, collection = vitrine en verre, défi = 2 toupies qui s'affrontent, réglages = engrenage-toupie.
 - Masters 512 px dans assets/icones-maison, versions web 128 px dans assets/icones-maison/128 (reduire.py). Anciens emojis : __ICONES_MENU_EMOJI. Vérifié PC (1280×800) et téléphone (375×812).

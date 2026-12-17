@@ -298,6 +298,7 @@ def reglages_v3():
     scene_rendu('reglages')
 
 import sys
+if __name__ != '__main__': raise SystemExit  # importé par un autre script : seulement les outils
 quoi = [a for a in sys.argv[sys.argv.index('--') + 1:] if not a.startswith('--')] if '--' in sys.argv else []
 quoi = quoi or ['accueil', 'atelier', 'boutique', 'collection', 'defi', 'reglages']
 for q in quoi:

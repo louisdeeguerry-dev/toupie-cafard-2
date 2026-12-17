@@ -72,6 +72,10 @@ const repere = S => S > 100 ? `<s class="ancien-max" style="left:${100 * 100 / S
   document.addEventListener('pointermove', e => { const el = e.target.closest?.('.sb[data-info]'); if (el && e.pointerType === 'mouse') montrerInfo(el, e.clientX, e.clientY); else if (e.pointerType === 'mouse') b.classList.add('cache'); });
   document.addEventListener('pointerdown', e => { const el = e.target.closest?.('.sb[data-info]'); if (el && e.pointerType !== 'mouse') montrerInfo(el, e.clientX, e.clientY); else if (e.pointerType !== 'mouse') b.classList.add('cache'); });
 })();
+// 17/12 soir (Louis : icônes maison 3D néon partout) : stats qui ont leur icône Blender (outils/blender/icones/icones_stats.py).
+// Seulement dans la liste des stats (ailleurs, ces emojis ont d'autres sens). Anciens emojis : globalThis.__ICONES_STATS_EMOJI = true
+const STATS_MAISON = new Set(['endurance', 'diametre', 'poids', 'lames', 'equilibre', 'puissance', 'prime', 'combo', 'chance', 'tirelire']);
+const iconeStat = st => (STATS_MAISON.has(st.id) && !globalThis.__ICONES_STATS_EMOJI ? `<img class="ico ico-maison" src="assets/icones-maison/stats/128/${st.id}.png" alt="${st.icone}" draggable="false">` : st.icone);
 export function tableauStats(niv, nivApres = null, valeurs = false) {
   const v = calcul(niv), w = nivApres ? calcul(nivApres) : null;
   const x = w || v, t = tempsRotation(x), vir = n => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -84,7 +88,7 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
     const titre = `${st.nom} : ${st.fmt(w || v)} (niveau ${b > 0 ? '+' : ''}${b})\n${st.desc}`;
     const neg = st.id === 'precision' && (w || v).parfait <= 0; // 8/12 : Précision négative = aucun lancer parfait
     return `<div class="sb ${st.special && !a && !b ? 'vide' : ''} ${neg ? 'negatif' : ''}" data-stat="${st.id}" data-info="${esc(titre)}">
-      <span class="ic">${st.icone}</span><span class="n">${st.nom}</span>
+      <span class="ic">${iconeStat(st)}</span><span class="n">${st.nom}</span>
       <span class="barre-stat ${S > 100 ? 'deborde' : ''}"><i style="width:${lo}%"></i>${repere(S)}${hi > lo ? `<b class="${pb > pa ? 'plus' : 'moins'}" style="left:${lo}%;width:${hi - lo}%"></b>` : ''}</span>${valeurs ? `<span class="val">${esc(valCourte(st, w || v))}</span>` : ''}</div>`;
   }).join('') + '</div>').join('');
 }
