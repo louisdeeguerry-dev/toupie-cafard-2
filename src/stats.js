@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup } from './config.js';
+import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative } from './config.js';
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -56,7 +56,8 @@ export const STATS = [
   { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Attaque : avec de la vitesse (force d\'impact = vitesse × poids). Touchée, une toupie lourde est moins projetée ; une légère part loin et gagne de l\'élan.',
     fmt: s => `${nb(s.masse)} g` },
   { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Part de la vitesse de DÉPLACEMENT perdue chaque seconde (frottement de la pointe sur le plateau). Une toupie qui glisse mal perd vite son élan ; une toupie qui glisse très bien le garde (sans jamais atteindre 0 % de perte). Les chocs, les bords trampoline et l\'Élan peuvent lui redonner de la vitesse.',
-    fmt: s => `perd ${nb(s.perteDepl * 100)} % de sa vitesse de déplacement par seconde` },
+    fmt: s => s.perteDepl < 0 ? `perd −${nb(-s.perteDepl * 100)} % de sa vitesse de déplacement par seconde : la toupie ACCÉLÈRE en glissant (+${nb(-s.perteDepl * 100)} %/s, jusqu'à ${nb(VITESSE_MAX_GLISSE * 100)} cm/s)`
+      : `perd ${nb(s.perteDepl * 100)} % de sa vitesse de déplacement par seconde` },
   { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: `Plus de dégâts par contact (+${String(Math.round(5 * PENTE_GLOBALE * POINT.lames * 10) / 10).replace('.', ',')} % par point, toujours), sur les cafards comme sur les toupies.`,
     fmt: s => s.lames >= 1 ? `+${nb((s.lames - 1) * 100)} % de dégâts` : `−${nb((1 - s.lames) * 100)} % de dégâts` },
   { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (cafards et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
@@ -130,6 +131,9 @@ const f = (a, L) => globalThis.__PLANCHER_1PC ? Math.max(PLANCHER, 1 + a * PENTE
 //    (10 % → 9,5 % ; 30 % → 26 %), puis de plus en plus dure à monter : 100 % n'est jamais atteint d'un coup (99 % demande 4,6 fois les points de « 100 % » avant).
 // 3) Ce qui AUGMENTE (dégâts, Prime, Combo, diamètre…) reste LINÉAIRE par rapport à la base (1 + a × points).
 export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
+// 18/12 (étape 5) : la Glisse seule continue sous 0 (même pente linéaire) → frottement négatif = la toupie accélère en glissant
+const glisseNeg = () => EQUILIBRE_17_12 && !globalThis.__BAISSE_MULT && glisseNegative();
+const baisseGlisse = L => glisseNeg() ? 1 - COEF.glisse * PENTE_GLOBALE * L : baisse(COEF.glisse, L);
 const baisse = (a, L) => !EQUILIBRE_17_12 ? 1 / f(a, L) : globalThis.__BAISSE_MULT ? Math.exp(-a * PENTE_GLOBALE * L) : Math.max(0, 1 - a * PENTE_GLOBALE * L); // multiplicateur d'une stat qui baisse (jamais négatif : 0 = plus aucune perte)
 // 17/12 (3e avis de Louis : « vérifie que toutes les stats sont bien linéaires ») : les probabilités redeviennent LINÉAIRES (chaque point ajoute
 // le même %), 100 % est une limite naturelle et le SURPLUS se convertit comme le 16/12 (Blocage → Endurance, dorés → Prime). La rareté des
@@ -147,7 +151,9 @@ if (EQUILIBRE_17_12) {
   STAT.endurance.desc += ' Chaque point retire la même quantité : avec énormément de points (une partie exceptionnelle), une toupie peut ne plus rien perdre.';
   STAT.tirelire.fmt = s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche (100 💰 gardés → ${nb(interets(100, s))} 💰, 1 000 → ${nb(interets(1000, s))} 💰)`;
   { const f0 = STAT.endurance.fmt; STAT.endurance.fmt = s => s.perte <= 0 ? 'ne ralentit plus du tout sans choc (0 % par seconde)' : f0(s); }
-  STAT.glisse.desc = STAT.glisse.desc.replace(' (sans jamais atteindre 0 % de perte)', ' (chaque point retire la même part du frottement, jusqu\'à 0 : la toupie ne ralentit plus en glissant)');
+  STAT.glisse.desc = STAT.glisse.desc.replace(' (sans jamais atteindre 0 % de perte)', glisseNeg()
+    ? ` (chaque point retire la même part du frottement ; sous 0 % la perte devient NÉGATIVE : −5 %/s = la toupie accélère de 5 % par seconde en glissant, jusqu'à ${Math.round(VITESSE_MAX_GLISSE * 100)} cm/s)`
+    : ' (chaque point retire la même part du frottement, jusqu\'à 0 : la toupie ne ralentit plus en glissant)');
   if (globalThis.__DIAMETRE_SURFACE) STAT.diametre.desc = 'Une toupie plus large touche plus de cafards. Chaque point ajoute la même SURFACE : le diamètre grandit de moins en moins vite.';
 } // PENTE_GLOBALE : src/data/pieces.js ; (avant le 16/12 : sans plancher)
 
@@ -190,9 +196,9 @@ export function calculer(niv) {
     masse: MASSE_BASE * f(0.15, L('poids')),
     inertie: baisse(0.12, L('inertie')), // (avant le 17/12 : 1 / f(0.12, L('inertie')))
     perte: COEF.perte * baisse(COEF.endurance, L('endurance') + enduranceBlocage) * baisse(0.12, L('inertie')), // + surplus de Blocage (16/12 nuit) ; avant le 17/12 : ÷ f(…)
-    frottement: COEF.frottement * baisse(COEF.glisse, L('glisse')),
+    frottement: COEF.frottement * baisseGlisse(L('glisse')), // 18/12 (étape 5) : peut être négatif (ancien plancher 0 : __GLISSE_PLANCHER_0)
     derive: 0.14 * f(COEF.deriveGlisse, L('glisse')),
-    perteDepl: 1 - Math.exp(-COEF.frottement * baisse(COEF.glisse, L('glisse'))),
+    perteDepl: 1 - Math.exp(-COEF.frottement * baisseGlisse(L('glisse'))), // négatif = vitesse gagnée par seconde
     lames: f(0.05, L('lames')),
     seuilChute: 0.25 * baisse(COEF.equilibre, L('equilibre')),
     rebond: REBOND_BASE * f(0.04, L('rebond')), // protège la ROTATION au bord (q dans physics.js) ; sans maximum (8/12)
@@ -353,7 +359,7 @@ export const AU_DELA_100 = {
   equilibre: () => 'la toupie ne tombe déjà plus d\'elle-même (seuil 0 %) : un point de plus n\'a aucun effet',
 };
 const AU_BOUT = { critique: s => s.crit >= 1, blocage: s => s.blocage >= 1, chance: s => s.chanceDore >= 1, veine: s => pctChance(s.veine) >= 1 - 1e-9,
-  endurance: s => s.perte <= 0, glisse: s => s.frottement <= 0, inertie: s => s.inertie <= 0, equilibre: s => s.seuilChute <= 0 };
+  endurance: s => s.perte <= 0, glisse: s => !glisseNeg() && s.frottement <= 0, inertie: s => s.inertie <= 0, equilibre: s => s.seuilChute <= 0 };
 export const auDela100 = (id, s) => AU_BOUT[id]?.(s) ? AU_DELA_100[id]() : null;
 
 // 18/12 (Louis, étape 4 bis : « 3,2 % → 3,1 % de perte : à quoi ça correspond en secondes, dans le jeu ? ») : ce que la valeur d'une stat
@@ -367,7 +373,10 @@ export const CONCRET = {
   endurance: { v: s => tempsRotation(s), f: sec, q: 'de rotation sans choc' },
   equilibre: { v: s => tempsRotation(s), f: sec, q: 'de rotation sans choc' },
   inertie: { v: s => 100 * s.inertie, f: trmin, q: 'perdus pour un choc qui coûterait 100 tr/min', qc: 'perdus / choc de 100' },
-  glisse: { v: s => s.frottement > 0 ? 100 * s.vitesse / s.frottement : Infinity, f: x => Number.isFinite(x) ? `${nb(x)} cm` : 'sans fin', q: 'glissés après le lancer, sans bord ni choc', qc: 'glissés après le lancer' },
+  // 18/12 (étape 5) : Glisse négative → valeur NÉGATIVE = −(secondes pour passer de la vitesse de lancer au plafond VITESSE_MAX_GLISSE)
+  glisse: { v: s => s.frottement > 0 ? 100 * s.vitesse / s.frottement : s.frottement < 0 ? -Math.max(0, Math.log(VITESSE_MAX_GLISSE / s.vitesse)) / -s.frottement : Infinity,
+    f: x => Number.isFinite(x) && x >= 0 ? `${nb(x)} cm` : x < 0 ? `accélère : ${nb(VITESSE_MAX_GLISSE * 100)} cm/s en ${nb(-x)} s` : 'sans fin',
+    qx: (x, court) => x < 0 ? (court ? '' : 'après le lancer, sans bord ni choc : elle glisse sans fin') : null, q: 'glissés après le lancer, sans bord ni choc', qc: 'glissés après le lancer' },
   rebond: { v: s => perteBord(s) * s.tours, f: x => x >= 0 ? trmin(x) : `+${trmin(-x)}`, q: 'perdus à chaque bord (au départ)' },
   lames: { v: coupCafard, f: x => `${nb(x, 1)} dégâts`, q: () => `au 1er coup sur un cafard (1re manche : ${nb(CAFARDS.vieCafard(1, 1), 1)} PV)`, qc: 'au 1er coup sur un cafard' },
   critique: { v: s => 1 + s.crit * (s.critMult - 1), f: x => `×${nb(x, 2)}`, q: 'de dégâts en moyenne' },
@@ -379,6 +388,6 @@ export const CONCRET = {
 };
 const quoi = c => typeof c.q === 'function' ? c.q() : c.q;
 // Texte « en jeu » d'une toupie (aide) ; et avant → après (offre de boutique). null si la stat n'en a pas.
-export const concret = (id, s) => { const c = !globalThis.__AIDE_STATS_AVANT && CONCRET[id]; return c ? `${c.f(c.v(s))} ${quoi(c)}` : null; };
+export const concret = (id, s) => { const c = !globalThis.__AIDE_STATS_AVANT && CONCRET[id]; if (!c) return null; const v = c.v(s); return `${c.f(v)} ${c.qx?.(v) ?? quoi(c)}`.trim(); };
 export const concretAvantApres = (id, a, b, court = false) => { const c = !globalThis.__AIDE_STATS_AVANT && CONCRET[id]; if (!c) return null; // court : texte bref (offre)
-  const x = c.f(c.v(a)), y = c.f(c.v(b)); return x === y ? null : `${x} → ${y} ${court && c.qc ? c.qc : quoi(c)}`; };
+  const x = c.f(c.v(a)), y = c.f(c.v(b)); return x === y ? null : `${x} → ${y} ${c.qx?.(c.v(b), court) ?? (court && c.qc ? c.qc : quoi(c))}`.trim(); };

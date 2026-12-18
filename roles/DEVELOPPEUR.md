@@ -74,3 +74,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 18/12 : étape 4 bis, stats en effets concrets (secondes, dégâts, cm…), mesuré en physique.
 - 18/12 : étape 4 ter, dégâts critiques au-delà de 100 %.
 - 18/12 : étape 4 quater, Chance au-delà de 100 % : prix d'un achat de Chance, comptée pour la Chance, Nid tirable (+1,75 cafard, corrigé).
+- 18/12 : étape 5, Glisse négative (accélère en glissant), plafond VITESSE_MAX_GLISSE 1,5 m/s.

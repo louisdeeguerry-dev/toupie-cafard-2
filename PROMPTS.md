@@ -2850,3 +2850,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Étape 5 : mesure de la Glisse (PC)
 **Prompt optimisé** : rôle Testeur ; mesurer (sans rien modifier) si la Glisse atteint 0 % trop vite.
 **Fait** : 0 % à 3,99 points (POINT 4,4, achat = 1 point) = 2 lots ; bots jamais sous 22 % ; rapport docs/notes-sessions/2026-12-18-glisse.md.
+
+## 2026-12-18 — Étape 5 : Glisse négative (PC)
+**Prompt** : rôle dev gameplay Three.js. Louis : la Glisse peut passer sous 0 % (plus la toupie glisse, plus elle accélère). Laisser la baisse linéaire continuer sous 0 pour la Glisse seule (frottement négatif → vitesse ajoutée en proportion dans physics.js), avec un garde-fou de vitesse maximale (ni traversée des bords, ni chocs cassés) ; affichage clair (« −5 %/s : la toupie accélère ») dans l'aide et les offres, effet concret compris. Sans toucher POINT ni COEF.glisse ; ancien derrière `__GLISSE_PLANCHER_0`.
+**Fait** : baisseGlisse() sans plancher, VITESSE_MAX_GLISSE = 1,5 m/s (config.js, 1,2 cm par sous-pas de 8 ms) ; textes de la stat, de l'aide, de l'offre et de l'effet concret (« accélère : 150 cm/s en 2,8 s »). Vérifié : 6 points → −17,5 %/s, la toupie accélère entre les bords, reste dans l'arène ; 30 points → vitesse max 152 cm/s (pente de l'arène comprise), physique stable ; interrupteur → 0 %.

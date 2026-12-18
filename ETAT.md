@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 🔧 18/12 — Étape 5 : Glisse négative (Développeur)
+- La Glisse continue sous 0 % (même pente) : vers 4 points la perte devient négative, la toupie accélère en glissant (6 points : −17,5 %/s).
+- Garde-fou `VITESSE_MAX_GLISSE = 1,5 m/s` (src/config.js) : la Glisse n'accélère plus au-delà (mesuré : 152 cm/s max avec la pente de l'arène) ; bords et chocs intacts.
+- Affichage : « −17,5 %/s : accélère », effet concret « accélère : 150 cm/s en 2,8 s ». Ancien : `__GLISSE_PLANCHER_0`. Les simulations des bots utilisent la même physique (non mesuré).
+
 ## 🔧 18/12 — Étape 4 quater : Chance au-delà de 100 % corrigée (Développeur)
 - L'offre de Chance à 100 % coûte un lot commun de Chance (même courbe, plus de surcoût ×2,5) et compte pour la Chance : le prix de la stat tirée ne bouge pas.
 - Points donnés : 3 achats × 3,5 = 10,5 points ; le Nid peut être tiré : 0,5 × 3,5 = 1,75 cafard (même rapport que le légendaire ×3 → 1,5 ; 1,5 effectif, le reste s'ajoute). Multi-lancer et Priorité exclus.

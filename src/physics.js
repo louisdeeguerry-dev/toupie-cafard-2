@@ -2,7 +2,7 @@
 // et les pouvoirs repris du jeu 1 (critique, feu, second souffle, éclairs, tourbillon, agressivité).
 import * as THREE from 'three';
 import { scene } from './scene.js';
-import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup } from './config.js';
+import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE } from './config.js';
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
@@ -307,7 +307,10 @@ export function majToupies(dt, cb) {
     if (terrain === 'cuve') { ax -= t.x * 1.1; az -= t.z * 1.1; } else if (duel) { ax -= t.x * CHOC.cuvette; az -= t.z * CHOC.cuvette; }
     t.vx += ax * dt; t.vz += az * dt;
     const fr = Math.exp(-s.frottement * dt); // frottement au sol (Glisse)
-    t.vx *= fr; t.vz *= fr;
+    if (fr > 1) { // 18/12 (étape 5) : Glisse négative → la toupie accélère en glissant, sans dépasser VITESSE_MAX_GLISSE (ni ralentir si elle va déjà plus vite)
+      const v = Math.hypot(t.vx, t.vz), k = v > 0 ? Math.min(fr, Math.max(1, VITESSE_MAX_GLISSE / v)) : 1;
+      t.vx *= k; t.vz *= k;
+    } else { t.vx *= fr; t.vz *= fr; }
     t.x += t.vx * dt; t.z += t.vz * dt;
 
     // Rebonds sur les bords (Rebond ; en duel, le terrain peut changer les bords)
