@@ -9,7 +9,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 |---|---|---|
 | `__AIDE_STATS_AVANT` | src/stats.js:369, src/stats.js:391, src/stats.js:392 | Ancien affichage (sans ces lignes) : globalThis.__AIDE_STATS_AVANT = true |
 | `__AMBIANCE_MENUS` | src/main.js:621 | 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans le |
-| `__ANCIEN_17_12` | src/config.js:57, src/config.js:72, src/config.js:73, src/data/boutique.js:32 (+12) | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
+| `__ANCIEN_17_12` | src/config.js:57, src/config.js:72, src/config.js:73, src/data/boutique.js:32 (+13) | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
 | `__arcMesures` | src/physics.js:153 |  |
 | `__ARENE_DUEL` | src/config.js:21 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
 | `__ARGENT_ADDITIF` | src/bots.js:103, src/match.js:268, src/match.js:269 | 17/12 : additifs (comme match.js) |
@@ -17,7 +17,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ARRET_300S` | src/config.js:57, src/match.js:398 | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
 | `__AUG_FX` | src/data/augmentes.js:103 | tests seulement (réglage automatique), comme __POINT |
 | `__AVANT_K2` | src/config.js:75, src/config.js:76, src/data/boutique.js:81, src/data/boutique.js:82 (+2) | (vie é1 4,1 → 2,8 · é3 3,8 → 3,0 · é10 11,4 → 8,3). Ancien : globalThis.__AVANT_K2 = true |
-| `__BAISSE_MULT` | src/data/pieces.js:343, src/stats.js:129, src/stats.js:135, src/stats.js:137 | Même effet qu'avant pour le 1er point. (1er essai du 17/12, multiplicatif : base × e^(−a·L), globalThis.__BAISSE_MULT = true) |
+| `__BAISSE_MULT` | src/data/pieces.js:343, src/data/pieces.js:423, src/stats.js:129, src/stats.js:135 (+1) | Même effet qu'avant pour le 1er point. (1er essai du 17/12, multiplicatif : base × e^(−a·L), globalThis.__BAISSE_MULT = true) |
 | `__BLOCAGE_SOUFFLE` | src/data/aide-stats.js:13, src/stats.js:182, src/stats.js:184, src/stats.js:185 (+1) | point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true). |
 | `__BOUTIQUE_APRES_QUITTER` | src/main.js:468, src/ui.js:678 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
 | `__CAFARDS_ANCIEN` | src/bots.js:80, src/bots.js:94 | (jouerLancerBotAncien, comparaison : globalThis.__CAFARDS_ANCIEN = true). |
@@ -40,6 +40,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__etatMusique` | src/audio.js:248 | tests |
 | `__FORMES_AVANT_EMBOITEMENT` | src/piecesUniques.js:8, src/piecesUniques.js:9, src/topMesh.js:12, src/topMesh.js:13 | 18/12 (étape 3) : formes ramenées dans leur gabarit d'emboîtement ; anciennes formes : globalThis.__FORMES_AVANT_EMBOITEMENT = true |
 | `__fxRecus` | src/match.js:797 | compteur pour les tests (effets vus par l'invité) |
+| `__GLISSE_AVANT_18_12` | src/data/pieces.js:422, src/data/pieces.js:423, src/stats.js:164 | pièces : elles gardent leurs points (leur effet de Glisse est ÷ 3,8). Ancien (base et POINT) : globalThis.__GLISSE_AVANT_18_12 = true |
 | `__GLISSE_PLANCHER_0` | src/config.js:17, src/config.js:19, src/data/aide-stats.js:7, src/data/aide-stats.js:47 | Ancien comportement (Glisse bloquée à 0 % de perte) : globalThis.__GLISSE_PLANCHER_0 = true |
 | `__HALO_LARGE` | src/physics.js:65, src/physics.js:66 | (0,040 → 0,046, avant 0,043 → 0,058). Ancien : globalThis.__HALO_LARGE = true |
 | `__ICONES_MAISON` | src/icones.js:8, src/icones.js:9, src/socle-augmentes.js:51 | (licence MIT, SVG en dégradés), mêmes codes que nos dessins → assets/icones-fluent. Nos dessins : globalThis.__ICONES_MAISON = true. |
@@ -68,7 +69,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PRIX_STAT_UNIQUE` | src/data/boutique.js:44 | (le point garde le même effet partout, pièces comprises). Avant : 1 pour toutes. Ancien comportement : globalThis.__PRIX_STAT_UNIQUE = true. |
 | `__PROBA_EXP` | src/stats.js:140, src/stats.js:141 | extrêmes vient du prix (inflation) et de la valeur d'un point, pas de la formule. Essai 1 − e^(−x) : globalThis.__PROBA_EXP = true. |
 | `__RARETE_POIDS` | src/config.js:126, src/config.js:127, src/data/pieces.js:356 | src/data/pieces.js), qui s'applique aussi aux pièces. Ancien modèle (poids qui grossissent) : globalThis.__RARETE_POIDS = true. |
-| `__RECHERCHE_AVANT` | src/stats.js:399, src/ui.js:155, src/ui.js:286 | par son nom seulement quand le texte n'est pas une stat. Ancien : globalThis.__RECHERCHE_AVANT = true (ui.js). |
+| `__RECHERCHE_AVANT` | src/data/augmentes.js:65, src/data/pieces.js:427, src/stats.js:399, src/ui.js:155 (+1) | 18/12 : « Veine » → « Chance » (nom affiché de la stat) // 16/12 nuit, NERF (Louis : « nerf énormément les augmentes ») ; avant : { points: { chance: 2, veine:  |
 | `__REGLAGE_17_12` | src/config.js:77 | réglables par les tests |
 | `__REVENU_MANCHE` | src/config.js:161 | 💰 donnés à chaque fin de manche ; 17/12 soir (Louis) : supprimé (avant : 2 → globalThis.__REVENU_MANCHE = true) |
 | `__RONRON_V1` | src/audio.js:178, src/audio.js:680 |  |

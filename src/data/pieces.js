@@ -417,6 +417,10 @@ for (const p of PIECES) p.niveauxBudget = { ...p.niveaux }; // (outils d'équili
 // 18/12 (Louis, étape 1 bis) : un achat donne 1 point au lieu de 0,5 (POINTS_ACHAT, boutique.js) → les stats d'argent ÷ 2 : un achat d'argent rapporte autant qu'avant,
 // les pièces d'argent rapportent moitié moins. Combat inchangé. Ancien : globalThis.__AVANT_K2 = true Placé APRÈS le budget des pièces : les pièces gardent leurs points (seul leur effet d'argent est ÷ 2).
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON && !globalThis.__AVANT_K2) Object.assign(POINT, { prime: 0.5, combo: 2.555, chance: 3.205, tirelire: 0.62, veine: 1 });
+// 18/12 (Louis + Testeur, docs/notes-sessions/2026-12-18-glisse.md) : Glisse de base très faible (perte 50 %/s, COEF.frottement, stats.js) et 0 % de perte
+// en 5 lots communs = 15 points : 1 / (COEF.glisse 0,1 × PENTE_GLOBALE 0,57 × 15) = 1,17 (avant 4,4 : 0 % à 3,99 points). Placé APRÈS le budget des
+// pièces : elles gardent leurs points (leur effet de Glisse est ÷ 3,8). Ancien (base et POINT) : globalThis.__GLISSE_AVANT_18_12 = true
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT && !globalThis.__GLISSE_AVANT_18_12) POINT.glisse = 1 / (0.1 * PENTE_GLOBALE * 15);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT

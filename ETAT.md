@@ -50,6 +50,9 @@
 - Mesuré : 322 → 239 paires en conflit ; 0 entre modèles Blender ; pointe×base 0. Les 239 restantes = géométrie du code (base lestée, cœur, coffre, écailles, braise, gyro, noyau SIG ; couronnes roulement, tisseuse, chaîne…) : liste et corrections proposées dans `docs/notes-sessions/2026-12-18-inventaire-pieces.md`, pour le Développeur.
 - Reste : lot finition (socle des âmes, disque de liaison des couronnes, pointes du code). Les .glb ne sont pas versionnés à part (empreinte de topMesh.js) : cache navigateur possible ~10 min sur GitHub Pages.
 
+## ⛸️ 18/12 — Glisse de base très faible
+Perte de base 50 %/s (`COEF.frottement` 0,6931), 0 % en 5 lots (`POINT.glisse` 1,17, après le budget des pièces) ; ancien : `__GLISSE_AVANT_18_12`. Toupie de base : 3,55 cafards/lancer (4,16 avant), bord du bureau atteint 59 % des lancers (89 %).
+
 ## 🎲 18/12 — Étape 4 (bots) : Chance au-delà de 100 %
 Les bots évaluent l'offre de Chance au-delà de 100 % comme la stat tirée (`offreBot`, src/bots.js). En tournoi, aucun bot n'atteint 100 % (~30 points de Chance à acheter) : places inchangées, la règle ne touche que le joueur.
 

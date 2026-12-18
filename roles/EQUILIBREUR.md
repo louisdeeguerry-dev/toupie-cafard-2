@@ -19,6 +19,7 @@ Elle complète cette fiche ; en cas de désaccord, ta fiche et les décisions de
 Tout le reste (physique, interface, boutique, formules de `calculer()`) : **signaler au chef de projet**, ne pas y toucher.
 - Autorisation exceptionnelle du chef de projet (18/12, étape 1 bis, une seule fois) : `src/data/boutique.js` (POINTS_ACHAT, prix du Nid) et `src/config.js` (vieCafard). Rien d'autre dans ces fichiers.
 - Autorisation exceptionnelle du chef de projet (18/12, décision de Louis, une seule fois) : `src/config.js`, ligne `fenetreEgalite` seulement (0,3 → 0,1 s, ancien : `__EGALITE_03`).
+- Autorisation exceptionnelle du chef de projet (18/12, Glisse, une seule fois) : `src/stats.js`, valeur `COEF.frottement` seulement (0,32 → 0,6931, ancien : `__GLISSE_AVANT_18_12`).
 
 ## Règle 5 bis — la méthode de Louis (17/12)
 1. Une stat = points × `POINT[stat]`, converti au seul endroit `calculer()` (`src/stats.js`). Pièces, achats et augmentes donnent des points.
@@ -77,3 +78,4 @@ Une ligne datée par changement, pas de roman. Puis le dire au chef de projet.
 - 18/12 : étape 4 (bots) : Chance au-delà de 100 % apprise aux bots (offreBot) ; aucun bot n'y arrive en tournoi (places inchangées).
 - 18/12 : étape 4 quater : offreBot suit la règle corrigée (prix d'un lot de Chance, achats comptés pour la Chance).
 - 18/12 : étape 7 (parties exceptionnelles) : analyse seule. Définition : meneur ≥ 2× force médiane (é10 jeu / é6 réel). Actuel 4,6 / 0,8 % ; jackpot 2 % → 7,5 / 2,2 %. Piège : forceDuel NaN si Tours ≤ 0 (Hydre ~0,6 %). Copie instrumentée : toupie-cafard-2-etudes/2026-12-18-parties-exceptionnelles.
+- 18/12 : Glisse de base 50 %/s, 0 % en 5 lots (POINT.glisse 1,17 après le budget). Physique : toupie de base 3,55 cafards/lancer (4,16), bord 59 % (89 %). Tournoi inchangé (le modèle des bots voit peu la Glisse).
