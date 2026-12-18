@@ -18,6 +18,7 @@ Elle complète cette fiche ; en cas de désaccord, ta fiche et les décisions de
 - `CLAUDE.md` règle 5 bis : seulement si Louis change la méthode.
 Tout le reste (physique, interface, boutique, formules de `calculer()`) : **signaler au chef de projet**, ne pas y toucher.
 - Autorisation exceptionnelle du chef de projet (18/12, étape 1 bis, une seule fois) : `src/data/boutique.js` (POINTS_ACHAT, prix du Nid) et `src/config.js` (vieCafard). Rien d'autre dans ces fichiers.
+- Autorisation exceptionnelle du chef de projet (18/12, décision de Louis, une seule fois) : `src/config.js`, ligne `fenetreEgalite` seulement (0,3 → 0,1 s, ancien : `__EGALITE_03`).
 
 ## Règle 5 bis — la méthode de Louis (17/12)
 1. Une stat = points × `POINT[stat]`, converti au seul endroit `calculer()` (`src/stats.js`). Pièces, achats et augmentes donnent des points.

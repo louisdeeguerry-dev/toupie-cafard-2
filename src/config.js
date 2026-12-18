@@ -52,7 +52,7 @@ export const PARTIE = {
   finChute: 600, // ms : 1) après le verdict, gros plan sur la toupie qui finit de tomber (1100 avant le 8/12 : le ralenti la montre déjà)
   finVainqueur: 1700, /* 14/12 : 1400 → 1700, le verdict seul à l'écran */ // ms : 2) gros plan sur la gagnante, « VICTOIRE » épique ; 3) puis les PV (animerPV, main.js : ~5,6 s)
   dureeFinDuel: 8600, // ms : les 3 temps en tout, avant le bilan (5600 avant le 7/12, 8100 avant le 8/12 : le % s'affiche sur la toupie gagnante puis se draine vers la vie du perdant)
-  fenetreEgalite: 0.3, // s : deux toupies qui tombent à moins de 0,3 s d'écart = égalité (les deux joueurs perdent leurs vies)
+  fenetreEgalite: globalThis.__EGALITE_03 ? 0.3 : 0.1, // s : deux toupies qui tombent à moins de 0,1 s d'écart = égalité (les deux joueurs perdent leurs vies). 18/12, décision de Louis : 0,3 → 0,1 (nul presque impossible). Ancien : globalThis.__EGALITE_03 = true
 };
 
 // Les cafards. Avant CHAQUE lancer, le bureau est rempli jusqu'à sa capacité (10 + Nid) : les survivants restent

@@ -2810,3 +2810,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Étape 3, lot 2 : finition des modèles (PC)
 **Prompt optimisé** : rôle Artiste 3D. Donner à chacune des âmes en modèle un socle propre, texturé et cohérent avec sa stat ; finir les bases et couronnes en modèle les plus pauvres ; proposer (ou livrer en .glb) la forme du disque de liaison et des pointes du code pour le Développeur ; gabarit respecté (controle.mjs), anciens .glb archivés, planche avant/après.
 **Fait** : 16 socles d'âme propres (le dragon a déjà le sien), finition de 5 modèles (alu, gyro, couronnes large, dents, lames) ; 3 .glb prêts à brancher (couronne-flasque, ame-socle-code, pointe-platine). Contrôle : 239 paires inchangées, 0 entre modèles Blender. Planche docs/notes-sessions/2026-12-18-planche-lot2.jpg.
+
+## 2026-12-18 — Fenêtre d'égalité 0,3 → 0,1 s (PC)
+**Prompt optimisé** : rôle Équilibreur (autorisation exceptionnelle : ligne `fenetreEgalite` de src/config.js seulement). Appliquer la décision de Louis (0,3 → 0,1 s), ancien réglage derrière `__EGALITE_03` ; mesurer en vraie physique acheteur contre non-acheteur (étape 6) et 2 toupies identiques, avant/après.
+**Fait** : 300 duels physiques par cas. Acheteur/non-acheteur : 68/22/10 → 73/7/20 (V/N/D). Toupies identiques : 37/31/32 → 37/21/42 (nuls encore fréquents : chutes quasi simultanées).

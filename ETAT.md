@@ -14,6 +14,9 @@
 - Mesuré : 322 → 239 paires en conflit ; 0 entre modèles Blender ; pointe×base 0. Les 239 restantes = géométrie du code (base lestée, cœur, coffre, écailles, braise, gyro, noyau SIG ; couronnes roulement, tisseuse, chaîne…) : liste et corrections proposées dans `docs/notes-sessions/2026-12-18-inventaire-pieces.md`, pour le Développeur.
 - Reste : lot finition (socle des âmes, disque de liaison des couronnes, pointes du code). Les .glb ne sont pas versionnés à part (empreinte de topMesh.js) : cache navigateur possible ~10 min sur GitHub Pages.
 
+## ⚖️ 18/12 — Fenêtre d'égalité 0,1 s (décision de Louis)
+`PARTIE.fenetreEgalite` 0,3 → 0,1 s (ancien : `globalThis.__EGALITE_03 = true`). Vraie physique, étape 6, 300 duels : acheteur contre même toupie sans achat 68/22/10 → 73/7/20 % (V/N/D) ; deux toupies identiques : nuls 31 → 21 %.
+
 ## ✅ 18/12 — Étape 1 bis appliquée (k = 2) : un achat = 1 point, argent ÷2 dans POINT, cafards moins coriaces au début
 - Appliqué : `POINTS_ACHAT` 1 (boutique.js, le Nid garde son prix) ; POINT prime 0,5 · combo 2,555 · chance 3,205 · tirelire 0,62 · veine 1 (pieces.js, APRÈS le budget des pièces : pièces inchangées) ; vie des cafards renfort 0,2 et ×1,025 par lancer (config.js, `VIE_K2`). Ancien : `globalThis.__AVANT_K2 = true`.
 - Vérifié : tournoi 1 500 parties (acheteur contre même toupie sans achat 60/73 → 71/87 % à l'é3/é6 ; argent de B à l'é10 1 915 → 685 ; revenu par manche médian inchangé) ; vraie physique é6 : 48/33/19 → 65/20/16 % (victoire/nul/défaite) ; boutique PC 1280×800 et téléphone 375×812 : « lot de +3 points » à 19 💰.
