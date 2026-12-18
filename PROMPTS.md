@@ -2790,3 +2790,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Installer les compétences du jeu (PC)
 **Prompt optimisé** : *Rôle* : organisateur. Rendre actives pour toutes les sessions du jeu (chef de projet, spécialistes, Cloud) les compétences trouvées par le veilleur : blender-script, jeu-threejs, equilibrage-incremental (+ son).
 **Fait** : copiées dans .claude/skills/, citées dans chaque fiche de roles/ et dans le tronc commun (règle 13).
+
+## 2026-12-18 — Étape 2 : sons moins électroniques (PC)
+**Prompt optimisé** : rôle Artiste son (WebAudio). Rendre la musique et les sons moins électroniques, plus organiques : chill au menu, à l'atelier et à la boutique, épiques en combat (partie, duel), dans src/audio.js seulement ; ancien son derrière __SONS_ELECTRO ; vérifier PC et téléphone (déclenchement, console, niveaux).
+**Fait** : musique v4 par modèles physiques (guitare et contrebasse Karplus-Strong, piano feutré, balais ; en combat cordes spiccato, taïkos, chœur, cor) à la place du lo-fi et de la v2 ; carrés et dents de scie des bruitages filtrés ; tic d'horloge en bois ; ressort du lanceur. Mesuré : menu −35,6, partie −33,4, duel −32,6 dB RMS, crêtes ≤ −17,6 dB. Logiciel : aucun nouveau, Blender (aud) n'a pas servi.

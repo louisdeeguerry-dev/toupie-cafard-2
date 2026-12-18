@@ -80,6 +80,9 @@ function ton(f, t, duree, vol, type = 'sine', vers = sortie(), fin = null) {
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (fin) o.frequency.exponentialRampToValueAtTime(fin, t + duree);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  // 18/12 (sons moins électroniques) : un carré ou une dent de scie brute « bipe » ; on lui retire ses harmoniques aiguës (filtre qui suit la note),
+  // ce qui donne un son plus boisé ou cuivré. Ancien : globalThis.__SONS_ELECTRO = true.
+  if ((type === 'square' || type === 'sawtooth') && organique()) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 0.7; fl.frequency.setValueAtTime(Math.min(8000, f * 2.5), t); if (fin) fl.frequency.exponentialRampToValueAtTime(Math.min(8000, fin * 2.5), t + duree); o.connect(fl); fl.connect(g); } else
   o.connect(g); g.connect(vers); o.start(t); o.stop(t + duree + 0.02);
 }
 function souffle(t, duree, vol, f0, f1, vers = sortie(), q = 1.2) {
@@ -111,7 +114,8 @@ export const sfx = {
     if (!pret('lancer')) return;
     const t = ctx.currentTime;
     souffle(t, 0.28, 0.35 + 0.3 * force, 2400, 300);
-    ton(420 + 300 * force, t, 0.3, 0.12, 'triangle', sortie(), 90);
+    if (organique()) for (const [k, a] of [[1, 1], [2.76, 0.35], [5.4, 0.12]]) ton((220 + 160 * force) * k, t, 0.35, 0.1 * a, 'sine', sortie(), 120 * k); // 18/12 : le ressort d'acier vibre (partiels de ressort), au lieu d'une onde triangle
+    else ton(420 + 300 * force, t, 0.3, 0.12, 'triangle', sortie(), 90);
     for (let i = 0; i < 5; i++) souffle(t + i * 0.025, 0.02, 0.18, 5000, 4000, sortie(), 8);
   },
   // PARFAIT : « ding » métallique clair (deux partiels inharmoniques)
@@ -129,7 +133,10 @@ export const sfx = {
     ech('metalLeger', { volume: 0.25 + force * 0.45, hauteur: 1.15 - force * 0.3, pan }); // (17/12) + vrai choc de métal enregistré, sous la synthèse
   },
   // Dernières secondes du minuteur : tic d'horloge, plus aigu à la fin
-  tic(urgence = 0) { if (!pret('tic', 0.2)) return; const t = ctx.currentTime; souffle(t, 0.03, 0.25, 3000 + urgence * 1500, 2500, sortie(), 6); ton(1200 + urgence * 500, t, 0.05, 0.05, 'square'); },
+  // 18/12 : tic d'horloge mécanique (petite frappe de bois + ressort d'échappement) au lieu du bip carré ; ancien : __SONS_ELECTRO
+  tic(urgence = 0) { if (!pret('tic', 0.2)) return; const t = ctx.currentTime;
+    if (organique()) { const o = sortie(); souffle(t, 0.025, 0.3, 2600 + urgence * 1200, 1800, o, 5); for (const [k, a, d] of [[1, 1, 0.05], [2.7, 0.4, 0.03]]) ton((900 + urgence * 400) * k, t, d, 0.045 * a, 'sine', o); return; }
+    souffle(t, 0.03, 0.25, 3000 + urgence * 1500, 2500, sortie(), 6); ton(1200 + urgence * 500, t, 0.05, 0.05, 'square'); },
   // Achat : petit « ding » + caisse
   achat() { if (!pret('achat')) return; const t = ctx.currentTime; if (ech('jetons', { volume: 0.9 })) { ton(1568, t + 0.05, 0.3, 0.05); return; } ton(1046, t, 0.25, 0.12); ton(1568, t + 0.07, 0.35, 0.12); }, // (17/12) pile de jetons + petit « ding »
   // Offre légendaire qui apparaît : carillon scintillant
@@ -238,7 +245,7 @@ function basculerMusique2(enPartie) {
     if (musiqueActive && !coupeHorsFenetre) lofiJouer(true);
   }
 }
-globalThis.__etatMusique = () => ({ voulu: themeVoulu, joue: Object.keys(THEMES).find(k => THEMES[k] === theme), modePartie, synth: !!musTimer }); // tests
+globalThis.__etatMusique = () => ({ voulu: themeVoulu, joue: organique() && !globalThis.__MUSIQUE_V1 ? nom4 : Object.keys(THEMES).find(k => THEMES[k] === theme), modePartie, synth: !!musTimer }); // tests
 export function themeMusique(nom) {
   if (!THEMES[nom]) return;
   themeVoulu = nom;
@@ -384,7 +391,128 @@ function planifierV2() {
       if (musiqueActive) { const g = musGain.gain, tt = musProchain, bas = hybride() ? 0.01 : 0.18; if (hybride()) musProchain += 0.8; g.setTargetAtTime(bas * volMusique, tt - 0.6, hybride() ? 0.2 : 0.15); g.setTargetAtTime(0.5 * volMusique, tt + (hybride() ? 0.9 : 0.2), 0.6); } } // 17/12 soir : nette baisse puis la nouvelle musique
   }
 }
-const planifier = () => (globalThis.__MUSIQUE_V1 ? planifierV1 : planifierV2)();
+// ================================================================ 18/12 (Louis : « les sons sont très bien mais trop électroniques ; plus
+// organiques, plus chill au menu, à l'atelier et à la boutique, plus épiques en combat ») : MUSIQUE v4 « ORGANIQUE ». Toujours synthétisée
+// (aucun fichier, aucune licence), mais par MODÈLES PHYSIQUES au lieu d'oscillateurs électroniques :
+// - corde pincée Karplus-Strong (une impulsion de bruit qui circule dans une « corde » et s'amortit) : guitare, contrebasse, cordes en spiccato ;
+// - piano feutré : partiels légèrement inharmoniques (raideur de la corde) qui s'éteignent vite, + bruit du marteau ;
+// - taïkos : modes inharmoniques d'une membrane + claquement de la peau ; chœur « ah » (formants de la voix) ; cor (filtre qui s'ouvre).
+// Menu / boutique / atelier : guitare en arpèges, piano feutré, contrebasse pincée, balais (chill). Partie : cordes en ostinato, taïkos,
+// chœur, cor (épique). Duel : la même chose, plus sombre et plus serré. Tout l'ancien son (lo-fi + v2 + sons durs) : globalThis.__SONS_ELECTRO = true
+// (à poser avant le chargement de la page).
+export const organique = () => !globalThis.__SONS_ELECTRO;
+const cacheT = new Map();
+function tamponCorde(f, dur, brillance, amorti) { // Karplus-Strong ; renvoie [tampon, vitesse de lecture] (accord exact par la vitesse)
+  const sr = ctx.sampleRate, N = Math.max(4, Math.round(sr / f)), cle = `c${N}|${brillance}|${amorti}|${dur}`;
+  if (!cacheT.has(cle)) {
+    const n = Math.floor(sr * dur), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), L = new Float32Array(N);
+    let p = 0, m = 0; for (let i = 0; i < N; i++) { p += brillance * ((Math.random() * 2 - 1) - p); L[i] = p; m += p; }
+    m /= N; for (let i = 0; i < N; i++) L[i] -= m;
+    let k = 0, crete = 1e-6;
+    for (let i = 0; i < n; i++) { const a = L[k], s = L[(k + 1) % N]; d[i] = a; L[k] = amorti * 0.5 * (a + s); k = (k + 1) % N; crete = Math.max(crete, Math.abs(a)); }
+    const fin = Math.floor(sr * 0.05); for (let i = 0; i < n; i++) d[i] = d[i] / crete * (i > n - fin ? (n - i) / fin : 1);
+    cacheT.set(cle, b);
+  }
+  return [cacheT.get(cle), f / (sr / (N + 0.5))];
+}
+function tamponPiano(f) { // piano feutré : 7 partiels inharmoniques (B = 0,0004), les aigus s'éteignent plus vite, + « toc » du marteau
+  const cle = 'p' + Math.round(f * 10);
+  if (!cacheT.has(cle)) {
+    const sr = ctx.sampleRate, n = Math.floor(sr * 2.6), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
+    for (let k = 1; k <= 7; k++) { const fk = k * f * Math.sqrt(1 + 0.0004 * k * k), a = 1 / Math.pow(k, 1.6), r = 1.1 + 0.9 * k, w = 2 * Math.PI * fk / sr, ph = Math.random() * 6.28;
+      if (fk > sr / 2.2) break; for (let i = 0; i < n; i++) d[i] += a * Math.sin(w * i + ph) * Math.exp(-r * i / sr); }
+    let lp = 0; for (let i = 0; i < sr * 0.03; i++) { lp += 0.08 * ((Math.random() * 2 - 1) - lp); d[i] += lp * 0.6 * (1 - i / (sr * 0.03)); }
+    let crete = 1e-6; for (let i = 0; i < n; i++) crete = Math.max(crete, Math.abs(d[i]));
+    for (let i = 0; i < n; i++) d[i] = d[i] / crete * Math.min(1, i / (sr * 0.004)) * (i > n - 2000 ? (n - i) / 2000 : 1);
+    cacheT.set(cle, b);
+  }
+  return cacheT.get(cle);
+}
+function tamponTaiko(f) { // membrane : modes 1 ; 1,59 ; 2,14 ; 2,30 ; 2,65 (la peau tendue « tombe » un peu en hauteur) + claquement
+  const cle = 't' + f;
+  if (!cacheT.has(cle)) {
+    const sr = ctx.sampleRate, n = Math.floor(sr * 1.4), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
+    [[1, 1, 4], [1.59, 0.45, 7], [2.14, 0.3, 10], [2.3, 0.25, 12], [2.65, 0.15, 15]].forEach(([k, a, r]) => { let ph = 0;
+      for (let i = 0; i < n; i++) { const t = i / sr; ph += 2 * Math.PI * f * k * (1 + 0.25 * Math.exp(-t * 25)) / sr; d[i] += a * Math.sin(ph) * Math.exp(-r * t); } });
+    let lp = 0; for (let i = 0; i < sr * 0.08; i++) { lp += 0.15 * ((Math.random() * 2 - 1) - lp); d[i] += lp * 1.2 * Math.exp(-i / (sr * 0.015)); }
+    let crete = 1e-6; for (let i = 0; i < n; i++) crete = Math.max(crete, Math.abs(d[i]));
+    for (let i = 0; i < n; i++) d[i] = d[i] / crete * Math.min(1, i / (sr * 0.002));
+    cacheT.set(cle, b);
+  }
+  return cacheT.get(cle);
+}
+function jouerTampon(b, t, vol, vers, vitesse = 1, pan = 0) {
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = vitesse * (0.995 + Math.random() * 0.01);
+  g.gain.value = vol * (0.94 + Math.random() * 0.12); s.connect(g);
+  if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(vers); } else g.connect(vers);
+  s.start(t);
+}
+const guitare = (f, t, vol, pan = 0) => { const [b, v] = tamponCorde(f, 2.2, 0.55, 0.997); jouerTampon(b, t, vol, dest(), v, pan); };
+const contrebasse = (f, t, vol) => { const [b, v] = tamponCorde(f, 1.4, 0.25, 0.996); jouerTampon(b, t, vol, musGain, v); }; // grave : sans réverbération
+const spiccato = (f, t, vol, pan = 0) => { const [b, v] = tamponCorde(f, 0.35, 0.4, 0.99); jouerTampon(b, t, vol, dest(), v, pan); };
+const pianoF = (f, t, vol, pan = 0) => jouerTampon(tamponPiano(f), t, vol, dest(), 1, pan);
+function taiko(f, t, vol, pan = 0) { // le corps du tambour sec (grave net), une part dans la réverbération (la salle)
+  jouerTampon(tamponTaiko(f), t, vol, musGain, 1, pan);
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180; hp.connect(musSec || musGain); jouerTampon(tamponTaiko(f), t, vol * 0.5, hp, 1, pan);
+}
+function voixFormants(f, t, duree, vol, attaque, formants, vers = dest()) { // 3 cordes vocales légèrement désaccordées, vibrato, filtres de formants
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attaque); g.gain.setTargetAtTime(0.0001, t + duree - 0.3, 0.25); g.connect(vers);
+  const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 4.6 + Math.random() * 0.8; lg.gain.value = f * 0.006; lfo.connect(lg);
+  const fins = formants.map(([ff, q, a]) => { const bp = ctx.createBiquadFilter(), ga = ctx.createGain(); bp.type = 'bandpass'; bp.frequency.value = ff; bp.Q.value = q; ga.gain.value = a; bp.connect(ga); ga.connect(g); return bp; });
+  for (const det of [-0.004, 0, 0.005]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * (1 + det); lg.connect(o.frequency); fins.forEach(bp => o.connect(bp)); o.start(t); o.stop(t + duree + 0.5); }
+  lfo.start(t); lfo.stop(t + duree + 0.5);
+}
+const choeur = (f, t, duree, vol) => voixFormants(f, t, duree, vol, 0.7, [[700, 6, 1], [1150, 8, 0.5], [2600, 10, 0.18]]); // « ah »
+function cor(f, t, duree, vol, pan = 0) { // cuivre : le filtre s'ouvre à l'attaque (le souffle met la colonne d'air en vibration)
+  const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+  o.type = 'sawtooth'; o.frequency.value = f; lfo.frequency.value = 5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.005, t + 0.4); lfo.connect(lg); lg.connect(o.frequency);
+  fl.type = 'lowpass'; fl.Q.value = 0.8; fl.frequency.setValueAtTime(f * 1.2, t); fl.frequency.exponentialRampToValueAtTime(f * 3.5, t + 0.12); fl.frequency.setTargetAtTime(f * 2.4, t + 0.15, 0.3);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.07); g.gain.setTargetAtTime(0.0001, t + duree - 0.15, 0.12);
+  o.connect(fl); fl.connect(g); g.connect(panneau(pan)); o.start(t); lfo.start(t); o.stop(t + duree + 0.6); lfo.stop(t + duree + 0.6);
+}
+function balai(t, vol, long = false) { // balai sur la caisse claire : un « chhh » doux
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = bruit(); f.type = 'bandpass'; f.frequency.value = 3500; f.Q.value = 0.6;
+  const d = long ? 0.28 : 0.09; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (long ? 0.08 : 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  s.connect(f); f.connect(g); g.connect(panneau(0.25)); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.02);
+}
+// Accords en notes MIDI ; arpège = indices dans l'accord (null = silence) ; grilles de 8 croches.
+const THEMES4 = {
+  menu: { acc: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], tempo: 0.4, swing: 0.12, genre: 'chill', arpege: [0, 2, 1, 3, 2, 1, 3, 2], basse: [0, 5], melodie: 0.3, balai: '..x...x.' }, // Fmaj7 Em7 Dm7 Cmaj7
+  atelier: { acc: [[48, 52, 55, 59], [45, 48, 52, 55], [50, 53, 57, 60], [43, 47, 50, 53]], tempo: 0.34, swing: 0.15, genre: 'chill', arpege: [0, 1, 2, 3, 1, 2, 3, 1], basse: [0, 3, 6], melodie: 0.45, balai: 'x.x.x.x.' }, // Cmaj7 Am7 Dm7 G7
+  partie: { acc: [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]], tempo: 0.2, swing: 0, genre: 'epique', ostinato: [0, 0, 1, 0, 0, 1, 0, 2], grand: 'x.....x.', petit: '...x.x.x', melodie: 0.5 }, // Dm B♭ F C
+  duel: { acc: [[45, 48, 52], [41, 45, 48], [50, 53, 57], [52, 56, 59]], tempo: 0.18, swing: 0, genre: 'epique', ostinato: [0, 0, 0, 1, 0, 0, 2, 1], grand: 'x..x..x.', petit: '.x.x.xxx', melodie: 0.35, sombre: true }, // Am F Dm E
+};
+let nom4 = 'menu', motif4 = null;
+function planifierV4() {
+  chaine();
+  while (musProchain < ctx.currentTime + 0.4) {
+    const T = THEMES4[nom4] || THEMES4.menu, t = musProchain, nbMes = T.acc.length, mesure = Math.floor(musPas / 8) % nbMes, acc = T.acc[mesure], pas = musPas % 8;
+    if (!motif4) motif4 = nouveauMotif({ melodie: T.melodie });
+    if (pas === 0 && mesure === 0 && Math.floor(musPas / (8 * nbMes)) % 2 === 1) motif4 = motif4.map(n => Math.random() < 0.25 ? (Math.random() < 0.5 ? null : Math.floor(Math.random() * 4)) : n);
+    const idx = motif4[(Math.floor(musPas / 8) % 2) * 8 + pas], pan = (Math.random() - 0.5) * 0.5;
+    if (T.genre === 'chill') {
+      const a = T.arpege[pas]; if (a !== null) guitare(hz(acc[a % acc.length] + 12), t + Math.random() * 0.012, 0.09, (a - 1.5) * 0.25); // guitare en arpèges (doigts)
+      if (T.basse.includes(pas)) contrebasse(hz(acc[pas >= 5 ? 2 : 0] - 12), t, 0.16);
+      if (T.balai[pas] === 'x') balai(t, 0.02, pas % 4 === 2);
+      if (idx !== null && idx !== undefined && pas % 2 === 0) pianoF(hz(acc[idx % acc.length] + 24), t, 0.07, pan); // piano feutré, clairsemé
+    } else {
+      const o = T.ostinato[pas], racine = acc[0] - 12; // cordes graves en spiccato : la colonne vertébrale épique
+      spiccato(hz(racine + (o === 1 ? 12 : o === 2 ? 7 : 0)), t, 0.09, -0.2); spiccato(hz(racine + 12 + (o === 2 ? 7 : 0)), t + 0.005, 0.05, 0.2);
+      if (pas === 0) { acc.forEach(n => choeur(hz(n + 12), t, T.tempo * 8 + 0.3, T.sombre ? 0.022 : 0.018)); contrebasse(hz(acc[0] - 24), t, 0.14); }
+      if (T.grand[pas] === 'x') taiko(T.sombre ? 62 : 70, t, 0.2, (Math.random() - 0.5) * 0.3);
+      if (T.petit[pas] === 'x') taiko(150 + Math.random() * 20, t, 0.06, 0.35);
+      if (mesure === nbMes - 1 && pas >= 6) taiko(95, t, 0.12, -0.3); // roulement de fin de phrase
+      const phrase = Math.floor(musPas / (8 * nbMes)) % 2; // le cor entre une phrase sur deux (respiration)
+      if (phrase === 1 && idx !== null && idx !== undefined && pas % 2 === 0) cor(hz(acc[idx % acc.length] + 12), t, T.tempo * 2.2, T.sombre ? 0.05 : 0.045, pan);
+    }
+    musPas++; musProchain += T.tempo * (pas % 2 ? 1 - T.swing : 1 + T.swing);
+    if (musPas % 8 === 0 && themeVoulu !== nom4 && THEMES4[themeVoulu]) { // changement de moment : nette baisse, puis la nouvelle musique
+      nom4 = themeVoulu; musPas = 0; motif4 = null;
+      if (musiqueActive) { const g = musGain.gain, tt = musProchain; musProchain += 0.8; g.setTargetAtTime(0.01 * volMusique, tt - 0.6, 0.2); g.setTargetAtTime(0.5 * volMusique, tt + 0.9, 0.6); }
+    }
+  }
+}
+const planifier = () => (globalThis.__MUSIQUE_V1 ? planifierV1 : organique() ? planifierV4 : planifierV2)();
 
 // 17/12 (Louis : « ajouter une musique de fond ») : MUSIQUE v3 = vrais morceaux lo-fi enregistrés, album « Winter Lofi » de
 // HoliznaCC0 (CC0, domaine public, freemusicarchive.org), réencodés en MP3 96 kb/s avec Blender (~2 Mo par morceau).
@@ -397,7 +525,7 @@ const NIVEAU_LOFI = 0.5; // (mesuré au navigateur : à 0,32 → −37 dB RMS ; 
 const RMS_LOFI = { '2-hour-delay': -8.8, 'fire-place': -11.7, 'first-snow': -10.7, 'snow-drift': -5.8, 'winter-blues': -8.8 };
 let lofiGain = null, lofiNiveau = NIVEAU_LOFI;
 let lofi = null, lofiPiste = Math.floor(Math.random() * LOFI.length);
-const lofiActif = () => !globalThis.__MUSIQUE_SYNTH && !globalThis.__MUSIQUE_V1 && typeof Audio !== 'undefined';
+const lofiActif = () => !globalThis.__MUSIQUE_SYNTH && !globalThis.__MUSIQUE_V1 && !organique() && typeof Audio !== 'undefined'; // (18/12 : le lo-fi revient avec __SONS_ELECTRO)
 function lofiSuivant() {
   lofiPiste = (lofiPiste + 1 + Math.floor(Math.random() * (LOFI.length - 1))) % LOFI.length; // jamais deux fois le même
   lofi.src = 'sons/musique/' + LOFI[lofiPiste] + '.mp3';
@@ -612,7 +740,7 @@ export function sortieDePartie() {
   if (!ctx) return;
   const t = ctx.currentTime;
   if (hybride()) { themeVoulu = 'menu'; basculerMusique2(false); } // 17/12 soir : retour au lo-fi du menu
-  themeVoulu = 'menu'; theme = THEMES.menu; musPas = 0; musProchain = Math.max(musProchain, t + 0.6); // les prochaines notes sont celles du menu, après le fondu
+  themeVoulu = 'menu'; theme = THEMES.menu; nom4 = 'menu'; motif4 = null; musPas = 0; musProchain = Math.max(musProchain, t + 0.6); // les prochaines notes sont celles du menu, après le fondu
   if (musGain) { const g = musGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.06); if (musiqueActive) g.setTargetAtTime(0.5 * volMusique, t + 0.6, 0.5); }
   if (ambNappe) { const n = ambNappe; n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, 0.05); setTimeout(() => { try { n.s.stop(); } catch { /* déjà arrêtée */ } }, 400); ambNappe = null; }
   ambId = null;

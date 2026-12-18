@@ -3,6 +3,13 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 18/12 — Étape 2 : sons ORGANIQUES (moins électroniques), src/audio.js
+- Musique v4 « organique » (`planifierV4`, thèmes `THEMES4`) : modèles physiques au lieu d'oscillateurs. Menu / boutique / atelier = guitare en arpèges + contrebasse pincée (Karplus-Strong), piano feutré, balais (chill). Partie = cordes graves en spiccato, taïkos (modes de membrane), chœur « ah » (formants), cor une phrase sur deux (épique) ; duel = même chose plus sombre et plus serré (Am F Dm E).
+- Bruitages : dans `ton()`, carrés et dents de scie passent par un passe-bas (son boisé / cuivré au lieu du bip) ; tic du minuteur = horloge en bois ; lanceur = ressort d'acier qui vibre. Chocs, ronron, jingles et bruitages Kenney inchangés.
+- Ancien son complet (lo-fi au menu, musique v2 en partie, sons durs) : `globalThis.__SONS_ELECTRO = true` avant le chargement.
+- Vérifié au navigateur (PC 1024×768 et téléphone 375×812) : musique menu/boutique/partie/duel bien choisie (`__etatMusique()`), aucune erreur console. `mesurerNiveau` : menu −35,6, atelier −34,8, partie −33,4, duel −32,6 dB RMS, crêtes ≤ −17,6 dB ; lanceur −12,4 dB (ancien −11,1). Non écouté : Louis doit écouter (PC + téléphone).
+- Remarque : crête à −7 dB à l'impact sur le mannequin d'entraînement (chocs existants, hors étape).
+
 ## ✅ 18/12 — Organisation en SPÉCIALISTES (règle 9 de CLAUDE.md)
 - roles/ : TRONC-COMMUN.md (règles de tous) + EQUILIBREUR.md, ARTISTE.md, TESTEUR.md, DEVELOPPEUR.md (domaine, fichiers autorisés, état, décisions de Louis, pièges). La fiche est la mémoire du spécialiste, mise à jour à chaque fin de tâche.
 - La session principale = chef de projet : elle découpe (règle 8), envoie chaque étape au bon spécialiste (une session fresh par domaine, réutilisée), vérifie avant d'annoncer. Agent critique : seulement sur demande de Louis.

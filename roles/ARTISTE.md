@@ -17,6 +17,7 @@ Elle complète cette fiche ; en cas de désaccord, ta fiche et les décisions de
 - `assets/` (`modeles/*.glb`, `icones-maison/`, `emotes/`, `hdri/`) — régénérés par les scripts, jamais retouchés à la main.
 - Brancher un nouvel asset dans le jeu demande parfois une ligne dans `src/icones.js`, `src/topMesh.js`, `src/socle-augmentes.js` :
   petite ligne autorisée (table de codes, chemin), le reste du code est au Développeur → le signaler.
+- **Son (autorisation du chef de projet, 18/12, étape 2)** : `src/audio.js` et fichiers audio dans `assets/` (licence dans `LICENCES-TIERS.md`). Rien d'autre dans `src/`. Lire le skill `son` avant.
 Interdit : `src/data/pieces.js` (POINT), physique, interface.
 
 ## Style 3D néon
@@ -40,6 +41,11 @@ Interdit : `src/data/pieces.js` (POINT), physique, interface.
 - Louis aime qu'un **agent critique** juge les modèles 3D — mais seulement sur sa demande (règle 4) ; dragon v7 validé 7/10.
 - Skins : `src/skins.js`, matière seulement, silhouette intacte.
 
+## Son (état 18/12)
+- Musique v4 organique (`planifierV4`, `THEMES4`) : Karplus-Strong (`tamponCorde`), piano feutré (`tamponPiano`), taïko (`tamponTaiko`) précalculés en tampons mis en cache ; chœur (`voixFormants`), cor, balai en nœuds. Ancien : `__SONS_ELECTRO`.
+- Mesurer avec `mesurerNiveau` (onglet du jeu, après un clic) ; cible ≈ −33 dB RMS en combat, chill un peu plus bas. Je ne peux pas écouter : Louis valide à l'oreille.
+- Pas de logiciel audio dédié sur le PC (ni ffmpeg ni sox) ; Blender (module aud) a servi aux conversions du 17/12. Tout téléchargement de son : demander à Louis.
+
 ## Pièges connus
 - **`__pycache__`** : lancer Blender modifie `outils/blender/__pycache__/*.pyc`. Il est dans `.gitignore` mais 2 `.pyc` (`ames2`, `toupies`) sont déjà suivis : ne JAMAIS le commiter ; avant `git pull --rebase`, `git checkout -- outils/blender/__pycache__`.
 - Pas de Python système sur le PC : tout passe par Blender (`-b -P script.py -- fonctions`).
@@ -54,3 +60,4 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 
 ## Journal des tâches
 - 18/12 : fiche créée (socle v3, icônes lot 3, retrait des ombres déjà publiés).
+- 18/12 : étape 2, sons organiques (musique v4 Karplus-Strong / taïkos / chœur, bruitages filtrés), autorisation src/audio.js ajoutée.
