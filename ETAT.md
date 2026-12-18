@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 18/12 — Socle des augmentes v2 (Blender, bras à cardan)
+- outils/blender/socle.py → assets/modeles/socle-augmentes.glb (550 Ko) : pied laiton/acier à jonc doré et lueur, colonne baguée, 3 bras courbes. Chaque médaillon est tenu par un cardan : fourche en demi-anneau (etrier<i>) qui tourne sur le téton du bras, lunette (cadre<i>) qui bascule entre deux pivots. Le médaillon tient dans une sphère plus petite que la fourche : aucune pièce ne peut en traverser une autre.
+- src/socle-augmentes.js : construireV2 / orienterCardan (la face regarde la caméra, léger balancement). Ancien arbre : __SOCLE_V1. Aperçu : outils/socle-apercu.png.
+- Vérifié : face vers la caméra (produit scalaire 0,997–1) PC 1280×800 et téléphone 375×812 ; pas de chevauchement avec le cahier sur PC.
+
 ## ✅ 18/12 — Icônes 3D : ombre portée retirée (43 icônes re-rendues)
 - Gabarit (icones_menu.py, scene_rendu) : le sol reste mais invisible à la caméra (plus de tache sombre sous les icônes ; il garde le reflet clair des métaux plats, sinon l'or et l'acier viraient au noir). Ancienne ombre : option --ombre.
 - Vérifié : accueil téléphone 375×812 sans tache ; atelier PC 122/122 images maison chargées.

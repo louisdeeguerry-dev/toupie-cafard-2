@@ -2770,3 +2770,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Retirer l'ombre sous les icônes 3D (PC)
 **Prompt optimisé** : retirer l'ombre portée de toutes les icônes 3D, re-rendre, vérifier PC + téléphone.
 **Fait** : 43 icônes sans ombre.
+
+## 2026-12-18 — Refaire le socle des augmentes dans Blender, articulé sans interpénétration (PC)
+**Prompt optimisé** : refaire le socle (forme plus esthétique) et son animation : les pièces ne doivent plus se traverser.
+**Fait** : socle v2 à cardans (fourche + lunette), vérifié PC + téléphone.

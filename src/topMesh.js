@@ -21,7 +21,8 @@ export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille',
   .concat(['vide', 'oeil', 'aimant', 'ressort', 'flamme', 'sangsue', 'cyclone', 'fer', 'carapace', 'dragon', 'gland', 'phenix', 'boussole', 'ruche'].map(f => 'ame-' + f))
   .concat(['lanceur-pied', 'lanceur-manche', 'cafard', 'decor-bureau', 'decor-objets' /* 17/12 : objets du bureau séparés, animés au clic (outils/blender/decor2.py) */, 'terrain-rebond', 'terrain-collant', 'terrain-cuve', 'boite-ferrures'])
   // 10/12 : pièces spécialisées (une seule stat) et ressort spirale, modélisés dans outils/blender/pieces5.py (un modèle par id)
-  .concat(['pointe-pivot', 'pointe-rubis', 'pointe-chercheuse', 'couronne-amulettes', 'couronne-rempart', 'couronne-cerceau', 'ame-pepite', 'ame-enclume', 'ame-araignee', 'ressort-spirale']);
+  .concat(['pointe-pivot', 'pointe-rubis', 'pointe-chercheuse', 'couronne-amulettes', 'couronne-rempart', 'couronne-cerceau', 'ame-pepite', 'ame-enclume', 'ame-araignee', 'ressort-spirale'])
+  .concat(['socle-augmentes']); // 18/12 : socle des augmentes v2, bras à cardan (outils/blender/socle.py)
 const SCENES = {};
 // Modèle tel qu'exporté, avec ses propres couleurs (décor du bureau)
 export const modeleBrut = nom => SCENES[nom]?.clone();

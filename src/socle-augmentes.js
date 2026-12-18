@@ -11,9 +11,16 @@ import { TIER, NB_AUGMENTES } from './data/augmentes.js';
 import { STAT, nb } from './stats.js';
 import { ICONES } from './data/icones.js';
 import { $ } from './outils.js';
+import { modeleBrut } from './topMesh.js';
 
 const POSITION = [0.66, 0.2], POSITION_PORTRAIT = [-0.26, 0.68]; // x, z sur le bureau : à droite de l'arène ; écran en hauteur (téléphone) : sous l'arène, à gauche
 let groupe = null, medaillons = [], signature = '';
+// v2 (18/12, Louis : « refaire le socle dans Blender… les pieds passent à travers les plaques… l'articuler mieux ») : modèle Blender
+// (outils/blender/socle.py) à bras courbes ; chaque médaillon est tenu par un CARDAN : la fourche (etrier<i>) tourne sur le téton du
+// bras, la lunette (cadre<i>) bascule entre ses deux pivots. Le médaillon regarde la caméra sans jamais traverser la fourche ni le bras
+// (il tient dans une sphère plus petite que le demi-anneau de la fourche). Ancien arbre (médaillons qui flottent) : globalThis.__SOCLE_V1.
+let v1 = null, v2 = null;
+const ECHELLE_V2 = 0.06; // modèle à ×10 ; groupe déjà ×1,7
 
 const laiton = new THREE.MeshStandardMaterial({ color: 0xc9a14a, metalness: 0.85, roughness: 0.32 });
 const vide = new THREE.MeshStandardMaterial({ color: 0x55504a, metalness: 0.3, roughness: 0.7 });
@@ -32,9 +39,10 @@ function textureIcone(emoji) {
 
 function construire(scene) {
   groupe = new THREE.Group(); groupe.position.set(POSITION[0], DESSUS_TABLE, POSITION[1]); groupe.rotation.y = -0.5; groupe.scale.setScalar(1.7);
+  v1 = new THREE.Group(); groupe.add(v1);
   const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.014, 32), laiton); pied.position.y = 0.007;
   const tige = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.11, 12), laiton); tige.position.y = 0.068;
-  groupe.add(pied, tige);
+  v1.add(pied, tige);
   for (let i = 0; i < NB_AUGMENTES; i++) {
     const a = (i / NB_AUGMENTES) * Math.PI * 2 + Math.PI / 2, bout = new THREE.Vector3(Math.cos(a) * 0.055, 0.15, Math.sin(a) * 0.055);
     const dep = new THREE.Vector3(0, 0.115, 0), dir = bout.clone().sub(dep);
@@ -45,10 +53,34 @@ function construire(scene) {
     const face = new THREE.Mesh(new THREE.CircleGeometry(0.021, 32), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 })); face.position.z = 0.0045;
     const dos = face.clone(); dos.material = face.material; dos.rotation.y = Math.PI; dos.position.z = -0.0045;
     m.add(disque, face, dos); m.userData = { disque, face, base: bout.y + 0, phase: i * 2.1 };
-    groupe.add(br, m); medaillons.push(m);
+    v1.add(br, m); medaillons.push(m);
   }
   rendreCliquable(groupe, null, 'acier').userData.clic.surClic = ouvrirPage;
   scene.add(groupe);
+}
+
+function construireV2() {
+  const scn = modeleBrut('socle-augmentes'); if (!scn) return false;
+  scn.scale.setScalar(ECHELLE_V2); scn.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const cadres = [];
+  for (let i = 0; i < NB_AUGMENTES; i++) {
+    const etrier = scn.getObjectByName('etrier' + i), cadre = scn.getObjectByName('cadre' + i); if (!etrier || !cadre) return false;
+    const disque = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 40), vide); disque.rotation.x = Math.PI / 2;
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.21, 40), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 })); face.position.z = 0.017;
+    const dos = face.clone(); dos.material = face.material; dos.rotation.y = Math.PI; dos.position.z = -0.017;
+    cadre.add(disque, face, dos); cadre.userData = { disque, face, etrier, phase: i * 2.1 }; cadres.push(cadre);
+  }
+  groupe.add(scn); v2 = { scn, cadres };
+  return true;
+}
+const _c = new THREE.Vector3(), _p = new THREE.Vector3();
+// Cardan : la fourche tourne autour de la verticale, la lunette bascule autour de l'axe de ses pivots → la face (+Z) regarde la caméra
+function orienterCardan(cadre, camera, t) {
+  const { etrier, phase } = cadre.userData;
+  etrier.parent.worldToLocal(_c.copy(camera.position)); _c.sub(etrier.position);
+  etrier.rotation.set(0, Math.atan2(_c.x, _c.z) + Math.sin(t * 1.6 + phase) * 0.12, 0);
+  cadre.getWorldPosition(_p); etrier.parent.worldToLocal(_p); etrier.parent.worldToLocal(_c.copy(camera.position)); _c.sub(_p);
+  cadre.rotation.set(-Math.atan2(_c.y, Math.hypot(_c.x, _c.z)) + Math.sin(t * 1.3 + phase) * 0.06, 0, 0);
 }
 
 function majMedaillons(l) {
@@ -64,8 +96,11 @@ export function majSocle(t = performance.now() / 1000, camera) {
   groupe.visible = !globalThis.__SANS_SOCLE && !!partie.active && !partie.tuto;
   if (!groupe.visible) return;
   const [x, z] = camera && camera.aspect < 1 ? POSITION_PORTRAIT : POSITION; groupe.position.x = x; groupe.position.z = z;
+  if (!v2 && !globalThis.__SOCLE_V1 && construireV2()) { v1.visible = false; medaillons = v2.cadres; signature = ''; }
+  if (v2) { v2.scn.visible = !globalThis.__SOCLE_V1; v1.visible = !!globalThis.__SOCLE_V1; if (globalThis.__SOCLE_V1) return; }
   const l = augmentesDe(partie.moi || {}), sig = l.map(a => a.id).join();
   if (sig !== signature) { signature = sig; majMedaillons(l); }
+  if (v2) { if (camera) for (const c of v2.cadres) orienterCardan(c, camera, t); return; }
   for (const m of medaillons) { m.position.y = m.userData.base + Math.sin(t * 1.6 + m.userData.phase) * 0.003; // flottent doucement et regardent la caméra
     if (camera) m.lookAt(camera.position); } // face à la caméra (vue de dessus comprise)
 }
