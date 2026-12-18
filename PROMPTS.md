@@ -2842,3 +2842,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Étape 4 quater (bots) : Chance au-delà de 100 %, nouvelle règle (PC)
 **Prompt optimisé** : rôle Équilibreur. Adapter `offreBot()` (src/bots.js) à la règle corrigée par Louis (846c457) : prix d'un lot commun de Chance, 3 achats comptés pour la Chance, rien pour la stat tirée (Nid tirable). Contrôle d'une offre, commit, push.
 **Fait** : offreBot marque le lot `idAchats: 'veine'` ; les achats des bots (et de l'étude des augmentes) sont comptés pour la Chance. Contrôle : offre Équilibre 10,5 points pour 105 💰 = prix d'un lot commun de Chance, « 3 → veine ».
+
+## 2026-12-18 — Étape 4 quinquies : Nid tiré par la Chance = +1,75 cafard (PC)
+**Prompt** : rôle dev gameplay. Le Nid tiré par la Chance au-delà de 100 % suit le rapport du légendaire (×3 → +1,5 cafard) : ×3,5 → +1,75 cafard (et non 5,25). Mettre à jour le texte de l'offre, vérifier par un vrai achat, sans toucher bots.js.
+**Fait** : paquetChance donne au Nid 0,5 × 3,5 = 1,75 cafard pour un lot de 3 ; l'offre affiche « (+1,75 cafard) ». Vérifié en jeu : Nid 0 → 1,75 (bureau 10 → 11,5 cafards, au demi-cafard), payé 19 💰 = prix de la Chance, prix du Nid 9 → 9.

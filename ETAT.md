@@ -5,7 +5,7 @@
 
 ## 🔧 18/12 — Étape 4 quater : Chance au-delà de 100 % corrigée (Développeur)
 - L'offre de Chance à 100 % coûte un lot commun de Chance (même courbe, plus de surcoût ×2,5) et compte pour la Chance : le prix de la stat tirée ne bouge pas.
-- Points donnés : 3 achats × 3,5 = 10,5 points ; le Nid peut être tiré : 3 × 0,5 × 3,5 = 5,25 cafards (5 effectifs, le reste s'ajoute). Multi-lancer et Priorité exclus.
+- Points donnés : 3 achats × 3,5 = 10,5 points ; le Nid peut être tiré : 0,5 × 3,5 = 1,75 cafard (même rapport que le légendaire ×3 → 1,5 ; 1,5 effectif, le reste s'ajoute). Multi-lancer et Priorité exclus.
 - `paquetChance()` (src/data/boutique.js), comptage dans `acheter()` (src/match.js) ; ancien lot : `paquetChanceAvant` ; tout l'ancien : `__CHANCE_PLAFOND`. `offreBot()` (bots.js, Équilibreur) suppose encore ×2,5.
 
 ## 🔧 18/12 — Étape 4 ter : dégâts critiques au-delà de 100 % (Développeur)
