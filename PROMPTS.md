@@ -2862,3 +2862,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Étape 6 (fin) : textes Chance / Trèfle doré (PC)
 **Prompt** : corriger le texte de la Pépite (« Chance » alors qu'elle donne du Trèfle doré) et les autres textes qui confondent Chance (veine) et Trèfle doré (chance), textes seulement ; ancien derrière `__RECHERCHE_AVANT`.
 **Fait** : Pépite → « Trèfle doré, et seulement lui » ; Couronne à amulettes, Âme boussole et augmente Trèfle à quatre feuilles : « Veine » → « Chance » (nom affiché de la stat) ; traductions anglaises ajoutées (Golden clover / Luck). Vérifié en jeu (FR + EN), console propre.
+
+## 2026-12-18 — Étape 7 : parties exceptionnelles (PC)
+**Prompt optimisé** : rôle Équilibreur. Mesurer sur la version actuelle (tournoi de bots, 1 500 parties × 2 modes) la distribution des parties et le % de parties « exceptionnelles » (meneur ≥ 2× la force médiane), leurs causes ; proposer 2-4 mécanismes chiffrés pour 5-10 %, sans emballer l'argent. Rien appliqué.
+**Fait** : aujourd'hui 4,6 % (jeu é10) / 0,8 % (réel é6), dues aux offres rares. Jackpot 2 % (offre de combat ×6 au prix ×1,6) → 7,5 % / 2,2 %, argent inchangé ; paliers 6,9 % ; raretés seules sans effet. Défaut signalé : forceDuel NaN pour ~0,6 % des Hydre. Rapport docs/notes-sessions/2026-12-18-parties-exceptionnelles.md.

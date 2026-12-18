@@ -76,3 +76,4 @@ Une ligne datée par changement, pas de roman. Puis le dire au chef de projet.
 - 18/12 : étape 1 bis appliquée (k = 2, __AVANT_K2) ; vérifié tournoi, physique é6 (65/20/16 %), boutique PC + téléphone.
 - 18/12 : étape 4 (bots) : Chance au-delà de 100 % apprise aux bots (offreBot) ; aucun bot n'y arrive en tournoi (places inchangées).
 - 18/12 : étape 4 quater : offreBot suit la règle corrigée (prix d'un lot de Chance, achats comptés pour la Chance).
+- 18/12 : étape 7 (parties exceptionnelles) : analyse seule. Définition : meneur ≥ 2× force médiane (é10 jeu / é6 réel). Actuel 4,6 / 0,8 % ; jackpot 2 % → 7,5 / 2,2 %. Piège : forceDuel NaN si Tours ≤ 0 (Hydre ~0,6 %). Copie instrumentée : toupie-cafard-2-etudes/2026-12-18-parties-exceptionnelles.
