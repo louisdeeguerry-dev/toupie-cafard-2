@@ -8,6 +8,9 @@ import { fabriquesUniques } from './piecesUniques.js';
 import { sansVernis } from './compat.js'; // mode sûr : pas de vernis ni d'irisation (pilotes PowerVR)
 // Skins mythiques portés par le joueur (ids de pièces) : défaut des toupies créées sans liste explicite
 export const mesSkins = new Map(); // skins portés par le joueur : id de pièce → famille
+// 18/12 (étape 3, emboîtement) : les pièces dessinées par le code tiennent dans leur gabarit (base r ≤ 25,5 mm, rien au-dessus de son
+// haut sous l'âme, alésage des couronnes ≥ 26,2 mm ; contrôle : outils/emboitement/controle.mjs). Anciennes formes : globalThis.__FORMES_AVANT_EMBOITEMENT = true
+export const EMBOITE = () => !globalThis.__FORMES_AVANT_EMBOITEMENT;
 export function definirMesSkins(skins) { mesSkins.clear(); for (const [id, f] of Object.entries(skins || {})) mesSkins.set(id, f); }
 
 // ---------------------------------------------------------------- Modèles détaillés (Blender : outils/blender/toupies.py)
@@ -22,7 +25,8 @@ export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille',
   .concat(['lanceur-pied', 'lanceur-manche', 'cafard', 'decor-bureau', 'decor-objets' /* 17/12 : objets du bureau séparés, animés au clic (outils/blender/decor2.py) */, 'terrain-rebond', 'terrain-collant', 'terrain-cuve', 'boite-ferrures'])
   // 10/12 : pièces spécialisées (une seule stat) et ressort spirale, modélisés dans outils/blender/pieces5.py (un modèle par id)
   .concat(['pointe-pivot', 'pointe-rubis', 'pointe-chercheuse', 'couronne-amulettes', 'couronne-rempart', 'couronne-cerceau', 'ame-pepite', 'ame-enclume', 'ame-araignee', 'ressort-spirale'])
-  .concat(['socle-augmentes']); // 18/12 : socle des augmentes v2, bras à cardan (outils/blender/socle.py)
+  .concat(['socle-augmentes'])
+  .concat(['couronne-flasque', 'ame-socle-code', 'pointe-platine']); // 18/12 (étape 3) : pièces de montage des pièces du code (outils/blender, Artiste) ; voir montage() // 18/12 : socle des augmentes v2, bras à cardan (outils/blender/socle.py)
 const SCENES = {};
 // Modèle tel qu'exporté, avec ses propres couleurs (décor du bureau)
 export const modeleBrut = nom => SCENES[nom]?.clone();
@@ -87,6 +91,8 @@ function uvCylindre(geo) {
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
 export const modeleDetaille = (nom, matCorps, y = 0) => modele(nom, matCorps, y);
+// 18/12 : flasque de couronne, socle d'âme et platine de pointe dessinés par l'Artiste ; null (ancienne primitive) si __FORMES_AVANT_EMBOITEMENT ou modèle absent
+const montage = (nom, matCorps, y) => EMBOITE() ? modele(nom, matCorps, y) : null;
 // Modèle d'une pièce : le sien s'il existe (ex. base-plume), sinon celui de sa forme (ex. base-legere)
 const nomModele = (slot, p) => MODELES_DISPO.includes(p.id) ? p.id : slot + '-' + p.forme;
 function modele(nom, matCorps, y) {
@@ -357,7 +363,7 @@ function baseBrut(p, y, k = 1) {
     g.add(md);
     if (p.forme === 'gyro') { // le gyroscope reste animé par le jeu (il tourne dans sa fenêtre)
       const t = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.003, 8, 32), mat(0x9fe8d8, { emissive: 0x1f7a68, emissiveIntensity: 0.6 }));
-      t.position.y = y + 0.008; t.rotation.x = Math.PI / 2.4; t.userData.gyro = true;
+      t.position.y = y + 0.008; t.rotation.x = EMBOITE() ? Math.PI / 2.2 : Math.PI / 2.4; // 18/12 : 8° au lieu de 15° (sinon il monte 1,4 mm dans l'âme) t.userData.gyro = true;
       g.add(t);
     }
     if (p.forme === 'legere') return { g, top: y + 0.014 };
@@ -384,7 +390,7 @@ function baseBrut(p, y, k = 1) {
     }
     case 'gyro': {
       const t = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.003, 8, 32), mat(0x9fe8d8, { emissive: 0x1f7a68, emissiveIntensity: 0.6 }));
-      t.position.y = y + 0.008; t.rotation.x = Math.PI / 2.4;
+      t.position.y = y + 0.008; t.rotation.x = EMBOITE() ? Math.PI / 2.2 : Math.PI / 2.4; // 18/12 : 8° au lieu de 15° (sinon il monte 1,4 mm dans l'âme)
       t.userData.gyro = true;
       g.add(t);
       break;
@@ -393,6 +399,11 @@ function baseBrut(p, y, k = 1) {
       r = 0.028; h = 0.017;
       const rouge = mat(0xff3b5c, { emissive: 0xb0102a, emissiveIntensity: 0.6 });
       for (let i = 0; i < 4; i++) {
+        if (EMBOITE()) { // 18/12 : les hublots passent sur le dessus (r 20,5 mm, entre la couronne et l'âme) : sur le flanc, la couronne les coupait
+          const c = new THREE.Mesh(geoCoeur(0.0032, 0.0008), rouge), a = (i * Math.PI) / 2 + Math.PI / 4;
+          c.position.set(Math.sin(a) * 0.0205, y + h + 0.0002, Math.cos(a) * 0.0205); c.rotation.set(-Math.PI / 2, 0, a + Math.PI); // pointe vers l'axe
+          g.add(c); continue;
+        }
         const c = new THREE.Mesh(geoCoeur(0.0045, 0.002), rouge), a = (i * Math.PI) / 2;
         c.position.set(Math.sin(a) * (r * 0.9 + 0.0008), y + h * 0.5, Math.cos(a) * (r * 0.9 + 0.0008)); c.rotation.y = a;
         g.add(c);
@@ -459,12 +470,12 @@ function couronneBrut(p, y, k = 1) {
     }
     case 'roulement': { // Roulement à billes : bague intérieure (tourne avec la toupie), billes, bague extérieure IMMOBILE (userData.fixe)
       const acier = mat(p.couleur, { metalness: 1, roughness: 0.25 }, 'brosse');
-      const int = new THREE.Mesh(new THREE.TorusGeometry(R - 0.0135, 0.003, 10, 40), acier); int.rotation.x = Math.PI / 2; int.position.y = y; g.add(int);
+      const int = new THREE.Mesh((EMBOITE() ? new THREE.TorusGeometry(R - 0.0055, 0.0018, 10, 48) : new THREE.TorusGeometry(R - 0.0135, 0.003, 10, 40)), acier); int.rotation.x = Math.PI / 2; int.position.y = y; g.add(int);
       const fixe = new THREE.Group(); fixe.userData.fixe = true; g.add(fixe);
-      const ext = new THREE.Mesh(new THREE.TorusGeometry(R + 0.001, 0.005, 12, 48), mat(p.couleur, { metalness: 0.9, roughness: 0.35 }, 'moletage'));
+      const ext = new THREE.Mesh((EMBOITE() ? new THREE.TorusGeometry(R + 0.0025, 0.0035, 12, 48) : new THREE.TorusGeometry(R + 0.001, 0.005, 12, 48)), mat(p.couleur, { metalness: 0.9, roughness: 0.35 }, 'moletage'));
       ext.rotation.x = Math.PI / 2; ext.position.y = y; fixe.add(ext);
-      const bille = mat(0xe8edf2, { metalness: 1, roughness: 0.1 }), nb = 10 + 2 * k, geoB = new THREE.SphereGeometry(0.0032, 10, 8);
-      for (let i = 0; i < nb; i++) { const a = (i / nb) * Math.PI * 2, b = new THREE.Mesh(geoB, bille); b.position.set(Math.cos(a) * (R - 0.0083), y + 0.001, Math.sin(a) * (R - 0.0083)); fixe.add(b); } // une bille de plus par niveau
+      const bille = mat(0xe8edf2, { metalness: 1, roughness: 0.1 }), nb = 10 + 2 * k, geoB = new THREE.SphereGeometry(EMBOITE() ? 0.0024 : 0.0032, 10, 8), rB = EMBOITE() ? R - 0.0018 : R - 0.0083; // 18/12 : bague intérieure, billes et bague extérieure entre l'alésage (26,7 mm) et l'ancien bord (40 mm)
+      for (let i = 0; i < nb; i++) { const a = (i / nb) * Math.PI * 2, b = new THREE.Mesh(geoB, bille); b.position.set(Math.cos(a) * rB, y + 0.001, Math.sin(a) * rB); fixe.add(b); } // une bille de plus par niveau
       break;
     }
     case 'prisme': { // Prisme miroir : anneau de verre à facettes ; 3 miroirs inclinés renvoient le rayon du lanceur vers le sol (laser)
@@ -518,7 +529,7 @@ function couronneBrut(p, y, k = 1) {
       const n = 1 + k, matLame = mat(p.couleur, { metalness: 0.95, roughness: 0.18 }, 'brosse'), matFil = mat(0xf4f7fa, { metalness: 1, roughness: 0.08 });
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2, l = lame(matLame, matFil);
-        l.position.set(Math.cos(a) * (R - 0.009), y, Math.sin(a) * (R - 0.009));
+        const rl = EMBOITE() ? R - 0.0075 : R - 0.009; l.position.set(Math.cos(a) * rl, y, Math.sin(a) * rl); // 18/12 : pied à 26,5 mm (alésage)
         l.rotation.y = -a;
         g.add(l);
       }
@@ -545,10 +556,10 @@ function couronneBrut(p, y, k = 1) {
     }
   }
   // Disque qui relie la couronne à la base
-  const disque = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.003, 40), mat(0x2b2f36, { metalness: 0.3 }, 'tourne'));
-  disque.position.y = y;
-  g.add(disque);
-  if (p.forme !== 'lames' && p.forme !== 'dents') rivetsNiveau(g, k, R - 0.006, y + 0.002);
+  const matD = mat(0x2b2f36, { metalness: 0.3 }, 'tourne'), flasque = montage('couronne-flasque', matD, y); // 18/12 : flasque ajourée (r 26,4–33), elle ne traverse plus la base
+  if (flasque) g.add(flasque);
+  else { const disque = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.003, 40), matD); disque.position.y = y; g.add(disque); }
+  if (p.forme !== 'lames' && p.forme !== 'dents') rivetsNiveau(g, k, EMBOITE() ? R - 0.0055 : R - 0.006, y + 0.002); // 18/12 : rivets hors de l'alésage (26,3 mm)
   return { g };
 }
 
@@ -565,9 +576,9 @@ function ameBrut(p, y, k = 1) {
   const md = modele('ame-' + p.forme, matA, y);
   if (md) { g.add(md); return { g }; }
   matA.dispose();
-  const pastille = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.004, 32), mat(0x1b1e23, { metalness: 0.2 }));
-  pastille.position.y = y + 0.002;
-  g.add(pastille);
+  const socle = montage('ame-socle-code', mat(p.couleur, { emissive: p.couleur, emissiveIntensity: 0.6 + 0.3 * k }), y); // 18/12 : socle vissé de l'Artiste (filet à la couleur de l'âme)
+  if (socle) g.add(socle);
+  else { const pastille = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.004, 32), mat(0x1b1e23, { metalness: 0.2 })); pastille.position.y = y + 0.002; g.add(pastille); }
   const lum = { emissive: p.couleur, emissiveIntensity: 0.6 + 0.3 * k }; // l'âme brille plus fort à chaque niveau
   const s = y + 0.006;
   let sym;
@@ -729,6 +740,8 @@ const SIG = (() => {
       const r = 0.0082, cy = r + 0.0007; add(g, new THREE.CylinderGeometry(r, r, 0.0018, 40), or, 0, cy, 0, 0, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(r, 0.0007, 6, 40), M(0xd4a017, { metalness: 1, roughness: 0.3 }), 0, cy, 0, 0, Math.PI / 2, 0); }, // la toupie tourne sur la TRANCHE de la pièce (le bord touche le sol)
     // ---- 4/12 (critique visuelle) : les pièces dont l'aspect trompait
     'base-noyau': (g, p, d) => { const roc = M(0x1c1a22, { metalness: 0.2, roughness: 0.9, flatShading: true }, 'roche'), lave = pulse(M(0xff4a14, { emissive: 0xff3300, emissiveIntensity: 1.1 }), 1.1, 2.5);
+      if (EMBOITE()) { roc.dispose(); // 18/12 : plus de 2e roche (le modèle a la sienne ; elle entrait de 11,7 mm dans l'âme) ; les veines de lave sur le dessus, autour de l'âme
+        anneauDe(g, 5, (i, a) => add(g, new THREE.BoxGeometry(0.0065, 0.0008, 0.0012), lave, Math.cos(a) * 0.0205, d.y1 + 0.0003, Math.sin(a) * 0.0205, 0, -a, 0)); return; }
       add(g, new THREE.IcosahedronGeometry(0.011, 0), roc, 0, d.y1 + 0.003, 0, 0.3, 0.5, 0.2, 1.25, 0.75, 1.25);
       anneauDe(g, 5, (i, a) => add(g, new THREE.BoxGeometry(0.010, 0.0012, 0.0012), lave, Math.cos(a) * 0.0045, d.y1 + 0.004 + 0.0015 * (i % 2), Math.sin(a) * 0.0045, 0.4, -a, 0.3)); },
     'couronne-inertie': (g, p, d) => add(g, new THREE.TorusGeometry(d.R + 0.002, 0.0075, 16, 48), M(0x3b3f46, { metalness: 1, roughness: 0.25 }, 'tourne'), 0, d.y, 0, Math.PI / 2, 0, 0, 1, 1, 1.6),
@@ -738,14 +751,16 @@ const SIG = (() => {
     'pointe-ventouse': (g, p, d) => add(g, new THREE.SphereGeometry(0.0085, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0x55efc4, { metalness: 0, roughness: 0.2, transparent: true, opacity: 0.6, side: THREE.DoubleSide }), 0, 0.0005, 0, Math.PI, 0, 0, 1, 0.6, 1),
     'pointe-bille': (g, p, d) => add(g, new THREE.SphereGeometry(0.006, 24, 16), M(0xe8edf2, { metalness: 1, roughness: 0.05 }), 0, 0.0035, 0),
     'pointe-clou': (g, p, d) => add(g, new THREE.CylinderGeometry(0.0012, 0.0004, 0.014, 8), M(0xc9d0d8, { metalness: 1, roughness: 0.25 }, 'brosse'), 0, -0.004, 0),
-    'base-coeur': (g, p, d) => { const c = add(g, new THREE.Mesh(geoCoeur(0.007, 0.004)).geometry, pulse(M(0xe8435a, { emissive: 0xc0392b, emissiveIntensity: 0.6 }), 0.6, 4), 0, d.y1 + 0.004, d.r * 0.4, -Math.PI / 2, 0, 0); c.userData.bat = true; },
+    'base-coeur': (g, p, d) => { const m = pulse(M(0xe8435a, { emissive: 0xc0392b, emissiveIntensity: 0.6 }), 0.6, 4);
+      // 18/12 : le cœur qui bat passe sur le dessus à r 20,5 mm (à r 10 il entrait de 6 mm dans l'âme), entre deux hublots
+      const c = EMBOITE() ? add(g, geoCoeur(0.0042, 0.0016), m, 0, d.y1 + 0.0006, 0.0205, -Math.PI / 2, 0, Math.PI) : add(g, new THREE.Mesh(geoCoeur(0.007, 0.004)).geometry, m, 0, d.y1 + 0.004, d.r * 0.4, -Math.PI / 2, 0, 0); c.userData.bat = true; },
     // ---- âmes (d.y = haut de la base)
   };
 })();
 function signature(p, g, d) { const f = p && SIG[p.id]; if (f) f(g, p, d); }
 // 6/12 : pièces à silhouette propre (src/piecesUniques.js) — elles remplacent la forme partagée ET la signature
 let UNIQUE = null;
-const unique = p => p && (UNIQUE ||= fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }))[p.id];
+const unique = p => p && (UNIQUE ||= fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }))[p.id];
 function pointe(p, k = 1) { if (unique(p)) return unique(p)(p, k); const r = pointeBrut(p, k); signature(p, r.g, { h: r.h }); return r; }
 function base(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = baseBrut(p, y, k); signature(p, r.g, { y0: y, y1: r.top, r: p?.forme === 'lourde' ? 0.029 : 0.026 }); return r; }
 function couronne(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034 }); return r; }

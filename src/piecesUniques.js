@@ -5,7 +5,10 @@
 // Repères : pointe de y = 0 (sol) à h ; base de y (bas) à top ; couronne autour de y, rayon R = 0.034 ; âme posée en y.
 import * as THREE from 'three';
 
-export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
+// 18/12 (étape 3) : formes ramenées dans leur gabarit d'emboîtement ; anciennes formes : globalThis.__FORMES_AVANT_EMBOITEMENT = true
+const EMB = () => !globalThis.__FORMES_AVANT_EMBOITEMENT;
+
+export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage = () => null }) {
   const PI = Math.PI, TAU = PI * 2, R = 0.034;
   const add = (g, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => {
     const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); g.add(o); return o; };
@@ -20,7 +23,9 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
   const tube = (pts, r, seg = 64, rs = 8, ferme = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, ferme), seg, r, rs, ferme);
   const helice = (spires, r0, r1, y0, y1, n = 20) => { const pts = []; for (let i = 0; i <= spires * n; i++) { const s = i / (spires * n), a = s * spires * TAU, r = r0 + (r1 - r0) * s; pts.push(V(Math.cos(a) * r, y0 + (y1 - y0) * s, Math.sin(a) * r)); } return pts; };
   const P = (p, o = {}, motif = null) => finition(mat(p.couleur, o, motif), p); // matière principale de la pièce
-  const disque = (g, y) => add(g, cyl(R, R, 0.003, 40), mat(0x2b2f36, { metalness: 0.3 }, 'tourne'), 0, y); // relie la couronne à la base
+  const disque = (g, y) => { const md = montage('couronne-flasque', mat(0x2b2f36, { metalness: 0.3 }, 'tourne'), y); if (md) return g.add(md); add(g, cyl(R, R, 0.003, 40), mat(0x2b2f36, { metalness: 0.3 }, 'tourne'), 0, y); }; // relie la couronne à la base (18/12 : flasque ajourée de l'Artiste, sinon l'ancien disque plein)
+  // 18/12 : platine de l'Artiste (pointe-platine.glb, dessus en y = h) à la place du collier de chaque pointe du code ; sinon l'ancien collier
+  const platine = (g, p, ancien) => { const md = montage('pointe-platine', P(p, { metalness: 0.9, roughness: 0.3 }, 'tourne'), 0.018); if (md) g.add(md); else if (ancien) ancien(); };
   const acier = (o = {}) => mat(0xc9d0d8, { metalness: 1, roughness: 0.25, ...o }, 'brosse');
 
   return {
@@ -29,11 +34,12 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
     'base-lestee': (p, y, k) => {
       const g = new THREE.Group(), h = 0.013, m = P(p, { metalness: 0.7, roughness: 0.45 }, 'martele');
       const plomb = mat(0x6a7078, { metalness: 0.35, roughness: 0.8 }, 'martele'), vis = mat(0x1d2025, { metalness: 0.9, roughness: 0.3 });
-      add(g, tourne([[0, 0], [0.031, 0], [0.032, 0.0025], [0.026, h], [0, h]]), m, 0, y);
-      const geoM = cyl(0.0042, 0.0042, 0.0042, 18), fente = new THREE.BoxGeometry(0.0048, 0.0006, 0.0009);
-      tour(8, (i, a) => { const x = Math.cos(a) * 0.0205, z = Math.sin(a) * 0.0205; add(g, geoM, plomb, x, y + h - 0.0011, z); add(g, fente, vis, x, y + h + 0.0011, z, 0, -a); });
-      add(g, cyl(0.0075, 0.0075, 0.0022, 6), vis, 0, y + h + 0.0011); // gros écrou central
-      rivetsNiveau(g, k, 0.012, y + h + 0.0006);
+      const e = EMB(); // 18/12 : évasée mais r ≤ 25,5 mm (à 32 mm elle traversait toutes les couronnes), masselottes hors de la place de l'âme, écrou affleurant
+      add(g, tourne(e ? [[0, 0], [0.025, 0], [0.0255, 0.003], [0.0235, h], [0, h]] : [[0, 0], [0.031, 0], [0.032, 0.0025], [0.026, h], [0, h]]), m, 0, y);
+      const rM = e ? 0.0038 : 0.0042, dM = e ? 0.0204 : 0.0205, geoM = cyl(rM, rM, 0.0042, 18), fente = new THREE.BoxGeometry(0.0048, 0.0006, 0.0009);
+      tour(8, (i, a) => { const x = Math.cos(a) * dM, z = Math.sin(a) * dM; add(g, geoM, plomb, x, y + h - 0.0011, z); add(g, fente, vis, x, y + h + 0.0011, z, 0, -a); });
+      add(g, cyl(0.0075, 0.0075, 0.0022, 6), vis, 0, y + h + (e ? -0.0009 : 0.0011)); // gros écrou central
+      rivetsNiveau(g, k, EMB() ? 0.0195 : 0.012, y + h + 0.0006); // 18/12 : rivets de niveau hors de la place de l'âme (r ≥ 18,7 mm)
       return { g, top: y + h };
     },
     // Écailles : 4 rangées d'écailles bombées imbriquées comme des tuiles (chaque rangée recouvre le haut de la suivante) → Blocage
@@ -41,10 +47,13 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       const g = new THREE.Group(), h = 0.0155, m = P(p, { metalness: 0.8, roughness: 0.3 }, 'ecailles');
       add(g, cyl(0.019, 0.016, h, 32), mat(0x1c2a23, { metalness: 0.5, roughness: 0.5 }), 0, y + h / 2);
       const geo = new THREE.SphereGeometry(0.0062, 14, 10);
+      // 18/12 : les écailles sont resserrées (r ≤ 25,5 mm) et tassées (rien au-dessus du haut, où se pose l'âme) dans un sous-groupe
+      const sc = EMB() ? new THREE.Group() : null, cible = sc || g, y0 = sc ? 0 : y;
+      if (sc) { sc.position.y = y; sc.scale.set(0.91, 0.83, 0.91); g.add(sc); }
       [[0.0245, 0.0032, 14, 0], [0.0228, 0.0068, 14, 0.5], [0.0202, 0.0104, 12, 0], [0.0168, 0.0138, 10, 0.5]].forEach(([r, dy, n, dec], rang) =>
-        tour(n, (i, a) => add(rad(g, a), geo, m, r, y + dy, 0, 0, 0, 0.42 + 0.12 * rang, 0.34, 0.95, 0.85), dec * TAU / n));
+        tour(n, (i, a) => add(rad(cible, a), geo, m, r, y0 + dy, 0, 0, 0, 0.42 + 0.12 * rang, 0.34, 0.95, 0.85), dec * TAU / n));
       add(g, cyl(0.012, 0.014, 0.002, 24), m, 0, y + h - 0.001);
-      rivetsNiveau(g, k, 0.009, y + h + 0.0004);
+      rivetsNiveau(g, k, EMB() ? 0.0195 : 0.009, y + h + 0.0004); // 18/12 : rivets de niveau hors de la place de l'âme (r ≥ 18,7 mm)
       return { g, top: y + h };
     },
     // Cotte de mailles : diamètre réduit (Diamètre −), gilet de cuir rembourré couvert d'anneaux entrelacés (Blocage, Vitalité)
@@ -55,12 +64,12 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       const geo = new THREE.TorusGeometry(0.0021, 0.00055, 6, 12);
       for (let rang = 0; rang < 4; rang++) tour(24, (i, a) => add(rad(g, a), geo, m, 0.0218, y + 0.0032 + rang * 0.0026, 0, (rang % 2 ? 0.55 : -0.55), PI / 2, 0), rang % 2 ? PI / 24 : 0);
       tour(4, (i, a) => add(g, new THREE.BoxGeometry(0.0016, 0.0022, 0.0035), mat(0x8a6a2a, { metalness: 1, roughness: 0.35 }), Math.cos(a) * 0.0215, y + h - 0.0012, Math.sin(a) * 0.0215, 0, -a)); // boucles
-      rivetsNiveau(g, k, 0.014, y + h + 0.0005);
+      rivetsNiveau(g, k, EMB() ? 0.019 : 0.014, y + h + 0.0005); // 18/12 : rivets de niveau hors de la place de l'âme (r ≥ 18,7 mm)
       return { g, top: y + h };
     },
     // Coffre : un vrai coffre en bois cerclé de ferrures (Tirelire), couvercle bombé, cadenas et fente à pièces ; massif et carré (Élan −, Rebond −)
     'base-coffre': (p, y, k) => {
-      const g = new THREE.Group(), L = 0.035, h = 0.0125, bois = P(p, { metalness: 0.05, roughness: 0.7 }, 'bois');
+      const g = new THREE.Group(), L = EMB() ? 0.0326 : 0.035, h = 0.0125, bois = P(p, { metalness: 0.05, roughness: 0.7 }, 'bois');
       const fer = mat(0x2e3238, { metalness: 0.85, roughness: 0.45 }, 'martele'), laiton = mat(0xd4a83a, { metalness: 1, roughness: 0.28 });
       add(g, new THREE.BoxGeometry(L, h, L), bois, 0, y + h / 2);
       add(g, new THREE.CylinderGeometry(L / 2, L / 2, L, 24, 1, false, 0, PI), bois, 0, y + h, 0, 0, 0, PI / 2, 0.26, 1, 1); // couvercle bombé
@@ -72,8 +81,8 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       tour(16, (i, a) => { const sx = i % 4 < 2 ? 1 : -1, sz = i % 2 ? 1 : -1, cote = i < 8; add(g, new THREE.SphereGeometry(0.0007, 6, 4), laiton, cote ? sx * (L / 2 + 0.0007) : (i % 4 - 1.5) * 0.007, y + 0.003 + (i % 3) * 0.003, cote ? sz * L * 0.3 : sz * (L / 2 + 0.0007)); });
       add(g, new THREE.BoxGeometry(0.0065, 0.007, 0.0022), laiton, 0, y + h * 0.55, L / 2 + 0.0011); // cadenas
       add(g, new THREE.TorusGeometry(0.0022, 0.0006, 6, 12, PI), fer, 0, y + h * 0.55 + 0.0035, L / 2 + 0.0011);
-      add(g, new THREE.BoxGeometry(0.008, 0.0008, 0.0016), mat(0x120c08), 0, y + h + L / 2 * 0.26 + 0.0002, 0); // fente à pièces
-      rivetsNiveau(g, k, 0.01, y + h + 0.0048);
+      add(g, new THREE.BoxGeometry(0.008, 0.0008, 0.0016), mat(0x120c08), 0, y + h + L / 2 * 0.26 + (EMB() ? -0.0002 : 0.0002), 0); // fente à pièces (18/12 : coffre 32,6 mm, coins ferrés à r ≤ 25,5 ; fente creusée, pas en relief sous l'âme)
+      if (EMB()) rivetsNiveau(g, k, 0.0172, y + h * 0.3); else rivetsNiveau(g, k, 0.01, y + h + 0.0048); // 18/12 : rivets sur les flancs du coffre (sur le couvercle, ils entraient dans l'âme)
       return { g, top: y + h + 0.0045 };
     },
     // Ressorts : deux plateaux séparés par 6 ressorts hélicoïdaux (suspension) — la toupie rebondit (Rebond ++), mais tangue (Équilibre −)
@@ -85,19 +94,20 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       tour(6, (i, a) => add(g, geo, ac, Math.cos(a) * 0.017, y + 0.0028, Math.sin(a) * 0.017));
       add(g, cyl(0.0035, 0.0035, 0.011, 16), ac, 0, y + 0.0082); // guide central
       tour(6, (i, a) => add(g, cyl(0.0012, 0.0012, 0.0008, 10), mat(0x1d2025), Math.cos(a) * 0.017, y + 0.0154, Math.sin(a) * 0.017), PI / 6);
-      rivetsNiveau(g, k, 0.009, y + 0.0154);
+      rivetsNiveau(g, k, EMB() ? 0.02 : 0.009, y + 0.0154); // 18/12 : rivets de niveau hors de la place de l'âme (r ≥ 18,7 mm)
       return { g, top: y + 0.015 };
     },
     // Aimantée : rotor de 8 aimants permanents alternés (pôles N rouges / S bleus) sur un noyau d'acier et une semelle d'acier :
     // elle « colle » au plateau (Équilibre +), mais absorbe les chocs (Rebond −) et tire le lancer de travers (Précision −)
     'base-aimantee': (p, y, k) => {
       const g = new THREE.Group(), h = 0.012, N = mat(0xd63031, { metalness: 0.35, roughness: 0.35 }), S = mat(0x2e64d6, { metalness: 0.35, roughness: 0.35 }), ac = acier();
-      add(g, cyl(0.028, 0.028, 0.0022, 48), ac, 0, y + 0.0011);
-      tour(8, (i, a) => add(g, new THREE.CylinderGeometry(0.026, 0.026, h - 0.003, 12, 1, false, a + 0.05, TAU / 8 - 0.1), i % 2 ? S : N, 0, y + 0.0022 + (h - 0.003) / 2));
+      const e = EMB(); // 18/12 : semelle et aimants ramenés à r ≤ 25,5 mm (alésage des couronnes)
+      add(g, cyl(e ? 0.0255 : 0.028, e ? 0.0255 : 0.028, 0.0022, 48), ac, 0, y + 0.0011);
+      tour(8, (i, a) => add(g, new THREE.CylinderGeometry(e ? 0.025 : 0.026, e ? 0.025 : 0.026, h - 0.003, 12, 1, false, a + 0.05, TAU / 8 - 0.1), i % 2 ? S : N, 0, y + 0.0022 + (h - 0.003) / 2));
       add(g, cyl(0.011, 0.011, h, 32), finition(mat(p.couleur, { metalness: 0.9, roughness: 0.25 }, 'brosse'), p), 0, y + h / 2);
-      add(g, cyl(0.0265, 0.0265, 0.0012, 48), ac, 0, y + h - 0.0005);
+      add(g, cyl(e ? 0.0245 : 0.0265, e ? 0.0245 : 0.0265, 0.0012, 48), ac, 0, y + h - 0.0005);
       tour(8, (i, a) => add(g, new THREE.BoxGeometry(0.0034, 0.0004, i % 2 ? 0.0034 : 0.0008), mat(0xffffff, { metalness: 0, roughness: 0.4 }), Math.cos(a + TAU / 16) * 0.02, y + h + 0.0002, Math.sin(a + TAU / 16) * 0.02, 0, -a)); // repères + / −
-      rivetsNiveau(g, k, 0.0075, y + h + 0.0006);
+      rivetsNiveau(g, k, e ? 0.0215 : 0.0075, y + h + 0.0006); // 18/12 : rivets de niveau hors de la place de l'âme (r ≥ 18,7 mm)
       return { g, top: y + h };
     },
     // Pendule : une cage d'horloge (plateaux, 4 colonnes dorées, verre) où bat un balancier — il entretient la rotation (Second souffle)
@@ -111,23 +121,24 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       add(b, cyl(0.0004, 0.0004, 0.0065, 6), or, 0, -0.0033, 0);
       add(b, cyl(0.0032, 0.0032, 0.0014, 24), or, 0, -0.0068, 0, PI / 2);
       add(g, new THREE.TorusGeometry(0.0048, 0.0006, 6, 24, PI), or, 0, y + 0.0148, 0.0001, 0, 0, PI); // arc gradué
-      rivetsNiveau(g, k, 0.013, y + 0.0182);
+      rivetsNiveau(g, k, EMB() ? 0.019 : 0.013, y + 0.0182); // 18/12 : rivets de niveau hors de la place de l'âme (r ≥ 18,7 mm)
       return { g, top: y + 0.018 };
     },
     // Braise : un brasero en fonte (coupe évasée sur 3 pieds), grille et braises rougeoyantes, évents lumineux (Feu) ; la fonte pèse (Poids +)
     'base-braise': (p, y, k) => {
       const g = new THREE.Group(), fonte = P(p, { metalness: 0.6, roughness: 0.6 }, 'roche');
       fonte.side = THREE.DoubleSide;
-      add(g, tourne([[0, 0.0015], [0.012, 0.0015], [0.0225, 0.0075], [0.0278, 0.0138], [0.0262, 0.0145], [0.0208, 0.009], [0, 0.0068]]), fonte, 0, y);
+      const e = EMB(), kr = e ? 0.917 : 1, dyB = e ? -0.001 : 0; // 18/12 : coupe ramenée à r 25,5 mm (elle touchait la couronne), braises 1 mm plus bas (sous l'âme)
+      add(g, tourne([[0, 0.0015], [0.012, 0.0015], [0.0225, 0.0075], [0.0278, 0.0138], [0.0262, 0.0145], [0.0208, 0.009], [0, 0.0068]].map(([x, yy]) => [x * kr, yy])), fonte, 0, y);
       tour(3, (i, a) => add(g, new THREE.BoxGeometry(0.004, 0.0028, 0.0028), fonte, Math.cos(a) * 0.0095, y + 0.0014, Math.sin(a) * 0.0095, 0, -a));
       const braise = pulse(mat(0xff5a1f, { emissive: 0xff3b0a, emissiveIntensity: 1.3, flatShading: true }, 'roche'), 1.3, 4);
-      tour(11, (i, a) => add(g, new THREE.DodecahedronGeometry(0.0024 + 0.0009 * (i % 3), 0), braise, Math.cos(a) * (0.009 + 0.006 * (i % 2)), y + 0.0088 + 0.0012 * (i % 3), Math.sin(a) * (0.009 + 0.006 * (i % 2)), i, i * 2, 0));
+      tour(11, (i, a) => add(g, new THREE.DodecahedronGeometry(0.0024 + 0.0009 * (i % 3), 0), braise, Math.cos(a) * (0.009 + 0.006 * (i % 2)), y + 0.0088 + dyB + 0.0012 * (i % 3), Math.sin(a) * (0.009 + 0.006 * (i % 2)), i, i * 2, 0));
       const grille = mat(0x1a1a1a, { metalness: 0.8, roughness: 0.45 });
       for (let j = -2; j <= 2; j++) add(g, new THREE.BoxGeometry(0.046 * Math.sqrt(1 - (j / 3.2) ** 2) * 0.95, 0.0011, 0.0013), grille, 0, y + 0.0128, j * 0.0075);
       const event = pulse(mat(0xffa21f, { emissive: 0xff6a00, emissiveIntensity: 1.6 }), 1.6, 5);
-      tour(8, (i, a) => add(rad(g, a), new THREE.SphereGeometry(0.0016, 10, 6), event, 0.0205, y + 0.0062, 0, 0, 0, 0.75, 0.35, 1, 1));
+      tour(8, (i, a) => add(rad(g, a), new THREE.SphereGeometry(0.0016, 10, 6), event, 0.0205 * kr, y + 0.0062, 0, 0, 0, 0.75, 0.35, 1, 1));
       add(g, cyl(0.006, 0.006, 0.0014, 8), grille, 0, y + 0.0138); // plaque où se visse l'âme
-      rivetsNiveau(g, k, 0.026, y + 0.0146);
+      rivetsNiveau(g, k, e ? 0.0225 : 0.026, y + 0.0146);
       return { g, top: y + 0.0145 };
     },
 
@@ -173,9 +184,9 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       const soie = mat(0xffffff, { metalness: 0, roughness: 0.4, emissive: 0x8fb8d8, emissiveIntensity: 0.35, transparent: true, opacity: 0.85 });
       tore(g, R + 0.007, 0.0016, y + 0.002, m);
       tore(g, R - 0.002, 0.0028, y, m);
-      const nr = 12, yt = y + 0.0022;
-      tour(nr, (i, a) => add(rad(g, a), cyl(0.0003, 0.0003, R * 0.72, 4), soie, 0.011 + R * 0.36, yt, 0, 0, 0, PI / 2));
-      const pts = []; for (let i = 0; i <= nr * 5; i++) { const a = (i / nr) * TAU, t = i / (nr * 5); pts.push(V(Math.cos(a) * (0.012 + t * (R - 0.006)), yt, Math.sin(a) * (0.012 + t * (R - 0.006)))); }
+      const nr = 12, yt = y + 0.0022, e = EMB(), r0 = e ? 0.0265 : 0.011, r1 = e ? R + 0.007 : 0.011 + R * 0.72; // 18/12 : la toile reste dans l'anneau (de l'alésage 26,5 mm au bord) : tendue jusqu'à 11 mm, elle traversait la base
+      tour(nr, (i, a) => add(rad(g, a), cyl(0.0003, 0.0003, r1 - r0, 4), soie, (r0 + r1) / 2, yt, 0, 0, 0, PI / 2));
+      const pts = []; for (let i = 0; i <= nr * 5; i++) { const a = (i / nr) * TAU, t = i / (nr * 5); const rr = e ? r0 + t * 0.0125 : 0.012 + t * (R - 0.006); pts.push(V(Math.cos(a) * rr, yt, Math.sin(a) * rr)); }
       add(g, tube(pts, 0.00028, 400, 4), soie);
       tour(nr, (i, a) => add(g, new THREE.SphereGeometry(0.0007, 6, 4), soie, Math.cos(a) * (R + 0.007), yt, Math.sin(a) * (R + 0.007)));
       tour(3, (i, a) => add(rad(g, a), new THREE.ConeGeometry(0.0021, 0.0055, 10), mat(0xd9e2ec, { metalness: 0.85, roughness: 0.25 }), R + 0.0095, y + 0.002, 0, 0, 0, -PI / 2), 0.5);
@@ -183,7 +194,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       add(ar, new THREE.SphereGeometry(0.0026, 10, 8), noir, 0.0028, 0, 0, 0, 0, 0, 1.2, 0.8, 1); add(ar, new THREE.SphereGeometry(0.0016, 8, 6), noir, -0.0012, 0, 0);
       add(ar, new THREE.SphereGeometry(0.0007, 6, 4), mat(0xd63031, { emissive: 0xd63031, emissiveIntensity: 0.6 }), 0.0035, 0.0018, 0);
       for (let j = 0; j < 4; j++) for (const s of [-1, 1]) add(ar, tube([V(-0.0008, 0, 0), V(-0.001 + j * 0.0012, 0.0016, s * 0.003), V(-0.002 + j * 0.0016, -0.0006, s * 0.0045)], 0.00028, 8, 4), noir);
-      ar.position.set(Math.cos(0.9) * 0.024, yt + 0.0012, Math.sin(0.9) * 0.024); ar.rotation.y = -0.9; g.add(ar);
+      ar.position.set(Math.cos(0.9) * (e ? 0.033 : 0.024), yt + 0.0012, Math.sin(0.9) * (e ? 0.033 : 0.024)); ar.rotation.y = -0.9; g.add(ar);
       disque(g, y);
       return { g };
     },
@@ -192,7 +203,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       const g = new THREE.Group(), maillon = mat(0xb8c0c8, { metalness: 1, roughness: 0.25 }, 'brosse'), m = P(p, { metalness: 0.8, roughness: 0.3 }, 'martele');
       const geo = new THREE.TorusGeometry(0.0038, 0.0011, 8, 18), Rc = R + 0.0065;
       tour(22, (i, a) => { const s = rad(g, a); if (i % 2) add(s, geo, maillon, Rc, y, 0, 0, PI / 2, 0, 1.65, 1, 1); else add(s, geo, maillon, Rc, y, 0, PI / 2, 0, 0, 1, 1.65, 1); });
-      tore(g, R - 0.006, 0.003, y, m);
+      tore(g, EMB() ? R - 0.0045 : R - 0.006, 0.003, y, m); // 18/12 : alésage 26,5 mm (à 25 il mordait les bases)
       tour(4, (i, a) => { const s = rad(g, a); add(s, new THREE.BoxGeometry(0.011, 0.0024, 0.003), m, R, y, 0); add(s, new THREE.TorusGeometry(0.0022, 0.0009, 6, 12, PI * 1.3), m, Rc - 0.0018, y + 0.0015, 0, 0, 0, PI * 0.6); }, PI / 22);
       disque(g, y);
       return { g };
@@ -229,7 +240,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       tour(18, (i, a) => add(rad(g, a), new THREE.BoxGeometry(0.0004, 0.0018, 0.0012), mat(0xf3e2b3, { metalness: 0, roughness: 0.8 }), 0.0089, 0.0014, 0));
       add(g, tourne([[0, 0], [0.0078, 0], [0.0072, 0.0018], [0.0042, 0.004], [0, 0.004]]), ac, 0, 0.0028);
       add(g, cyl(0.0036, 0.0036, 0.0085, 10), ac, 0, 0.0108);
-      add(g, cyl(0.0085, 0.0062, 0.003, 24), ac, 0, 0.0165);
+      platine(g, p, () => add(g, cyl(0.0085, 0.0062, 0.003, 24), ac, 0, 0.0165));
       return { g, h: 0.018 };
     },
     // Caoutchouc : une balle de caoutchouc tenue par 3 griffes — elle amortit et rebondit un peu (Rebond +), elle accroche (Glisse −)
@@ -238,7 +249,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       add(g, new THREE.SphereGeometry(0.0066, 24, 16), cao, 0, 0.0066);
       tore(g, 0.0066, 0.0004, 0.0066, mat(0xc0392b, { metalness: 0, roughness: 0.6 }));
       tour(3, (i, a) => add(g, tube([V(Math.cos(a) * 0.0045, 0.0145, Math.sin(a) * 0.0045), V(Math.cos(a) * 0.0068, 0.0118, Math.sin(a) * 0.0068), V(Math.cos(a) * 0.0071, 0.0072, Math.sin(a) * 0.0071)], 0.0007, 12, 6), ac));
-      add(g, cyl(0.009, 0.0055, 0.0045, 24), ac, 0, 0.0158);
+      platine(g, p, () => add(g, cyl(0.009, 0.0055, 0.0045, 24), ac, 0, 0.0158));
       return { g, h: 0.018 };
     },
     // Silex : pointe de flèche taillée à éclats (arêtes vives : Critique +, étincelles : Feu +), liée à un fût de bois par du cuir
@@ -251,6 +262,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       add(g, cyl(0.0034, 0.003, 0.0055, 10), mat(0x8a5a2b, { metalness: 0, roughness: 0.8 }, 'bois'), 0, 0.0155);
       for (let j = 0; j < 3; j++) add(g, new THREE.TorusGeometry(0.0036, 0.0007, 6, 16), mat(0x5a3b22, { metalness: 0, roughness: 0.9 }, 'cuir'), 0, 0.0138 + j * 0.0013, 0, PI / 2 + 0.25 * (j - 1));
       add(g, new THREE.SphereGeometry(0.0009, 8, 6), pulse(mat(0xffb020, { emissive: 0xff7a00, emissiveIntensity: 1.5 }), 1.5, 9), 0, 0.0004, 0); // étincelle au bout
+      platine(g, p, null);
       return { g, h: 0.018 };
     },
     // Cristal : grand prisme hexagonal pointé vers le sol et deux cristaux plus petits, sertis dans une griffe d'argent : ils concentrent le rayon (Laser)
@@ -262,7 +274,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       for (const [s, rz] of [[-1, 0.42], [1, -0.38]]) { const c = prisme(0.0019, 0.0055); c.position.set(s * 0.0034, 0.0052, s * 0.001); c.rotation.z = rz; g.add(c); }
       add(g, tourne([[0.0035, 0], [0.0075, 0.0012], [0.0088, 0.004], [0.0035, 0.004]]), ag, 0, 0.0128);
       tour(4, (i, a) => add(g, new THREE.BoxGeometry(0.0009, 0.0055, 0.0012), ag, Math.cos(a) * 0.004, 0.0118, Math.sin(a) * 0.004, 0, -a, 0));
-      add(g, cyl(0.0085, 0.006, 0.0022, 24), ag, 0, 0.0169);
+      platine(g, p, () => add(g, cyl(0.0085, 0.006, 0.0022, 24), ag, 0, 0.0169));
       return { g, h: 0.018 };
     },
     // Ressort (pointe) : ressort conique sur un pied en caoutchouc, comme un bâton sauteur : il rebondit (Rebond, Élan) mais oscille (Équilibre −, Précision −)
@@ -271,7 +283,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       add(g, tube(helice(5, 0.0032, 0.0052, 0.004, 0.0142, 24), 0.0008, 160, 6), m);
       add(g, new THREE.SphereGeometry(0.003, 16, 10), mat(0x2d3436, { metalness: 0, roughness: 0.85 }, 'cuir'), 0, 0.003, 0, 0, 0, 0, 1, 0.8, 1);
       add(g, cyl(0.0036, 0.0036, 0.0012, 16), mat(0x9aa3ad, { metalness: 0.9, roughness: 0.3 }), 0, 0.0045);
-      add(g, cyl(0.0085, 0.006, 0.0035, 24), mat(0x9aa3ad, { metalness: 0.9, roughness: 0.3 }, 'tourne'), 0, 0.0162);
+      platine(g, p, () => add(g, cyl(0.0085, 0.006, 0.0035, 24), mat(0x9aa3ad, { metalness: 0.9, roughness: 0.3 }, 'tourne'), 0, 0.0162));
       return { g, h: 0.018 };
     },
     // Bille folle : une bille de loterie à pois, montée LÂCHE dans une cage ouverte, décentrée — elle part au hasard (Chance, Combo)
@@ -283,7 +295,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
         const o = add(b, cyl(0.0012, 0.0012, 0.0004, 12), pois[i % 3], d.x * 0.0054, d.y * 0.0054, d.z * 0.0054); o.quaternion.setFromUnitVectors(V(0, 1, 0), d); }
       tour(4, (i, a) => add(g, tube([V(Math.cos(a) * 0.004, 0.0135, Math.sin(a) * 0.004), V(Math.cos(a) * 0.0075, 0.0095, Math.sin(a) * 0.0075), V(Math.cos(a) * 0.0072, 0.004, Math.sin(a) * 0.0072)], 0.00055, 12, 5), cage), PI / 4);
       tore(g, 0.0074, 0.0005, 0.0062, cage);
-      add(g, cyl(0.0085, 0.005, 0.005, 24), mat(0xfdcb6e, { metalness: 0.9, roughness: 0.3 }, 'tourne'), 0, 0.0155);
+      platine(g, p, () => add(g, cyl(0.0085, 0.005, 0.005, 24), mat(0xfdcb6e, { metalness: 0.9, roughness: 0.3 }, 'tourne'), 0, 0.0155));
       return { g, h: 0.018 };
     },
     // Crayon : un vrai crayon à papier hexagonal, taillé : la mine fine vise juste (Précision, Critique) mais s'use et freine (Endurance −, Glisse −)
@@ -295,6 +307,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       add(g, cyl(0.006, 0.006, 0.0025, 20), mat(0xc9d0d8, { metalness: 1, roughness: 0.25 }, 'tourne'), 0, 0.0168);
       for (const dy of [0.0161, 0.0175]) tore(g, 0.006, 0.0003, dy, mat(0x9aa3ad, { metalness: 1, roughness: 0.3 }));
       tour(6, (i, a) => add(g, new THREE.BoxGeometry(0.0003, 0.007, 0.0012), mat(0x3a2a10, { metalness: 0, roughness: 0.6 }), Math.cos(a) * 0.0049, 0.0122, Math.sin(a) * 0.0049, 0, -a, 0), PI / 6); // arêtes
+      platine(g, p, null);
       return { g, h: 0.018 };
     },
     // Patin : une lame de patin à glace en acier poli, à semelle courbe (un seul point d'appui : Glisse ++), sous deux montants
@@ -304,7 +317,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
       const geo = new THREE.ExtrudeGeometry(f, { depth: 0.0009, bevelEnabled: false }); geo.translate(0, 0, -0.00045);
       add(g, geo, lame, 0, 0.0001);
       for (const x of [-0.006, 0.006]) add(g, cyl(0.0013, 0.0016, 0.0105, 10), m, x, 0.0105);
-      add(g, cyl(0.0085, 0.0075, 0.0035, 24), m, 0, 0.0162);
+      platine(g, p, () => add(g, cyl(0.0085, 0.0075, 0.0035, 24), m, 0, 0.0162));
       add(g, new THREE.BoxGeometry(0.016, 0.0014, 0.0022), m, 0, 0.0062);
       return { g, h: 0.018 };
     },
@@ -314,7 +327,7 @@ export function fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur }) {
     'ame-epouvantail': (p, y, k) => {
       const g = new THREE.Group(), bois = mat(0x7a5a32, { metalness: 0, roughness: 0.85 }, 'bois'), toile = mat(0xb08a52, { metalness: 0, roughness: 0.95 }, 'grene');
       const paille = mat(0xf0c75a, { metalness: 0, roughness: 0.8 }), yeux = pulse(mat(0xff2a2a, { emissive: 0xff0000, emissiveIntensity: 0.6 + 0.3 * k }), 0.6 + 0.3 * k, 5);
-      add(g, cyl(0.011, 0.012, 0.004, 32), mat(0x1b1e23, { metalness: 0.2 }), 0, y + 0.002);
+      { const md = montage('ame-socle-code', mat(p.couleur, { emissive: p.couleur, emissiveIntensity: 0.6 + 0.3 * k }), y); if (md) g.add(md); else add(g, cyl(0.011, 0.012, 0.004, 32), mat(0x1b1e23, { metalness: 0.2 }), 0, y + 0.002); } // 18/12 : socle de l'Artiste, sinon l'ancienne pastille
       add(g, cyl(0.0008, 0.0008, 0.0135, 6), bois, 0, y + 0.0105);
       add(g, cyl(0.0007, 0.0007, 0.017, 6), bois, 0, y + 0.0125, 0, 0, 0, PI / 2);
       add(g, cyl(0.0022, 0.0045, 0.0068, 8), finition(mat(p.couleur, { metalness: 0, roughness: 0.9 }, 'grene'), p), 0, y + 0.0102);

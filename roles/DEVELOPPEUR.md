@@ -39,6 +39,7 @@ Interdit : `outils/blender/`, `assets/` (→ Artiste). Si ton travail déborde, 
 - Jeu publié sur https://louisdeeguerry-dev.github.io/toupie-cafard-2/ ; dernier chantier : socle v3 + socle adverse en duel (`__SANS_SOCLE_ADVERSE`), icônes 3D (`ICONES_3D`, retour `__ICONES_UI_FLUENT`).
 - Migration d'hôte en ligne (interrupteur `MIGRATION_HOTE`), parties privées 2–8 joueurs, mode Mêlée.
 - Qualité graphique « Auto » (`surveillerPerf`, `src/parametres.js`) ; modèles fusionnés par matière ; anticrénelage coupé sur téléphone dense.
+- 18/12 étape 3 : pièces du code dans le gabarit d'emboîtement (`outils/emboitement/controle.mjs` → 0 conflit) ; `EMBOITE()` et `montage()` dans topMesh.js (flasque, socle d'âme, platine de l'Artiste) ; retour : `__FORMES_AVANT_EMBOITEMENT`.
 - Idée en attente : duel PvP pré-calculé puis rejoué (`docs/DUEL-REJOUE.md`) — session dédiée.
 
 ## Publication (règle 0 bis)
@@ -55,6 +56,8 @@ Interdit : `outils/blender/`, `assets/` (→ Artiste). Si ton travail déborde, 
 - Un onglet chargé garde l'ancien code : recharger. Le volet navigateur doit être visible pour que les duels avancent.
 - Autres sessions dans le même dossier : ne jamais stash, reset ni changer de branche.
 - Test local : `node outils/serveur-local.js` (port 8123) ; console : `__tc2.demarrerTest(n)`, `__tc2.acceleration`, `__tc2.sansPresentation`.
+- Emboîtement : toute forme ajoutée par le code respecte le gabarit (base r ≤ 25,5 mm, rien au-dessus du haut pour r < 16,5, couronne alésage ≥ 26,2) ; `controle.mjs` ne teste que le niveau 1 : vérifier aussi les rivets de niveau (rivetsNiveau) à la main.
+- Fichier partagé avec d'autres sessions (PROMPTS.md, ETAT.md) : indexer seulement ses lignes (blob via git hash-object + update-index), pas le fichier entier.
 - Vérifier PC 1280×800 **et** téléphone 375×812 ; captures en qualité réduite.
 
 ## Ta mémoire — fin de chaque tâche
@@ -62,3 +65,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 
 ## Journal des tâches
 - 18/12 : fiche créée.
+- 18/12 : étape 3, emboîtement des pièces du code (239 → 0 conflit), 3 modèles de montage branchés.

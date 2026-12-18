@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 🔧 18/12 — Étape 3 : emboîtement des pièces du CODE (Développeur)
+- `node outils/emboitement/controle.mjs` (dans l'onglet) : **0 conflit** sur 1 304 paires (avant : 239) ; disque de liaison : 0 traversée (flasque de l'Artiste).
+- Formes du code ramenées au gabarit (src/topMesh.js, src/piecesUniques.js) : base cœur (cœurs sur le dessus r 20,5), noyau (plus de 2e roche, lave sur le dessus), lestée/coffre/braise/aimantée/écailles (r ≤ 25,5, rien sous l'âme), gyro (moins incliné), couronnes roulement/tisseuse/chaîne/lames (alésage ≥ 26,2), rivets de niveau hors de la place de l'âme.
+- Branchés : `couronne-flasque.glb`, `ame-socle-code.glb`, `pointe-platine.glb` (fonction `montage()` de topMesh.js). Aucune stat changée.
+- Retour aux anciennes formes : `globalThis.__FORMES_AVANT_EMBOITEMENT = true` (vérifié : 239 conflits).
+
 ## 🎨 18/12 — Étape 3, lot 2 : FINITION des modèles
 - 16 âmes en modèle : socle propre à chacune, qui raconte sa stat (`socle()` de toupies.py ; ancien socle noir commun : `-- --socle-v1`) ; le dragon garde son socle runique. Finition : base alu, gyro, couronnes large, dents, lames. Anciens .glb : `assets/modeles/archive-2026-12-18-lot2/`.
 - Prêts à brancher pour le Développeur (non branchés) : `couronne-flasque.glb` (remplace le disque gris), `ame-socle-code.glb` (âmes du code), `pointe-platine.glb` (pointes du code) — voir `docs/notes-sessions/2026-12-18-inventaire-pieces.md`.
