@@ -2762,3 +2762,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-17 — Icônes 3D néon : lot 2, les 17 autres stats (PC)
 **Prompt optimisé** : *Rôle* : directeur artistique + critique. Enchaîner le lot 2 des icônes de stats.
 **Fait** : 27/27 stats en 3D néon dans l'atelier.
+
+## 2026-12-18 — Icônes 3D néon : lot 3, accueil + monnaies (PC)
+**Prompt optimisé** : *Rôle* : directeur artistique + critique. Lot 3 (accueil, monnaies, boîte mystère), vérifié PC et téléphone.
+**Fait** : 10 emojis remplacés partout par des icônes 3D néon.

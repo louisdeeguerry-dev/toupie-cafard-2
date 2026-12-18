@@ -8,6 +8,11 @@ import { ICONES } from './data/icones.js';
 // (licence MIT, SVG en dégradés), mêmes codes que nos dessins → assets/icones-fluent. Nos dessins : globalThis.__ICONES_MAISON = true.
 export const DOSSIER_ICONES = globalThis.__ICONES_MAISON ? 'assets/icones' : 'assets/icones-fluent';
 
+// 18/12 (Louis : « toutes les émoticônes du jeu, avec de la personnalité ») : icônes 3D néon maison (Blender, outils/blender/icones/icones_ui.py)
+// pour ces emojis-là, partout dans le jeu. Anciennes (Fluent) : globalThis.__ICONES_UI_FLUENT = true.
+export const ICONES_3D = new Set(globalThis.__ICONES_UI_FLUENT ? [] : ['1f3ae', '1f3c6', '25b6', '1f91d', '1f3af', '1f4cb', '2b50', '1f529', '1f4b0', '1f381']);
+export const srcIcone = code => ICONES_3D.has(code) ? `assets/icones-maison/ui/128/${code}.png` : `${DOSSIER_ICONES}/${code}.svg`;
+
 const MOTIF = /(\p{Extended_Pictographic})️?/gu;
 const SAUTER = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'SELECT', 'TITLE', 'CANVAS', 'NOSCRIPT']);
 const aFaire = new Set();
@@ -27,7 +32,7 @@ function remplacer(t) {
     if (!code) continue;
     if (m.index > i) frag.appendChild(document.createTextNode(s.slice(i, m.index)));
     const img = document.createElement('img');
-    img.className = 'ico'; img.src = `${DOSSIER_ICONES}/${code}.svg`; img.alt = m[1]; img.draggable = false;
+    img.className = ICONES_3D.has(code) ? 'ico ico-maison' : 'ico'; img.src = srcIcone(code); img.alt = m[1]; img.draggable = false;
     frag.appendChild(img);
     i = m.index + m[0].length; change = true;
   }

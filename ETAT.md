@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 18/12 — Icônes 3D néon, lot 3 : accueil + monnaies (10 emojis remplacés partout)
+- outils/blender/icones/icones_ui.py → assets/icones-maison/ui/<code>.png (128/ pour le web). src/icones.js : ICONES_3D (ces codes prennent la PNG 3D au lieu du SVG Fluent ; retour : __ICONES_UI_FLUENT).
+- 🎮 manette, 🏆 coupe, ▶ bouton rond, 🤝 = icône Défi, 🎯 cible + fléchette, 📋 bloc-notes coché, ⭐ étoile, 🔩 écrou, 💰 sac $, 🎁 cadeau. Écrou et cible refaits après le critique DA.
+- Vérifié : 58 images du lot chargées, 0 cassée ; accueil PC 1280×800 et téléphone 375×812.
+
 ## ✅ 17/12 soir — Icônes 3D néon des stats, lot 2 : les 27 stats sont faites
 - 17 de plus (icones_stats.py, LOT2 : lancer avec « -- lot2 ») : glace, volant d'inertie, mur + flèche, éclat, bouclier, flammes, bobine Tesla, toile + toupie suspendue, laser en V, spirales vertes, tornade, élan, cible + toupie, 3 toupies, nid d'œufs néon, cœur, dé. 8 refaites après le critique DA.
 - Vérifié : 27/27 chargées dans l'atelier (PC).
