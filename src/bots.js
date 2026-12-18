@@ -5,7 +5,10 @@
 import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE } from './config.js';
 import { PIECES, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
-import { AMELIO, MANCHE_PRIORITE, paquet, tirerOffresPour } from './data/boutique.js';
+import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from './data/boutique.js';
+// 18/12 (étape 4) : offre de Chance au-delà de 100 % → le bot l'évalue (et l'achète) comme la stat CIBLE tirée sur l'offre (points ×3,5,
+// prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible).
+export const offreBot = (o, achats) => (o.cible && !globalThis.__CHANCE_PLAFOND ? { id: o.cible, pq: paquetChance(o.cible, achats) } : { id: o.id, pq: paquet(AMELIO[o.id], achats[o.id] || 0, o.rarete) });
 import { statsToupie, tempsRotation, pvDepart, interets, interetsManche } from './stats.js';
 import { compositionEtape, TYPES } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
@@ -161,7 +164,7 @@ function finMancheBotAchats(b, manche, etape) {
   let offres = tirer(), relances = 0;
   for (let essais = 0; essais < 30; essais++) {
     const voulus = voulu();
-    const ok = offres.map(o => ({ o, pq: (q => q && { ...q, prix: prixAug(b, q.prix) })(paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete)) }))
+    const ok = offres.map(x => offreBot(x, b.achats)).map(({ id, pq: q }) => ({ o: { id }, pq: q && { ...q, prix: prixAug(b, q.prix) } }))
       .filter(({ o, pq }) => pq && voulus.includes(o.id) && b.argent - pq.prix >= garde);
     if (ok.length) {
       const { o, pq } = ok.sort((x, y) => y.pq.niveaux / y.pq.prix - x.pq.niveaux / x.pq.prix)[0]; // la meilleure affaire
@@ -190,7 +193,7 @@ function achatsStrategie(b, etape, s) {
   const phase = phaseDe(strat, ctx);
   let budget = Math.min(budgetDe(phase, ctx), b.argent - reserveMission(b)), relances = 0; // 16/12 nuit : mission d'argent en cours → il garde son seuil (avant : budgetDe(phase, ctx))
   const tirer = () => tirerOffresPour(b.achats, statsToupie(b.equipe, b.niveaux, b.nivPieces).veine)
-    .map(o => { const pq = paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete); return pq && { id: o.id, prix: prixAug(b, pq.prix), niveaux: pq.niveaux, pq }; }).filter(Boolean);
+    .map(o => { const { id, pq } = offreBot(o, b.achats); return pq && { id, prix: prixAug(b, pq.prix), niveaux: pq.niveaux, pq }; }).filter(Boolean);
   let offres = tirer();
   for (let k = 0; k < 30; k++) {
     const o = choisirAchat(phase, offres, Math.min(budget, b.argent), b.niveaux);

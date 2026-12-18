@@ -39,7 +39,7 @@ else await chef(+(process.argv[2] || 8000));
 // ------------------------------------------------------------------------------------------------ un cœur : joue N parties
 async function coeur(N, idx) {
   const { PARTIE, ECONOMIE, BOUTIQUE } = await import('../../src/config.js');
-  const { creerBot, jouerLancerBot, duelSimule } = await import('../../src/bots.js');
+  const { creerBot, jouerLancerBot, duelSimule, offreBot } = await import('../../src/bots.js');
   const { pvDepart, statsToupie } = await import('../../src/stats.js');
   const { DEPART } = await import('../../src/data/pieces.js');
   const { AMELIO, paquet, tirerOffresPour, STAT_ACHATS } = await import('../../src/data/boutique.js');
@@ -69,7 +69,7 @@ async function coeur(N, idx) {
     const veine = () => statsToupie(b.equipe, b.niveaux, b.nivPieces).veine;
     let offres = tirerOffresPour(b.achats, veine(), [...SANS, ...b.banS]), relances = 0, payantes = 0;
     for (let k = 0; k < 200; k++) {
-      const ok = offres.map(o => ({ o, pq: (q => q && { ...q, prix: AUGM.prixAug(b, q.prix) })(paquet(AMELIO[o.id], b.achats[o.id] || 0, o.rarete)) }))
+      const ok = offres.map(x => (y => ({ o: { ...x, id: y.id }, pq: y.pq && { ...y.pq, prix: AUGM.prixAug(b, y.pq.prix) } }))(offreBot(x, b.achats))) // 18/12 : Chance au-delà de 100 % → stat cible
         .filter(({ pq }) => pq && pq.prix <= b.argent - (MISSIONS ? AUGM.reserveMission(b) : 0)); // mission d'argent en cours : le bot garde son seuil
       if (ok.length) {
         const { o, pq } = hasard(ok);

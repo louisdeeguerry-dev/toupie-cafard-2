@@ -25,6 +25,9 @@
 - Mesuré : 322 → 239 paires en conflit ; 0 entre modèles Blender ; pointe×base 0. Les 239 restantes = géométrie du code (base lestée, cœur, coffre, écailles, braise, gyro, noyau SIG ; couronnes roulement, tisseuse, chaîne…) : liste et corrections proposées dans `docs/notes-sessions/2026-12-18-inventaire-pieces.md`, pour le Développeur.
 - Reste : lot finition (socle des âmes, disque de liaison des couronnes, pointes du code). Les .glb ne sont pas versionnés à part (empreinte de topMesh.js) : cache navigateur possible ~10 min sur GitHub Pages.
 
+## 🎲 18/12 — Étape 4 (bots) : Chance au-delà de 100 %
+Les bots évaluent l'offre de Chance au-delà de 100 % comme la stat tirée (`offreBot`, src/bots.js). En tournoi, aucun bot n'atteint 100 % (~30 points de Chance à acheter) : places inchangées, la règle ne touche que le joueur.
+
 ## ⚖️ 18/12 — Fenêtre d'égalité 0,1 s (décision de Louis)
 `PARTIE.fenetreEgalite` 0,3 → 0,1 s (ancien : `globalThis.__EGALITE_03 = true`). Vraie physique, étape 6, 300 duels : acheteur contre même toupie sans achat 68/22/10 → 73/7/20 % (V/N/D) ; deux toupies identiques : nuls 31 → 21 %.
 
