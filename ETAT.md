@@ -3,6 +3,10 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 🔧 18/12 — Étape 4 ter : dégâts critiques au-delà de 100 % (Développeur)
+- Critique : au-delà de 100 % (x = 0,06 × pente × points > 1), coups × (1 + x) : 120 % → ×2,2, 150 % → ×2,5 (`critMult`, src/stats.js). Ancien (toujours ×2) : `globalThis.__CRIT_X2 = true`.
+- Vérifié : seuil ×2, seuil + 5 points ×2,16 ; en physique (400 coups) dégâts ×1,086 pour ×1,081 annoncé.
+
 ## 🔧 18/12 — Étape 4 bis : stats en effets concrets (Développeur)
 - Chaque stat en % ou coefficient dit ce qu'elle change en jeu, pour la toupie du joueur : `CONCRET`, `concret(id, stats)`, `concretAvantApres()` (src/stats.js). Ligne 🎮 sur les offres (avant → après), « 🎮 En jeu, ta toupie » dans l'aide des Réglages (refaite à l'ouverture).
 - Exemple vérifié en physique : perte 3,2 % → 3,1 % = 23,44 s → 24,20 s de rotation sans choc (annoncé 23,4 → 24,2).

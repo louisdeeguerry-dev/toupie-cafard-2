@@ -7,7 +7,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 
 | Interrupteur | Où | Commentaire sur la ligne |
 |---|---|---|
-| `__AIDE_STATS_AVANT` | src/stats.js:359, src/stats.js:378, src/stats.js:379 | Ancien affichage (sans ces lignes) : globalThis.__AIDE_STATS_AVANT = true |
+| `__AIDE_STATS_AVANT` | src/stats.js:363, src/stats.js:382, src/stats.js:383 | Ancien affichage (sans ces lignes) : globalThis.__AIDE_STATS_AVANT = true |
 | `__AMBIANCE_MENUS` | src/main.js:621 | 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans le |
 | `__ANCIEN_17_12` | src/config.js:51, src/config.js:66, src/config.js:67, src/data/boutique.js:32 (+12) | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
 | `__arcMesures` | src/physics.js:153 |  |
@@ -27,7 +27,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__COLLANT_SANS_INERTIE` | src/physics.js:329 | 17/12 soir (Louis, A) : l'Inertie réduit la ROTATION perdue (pas la vitesse) ; ancien : __COLLANT_SANS_INERTIE |
 | `__COLLANT_SANS_REBOND` | src/physics.js:328 |  |
 | `__COMPOSITION_V1` | src/data/cafards.js:30, src/data/cafards.js:31 | 17/12 soir (Louis) : étapes 1 à 3 = cafards de base seulement, les espèces plus grosses (qui rapportent plus) arrivent ensuite : le mélange est décalé de 2 étap |
-| `__CRIT_MULT` | src/data/aide-stats.js:14, src/data/aide-stats.js:50, src/data/aide-stats.js:58, src/stats.js:145 (+2) | 18/12 (étape 4) : l'ancien texte (surplus → ×2,2) n'était plus vrai depuis le 17/12 soir |
+| `__CRIT_MULT` | src/stats.js:205 | 17/12 soir (Louis) : un coup critique fait TOUJOURS ×2 (ancien : globalThis.__CRIT_MULT = true) |
+| `__CRIT_X2` | src/data/aide-stats.js:14, src/data/aide-stats.js:50, src/data/aide-stats.js:58, src/stats.js:145 (+3) | 18/12 (étape 4) : l'ancien texte (surplus → ×2,2) n'était plus vrai depuis le 17/12 soir |
 | `__DECOR_FLOTTANT` | src/ambiance3d.js:12 |  |
 | `__DECOR_TERRAINS_V1` | src/decorTerrains.js:6, src/decorTerrains.js:18, src/decorTerrains.js:310, src/decorTerrains.js:311 | Ancien décor (formes simples de scene.js DECORS et ambiance3d.js BUREAUX) : en place, masqué ; globalThis.__DECOR_TERRAINS_V1 = true |
 | `__DECOR_V1` | src/scene.js:206, src/scene.js:207, src/scene.js:470 | 17/12 : avec les objets Blender v2, le décor v1 (bois) et les formes de l'établi sont masqués |
@@ -55,7 +56,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__MUSIQUE_UNIQUE` | src/audio.js:230, src/audio.js:231 | globalThis.__MUSIQUE_UNIQUE = true. |
 | `__MUSIQUE_V1` | src/audio.js:248, src/audio.js:313, src/audio.js:515, src/audio.js:528 | tests |
 | `__nanInfo` | src/physics.js:476 |  |
-| `__NID_PLANCHER` | src/stats.js:218 | 17/12 soir (Louis) : plus de plancher à −9 (ancien : globalThis.__NID_PLANCHER = true) // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur de |
+| `__NID_PLANCHER` | src/stats.js:221 | 17/12 soir (Louis) : plus de plancher à −9 (ancien : globalThis.__NID_PLANCHER = true) // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur de |
 | `__ouvrirSocle` | src/socle-augmentes.js:176 | tests |
 | `__PENTE_GLOBALE` | src/data/pieces.js:42 | 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud) |
 | `__PLANCHER_1PC` | src/stats.js:122 | 17/12 soir (Louis) : plus de plancher à 1 % (ancien : globalThis.__PLANCHER_1PC = true) |

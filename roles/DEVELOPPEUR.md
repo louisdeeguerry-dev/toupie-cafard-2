@@ -60,7 +60,7 @@ Interdit : `outils/blender/`, `assets/` (→ Artiste). Si ton travail déborde, 
 - Test local : `node outils/serveur-local.js` (port 8123) ; console : `__tc2.demarrerTest(n)`, `__tc2.acceleration`, `__tc2.sansPresentation`.
 - Emboîtement : toute forme ajoutée par le code respecte le gabarit (base r ≤ 25,5 mm, rien au-dessus du haut pour r < 16,5, couronne alésage ≥ 26,2) ; `controle.mjs` ne teste que le niveau 1 : vérifier aussi les rivets de niveau (rivetsNiveau) à la main.
 - Fichier partagé avec d'autres sessions (PROMPTS.md, ETAT.md) : indexer seulement ses lignes (blob via git hash-object + update-index), pas le fichier entier.
-- Critique : depuis le 17/12 soir, ×2 fixe → au-delà de 100 % un point ne sert à rien (les textes qui parlaient de ×2,2 étaient faux, corrigés le 18/12).
+- Critique (décision de Louis, 18/12 étape 4 ter) : au-delà de 100 %, chaque % devient des % de dégâts critiques (critMult = max(2, 1 + x)) ; ancien ×2 fixe : `__CRIT_X2`. `proba()` est linéaire par défaut (1 − e^(−x) seulement avec `__PROBA_EXP`).
 - Mesurer un effet de stat : créer la toupie (creerToupieJeu), lancerToupie, puis majToupies(dt) en la tenant au centre (vx = vz = 0) jusqu'à t.tombe : même temps que tempsRotation().
 - Vérifier PC 1280×800 **et** téléphone 375×812 ; captures en qualité réduite.
 
@@ -72,3 +72,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 18/12 : étape 3, emboîtement des pièces du code (239 → 0 conflit), 3 modèles de montage branchés.
 - 18/12 : étape 4, stats à 100 % expliquées, Chance au-delà de 100 % (×3,5 sur une stat tirée).
 - 18/12 : étape 4 bis, stats en effets concrets (secondes, dégâts, cm…), mesuré en physique.
+- 18/12 : étape 4 ter, dégâts critiques au-delà de 100 %.
