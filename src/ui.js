@@ -717,7 +717,7 @@ export function afficherBilan(bilan, onPret) {
     const fmtK = String(k).replace('.', ',');
     // 18/12 (Louis : « une fois à 100 %, qu'est-ce qu'elles deviennent ? ») : la stat de l'offre est au bout → ce que donne un point de plus
     const fin = cible ? null : auDela100(idOffre, vAv), xC = nb(MULT_CHANCE_AU_DELA, 1);
-    const ligneFin = cible ? `<span class="au-dela" title="Chance à 100 % : cette offre donne ses points ×${xC} à ${esc(ac.nom)} (stat tirée au hasard), au prix d'un achat de Chance, compté pour la Chance : le prix de ${esc(ac.nom)} ne monte pas">🎲 100 % → ×${xC} sur ${ac.icone} <b>${esc(ac.nom)}</b></span>`
+    const ligneFin = cible ? `<span class="au-dela" title="Chance à 100 % : cette offre donne ses points ×${xC} à ${esc(ac.nom)} (stat tirée au hasard), au prix d'un achat de Chance, compté pour la Chance : le prix de ${esc(ac.nom)} ne monte pas">🎲 100 % → ×${xC} sur ${ac.icone} <b>${esc(ac.nom)}</b>${cible === 'nid' ? ` (+${fmtK} cafard)` : ''}</span>`
       : fin ? `<span class="au-dela" title="${esc(STAT[idOffre].nom)} à 100 % : ${esc(fin)}">🔝 100 % : ${esc(fin.split(' : ').pop())}</span>` : '';
     return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${idOffre}" data-r="${rarete}"${cible ? ` data-c="${cible}"` : ''} ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}${k > 1 ? ` (lot de +${fmtK} points)` : ''}${manque ? ` · il manque ${manque} 💰` : ''}">
       ${cible ? `<span class="badge-rarete">${R.nom} ×${xC}</span>` /* 18/12 : Chance au-delà de 100 % */ : rarete === 'commune' ? '' : `<span class="badge-rarete">${R.nom}${R.mult > 1 ? ` ×${String(R.mult).replace('.', ',')}` : ''}</span>`}

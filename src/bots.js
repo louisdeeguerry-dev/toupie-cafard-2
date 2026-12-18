@@ -8,7 +8,7 @@ import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from './data/boutique.js';
 // 18/12 (étape 4) : offre de Chance au-delà de 100 % → le bot l'évalue (et l'achète) comme la stat CIBLE tirée sur l'offre (points ×3,5,
 // prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible).
-export const offreBot = (o, achats) => (o.cible && !globalThis.__CHANCE_PLAFOND ? { id: o.cible, pq: paquetChance(o.cible, achats) } : { id: o.id, pq: paquet(AMELIO[o.id], achats[o.id] || 0, o.rarete) });
+export const offreBot = (o, achats) => (o.cible && !globalThis.__CHANCE_PLAFOND ? { id: o.cible, pq: (q => q && { ...q, idAchats: 'veine' })(paquetChance(o.cible, achats)) } /* 18/12 (Louis) : prix d'un lot commun de Chance, achats comptés pour la Chance */ : { id: o.id, pq: paquet(AMELIO[o.id], achats[o.id] || 0, o.rarete) });
 import { statsToupie, tempsRotation, pvDepart, interets, interetsManche } from './stats.js';
 import { compositionEtape, TYPES } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
@@ -170,7 +170,7 @@ function finMancheBotAchats(b, manche, etape) {
       const { o, pq } = ok.sort((x, y) => y.pq.niveaux / y.pq.prix - x.pq.niveaux / x.pq.prix)[0]; // la meilleure affaire
       b.argent -= pq.prix; b.depense = (b.depense || 0) + pq.prix;
       b.niveaux[o.id] = (b.niveaux[o.id] || 0) + pq.niveaux;
-      b.achats[o.id] = (b.achats[o.id] || 0) + pq.achats; apresAchat(b);
+      { const ia = pq.idAchats || o.id; b.achats[ia] = (b.achats[ia] || 0) + pq.achats; } apresAchat(b);
       offres = tirer();
       continue;
     }
@@ -199,7 +199,7 @@ function achatsStrategie(b, etape, s) {
     const o = choisirAchat(phase, offres, Math.min(budget, b.argent), b.niveaux);
     if (o) {
       b.argent -= o.prix; budget -= o.prix; b.depense = (b.depense || 0) + o.prix;
-      b.niveaux[o.id] = (b.niveaux[o.id] || 0) + o.pq.niveaux; b.achats[o.id] = (b.achats[o.id] || 0) + o.pq.achats; apresAchat(b);
+      b.niveaux[o.id] = (b.niveaux[o.id] || 0) + o.pq.niveaux; { const ia = o.pq.idAchats || o.id; b.achats[ia] = (b.achats[ia] || 0) + o.pq.achats; } apresAchat(b);
       offres = tirer(); continue;
     }
     const prixR = relances < relancesGratuites(b) ? 0 : BOUTIQUE.relance(relances - relancesGratuites(b));

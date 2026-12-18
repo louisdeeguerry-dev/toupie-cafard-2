@@ -2838,3 +2838,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Étape 4 quater : corrections de la Chance au-delà de 100 % (PC)
 **Prompt** : rôle dev gameplay. Corriger l'offre de Chance au-delà de 100 % : pas de surcoût ×2,5, elle coûte un achat de Chance (même courbe) ; elle booste la stat tirée (×3,5) mais l'achat est compté pour la Chance (le prix de la stat tirée ne monte pas) ; le Nid peut être tiré (valeur cohérente avec ×3,5) ; Multi-lancer et Priorité restent exclus. Textes mis à jour, ancien derrière `__CHANCE_PLAFOND`, sans toucher bots.js. Vérifier par un vrai achat en jeu.
 **Fait** : paquetChance = prix d'un lot commun de Chance, achats comptés pour la Chance, points = k × 3,5 (Nid : k × 0,5 × 3,5 = 5,25 cafards pour 3 achats). Vérifié en jeu : offre Lames 105 💰 = prix normal de la Chance, Lames +10,5, prix des Lames 19 → 19, achats de Chance 6 → 9 ; Nid : +5,25, prix du Nid 9 → 9.
+
+## 2026-12-18 — Étape 4 quater (bots) : Chance au-delà de 100 %, nouvelle règle (PC)
+**Prompt optimisé** : rôle Équilibreur. Adapter `offreBot()` (src/bots.js) à la règle corrigée par Louis (846c457) : prix d'un lot commun de Chance, 3 achats comptés pour la Chance, rien pour la stat tirée (Nid tirable). Contrôle d'une offre, commit, push.
+**Fait** : offreBot marque le lot `idAchats: 'veine'` ; les achats des bots (et de l'étude des augmentes) sont comptés pour la Chance. Contrôle : offre Équilibre 10,5 points pour 105 💰 = prix d'un lot commun de Chance, « 3 → veine ».

@@ -134,11 +134,12 @@ export function cibleChance(achats = {}, bannies = []) {
 }
 // Lot d'un achat de Chance au-delà de 100 % (18/12, corrigé par Louis) : il COÛTE un lot commun de Chance (même courbe : le nombre d'achats
 // de Chance fait monter le prix, pas de surcoût ×2,5) et il est COMPTÉ pour la Chance (achats → Chance : le prix de la stat cible ne bouge pas).
-// Il DONNE à la stat cible ce que donneraient ces k achats dans cette stat, ×3,5 : k × 3,5 points (Nid : k × 0,5 cafard × 3,5 = 5,25 pour 3 achats).
+// Il DONNE à la stat cible ce que donneraient ces k achats dans cette stat, ×3,5 : k × 3,5 points. Nid (Louis, 18/12) : même rapport que le
+// légendaire (×3 → +1,5 cafard), donc ×3,5 → 0,5 × 3,5 = +1,75 cafard pour un lot de 3 (5,25 avant cette correction : trop fort).
 export function paquetChance(cible, achats = {}) {
   const v = AMELIO.veine, n = achats.veine || 0, pv = paquet(v, n, 'commune');
   if (!pv || !AMELIO[cible]) return null;
-  const k = Math.min(PAQUET, v.max - n), parAchat = cible === 'nid' ? 0.5 : POINTS_ACHAT;
+  const k = Math.min(PAQUET, v.max - n), parAchat = cible === 'nid' ? 0.5 / PAQUET : POINTS_ACHAT;
   return { achats: pv.achats, niveaux: Math.round(k * MULT_CHANCE_AU_DELA * parAchat * 100) / 100, prix: pv.prix };
 }
 // Ancien (étape 4, avant la correction) : lot légendaire ×3,5 de la stat cible, à son prix ×2,5, compté pour elle

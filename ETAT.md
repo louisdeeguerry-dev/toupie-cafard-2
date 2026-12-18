@@ -43,6 +43,8 @@
 ## 🎲 18/12 — Étape 4 (bots) : Chance au-delà de 100 %
 Les bots évaluent l'offre de Chance au-delà de 100 % comme la stat tirée (`offreBot`, src/bots.js). En tournoi, aucun bot n'atteint 100 % (~30 points de Chance à acheter) : places inchangées, la règle ne touche que le joueur.
 
+- 18/12, étape 4 quater : les bots suivent la règle corrigée (offre au prix d'un lot de Chance, achats comptés pour la Chance).
+
 ## ⚖️ 18/12 — Fenêtre d'égalité 0,1 s (décision de Louis)
 `PARTIE.fenetreEgalite` 0,3 → 0,1 s (ancien : `globalThis.__EGALITE_03 = true`). Vraie physique, étape 6, 300 duels : acheteur contre même toupie sans achat 68/22/10 → 73/7/20 % (V/N/D) ; deux toupies identiques : nuls 31 → 21 %.
 

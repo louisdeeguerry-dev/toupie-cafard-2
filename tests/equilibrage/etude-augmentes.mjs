@@ -75,7 +75,7 @@ async function coeur(N, idx) {
         const { o, pq } = hasard(ok);
         b.argent -= pq.prix; b.depense += pq.prix;
         b.niveaux[o.id] = (b.niveaux[o.id] || 0) + pq.niveaux; b.pts[o.id] = (b.pts[o.id] || 0) + pq.niveaux;
-        b.achats[o.id] = (b.achats[o.id] || 0) + pq.achats; AUGM.apresAchat(b);
+        { const ia = pq.idAchats || o.id; b.achats[ia] = (b.achats[ia] || 0) + pq.achats; } AUGM.apresAchat(b);
         log(g, { e, b: b.nom, a: 'achat', stat: o.id, rarete: o.rarete, points: pq.niveaux, prix: pq.prix, reste: b.argent });
         offres = tirerOffresPour(b.achats, veine(), [...SANS, ...b.banS]); continue;
       }
