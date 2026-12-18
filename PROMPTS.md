@@ -2778,3 +2778,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Socle : retirer la barre, voir le socle adverse en duel (2 couleurs), l'écarter de l'arène (PC)
 **Prompt optimisé** : retirer la barre de métal qui gêne, afficher en duel le socle adverse et ses augmentes dans une autre couleur, écarter un peu le socle de l'arène.
 **Fait** : charnière au lieu de la fourche, socle rouge adverse, places selon l'arène ; vérifié PC + téléphone.
+
+## 2026-12-18 — Organisation en spécialistes : fiches de rôle et règle 9 (PC)
+**Prompt optimisé** : *Rôle* : chef de projet technique. Créer roles/EQUILIBREUR, ARTISTE, TESTEUR, DEVELOPPEUR et TRONC-COMMUN (domaine, fichiers autorisés, état, décisions, pièges, mémoire), puis ajouter la règle 9 à CLAUDE.md. Aucun code du jeu modifié.
+**Fait** : 5 fiches dans roles/ + règle 9 (chef de projet, une session fresh par spécialiste, vérification avant annonce, agent critique sur demande).

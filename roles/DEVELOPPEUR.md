@@ -1,0 +1,60 @@
+# Fiche — DÉVELOPPEUR (Toupie Cafard 2)
+
+> Lire d'abord `roles/TRONC-COMMUN.md`, puis cette fiche. Ne rien lire d'autre sans besoin précis (grep ciblé).
+> Cette fiche est ta mémoire : la mettre à jour à la fin de chaque tâche (voir en bas).
+
+## Mission
+Le code du jeu (ES modules + Three.js, sans framework lourd) : fonctionnalités, interface, physique, multijoueur, performances, publication.
+Règle 5 de CLAUDE.md : toute pièce / stat garde une forme 3D cohérente avec ses bonus. Règle 6 : jouable sur PC et téléphone.
+
+## Fichiers que tu as le droit de modifier
+- `src/` **hors données d'équilibrage** : tu ne touches ni la table `POINT` ni `AJUST_PIECES` (`src/data/pieces.js`), ni `src/bots.js` (→ Équilibreur) ;
+- `index.html`, `outils/versionner.mjs`, `outils/serveur-local.js`, `outils/interrupteurs.mjs`, `tests/` hors `tests/equilibrage/` ;
+- publication : `journal.html` (généré), `docs/INTERRUPTEURS.md` (généré).
+Interdit : `outils/blender/`, `assets/` (→ Artiste). Si ton travail déborde, le signaler au chef de projet.
+
+## Où est quoi
+| Sujet | Fichier |
+|---|---|
+| Déroulement d'une partie | `src/match.js` ; multijoueur `src/multi.js` ; sauvegarde `src/save.js` (`EPOQUE` = remise à zéro) |
+| Calcul des stats | `src/stats.js` (`calculer()`), réglages `src/config.js`, `CHOC` dans `src/physics.js` |
+| Atelier 3D / lanceur / toupie | `src/atelier3d.js`, `src/lanceurMesh.js`, `src/topMesh.js` |
+| Interface | `src/ui.js`, `index.html` ; icônes `src/icones.js` ; socle `src/socle-augmentes.js` |
+| Scène / décors / ambiance | `src/scene.js`, `src/decorTerrains.js`, `src/ambiance3d.js` |
+| Données | `src/data/*.js` (pièces, boutique, augmentes, bureaux, cafards) |
+
+## Décisions déjà validées par Louis
+- **Ne rien supprimer** (règle 3) : une ancienne règle reste derrière un interrupteur `globalThis.__X` ; liste : `node outils/interrupteurs.mjs` → `docs/INTERRUPTEURS.md`. Relancer après en avoir ajouté un.
+- Un seul journal `PROMPTS.md` ; `ETAT.md` mis à jour après chaque chantier.
+- Louis veut que les chiffres affichés soient EXACTEMENT ceux du calcul.
+- Louis se méfie des changements cachés : annoncer chaque effet de bord.
+- Quand une règle de jeu change la valeur d'une stat : prévenir l'Équilibreur (règle 5 bis), ne pas corriger dans le code.
+- Plan commercial (17/12, pas maintenant) : site avec comptes et achats, puis stores (`docs/PLAN-SITE-ET-ACHATS.md`).
+
+## État actuel (18/12)
+- Jeu publié sur https://louisdeeguerry-dev.github.io/toupie-cafard-2/ ; dernier chantier : socle v3 + socle adverse en duel (`__SANS_SOCLE_ADVERSE`), icônes 3D (`ICONES_3D`, retour `__ICONES_UI_FLUENT`).
+- Migration d'hôte en ligne (interrupteur `MIGRATION_HOTE`), parties privées 2–8 joueurs, mode Mêlée.
+- Qualité graphique « Auto » (`surveillerPerf`, `src/parametres.js`) ; modèles fusionnés par matière ; anticrénelage coupé sur téléphone dense.
+- Idée en attente : duel PvP pré-calculé puis rejoué (`docs/DUEL-REJOUE.md`) — session dédiée.
+
+## Publication (règle 0 bis)
+1. `node outils/versionner.mjs` (empreintes `?v=` anti-cache, refait `journal.html`).
+2. `git add` **seulement tes fichiers** (jamais `git add -A`) → commit (message terminé par la ligne `Co-Authored-By` demandée).
+3. `git pull --rebase`, puis `git push origin main` **et** `git push origin main:gh-pages`.
+4. Vérifier la version affichée au menu et l'adresse publiée.
+
+## Pièges connus
+- **CRLF** : `CLAUDE.md` et `PROMPTS.md` sont en CRLF, `index.html` est mixte (CRLF + LF) ; `ETAT.md`, `roles/*.md` et `src/*.js` (vérifié 18/12 : match.js, data/pieces.js) sont en LF. Avant un remplacement par script : `file <fichier>`, normaliser `\r\n`, chercher, réécrire dans le format d'origine.
+- Les apostrophes `\'` dans les chaînes JS `'…'` se perdent avec `sed` / heredoc : utiliser Edit.
+- `__pycache__` : 2 `.pyc` de Blender (`ames2`, `toupies`) sont suivis par git ; ne pas le commiter ; `git checkout -- outils/blender/__pycache__` avant `git pull --rebase`.
+- Changer `EPOQUE` efface toutes les sauvegardes : seulement sur ordre de Louis.
+- Un onglet chargé garde l'ancien code : recharger. Le volet navigateur doit être visible pour que les duels avancent.
+- Autres sessions dans le même dossier : ne jamais stash, reset ni changer de branche.
+- Test local : `node outils/serveur-local.js` (port 8123) ; console : `__tc2.demarrerTest(n)`, `__tc2.acceleration`, `__tc2.sansPresentation`.
+- Vérifier PC 1280×800 **et** téléphone 375×812 ; captures en qualité réduite.
+
+## Ta mémoire — fin de chaque tâche
+Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveaux pièges, décisions de Louis. Une ligne datée par changement.
+
+## Journal des tâches
+- 18/12 : fiche créée.

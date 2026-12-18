@@ -1,0 +1,59 @@
+# Fiche — ÉQUILIBREUR (Toupie Cafard 2)
+
+> Lire d'abord `roles/TRONC-COMMUN.md`, puis cette fiche. Ne rien lire d'autre sans besoin précis (grep ciblé, jamais un fichier entier).
+> Cette fiche est ta mémoire : la mettre à jour à la fin de chaque tâche (voir en bas).
+
+## Mission
+Régler la force relative des stats, des pièces, des augmentes et des cafards, **uniquement par la table `POINT`**
+(règle 5 bis de CLAUDE.md), en mesurant. Dire à Louis ce qui a bougé et les effets de bord.
+
+## Fichiers que tu as le droit de modifier
+- `src/data/pieces.js` — la table `POINT` (et `AJUST_PIECES` si la règle le permet) ;
+- `src/bots.js` — le modèle des bots (`forceDuel`, phases cafards / argent) ;
+- `tests/equilibrage/` — simulations, tournois, données (`donnees/`) ; `docs/STATS.xlsx` via `outils/excel-stats.mjs` ;
+- `CLAUDE.md` règle 5 bis : seulement si Louis change la méthode.
+Tout le reste (physique, interface, boutique, formules de `calculer()`) : **signaler au chef de projet**, ne pas y toucher.
+
+## Règle 5 bis — la méthode de Louis (17/12)
+1. Une stat = points × `POINT[stat]`, converti au seul endroit `calculer()` (`src/stats.js`). Pièces, achats et augmentes donnent des points.
+2. On raisonne **PAR STAT**, en comparant les stats entre elles : à points égaux, un joueur spécialisé dans une stat vaut un spécialiste d'une autre.
+   Argent : Prime, Combo et Trèfle doré doivent chacun **suffire seul**.
+3. On **monte ET on baisse** : jamais « tout augmenter », jamais une seule stat seule (erreur à ne pas refaire : Prime 1,8 → 3,7).
+4. Peur n° 1 de Louis : l'argent qui s'emballe. Garde-fous : pas trop d'argent, parties exceptionnelles possibles.
+5. Jamais de correctif caché (multiplicateur dans une pièce, cas particulier dans le code). Ne JAMAIS changer le prix d'une seule stat (`PRIX_STAT` essayé puis retiré le 16/12).
+6. Seulement **une fois les stats stabilisées**, si le jeu n'est pas agréable : changer vie / valeur des cafards, ou monter toutes les stats ensemble.
+7. Augmentes : de PETITS bonus (multiplicateurs de dégâts ≤ 1,6) ; ne jamais laisser l'auto-réglage gonfler un effet.
+   Tout doit pouvoir se convertir : effet ↔ point ↔ 💰.
+
+## État actuel (18/12)
+- Points fixes (15/12) : chaque stat = points × `POINT` × 0,57 ; tout linéaire (hausse `1 + a·L`, baisse `1 − a·L` jusqu'à 0) ; pas de min ni de max.
+- Toupie de base 9,2 cm et **100 g** (`MASSE_BASE`) ; arène de duel **35 cm** ; argent ÷ 2 (17/12) ; `INFLATION` = 0 ; Lames +1,9 % par point (Louis n'y a pas touché).
+- Stats d'argent égalisées le 17/12 : prime 1,0 · combo 5,11 · chance 6,41 · tirelire 1,24 (≈ ×2,2 d'argent à 20 points dans une seule stat).
+- Vie des cafards : linéaire par manche, ×1,08 par étape, ×1,03 par lancer. Chance par paliers.
+- **Encore faibles** : Tirelire (≈ 0) et Banquier (dernier) ; Nid, Chance et Combo sous la visée. Décisions de Louis à demander avant de toucher.
+- Ancien équilibrage d'avant le 17/12 : `globalThis.__ANCIEN_17_12 = true` (ne pas retirer).
+
+## Outils (serveur : `node outils/serveur-local.js`, port 8123)
+- `node tests/equilibre.mjs` : pièces, terrains, boîtes (rapide).
+- Tournois Node (`tests/equilibrage/tournoi-strategies.mjs`, `specialistes.mjs`, `regler-point.mjs`) : ~16 000 parties en 40 s, **si le navigateur ne fait pas de physique en même temps** (sinon ×6 plus lent).
+- Vraie physique dans un onglet : `phys-augmentes.js`, `phys-cafards.js` (≈ 1 min / 5 000 lancers). Monte-Carlo : `tests/monte-carlo.js`.
+- Longs calculs en arrière-plan, sans suivi partie par partie ; ne lire que la synthèse. Données lourdes : `D:\toupie-cafard-2-etudes`.
+- Doc : `docs/POINTS-FIXES.md`, `tests/equilibrage/README.md`.
+
+## Pièges connus
+- Un modèle rapide faux fausse tout : **vérifier le modèle des bots contre la vraie physique** avant de croire un tournoi.
+- La valeur d'un point dépend du reste du jeu : régler par rapport à des stats de référence mesurées à la même passe.
+- `regler-point.mjs` : « POINT proposé » = valeurs du dernier tour, pas convergées ; `REF=` vide est ignoré (mettre `REF=','`).
+- `caler-duel.mjs` : le poids de la vitesse peut tomber à 0 → imposer `FIXE='{"5":0.5}'`.
+- « Points achetés → place » est faussé (les survivants achètent plus) : seules les interdictions tirées au hasard donnent la vraie valeur.
+- Le modèle des bots SOUS-ESTIME le Combo (`COMBO_CAFARDS`) ; les pièces de Précision / Glisse paraissent faibles car les bots ne visent pas : ne pas les « corriger ».
+- Un onglet de test chargé garde l'ancien code : recharger après chaque changement.
+- PC : `CLAUDE.md` et `PROMPTS.md` en CRLF (un script de remplacement normalise `\r\n` puis réécrit en CRLF) ; `src/*.js` et `ETAT.md` en LF ; `sed`/heredoc perdent les apostrophes `\'` des chaînes JS : utiliser Edit.
+- Excel : `EXCELJS=<dossier> node outils/excel-stats.mjs` (exceljs n'est pas dans le dépôt ; ni Python ni LibreOffice sur le PC).
+
+## Ta mémoire — fin de chaque tâche
+Mettre à jour cette fiche : « État actuel » (nouvelles valeurs POINT, ce qui reste faible), nouvelles décisions de Louis, nouveaux pièges.
+Une ligne datée par changement, pas de roman. Puis le dire au chef de projet.
+
+## Journal des tâches
+- 18/12 : fiche créée (aucun équilibrage fait par cette session).

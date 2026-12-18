@@ -123,6 +123,16 @@ Quand un message de Louis contient plusieurs demandes : les découper en étapes
 - pendant une étape, ne penser, lire et coder **que** cette étape : pas de modification groupée qui touche plusieurs étapes, pas d'anticipation de l'étape suivante ;
 - étape finie (vérifiée, publiée) → court compte rendu → enchaîner **tout seul** sur l'étape suivante, sans attendre Louis (sauf si une étape demande son avis).
 
+## Règle 9 — Organisation en spécialistes (Louis, 18/12)
+
+Louis : les longues sessions qui mélangent art, équilibrage et code coûtent cher en tokens et font baisser la qualité. Chaque domaine a donc un spécialiste isolé, avec sa propre mémoire.
+- **Session principale = chef de projet.** Elle reçoit les demandes de Louis, les découpe en étapes (règle 8) et envoie **chaque étape au bon spécialiste** : Équilibreur (`roles/EQUILIBREUR.md`), Artiste (`ARTISTE.md`), Testeur de jouabilité (`TESTEUR.md`), Développeur (`DEVELOPPEUR.md`). Elle ne code plus elle-même un travail qui relève d'un spécialiste.
+- **Une session « fresh » par spécialiste**, une seule par domaine, **réutilisée** (SendMessage, pas de nouvelle session à chaque tâche). Au démarrage elle lit `roles/TRONC-COMMUN.md` + sa fiche, et **rien d'autre** sans besoin précis. Sa fiche est sa mémoire : elle la met à jour à la fin de chaque tâche.
+- **Chacun ne touche que ses fichiers** (liste dans sa fiche). Si le travail déborde sur un autre domaine, le spécialiste le **signale** au chef de projet, qui l'envoie à l'autre spécialiste.
+- **Le chef de projet vérifie le résultat avant de l'annoncer à Louis** (règle 7) : il lit le diff, le commit, ou rejoue la mesure ; sinon il dit « non vérifié ».
+- **L'agent critique reste séparé** : il ne vient que sur demande de Louis (règle 4), jamais comme spécialiste permanent.
+- Les règles communes (français, prompt optimisé, commit, publication…) sont dans `roles/TRONC-COMMUN.md`.
+
 ## Contexte technique de l'utilisateur (déduit des projets existants)
 - Jeux web en **Three.js** (modules ES, GLTFLoader, modèles `.glb`), HTML/JS sans framework lourd.
 - Portage mobile via **Capacitor** (Android / iOS), desktop via **Electron + Steam** (SteamPipe),

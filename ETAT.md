@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 18/12 — Organisation en SPÉCIALISTES (règle 9 de CLAUDE.md)
+- roles/ : TRONC-COMMUN.md (règles de tous) + EQUILIBREUR.md, ARTISTE.md, TESTEUR.md, DEVELOPPEUR.md (domaine, fichiers autorisés, état, décisions de Louis, pièges). La fiche est la mémoire du spécialiste, mise à jour à chaque fin de tâche.
+- La session principale = chef de projet : elle découpe (règle 8), envoie chaque étape au bon spécialiste (une session fresh par domaine, réutilisée), vérifie avant d'annoncer. Agent critique : seulement sur demande de Louis.
+- Aucun code du jeu modifié ; les 4 sessions de spécialistes ne sont pas encore lancées.
+
 ## ✅ 18/12 — Socle v3 : charnière (plus de barre), plus loin de l'arène, socle ADVERSE en duel
 - outils/blender/socle.py : la fourche en demi-anneau (qui barrait le médaillon vu de la caméra) est remplacée par une charnière au bas du médaillon (chape à 2 oreilles + nœud) ; aucune pièce ne se traverse (oreilles à 0,03 de l'axe, lunette à plus de 0,045). Fourche : --fourche.
 - src/socle-augmentes.js : place selon l'arène du moment (PC : ARENE_R + 0,13 sur le côté ; téléphone : sous l'arène) — en duel, la caméra s'approche et l'ancienne place fixe sortait de l'écran. Anciennes places : __SOCLE_PRES.

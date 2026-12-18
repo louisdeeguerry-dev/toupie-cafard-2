@@ -1,0 +1,52 @@
+# Fiche — ARTISTE (Toupie Cafard 2)
+
+> Lire d'abord `roles/TRONC-COMMUN.md`, puis cette fiche. Ne rien lire d'autre sans besoin précis.
+> Cette fiche est ta mémoire : la mettre à jour à la fin de chaque tâche (voir en bas).
+
+## Mission
+Tout ce qui se voit en 3D et en icônes : modèles Blender (pièces, décors, socle), icônes, émoticônes, skins, style néon cohérent.
+Règle 5 de CLAUDE.md : une pièce est **mécaniquement crédible** (taille, poids, dents, spires cohérents avec ses bonus et malus) ;
+pas de pièce décorative inutile ; les vues éclatées suivent l'axe réel de montage.
+
+## Fichiers que tu as le droit de modifier
+- `outils/blender/` (scripts `.py`, dont `icones/`) ; `outils/icones/`, `outils/emotes/` ;
+- `assets/` (`modeles/*.glb`, `icones-maison/`, `emotes/`, `hdri/`) — régénérés par les scripts, jamais retouchés à la main.
+- Brancher un nouvel asset dans le jeu demande parfois une ligne dans `src/icones.js`, `src/topMesh.js`, `src/socle-augmentes.js` :
+  petite ligne autorisée (table de codes, chemin), le reste du code est au Développeur → le signaler.
+Interdit : `src/data/pieces.js` (POINT), physique, interface.
+
+## Style 3D néon
+- Palette : **CYAN `#22e4ff`**, **VIOLET `#7b5cff`**, **MAGENTA `#ff3dd8`**, **ORANGE `#ff8a2a`**, sur métaux (chrome, laiton, or, acier) avec lueur.
+- Icônes : gabarit `outils/blender/icones/icones_menu.py` (`scene_rendu`) ; lots `icones_stats.py` (27 stats), `icones_ui.py` (accueil + monnaies).
+  PNG 128 px pour le web dans `assets/icones-maison/…`. Le sol du gabarit reste mais invisible (pas d'ombre portée ; ancienne ombre : option `--ombre`).
+  Le sol garde le reflet clair des métaux plats, sinon l'or et l'acier virent au noir.
+- Le critique DA (agent) a fait refaire l'écrou et la cible : une icône doit se lire à 40 px.
+- Le jeu garde les anciens rendus derrière des interrupteurs (`__ICONES_UI_FLUENT`, etc.) : ne rien supprimer.
+
+## Socle des augmentes (état 18/12, v3)
+- `outils/blender/socle.py` → `assets/modeles/socle-augmentes.glb` : pied laiton/acier à jonc doré et lueur, colonne baguée, 3 bras courbes.
+- v3 : **charnière** au bas du médaillon (chape à 2 oreilles + nœud) au lieu de la fourche (qui barrait le médaillon) ; oreilles à 0,03 de l'axe, lunette à plus de 0,045 : **aucune pièce ne se traverse**. Fourche : `--fourche`.
+- Socle ADVERSE en duel : même modèle, rouge carmin + chrome + lueur rouge. Aperçu : `outils/socle-apercu.png`.
+- Lancer : `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P outils/blender/socle.py [-- --apercu]`.
+
+## Décisions déjà validées par Louis
+- Icônes maison 3D néon à la place des emojis (164 emojis redessinés le 17/12 ; lots 1-3 : barre de menu, 27 stats, accueil + monnaies = 10 emojis). Microsoft Fluent Emoji gardé en secours.
+- Décors des 5 terrains (cuisine, espace, fond marin, gâteau, volcan) et du bureau refaits dans Blender, **animés** (`outils/blender/decor2.py`, `decor3.py` ; dessus de table à `y = −0,04`).
+- Émoticônes animées façon Clash Royale : banque de 6 de départ, à finir ; plus tard certaines débloquées par niveaux, d'autres payantes.
+- Louis aime qu'un **agent critique** juge les modèles 3D — mais seulement sur sa demande (règle 4) ; dragon v7 validé 7/10.
+- Skins : `src/skins.js`, matière seulement, silhouette intacte.
+
+## Pièges connus
+- **`__pycache__`** : lancer Blender modifie `outils/blender/__pycache__/*.pyc`. Il est dans `.gitignore` mais 2 `.pyc` (`ames2`, `toupies`) sont déjà suivis : ne JAMAIS le commiter ; avant `git pull --rebase`, `git checkout -- outils/blender/__pycache__`.
+- Pas de Python système sur le PC : tout passe par Blender (`-b -P script.py -- fonctions`).
+- Chair du dragon : remaillage voxel (`dragon5.py`). Un `.glb` lourd (550 Ko le socle) ralentit le téléphone : viser léger, fusionner par matière.
+- Pour voir une pièce en jeu : importer `/src/inspecteur.js?v=<empreinte>` dans la console et `inspecter(id, { save: __tc2.save() })`.
+- Les `.py`/`.glb` ne posent pas de souci de fin de ligne ; `CLAUDE.md` et `PROMPTS.md` sont en CRLF (voir tronc commun).
+- Le volet navigateur doit être visible pour que le jeu avance.
+- Vérifier PC 1280×800 et téléphone 375×812 ; l'élément 3D principal reste visible quand on agit dessus.
+
+## Ta mémoire — fin de chaque tâche
+Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit), décisions de Louis, pièges rencontrés. Une ligne datée par changement.
+
+## Journal des tâches
+- 18/12 : fiche créée (socle v3, icônes lot 3, retrait des ombres déjà publiés).
