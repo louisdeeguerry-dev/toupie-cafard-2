@@ -8,6 +8,10 @@ export const VERSION = '0.1.0-proto';
 // 17/12 (Louis : « le poids de base de la toupie : 100 g au lieu de 20 g ; les chiffres de l'atelier ne sont pas parlants ») : poids de la
 // toupie de base. Tous les calculs utilisent poids ÷ MASSE_BASE : l'équilibrage ne change pas. Ancien : globalThis.__MASSE_20 = true (20 g).
 export const MASSE_BASE = globalThis.__MASSE_20 ? 20 : 100;
+// 18/12 (étape 4 bis) : formule d'un coup sur un cafard, partagée par physics.js (le jeu) et stats.js (l'affichage « en jeu ») — valeurs inchangées
+export const DEGATS_BASE = 2.6; // dégâts d'un coup avec des lames ×1
+export const ROTATION_CAFARD = 400; // tr/min pour lesquels un coup sur un cafard vaut ×1 (5/12)
+export const elanCoup = (vitesse, masse) => 1 + 0.45 * (vitesse / 0.95) * (masse / MASSE_BASE); // force d'impact (vitesse en m/s × poids)
 export const ARENE_R_BASE = 0.6, ARENE_R_DUEL_NEUTRE = globalThis.__ARENE_DUEL ?? 0.35; /* 16/12 (Louis : éviter l'adversaire est trop facile, l'endurance qui fuit trop avantagée) : 0,4 → 0,35 — vraie physique, 600 duels : sans contact 18,7 → 15,8 %, la toupie d'endurance qui évite gagne 44 → 38 % (tests/equilibrage/phys-arene.js ; la cuvette, elle, supprimait TOUS les duels sans contact) */ // rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % → 21 %
 export let ARENE_R = ARENE_R_BASE;
 export let RAIL_R = ARENE_R - 0.07; // le lanceur glisse sur un arc, près du bord

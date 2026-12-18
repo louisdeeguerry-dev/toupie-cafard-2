@@ -2,7 +2,7 @@
 // et les pouvoirs repris du jeu 1 (critique, feu, second souffle, éclairs, tourbillon, agressivité).
 import * as THREE from 'three';
 import { scene } from './scene.js';
-import { ARENE_R, MASSE_BASE } from './config.js';
+import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup } from './config.js';
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
@@ -15,8 +15,7 @@ export const toupies = [];
 export const relaisFx = { f: null };
 const relais = (k, d) => relaisFx.f?.(k, d);
 let idLaser = 0;
-const DEGATS_BASE = 2.6; // dégâts d'un coup avec des lames ×1
-const ROTATION_CAFARD = 400; // tr/min pour lesquels un coup sur un cafard vaut ×1 (5/12)
+// DEGATS_BASE (2,6) et ROTATION_CAFARD (400) : src/config.js depuis le 18/12 (l'affichage des stats calcule le même coup)
 
 // Terrain de duel actif (null = bureau neutre). Contre les cafards, toujours neutre.
 let terrain = null;
@@ -401,7 +400,7 @@ export function majToupies(dt, cb) {
     const vitesse = Math.hypot(t.vx, t.vz);
     // Élan : ×1 au minimum (toupie presque arrêtée), ×1,45 pour une toupie standard lancée à fond, jusqu'à ×2,1 très rapide
     // Force d'impact (30/11) : vitesse × poids ensemble : à l'arrêt ×1 quel que soit le poids ; standard lancée à fond ×1,45 ; lourde ET rapide : beaucoup plus
-    const elan = 1 + 0.45 * (vitesse / 0.95) * (s.masse / MASSE_BASE);
+    const elan = elanCoup(vitesse, s.masse); // 1 + 0,45 × (vitesse ÷ 0,95) × (poids ÷ poids de base)
     // Rotation : une toupie qui tourne à fond frappe plus fort qu'une toupie qui s'essouffle (×0,6 → ×1)
     // (30/11) la vitesse de ROTATION ne change pas les dégâts : seule la force d impact (vitesse × poids) compte
     // 5/12 (Louis : les dégâts suivent la vitesse de ROTATION, comme contre les toupies) : × tr/min actuels ÷ ROTATION_CAFARD

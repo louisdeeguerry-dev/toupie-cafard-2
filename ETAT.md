@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 🔧 18/12 — Étape 4 bis : stats en effets concrets (Développeur)
+- Chaque stat en % ou coefficient dit ce qu'elle change en jeu, pour la toupie du joueur : `CONCRET`, `concret(id, stats)`, `concretAvantApres()` (src/stats.js). Ligne 🎮 sur les offres (avant → après), « 🎮 En jeu, ta toupie » dans l'aide des Réglages (refaite à l'ouverture).
+- Exemple vérifié en physique : perte 3,2 % → 3,1 % = 23,44 s → 24,20 s de rotation sans choc (annoncé 23,4 → 24,2).
+- Sans traduction ajoutée : Précision (dépend du joueur), Arc et Laser (dépendent de la vitesse et de la longueur), Combo, Tourbillon, Toile (déjà en s ou cm) ; stats déjà en unités (cm, g, tr/min, cm/s, PV, 💰).
+- Formule du coup sur un cafard dans src/config.js (`DEGATS_BASE`, `ROTATION_CAFARD`, `elanCoup`), utilisée par physics.js et l'affichage. Ancien affichage : `__AIDE_STATS_AVANT`.
+
 ## 🔧 18/12 — Étape 4 : stats à 100 % et Chance au-delà (Développeur)
 - Ce que devient une stat au bout : `auDela100(id, stats)` / `AU_DELA_100` (src/stats.js), affiché sur l'offre de boutique (« 🔝 100 % : … ») et dans l'aide des stats (« À 100 % »). Critique à 100 % : plus aucun effet (×2 fixe depuis le 17/12 soir) ; Blocage → Endurance ; dorés → Prime ; Endurance, Glisse, Inertie, Équilibre au plancher : plus d'effet.
 - Chance 🎲 à 100 % (`chanceAuDela`, src/config.js) : l'offre de Chance porte une stat cible tirée à l'affichage (`cibleChance`, src/data/boutique.js ; ni Nid, ni Multi-lancer, ni Priorité) ; ses points × `MULT_CHANCE_AU_DELA` (3,5) au prix de cette stat (surcoût ×2,5). Ancien : `globalThis.__CHANCE_PLAFOND = true`.

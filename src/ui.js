@@ -8,7 +8,7 @@ import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { CHOC, BORDS } from './physics.js';
 import { STYLES, styleToupie } from './stats.js';
-import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES, nb, auDela100 } from './stats.js';
+import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES, nb, auDela100, concretAvantApres } from './stats.js';
 import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, niveauxAchat, mesStats as mesStatsUI } from './match.js';
 import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE, MULT_CHANCE_AU_DELA } from './config.js';
 import { PIECE as PIECES_PAR_ID } from './data/pieces.js';
@@ -723,7 +723,7 @@ export function afficherBilan(bilan, onPret) {
       ${cible ? `<span class="badge-rarete">${R.nom} ×${xC}</span>` /* 18/12 : Chance au-delà de 100 % */ : rarete === 'commune' ? '' : `<span class="badge-rarete">${R.nom}${R.mult > 1 ? ` ×${String(R.mult).replace('.', ',')}` : ''}</span>`}
       ${conseil ? '<span class="badge-conseil">conseillé</span>' : ''}
       <span class="ic">${a.icone}</span><b>${esc(a.nom)}</b>
-      <span class="effet" title="${esc(avant)} → ${esc(apres)}">${esc(court(avant, 'avant'))} → <span class="plus">${esc(court(apres, 'apres'))}</span></span>${ligneFin}
+      <span class="effet" title="${esc(avant)} → ${esc(apres)}">${esc(court(avant, 'avant'))} → <span class="plus">${esc(court(apres, 'apres'))}</span></span>${(c => c ? `<span class="concret" title="En jeu, avec ta toupie : ${esc(concretAvantApres(id, vAv, vAp))}">🎮 ${esc(c)}</span>` : '')(concretAvantApres(id, vAv, vAp, true)) /* 18/12 (étape 4 bis) : ce que ça change en jeu */}${ligneFin}
       <span class="px">${prix == null ? 'MAX' : prix + ' 💰'}</span></button>${peutBannir() && partie.offres ? `<span class="bannir" data-bannir="${idOffre}" role="button" title="Bannir ${esc(a.nom)} : cette amélioration ne sortira plus de toute la partie (1 seul bannissement par partie)">🚫</span>` : ''}</div>`;
   };
 

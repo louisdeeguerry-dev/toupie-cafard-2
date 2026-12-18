@@ -41,6 +41,7 @@ Interdit : `outils/blender/`, `assets/` (→ Artiste). Si ton travail déborde, 
 - Qualité graphique « Auto » (`surveillerPerf`, `src/parametres.js`) ; modèles fusionnés par matière ; anticrénelage coupé sur téléphone dense.
 - 18/12 étape 3 : pièces du code dans le gabarit d'emboîtement (`outils/emboitement/controle.mjs` → 0 conflit) ; `EMBOITE()` et `montage()` dans topMesh.js (flasque, socle d'âme, platine de l'Artiste) ; retour : `__FORMES_AVANT_EMBOITEMENT`.
 - 18/12 étape 4 : `auDela100()` (stats.js) explique chaque stat au bout ; Chance > 100 % → points ×3,5 sur une stat tirée (`cibleChance`, offre `{ id: 'veine', cible }`, `acheter(id, rarete, cible)`) ; ancien : `__CHANCE_PLAFOND`. Les bots ignorent la cible (Équilibreur).
+- 18/12 étape 4 bis : effets concrets des stats (`CONCRET` dans stats.js ; offre 🎮 et aide « En jeu ») ; formule du coup partagée dans config.js ; ancien : `__AIDE_STATS_AVANT`.
 - Idée en attente : duel PvP pré-calculé puis rejoué (`docs/DUEL-REJOUE.md`) — session dédiée.
 
 ## Publication (règle 0 bis)
@@ -60,6 +61,7 @@ Interdit : `outils/blender/`, `assets/` (→ Artiste). Si ton travail déborde, 
 - Emboîtement : toute forme ajoutée par le code respecte le gabarit (base r ≤ 25,5 mm, rien au-dessus du haut pour r < 16,5, couronne alésage ≥ 26,2) ; `controle.mjs` ne teste que le niveau 1 : vérifier aussi les rivets de niveau (rivetsNiveau) à la main.
 - Fichier partagé avec d'autres sessions (PROMPTS.md, ETAT.md) : indexer seulement ses lignes (blob via git hash-object + update-index), pas le fichier entier.
 - Critique : depuis le 17/12 soir, ×2 fixe → au-delà de 100 % un point ne sert à rien (les textes qui parlaient de ×2,2 étaient faux, corrigés le 18/12).
+- Mesurer un effet de stat : créer la toupie (creerToupieJeu), lancerToupie, puis majToupies(dt) en la tenant au centre (vx = vz = 0) jusqu'à t.tombe : même temps que tempsRotation().
 - Vérifier PC 1280×800 **et** téléphone 375×812 ; captures en qualité réduite.
 
 ## Ta mémoire — fin de chaque tâche
@@ -69,3 +71,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 18/12 : fiche créée.
 - 18/12 : étape 3, emboîtement des pièces du code (239 → 0 conflit), 3 modèles de montage branchés.
 - 18/12 : étape 4, stats à 100 % expliquées, Chance au-delà de 100 % (×3,5 sur une stat tirée).
+- 18/12 : étape 4 bis, stats en effets concrets (secondes, dégâts, cm…), mesuré en physique.

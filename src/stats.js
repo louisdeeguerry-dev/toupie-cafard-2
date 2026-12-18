@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA } from './config.js';
+import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup } from './config.js';
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -351,3 +351,30 @@ export const AU_DELA_100 = {
 const AU_BOUT = { critique: s => s.crit >= 1, blocage: s => s.blocage >= 1, chance: s => s.chanceDore >= 1, veine: s => pctChance(s.veine) >= 1 - 1e-9,
   endurance: s => s.perte <= 0, glisse: s => s.frottement <= 0, inertie: s => s.inertie <= 0, equilibre: s => s.seuilChute <= 0 };
 export const auDela100 = (id, s) => AU_BOUT[id]?.(s) ? AU_DELA_100[id]() : null;
+
+// 18/12 (Louis, étape 4 bis : « 3,2 % → 3,1 % de perte : à quoi ça correspond en secondes, dans le jeu ? ») : ce que la valeur d'une stat
+// CHANGE EN JEU, calculé avec les formules du jeu (tempsRotation, coup de physics.js, argent de match.js) pour une toupie donnée.
+// v : la valeur concrète (nombre) ; f : comment l'écrire ; q : ce que c'est. Absentes : stats déjà en unités de jeu (cm, g, tr/min, cm/s,
+// PV, cafards, 💰) ou sans traduction honnête (Précision : dépend du joueur ; Arc et Laser : de la vitesse et de la longueur ; Combo : déjà en s).
+// Ancien affichage (sans ces lignes) : globalThis.__AIDE_STATS_AVANT = true
+const sec = x => x >= 9999 ? 'sans fin' : `${nb(x, 1)} s`, trmin = x => `${nb(Math.round(x))} tr/min`;
+export const coupCafard = s => DEGATS_BASE * s.lames * elanCoup(s.vitesse, s.masse) * s.tours / ROTATION_CAFARD; // 1er coup (vitesse et rotation du lancer), sans critique ni hasard (×0,9 à ×1,1)
+export const CONCRET = {
+  endurance: { v: s => tempsRotation(s), f: sec, q: 'de rotation sans choc' },
+  equilibre: { v: s => tempsRotation(s), f: sec, q: 'de rotation sans choc' },
+  inertie: { v: s => 100 * s.inertie, f: trmin, q: 'perdus pour un choc qui coûterait 100 tr/min', qc: 'perdus / choc de 100' },
+  glisse: { v: s => s.frottement > 0 ? 100 * s.vitesse / s.frottement : Infinity, f: x => Number.isFinite(x) ? `${nb(x)} cm` : 'sans fin', q: 'glissés après le lancer, sans bord ni choc', qc: 'glissés après le lancer' },
+  rebond: { v: s => perteBord(s) * s.tours, f: x => x >= 0 ? trmin(x) : `+${trmin(-x)}`, q: 'perdus à chaque bord (au départ)' },
+  lames: { v: coupCafard, f: x => `${nb(x, 1)} dégâts`, q: () => `au 1er coup sur un cafard (1re manche : ${nb(CAFARDS.vieCafard(1, 1), 1)} PV)`, qc: 'au 1er coup sur un cafard' },
+  critique: { v: s => 1 + s.crit * (s.critMult - 1), f: x => `×${nb(x, 2)}`, q: 'de dégâts en moyenne' },
+  blocage: { v: s => 100 * s.blocage, f: x => `${nb(x, 1)} sur 100`, q: 'coups reçus bloqués en duel' },
+  chance: { v: s => 100 * s.chanceDore, f: x => `${nb(x, 1)} sur 100`, q: 'cafards dorés' },
+  prime: { v: s => CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: 'par cafard (sans doré ni combo)' },
+  souffle: { v: s => s.souffle * s.tours, f: x => `+${trmin(x)}`, q: 'rendus par le 1er cafard' },
+  feu: { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un cafard dans les flammes' },
+};
+const quoi = c => typeof c.q === 'function' ? c.q() : c.q;
+// Texte « en jeu » d'une toupie (aide) ; et avant → après (offre de boutique). null si la stat n'en a pas.
+export const concret = (id, s) => { const c = !globalThis.__AIDE_STATS_AVANT && CONCRET[id]; return c ? `${c.f(c.v(s))} ${quoi(c)}` : null; };
+export const concretAvantApres = (id, a, b, court = false) => { const c = !globalThis.__AIDE_STATS_AVANT && CONCRET[id]; if (!c) return null; // court : texte bref (offre)
+  const x = c.f(c.v(a)), y = c.f(c.v(b)); return x === y ? null : `${x} → ${y} ${court && c.qc ? c.qc : quoi(c)}`; };
