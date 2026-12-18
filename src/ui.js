@@ -8,7 +8,7 @@ import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { CHOC, BORDS } from './physics.js';
 import { STYLES, styleToupie } from './stats.js';
-import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES, nb, auDela100, concretAvantApres } from './stats.js';
+import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES, nb, auDela100, concretAvantApres, statsRecherche, piecesRecherche } from './stats.js';
 import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, niveauxAchat, mesStats as mesStatsUI } from './match.js';
 import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE, MULT_CHANCE_AU_DELA } from './config.js';
 import { PIECE as PIECES_PAR_ID } from './data/pieces.js';
@@ -152,12 +152,13 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
   }
   function resultatsRecherche() {
     const q = sansAccent(recherche);
-    const stats = STATS.filter(st => sansAccent(st.nom).includes(q) || st.id.includes(q));
+    const avant = globalThis.__RECHERCHE_AVANT; // 18/12 (étape 6) : recherche corrigée → statsRecherche / piecesRecherche (stats.js)
+    const stats = avant ? STATS.filter(st => sansAccent(st.nom).includes(q) || st.id.includes(q)) : statsRecherche(recherche);
     const ids = new Set(stats.map(st => st.id));
-    const trouve = PIECES.map(p => {
+    const trouve = (avant ? PIECES.map(p => {
       const n = niveauxPiece(p, 1), cle = Object.keys(n).find(k => ids.has(k));
       return cle ? { p, v: n[cle], st: STAT[cle] } : sansAccent(p.nom).includes(q) ? { p, v: 0, st: null } : null;
-    }).filter(Boolean).sort((a, b) => b.v - a.v)
+    }).filter(Boolean) : piecesRecherche(recherche)).sort((a, b) => b.v - a.v)
       // 4/12 (Louis) : rangé par type de pièce. Dans un emplacement ouvert (ex. Couronne), seules les pièces de cet emplacement ;
       // sinon, toutes, groupées par emplacement de l'onglet en cours (Toupie : base, couronne, pointe, âme ; Lanceur : engrenage, ressort)
       .filter(r => slotChoisi ? r.p.slot === slotChoisi : SLOTS.find(sl => sl.id === r.p.slot)?.groupe === onglet);
@@ -282,7 +283,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
       pl.innerHTML = `<div class="pb-nom">${esc(nom)}</div><div class="pb-style">${stl.icone} ${stl.nom}</div><div class="pb-chiffres">` +
         `<div><b>${Math.round(x.tours).toLocaleString('fr-FR')}</b><span>tr/min</span></div><div><b>${nb(tempsRotation(x))} s</b><span>de rotation</span></div><div><b>${nb(x.rayon * 200)} cm</b><span>de diamètre</span></div></div>`;
       pl.classList.remove('cache'); }
-    if (recherche.trim()) { const q = sansAccent(recherche); for (const el of document.querySelectorAll('#stats .sb[data-stat], #statsGauche .sb[data-stat]')) el.classList.toggle('cherche', sansAccent(STAT[el.dataset.stat]?.nom || '').includes(q)); }
+    if (recherche.trim()) { const q = sansAccent(recherche), ids = new Set(statsRecherche(recherche).map(st => st.id)); for (const el of document.querySelectorAll('#stats .sb[data-stat], #statsGauche .sb[data-stat]')) el.classList.toggle('cherche', globalThis.__RECHERCHE_AVANT ? sansAccent(STAT[el.dataset.stat]?.nom || '').includes(q) : ids.has(el.dataset.stat)); }
   }
 
   function equiper(id, k) {

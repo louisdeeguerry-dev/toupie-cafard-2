@@ -391,3 +391,27 @@ const quoi = c => typeof c.q === 'function' ? c.q() : c.q;
 export const concret = (id, s) => { const c = !globalThis.__AIDE_STATS_AVANT && CONCRET[id]; if (!c) return null; const v = c.v(s); return `${c.f(v)} ${c.qx?.(v) ?? quoi(c)}`.trim(); };
 export const concretAvantApres = (id, a, b, court = false) => { const c = !globalThis.__AIDE_STATS_AVANT && CONCRET[id]; if (!c) return null; // court : texte bref (offre)
   const x = c.f(c.v(a)), y = c.f(c.v(b)); return x === y ? null : `${x} → ${y} ${c.qx?.(c.v(b), court) ?? (court && c.qc ? c.qc : quoi(c))}`.trim(); };
+
+// 18/12 (Louis, étape 6 : « quand on clique sur Chance, ça propose des pièces qui n'ont pas de Chance ») : recherche de l'atelier.
+// Bug : la recherche comparait aussi les IDENTIFIANTS (« chance » = id du Trèfle doré, alors que la stat nommée « Chance » est veine) et
+// gardait les pièces dont le NOM contient le mot. Maintenant : un nom de stat exact (clic sur une stat) → cette stat seule ; sinon un
+// identifiant exact ; sinon les stats dont le nom contient le texte. Une pièce est proposée si elle a la stat (bonus ou malus, jamais 0) ;
+// par son nom seulement quand le texte n'est pas une stat. Ancien : globalThis.__RECHERCHE_AVANT = true (ui.js).
+const sansAccentR = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+export function statsRecherche(texte) {
+  const q = sansAccentR(texte);
+  if (!q) return [];
+  const nom = STATS.filter(st => sansAccentR(st.nom) === q);
+  if (nom.length) return nom;
+  const id = STATS.filter(st => st.id === q);
+  return id.length ? id : STATS.filter(st => sansAccentR(st.nom).includes(q));
+}
+export function piecesRecherche(texte, pieces = PIECES) {
+  const q = sansAccentR(texte), stats = statsRecherche(texte), ids = new Set(stats.map(st => st.id));
+  const estStat = stats.some(st => sansAccentR(st.nom) === q || st.id === q);
+  return pieces.map(p => {
+    const n = niveauxPiece(p, 1), cles = Object.keys(n).filter(k => ids.has(k) && n[k]);
+    if (cles.length) { const cle = cles.reduce((a, b) => n[b] > n[a] ? b : a); return { p, v: n[cle], st: STAT[cle] }; }
+    return q && !estStat && sansAccentR(p.nom).includes(q) ? { p, v: 0, st: null } : null;
+  }).filter(Boolean);
+}

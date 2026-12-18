@@ -19,7 +19,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__AVANT_K2` | src/config.js:75, src/config.js:76, src/data/boutique.js:81, src/data/boutique.js:82 (+2) | (vie é1 4,1 → 2,8 · é3 3,8 → 3,0 · é10 11,4 → 8,3). Ancien : globalThis.__AVANT_K2 = true |
 | `__BAISSE_MULT` | src/data/pieces.js:343, src/stats.js:129, src/stats.js:135, src/stats.js:137 | Même effet qu'avant pour le 1er point. (1er essai du 17/12, multiplicatif : base × e^(−a·L), globalThis.__BAISSE_MULT = true) |
 | `__BLOCAGE_SOUFFLE` | src/data/aide-stats.js:13, src/stats.js:182, src/stats.js:184, src/stats.js:185 (+1) | point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true). |
-| `__BOUTIQUE_APRES_QUITTER` | src/main.js:468, src/ui.js:677 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
+| `__BOUTIQUE_APRES_QUITTER` | src/main.js:468, src/ui.js:678 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
 | `__CAFARDS_ANCIEN` | src/bots.js:80, src/bots.js:94 | (jouerLancerBotAncien, comparaison : globalThis.__CAFARDS_ANCIEN = true). |
 | `__CHANCE_DIV37` | src/data/pieces.js:355, src/data/pieces.js:356 | 17/12 soir (Louis) : « on ne comprend pas pourquoi la Chance est divisée par 3,7 » : division annulée, 1 point de Chance a la même force qu'avant le 17/12 (7,33 |
 | `__CHANCE_PLAFOND` | src/bots.js:10, src/bots.js:11, src/config.js:131, src/config.js:134 (+4) | prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible). |
@@ -68,10 +68,11 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PRIX_STAT_UNIQUE` | src/data/boutique.js:44 | (le point garde le même effet partout, pièces comprises). Avant : 1 pour toutes. Ancien comportement : globalThis.__PRIX_STAT_UNIQUE = true. |
 | `__PROBA_EXP` | src/stats.js:140, src/stats.js:141 | extrêmes vient du prix (inflation) et de la valeur d'un point, pas de la formule. Essai 1 − e^(−x) : globalThis.__PROBA_EXP = true. |
 | `__RARETE_POIDS` | src/config.js:126, src/config.js:127, src/data/pieces.js:356 | src/data/pieces.js), qui s'applique aussi aux pièces. Ancien modèle (poids qui grossissent) : globalThis.__RARETE_POIDS = true. |
+| `__RECHERCHE_AVANT` | src/stats.js:399, src/ui.js:155, src/ui.js:286 | par son nom seulement quand le texte n'est pas une stat. Ancien : globalThis.__RECHERCHE_AVANT = true (ui.js). |
 | `__REGLAGE_17_12` | src/config.js:77 | réglables par les tests |
 | `__REVENU_MANCHE` | src/config.js:161 | 💰 donnés à chaque fin de manche ; 17/12 soir (Louis) : supprimé (avant : 2 → globalThis.__REVENU_MANCHE = true) |
 | `__RONRON_V1` | src/audio.js:178, src/audio.js:680 |  |
-| `__SANS_PLAQUE` | src/ui.js:278, src/ui.js:280 | style et 3 chiffres clés). Ancien : globalThis.__SANS_PLAQUE |
+| `__SANS_PLAQUE` | src/ui.js:279, src/ui.js:281 | style et 3 chiffres clés). Ancien : globalThis.__SANS_PLAQUE |
 | `__SANS_SOCLE` | src/socle-augmentes.js:5, src/socle-augmentes.js:131 | rareté avec l'icône de l'augmente (vide et gris tant qu'elle n'est pas choisie). Interrupteur : globalThis.__SANS_SOCLE. |
 | `__SANS_SOCLE_ADVERSE` | src/socle-augmentes.js:32, src/socle-augmentes.js:112 | De l'autre côté de l'arène, seulement en duel. Interrupteur : globalThis.__SANS_SOCLE_ADVERSE. |
 | `__socle` | src/socle-augmentes.js:176 | tests |

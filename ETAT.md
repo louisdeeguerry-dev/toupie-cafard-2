@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 🔧 18/12 — Étape 6 : recherche de l'atelier corrigée (Développeur)
+- Cause : le clic sur une stat cherchait son nom ET les identifiants (« chance » = id du Trèfle doré ; la stat « Chance » est `veine`) → Chance montrait aussi les 5 pièces de Trèfle doré (8 au lieu de 3).
+- `statsRecherche()` / `piecesRecherche()` (src/stats.js) : nom exact d'abord, puis identifiant exact, puis nom partiel ; pièces avec la stat en bonus ou en malus (après), jamais à 0 ; par leur nom seulement si le texte n'est pas une stat.
+- Test : `node tests/recherche-atelier.mjs` (27 filtres × 95 pièces). Ancien : `__RECHERCHE_AVANT`. À corriger (Artiste/texte) : la Pépite (`ame-pepite`) dit « Chance » mais donne du Trèfle doré.
+
 ## 🔧 18/12 — Étape 5 : Glisse négative (Développeur)
 - La Glisse continue sous 0 % (même pente) : vers 4 points la perte devient négative, la toupie accélère en glissant (6 points : −17,5 %/s).
 - Garde-fou `VITESSE_MAX_GLISSE = 1,5 m/s` (src/config.js) : la Glisse n'accélère plus au-delà (mesuré : 152 cm/s max avec la pente de l'arène) ; bords et chocs intacts.
