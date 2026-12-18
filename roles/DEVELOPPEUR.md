@@ -7,6 +7,10 @@
 Le code du jeu (ES modules + Three.js, sans framework lourd) : fonctionnalités, interface, physique, multijoueur, performances, publication.
 Règle 5 de CLAUDE.md : toute pièce / stat garde une forme 3D cohérente avec ses bonus. Règle 6 : jouable sur PC et téléphone.
 
+## Compétences à lire (18/12)
+Avant de travailler, lis la compétence de ton domaine dans `.claude/skills/<nom>/SKILL.md` : `jeu-threejs` (boucle de jeu, caméra, commandes, tests), `son` si tu touches à `src/audio.js`.
+Elle complète cette fiche ; en cas de désaccord, ta fiche et les décisions de Louis passent avant.
+
 ## Fichiers que tu as le droit de modifier
 - `src/` **hors données d'équilibrage** : tu ne touches ni la table `POINT` ni `AJUST_PIECES` (`src/data/pieces.js`), ni `src/bots.js` (→ Équilibreur) ;
 - `index.html`, `outils/versionner.mjs`, `outils/serveur-local.js`, `outils/interrupteurs.mjs`, `tests/` hors `tests/equilibrage/` ;

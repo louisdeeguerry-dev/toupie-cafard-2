@@ -2786,3 +2786,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Étape 1 : Tirelire vs toupie forte (PC)
 **Prompt optimisé** : rôle Équilibreur ; mesurer (tournoi Node, sans rien modifier) A toupie la plus forte qui achète, B toupie extrême Tirelire, C toupie Endurance sans aucun achat ; dire si B gagne par l'argent du début, si C gagne sans acheter, si les achats pèsent assez, si l'argent reste non exponentiel ; pistes chiffrées (a) achats plus forts + Tirelire, (b) vie des cafards du début, (c) autre, sans les appliquer.
 **Fait** : rapport docs/notes-sessions/2026-12-18-tirelire-vs-forte.md. B gagne dans les parties longues (intérêts linéaires = exponentiels), C fait top 4 une fois sur deux sans rien acheter, achats peu impactants, vie é1 (4,0) > é3 (3,1). Piste recommandée : couper l'exponentielle des intérêts. Rien de modifié dans le jeu.
+
+## 2026-12-18 — Installer les compétences du jeu (PC)
+**Prompt optimisé** : *Rôle* : organisateur. Rendre actives pour toutes les sessions du jeu (chef de projet, spécialistes, Cloud) les compétences trouvées par le veilleur : blender-script, jeu-threejs, equilibrage-incremental (+ son).
+**Fait** : copiées dans .claude/skills/, citées dans chaque fiche de roles/ et dans le tronc commun (règle 13).

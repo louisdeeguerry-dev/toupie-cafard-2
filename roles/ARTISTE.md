@@ -8,6 +8,10 @@ Tout ce qui se voit en 3D et en icônes : modèles Blender (pièces, décors, so
 Règle 5 de CLAUDE.md : une pièce est **mécaniquement crédible** (taille, poids, dents, spires cohérents avec ses bonus et malus) ;
 pas de pièce décorative inutile ; les vues éclatées suivent l'axe réel de montage.
 
+## Compétences à lire (18/12)
+Avant de travailler, lis la compétence de ton domaine dans `.claude/skills/<nom>/SKILL.md` : `blender-script` (modèles Blender en script, export GLB), `jeu-threejs` (rendu, interface, tests PC et téléphone), `son` (sons et musique).
+Elle complète cette fiche ; en cas de désaccord, ta fiche et les décisions de Louis passent avant.
+
 ## Fichiers que tu as le droit de modifier
 - `outils/blender/` (scripts `.py`, dont `icones/`) ; `outils/icones/`, `outils/emotes/` ;
 - `assets/` (`modeles/*.glb`, `icones-maison/`, `emotes/`, `hdri/`) — régénérés par les scripts, jamais retouchés à la main.

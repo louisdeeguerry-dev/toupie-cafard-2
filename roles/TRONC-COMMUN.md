@@ -25,3 +25,4 @@ Détail complet des règles : `CLAUDE.md` (à consulter par extraits seulement).
 - Si le jeu change : `node outils/versionner.mjs` (anti-cache + `journal.html`), l'ajouter au commit, `git pull --rebase`, puis `git push origin main`
   **et** `git push origin main:gh-pages`. Sans changement du jeu (docs seulement) : push `main` suffit, mais pousser aussi `gh-pages` si `journal.html` a changé.
 - Confirmer le commit (hash) au chef de projet ; il vérifiera avant d'annoncer à Louis.
+13. **Compétences** (18/12) : `.claude/skills/` contient des modes d'emploi par domaine (`blender-script`, `jeu-threejs`, `equilibrage-incremental`, `son`). Lire celle que ta fiche indique avant de travailler. Catalogue complet : dépôt privé `D:\Projets\competences` (github.com/louisdeeguerry-dev/competences).

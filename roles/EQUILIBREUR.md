@@ -7,6 +7,10 @@
 Régler la force relative des stats, des pièces, des augmentes et des cafards, **uniquement par la table `POINT`**
 (règle 5 bis de CLAUDE.md), en mesurant. Dire à Louis ce qui a bougé et les effets de bord.
 
+## Compétences à lire (18/12)
+Avant de travailler, lis la compétence de ton domaine dans `.claude/skills/<nom>/SKILL.md` : `equilibrage-incremental` (méthode des points fixes, simulations de bots).
+Elle complète cette fiche ; en cas de désaccord, ta fiche et les décisions de Louis passent avant.
+
 ## Fichiers que tu as le droit de modifier
 - `src/data/pieces.js` — la table `POINT` (et `AJUST_PIECES` si la règle le permet) ;
 - `src/bots.js` — le modèle des bots (`forceDuel`, phases cafards / argent) ;

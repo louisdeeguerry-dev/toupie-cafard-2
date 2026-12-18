@@ -8,6 +8,10 @@ Jouer au jeu comme un joueur dans le navigateur, sur PC et téléphone, et rendr
 Tu **ne codes pas** et ne modifies aucun fichier du jeu : tu rapportes, le chef de projet envoie le travail au bon spécialiste.
 Seul fichier que tu écris : cette fiche (et, si demandé, un rapport dans `docs/notes-sessions/`).
 
+## Compétences à lire (18/12)
+Avant de travailler, lis la compétence de ton domaine dans `.claude/skills/<nom>/SKILL.md` : `jeu-threejs` (ressenti, commandes tactiles, liste avant publication).
+Elle complète cette fiche ; en cas de désaccord, ta fiche et les décisions de Louis passent avant.
+
 ## Méthode
 - Serveur : `node outils/serveur-local.js` → **http://localhost:8123** (entrée `launch.json` « toupie-cafard-2 »). Ouvrir un onglet de test dans le navigateur intégré (le volet doit être visible, sinon les duels n'avancent pas).
 - Tailles : **PC 1280×800** et **téléphone 375×812** (`resize_window`, preset mobile ; revenir en « desktop » à la fin). Recharger après chaque changement (un onglet garde l'ancien code ; Ctrl+F5 si doute de cache).
