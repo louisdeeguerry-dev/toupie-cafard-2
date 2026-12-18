@@ -2858,3 +2858,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Étape 6 : recherche de l'atelier corrigée (PC)
 **Prompt** : rôle dev interface. Louis : cliquer sur Chance dans l'atelier propose des pièces sans Chance. Trouver la cause, corriger ce filtre et tous les filtres de stat qui ont le même défaut, écrire un test (tests/) qui vérifie sur tout le catalogue que chaque pièce proposée a la stat et qu'aucune n'est oubliée ; décider pour les malus. Sans changer les pièces.
 **Fait** : cause = la recherche comparait aussi les identifiants (« chance » = id du Trèfle doré, la stat « Chance » est veine) et gardait les pièces dont le nom contient le mot. statsRecherche/piecesRecherche (stats.js) : nom exact d'abord ; malus proposés (après les bonus), jamais une stat à 0. tests/recherche-atelier.mjs : 27 filtres × 95 pièces, vert. En jeu : Chance 8 → 3 pièces. Ancien : `__RECHERCHE_AVANT`.
+
+## 2026-12-18 — Étape 6 (fin) : textes Chance / Trèfle doré (PC)
+**Prompt** : corriger le texte de la Pépite (« Chance » alors qu'elle donne du Trèfle doré) et les autres textes qui confondent Chance (veine) et Trèfle doré (chance), textes seulement ; ancien derrière `__RECHERCHE_AVANT`.
+**Fait** : Pépite → « Trèfle doré, et seulement lui » ; Couronne à amulettes, Âme boussole et augmente Trèfle à quatre feuilles : « Veine » → « Chance » (nom affiché de la stat) ; traductions anglaises ajoutées (Golden clover / Luck). Vérifié en jeu (FR + EN), console propre.

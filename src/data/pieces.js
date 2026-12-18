@@ -419,6 +419,8 @@ for (const p of PIECES) p.niveauxBudget = { ...p.niveaux }; // (outils d'équili
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON && !globalThis.__AVANT_K2) Object.assign(POINT, { prime: 0.5, combo: 2.555, chance: 3.205, tirelire: 0.62, veine: 1 });
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
+// 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT
+if (!globalThis.__RECHERCHE_AVANT) for (const [id, a, b] of [["ame-pepite","(Chance, et seulement elle)","(Trèfle doré, et seulement lui)"],["couronne-amulettes","(Veine, et seulement elle)","(Chance, et seulement elle)"],["ame-boussole","(Veine : offres rares)","(Chance : offres rares)"]]) PIECE[id].desc = PIECE[id].desc.replace(a, b);
 export const DEPART = {
   base: 'base-standard', couronne: 'couronne-standard', pointe: 'pointe-standard', ame: 'ame-vide',
   engrenage: 'engrenage-standard', ressort: 'ressort-standard',
