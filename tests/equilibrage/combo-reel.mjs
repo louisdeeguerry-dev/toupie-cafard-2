@@ -1,7 +1,7 @@
 // Combo avec la VRAIE formule du jeu (match.js : chaque cafard de la série × multCombo(1 + bonus × (rang − 1))), série continue
 // avec la probabilité p = 1 − exp(−(tués/10) × fenêtre) (un lancer dure ~10 s). Argent relatif d'un spécialiste Combo.
-process.chdir('C:/Users/louis/Documents/toupie-cafard-2');
-const R = 'file:///C:/Users/louis/Documents/toupie-cafard-2/src/';
+process.chdir('D:/Projets/toupie-cafard-2');
+const R = 'file:///D:/Projets/toupie-cafard-2/src/';
 globalThis.__POINT_TEST = null;
 const { statsToupie } = await import(R + 'stats.js');
 const { DEPART, POINT } = await import(R + 'data/pieces.js');

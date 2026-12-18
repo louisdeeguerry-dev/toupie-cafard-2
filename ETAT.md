@@ -278,7 +278,7 @@ Louis (vidéo, étape 9 d'une partie normale) : 5 toupies de 22 cm, critique 56 
 - Tournoi : `REVENUS=1` affiche l'argent par manche (médiane / 90 % / max) par étape.
 
 ## 🔬 16/12 (nuit) — Grande étude des augmentes : toupies de base, achats au hasard — docs/ETUDE-AUGMENTES-16-12.md
-- `tests/equilibrage/etude-augmentes.mjs` : 300 💰, tout dépensé au hasard, sans intérêts ni Tirelire, augmentes au hasard, 25 % des augmentes et 2 stats interdites au hasard par toupie. 110 000 parties. Relevés bruts sur **D:\toupie-cafard-2-etudes** (Louis : tout sur le disque D).
+- `tests/equilibrage/etude-augmentes.mjs` : 300 💰, tout dépensé au hasard, sans intérêts ni Tirelire, augmentes au hasard, 25 % des augmentes et 2 stats interdites au hasard par toupie. 110 000 parties. Relevés bruts sur **D:\Projets\toupie-cafard-2-etudes** (Louis : tout sur le disque D).
 - Stats (interdites au hasard) : Tourbillon +0,44 et Prime +0,41 = meilleurs achats ; Nid (1 point = 1 cafard) −0,30, Chance −0,31 = argent gâché ; Glisse/Précision inutiles aux bots. ⚠️ « points achetés → place » est faussé (les survivants achètent plus).
 - Augmentes : au plus ±0,3 place sauf Phénix −0,84 (rare) et Tout ou rien +0,69. Fortes : Roi des cafards, Économie en hausse, Exterminateur total, Atelier, Sursis, Carapace. Faibles : Tout ou rien, Kamikaze, Escargot, Vengeance. **Rien n'est appliqué** : proposition envoyée à Louis.
 

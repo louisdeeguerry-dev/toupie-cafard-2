@@ -17,7 +17,7 @@
 // lancers) pour les premières parties de chaque cœur (sorties/etude-journal-*.jsonl).
 //
 // Usage : node tests/equilibrage/etude-augmentes.mjs [parties par cœur = 8000]
-// Sorties : D:/toupie-cafard-2-etudes/etude-*.json (brut ; sans disque D : sorties/) ; résumé : tests/equilibrage/donnees/etude-augmentes-16-12.json
+// Sorties : D:/Projets/toupie-cafard-2-etudes/etude-*.json (brut ; sans disque D : sorties/) ; résumé : tests/equilibrage/donnees/etude-augmentes-16-12.json
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 if (process.env.POINT) globalThis.__POINT = JSON.parse(process.env.POINT); // 16/12 nuit : essayer une valeur de point sans toucher au fichier (comme le tournoi)
 // Relevés bruts (centaines de Mo) : sur le disque D (Louis, 16/12 : « décale tout sur le disque local D »), sinon dans sorties/
-const SORT = process.env.SORTIE_ETUDE || (fs.existsSync('D:/') ? 'D:/toupie-cafard-2-etudes' : path.join(ICI, 'sorties'));
+const SORT = process.env.SORTIE_ETUDE || (fs.existsSync('D:/') ? 'D:/Projets/toupie-cafard-2-etudes' : path.join(ICI, 'sorties'));
 const ARGENT_DEPART = +(process.env.ARGENT || 300), PART_BAN_AUG = +(process.env.BAN_AUG || 0.25), NB_BAN_STATS = +(process.env.BAN_STATS || 2);
 const JOURNAL_PARTIES = 30;
 const MISSIONS = process.env.MISSIONS !== '0'; // 16/12 nuit (Louis) : les bots jouent pour valider leur mission d'argent (MISSIONS=0 : ils dépensent tout, 1re étude)

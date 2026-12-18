@@ -37,7 +37,7 @@ Tout le reste (physique, interface, boutique, formules de `calculer()`) : **sign
 - `node tests/equilibre.mjs` : pièces, terrains, boîtes (rapide).
 - Tournois Node (`tests/equilibrage/tournoi-strategies.mjs`, `specialistes.mjs`, `regler-point.mjs`) : ~16 000 parties en 40 s, **si le navigateur ne fait pas de physique en même temps** (sinon ×6 plus lent).
 - Vraie physique dans un onglet : `phys-augmentes.js`, `phys-cafards.js` (≈ 1 min / 5 000 lancers). Monte-Carlo : `tests/monte-carlo.js`.
-- Longs calculs en arrière-plan, sans suivi partie par partie ; ne lire que la synthèse. Données lourdes : `D:\toupie-cafard-2-etudes`.
+- Longs calculs en arrière-plan, sans suivi partie par partie ; ne lire que la synthèse. Données lourdes : `D:\Projets\toupie-cafard-2-etudes`.
 - Doc : `docs/POINTS-FIXES.md`, `tests/equilibrage/README.md`.
 
 ## Pièges connus

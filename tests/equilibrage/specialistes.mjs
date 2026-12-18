@@ -1,7 +1,7 @@
 // Spécialistes : toupie de départ + K points dans UNE stat ; argent gagné sur une partie de cafards (sans duel, sans achats),
 // intérêts de la Tirelire au Prêt sur l'argent gardé. Modèle des bots du jeu (bots.js : jouerLancerBot).
-process.chdir('C:/Users/louis/Documents/toupie-cafard-2');
-const R = 'file:///C:/Users/louis/Documents/toupie-cafard-2/src/';
+process.chdir('D:/Projets/toupie-cafard-2');
+const R = 'file:///D:/Projets/toupie-cafard-2/src/';
 const { STATS, statsToupie, interetsManche } = await import(R + 'stats.js');
 const { DEPART, POINT } = await import(R + 'data/pieces.js');
 const { jouerLancerBot } = await import(R + 'bots.js');
