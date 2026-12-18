@@ -118,6 +118,11 @@ Avant de donner un chiffre, une limite, un risque ou une explication du code, le
 
 Quand un message de Louis contient plusieurs demandes : les découper en étapes numérotées (liste de tâches visible), puis les traiter **une par une, dans l'ordre du message**. Une demande est finie (codée, vérifiée PC et téléphone, publiée, PROMPTS + ETAT) avant de passer à la suivante. Après chaque demande, dire à Louis ce qui est fait et ce qui vient ensuite.
 
+**Renforcée le 18/12** (Louis : « quand je te donne plusieurs étapes en un seul prompt, divise ça en plusieurs prompts… une étape par une étape, et tu continues, mais pas toutes les étapes en même temps : la qualité se détériore ») : chaque étape est traitée **comme un prompt à part** :
+- son propre prompt optimisé (règle 1), sa propre entrée PROMPTS.md ;
+- pendant une étape, ne penser, lire et coder **que** cette étape : pas de modification groupée qui touche plusieurs étapes, pas d'anticipation de l'étape suivante ;
+- étape finie (vérifiée, publiée) → court compte rendu → enchaîner **tout seul** sur l'étape suivante, sans attendre Louis (sauf si une étape demande son avis).
+
 ## Contexte technique de l'utilisateur (déduit des projets existants)
 - Jeux web en **Three.js** (modules ES, GLTFLoader, modèles `.glb`), HTML/JS sans framework lourd.
 - Portage mobile via **Capacitor** (Android / iOS), desktop via **Electron + Steam** (SteamPipe),
