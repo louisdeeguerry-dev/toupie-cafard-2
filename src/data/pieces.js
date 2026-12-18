@@ -414,6 +414,9 @@ export const BUDGET_NIV5 = 0.5; // (obsolète depuis le 15/12 : remplacé par BU
   for (const p of libres) p.niveaux = normaliserNiveaux(niv.get(p));
 }
 for (const p of PIECES) p.niveauxBudget = { ...p.niveaux }; // (outils d'équilibrage)
+// 18/12 (Louis, étape 1 bis) : un achat donne 1 point au lieu de 0,5 (POINTS_ACHAT, boutique.js) → les stats d'argent ÷ 2 : un achat d'argent rapporte autant qu'avant,
+// les pièces d'argent rapportent moitié moins. Combat inchangé. Ancien : globalThis.__AVANT_K2 = true Placé APRÈS le budget des pièces : les pièces gardent leurs points (seul leur effet d'argent est ÷ 2).
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON && !globalThis.__AVANT_K2) Object.assign(POINT, { prime: 0.5, combo: 2.555, chance: 3.205, tirelire: 0.62, veine: 1 });
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const DEPART = {

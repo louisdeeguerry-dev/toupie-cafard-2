@@ -61,6 +61,9 @@ export const PARTIE = {
 // 17/12 (Louis : « les augmentes ont beaucoup augmenté la progression, il faut que les cafards soient plus durs à tuer ») :
 // globalThis.__ANCIEN_17_12 = true → cafards, Chance et Multi-lancer d'avant.
 export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
+// 18/12 (Louis : « baisser un peu la progression de la vie des cafards, surtout au début ») : renfort du début 0,45 → 0,2 et ×1,03 → ×1,025 par lancer
+// (vie é1 4,1 → 2,8 · é3 3,8 → 3,0 · é10 11,4 → 8,3). Ancien : globalThis.__AVANT_K2 = true
+export const VIE_K2 = globalThis.__AVANT_K2 ? { renfort: 0.45, lancer: 1.03 } : { renfort: 0.2, lancer: 1.025 };
 export const REGLAGE_17_12 = { vieEtape: 1.08, /* 17/12 soir (Louis : « par rapport à hier soir, la vie des cafards monte trop, un petit peu plus doux, rien d'autre ») : on repart de la formule d'hier soir (1,12 par étape) adoucie à 1,08 ; les essais du jour (1,03, puis vie linéaire par manche) sont annulés */ /* 17/12, 3e avis de Louis (vraie partie) : un peu moins dur, 1,2 → 1,12 ; 4e avis (« c'est peut-être mes choix ») : mesuré en vraie physique, à 1,12 même une toupie de base équilibrée tombe de 33 % à 16 % de cafards tués entre l'étape 3 et 11 ; à 1,03 elle reste stable (~27 %) et la toupie argent tue moins (8–12 %) mais gagne autant ou plus : 1,12 → 1,03 (sans le creux de l'étape 4 d'avant) */ primeEtape: 0.15, vieDepart: 4.3, vieManche: 0.055, /* 17/12 soir (Louis : « à la limite d'un peu trop dur », adoucir un tout petit peu) : 4,5 et 0,06 → 4,3 et 0,055 (−4 à −9 %) ; 1er essai 0,08 avec Lames +8 % */ ...(globalThis.__REGLAGE_17_12 || {}) }; // réglables par les tests
 export const CAFARDS = {
   capacite: 10, // cafards sur le bureau au début de chaque lancer (+ Nid)
@@ -76,7 +79,7 @@ export const CAFARDS = {
   // parfait de la toupie de base fait 4,9 à 5,9, médiane 5,5 : mesuré), +8 % de la vie de départ par manche ; 1 point de Lames = +8 % de
   // dégâts (POINT.lames, pieces.js) : un point de Lames rattrape une manche. Les espèces (gros ×2,2, blindé…) gardent leur multiplicateur.
   // Ancien calcul (étapes ×1,03 puis ×1,12, et ×1,03 par lancer) : globalThis.__VIE_ETAPES = true.
-  vieCafard: (n, etape) => EQUILIBRE_17_12 && globalThis.__VIE_LINEAIRE /* essai du 17/12 (vie linéaire par manche), annulé le soir */ ? REGLAGE_17_12.vieDepart * (1 + REGLAGE_17_12.vieManche * (n - 1)) : EQUILIBRE_17_12 ? 1.7 * (etape < 3 ? (1 + 0.45 * (4 - etape)) * Math.pow(1.12, etape - 1) : 1.45 * 1.12 * 1.12 * Math.pow(REGLAGE_17_12.vieEtape, etape - 3)) * Math.pow(1.03, n - 1) :
+  vieCafard: (n, etape) => EQUILIBRE_17_12 && globalThis.__VIE_LINEAIRE /* essai du 17/12 (vie linéaire par manche), annulé le soir */ ? REGLAGE_17_12.vieDepart * (1 + REGLAGE_17_12.vieManche * (n - 1)) : EQUILIBRE_17_12 ? 1.7 * (etape < 3 ? (1 + VIE_K2.renfort * (4 - etape)) * Math.pow(1.12, etape - 1) : (1 + VIE_K2.renfort) * 1.12 * 1.12 * Math.pow(REGLAGE_17_12.vieEtape, etape - 3)) * Math.pow(VIE_K2.lancer, n - 1) :
     1.7 * (etape < 4 ? 1 + 0.45 * (4 - etape) : 1) * Math.pow(1.03, n - 1) * Math.pow(1.12, Math.min(etape, 3) - 1) * Math.pow(EQUILIBRE_17_12 ? REGLAGE_17_12.vieEtape : 1.06, Math.max(0, etape - 3)),
   prime: 1.5, // 4/12 : revenu à 1,5 (bonus dégressifs : 3,2 cafards par lancer, comme avant) ; 3/12 : 1,5 → 1,2 (les toupies tournent plus longtemps : 3,2 → 4,0 cafards par lancer, même argent qu'avant) — 💰 par cafard normal (les autres espèces rapportent plus ; les centimes sont gardés)
   // 17/12 soir (Louis) : « un cafard de base qui donne 1 gold en donne 1 à la vague 30 » : plus de hausse de l'argent par étape (l'argent monte avec les espèces plus grosses). Ancien : globalThis.__PRIME_ETAPE = true

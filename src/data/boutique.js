@@ -77,10 +77,12 @@ const MULT_NID = { rare: 0.5, epique: 1, legendaire: 1.5 };
 // Réglé pour qu'une toupie « cheatée » (one-shot garanti d'une toupie fragile) coûte ~2 700 💰 tout en attaque, le budget d'un
 // vainqueur (tests/equilibrage/premier-coup.mjs avec des achats) ; Multi-lancer, Nid, Priorité : 1 achat = 1 (ce sont des nombres).
 export const NIVEAU_ACHAT = 0.6; // (historique, avant le 15/12 : en niveaux d'effet)
-export const POINTS_ACHAT = 0.5; // 15/12 : un achat commun = 0,5 point (lot de 3 = 1,5 point), quelle que soit la stat
+// 18/12 (Louis : « celle qui achète doit être nettement plus forte que celle qui n'achète rien ») : un achat commun = 1 point (avant : 0,5).
+// Les stats d'argent sont divisées par 2 dans POINT (pieces.js) : un achat d'argent rapporte autant qu'avant. Ancien : globalThis.__AVANT_K2 = true
+export const POINTS_ACHAT = globalThis.__AVANT_K2 ? 0.5 : 1; // 15/12 : un achat commun = 0,5 point (lot de 3 = 1,5 point), quelle que soit la stat
 export function paquet(a, n, rarete = 'commune') {
   if (UNITAIRE.includes(a.id)) { // Nid : ses points (0,5 / 1 / 1,5 cafard) au prix de autant d'achats communs (1, 2 ou 3)
-    const pts = MULT_NID[rarete] || 1, m = Math.round(pts / POINTS_ACHAT); let prix = 0;
+    const pts = MULT_NID[rarete] || 1, m = Math.round(pts / 0.5); /* 18/12 : le Nid garde son prix (0,5 cafard = 1 achat), quel que soit POINTS_ACHAT */ let prix = 0;
     for (let i = 0; i < m; i++) prix += a.prix(n + i);
     return { achats: m, niveaux: pts, prix: Math.round(m > 1 ? prix * 0.85 : prix) };
   }

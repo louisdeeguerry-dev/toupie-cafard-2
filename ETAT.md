@@ -3,7 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
-## 📏 18/12 — Étape 1 bis : vie des cafards et poids des améliorations (mesure, rien appliqué)
+## ✅ 18/12 — Étape 1 bis appliquée (k = 2) : un achat = 1 point, argent ÷2 dans POINT, cafards moins coriaces au début
+- Appliqué : `POINTS_ACHAT` 1 (boutique.js, le Nid garde son prix) ; POINT prime 0,5 · combo 2,555 · chance 3,205 · tirelire 0,62 · veine 1 (pieces.js, APRÈS le budget des pièces : pièces inchangées) ; vie des cafards renfort 0,2 et ×1,025 par lancer (config.js, `VIE_K2`). Ancien : `globalThis.__AVANT_K2 = true`.
+- Vérifié : tournoi 1 500 parties (acheteur contre même toupie sans achat 60/73 → 71/87 % à l'é3/é6 ; argent de B à l'é10 1 915 → 685 ; revenu par manche médian inchangé) ; vraie physique é6 : 48/33/19 → 65/20/16 % (victoire/nul/défaite) ; boutique PC 1280×800 et téléphone 375×812 : « lot de +3 points » à 19 💰.
+- Reste : `fenetreEgalite` (0,3 s, nuls) attend Louis ; `docs/STATS.xlsx` non régénéré (outils/excel-stats.mjs : 13 écarts de formules déjà présents avant).
+
+## 📏 18/12 — Étape 1 bis : vie des cafards et poids des améliorations (mesure)
 - Rapport : `docs/notes-sessions/2026-12-18-etape1bis-vie-et-achats.md`. Le jeu n'a pas changé.
 - Constat : à l'étape 3, une toupie qui achète n'a que ~1,5 point de combat de plus (0,5 point par achat). En vraie physique, contre la même toupie sans achat : 40 % de victoires, 36 % de nuls, 24 % de défaites.
 - Proposé (k = 2, à faire par le Développeur, avec un interrupteur) : `POINTS_ACHAT` 0,5 → 1 (boutique.js, Nid inchangé) + stats d'argent ÷2 dans POINT (prime 0,5 · combo 2,555 · chance 3,205 · tirelire 0,62 · veine 1). Vie des cafards : renfort 0,45 → 0,2 et ×1,025 par lancer (config.js). Mesuré : acheteur à l'é6 en physique 48 → 65 % de victoires, nuls 33 → 19 %, argent sans hausse.

@@ -17,6 +17,7 @@ Elle complète cette fiche ; en cas de désaccord, ta fiche et les décisions de
 - `tests/equilibrage/` — simulations, tournois, données (`donnees/`) ; `docs/STATS.xlsx` via `outils/excel-stats.mjs` ;
 - `CLAUDE.md` règle 5 bis : seulement si Louis change la méthode.
 Tout le reste (physique, interface, boutique, formules de `calculer()`) : **signaler au chef de projet**, ne pas y toucher.
+- Autorisation exceptionnelle du chef de projet (18/12, étape 1 bis, une seule fois) : `src/data/boutique.js` (POINTS_ACHAT, prix du Nid) et `src/config.js` (vieCafard). Rien d'autre dans ces fichiers.
 
 ## Règle 5 bis — la méthode de Louis (17/12)
 1. Une stat = points × `POINT[stat]`, converti au seul endroit `calculer()` (`src/stats.js`). Pièces, achats et augmentes donnent des points.
@@ -33,7 +34,8 @@ Tout le reste (physique, interface, boutique, formules de `calculer()`) : **sign
 - Points fixes (15/12) : chaque stat = points × `POINT` × 0,57 ; tout linéaire (hausse `1 + a·L`, baisse `1 − a·L` jusqu'à 0) ; pas de min ni de max.
 - Toupie de base 9,2 cm et **100 g** (`MASSE_BASE`) ; arène de duel **35 cm** ; argent ÷ 2 (17/12) ; `INFLATION` = 0 ; Lames +1,9 % par point (Louis n'y a pas touché).
 - Stats d'argent égalisées le 17/12 : prime 1,0 · combo 5,11 · chance 6,41 · tirelire 1,24 (≈ ×2,2 d'argent à 20 points dans une seule stat).
-- Vie des cafards : linéaire par manche, ×1,08 par étape, ×1,03 par lancer. Chance par paliers.
+- **18/12 (k = 2, appliqué)** : `POINTS_ACHAT` 1 (un lot = 3 points), stats d'argent ÷2 : prime 0,5 · combo 2,555 · chance 3,205 · tirelire 0,62 · veine 1, posées APRÈS le budget des pièces (pièces inchangées). Vie des cafards : renfort 0,2, ×1,025 par lancer (`VIE_K2`, config.js). Ancien : `__AVANT_K2`.
+- Vie des cafards : ×1,08 par étape, ×1,025 par lancer (18/12 ; avant ×1,03), renfort du début 0,2 (avant 0,45). Chance par paliers.
 - 18/12 (mesure) : la **stat** Tirelire n'est PAS faible : toupie tout-Tirelire 1re à 41 % dans les parties longues (intérêts linéaires = exponentiels, é15 ≈ 10 000 💰). Le **Banquier** (stratégie) reste faible. Vie des cafards é1 4,0 > é3 3,1 (renfort du 9/12). Une toupie Endurance sans aucun achat fait top 4 une fois sur deux (PV « réel ») : les achats pèsent peu. Rapport : `docs/notes-sessions/2026-12-18-tirelire-vs-forte.md`.
 - Décision de Louis (18/12) : **intérêts linéaires, on n'y touche pas** ; « si la Tirelire survit sans rien acheter, c'est le jeu qui a un problème ». Il veut : vie des cafards un peu plus basse (surtout é1-3) et un acheteur NETTEMENT plus fort qu'un non-acheteur, sans plus d'argent.
 - **Encore faibles** : Banquier (dernier) ; Nid, Chance et Combo sous la visée. Décisions de Louis à demander avant de toucher.
@@ -58,6 +60,8 @@ Tout le reste (physique, interface, boutique, formules de `calculer()`) : **sign
 - Ajouter une stratégie de test : la pousser dans `STRATEGIES` **et** dans `STRATEGIE[id]` (sinon le bot achète au hasard, sans erreur). Monter POINT fait monter les **pièces** aussi : ça n'élargit pas l'écart acheteur / économe.
 - Points par achat (`POINTS_ACHAT`, boutique.js) = seul levier « achats seuls » (POINT touche aussi les pièces). Le Nid s'achète à l'unité : `m = round(pts / POINTS_ACHAT)` → garder 0,5 sinon il devient gratuit.
 - Vraie physique : ~30-40 % de NULS entre toupies proches (fenêtre d'égalité 0,3 s, config.js) ; le modèle des bots n'a pas de nul. Duel physique rapide : fonction `__duelAD(paires)` (script dans `D:\Projets\toupie-cafard-2-etudes\2026-12-18-tirelire-vs-forte\`, à coller dans l'onglet).
+- Changer POINT AVANT le bloc « budget des pièces » (pieces.js) change la COMPOSITION des pièces mixtes (recettes converties avec POINT) ; pour ne changer que l'effet, poser la valeur APRÈS (`p.niveauxBudget`).
+- `excel-stats.mjs` refuse d'écrire STATS.xlsx depuis le 17/12 soir (13 écarts à −60 points, formules en retard sur stats.js) : à réparer avant de compter dessus. exceljs : `npm install exceljs@4` dans un dossier du scratchpad.
 - Excel : `EXCELJS=<dossier> node outils/excel-stats.mjs` (exceljs n'est pas dans le dépôt ; ni Python ni LibreOffice sur le PC).
 
 ## Ta mémoire — fin de chaque tâche
@@ -68,3 +72,4 @@ Une ligne datée par changement, pas de roman. Puis le dire au chef de projet.
 - 18/12 : fiche créée (aucun équilibrage fait par cette session).
 - 18/12 : étape 1 (Tirelire vs toupie forte vs Endurance sans achat) : mesure seule, rien modifié. Piste recommandée : couper l'exponentielle des intérêts (décision de Louis). Script réutilisable (profils en JSON, env EXTRA / POINT_MULT / VIE_DEBUT / ILOG) : `D:\Projets\toupie-cafard-2-etudes\2026-12-18-tirelire-vs-forte\tournoi.mjs`.
 - 18/12 : étape 1 bis (vie des cafards + poids des achats) : mesure, rien appliqué (hors fiche). Proposé : POINTS_ACHAT 0,5 → 1 + stats d'argent ÷2 dans POINT, renfort de vie 0,45 → 0,2 et ×1,025 par lancer. Rapport `docs/notes-sessions/2026-12-18-etape1bis-vie-et-achats.md`. Copie de src avec POINTS_ACHAT réglable (`v/`, env PA_K / ARGENT_DIV / VIE / SNAP) dans le même dossier d'études.
+- 18/12 : étape 1 bis appliquée (k = 2, __AVANT_K2) ; vérifié tournoi, physique é6 (65/20/16 %), boutique PC + téléphone.
