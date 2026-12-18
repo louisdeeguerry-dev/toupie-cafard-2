@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 📏 18/12 — Étape 1 bis : vie des cafards et poids des améliorations (mesure, rien appliqué)
+- Rapport : `docs/notes-sessions/2026-12-18-etape1bis-vie-et-achats.md`. Le jeu n'a pas changé.
+- Constat : à l'étape 3, une toupie qui achète n'a que ~1,5 point de combat de plus (0,5 point par achat). En vraie physique, contre la même toupie sans achat : 40 % de victoires, 36 % de nuls, 24 % de défaites.
+- Proposé (k = 2, à faire par le Développeur, avec un interrupteur) : `POINTS_ACHAT` 0,5 → 1 (boutique.js, Nid inchangé) + stats d'argent ÷2 dans POINT (prime 0,5 · combo 2,555 · chance 3,205 · tirelire 0,62 · veine 1). Vie des cafards : renfort 0,45 → 0,2 et ×1,025 par lancer (config.js). Mesuré : acheteur à l'é6 en physique 48 → 65 % de victoires, nuls 33 → 19 %, argent sans hausse.
+- Les nuls viennent surtout de la fenêtre d'égalité de 0,3 s (config.js) : décision de Louis.
+
 ## ✅ 18/12 — Étape 2 : sons ORGANIQUES (moins électroniques), src/audio.js
 - Musique v4 « organique » (`planifierV4`, thèmes `THEMES4`) : modèles physiques au lieu d'oscillateurs. Menu / boutique / atelier = guitare en arpèges + contrebasse pincée (Karplus-Strong), piano feutré, balais (chill). Partie = cordes graves en spiccato, taïkos (modes de membrane), chœur « ah » (formants), cor une phrase sur deux (épique) ; duel = même chose plus sombre et plus serré (Am F Dm E).
 - Bruitages : dans `ton()`, carrés et dents de scie passent par un passe-bas (son boisé / cuivré au lieu du bip) ; tic du minuteur = horloge en bois ; lanceur = ressort d'acier qui vibre. Chocs, ronron, jingles et bruitages Kenney inchangés.

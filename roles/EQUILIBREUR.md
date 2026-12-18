@@ -35,6 +35,7 @@ Tout le reste (physique, interface, boutique, formules de `calculer()`) : **sign
 - Stats d'argent égalisées le 17/12 : prime 1,0 · combo 5,11 · chance 6,41 · tirelire 1,24 (≈ ×2,2 d'argent à 20 points dans une seule stat).
 - Vie des cafards : linéaire par manche, ×1,08 par étape, ×1,03 par lancer. Chance par paliers.
 - 18/12 (mesure) : la **stat** Tirelire n'est PAS faible : toupie tout-Tirelire 1re à 41 % dans les parties longues (intérêts linéaires = exponentiels, é15 ≈ 10 000 💰). Le **Banquier** (stratégie) reste faible. Vie des cafards é1 4,0 > é3 3,1 (renfort du 9/12). Une toupie Endurance sans aucun achat fait top 4 une fois sur deux (PV « réel ») : les achats pèsent peu. Rapport : `docs/notes-sessions/2026-12-18-tirelire-vs-forte.md`.
+- Décision de Louis (18/12) : **intérêts linéaires, on n'y touche pas** ; « si la Tirelire survit sans rien acheter, c'est le jeu qui a un problème ». Il veut : vie des cafards un peu plus basse (surtout é1-3) et un acheteur NETTEMENT plus fort qu'un non-acheteur, sans plus d'argent.
 - **Encore faibles** : Banquier (dernier) ; Nid, Chance et Combo sous la visée. Décisions de Louis à demander avant de toucher.
 - Ancien équilibrage d'avant le 17/12 : `globalThis.__ANCIEN_17_12 = true` (ne pas retirer).
 
@@ -55,6 +56,8 @@ Tout le reste (physique, interface, boutique, formules de `calculer()`) : **sign
 - Un onglet de test chargé garde l'ancien code : recharger après chaque changement.
 - PC : `CLAUDE.md` et `PROMPTS.md` en CRLF (un script de remplacement normalise `\r\n` puis réécrit en CRLF) ; `src/*.js` et `ETAT.md` en LF ; `sed`/heredoc perdent les apostrophes `\'` des chaînes JS : utiliser Edit.
 - Ajouter une stratégie de test : la pousser dans `STRATEGIES` **et** dans `STRATEGIE[id]` (sinon le bot achète au hasard, sans erreur). Monter POINT fait monter les **pièces** aussi : ça n'élargit pas l'écart acheteur / économe.
+- Points par achat (`POINTS_ACHAT`, boutique.js) = seul levier « achats seuls » (POINT touche aussi les pièces). Le Nid s'achète à l'unité : `m = round(pts / POINTS_ACHAT)` → garder 0,5 sinon il devient gratuit.
+- Vraie physique : ~30-40 % de NULS entre toupies proches (fenêtre d'égalité 0,3 s, config.js) ; le modèle des bots n'a pas de nul. Duel physique rapide : fonction `__duelAD(paires)` (script dans `D:\Projets\toupie-cafard-2-etudes\2026-12-18-tirelire-vs-forte\`, à coller dans l'onglet).
 - Excel : `EXCELJS=<dossier> node outils/excel-stats.mjs` (exceljs n'est pas dans le dépôt ; ni Python ni LibreOffice sur le PC).
 
 ## Ta mémoire — fin de chaque tâche
@@ -64,3 +67,4 @@ Une ligne datée par changement, pas de roman. Puis le dire au chef de projet.
 ## Journal des tâches
 - 18/12 : fiche créée (aucun équilibrage fait par cette session).
 - 18/12 : étape 1 (Tirelire vs toupie forte vs Endurance sans achat) : mesure seule, rien modifié. Piste recommandée : couper l'exponentielle des intérêts (décision de Louis). Script réutilisable (profils en JSON, env EXTRA / POINT_MULT / VIE_DEBUT / ILOG) : `D:\Projets\toupie-cafard-2-etudes\2026-12-18-tirelire-vs-forte\tournoi.mjs`.
+- 18/12 : étape 1 bis (vie des cafards + poids des achats) : mesure, rien appliqué (hors fiche). Proposé : POINTS_ACHAT 0,5 → 1 + stats d'argent ÷2 dans POINT, renfort de vie 0,45 → 0,2 et ×1,025 par lancer. Rapport `docs/notes-sessions/2026-12-18-etape1bis-vie-et-achats.md`. Copie de src avec POINTS_ACHAT réglable (`v/`, env PA_K / ARGENT_DIV / VIE / SNAP) dans le même dossier d'études.
