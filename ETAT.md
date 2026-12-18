@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 🔧 18/12 — Étape 4 : stats à 100 % et Chance au-delà (Développeur)
+- Ce que devient une stat au bout : `auDela100(id, stats)` / `AU_DELA_100` (src/stats.js), affiché sur l'offre de boutique (« 🔝 100 % : … ») et dans l'aide des stats (« À 100 % »). Critique à 100 % : plus aucun effet (×2 fixe depuis le 17/12 soir) ; Blocage → Endurance ; dorés → Prime ; Endurance, Glisse, Inertie, Équilibre au plancher : plus d'effet.
+- Chance 🎲 à 100 % (`chanceAuDela`, src/config.js) : l'offre de Chance porte une stat cible tirée à l'affichage (`cibleChance`, src/data/boutique.js ; ni Nid, ni Multi-lancer, ni Priorité) ; ses points × `MULT_CHANCE_AU_DELA` (3,5) au prix de cette stat (surcoût ×2,5). Ancien : `globalThis.__CHANCE_PLAFOND = true`.
+- Vérifié en partie : achat → Lames +10,5 points, Chance inchangée. Les bots ne connaissent pas encore la règle (ils montent la Chance au-delà de 100 %) : à l'Équilibreur.
+
 ## 🔧 18/12 — Étape 3 : emboîtement des pièces du CODE (Développeur)
 - `node outils/emboitement/controle.mjs` (dans l'onglet) : **0 conflit** sur 1 304 paires (avant : 239) ; disque de liaison : 0 traversée (flasque de l'Artiste).
 - Formes du code ramenées au gabarit (src/topMesh.js, src/piecesUniques.js) : base cœur (cœurs sur le dessus r 20,5), noyau (plus de 2e roche, lave sur le dessus), lestée/coffre/braise/aimantée/écailles (r ≤ 25,5, rien sous l'âme), gyro (moins incliné), couronnes roulement/tisseuse/chaîne/lames (alésage ≥ 26,2), rivets de niveau hors de la place de l'âme.

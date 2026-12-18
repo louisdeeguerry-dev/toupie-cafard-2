@@ -8,9 +8,9 @@ import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { CHOC, BORDS } from './physics.js';
 import { STYLES, styleToupie } from './stats.js';
-import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES, nb } from './stats.js';
+import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES, nb, auDela100 } from './stats.js';
 import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, niveauxAchat, mesStats as mesStatsUI } from './match.js';
-import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE } from './config.js';
+import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE, MULT_CHANCE_AU_DELA } from './config.js';
 import { PIECE as PIECES_PAR_ID } from './data/pieces.js';
 import { TYPES } from './data/cafards.js';
 import { PRODUITS } from './magasin3d.js';
@@ -702,9 +702,10 @@ export function afficherBilan(bilan, onPret) {
     : ap ? `<span title="${ap.capacite} cafards${ap.evolution?.length ? ` · nouveaux : ${ap.evolution.map(t => TYPES[t].nom).join(', ')}` : ''}">Prochain : 🪳 ${ap.lancer}/${ap.sur || 3}${ap.evolution?.length ? ' 🧬' : ''}</span>` : '';
 
   const carte = o => {
-    const { id, rarete = 'commune' } = typeof o === 'string' ? { id: o } : o;
-    const a = STAT_ACHATS.find(x => x.id === id), R = RARETE_OFFRE[rarete];
-    const p = partie.moi, prix = prixAmelio(id, rarete), k = niveauxAchat(id, rarete) || 1;
+    const { id: idOffre, rarete = 'commune', cible = null } = typeof o === 'string' ? { id: o } : o;
+    // 18/12 (étape 4) : offre de Chance au-delà de 100 % → l'effet montré est celui de la stat CIBLE (ses points ×3,5)
+    const id = cible || idOffre, a = STAT_ACHATS.find(x => x.id === idOffre), ac = STAT_ACHATS.find(x => x.id === id), R = RARETE_OFFRE[rarete];
+    const p = partie.moi, prix = prixAmelio(idOffre, rarete, cible), k = niveauxAchat(idOffre, rarete, cible) || 1;
     const niv = niveauxToupie(p.equipe, p.niveaux, p.nivPieces);
     let avant = STAT[id].fmt(calcul(niv)); const apres = STAT[id].fmt(calcul({ ...niv, [id]: (niv[id] || 0) + k }));
     if (avant === '—') avant = 'pas encore';
@@ -712,14 +713,18 @@ export function afficherBilan(bilan, onPret) {
     const vAv = calcul(niv), vAp = calcul({ ...niv, [id]: (niv[id] || 0) + k });
     const court = (texte, q) => texte === 'pas encore' ? texte : valCourte(STAT[id], q === 'avant' ? vAv : vAp);
     const manque = prix != null && prix > partie.argent ? prix - partie.argent : 0;
-    const conseil = (partie.conseils || []).includes(id);
+    const conseil = (partie.conseils || []).includes(idOffre);
     const fmtK = String(k).replace('.', ',');
-    return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${id}" data-r="${rarete}" ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}${k > 1 ? ` (lot de +${fmtK} points)` : ''}${manque ? ` · il manque ${manque} 💰` : ''}">
-      ${rarete === 'commune' ? '' : `<span class="badge-rarete">${R.nom}${R.mult > 1 ? ` ×${String(R.mult).replace('.', ',')}` : ''}</span>`}
+    // 18/12 (Louis : « une fois à 100 %, qu'est-ce qu'elles deviennent ? ») : la stat de l'offre est au bout → ce que donne un point de plus
+    const fin = cible ? null : auDela100(idOffre, vAv), xC = nb(MULT_CHANCE_AU_DELA, 1);
+    const ligneFin = cible ? `<span class="au-dela" title="Chance à 100 % : cette offre donne ses points ×${xC} à ${esc(ac.nom)} (stat tirée au hasard), au prix de ${esc(ac.nom)}">🎲 100 % → ×${xC} sur ${ac.icone} <b>${esc(ac.nom)}</b></span>`
+      : fin ? `<span class="au-dela" title="${esc(STAT[idOffre].nom)} à 100 % : ${esc(fin)}">🔝 100 % : ${esc(fin.split(' : ').pop())}</span>` : '';
+    return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${idOffre}" data-r="${rarete}"${cible ? ` data-c="${cible}"` : ''} ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}${k > 1 ? ` (lot de +${fmtK} points)` : ''}${manque ? ` · il manque ${manque} 💰` : ''}">
+      ${cible ? `<span class="badge-rarete">${R.nom} ×${xC}</span>` /* 18/12 : Chance au-delà de 100 % */ : rarete === 'commune' ? '' : `<span class="badge-rarete">${R.nom}${R.mult > 1 ? ` ×${String(R.mult).replace('.', ',')}` : ''}</span>`}
       ${conseil ? '<span class="badge-conseil">conseillé</span>' : ''}
       <span class="ic">${a.icone}</span><b>${esc(a.nom)}</b>
-      <span class="effet" title="${esc(avant)} → ${esc(apres)}">${esc(court(avant, 'avant'))} → <span class="plus">${esc(court(apres, 'apres'))}</span></span>
-      <span class="px">${prix == null ? 'MAX' : prix + ' 💰'}</span></button>${peutBannir() && partie.offres ? `<span class="bannir" data-bannir="${id}" role="button" title="Bannir ${esc(a.nom)} : cette amélioration ne sortira plus de toute la partie (1 seul bannissement par partie)">🚫</span>` : ''}</div>`;
+      <span class="effet" title="${esc(avant)} → ${esc(apres)}">${esc(court(avant, 'avant'))} → <span class="plus">${esc(court(apres, 'apres'))}</span></span>${ligneFin}
+      <span class="px">${prix == null ? 'MAX' : prix + ' 💰'}</span></button>${peutBannir() && partie.offres ? `<span class="bannir" data-bannir="${idOffre}" role="button" title="Bannir ${esc(a.nom)} : cette amélioration ne sortira plus de toute la partie (1 seul bannissement par partie)">🚫</span>` : ''}</div>`;
   };
 
   // 15/12 (Louis) : AUGMENTE à choisir avant les duels 1 à 3 (avant la boutique : on achète en sachant ce qu'on a pris)
@@ -801,9 +806,9 @@ export function afficherBilan(bilan, onPret) {
     }
     const b = e.target.closest('[data-a]');
     // Acheter relance automatiquement les offres (gratuit)
-    if (b && acheter(b.dataset.a, b.dataset.r)) {
+    if (b && acheter(b.dataset.a, b.dataset.r, b.dataset.c || null)) {
       window.__tuto?.('achat');
-      const a = STAT_ACHATS.find(x => x.id === b.dataset.a);
+      const a = STAT_ACHATS.find(x => x.id === (b.dataset.c || b.dataset.a)); // 18/12 : Chance au-delà de 100 % → c'est la stat tirée qui est améliorée
       rendre(); majHud();
       // Confirmation visible de l'achat (les offres viennent d'être relancées)
       const t = document.createElement('div');

@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE } from './config.js';
+import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA } from './config.js';
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -142,6 +142,7 @@ if (EQUILIBRE_17_12) {
   if (PROBA_EXP) STAT.blocage.desc = 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre. Les pouvoirs (Feu, Laser, Arc, Toile) ne sont pas des coups : le Blocage ne les arrête pas.';
   STAT.chance.desc = PROBA_EXP ? 'Des cafards dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). La part de dorés s\'approche de 100 % sans jamais l\'atteindre.'
     : 'Des cafards dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). Chaque point ajoute le même % de dorés ; au-delà de 100 %, le surplus devient de la Prime.';
+  if (!PROBA_EXP && !globalThis.__CRIT_MULT) STAT.critique.desc = 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Un critique fait toujours ×2 : à 100 %, tous les coups sont critiques et un point de plus n\'a plus d\'effet.'; // 18/12 (étape 4) : l'ancien texte (surplus → ×2,2) n'était plus vrai depuis le 17/12 soir
   STAT.tirelire.desc = 'Intérêts touchés en appuyant sur Prêt, sur l\'argent qu\'il te reste APRÈS tes achats : 5 % par manche, et chaque niveau de Tirelire monte ce taux, sans maximum. Sans plafond non plus sur l\'argent gardé, mais chaque 💰 gardé rapporte un peu moins que le précédent (100 💰 gardés comptent pour 69, 1 000 pour 240). La fraction s\'accumule de manche en manche.';
   STAT.endurance.desc += ' Chaque point retire la même quantité : avec énormément de points (une partie exceptionnelle), une toupie peut ne plus rien perdre.';
   STAT.tirelire.fmt = s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche (100 💰 gardés → ${nb(interets(100, s))} 💰, 1 000 → ${nb(interets(1000, s))} 💰)`;
@@ -332,3 +333,21 @@ export function styleToupie(niv) {
 
 // PV de départ d'un joueur : le total commun + la Vitalité de ses pièces
 export const pvDepart = (base, equipe, nivPieces = {}) => base + statsToupie(equipe, {}, nivPieces).pvBonus;
+
+// 18/12 (Louis, étape 4 : « une fois que les stats arrivent à 100 %, qu'est-ce qu'elles deviennent ? ») : ce que fait un point de plus quand
+// la stat est au bout (100 % de chance, ou plus aucune perte). Lu dans calculer() ci-dessus (règle 7) ; null si la stat n'est pas au bout.
+// Sert à l'aide de chaque stat et aux offres de la boutique.
+export const AU_DELA_100 = {
+  critique: () => 'tous tes coups sont déjà critiques (×2) : un point de plus n\'a AUCUN effet (le critique reste ×2)',
+  blocage: () => globalThis.__BLOCAGE_SOUFFLE ? 'tous les coups sont déjà bloqués : chaque point de plus devient du Second souffle' : 'tous les coups sont déjà bloqués : chaque point de plus devient 1 point d\'Endurance (moins de perte de vitesse)',
+  chance: () => 'tous les cafards sont déjà dorés : chaque point de plus devient de la Prime (autant d\'argent qu\'un doré de plus)',
+  veine: () => globalThis.__CHANCE_PLAFOND ? 'que des offres légendaires : un point de plus ne fait plus monter que la chance d\'offre mythique (Multi-lancer)'
+    : `que des offres légendaires : chaque offre de Chance donne désormais ses points ×${nb(MULT_CHANCE_AU_DELA, 1)} à une AUTRE stat tirée au hasard (écrite sur l'offre), au prix de cette stat`,
+  endurance: () => 'la toupie ne perd déjà plus de vitesse sans choc : un point de plus n\'a aucun effet',
+  glisse: () => 'la pointe ne frotte déjà plus : un point de plus n\'a aucun effet',
+  inertie: () => 'les chocs ne coûtent déjà plus rien : un point de plus n\'a aucun effet',
+  equilibre: () => 'la toupie ne tombe déjà plus d\'elle-même (seuil 0 %) : un point de plus n\'a aucun effet',
+};
+const AU_BOUT = { critique: s => s.crit >= 1, blocage: s => s.blocage >= 1, chance: s => s.chanceDore >= 1, veine: s => pctChance(s.veine) >= 1 - 1e-9,
+  endurance: s => s.perte <= 0, glisse: s => s.frottement <= 0, inertie: s => s.inertie <= 0, equilibre: s => s.seuilChute <= 0 };
+export const auDela100 = (id, s) => AU_BOUT[id]?.(s) ? AU_DELA_100[id]() : null;

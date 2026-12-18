@@ -4,7 +4,7 @@
 import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE, EQUILIBRE_17_12 } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { PIECE } from './data/pieces.js';
-import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, tirerOffresPour, inflation } from './data/boutique.js';
+import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour, inflation } from './data/boutique.js';
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
@@ -613,18 +613,21 @@ export function toucherInterets() {
 }
 export const prioriteDispo = () => partie.moi.terrain !== 'aucun' && partie.manche >= MANCHE_PRIORITE;
 
-export function prixAmelio(id, rarete = 'commune') {
+export function prixAmelio(id, rarete = 'commune', cible = null) {
+  if (cible) { const pq = paquetChance(cible, partie.moi.achats); return pq ? prixAug(partie.moi, pq.prix) : null; } // 18/12 : Chance au-delà de 100 %
   const a = AMELIO[id], n = ach(id);
   if (id === 'priorite' && !prioriteDispo()) return null;
   return n >= a.max ? null : id === 'priorite' ? paquet(a, n, rarete).prix : prixAug(partie.moi, paquet(a, n, rarete).prix); // augmentes : Soldes, Tout gratuit
 }
-export const niveauxAchat = (id, rarete = 'commune') => (paquet(AMELIO[id], ach(id), rarete)?.niveaux || 0);
+export const niveauxAchat = (id, rarete = 'commune', cible = null) => ((cible ? paquetChance(cible, partie.moi.achats) : paquet(AMELIO[id], ach(id), rarete))?.niveaux || 0);
 
 // Acheter une offre : les niveaux gagnés dépendent de sa rareté (et son prix, voir paquet()) ; ensuite les offres sont relancées (gratuit)
-export function acheter(id, rarete = 'commune') {
-  const prix = prixAmelio(id, rarete);
+export function acheter(id, rarete = 'commune', cible = null) {
+  // 18/12 (étape 4) : offre de Chance au-delà de 100 % → ses points ×3,5 vont à la stat cible (montrée sur l'offre), qui compte l'achat
+  if (id === 'veine' && cible && AMELIO[cible] && !globalThis.__CHANCE_PLAFOND) id = cible; else cible = null;
+  const prix = prixAmelio(id, rarete, cible);
   if (prix == null || partie.argent < prix) { son('refus'); return false; }
-  const pq = paquet(AMELIO[id], ach(id), rarete);
+  const pq = cible ? paquetChance(cible, partie.moi.achats) : paquet(AMELIO[id], ach(id), rarete);
   if (id !== 'priorite') noterEconomie(partie.moi, Math.round(pq.prix * inflation(partie.moi.achats)), prix); // 17/12 soir : apport des Soldes…
   partie.argent -= prix;
   partie.moi.niveaux[id] = niv(id) + pq.niveaux;

@@ -2,7 +2,7 @@
 // ou dans la TOUPIE / le LANCEUR (plus fort tout de suite). Mêmes améliorations que l'atelier du jeu 1.
 // On n'y change PAS de pièces : la toupie choisie avant la partie reste la même jusqu'à la fin.
 import { STATS } from '../stats.js';
-import { RARETE_OFFRE, BOUTIQUE, tirerRarete, chanceMythique } from '../config.js';
+import { RARETE_OFFRE, BOUTIQUE, tirerRarete, chanceMythique, chanceAuDela, MULT_CHANCE_AU_DELA } from '../config.js';
 
 // Prix et plafonds des améliorations de partie. Le BUREAU (économie) est un groupe de stats comme la toupie et le lanceur
 // (voir src/stats.js) : certaines pièces en donnent ou en retirent aussi.
@@ -80,7 +80,7 @@ export const NIVEAU_ACHAT = 0.6; // (historique, avant le 15/12 : en niveaux d'e
 // 18/12 (Louis : « celle qui achète doit être nettement plus forte que celle qui n'achète rien ») : un achat commun = 1 point (avant : 0,5).
 // Les stats d'argent sont divisées par 2 dans POINT (pieces.js) : un achat d'argent rapporte autant qu'avant. Ancien : globalThis.__AVANT_K2 = true
 export const POINTS_ACHAT = globalThis.__AVANT_K2 ? 0.5 : 1; // 15/12 : un achat commun = 0,5 point (lot de 3 = 1,5 point), quelle que soit la stat
-export function paquet(a, n, rarete = 'commune') {
+export function paquet(a, n, rarete = 'commune', multForce = null) { // multForce : 18/12, Chance au-delà de 100 % (×3,5 sur une autre stat)
   if (UNITAIRE.includes(a.id)) { // Nid : ses points (0,5 / 1 / 1,5 cafard) au prix de autant d'achats communs (1, 2 ou 3)
     const pts = MULT_NID[rarete] || 1, m = Math.round(pts / 0.5); /* 18/12 : le Nid garde son prix (0,5 cafard = 1 achat), quel que soit POINTS_ACHAT */ let prix = 0;
     for (let i = 0; i < m; i++) prix += a.prix(n + i);
@@ -90,7 +90,7 @@ export function paquet(a, n, rarete = 'commune') {
   if (k <= 0) return null;
   let prix = 0;
   for (let i = 0; i < k; i++) prix += a.prix(n + i);
-  const mult = SANS_RARETE(a.id) ? 1 : a.id === 'nid' ? MULT_NID[rarete] || 1 : RARETE_OFFRE[rarete]?.mult || 1;
+  const mult = multForce ?? (SANS_RARETE(a.id) ? 1 : a.id === 'nid' ? MULT_NID[rarete] || 1 : RARETE_OFFRE[rarete]?.mult || 1);
   // Plus rare = plus cher, mais pas au prorata : effet ×1,5 → prix ×1,3 ; ×2 → ×1,6 ; ×3 → ×2,2 (Louis 29/11 : Chance trop forte)
   const surcout = 1 + (mult - 1) * 0.6;
   const v = a.id === 'multi' || a.id === 'priorite' ? 1 : POINTS_ACHAT;
@@ -120,8 +120,20 @@ export function tirerOffresPour(achats = {}, veine = 0, bannies = []) {
     if (choisi.id === 'nid' && rarete === 'commune') { exclus.add('nid'); continue; } // pas de Nid commun : il passe son tour, on tire une AUTRE offre (le Nid rare garde le taux des autres stats rares)
     offres.push({ id: choisi.id, rarete });
   }
+  // 18/12 (Louis, étape 4) : Chance à 100 % → l'offre de Chance porte sa stat CIBLE, tirée dès l'affichage (le joueur voit ce qu'il achète)
+  if (chanceAuDela(veine)) for (const o of offres) if (o.id === 'veine') o.cible = cibleChance(achats, bannies);
   return offres;
 }
+// Stat qui reçoit les points d'un achat de Chance au-delà de 100 % : n'importe quelle stat achetable sauf la Chance, le Multi-lancer et la
+// Priorité (des nombres, pas des stats) et le Nid (il s'achète par demi-cafard) ; ni bannie, ni au plafond. null si aucune (offre normale).
+export const STATS_CIBLE_CHANCE = () => STAT_ACHATS.filter(a => !['veine', 'multi', 'priorite', 'nid'].includes(a.id));
+export function cibleChance(achats = {}, bannies = []) {
+  const l = STATS_CIBLE_CHANCE().filter(a => (achats[a.id] || 0) < a.max && !bannies.includes(a.id));
+  return l.length ? l[Math.floor(Math.random() * l.length)].id : null;
+}
+// Lot d'un achat de Chance au-delà de 100 % : les points d'un lot de la stat cible × MULT_CHANCE_AU_DELA, au prix de cette stat (son nombre
+// d'achats), avec le même surcoût de rareté que les autres offres (×3,5 → prix ×2,5, comme ×3 → ×2,2)
+export const paquetChance = (cible, achats = {}) => paquet(AMELIO[cible], achats[cible] || 0, 'legendaire', MULT_CHANCE_AU_DELA);
 
 export const NOMS_BOTS = [
   'Cafouillette', 'TourneVite', 'Sir Spinzalot', 'Mamie Toupie', 'Blatte Runner', 'Gyro Gearloose',
