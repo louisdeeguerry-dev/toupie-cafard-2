@@ -73,3 +73,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 18/12 : étape 4, stats à 100 % expliquées, Chance au-delà de 100 % (×3,5 sur une stat tirée).
 - 18/12 : étape 4 bis, stats en effets concrets (secondes, dégâts, cm…), mesuré en physique.
 - 18/12 : étape 4 ter, dégâts critiques au-delà de 100 %.
+- 18/12 : étape 4 quater, Chance au-delà de 100 % : prix d'un achat de Chance, comptée pour la Chance, Nid tirable (5,25).

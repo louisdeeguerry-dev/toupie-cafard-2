@@ -122,7 +122,7 @@ const RARETE_PALIERS = EQUILIBRE_17_12 && !globalThis.__RARETE_POIDS;
 export const DECALAGE_CHANCE = 0.1;
 // 18/12 (Louis, étape 4) : la Chance 🎲 à 100 % (décalage de 3 paliers = que des légendaires). Au-delà, un achat de Chance ne monte plus
 // la Chance : il donne ses points × MULT_CHANCE_AU_DELA (×3,5, un peu mieux que le légendaire ×3) à une AUTRE stat tirée au hasard,
-// montrée sur l'offre, au prix de cette stat. Ancien comportement (la Chance monte toujours) : globalThis.__CHANCE_PLAFOND = true
+// montrée sur l'offre, au prix d'un achat de Chance et compté pour la Chance (18/12, Louis : le prix de la stat tirée ne monte pas). Ancien comportement (la Chance monte toujours) : globalThis.__CHANCE_PLAFOND = true
 export const MULT_CHANCE_AU_DELA = 3.5;
 export const pctChance = veine => Math.max(0, veine) * DECALAGE_CHANCE / 3; // 1 = 100 % (veine = stat calculée, en niveaux d'effet)
 export const chanceAuDela = veine => !globalThis.__CHANCE_PLAFOND && pctChance(veine) >= 1 - 1e-9;

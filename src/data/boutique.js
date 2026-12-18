@@ -125,15 +125,24 @@ export function tirerOffresPour(achats = {}, veine = 0, bannies = []) {
   return offres;
 }
 // Stat qui reçoit les points d'un achat de Chance au-delà de 100 % : n'importe quelle stat achetable sauf la Chance, le Multi-lancer et la
-// Priorité (des nombres, pas des stats) et le Nid (il s'achète par demi-cafard) ; ni bannie, ni au plafond. null si aucune (offre normale).
-export const STATS_CIBLE_CHANCE = () => STAT_ACHATS.filter(a => !['veine', 'multi', 'priorite', 'nid'].includes(a.id));
+// Priorité (des nombres, pas des stats) ; ni bannie, ni au plafond. null si aucune (offre normale). 18/12 (Louis) : le Nid peut être tiré
+// (ancien, Nid exclu : globalThis.__CHANCE_PLAFOND remet tout l'ancien fonctionnement).
+export const STATS_CIBLE_CHANCE = () => STAT_ACHATS.filter(a => !['veine', 'multi', 'priorite', ...(globalThis.__CHANCE_PLAFOND ? ['nid'] : [])].includes(a.id));
 export function cibleChance(achats = {}, bannies = []) {
   const l = STATS_CIBLE_CHANCE().filter(a => (achats[a.id] || 0) < a.max && !bannies.includes(a.id));
   return l.length ? l[Math.floor(Math.random() * l.length)].id : null;
 }
-// Lot d'un achat de Chance au-delà de 100 % : les points d'un lot de la stat cible × MULT_CHANCE_AU_DELA, au prix de cette stat (son nombre
-// d'achats), avec le même surcoût de rareté que les autres offres (×3,5 → prix ×2,5, comme ×3 → ×2,2)
-export const paquetChance = (cible, achats = {}) => paquet(AMELIO[cible], achats[cible] || 0, 'legendaire', MULT_CHANCE_AU_DELA);
+// Lot d'un achat de Chance au-delà de 100 % (18/12, corrigé par Louis) : il COÛTE un lot commun de Chance (même courbe : le nombre d'achats
+// de Chance fait monter le prix, pas de surcoût ×2,5) et il est COMPTÉ pour la Chance (achats → Chance : le prix de la stat cible ne bouge pas).
+// Il DONNE à la stat cible ce que donneraient ces k achats dans cette stat, ×3,5 : k × 3,5 points (Nid : k × 0,5 cafard × 3,5 = 5,25 pour 3 achats).
+export function paquetChance(cible, achats = {}) {
+  const v = AMELIO.veine, n = achats.veine || 0, pv = paquet(v, n, 'commune');
+  if (!pv || !AMELIO[cible]) return null;
+  const k = Math.min(PAQUET, v.max - n), parAchat = cible === 'nid' ? 0.5 : POINTS_ACHAT;
+  return { achats: pv.achats, niveaux: Math.round(k * MULT_CHANCE_AU_DELA * parAchat * 100) / 100, prix: pv.prix };
+}
+// Ancien (étape 4, avant la correction) : lot légendaire ×3,5 de la stat cible, à son prix ×2,5, compté pour elle
+export const paquetChanceAvant = (cible, achats = {}) => paquet(AMELIO[cible], achats[cible] || 0, 'legendaire', MULT_CHANCE_AU_DELA);
 
 export const NOMS_BOTS = [
   'Cafouillette', 'TourneVite', 'Sir Spinzalot', 'Mamie Toupie', 'Blatte Runner', 'Gyro Gearloose',

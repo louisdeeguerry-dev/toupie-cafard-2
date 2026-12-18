@@ -346,7 +346,7 @@ export const AU_DELA_100 = {
   blocage: () => globalThis.__BLOCAGE_SOUFFLE ? 'tous les coups sont déjà bloqués : chaque point de plus devient du Second souffle' : 'tous les coups sont déjà bloqués : chaque point de plus devient 1 point d\'Endurance (moins de perte de vitesse)',
   chance: () => 'tous les cafards sont déjà dorés : chaque point de plus devient de la Prime (autant d\'argent qu\'un doré de plus)',
   veine: () => globalThis.__CHANCE_PLAFOND ? 'que des offres légendaires : un point de plus ne fait plus monter que la chance d\'offre mythique (Multi-lancer)'
-    : `que des offres légendaires : chaque offre de Chance donne désormais ses points ×${nb(MULT_CHANCE_AU_DELA, 1)} à une AUTRE stat tirée au hasard (écrite sur l'offre), au prix de cette stat`,
+    : `que des offres légendaires : chaque offre de Chance donne désormais ses points ×${nb(MULT_CHANCE_AU_DELA, 1)} à une AUTRE stat tirée au hasard (écrite sur l'offre), au prix d'un achat de Chance : l'achat compte pour la Chance, le prix de la stat tirée ne monte pas`,
   endurance: () => 'la toupie ne perd déjà plus de vitesse sans choc : un point de plus n\'a aucun effet',
   glisse: () => 'la pointe ne frotte déjà plus : un point de plus n\'a aucun effet',
   inertie: () => 'les chocs ne coûtent déjà plus rien : un point de plus n\'a aucun effet',

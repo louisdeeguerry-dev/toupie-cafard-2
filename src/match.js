@@ -628,10 +628,11 @@ export function acheter(id, rarete = 'commune', cible = null) {
   const prix = prixAmelio(id, rarete, cible);
   if (prix == null || partie.argent < prix) { son('refus'); return false; }
   const pq = cible ? paquetChance(cible, partie.moi.achats) : paquet(AMELIO[id], ach(id), rarete);
+  const idAchats = cible ? 'veine' : id; // 18/12 (Louis) : l'achat de Chance au-delà de 100 % est compté pour la Chance, pas pour la stat tirée
   if (id !== 'priorite') noterEconomie(partie.moi, Math.round(pq.prix * inflation(partie.moi.achats)), prix); // 17/12 soir : apport des Soldes…
   partie.argent -= prix;
   partie.moi.niveaux[id] = niv(id) + pq.niveaux;
-  partie.moi.achats = { ...(partie.moi.achats || {}), [id]: ach(id) + pq.achats };
+  partie.moi.achats = { ...(partie.moi.achats || {}), [idAchats]: ach(idAchats) + pq.achats };
   if (id !== 'priorite') apresAchat(partie.moi);
   sfx.achat();
   if (!partie.tuto) window.__missions?.('achats');
