@@ -3,6 +3,12 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 🔧 18/12 — Étape 3 (lot 1) : pièces de toupie et EMBOÎTEMENT
+- Contrôle par script : `outils/emboitement/controle.mjs` (dans l'onglet du jeu : `(await import('/outils/emboitement/controle.mjs')).controler()`) voxelise chaque pièce à sa place et mesure les chevauchements des 1 304 paires voisines ; `planche.mjs` = vignettes. Gabarit : base r ≤ 25,5 mm et rien au-dessus de son haut sous l'âme (r < 16,5) ; couronne alésage ≥ 26,2 ; pointe rien au-dessus de h.
+- Lot 1 refait dans Blender (toupies.py, pieces5.py ; anciens .glb dans `assets/modeles/archive-2026-12-18/`) : base plomb Ø 58 → 51, tirelire (fente et hublots sur le dessus visible, plus rien dans l'âme), trésor, noyau, couronne lames (alésage 26,4), pointes bille, pivot, rubis.
+- Mesuré : 322 → 239 paires en conflit ; 0 entre modèles Blender ; pointe×base 0. Les 239 restantes = géométrie du code (base lestée, cœur, coffre, écailles, braise, gyro, noyau SIG ; couronnes roulement, tisseuse, chaîne…) : liste et corrections proposées dans `docs/notes-sessions/2026-12-18-inventaire-pieces.md`, pour le Développeur.
+- Reste : lot finition (socle des âmes, disque de liaison des couronnes, pointes du code). Les .glb ne sont pas versionnés à part (empreinte de topMesh.js) : cache navigateur possible ~10 min sur GitHub Pages.
+
 ## ✅ 18/12 — Étape 1 bis appliquée (k = 2) : un achat = 1 point, argent ÷2 dans POINT, cafards moins coriaces au début
 - Appliqué : `POINTS_ACHAT` 1 (boutique.js, le Nid garde son prix) ; POINT prime 0,5 · combo 2,555 · chance 3,205 · tirelire 0,62 · veine 1 (pieces.js, APRÈS le budget des pièces : pièces inchangées) ; vie des cafards renfort 0,2 et ×1,025 par lancer (config.js, `VIE_K2`). Ancien : `globalThis.__AVANT_K2 = true`.
 - Vérifié : tournoi 1 500 parties (acheteur contre même toupie sans achat 60/73 → 71/87 % à l'é3/é6 ; argent de B à l'é10 1 915 → 685 ; revenu par manche médian inchangé) ; vraie physique é6 : 48/33/19 → 65/20/16 % (victoire/nul/défaite) ; boutique PC 1280×800 et téléphone 375×812 : « lot de +3 points » à 19 💰.

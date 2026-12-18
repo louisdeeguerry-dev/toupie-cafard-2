@@ -277,10 +277,11 @@ def pointe_pivot():
         tube(f'fourche{s}_sombre', [(0, s * 0.0068, zc), (0, s * 0.0072, zc + 0.0040), (0, s * 0.0060, 0.0194)], [0.00055, 0.00055, 0.0007], 2)
     revolution('platine_corps', [(0.0, 0.0192), (0.0060, 0.0192), (0.0090, 0.0198), (0.0098, 0.0206), (0.0098, 0.0214), (0.0090, 0.0220), (0.0, 0.0220)], pas=48)
     # flèche courbe dorée sur le dessus (« vire sec »)
-    pts = [(0.0062 * math.cos(t), 0.0062 * math.sin(t), 0.02215) for t in [0.2 + i * 1.35 * math.pi / 30 for i in range(31)]]
+    # 18/12 (emboîtement) : la flèche passe sur la TRANCHE de la platine (avant : sur le dessus, sous la base qui s'y pose)
+    pts = [(0.0102 * math.cos(t), 0.0102 * math.sin(t), 0.0210) for t in [0.2 + i * 1.35 * math.pi / 30 for i in range(31)]]
     courbe('fleche_or', pts, 0.00045)
     t1 = 0.2 + 1.35 * math.pi
-    pique('pointefleche_or', (0.0062 * math.cos(t1), 0.0062 * math.sin(t1), 0.02215), (0.0062 * math.cos(t1 + 0.35), 0.0062 * math.sin(t1 + 0.35), 0.02215), 0.0012, 3)
+    pique('pointefleche_or', (0.0102 * math.cos(t1), 0.0102 * math.sin(t1), 0.0210), (0.0102 * math.cos(t1 + 0.35), 0.0102 * math.sin(t1 + 0.35), 0.0210), 0.0012, 3)
     bpy.data.objects['pointefleche_or'].scale = (1, 1, 1)
     exporter('pointe-pivot')
 
@@ -301,14 +302,14 @@ def pointe_rubis():
     revolution('platine_acier', [(0.0, 0.0158), (0.0040, 0.0158), (0.0080, 0.0170), (0.0088, 0.0178), (0.0090, 0.0192), (0.0086, 0.0200), (0.0, 0.0200)], pas=64)
     for k in range(4):  # côtes de Genève : arcs gravés concentriques décalés
         rr = 0.0030 + k * 0.0014
-        pts = [(rr * math.cos(t) - 0.0030, rr * math.sin(t), 0.02005) for t in [-0.9 + i * 1.8 / 20 for i in range(21)]]
+        pts = [(rr * math.cos(t) - 0.0030, rr * math.sin(t), 0.01985) for t in [-0.9 + i * 1.8 / 20 for i in range(21)]]  # 18/12 : gravées (à fleur), plus en relief sous la base
         courbe(f'cote{k}_sombre', pts, 0.00014)
     for k in range(3):
         a = k * 2 * math.pi / 3 + 0.3
-        revolution(f'palier{k}_or', [(0.0, 0.0199), (0.0011, 0.0199), (0.0011, 0.0204), (0.0, 0.0204)], pas=16).location = (0.0070 * math.cos(a), 0.0070 * math.sin(a), 0)
-        boule(f'rubispalier{k}_rubis', 0.0006, (0.0070 * math.cos(a), 0.0070 * math.sin(a), 0.0204), seg=10, anneaux=6)
+        revolution(f'palier{k}_or', [(0.0, 0.0194), (0.0011, 0.0194), (0.0011, 0.0199), (0.0, 0.0199)], pas=16).location = (0.0070 * math.cos(a), 0.0070 * math.sin(a), 0)  # 18/12 : serti à fleur
+        boule(f'rubispalier{k}_rubis', 0.0006, (0.0070 * math.cos(a), 0.0070 * math.sin(a), 0.0196), seg=10, anneaux=6)
         bpy.data.objects[f'rubispalier{k}_rubis'].scale = (1, 1, 0.5)
-        cylindre(f'vis{k}_saphir', 0.0008, 0.0005, 0.0070 * math.cos(a + 1.05), 0.0070 * math.sin(a + 1.05), 0.0202, 12)
+        cylindre(f'vis{k}_saphir', 0.0008, 0.0005, 0.0070 * math.cos(a + 1.05), 0.0070 * math.sin(a + 1.05), 0.0197, 12)
     exporter('pointe-rubis')
 
 

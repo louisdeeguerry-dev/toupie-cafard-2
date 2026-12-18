@@ -212,9 +212,9 @@ def pointe_bille():  # bille Ø 14 mm tenue dans une cage
     vider()
     bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.007, location=(0, 0, 0.007))
     lisser(objet_actif('bille_corps'), 80)
-    revolution('cage_sombre', [(0.0055, 0.0095), (0.0072, 0.0090), (0.0090, 0.0110), (0.0090, 0.0180), (0.0084, 0.0190),
-        (0.0, 0.0190), (0.0, 0.0150), (0.0050, 0.0130)])
-    couronne_vis('vis', 4, 0.0080, 0.0168, 0.0009)
+    revolution('cage_sombre', [(0.0055, 0.0095), (0.0072, 0.0090), (0.0090, 0.0110), (0.0090, 0.0172), (0.0084, 0.0180),
+        (0.0, 0.0180), (0.0, 0.0145), (0.0050, 0.0130)])  # 18/12 : haut de la cage = haut de la pointe (avant 19 mm : elle entrait dans la base)
+    couronne_vis('vis', 4, 0.0080, 0.0160, 0.0009)
     exporter('pointe-bille')
 
 
@@ -227,13 +227,16 @@ def pointe_ventouse():  # ventouse de caoutchouc creuse (elle accroche), sur un 
 
 
 # ================================================================ BASES (partent de y = 0)
-def base_lourde():  # Ø 58 mm, h = 17 mm : acier martelé, 6 masselottes de tungstène en périphérie
+def base_lourde():  # Ø 51 mm, h = 17 mm : acier martelé, 6 masselottes de tungstène sur la couronne du dessus
+    # 18/12 (emboîtement) : Ø 58 → 51 mm pour passer dans l'alésage des couronnes (26,2 mm de rayon) ; elle reste la plus haute et la plus
+    # massive (flanc droit, plein) ; masselottes à r 19 mm, entre l'âme (r < 16,5) et les rivets de niveau. Ancien : assets/modeles/archive-2026-12-18/.
     vider()
-    revolution('lourde_corps', [(0.0, 0.0), (0.0120, 0.0), (0.0122, 0.0012), (0.0225, 0.0012), (0.0240, 0.0024), (0.0280, 0.0110),
-        (0.0290, 0.0140), (0.0290, 0.0158), (0.0280, 0.0170), (0.0130, 0.0170), (0.0124, 0.0162), (0.0, 0.0162)])
+    revolution('lourde_corps', [(0.0, 0.0), (0.0120, 0.0), (0.0122, 0.0012), (0.0205, 0.0012), (0.0222, 0.0024), (0.0248, 0.0100),
+        (0.0254, 0.0130), (0.0254, 0.0156), (0.0246, 0.0170), (0.0130, 0.0170), (0.0124, 0.0162), (0.0, 0.0162)])
+    tore('jonc_acier', 0.0252, 0.0006, 0.0118, 64, 8)
     for i in range(6):
         a = i * math.pi / 3
-        cylindre(f'masselotte{i}_sombre', 0.0030, 0.0016, 0.0228 * math.cos(a), 0.0228 * math.sin(a), 0.0170, 20)
+        cylindre(f'masselotte{i}_sombre', 0.0022, 0.0014, 0.0190 * math.cos(a), 0.0190 * math.sin(a), 0.0172, 20)
     exporter('base-lourde')
 
 
@@ -271,7 +274,7 @@ def base_noyau():  # noyau de météorite : roche lumineuse sertie de 4 griffes 
     roc = objet_actif('roc_corps')
     for v in roc.data.vertices:  # roche facettée, irrégulière mais centrée (elle reste équilibrée sur l'axe)
         k = 1 + random.uniform(-0.07, 0.07)
-        v.co.x *= k; v.co.y *= k; v.co.z *= 0.62 * k
+        v.co.x *= k; v.co.y *= k; v.co.z *= 0.45 * k  # 18/12 : 0,62 → 0,45 (la roche montait à 19,5 mm, dans l'âme)
     for p in roc.data.polygons:
         p.use_smooth = False
     for i in range(4):  # griffes d'acier qui tiennent la roche
@@ -286,7 +289,7 @@ def base_noyau():  # noyau de météorite : roche lumineuse sertie de 4 griffes 
 def base_tresor():  # base au trésor : corps doré, piles de pièces, joyaux et collier de perles, symétrie d'ordre 8 (dessus à 17 mm)
     vider()
     revolution('tresor_corps', [(0.0, 0.0), (0.0110, 0.0), (0.0112, 0.0010), (0.0200, 0.0016), (0.0236, 0.0060),
-        (0.0262, 0.0100), (0.0262, 0.0112), (0.0250, 0.0120), (0.0, 0.0120)])
+        (0.0252, 0.0100), (0.0252, 0.0112), (0.0240, 0.0120), (0.0, 0.0120)])  # 18/12 : r 26,2 → 25,2 mm (alésage des couronnes)
     for i in range(8):  # 8 piles de pièces de monnaie (2 ou 3 pièces, en alternance)
         a = i * math.pi / 4
         for j in range(3 if i % 2 else 2):
@@ -303,7 +306,7 @@ def base_tresor():  # base au trésor : corps doré, piles de pièces, joyaux et
             p.use_smooth = False
     for i in range(24):  # collier de perles sur le bord
         a = i * 2 * math.pi / 24
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.0011, location=(0.0250 * math.cos(a), 0.0250 * math.sin(a), 0.0124))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.0011, location=(0.0238 * math.cos(a), 0.0238 * math.sin(a), 0.0124))
         lisser(objet_actif(f'perle{i}_perle'), 80)
     exporter('base-tresor')
 
@@ -335,23 +338,26 @@ def piece_moletee(nom, r, h, x=0.0, y=0.0, z=0.0, rot=(0.0, 0.0, 0.0), n=32):
 def base_tirelire():  # tirelire de céramique CREUSE (peu d'inertie) : fente avec une pièce glissée dedans, 4 hublots où l'on voit
     # les pièces économisées, 8 médailles en relief sur le flanc, cerclage doré (dessus à 17 mm)
     vider()
-    revolution('tirelire_corps', [(0.0, 0.0), (0.0110, 0.0), (0.0112, 0.0010), (0.0190, 0.0014), (0.0228, 0.0040),
-        (0.0252, 0.0075), (0.0258, 0.0095), (0.0250, 0.0120), (0.0226, 0.0145), (0.0185, 0.0160), (0.0120, 0.0168), (0.0, 0.0170)])
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.0256, minor_radius=0.0007, major_segments=PAS, minor_segments=10, location=(0, 0, 0.0085))
+    # 18/12 (emboîtement) : Ø 52 → 50,6 mm (alésage des couronnes), dessus plat de r 15 à 20 mm ; la fente et les hublots passent sur
+    # la couronne du dessus, VISIBLE (avant : fente au centre, cachée sous l'âme, et pièce qui montait dans l'âme ; hublots sur le flanc,
+    # derrière la couronne). Ancien : assets/modeles/archive-2026-12-18/.
+    revolution('tirelire_corps', [(0.0, 0.0), (0.0110, 0.0), (0.0112, 0.0010), (0.0190, 0.0014), (0.0222, 0.0040),
+        (0.0244, 0.0075), (0.0248, 0.0095), (0.0242, 0.0120), (0.0225, 0.0148), (0.0200, 0.0164), (0.0150, 0.0170), (0.0, 0.0170)])
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.0246, minor_radius=0.0007, major_segments=PAS, minor_segments=10, location=(0, 0, 0.0085))
     lisser(objet_actif('cerclage_or'), 80)
-    # Fente sur le dessus, et une pièce à moitié glissée dedans (debout, dans l'axe de la fente)
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.0170))
+    # Fente sur la couronne du dessus (tangente), et une pièce à moitié glissée dedans, debout dans la fente
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0180, 0, 0.0168))
     rebord = objet_actif('rebord_fente_or')
-    rebord.scale = (0.0150, 0.0042, 0.0008)
+    rebord.scale = (0.0042, 0.0118, 0.0008)
     bev = rebord.modifiers.new('biseau', 'BEVEL'); bev.width = 0.0004; bev.segments = 2
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.0172))
-    objet_actif('fente_sombre').scale = (0.0122, 0.0020, 0.0008)
-    piece_moletee('piece_fente_or', 0.0048, 0.0013, 0, 0, 0.0190, rot=(math.pi / 2, 0, 0))
-    # 4 hublots de verre fumé cerclés d'or : derrière, une pile de pièces (l'argent économisé)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0180, 0, 0.0170))
+    objet_actif('fente_sombre').scale = (0.0020, 0.0096, 0.0008)
+    piece_moletee('piece_fente_or', 0.0042, 0.0013, 0.0180, 0, 0.0186, rot=(0, math.pi / 2, 0))
+    # 4 hublots de verre fumé cerclés d'or sur le dessus : dessous, une pile de pièces (l'argent économisé)
     for i in range(4):
         a = i * math.pi / 2 + math.pi / 4
-        cx, cy, cz = 0.0238 * math.cos(a), 0.0238 * math.sin(a), 0.0130
-        incl = (0, math.radians(55), a)
+        cx, cy, cz = 0.0212 * math.cos(a), 0.0212 * math.sin(a), 0.0158
+        incl = (0, math.radians(22), a)
         bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.0036, depth=0.0006, location=(cx, cy, cz), rotation=incl)
         lisser(objet_actif(f'hublot{i}_sombre'), 50)
         bpy.ops.mesh.primitive_torus_add(major_radius=0.0037, minor_radius=0.0005, major_segments=24, minor_segments=6, location=(cx, cy, cz), rotation=incl)
@@ -361,11 +367,11 @@ def base_tirelire():  # tirelire de céramique CREUSE (peu d'inertie) : fente av
     # 8 médailles (pièces moletées) incrustées sur le flanc bas
     for i in range(8):
         a = i * math.pi / 4
-        piece_moletee(f'medaille{i}_or', 0.0024, 0.0008, 0.0243 * math.cos(a), 0.0243 * math.sin(a), 0.0060, rot=(0, math.radians(124), a))  # face perpendiculaire au flanc
+        piece_moletee(f'medaille{i}_or', 0.0024, 0.0008, 0.0234 * math.cos(a), 0.0234 * math.sin(a), 0.0060, rot=(0, math.radians(124), a))  # face perpendiculaire au flanc
     # 16 points d'émail blanc au-dessus du cerclage (décor de céramique peinte)
     for i in range(16):
         a = i * math.pi / 8 + math.pi / 16
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=0.0006, location=(0.0250 * math.cos(a), 0.0250 * math.sin(a), 0.0112))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=0.0006, location=(0.0240 * math.cos(a), 0.0240 * math.sin(a), 0.0112))
         lisser(objet_actif(f'email{i}_blanc'), 80)
     exporter('base-tirelire')
 
@@ -402,8 +408,8 @@ def couronne_bouclier():  # jupe évasée qui protège la toupie, bord renforcé
 
 def couronne_lames():  # moyeu des lames (le jeu ajoute les lames : une de plus par niveau)
     vider()
-    revolution('moyeu_corps', [(0.0240, -0.0030), (0.0310, -0.0030), (0.0320, -0.0015), (0.0320, 0.0015), (0.0310, 0.0030),
-        (0.0240, 0.0030)], pas=96)
+    revolution('moyeu_corps', [(0.0264, -0.0030), (0.0310, -0.0030), (0.0320, -0.0015), (0.0320, 0.0015), (0.0310, 0.0030),
+        (0.0264, 0.0030)], pas=96)  # 18/12 : alésage 24 → 26,4 mm (il coupait les bases)
     exporter('couronne-lames')
 
 
@@ -750,7 +756,9 @@ def boite_ferrures():  # boîte de 90 × 110 × 60 mm (L × H × P) : coins de m
 
 
 if __name__ == '__main__':
-    for f in (pointe_standard, pointe_clou, pointe_foreuse, pointe_diamant, pointe_bille, pointe_ventouse,
+    import sys
+    _args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []  # 18/12 : -- base_lourde pointe_bille … (sinon tout)
+    for f in [globals()[a] for a in _args] or (pointe_standard, pointe_clou, pointe_foreuse, pointe_diamant, pointe_bille, pointe_ventouse,
               base_standard, base_lourde, base_legere, base_gyro, base_noyau, base_tresor, base_tirelire,
               couronne_standard, couronne_large, couronne_dents, couronne_bouclier, couronne_lames, couronne_inertie,
               lanceur_boitier, ame_vide, ame_oeil, ame_aimant, ame_ressort, ame_flamme, ame_sangsue, ame_cyclone,
