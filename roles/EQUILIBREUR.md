@@ -30,7 +30,8 @@ Tout le reste (physique, interface, boutique, formules de `calculer()`) : **sign
 - Toupie de base 9,2 cm et **100 g** (`MASSE_BASE`) ; arène de duel **35 cm** ; argent ÷ 2 (17/12) ; `INFLATION` = 0 ; Lames +1,9 % par point (Louis n'y a pas touché).
 - Stats d'argent égalisées le 17/12 : prime 1,0 · combo 5,11 · chance 6,41 · tirelire 1,24 (≈ ×2,2 d'argent à 20 points dans une seule stat).
 - Vie des cafards : linéaire par manche, ×1,08 par étape, ×1,03 par lancer. Chance par paliers.
-- **Encore faibles** : Tirelire (≈ 0) et Banquier (dernier) ; Nid, Chance et Combo sous la visée. Décisions de Louis à demander avant de toucher.
+- 18/12 (mesure) : la **stat** Tirelire n'est PAS faible : toupie tout-Tirelire 1re à 41 % dans les parties longues (intérêts linéaires = exponentiels, é15 ≈ 10 000 💰). Le **Banquier** (stratégie) reste faible. Vie des cafards é1 4,0 > é3 3,1 (renfort du 9/12). Une toupie Endurance sans aucun achat fait top 4 une fois sur deux (PV « réel ») : les achats pèsent peu. Rapport : `docs/notes-sessions/2026-12-18-tirelire-vs-forte.md`.
+- **Encore faibles** : Banquier (dernier) ; Nid, Chance et Combo sous la visée. Décisions de Louis à demander avant de toucher.
 - Ancien équilibrage d'avant le 17/12 : `globalThis.__ANCIEN_17_12 = true` (ne pas retirer).
 
 ## Outils (serveur : `node outils/serveur-local.js`, port 8123)
@@ -49,6 +50,7 @@ Tout le reste (physique, interface, boutique, formules de `calculer()`) : **sign
 - Le modèle des bots SOUS-ESTIME le Combo (`COMBO_CAFARDS`) ; les pièces de Précision / Glisse paraissent faibles car les bots ne visent pas : ne pas les « corriger ».
 - Un onglet de test chargé garde l'ancien code : recharger après chaque changement.
 - PC : `CLAUDE.md` et `PROMPTS.md` en CRLF (un script de remplacement normalise `\r\n` puis réécrit en CRLF) ; `src/*.js` et `ETAT.md` en LF ; `sed`/heredoc perdent les apostrophes `\'` des chaînes JS : utiliser Edit.
+- Ajouter une stratégie de test : la pousser dans `STRATEGIES` **et** dans `STRATEGIE[id]` (sinon le bot achète au hasard, sans erreur). Monter POINT fait monter les **pièces** aussi : ça n'élargit pas l'écart acheteur / économe.
 - Excel : `EXCELJS=<dossier> node outils/excel-stats.mjs` (exceljs n'est pas dans le dépôt ; ni Python ni LibreOffice sur le PC).
 
 ## Ta mémoire — fin de chaque tâche
@@ -57,3 +59,4 @@ Une ligne datée par changement, pas de roman. Puis le dire au chef de projet.
 
 ## Journal des tâches
 - 18/12 : fiche créée (aucun équilibrage fait par cette session).
+- 18/12 : étape 1 (Tirelire vs toupie forte vs Endurance sans achat) : mesure seule, rien modifié. Piste recommandée : couper l'exponentielle des intérêts (décision de Louis). Script réutilisable (profils en JSON, env EXTRA / POINT_MULT / VIE_DEBUT / ILOG) : `D:\Projets\toupie-cafard-2-etudes\2026-12-18-tirelire-vs-forte\tournoi.mjs`.

@@ -2782,3 +2782,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Organisation en spécialistes : fiches de rôle et règle 9 (PC)
 **Prompt optimisé** : *Rôle* : chef de projet technique. Créer roles/EQUILIBREUR, ARTISTE, TESTEUR, DEVELOPPEUR et TRONC-COMMUN (domaine, fichiers autorisés, état, décisions, pièges, mémoire), puis ajouter la règle 9 à CLAUDE.md. Aucun code du jeu modifié.
 **Fait** : 5 fiches dans roles/ + règle 9 (chef de projet, une session fresh par spécialiste, vérification avant annonce, agent critique sur demande).
+
+## 2026-12-18 — Étape 1 : Tirelire vs toupie forte (PC)
+**Prompt optimisé** : rôle Équilibreur ; mesurer (tournoi Node, sans rien modifier) A toupie la plus forte qui achète, B toupie extrême Tirelire, C toupie Endurance sans aucun achat ; dire si B gagne par l'argent du début, si C gagne sans acheter, si les achats pèsent assez, si l'argent reste non exponentiel ; pistes chiffrées (a) achats plus forts + Tirelire, (b) vie des cafards du début, (c) autre, sans les appliquer.
+**Fait** : rapport docs/notes-sessions/2026-12-18-tirelire-vs-forte.md. B gagne dans les parties longues (intérêts linéaires = exponentiels), C fait top 4 une fois sur deux sans rien acheter, achats peu impactants, vie é1 (4,0) > é3 (3,1). Piste recommandée : couper l'exponentielle des intérêts. Rien de modifié dans le jeu.
