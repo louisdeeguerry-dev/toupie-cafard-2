@@ -80,27 +80,43 @@ for i in range(N):
     bouts.append((d, Vector(d * RB + Vector((0, 0, ZP0)))))
 socle = joindre('socle', fixes)
 
-# ---------------------------------------------------------------- fourches (etrier<i>) et lunettes (cadre<i>)
-RF, RM, HP = 0.40, 0.27, 0.43  # rayon de la fourche, rayon du médaillon, hauteur des pivots au-dessus du téton
+# ---------------------------------------------------------------- v3 (18/12, Louis : « cette barre en métal en plein milieu gêne ») :
+# la fourche en demi-anneau barrait le médaillon vu de la caméra. Remplacée par une CHARNIÈRE au bas du médaillon (comme un miroir
+# sur pied) : etrier<i> = chape à 2 oreilles rondes sur le téton (tourne autour de la verticale) ; cadre<i> = lunette dont
+# l'origine est l'axe de la charnière (bascule autour de X). Les oreilles sont des cylindres de rayon 0,03 autour de l'axe ; tout
+# point de la lunette est à plus de 0,045 de l'axe : aucune inclinaison ne peut les faire se traverser. Rien ne passe devant.
+# Ancienne fourche : FOURCHE = True.
+FOURCHE = '--fourche' in sys.argv
+RF, RM = 0.40, 0.27
+HP = 0.43 if FOURCHE else 0.13         # hauteur de l'axe de bascule au-dessus du téton
+HC = 0.0 if FOURCHE else RM + 0.075    # centre du médaillon au-dessus de l'axe
 for i, (d, pv) in enumerate(bouts):
-    # fourche construite autour de l'origine (pivot vertical), puis l'objet est placé sur le téton
-    e = [cyl('patin', OR(), 0.06, 0.05, (0, 0, 0.025), biseau=0.01),
-         tore('fourche', LAITON(), RF, 0.03, (0, 0, HP), rot=(math.pi / 2, 0, 0), arc=True)]
-    for s in (-1, 1): e += [sphere('rotule', OR(), 0.05, (s * RF, 0, HP))]
+    if FOURCHE:
+        e = [cyl('patin', OR(), 0.06, 0.05, (0, 0, 0.025), biseau=0.01),
+             tore('fourche', LAITON(), RF, 0.03, (0, 0, HP), rot=(math.pi / 2, 0, 0), arc=True)]
+        for s_ in (-1, 1): e += [sphere('rotule', OR(), 0.05, (s_ * RF, 0, HP))]
+    else:
+        e = [cyl('patin', OR(), 0.06, 0.05, (0, 0, 0.025), biseau=0.01),
+             cyl('chape', LAITON(), 0.03, 0.2, (0, 0, 0.035), rot=(0, math.pi / 2, 0), v=24, biseau=0),
+             cyl('pied_chape', LAITON(), 0.035, 0.03, (0, 0, 0.02), v=24, biseau=0)]
+        for s_ in (-1, 1): e += [cyl('oreille', OR(), 0.03, 0.045, (s_ * 0.085, 0, HP), rot=(0, math.pi / 2, 0), v=24, biseau=0.005),
+                                 cyl('montant', LAITON(), 0.018, HP - 0.035, (s_ * 0.085, 0, (HP + 0.035) / 2), v=12, biseau=0)]
     et = joindre('etrier%d' % i, e)
-    for v in et.data.vertices: pass
     et.location = pv
-    # lunette : anneau + 2 axes le long de X (ils tournent sur eux-mêmes quand la lunette bascule → restent dans les rotules)
-    c = [tore('lunette', LAITON(), RM, 0.035, (0, 0, 0), rot=(math.pi / 2, 0, 0)),
-         tore('filet', OR(), RM - 0.035, 0.012, (0, 0, 0), rot=(math.pi / 2, 0, 0))]
-    for s in (-1, 1): c.append(cyl('axe', OR(), 0.022, RF - RM - 0.02, (s * (RM + RF) / 2, 0, 0), rot=(0, math.pi / 2, 0), v=16, biseau=0))
+    c = [tore('lunette', LAITON(), RM, 0.035, (0, 0, HC), rot=(math.pi / 2, 0, 0)),
+         tore('filet', OR(), RM - 0.035, 0.012, (0, 0, HC), rot=(math.pi / 2, 0, 0))]
+    if FOURCHE:
+        for s_ in (-1, 1): c.append(cyl('axe', OR(), 0.022, RF - RM - 0.02, (s_ * (RM + RF) / 2, 0, 0), rot=(0, math.pi / 2, 0), v=16, biseau=0))
+    else:
+        c += [cyl('noeud', OR(), 0.028, 0.11, (0, 0, 0), rot=(0, math.pi / 2, 0), v=24, biseau=0.004),
+              cyl('patte', LAITON(), 0.022, HC - RM - 0.01, (0, 0, (HC - RM) / 2 + 0.005), v=12, biseau=0)]
     ca = joindre('cadre%d' % i, c)
     ca.parent = et; ca.location = (0, 0, HP)
 # chaque fourche regarde vers l'extérieur au repos (le jeu la tourne vers la caméra)
 for i, (d, pv) in enumerate(bouts): bpy.data.objects['etrier%d' % i].rotation_euler.z = math.atan2(d.y, d.x) - math.pi / 2
 
 if '--apercu' in sys.argv:  # image de contrôle (Cycles), médaillons tournés de biais
-    for i in range(N): bpy.data.objects['cadre%d' % i].rotation_euler.x = math.radians([-60, -20, -85][i])
+    for i in range(N): bpy.data.objects['cadre%d' % i].rotation_euler.x = math.radians([-60, -20, -85][i])  # (bascule vers l'arrière)
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 64; sc.render.resolution_x = sc.render.resolution_y = 640; sc.render.film_transparent = True
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.5, 0.45, 0.4, 1)
     hd = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'hdri', 'studio_small_09_1k.hdr')

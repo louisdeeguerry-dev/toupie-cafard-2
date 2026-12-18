@@ -12,8 +12,11 @@ import { STAT, nb } from './stats.js';
 import { ICONES } from './data/icones.js';
 import { $ } from './outils.js';
 import { modeleBrut } from './topMesh.js';
+import { ARENE_R } from './config.js';
 
-const POSITION = [0.66, 0.2], POSITION_PORTRAIT = [-0.26, 0.68]; // x, z sur le bureau : à droite de l'arène ; écran en hauteur (téléphone) : sous l'arène, à gauche
+// 18/12 (Louis : « il est un peu trop proche de l'arène, il peut la cacher ; le décaler un tout petit peu ») : écarté de l'arène.
+// Anciennes places : [0.66, 0.2] et [-0.26, 0.68] (globalThis.__SOCLE_PRES).
+const POSITION = globalThis.__SOCLE_PRES ? [0.66, 0.2] : [0.73, 0.24], POSITION_PORTRAIT = globalThis.__SOCLE_PRES ? [-0.26, 0.68] : [-0.29, 0.75]; // x, z sur le bureau : à droite de l'arène ; écran en hauteur (téléphone) : sous l'arène, à gauche
 let groupe = null, medaillons = [], signature = '';
 // v2 (18/12, Louis : « refaire le socle dans Blender… les pieds passent à travers les plaques… l'articuler mieux ») : modèle Blender
 // (outils/blender/socle.py) à bras courbes ; chaque médaillon est tenu par un CARDAN : la fourche (etrier<i>) tourne sur le téton du
@@ -21,6 +24,19 @@ let groupe = null, medaillons = [], signature = '';
 // (il tient dans une sphère plus petite que le demi-anneau de la fourche). Ancien arbre (médaillons qui flottent) : globalThis.__SOCLE_V1.
 let v1 = null, v2 = null;
 const ECHELLE_V2 = 0.06; // modèle à ×10 ; groupe déjà ×1,7
+// v3 (18/12, Louis : « cette barre en métal en plein milieu gêne ») : la fourche barrait le médaillon ; le médaillon bascule
+// désormais sur une CHARNIÈRE à son bord bas : son centre est HC au-dessus de l'axe (outils/blender/socle.py). Fourche : --fourche.
+const HC = 0.345;
+// SOCLE ADVERSE (18/12, Louis : « dans les défis joueur contre joueur, voir le socle adverse et les augmentes qu'il a pris, avec une
+// autre couleur ») : même modèle, laiton → rouge carmin, dorures → chrome, lueur rouge (le rouge des adversaires, cf. COULEUR_TOILE).
+// De l'autre côté de l'arène, seulement en duel. Interrupteur : globalThis.__SANS_SOCLE_ADVERSE.
+const POSITION_ADV = [-0.73, 0.24], POSITION_ADV_PORTRAIT = [0.29, 0.75];
+const TEINTE_ADV = { laiton: { color: 0x9e2633, metalness: 0.8, roughness: 0.3 }, or: { color: 0xdfe4ee, metalness: 1, roughness: 0.16 }, lueur: { color: 0xff4458, emissive: 0xff4458, emissiveIntensity: 2.5 } };
+let adv = null;
+// Place sur le bureau selon la taille de l'arène du moment (cafards 0,6 ; duel 0,35 : la caméra s'approche, et à place fixe les deux
+// socles sortaient de l'écran en duel) : à 0,13 du bord de l'arène sur le côté (PC), ou sous l'arène (écran en hauteur).
+const place = (camera, adverse) => globalThis.__SOCLE_PRES ? (camera && camera.aspect < 1 ? POSITION_PORTRAIT : POSITION).map((v, i) => i === 0 && adverse ? -v : v)
+  : camera && camera.aspect < 1 ? [(adverse ? 1 : -1) * ARENE_R * 0.47, ARENE_R + 0.16] : [(adverse ? -1 : 1) * (ARENE_R + 0.13), 0.24];
 
 const laiton = new THREE.MeshStandardMaterial({ color: 0xc9a14a, metalness: 0.85, roughness: 0.32 });
 const vide = new THREE.MeshStandardMaterial({ color: 0x55504a, metalness: 0.3, roughness: 0.7 });
@@ -55,23 +71,24 @@ function construire(scene) {
     m.add(disque, face, dos); m.userData = { disque, face, base: bout.y + 0, phase: i * 2.1 };
     v1.add(br, m); medaillons.push(m);
   }
-  rendreCliquable(groupe, null, 'acier').userData.clic.surClic = ouvrirPage;
+  rendreCliquable(groupe, null, 'acier').userData.clic.surClic = () => ouvrirPage();
   scene.add(groupe);
 }
 
-function construireV2() {
-  const scn = modeleBrut('socle-augmentes'); if (!scn) return false;
+function construireV2(g = groupe, teinte = null) {
+  const scn = modeleBrut('socle-augmentes'); if (!scn) return null;
+  if (teinte) scn.traverse(o => { if (o.isMesh && teinte[o.material.name]) { const t = teinte[o.material.name]; o.material = o.material.clone(); for (const [k, v] of Object.entries(t)) o.material[k]?.isColor ? o.material[k].set(v) : (o.material[k] = v); } });
   scn.scale.setScalar(ECHELLE_V2); scn.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const cadres = [];
   for (let i = 0; i < NB_AUGMENTES; i++) {
-    const etrier = scn.getObjectByName('etrier' + i), cadre = scn.getObjectByName('cadre' + i); if (!etrier || !cadre) return false;
-    const disque = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 40), vide); disque.rotation.x = Math.PI / 2;
-    const face = new THREE.Mesh(new THREE.CircleGeometry(0.21, 40), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 })); face.position.z = 0.017;
-    const dos = face.clone(); dos.material = face.material; dos.rotation.y = Math.PI; dos.position.z = -0.017;
+    const etrier = scn.getObjectByName('etrier' + i), cadre = scn.getObjectByName('cadre' + i); if (!etrier || !cadre) return null;
+    const disque = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 40), vide); disque.rotation.x = Math.PI / 2; disque.position.y = HC;
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.21, 40), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 })); face.position.set(0, HC, 0.017);
+    const dos = face.clone(); dos.material = face.material; dos.rotation.y = Math.PI; dos.position.set(0, HC, -0.017);
     cadre.add(disque, face, dos); cadre.userData = { disque, face, etrier, phase: i * 2.1 }; cadres.push(cadre);
   }
-  groupe.add(scn); v2 = { scn, cadres };
-  return true;
+  g.add(scn);
+  return { scn, cadres };
 }
 const _c = new THREE.Vector3(), _p = new THREE.Vector3();
 // Cardan : la fourche tourne autour de la verticale, la lunette bascule autour de l'axe de ses pivots → la face (+Z) regarde la caméra
@@ -83,20 +100,38 @@ function orienterCardan(cadre, camera, t) {
   cadre.rotation.set(-Math.atan2(_c.y, Math.hypot(_c.x, _c.z)) + Math.sin(t * 1.3 + phase) * 0.06, 0, 0);
 }
 
-function majMedaillons(l) {
-  medaillons.forEach((m, i) => {
+function majMedaillons(l, liste = medaillons) {
+  liste.forEach((m, i) => {
     const a = l[i], { disque, face } = m.userData;
     disque.material = a ? new THREE.MeshStandardMaterial({ color: new THREE.Color(TIER[a.tier].couleur), metalness: 0.6, roughness: 0.3, emissive: new THREE.Color(TIER[a.tier].couleur), emissiveIntensity: 0.25 }) : vide;
     face.material.map?.dispose(); face.material.map = a ? textureIcone(a.icone) : null; face.material.opacity = a ? 1 : 0; face.material.needsUpdate = true;
   });
 }
 
+function majSocleAdverse(t, camera) {
+  const j = partie.adversaire, voir = !globalThis.__SANS_SOCLE_ADVERSE && !!partie.active && !partie.tuto && partie.type === 'duel' && !!j && !!v2;
+  if (!voir) { if (adv) adv.groupe.visible = false; return; }
+  if (!adv) {
+    const g = new THREE.Group(); g.position.y = DESSUS_TABLE; g.rotation.y = 0.5; g.scale.setScalar(1.7);
+    const m = construireV2(g, TEINTE_ADV); if (!m) return;
+    adv = { groupe: g, ...m, signature: null };
+    rendreCliquable(g, null, 'acier').userData.clic.surClic = () => ouvrirPage(partie.adversaire, true);
+    groupe.parent.add(g);
+  }
+  adv.groupe.visible = true;
+  const [x, z] = place(camera, true); adv.groupe.position.x = x; adv.groupe.position.z = z;
+  const l = augmentesDe(j), sig = (j.nom || '') + '|' + l.map(a => a.id).join();
+  if (sig !== adv.signature) { adv.signature = sig; majMedaillons(l, adv.cadres); }
+  if (camera) for (const c of adv.cadres) orienterCardan(c, camera, t);
+}
+
 export function majSocle(t = performance.now() / 1000, camera) {
   if (!groupe) return;
+  majSocleAdverse(t, camera);
   groupe.visible = !globalThis.__SANS_SOCLE && !!partie.active && !partie.tuto;
   if (!groupe.visible) return;
-  const [x, z] = camera && camera.aspect < 1 ? POSITION_PORTRAIT : POSITION; groupe.position.x = x; groupe.position.z = z;
-  if (!v2 && !globalThis.__SOCLE_V1 && construireV2()) { v1.visible = false; medaillons = v2.cadres; signature = ''; }
+  const [x, z] = place(camera, false); groupe.position.x = x; groupe.position.z = z;
+  if (!v2 && !globalThis.__SOCLE_V1 && (v2 = construireV2())) { v1.visible = false; medaillons = v2.cadres; signature = ''; }
   if (v2) { v2.scn.visible = !globalThis.__SOCLE_V1; v1.visible = !!globalThis.__SOCLE_V1; if (globalThis.__SOCLE_V1) return; }
   const l = augmentesDe(partie.moi || {}), sig = l.map(a => a.id).join();
   if (sig !== signature) { signature = sig; majMedaillons(l); }
@@ -118,23 +153,24 @@ const lignesApport = ap => {
   for (const [s, v] of Object.entries(ap.points || {})) if (v) l.push(`📈 ${v > 0 ? '+' : '−'}${nb(Math.abs(v))} point${Math.abs(v) > 1 ? 's' : ''} de ${STAT[s]?.nom || s}`);
   return l;
 };
-function ouvrirPage() {
+function ouvrirPage(j = partie.moi, adverse = false) {
   let p = $('pageAugmentes');
   if (!p) { p = document.createElement('div'); p.id = 'pageAugmentes'; p.className = 'page-aug cache'; document.body.appendChild(p);
     p.addEventListener('click', e => { if (e.target === p || e.target.closest('[data-fermer]')) p.classList.add('cache'); }); }
-  const l = augmentesDe(partie.moi || {});
+  j ||= partie.moi || {};
+  const l = augmentesDe(j);
   const cases = Array.from({ length: NB_AUGMENTES }, (_, i) => {
     const a = l[i];
     if (!a) return `<div class="aug-fiche vide"><div class="aug-tete"><span class="aug-ico">❔</span><b>Augmente ${i + 1}</b></div><div class="petit">Proposée avant le duel ${i + 1}.</div></div>`;
-    const ap = lignesApport(apportDe(partie.moi, a.id)), etat = etatAugmente(partie.moi, a.id);
+    const ap = lignesApport(apportDe(j, a.id)), etat = etatAugmente(j, a.id);
     return `<div class="aug-fiche" style="--tier:${TIER[a.tier].couleur}"><div class="aug-tete"><span class="aug-ico">${a.icone}</span><b>${a.nom}</b><small>${TIER[a.tier].icone} ${TIER[a.tier].nom}</small></div>
       <div class="aug-desc">${a.desc}</div>${etat ? `<div class="petit">État : ${etat}</div>` : ''}
       <div class="aug-apport"><b>Apporté dans cette partie :</b>${ap.length ? ap.map(x => `<div>${x}</div>`).join('') : '<div class="petit">rien pour l\'instant</div>'}</div></div>`;
   }).join('');
-  p.innerHTML = `<div class="page-aug-boite"><button class="page-aug-x" data-fermer="1">✕</button><h2>🏅 Mes augmentes</h2>${cases}</div>`;
+  p.innerHTML = `<div class="page-aug-boite"><button class="page-aug-x" data-fermer="1">✕</button><h2>🏅 ${adverse ? 'Augmentes de ' + (j.nom || "l'adversaire") : 'Mes augmentes'}</h2>${cases}</div>`;
   p.classList.remove('cache');
 }
 
 let cameraSocle = null;
 export function initSocle(scene, camera) { if (groupe) return; cameraSocle = camera; construire(scene); const boucle = () => { majSocle(performance.now() / 1000, camera); requestAnimationFrame(boucle); }; boucle(); }
-globalThis.__ouvrirSocle = ouvrirPage; globalThis.__socle = () => ({ groupe, medaillons, camera: cameraSocle }); // tests
+globalThis.__ouvrirSocle = ouvrirPage; globalThis.__socle = () => ({ groupe, medaillons, adv, camera: cameraSocle }); // tests
