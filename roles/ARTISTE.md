@@ -50,7 +50,8 @@ Interdit : `src/data/pieces.js` (POINT), physique, interface.
 - Gabarit : pointe rien au-dessus de h ; base r ≤ 25,5 mm, rien au-dessus du haut pour r < 16,5 (âme), décor du dessus sur r 16,5–25,5 (le flanc est caché par la couronne) ; couronne alésage ≥ 26,2.
 - Contrôle : `outils/emboitement/controle.mjs` (`controler()`, `gabarits()`), vignettes `planche.mjs`. Toujours relancer après un nouveau modèle : 0 conflit .glb×.glb attendu.
 - `toupies.py` accepte une liste de fonctions : `blender -b -P outils/blender/toupies.py -- base_lourde pointe_bille` (sans argument : tout, décors compris). `toupies.py` est en CRLF.
-- Anciens modèles : `assets/modeles/archive-2026-12-18/`.
+- Anciens modèles : `assets/modeles/archive-2026-12-18/` (lot 1) et `archive-2026-12-18-lot2/`.
+- Socles d'âme : `socle()` choisit un style d'après le nom de la fonction appelante (`ame_oeil` → `_oeil`), table `SOCLES` ; `--socle-v1` = ancien socle noir. Prêts à brancher (code) : couronne-flasque, ame-socle-code, pointe-platine.
 
 ## Pièges connus
 - **`__pycache__`** : lancer Blender modifie `outils/blender/__pycache__/*.pyc`. Il est dans `.gitignore` mais 2 `.pyc` (`ames2`, `toupies`) sont déjà suivis : ne JAMAIS le commiter ; avant `git pull --rebase`, `git checkout -- outils/blender/__pycache__`.
@@ -68,3 +69,4 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 - 18/12 : fiche créée (socle v3, icônes lot 3, retrait des ombres déjà publiés).
 - 18/12 : étape 2, sons organiques (musique v4 Karplus-Strong / taïkos / chœur, bruitages filtrés), autorisation src/audio.js ajoutée.
 - 18/12 : étape 3 lot 1, contrôle d'emboîtement par voxels, 8 modèles refaits (322 → 239 conflits, 0 entre .glb) ; le reste est de la géométrie du code (Développeur).
+- 18/12 : étape 3 lot 2, 16 socles d'âme propres, finition de 5 modèles, 3 .glb prêts à brancher pour le Développeur ; contrôle inchangé (0 conflit entre modèles).

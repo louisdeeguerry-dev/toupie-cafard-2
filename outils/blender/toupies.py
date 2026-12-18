@@ -252,6 +252,12 @@ def base_legere():  # alu ajouré : jante, moyeu et 6 rayons effilés (h = 14 mm
         r.rotation_euler = (0, math.pi / 2, a)
         r.scale = (0.9, 1.0, 1.0)
         lisser(r, 60)
+    # 18/12 (finition) : chanfrein d'acier sur la jante, 6 vis qui tiennent les rayons, bague sombre sur le moyeu
+    tore('chanfrein_acier', 0.0234, 0.0005, 0.0108, 64, 6)
+    for i in range(6):
+        a = i * math.pi / 3
+        cylindre(f'visrayon{i}_acier', 0.0008, 0.0006, 0.0185 * math.cos(a), 0.0185 * math.sin(a), 0.0112, 10)
+    tore('bague_sombre', 0.0079, 0.0005, 0.0128, 48, 6)
     exporter('base-legere')
 
 
@@ -261,6 +267,12 @@ def base_gyro():  # base tournée creusée d'une fenêtre où tourne le gyroscop
         (0.0210, 0.0050), (0.0210, 0.0110), (0.0250, 0.0110), (0.0260, 0.0126), (0.0254, 0.0140), (0.0, 0.0140)])
     for s in (-1, 1):  # pivots de la cardan du gyroscope
         cylindre(f'pivot{s}_acier', 0.0011, 0.0040, s * 0.0195, 0.0, 0.0080, 12).rotation_euler = (0, math.pi / 2, 0)
+    # 18/12 (finition) : cadre de la fenêtre, et un cadran d'instrument (24 graduations d'or) sur le dessus
+    tore('cadre_sombre', 0.0211, 0.0005, 0.0110, 64, 6)
+    for i in range(24):
+        a = i * math.pi / 12
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0232 * math.cos(a), 0.0232 * math.sin(a), 0.0141), rotation=(0, 0, a))
+        objet_actif(f'graduation{i}_or').scale = (0.0024 if i % 6 == 0 else 0.0013, 0.0003, 0.0003)
     exporter('base-gyro')
 
 
@@ -382,6 +394,10 @@ def couronne_large():  # anneau large et plat (Ø 100 mm) : grande surface de co
     revolution('large_corps', [(0.0300, -0.0030), (0.0480, -0.0030), (0.0500, -0.0012), (0.0500, 0.0012), (0.0480, 0.0030),
         (0.0300, 0.0030)], pas=96)
     couronne_vis('vis', 12, 0.0400, 0.0034)
+    # 18/12 (finition) : bande d'usure en acier sur la tranche (c'est elle qui touche), 2 gorges de tournage sur le dessus
+    tore('bande_acier', 0.0497, 0.0007, 0.0, 96, 8)
+    for rr in (0.0350, 0.0450):
+        tore(f'gorge{int(rr * 1e4)}_sombre', rr, 0.0004, 0.0030, 96, 6)
     exporter('couronne-large')
 
 
@@ -389,6 +405,11 @@ def couronne_dents():  # jante qui porte les dents (le jeu ajoute les dents : le
     vider()
     revolution('jante_corps', [(0.0290, -0.0035), (0.0380, -0.0035), (0.0395, -0.0015), (0.0395, 0.0015), (0.0380, 0.0035),
         (0.0290, 0.0035)], pas=96)
+    # 18/12 (finition) : lèvres d'acier à l'alésage, 8 vis de fixation des dents, gorge sombre sur la tranche
+    for z in (-0.0035, 0.0035):
+        tore(f'levre{int(z * 1e4)}_acier', 0.0294, 0.0005, z, 96, 6)
+    couronne_vis('vis', 8, 0.0340, 0.0038, 0.0009)
+    tore('gorge_sombre', 0.0396, 0.0004, 0.0, 96, 6)
     exporter('couronne-dents')
 
 
@@ -410,6 +431,10 @@ def couronne_lames():  # moyeu des lames (le jeu ajoute les lames : une de plus 
     vider()
     revolution('moyeu_corps', [(0.0264, -0.0030), (0.0310, -0.0030), (0.0320, -0.0015), (0.0320, 0.0015), (0.0310, 0.0030),
         (0.0264, 0.0030)], pas=96)  # 18/12 : alésage 24 → 26,4 mm (il coupait les bases)
+    # 18/12 (finition) : bague de roulement en acier à l'alésage, 12 boulons qui serrent les lames, gorge sombre
+    tore('bague_acier', 0.0269, 0.0005, 0.0, 96, 8)
+    couronne_vis('boulon', 12, 0.0292, 0.0034, 0.0009)
+    tore('gorge_sombre', 0.0306, 0.0003, 0.0030, 96, 6)
     exporter('couronne-lames')
 
 
@@ -448,10 +473,180 @@ def lanceur_boitier():  # coque Ø 68 mm, h = 16 mm, crantée pour la prise en m
 
 # ================================================================ ÂMES (partent de y = 0 : socle sombre de 4 mm, symbole au-dessus)
 # Le symbole porte le rôle « corps » : le jeu lui donne la couleur de l'âme et sa LUEUR (plus forte à chaque niveau).
-def socle():
+def socle_v1():  # socle commun d'avant le 18/12 (noir lisse + 6 vis), gardé : blender ... -- --socle-v1
     revolution('socle_sombre', [(0.0, 0.0), (0.0118, 0.0), (0.0122, 0.0007), (0.0114, 0.0040), (0.0082, 0.0042),
         (0.0078, 0.0034), (0.0, 0.0034)])
     couronne_vis('vis', 6, 0.0100, 0.0041, 0.0007)
+
+
+# ---------------------------------------------------------------- 18/12 (Louis : « pièces pas jolies, mal finies, sans texture ») :
+# un SOCLE PROPRE À CHAQUE ÂME, qui raconte sa stat (règle 5). Même encombrement que l'ancien (r ≤ 12,2 mm, puits du symbole à 3,4 mm,
+# rebord à ~4,1 mm) : les symboles et le gabarit d'emboîtement ne bougent pas. Le style est choisi d'après le nom de la fonction
+# appelante (ame_oeil → « oeil »). Un filet incrusté au rôle « corps » (couleur et lueur de l'âme) court sur la tranche de tous.
+def secteur(nom, r0, r1, z0, z1, a0, angle, pas=24):
+    """Portion d'anneau (section rectangulaire r0–r1 × z0–z1) de a0 à a0 + angle."""
+    bm = bmesh.new()
+    vs = [bm.verts.new((r, 0.0, z)) for r, z in ((r0, z0), (r1, z0), (r1, z1), (r0, z1))]
+    f = bm.faces.new(vs)
+    res = bmesh.ops.spin(bm, geom=[f] + vs + list(f.edges), cent=(0, 0, 0), axis=(0, 0, 1), angle=angle, steps=pas, use_duplicate=False)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__('mathutils').Matrix.Rotation(a0, 3, 'Z'))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(nom); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(nom, me); bpy.context.collection.objects.link(ob); lisser(ob, 40)
+    return ob
+
+
+def pave(nom, x, y, z, dx, dy, dz, rz=0.0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, z), rotation=(0, 0, rz))
+    ob = objet_actif(nom); ob.scale = (dx, dy, dz)
+    return ob
+
+
+def bille(nom, r, x, y, z, ech=(1, 1, 1), seg=10):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=max(4, seg // 2), radius=r, location=(x, y, z))
+    ob = objet_actif(nom); ob.scale = ech; lisser(ob, 80)
+    return ob
+
+
+def socle_corps(role='sombre', pas=PAS, lisse=True):
+    """Socle tourné : chanfrein, gorge sur la tranche (elle accroche la lumière), rebord, puits du symbole."""
+    ob = revolution('socle_' + role, [(0.0, 0.0), (0.0116, 0.0), (0.0122, 0.0006), (0.0122, 0.0015), (0.0117, 0.0018),
+        (0.0117, 0.0025), (0.0121, 0.0028), (0.0114, 0.0040), (0.0082, 0.0042), (0.0078, 0.0034), (0.0, 0.0034)], pas=pas)
+    if not lisse:  # forgé : facettes franches
+        ob.modifiers.clear()
+        for p in ob.data.polygons:
+            p.use_smooth = False
+    tore('filet_corps', 0.01175, 0.0003, 0.00215, 64, 6)  # filet incrusté dans la gorge : couleur et lueur de l'âme
+    return ob
+
+
+def autour(n, f, r=0.0098, z=0.0042, dec=0.0):
+    for i in range(n):
+        a = dec + i * 2 * math.pi / n
+        f(i, a, r * math.cos(a), r * math.sin(a), z)
+
+
+def _vide():  # sans pouvoir : acier poli tout simple, 6 vis
+    socle_corps('acier'); couronne_vis('vis', 6, 0.0098, 0.0042, 0.0007)
+
+
+def _oeil():  # Œil de lynx (Critique) : iris gravé en rayons d'or autour du globe, paupière dorée
+    socle_corps(); tore('paupiere_or', 0.0081, 0.0004, 0.0040, 64, 8)
+    autour(24, lambda i, a, x, y, z: pave(f'iris{i}_or', x, y, z, 0.0026 if i % 2 else 0.0018, 0.00035, 0.0003, a), r=0.0099)
+
+
+def _aimant():  # aimant (Poids, Inertie) : rebord en deux pôles, l'un à la couleur de l'âme, l'autre en acier, séparés par un joint
+    socle_corps()
+    secteur('pole_nord_corps', 0.0084, 0.0112, 0.0039, 0.0046, 0.06, math.pi - 0.12)
+    secteur('pole_sud_acier', 0.0084, 0.0112, 0.0039, 0.0046, math.pi + 0.06, math.pi - 0.12)
+
+
+def _ressort():  # ressort (Rebond) : un ressort à spires serrées fait le tour du rebord
+    socle_corps()
+    n = 360  # 36 spires, 10 points par spire ; puis allégé (le .glb passait à 440 Ko)
+    sp = courbe('spires_acier', [((0.0099 + 0.0008 * math.cos(36 * t)) * math.cos(t), (0.0099 + 0.0008 * math.cos(36 * t)) * math.sin(t),
+        0.0046 + 0.0008 * math.sin(36 * t)) for t in [i * 2 * math.pi / n for i in range(n + 1)]], 0.00024, ferme=True)
+    dec = sp.modifiers.new('allege', 'DECIMATE'); dec.ratio = 0.5
+
+
+def _flamme():  # flamme (Feu) : brasero de fonte, 8 fentes de braises qui rougeoient
+    socle_corps()
+    autour(8, lambda i, a, x, y, z: pave(f'braise{i}_oeil', x, y, 0.0041, 0.0026, 0.0007, 0.0004, a))
+    autour(8, lambda i, a, x, y, z: pave(f'grille{i}_acier', x, y, 0.0043, 0.0032, 0.0003, 0.00035, a), dec=math.pi / 8)
+
+
+def _sangsue():  # sangsue (Souffle) : couronne de ventouses qui aspirent
+    socle_corps()
+    autour(12, lambda i, a, x, y, z: (tore(f'ventouse{i}_corps', 0.0009, 0.0003, z, 16, 6).location.__setitem__(slice(0, 2), (x, y)),
+                                      bille(f'bouche{i}_sombre', 0.0005, x, y, z - 0.0001, (1, 1, 0.5), 8)))
+
+
+def _cyclone():  # cyclone (Tornade) : 6 rainures en spirale, comme un tourbillon
+    socle_corps()
+    for k in range(6):
+        a0 = k * math.pi / 3
+        courbe(f'rainure{k}_acier', [((0.0084 + 0.0029 * s) * math.cos(a0 + 1.3 * s), (0.0084 + 0.0029 * s) * math.sin(a0 + 1.3 * s),
+            0.0042 - 0.0001 * s) for s in [j / 16 for j in range(17)]], 0.0003)
+
+
+def _fer():  # fer à cheval (Veine) : 8 clous de maréchal à tête carrée, rebord doré
+    socle_corps()
+    tore('rebord_or', 0.0113, 0.00035, 0.0040, 64, 6)
+    autour(8, lambda i, a, x, y, z: pave(f'clou{i}_acier', x, y, 0.0043, 0.0011, 0.0011, 0.0006, a + math.pi / 4))
+
+
+def _carapace():  # carapace (Blocage) : 6 écailles hexagonales en relief, cerclées d'acier
+    socle_corps()
+    autour(6, lambda i, a, x, y, z: cylindre(f'ecaille{i}_corps', 0.0017, 0.0006, x, y, 0.0043, 6, 30).rotation_euler.__setitem__(2, a))
+    autour(6, lambda i, a, x, y, z: cylindre(f'joint{i}_acier', 0.0004, 0.0006, x, y, 0.0043, 8), dec=math.pi / 6)
+
+
+def _gland():  # gland (Tirelire, Nid) : cupule de gland, deux rangs d'écailles imbriquées
+    socle_corps()
+    autour(16, lambda i, a, x, y, z: bille(f'cupule{i}_corps', 0.0012, x, y, 0.0042, (1.2, 0.8, 0.35), 8).rotation_euler.__setitem__(2, a), r=0.0104)
+    autour(16, lambda i, a, x, y, z: bille(f'cupuleb{i}_sombre', 0.0010, x, y, 0.0044, (1.1, 0.8, 0.35), 8).rotation_euler.__setitem__(2, a), r=0.0091, dec=math.pi / 16)
+
+
+def _phenix():  # phénix (Souffle, Vitalité) : 12 plumes d'or en éventail, braises autour du puits
+    socle_corps()
+    autour(12, lambda i, a, x, y, z: bille(f'plume{i}_or', 0.0016, x, y, 0.0043, (1.0, 0.38, 0.18), 10).rotation_euler.__setitem__(2, a), r=0.0099)
+    tore('braises_oeil', 0.0081, 0.00025, 0.0040, 64, 6)
+
+
+def _boussole():  # boussole (Veine, Précision) : cadran gradué, 32 traits d'or, nord en rubis
+    socle_corps()
+    autour(32, lambda i, a, x, y, z: pave(f'trait{i}_or', x, y, 0.0042, 0.0022 if i % 8 == 0 else 0.0012 if i % 2 == 0 else 0.0007, 0.0003, 0.0003, a), r=0.0104)
+    bille('nord_rubis', 0.0006, 0.0, 0.0090, 0.0043, (1, 1, 0.6), 10)
+
+
+def _ruche():  # ruche (Nid, Combo) : rayon de cire, 18 alvéoles hexagonales
+    socle_corps()
+    autour(18, lambda i, a, x, y, z: cylindre(f'alveole{i}_or', 0.0011, 0.0005, x, y, 0.0042, 6, 30).rotation_euler.__setitem__(2, a), r=0.0099)
+
+
+def _pepite():  # pépite (Chance) : rebord de roche où affleurent des pépites d'or
+    import random
+    random.seed(5)
+    socle_corps()
+    for i in range(14):
+        a = i * 2 * math.pi / 14 + random.uniform(-0.12, 0.12)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=random.uniform(0.0007, 0.0011),
+                                              location=(0.0099 * math.cos(a), 0.0099 * math.sin(a), 0.0042))
+        p = objet_actif(f'pepite{i}_or')
+        for v in p.data.vertices:
+            v.co *= random.uniform(0.8, 1.2)
+        p.scale = (1, 1, 0.6)
+
+
+def _enclume():  # enclume (Poids) : acier forgé à facettes franches, 8 gros rivets
+    socle_corps('acier', pas=12, lisse=False)
+    autour(8, lambda i, a, x, y, z: bille(f'rivet{i}_sombre', 0.0008, x, y, 0.0042, (1, 1, 0.6), 10))
+
+
+def _araignee():  # araignée (Toile) : toile tendue sur le rebord, 8 rayons et 2 tours de fil
+    socle_corps()
+    for k in range(8):
+        a = k * math.pi / 4
+        courbe(f'rayon{k}_blanc', [(0.0083 * math.cos(a), 0.0083 * math.sin(a), 0.0043), (0.0113 * math.cos(a), 0.0113 * math.sin(a), 0.0041)], 0.00012)
+    for rr in (0.0091, 0.0104):
+        courbe(f'tour{int(rr * 1e4)}_blanc', [(rr * math.cos(k * math.pi / 4), rr * math.sin(k * math.pi / 4), 0.0043) for k in range(9)], 0.00012)
+
+
+SOCLES = {k[1:]: v for k, v in globals().items() if k.startswith('_') and k[1:] in (
+    'vide', 'oeil', 'aimant', 'ressort', 'flamme', 'sangsue', 'cyclone', 'fer', 'carapace', 'gland', 'phenix', 'boussole', 'ruche',
+    'pepite', 'enclume', 'araignee')}
+
+
+def socle(style=None):
+    import inspect
+    import sys
+    if style is None:
+        fn = inspect.stack()[1].function
+        style = {'ame_ecureuil': 'gland'}.get(fn, fn[4:] if fn.startswith('ame_') else '')
+    if '--socle-v1' in sys.argv or style not in SOCLES:
+        return socle_v1()
+    SOCLES[style]()
 
 
 def courbe(nom, pts, fil, ferme=False):
@@ -754,6 +949,44 @@ def boite_ferrures():  # boîte de 90 × 110 × 60 mm (L × H × P) : coins de m
     bev = f.modifiers.new('biseau', 'BEVEL'); bev.width = 0.001; bev.segments = 2
     exporter('boite-ferrures')
 
+
+
+# ================================================================ 18/12 (étape 3, lot 2) : pièces PRÊTES À BRANCHER pour le Développeur (code)
+def couronne_flasque():  # remplace le disque gris plein (r 34, 3 mm) qui traverse la base : flasque AJOURÉE r 26,4–33,
+    # 12 bras, vissée à l'anneau ; centrée sur y = 0 (même hauteur que l'ancien disque). Elle ne touche plus la base (alésage 26,4).
+    vider()
+    revolution('flasque_int_sombre', [(0.0264, -0.0012), (0.0280, -0.0012), (0.0280, 0.0012), (0.0264, 0.0012)])
+    revolution('flasque_ext_sombre', [(0.0312, -0.0012), (0.0330, -0.0012), (0.0330, 0.0012), (0.0312, 0.0012)])
+    for i in range(12):
+        a = i * math.pi / 6
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0296 * math.cos(a), 0.0296 * math.sin(a), 0.0), rotation=(0, 0, a))
+        b = objet_actif(f'bras{i}_sombre'); b.scale = (0.0036, 0.0016, 0.0020)
+        bev = b.modifiers.new('biseau', 'BEVEL'); bev.width = 0.0003; bev.segments = 2
+    couronne_vis('vis', 12, 0.0321, 0.0014, 0.0006)
+    exporter('couronne-flasque')
+
+
+def ame_socle_code():  # socle fini pour les âmes construites par le code (cœur, tesla, trèfle…) : même encombrement que la
+    # pastille (r 12, 4 mm ; dessus du puits à 3,4 mm), gorge, filet à la couleur de l'âme, 6 vis
+    vider()
+    socle_corps(); couronne_vis('vis', 6, 0.0098, 0.0042, 0.0007)
+    exporter('ame-socle-code')
+
+
+def pointe_platine():  # platine des pointes construites par le code (remplace le cylindre gris r 9/6 mm, 4 mm) : dessus en y = 0
+    # (à poser en y = h), tranche moletée, chanfrein d'acier, 3 vis ; rien au-dessus de y = 0 (la base s'y pose)
+    vider()
+    ob = revolution('platine_corps', [(0.0, -0.0040), (0.0058, -0.0040), (0.0064, -0.0036), (0.0086, -0.0012), (0.0090, -0.0008),
+        (0.0090, -0.0003), (0.0087, 0.0), (0.0, 0.0)], pas=48)
+    for i in range(36):  # moletage de la tranche
+        a = i * math.pi / 18
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0089 * math.cos(a), 0.0089 * math.sin(a), -0.0006), rotation=(0, 0, a))
+        objet_actif(f'molette{i}_acier').scale = (0.0004, 0.0003, 0.0005)
+    tore('chanfrein_acier', 0.0075, 0.0004, -0.0024, 48, 6)
+    for i in range(3):
+        a = i * 2 * math.pi / 3
+        cylindre(f'vis{i}_sombre', 0.0007, 0.0006, 0.0070 * math.cos(a), 0.0070 * math.sin(a), -0.0017, 10).rotation_euler = (0, math.radians(40), a)
+    exporter('pointe-platine')
 
 if __name__ == '__main__':
     import sys

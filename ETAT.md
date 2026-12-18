@@ -3,6 +3,11 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## 🎨 18/12 — Étape 3, lot 2 : FINITION des modèles
+- 16 âmes en modèle : socle propre à chacune, qui raconte sa stat (`socle()` de toupies.py ; ancien socle noir commun : `-- --socle-v1`) ; le dragon garde son socle runique. Finition : base alu, gyro, couronnes large, dents, lames. Anciens .glb : `assets/modeles/archive-2026-12-18-lot2/`.
+- Prêts à brancher pour le Développeur (non branchés) : `couronne-flasque.glb` (remplace le disque gris), `ame-socle-code.glb` (âmes du code), `pointe-platine.glb` (pointes du code) — voir `docs/notes-sessions/2026-12-18-inventaire-pieces.md`.
+- Vérifié : `controle.mjs` 239 paires (inchangé, toutes dues au code), 0 entre modèles ; planche avant/après `docs/notes-sessions/2026-12-18-planche-lot2.jpg`.
+
 ## 🔧 18/12 — Étape 3 (lot 1) : pièces de toupie et EMBOÎTEMENT
 - Contrôle par script : `outils/emboitement/controle.mjs` (dans l'onglet du jeu : `(await import('/outils/emboitement/controle.mjs')).controler()`) voxelise chaque pièce à sa place et mesure les chevauchements des 1 304 paires voisines ; `planche.mjs` = vignettes. Gabarit : base r ≤ 25,5 mm et rien au-dessus de son haut sous l'âme (r < 16,5) ; couronne alésage ≥ 26,2 ; pointe rien au-dessus de h.
 - Lot 1 refait dans Blender (toupies.py, pieces5.py ; anciens .glb dans `assets/modeles/archive-2026-12-18/`) : base plomb Ø 58 → 51, tirelire (fente et hublots sur le dessus visible, plus rien dans l'âme), trésor, noyau, couronne lames (alésage 26,4), pointes bille, pivot, rubis.

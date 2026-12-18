@@ -57,5 +57,18 @@ ce second groupe est au Développeur.
 - **Pointes du code** (friction, patin, caoutchouc, crayon, silex, ressort, cristal, bille folle) : même platine grise ; formes simples.
 - **Bases** : plutôt réussies ; plume (vignette confuse) et noyau à revoir.
 
+## Lot 2 — finition (18/12, fait)
+- **16 âmes en modèle** : le socle noir commun est remplacé par un socle propre à chacune, qui raconte sa stat (`socle()` de `toupies.py`, style choisi d'après le nom de l'âme ; ancien : `-- --socle-v1`). Même encombrement (r ≤ 12,2 mm, puits à 3,4 mm). Tous ont une gorge sur la tranche avec un filet à la couleur (et la lueur) de l'âme. vide : acier poli ; œil : iris de rayons d'or ; aimant : rebord en deux pôles ; ressort : ressort tout autour ; flamme : fentes de braises ; sangsue : ventouses ; cyclone : rainures en spirale ; fer : clous de maréchal ; carapace : écailles hexagonales ; gland (écureuil) : cupule à écailles ; phénix : plumes d'or et braises ; boussole : cadran gradué, nord en rubis ; ruche : alvéoles ; pépite : pépites dans la roche ; enclume : acier forgé à facettes, rivets ; araignée : toile. Le dragon garde son socle de pierre runique.
+- **Bases et couronnes** : alu (chanfrein, vis des rayons, bague), gyro (cadre de fenêtre, cadran gradué), couronne large (bande d'usure, gorges), dents (lèvres d'acier, vis, gorge), lames (bague de roulement, 12 boulons).
+- Anciens : `assets/modeles/archive-2026-12-18-lot2/`. Contrôle relancé : 239 paires (inchangé), 0 entre modèles Blender, aucun nouveau conflit. Planche avant/après : `2026-12-18-planche-lot2.jpg`.
+
+### Prêt à brancher (code, Développeur) — `.glb` faits, NON branchés, non vus en jeu
+| Fichier | Remplace | Pose |
+|---|---|---|
+| `couronne-flasque.glb` | le disque gris plein (`CylinderGeometry(R, R, 0.003)` de `couronneBrut`), qui traverse la base | même place (`y` de la couronne) ; flasque ajourée r 26,4–33, 12 bras, 12 vis : ne touche plus la base |
+| `ame-socle-code.glb` | la pastille noire des âmes construites par le code (cœur, tesla, filière, avare, miel, trèfle, meute, épouvantail) | même place que la pastille (`y`), symbole inchangé ; rôle `corps` = filet à la couleur de l'âme |
+| `pointe-platine.glb` | le cylindre gris r 9/6 mm × 4 mm des pointes du code (friction, patin, caoutchouc, crayon, silex, ressort, cristal, bille folle) | dessus du modèle en y = 0 : le poser en `y = h` ; rien au-dessus |
+Il faut les ajouter à `MODELES_DISPO` (src/topMesh.js).
+
 ## Hors étape, signalé
 - Son : crête à −7 dB au choc sur le mannequin d'entraînement (chocs existants, au-dessus de la limite de −12 dB) — non corrigé.
