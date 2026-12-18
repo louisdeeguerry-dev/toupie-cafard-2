@@ -114,7 +114,10 @@ def scene_rendu(nom, cadre=None):
         try: w.node_tree.nodes['Background'].inputs[1].default_value = 0.5
         except Exception: pass
         zmin = min(p.z for p in pts)
-        bpy.ops.mesh.primitive_plane_add(size=30, location=(centre.x, centre.y, zmin)); sol = bpy.context.object; sol.is_shadow_catcher = True
+        # 18/12 (Louis : « retire l'ombre ») : plus d'ombre portée au sol (elle faisait une tache sombre sur les fonds foncés). Ancienne : --ombre
+        bpy.ops.mesh.primitive_plane_add(size=30, location=(centre.x, centre.y, zmin)); sol = bpy.context.object
+        if '--ombre' in _s.argv: sol.is_shadow_catcher = True
+        else: sol.visible_camera = False  # sol invisible : plus d'ombre, mais les métaux plats gardent son reflet clair (sinon or et acier virent au noir)
         for L in [o for o in sc.objects if o.type == 'LIGHT']: L.data.size = 1.5
         sc.objects['cle'].data.color = (1, 0.82, 0.58); sc.objects['cle'].data.energy = 1700
         sc.objects['liseré'].data.color = (0.55, 0.72, 1); sc.objects['liseré'].data.energy = 2200

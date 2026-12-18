@@ -2766,3 +2766,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Icônes 3D néon : lot 3, accueil + monnaies (PC)
 **Prompt optimisé** : *Rôle* : directeur artistique + critique. Lot 3 (accueil, monnaies, boîte mystère), vérifié PC et téléphone.
 **Fait** : 10 emojis remplacés partout par des icônes 3D néon.
+
+## 2026-12-18 — Retirer l'ombre sous les icônes 3D (PC)
+**Prompt optimisé** : retirer l'ombre portée de toutes les icônes 3D, re-rendre, vérifier PC + téléphone.
+**Fait** : 43 icônes sans ombre.

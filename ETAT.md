@@ -3,6 +3,10 @@
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
 > Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
 
+## ✅ 18/12 — Icônes 3D : ombre portée retirée (43 icônes re-rendues)
+- Gabarit (icones_menu.py, scene_rendu) : le sol reste mais invisible à la caméra (plus de tache sombre sous les icônes ; il garde le reflet clair des métaux plats, sinon l'or et l'acier viraient au noir). Ancienne ombre : option --ombre.
+- Vérifié : accueil téléphone 375×812 sans tache ; atelier PC 122/122 images maison chargées.
+
 ## ✅ 18/12 — Icônes 3D néon, lot 3 : accueil + monnaies (10 emojis remplacés partout)
 - outils/blender/icones/icones_ui.py → assets/icones-maison/ui/<code>.png (128/ pour le web). src/icones.js : ICONES_3D (ces codes prennent la PNG 3D au lieu du SVG Fluent ; retour : __ICONES_UI_FLUENT).
 - 🎮 manette, 🏆 coupe, ▶ bouton rond, 🤝 = icône Défi, 🎯 cible + fléchette, 📋 bloc-notes coché, ⭐ étoile, 🔩 écrou, 💰 sac $, 🎁 cadeau. Écrou et cible refaits après le critique DA.
