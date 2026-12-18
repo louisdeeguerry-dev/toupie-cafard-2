@@ -51,3 +51,4 @@ Mettre à jour cette fiche : défauts déjà signalés (pour ne pas les redécou
 
 ## Journal des tâches
 - 18/12 : fiche créée.
+- 18/12 : étape 5, Glisse mesurée : 0 % à 3,99 points (POINT 4,4, achat = 1 pt) ; rapport `docs/notes-sessions/2026-12-18-glisse.md`. Astuce : `EXTREMES=1 node tests/equilibrage/tournoi-strategies.mjs 300 3 reel` donne les stats extrêmes des bots par étape (≈ 1 min).

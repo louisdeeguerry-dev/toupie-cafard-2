@@ -2846,3 +2846,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-18 — Étape 4 quinquies : Nid tiré par la Chance = +1,75 cafard (PC)
 **Prompt** : rôle dev gameplay. Le Nid tiré par la Chance au-delà de 100 % suit le rapport du légendaire (×3 → +1,5 cafard) : ×3,5 → +1,75 cafard (et non 5,25). Mettre à jour le texte de l'offre, vérifier par un vrai achat, sans toucher bots.js.
 **Fait** : paquetChance donne au Nid 0,5 × 3,5 = 1,75 cafard pour un lot de 3 ; l'offre affiche « (+1,75 cafard) ». Vérifié en jeu : Nid 0 → 1,75 (bureau 10 → 11,5 cafards, au demi-cafard), payé 19 💰 = prix de la Chance, prix du Nid 9 → 9.
+
+## 2026-12-18 — Étape 5 : mesure de la Glisse (PC)
+**Prompt optimisé** : rôle Testeur ; mesurer (sans rien modifier) si la Glisse atteint 0 % trop vite.
+**Fait** : 0 % à 3,99 points (POINT 4,4, achat = 1 point) = 2 lots ; bots jamais sous 22 % ; rapport docs/notes-sessions/2026-12-18-glisse.md.
