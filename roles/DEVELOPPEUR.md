@@ -93,3 +93,6 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 
 - 19/12 — Duel hébergé : lecture ordonnée par horloge hôte, tampon adaptatif et extrapolation limitée au temps de jeu, sans second gel invité. État envoyé une fois par image au plus, y compris au gel et à cadence identique, maillages préchargés réutilisés. Retour par `__DUEL_RESEAU_AVANT`.
 - `node tests/lecture-duel.mjs` : retard stable 128→93 ms et 218→143 ms (20/10 Hz), reculs 2→0 sous gigue aux deux cadences. À 10 Hz le p95 perturbé monte de 229 à 243 ms. Chrome avec deux pages et relais local injecté : deux fantômes réutilisés, états reçus au gel, aucune exception. Suite : duel via le transport du salon local chez le chef, puis validation sur réseau réel.
+
+- 19/12 — Étape 7 : topMesh.js intègre le flasque à la bague intérieure et usine la gorge de la bague externe. Intersections avec les billes à 0 détectable (bague externe témoin 9,2 mm³). Tore de signature Inertie réservé au repli. Rotor gyro réactivé et balisé, rayon 20 mm et hauteur 2,61–13,39 mm depuis la base.
+- Contrôle navigateur outils/emboitement/controle.mjs, 156 poses PC à 0,1 mm³ et 4 poses portrait : aucun conflit ciblé ; variante `__MONTAGE_7_AVANT` (GLB archivé) et repli Inertie vérifiés. Suite : intégrer les empreintes des modules lors de la publication.

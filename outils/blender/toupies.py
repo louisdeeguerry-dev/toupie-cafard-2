@@ -263,10 +263,18 @@ def base_legere():  # alu ajouré : jante, moyeu et 6 rayons effilés (h = 14 mm
 
 def base_gyro():  # base tournée creusée d'une fenêtre où tourne le gyroscope (animé par le jeu), avec ses pivots
     vider()
-    revolution('gyro_corps', [(0.0, 0.0), (0.0110, 0.0), (0.0112, 0.0010), (0.0208, 0.0016), (0.0226, 0.0050),
-        (0.0210, 0.0050), (0.0210, 0.0110), (0.0250, 0.0110), (0.0260, 0.0126), (0.0254, 0.0140), (0.0, 0.0140)])
+    # Le rotor de jeu balaie Z = 2,58 à 13,42 mm et un rayon de 20 mm.
+    # Séparer les plateaux et porter le couvercle par des montants hors de ce volume.
+    revolution('gyro_fond_corps', [(0, 0), (0.0110, 0), (0.0208, 0.0013),
+        (0.0226, 0.0018), (0.0220, 0.0024), (0, 0.0024)])
+    revolution('gyro_couvercle_corps', [(0, 0.0136), (0.0206, 0.0136), (0.0210, 0.0110),
+        (0.0250, 0.0110), (0.0260, 0.0126), (0.0254, 0.0140), (0, 0.0140)])
+    for i in range(4):
+        a = i * math.pi / 2
+        cylindre(f'montant{i}_corps', 0.00115, 0.0092,
+                 0.0219 * math.cos(a), 0.0219 * math.sin(a), 0.0067, 16)
     for s in (-1, 1):  # pivots de la cardan du gyroscope
-        cylindre(f'pivot{s}_acier', 0.0011, 0.0040, s * 0.0195, 0.0, 0.0080, 12).rotation_euler = (0, math.pi / 2, 0)
+        cylindre(f'pivot{s}_acier', 0.0011, 0.0026, s * 0.0212, 0.0, 0.0080, 12).rotation_euler = (0, math.pi / 2, 0)
     # 18/12 (finition) : cadre de la fenêtre, et un cadran d'instrument (24 graduations d'or) sur le dessus
     tore('cadre_sombre', 0.0211, 0.0005, 0.0110, 64, 6)
     for i in range(24):

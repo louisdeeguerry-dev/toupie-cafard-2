@@ -48,7 +48,7 @@ Interdit : `src/data/pieces.js` (POINT), physique, interface.
 
 ## Emboîtement des pièces (état 18/12, étape 3)
 - Gabarit : pointe rien au-dessus de h ; base r ≤ 25,5 mm, rien au-dessus du haut pour r < 16,5 (âme), décor du dessus sur r 16,5–25,5 (le flanc est caché par la couronne) ; couronne alésage ≥ 26,2.
-- Contrôle : `outils/emboitement/controle.mjs` (`controler()`, `gabarits()`), vignettes `planche.mjs`. Toujours relancer après un nouveau modèle : 0 conflit .glb×.glb attendu.
+- Contrôle : `outils/emboitement/controle.mjs` (`controler()`, `gabarits()`), vignettes `planche.mjs`. Relancer après chaque nouveau modèle et examiner les volumes par pose. L’ancien critère « 0 conflit GLB×GLB » est obsolète pour les assemblages internes, qui incluent les emboîtements voulus.
 - `toupies.py` accepte une liste de fonctions : `blender -b -P outils/blender/toupies.py -- base_lourde pointe_bille` (sans argument : tout, décors compris). `toupies.py` est en CRLF.
 - Anciens modèles : `assets/modeles/archive-2026-12-18/` (lot 1) et `archive-2026-12-18-lot2/`.
 - Socles d'âme : `socle()` choisit un style d'après le nom de la fonction appelante (`ame_oeil` → `_oeil`), table `SOCLES` ; `--socle-v1` = ancien socle noir. Prêts à brancher (code) : couronne-flasque, ame-socle-code, pointe-platine.
@@ -71,3 +71,5 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 - 18/12 : étape 3 lot 1, contrôle d'emboîtement par voxels, 8 modèles refaits (322 → 239 conflits, 0 entre .glb) ; le reste est de la géométrie du code (Développeur).
 - 18/12 : étape 3 lot 2, 16 socles d'âme propres, finition de 5 modèles, 3 .glb prêts à brancher pour le Développeur ; contrôle inchangé (0 conflit entre modèles).
 - 2026-12-19 : refonte bois et atelier dans `decor2.py` → `decor-objets.glb`, export précédent dans `assets/modeles/archive-2026-12-19/`. Palette par sommet, 27 noms et pivots conservés, réimport Blender 5.3 et GLTFLoader validés, 38 678 → 16 396 triangles. Suite Développeur : ambiance et éclairage, puis contrôle visuel et clics PC/téléphone.
+- 2026-12-19 : étape 7, 306 poses aux niveaux 1, 3 et 5 avec mesures internes, flasque et disque inclus. Puis 4 442 poses croisées aux niveaux 1 et 5, aucun recouvrement entre emplacements au seuil de 1 mm³. Chrome PC/téléphone. `toupies.py` → `base-gyro.glb`, ancienne copie dans `assets/modeles/archive-2026-12-19/`. Intersection rotor/coque de 2 699,3 mm³ à 0 détectable.
+- Suite Développeur dans `topMesh.js` : déplacer l’affectation `gyro` hors du commentaire, réserver le tore de signature Inertie au repli sans GLB, et faire porter le flasque du roulement par la bague intérieure hors du balayage des billes.

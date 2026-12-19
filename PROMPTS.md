@@ -2934,3 +2934,7 @@ Résultat — Duel réel terminé, défaite PC de 30 PV, observation partielle. 
 ## 2026-12-19 — 6 · Musique acoustique (PC)
 Son — remplacer le caractère électronique et répétitif des musiques par des instruments acoustiques enregistrés ou échantillonnés. Conserver les réglages, tester les transitions et le coût mobile.
 Résultat — Quatre enregistrements CC0 de Bach, une seule piste chargée à la fois (src/audio.js, sons/musique). Lecture, coupure, reprise et transitions testées Chrome PC et mobile émulé. Écoute à valider. Ancien moteur __MUSIQUE_AVANT. Suite assemblages.
+
+## 2026-12-19 — 7 · Assemblages améliorés (PC)
+Artiste puis Développeur — reproduire les chevauchements au-delà des modèles de niveau 1, contrôler les niveaux, décors et pièces mobiles, corriger les géométries concernées et comparer.
+Résultat — Base gyro Blender ajourée, animation rétablie, bagues et doublon corrigés dans src/topMesh.js. Contrôle Chrome de 306 poses aux niveaux 1, 3 et 5 sans recouvrement entre emplacements au seuil de 1 mm³. Contacts internes fixes encore présents, pas de garantie sur toutes les animations. Ancien __MONTAGE_7_AVANT. Suite fluidité solo.
