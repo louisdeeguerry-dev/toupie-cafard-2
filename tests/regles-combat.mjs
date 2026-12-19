@@ -18,16 +18,19 @@ for (const parfait of [false, true]) {
   ok(`chute à (${parfait ? 'parfait' : 'normal'}), s`, t, parfait ? 46 : 45, 2 * dt);
 }
 
-// 2. Élan 100, glisse 10 %/s : 100 → 90 → 80 en normal ; 125 → 112,5 → 100 en parfait
-for (const parfait of [false, true]) {
-  const R = C.referencesLancer(1000, 100, parfait), dt = 0.001, attendus = parfait ? [125, 112.5, 100] : [100, 90, 80];
+// 2. Élan 100, glisse 10 %/s. Depuis le 20/12 (Louis) : % de la vitesse ACTUELLE → 100 → 90 → 81 (parfait 125 → 112,5 → 101,25).
+//    Texte d'origine (perte fixe, globalThis.__GLISSE_LINEAIRE_19_12) : 100 → 90 → 80 et 125 → 112,5 → 100, vérifié aussi.
+for (const [lineaire, parfait] of [[false, false], [false, true], [true, false], [true, true]]) {
+  globalThis.__GLISSE_LINEAIRE_19_12 = lineaire;
+  const R = C.referencesLancer(1000, 100, parfait), dt = 0.001, attendus = lineaire ? (parfait ? [125, 112.5, 100] : [100, 90, 80]) : (parfait ? [125, 112.5, 101.25] : [100, 90, 81]);
   let v = R.vitesseLancer;
   ok(`vitesse à 0 s (${parfait ? 'parfait' : 'normal'})`, v, attendus[0]);
   for (let s = 1; s <= 2; s++) {
     for (let k = 0; k < 1000; k++) v = C.vitesseApresGlisse(v, R.vitesseLancer, 0.10, dt);
-    ok(`vitesse à ${s} s (${parfait ? 'parfait' : 'normal'})`, v, attendus[s], 1e-6);
+    ok(`vitesse à ${s} s (${parfait ? 'parfait' : 'normal'}${lineaire ? ', perte fixe du 19/12' : ''})`, v, attendus[s], 1e-6);
   }
 }
+globalThis.__GLISSE_LINEAIRE_19_12 = false;
 
 // 3. Coup de 10 dégâts sur une cible lancée à 1 250 : −125 tr/min sans inertie, −62,5 avec 50 % d'inertie (part reçue 0,5)
 ok('coup de 10 sans inertie, tr/min', C.rotationPerdueCoup(1250, 10, 1), 125);

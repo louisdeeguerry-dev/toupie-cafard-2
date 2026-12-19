@@ -41,6 +41,7 @@ export default {
 "🔊 Son": "🔊 Sound",
 "💨 Élan": "💨 Momentum",
 "Glisse": "Glide",
+"Le frottement de la pointe sur le plateau : chaque seconde, la toupie perd ce % de la vitesse de DÉPLACEMENT qu'elle a à ce moment. Elle ralentit donc de moins en moins et ne s'arrête jamais d'elle-même (seuls les bords et les chocs la freinent d'un coup). Toupie de base : {n} %/s ({n} cm/s, puis {n}, {n}, {n} cm/s…). Glisse {n} : {n} %/s ; Glisse {n} : {n} %/s ; Glisse {n} : {n} %/s… Sous {n} % (vers {n} points), la perte devient NÉGATIVE : {n} %/s = la toupie ACCÉLÈRE de {n} % par seconde en glissant, jusqu'à {n} cm/s (garde-fou). Formule : perte par seconde = {n} − e^({n} × ({n} − {n} × points)). La vitesse perdue se regagne : un choc avec une autre toupie peut te propulser, un bord trampoline te relance, l'Élan donne la vitesse du lancer. La Glisse ne change PAS l'usure de la rotation (tr/min).": "The tip's friction on the board: every second, the top loses this % of the MOVEMENT speed it has at that moment. So it slows down less and less and never stops by itself (only edges and hits brake it at once). Base top: {n} %/s ({n} cm/s, then {n}, {n}, {n} cm/s…). Glide {n}: {n} %/s; Glide {n}: {n} %/s; Glide {n}: {n} %/s… Below {n} % (around {n} points), the loss turns NEGATIVE: {n} %/s = the top SPEEDS UP by {n} % per second while gliding, up to {n} cm/s (safety cap). Formula: loss per second = {n} − e^({n} × ({n} − {n} × points)). Lost speed can be won back: a hit from another top can push you, a trampoline edge relaunches you, Momentum gives the launch speed. Glide does NOT change spin wear (rpm).", // 20/12 : Glisse dégressive
 "Rebond": "Bounce",
 "Chance": "Luck",
 "Éclair": "Lightning",
@@ -726,6 +727,7 @@ export default {
 "Plateau de vaisseau au milieu des étoiles, astéroïdes et planète à anneaux.": "A spaceship deck among the stars, asteroids and a ringed planet.",
 "Ultra-légère : part vite et tourne longtemps, mais s'envole au moindre choc.": "Ultra-light: starts fast and spins long, but flies off at the slightest hit.",
 ": vitesse de déplacement perdue par seconde = {n} − e^({n} ÷ ({n} + {n} L)) ·": ": movement speed lost per second = {n} − e^({n} ÷ ({n} + {n} L)) ·",
+": part de la vitesse ACTUELLE perdue par seconde = {n} − e^({n} × ({n} − {n} L)) ; négative au-delà de {n} : la toupie accélère (plafond {n} cm/s) ·": ": share of the CURRENT speed lost per second = {n} − e^({n} × ({n} − {n} L)); negative beyond {n}: the top speeds up (cap {n} cm/s) ·",
 "Chasse en série : combos énormes et coups critiques, mais s'expose aux chocs.": "Chain hunting: huge combos and critical hits, but exposed to hits.",
 "La toupie part plus vite et plus loin. En duel, elle s'use aussi un peu moins.": "The top starts faster and goes further. In duels, it also wears a bit less.",
 "Le tour de la toupie : c'est elle qui frappe les cafards et les autres toupies.": "The rim of the top: it's what hits the roaches and the other tops.",

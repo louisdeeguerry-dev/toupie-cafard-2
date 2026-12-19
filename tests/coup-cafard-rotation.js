@@ -31,18 +31,19 @@
     return tues;
   }
   window.__cc = { fini: false, lignes: {} };
-  const v0 = globalThis.__COUP_CAFARD_VITESSE;
+  // 20/12 : window.__ccBascule = 'NOM' → colonnes « avec » / « sans » l'interrupteur globalThis[NOM] (ex. '__GLISSE_LINEAIRE_19_12'), coup selon la rotation
+  const v0 = globalThis.__COUP_CAFARD_VITESSE, BC = window.__ccBascule, bc0 = BC && globalThis[BC];
   for (const [nom, points] of Object.entries(CAS)) {
     const ligne = {};
-    for (const mode of ['vitesse', 'rotation']) {
-      globalThis.__COUP_CAFARD_VITESSE = mode === 'vitesse';
+    for (const mode of BC ? ['avec', 'sans'] : ['vitesse', 'rotation']) {
+      globalThis.__COUP_CAFARD_VITESSE = mode === 'vitesse'; if (BC) globalThis[BC] = mode === 'avec';
       let tues = 0;
       for (let i = 0; i < N; i++) { tues += lancer(points); if (i % 3 === 2) await ceder(); }
       ligne[mode] = +(tues / N).toFixed(2);
     }
     window.__cc.lignes[nom] = ligne;
   }
-  globalThis.__COUP_CAFARD_VITESSE = v0;
+  globalThis.__COUP_CAFARD_VITESSE = v0; if (BC) globalThis[BC] = bc0;
   ph.viderToupies(); bugs.viderCafards();
   window.__cc.fini = true;
 })();

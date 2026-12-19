@@ -15,8 +15,11 @@ export const referencesLancer = (rotationBase, vitesseBase, parfait) =>
 export const rotationApresUsure = (rotation, rotationLancer, tauxPerte, dt) => Math.max(0, rotation - rotationLancer * tauxPerte * dt);
 // taux de glisse négatif (Glisse négative du 18/12, décision de Louis) : la toupie accélère, sans dépasser VITESSE_MAX_GLISSE
 // (ni ralentir si elle va déjà plus vite) ; c'est le seul cas où la vitesse monte.
+// 20/12 (Louis : « chaque seconde on perd de la vitesse par rapport à la vitesse qu'on avait, dégressif, ça ne s'arrête jamais ») :
+// la Glisse retire un % de la vitesse ACTUELLE : v(t) = v0 × (1 − taux)^t, forme exacte quel que soit le pas (× (1 − taux)^dt).
+// Taux 10 %/s : 100 → 90 → 81. Négatif : la vitesse monte en proportion, jusqu'au plafond. Perte fixe du 19/12 : globalThis.__GLISSE_LINEAIRE_19_12
 export function vitesseApresGlisse(v, vitesseLancer, tauxGlisse, dt, vMax = VITESSE_MAX_GLISSE) {
-  const nv = v - vitesseLancer * tauxGlisse * dt;
+  const nv = globalThis.__GLISSE_LINEAIRE_19_12 ? v - vitesseLancer * tauxGlisse * dt : tauxGlisse >= 1 ? 0 : v * (1 - tauxGlisse) ** dt;
   if (tauxGlisse >= 0) return Math.max(0, nv);
   return v >= vMax ? v : Math.min(vMax, nv);
 }

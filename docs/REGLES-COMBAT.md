@@ -64,3 +64,11 @@ Une toupie arrêtée qui tourne encore blesse le cafard qui la touche. Entre tou
 - Cadence : un coup par cafard au contact, puis un toutes les 0,12 s tant qu'il reste collé (`c.coup`, déjà en place).
 - Test repère : à mi-rotation, un coup = 50 % du coup au lancer.
 - Ancien (coup selon la vitesse) : `globalThis.__COUP_CAFARD_VITESSE = true`.
+
+## Ajout du 20/12 (Louis) : la Glisse retire un pourcentage de la vitesse actuelle
+« Chaque seconde on perd de la vitesse par rapport à la vitesse qu'on avait, dégressif, et ça ne s'arrête jamais. »
+La règle 2 change **pour la vitesse seulement** (la rotation reste une perte fixe) :
+`vitesse = vitesse × (1 − taux_glisse)^dt`, soit v(t) = v0 × (1 − taux)^t (forme exacte, la même quel que soit le pas).
+- Taux 10 %/s : 100 → 90 → 81 (parfait : 125 → 112,5 → 101,25). La toupie ralentit de moins en moins et ne s'arrête jamais d'elle-même.
+- Glisse négative : la vitesse monte en proportion, jusqu'au plafond de 1,5 m/s.
+- Même taux qu'avant (`s.perteDepl`, base 50 %/s). Perte fixe du 19/12 : `globalThis.__GLISSE_LINEAIRE_19_12 = true`.

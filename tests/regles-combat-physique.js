@@ -58,9 +58,11 @@
     return { r: f(ga) >= f(gc) ? 'V' : 'D', contacts, t };
   }
   window.__rc = { fini: false };
-  const v0 = globalThis.__COMBAT_AVANT_19_12;
+  // 20/12 : window.__rcBascule = 'NOM' → « avant » = règles de combat AVEC l'interrupteur globalThis[NOM] (ex. '__GLISSE_LINEAIRE_19_12'), « après » = sans
+  const v0 = globalThis.__COMBAT_AVANT_19_12, BASC = window.__rcBascule, b0 = BASC && globalThis[BASC];
   for (const mode of ['avant', 'apres']) {
-    globalThis.__COMBAT_AVANT_19_12 = mode === 'avant'; const regles = mode === 'apres';
+    globalThis.__COMBAT_AVANT_19_12 = !BASC && mode === 'avant'; const regles = !!BASC || mode === 'apres';
+    if (BASC) globalThis[BASC] = mode === 'avant';
     pas = 0; ratees = 0; doubles = 0; murs = 0; dernierMur.clear();
     let tues = 0, duree = 0;
     for (let i = 0; i < N; i++) { const r = lancerCafards(mk(S[i % S.length]), regles); tues += r.tues; duree += r.duree; if (i % 3 === 2) await ceder(); }
@@ -69,7 +71,7 @@
     window.__rc[mode] = { tuesParLancer: +(tues / N).toFixed(2), dureeLancer: +(duree / N).toFixed(1), acheteur: `${Math.round(100 * d.V / ND)} / ${Math.round(100 * d.nul / ND)} / ${Math.round(100 * d.D / ND)} (V/N/D %)`,
       contactsParDuel: +(contacts / ND).toFixed(1), dureeDuel: +(tDuel / ND).toFixed(1), chutesRatees: ratees, chocsMurDoubles: doubles, chocsMur: murs };
   }
-  globalThis.__COMBAT_AVANT_19_12 = v0;
+  globalThis.__COMBAT_AVANT_19_12 = v0; if (BASC) globalThis[BASC] = b0;
   ph.viderToupies(); bugs.viderCafards(); ph.modeDuel(false); cfg.rayonArene(cfg.ARENE_R_BASE);
   window.__rc.fini = true;
 })();
