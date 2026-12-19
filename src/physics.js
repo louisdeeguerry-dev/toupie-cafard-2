@@ -2,7 +2,8 @@
 // et les pouvoirs repris du jeu 1 (critique, feu, second souffle, éclairs, tourbillon, agressivité).
 import * as THREE from 'three';
 import { scene } from './scene.js';
-import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE } from './config.js';
+import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT } from './config.js';
+import { reglesCombat, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
@@ -114,6 +115,10 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
     rotationMax: t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)) * (puissance > 1 ? puissance : 1),
     age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, souffleN: 0, laserDe: { x, z }, laserD: 0,
   });
+  if (reglesCombat()) { // 19/12 (règle 1) : références du lancer ; la jauge (puissance 0 à 1) est gardée, le parfait (× 1,25) ne change pas la base
+    const parfait = puissance > 1, R = referencesLancer(t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)), t.s.vitesse * (parfait ? 1 : 0.35 + 0.65 * puissance), parfait);
+    Object.assign(t, { rotationMax: R.rotationLancer, rotBase: R.rotationBase, vitLancer: R.vitesseLancer, auMur: false, vx: (dx / n) * R.vitesseLancer, vz: (dz / n) * R.vitesseLancer });
+  }
   t.rotation = t.rotationMax;
   t.mesh.racine.visible = true;
   t.mesh.racine.position.set(x, 0, z);
@@ -121,6 +126,12 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
 }
 
 export const enJeu = t => t.lancee && !t.tombe;
+// 19/12 (règle 3) : seuil de chute = rotation de BASE du lancer × Équilibre (le parfait ne le change pas) ; chute dès rotation ≤ seuil,
+// vérifiée aussi juste après un choc. Avant : rotation < rotation de départ (parfait compris) × Équilibre
+export const seuilDe = t => reglesCombat() ? seuilRegle(t.rotBase ?? t.rotationMax, t.s.seuilChute) : t.rotationMax * t.s.seuilChute;
+const sousSeuil = t => reglesCombat() ? tombeRegle(t.rotation, seuilDe(t)) : t.rotation < seuilDe(t);
+const scRel = t => reglesCombat() ? seuilDe(t) / t.rotationMax : t.s.seuilChute; // seuil en part de la rotation de départ (danse, affichage)
+function verifierChute(t, cb) { if (reglesCombat() && enJeu(t) && sousSeuil(t)) { t.tombe = 0.001; cb.chute?.(t); } }
 
 // ---------------------------------------------------------------- Arc électrique (bobine Tesla)
 // Éclair à distance sur l'ennemi le plus proche : toupie adverse (duel) ou cafard, puis quelques rebonds plafonnés entre cafards
@@ -290,7 +301,7 @@ export function majToupies(dt, cb) {
     // 5/12 (Louis) : une toupie qui tourne vite est STABLE, elle ne danse qu'en fin de course : à partir des derniers
     // CHOC.danseSeuil (20 %) de sa marge avant la chute, de plus en plus ; une toupie lourde danse moins (× poids de base ÷ poids).
     // Une toupie endurante et lourde lancée au centre y reste immobile. (Avant : elle dansait d'autant plus qu'elle tournait vite.)
-    const marge = (ratio - s.seuilChute) / (1 - s.seuilChute), vacille = marge >= CHOC.danseSeuil ? 0 : 1 - Math.max(0, marge) / CHOC.danseSeuil;
+    const sc = scRel(t), marge = (ratio - sc) / (1 - sc), vacille = marge >= CHOC.danseSeuil ? 0 : 1 - Math.max(0, marge) / CHOC.danseSeuil;
     const danse = s.derive * vacille * CHOC.danseForce * (MASSE_BASE / s.masse);
     let ax = Math.cos(t.errance) * danse, az = Math.sin(t.errance) * danse;
 
@@ -307,7 +318,10 @@ export function majToupies(dt, cb) {
     if (terrain === 'cuve') { ax -= t.x * 1.1; az -= t.z * 1.1; } else if (duel) { ax -= t.x * CHOC.cuvette; az -= t.z * CHOC.cuvette; }
     t.vx += ax * dt; t.vz += az * dt;
     const fr = Math.exp(-s.frottement * dt); // frottement au sol (Glisse)
-    if (fr > 1) { // 18/12 (étape 5) : Glisse négative → la toupie accélère en glissant, sans dépasser VITESSE_MAX_GLISSE (ni ralentir si elle va déjà plus vite)
+    if (reglesCombat()) { // 19/12 (règle 2) : perte LINÉAIRE et fixe = vitesse de lancer × % de Glisse par seconde (avant : × e^(−frottement·dt))
+      const v = Math.hypot(t.vx, t.vz), nv = vitesseApresGlisse(v, t.vitLancer ?? s.vitesse, s.perteDepl, dt);
+      if (v > 0) { t.vx *= nv / v; t.vz *= nv / v; }
+    } else if (fr > 1) { // 18/12 (étape 5) : Glisse négative → la toupie accélère en glissant, sans dépasser VITESSE_MAX_GLISSE (ni ralentir si elle va déjà plus vite)
       const v = Math.hypot(t.vx, t.vz), k = v > 0 ? Math.min(fr, Math.max(1, VITESSE_MAX_GLISSE / v)) : 1;
       t.vx *= k; t.vz *= k;
     } else { t.vx *= fr; t.vz *= fr; }
@@ -330,6 +344,9 @@ export function majToupies(dt, cb) {
         // 17/12 soir (Louis, B) : le Rebond retarde le collage (v0 × (2 − q) : ×1 au Rebond de base, ×1,6 à 30 points) ; ancien : __COLLANT_SANS_REBOND
         const v = Math.hypot(t.vx, t.vz), v0 = BORDS.collantRef * (s.vitesse || 1) * (globalThis.__COLLANT_SANS_REBOND ? 1 : Math.max(0.5, 2 - q)), kf = globalThis.__COLLANT_FIXE ? 1 : 1 / (1 + (v / v0) ** 2);
         t.vx *= kv * kf; t.vz *= kv * kf; t.rotation *= 1 - BORDS.collantRotation * q * (globalThis.__COLLANT_SANS_INERTIE ? 1 : (s.inertie ?? 1)); // 17/12 soir (Louis, A) : l'Inertie réduit la ROTATION perdue (pas la vitesse) ; ancien : __COLLANT_SANS_INERTIE
+      } else if (reglesCombat()) { // 19/12 (règle 5) : rotation perdue FIXE = rotation de lancer × 2 % × q (stat Rebond) × Inertie ; vitesse × taux de rebond
+        const kv = vitesseApresMur(1, s.vitesseBord); t.vx *= kv; t.vz *= kv;
+        t.rotation -= rotationPerdueMur(t.rotationMax, COMBAT.TAUX_MUR * q, s.inertie ?? 1);
       } else { // bord ordinaire : vitesse gardée = Rebond
         t.vx *= s.vitesseBord; t.vz *= s.vitesseBord; // 8/12 : accélérer sur un bord normal demande énormément de Rebond
         t.rotation *= 1 - BORDS.neutreRotation * q;
@@ -340,25 +357,29 @@ export function majToupies(dt, cb) {
     // Terrain rebondissant : plateau CARRÉ (côtés plats face aux lanceurs, même distance au rail que le rond).
     // Dans un rond, une toupie qui va tout droit garde le même angle à chaque rebond et « orbite » sans jamais passer
     // au centre (24 % de duels sans contact en simulation) ; hexagone 7 %, losange 5 %, carré 2 %.
+    let pres = false; // 19/12 (règle 5) : toupie encore contre un bord → un seul choc par contact
     if (duel && terrain === 'rebond') {
       for (let k = 0; k < 4; k++) {
         const nx = Math.round(Math.cos((k * Math.PI) / 2)), nz = Math.round(Math.sin((k * Math.PI) / 2));
         const d = t.x * nx + t.z * nz, lim = ARENE_R - r;
+        if (d > lim - 0.002) pres = true;
         if (d > lim) {
           t.x -= (d - lim) * nx; t.z -= (d - lim) * nz;
           const vn = t.vx * nx + t.vz * nz;
-          if (vn > 0) { t.vx -= 2 * vn * nx; t.vz -= 2 * vn * nz; mur(); }
+          if (vn > 0) { t.vx -= 2 * vn * nx; t.vz -= 2 * vn * nz; if (!reglesCombat() || !t.auMur) mur(); t.auMur = true; }
         }
       }
     }
     // Bord rond : on ramène la toupie dans le cercle et on la réfléchit sur la normale
     const dc = Math.hypot(t.x, t.z), lim = ARENE_R - r;
+    if (dc > lim - 0.002 && !(duel && terrain === 'rebond')) pres = true;
     if (dc > lim && !(duel && terrain === 'rebond')) {
       const nx = t.x / dc, nz = t.z / dc;
       t.x = nx * lim; t.z = nz * lim;
       const vn = t.vx * nx + t.vz * nz;
-      if (vn > 0) { t.vx -= 2 * vn * nx; t.vz -= 2 * vn * nz; mur(); }
+      if (vn > 0) { t.vx -= 2 * vn * nx; t.vz -= 2 * vn * nz; if (!reglesCombat() || !t.auMur) mur(); t.auMur = true; }
     }
+    if (!pres) t.auMur = false;
 
     // Arc électrique : la bobine se charge plus vite quand la toupie tourne vite ; chargée, elle frappe l'ennemi le plus proche à portée
     if (s.toile) { // Lance-toile : 1 toile tous les TOURS_TOILE tours (comme la bobine Tesla, la rotation fait la cadence)
@@ -416,7 +437,7 @@ export function majToupies(dt, cb) {
       if (c.coup <= 0) {
         c.coup = 0.12;
         t.rotation -= ROTATION_REF * 0.012 * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
-        frapperCafard(t, c, DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
+        frapperCafard(t, c, reglesCombat() ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
       }
       if (d > 0 && d < min) { // on se sépare et on se repousse
         const nx = dx / d, nz = dz / d, chev = min - d, mc = 0.5 * c.masse;
@@ -446,10 +467,11 @@ export function majToupies(dt, cb) {
     // Perte de vitesse (4/12, modèle « tours par minute ») : LINÉAIRE, s.perte × vitesse de DÉPART par seconde (Endurance et Inertie la baissent)
     if (usureActive) {
       t.age += dt;
-      t.rotation -= s.perte * t.rotationMax * dt;
+      if (reglesCombat()) t.rotation = rotationApresUsure(t.rotation, t.rotationMax, s.perte, dt); // 19/12 (règle 2) : fixe, sur la rotation de lancer
+      else t.rotation -= s.perte * t.rotationMax * dt;
     }
     // (3/12, Louis : « on ne nerfe pas les toupies ») plus de fatigue au-delà de 25 s : un lancer long est raccourci par l'ACCÉLÉRATION du temps (match.js), pas en abîmant la toupie
-    if (t.rotation < t.rotationMax * s.seuilChute) { t.tombe = 0.001; cb.chute?.(t); }
+    if (sousSeuil(t)) { t.tombe = 0.001; cb.chute?.(t); }
   }
 
   // Les flammes brûlent les cafards qui marchent dedans
@@ -496,6 +518,7 @@ export function majToupies(dt, cb) {
     a.x -= nx * chev * (mb / (ma + mb)); a.z -= nz * chev * (mb / (ma + mb));
     b.x += nx * chev * (ma / (ma + mb)); b.z += nz * chev * (ma / (ma + mb));
     // Vitesses d'approche AVANT le rebond (après, l'attaquant repart en arrière et sa charge ne compterait plus)
+    const va0 = Math.hypot(a.vx, a.vz), vb0 = Math.hypot(b.vx, b.vz); // 19/12 (règle 4) : vitesses AVANT le choc
     const vrel = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz, vrelChoc = vrel;
     const approcheA = Math.max(0, a.vx * nx + a.vz * nz), approcheB = Math.max(0, -(b.vx * nx + b.vz * nz)); // part de chacune dans le rapprochement (avant le rebond)
     if (vrel < 0) {
@@ -525,8 +548,13 @@ export function majToupies(dt, cb) {
     const vImpactA = fermeture * ((1 - vp) + vp * 2 * partA) + frot, vImpactB = fermeture * ((1 - vp) + vp * 2 * (1 - partA)) + frot;
     // Coup RÉCIPROQUE et simultané : chacune frappe avec ses tr/min d'AVANT le choc
     const wa = a.rotation, wb = b.rotation;
+    if (reglesCombat()) { // 19/12 (règle 4) : les deux coups sur l'état AVANT le choc (vitesses va0/vb0 ; la rotation ne compte plus), appliqués ensemble, puis la chute
+      frapperToupie(a, b, va0, wa, cb, contact); frapperToupie(b, a, vb0, wb, cb, contact);
+      verifierChute(a, cb); verifierChute(b, cb);
+    } else {
     frapperToupie(a, b, vImpactA, wa, cb, contact);
     frapperToupie(b, a, vImpactB, wb, cb, contact);
+    }
     a.flash = b.flash = 1;
   }
 
@@ -539,8 +567,8 @@ export function majToupies(dt, cb) {
     t.mesh.rotor.rotation.y = t.angle;
     t.precession += (3 + 6 * (1 - ratio)) * dt;
     // 11/12 (Louis) : à bonne vitesse la toupie est stable (inertie) ; elle ne commence à pencher et à tourner en rond qu'à basse vitesse
-    const margeV = (ratio - t.s.seuilChute) / (1 - t.s.seuilChute), kP = Math.max(0, 1 - Math.max(0, margeV) / CHOC.penchSeuil);
-    const penche = Math.min(0.5, (1 - t.s.seuilChute) * 0.06 / t.s.seuilChute) * kP * kP;
+    const scA = scRel(t), margeV = (ratio - scA) / (1 - scA), kP = Math.max(0, 1 - Math.max(0, margeV) / CHOC.penchSeuil);
+    const penche = Math.min(0.5, (1 - scA) * 0.06 / scA) * kP * kP;
     t.mesh.inclinaison.rotation.set(Math.cos(t.precession) * penche, 0, Math.sin(t.precession) * penche);
     t.mesh.rotor.traverse(o => { if (o.userData.gyro) o.rotation.z += dt * 9; if (o.userData.fixe) o.rotation.y = -t.mesh.rotor.rotation.y * 0.97; if (o.userData.balancier) o.rotation.z = Math.sin(t.age * 5) * 0.5; if (o.userData.ondule != null) o.rotation.x = Math.PI / 2 + Math.sin(t.age * 6 + o.userData.ondule) * 0.25; if (o.userData.bat) o.scale.setScalar(1 + 0.12 * Math.max(0, Math.sin(t.age * 7)) ** 8); if (o.material?.userData?.pulse) { const q = o.material.userData.pulse; o.material.emissiveIntensity = q.base * (0.65 + 0.35 * Math.sin(t.age * q.vit + o.id)); } }); // couronne à roulement, pendule, lueurs qui palpitent (braises, cristal, œil) // couronne à roulement : l'anneau extérieur reste presque immobile (il dérive à peine)
     // Flash d'impact : la toupie « gonfle » un instant
@@ -565,7 +593,8 @@ export function majToupies(dt, cb) {
 // vImpact : vitesse de rapprochement sur la ligne des centres (celle qui rattrape frappe avec la différence) + frottement des rotations.
 // Ensuite : Critique (×2), Blocage (coup annulé), Multi-lancer (force partagée). Rien d'autre : aucun plafond, adoucissement ni renvoi.
 function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
-  let perte = CHOC.K * vImpact * (att.s.masse / MASSE_BASE) * att.s.lames * (Math.max(0, wAtt) / ROTATION_REF) * cible.s.inertie;
+  let perte = reglesCombat() ? rotationPerdueCoup(cible.rotationMax, degatsCoup(COMBAT.K_TOUPIE, vImpact, att.s.masse / MASSE_BASE, att.s.lames), cible.s.inertie) // 19/12 (règle 4) : vImpact = vitesse de l'attaquant avant le choc
+    : CHOC.K * vImpact * (att.s.masse / MASSE_BASE) * att.s.lames * (Math.max(0, wAtt) / ROTATION_REF) * cible.s.inertie;
   // Second souffle : chaque coup porté redonne de la rotation, ÷2 à chaque coup
   if (att.s.souffle) {
     const gain = att.s.souffle * att.rotationMax * 0.5 ** (att.souffleN || 0); // ÷2 à chaque coup porté
@@ -584,7 +613,7 @@ function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
   const avant = cible.rotation;
   cible.rotation -= perte;
   cible.dernierChoc = cible.age; // 14/12 : pour savoir si une chute vient d'un coup (« coup fatal ») ou de l'usure
-  if (avant >= cible.rotationMax * cible.s.seuilChute && cible.rotation < cible.rotationMax * cible.s.seuilChute) cb.coupFatal?.(att, cible, contact);
+  if (reglesCombat() ? avant > seuilDe(cible) && cible.rotation <= seuilDe(cible) : avant >= cible.rotationMax * cible.s.seuilChute && cible.rotation < cible.rotationMax * cible.s.seuilChute) cb.coupFatal?.(att, cible, contact);
   cb.choc?.(att, cible, perte, false, crit, contact);
 }
 

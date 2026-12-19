@@ -1,0 +1,36 @@
+// RÈGLES DE COMBAT de Louis (19/12, docs/REGLES-COMBAT.md) : formules pures, utilisées par src/physics.js et vérifiées par
+// tests/regles-combat.mjs (les 4 tests repères du texte). Unités du jeu : rotation en tr/min, vitesse en m/s, masse ÷ MASSE_BASE.
+// Ancien comportement (avant le 19/12) : globalThis.__COMBAT_AVANT_19_12 = true (physics.js garde l'ancien code).
+import { COMBAT, VITESSE_MAX_GLISSE } from './config.js';
+
+export const reglesCombat = () => !globalThis.__COMBAT_AVANT_19_12;
+
+// 1. LANCER : facteur 1,25 si parfait ; rotation et vitesse du lancer = références jusqu'à la fin du lancer.
+// base = rotation (ou vitesse) donnée par le lancer SANS le facteur parfait (la jauge du lanceur, que les règles ne citent pas, est gardée).
+export const facteurLancer = parfait => (parfait ? COMBAT.FACTEUR_PARFAIT : 1);
+export const referencesLancer = (rotationBase, vitesseBase, parfait) =>
+  ({ rotationBase, rotationLancer: rotationBase * facteurLancer(parfait), vitesseLancer: vitesseBase * facteurLancer(parfait) });
+
+// 2. PERTES PASSIVES fixes par seconde, calculées sur les références du lancer (même après un choc ou un rebond).
+export const rotationApresUsure = (rotation, rotationLancer, tauxPerte, dt) => Math.max(0, rotation - rotationLancer * tauxPerte * dt);
+// taux de glisse négatif (Glisse négative du 18/12, décision de Louis) : la toupie accélère, sans dépasser VITESSE_MAX_GLISSE
+// (ni ralentir si elle va déjà plus vite) ; c'est le seul cas où la vitesse monte.
+export function vitesseApresGlisse(v, vitesseLancer, tauxGlisse, dt, vMax = VITESSE_MAX_GLISSE) {
+  const nv = v - vitesseLancer * tauxGlisse * dt;
+  if (tauxGlisse >= 0) return Math.max(0, nv);
+  return v >= vMax ? v : Math.min(vMax, nv);
+}
+
+// 3. ÉQUILIBRE : seuil = rotation de base × taux d'équilibre (le parfait ne change jamais le seuil) ; chute dès rotation ≤ seuil.
+export const seuilChute = (rotationBase, tauxEquilibre) => rotationBase * tauxEquilibre;
+export const tombe = (rotation, seuil) => rotation <= seuil;
+
+// 4. ATTAQUE : dégâts = K × vitesse de l'attaquant AVANT le choc × masse × (1 + bonus de lames) ; lames du jeu = 1 + bonus.
+// Contre un cafard : des PV. Contre une toupie : 10 dégâts = 10 % de la rotation de LANCER de la cible, avant inertie.
+// inertie du jeu (s.inertie) = part des dégâts reçus = 1 − inertie des règles.
+export const degatsCoup = (K, vitesse, masse, lames) => K * Math.max(0, vitesse) * masse * lames;
+export const rotationPerdueCoup = (rotationLancerCible, degats, partRecue) => rotationLancerCible * (degats / 100) * partRecue;
+
+// 5. MUR : rotation perdue fixe = rotation de lancer × taux fixe × (1 − inertie) ; vitesse × taux de rebond ; un seul choc par contact.
+export const rotationPerdueMur = (rotationLancer, tauxMur, partRecue) => rotationLancer * tauxMur * partRecue;
+export const vitesseApresMur = (v, tauxRebond) => v * tauxRebond;

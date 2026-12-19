@@ -1,0 +1,56 @@
+# Règles de combat données par Louis (19/12/2026), texte intégral
+
+TOUPIE KAFAR 2 — RÈGLES DE COMBAT
+Unités : rotation en tr/min, déplacement en cm/s, diamètre en cm.
+Dans les formules, 10 % = 0,10. dt est le temps écoulé en secondes.
+
+1. LANCER
+facteur = 1,25 si parfait, sinon 1
+rotation_lancer = rotation_base × facteur
+vitesse_lancer = élan × facteur
+Ces deux valeurs restent les références jusqu'à la fin du lancer.
+
+2. PERTES PASSIVES
+rotation = max(0, rotation − rotation_lancer × taux_perte_rotation × dt)
+vitesse = max(0, vitesse − vitesse_lancer × taux_glisse × dt)
+Les pertes par seconde restent fixes, même après un choc ou un rebond.
+
+3. ÉQUILIBRE
+seuil = rotation_base × taux_équilibre
+La toupie tombe dès que rotation ≤ seuil, y compris après un impact.
+Le lancer parfait ne change jamais le seuil.
+
+4. GABARIT ET ATTAQUE
+Diamètre et masse sont des valeurs, pas des pourcentages.
+Pour un collider circulaire : rayon = diamètre / 2.
+dégâts = K × vitesse_attaquant_avant_choc × masse_attaquant × (1 + bonus_lames)
+K est un coefficient de réglage. Pas de bonus de dégâts distinct au lancer parfait.
+Contre un cafard : dégâts infligés en PV.
+Contre une toupie : 10 dégâts correspondent à 10 % avant inertie.
+rotation_perdue = rotation_lancer_cible × (dégâts / 100) × (1 − inertie_cible)
+Calcule les deux coups avec l'état avant le choc, puis applique-les ensemble.
+
+5. CHOC CONTRE UN MUR
+rotation_perdue = rotation_lancer × taux_fixe_mur × (1 − inertie)
+vitesse_après = vitesse_avant × taux_rebond
+La perte de rotation ne dépend pas de la vitesse d'impact. Le rebond change
+la direction et conserve une fraction de la vitesse de déplacement.
+Applique chaque choc une seule fois, pas à chaque image de contact.
+Le taux de perte au mur, le rebond et K restent configurables.
+
+TESTS REPÈRES (valeurs d'exemple, pas réglages définitifs)
+- Base 1 000, perte 2 %/s, équilibre 10 % : seuil à 100.
+  Sans choc : chute à 45 s en normal, à 46 s en parfait.
+- Élan 100, glisse 10 %/s : 100 → 90 → 80 en normal.
+  En parfait : 125 → 112,5 → 100.
+- Coup de 10 dégâts sur une cible lancée à 1 250 : −125 tr/min
+  sans inertie, −62,5 tr/min avec 50 % d'inertie.
+- Mur, rebond à 75 %, arrivée à 100 cm/s : départ à 75 cm/s.
+
+---
+## Dans le code (19/12, Développeur)
+- Formules : `src/combat.js` ; branchées dans `src/physics.js` ; constantes `COMBAT` dans `src/config.js` (FACTEUR_PARFAIT 1,25, K_CAFARD 5,95, K_TOUPIE 6,67, TAUX_MUR 0,02 × q de la stat Rebond ; taux de rebond = `s.vitesseBord`, stat Rebond, base 0,75).
+- Tests repères : `node tests/regles-combat.mjs` ; vraie physique : `tests/regles-combat-physique.js` (onglet du jeu).
+- Ancien comportement : `globalThis.__COMBAT_AVANT_19_12 = true`.
+- Correspondances : « lames » du jeu = 1 + bonus de lames ; « inertie » du jeu (`s.inertie`, part des dégâts reçus) = 1 − inertie des règles ; masse ÷ masse de base.
+- Gardé (les règles n'en parlent pas) : la jauge de puissance du lanceur (base = rotation et vitesse données par la jauge) ; critiques, blocage, Second souffle, projection ; coût en rotation d'un coup sur un cafard ; bords collant et rebondissant ; Glisse négative (accélère jusqu'à 1,5 m/s).

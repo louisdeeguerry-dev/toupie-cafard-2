@@ -111,3 +111,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 
 - 2026-12-19 — Étape 11 : HUD ambre/acier des duels à deux, aide, chrono et jauge de visée dans l’en-tête. Chez qui, terrain, propriétaire et égalité de priorité affichés 2,6 s. Cadrage de visée adapté. Retour par `__DUEL_HUD_AVANT` avant chargement (index.html, main.js, ui.js, scene.js).
 - Chrome local 375×812 et 1280×800 : Croque-Cafard entier, visée tactile/souris, deux toupies en combat, terrain adverse, égalité, expiration, retour cafards et ancien HUD vérifiés. Suite : validation et publication par le chef.
+- 19/12 : règles de combat de Louis (src/combat.js, `__COMBAT_AVANT_19_12`) ; tests/regles-combat.mjs + regles-combat-physique.js.

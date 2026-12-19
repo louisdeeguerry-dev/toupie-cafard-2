@@ -16,6 +16,14 @@ export const ROTATION_CAFARD = 400; // tr/min pour lesquels un coup sur un cafar
 // base 0,95) : 1,2 cm par sous-pas de 8 ms, bien moins qu'un rayon de toupie (4,6 cm) → ni traversée des bords ni chocs manqués.
 // Ancien comportement (Glisse bloquée à 0 % de perte) : globalThis.__GLISSE_PLANCHER_0 = true
 export const VITESSE_MAX_GLISSE = 1.5;
+// 19/12 : RÈGLES DE COMBAT de Louis (docs/REGLES-COMBAT.md, src/combat.js). Constantes réglables, choisies pour donner le MÊME résultat
+// qu'avant dans le cas de référence (toupie de base, 600 tr/min, lancée à fond à 0,95 m/s, 1er choc) :
+// - K_CAFARD : avant, 2,6 × élan 1,45 × rotation 600/400 = 5,66 PV ; règle : K × 0,95 × 1 × 1 → K = 5,95
+// - K_TOUPIE : avant, 40 × v × (600/600) tr/min ; règle : 600 × (K × v)/100 → K = 40/6 = 6,67
+// - TAUX_MUR : 2 % de la rotation (comme BORDS.neutreRotation au lancer), × q de la stat Rebond (physics.js) ;
+//   le taux de rebond = vitesse gardée au bord, s.vitesseBord (stat Rebond, base REBOND_BASE = 0,75).
+// Ancien comportement : globalThis.__COMBAT_AVANT_19_12 = true
+export const COMBAT = { FACTEUR_PARFAIT: 1.25, K_CAFARD: 5.95, K_TOUPIE: 40 / 6, TAUX_MUR: 0.02 };
 // 19/12 (Louis : « on a 2 toupies, mais toutes les stats sont divisées par 1,2 ») : diviseur de l'augmente Jumelle (stats.js, diviserJumelle).
 // Comportement d'avant (Jumelle sans aucun malus) : globalThis.__JUMELLE_SANS_DIVISEUR = true
 // 19/12 (Louis : « calcule le diviseur qui équilibre au mieux », arrondi à 0,05) : tournoi 3 000 parties, place de ceux qui prennent la Jumelle

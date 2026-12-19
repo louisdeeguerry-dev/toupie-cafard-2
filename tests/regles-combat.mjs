@@ -1,0 +1,43 @@
+// 19/12 : les 4 TESTS REPÈRES des règles de combat de Louis (docs/REGLES-COMBAT.md), sur les formules de src/combat.js
+// (celles qu'utilise src/physics.js). Usage : node tests/regles-combat.mjs  (code de sortie 1 si un repère échoue)
+// Le contrôle en vraie physique (lancers, chutes, chocs au mur) : tests/regles-combat-physique.js dans l'onglet du jeu.
+const C = await import('../src/combat.js');
+let erreurs = 0;
+const ok = (nom, obtenu, attendu, tol = 1e-6) => {
+  const bon = Math.abs(obtenu - attendu) <= tol;
+  if (!bon) erreurs++;
+  console.log(`${bon ? 'OK ' : 'ÉCHEC'} ${nom} : ${+obtenu.toFixed(4)} (attendu ${attendu})`);
+};
+
+// 1. Base 1 000, perte 2 %/s, équilibre 10 % : seuil à 100 ; chute à 45 s (normal) et 46 s (parfait), sans choc
+for (const parfait of [false, true]) {
+  const R = C.referencesLancer(1000, 100, parfait), seuil = C.seuilChute(R.rotationBase, 0.10), dt = 0.001;
+  let w = R.rotationLancer, t = 0;
+  while (!C.tombe(w, seuil) && t < 100) { w = C.rotationApresUsure(w, R.rotationLancer, 0.02, dt); t += dt; }
+  ok(`seuil (${parfait ? 'parfait' : 'normal'})`, seuil, 100);
+  ok(`chute à (${parfait ? 'parfait' : 'normal'}), s`, t, parfait ? 46 : 45, 2 * dt);
+}
+
+// 2. Élan 100, glisse 10 %/s : 100 → 90 → 80 en normal ; 125 → 112,5 → 100 en parfait
+for (const parfait of [false, true]) {
+  const R = C.referencesLancer(1000, 100, parfait), dt = 0.001, attendus = parfait ? [125, 112.5, 100] : [100, 90, 80];
+  let v = R.vitesseLancer;
+  ok(`vitesse à 0 s (${parfait ? 'parfait' : 'normal'})`, v, attendus[0]);
+  for (let s = 1; s <= 2; s++) {
+    for (let k = 0; k < 1000; k++) v = C.vitesseApresGlisse(v, R.vitesseLancer, 0.10, dt);
+    ok(`vitesse à ${s} s (${parfait ? 'parfait' : 'normal'})`, v, attendus[s], 1e-6);
+  }
+}
+
+// 3. Coup de 10 dégâts sur une cible lancée à 1 250 : −125 tr/min sans inertie, −62,5 avec 50 % d'inertie (part reçue 0,5)
+ok('coup de 10 sans inertie, tr/min', C.rotationPerdueCoup(1250, 10, 1), 125);
+ok('coup de 10, 50 % d\'inertie, tr/min', C.rotationPerdueCoup(1250, 10, 0.5), 62.5);
+
+// 4. Mur, rebond à 75 %, arrivée à 100 cm/s : départ à 75 cm/s
+ok('mur : vitesse de départ, cm/s', C.vitesseApresMur(100, 0.75), 75);
+
+// Le parfait ne donne pas de bonus de dégâts distinct (dégâts = K × vitesse × masse × lames)
+ok('dégâts : K 1, vitesse 2, masse 3, lames 1,5', C.degatsCoup(1, 2, 3, 1.5), 9);
+
+console.log(erreurs ? `\n${erreurs} repère(s) en échec` : '\nTous les repères sont retrouvés.');
+process.exit(erreurs ? 1 : 0);
