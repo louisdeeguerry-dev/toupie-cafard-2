@@ -115,3 +115,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 19/12 : plancher de Rotation retiré (`__PLANCHER_ROTATION`), seuil vérifié avant l'usure (base ≤ 0 → chute au lancer).
 - 19/12 : argent des cafards × HAUSSE_PRIME_ROUND (1,1) par étape, `__PRIME_FIXE_17_12`.
 - 19/12 soir : argent des cafards en logarithme, 1 + PRIME_LOG_A × ln(étape), `__PRIME_EXPONENTIELLE`.
+- 19/12 soir : coup sur un cafard selon la rotation (K_CAFARD_ROTATION 5,66, `__COUP_CAFARD_VITESSE`), tests/coup-cafard-rotation.js.

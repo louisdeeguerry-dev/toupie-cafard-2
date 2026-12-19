@@ -54,3 +54,13 @@ TESTS REPÈRES (valeurs d'exemple, pas réglages définitifs)
 - Ancien comportement : `globalThis.__COMBAT_AVANT_19_12 = true`.
 - Correspondances : « lames » du jeu = 1 + bonus de lames ; « inertie » du jeu (`s.inertie`, part des dégâts reçus) = 1 − inertie des règles ; masse ÷ masse de base.
 - Gardé (les règles n'en parlent pas) : la jauge de puissance du lanceur (base = rotation et vitesse données par la jauge) ; critiques, blocage, Second souffle, projection ; coût en rotation d'un coup sur un cafard ; bords collant et rebondissant ; Glisse négative (accélère jusqu'à 1,5 m/s).
+
+## Ajout du 19/12 (Louis) : coup sur un cafard selon la rotation
+Contre un **cafard seulement**, c'est le bord qui tourne qui frappe, comme une meule :
+`dégâts_cafard = K_CAFARD_ROTATION × (rotation ÷ rotation_lancer) × masse × (1 + lames)`.
+Une toupie arrêtée qui tourne encore blesse le cafard qui la touche. Entre toupies, la règle 4 ne change pas (vitesse avant le choc).
+- K_CAFARD_ROTATION = 5,66 : au lancer le rapport vaut 1, donc le 1er coup d'une toupie de base reste l'ancien (2,6 × 1,45 × 1,5).
+- Le lancer parfait ne donne pas de bonus de coup en plus (le rapport vaut 1 au lancer, parfait ou non) ; il garde son ×1,25 de rotation, donc il frappe plus longtemps.
+- Cadence : un coup par cafard au contact, puis un toutes les 0,12 s tant qu'il reste collé (`c.coup`, déjà en place).
+- Test repère : à mi-rotation, un coup = 50 % du coup au lancer.
+- Ancien (coup selon la vitesse) : `globalThis.__COUP_CAFARD_VITESSE = true`.

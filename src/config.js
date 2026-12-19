@@ -27,7 +27,9 @@ export const HAUSSE_PRIME_ROUND = globalThis.__HAUSSE_PRIME_ROUND ?? 1.1; // 19/
 // 19/12 soir (Louis : « en logarithme, dégressif ») : × (1 + A × ln(étape)), A = 0,1 / ln 2 pour garder +10 % à l'étape 2 (×1,16 à l'étape 3, ×1,33 à la 10, ×1,46 à la 25).
 // ×1,1 cumulé : globalThis.__PRIME_EXPONENTIELLE = true ; 1 partout : globalThis.__PRIME_FIXE_17_12 = true
 export const PRIME_LOG_A = globalThis.__PRIME_LOG_A ?? 0.1 / Math.LN2;
-export const COMBAT = { FACTEUR_PARFAIT: 1.25, K_CAFARD: 5.95, K_TOUPIE: 40 / 6, TAUX_MUR: 0.02 };
+// - K_CAFARD_ROTATION (19/12 soir, Louis : contre un cafard, c'est le bord qui tourne qui frappe) : coup = K × (rotation ÷ rotation de lancer) × masse × lames ;
+//   au lancer le rapport vaut 1, donc K = l'ancien 1er coup de la toupie de base (2,6 × 1,45 × 1,5 = 5,66 PV). Coup selon la vitesse (K_CAFARD) : globalThis.__COUP_CAFARD_VITESSE = true
+export const COMBAT = { FACTEUR_PARFAIT: 1.25, K_CAFARD: 5.95, K_TOUPIE: 40 / 6, TAUX_MUR: 0.02, K_CAFARD_ROTATION: 2.6 * 1.45 * 1.5 };
 // 19/12 (Louis : « on a 2 toupies, mais toutes les stats sont divisées par 1,2 ») : diviseur de l'augmente Jumelle (stats.js, diviserJumelle).
 // Comportement d'avant (Jumelle sans aucun malus) : globalThis.__JUMELLE_SANS_DIVISEUR = true
 // 19/12 (Louis : « calcule le diviseur qui équilibre au mieux », arrondi à 0,05) : tournoi 3 000 parties, place de ceux qui prennent la Jumelle

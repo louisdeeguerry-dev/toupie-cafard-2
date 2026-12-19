@@ -39,5 +39,9 @@ ok('mur : vitesse de départ, cm/s', C.vitesseApresMur(100, 0.75), 75);
 // Le parfait ne donne pas de bonus de dégâts distinct (dégâts = K × vitesse × masse × lames)
 ok('dégâts : K 1, vitesse 2, masse 3, lames 1,5', C.degatsCoup(1, 2, 3, 1.5), 9);
 
+// Ajout du 19/12 (Louis) : contre un cafard, coup selon la rotation ; à mi-rotation = 50 % du coup au lancer
+ok('cafard : coup à mi-rotation ÷ coup au lancer', C.degatsCafardRotation(5.66, 300, 600, 1, 1) / C.degatsCafardRotation(5.66, 600, 600, 1, 1), 0.5);
+ok('cafard : 1er coup de la toupie de base, PV', C.degatsCafardRotation(2.6 * 1.45 * 1.5, 600, 600, 1, 1), 5.655);
+
 console.log(erreurs ? `\n${erreurs} repère(s) en échec` : '\nTous les repères sont retrouvés.');
 process.exit(erreurs ? 1 : 0);

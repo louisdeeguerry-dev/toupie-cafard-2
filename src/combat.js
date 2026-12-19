@@ -29,6 +29,9 @@ export const tombe = (rotation, seuil) => rotation <= seuil;
 // Contre un cafard : des PV. Contre une toupie : 10 dégâts = 10 % de la rotation de LANCER de la cible, avant inertie.
 // inertie du jeu (s.inertie) = part des dégâts reçus = 1 − inertie des règles.
 export const degatsCoup = (K, vitesse, masse, lames) => K * Math.max(0, vitesse) * masse * lames;
+// Ajout du 19/12 (Louis) : contre un CAFARD, le coup dépend de la rotation (le bord qui tourne frappe, comme une meule) :
+// dégâts = K × (rotation ÷ rotation de lancer) × masse × (1 + lames). Une toupie arrêtée qui tourne encore blesse le cafard qui la touche.
+export const degatsCafardRotation = (K, rotation, rotationLancer, masse, lames) => K * Math.max(0, rotation / rotationLancer) * masse * lames;
 export const rotationPerdueCoup = (rotationLancerCible, degats, partRecue) => rotationLancerCible * (degats / 100) * partRecue;
 
 // 5. MUR : rotation perdue fixe = rotation de lancer × taux fixe × (1 − inertie) ; vitesse × taux de rebond ; un seul choc par contact.
