@@ -293,6 +293,9 @@ export function majToupies(dt, cb) {
     if (!t.lancee) continue;
     if (t.tombe) { animerChute(t, dt); continue; }
     if (t.fige) continue; // fin de duel : image figée (Louis, 30/11) ; seule la perdante finit sa chute
+    // 19/12 soir (règle 3) : seuil vérifié AVANT l'usure : une rotation de base ≤ 0 (seuil ≤ 0) tombe dès le lancer ; sinon le max(0, …) de l'usure
+    // la remonterait à 0, au-dessus d'un seuil négatif, et elle ne tomberait jamais
+    if (reglesCombat() && sousSeuil(t)) { t.tombe = 0.001; cb.chute?.(t); continue; }
     const s = t.s, ratio = t.rotation / t.rotationMax;
 
     // Dérive : la toupie « danse »

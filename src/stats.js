@@ -134,7 +134,9 @@ export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
 // 19/12 (bug des bots Hydre) : la ROTATION ne descend jamais sous 1 % de sa base (6 tr/min). Une rotation nulle ou négative est impossible
 // (dégâts négatifs, force de duel = NaN) ; Engrenage double + Jumelle (augmente : 100 % de ses malus une 2e fois) = 1 − 2 × 0,61 → −130 tr/min.
 // Seule la Rotation est bornée, et seulement là (aucun autre cas normal n'y arrive). Ancien (sans plancher) : globalThis.__HYDRE_AVANT_19_12 = true
-const plancherTours = x => globalThis.__HYDRE_AVANT_19_12 ? x : Math.max(PLANCHER, x);
+// 19/12 soir (Louis, règles de combat) : plancher RETIRÉ ; une rotation de base ≤ 0 tombe dès le lancer (seuil = base × Équilibre, physics.js).
+// Remettre le plancher de 1 % : globalThis.__PLANCHER_ROTATION = true
+const plancherTours = x => globalThis.__PLANCHER_ROTATION && !globalThis.__HYDRE_AVANT_19_12 ? Math.max(PLANCHER, x) : x;
 // 18/12 (étape 5) : la Glisse seule continue sous 0 (même pente linéaire) → frottement négatif = la toupie accélère en glissant
 const glisseNeg = () => EQUILIBRE_17_12 && !globalThis.__BAISSE_MULT && glisseNegative();
 const baisseGlisse = L => glisseNeg() ? 1 - COEF.glisse * PENTE_GLOBALE * L : baisse(COEF.glisse, L);
