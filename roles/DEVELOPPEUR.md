@@ -102,3 +102,6 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 
 - 19/12 — Premier impact : tache préchauffée hors écran puis réutilisée (fx.js/main.js/scene.js), réserve bornée à 8 et retour `__PERF_SOLO_AVANT`. Portrait Chrome CPU 4×/DPR 2, contact contrôlé : image d’impact 176→70 ms, dessin de la tache 105→moins de 5 ms (seuil de profilage).
 - Tutoriel tactile commencé et premier lancer validé en bloquant deux GLB ; décor visible à leur arrivée, base détaillée pour les nouvelles créations. Les pics de shaders au menu restent variables ; prochaine action si nécessaire : les profiler sur matériel réel sans modifier la qualité.
+
+- 19/12 — Lanceur PvP : état et position réinitialisés à l’ouverture du duel (launcher.js/match.js), axe du modèle, pointillé et départ alignés. Geste annulé par perte de capture ; le lancer automatique reprend l’axe affiché. Retour via `__LANCEUR_ORIENTATION_AVANT`.
+- Chrome local 375×812 et 1280×800 : témoin à 89,9° après un tir oblique ; centre tactile, placement, annulation, souris et lancement automatique vérifiés. Invité sur relais simulé : un seul envoi à expiration pendant l’appui. Suite : intégrer lors de la publication.

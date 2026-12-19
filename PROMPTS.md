@@ -2942,3 +2942,7 @@ Résultat — Base gyro Blender ajourée, animation rétablie, bagues et doublon
 ## 2026-12-19 — 8 · Saccades en solo (PC)
 Développeur — réduire les pauses au chargement, au premier lancer et pendant le jeu en solo sur téléphone et PC. Profiler le travail répété et comparer à réglages identiques sans toucher à la physique.
 Résultat — Chrome CPU ×4, Jouer en portrait émulé, pause maximale avant lancer 1119 → 272 ms puis 182 → 72 ms après. PC 322 → 196 puis 66 → 67 ms. GLB prioritaires, shaders anticipés, réemploi des taches, barres optimisées. Pics menu encore variables, téléphone physique non remesuré. Ancien __PERF_SOLO_AVANT. Suite lanceur.
+
+## 2026-12-19 — 9 · Orientation du lanceur (PC)
+Développeur — reproduire la visée à 90° au début du duel mobile et synchroniser le lanceur affiché avec le tir au premier appui central. Contrôler tactile, souris et lancer automatique.
+Résultat — Après un tir oblique, 89° résiduels → 0° avant le duel et tir central vérifié dans Chrome PC et portrait. Placement, annulation et expiration testés. Ancien __LANCEUR_ORIENTATION_AVANT. Suite appui long sur argent puis lisibilité du duel.

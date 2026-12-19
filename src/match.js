@@ -12,7 +12,7 @@ import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, 
 import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
 import { poserToile, toiles, viderToilesToupies } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
-import { lanceur, lancerDirect, valeurJauge, puissanceJauge, BONUS_PARFAIT } from './launcher.js';
+import { lanceur, activerLanceur, lancerAutomatiquement, BONUS_PARFAIT } from './launcher.js';
 import { railAdverse, decorTerrain, appliquerBureau, majRail } from './scene.js';
 import { BUREAUX } from './data/bureaux.js';
 import { popup, tache, viderTaches, etincelles, geler, ralentir, pieceVolante, gerbe } from './fx.js';
@@ -185,7 +185,7 @@ export function commencerManche({ differee = false } = {}) {
   lanceur.zoneParfait = mesStats().parfait;
   const go = () => {
     if (bruitRenfort) son('chute', { volume: 0.4 });
-    partie.phase = 'jeu'; lanceur.actif = true; partie.horloge = null; ui.manche?.();
+    partie.phase = 'jeu'; activerLanceur(partie.type === 'duel' || partie.lancerCafards === 1); partie.horloge = null; ui.manche?.();
   };
   if (differee) { partie.phase = 'preparation'; lanceur.actif = false; return go; }
   // Duel (hors mêlée ; aussi dans le tutoriel depuis le 5/12) : présentation « VS » (chacun appuie sur PRÊT, 6 s max) avant de lancer (3/12, Louis) ; le minuteur ne tourne pas pendant
@@ -387,9 +387,7 @@ function minuteurs(dt, lancees) {
     ui.minuteur?.(`⏱️ ${Math.max(0, reste)} s pour lancer`, reste <= 3);
     if (reste <= 3 && reste > 0 && reste !== partie.dernierTic) { partie.dernierTic = reste; sfx.tic(1 - reste / 3); }
     if (partie.tempsLancer >= limite && lanceur.actif) {
-      const puiss = lanceur.etat === 'charge' ? puissanceJauge() : 0.55;
-      lanceur.etat = 'libre';
-      lancerDirect(lanceur.x, lanceur.dir.x, lanceur.dir.y, puiss);
+      lancerAutomatiquement();
     }
     return;
   }
@@ -928,7 +926,7 @@ function mancheEntrainement() {
   if (!cafards.some(c => c.t.fixe)) { viderCafards(); viderTaches(); ajouterCafard({ vieBase: 1, type: 'mannequin', x: 0, z: -0.12 }); }
   partie.entrainement.lancer = 0; partie.entrainement.coups = 0;
   partie.lancers = 1; partie.phase = 'jeu';
-  lanceur.actif = true; lanceur.zoneParfait = mesStats().parfait;
+  activerLanceur(); lanceur.zoneParfait = mesStats().parfait;
   ui.entrainement?.(partie.entrainement);
 }
 function finLancerEntrainement() {
@@ -971,7 +969,7 @@ function debutMelee() {
     const { tx, tz, puiss } = lancerDuelBot(b, null); // repère du bot : il est « en bas » comme un joueur, il vise le centre
     M.lancers[id] = versGlobal({ x, z, dx: tx - x, dz: -tz - z, puiss }, M.angles[k]); });
   partie.lancers = 1; partie.phase = 'jeu';
-  lanceur.actif = true; lanceur.zoneParfait = mesStats().parfait;
+  activerLanceur(true); lanceur.zoneParfait = mesStats().parfait;
   ui.manche?.();
 }
 function lancerMelee(l) {
