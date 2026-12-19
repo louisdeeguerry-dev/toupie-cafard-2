@@ -2894,3 +2894,14 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-19 — Jumelle : diviseur 1,07 (PC)
 **Prompt optimisé** : rôle Développeur. Décision de Louis : DIVISEUR_JUMELLE 1,05 → 1,07 (historique en commentaire), textes FR/EN « divisées par 1,07 », contrôle par 1 tournoi de 3 000 parties (attendu ≈ 4,9), captures PC + téléphone.
 **Fait** : DIVISEUR_JUMELLE = 1,07 (config.js). Tournoi 3 000 parties : place de ceux qui prennent la Jumelle 4,88 (537 prises ; Prismes 4,48) ; Hydre 6,59. Texte « divisées par 1,07 » vérifié en jeu, PC et téléphone (anglais par le même modèle {n}).
+
+## 2026-12-18 — Migration Codex (PC)
+**Prompt optimisé** — Chef de projet, reprendre les règles de Claude et isoler la mémoire de chaque spécialiste pour limiter les relectures. **Fait** — Codex sur le PC de Louis — Quatre fiches historiques conservées dans roles/. Son et critique visuelle ont leurs propres mémoires locales. Une mission à la fois, sans transmission du fil. Voir AGENTS.md.
+
+## 2026-12-18 — Outils graphiques (PC)
+Recommander des outils pour améliorer le rendu web et mobile sans sacrifier la fluidité. Conseil graphique uniquement — 94 GLB recensés sous assets/modeles (archives comprises), aucune image intégrée. Pistes à évaluer sur téléphone : Spector.js et glTF Transform. Aucune installation ni mesure de fluidité.
+
+
+## 2026-12-19 — Documents à jour et passation vers ChatGPT / Codex (PC)
+**Prompt optimisé** : rôle chef de projet. Mettre à jour ETAT.md et les documents, et préparer tout ce qu'il faut pour que Louis continue avec ChatGPT / Codex quand il n'a plus de crédit Claude.
+**Fait** : section « REPRISE RAPIDE » en tête d'ETAT.md (bilan 18-19/12, points ouverts) ; docs/notes-sessions/2026-12-19-passation.md (démarrage, fichiers partagés, commandes, pièges, questions en attente) ; installation Codex de Louis (AGENTS.md, .agents/skills, .codex) commitée ; entrée « Étape 5 : mesure de la Glisse » restaurée dans PROMPTS.md (effacée par erreur le 18/12).

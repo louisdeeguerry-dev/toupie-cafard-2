@@ -1,7 +1,33 @@
 # État du projet — Toupie Cafard 2
 
+## ⏩ REPRISE RAPIDE — 19/12/2026 (lire ceci d'abord)
+**Outils** : Claude Code (CLAUDE.md, `.claude/skills/`) et ChatGPT / Codex (AGENTS.md, `.agents/skills/`, `.codex/hooks.json`) partagent
+ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, en fin de fichier), `roles/*.md` (mémoire de chaque spécialiste),
+`docs/notes-sessions/` (notes entre sessions). Passation détaillée : **`docs/notes-sessions/2026-12-19-passation.md`**.
+
+**Fait les 18-19/12 (tout est publié, gh-pages = main)** :
+- Économie : un achat = 1 point, stats d'argent ÷2 dans POINT, cafards moins coriaces au début (`VIE_K2`), fenêtre d'égalité 0,1 s.
+- Sons organiques (guitare, piano, taikos), ancien : `__SONS_ELECTRO`. Pièces 3D : 0 conflit d'emboîtement (1 304 paires).
+- Stats à 100 % : Critique au-delà → dégâts critiques ; Chance au-delà → stat tirée ×3,5 (prix d'un lot de Chance, Nid +1,75, Multi-lancer et Priorité exclus).
+- Glisse : peut devenir négative (accélère, plafond 1,5 m/s) ; base très faible (perte 50 %/s, 0 % en 5 lots ; POINT.glisse 1,17).
+- Recherche de l'atelier corrigée (stat Chance = `veine`, Trèfle doré = `chance`). Bots : Chance au-delà de 100 % comprise.
+- 19/12 : bug Hydre (Engrenage double + Jumelle = −130 tr/min) → Rotation jamais sous 1 % (`__HYDRE_AVANT_19_12`).
+- 19/12 : **Jumelle** (augmente Prisme) = +1 toupie, toutes les stats ÷ `DIVISEUR_JUMELLE` = **1,07** (config.js ; place 4,88 au tournoi,
+  moyenne des Prismes 4,48). Anciens : `__JUMELLE_MALUS`, `__JUMELLE_SANS_DIVISEUR`.
+- Décisions de Louis : intérêts de la Tirelire restent linéaires ; **pas de Jackpot** ni d'offre spéciale (une partie exceptionnelle
+  ≈ 1 sur 1 000, quand augmentes et améliorations dorées s'accordent : un peu de hasard, pas de stratégie qui gagne toujours).
+
+**Ouvert / à faire** :
+- Louis doit écouter les nouveaux sons et regarder les pièces en ligne (avis non donné). Mannequin : pic du choc −7 dB (limite −12 dB).
+- `outils/excel-stats.mjs` cassé → STATS.xlsx pas à jour depuis le 18/12 (POINT a changé : argent ÷2, glisse 1,17).
+- Style Élan non revérifié en vraie physique après la Glisse faible ; toutes les toupies tuent ~15 % de cafards en moins (compensation non décidée).
+- Jumelle 1,07 : mesurée au tournoi seulement, pas en vraie physique.
+
+## 2026-12-18 — Coordination locale
+Codex sur le PC de Louis — Quatre fiches historiques conservées dans roles/. Son et critique visuelle ont leurs propres mémoires locales. Une mission à la fois, sans transmission du fil. Voir AGENTS.md.
+
 > À lire au début de chaque session, **à la place** des longs documents. À mettre à jour à la fin de chaque session.
-> Dernière mise à jour : 2026-12-17 (session sur le PC de Louis).
+> Dernière mise à jour : 2026-12-19 (chef de projet Claude, PC de Louis ; passage possible à ChatGPT / Codex).
 
 ## 🔧 18/12 — Étape 6 : recherche de l'atelier corrigée (Développeur)
 - Cause : le clic sur une stat cherchait son nom ET les identifiants (« chance » = id du Trèfle doré ; la stat « Chance » est `veine`) → Chance montrait aussi les 5 pièces de Trèfle doré (8 au lieu de 3).
@@ -587,3 +613,6 @@ Louis (vidéo, étape 9 d'une partie normale) : 5 toupies de 22 cm, critique 56 
 **30/11 (dégâts)** : force d'impact = vitesse × poids (`parImpact` 0,26) ; tank : `blindage` 1, `enduranceChoc` 0,3, `masseDuel` sans effet (il n'y a plus de rapport des masses).
 **30/11 (styles)** : équilibrage par matrice de 10 styles (scratchpad matrice.js ; tableau docs/equilibrage-combats.xlsx). Inertie et Endurance de la cible appliquées sur le coup réel. Styles entre 32 et 51 % de victoires.
 **30/11 (missions)** : src/missions.js (jour, semaine, mois ; événements signalés par `window.__missions`) ; boîtes achetables sans être ouvertes (bouton « Acheter et garder »).
+
+## 2026-12-18 — Outils graphiques
+Conseil graphique uniquement — 94 GLB recensés sous assets/modeles (archives comprises), aucune image intégrée. Pistes à évaluer sur téléphone : Spector.js et glTF Transform. Aucune installation ni mesure de fluidité.
