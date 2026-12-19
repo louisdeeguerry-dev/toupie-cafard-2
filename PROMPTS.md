@@ -2954,3 +2954,7 @@ Résultat — Bulle du solde en jeu et en boutique avec reliquat, taux et procha
 ## 2026-12-19 — 11 · Direction artistique et lisibilité des combats (PC)
 Artiste puis Développeur — évaluer les vues PC et téléphone, embellir les combats et corriger les chevauchements de la visée sans alourdir le rendu.
 Résultat — En-tête ambre et acier, terrain et propriété temporairement affichés, cadrage adapté. Contrôle Chrome PC et mobile émulé en visée et au tir sans chevauchement des jauges et consignes. Ancien __DUEL_HUD_AVANT. Étapes 5 à 11 terminées, ressenti sur appareil réel à confirmer.
+
+## 2026-12-19 — Relecture des modifications de ChatGPT / Codex (PC)
+**Prompt optimisé** : rôle chef de projet. Relire les 11 commits faits par ChatGPT / Codex le 19/12 (2dcaee3 → 582dd44), vérifier qu'il n'a rien supprimé ni cassé, et enregistrer.
+**Fait** : tout était déjà commité et publié (main = gh-pages = 582dd44). Aucun fichier supprimé, aucune ligne retirée des documents ; anciens modèles archivés (assets/modeles/archive-2026-12-19/) ; 16 nouveaux interrupteurs ; musiques Bach CC0 notées dans LICENCES-TIERS.md et sons/LICENCE.txt. Tests lecture-duel et recherche-atelier OK, jeu chargé sans erreur de console. docs/INTERRUPTEURS.md refait (94, aucun disparu).
