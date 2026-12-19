@@ -2917,3 +2917,7 @@ Résultat — Plateau en marqueterie, éclairage, accessoires Blender et cadrage
 ## 2026-12-19 — 2 · Ambiance sonore (PC)
 Son — enrichir le bureau et les interactions, adoucir les chocs sans masquer les repères de jeu. Mesurer les niveaux et vérifier le silence en sortie.
 Résultat — Bois et établi spatialisés dans src/audio.js. Chrome PC et mobile émulé, choc isolé au plus −14,4 dBFS mesuré, mix complet −10,4 dBFS. Silence vérifié après fondu sans musique, écoute réelle à valider. Ancien mix __MIX_BUREAUX_AVANT. Suite fluidité.
+
+## 2026-12-19 — 3 · Fluidité générale (PC)
+Développeur — réduire le coût du rendu en combat, conserver la qualité choisie, la physique et les commandes. Mesurer les images lentes sur deux formats avant et après.
+Résultat — Halo calculé à 75 % par axe, redimensionnements évités (scene.js). Chrome CPU ralenti ×4, médiane PC 13,7 → 14 ms et portrait 8,8 → 8 ms sur la dernière comparaison, gain global non établi. Instanciation des pattes expérimentale désactivée après régression. Suite duels hébergés.

@@ -84,3 +84,9 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 
 - 19/12 : bureau bois refait dans scene.js et ambiance3d.js (marqueterie, moulure fermée et ombre de contact). Portrait bois et atelier recomposés, socle dégagé. Retour au rendu et au GLB archivés via `__BUREAU_BOIS_AVANT` avant chargement (topMesh.js).
 - 19/12 : Chrome local 1280×800 et 375×812 vérifiés, rotation de l’étau et clic vapeur sans tir puis visée avec tir. Prochaine action : validation de Louis dans Chrome et mesure de fluidité sur téléphone réel.
+
+- 19/12 — Fluidité : pattes instanciées hors mode sûr (bugs.js/main.js), halo interne à 75 % par axe et redimensionnements redondants évités (scene.js). Retour comparatif par `__RENDU_AVANT_FLUIDITE` avant chargement.
+- Chrome local, dix cafards au sol en qualité haute : 387 → 307 dessins/image à 1280×800, 372 → 292 à 375×812. Réglages manuels et mode sûr vérifiés. Suite : comparer les temps d’image sur appareil réel.
+
+- 19/12 — L’instanciation par défaut ci-dessus est obsolète : le profil du chef à CPU 4×/DPR 2 montre une régression après lancement. `__PATTES_CAFARDS_INSTANCIEES = true` avant chargement active l’option expérimentale, compatible avec le halo réduit.
+- Chrome local : 0 lot par défaut, 20 avec l’option, 0 avec l’ancien rendu ou le mode sûr. Suite : comparer halo réduit seul et ancien rendu sur les temps d’image.

@@ -11,6 +11,7 @@ import { UnrealBloomPass } from '../vendor/jsm/postprocessing/UnrealBloomPass.js
 import { OutputPass } from '../vendor/jsm/postprocessing/OutputPass.js';
 
 export const conteneur = document.getElementById('jeu');
+export const RENDU_AVANT_FLUIDITE = !!globalThis.__RENDU_AVANT_FLUIDITE;
 // Anticrénelage coûteux et peu utile sur les écrans de téléphone très denses : coupé sur les appareils tactiles à forte densité
 const ECRAN_DENSE_TACTILE = (window.devicePixelRatio || 1) >= 2 && matchMedia('(pointer: coarse)').matches;
 export const renderer = new THREE.WebGLRenderer({ antialias: !ECRAN_DENSE_TACTILE && !MODE_SUR, powerPreference: MODE_SUR ? 'default' : 'high-performance' });
@@ -21,6 +22,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.85; // l'HDRI de studio éclaire plus que l'ancien studio généré
+if (!RENDU_AVANT_FLUIDITE) renderer.info.autoReset = false;
 conteneur.appendChild(renderer.domElement);
 // 5/12 : contexte 3D perdu (trop de contextes ouverts, appli en arrière-plan, pilote graphique…) : on le dit au lieu d'un écran noir
 // État de la carte graphique pour l'écran de panne (programmes = shaders compilés, textures, géométries, objets dessinés)
@@ -38,24 +40,39 @@ renderer.domElement.addEventListener('webglcontextlost', e => {
 // Un seul « composeur » pour le bureau et la vitrine : on change juste la scène et la caméra à chaque image.
 const composeur = new EffectComposer(renderer);
 const passeRendu = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
-const halo = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 0.92);
+class HaloReduit extends UnrealBloomPass {
+  setSize(w, h) { super.setSize(Math.max(2, w * 0.75), Math.max(2, h * 0.75)); }
+}
+const BloomPass = RENDU_AVANT_FLUIDITE ? UnrealBloomPass : HaloReduit;
+const halo = new BloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 0.92);
+if (!RENDU_AVANT_FLUIDITE) {
+  for (const cible of [halo.renderTargetBright, ...halo.renderTargetsHorizontal, ...halo.renderTargetsVertical]) cible.depthBuffer = false;
+}
 composeur.addPass(passeRendu); composeur.addPass(halo); composeur.addPass(new OutputPass());
 // Réglages graphiques (Paramètres) : qualité d'image (résolution), ombres, halo lumineux
 const graph = { halo: true };
+const tailleRendu = { w: 0, h: 0, ratio: 0 };
 let decorBois = null, bureauActuel = 'bois', mtOrigine = null;
 export function reglerGraphismes({ qualite = 'haute', ombres = true, halo = true } = {}) {
   if (MODE_SUR) { ombres = false; halo = false; if (qualite === 'haute') qualite = 'moyenne'; } // mode sûr : jamais d'ombres ni de halo
   const dpr = window.devicePixelRatio || 1;
-  renderer.setPixelRatio(qualite === 'basse' ? Math.min(0.75, dpr) : qualite === 'moyenne' ? Math.min(1, dpr) : Math.min(2, dpr));
+  const ratio = qualite === 'basse' ? Math.min(0.75, dpr) : qualite === 'moyenne' ? Math.min(1, dpr) : Math.min(2, dpr);
+  const taille = qualite === 'haute' ? 2048 : qualite === 'moyenne' ? 1024 : 512;
+  const changerOmbres = renderer.shadowMap.enabled !== ombres;
+  const changerTaille = lampe.shadow.mapSize.x !== taille;
+  const changerRatio = renderer.getPixelRatio() !== ratio;
+  if (!RENDU_AVANT_FLUIDITE && !changerOmbres && !changerTaille && !changerRatio && graph.halo === halo) return;
+  if (RENDU_AVANT_FLUIDITE) renderer.setPixelRatio(ratio);
   renderer.shadowMap.enabled = ombres;
   if (ombrePlateau) ombrePlateau.visible = ombres && plateau.material === placage;
-  const taille = qualite === 'haute' ? 2048 : qualite === 'moyenne' ? 1024 : 512; // ombres moins détaillées = plus rapide
-  if (lampe.shadow.mapSize.x !== taille) { lampe.shadow.mapSize.set(taille, taille); lampe.shadow.map?.dispose(); lampe.shadow.map = null; }
-  scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+  if (changerTaille) { lampe.shadow.mapSize.set(taille, taille); lampe.shadow.map?.dispose(); lampe.shadow.map = null; }
+  if (RENDU_AVANT_FLUIDITE) scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
   graph.halo = halo;
-  cadrer();
+  if (RENDU_AVANT_FLUIDITE) cadrer();
+  else if (changerRatio) redimensionner(conteneur.clientWidth || innerWidth, conteneur.clientHeight || innerHeight, ratio);
 }
 export function rendre(sc, cam) {
+  if (!RENDU_AVANT_FLUIDITE) renderer.info.reset();
   if (!graph.halo) { renderer.render(sc, cam); return; } // sans halo : rendu direct, plus léger
   passeRendu.scene = sc; passeRendu.camera = cam;
   // La vitrine est déjà très éclairée (projecteurs) : halo plus discret et réservé aux vraies sources de lumière
@@ -364,11 +381,24 @@ export function majCamera(dt, suivi) {
 // Décalage horizontal de la vitrine (part de la largeur) : à l'accueil, la toupie se place dans la moitié gauche de l'écran
 export const decalageVitrine = { x: 0 };
 export function placerVitrine(x) { decalageVitrine.x = x; cadrer(); }
+function redimensionner(w, h, ratio) {
+  if (RENDU_AVANT_FLUIDITE) {
+    renderer.setSize(w, h, false);
+    composeur.setPixelRatio(ratio); composeur.setSize(w, h);
+    halo.resolution.set(w / 2, h / 2);
+    return;
+  }
+  const ratioChange = tailleRendu.ratio !== ratio;
+  const tailleChange = tailleRendu.w !== w || tailleRendu.h !== h;
+  if (!ratioChange && !tailleChange) return;
+  renderer.setDrawingBufferSize(w, h, ratio);
+  if (ratioChange) composeur.setPixelRatio(ratio);
+  if (tailleChange) composeur.setSize(w, h);
+  Object.assign(tailleRendu, { w, h, ratio });
+}
 export function cadrer() {
   const w = conteneur.clientWidth || window.innerWidth, h = conteneur.clientHeight || window.innerHeight;
-  renderer.setSize(w, h, false);
-  composeur.setPixelRatio(renderer.getPixelRatio()); composeur.setSize(w, h);
-  halo.resolution.set(w / 2, h / 2);
+  redimensionner(w, h, renderer.getPixelRatio());
   camera.aspect = w / h;
   const portrait = w / h < 1;
   camera.fov = portrait ? 58 : 40;

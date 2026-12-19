@@ -1,12 +1,14 @@
 // Les cafards : ils tombent du ciel sur le bureau et s'y promènent. Plusieurs espèces (voir src/data/cafards.js) :
 // gros, blindés, coureurs qui fuient, araignées qui tissent des toiles.
 import * as THREE from 'three';
-import { sansVernis } from './compat.js';
+import { MODE_SUR, sansVernis } from './compat.js';
 import { creerToileMesh, animerToile } from './pouvoirsFx.js';
-import { scene } from './scene.js';
+import { RENDU_AVANT_FLUIDITE, scene } from './scene.js';
 import { ARENE_R } from './config.js';
 import { TYPES } from './data/cafards.js';
 
+// Option expérimentale : les mises à jour des instances ont ralenti le rendu lors du profil Chrome.
+const PATTES_INSTANCIEES = globalThis.__PATTES_CAFARDS_INSTANCIEES === true && !RENDU_AVANT_FLUIDITE && !MODE_SUR;
 export const cafards = [];
 export const toiles = [];
 
@@ -52,6 +54,33 @@ const matPronotum = sansVernis(new THREE.MeshPhysicalMaterial({ color: 0x3a2412,
 const antenneGeo = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(
   new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.25, 0.35, 0.9), new THREE.Vector3(0.9, 0.1, 1.6)), 12, 0.035, 4);
 
+const miroirs = new WeakMap();
+function geometrieMiroir(geo) {
+  if (!miroirs.has(geo)) {
+    // L'instanciation exige un déterminant positif. On retourne la géométrie
+    // et ses triangles pour conserver la même face visible et la même ombre.
+    const miroir = geo.clone().scale(-1, 1, 1);
+    const index = geo.index;
+    const triangles = [];
+    for (let i = 0; i < (index?.count ?? geo.attributes.position.count); i += 3) {
+      triangles.push(index ? index.getX(i) : i, index ? index.getX(i + 2) : i + 2, index ? index.getX(i + 1) : i + 1);
+    }
+    miroir.setIndex(triangles);
+    miroirs.set(geo, miroir);
+  }
+  return miroirs.get(geo);
+}
+function synchroniserPattes(lots) {
+  for (const { mesh, pattes } of lots) {
+    for (let i = 0; i < pattes.length; i++) {
+      const p = pattes[i];
+      p.updateMatrix();
+      mesh.setMatrixAt(i, p.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
 function mannequin(r) {
   // Un poteau en bois lesté, coiffé d'une cible rouge et blanche (immobile)
   const g = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0xc8a165, roughness: 0.7 });
@@ -86,15 +115,16 @@ function modele(type, r, dore) {
   }
   const pattes = [];
   const nb = larve ? 0 : araignee ? 8 : 6;
+  const instancier = nb > 0 && PATTES_INSTANCIEES;
   for (let i = 0; i < nb; i++) {
     const cote = i < nb / 2 ? -1 : 1, rang = i % (nb / 2);
-    const p = new THREE.Mesh(patteGeo, matPatte);
+    const p = instancier ? new THREE.Object3D() : new THREE.Mesh(patteGeo, matPatte);
     // patte articulée : en miroir de chaque côté (le genou remonte toujours vers l'extérieur)
-    p.scale.set(r * 0.5 * (patteArticulee ? cote : 1), r * (araignee ? 1.2 : 0.7), r * 0.5);
+    p.scale.set(r * 0.5 * (patteArticulee && !instancier ? cote : 1), r * (araignee ? 1.2 : 0.7), r * 0.5);
     p.position.set(cote * r * 0.55, r * 0.4, (rang - (nb / 2 - 1) / 2) * r * 0.5);
     p.rotation.z = cote * (araignee ? 0.8 : 1.1);
     p.userData = { cote, phase: rang * 2.1 + (cote > 0 ? Math.PI : 0) };
-    g.add(p);
+    if (!instancier) g.add(p);
     pattes.push(p);
   }
   if (!araignee && !larve) {
@@ -111,8 +141,24 @@ function modele(type, r, dore) {
       g.add(a);
     }
   }
+  const lots = [];
+  if (instancier) {
+    const milieu = patteArticulee ? nb / 2 : nb;
+    for (let i = 0; i < nb; i += milieu) {
+      const geo = patteArticulee && i === 0 ? geometrieMiroir(patteGeo) : patteGeo;
+      const mesh = new THREE.InstancedMesh(geo, matPatte, milieu);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      // Borne fixe valable pour toute la rotation d'une patte autour de son origine.
+      if (!geo.boundingSphere) geo.computeBoundingSphere();
+      const rayon = geo.boundingSphere.center.length() + geo.boundingSphere.radius;
+      mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), r * (1.2 + 1.2 * rayon));
+      lots.push({ mesh, pattes: pattes.slice(i, i + milieu) });
+      g.add(mesh);
+    }
+    synchroniserPattes(lots);
+  }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  return { g, pattes };
+  return { g, pattes, lots };
 }
 
 // Un point au hasard dans le plateau rond (pas collé au bord ni sur le lanceur)
@@ -126,7 +172,7 @@ function pointAuHasard() {
 export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 0, x, z }) {
   const t = TYPES[type];
   const r = (0.021 + Math.random() * 0.005) * t.taille;
-  const { g, pattes } = modele(type, r, dore);
+  const { g, pattes, lots } = modele(type, r, dore);
   const c = {
     type, t,
     ...(x != null ? { x, z } : pointAuHasard()),
@@ -138,7 +184,7 @@ export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 
     chute: x != null ? 0 : 0.5 + delai, // tombe du ciel (sauf les larves, pondues sur place)
     kx: 0, kz: 0, coup: 0, flash: 0, mort: 0,
     ponteT: 0, pontes: 0, toileT: 1 + Math.random() * 2, vieBase,
-    g, pattes,
+    g, pattes, lots,
   };
   g.position.set(c.x, c.chute, c.z);
   g.traverse(o => { o.renderOrder = 7; }); // dessiné APRÈS les toiles (3/12 : les fils passaient par-dessus le corps des cafards)
@@ -168,14 +214,27 @@ export function poserToile(x, z, r, vie, camp, force) {
 export function viderToilesToupies() {
   for (let i = toiles.length - 1; i >= 0; i--) if (toiles[i].camp) { toiles[i].m.material.dispose(); toiles[i].m.removeFromParent(); toiles.splice(i, 1); }
 }
+function retirerCafard(c) {
+  c.g.removeFromParent();
+  for (const lot of c.lots || []) lot.mesh.dispose();
+}
 export function viderCafards() {
-  for (const c of cafards) c.g.removeFromParent();
+  for (const c of cafards) retirerCafard(c);
   cafards.length = 0;
   for (const w of toiles) { w.m.material.dispose(); w.m.removeFromParent(); }
   toiles.length = 0;
 }
 
 export const vivants = () => cafards.filter(c => !c.mort && c.chute <= 0);
+
+// Un envoi des poses à la carte par image, après tous les sous-pas du jeu.
+export function preparerRenduCafards() {
+  if (!PATTES_INSTANCIEES) return;
+  for (const c of cafards) if (c.pattesModifiees) {
+    synchroniserPattes(c.lots);
+    c.pattesModifiees = false;
+  }
+}
 
 // menaces : positions des toupies en jeu (les coureurs les fuient)
 export function majCafards(dt, t, menaces = []) {
@@ -184,7 +243,7 @@ export function majCafards(dt, t, menaces = []) {
     if (c.mort) { // aplati puis disparaît
       c.mort += dt;
       c.g.scale.y = Math.max(0.05, 1 - c.mort * 8);
-      if (c.mort > 0.4) { c.g.removeFromParent(); cafards.splice(i, 1); }
+      if (c.mort > 0.4) { retirerCafard(c); cafards.splice(i, 1); }
       continue;
     }
     if (c.chute > 0) {
@@ -216,6 +275,7 @@ export function majCafards(dt, t, menaces = []) {
     c.g.position.set(c.x, 0, c.z);
     c.g.rotation.y = c.dir;
     for (const p of c.pattes) p.rotation.x = Math.sin(t * (c.t.fuite ? 40 : 22) + p.userData.phase) * 0.5;
+    if (c.lots?.length) c.pattesModifiees = true;
     c.flash = Math.max(0, c.flash - dt * 6);
     c.g.children[0].scale.x = c.r * 0.75 * (1 + c.flash * 0.25);
   }

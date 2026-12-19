@@ -16,7 +16,7 @@ import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from '
 import { creerToupie, libererToupie, chargerModeles, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
-import { adopterModeleCafard } from './bugs.js';
+import { adopterModeleCafard, preparerRenduCafards } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
 import { initEmotes } from './emotes.js';
@@ -574,6 +574,7 @@ function boucle(maintenant) {
     // Sous-pas : physique stable même si une image prend du retard
     const n = Math.ceil(dt / 0.008);
     for (let i = 0; i < n; i++) majPartie(dt / n, t);
+    preparerRenduCafards();
     majLanceur(dt);
     majFx(dt);
     majEtincelles(dt); majTrainees(dt);
