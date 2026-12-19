@@ -4,6 +4,7 @@
 import { AUGMENTE, AUGMENTES, NB_AUGMENTES, STATS_MUTATION } from './data/augmentes.js';
 import { PIECE, niveauxPiece, nivMaxPiece } from './data/pieces.js';
 import { inflation } from './data/boutique.js';
+import { statsToupie, PLANCHER } from './stats.js';
 
 const aug = j => (j.aug ||= { ids: [], etat: {} });
 const fx = j => aug(j).ids.map(id => AUGMENTE[id]?.fx).filter(Boolean);
@@ -56,9 +57,18 @@ export function offresAugmente(j, tier, n = 3, rand = Math.random) {
 // Choix d'un bot : au hasard, mais 2 fois plus souvent ce qui va avec sa stratégie (argent / cafards / combat / survie)
 const GOUTS = { interets: ['argent'], orpailleur: ['argent', 'cafards'], ferme: ['cafards', 'argent'], assaut: ['combat'], bolide: ['combat'],
   forteresse: ['survie', 'combat'], marathon: ['survie'], artilleur: ['combat'], hydre: ['combat', 'survie'], increvable: ['survie'] };
+function casseRotation(j, id) {
+  const f = AUGMENTE[id].fx; if (!f.double) return false;
+  const v = (niveauxPiece(PIECE['engrenage-double'], 1).puissance || 0) * f.double, n = { ...(j.niveaux || {}) }; n.puissance = (n.puissance || 0) + v;
+  return statsToupie(j.equipe || {}, n, j.nivPieces || {}).tours <= 600 * PLANCHER * 1.001;
+}
 export function choisirAugmenteBot(j, offres, rand = Math.random) {
   const g = GOUTS[j.strategie] || [];
   const poids = offres.map(id => (AUGMENTE[id].tags.some(t => g.includes(t)) ? 2 : 1));
+  // 19/12 (bug des bots Hydre) : un bot ne prend pas une augmente qui ferait tomber sa rotation au plancher (Jumelle sur un Engrenage double :
+  // 1 − 2 × 0,61 de tr/min). Ancien : globalThis.__HYDRE_AVANT_19_12 = true
+  if (!globalThis.__HYDRE_AVANT_19_12) offres.forEach((id, i) => { if (casseRotation(j, id)) poids[i] = 0; });
+  if (!poids.some(p => p > 0)) poids.fill(1);
   let r = rand() * poids.reduce((a, b) => a + b, 0);
   for (let i = 0; i < offres.length; i++) { if ((r -= poids[i]) < 0) return offres[i]; }
   return offres[0];

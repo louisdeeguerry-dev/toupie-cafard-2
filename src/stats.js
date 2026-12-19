@@ -131,6 +131,10 @@ const f = (a, L) => globalThis.__PLANCHER_1PC ? Math.max(PLANCHER, 1 + a * PENTE
 //    (10 % → 9,5 % ; 30 % → 26 %), puis de plus en plus dure à monter : 100 % n'est jamais atteint d'un coup (99 % demande 4,6 fois les points de « 100 % » avant).
 // 3) Ce qui AUGMENTE (dégâts, Prime, Combo, diamètre…) reste LINÉAIRE par rapport à la base (1 + a × points).
 export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
+// 19/12 (bug des bots Hydre) : la ROTATION ne descend jamais sous 1 % de sa base (6 tr/min). Une rotation nulle ou négative est impossible
+// (dégâts négatifs, force de duel = NaN) ; Engrenage double + Jumelle (augmente : 100 % de ses malus une 2e fois) = 1 − 2 × 0,61 → −130 tr/min.
+// Seule la Rotation est bornée, et seulement là (aucun autre cas normal n'y arrive). Ancien (sans plancher) : globalThis.__HYDRE_AVANT_19_12 = true
+const plancherTours = x => globalThis.__HYDRE_AVANT_19_12 ? x : Math.max(PLANCHER, x);
 // 18/12 (étape 5) : la Glisse seule continue sous 0 (même pente linéaire) → frottement négatif = la toupie accélère en glissant
 const glisseNeg = () => EQUILIBRE_17_12 && !globalThis.__BAISSE_MULT && glisseNegative();
 const baisseGlisse = L => glisseNeg() ? 1 - COEF.glisse * PENTE_GLOBALE * L : baisse(COEF.glisse, L);
@@ -220,7 +224,7 @@ export function calculer(niv) {
     souffle: souffleNiv + souffleBlocage,
     tornade: pouvoir('tornade', 0.12, 0.03 * PENTE_GLOBALE, P('tornade')),
     tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * P('tornade'),
-    tours: 600 * f(0.19, L('puissance')),
+    tours: 600 * plancherTours(f(0.19, L('puissance'))),
     vitesse: 0.95 * f(0.1, L('elan')),
     parfait: 0.1 * f(0.2, L('precision')), // jamais sous 1 % de sa valeur de base (protection des pièces, pieces.js)
     toupies: 1 + Math.round(Math.max(0, L('multi'))),

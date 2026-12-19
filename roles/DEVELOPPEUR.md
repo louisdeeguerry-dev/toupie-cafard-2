@@ -76,3 +76,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 18/12 : étape 4 quater, Chance au-delà de 100 % : prix d'un achat de Chance, comptée pour la Chance, Nid tirable (+1,75 cafard, corrigé).
 - 18/12 : étape 5, Glisse négative (accélère en glissant), plafond VITESSE_MAX_GLISSE 1,5 m/s.
 - 18/12 : étape 6, recherche de l'atelier (id chance ≠ stat Chance), test tests/recherche-atelier.mjs.
+- 19/12 : bug des bots Hydre (Engrenage double + Jumelle → Tours < 0) : plancher de Rotation 1 %, bot qui évite la Jumelle, `__HYDRE_AVANT_19_12`.
