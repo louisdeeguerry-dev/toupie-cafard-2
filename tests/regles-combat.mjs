@@ -46,5 +46,10 @@ ok('dégâts : K 1, vitesse 2, masse 3, lames 1,5', C.degatsCoup(1, 2, 3, 1.5), 
 ok('cafard : coup à mi-rotation ÷ coup au lancer', C.degatsCafardRotation(5.66, 300, 600, 1, 1) / C.degatsCafardRotation(5.66, 600, 600, 1, 1), 0.5);
 ok('cafard : 1er coup de la toupie de base, PV', C.degatsCafardRotation(2.6 * 1.45 * 1.5, 600, 600, 1, 1), 5.655);
 
+// Complément de Louis (20/12) : la toupie de base perd 33 % de sa vitesse du moment par seconde (×0,67 après 1 s, sans achat)
+const S = await import('../src/stats.js'), base = S.calculer({});
+ok('glisse de base, perte par seconde', base.perteDepl, 0.33);
+{ let v = 100; for (let i = 0; i < 1000; i++) v = C.vitesseApresGlisse(v, 100, base.perteDepl, 0.001); ok('toupie de base : vitesse après 1 s (départ 100)', v, 67, 1e-6); }
+
 console.log(erreurs ? `\n${erreurs} repère(s) en échec` : '\nTous les repères sont retrouvés.');
 process.exit(erreurs ? 1 : 0);

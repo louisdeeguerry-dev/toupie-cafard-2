@@ -72,3 +72,4 @@ La règle 2 change **pour la vitesse seulement** (la rotation reste une perte fi
 - Taux 10 %/s : 100 → 90 → 81 (parfait : 125 → 112,5 → 101,25). La toupie ralentit de moins en moins et ne s'arrête jamais d'elle-même.
 - Glisse négative : la vitesse monte en proportion, jusqu'au plafond de 1,5 m/s.
 - Même taux qu'avant (`s.perteDepl`, base 50 %/s). Perte fixe du 19/12 : `globalThis.__GLISSE_LINEAIRE_19_12 = true`.
+- Complément de Louis (20/12) : « 50 %, c'est trop, il faut 33 % » : la toupie de base perd 33 % de sa vitesse du moment par seconde (×0,67 après 1 s ; COEF.frottement = −ln 0,67 = 0,4005). Base 50 %/s : `globalThis.__GLISSE_BASE_50 = true`.

@@ -117,3 +117,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 19/12 soir : argent des cafards en logarithme, 1 + PRIME_LOG_A × ln(étape), `__PRIME_EXPONENTIELLE`.
 - 19/12 soir : coup sur un cafard selon la rotation (K_CAFARD_ROTATION 5,66, `__COUP_CAFARD_VITESSE`), tests/coup-cafard-rotation.js.
 - 20/12 : Glisse dégressive v × (1 − taux)^dt (`__GLISSE_LINEAIRE_19_12`) ; tests physiques : window.__ccBascule / __rcBascule = interrupteur à comparer.
+- 20/12 : Glisse de base 33 %/s (COEF.frottement = −ln 0,67, `__GLISSE_BASE_50`) ; COEF se lit à chaque calculer() : pour comparer en vraie physique, changer S.COEF.frottement dans l'onglet.
