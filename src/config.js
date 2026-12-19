@@ -23,7 +23,10 @@ export const VITESSE_MAX_GLISSE = 1.5;
 // - TAUX_MUR : 2 % de la rotation (comme BORDS.neutreRotation au lancer), × q de la stat Rebond (physics.js) ;
 //   le taux de rebond = vitesse gardée au bord, s.vitesseBord (stat Rebond, base REBOND_BASE = 0,75).
 // Ancien comportement : globalThis.__COMBAT_AVANT_19_12 = true
-export const HAUSSE_PRIME_ROUND = globalThis.__HAUSSE_PRIME_ROUND ?? 1.1; // 19/12 : argent des cafards × 1,1 à chaque étape (CAFARDS.primeEtape)
+export const HAUSSE_PRIME_ROUND = globalThis.__HAUSSE_PRIME_ROUND ?? 1.1; // 19/12 : argent des cafards × 1,1 à chaque étape (CAFARDS.primeEtape) — remplacé le soir même par le logarithme, ci-dessous
+// 19/12 soir (Louis : « en logarithme, dégressif ») : × (1 + A × ln(étape)), A = 0,1 / ln 2 pour garder +10 % à l'étape 2 (×1,16 à l'étape 3, ×1,33 à la 10, ×1,46 à la 25).
+// ×1,1 cumulé : globalThis.__PRIME_EXPONENTIELLE = true ; 1 partout : globalThis.__PRIME_FIXE_17_12 = true
+export const PRIME_LOG_A = globalThis.__PRIME_LOG_A ?? 0.1 / Math.LN2;
 export const COMBAT = { FACTEUR_PARFAIT: 1.25, K_CAFARD: 5.95, K_TOUPIE: 40 / 6, TAUX_MUR: 0.02 };
 // 19/12 (Louis : « on a 2 toupies, mais toutes les stats sont divisées par 1,2 ») : diviseur de l'augmente Jumelle (stats.js, diviserJumelle).
 // Comportement d'avant (Jumelle sans aucun malus) : globalThis.__JUMELLE_SANS_DIVISEUR = true
@@ -111,7 +114,7 @@ export const CAFARDS = {
   // 17/12 soir (Louis) : « un cafard de base qui donne 1 gold en donne 1 à la vague 30 » : plus de hausse de l'argent par étape (l'argent monte avec les espèces plus grosses). Ancien : globalThis.__PRIME_ETAPE = true
   // 19/12 (Louis : « augmenter l'argent que rapportent les cafards de 10 % à chaque round ») : × HAUSSE_PRIME_ROUND^(étape − 1), cumulé
   // (le round = l'étape affichée au joueur). Ancien (1 partout, 17/12) : globalThis.__PRIME_FIXE_17_12 = true
-  primeEtape: etape => EQUILIBRE_17_12 && !globalThis.__PRIME_ETAPE ? (globalThis.__PRIME_FIXE_17_12 ? 1 : HAUSSE_PRIME_ROUND ** (etape - 1)) : 1 + (EQUILIBRE_17_12 ? REGLAGE_17_12.primeEtape : 0.2) * (etape - 1), // 17/12 : +15 % par étape (avant : +20 %, l'argent s'emballait) // les cafards évolués rapportent plus : investir dans la toupie reste rentable
+  primeEtape: etape => EQUILIBRE_17_12 && !globalThis.__PRIME_ETAPE ? (globalThis.__PRIME_FIXE_17_12 ? 1 : globalThis.__PRIME_EXPONENTIELLE ? HAUSSE_PRIME_ROUND ** (etape - 1) : 1 + PRIME_LOG_A * Math.log(Math.max(1, etape))) : 1 + (EQUILIBRE_17_12 ? REGLAGE_17_12.primeEtape : 0.2) * (etape - 1), // 17/12 : +15 % par étape (avant : +20 %, l'argent s'emballait) // les cafards évolués rapportent plus : investir dans la toupie reste rentable
 };
 
 // Boutique : nombre d'offres tirées au hasard à chaque manche (0 = tout afficher) et prix pour relancer

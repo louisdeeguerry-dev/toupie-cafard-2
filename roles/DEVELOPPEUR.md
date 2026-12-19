@@ -114,3 +114,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 19/12 : règles de combat de Louis (src/combat.js, `__COMBAT_AVANT_19_12`) ; tests/regles-combat.mjs + regles-combat-physique.js.
 - 19/12 : plancher de Rotation retiré (`__PLANCHER_ROTATION`), seuil vérifié avant l'usure (base ≤ 0 → chute au lancer).
 - 19/12 : argent des cafards × HAUSSE_PRIME_ROUND (1,1) par étape, `__PRIME_FIXE_17_12`.
+- 19/12 soir : argent des cafards en logarithme, 1 + PRIME_LOG_A × ln(étape), `__PRIME_EXPONENTIELLE`.

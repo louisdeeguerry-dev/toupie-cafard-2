@@ -717,6 +717,8 @@ export default {
 "« ×X argent par cafard » : chaque cafard écrasé rapporte X fois plus de 💰.": "\"×X money per roach\": each squashed roach pays X times more 💰.",
 "« ×X argent par cafard » : chaque cafard écrasé rapporte X fois plus de 💰. Les cafards rapportent aussi {n} % de plus à chaque étape (cumulé : ×{n} à l'étape {n}, ×{n} à l'étape {n}).": "\"×X money per roach\": each squashed roach pays X times more 💰. Roaches also pay {n} % more every stage (cumulative: ×{n} at stage {n}, ×{n} at stage {n}).",
 "par cafard à l'étape {n} (sans doré ni combo ; +{n} % par étape)": "per roach at stage {n} (no golden, no combo; +{n} % per stage)",
+"par cafard à l'étape {n} (sans doré ni combo ; puis de plus en plus lentement, ×{n} à l'étape {n})": "per roach at stage {n} (no golden, no combo; then slower and slower, ×{n} at stage {n})",
+"« ×X argent par cafard » : chaque cafard écrasé rapporte X fois plus de 💰. Les cafards rapportent aussi de plus en plus à chaque étape, mais de plus en plus lentement : ×{n} à l'étape {n}, ×{n} à l'étape {n}, ×{n} à l'étape {n}.": "\"×X money per roach\": each squashed roach pays X times more 💰. Roaches also pay more every stage, but slower and slower: ×{n} at stage {n}, ×{n} at stage {n}, ×{n} at stage {n}.",
 "🤸 La toupie ACCÉLÈRE à chaque bande ({n} %, davantage avec ta stat Rebond)": "🤸 The top SPEEDS UP on each edge ({n} %, more with your Bounce stat)",
 "Déplace le lanceur, clique et garde appuyé pour viser, relâche pour lancer": "Move the launcher, click and hold to aim, release to launch",
 ". Seule différence : la perte ne démarre que quand les DEUX camps ont lancé": ". Only difference: the loss only starts once BOTH sides have launched",
