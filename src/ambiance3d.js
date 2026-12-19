@@ -4,12 +4,14 @@
 // vapeur, bulles, braises, fumée, étincelles de sucre, étoiles. Formes provisoires : à remplacer par des modèles Blender (ETAT.md).
 import * as THREE from 'three';
 import { sfx } from './audio.js';
+import { ARENE_R } from './config.js';
 import { initDecorTerrains, decorTerrain, decorTerrainPret, animerDecorTerrain } from './decorTerrains.js'; // 17/12 : décor Blender des terrains
 
 // 17/12 (Louis : « on voit que toutes les pièces sont au-dessus du bureau et du coup font des ombres bizarres ») : le dessus de la TABLE
 // est à y = −0,04 (scene.js : table de 6 cm centrée en −0,07) ; seul le plateau de jeu monte à 0. Tout le décor posé autour se pose
 // donc sur la table (avant : posé à 0, il flottait 4 cm au-dessus et son ombre tombait à côté). Ancien placement : __DECOR_FLOTTANT.
 export const DESSUS_TABLE = globalThis.__DECOR_FLOTTANT ? 0 : -0.04;
+export const BUREAU_BOIS_AVANT = !!globalThis.__BUREAU_BOIS_AVANT;
 let sourceModeles = null; // modeleBrut (topMesh.js), donné par scene.js quand les modèles Blender sont chargés
 
 const groupes = {}; let actif = null, scene = null;
@@ -44,12 +46,15 @@ const monte = vitesse => (pos, i, e, dt, t, b) => { pos[i * 3 + 1] += vitesse * 
 const BUREAUX = {
   bois: g => { // bureau d'écolier : pot à crayons, carnet, gomme, post-it, plante qui ondule ; poussière dorée dans la lampe
     const pot = poser(g, new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.13, 20, 1, true), mat(0x3a6b8c, { side: THREE.DoubleSide })), -0.8, 0.065, -0.38);
-    poser(g, new THREE.Mesh(new THREE.CircleGeometry(0.055, 20), mat(0x2b4f68)), -0.8, 0.004, -0.38).rotation.x = -Math.PI / 2; void pot;
+    const fondPot = poser(g, new THREE.Mesh(new THREE.CircleGeometry(0.055, 20), mat(0x2b4f68)), -0.8, 0.004, -0.38);
+    fondPot.rotation.x = -Math.PI / 2;
+    if (!BUREAU_BOIS_AVANT) pot.attach(fondPot);
     [0xe74c3c, 0xf1c40f, 0x27ae60, 0x2980b9, 0x8e44ad].forEach((c, i) => { const cr = new THREE.Group();
       cr.add(new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.2, 6), mat(c)));
       const pointe = new THREE.Mesh(new THREE.ConeGeometry(0.007, 0.022, 6), mat(0xf3d6a4)); pointe.position.y = 0.111; cr.add(pointe);
       const mine = new THREE.Mesh(new THREE.ConeGeometry(0.0025, 0.008, 6), mat(c)); mine.position.y = 0.124; cr.add(mine);
-      cr.rotation.set((Math.random() - 0.5) * 0.35, 0, (Math.random() - 0.5) * 0.35); poser(g, cr, -0.8 + Math.cos(i * 1.3) * 0.025, 0.12, -0.38 + Math.sin(i * 1.3) * 0.025); });
+      cr.rotation.set((Math.random() - 0.5) * 0.35, 0, (Math.random() - 0.5) * 0.35); poser(g, cr, -0.8 + Math.cos(i * 1.3) * 0.025, 0.12, -0.38 + Math.sin(i * 1.3) * 0.025);
+      if (!BUREAU_BOIS_AVANT) pot.attach(cr); });
     const carnet = new THREE.Group(); // carnet : couverture, tranche de pages, élastique
     carnet.add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.018, 0.27), mat(0xc0392b, { roughness: 0.8 })));
     const pages = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.014, 0.262), mat(0xfaf3e0, { roughness: 0.9 })); pages.position.set(0.006, 0.001, 0); carnet.add(pages);
@@ -64,7 +69,10 @@ const BUREAUX = {
     for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), mat(i % 2 ? 0x4caf50 : 0x66bb6a, { roughness: 0.6 })); f.scale.set(0.5, 1.6, 0.25);
       const a = (i / 7) * Math.PI * 2; f.position.set(Math.cos(a) * 0.022, 0.08, Math.sin(a) * 0.022); f.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); f.userData.feuille = a; plante.add(f); }
     poser(g, plante, 0.78, 0.04, -0.42);
-    nuage(g, 90, 0xffe2a8, 0.012, [-0.85, 0.85, 0.05, 0.6, -0.7, 0.4], { opacite: 0.55, maj: flotte });
+    placerEnPortrait(pot, 'pot');
+    placerEnPortrait(carnet, 'cahier'); placerEnPortrait(plante, 'plante');
+    for (const o of g.children) if (!o.userData.portrait) placerEnPortrait(o);
+    poussiereBois(g);
   },
   cuisine: g => { // vapeur au-dessus de la poêle, bouilloire, torchon
     nuage(g, 40, 0xffffff, 0.06, [-1.05, -0.85, 0.06, 0.5, -0.6, -0.4], { additif: false, opacite: 0.12, maj: monte(0.08) });
@@ -107,34 +115,95 @@ const PLACEMENTS = {
     ['boulon2', 0.96, 0.02, 1.1, 'toupie', 'acier'], ['ecrou0', 0.62, 0.50, 0.3, 'saut', 'acier'], ['ecrou1', 0.74, -0.30, 1.2, 'saut', 'acier'],
     ['ecrou2', -0.98, 0.05, 0.5, 'saut', 'acier'], ['ecrou3', -0.68, -0.60, 0.1, 'saut', 'acier']],
 };
+// Le bas garde un couloir libre au centre pour le rail et le geste de placement.
+const PLACEMENTS_PORTRAIT = {
+  bois: {
+    pot: [-0.35, -0.78, -0.3], plante: [0, -0.81, 0.45], tasse: [0.35, -0.78, 0.45],
+    postit_bloc: [-0.50, -0.60, 0.2], cahier: [0.30, 0.87, -0.26], gomme: [0.48, 0.56, 0.6],
+  },
+  atelier: {
+    etau: [-0.26, -0.81, -0.15], cle: [0.28, -0.77, -0.45], ecrou0: [0.02, -0.73, 0.2],
+    metre: [0.47, 0.57, -0.4], tournevis: [0.29, 0.86, 0.9], boulon0: [0.49, -0.58, 0.3],
+  },
+};
+let portrait = false;
+function placerEnPortrait(o, nom, id = 'bois') {
+  if (BUREAU_BOIS_AVANT) return;
+  const place = PLACEMENTS_PORTRAIT[id][nom];
+  if (!place) { o.userData.horsPortrait = true; o.visible = !portrait; return; }
+  const [x, z, ry] = place;
+  // Le support fixe porte l'objet animé et, pour la tasse, sa vapeur.
+  const parent = o.parent, support = new THREE.Group();
+  support.userData.portrait = { x, z, ry, origine: o.position.clone() };
+  support.position.copy(o.position);
+  parent.add(support); support.add(o); o.position.set(0, 0, 0);
+  disposer(support);
+}
+function disposer(o) {
+  const place = o.userData.portrait;
+  if (place) {
+    o.position.copy(place.origine);
+    if (portrait) { o.position.x = place.x; o.position.z = place.z; }
+    o.rotation.y = portrait ? place.ry : 0;
+  }
+  if (o.userData.horsPortrait) o.visible = !portrait;
+}
+export function cadrerAmbiance(vertical) {
+  if (portrait === vertical) return;
+  portrait = vertical;
+  for (const id of Object.keys(PLACEMENTS_PORTRAIT)) groupes[id]?.children.forEach(disposer);
+}
 const cliquables = []; // { o, anim, matiere, base: {position, rotation}, t0, parent }
 function cliquable(o, anim, matiere) { o.userData.clic = { anim, matiere }; cliquables.push(o); return o; }
 export { cliquable as rendreCliquable };
-function poserModele(g, nom, x, z, ry) {
-  const scn = sourceModeles?.('decor-objets'); if (!scn) return null;
+const materiauxBois = new WeakMap();
+function adoucir(m) {
+  if (!materiauxBois.has(m)) {
+    const copie = m.clone();
+    copie.roughness = Math.max(0.38, m.roughness);
+    copie.envMapIntensity = 0.50;
+    if (copie.emissive && copie.emissiveIntensity > 0) copie.emissiveIntensity *= 0.55;
+    materiauxBois.set(m, copie);
+  }
+  return materiauxBois.get(m);
+}
+function poserModele(scn, g, nom, x, z, ry, bois) {
   const o = scn.getObjectByName(nom); if (!o) return null;
   const c = o.clone(); c.position.set(x, 0, z); c.rotation.set(0, ry, 0);
-  c.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  c.traverse(m => {
+    if (!m.isMesh) return;
+    m.castShadow = m.receiveShadow = true;
+    if (bois) m.material = Array.isArray(m.material) ? m.material.map(adoucir) : adoucir(m.material);
+  });
   g.add(c); return c;
 }
 function construireModeles(id, g) {
-  const L = PLACEMENTS[id]; if (!L || !sourceModeles?.('decor-objets')) return false;
+  const L = PLACEMENTS[id], scn = L && sourceModeles?.('decor-objets'); if (!scn) return false;
+  const bois = id === 'bois' && !BUREAU_BOIS_AVANT;
   for (const [nom, x, z, ry, anim, matiere] of L) {
-    const o = poserModele(g, nom, x, z, ry); if (!o) continue;
+    const o = poserModele(scn, g, nom, x, z, ry, bois); if (!o) continue;
+    placerEnPortrait(o, nom, id);
     cliquable(o, anim, matiere).userData.clic.modele = true;
     if (nom === 'pot') { // 5 crayons debout dans le pot, un peu penchés ; chacun se clique à part
-      for (let i = 0; i < 5; i++) { const c = poserModele(o, 'crayon' + i, Math.cos(i * 1.26) * 0.022, Math.sin(i * 1.26) * 0.022, i);
+      for (let i = 0; i < 5; i++) { const c = poserModele(scn, o, 'crayon' + i, Math.cos(i * 1.26) * 0.022, Math.sin(i * 1.26) * 0.022, i, bois);
         if (!c) continue; c.position.y = 0.008; c.rotation.set(Math.sin(i * 1.26) * 0.16, i * 0.7, -Math.cos(i * 1.26) * 0.16); cliquable(c, 'crayon', 'bois').userData.clic.modele = true; }
     }
-    if (nom === 'cahier') { const c = poserModele(o, 'cahier_couv', 0, 0, 0); if (c) { c.position.y = 0.0142; o.userData.couverture = c; } }
-    if (nom === 'postit_bloc') { const c = poserModele(o, 'postit', 0, -0.038, 0); if (c) { c.position.y = 0.0082; o.userData.feuille = c; } }
-    if (nom === 'tasse') o.userData.vapeur = nuage(g, 14, 0xffffff, 0.035, [x - 0.02, x + 0.02, 0.07, 0.24, z - 0.02, z + 0.02], { additif: false, opacite: 0.08, maj: monte(0.05) });
+    if (nom === 'cahier') { const c = poserModele(scn, o, 'cahier_couv', 0, 0, 0, bois); if (c) { c.position.y = 0.0142; o.userData.couverture = c; } }
+    if (nom === 'postit_bloc') { const c = poserModele(scn, o, 'postit', 0, -0.038, 0, bois); if (c) { c.position.y = 0.0082; o.userData.feuille = c; } }
+    if (nom === 'tasse') {
+      const cx = bois ? 0 : x, cz = bois ? 0 : z;
+      o.userData.vapeur = nuage(o.parent, 14, bois ? 0xfff5df : 0xffffff, 0.035, [cx - 0.02, cx + 0.02, 0.07, 0.24, cz - 0.02, cz + 0.02], { additif: false, opacite: 0.08, maj: monte(0.05) });
+    }
   }
   return true;
 }
 // Particules seules (quand les objets viennent des modèles Blender)
+function poussiereBois(g) {
+  if (BUREAU_BOIS_AVANT) return nuage(g, 90, 0xffe2a8, 0.012, [-0.85, 0.85, 0.09, 0.64, -0.7, 0.4], { opacite: 0.55, maj: flotte });
+  return nuage(g, 18, 0xffe2a8, 0.008, [-0.82, 0.36, 0.08, 0.38, -0.87, -0.49], { opacite: 0.24, maj: flotte });
+}
 const PARTICULES = {
-  bois: g => nuage(g, 90, 0xffe2a8, 0.012, [-0.85, 0.85, 0.09, 0.64, -0.7, 0.4], { opacite: 0.55, maj: flotte }),
+  bois: poussiereBois,
   atelier: g => nuage(g, 50, 0xfff0d0, 0.01, [-0.9, 0.9, 0.09, 0.54, -0.8, 0.3], { opacite: 0.35, maj: flotte }),
 };
 export function initAmbiance(s) { scene = s; initDecorTerrains({ scene: s, nuage, cliquable, DESSUS_TABLE, flotte, monte }); }
@@ -170,8 +239,8 @@ export function animerAmbiance(t, camera) {
     if (typeof o.userData.feuille === 'number') o.rotation.z = -Math.cos(o.userData.feuille) * 0.5 + Math.sin(t * 1.2 + o.userData.feuille) * 0.06;
   });
   animerClics(t);
-}
-
+}
+
 // ================================================================ 17/12 : chaque objet du décor s'anime quand on clique dessus
 // (Louis : « si je clique sur les crayons, ça les fait bouger ; si je clique sur la gomme, ça la fait bouger aussi »)
 const enCours = new Map(); // objet → { anim, t0, base }
@@ -220,11 +289,13 @@ function animerClics() {
 }
 // Clic sur le décor : rayon depuis la caméra, objets visibles du bureau actif ; le clic ne part PAS au lanceur quand il touche un objet
 const rayon = new THREE.Raycaster(), souris = new THREE.Vector2();
+const planArene = new THREE.Plane(new THREE.Vector3(0, 1, 0)), pointArene = new THREE.Vector3();
 let cameraClic = null;
 export function activerClicsDecor(canvas, camera) {
   cameraClic = camera;
   const viser = e => { const rc = canvas.getBoundingClientRect(); souris.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); rayon.setFromCamera(souris, cameraClic);
-    const vis = cliquables.filter(o => { let p = o; while (p) { if (!p.visible) return false; p = p.parent; } return true; });
+    if (PLACEMENTS_PORTRAIT[actif] && !BUREAU_BOIS_AVANT && rayon.ray.intersectPlane(planArene, pointArene) && pointArene.lengthSq() <= ARENE_R ** 2) return null;
+    const vis = cliquables.filter(o => { let p = o; while (p && p.visible) { if (p === scene) return true; p = p.parent; } return false; });
     const h = rayon.intersectObjects(vis, true)[0]; if (!h) return null;
     let o = h.object; while (o && !o.userData.clic) o = o.parent; return o; };
   addEventListener('pointerdown', e => { if (e.target !== canvas || e.button > 0) return; const o = viser(e); if (!o) return; lancerAnim(o); e.stopImmediatePropagation(); e.preventDefault(); }, { capture: true });

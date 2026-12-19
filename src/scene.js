@@ -1,6 +1,6 @@
 // La scène 3D : rendu, caméra, bureau de jeu, et la vitrine de l'atelier.
 import * as THREE from 'three';
-import { initAmbiance, ambianceBureau3d, animerAmbiance, DESSUS_TABLE, decorModeles, avecModeles, rendreCliquable, activerClicsDecor } from './ambiance3d.js';
+import { initAmbiance, ambianceBureau3d, animerAmbiance, DESSUS_TABLE, decorModeles, avecModeles, rendreCliquable, activerClicsDecor, cadrerAmbiance, BUREAU_BOIS_AVANT } from './ambiance3d.js';
 import { decorTerrainPret } from './decorTerrains.js';
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
@@ -42,11 +42,13 @@ const halo = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 0.92);
 composeur.addPass(passeRendu); composeur.addPass(halo); composeur.addPass(new OutputPass());
 // Réglages graphiques (Paramètres) : qualité d'image (résolution), ombres, halo lumineux
 const graph = { halo: true };
+let decorBois = null, bureauActuel = 'bois', mtOrigine = null;
 export function reglerGraphismes({ qualite = 'haute', ombres = true, halo = true } = {}) {
   if (MODE_SUR) { ombres = false; halo = false; if (qualite === 'haute') qualite = 'moyenne'; } // mode sûr : jamais d'ombres ni de halo
   const dpr = window.devicePixelRatio || 1;
   renderer.setPixelRatio(qualite === 'basse' ? Math.min(0.75, dpr) : qualite === 'moyenne' ? Math.min(1, dpr) : Math.min(2, dpr));
   renderer.shadowMap.enabled = ombres;
+  if (ombrePlateau) ombrePlateau.visible = ombres && plateau.material === placage;
   const taille = qualite === 'haute' ? 2048 : qualite === 'moyenne' ? 1024 : 512; // ombres moins détaillées = plus rapide
   if (lampe.shadow.mapSize.x !== taille) { lampe.shadow.mapSize.set(taille, taille); lampe.shadow.map?.dispose(); lampe.shadow.map = null; }
   scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
@@ -58,7 +60,9 @@ export function rendre(sc, cam) {
   passeRendu.scene = sc; passeRendu.camera = cam;
   // La vitrine est déjà très éclairée (projecteurs) : halo plus discret et réservé aux vraies sources de lumière
   const vit = sc === vitrine;
-  halo.strength = vit ? 0.12 : 0.35; halo.threshold = vit ? 1.35 : 1.0; // plus discret : les détails des pièces restent lisibles
+  const boisMat = sc === scene && bureauActuel === 'bois' && !BUREAU_BOIS_AVANT;
+  halo.strength = vit ? 0.12 : boisMat ? 0.18 : 0.35;
+  halo.threshold = vit ? 1.35 : boisMat ? 1.3 : 1.0;
   composeur.render();
 }
 
@@ -110,6 +114,52 @@ function textureBois() {
 }
 
 const bois = new THREE.MeshStandardMaterial({ map: textureBois(), roughness: 0.45, metalness: 0.05 });
+// Placage dessiné une fois, avec une seule texture pour le veinage et les filets incrustés.
+function marqueterie() {
+  const c = document.createElement('canvas');
+  const taille = 1024, centre = taille / 2;
+  c.width = c.height = taille;
+  const g = c.getContext('2d');
+  let graine = 109;
+  const tirage = () => (graine = graine * 16807 % 2147483647) / 2147483647;
+  const fond = g.createLinearGradient(0, 0, taille, taille);
+  fond.addColorStop(0, '#b28053'); fond.addColorStop(0.55, '#a47147'); fond.addColorStop(1, '#95613b');
+  g.fillStyle = fond; g.fillRect(0, 0, taille, taille);
+  for (let i = 0; i < 1450; i++) {
+    const y = tirage() * taille, phase = tirage() * 6.28, amplitude = 2 + tirage() ** 3 * 24;
+    g.strokeStyle = i % 4 ? '#512a16' : '#f5cb91';
+    g.globalAlpha = 0.025 + tirage() ** 2 * 0.14;
+    g.lineWidth = 0.6 + tirage() ** 2 * 3.2;
+    g.beginPath();
+    for (let x = 0; x <= taille; x += 8) {
+      const noeud = Math.exp(-(((x - 380) / 200) ** 2)) * Math.sin(y / 34) * 17;
+      const veine = y + amplitude * Math.sin(x / 175 + phase) + noeud;
+      if (x === 0) g.moveTo(x, veine); else g.lineTo(x, veine);
+    }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  const anneau = (r, largeur, teinte) => {
+    g.beginPath(); g.arc(centre, centre, r, 0, Math.PI * 2);
+    g.strokeStyle = teinte; g.lineWidth = largeur; g.stroke();
+  };
+  // La bande sombre et les deux filets restent au bord, avec un contraste bas sous le rail.
+  anneau(485, 29, 'rgba(77,41,23,.40)');
+  anneau(472, 2, '#744728');
+  anneau(476, 2.4, '#c49764');
+  anneau(493, 2.5, '#be8c59');
+  anneau(498, 3, '#78492e');
+  for (let i = 0; i < 24; i++) {
+    g.save(); g.translate(centre, centre); g.rotate(i * Math.PI / 12);
+    g.fillStyle = '#b9895b'; g.beginPath();
+    g.moveTo(479, 0); g.lineTo(485, -5); g.lineTo(491, 0); g.lineTo(485, 5);
+    g.closePath(); g.fill(); g.restore();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+const placage = new THREE.MeshStandardMaterial({ roughness: 0.79, envMapIntensity: 0.38 });
 const plateau = new THREE.Mesh(new THREE.CylinderGeometry(ARENE_R, ARENE_R, 0.04, 96), bois);
 plateau.position.y = -0.02;
 plateau.receiveShadow = true;
@@ -119,6 +169,12 @@ scene.add(plateau);
 const rebordMat = new THREE.MeshStandardMaterial({ color: 0x3b2516, roughness: 0.6 });
 let REBORD_NEUTRE = { color: 0x3b2516, emissive: 0x000000, roughness: 0.6 }; // change avec le thème du bureau
 const rebordRond = new THREE.Mesh(new THREE.TorusGeometry(ARENE_R + 0.014, 0.018, 16, 128), rebordMat);
+const rebordAvant = rebordRond.geometry;
+const moulure = new THREE.LatheGeometry([
+  [0.596, -0.022], [0.596, -0.004], [0.599, 0.008], [0.605, 0.015],
+  [0.614, 0.018], [0.623, 0.015], [0.630, 0.007], [0.632, 0],
+  [0.629, -0.004], [0.632, -0.007], [0.632, -0.013], [0.626, -0.022],
+].reverse().map(([r, y]) => new THREE.Vector2(r, y)), 128).rotateX(-Math.PI / 2);
 rebordRond.rotation.x = Math.PI / 2;
 rebordRond.position.y = 0.012;
 rebordRond.castShadow = rebordRond.receiveShadow = true;
@@ -148,6 +204,19 @@ const table = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.06, 1.8), new THREE.Me
 table.position.y = -0.07;
 table.receiveShadow = true;
 scene.add(table);
+// Ombre de contact précalculée, une seule carte au niveau de la table.
+let ombrePlateau = null;
+function creerOmbrePlateau() {
+  const t = toile(128, 128, g => {
+    const d = g.createRadialGradient(64, 64, 50, 64, 64, 64);
+    d.addColorStop(0, '#1b0c07b5'); d.addColorStop(0.46, '#1b0c0760');
+    d.addColorStop(1, '#1b0c0700');
+    g.fillStyle = d; g.fillRect(0, 0, 128, 128);
+  });
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(1.47, 1.47), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+  o.rotation.x = -Math.PI / 2; o.position.y = -0.039;
+  scene.add(o); return o;
+}
 
 // Rail du lanceur (bas du bureau) et rail adverse (haut, pour les duels)
 const railMat = new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.5, metalness: 0.3 });
@@ -239,12 +308,21 @@ export function decorTerrain(id, duel = false) {
     : id === 'collant' ? { color: 0x7dbb3a, emissive: 0x1f3d05, roughness: 0.1 }
     : REBORD_NEUTRE;
   rebordMat.color.setHex(c.color); rebordMat.emissive.setHex(c.emissive); rebordMat.roughness = c.roughness;
+  const boisRefait = bureauActuel === 'bois' && !BUREAU_BOIS_AVANT && id !== 'rebond' && id !== 'cuve' && id !== 'collant';
+  if (boisRefait && !placage.map) { placage.map = marqueterie(); placage.needsUpdate = true; }
+  plateau.material = boisRefait ? placage : bois;
+  rebordRond.geometry = boisRefait ? moulure : rebordAvant;
   cuve.visible = id === 'cuve';
   creux.visible = duel && id !== 'cuve';
   carre.visible = id === 'rebond'; plateau.visible = rebordRond.visible = id !== 'rebond';
   // Duel sur le terrain neutre : plateau, rebord, rails et creux réduits à l'échelle (la physique suit : rayonArene)
   rayonArene(duel ? ARENE_R_DUEL_NEUTRE : ARENE_R_BASE); // 6/12 : toutes les arènes de duel à la même taille (terrains compris)
   const k = ARENE_R / ARENE_R_BASE;
+  if (boisRefait && !ombrePlateau) ombrePlateau = creerOmbrePlateau();
+  if (ombrePlateau) {
+    ombrePlateau.visible = boisRefait && renderer.shadowMap.enabled;
+    ombrePlateau.scale.set(k, k, 1);
+  }
   plateau.scale.set(k, 1, k); rebordRond.scale.set(k, k, 1);
   for (const o of [railJoueur, railAdverse, creux]) o.scale.set(k, 1, k);
   for (const o of [carre, cuve, habits.collant, habits.cuve]) o?.scale.set(k, k, k); // 6/12 : les terrains de duel suivent la taille de l'arène
@@ -299,6 +377,8 @@ export function cadrer() {
   const distLargeur = (DESK_X + 0.08) / Math.tan(demiLargeurVue) / 1.06;
   // Portrait (téléphone) : vue plus plongeante, le plateau rond remplit toute la largeur de l'écran
   const dist = portrait ? distLargeur * 1.02 : 1.68;
+  cadrerAmbiance(portrait);
+  profondeurTable(portrait, dist);
   if (portrait) base.pos.set(0, dist * 0.96, dist * 0.28); else base.pos.set(0, dist * 0.86, dist * 0.62);
   if (!cam.pos.lengthSq()) cam.pos.copy(base.pos);
   camera.position.copy(cam.pos);
@@ -372,7 +452,6 @@ if (!MODE_SUR) new RGBELoader().loadAsync(`assets/hdri/studio_small_09_1k.hdr?v=
 }).catch(() => { /* pas d'HDRI : studio généré */ });
 
 // ---------------------------------------------------------------- Thèmes du bureau (src/data/bureaux.js), purement visuels
-let decorBois = null, bureauActuel = 'bois', mtOrigine = null;
 const texBois = bois.map;
 const toile = (l, h, dessin) => { const c = document.createElement('canvas'); c.width = l; c.height = h; dessin(c.getContext('2d'), l, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const hasard = (() => { let s = 11; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
@@ -451,6 +530,11 @@ const DECORS = {
 const cache = { plateaux: {}, fonds: {}, decors: {} };
 const MATIERE_DECOR = { cuisine: 'fonte', atelier: 'acier', espace: 'pierre', marin: 'ceramique', gateau: 'soie', volcan: 'pierre' }; // bruit au clic (audio.js)
 export const bureauCourant = () => bureauActuel; // 16/12 : pour le fond sonore du bureau (audio.js)
+function profondeurTable(portrait, dist) {
+  const prolongee = portrait && (bureauActuel === 'bois' || bureauActuel === 'atelier') && !BUREAU_BOIS_AVANT;
+  table.scale.z = prolongee ? Math.max(1.7, dist * 1.85 / 1.8) : 1;
+  boisTable.repeat.y = 1.4 * table.scale.z;
+}
 export function appliquerBureau(id = 'bois') {
   if (!THEMES[id]) id = 'bois';
   bureauActuel = id;
@@ -464,9 +548,14 @@ export function appliquerBureau(id = 'bois') {
   if (id === 'bois') { mt.map = mtOrigine.map; mt.color.setHex(mtOrigine.color); }
   else if (T.table !== null) { mt.map = bois.map; mt.color.setHex(T.table); }
   mt.needsUpdate = true;
+  profondeurTable(camera.aspect < 1, base.pos.length());
   scene.fog.color.setHex(T.fond);
   hemi.color.setHex(T.hemi[0]); hemi.groundColor.setHex(T.hemi[1]); lampe.color.setHex(T.lampe);
-  REBORD_NEUTRE = { color: T.rebord, emissive: 0x000000, roughness: 0.6 };
+  const refait = id === 'bois' && !BUREAU_BOIS_AVANT;
+  lampe.position.set(refait ? -1.02 : -0.6, refait ? 1.32 : 1.6, refait ? -0.56 : 0.5);
+  lampe.intensity = refait ? 1.95 : 2.2;
+  contre.intensity = refait ? 0.22 : 0.6;
+  REBORD_NEUTRE = { color: refait ? 0x56331f : T.rebord, emissive: 0x000000, roughness: refait ? 0.75 : 0.6 };
   const v1 = !avecModeles() || !!globalThis.__DECOR_V1; // 17/12 : avec les objets Blender v2, le décor v1 (bois) et les formes de l'établi sont masqués
   if (decorBois) decorBois.visible = id === 'bois' && v1;
   for (const [k, g] of Object.entries(cache.decors)) g.visible = k === id && (k !== 'atelier' || v1);

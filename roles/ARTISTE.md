@@ -17,7 +17,7 @@ Elle complète cette fiche ; en cas de désaccord, ta fiche et les décisions de
 - `assets/` (`modeles/*.glb`, `icones-maison/`, `emotes/`, `hdri/`) — régénérés par les scripts, jamais retouchés à la main.
 - Brancher un nouvel asset dans le jeu demande parfois une ligne dans `src/icones.js`, `src/topMesh.js`, `src/socle-augmentes.js` :
   petite ligne autorisée (table de codes, chemin), le reste du code est au Développeur → le signaler.
-- **Son (autorisation du chef de projet, 18/12, étape 2)** : `src/audio.js` et fichiers audio dans `assets/` (licence dans `LICENCES-TIERS.md`). Rien d'autre dans `src/`. Lire le skill `son` avant.
+- **Autorisation son du 18/12 (étape 2) obsolète** : le son et ses licences relèvent désormais uniquement du spécialiste son.
 Interdit : `src/data/pieces.js` (POINT), physique, interface.
 
 ## Style 3D néon
@@ -70,3 +70,4 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 - 18/12 : étape 2, sons organiques (musique v4 Karplus-Strong / taïkos / chœur, bruitages filtrés), autorisation src/audio.js ajoutée.
 - 18/12 : étape 3 lot 1, contrôle d'emboîtement par voxels, 8 modèles refaits (322 → 239 conflits, 0 entre .glb) ; le reste est de la géométrie du code (Développeur).
 - 18/12 : étape 3 lot 2, 16 socles d'âme propres, finition de 5 modèles, 3 .glb prêts à brancher pour le Développeur ; contrôle inchangé (0 conflit entre modèles).
+- 2026-12-19 : refonte bois et atelier dans `decor2.py` → `decor-objets.glb`, export précédent dans `assets/modeles/archive-2026-12-19/`. Palette par sommet, 27 noms et pivots conservés, réimport Blender 5.3 et GLTFLoader validés, 38 678 → 16 396 triangles. Suite Développeur : ambiance et éclairage, puis contrôle visuel et clics PC/téléphone.

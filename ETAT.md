@@ -6,6 +6,7 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
 `docs/notes-sessions/` (notes entre sessions). Passation détaillée : **`docs/notes-sessions/2026-12-19-passation.md`**.
 
 **Fait les 18-19/12 (tout est publié, gh-pages = main)** :
+- 19/12 : passation vérifiée au commit 13a82cc sur les deux branches. Les copies Claude et Codex de `equilibrage-incremental/SKILL.md` sont identiques, attribution Donchitos/Claude-Code-Game-Studios corrigée.
 - Économie : un achat = 1 point, stats d'argent ÷2 dans POINT, cafards moins coriaces au début (`VIE_K2`), fenêtre d'égalité 0,1 s.
 - Sons organiques (guitare, piano, taikos), ancien : `__SONS_ELECTRO`. Pièces 3D : 0 conflit d'emboîtement (1 304 paires).
 - Stats à 100 % : Critique au-delà → dégâts critiques ; Chance au-delà → stat tirée ×3,5 (prix d'un lot de Chance, Nid +1,75, Multi-lancer et Priorité exclus).
@@ -16,6 +17,9 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
   moyenne des Prismes 4,48). Anciens : `__JUMELLE_MALUS`, `__JUMELLE_SANS_DIVISEUR`.
 - Décisions de Louis : intérêts de la Tirelire restent linéaires ; **pas de Jackpot** ni d'offre spéciale (une partie exceptionnelle
   ≈ 1 sur 1 000, quand augmentes et améliorations dorées s'accordent : un peu de hasard, pas de stratégie qui gagne toujours).
+
+### 19/12 — Bureau et décors
+Plateau en marqueterie, éclairage, accessoires Blender et cadrage portrait bois et atelier. GLB vérifié sans erreur, 38 678 → 16 396 triangles. Chrome PC et format mobile, clics vérifiés. Ancien rendu via __BUREAU_BOIS_AVANT. Suite son.
 
 **Ouvert / à faire** :
 - Louis doit écouter les nouveaux sons et regarder les pièces en ligne (avis non donné). Mannequin : pic du choc −7 dB (limite −12 dB).

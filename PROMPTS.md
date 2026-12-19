@@ -2909,3 +2909,7 @@ Recommander des outils pour améliorer le rendu web et mobile sans sacrifier la 
 ## 2026-12-19 — Compétence d'équilibrage Codex recopiée (PC)
 **Prompt optimisé** : rôle chef de projet. Recopier .claude/skills/equilibrage-incremental/SKILL.md sur la copie Codex (.agents/skills/) pour corriger le nom faussé du dépôt d'origine (Claude-Code-Game-Studios).
 **Fait** : copie identique, attribution MIT correcte.
+
+## 2026-12-19 — 1 · Bureau et ambiance visuelle (PC)
+Artiste puis Développeur — retravailler les accessoires dans Blender et le rendu du bureau dans le navigateur. Soigner les matières, la lumière et la composition sans masquer le jeu. Comparer PC et téléphone avant publication. Chef — prompts internes par étape, un spécialiste actif à la fois.
+Résultat — Plateau en marqueterie, éclairage, accessoires Blender et cadrage portrait bois et atelier. GLB vérifié sans erreur, 38 678 → 16 396 triangles. Chrome PC et format mobile, clics vérifiés. Ancien rendu via __BUREAU_BOIS_AVANT. Suite son.

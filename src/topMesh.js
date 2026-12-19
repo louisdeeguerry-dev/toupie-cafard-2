@@ -51,10 +51,13 @@ function fusionner(parts) {
   }).filter(Boolean);
 }
 const V = new URL(import.meta.url).searchParams.get('v') || '0'; // anti-cache : même empreinte que ce module (outils/versionner.mjs)
+const URL_DECOR_OBJETS = globalThis.__BUREAU_BOIS_AVANT
+  ? 'assets/modeles/archive-2026-12-19/decor-objets.glb?v=47c844f5'
+  : 'assets/modeles/decor-objets.glb?v=1cd43cd6';
 let chargement = null;
 export function chargerModeles() {
   const l = new GLTFLoader();
-  return (chargement ||= Promise.all(MODELES_DISPO.map(nom => l.loadAsync(`assets/modeles/${nom}.glb?v=${V}`).then(g => {
+  return (chargement ||= Promise.all(MODELES_DISPO.map(nom => l.loadAsync(nom === 'decor-objets' ? URL_DECOR_OBJETS : `assets/modeles/${nom}.glb?v=${V}`).then(g => {
     const parts = [];
     g.scene.updateMatrixWorld(true);
     SCENES[nom] = g.scene;

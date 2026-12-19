@@ -81,3 +81,6 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 19/12 : Jumelle = +1 toupie et toutes les stats ÷ DIVISEUR_JUMELLE (1,2, config.js), `__JUMELLE_SANS_DIVISEUR`.
 - 19/12 : diviseur de la Jumelle équilibré par balayage du tournoi : 1,05 (cible 4,5 vers 1,067).
 - 19/12 : Jumelle à 1,07 (décision de Louis), place 4,88.
+
+- 19/12 : bureau bois refait dans scene.js et ambiance3d.js (marqueterie, moulure fermée et ombre de contact). Portrait bois et atelier recomposés, socle dégagé. Retour au rendu et au GLB archivés via `__BUREAU_BOIS_AVANT` avant chargement (topMesh.js).
+- 19/12 : Chrome local 1280×800 et 375×812 vérifiés, rotation de l’étau et clic vapeur sans tir puis visée avec tir. Prochaine action : validation de Louis dans Chrome et mesure de fluidité sur téléphone réel.

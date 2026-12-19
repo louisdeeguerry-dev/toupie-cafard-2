@@ -215,3 +215,4 @@ et [jwagner/simplex-noise.js](https://github.com/jwagner/simplex-noise.js) (brui
 - Ajouter des succès Steam via steamworks.js dans les builds Electron.
 - Pipeline automatique : `gltf-transform optimize` sur tous les `.glb` avant build.
 - Générer automatiquement captures et vidéos verticales des stores avec Playwright + FFmpeg.
+– [KhronosGroup/glTF-Validator](https://github.com/KhronosGroup/glTF-Validator) (Apache-2.0) — vérifier hors jeu les modèles GLB exportés par Blender avant publication.
