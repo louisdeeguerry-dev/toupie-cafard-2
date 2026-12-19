@@ -2890,3 +2890,7 @@ Agent rendu : flammes d'invité vidées avec les toupies ; flammes/taches/anneau
 ## 2026-12-19 — Jumelle : diviseur équilibré 1,05 (PC)
 **Prompt optimisé** : rôle Développeur. Complément de Louis : stats d'argent divisées comme les autres ; le 1,2 n'était qu'un exemple : calculer le diviseur qui équilibre au mieux (place des bots qui prennent la Jumelle ≈ moyenne des Prismes 4,5), balayage + affinage au-delà du bruit, arrondi à 0,05 ; taux de prise et place de Hydre ; textes FR/EN.
 **Fait** : tournoi 3 000 parties par valeur (bruit ≈ ±0,1 sur ~550 prises ; Prismes 4,48) : 1,05 → 2,29/2,40 · 1,06 → 3,33 · 1,07 → 4,93 · 1,08 → 6,40 · 1,09 → 7,20 · 1,1 → 7,44/7,49 · 1,2 → 7,56-7,60 · 1,3 → 7,60 · 1,5 → 7,62. Cible atteinte vers 1,067 ; au pas de 0,05, 1,05 est le plus proche (1,10 = piège) → DIVISEUR_JUMELLE = 1,05. Prises : 541 Jumelles pour 3 000 parties ; Hydre 6,62 (6,50-6,57 avant). Textes FR/EN vérifiés (« divisées par 1,05 »). En jeu : 600 → 571 tr/min, 1 → 2 toupies.
+
+## 2026-12-19 — Jumelle : diviseur 1,07 (PC)
+**Prompt optimisé** : rôle Développeur. Décision de Louis : DIVISEUR_JUMELLE 1,05 → 1,07 (historique en commentaire), textes FR/EN « divisées par 1,07 », contrôle par 1 tournoi de 3 000 parties (attendu ≈ 4,9), captures PC + téléphone.
+**Fait** : DIVISEUR_JUMELLE = 1,07 (config.js). Tournoi 3 000 parties : place de ceux qui prennent la Jumelle 4,88 (537 prises ; Prismes 4,48) ; Hydre 6,59. Texte « divisées par 1,07 » vérifié en jeu, PC et téléphone (anglais par le même modèle {n}).

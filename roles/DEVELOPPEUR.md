@@ -80,3 +80,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 19/12 : Jumelle sans malus (+1 toupie comme un Multi-lancer), `__JUMELLE_MALUS`.
 - 19/12 : Jumelle = +1 toupie et toutes les stats ÷ DIVISEUR_JUMELLE (1,2, config.js), `__JUMELLE_SANS_DIVISEUR`.
 - 19/12 : diviseur de la Jumelle équilibré par balayage du tournoi : 1,05 (cible 4,5 vers 1,067).
+- 19/12 : Jumelle à 1,07 (décision de Louis), place 4,88.
