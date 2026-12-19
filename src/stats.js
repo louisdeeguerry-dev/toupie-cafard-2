@@ -408,7 +408,7 @@ export const CONCRET = {
   critique: { v: s => 1 + s.crit * (s.critMult - 1), f: x => `×${nb(x, 2)}`, q: 'de dégâts en moyenne' },
   blocage: { v: s => 100 * s.blocage, f: x => `${nb(x, 1)} sur 100`, q: 'coups reçus bloqués en duel' },
   chance: { v: s => 100 * s.chanceDore, f: x => `${nb(x, 1)} sur 100`, q: 'cafards dorés' },
-  prime: { v: s => CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: 'par cafard (sans doré ni combo)' },
+  prime: { v: s => CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: globalThis.__PRIME_FIXE_17_12 ? 'par cafard (sans doré ni combo)' : 'par cafard à l\'étape 1 (sans doré ni combo ; +10 % par étape)' }, // 19/12 : hausse par étape
   souffle: { v: s => s.souffle * s.tours, f: x => `+${trmin(x)}`, q: 'rendus par le 1er cafard' },
   feu: { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un cafard dans les flammes' },
 };

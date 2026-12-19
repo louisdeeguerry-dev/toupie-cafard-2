@@ -113,3 +113,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - Chrome local 375×812 et 1280×800 : Croque-Cafard entier, visée tactile/souris, deux toupies en combat, terrain adverse, égalité, expiration, retour cafards et ancien HUD vérifiés. Suite : validation et publication par le chef.
 - 19/12 : règles de combat de Louis (src/combat.js, `__COMBAT_AVANT_19_12`) ; tests/regles-combat.mjs + regles-combat-physique.js.
 - 19/12 : plancher de Rotation retiré (`__PLANCHER_ROTATION`), seuil vérifié avant l'usure (base ≤ 0 → chute au lancer).
+- 19/12 : argent des cafards × HAUSSE_PRIME_ROUND (1,1) par étape, `__PRIME_FIXE_17_12`.
