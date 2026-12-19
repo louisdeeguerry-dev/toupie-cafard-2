@@ -82,6 +82,7 @@ export function prendreAugmente(j, id, rand = Math.random) {
   const pts = { ...(f.points || {}) };
   if (f.hasard) { const s = STATS_MUTATION[Math.floor(rand() * STATS_MUTATION.length)]; pts[s] = (pts[s] || 0) + f.hasard; e.mutation = s; }
   if (f.double != null) for (const [s, v] of Object.entries(niveauxPiece(PIECE['engrenage-double'], 1))) pts[s] = (pts[s] || 0) + (s === 'multi' ? v : v * f.double); // f.double = part des malus de l'Engrenage double (19/12 : Jumelle 0 = +1 toupie sans malus ; avant : `if (f.double)`)
+  if (f.jumelle) pts.jumelle = (pts.jumelle || 0) + f.jumelle; // 19/12 : nombre de Jumelles (stats ÷ DIVISEUR_JUMELLE, stats.js)
   if (Object.keys(pts).length) { j.niveaux = { ...(j.niveaux || {}) }; for (const [s, v] of Object.entries(pts)) j.niveaux[s] = (j.niveaux[s] || 0) + v; noterPoints(j, id, pts); }
   if (f.pv) { j.vies += f.pv; j.pvMax = (j.pvMax || j.vies) + Math.max(0, f.pv); noter(j, id, f.pv > 0 ? 'pvGagnes' : 'pvPerdus', Math.abs(f.pv)); }
   if (f.argent) noter(j, id, 'argent', f.argent);

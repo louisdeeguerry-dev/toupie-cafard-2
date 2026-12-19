@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative } from './config.js';
+import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, jumelleDivise } from './config.js';
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -191,7 +191,7 @@ export function calculer(niv) {
   // devient de la Prime (même argent qu'un doré de plus : chaque % au-dessus de 100 vaut +(multDore − 1)/multDore % de Prime).
   const doreBrut = pouvoir('chance', 0.025, 0.015 * PENTE_GLOBALE, P('chance')), doreSurplus = PROBA_EXP ? 0 : Math.max(0, doreBrut - 1);
   const souffleNiv = pouvoir('souffle', 0.06, 0.025 * PENTE_GLOBALE, P('souffle'));
-  return {
+  return diviserJumelle(niv.jumelle, {
     // 17/12 (Louis : « des toupies de 3 fois l'arène ») : chaque point ajoute la même SURFACE (rayon × √…) : 5 / 10 / 20 points →
     // 14 / 18 / 23 cm (avant : 22 / 34 / 59 cm, rayon × (1 + 0,27 par point))
     // 17/12, 3e avis (tout LINÉAIRE) : rayon × (1 + a·L) comme avant, mais 1 point vaut 2,7 au lieu de 6 (pieces.js) : +12 % par point,
@@ -236,7 +236,26 @@ export function calculer(niv) {
     tauxInteret: TAUX_INTERET * f(TIRELIRE_PAR_NIVEAU, L('tirelire')), // 8/12 : taux d'intérêts par manche, sans plafond
     pvBonus: Math.round(PV_PAR_VITALITE * PENTE_GLOBALE * P('vitalite')),
     veine: P('veine'),
-  };
+  });
+}
+// 19/12 (Louis : « on a 2 toupies, mais toutes les stats sont divisées par 1,2 ») : avec n Jumelles, chaque stat devient d = DIVISEUR_JUMELLE^n
+// fois moins bonne (la Jumelle ne se prend qu'une fois). Une valeur principale par stat :
+// - plus haut = mieux : ÷ d (diamètre → rayon, poids → masse, lames, rebond, rotation → tours, élan → vitesse, précision → zone parfaite,
+//   prime, combo → bonus du combo, tirelire → taux, pouvoirs feu/arc/toile/laser/souffle/tornade, Chance) ;
+// - probabilités (critique, blocage, cafards dorés) : la proba finale ÷ d (le multiplicateur de critique au-delà de 100 % ne change pas) ;
+// - plus bas = mieux (dégâts reçus = inertie, perte de vitesse = endurance, seuil de chute = équilibre, frottement = glisse) : × d,
+//   ou ÷ d si la valeur est négative (une glisse qui accélère accélère moins) ;
+// - comptes (Nid en cafards, PV de Vitalité) : bonus ÷ d, malus × d (Nid au demi-cafard près, vers 0 ; PV arrondis).
+// Inchangés : nombre de toupies, effets secondaires (dérive, vitesse gardée au bord, durées/portées des pouvoirs, fenêtre du combo).
+function diviserJumelle(n, s) {
+  if (!n || !jumelleDivise()) return s;
+  const d = DIVISEUR_JUMELLE ** n, moins = x => x / d, pire = x => (x >= 0 ? x * d : x / d), compte = x => (x >= 0 ? x / d : x * d);
+  for (const k of ['rayon', 'masse', 'lames', 'rebond', 'tours', 'vitesse', 'parfait', 'prime', 'comboBonus', 'tauxInteret', 'feu', 'arc', 'toile', 'laser', 'souffle', 'tornade', 'crit', 'blocage', 'chanceDore', 'veine']) s[k] = moins(s[k]);
+  for (const k of ['inertie', 'perte', 'seuilChute', 'frottement']) s[k] = pire(s[k]);
+  s.perteDepl = 1 - Math.exp(-s.frottement);
+  s.nid = Math.trunc(2 * compte(s.nid) + Math.sign(s.nid) * 1e-6) / 2;
+  s.pvBonus = Math.round(compte(s.pvBonus));
+  return s;
 }
 
 // ENDURANCE CALCULÉE (4/12, Louis) : temps restant avant la chute = (tr/min actuels ÷ départ − seuil) ÷ % de perte par seconde.
@@ -256,6 +275,7 @@ export function niveauxToupie(equipe, achats = {}, nivPieces = {}) {
     for (const [k, v] of Object.entries(niveauxPiece(PIECE[id], nivPieces[id] || 1))) n[k] = (n[k] || 0) + v;
   }
   for (const st of STATS) if (achats[st.id]) n[st.id] = (n[st.id] || 0) + achats[st.id]; // Multi-lancer : 1 achat = 1 toupie de plus, sans dégressivité
+  if (achats.jumelle) n.jumelle = achats.jumelle; // 19/12 : augmente Jumelle (stats ÷ DIVISEUR_JUMELLE dans calculer)
   return n;
 }
 

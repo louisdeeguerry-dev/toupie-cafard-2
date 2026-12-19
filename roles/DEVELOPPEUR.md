@@ -78,3 +78,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 18/12 : étape 6, recherche de l'atelier (id chance ≠ stat Chance), test tests/recherche-atelier.mjs.
 - 19/12 : bug des bots Hydre (Engrenage double + Jumelle → Tours < 0) : plancher de Rotation 1 %, bot qui évite la Jumelle, `__HYDRE_AVANT_19_12`.
 - 19/12 : Jumelle sans malus (+1 toupie comme un Multi-lancer), `__JUMELLE_MALUS`.
+- 19/12 : Jumelle = +1 toupie et toutes les stats ÷ DIVISEUR_JUMELLE (1,2, config.js), `__JUMELLE_SANS_DIVISEUR`.

@@ -16,6 +16,10 @@ export const ROTATION_CAFARD = 400; // tr/min pour lesquels un coup sur un cafar
 // base 0,95) : 1,2 cm par sous-pas de 8 ms, bien moins qu'un rayon de toupie (4,6 cm) → ni traversée des bords ni chocs manqués.
 // Ancien comportement (Glisse bloquée à 0 % de perte) : globalThis.__GLISSE_PLANCHER_0 = true
 export const VITESSE_MAX_GLISSE = 1.5;
+// 19/12 (Louis : « on a 2 toupies, mais toutes les stats sont divisées par 1,2 ») : diviseur de l'augmente Jumelle (stats.js, diviserJumelle).
+// Comportement d'avant (Jumelle sans aucun malus) : globalThis.__JUMELLE_SANS_DIVISEUR = true
+export const DIVISEUR_JUMELLE = globalThis.__DIVISEUR_JUMELLE ?? 1.2;
+export const jumelleDivise = () => !globalThis.__JUMELLE_MALUS && !globalThis.__JUMELLE_SANS_DIVISEUR;
 export const glisseNegative = () => !globalThis.__GLISSE_PLANCHER_0;
 export const elanCoup = (vitesse, masse) => 1 + 0.45 * (vitesse / 0.95) * (masse / MASSE_BASE); // force d'impact (vitesse en m/s × poids)
 export const ARENE_R_BASE = 0.6, ARENE_R_DUEL_NEUTRE = globalThis.__ARENE_DUEL ?? 0.35; /* 16/12 (Louis : éviter l'adversaire est trop facile, l'endurance qui fuit trop avantagée) : 0,4 → 0,35 — vraie physique, 600 duels : sans contact 18,7 → 15,8 %, la toupie d'endurance qui évite gagne 44 → 38 % (tests/equilibrage/phys-arene.js ; la cuvette, elle, supprimait TOUS les duels sans contact) */ // rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % → 21 %
