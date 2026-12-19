@@ -18,7 +18,9 @@ export const ROTATION_CAFARD = 400; // tr/min pour lesquels un coup sur un cafar
 export const VITESSE_MAX_GLISSE = 1.5;
 // 19/12 (Louis : « on a 2 toupies, mais toutes les stats sont divisées par 1,2 ») : diviseur de l'augmente Jumelle (stats.js, diviserJumelle).
 // Comportement d'avant (Jumelle sans aucun malus) : globalThis.__JUMELLE_SANS_DIVISEUR = true
-export const DIVISEUR_JUMELLE = globalThis.__DIVISEUR_JUMELLE ?? 1.2;
+// 19/12 (Louis : « calcule le diviseur qui équilibre au mieux », arrondi à 0,05) : tournoi 3 000 parties, place de ceux qui prennent la Jumelle
+// (cible = moyenne des Prismes 4,5) : 1,05 → 2,3-2,4 · 1,06 → 3,3 · 1,07 → 4,9 · 1,08 → 6,4 · 1,1 → 7,4-7,5 · 1,2 → 7,6 ; 1,05 = le plus proche au pas de 0,05 (essai 1 : 1,2)
+export const DIVISEUR_JUMELLE = globalThis.__DIVISEUR_JUMELLE ?? 1.05;
 export const jumelleDivise = () => !globalThis.__JUMELLE_MALUS && !globalThis.__JUMELLE_SANS_DIVISEUR;
 export const glisseNegative = () => !globalThis.__GLISSE_PLANCHER_0;
 export const elanCoup = (vitesse, masse) => 1 + 0.45 * (vitesse / 0.95) * (masse / MASSE_BASE); // force d'impact (vitesse en m/s × poids)
