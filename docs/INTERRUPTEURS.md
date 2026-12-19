@@ -51,6 +51,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__INFLATION` | src/data/boutique.js:34, src/data/boutique.js:35 | 17/12 soir (Louis : « enlève tout de suite l'inflation, c'est nul ») : 0 (avant : 0,02, chaque achat rendait tout 2 % plus cher). Pour la remettre : globalThis. |
 | `__INTERETS_LOG` | src/stats.js:41, src/stats.js:42 | 17/12 soir (Louis) : « intérêts linéaires, aucun adoucissement caché » : argent gardé × taux. Ancienne courbe logarithmique : globalThis.__INTERETS_LOG = true. |
 | `__INTERETS_SANS_PLAFOND` | src/stats.js:36, src/stats.js:43, src/stats.js:44 | globalThis.__INTERETS_SANS_PLAFOND = true : ancien calcul (8/12, option A). |
+| `__JUMELLE_MALUS` | src/data/augmentes.js:79 | 19/12 (Louis : « retire le malus de la Jumelle ») : +1 toupie sans malus, comme un achat de Multi-lancer ; ancien (100 % des malus de l'Engrenage double) : glob |
 | `__LAMES_57` | src/data/pieces.js:350, src/data/pieces.js:351 | 17/12 soir (Louis : « je ne t'ai pas parlé des Lames, remets-les à 1,9 % ») : ANNULÉ, Lames revient à 0,668 (+1,9 % par point). L'essai à 2,0 : globalThis.__LAM |
 | `__LOT_RARE_ACHATS` | src/data/boutique.js:98, src/data/boutique.js:99 | (avant, depuis le matin : ×1,5 / ×2 / ×3 achats). Ancien : globalThis.__LOT_RARE_ACHATS = true. |
 | `__MASSE_20` | src/config.js:9, src/config.js:10 | toupie de base. Tous les calculs utilisent poids ÷ MASSE_BASE : l'équilibrage ne change pas. Ancien : globalThis.__MASSE_20 = true (20 g). |

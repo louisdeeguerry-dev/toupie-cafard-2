@@ -467,6 +467,7 @@ export default {
 "Gagne {n} duels d'affilée : {n} points de Rotation.": "Win {n} duels in a row: {n} points of Spin.",
 "Jumelle": "Twin",
 "Une toupie de plus à chaque lancer (avec {n} % des malus de l'Engrenage double).": "One more top every launch (with {n} % of the Double gear's penalties).",
+"Une toupie de plus à chaque lancer (sans malus : chaque toupie garde toute sa rotation).": "One more top every launch (no penalty: every top keeps its full spin).",
 "Phénix": "Phoenix",
 "Une fois : quand tu tombes à {n} PV, tu reviens avec {n} PV.": "Once: when you drop to {n} HP, you come back with {n} HP.",
 "Sursis": "Reprieve",
