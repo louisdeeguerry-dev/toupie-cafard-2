@@ -751,6 +751,29 @@ export function majHud() {
 }
 
 export function aide(texte) { $('aide').textContent = texte; }
+let contexteDuelT;
+export function contexteDuel(texte) {
+  const el = $('contexteDuel');
+  el.textContent = texte;
+  el.classList.remove('cache');
+  clearTimeout(contexteDuelT);
+  contexteDuelT = setTimeout(() => el.classList.add('cache'), 2600);
+}
+let interfaceDuel = false;
+export function placerInterfaceDuel(active) {
+  if (active === interfaceDuel) return;
+  interfaceDuel = active;
+  const hud = $('hud'), commandes = $('duelInterface'), jauge = $('jauge'), barres = $('duelHud');
+  hud.classList.toggle('duel-compact', active);
+  if (active) {
+    commandes.prepend(barres);
+    $('contexteDuel').before(jauge);
+  } else {
+    $('contexteDuel').classList.add('cache');
+    hud.after(jauge);
+    $('fin').after(barres);
+  }
+}
 let dernierMinuteur = null;
 export function minuteur(texte, urgent = false) {
   const cle = texte + urgent;

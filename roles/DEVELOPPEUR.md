@@ -108,3 +108,6 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 
 - 2026-12-19 — Étape 10 : barre HUD resserrée jusqu’à 420 px et bulle boutique placée sous les commandes sur mobile lorsque l’espace le permet (index.html, src/ui.js). Calcul et reliquat de l’étape conservés.
 - Chrome local à 375×812 et 1280×800 : soldes 19 et 10 500, menu visible, cibles HUD ≥ 40 px, appui long et clavier, achat Tirelire, mise à jour et fermeture de la bulle, versement via Prêt vérifiés. Suite : contrôle et publication par le chef.
+
+- 2026-12-19 — Étape 11 : HUD ambre/acier des duels à deux, aide, chrono et jauge de visée dans l’en-tête. Chez qui, terrain, propriétaire et égalité de priorité affichés 2,6 s. Cadrage de visée adapté. Retour par `__DUEL_HUD_AVANT` avant chargement (index.html, main.js, ui.js, scene.js).
+- Chrome local 375×812 et 1280×800 : Croque-Cafard entier, visée tactile/souris, deux toupies en combat, terrain adverse, égalité, expiration, retour cafards et ancien HUD vérifiés. Suite : validation et publication par le chef.

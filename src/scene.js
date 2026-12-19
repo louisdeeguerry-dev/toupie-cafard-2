@@ -378,10 +378,11 @@ const base = { pos: new THREE.Vector3(), cible: new THREE.Vector3(0, 0, 0.07) };
 const cam = { pos: new THREE.Vector3(), cible: new THREE.Vector3(0, 0, 0.07), secousse: 0 };
 export function secouer(force) { if (window.__tc2Secousses === false) return; cam.secousse = Math.max(cam.secousse, force); } // désactivable (Paramètres)
 // suivi : null (vue normale) ou { x, z, ecart } (milieu des toupies et distance entre elles)
-export function majCamera(dt, suivi) {
+export function majCamera(dt, suivi, viseeDuel = false) {
   // 6/12 : arène de duel plus petite → la caméra se rapproche d'autant (kz = taille de l'arène ÷ celle du bureau)
   const kz = Math.min(1, 0.25 + 0.75 * ARENE_R / ARENE_R_BASE);
-  let pos = kz < 1 ? base.cible.clone().lerp(base.pos, kz) : base.pos, cible = base.cible;
+  const cadrage = viseeDuel && camera.aspect < 1 ? kz * 0.92 : kz;
+  let pos = cadrage < 1 ? base.cible.clone().lerp(base.pos, cadrage) : base.pos, cible = base.cible;
   if (suivi) {
     const d = suivi.zoom ? (typeof suivi.zoom === 'number' ? suivi.zoom : 0.24) : Math.min(kz, Math.max(0.42, 0.42 + suivi.ecart * 0.9)); // zoom : fin de duel, gros plan sur le % du gagnant
     cible = suivi.zoom ? new THREE.Vector3(suivi.x, 0.018, suivi.z) : new THREE.Vector3(suivi.x * 0.85, 0, suivi.z * 0.85); // zoom : pile sur le gagnant (14/12 : visé à mi-hauteur de la toupie, pas à sa pointe)
@@ -391,7 +392,7 @@ export function majCamera(dt, suivi) {
   cam.pos.lerp(pos, k); cam.cible.lerp(cible, suivi?.zoom ? 1 - Math.exp(-14 * dt) : k); // 14/12 : en gros plan, la visée suit la toupie sans traîner
   // 14/12 (Louis : « les zooms ne sont pas centrés ») : en gros plan, l'image est recentrée sur la zone LIBRE de l'écran
   // (sous la barre du duel, à gauche du tableau des joueurs) au lieu du centre de la fenêtre
-  { const vise = suivi?.zoom && suivi.decal ? suivi.decal : { x: 0, y: 0 }; cam.decal ||= { x: 0, y: 0 };
+  { const vise = suivi?.zoom && suivi.decal ? suivi.decal : { x: 0, y: viseeDuel && camera.aspect >= 1 ? -64 : 0 }; cam.decal ||= { x: 0, y: 0 };
     cam.decal.x += (vise.x - cam.decal.x) * k; cam.decal.y += (vise.y - cam.decal.y) * k;
     const w = globalThis.__PERF_SOLO_AVANT ? renderer.domElement.clientWidth : tailleRendu.w || conteneur.clientWidth;
     const h = globalThis.__PERF_SOLO_AVANT ? renderer.domElement.clientHeight : tailleRendu.h || conteneur.clientHeight;

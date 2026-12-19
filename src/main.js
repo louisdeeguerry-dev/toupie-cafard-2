@@ -42,7 +42,10 @@ import { STATS, GROUPES, AU_DELA_100, concret, statsToupie } from './stats.js';
 import { TYPES } from './data/cafards.js';
 
 let save = charger();
-const AIDE = window.matchMedia?.('(pointer: coarse)').matches
+const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
+const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;
+const AIDE_DUEL = TACTILE ? 'Glisse en bas, vise sur le plateau, relâche pour tirer.' : 'Place le lanceur, maintiens pour viser, relâche pour tirer.';
+const AIDE = TACTILE
   ? 'Glisse le doigt en bas pour placer le lanceur, puis touche le plateau pour viser et lève le doigt pour lancer'
   : 'Déplace le lanceur, clique et garde appuyé pour viser, relâche pour lancer';
 let mode = 'atelier';
@@ -408,12 +411,20 @@ brancherInterface({
       UI.aide((partie.lancesFaits || 0) < 2 ? AIDE : '');
     } else if (partie.type === 'duel') {
       const td = partie.terrainDuel, T = td.terrain ? TERRAIN[td.terrain] : null;
-      const sous = T ? `Terrain : ${T.icone} ${T.nom} (${td.de === partie.moi ? 'le tien' : 'celui de ' + partie.adversaire.nom})`
-        : td.egalite ? 'Égalité de priorité de terrain : bureau neutre' : 'Bureau neutre';
-      const chez = partie.chezMoi ? '🏠 Chez toi' : `✈️ Chez ${partie.adversaire.nom} (${BUREAU[partie.adversaire.bureau]?.icone || ''} ${BUREAU[partie.adversaire.bureau]?.nom || 'bureau'})`;
-      UI.bandeau(`⚔️ DUEL contre ${partie.adversaire.nom}`, `${chez} · ${sous}`, 2600);
+      const proprietaire = td.de === partie.moi ? 'à toi' : 'à ' + partie.adversaire.nom;
+      const hote = partie.chezMoi ? 'Chez toi' : `Chez ${partie.adversaire.nom}`;
+      if (DUEL_HUD_AVANT) {
+        const sous = T ? `Terrain : ${T.icone} ${T.nom} (${td.de === partie.moi ? 'le tien' : 'celui de ' + partie.adversaire.nom})`
+          : td.egalite ? 'Égalité de priorité de terrain : bureau neutre' : 'Bureau neutre';
+        const chez = partie.chezMoi ? '🏠 Chez toi' : `✈️ Chez ${partie.adversaire.nom} (${BUREAU[partie.adversaire.bureau]?.icone || ''} ${BUREAU[partie.adversaire.bureau]?.nom || 'bureau'})`;
+        UI.bandeau(`⚔️ DUEL contre ${partie.adversaire.nom}`, `${chez} · ${sous}`, 2600);
+      } else {
+        document.getElementById('bandeau').classList.remove('visible');
+        const terrain = T ? `${T.nom} (${proprietaire})` : 'Bureau neutre';
+        UI.contexteDuel(`${hote} · ${terrain}${td.egalite ? ' · Priorité à égalité' : ''}`);
+      }
       window.__tuto?.('duel');
-      UI.aide((partie.lancesFaits || 0) < 2 ? AIDE : ''); // l'aide disparaît après 2 lancers
+      UI.aide((partie.lancesFaits || 0) < 2 ? (DUEL_HUD_AVANT ? AIDE : AIDE_DUEL) : '');
     } else {
       if (partie.evolution?.length) UI.bandeau('🧬 Les cafards ont évolué !', 'Nouveaux : ' + partie.evolution.map(t => TYPES[t].icone + ' ' + TYPES[t].nom).join(', '), 2600);
       else UI.bandeau(`🪳 Lancer ${lancerDansEtape()}/${lancersDansEtape()}`, `${partie.renfort ? `+${partie.renfort} cafards` : ''}`); // 15/12 (Louis : moins d'infos) : seulement les renforts);
@@ -646,10 +657,12 @@ function boucle(maintenant) {
       const droite = sa && W > 700 && sa.offsetParent ? Math.min(W, sa.getBoundingClientRect().left - 8) : W;
       suivi.decal = { x: 0, y: H / 2 - (haut + bas) / 2 }; // 14/12 (Louis) : la toupie au CENTRE de l'écran en largeur (le tableau des joueurs peut la frôler) ; en hauteur, sous la barre du duel
     }
-    majCamera(dtReel, suivi);
+    const voirD = mode === 'partie' && partie.type === 'duel' && !partie.melee && ['jeu', 'bilan'].includes(partie.phase) && partie.lachees !== undefined && partie.adversaire;
+    if (!DUEL_HUD_AVANT) UI.placerInterfaceDuel(!!voirD);
+    majCamera(dtReel, suivi, !DUEL_HUD_AVANT && !!voirD && partie.phase === 'jeu' && lanceur.actif);
     if (!PERF_SOLO_AVANT) majBarres(_interne.cafards, _interne.toupies);
     { // Barres des deux camps en duel : % de rotation AU-DESSUS du seuil de chute (moyenne avec plusieurs toupies, = les PV en jeu)
-      const dh = document.getElementById('duelHud'), voirD = mode === 'partie' && partie.type === 'duel' && !partie.melee && ['jeu', 'bilan'].includes(partie.phase) && partie.lachees !== undefined && partie.adversaire;
+      const dh = document.getElementById('duelHud');
       if (dh) { dh.classList.toggle('cache', !voirD);
         if (voirD) { const pct = l => { const v = l.filter(t => t.lancee).map(t => t.tombe ? 0 : Math.max(0, t.rotation / t.rotationMax - t.s.seuilChute) / (1 - t.s.seuilChute)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : 1; };
           for (const [cls, j, l] of [['moi', partie.moi, partie.mesToupies], ['adv', partie.adversaire, partie.sesToupies]]) {

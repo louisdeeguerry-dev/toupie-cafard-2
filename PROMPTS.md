@@ -2950,3 +2950,7 @@ Résultat — Après un tir oblique, 89° résiduels → 0° avant le duel et ti
 ## 2026-12-19 — 10 · Intérêts par appui long (PC)
 Développeur — afficher sur le solde de partie les intérêts estimés au prochain Prêt et les stats utiles. Tenir compte du reliquat et de la somme réellement gardée sans déclencher le lanceur.
 Résultat — Bulle du solde en jeu et en boutique avec reliquat, taux et prochain versement. Chrome PC et mobile émulé, 19 pièces avec reliquat 0,96 → +1 et 10 500 → +525. Menu visible à 375 px. Suite avis artistique et lisibilité du duel.
+
+## 2026-12-19 — 11 · Direction artistique et lisibilité des combats (PC)
+Artiste puis Développeur — évaluer les vues PC et téléphone, embellir les combats et corriger les chevauchements de la visée sans alourdir le rendu.
+Résultat — En-tête ambre et acier, terrain et propriété temporairement affichés, cadrage adapté. Contrôle Chrome PC et mobile émulé en visée et au tir sans chevauchement des jauges et consignes. Ancien __DUEL_HUD_AVANT. Étapes 5 à 11 terminées, ressenti sur appareil réel à confirmer.
