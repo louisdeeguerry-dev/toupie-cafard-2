@@ -2928,4 +2928,9 @@ Résultat — Lecture adaptative et envoi par image au plus, ancien via __DUEL_R
 
 ## 2026-12-19 — 5 · Test en ligne PC et téléphone (PC)
 Testeur — jouer sur le vrai relais entre PC et téléphone physique, d’abord PC hôte puis téléphone hôte. Mesurer les saccades PvP et comparer les rôles sans modifier le jeu.
-Retour de Louis — petites saccades et chargements sur téléphone contre les cafards et en PvP. Comparer après inversion des rôles et observer le lanceur avant le premier appui.\r\nRésultat — Duel réel terminé, défaite PC de 30 PV, observation partielle. Second test annulé par Louis, poursuivre sur la musique puis les pièces et la fluidité en solo.
+Retour de Louis — petites saccades et chargements sur téléphone contre les cafards et en PvP. Comparer après inversion des rôles et observer le lanceur avant le premier appui.
+Résultat — Duel réel terminé, défaite PC de 30 PV, observation partielle. Second test annulé par Louis, poursuivre sur la musique puis les pièces et la fluidité en solo.
+
+## 2026-12-19 — 6 · Musique acoustique (PC)
+Son — remplacer le caractère électronique et répétitif des musiques par des instruments acoustiques enregistrés ou échantillonnés. Conserver les réglages, tester les transitions et le coût mobile.
+Résultat — Quatre enregistrements CC0 de Bach, une seule piste chargée à la fois (src/audio.js, sons/musique). Lecture, coupure, reprise et transitions testées Chrome PC et mobile émulé. Écoute à valider. Ancien moteur __MUSIQUE_AVANT. Suite assemblages.

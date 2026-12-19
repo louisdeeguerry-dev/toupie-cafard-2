@@ -34,6 +34,9 @@ Lecture adaptative et envoi par image au plus, ancien via __DUEL_RESEAU_AVANT. t
 Premier duel réel à deux, salon hébergé par le PC, défaite PC −30 PV. Observation PC partielle, sans mesure de latence. Louis rapporte de petites saccades et des chargements sur téléphone contre les cafards et en PvP. Louis annule le second test. Petits sauts aussi sur PC, mesurer en solo.
 Suite dans l’ordre : musique moins électronique, chevauchements, fluidité et chargements mobiles, lanceur affiché à 90° au début du duel (appui direct au centre), appui long sur argent pour intérêts prévus et stats, avis artistique.
 
+### 19/12 — Musique acoustique dans les quatre scènes
+Quatre enregistrements CC0 de Bach, une seule piste chargée à la fois (src/audio.js, sons/musique). Lecture, coupure, reprise et transitions testées Chrome PC et mobile émulé. Écoute à valider. Ancien moteur __MUSIQUE_AVANT. Suite assemblages.
+
 **Ouvert / à faire** :
 - Louis doit écouter les nouveaux sons et regarder les pièces en ligne (avis non donné). Ancien pic du mannequin −7 dB corrigé le 19/12.
 - `outils/excel-stats.mjs` cassé → STATS.xlsx pas à jour depuis le 18/12 (POINT a changé : argent ÷2, glisse 1,17).

@@ -247,10 +247,21 @@ function basculerMusique2(enPartie) {
     if (musiqueActive && !coupeHorsFenetre) lofiJouer(true);
   }
 }
-globalThis.__etatMusique = () => ({ voulu: themeVoulu, joue: organique() && !globalThis.__MUSIQUE_V1 ? nom4 : Object.keys(THEMES).find(k => THEMES[k] === theme), modePartie, synth: !!musTimer }); // tests
+globalThis.__etatMusique = () => ({
+  voulu: themeVoulu,
+  joue: modePistes ? musiqueEnCours() : organique() && !globalThis.__MUSIQUE_V1 ? nom4 : Object.keys(THEMES).find(k => THEMES[k] === theme),
+  modePartie: modePistes ? themeVoulu === 'partie' || themeVoulu === 'duel' : modePartie,
+  synth: !!musTimer,
+}); // tests
 export function themeMusique(nom) {
   if (!THEMES[nom]) return;
+  const changement = nom !== themeVoulu;
   themeVoulu = nom;
+  if (musGain && modePistes !== pistesActives()) { musique(); return; }
+  if (pistesActives()) {
+    if (changement && lecteurMusique) actualiserPiste();
+    return;
+  }
   if (hybride()) { const p = nom === 'partie' || nom === 'duel'; if (p !== modePartie) basculerMusique2(p); }
 }
 function chaine() { // sortie de la musique : sec + réverbération (impulsion synthétique de 2,4 s)
@@ -543,20 +554,98 @@ function lofiJouer(oui) {
       const g = lofiGain = ctx.createGain(); g.gain.value = NIVEAU_LOFI;
       ctx.createMediaElementSource(lofi).connect(g); g.connect(musGain);
       lofi.addEventListener('ended', lofiSuivant);
-      lofi.addEventListener('error', () => setTimeout(lofiSuivant, 3000)); // fichier manquant : on passe au suivant
+      lofi.addEventListener('error', () => setTimeout(() => { if (!modePistes && musiqueActive) lofiSuivant(); }, 3000));
       // Sur téléphone, le 1er appui (pointerdown) ne compte pas toujours comme un « geste » pour lancer un son : on relance au suivant
-      const relance = () => { if (coupeHorsFenetre) sonFenetre(); if (!coupeHorsFenetre && musiqueActive && lofiActif() && !(modePartie && hybride()) && lofi.paused) lofi.play().catch(() => {}); };
+      const relance = () => { if (coupeHorsFenetre) sonFenetre(); if (!modePistes && !coupeHorsFenetre && musiqueActive && lofiActif() && !(modePartie && hybride()) && lofi.paused) lofi.play().catch(() => {}); };
       for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, relance, { passive: true });
       lofiSuivant();
     } catch { lofi = null; }
   } else if (lofi.paused) lofi.play().catch(() => {});
 }
-export const musiqueEnCours = () => (lofi && !lofi.paused ? LOFI[lofiPiste] : null);
+// Enregistrements acoustiques locaux. Un seul fichier à la fois, sans préchargement des autres scènes.
+let modePistes = null, lecteurMusique = null;
+const pistesActives = () => !globalThis.__MUSIQUE_AVANT && typeof Audio !== 'undefined';
+
+function reglerPiste(lecteur, niveau, constante) {
+  const t = ctx.currentTime, g = lecteur.gain.gain;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(niveau, t, constante);
+}
+
+function actualiserPiste() {
+  const l = lecteurMusique;
+  clearTimeout(l.transition);
+  l.transition = null;
+  if (!l.voulue || coupeHorsFenetre) {
+    if (coupeHorsFenetre) { l.audio.pause(); return; }
+    reglerPiste(l, 0, 0.06);
+    l.transition = setTimeout(() => { l.transition = null; l.audio.pause(); }, 320);
+    return;
+  }
+  const charger = () => {
+    l.transition = null;
+    l.nom = themeVoulu;
+    l.gain.gain.setValueAtTime(0, ctx.currentTime);
+    l.audio.src = 'sons/musique/acoustique-' + l.nom + '.mp3';
+    l.audio.play().catch(() => { /* on réessaie au prochain geste si nécessaire */ });
+  };
+  if (l.nom === themeVoulu) {
+    if (l.audio.paused) l.audio.play().catch(() => {});
+    else reglerPiste(l, 1, 0.18);
+  } else if (l.audio.paused) charger();
+  else {
+    reglerPiste(l, 0, themeVoulu === 'menu' ? 0.045 : 0.075);
+    l.transition = setTimeout(charger, 360);
+  }
+}
+
+function musiqueAcoustique(oui) {
+  if (!lecteurMusique && oui) {
+    try {
+      const audio = new Audio(), gain = ctx.createGain();
+      audio.preload = 'none';
+      audio.loop = true;
+      gain.gain.value = 0;
+      ctx.createMediaElementSource(audio).connect(gain); gain.connect(musGain);
+      const l = lecteurMusique = { audio, gain, nom: null, voulue: false, transition: null };
+      audio.addEventListener('playing', () => {
+        if (l.voulue && !coupeHorsFenetre && l.nom === themeVoulu) reglerPiste(l, 1, 0.18);
+      });
+      const relance = () => {
+        if (coupeHorsFenetre) sonFenetre();
+        if (l.voulue && !coupeHorsFenetre && l.audio.paused && l.transition === null && !l.audio.error) actualiserPiste();
+      };
+      for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, relance, { passive: true });
+    } catch { return; }
+  }
+  if (lecteurMusique && lecteurMusique.voulue !== oui) {
+    lecteurMusique.voulue = oui;
+    actualiserPiste();
+  }
+}
+
+export const musiqueEnCours = () => {
+  if (modePistes) return lecteurMusique && !lecteurMusique.audio.paused ? lecteurMusique.nom : null;
+  return lofi && !lofi.paused ? LOFI[lofiPiste] : null;
+};
 
 export function musique(oui = musiqueActive) {
   if (!ctx) return;
   if (!musGain) { musGain = ctx.createGain(); musGain.gain.value = 0; musGain.connect(bus); }
   musGain.gain.setTargetAtTime(oui ? 0.5 * volMusique : 0, ctx.currentTime, 0.6);
+  const pistes = pistesActives();
+  if (modePistes !== pistes) {
+    modePistes = pistes;
+    if (pistes) {
+      clearInterval(musTimer); musTimer = null;
+      clearTimeout(bascule);
+      lofi?.pause();
+    } else {
+      musiqueAcoustique(false);
+      if (hybride()) basculerMusique2(themeVoulu === 'partie' || themeVoulu === 'duel');
+    }
+  }
+  if (pistes) { musiqueAcoustique(oui); return; }
   if (lofiActif() && !(modePartie && hybride())) { lofiJouer(oui); return; } // (en partie, mode hybride : la musique synthétisée ci-dessous)
   if (oui && !musTimer) { musProchain = ctx.currentTime + 0.1; musTimer = setInterval(planifier, 100); }
   if (!oui && musTimer) setTimeout(() => { if (!musiqueActive) { clearInterval(musTimer); musTimer = null; } }, 1500);
@@ -825,9 +914,12 @@ export function ambianceBureau(id) {
 export function sortieDePartie() {
   if (!ctx) return;
   const t = ctx.currentTime;
-  if (hybride()) { themeVoulu = 'menu'; basculerMusique2(false); } // 17/12 soir : retour au lo-fi du menu
-  themeVoulu = 'menu'; theme = THEMES.menu; nom4 = 'menu'; motif4 = null; musPas = 0; musProchain = Math.max(musProchain, t + 0.6); // les prochaines notes sont celles du menu, après le fondu
-  if (musGain) { const g = musGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.06); if (musiqueActive) g.setTargetAtTime(0.5 * volMusique, t + 0.6, 0.5); }
+  if (pistesActives()) themeMusique('menu');
+  else {
+    if (hybride()) { themeVoulu = 'menu'; basculerMusique2(false); } // 17/12 soir : retour au lo-fi du menu
+    themeVoulu = 'menu'; theme = THEMES.menu; nom4 = 'menu'; motif4 = null; musPas = 0; musProchain = Math.max(musProchain, t + 0.6);
+    if (musGain) { const g = musGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.06); if (musiqueActive) g.setTargetAtTime(0.5 * volMusique, t + 0.6, 0.5); }
+  }
   arreterAmbiance(t, 0.4, 0.05);
   clearInterval(ambTimer); ambTimer = null;
   ambId = null;
@@ -854,11 +946,13 @@ function sonFenetre() {
   if (absent && !coupeHorsFenetre) {
     coupeHorsFenetre = true; lofiAvantCoupure = !!(lofi && !lofi.paused);
     if (lofi) lofi.pause();
+    if (lecteurMusique) actualiserPiste();
     ctx.suspend().catch(() => {});
   } else if (!absent && coupeHorsFenetre) {
     coupeHorsFenetre = false;
     ctx.resume().catch(() => {});
-    if (lofi && lofiAvantCoupure && musiqueActive && !(modePartie && hybride())) lofi.play().catch(() => {});
+    if (modePistes && lecteurMusique?.voulue) actualiserPiste();
+    if (!modePistes && lofi && lofiAvantCoupure && musiqueActive && !(modePartie && hybride())) lofi.play().catch(() => {});
   }
 }
 if (typeof window !== 'undefined') {
