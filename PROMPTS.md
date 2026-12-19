@@ -2913,3 +2913,7 @@ Recommander des outils pour améliorer le rendu web et mobile sans sacrifier la 
 ## 2026-12-19 — 1 · Bureau et ambiance visuelle (PC)
 Artiste puis Développeur — retravailler les accessoires dans Blender et le rendu du bureau dans le navigateur. Soigner les matières, la lumière et la composition sans masquer le jeu. Comparer PC et téléphone avant publication. Chef — prompts internes par étape, un spécialiste actif à la fois.
 Résultat — Plateau en marqueterie, éclairage, accessoires Blender et cadrage portrait bois et atelier. GLB vérifié sans erreur, 38 678 → 16 396 triangles. Chrome PC et format mobile, clics vérifiés. Ancien rendu via __BUREAU_BOIS_AVANT. Suite son.
+
+## 2026-12-19 — 2 · Ambiance sonore (PC)
+Son — enrichir le bureau et les interactions, adoucir les chocs sans masquer les repères de jeu. Mesurer les niveaux et vérifier le silence en sortie.
+Résultat — Bois et établi spatialisés dans src/audio.js. Chrome PC et mobile émulé, choc isolé au plus −14,4 dBFS mesuré, mix complet −10,4 dBFS. Silence vérifié après fondu sans musique, écoute réelle à valider. Ancien mix __MIX_BUREAUX_AVANT. Suite fluidité.

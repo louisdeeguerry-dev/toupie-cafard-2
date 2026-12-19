@@ -52,7 +52,7 @@ export function activerAudio() {
 
 // pan : −1 (gauche) … +1 (droite), d'après la position de l'impact sur le plateau
 // (17/12) delai : en secondes ; renvoie true si le son a été joué (sinon l'appelant garde son son synthétisé)
-export function son(nom, { volume = 1, hauteur = 1, pan = 0, delai = 0 } = {}) {
+export function son(nom, { volume = 1, hauteur = 1, pan = 0, delai = 0, vers = null } = {}) {
   if (!ctx || !tampons[nom]?.length) return false;
   const t = ctx.currentTime;
   if (dernier[nom] && t - dernier[nom] < 0.035) return true; // pas d'empilement
@@ -62,8 +62,8 @@ export function son(nom, { volume = 1, hauteur = 1, pan = 0, delai = 0 } = {}) {
   src.playbackRate.value = hauteur * (0.94 + Math.random() * 0.12);
   const g = ctx.createGain();
   g.gain.value = volume;
-  if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); src.connect(g); g.connect(p); p.connect(gain); }
-  else { src.connect(g); g.connect(gain); }
+  src.connect(g);
+  g.connect(vers || sortie(pan));
   src.start(t + delai);
   return true;
 }
@@ -72,9 +72,9 @@ const ech = (nom, o) => echantillons() && son(nom, o); // bruitage enregistré s
 // ---------------------------------------------------------------- Sons procéduraux (WebAudio, aucun fichier)
 // Chacun colle à la mécanique : le ressort se détend, le métal frappe le métal, l'engrenage cliquette.
 const bruit = (() => { let b = null; return () => { if (!b) { b = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return b; }; })();
-function sortie(pan = 0) {
-  if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(gain); return p; }
-  return gain;
+function sortie(pan = 0, vers = gain) {
+  if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(vers); return p; }
+  return vers;
 }
 function ton(f, t, duree, vol, type = 'sine', vers = sortie(), fin = null) {
   const o = ctx.createOscillator(), g = ctx.createGain();
@@ -85,10 +85,12 @@ function ton(f, t, duree, vol, type = 'sine', vers = sortie(), fin = null) {
   if ((type === 'square' || type === 'sawtooth') && organique()) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 0.7; fl.frequency.setValueAtTime(Math.min(8000, f * 2.5), t); if (fin) fl.frequency.exponentialRampToValueAtTime(Math.min(8000, fin * 2.5), t + duree); o.connect(fl); fl.connect(g); } else
   o.connect(g); g.connect(vers); o.start(t); o.stop(t + duree + 0.02);
 }
-function souffle(t, duree, vol, f0, f1, vers = sortie(), q = 1.2) {
+function souffle(t, duree, vol, f0, f1, vers = sortie(), q = 1.2, attaque = 0) {
   const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
   s.buffer = bruit(); f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + duree);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  g.gain.setValueAtTime(attaque ? 0.0001 : vol, t);
+  if (attaque) g.gain.exponentialRampToValueAtTime(vol, t + attaque);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
   s.connect(f); f.connect(g); g.connect(vers); s.start(t); s.stop(t + duree + 0.02);
 }
 const dernierP = {};
@@ -611,8 +613,10 @@ sfx.choc = (force = 0.5, pan = 0, couronneA, couronneB) => {
   if (!ctx || !pret('metal', 0.04)) return;
   try {
     const t = ctx.currentTime, o = sortie(pan);
-    frappe(MATIERE_COURONNE[couronneA] || 'acier', force, t, o, couronneB ? 0.7 : 1);
-    if (couronneB) frappe(couronneB === 'cafard' ? 'cafard' : MATIERE_COURONNE[couronneB] || 'acier', force, t + 0.004, o, 0.7);
+    // L'entraînement additionne la couronne et le mannequin, avec une force pouvant atteindre 1.
+    const niveau = couronneB === 'cafard' && !globalThis.__MIX_BUREAUX_AVANT ? 0.26 : 1;
+    frappe(MATIERE_COURONNE[couronneA] || 'acier', force, t, o, couronneB ? 0.7 * niveau : 1);
+    if (couronneB) frappe(couronneB === 'cafard' ? 'cafard' : MATIERE_COURONNE[couronneB] || 'acier', force, t + 0.004, o, 0.7 * niveau);
   } catch { /* silence */ }
 };
 
@@ -622,10 +626,28 @@ Object.assign(MATIERES, { caoutchouc: { f: 160, p: [[1, 0.6, 0.12]], b: [700, 30
 sfx.decor = (matiere = 'bois', force = 0.5, pan = 0, delai = 0) => {
   if (!ctx) return;
   try {
-    const t = ctx.currentTime + delai, o = sortie(pan), v = 0.05 + force * 0.05;
+    const t = ctx.currentTime + delai, v = 0.05 + force * 0.05;
     // (17/12) vrai bruitage enregistré selon la matière ; la plante garde son bruissement synthétisé
     const E = { bois: 'bois', acier: 'metalLeger', fonte: 'metalLeger', laiton: 'metalLeger', alu: 'metalLeger', cuivre: 'metalLeger', plastique: 'plastique', ceramique: 'verreLeger', verre: 'verreLeger', papier: 'papier', caoutchouc: 'mou' }[matiere];
+    if (ambNappe?.detail) {
+      const o = sortie(pan, ambNappe.g);
+      const variation = 0.94 + Math.random() * 0.12;
+      const hauteur = matiere === 'fonte' ? 0.74 : matiere === 'alu' ? 1.13 : 1;
+      const joue = E && ech(E, { volume: (0.14 + force * 0.13) * variation, hauteur, delai, vers: o });
+      if (matiere === 'plante' || matiere === 'papier') {
+        const plante = matiere === 'plante', f = plante ? 2900 : 2100;
+        souffle(t, 0.26, v * variation * (joue ? 0.55 : 1.6), f, f * 1.5, o, 0.8, 0.035);
+        souffle(t + 0.11, 0.31, v * variation * 0.85, f * 1.6, f * 0.75, o, 1, 0.026);
+      } else {
+        // Le second contact est celui de l'objet qui retombe sur le plateau ou l'établi.
+        frappe(matiere, force * 0.6, t, o, joue ? 0.14 : 0.45);
+        souffle(t + 0.07 + Math.random() * 0.06, 0.09, v * variation * 0.82,
+          ambId === 'bois' ? 920 : 1550, 420, o, 1.1, 0.007);
+      }
+      return;
+    }
     if (E && ech(E, { volume: 0.35 + force * 0.5, hauteur: matiere === 'fonte' ? 0.8 : 1, pan, delai })) return;
+    const o = sortie(pan);
     if (matiere === 'papier') { souffle(t, 0.18, v * 2.2, 2500, 6000, o, 0.9); souffle(t + 0.12, 0.14, v * 1.4, 5000, 2500, o, 0.9); return; }
     if (matiere === 'plante') { for (let i = 0; i < 7; i++) souffle(t + i * 0.035 + Math.random() * 0.02, 0.05, v * 1.3, 3000 + Math.random() * 3000, 1800, o, 1.5); return; }
     if (matiere === 'caoutchouc') { ton(190, t, 0.16, v * 1.6, 'triangle', o, 120); souffle(t, 0.04, v, 900, 500, o, 1); return; }
@@ -701,10 +723,42 @@ export function ronronPointe(ratio) { // (remplace ronron dans la boucle du jeu)
 // ---------------------------------------------------------------- 4) Fond sonore de chaque BUREAU (très bas, sous la musique)
 // bois : horloge + oiseaux à la fenêtre ; cuisine : frigo + goutte du robinet ; établi : néon + outils au loin ;
 // espace : ronron du vaisseau + bips ; fond marin : bulles ; gâteau : boîte à musique ; volcan : grondement + crépitements
-let ambG = null, ambNappe = null, ambId = null, ambTimer = null, ambProchain = 0;
+let ambNappe = null, ambId = null, ambTimer = null, ambProchain = 0;
 const NAPPES = { bois: [400, 0.006], cuisine: [120, 0.012], atelier: [200, 0.01], espace: [90, 0.02], marin: [250, 0.025], gateau: [600, 0.004], volcan: [60, 0.05] };
+const ambianceOrganique = id => !globalThis.__MIX_BUREAUX_AVANT &&
+  (id === 'atelier' || (id === 'bois' && !globalThis.__TICTAC));
+
+function detailBureau(id, t) {
+  const bois = id === 'bois';
+  const { detail: o, f } = ambNappe;
+  f.frequency.setTargetAtTime((bois ? 650 : 420) * (0.8 + Math.random() * 0.4), t, 0.65);
+  if (bois) {
+    // Fenêtre à droite : feuilles soulevées par l'air, et parfois un oiseau au loin.
+    if (Math.random() < 0.32) {
+      const base = 2150 + Math.random() * 450;
+      ton(base, t, 0.11, 0.015, 'sine', o, base * 1.18);
+      ton(base * 1.12, t + 0.15, 0.14, 0.011, 'sine', o, base * 0.86);
+    } else {
+      souffle(t, 0.76, 0.063, 960, 610, o, 0.75, 0.2);
+      souffle(t + 0.19, 0.36, 0.038, 1850, 1150, o, 1.1, 0.08);
+    }
+  } else {
+    // À gauche de l'établi : un outil posé, ou un frottement plus doux sur le bois.
+    const vol = 0.94 + Math.random() * 0.12;
+    if (Math.random() < 0.45) {
+      frappe('acier', 0.18, t, o, 0.16 * vol);
+      souffle(t + 0.075, 0.12, 0.049 * vol, 990, 420, o, 1.1, 0.009);
+    } else {
+      souffle(t, 0.53, 0.068 * vol, 1190, 480, o, 0.85, 0.12);
+      souffle(t + 0.2, 0.23, 0.032 * vol, 1680, 630, o, 1.2, 0.035);
+    }
+  }
+  return 4 + Math.random() * 5;
+}
+
 function evenementBureau(id, t) {
-  const o = ambG;
+  if (ambNappe.detail) return detailBureau(id, t);
+  const o = ambNappe.g;
   switch (id) {
     // 17/12 (Louis : « des bruits de pas qui restent à la fin des parties ») : le tic-tac d'horloge (toutes les secondes) ressemblait à des pas de cafard ;
     // il est retiré (__TICTAC = true pour le remettre) : il ne reste que les oiseaux, rares, et la nappe de la pièce.
@@ -718,17 +772,49 @@ function evenementBureau(id, t) {
   }
   return 3;
 }
+
+function arreterAmbiance(t, duree, constante) {
+  if (!ambNappe) return;
+  const { s, g } = ambNappe;
+  ambNappe = null;
+  g.gain.setTargetAtTime(0, t, constante);
+  s.stop(t + duree);
+  s.onended = () => g.disconnect();
+}
+
 export function ambianceBureau(id) {
-  if (!ctx || id === ambId) return;
+  if (!ctx) return;
+  const naturel = ambianceOrganique(id);
+  if (id === ambId && (!ambNappe || naturel === !!ambNappe.detail)) return;
   ambId = id;
   try {
-    if (!ambG) { ambG = ctx.createGain(); ambG.gain.value = 0.7; ambG.connect(gain); }
-    if (ambNappe) { const n = ambNappe; n.g.gain.setTargetAtTime(0, ctx.currentTime, 0.4); setTimeout(() => { try { n.s.stop(); } catch { /* déjà arrêtée */ } }, 2000); ambNappe = null; }
-    const N = NAPPES[id]; if (!N) return;
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = bruit(); s.loop = true; f.type = 'lowpass'; f.frequency.value = N[0]; g.gain.value = 0; g.gain.setTargetAtTime(N[1], ctx.currentTime, 1);
-    s.connect(f); f.connect(g); g.connect(ambG); s.start(); ambNappe = { s, g };
-    if (!ambTimer) ambTimer = setInterval(() => { if (!ctx || !ambId) return; if (ctx.currentTime >= ambProchain) { try { ambProchain = ctx.currentTime + evenementBureau(ambId, ctx.currentTime + 0.05); } catch { ambProchain = ctx.currentTime + 3; } } }, 200);
+    const t = ctx.currentTime;
+    arreterAmbiance(t, 2, 0.4);
+    const N = NAPPES[id];
+    if (!N) { clearInterval(ambTimer); ambTimer = null; return; }
+    const bois = id === 'bois';
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+    const nappe = ctx.createGain(), g = ctx.createGain();
+    s.buffer = bruit(); s.loop = true;
+    f.type = 'lowpass'; f.frequency.value = naturel ? (bois ? 650 : 420) : N[0];
+    nappe.gain.value = 0;
+    nappe.gain.setTargetAtTime(naturel ? (bois ? 0.038 : 0.043) : N[1], t, 1);
+    g.gain.value = 0.7;
+    s.connect(f);
+    if (naturel) {
+      const coupeGrave = ctx.createBiquadFilter();
+      coupeGrave.type = 'highpass'; coupeGrave.frequency.value = bois ? 210 : 160;
+      f.connect(coupeGrave); coupeGrave.connect(nappe);
+      ambProchain = t + 2.5 + Math.random() * 2.5;
+    } else f.connect(nappe);
+    nappe.connect(g); g.connect(gain);
+    s.start(t, naturel ? Math.random() * 0.8 : 0);
+    ambNappe = { s, f, g, detail: naturel ? sortie(bois ? 0.55 : -0.54, g) : null };
+    if (!ambTimer) ambTimer = setInterval(() => {
+      if (!ambNappe || ctx.state !== 'running' || ctx.currentTime < ambProchain) return;
+      try { ambProchain = ctx.currentTime + evenementBureau(ambId, ctx.currentTime + 0.05); }
+      catch { ambProchain = ctx.currentTime + 3; }
+    }, 200);
   } catch { /* silence */ }
 }
 
@@ -742,7 +828,8 @@ export function sortieDePartie() {
   if (hybride()) { themeVoulu = 'menu'; basculerMusique2(false); } // 17/12 soir : retour au lo-fi du menu
   themeVoulu = 'menu'; theme = THEMES.menu; nom4 = 'menu'; motif4 = null; musPas = 0; musProchain = Math.max(musProchain, t + 0.6); // les prochaines notes sont celles du menu, après le fondu
   if (musGain) { const g = musGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.06); if (musiqueActive) g.setTargetAtTime(0.5 * volMusique, t + 0.6, 0.5); }
-  if (ambNappe) { const n = ambNappe; n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, 0.05); setTimeout(() => { try { n.s.stop(); } catch { /* déjà arrêtée */ } }, 400); ambNappe = null; }
+  arreterAmbiance(t, 0.4, 0.05);
+  clearInterval(ambTimer); ambTimer = null;
   ambId = null;
 }
 
