@@ -6,7 +6,7 @@ import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuil
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
-import { partie, nouvellePartie, commencerManche, majPartie, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
+import { partie, nouvellePartie, commencerManche, majPartie, majReseauDuel, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
 import { presenterDuel } from './presentation.js';
@@ -574,6 +574,7 @@ function boucle(maintenant) {
     // Sous-pas : physique stable même si une image prend du retard
     const n = Math.ceil(dt / 0.008);
     for (let i = 0; i < n; i++) majPartie(dt / n, t);
+    majReseauDuel(dt);
     preparerRenduCafards();
     majLanceur(dt);
     majFx(dt);

@@ -23,8 +23,10 @@ import { son, sfx, baisserMusique } from './audio.js';
 import { noterCafards, noterEconomie, noterRelanceGratuite } from './augmentes.js'; // 17/12 soir
 import { offresAugmente, choisirAugmenteBot, prendreAugmente, modAug, prixAug, apresAchat, relancesGratuites, infliger, argentDuel, sauverPhenix, finMancheAug, rangAugmente } from './augmentes.js';
 import { tirerScenario, SCENARIO, AUGMENTES } from './data/augmentes.js';
+import { creerLectureDuel, recevoirInstantane, lireInstantanes, echantillonToupie } from './lecture-duel.js';
 
 export const partie = { active: false };
+const DUEL_RESEAU_AVANT = !!globalThis.__DUEL_RESEAU_AVANT;
 let ui = {}; // rappels vers l'interface (posés par main.js)
 export function brancherInterface(u) { ui = u; }
 
@@ -119,7 +121,20 @@ export function commencerManche() {
   Object.assign(partie, { annonceMortSubite: false, gainsManche: 0, resultat: null, chrono: 0, combo: 0, renfortT: 0, tues: 0, contacts: 0, attenteRelance: 0,
     tempsLancer: 0, depuisLancer: 0, acceleration: 1, horloge: null, lanceEnvoye: false,
     monLancer: null, sonLancer: null, lachees: false, premiereChute: null, chuteVue: null, coupFatalVu: false });
-  if (partie.ami) { partie.ami.fantomes.clear(); partie.ami.etat = null; }
+  if (partie.ami) {
+    const A = partie.ami;
+    A.fantomes.clear();
+    if (partie.type === 'duel' && !A.hote) {
+      const precedentes = partie.multi ? (partie.multi.lecturesDuels ||= new Map()) : null;
+      const pair = A.joueur.id;
+      if (!DUEL_RESEAU_AVANT || !A.lecture) {
+        A.lecture = creerLectureDuel(A.multi ? 100 : 50, DUEL_RESEAU_AVANT, precedentes?.get(pair) || A.lecture, performance.now());
+        if (!DUEL_RESEAU_AVANT) precedentes?.set(pair, A.lecture);
+      }
+      if (DUEL_RESEAU_AVANT) A.lecture.dernier = null;
+      A.verdictVu = false; A.finAuto = 0;
+    }
+  }
   if (!(partie.melee && partie.type === 'duel')) { angleRail(RAIL_ANGLE_BASE); majRail(RAIL_ANGLE_BASE); } // le rail normal (hors Mêlée)
   // Le plateau : on retire les toupies ; les cafards survivants restent d'un lancer à l'autre dans une même étape
   const nouvelleEtape = decoupe().rang === 0;
@@ -377,7 +392,11 @@ export function majPartie(dt, t) {
   partie.tempsJeu += dt;
   majCafards(dt, t, partie.mesToupies.filter(enJeu));
   if (partie.melee && partie.type === 'duel') { majMelee(dt); return; }
-  if (partie.ami && !partie.ami.hote && partie.type === 'duel') { majInvite(dt); return; }
+  if (partie.ami && !partie.ami.hote && partie.type === 'duel') {
+    if (DUEL_RESEAU_AVANT) majInvite(dt);
+    else if (partie.phase === 'jeu') minuteurs(dt, !!partie.lachees);
+    return;
+  }
   if (partie.phase !== 'jeu') { majToupies(dt, rappels); return; }
   if (partie.type === 'duel' && partie.botLanceDans > 0 && !partie.botLance) {
     partie.botLanceDans -= dt;
@@ -388,7 +407,7 @@ export function majPartie(dt, t) {
   const fige = partie.type === 'duel' && partie.resultat;
   if (fige) for (const t of [...partie.mesToupies, ...partie.sesToupies]) if (enJeu(t) && !t.fige) { t.fige = true; t.rotFige = t.rotation; } // immobile : ni déplacement, ni rotation, ni usure
   majToupies(dt, rappels);
-  if (partie.ami && partie.type === 'duel') envoyerEtat();
+  if (DUEL_RESEAU_AVANT && partie.ami && partie.type === 'duel') envoyerEtat();
   const mes = partie.mesToupies, lancees = mes.length > 0, toutesTombees = lancees && !mes.some(enJeu);
   minuteurs(dt, lancees);
 
@@ -672,6 +691,13 @@ export function demarrerAmi({ hote, envoyer, moi, ami }) {
 export function quitterAmi() { partie.ami = null; }
 
 let tEnvoi = 0;
+// Une lecture et un contrôle de publication par image, même quand les sous-pas sont gelés.
+export function majReseauDuel(dt) {
+  const A = partie.ami;
+  if (DUEL_RESEAU_AVANT || !partie.active || !A || partie.type !== 'duel') return;
+  if (A.hote && partie.phase === 'jeu') envoyerEtat();
+  else if (!A.hote && (partie.phase === 'jeu' || partie.phase === 'bilan')) majInvite(dt);
+}
 function envoyerEtat() {
   const now = performance.now();
   if (now - tEnvoi < (partie.ami?.multi ? 100 : 50)) return; // multijoueur : 10 fois/s (le relais public freine au-delà)
@@ -700,62 +726,60 @@ export function messageAmi(m) {
   } else if (A.hote && m.type === 'pret-duel') {
     A.joueur.niveaux = m.niveaux || {}; if (m.aug) A.joueur.aug = m.aug; A.luiPret = true; tenterDuelAmi();
   } else if (!A.hote && m.type === 'go-duel') {
-    A.joueur.niveaux = m.niveaux || {}; if (m.aug) A.joueur.aug = m.aug; A.go = true; A.moiPret = false; A.verdictVu = false; A.finAuto = 0; A.tampon = []; A.lasers = new Map(); commencerManche();
-    preparerFantomes(A);
+    if (!DUEL_RESEAU_AVANT && (partie.type !== 'duel' || partie.phase !== 'attente')) return;
+    A.joueur.niveaux = m.niveaux || {}; if (m.aug) A.joueur.aug = m.aug; A.go = true; A.moiPret = false; A.verdictVu = false; A.finAuto = 0; A.lasers = new Map();
+    if (DUEL_RESEAU_AVANT && A.lecture) { A.lecture.tampon.length = 0; A.lecture.dernier = null; }
+    commencerManche();
+    if (DUEL_RESEAU_AVANT) preparerFantomes(A);
   } else if (!A.hote && m.type === 'etat') {
-    A.etat = m;
-    // Horloge de l'hôte → la nôtre : décalage = le PLUS PETIT (arrivée − envoi) vu (le message le moins retardé), qui remonte
-    // lentement (+0,02 ms par message) pour suivre une dérive. Les états sont rangés par heure d'envoi, plus par heure d'arrivée.
-    const arr = performance.now(), d = m.h != null ? arr - m.h : 0;
-    A.decalage = A.decalage == null || d < A.decalage ? d : A.decalage + 0.02;
-    (A.tampon ||= []).push({ t: m.h != null ? m.h + A.decalage : arr, m }); A.tampon.sort((a, b) => a.t - b.t); if (A.tampon.length > 40) A.tampon.shift();
+    if (!DUEL_RESEAU_AVANT && (!duelAmiActif() || (m.t?.length && !partie.monLancer))) return;
+    A.lecture ||= creerLectureDuel(A.multi ? 100 : 50, DUEL_RESEAU_AVANT);
+    recevoirInstantane(A.lecture, m, performance.now());
   } else if (!A.hote && m.type === 'fx' && partie.type === 'duel') {
-    effetRecu(A, m);
+    if (DUEL_RESEAU_AVANT || duelAmiActif() && partie.monLancer) effetRecu(A, m);
   } else if (!A.hote && m.type === 'choc') {
+    if (!DUEL_RESEAU_AVANT && (!duelAmiActif() || !partie.monLancer)) return;
     // Vu de l'invité : tout est en miroir, et « joueur » / « adverse » sont inversés
     const pct = m.pct, moiTouche = m.cible === 'adverse';
-    etincelles(-m.x, -m.z, 8 + Math.round(pct), m.crit ? 0xfff27a : 0xffc46a, 0.8 + pct / 10);
-    geler(Math.min(90, 30 + pct * 6)); secouer(Math.min(0.02, 0.004 + pct * 0.0015));
+    etincelles(-m.x, -m.z, 8 + (DUEL_RESEAU_AVANT ? Math.round(pct) : Math.min(14, Math.round(pct))), m.crit ? 0xfff27a : 0xffc46a, 0.8 + pct / 10);
+    if (DUEL_RESEAU_AVANT) geler(Math.min(90, 30 + pct * 6));
+    secouer(Math.min(0.02, 0.004 + pct * 0.0015));
     sfx.metal(Math.min(1, pct / 10), -m.x / ARENE_R);
     popup(m.bloque ? '🛡️ Bloqué' : `${m.crit ? '💥 ' : ''}−${Math.max(1, Math.round(pct))} %`, -m.bx, -m.bz, moiTouche ? 'degat-moi' : 'degat');
   } else if (!A.hote && m.type === 'fin') {
-    if (partie.type === 'duel') { A.reste = m.reste; finDuelAmi(inverse(m.gagneHote)); } // les doublons (renvois) arrivés après le duel sont ignorés
+    if (partie.type === 'duel' && (DUEL_RESEAU_AVANT || partie.phase === 'jeu' && partie.monLancer)) {
+      if (!DUEL_RESEAU_AVANT && A.lecture) A.lecture.fini = true;
+      A.reste = m.reste; finDuelAmi(inverse(m.gagneHote));
+    }
   }
 }
 
+const duelAmiActif = () => partie.type === 'duel' && (partie.phase === 'jeu' || partie.phase === 'presentation');
+const poseInvite = {};
 // Invité : pas de physique, on suit l'état envoyé par l'hôte (fantômes lissés)
 function majInvite(dt) {
   const A = partie.ami;
-  if (partie.phase === 'jeu') minuteurs(dt, !!partie.lachees);
-  const e = A.etat;
+  if (DUEL_RESEAU_AVANT && partie.phase === 'jeu') minuteurs(dt, !!partie.lachees);
+  const e = A.lecture?.dernier?.m;
   if (!e) return;
   // Résultat connu par l'état de l'hôte : verdict tout de suite ; si le message « fin » n'arrive pas, on conclut seul
   if (e.fin && partie.phase === 'jeu') {
     if (!A.verdictVu) { A.verdictVu = true; A.reste = e.fin.reste; partie.resultat = { gagne: inverse(e.fin.gagneHote), reste: e.fin.reste }; ui.finDuel?.(inverse(e.fin.gagneHote)); A.finAuto = performance.now() + PARTIE.dureeFinDuel + 1500; } // 7/12 : attend l'animation entière (avant : 3 s, coupait la fin)
     else if (performance.now() > A.finAuto) { A.reste = e.fin.reste; finDuelAmi(inverse(e.fin.gagneHote)); return; }
   }
-  // Lecture FLUIDE (1/12) : on affiche l'état d'il y a ~0,15 s (0,22 s en salon, 10 états/s) en interpolant entre les deux
-  // états reçus qui l'encadrent, au lieu de courir après le dernier reçu (c'était saccadé)
-  const T = A.tampon || [], cible = performance.now() - (A.multi ? 200 : 110);
-  let s0 = T[0], s1 = T[0];
-  for (let q = 0; q < T.length; q++) { if (T[q].t <= cible) s0 = T[q]; if (T[q].t >= cible) { s1 = T[q]; break; } s1 = T[q]; }
-  const kInt = s0 && s1 && s1.t > s0.t ? Math.min(1, Math.max(0, (cible - s0.t) / (s1.t - s0.t))) : 1;
-  // Tampon à sec (état en retard) : on prolonge le dernier mouvement avec sa vitesse (≤ 0,12 s) au lieu de figer puis sauter
-  const extra = s1 && cible > s1.t ? Math.min(0.12, (cible - s1.t) / 1000) * (s1.m.j != null && s0 && s0 !== s1 && s1.t > s0.t ? (s1.m.j - s0.m.j) * 1000 / (s1.t - s0.t) : 1) : 0;
-  const dj = s0 && s1 && s1.m.j != null && s0.m.j != null ? s1.m.j - s0.m.j : 0; // temps de jeu entre les 2 états (la vitesse est en m par s de jeu)
-  const avant = new Map((s0?.m.t || []).map(v => [v[0] + v[1], v]));
-  for (const v1 of (s1?.m.t || e.t)) {
-    const v0 = avant.get(v1[0] + v1[1]) || v1, L = (p, q) => p + (q - p) * kInt;
-    // Courbe de Hermite : passe par les deux positions EN RESPECTANT les vitesses envoyées (trajectoires courbes, pas de cassures)
-    const H = (p0, p1, w0, w1) => { const k = kInt, k2 = k * k, k3 = k2 * k; return (2 * k3 - 3 * k2 + 1) * p0 + (k3 - 2 * k2 + k) * w0 * dj + (-2 * k3 + 3 * k2) * p1 + (k3 - k2) * w1 * dj; };
-    const aVit = v0 !== v1 && v1[8] != null && v0[8] != null && dj > 0 && v1[5] === v0[5];
-    let x = aVit ? H(v0[2], v1[2], v0[8], v1[8]) : L(v0[2], v1[2]), z = aVit ? H(v0[3], v1[3], v0[9], v1[9]) : L(v0[3], v1[3]);
-    if (extra && v1[8] != null && !v1[5]) { x += v1[8] * extra; z += v1[9] * extra; }
-    const [campHote, i] = v1, ratio = L(v0[4], v1[4]), tombe = v1[5], ix = L(v0[6] || 0, v1[6] || 0), iz = L(v0[7] || 0, v1[7] || 0);
+  const lecture = lireInstantanes(A.lecture, performance.now());
+  if (!lecture) return;
+  const { s0, s1, k, cible } = lecture;
+  for (const v1 of s1.m.t) {
+    const precedent = s0 === s1 ? v1 : s0.m.t.find(v => v[0] === v1[0] && v[1] === v1[1]);
+    if (!DUEL_RESEAU_AVANT && (!precedent && k < 1 || cible < s0.h)) continue;
+    const { x, z, ratio, tombe, ix, iz } = echantillonToupie(precedent || v1, v1, lecture, poseInvite, DUEL_RESEAU_AVANT);
+    const [campHote, i] = v1;
     const camp = campHote === 'joueur' ? 'adverse' : 'joueur', cle = camp + i;
     let f = A.fantomes.get(cle);
     if (!f) {
-      f = A.prepares?.[camp]?.shift() || creerFantome(A, camp); // toupie préparée à l'avance : pas d'à-coup au premier affichage
+      const reserve = DUEL_RESEAU_AVANT ? A.prepares : partie.reserve;
+      f = reserve?.[camp]?.shift() || creerFantome(A, camp);
       f.mesh.racine.visible = true;
       lancerToupie(f, -x, -z, 0, -1, 0.5);
       A.fantomes.set(cle, f);

@@ -90,3 +90,6 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 
 - 19/12 — L’instanciation par défaut ci-dessus est obsolète : le profil du chef à CPU 4×/DPR 2 montre une régression après lancement. `__PATTES_CAFARDS_INSTANCIEES = true` avant chargement active l’option expérimentale, compatible avec le halo réduit.
 - Chrome local : 0 lot par défaut, 20 avec l’option, 0 avec l’ancien rendu ou le mode sûr. Suite : comparer halo réduit seul et ancien rendu sur les temps d’image.
+
+- 19/12 — Duel hébergé : lecture ordonnée par horloge hôte, tampon adaptatif et extrapolation limitée au temps de jeu, sans second gel invité. État envoyé une fois par image au plus, y compris au gel et à cadence identique, maillages préchargés réutilisés. Retour par `__DUEL_RESEAU_AVANT`.
+- `node tests/lecture-duel.mjs` : retard stable 128→93 ms et 218→143 ms (20/10 Hz), reculs 2→0 sous gigue aux deux cadences. À 10 Hz le p95 perturbé monte de 229 à 243 ms. Chrome avec deux pages et relais local injecté : deux fantômes réutilisés, états reçus au gel, aucune exception. Suite : duel via le transport du salon local chez le chef, puis validation sur réseau réel.

@@ -2921,3 +2921,7 @@ Résultat — Bois et établi spatialisés dans src/audio.js. Chrome PC et mobil
 ## 2026-12-19 — 3 · Fluidité générale (PC)
 Développeur — réduire le coût du rendu en combat, conserver la qualité choisie, la physique et les commandes. Mesurer les images lentes sur deux formats avant et après.
 Résultat — Halo calculé à 75 % par axe, redimensionnements évités (scene.js). Chrome CPU ralenti ×4, médiane PC 13,7 → 14 ms et portrait 8,8 → 8 ms sur la dernière comparaison, gain global non établi. Instanciation des pattes expérimentale désactivée après régression. Suite duels hébergés.
+
+## 2026-12-19 — 4 · Duels hébergés (PC)
+Développeur — examiner le travail réseau existant et atténuer les blocages côté invité sous gigue, pertes et retards. Préserver la décision de l’hôte et le protocole. Mesurer avant et après.
+Résultat — Lecture adaptative et envoi par image au plus, ancien via __DUEL_RESEAU_AVANT. tests/lecture-duel.mjs passe. Deux pages Chrome via ouvrirReseau local, perturbations simulées sur 9 s, immobilité invité 146 → 13 ms avec verdict cohérent. Test synthétique salon perturbé p95 229 → 243 ms, 9 → 10 images figées. À valider sur relais Internet et téléphone réel.
