@@ -46,6 +46,9 @@ Chrome CPU ×4, Jouer en portrait émulé, pause maximale avant lancer 1119 → 
 ### 19/12 — Recentrer le lanceur et aligner la visée dès le début du duel
 Après un tir oblique, 89° résiduels → 0° avant le duel et tir central vérifié dans Chrome PC et portrait. Placement, annulation et expiration testés. Ancien __LANCEUR_ORIENTATION_AVANT. Suite appui long sur argent puis lisibilité du duel.
 
+### 19/12 — Afficher les intérêts prévus par appui long sur le solde
+Bulle du solde en jeu et en boutique avec reliquat, taux et prochain versement. Chrome PC et mobile émulé, 19 pièces avec reliquat 0,96 → +1 et 10 500 → +525. Menu visible à 375 px. Suite avis artistique et lisibilité du duel.
+
 **Ouvert / à faire** :
 - Louis doit écouter les nouveaux sons et regarder les pièces en ligne (avis non donné). Ancien pic du mannequin −7 dB corrigé le 19/12.
 - `outils/excel-stats.mjs` cassé → STATS.xlsx pas à jour depuis le 18/12 (POINT a changé : argent ÷2, glisse 1,17).

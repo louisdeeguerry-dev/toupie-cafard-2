@@ -105,3 +105,6 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 
 - 19/12 — Lanceur PvP : état et position réinitialisés à l’ouverture du duel (launcher.js/match.js), axe du modèle, pointillé et départ alignés. Geste annulé par perte de capture ; le lancer automatique reprend l’axe affiché. Retour via `__LANCEUR_ORIENTATION_AVANT`.
 - Chrome local 375×812 et 1280×800 : témoin à 89,9° après un tir oblique ; centre tactile, placement, annulation, souris et lancement automatique vérifiés. Invité sur relais simulé : un seul envoi à expiration pendant l’appui. Suite : intégrer lors de la publication.
+
+- 2026-12-19 — Étape 10 : barre HUD resserrée jusqu’à 420 px et bulle boutique placée sous les commandes sur mobile lorsque l’espace le permet (index.html, src/ui.js). Calcul et reliquat de l’étape conservés.
+- Chrome local à 375×812 et 1280×800 : soldes 19 et 10 500, menu visible, cibles HUD ≥ 40 px, appui long et clavier, achat Tirelire, mise à jour et fermeture de la bulle, versement via Prêt vérifiés. Suite : contrôle et publication par le chef.

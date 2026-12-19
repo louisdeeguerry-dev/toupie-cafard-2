@@ -9,7 +9,7 @@ import { PARTIE } from './config.js';
 import { CHOC, BORDS } from './physics.js';
 import { STYLES, styleToupie } from './stats.js';
 import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES, nb, auDela100, concretAvantApres, statsRecherche, piecesRecherche } from './stats.js';
-import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, niveauxAchat, mesStats as mesStatsUI } from './match.js';
+import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, apercuInterets, niveauxAchat, mesStats as mesStatsUI } from './match.js';
 import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE, MULT_CHANCE_AU_DELA } from './config.js';
 import { PIECE as PIECES_PAR_ID } from './data/pieces.js';
 import { TYPES } from './data/cafards.js';
@@ -24,8 +24,125 @@ import { choisirAugmente, relancerAugmente } from './match.js';
 import { AUGMENTE, TIER, NB_AUGMENTES, TEMPS_AUGMENTE } from './data/augmentes.js';
 import { augmentesDe, etatAugmente } from './augmentes.js';
 
+const INFO_INTERETS_AVANT = !!globalThis.__INFO_INTERETS_AVANT;
+const interetsUI = INFO_INTERETS_AVANT ? null : (() => {
+  const bulle = document.createElement('section');
+  bulle.id = 'infoInterets'; bulle.className = 'cache'; bulle.setAttribute('aria-label', 'Intérêts de la tirelire');
+  bulle.innerHTML = '<header><strong>Intérêts de la tirelire</strong><button type="button" aria-label="Fermer les intérêts">✕</button></header><output aria-live="polite"></output><p></p><p class="detail"></p>';
+  document.body.appendChild(bulle);
+  const argent = $('argent'), [echeance, detail] = bulle.querySelectorAll('p'), montant = bulle.querySelector('output');
+  argent.dataset.interets = 'hud'; argent.tabIndex = 0; argent.setAttribute('role', 'button');
+  argent.setAttribute('aria-controls', bulle.id); argent.setAttribute('aria-expanded', 'false');
+  const format = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 4 });
+  let ancre, epinglee = false, appui, attenteSurvol, clicDejaTraite;
+  const cible = el => el?.closest?.('[data-interets]');
+  function annulerAppui() { if (appui) clearTimeout(appui.delai); appui = null; }
+  function fermer(refocus = false) {
+    annulerAppui(); clearTimeout(attenteSurvol);
+    if (!ancre) return;
+    const avant = ancre;
+    ancre = null; epinglee = false;
+    avant.setAttribute('aria-expanded', 'false'); bulle.classList.add('cache');
+    if (refocus && avant.isConnected) avant.focus({ preventScroll: true });
+  }
+  function placer() {
+    if (!ancre) return;
+    const v = window.visualViewport, marge = 8, a = ancre.getBoundingClientRect(), b = bulle.getBoundingClientRect();
+    const gauche = v?.offsetLeft || 0, haut = v?.offsetTop || 0, largeur = v?.width || innerWidth, hauteur = v?.height || innerHeight;
+    const commandes = matchMedia('(max-width: 720px)').matches && ancre.closest('.cote-boutique');
+    const dessous = (commandes ? commandes.getBoundingClientRect().bottom : a.bottom) + marge;
+    const dessus = a.top - b.height - marge;
+    const prefereDessous = ancre === argent || commandes;
+    const placeDessous = dessous + b.height <= haut + hauteur - marge;
+    const y = prefereDessous && placeDessous ? dessous : dessus >= haut + marge ? dessus : a.bottom + marge;
+    bulle.style.left = `${Math.max(gauche + marge, Math.min(gauche + largeur - b.width - marge, a.right - b.width))}px`;
+    bulle.style.top = `${Math.max(haut + marge, Math.min(haut + hauteur - b.height - marge, y))}px`;
+  }
+  function actualiser() {
+    if (!ancre) return;
+    if (!ancre.isConnected) {
+      const suite = $('bilanContenu').querySelector('[data-interets]');
+      if (!suite || !epinglee) { fermer(); return; }
+      ancre = suite;
+      ancre.setAttribute('aria-expanded', 'true');
+    }
+    if (ancre.getClientRects().length === 0) { fermer(); return; }
+    const a = apercuInterets();
+    const dejaVerse = !ECONOMIE.interetsAuPret && ancre !== argent;
+    const chiffre = dejaVerse ? 'Déjà versés' : `+${format.format(a.montant)} 💰`;
+    if (montant.textContent !== chiffre) montant.textContent = chiffre;
+    echeance.textContent = dejaVerse ? 'Intérêts de la manche terminée.'
+      : ECONOMIE.interetsAuPret ? 'Au prochain Prêt, si tu gardes ce solde.' : 'En fin de manche, à solde constant.';
+    detail.textContent = `${format.format(a.taux * 100)} % par manche · ${format.format(a.argent)} 💰 gardés${a.report > 0 ? ` · ${format.format(a.report)} 💰 reportés` : ''}`;
+    placer();
+  }
+  function ouvrir(el, fixe) {
+    clearTimeout(attenteSurvol);
+    if (ancre && ancre !== el) ancre.setAttribute('aria-expanded', 'false');
+    ancre = el; epinglee = fixe;
+    ancre.setAttribute('aria-expanded', 'true'); bulle.classList.remove('cache');
+    actualiser();
+  }
+  function basculer(el) {
+    if (ancre === el && epinglee) fermer();
+    else ouvrir(el, true);
+  }
+  document.addEventListener('pointerdown', e => {
+    const el = cible(e.target);
+    if (el && e.isPrimary && e.button === 0) {
+      annulerAppui(); clicDejaTraite = null;
+      appui = { id: e.pointerId, x: e.clientX, y: e.clientY, delai: setTimeout(() => {
+        clicDejaTraite = el; ouvrir(el, true);
+      }, 450) };
+      return;
+    }
+    if (!ancre || bulle.contains(e.target) || el || e.target.closest?.('[data-a], #relancer, #btnPriorite')) return;
+    const annulerTir = epinglee && e.target.tagName === 'CANVAS';
+    fermer();
+    if (annulerTir) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (appui?.id === e.pointerId && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 10) annulerAppui();
+  });
+  for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, e => {
+    if (appui?.id === e.pointerId) annulerAppui();
+  }, true);
+  document.addEventListener('contextmenu', e => { if (cible(e.target)) e.preventDefault(); });
+  document.addEventListener('click', e => {
+    const el = cible(e.target); if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    if (clicDejaTraite === el) { clicDejaTraite = null; return; }
+    basculer(el);
+  }, true);
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const el = cible(e.target);
+    if (bulle.contains(e.target)) clearTimeout(attenteSurvol);
+    if (el?.dataset.interets === 'boutique' && !epinglee && cible(e.relatedTarget) !== el) ouvrir(el, false);
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.pointerType !== 'mouse' || !ancre || epinglee || !(ancre.contains(e.target) || bulle.contains(e.target))
+      || ancre.contains(e.relatedTarget) || bulle.contains(e.relatedTarget)) return;
+    clearTimeout(attenteSurvol); attenteSurvol = setTimeout(fermer, 120);
+  });
+  document.addEventListener('keydown', e => {
+    const el = cible(e.target), quitter = e.key === 'Escape' && ancre;
+    if (!quitter && !(el && (e.key === 'Enter' || e.key === ' '))) return;
+    e.preventDefault(); e.stopPropagation();
+    if (quitter) fermer(bulle.contains(document.activeElement));
+    else if (!e.repeat) basculer(el);
+  }, true);
+  bulle.querySelector('button').onclick = () => fermer(true);
+  addEventListener('resize', placer);
+  addEventListener('scroll', placer, true);
+  window.visualViewport?.addEventListener('resize', placer);
+  window.visualViewport?.addEventListener('scroll', placer);
+  return { actualiser, cacherDepuis(id) { if (ancre && $(id).contains(ancre)) fermer(); } };
+})();
+
 export function montrer(id, oui = true) {
   $(id).classList.toggle('cache', !oui);
+  if (!oui && (id === 'hud' || id === 'bilan')) interetsUI?.cacherDepuis(id);
   if (id === 'hud') $('nav')?.classList.toggle('cache', oui); // la barre de navigation disparaît en partie
   if (id === 'hud') $('quitter').classList.toggle('cache', !oui); // le bouton Abandonner / Quitter suit le HUD
 }
@@ -607,6 +724,7 @@ export function majHud() {
   $('salon').style.display = partie.entrainement ? 'none' : '';
   if (partie.entrainement) $('manches').innerHTML = `<span>🎯 Entraînement · ${partie.entrainement.lancers} lancer${partie.entrainement.lancers > 1 ? 's' : ''}</span>`;
   compteurArgent(partie.argent);
+  interetsUI?.actualiser();
   const mm = partie.mancheAffichee ?? partie.manche, D = decoupe(mm), et = D.etape, debut = D.debut;
   const types = [...Array(D.lancers).fill('cafards'), 'duel']; // 3 lancers + duel, puis 2 + duel en fin de partie
   if (!partie.entrainement) $('manches').innerHTML = `<span class="petit">${etroit ? 'É' : 'Étape '}${et}</span>` + types.map((t, i) => {
@@ -755,13 +873,16 @@ export function afficherBilan(bilan, onPret) {
     const offres = partie.offres || STAT_ACHATS.map(a => a.id);
     if (offres.some(o => o.rarete === 'legendaire') && partie.offres !== dernieresOffres) sfx.legendaire();
     dernieresOffres = partie.offres;
-    const prixR = prixRelance(), interets = interetsPrevus();
+    const prixR = prixRelance();
+    const argent = INFO_INTERETS_AVANT
+      ? `<div class="argent-gros" tabindex="0" role="button">💰 ${partie.argent}<span class="bulle-interets">+${nb(interetsPrevus())} 💰 d'intérêts en appuyant sur Prêt<br><small>sur l'argent qu'il te reste après tes achats</small><br><small>${nb(mesStatsUI().tauxInteret * 100)} % de l'argent gardé, sans plafond</small></span></div>`
+      : `<div class="argent-gros" tabindex="0" role="button" data-interets="boutique" aria-controls="infoInterets" aria-expanded="false">💰 ${partie.argent}</div>`;
     $('bilanContenu').innerHTML = `
       <div class="resume">${resultat}</div>
       <div class="boutique">
         <div class="offres">${offres.map(carte).join('')}</div>
         <div class="cote-boutique">
-          <div class="argent-gros" tabindex="0" role="button">💰 ${partie.argent}<span class="bulle-interets">+${nb(interets)} 💰 d'intérêts en appuyant sur Prêt<br><small>sur l'argent qu'il te reste après tes achats</small><br><small>${nb(mesStatsUI().tauxInteret * 100)} % de l'argent gardé, sans plafond</small></span></div>
+          ${argent}
           ${mesAugmentes()}
           <button class="btn second" id="relancer" ${partie.argent < prixR ? 'disabled' : ''}>🎲 Relancer · ${prixR} 💰</button>
           <button class="btn" id="pret">Prêt ▶ <span id="chronoBoutique"></span></button>
@@ -771,6 +892,7 @@ export function afficherBilan(bilan, onPret) {
           <div class="petit">${suite}</div>
         </div>
       </div>`;
+    interetsUI?.actualiser();
     $('pret').onclick = () => { if (fini) return; fini = true; clearInterval(chrono); montrer('bilan', false); onPret(); };
     majChrono();
     $('relancer').onclick = e => { e.stopPropagation(); if (relancerOffres()) { rendre(); majHud(); window.__tuto?.('relance'); } };
@@ -787,7 +909,9 @@ export function afficherBilan(bilan, onPret) {
       🏟️ Priorité de terrain · ${prix == null ? 'MAX' : prix + ' 💰'}<br><span class="petit">${sansTerrain ? 'pas de terrain choisi' : PRIORITE.fmt(n)}</span></button>`;
   };
   $('bilanContenu').onclick = e => {
-    const ag = e.target.closest('.argent-gros'); if (ag) { ag.classList.toggle('ouvert'); return; } // intérêts : au toucher (téléphone)
+    if (INFO_INTERETS_AVANT) {
+      const ag = e.target.closest('.argent-gros'); if (ag) { ag.classList.toggle('ouvert'); return; }
+    }
     const ca = e.target.closest('[data-aug]');
     if (ca && partie.offreAug) { choisirAugmente(ca.dataset.aug); rendre(); majHud(); return; }
     // Bannir : 1er clic = demande de confirmation, 2e clic = banni pour toute la partie

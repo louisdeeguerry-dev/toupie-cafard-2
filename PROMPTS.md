@@ -2946,3 +2946,7 @@ Résultat — Chrome CPU ×4, Jouer en portrait émulé, pause maximale avant la
 ## 2026-12-19 — 9 · Orientation du lanceur (PC)
 Développeur — reproduire la visée à 90° au début du duel mobile et synchroniser le lanceur affiché avec le tir au premier appui central. Contrôler tactile, souris et lancer automatique.
 Résultat — Après un tir oblique, 89° résiduels → 0° avant le duel et tir central vérifié dans Chrome PC et portrait. Placement, annulation et expiration testés. Ancien __LANCEUR_ORIENTATION_AVANT. Suite appui long sur argent puis lisibilité du duel.
+
+## 2026-12-19 — 10 · Intérêts par appui long (PC)
+Développeur — afficher sur le solde de partie les intérêts estimés au prochain Prêt et les stats utiles. Tenir compte du reliquat et de la somme réellement gardée sans déclencher le lanceur.
+Résultat — Bulle du solde en jeu et en boutique avec reliquat, taux et prochain versement. Chrome PC et mobile émulé, 19 pièces avec reliquat 0,96 → +1 et 10 500 → +525. Menu visible à 375 px. Suite avis artistique et lisibilité du duel.

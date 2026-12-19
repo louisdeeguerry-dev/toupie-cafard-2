@@ -519,7 +519,7 @@ function terminerManche(bilan) {
   if (!partie.tuto) for (const b of bots) finMancheBot(b, partie.manche + 1, e); // tutoriel : les bots n'achètent rien
   // Revenus de fin de manche + intérêts
   const [interets, reste] = ECONOMIE.interetsAuPret ? [0, partie.resteInterets] // 17/12 : touchés au bouton Prêt (toucherInterets)
-    : interetsManche(partie.argent, mesStats(), ECONOMIE.interetPour, partie.resteInterets); partie.resteInterets = reste; // fraction reportée (8/12)
+    : calculVersementInterets(); partie.resteInterets = reste; // fraction reportée (8/12)
   partie.argent += ECONOMIE.revenuManche + interets;
   partie.interetsAToucher = !!ECONOMIE.interetsAuPret;
   if (!partie.tuto) window.__missions?.('or', ECONOMIE.revenuManche + interets);
@@ -647,11 +647,17 @@ export function relancerOffres() {
 
 // La priorité de terrain n'est disponible qu'avec un terrain choisi, et à partir de la 3e manche
 export const interetsPrevus = () => interetsDe(partie.argent, mesStats(), ECONOMIE.interetPour);
+const calculVersementInterets = (stats = mesStats()) =>
+  interetsManche(partie.argent, stats, ECONOMIE.interetPour, partie.resteInterets);
+export function apercuInterets() {
+  const stats = mesStats();
+  return { montant: calculVersementInterets(stats)[0], taux: stats.tauxInteret, argent: partie.argent, report: partie.resteInterets || 0 };
+}
 // 17/12 (Louis) : intérêts de la Tirelire versés quand on appuie sur Prêt, sur l'argent gardé après les achats (une fois par manche)
 export function toucherInterets() {
   if (!partie.interetsAToucher) return 0;
   partie.interetsAToucher = false;
-  const [x, reste] = interetsManche(partie.argent, mesStats(), ECONOMIE.interetPour, partie.resteInterets); partie.resteInterets = reste;
+  const [x, reste] = calculVersementInterets(); partie.resteInterets = reste;
   partie.argent += x;
   if (x && !partie.tuto) window.__missions?.('or', x);
   return x;
