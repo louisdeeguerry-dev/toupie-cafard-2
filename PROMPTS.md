@@ -2925,3 +2925,7 @@ Résultat — Halo calculé à 75 % par axe, redimensionnements évités (scene.
 ## 2026-12-19 — 4 · Duels hébergés (PC)
 Développeur — examiner le travail réseau existant et atténuer les blocages côté invité sous gigue, pertes et retards. Préserver la décision de l’hôte et le protocole. Mesurer avant et après.
 Résultat — Lecture adaptative et envoi par image au plus, ancien via __DUEL_RESEAU_AVANT. tests/lecture-duel.mjs passe. Deux pages Chrome via ouvrirReseau local, perturbations simulées sur 9 s, immobilité invité 146 → 13 ms avec verdict cohérent. Test synthétique salon perturbé p95 229 → 243 ms, 9 → 10 images figées. À valider sur relais Internet et téléphone réel.
+
+## 2026-12-19 — 5 · Test en ligne PC et téléphone (PC)
+Testeur — jouer sur le vrai relais entre PC et téléphone physique, d’abord PC hôte puis téléphone hôte. Mesurer les saccades PvP et comparer les rôles sans modifier le jeu.
+Retour de Louis — petites saccades et chargements sur téléphone contre les cafards et en PvP. Comparer après inversion des rôles et observer le lanceur avant le premier appui.\r\nRésultat — Duel réel terminé, défaite PC de 30 PV, observation partielle. Second test annulé par Louis, poursuivre sur la musique puis les pièces et la fluidité en solo.

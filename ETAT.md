@@ -30,6 +30,10 @@ Halo calculé à 75 % par axe, redimensionnements évités (scene.js). Chrome CP
 ### 19/12 — Duels hébergés
 Lecture adaptative et envoi par image au plus, ancien via __DUEL_RESEAU_AVANT. tests/lecture-duel.mjs passe. Deux pages Chrome via ouvrirReseau local, perturbations simulées sur 9 s, immobilité invité 146 → 13 ms avec verdict cohérent. Test synthétique salon perturbé p95 229 → 243 ms, 9 → 10 images figées. À valider sur relais Internet et téléphone réel.
 
+### 19/12 — Test PC et téléphone terminé
+Premier duel réel à deux, salon hébergé par le PC, défaite PC −30 PV. Observation PC partielle, sans mesure de latence. Louis rapporte de petites saccades et des chargements sur téléphone contre les cafards et en PvP. Louis annule le second test. Petits sauts aussi sur PC, mesurer en solo.
+Suite dans l’ordre : musique moins électronique, chevauchements, fluidité et chargements mobiles, lanceur affiché à 90° au début du duel (appui direct au centre), appui long sur argent pour intérêts prévus et stats, avis artistique.
+
 **Ouvert / à faire** :
 - Louis doit écouter les nouveaux sons et regarder les pièces en ligne (avis non donné). Ancien pic du mannequin −7 dB corrigé le 19/12.
 - `outils/excel-stats.mjs` cassé → STATS.xlsx pas à jour depuis le 18/12 (POINT a changé : argent ÷2, glisse 1,17).
