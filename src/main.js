@@ -1,19 +1,19 @@
 // Point d'entrée : relie l'atelier, la partie et la boucle de rendu.
-import { renderer, scene, camera, vitrine, vitrineCam } from './scene.js';
+import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
-import { partie, nouvellePartie, commencerManche, majPartie, majReseauDuel, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
-import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles } from './fx.js';
+import { partie, nouvellePartie, commencerManche, majPartie, majReseauDuel, prechaufferSolo, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
+import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles, preparerImpact } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
 import { presenterDuel } from './presentation.js';
 import { Vector3 as THREE_V } from 'three';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from './data/pieces.js';
-import { creerToupie, libererToupie, chargerModeles, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
+import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquipePrets, PERF_SOLO_AVANT, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
 import { adopterModeleCafard, preparerRenduCafards } from './bugs.js';
@@ -67,12 +67,17 @@ function majSetSkin() {
 }
 addEventListener('tc2-skins', () => { sauver(save); majVitrine(); }); // porter / retirer un skin (collection)
 definirMesSkins(skinsPortes());
+let generationVitrine = 0;
 function majVitrine(slotChange = null) {
+  const generation = ++generationVitrine, equipe = save.equipe;
   definirMesSkins(skinsPortes());
   majSetSkin();
   majModeles(save.equipe, slotChange, save.niveauxPieces);
   terrainVitrine(save.terrain);
   bureauVitrine(save.bureau || 'bois');
+  if (!PERF_SOLO_AVANT && !modelesEquipePrets(equipe)) chargerModeles(modelesEquipe(equipe)).then(() => {
+    if (mode === 'atelier' && generation === generationVitrine) majModeles(save.equipe, slotChange, save.niveauxPieces);
+  });
 }
 
 const atelier = UI.creerAtelier(save, {
@@ -96,7 +101,21 @@ function placerPlaque() {
   if (x !== _ppX) { _ppX = x; pl.style.left = x + 'px'; pl.style.right = 'auto'; pl.style.transform = 'translateX(-50%)'; }
 }
 // Modèles détaillés des pièces (Blender) : dès qu'ils sont chargés, la vitrine de l'atelier est refaite avec eux
-chargerModeles().then(() => { adopterModeleCafard(geometriesModele('cafard')); habiller({ modeleDetaille, modeleBrut }); majVitrine(); });
+const preparerBureau = () => {
+  adopterModeleCafard(geometriesModele('cafard'));
+  habiller({ modeleDetaille, modeleBrut });
+};
+let sceneInitialePrete = Promise.resolve();
+if (PERF_SOLO_AVANT) chargerModeles().then(() => { preparerBureau(); majVitrine(); });
+else {
+  const lanceur = chargerModeles(['lanceur-boitier', 'lanceur-pied', 'lanceur-manche', 'ressort-spirale',
+    'couronne-flasque', 'ame-socle-code', 'pointe-platine']);
+  const bureau = chargerModeles(['cafard', 'decor-objets', 'decor-bureau', 'socle-augmentes',
+    'terrain-rebond', 'terrain-collant', 'terrain-cuve']).then(preparerBureau);
+  lanceur.then(() => { if (mode === 'atelier') majVitrine(); });
+  sceneInitialePrete = Promise.all([lanceur, bureau]);
+  Promise.all([sceneInitialePrete, chargerModeles(modelesEquipe(save.equipe))]).then(() => chargerModeles());
+}
 
 // ---------------------------------------------------------------- Écrans hors partie : menu, atelier, boutique, collection
 const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
@@ -342,17 +361,42 @@ function demarrer(opts = {}) {
   activerAudio();
   const tuto = !save.tutoFait || opts.tuto === true; // tant que le tutoriel n'est pas fait, « Jouer » lance le tutoriel guidé ; on peut aussi le refaire
   nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : save.mode, nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto, bureau: save.bureau || 'bois', skins: skinsPortes() });
-  modeleLanceur(save.equipe);
-  precompiler(save.equipe, save.niveauxPieces);
+  if (PERF_SOLO_AVANT) {
+    modeleLanceur(save.equipe);
+    precompiler(save.equipe, save.niveauxPieces);
+  }
   for (const e of ECRANS) UI.montrer(e, false);
   controlesActifs(false);
   partie.lancesFaits = 0;
+  const moi = partie.moi;
+  let ouvrirManche, chauffe, recherche = true;
+  const encore = () => recherche && partie.active && partie.moi === moi && mode === 'atelier';
+  const cacherReserve = () => { if (chauffe) for (const t of chauffe) if (!t.lancee) t.mesh.racine.visible = false; };
   UI.rechercher(partie.joueurs.map(j => j.nom), save.mode, () => {
+    if (!encore()) return;
+    recherche = false;
+    cacherReserve();
     mode = 'partie';
     UI.montrer('hud');
-    commencerManche();
+    if (ouvrirManche) ouvrirManche();
+    else {
+      if (!PERF_SOLO_AVANT) modeleLanceur(moi.equipe);
+      commencerManche();
+    }
     if (tuto) tutoriel.commencer();
   });
+  if (!PERF_SOLO_AVANT) Promise.all([sceneInitialePrete, chargerModeles(modelesEquipe(moi.equipe))])
+    .then(() => new Promise(requestAnimationFrame)).then(async () => {
+      if (!encore()) return;
+      modeleLanceur(moi.equipe);
+      ouvrirManche = commencerManche({ differee: true });
+      chauffe = prechaufferSolo(true);
+      lanceur.actif = true;
+      try { majLanceur(0); } finally { lanceur.actif = false; }
+      const impact = preparerImpact();
+      try { await prechaufferScene(encore, impact); }
+      finally { impact.clear(); }
+    }).catch(() => { /* la manche démarre normalement si le préchauffage échoue */ }).finally(cacherReserve);
 }
 
 brancherInterface({
@@ -579,7 +623,7 @@ function boucle(maintenant) {
     majLanceur(dt);
     majFx(dt);
     majEtincelles(dt); majTrainees(dt);
-    majBarres(_interne.cafards, _interne.toupies);
+    if (PERF_SOLO_AVANT) majBarres(_interne.cafards, _interne.toupies);
     // Caméra : en duel, elle se rapproche des toupies une fois lancées
     const enJeuT = _interne.toupies.filter(x => x.lancee && !x.tombe);
     const duelEnCours = partie.type === 'duel' && partie.phase === 'jeu' && partie.botLance && enJeuT.length;
@@ -603,6 +647,7 @@ function boucle(maintenant) {
       suivi.decal = { x: 0, y: H / 2 - (haut + bas) / 2 }; // 14/12 (Louis) : la toupie au CENTRE de l'écran en largeur (le tableau des joueurs peut la frôler) ; en hauteur, sous la barre du duel
     }
     majCamera(dtReel, suivi);
+    if (!PERF_SOLO_AVANT) majBarres(_interne.cafards, _interne.toupies);
     { // Barres des deux camps en duel : % de rotation AU-DESSUS du seuil de chute (moyenne avec plusieurs toupies, = les PV en jeu)
       const dh = document.getElementById('duelHud'), voirD = mode === 'partie' && partie.type === 'duel' && !partie.melee && ['jeu', 'bilan'].includes(partie.phase) && partie.lachees !== undefined && partie.adversaire;
       if (dh) { dh.classList.toggle('cache', !voirD);
@@ -621,7 +666,9 @@ function boucle(maintenant) {
     // 16/12 : ambiance musicale selon l'écran / la phase, et fond sonore du bureau affiché
     themeMusique(mode === 'partie' ? (partie.type === 'duel' ? 'duel' : 'partie') : ecranActuel === 'atelier' ? 'atelier' : 'menu');
     ambianceBureau(mode === 'partie' ? bureauCourant() : globalThis.__AMBIANCE_MENUS ? save.bureau || 'bois' : null); // 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans les menus
+    const chauffe = prechaufferSolo();
     rendre(scene, camera);
+    if (chauffe) for (const t of chauffe) t.mesh.racine.visible = false;
   }
   requestAnimationFrame(boucle);
 }

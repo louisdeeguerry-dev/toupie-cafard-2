@@ -59,19 +59,46 @@ const URL_DECOR_OBJETS = globalThis.__BUREAU_BOIS_AVANT
   ? 'assets/modeles/archive-2026-12-19/decor-objets.glb?v=47c844f5'
   : 'assets/modeles/decor-objets.glb?v=1cd43cd6';
 const URL_MODELES = { 'decor-objets': URL_DECOR_OBJETS, 'base-gyro': URL_BASE_GYRO };
-let chargement = null;
-export function chargerModeles() {
-  const l = new GLTFLoader();
-  return (chargement ||= Promise.all(MODELES_DISPO.map(nom => l.loadAsync(URL_MODELES[nom] || `assets/modeles/${nom}.glb?v=${V}`).then(g => {
+export const PERF_SOLO_AVANT = !!globalThis.__PERF_SOLO_AVANT;
+const chargeur = new GLTFLoader(), demandes = new Map(), termines = new Set();
+const MODELES_BRUTS = new Set(['cafard', 'decor-bureau', 'decor-objets', 'socle-augmentes']);
+function chargerModele(nom) {
+  if (!demandes.has(nom)) demandes.set(nom, chargeur.loadAsync(URL_MODELES[nom] || `assets/modeles/${nom}.glb?v=${V}`).then(g => {
     const parts = [];
     g.scene.updateMatrixWorld(true);
     SCENES[nom] = g.scene;
     g.scene.traverse(o => { if (o.isMesh && !o.geometry.attributes.uv) uvCylindre(o.geometry); });
     g.scene.traverse(o => { if (o.isMesh) parts.push({ nom: o.name, geo: o.geometry, role: o.name.match(RE_ROLE)?.[1] || 'corps', matrice: o.matrixWorld.clone() }); });
     MODELES[nom] = parts;
-    FUSION[nom] = fusionner(parts);
-  }).catch(() => { /* modèle absent : formes simples */ }))));
+    if (PERF_SOLO_AVANT || !MODELES_BRUTS.has(nom)) FUSION[nom] = fusionner(parts);
+  }).catch(() => { /* modèle absent : formes simples */ }).finally(() => termines.add(nom)));
+  return demandes.get(nom);
 }
+const momentLibre = () => new Promise(ok => {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(ok, { timeout: 500 });
+  else setTimeout(ok, 32);
+});
+let fond = null;
+export function chargerModeles(noms) {
+  if (noms) return Promise.all([...new Set(noms)].map(chargerModele));
+  if (PERF_SOLO_AVANT) return Promise.all(MODELES_DISPO.map(chargerModele));
+  // Les appels sans liste (jeu et outils) attendent tout le catalogue, par deux en arrière-plan.
+  return (fond ||= Promise.all([0, 1].map(async depart => {
+    for (let i = depart; i < MODELES_DISPO.length; i += 2) {
+      const nom = MODELES_DISPO[i];
+      if (!demandes.has(nom)) await momentLibre();
+      await chargerModele(nom);
+    }
+  })));
+}
+export function modelesEquipe(equipe) {
+  return ['pointe', 'base', 'couronne', 'ame'].flatMap(slot => {
+    const piece = PIECE[equipe[slot]];
+    const nom = piece && nomModele(slot, piece);
+    return MODELES_DISPO.includes(nom) ? [nom] : [];
+  });
+}
+export const modelesEquipePrets = equipe => modelesEquipe(equipe).every(nom => termines.has(nom));
 let matAcierM = null, matSombreM = null, matBlancM = null, matOrM = null, matOeilM = null;
 // Ajoute un motif (relief + rugosité) à un matériau partagé des modèles
 function detailler(m, motif) {

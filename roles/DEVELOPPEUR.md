@@ -96,3 +96,9 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 
 - 19/12 — Étape 7 : topMesh.js intègre le flasque à la bague intérieure et usine la gorge de la bague externe. Intersections avec les billes à 0 détectable (bague externe témoin 9,2 mm³). Tore de signature Inertie réservé au repli. Rotor gyro réactivé et balisé, rayon 20 mm et hauteur 2,61–13,39 mm depuis la base.
 - Contrôle navigateur outils/emboitement/controle.mjs, 156 poses PC à 0,1 mm³ et 4 poses portrait : aucun conflit ciblé ; variante `__MONTAGE_7_AVANT` (GLB archivé) et repli Inertie vérifiés. Suite : intégrer les empreintes des modules lors de la publication.
+
+- 19/12 — Étape 8 : GLB prioritaires puis deux chargements de fond (topMesh.js/main.js). Recherche solo : shaders des objets réels et toupie de réserve préchauffés hors écran (scene.js/match.js), écritures de barres et lectures de taille réduites (fx.js/scene.js). Retour par `__PERF_SOLO_AVANT`.
+- Chrome CPU 4×/DPR 2, bouton Jouer et vrai lancer : plus longue première image portrait 1 161→122 ms, PC 322→197 ms ; fenêtre du premier lancer 284→91 ms et 112→66 ms. Pic GLB 60→18, total 60, réserve réutilisée sur les deux formats. Suite : profiler le pic résiduel et vérifier sur téléphone réel et en PvP.
+
+- 19/12 — Premier impact : tache préchauffée hors écran puis réutilisée (fx.js/main.js/scene.js), réserve bornée à 8 et retour `__PERF_SOLO_AVANT`. Portrait Chrome CPU 4×/DPR 2, contact contrôlé : image d’impact 176→70 ms, dessin de la tache 105→moins de 5 ms (seuil de profilage).
+- Tutoriel tactile commencé et premier lancer validé en bloquant deux GLB ; décor visible à leur arrivée, base détaillée pour les nouvelles créations. Les pics de shaders au menu restent variables ; prochaine action si nécessaire : les profiler sur matériel réel sans modifier la qualité.

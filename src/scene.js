@@ -83,6 +83,33 @@ export function rendre(sc, cam) {
   composeur.render();
 }
 
+// Compile les matériaux réels, par petits groupes, avec les lumières et la cible du rendu de jeu.
+export async function prechaufferScene(encore, impact) {
+  if (!renderer.compileAsync) return;
+  const objets = [];
+  const retenir = o => { if (o.material) objets.push(o); };
+  impact?.traverseVisible(retenir);
+  scene.traverseVisible(retenir);
+  for (let i = 0; i < objets.length && encore(); i += 16) {
+    const lot = new THREE.Group();
+    for (const o of objets.slice(i, i + 16)) lot.add(o.clone(false));
+    const cible = renderer.getRenderTarget();
+    let compilation;
+    try {
+      renderer.setRenderTarget(graph.halo ? composeur.readBuffer : null);
+      compilation = renderer.compileAsync(lot, camera, scene);
+    } finally { renderer.setRenderTarget(cible); }
+    await compilation;
+    await new Promise(requestAnimationFrame);
+  }
+  if (encore() && graph.halo) {
+    if (impact) scene.add(impact);
+    composeur.renderToScreen = false;
+    try { rendre(scene, camera); }
+    finally { composeur.renderToScreen = true; impact?.removeFromParent(); }
+  }
+}
+
 // ---------------------------------------------------------------- Le bureau
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1d1712);
@@ -366,7 +393,8 @@ export function majCamera(dt, suivi) {
   // (sous la barre du duel, à gauche du tableau des joueurs) au lieu du centre de la fenêtre
   { const vise = suivi?.zoom && suivi.decal ? suivi.decal : { x: 0, y: 0 }; cam.decal ||= { x: 0, y: 0 };
     cam.decal.x += (vise.x - cam.decal.x) * k; cam.decal.y += (vise.y - cam.decal.y) * k;
-    const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    const w = globalThis.__PERF_SOLO_AVANT ? renderer.domElement.clientWidth : tailleRendu.w || conteneur.clientWidth;
+    const h = globalThis.__PERF_SOLO_AVANT ? renderer.domElement.clientHeight : tailleRendu.h || conteneur.clientHeight;
     if (Math.abs(cam.decal.x) + Math.abs(cam.decal.y) > 0.5 && w && h) { camera.setViewOffset(w, h, cam.decal.x, cam.decal.y, w, h); cam.decale = true; }
     else if (cam.decale) { camera.clearViewOffset(); cam.decale = false; } }
   camera.position.copy(cam.pos);
@@ -376,6 +404,7 @@ export function majCamera(dt, suivi) {
     cam.secousse = Math.max(0, cam.secousse - dt * 0.06);
   }
   camera.lookAt(cam.cible);
+  if (!globalThis.__PERF_SOLO_AVANT) camera.updateMatrixWorld();
 }
 
 // Décalage horizontal de la vitrine (part de la largeur) : à l'accueil, la toupie se place dans la moitié gauche de l'écran

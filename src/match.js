@@ -24,6 +24,7 @@ import { noterCafards, noterEconomie, noterRelanceGratuite } from './augmentes.j
 import { offresAugmente, choisirAugmenteBot, prendreAugmente, modAug, prixAug, apresAchat, relancesGratuites, infliger, argentDuel, sauverPhenix, finMancheAug, rangAugmente } from './augmentes.js';
 import { tirerScenario, SCENARIO, AUGMENTES } from './data/augmentes.js';
 import { creerLectureDuel, recevoirInstantane, lireInstantanes, echantillonToupie } from './lecture-duel.js';
+import { modelesEquipePrets, PERF_SOLO_AVANT } from './topMesh.js';
 
 export const partie = { active: false };
 const DUEL_RESEAU_AVANT = !!globalThis.__DUEL_RESEAU_AVANT;
@@ -102,7 +103,7 @@ export const degatsPV = (reste, e) => (reste == null ? PARTIE.degatsMin : Math.r
 export const resteSimule = () => 0.02 + Math.random() * 0.08; // duels entre bots (non joués) : vie restante du gagnant comme en simulation (~6 % en moyenne)
 
 // ---------------------------------------------------------------- Manches
-export function commencerManche() {
+export function commencerManche({ differee = false } = {}) {
   partie.mancheAffichee = null;
   partie.type = typeManche();
   window.__fil?.(`manche ${partie.manche} (${partie.type})`);
@@ -139,6 +140,8 @@ export function commencerManche() {
   // Le plateau : on retire les toupies ; les cafards survivants restent d'un lancer à l'autre dans une même étape
   const nouvelleEtape = decoupe().rang === 0;
   viderToupies(); partie.mesToupies = []; partie.sesToupies = [];
+  partie.reserve = null; partie.imagesAvantChauffe = 0;
+  let bruitRenfort = false;
   if (partie.type === 'cafards') {
     if (nouvelleEtape) { viderCafards(); viderTaches(); }
     choisirTerrain(null); decorTerrain(null); modeDuel(false);
@@ -153,7 +156,10 @@ export function commencerManche() {
     especesVague(manque, etape()).forEach((type, i) => ajouterCafard({ vieBase: partie.vieBase, type, dore: Math.random() < chanceDore(), delai: i * 0.05 }));
     partie.renfort = manque;
     partie.evolution = nouvelleEtape && etape() > 1 ? nouveauxTypes(etape()) : null;
-    if (manque) son('chute', { volume: 0.4 });
+    if (manque) {
+      if (differee) bruitRenfort = true;
+      else son('chute', { volume: 0.4 });
+    }
   } else if (partie.melee) {
     return debutMelee(); // Mêlée : tous les joueurs dans la même arène
   } else {
@@ -177,7 +183,11 @@ export function commencerManche() {
   }
   partie.lancers = 1; // un seul lancer par manche
   lanceur.zoneParfait = mesStats().parfait;
-  const go = () => { partie.phase = 'jeu'; lanceur.actif = true; partie.horloge = null; ui.manche?.(); };
+  const go = () => {
+    if (bruitRenfort) son('chute', { volume: 0.4 });
+    partie.phase = 'jeu'; lanceur.actif = true; partie.horloge = null; ui.manche?.();
+  };
+  if (differee) { partie.phase = 'preparation'; lanceur.actif = false; return go; }
   // Duel (hors mêlée ; aussi dans le tutoriel depuis le 5/12) : présentation « VS » (chacun appuie sur PRÊT, 6 s max) avant de lancer (3/12, Louis) ; le minuteur ne tourne pas pendant
   if (partie.type === 'duel' && !partie.melee && partie.adversaire && ui.presentation && !window.__tc2?.sansPresentation) {
     partie.phase = 'presentation'; lanceur.actif = false;
@@ -204,6 +214,24 @@ function prechargerDuel() {
       return t;
     });
   }
+}
+
+// On réutilise au premier lancer les vrais maillages dessinés une fois sous le plateau.
+// Les premières images de l'arène passent avant cette préparation.
+export function prechaufferSolo(pendantRecherche = false) {
+  if (PERF_SOLO_AVANT || !partie.active || partie.phase !== (pendantRecherche ? 'preparation' : 'jeu') || partie.type !== 'cafards'
+    || partie.ami || partie.multi || partie.entrainement || partie.reserve || partie.lancers !== 1
+    || !modelesEquipePrets(partie.moi.equipe) || (!pendantRecherche && ++partie.imagesAvantChauffe < 4)) return null;
+  const j = partie.moi;
+  const n = statsToupie(j.equipe, j.niveaux, j.nivPieces).toupies;
+  const joueur = Array.from({ length: n }, () => {
+    const t = creerToupieJeu(j.equipe, j.niveaux, 'joueur', j.nivPieces, { skins: j.skins || [] });
+    t.mesh.racine.position.y = -0.25;
+    t.mesh.racine.visible = true;
+    return t;
+  });
+  partie.reserve = { joueur };
+  return joueur;
 }
 
 // Lance les N toupies d'un joueur (Multi-lancer : en éventail, chacune plus faible)

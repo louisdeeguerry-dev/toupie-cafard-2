@@ -40,6 +40,9 @@ Quatre enregistrements CC0 de Bach, une seule piste chargée à la fois (src/aud
 ### 19/12 — Corriger le gyroscope et les couronnes à roulement et inertie
 Base gyro Blender ajourée, animation rétablie, bagues et doublon corrigés dans src/topMesh.js. Contrôle Chrome de 306 poses aux niveaux 1, 3 et 5 sans recouvrement entre emplacements au seuil de 1 mm³. Contacts internes fixes encore présents, pas de garantie sur toutes les animations. Ancien __MONTAGE_7_AVANT. Suite fluidité solo.
 
+### 19/12 — Préparer le plateau et les impacts pendant la recherche solo
+Chrome CPU ×4, Jouer en portrait émulé, pause maximale avant lancer 1119 → 272 ms puis 182 → 72 ms après. PC 322 → 196 puis 66 → 67 ms. GLB prioritaires, shaders anticipés, réemploi des taches, barres optimisées. Pics menu encore variables, téléphone physique non remesuré. Ancien __PERF_SOLO_AVANT. Suite lanceur.
+
 **Ouvert / à faire** :
 - Louis doit écouter les nouveaux sons et regarder les pièces en ligne (avis non donné). Ancien pic du mannequin −7 dB corrigé le 19/12.
 - `outils/excel-stats.mjs` cassé → STATS.xlsx pas à jour depuis le 18/12 (POINT a changé : argent ÷2, glisse 1,17).

@@ -2938,3 +2938,7 @@ Résultat — Quatre enregistrements CC0 de Bach, une seule piste chargée à la
 ## 2026-12-19 — 7 · Assemblages améliorés (PC)
 Artiste puis Développeur — reproduire les chevauchements au-delà des modèles de niveau 1, contrôler les niveaux, décors et pièces mobiles, corriger les géométries concernées et comparer.
 Résultat — Base gyro Blender ajourée, animation rétablie, bagues et doublon corrigés dans src/topMesh.js. Contrôle Chrome de 306 poses aux niveaux 1, 3 et 5 sans recouvrement entre emplacements au seuil de 1 mm³. Contacts internes fixes encore présents, pas de garantie sur toutes les animations. Ancien __MONTAGE_7_AVANT. Suite fluidité solo.
+
+## 2026-12-19 — 8 · Saccades en solo (PC)
+Développeur — réduire les pauses au chargement, au premier lancer et pendant le jeu en solo sur téléphone et PC. Profiler le travail répété et comparer à réglages identiques sans toucher à la physique.
+Résultat — Chrome CPU ×4, Jouer en portrait émulé, pause maximale avant lancer 1119 → 272 ms puis 182 → 72 ms après. PC 322 → 196 puis 66 → 67 ms. GLB prioritaires, shaders anticipés, réemploi des taches, barres optimisées. Pics menu encore variables, téléphone physique non remesuré. Ancien __PERF_SOLO_AVANT. Suite lanceur.
