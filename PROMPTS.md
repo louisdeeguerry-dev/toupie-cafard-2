@@ -3002,3 +3002,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-20 — POINT.glisse : 0 % en 5-6 lots (PC)
 **Prompt optimisé** : rôle Équilibreur (table POINT). Après la Glisse dégressive et la base à 33 %/s (Développeur), régler POINT.glisse pour 0 % de perte entre 5 et 6 lots communs, pente inchangée ensuite ; tableau lots 0-8, vraie physique (base, +3, +6 lots), tournoi court ; régénérer journal.html.
 **Fait** : RIEN à changer. Le 0 % ne dépend pas de la base (la Glisse multiplie le frottement de base par 1 − 0,057 × points × POINT) : avec POINT.glisse 1,17 il tombe toujours pile à 5 lots. Perte lots 0→8 (base 33 %) : 33,0 / 27,4 / 21,4 / 14,8 / 7,7 / 0 / −8,3 / −17,4 / −27,2 %. Vraie physique (120 lancers) : é1 base 4,19 · +3 lots 4,69 · +6 lots 5,16 cafards/lancer ; é6 2,73 / 2,67 / 2,71. Pas de tournoi (aucun changement). journal.html régénéré.
+
+## 2026-12-20 — Bilan : règles de combat, cafards, Glisse (PC)
+**Prompt optimisé** : rôle chef de projet. Vérifier les derniers travaux (Glisse dégressive 33 %/s, POINT.glisse 0 % en 5 lots, vie des cafards +3 %/round) et mettre ETAT.md à jour.
+**Fait** : commits 1d6bd4e, 080366c, 02bdd9d, 6d6aa77 vérifiés (main = gh-pages) ; ETAT « REPRISE RAPIDE » complété (règles de combat, cafards, argent en logarithme, Glisse).

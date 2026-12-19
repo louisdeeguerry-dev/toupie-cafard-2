@@ -52,10 +52,22 @@ Bulle du solde en jeu et en boutique avec reliquat, taux et prochain versement. 
 ### 19/12 — Dégager la visée et harmoniser les jauges de duel
 En-tête ambre et acier, terrain et propriété temporairement affichés, cadrage adapté. Contrôle Chrome PC et mobile émulé en visée et au tir sans chevauchement des jauges et consignes. Ancien __DUEL_HUD_AVANT. Étapes 5 à 11 terminées, ressenti sur appareil réel à confirmer.
 
+**19-20/12 (suite, tout publié)** :
+- **Règles de combat de Louis** (docs/REGLES-COMBAT.md, src/combat.js, tests/regles-combat.mjs, 24 repères) : lancer parfait ×1,25,
+  rotation perdue linéaire, seuil = base × équilibre, dégâts entre toupies = K × vitesse × masse × lames, mur à perte fixe + rebond.
+  Ajouts de Louis : coup sur un CAFARD selon la rotation (K_CAFARD_ROTATION 5,66) ; Glisse DÉGRESSIVE (% de la vitesse du moment,
+  ne s'arrête jamais), base **33 %/s** (COEF.frottement = −ln 0,67), 0 % en 5 lots (POINT.glisse 1,17 inchangé). Plancher de Rotation retiré.
+  Anciens : `__COMBAT_AVANT_19_12`, `__COUP_CAFARD_VITESSE`, `__GLISSE_LINEAIRE_19_12`, `__GLISSE_BASE_50`, `__PLANCHER_ROTATION`.
+- **Vie des cafards** : 3 PV au round 1 puis +3 %/round (VIE_20_12, choisi par l'Équilibreur ; 8 % jugé trop fort). Ancien : `__VIE_AVANT_19_12`.
+- **Argent des cafards** : × (1 + 0,1443 × ln(round)) (PRIME_LOG_A ; ×1,33 au round 10). Anciens : `__PRIME_EXPONENTIELLE`, `__PRIME_FIXE_17_12`.
+- Mesure (vraie physique) : toupie de base ≈ 4,2-4,5 cafards/lancer ; acheteur/non-acheteur 68/9/24.
+- ChatGPT / Codex a fait 11 commits le 19/12 (décor marqueterie, musiques Bach CC0, duels réseau plus fluides, visée) : relus, rien supprimé.
+
 **Ouvert / à faire** :
+- Les Lames pèsent peu contre les cafards (15-27 points → +13-20 % de cafards tués) : à revoir dans la table POINT (Équilibreur).
 - Louis doit écouter les nouveaux sons et regarder les pièces en ligne (avis non donné). Ancien pic du mannequin −7 dB corrigé le 19/12.
 - `outils/excel-stats.mjs` cassé → STATS.xlsx pas à jour depuis le 18/12 (POINT a changé : argent ÷2, glisse 1,17).
-- Style Élan non revérifié en vraie physique après la Glisse faible ; toutes les toupies tuent ~15 % de cafards en moins (compensation non décidée).
+- (réglé le 20/12) Cafards tués par lancer revenus à ≈ 4,2-4,5 avec la Glisse dégressive à 33 %/s ; Élan mesuré à 4,94 (+6 points).
 - Jumelle 1,07 : mesurée au tournoi seulement, pas en vraie physique.
 
 ## 2026-12-18 — Coordination locale
