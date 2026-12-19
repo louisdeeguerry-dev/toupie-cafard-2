@@ -2905,3 +2905,7 @@ Recommander des outils pour améliorer le rendu web et mobile sans sacrifier la 
 ## 2026-12-19 — Documents à jour et passation vers ChatGPT / Codex (PC)
 **Prompt optimisé** : rôle chef de projet. Mettre à jour ETAT.md et les documents, et préparer tout ce qu'il faut pour que Louis continue avec ChatGPT / Codex quand il n'a plus de crédit Claude.
 **Fait** : section « REPRISE RAPIDE » en tête d'ETAT.md (bilan 18-19/12, points ouverts) ; docs/notes-sessions/2026-12-19-passation.md (démarrage, fichiers partagés, commandes, pièges, questions en attente) ; installation Codex de Louis (AGENTS.md, .agents/skills, .codex) commitée ; entrée « Étape 5 : mesure de la Glisse » restaurée dans PROMPTS.md (effacée par erreur le 18/12).
+
+## 2026-12-19 — Compétence d'équilibrage Codex recopiée (PC)
+**Prompt optimisé** : rôle chef de projet. Recopier .claude/skills/equilibrage-incremental/SKILL.md sur la copie Codex (.agents/skills/) pour corriger le nom faussé du dépôt d'origine (Claude-Code-Game-Studios).
+**Fait** : copie identique, attribution MIT correcte.

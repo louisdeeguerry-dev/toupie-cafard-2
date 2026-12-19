@@ -51,4 +51,4 @@ Ne jamais déclarer « équilibré » sans mesure. Le verdict honnête est « no
 
 ## Source
 
-Méthode de Louis (points fixes, table POINT, simulations de bots, notes de projet du 15–17/12/2026) ; structure du rapport et critères d'analyse inspirés de la commande `/balance-check` de [Donchitos/Codex-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) (MIT, « Copyright (c) 2026 Donchitos », LICENSE lu le 18/12/2026 ; fichier `.Codex/skills/balance-check/SKILL.md` lu via résumé, rien recopié). Texte écrit pour ce dépôt. Date : 18/12/2026.
+Méthode de Louis (points fixes, table POINT, simulations de bots, notes de projet du 15–17/12/2026) ; structure du rapport et critères d'analyse inspirés de la commande `/balance-check` de [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) (MIT, « Copyright (c) 2026 Donchitos », LICENSE lu le 18/12/2026 ; fichier `.claude/skills/balance-check/SKILL.md` lu via résumé, rien recopié). Texte écrit pour ce dépôt. Date : 18/12/2026.
