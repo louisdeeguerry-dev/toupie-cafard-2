@@ -18,8 +18,10 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
 - Décisions de Louis : intérêts de la Tirelire restent linéaires ; **pas de Jackpot** ni d'offre spéciale (une partie exceptionnelle
   ≈ 1 sur 1 000, quand augmentes et améliorations dorées s'accordent : un peu de hasard, pas de stratégie qui gagne toujours).
 - Aucune attraction des toupies vers les cafards (Flair retiré le 20/12, 0f6ea39, `__FLAIR` pour l'ancien) : seulement des déplacements aléatoires.
+- PV avec plusieurs toupies = somme des % ÷ √n (jamais la moyenne) : cf77b5e, `__PV_MOYENNE` pour l'ancien. Les duels simulés des bots ne comptent pas les toupies.
+- Pièces : depuis k = 2 (8ac6906) une pièce ne vaut que 0,8 achat au niveau 1 (2,4 au niveau 5), pièces d'argent ≈ ¼ ; propositions BUDGET_POINTS 1,6 mesurées (b940009), en attente de Louis.
 - 20/12 : argent des cafards par paliers après chaque duel (PALIERS_PRIME, ×2,81 à l'étape 9 ; ed4be6c) ; POINT.tornade 0,2 → 0,07
-  (a961d06) ; POINT.nid 1 → 0,5 (80582bb, mesuré sans Flair : Nid ≈ Prime à −6/+9 %). Sans Flair : 2,5 à 4,5 cafards tués par lancer ;
+  (a961d06) ; POINT.nid 0,5 (80582bb) ANNULÉ par 4b3bc82 : comparaison fausse à points égaux (un achat de Nid = 0,5 point ; à prix égal le Nid valait déjà la Prime ; l'offre rare affichait +0 cafard) → POINT.nid reste 1. Sans Flair : 2,5 à 4,5 cafards tués par lancer ;
   Combo au niveau de Prime/Trèfle (pas trop faible). Le modèle des bots (bots.js) sous-estime les tués et le Nid : à recaler.
 
 ### 19/12 — Bureau et décors
