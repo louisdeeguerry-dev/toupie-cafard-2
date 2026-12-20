@@ -3026,3 +3026,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-20 — Combo, Prime et Trèfle avec les tués réels (PC)
 **Prompt optimisé** : rôle Équilibreur. Refaire le calcul Combo / Prime / Trèfle avec les morts mesurées en vraie physique ; s'il faut équilibrer le Combo, le faire par la table POINT (monter et baisser, interrupteur, tournoi + physique), sans argent qui s'emballe avec un petit Nid.
 **Fait** : argent recalculé sur les instants de mort réels avec la vraie règle des chaînes (match.js). +6 points : Combo ×1,13 à ×1,35, Prime et Trèfle ×1,20 ; +12 : Combo ×1,37 à ×1,87, Prime et Trèfle ×1,40. Le Combo n'est pas trop faible (égal à petit Nid, plus fort Nid rempli) → aucun changement de POINT. Petit Nid : +12 points d'argent ×1,38 à ×1,49, pas d'emballement. La faiblesse venait du modèle des bots (peu de morts, Combo linéaire) : signalé.
+
+## 2026-12-20 — Le Nid est-il trop bon marché ? (PC)
+**Prompt optimisé** : rôle Équilibreur. Regarder en vraie physique si le Nid rapporte trop pour son prix ; proposer, sans changer le prix du Nid.
+**Fait** : 1 600 lancers (étapes 5 et 10, +3 / +6 / +12 points de Nid). +3 Nid = ×1,26 d'argent par lancer contre ×1,10 pour +3 Prime, au même prix : 2 à 2,6 fois plus rentable sur les premiers points, ×1,75 contre ×1,39 à 12 points. Propositions non appliquées : POINT.nid 1 → 0,4, ou prix du Nid ×2 à ×2,5 ; recaler d'abord le modèle des bots. Note : docs/notes-sessions/2026-12-20-cafards-tues-physique.md.

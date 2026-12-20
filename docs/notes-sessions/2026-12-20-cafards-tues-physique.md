@@ -42,3 +42,16 @@ Le tableau donne le multiplicateur de l'argent par lancer par rapport au profil 
 **Verdict : le Combo n'est pas trop faible.** À +6 points, il vaut autant que la Prime et le Trèfle (un peu moins au début avec un petit Nid, plus avec un Nid rempli). Au-delà, il les dépasse : sa fenêtre s'allonge et les chaînes aussi. C'est exactement ce que décrit Louis. **Aucun changement de POINT.**
 Garde-fou : avec un petit Nid, +12 points d'argent donnent ×1,38 à ×1,49, soit 32 → 48 💰 par lancer à l'étape 10. L'argent ne s'emballe pas.
 Mon verdict « moitié moins » venait du **modèle des bots** : il compte peu de morts, et son Combo linéaire (`COMBO_CAFARDS`, avec la fenêtre plafonnée à 1 s) n'a pas la règle des chaînes. Les tournois sous-estiment donc le Combo et le Nid. Recaler `jouerLancerBot` sur ces mesures relève du modèle des bots, pas de la table POINT : à décider.
+
+## Étape 3 — Le Nid est-il trop bon marché ? (200 lancers par case, profil uniforme)
+| Étape | Sans Nid en plus | +3 Nid | +6 Nid | +12 Nid | +3 / +6 / +12 Prime |
+|---|---|---|---|---|---|
+| 5 | 11 cafards, 4,04 tués, 22 💰 | 14 caf, 4,92 tués, **×1,26** | 17 caf, 5,58 tués, **×1,38** | 23 caf, 6,64 tués, **×1,73** | ×1,10 / ×1,20 / ×1,40 |
+| 10 | 12 cafards, 3,52 tués, 29 💰 | 15 caf, 4,42 tués, **×1,26** | 18 caf, 4,99 tués, **×1,47** | 24 caf, 5,79 tués, **×1,75** | ×1,10 / ×1,20 / ×1,39 |
+
+**Oui :** un point de Nid coûte le même prix qu'un point de Prime (`PRIX_POINT`, prix qui monte avec le nombre d'achats de la stat), mais il rapporte **2 à 2,6 fois plus d'argent** sur les premiers points (×1,26 contre ×1,10). Il reste nettement devant à 12 points. Il nourrit aussi le Combo : plus de morts, donc des chaînes plus longues.
+
+**Propositions, rien n'est appliqué :**
+1. **Par la table POINT (règle 5 bis) :** POINT.nid 1 → 0,4 (1 achat = 0,4 cafard ; +3 points ≈ +1,2 cafard ≈ ×1,10 comme la Prime). Défaut : la capacité est arrondie (`Math.round(s.nid)`), donc le bureau gagne 1 cafard tous les 2 à 3 achats (paliers visibles).
+2. **Par le prix (ce que dit Louis, « pas assez cher ») :** prix du Nid ×2 à ×2,5 (mécanisme `PRIX_STAT` déjà présent, éteint). Défaut : contraire au principe « on règle le point, pas le prix ».
+Dans les deux cas, il faut d'abord recaler le modèle des bots (morts et effet du Nid). Sinon les tournois, qui voient déjà le Nid faible (+0,18 à +0,26 place pour 3 points), le jugeraient encore plus faible.
