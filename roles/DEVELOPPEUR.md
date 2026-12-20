@@ -121,3 +121,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 20/12 : aide de la Prime calculée depuis PALIERS_PRIME (textePaliersPrime) ; clé i18n exacte, point final compris.
 - 20/12 : Flair (attraction vers les cafards hors duel) retiré, `__FLAIR` pour le remettre.
 - 20/12 : PV de plusieurs toupies = somme ÷ √n (resteCamp, `__PV_MOYENNE`) ; barre du camp et animation passent par resteCamp. Test duel : save.equipe.engrenage = 'engrenage-double', demarrerTest(3), lancerDirect.
+- 20/12 : arène de duel = bureau (0,6 m, `__ARENE_DUEL_035`). Leçon : git pull + git status juste avant versionner (empreinte de pieces.js faussée le 20/12).
