@@ -3033,4 +3033,4 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 
 ## 2026-12-20 — Flair retiré : seulement des déplacements aléatoires (PC)
 **Prompt optimisé** : rôle Développeur gameplay. Louis ne veut que des déplacements aléatoires (la danse existante) : retirer le « Flair » (attraction hors duel vers le cafard ou la toupie adverse la plus proche, att 0,06, rayon 0,5 m, src/physics.js). Bloc derrière `__FLAIR`, désactivé par défaut ; aucun autre paramètre touché ; interrupteurs, 24 repères, publication, vérification dans le jeu publié.
-**Fait** : `if (!duel && globalThis.__FLAIR)` (physics.js:313), rien d'autre. 24/24 repères OK. Vérification de trajectoire sur le jeu publié : voir le compte rendu au chef de projet.
+**Fait** : `if (!duel && globalThis.__FLAIR)` (physics.js:313), rien d'autre. 24/24 repères OK. Vérifié sur le jeu publié (physics.js?v=b6747f4d) : toupie arrêtée à 30 cm d'un cafard immobile, 1 s, 20 essais : 0 cm vers le cafard (avec __FLAIR = true : 2,62 cm). Console propre.
