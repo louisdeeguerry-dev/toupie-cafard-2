@@ -425,6 +425,10 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT && !globalThis.__GLI
 // Tourbillon +1,28 place contre 0,93 pour la Puissance et 0,18 à 0,45 pour les stats d'argent → 0,2 → 0,07 (+0,86 place). Placé APRÈS le budget des pièces :
 // elles gardent leurs points (leur effet de Tourbillon est ÷ 2,9). Ancien : globalThis.__TORNADE_AVANT_20_12 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__TORNADE_AVANT_20_12) POINT.tornade = 0.07;
+// 20/12 (Louis : le Nid par la table POINT, pas par le prix) : en vraie physique sans Flair, 1 cafard de plus ≈ +6,5 % d'argent par lancer ; +3 / +6 / +12 points
+// de Prime = ×1,10 / ×1,20 / ×1,40 ≈ 1,5 / 3 / 6 cafards → 1 point = 0,5 cafard (avant 1 : le Nid rapportait 2 à 2,6 fois plus que la Prime). Placé APRÈS le budget
+// des pièces : elles gardent leurs points (leur Nid est ÷ 2). Ancien : globalThis.__NID_AVANT_20_12 = true
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__NID_AVANT_20_12) POINT.nid = 0.5;
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT

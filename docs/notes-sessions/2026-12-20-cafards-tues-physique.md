@@ -70,3 +70,17 @@ Mêmes conditions : 3 000 lancers (500 par case), 80 % parfaits, +4 points par �
 
 Sans Flair, on tue environ 30 % de cafards en moins (2,5 à 4,5 par lancer). Les séries de Combo restent courtes (1,3 à 1,5).
 **Le Combo reste au niveau de la Prime et du Trèfle :** un peu en dessous avec un petit Nid (×1,12 à ×1,18 contre ×1,20), au-dessus avec un Nid rempli (×1,26, et ×1,62 à +12). Rien n'est changé.
+
+## Étape B (20/12) — POINT.nid 1 → 0,5 (ancien : `__NID_AVANT_20_12`)
+Sans Flair, 300 lancers par case : chaque cafard de plus rapporte environ +6,5 % d'argent par lancer. +3 / +6 / +12 points de Prime (×1,10 / ×1,20 / ×1,40) valent donc environ 1,5 / 3 / 6 cafards, d'où **1 point = 0,5 cafard**.
+Contrôle avec le code publié, 400 lancers par case (Nid / Prime = multiplicateur de l'argent par lancer) :
+
+| Étape | +3 Nid / Prime | +6 Nid / Prime | +12 Nid / Prime |
+|---|---|---|---|
+| Avant (POINT.nid 1, sans Flair) é5 | ×1,16 / ×1,10 | ×1,45 / ×1,20 | ×1,77 / ×1,40 |
+| Avant é10 | ×1,28 / ×1,10 | ×1,39 / ×1,20 | ×1,77 / ×1,39 |
+| **Après (0,5) é5** | ×1,12 / ×1,10 | ×1,20 / ×1,20 | ×1,49 / ×1,40 |
+| **Après é10** | ×1,03 / ×1,10 | ×1,30 / ×1,20 | ×1,38 / ×1,39 |
+
+Écart Nid / Prime : −6 % à +9 %. Il vient surtout de l'arrondi de la capacité, qui gagne 1 cafard tous les 2 achats.
+Seul `nid` change dans `calculer()`, à 3 points partout. Le budget des pièces est identique ; leur Nid est divisé par 2.
