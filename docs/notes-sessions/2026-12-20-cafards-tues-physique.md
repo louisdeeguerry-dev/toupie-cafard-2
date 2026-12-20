@@ -27,3 +27,18 @@ Séries de Combo : des morts espacées de moins que la fenêtre de Combo de la t
 - **Le modèle des bots sous-estime les tués :** −20 à −30 % au début, −40 à −55 % à partir de l'étape 6. Il fait aussi trop peu réagir le Nid (+0,3 tué contre +1,6 en physique à l'étape 10).
 - Lancer parfait ou raté : écart faible (environ 0,3 tué).
 - Toupie de base, sans pièces achetées ; Combo calculé avec la vraie règle du jeu (match.js) : non vérifié dans une vraie partie complète.
+
+## Étape 2 — Combo, Prime et Trèfle avec les morts réelles
+L'argent est recalculé sur les instants de mort mesurés, avec la vraie règle de match.js : chaîne remise à zéro au-delà de la fenêtre, `multCombo` dégressif au-delà de ×2, dorés et Prime multipliés. Les points de Combo allongent aussi la fenêtre : les chaînes sont refaites pour chaque réglage.
+Le tableau donne le multiplicateur de l'argent par lancer par rapport au profil sans ces points.
+
+| Profil (tués par lancer) | 💰 par lancer | +6 Combo | +6 Prime | +6 Trèfle | +12 Combo | +12 Prime / Trèfle | +12 mélange |
+|---|---|---|---|---|---|---|---|
+| Uniforme é5 (3,9), petit Nid | 21 | ×1,13 | ×1,20 | ×1,20 | ×1,37 | ×1,40 | ×1,38 |
+| Uniforme é10 (3,9), petit Nid | 32 | ×1,21 | ×1,20 | ×1,20 | ×1,49 | ×1,39 | ×1,43 |
+| Nid 50 % é5 (5,8), 20 cafards | 31 | ×1,21 | ×1,20 | ×1,20 | ×1,64 | ×1,41 | ×1,44 |
+| Nid 50 % é10 (5,5), 31 cafards | 46 | ×1,35 | ×1,20 | ×1,20 | ×1,87 | ×1,40 | ×1,57 |
+
+**Verdict : le Combo n'est pas trop faible.** À +6 points, il vaut autant que la Prime et le Trèfle (un peu moins au début avec un petit Nid, plus avec un Nid rempli). Au-delà, il les dépasse : sa fenêtre s'allonge et les chaînes aussi. C'est exactement ce que décrit Louis. **Aucun changement de POINT.**
+Garde-fou : avec un petit Nid, +12 points d'argent donnent ×1,38 à ×1,49, soit 32 → 48 💰 par lancer à l'étape 10. L'argent ne s'emballe pas.
+Mon verdict « moitié moins » venait du **modèle des bots** : il compte peu de morts, et son Combo linéaire (`COMBO_CAFARDS`, avec la fenêtre plafonnée à 1 s) n'a pas la règle des chaînes. Les tournois sous-estiment donc le Combo et le Nid. Recaler `jouerLancerBot` sur ces mesures relève du modèle des bots, pas de la table POINT : à décider.
