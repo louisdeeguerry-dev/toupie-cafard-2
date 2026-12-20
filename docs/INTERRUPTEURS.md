@@ -9,7 +9,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 |---|---|---|
 | `__AIDE_STATS_AVANT` | src/stats.js:395, src/stats.js:417, src/stats.js:418 | Ancien affichage (sans ces lignes) : globalThis.__AIDE_STATS_AVANT = true |
 | `__AMBIANCE_MENUS` | src/main.js:681 | 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans le |
-| `__ANCIEN_17_12` | src/config.js:78, src/config.js:93, src/config.js:94, src/data/boutique.js:32 (+13) | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
+| `__ANCIEN_17_12` | src/config.js:78, src/config.js:93, src/config.js:94, src/data/boutique.js:32 (+14) | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
 | `__arcMesures` | src/physics.js:164 |  |
 | `__ARENE_DUEL` | src/config.js:42 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
 | `__ARGENT_ADDITIF` | src/bots.js:103, src/match.js:311, src/match.js:312 | 17/12 : additifs (comme match.js) |
@@ -94,7 +94,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PRIX_STAT_UNIQUE` | src/data/boutique.js:44 | (le point garde le même effet partout, pièces comprises). Avant : 1 pour toutes. Ancien comportement : globalThis.__PRIX_STAT_UNIQUE = true. |
 | `__PROBA_EXP` | src/stats.js:146, src/stats.js:147 | extrêmes vient du prix (inflation) et de la valeur d'un point, pas de la formule. Essai 1 − e^(−x) : globalThis.__PROBA_EXP = true. |
 | `__RARETE_POIDS` | src/config.js:156, src/config.js:157, src/data/pieces.js:356 | src/data/pieces.js), qui s'applique aussi aux pièces. Ancien modèle (poids qui grossissent) : globalThis.__RARETE_POIDS = true. |
-| `__RECHERCHE_AVANT` | src/data/augmentes.js:66, src/data/pieces.js:427, src/stats.js:425, src/ui.js:272 (+1) | 18/12 : « Veine » → « Chance » (nom affiché de la stat) // 16/12 nuit, NERF (Louis : « nerf énormément les augmentes ») ; avant : { points: { chance: 2, veine:  |
+| `__RECHERCHE_AVANT` | src/data/augmentes.js:66, src/data/pieces.js:431, src/stats.js:425, src/ui.js:272 (+1) | 18/12 : « Veine » → « Chance » (nom affiché de la stat) // 16/12 nuit, NERF (Louis : « nerf énormément les augmentes ») ; avant : { points: { chance: 2, veine:  |
 | `__REGLAGE_17_12` | src/config.js:101 | réglables par les tests |
 | `__RENDU_AVANT_FLUIDITE` | src/scene.js:14 |  |
 | `__REVENU_MANCHE` | src/config.js:191 | 💰 donnés à chaque fin de manche ; 17/12 soir (Louis) : supprimé (avant : 2 → globalThis.__REVENU_MANCHE = true) |
@@ -110,6 +110,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SONS_SYNTH` | src/audio.js:15, src/audio.js:22 | Ils REMPLACENT les sons synthétisés équivalents ; ancienne version : globalThis.__SONS_SYNTH = true. |
 | `__TICTAC` | src/audio.js:818, src/audio.js:854 | oiseau (avant : tic-tac + oiseau) |
 | `__toileMesures` | src/physics.js:393 | (tests : vitesse pendant la charge) |
+| `__TORNADE_AVANT_20_12` | src/data/pieces.js:426, src/data/pieces.js:427 | elles gardent leurs points (leur effet de Tourbillon est ÷ 2,9). Ancien : globalThis.__TORNADE_AVANT_20_12 = true |
 | `__VIE_AVANT_19_12` | src/config.js:117, src/config.js:118 | sans palier ni hausse par lancer (la vie est la même pendant tout un round). Ancienne courbe : globalThis.__VIE_AVANT_19_12 = true |
 | `__VIE_ETAPES` | src/config.js:115 | Ancien calcul (étapes ×1,03 puis ×1,12, et ×1,03 par lancer) : globalThis.__VIE_ETAPES = true. |
 | `__VIE_HAUSSE` | src/config.js:98 | 20/12 : vie des cafards (voir CAFARDS.vieCafard) ; hausse = % par round (Louis : 8 % « beaucoup trop » → 3 % en attendant sa valeur) |

@@ -421,6 +421,10 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON && !globalThis._
 // en 5 lots communs = 15 points : 1 / (COEF.glisse 0,1 × PENTE_GLOBALE 0,57 × 15) = 1,17 (avant 4,4 : 0 % à 3,99 points). Placé APRÈS le budget des
 // pièces : elles gardent leurs points (leur effet de Glisse est ÷ 3,8). Ancien (base et POINT) : globalThis.__GLISSE_AVANT_18_12 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT && !globalThis.__GLISSE_AVANT_18_12) POINT.glisse = 1 / (0.1 * PENTE_GLOBALE * 15);
+// 20/12 (Louis : « oui, rééquilibrer » la Ferme à cafards, 1re en parties longues depuis les paliers d'argent) : comparaison PAR STAT (+3 points, parties longues) :
+// Tourbillon +1,28 place contre 0,93 pour la Puissance et 0,18 à 0,45 pour les stats d'argent → 0,2 → 0,07 (+0,86 place). Placé APRÈS le budget des pièces :
+// elles gardent leurs points (leur effet de Tourbillon est ÷ 2,9). Ancien : globalThis.__TORNADE_AVANT_20_12 = true
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__TORNADE_AVANT_20_12) POINT.tornade = 0.07;
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT
