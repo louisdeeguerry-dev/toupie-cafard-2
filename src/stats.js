@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, jumelleDivise } from './config.js';
+import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise } from './config.js';
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -408,7 +408,7 @@ export const CONCRET = {
   critique: { v: s => 1 + s.crit * (s.critMult - 1), f: x => `×${nb(x, 2)}`, q: 'de dégâts en moyenne' },
   blocage: { v: s => 100 * s.blocage, f: x => `${nb(x, 1)} sur 100`, q: 'coups reçus bloqués en duel' },
   chance: { v: s => 100 * s.chanceDore, f: x => `${nb(x, 1)} sur 100`, q: 'cafards dorés' },
-  prime: { v: s => CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: globalThis.__PRIME_FIXE_17_12 ? 'par cafard (sans doré ni combo)' : globalThis.__PRIME_EXPONENTIELLE ? 'par cafard à l\'étape 1 (sans doré ni combo ; +10 % par étape)' : 'par cafard à l\'étape 1 (sans doré ni combo ; puis de plus en plus lentement, ×1,33 à l\'étape 10)' }, // 19/12 : hausse par étape
+  prime: { v: s => CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: globalThis.__PRIME_FIXE_17_12 ? 'par cafard (sans doré ni combo)' : globalThis.__PRIME_EXPONENTIELLE ? 'par cafard à l\'étape 1 (sans doré ni combo ; +10 % par étape)' : globalThis.__PRIME_LOG_20_12 ? 'par cafard à l\'étape 1 (sans doré ni combo ; puis de plus en plus lentement, ×1,33 à l\'étape 10)' : `par cafard à l'étape 1 (sans doré ni combo ; ×${nb(CAFARDS.primeEtape(PALIERS_PRIME.length + 1), 2)} à partir de l'étape ${PALIERS_PRIME.length + 1})` }, // 19/12 : hausse par étape
   souffle: { v: s => s.souffle * s.tours, f: x => `+${trmin(x)}`, q: 'rendus par le 1er cafard' },
   feu: { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un cafard dans les flammes' },
 };
