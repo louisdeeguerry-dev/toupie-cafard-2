@@ -95,7 +95,10 @@ function choisirAdversaire() {
 // entre le seuil de chute (0 %) et la vitesse de départ (100 %)
 export const restePct = x => { const sc = x.s?.seuilChute ?? 0; return Math.round(100 * Math.max(0, Math.min(1, (x.rotation / x.rotationMax - sc) / (1 - sc)))) / 100; };
 // 5/12 (Louis : X % de vie = X PV) : plusieurs toupies → MOYENNE de leurs % (exactement la barre du duel)
-const resteCamp = l => l.length ? l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0) / l.length : 0; // 5/12 (Louis : X % = X PV) : MOYENNE des toupies, exactement la barre du duel (une toupie tombée compte 0 %)
+// 20/12 (Louis : « le total des PV des toupies est divisé par la racine du nombre de toupies ») : SOMME des % des toupies debout ÷ √(toupies lancées)
+// (60 % + 50 % → 110 ÷ √2 = 78 PV ; peut dépasser 100 %). Moyenne du 5/12 : globalThis.__PV_MOYENNE = true
+export const diviseurCamp = n => globalThis.__PV_MOYENNE ? n : Math.sqrt(n);
+export const resteCamp = l => l.length ? l.reduce((a, x) => a + (enJeu(x) ? restePct(x) : 0), 0) / diviseurCamp(l.length) : 0; // 5/12 (Louis : X % = X PV) : MOYENNE des toupies, exactement la barre du duel (une toupie tombée compte 0 %)
 // PV = % restant au gagnant, AU MOINS PARTIE.degatsMin (7/12, Louis : minimum remis, il avait été retiré le 3/12), puis × multDegats
 // (donc au moins 10 PV dès l'étape 6) ; reste = null → ÉGALITÉ : PARTIE.degatsMin PV chacun
 export const degatsPV = (reste, e) => (reste == null ? PARTIE.degatsMin : Math.round(Math.max(PARTIE.degatsMin, 100 * reste) * PARTIE.multDegats(e)));

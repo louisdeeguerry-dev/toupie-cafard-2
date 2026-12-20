@@ -4,7 +4,7 @@ import { demarrerLangue, brancherSelecteurLangue } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
-import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets } from './match.js';
+import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets, resteCamp, diviseurCamp } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
 import { partie, nouvellePartie, commencerManche, majPartie, majReseauDuel, prechaufferSolo, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles, preparerImpact } from './fx.js';
@@ -664,9 +664,10 @@ function boucle(maintenant) {
     { // Barres des deux camps en duel : % de rotation AU-DESSUS du seuil de chute (moyenne avec plusieurs toupies, = les PV en jeu)
       const dh = document.getElementById('duelHud');
       if (dh) { dh.classList.toggle('cache', !voirD);
-        if (voirD) { const pct = l => { const v = l.filter(t => t.lancee).map(t => t.tombe ? 0 : Math.max(0, t.rotation / t.rotationMax - t.s.seuilChute) / (1 - t.s.seuilChute)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : 1; };
+        if (voirD) { const pct = globalThis.__PV_MOYENNE ? l => { const v = l.filter(t => t.lancee).map(t => t.tombe ? 0 : Math.max(0, t.rotation / t.rotationMax - t.s.seuilChute) / (1 - t.s.seuilChute)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : 1; }
+          : l => { const v = l.filter(t => t.lancee); return v.length ? resteCamp(v) : 1; }; // 20/12 : EXACTEMENT les PV en jeu (somme ÷ √n, resteCamp)
           for (const [cls, j, l] of [['moi', partie.moi, partie.mesToupies], ['adv', partie.adversaire, partie.sesToupies]]) {
-            const c = dh.querySelector('.' + cls), p = pct(l || []); const nomEl = c.querySelector('.dh-nom'); if (nomEl.textContent !== j.nom) nomEl.textContent = j.nom; const larg = (100 * p).toFixed(1) + '%', barre = c.querySelector('i'); if (barre.style.width !== larg) barre.style.width = larg; // DOM : on n'écrit que ce qui change (moins de recalculs de mise en page par image)
+            const c = dh.querySelector('.' + cls), p = pct(l || []); const nomEl = c.querySelector('.dh-nom'); if (nomEl.textContent !== j.nom) nomEl.textContent = j.nom; const larg = (100 * Math.min(1, p)).toFixed(1) + '%', barre = c.querySelector('i'); if (barre.style.width !== larg) barre.style.width = larg; // DOM : on n'écrit que ce qui change (moins de recalculs de mise en page par image)
             { const vv = (l || []).filter(t => t.lancee && !t.tombe), m = vv.reduce((a, t) => (!a || t.rotation > a.rotation ? t : a), null); // 4/12 : tr/min actuels et Endurance calculée (s) de la toupie la plus rapide
               { const txt = l?.some(t => t.lancee) ? `${Math.round(100 * p)} %` + (m ? (innerWidth > 600 ? ` · ${Math.round(m.rotation)} tr/min` : '') + ` · ${String(Math.round(tempsRotation(m.s, m.rotation, m.rotationMax) * 10) / 10).replace('.', ',')} s` : '') : ''; const pe = c.querySelector('.dh-pct'); if (pe.textContent !== txt) pe.textContent = txt; }; } } } } } // 5/12 : % de vie (= PV en jeu) d'abord
     { const bA = document.getElementById('accelerer'), voir = mode === 'partie' && partie.type === 'cafards' && partie.phase === 'jeu' && !partie.tuto;
@@ -703,10 +704,12 @@ function gerbesVictoire(gagne, duree) {
     if (i === 0) secouer(0.004);
   }, (i * duree) / (n + 1));
 }
-function toupiesGagnantes() {
+function campGagnant() { // 20/12 : toutes les toupies du camp gagnant (le même tableau que resteCamp dans match.js)
   const r = partie.resultat; if (!r || r.gagne == null) return [];
-  const l = r.melee != null && partie.melee ? partie.melee.parId[r.melee] || [] : r.gagne ? partie.mesToupies : partie.sesToupies;
-  return l.filter(x => x.lancee && !x.tombe);
+  return (r.melee != null && partie.melee ? partie.melee.parId[r.melee] || [] : r.gagne ? partie.mesToupies : partie.sesToupies) || [];
+}
+function toupiesGagnantes() {
+  return campGagnant().filter(x => x.lancee && !x.tombe);
 }
 function animerPV(gagne) {
   // Chronologie (Louis, 30/11 : plus longue, pour comprendre) :
@@ -720,6 +723,8 @@ function animerPV(gagne) {
   const deg = degatsPV(reste, e);
   const gagnantes = egal ? [] : toupiesGagnantes();
   const parToupie = gagnantes.map(t => Math.round(restePct(t) * 100));
+  const nLances = egal ? 0 : campGagnant().length, multi = globalThis.__PV_MOYENNE ? parToupie.length > 1 : nLances > 1; // 20/12 : ÷ √(toupies lancées), tombées = 0 %
+  const diviseur = globalThis.__PV_MOYENNE ? String(parToupie.length) : `√${nLances}`;
   const adv = partie.adversaire || partie.multi?.adv || null;
   const pv0 = new Map(partie.joueurs.map(j => [j.nom, j.vies])); // PV AVANT le coup (le retrait réel peut arriver pendant l'animation)
   const T = (f, ms) => animPV.timers.push(setTimeout(() => { if (partie.active) f(); else annulerPV(); }, ms));
@@ -781,19 +786,19 @@ function animerPV(gagne) {
   // affichage qui l'explique ») : le % naît AU-DESSUS de la toupie gagnante, s'explique, puis se vide goutte à goutte vers la ligne
   // du perdant dans le tableau, dont les PV descendent à chaque goutte.
   const perdant = gagne ? adv?.nom : partie.moi.nom, qui = gagne ? 'Ta toupie' : 'La toupie adverse';
-  const el = etiquette(parToupie.length > 1 ? `<b>${parToupie.join(' % + ')} %</b><small>les ${parToupie.length} toupies : la moyenne</small>` : `<b>0 %</b><small>de rotation restante</small>`, 'sur-toupie panneau-pv');
+  const el = etiquette(multi ? `<b>${(parToupie.length ? parToupie : [0]).join(' % + ')} %</b><small>${globalThis.__PV_MOYENNE ? `les ${parToupie.length} toupies : la moyenne` : `${nLances} toupies lancées : total ÷ √${nLances}`}</small>` : `<b>0 %</b><small>de rotation restante</small>`, 'sur-toupie panneau-pv');
   { // suit la toupie gagnante pendant que la caméra la rejoint, sans sortir de l'écran (8/12 : le texte était coupé en haut)
     const t0 = performance.now(), suivre = () => {
       const p = surEcran(gagnantes); if (!el.isConnected || !p) return;
       const w = el.offsetWidth, h = el.offsetHeight;
       Object.assign(el.style, { left: Math.min(innerWidth - w / 2 - 8, Math.max(w / 2 + 8, p.x)) + 'px', top: Math.min(innerHeight - h / 2 - 10, Math.max(70 + h / 2, p.y - Math.min(110, innerHeight * 0.13) - h / 2)) + 'px' });
-      if (performance.now() - t0 < (parToupie.length > 1 ? 3400 : 2400)) requestAnimationFrame(suivre); // jusqu'au drainage
+      if (performance.now() - t0 < (multi ? 3400 : 2400)) requestAnimationFrame(suivre); // jusqu'au drainage
     };
     suivre(); }
   let tConv;
-  if (parToupie.length > 1) {
+  if (multi) {
     T(() => el.classList.add('gros'), 150);
-    T(() => { el.innerHTML = `<b>= ${brut} %</b><small>(${parToupie.join(' + ')}) ÷ ${parToupie.length}</small>`; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 1300);
+    T(() => { el.innerHTML = `<b>= ${brut} %</b><small>(${(parToupie.length ? parToupie : [0]).join(' + ')}) ÷ ${diviseur}</small>`; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 1300);
     tConv = 2500;
   } else {
     T(() => { // pop + compteur 0 → brut
