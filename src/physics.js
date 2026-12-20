@@ -309,7 +309,8 @@ export function majToupies(dt, cb) {
     let ax = Math.cos(t.errance) * danse, az = Math.sin(t.errance) * danse;
 
     // Flair : contre les cafards, la toupie est un peu attirée par le cafard le plus proche (moins de temps morts dans un coin)
-    if (!duel) {
+    // 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true
+    if (!duel && globalThis.__FLAIR) {
       let best = null, bd = 0.5;
       for (const c of cafards) if (!c.mort && c.chute <= 0) { const d = Math.hypot(c.x - t.x, c.z - t.z); if (d < bd) { bd = d; best = c; } }
       for (const o of toupies) if (o.camp !== t.camp && enJeu(o)) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; best = o; } }

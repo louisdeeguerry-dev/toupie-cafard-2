@@ -119,3 +119,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 20/12 : Glisse dégressive v × (1 − taux)^dt (`__GLISSE_LINEAIRE_19_12`) ; tests physiques : window.__ccBascule / __rcBascule = interrupteur à comparer.
 - 20/12 : Glisse de base 33 %/s (COEF.frottement = −ln 0,67, `__GLISSE_BASE_50`) ; COEF se lit à chaque calculer() : pour comparer en vraie physique, changer S.COEF.frottement dans l'onglet.
 - 20/12 : aide de la Prime calculée depuis PALIERS_PRIME (textePaliersPrime) ; clé i18n exacte, point final compris.
+- 20/12 : Flair (attraction vers les cafards hors duel) retiré, `__FLAIR` pour le remettre.

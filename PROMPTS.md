@@ -3030,3 +3030,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-20 — Le Nid est-il trop bon marché ? (PC)
 **Prompt optimisé** : rôle Équilibreur. Regarder en vraie physique si le Nid rapporte trop pour son prix ; proposer, sans changer le prix du Nid.
 **Fait** : 1 600 lancers (étapes 5 et 10, +3 / +6 / +12 points de Nid). +3 Nid = ×1,26 d'argent par lancer contre ×1,10 pour +3 Prime, au même prix : 2 à 2,6 fois plus rentable sur les premiers points, ×1,75 contre ×1,39 à 12 points. Propositions non appliquées : POINT.nid 1 → 0,4, ou prix du Nid ×2 à ×2,5 ; recaler d'abord le modèle des bots. Note : docs/notes-sessions/2026-12-20-cafards-tues-physique.md.
+
+## 2026-12-20 — Flair retiré : seulement des déplacements aléatoires (PC)
+**Prompt optimisé** : rôle Développeur gameplay. Louis ne veut que des déplacements aléatoires (la danse existante) : retirer le « Flair » (attraction hors duel vers le cafard ou la toupie adverse la plus proche, att 0,06, rayon 0,5 m, src/physics.js). Bloc derrière `__FLAIR`, désactivé par défaut ; aucun autre paramètre touché ; interrupteurs, 24 repères, publication, vérification dans le jeu publié.
+**Fait** : `if (!duel && globalThis.__FLAIR)` (physics.js:313), rien d'autre. 24/24 repères OK. Vérification de trajectoire sur le jeu publié : voir le compte rendu au chef de projet.
