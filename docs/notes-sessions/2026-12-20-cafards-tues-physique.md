@@ -84,3 +84,9 @@ Contrôle avec le code publié, 400 lancers par case (Nid / Prime = multiplicate
 
 Écart Nid / Prime : −6 % à +9 %. Il vient surtout de l'arrondi de la capacité, qui gagne 1 cafard tous les 2 achats.
 Seul `nid` change dans `calculer()`, à 3 points partout. Le budget des pièces est identique ; leur Nid est divisé par 2.
+
+## ⚠️ Correction (20/12 soir) — les étapes 3 et B se trompaient : à prix égal, le Nid était déjà équilibré
+J'ai comparé le Nid et la Prime **à points égaux**, alors qu'il fallait les comparer **à prix égal (en achats)**. Une offre de Nid donne 0,5 / 1 / 1,5 point (rare / épique / légendaire, `MULT_NID`, src/data/boutique.js:75) pour le prix de 1 / 2 / 3 achats (ligne 85). **Un achat de Nid vaut 0,5 point**, contre 1 pour la Prime.
+- 3 achats de Nid donnent 1,5 cafard, soit environ +10 % d'argent par lancer (1 cafard ≈ +6,5 %) ; 3 achats de Prime donnent ×1,10. **Les deux s'équilibrent.**
+- 12 achats de Nid donnent 6 cafards, soit ×1,38 à ×1,42 (contrôle de l'étape B) ; 12 achats de Prime donnent ×1,40.
+- POINT.nid 0,5 (80582bb) divisait donc le Nid par 2 à tort, et l'offre rare affichait +0 cafard. **Annulé : POINT.nid revient à 1** (le 0,5 reste derrière `__NID_05_20_12`).
