@@ -1,0 +1,29 @@
+# Cafards tués par lancer en vraie physique (Équilibreur, 20/12, étape 1)
+
+Banc : `../toupie-cafard-2-etudes/2026-12-20-nid-physique/nid-onglet.js` (onglet localhost:8123). 100 lancers par étape et par profil, soit 3 000 au total.
+80 % de lancers parfaits (puissance 1,25), 20 % ratés (0,4 à 0,9). Toupie de départ, vie des cafards et espèces du jeu.
+
+**Rythme :** 4 points par étape. C'est mesuré : les bots ont 2,9 / 7 / 11 / 17 / 22 / 27 / 32 / 35 / 39 points aux étapes 1 à 9.
+Les points sont répartis à parts égales sur les 26 stats achetables (sans Multi). Deux variantes donnent en plus 25 % ou 50 % des points au Nid.
+
+| Étape | Uniforme : bureau / tués ± écart | Séries (moy. / max) | Bots | Nid 25 % : bureau / tués | Bots | Nid 50 % : bureau / tués | Séries (moy. / max) | Bots |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 10 / 4,75 ± 1,4 | 1,33 / 6 | 3,78 | 11 / 4,94 | 3,85 | 12 / 5,66 | 1,45 / 7 | 3,89 |
+| 2 | 10 / 4,91 ± 1,3 | 1,35 / 6 | 3,55 | 12 / 5,26 | 3,69 | 14 / 6,15 | 1,52 / 7 | 3,76 |
+| 3 | 10 / 4,96 ± 1,5 | 1,37 / 5 | 3,32 | 13 / 6,08 | 3,49 | 16 / 6,11 | 1,51 / 7 | 3,61 |
+| 4 | 11 / 4,94 ± 1,5 | 1,36 / 5 | 3,13 | 14 / 5,57 | 3,19 | 18 / 6,48 | 1,46 / 6 | 3,34 |
+| 5 | 11 / 3,93 ± 1,6 | 1,19 / 4 | 2,90 | 16 / 5,51 | 3,09 | 20 / 5,78 | 1,33 / 5 | 3,13 |
+| 6 | 11 / 3,21 ± 1,4 | 1,21 / 5 | 2,71 | 17 / 3,73 | 2,91 | 22 / 4,90 | 1,42 / 5 | 2,95 |
+| 7 | 11 / 3,46 ± 1,4 | 1,24 / 4 | 2,50 | 18 / 4,06 | 2,72 | 25 / 5,23 | 1,48 / 6 | 2,87 |
+| 8 | 11 / 3,15 ± 1,7 | 1,25 / 5 | 2,32 | 19 / 4,40 | 2,56 | 27 / 5,35 | 1,48 / 6 | 2,66 |
+| 9 | 11 / 3,48 ± 1,3 | 1,19 / 3 | 2,16 | 20 / 4,53 | 2,42 | 29 / 5,62 | 1,57 / 7 | 2,50 |
+| 10 | 12 / 3,89 ± 1,6 | 1,29 / 5 | 2,26 | 21 / 5,12 | 2,44 | 31 / 5,47 | 1,52 / 7 | 2,57 |
+
+Séries de Combo : des morts espacées de moins que la fenêtre de Combo de la toupie (1,0 à 1,3 s).
+
+## Constats
+- **La vraie physique tue 3 à 6,5 cafards par lancer, jamais 15.** Même avec 31 cafards sur le bureau, on reste à 5,5. Le Nid ajoute environ +1,5 tué à l'étape 10 pour +19 cafards.
+- **Les séries de Combo sont courtes :** 1,2 à 1,6 cafard en moyenne, 7 au plus. Le Combo ne trouve presque jamais de longue chaîne.
+- **Le modèle des bots sous-estime les tués :** −20 à −30 % au début, −40 à −55 % à partir de l'étape 6. Il fait aussi trop peu réagir le Nid (+0,3 tué contre +1,6 en physique à l'étape 10).
+- Lancer parfait ou raté : écart faible (environ 0,3 tué).
+- Toupie de base, sans pièces achetées ; Combo calculé avec la vraie règle du jeu (match.js) : non vérifié dans une vraie partie complète.
