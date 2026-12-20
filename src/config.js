@@ -96,6 +96,8 @@ export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
 // (vie é1 4,1 → 2,8 · é3 3,8 → 3,0 · é10 11,4 → 8,3). Ancien : globalThis.__AVANT_K2 = true
 export const VIE_K2 = globalThis.__AVANT_K2 ? { renfort: 0.45, lancer: 1.03 } : { renfort: 0.2, lancer: 1.025 };
 export const VIE_20_12 = { depart: 3, hausse: +(globalThis.__VIE_HAUSSE ?? 0.03) }; // 20/12 : vie des cafards (voir CAFARDS.vieCafard) ; hausse = % par round (Louis : 8 % « beaucoup trop » → 3 % en attendant sa valeur)
+// 20/12 : argent des cafards par paliers, un facteur après chaque duel contre un joueur (voir CAFARDS.primeEtape) ; produit ×2,81 après 8 duels (étape 9), puis plus rien
+export const PALIERS_PRIME = globalThis.__PALIERS_PRIME ?? [1.35, 1.3, 1.2, 1.12, 1.08, 1.05, 1.03, 1.02];
 export const REGLAGE_17_12 = { vieEtape: 1.08, /* 17/12 soir (Louis : « par rapport à hier soir, la vie des cafards monte trop, un petit peu plus doux, rien d'autre ») : on repart de la formule d'hier soir (1,12 par étape) adoucie à 1,08 ; les essais du jour (1,03, puis vie linéaire par manche) sont annulés */ /* 17/12, 3e avis de Louis (vraie partie) : un peu moins dur, 1,2 → 1,12 ; 4e avis (« c'est peut-être mes choix ») : mesuré en vraie physique, à 1,12 même une toupie de base équilibrée tombe de 33 % à 16 % de cafards tués entre l'étape 3 et 11 ; à 1,03 elle reste stable (~27 %) et la toupie argent tue moins (8–12 %) mais gagne autant ou plus : 1,12 → 1,03 (sans le creux de l'étape 4 d'avant) */ primeEtape: 0.15, vieDepart: 4.3, vieManche: 0.055, /* 17/12 soir (Louis : « à la limite d'un peu trop dur », adoucir un tout petit peu) : 4,5 et 0,06 → 4,3 et 0,055 (−4 à −9 %) ; 1er essai 0,08 avec Lames +8 % */ ...(globalThis.__REGLAGE_17_12 || {}) }; // réglables par les tests
 export const CAFARDS = {
   capacite: 10, // cafards sur le bureau au début de chaque lancer (+ Nid)
@@ -119,7 +121,9 @@ export const CAFARDS = {
   // 17/12 soir (Louis) : « un cafard de base qui donne 1 gold en donne 1 à la vague 30 » : plus de hausse de l'argent par étape (l'argent monte avec les espèces plus grosses). Ancien : globalThis.__PRIME_ETAPE = true
   // 19/12 (Louis : « augmenter l'argent que rapportent les cafards de 10 % à chaque round ») : × HAUSSE_PRIME_ROUND^(étape − 1), cumulé
   // (le round = l'étape affichée au joueur). Ancien (1 partout, 17/12) : globalThis.__PRIME_FIXE_17_12 = true
-  primeEtape: etape => EQUILIBRE_17_12 && !globalThis.__PRIME_ETAPE ? (globalThis.__PRIME_FIXE_17_12 ? 1 : globalThis.__PRIME_EXPONENTIELLE ? HAUSSE_PRIME_ROUND ** (etape - 1) : 1 + PRIME_LOG_A * Math.log(Math.max(1, etape))) : 1 + (EQUILIBRE_17_12 ? REGLAGE_17_12.primeEtape : 0.2) * (etape - 1), // 17/12 : +15 % par étape (avant : +20 %, l'argent s'emballait) // les cafards évolués rapportent plus : investir dans la toupie reste rentable
+  // 20/12 (Louis : « après chaque duel contre un joueur, l'argent des cafards est multiplié d'un coup, de moins en moins ») : × PALIERS_PRIME[k] après
+  // le k-ième duel. Un duel clôt chaque étape (PARTIE.cycle) : avant l'étape e, e − 1 duels ont été joués (joueur et bots). Ancien (logarithme) : globalThis.__PRIME_LOG_20_12 = true
+  primeEtape: etape => EQUILIBRE_17_12 && !globalThis.__PRIME_ETAPE && !globalThis.__PRIME_FIXE_17_12 && !globalThis.__PRIME_EXPONENTIELLE && !globalThis.__PRIME_LOG_20_12 ? PALIERS_PRIME.slice(0, Math.max(0, etape - 1)).reduce((m, a) => m * a, 1) : EQUILIBRE_17_12 && !globalThis.__PRIME_ETAPE ? (globalThis.__PRIME_FIXE_17_12 ? 1 : globalThis.__PRIME_EXPONENTIELLE ? HAUSSE_PRIME_ROUND ** (etape - 1) : 1 + PRIME_LOG_A * Math.log(Math.max(1, etape))) : 1 + (EQUILIBRE_17_12 ? REGLAGE_17_12.primeEtape : 0.2) * (etape - 1), // 17/12 : +15 % par étape (avant : +20 %, l'argent s'emballait) // les cafards évolués rapportent plus : investir dans la toupie reste rentable
 };
 
 // Boutique : nombre d'offres tirées au hasard à chaque manche (0 = tout afficher) et prix pour relancer
