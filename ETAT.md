@@ -18,6 +18,9 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
 - Décisions de Louis : intérêts de la Tirelire restent linéaires ; **pas de Jackpot** ni d'offre spéciale (une partie exceptionnelle
   ≈ 1 sur 1 000, quand augmentes et améliorations dorées s'accordent : un peu de hasard, pas de stratégie qui gagne toujours).
 - Aucune attraction des toupies vers les cafards (Flair retiré le 20/12, 0f6ea39, `__FLAIR` pour l'ancien) : seulement des déplacements aléatoires.
+- 20/12 : argent des cafards par paliers après chaque duel (PALIERS_PRIME, ×2,81 à l'étape 9 ; ed4be6c) ; POINT.tornade 0,2 → 0,07
+  (a961d06) ; POINT.nid 1 → 0,5 (80582bb, mesuré sans Flair : Nid ≈ Prime à −6/+9 %). Sans Flair : 2,5 à 4,5 cafards tués par lancer ;
+  Combo au niveau de Prime/Trèfle (pas trop faible). Le modèle des bots (bots.js) sous-estime les tués et le Nid : à recaler.
 
 ### 19/12 — Bureau et décors
 Plateau en marqueterie, éclairage, accessoires Blender et cadrage portrait bois et atelier. GLB vérifié sans erreur, 38 678 → 16 396 triangles. Chrome PC et format mobile, clics vérifiés. Ancien rendu via __BUREAU_BOIS_AVANT. Suite son.
