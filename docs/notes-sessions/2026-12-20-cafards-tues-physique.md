@@ -55,3 +55,18 @@ Mon verdict « moitié moins » venait du **modèle des bots** : il compte peu d
 1. **Par la table POINT (règle 5 bis) :** POINT.nid 1 → 0,4 (1 achat = 0,4 cafard ; +3 points ≈ +1,2 cafard ≈ ×1,10 comme la Prime). Défaut : la capacité est arrondie (`Math.round(s.nid)`), donc le bureau gagne 1 cafard tous les 2 à 3 achats (paliers visibles).
 2. **Par le prix (ce que dit Louis, « pas assez cher ») :** prix du Nid ×2 à ×2,5 (mécanisme `PRIX_STAT` déjà présent, éteint). Défaut : contraire au principe « on règle le point, pas le prix ».
 Dans les deux cas, il faut d'abord recaler le modèle des bots (morts et effet du Nid). Sinon les tournois, qui voient déjà le Nid faible (+0,18 à +0,26 place pour 3 points), le jugeraient encore plus faible.
+
+## Étape A (20/12, après le retrait du Flair, commit 0f6ea39) — les mesures ci-dessus, faites AVEC le Flair, ne valent plus
+Mêmes conditions : 3 000 lancers (500 par case), 80 % parfaits, +4 points par étape.
+
+| Profil, étape | Bureau | Tués avec Flair | **Tués sans Flair** | Séries (moy. / max) sans | 💰 par lancer sans | +6 Combo / Prime / Trèfle | +12 Combo / Prime / Trèfle |
+|---|---|---|---|---|---|---|---|
+| Uniforme é1 | 10 | 4,75 | **3,26 ± 1,3** | 1,42 / 6 | 5,1 | ×1,18 / 1,20 / 1,21 | ×1,41 / 1,41 / 1,41 |
+| Uniforme é5 | 11 | 3,93 | **2,45 ± 1,3** | 1,29 / 5 | 12,7 | ×1,12 / 1,20 / 1,20 | ×1,29 / 1,40 / 1,40 |
+| Uniforme é10 | 12 | 3,89 | **2,68 ± 1,4** | 1,31 / 5 | 21,9 | ×1,16 / 1,19 / 1,20 | ×1,35 / 1,39 / 1,39 |
+| Nid 50 % é1 | 12 | 5,66 | **3,60 ± 1,5** | 1,47 / 6 | 5,6 | ×1,20 / 1,20 / 1,21 | ×1,45 / 1,41 / 1,41 |
+| Nid 50 % é5 | 20 | 5,78 | **3,60 ± 1,6** | 1,41 / 6 | 18,0 | ×1,18 / 1,20 / 1,20 | ×1,42 / 1,41 / 1,41 |
+| Nid 50 % é10 | 31 | 5,47 | **4,49 ± 1,9** | 1,48 / 7 | 36,8 | ×1,26 / 1,20 / 1,20 | ×1,62 / 1,40 / 1,40 |
+
+Sans Flair, on tue environ 30 % de cafards en moins (2,5 à 4,5 par lancer). Les séries de Combo restent courtes (1,3 à 1,5).
+**Le Combo reste au niveau de la Prime et du Trèfle :** un peu en dessous avec un petit Nid (×1,12 à ×1,18 contre ×1,20), au-dessus avec un Nid rempli (×1,26, et ×1,62 à +12). Rien n'est changé.

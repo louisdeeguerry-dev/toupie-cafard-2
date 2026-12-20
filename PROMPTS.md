@@ -3034,3 +3034,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-20 — Flair retiré : seulement des déplacements aléatoires (PC)
 **Prompt optimisé** : rôle Développeur gameplay. Louis ne veut que des déplacements aléatoires (la danse existante) : retirer le « Flair » (attraction hors duel vers le cafard ou la toupie adverse la plus proche, att 0,06, rayon 0,5 m, src/physics.js). Bloc derrière `__FLAIR`, désactivé par défaut ; aucun autre paramètre touché ; interrupteurs, 24 repères, publication, vérification dans le jeu publié.
 **Fait** : `if (!duel && globalThis.__FLAIR)` (physics.js:313), rien d'autre. 24/24 repères OK. Vérifié sur le jeu publié (physics.js?v=b6747f4d) : toupie arrêtée à 30 cm d'un cafard immobile, 1 s, 20 essais : 0 cm vers le cafard (avec __FLAIR = true : 2,62 cm). Console propre.
+
+## 2026-12-20 — Cafards tués sans le Flair (PC)
+**Prompt optimisé** : rôle Équilibreur, mesure seulement. Refaire en vraie physique, sans le Flair (0f6ea39), la mesure des tués par lancer (3 000 lancers, 80 % parfaits, +4 points par étape, uniforme et Nid 50 %, étapes 1 / 5 / 10) ; avant / après, séries de Combo ; le Combo est-il toujours au niveau de la Prime et du Trèfle ?
+**Fait** : tués −30 % environ : uniforme 4,75 / 3,93 / 3,89 → 3,26 / 2,45 / 2,68 ; Nid 50 % 5,66 / 5,78 / 5,47 → 3,60 / 3,60 / 4,49. Séries 1,3 à 1,5 (7 au plus). Combo toujours au niveau (+6 : ×1,12 à ×1,26 contre ×1,20) ; rien changé. Note : docs/notes-sessions/2026-12-20-cafards-tues-physique.md.
