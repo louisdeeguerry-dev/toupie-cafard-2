@@ -90,3 +90,35 @@ J'ai comparé le Nid et la Prime **à points égaux**, alors qu'il fallait les c
 - 3 achats de Nid donnent 1,5 cafard, soit environ +10 % d'argent par lancer (1 cafard ≈ +6,5 %) ; 3 achats de Prime donnent ×1,10. **Les deux s'équilibrent.**
 - 12 achats de Nid donnent 6 cafards, soit ×1,38 à ×1,42 (contrôle de l'étape B) ; 12 achats de Prime donnent ×1,40.
 - POINT.nid 0,5 (80582bb) divisait donc le Nid par 2 à tort, et l'offre rare affichait +0 cafard. **Annulé : POINT.nid revient à 1** (le 0,5 reste derrière `__NID_05_20_12`).
+
+## Étape 3 (20/12 soir) — ce que vaut une pièce aujourd'hui (mesure et propositions, RIEN d'appliqué)
+Mesure (`niveauxPiece`, 88 pièces sans Multi, dont 23 avec un bonus d'argent) : une pièce donne en moyenne **0,79 point de bonus au niveau 1 et 2,38 au niveau 5**, et autant de malus (BUDGET_POINTS 0,8 × 1 à 3 selon le niveau).
+
+| | Niveau 1 | Niveau 5 |
+|---|---|---|
+| En points (inchangé depuis le 15/12) | 0,79 | 2,38 |
+| En achats **avant k = 2** (un achat = 0,5 point) | 1,6 | 4,8 |
+| En achats **aujourd'hui** (un achat = 1 point) | **0,8** | **2,4** |
+
+En plus, l'effet d'argent des 23 pièces d'argent est divisé par 2 : la division des stats d'argent vient après le budget des pièces. Le Tourbillon (0,07) divise par 2,9 celui des pièces à Tourbillon.
+Bilan : depuis 8ac6906, une pièce vaut moitié moins d'achats, et une pièce d'argent environ un quart de ce qu'elle valait.
+
+**Propositions mesurées** (tournoi, 3 000 parties par mode, places) :
+
+| | Parties longues : 1er / dernier | Parties réelles : 1er / dernier | Remarque |
+|---|---|---|---|
+| Aujourd'hui | Marathonien 2,54 / Orpailleur 7,28 | Increvable 3,28 / Banquier 6,17 | |
+| P1 : BUDGET_POINTS 0,8 → 1,6 (1,53 point de bonus au niveau 1 après le rabot des malus) | Marathonien 2,50 / Orpailleur 7,23 | **Increvable 2,77** / **Banquier 6,73** | les pièces retrouvent leur valeur en achats, mais l'écart entre styles grandit |
+| P2 : P1 + division des stats d'argent AVANT le budget | **Marathonien 2,31 (43 %)** / Orpailleur 7,32 | **Increvable 2,56 (31 %)** / Banquier 6,65 | les styles défensifs prennent le large |
+
+P1 rend aux pièces leur poids d'avant le 18/12, mais il favorise les builds défensifs (Increvable) et creuse le retard du Banquier. P2 accentue encore cet effet.
+Avec l'un ou l'autre, il faudrait ensuite une passe POINT sur les stats défensives (Endurance, Inertie, Vitalité), à valider par Louis. **Non mesuré en vraie physique :** BUDGET_POINTS est fixé au chargement du jeu, il faudrait un interrupteur pour tester dans l'onglet.
+
+**Informations qui manquent sur les fiches des pièces** (ce qui s'affiche aujourd'hui : une ligne d'effet par stat, `modsHtml` / `effet`, ui.js:152) :
+1. Aucun repère de valeur : rien ne dit que la pièce vaut environ 0,8 achat au niveau 1 et 2,4 au niveau 5.
+2. Des effets arrondis à rien : « ⚖️ tombe sous 25,0 % (au lieu de 25,0 %) », « 🔋 +0,006 %/s ». La ligne s'affiche, mais l'effet est invisible.
+3. Pas d'effet concret en jeu avec SA toupie (secondes de rotation, cafards tués, 💰 par lancer), alors que la boutique l'a déjà (`concretAvantApres`).
+4. Pas d'aperçu du niveau suivant ni du niveau 5.
+5. Nid +0,5 cafard sans l'explication « +1 cafard un lancer sur deux », que donne pourtant la boutique.
+6. Pouvoirs (ex. Âme cyclone « aspire jusqu'à 5,4 cm ») : pas ce que cela change contre les cafards.
+Le code d'affichage relève du Développeur.
