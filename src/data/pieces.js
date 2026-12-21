@@ -431,6 +431,9 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__TORNADE_AVANT_20_12) POINT.torna
 // 20/12 soir : ANNULÉ (comparaison fausse : un achat de Nid donne 0,5 point, MULT_NID ; à prix égal, en achats, le Nid valait déjà la Prime ; et l'offre rare
 // affichait +0 cafard). POINT.nid reste à 1. Le 0,5 revient avec globalThis.__NID_05_20_12 = true
 if (!globalThis.__ANCIEN_17_12 && globalThis.__NID_05_20_12) POINT.nid = 0.5;
+// 21/12 (Louis, option B, docs/notes-sessions/2026-12-21-diametre.md) : rayon de base ×1,15 (stats.js) et évolution −10 % en cm par point : 2,7 → 2,11.
+// Placé APRÈS le budget des pièces : elles gardent leurs points. Ancien : globalThis.__DIAMETRE_AVANT_21_12 = true
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__DIAMETRE_AVANT_21_12) POINT.diametre = 2.11;
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT

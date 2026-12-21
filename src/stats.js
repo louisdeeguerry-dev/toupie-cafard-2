@@ -198,7 +198,7 @@ export function calculer(niv) {
     // 14 / 18 / 23 cm (avant : 22 / 34 / 59 cm, rayon × (1 + 0,27 par point))
     // 17/12, 3e avis (tout LINÉAIRE) : rayon × (1 + a·L) comme avant, mais 1 point vaut 2,7 au lieu de 6 (pieces.js) : +12 % par point,
     // le même effet que la version « en surface » à 2 points (mesurée équilibrée contre les cafards). Essai en surface : globalThis.__DIAMETRE_SURFACE = true.
-    rayon: EQUILIBRE_17_12 && globalThis.__DIAMETRE_SURFACE ? 0.046 * Math.sqrt(f(0.08, L('diametre'))) : 0.046 * f(0.08, L('diametre')),
+    rayon: (globalThis.__DIAMETRE_AVANT_21_12 ? 0.046 : 0.0529 /* 21/12 (Louis, option B) : rayon de base ×1,15 ; ancien 0,046 : __DIAMETRE_AVANT_21_12 */) * (EQUILIBRE_17_12 && globalThis.__DIAMETRE_SURFACE ? Math.sqrt(f(0.08, L('diametre'))) : f(0.08, L('diametre'))),
     masse: MASSE_BASE * f(0.15, L('poids')),
     inertie: baisse(0.12, L('inertie')), // (avant le 17/12 : 1 / f(0.12, L('inertie')))
     perte: COEF.perte * baisse(COEF.endurance, L('endurance') + enduranceBlocage) * baisse(0.12, L('inertie')), // + surplus de Blocage (16/12 nuit) ; avant le 17/12 : ÷ f(…)
