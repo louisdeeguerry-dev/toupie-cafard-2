@@ -129,7 +129,7 @@ function jouerLancerBotAncien(b, n, etape) {
   // Calé sur le test réel (Combo 8 : ~3,7 💰 par cafard à l'étape 2 ; Combo 14 : ~60 💰 par lancer). Jamais moins que l'ancien bonus.
   const p = 1 - Math.exp(-(tues / 10) * s.comboFenetre), serie = Math.min(Math.max(1, tues), 1 / Math.max(0.01, 1 - p));
   const rangSerie = Math.max(1, 0.8 * (serie + 1) / 2), x = 1 + s.comboBonus * (rangSerie - 1);
-  const bonusCombo = Math.max(s.comboBonus, (x <= 2 ? x : 2 * (1 + Math.log(x / 2))) - 1);
+  const bonusCombo = Math.max(s.comboBonus, (globalThis.__COMBO_LOG ? (x <= 2 ? x : 2 * (1 + Math.log(x / 2))) : x) - 1); // 21/12 : linéaire comme multCombo (match.js) ; ancien : __COMBO_LOG
   const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo) /* doré et combo s'additionnent */);
   b.argent += gain; b.gainsCafards = (b.gainsCafards || 0) + gain; b.tuesTotal = (b.tuesTotal || 0) + tues; b.lancers = (b.lancers || 0) + 1;
   return tues;

@@ -298,8 +298,9 @@ function lancerBot() {
   tenterLacher();
 }
 
-// Le combo multiplie la prime ; au-delà de ×2, chaque cafard de la chaîne ajoute de moins en moins (dégressif, sans plafond)
-const multCombo = x => (x <= 2 ? x : 2 * (1 + Math.log(x / 2)));
+// Le combo multiplie la prime. 21/12 (Louis : « Oui, rends-le linéaire ») : multiplicateur = x, LINÉAIRE et sans plafond (chaque cafard
+// de la chaîne ajoute toujours autant). Ancien (au-delà de ×2, de moins en moins, en logarithme) : globalThis.__COMBO_LOG = true
+export const multCombo = x => globalThis.__COMBO_LOG ? (x <= 2 ? x : 2 * (1 + Math.log(x / 2))) : x;
 const rappels = {
   tue(c, t, crit) {
     if (t.camp !== 'joueur' || partie.type !== 'cafards') return;
