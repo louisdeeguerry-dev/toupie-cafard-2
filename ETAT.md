@@ -18,6 +18,8 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
 - Décisions de Louis : intérêts de la Tirelire restent linéaires ; **pas de Jackpot** ni d'offre spéciale (une partie exceptionnelle
   ≈ 1 sur 1 000, quand augmentes et améliorations dorées s'accordent : un peu de hasard, pas de stratégie qui gagne toujours).
 - Aucune attraction des toupies vers les cafards (Flair retiré le 20/12, 0f6ea39, `__FLAIR` pour l'ancien) : seulement des déplacements aléatoires.
+- Argent : tout linéaire, Combo compris (21/12, fc5c00e ; `__COMBO_LOG` pour l'ancien logarithme).
+- 21/12 : arène de duel = bureau 0,6 m (4999e6c, `__ARENE_DUEL_035`) — ⚠ 40 % de duels sans contact ; diamètre option B, base 10,6 cm, POINT.diametre 2,11 (392639f) ; fiches des pièces complétées (ddb8e12, `__BUDGET_POINTS`). En attente de Louis : pièces P1/P2 (b940009), formule de dégâts F2 « somme de paires » (7444594).
 - PV avec plusieurs toupies = somme des % ÷ √n (jamais la moyenne) : cf77b5e, `__PV_MOYENNE` pour l'ancien. Les duels simulés des bots ne comptent pas les toupies.
 - Pièces : depuis k = 2 (8ac6906) une pièce ne vaut que 0,8 achat au niveau 1 (2,4 au niveau 5), pièces d'argent ≈ ¼ ; propositions BUDGET_POINTS 1,6 mesurées (b940009), en attente de Louis.
 - 20/12 : argent des cafards par paliers après chaque duel (PALIERS_PRIME, ×2,81 à l'étape 9 ; ed4be6c) ; POINT.tornade 0,2 → 0,07
