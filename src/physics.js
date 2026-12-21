@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT } from './config.js';
-import { reglesCombat, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
+import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
@@ -441,7 +441,7 @@ export function majToupies(dt, cb) {
       if (c.coup <= 0) {
         c.coup = 0.12;
         t.rotation -= ROTATION_REF * 0.012 * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
-        frapperCafard(t, c, reglesCombat() ? (globalThis.__COUP_CAFARD_VITESSE ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) : degatsCafardRotation(COMBAT.K_CAFARD_ROTATION, t.rotation, t.rotationMax, m, s.lames)) /* 19/12 soir (Louis) : selon la ROTATION ; cadence : 1 coup par cafard toutes les 0,12 s au contact (c.coup) */ /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
+        frapperCafard(t, c, reglesCombat() ? (degatsUniques() ? degats(COMBAT.K_CAFARD_ROTATION, vitesse, t.rotation, m, s.lames) /* 21/12 : formule unique */ : globalThis.__COUP_CAFARD_VITESSE ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) : degatsCafardRotation(COMBAT.K_CAFARD_ROTATION, t.rotation, t.rotationMax, m, s.lames)) /* 19/12 soir (Louis) : selon la ROTATION ; cadence : 1 coup par cafard toutes les 0,12 s au contact (c.coup) */ /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
       }
       if (d > 0 && d < min) { // on se sépare et on se repousse
         const nx = dx / d, nz = dz / d, chev = min - d, mc = 0.5 * c.masse;
@@ -597,7 +597,7 @@ export function majToupies(dt, cb) {
 // vImpact : vitesse de rapprochement sur la ligne des centres (celle qui rattrape frappe avec la différence) + frottement des rotations.
 // Ensuite : Critique (×2), Blocage (coup annulé), Multi-lancer (force partagée). Rien d'autre : aucun plafond, adoucissement ni renvoi.
 function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
-  let perte = reglesCombat() ? rotationPerdueCoup(cible.rotationMax, degatsCoup(COMBAT.K_TOUPIE, vImpact, att.s.masse / MASSE_BASE, att.s.lames), cible.s.inertie) // 19/12 (règle 4) : vImpact = vitesse de l'attaquant avant le choc
+  let perte = reglesCombat() ? rotationPerdueCoup(cible.rotationMax, degatsUniques() ? degats(COMBAT.K_TOUPIE, vImpact, wAtt, att.s.masse / MASSE_BASE, att.s.lames) /* 21/12 : formule unique (wAtt = rotation de A avant le choc) */ : degatsCoup(COMBAT.K_TOUPIE, vImpact, att.s.masse / MASSE_BASE, att.s.lames), cible.s.inertie) // 19/12 (règle 4) : vImpact = vitesse de l'attaquant avant le choc
     : CHOC.K * vImpact * (att.s.masse / MASSE_BASE) * att.s.lames * (Math.max(0, wAtt) / ROTATION_REF) * cible.s.inertie;
   // Second souffle : chaque coup porté redonne de la rotation, ÷2 à chaque coup
   if (att.s.souffle) {

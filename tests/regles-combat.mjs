@@ -51,5 +51,13 @@ const S = await import('../src/stats.js'), base = S.calculer({});
 ok('glisse de base, perte par seconde', base.perteDepl, 0.33);
 { let v = 100; for (let i = 0; i < 1000; i++) v = C.vitesseApresGlisse(v, 100, base.perteDepl, 0.001); ok('toupie de base : vitesse après 1 s (départ 100)', v, 67, 1e-6); }
 
+// 21/12 (Louis) : formule UNIQUE (toupies et cafards) = K × (v ÷ 0,95 + rotation ÷ 600 + masse + lames) ÷ 4. Les repères des anciennes
+// formules (degatsCoup, degatsCafardRotation, toujours utilisées avec globalThis.__DEGATS_AVANT_21_12) restent vérifiés ci-dessus.
+ok('formule unique : toupie de base lancée → K', C.degats(1, 0.95, 600, 1, 1), 1);
+ok('formule unique : arrêtée, sans rotation, poids et lames de base → K ÷ 2', C.degats(1, 0, 0, 1, 1), 0.5);
+ok('formule unique : Louis 1, très légère + lames + vitesse (v ×1,5, masse 0,5, lames 1,5, rotation de base)', C.degats(1, 1.425, 600, 0.5, 1.5), 1.125);
+ok('formule unique : Louis 2, très lourde + très rapide + sans lames (v ×1,5, masse 2, lames 0,6)', C.degats(1, 1.425, 600, 2, 0.6), 1.275);
+ok('formule unique : Louis 3, lames + poids à l\'arrêt (v 0, masse 1,8, lames 1,4, rotation de base)', C.degats(1, 0, 600, 1.8, 1.4), 1.05);
+
 console.log(erreurs ? `\n${erreurs} repère(s) en échec` : '\nTous les repères sont retrouvés.');
 process.exit(erreurs ? 1 : 0);

@@ -124,3 +124,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 20/12 : arène de duel = bureau (0,6 m, `__ARENE_DUEL_035`). Leçon : git pull + git status juste avant versionner (empreinte de pieces.js faussée le 20/12).
 - 21/12 : fiche des pièces (inspecteur.js fichePlus, stats.js effetVisible / POUVOIR_CAFARDS), `__FICHE_PIECE_AVANT`, `__BUDGET_POINTS`. i18n : chaque texte dans son propre élément (les séparateurs « ; » ne sont pas découpés, une icône en texte casse la clé).
 - 21/12 : Combo linéaire (multCombo = x, `__COMBO_LOG`), match.js + bots.js.
+- 21/12 : formule de dégâts unique (combat.js degats, `__DEGATS_AVANT_21_12`), duel + cafards. L'aide des cafards a un « NaN tr/min » (CHOC_COUT_CAFARD lit C.ref, absent) : antérieur, signalé.

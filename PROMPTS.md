@@ -3086,3 +3086,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-21 — Pièces ×2 : BUDGET_POINTS 1,6 (PC)
 **Prompt optimisé** : rôle Équilibreur. Louis : « ouais, double leur force » (P1). BUDGET_POINTS 0,8 → 1,6 (ancien : `__PIECES_AVANT_21_12`, mesure `__BUDGET_POINTS` prioritaire) ; rien d'autre ; vérifier 1,6 achat au niveau 1 et 4,8 au niveau 5, et la fiche de la pièce ; interrupteurs, tests, publication, capture d'une fiche ; tournoi de contrôle 3 000 parties.
 **Fait** : 61 pièces sur 88 valent exactement 1,6 / 4,8 achats ; 27 sont rabotées par la protection des malus (moyenne 1,53 / 4,59, contre 5 rabotées avant).
+
+## 2026-12-21 — Formule de dégâts unique (PC)
+**Prompt optimisé** : rôle Développeur gameplay. Louis : « dégâts = poids + vitesse de rotation + vitesse de déplacement », + les Lames en 4e terme ; la même formule contre les toupies et contre les cafards, sans vitesse du bord (le diamètre ne joue pas). degats(K, v, rotation, masse, lames) = K × (v ÷ 0,95 + rotation ÷ 600 + masse + lames) ÷ 4, ROT_REF = rotation de lancer d'une toupie de BASE ; K inchangés ; anciennes règles derrière `__DEGATS_AVANT_21_12` ; ni crit, ni blocage, ni mur touchés ; doc (ajout), repères, aide FR/EN ; pas de rééquilibrage.
+**Fait** : combat.js `degats` + config V_REF/ROT_REF ; physics.js en duel (rotation de l'attaquant avant le choc) et contre les cafards (K_CAFARD_ROTATION 5,66, celui qui servait). REGLES-COMBAT.md : ajout du 21/12. 5 nouveaux repères (29 OK). Aide Poids, Rotation, Élan et formules de dégâts en FR et EN.

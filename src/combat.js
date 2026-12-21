@@ -35,6 +35,12 @@ export const degatsCoup = (K, vitesse, masse, lames) => K * Math.max(0, vitesse)
 // Ajout du 19/12 (Louis) : contre un CAFARD, le coup dépend de la rotation (le bord qui tourne frappe, comme une meule) :
 // dégâts = K × (rotation ÷ rotation de lancer) × masse × (1 + lames). Une toupie arrêtée qui tourne encore blesse le cafard qui la touche.
 export const degatsCafardRotation = (K, rotation, rotationLancer, masse, lames) => K * Math.max(0, rotation / rotationLancer) * masse * lames;
+// 21/12 (Louis : « dégâts = poids + vitesse de rotation + vitesse de déplacement », + les Lames) : formule UNIQUE, contre les toupies
+// et contre les cafards, chaque stat ajoute sa part séparément (une stat à 0 n'annule plus le coup) ; le diamètre n'y joue pas :
+// dégâts = K × (v ÷ V_REF + rotation ÷ ROT_REF + masse + lames) ÷ 4 (toupie de base lancée : (1 + 1 + 1 + 1) ÷ 4 = 1 → K).
+// masse = masse ÷ MASSE_BASE, lames = lames du jeu (1 + bonus). Anciennes règles (degatsCoup, degatsCafardRotation) : globalThis.__DEGATS_AVANT_21_12 = true
+export const degatsUniques = () => !globalThis.__DEGATS_AVANT_21_12;
+export const degats = (K, v, rotation, masse, lames) => K * (Math.max(0, v / COMBAT.V_REF) + Math.max(0, rotation / COMBAT.ROT_REF) + masse + lames) / 4;
 export const rotationPerdueCoup = (rotationLancerCible, degats, partRecue) => rotationLancerCible * (degats / 100) * partRecue;
 
 // 5. MUR : rotation perdue fixe = rotation de lancer × taux fixe × (1 − inertie) ; vitesse × taux de rebond ; un seul choc par contact.

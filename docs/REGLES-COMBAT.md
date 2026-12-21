@@ -73,3 +73,14 @@ La règle 2 change **pour la vitesse seulement** (la rotation reste une perte fi
 - Glisse négative : la vitesse monte en proportion, jusqu'au plafond de 1,5 m/s.
 - Même taux qu'avant (`s.perteDepl`, base 50 %/s). Perte fixe du 19/12 : `globalThis.__GLISSE_LINEAIRE_19_12 = true`.
 - Complément de Louis (20/12) : « 50 %, c'est trop, il faut 33 % » : la toupie de base perd 33 % de sa vitesse du moment par seconde (×0,67 après 1 s ; COEF.frottement = −ln 0,67 = 0,4005). Base 50 %/s : `globalThis.__GLISSE_BASE_50 = true`.
+
+## Ajout du 21/12 (Louis) : règle 4, une formule de dégâts UNIQUE (toupies et cafards)
+Louis : « dégâts = poids + vitesse de rotation + vitesse de déplacement », les Lames étant un 4e terme de la somme. Chaque stat ajoute sa part, séparément : il n'en manque jamais une qui annule le coup. Pas de vitesse du bord : le diamètre ne joue pas sur les dégâts.
+`dégâts = K × (v ÷ V_REF + rotation ÷ ROT_REF + masse + lames) ÷ 4` (`degats`, src/combat.js)
+- v = vitesse de déplacement de l'attaquant au contact (en duel : avant le choc) ; V_REF = 0,95 m/s, la vitesse de lancer d'une toupie de base.
+- rotation = rotation actuelle de l'attaquant (en duel : avant le choc) ; ROT_REF = 600 tr/min, la rotation de lancer d'une toupie de BASE (une constante : la Puissance compte).
+- masse = masse ÷ 100 g ; lames = Lames du jeu (1 + bonus) ; v ÷ V_REF et rotation ÷ ROT_REF jamais sous 0.
+- Toupie de base lancée : (1 + 1 + 1 + 1) ÷ 4 = 1, donc les K ne changent pas : K_TOUPIE = 40/6 en duel (% de la rotation de lancer de la cible), K_CAFARD_ROTATION = 5,66 PV contre un cafard (celui qui servait déjà ; K_CAFARD 5,95 ne sert qu'avec `__COUP_CAFARD_VITESSE`).
+- Crit, blocage, mur, part reçue, Inertie, armure des cafards : inchangés.
+- Tests repères : base lancée → K ; arrêtée et sans rotation, poids et lames de base → K ÷ 2 ; Louis 1 (v ×1,5, masse 0,5, lames 1,5) → 1,125 K ; Louis 2 (v ×1,5, masse 2, lames 0,6) → 1,275 K ; Louis 3 à l'arrêt (masse 1,8, lames 1,4, rotation de base) → 1,05 K.
+- Anciennes règles (degatsCoup en duel, degatsCafardRotation contre les cafards) : `globalThis.__DEGATS_AVANT_21_12 = true`.
