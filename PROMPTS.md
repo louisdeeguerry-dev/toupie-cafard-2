@@ -3102,3 +3102,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-21 — Diamètre sur l'arène de 0,55 m : mesure (PC)
 **Prompt optimisé** : rôle Équilibreur, mesure et proposition seulement. Diamètre à 0/6/12/18/24 points et part de l'arène (0,6 et 0,55 m) ; points réellement atteints (achats des bots, pièces ×2) ; vraie physique à 0,55 m, 0/12/24 points (cafards tués, duels sans contact, chutes, murs) ; trop fort ? si oui, 1 ou 2 valeurs de POINT.diametre.
 **Fait** : la petite arène ne renforce pas le Diamètre en proportion (+74 % de tués à 12 pts contre +77 % à 0,6 m), mais il est déjà la stat la plus forte contre les cafards à prix égal (+74 % contre +3 à +7 % pour Lames/Poids/Endurance/Puissance) et n'apporte rien en duel. Bots : médiane 0 point, max 7,5 (leur modèle ignore le Diamètre). Proposé POINT.diametre 1,2 (12 pts : +35 %). Note docs/notes-sessions/2026-12-21-diametre-arene-055.md.
+
+## 2026-12-21 — Diamètre : POINT 1,5 (option « moyenne ») (PC)
+**Prompt optimisé** : rôle Équilibreur. Appliquer exactement le choix de Louis : POINT.diametre 2,11 → 1,5 après le budget des pièces, ancien derrière `__DIAMETRE_211_21_12` (garder __DIAMETRE_AVANT_21_12) ; rien d'autre ; vérifier 10,6 / 14,9 / 19,3 cm à 0 / 6 / 12 points ; interrupteurs, tests, publication, vérification en ligne.
+**Fait** : calculer() donne 10,6 / 14,9 / 19,3 / 27,9 cm à 0 / 6 / 12 / 24 points ; repères de regles-combat.mjs retrouvés ; publié.

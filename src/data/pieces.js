@@ -433,7 +433,7 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__TORNADE_AVANT_20_12) POINT.torna
 if (!globalThis.__ANCIEN_17_12 && globalThis.__NID_05_20_12) POINT.nid = 0.5;
 // 21/12 (Louis, option B, docs/notes-sessions/2026-12-21-diametre.md) : rayon de base ×1,15 (stats.js) et évolution −10 % en cm par point : 2,7 → 2,11.
 // Placé APRÈS le budget des pièces : elles gardent leurs points. Ancien : globalThis.__DIAMETRE_AVANT_21_12 = true
-if (!globalThis.__ANCIEN_17_12 && !globalThis.__DIAMETRE_AVANT_21_12) POINT.diametre = 2.11;
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__DIAMETRE_AVANT_21_12) POINT.diametre = globalThis.__DIAMETRE_211_21_12 ? 2.11 : 1.5; // 21/12 (Louis, « moyenne », arène 0,55 m) : 2,11 → 1,5 (+0,7 cm par point) ; ancien : __DIAMETRE_211_21_12
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT
