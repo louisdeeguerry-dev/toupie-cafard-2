@@ -18,6 +18,8 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
 - Décisions de Louis : intérêts de la Tirelire restent linéaires ; **pas de Jackpot** ni d'offre spéciale (une partie exceptionnelle
   ≈ 1 sur 1 000, quand augmentes et améliorations dorées s'accordent : un peu de hasard, pas de stratégie qui gagne toujours).
 - Aucune attraction des toupies vers les cafards (Flair retiré le 20/12, 0f6ea39, `__FLAIR` pour l'ancien) : seulement des déplacements aléatoires.
+- Dégâts (21/12, 431f35c) : formule unique duel + cafards = K × (vitesse ÷ 0,95 + rotation ÷ 600 + poids + Lames) ÷ 4, sans diamètre. Règle de Louis : K ne se change que si TOUS les coups sont trop forts/faibles ; si une seule stat pose problème (ex. toutes les toupies à lames font trop mal), on règle CETTE stat (table POINT), pas K.
+- Pièces ×2 (21/12, 4fe9e14, BUDGET_POINTS 1,6) : Increvable 1er en parties réelles (2,73), Banquier s'effondre.
 - Argent : tout linéaire, Combo compris (21/12, fc5c00e ; `__COMBO_LOG` pour l'ancien logarithme).
 - 21/12 : arène de duel = bureau 0,6 m (4999e6c, `__ARENE_DUEL_035`) — ⚠ 40 % de duels sans contact ; diamètre option B, base 10,6 cm, POINT.diametre 2,11 (392639f) ; fiches des pièces complétées (ddb8e12, `__BUDGET_POINTS`). En attente de Louis : pièces P1/P2 (b940009), formule de dégâts F2 « somme de paires » (7444594).
 - PV avec plusieurs toupies = somme des % ÷ √n (jamais la moyenne) : cf77b5e, `__PV_MOYENNE` pour l'ancien. Les duels simulés des bots ne comptent pas les toupies.
