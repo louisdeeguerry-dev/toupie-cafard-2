@@ -11,6 +11,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__AMBIANCE_MENUS` | src/main.js:682 | 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans le |
 | `__ANCIEN_17_12` | src/config.js:79, src/config.js:94, src/config.js:95, src/data/boutique.js:32 (+16) | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
 | `__arcMesures` | src/physics.js:164 |  |
+| `__ARENE_06_21_12` | src/config.js:43 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
 | `__ARENE_DUEL` | src/config.js:43 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
 | `__ARENE_DUEL_035` | src/config.js:43 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
 | `__ARGENT_ADDITIF` | src/bots.js:103, src/match.js:315, src/match.js:316 | 17/12 : additifs (comme match.js) |
