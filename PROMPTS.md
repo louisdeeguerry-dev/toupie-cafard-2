@@ -3082,3 +3082,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-21 — Combo linéaire : tournoi de contrôle (PC)
 **Prompt optimisé** : rôle Équilibreur, mesure seulement. Après fc5c00e (Combo linéaire, ancien : __COMBO_LOG) : tournoi de 3 000 parties avant / après, parties longues et réelles (revenu médian et max par manche au round 10, places de la Ferme, du style Combo et du 1er, styles qui s'effondrent ou dominent) ; calcul à tués imposés (3, 5, 8) avec +10 Combo.
 **Fait** : le modèle des bots compte déjà le Combo en linéaire (bots.js:102) ; __COMBO_LOG ne touche que l'ancien modèle, donc le tournoi ne bouge pas (écarts dans le bruit). Parties longues : Marathonien 2,64 → 2,61, Ferme 2,83 → 2,92 (42-45 %), Orpailleur 7,3 ; revenu médian au round 10 : 24. Calcul : +10 Combo à 8 tués dans une série : ×2,05 → ×2,26 ; à séries de 2 (réalistes), aucun changement. Note : docs/notes-sessions/2026-12-21-combo-lineaire.md.
+
+## 2026-12-21 — Pièces ×2 : BUDGET_POINTS 1,6 (PC)
+**Prompt optimisé** : rôle Équilibreur. Louis : « ouais, double leur force » (P1). BUDGET_POINTS 0,8 → 1,6 (ancien : `__PIECES_AVANT_21_12`, mesure `__BUDGET_POINTS` prioritaire) ; rien d'autre ; vérifier 1,6 achat au niveau 1 et 4,8 au niveau 5, et la fiche de la pièce ; interrupteurs, tests, publication, capture d'une fiche ; tournoi de contrôle 3 000 parties.
+**Fait** : 61 pièces sur 88 valent exactement 1,6 / 4,8 achats ; 27 sont rabotées par la protection des malus (moyenne 1,53 / 4,59, contre 5 rabotées avant).
