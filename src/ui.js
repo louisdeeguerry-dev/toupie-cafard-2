@@ -8,7 +8,7 @@ import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { CHOC, BORDS } from './physics.js';
 import { STYLES, styleToupie } from './stats.js';
-import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, BORNES, nb, auDela100, concretAvantApres, statsRecherche, piecesRecherche } from './stats.js';
+import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, effetVisible, BORNES, nb, auDela100, concretAvantApres, statsRecherche, piecesRecherche } from './stats.js';
 import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, apercuInterets, niveauxAchat, mesStats as mesStatsUI } from './match.js';
 import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE, MULT_CHANCE_AU_DELA } from './config.js';
 import { PIECE as PIECES_PAR_ID } from './data/pieces.js';
@@ -149,9 +149,10 @@ export function montrer(id, oui = true) {
 export { son };
 
 // Effets d'une pièce en unités réelles (« 💥 +7 % de chance de critique »)
-function modsHtml(niveaux) {
-  return Object.entries(niveaux).filter(([k]) => STAT[k]).map(([k, v]) => // stat inconnue (retirée) : ignorée au lieu de planter
-    `<span class="mod ${v > 0 ? 'plus' : 'moins'}" title="${STAT[k].nom}">${STAT[k].icone} ${esc(effet(k, v))}</span>`).join('');
+function modsHtml(niveaux) { // 21/12 : effets arrondis à rien masqués (effetVisible) ; ancien : __FICHE_PIECE_AVANT
+  const txt = (k, v) => globalThis.__FICHE_PIECE_AVANT ? effet(k, v) : effetVisible(k, v);
+  return Object.entries(niveaux).filter(([k, v]) => STAT[k] && txt(k, v) != null).map(([k, v]) => // stat inconnue (retirée) : ignorée au lieu de planter
+    `<span class="mod ${v > 0 ? 'plus' : 'moins'}" title="${STAT[k].nom}">${STAT[k].icone} ${esc(txt(k, v))}</span>`).join('');
 }
 
 let aBannir = null; // bannissement en attente de confirmation (2e clic), hors de la boutique qui se redessine

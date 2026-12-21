@@ -330,7 +330,10 @@ export function effet(id, n) {
     case 'glisse': return `perd ${nb(Math.abs(b.perteDepl - a.perteDepl) * 100)} % ${b.perteDepl <= a.perteDepl ? 'de moins' : 'de plus'} de vitesse de déplacement par seconde`;
     case 'lames': return `${sg((b.lames / a.lames - 1) * 100)} % de dégâts`;
     case 'inertie': return b.inertie <= a.inertie ? `−${nb((a.inertie - b.inertie) * 100)} % de dégâts reçus` : `+${nb((b.inertie - a.inertie) * 100)} % de dégâts reçus`;
-    case 'equilibre': return `tombe sous ${nb(b.seuilChute * 100, 1)} % (au lieu de ${nb(a.seuilChute * 100, 1)} %)`;
+    case 'equilibre': { // 21/12 : assez de décimales pour que l'écart se voie (plus de « 25,0 % (au lieu de 25,0 %) ») ; écart nul : ligne masquée (null)
+      let d = 1; while (!globalThis.__FICHE_PIECE_AVANT && d < 4 && (b.seuilChute * 100).toFixed(d) === (a.seuilChute * 100).toFixed(d)) d++;
+      if (!globalThis.__FICHE_PIECE_AVANT && (b.seuilChute * 100).toFixed(d) === (a.seuilChute * 100).toFixed(d)) return null;
+      return `tombe sous ${nb(b.seuilChute * 100, d)} % (au lieu de ${nb(a.seuilChute * 100, d)} %)`; }
     case 'rebond': return `${sg(100 * (perteBord(a) - perteBord(b)))} % de rotation en moins perdue par bord, ${sg((b.vitesseBord - a.vitesseBord) * 100)} % de vitesse gardée (bord normal)`;
     case 'agressivite': return `${sg(b.attraction)} d'attraction vers les cibles`;
     // (2/12, Louis) on affiche des NIVEAUX : les % ne s'additionnent pas (3 pièces à « 26 + 23 + 19 % » ≠ 68 %)
@@ -340,7 +343,10 @@ export function effet(id, n) {
     case 'elan': return `${sg((b.vitesse - a.vitesse) * 100)} cm/s au lancer`;
     case 'precision': return `${sg((b.parfait - a.parfait) * 100)} % de zone PARFAIT${b.parfait <= 0 ? ' (toujours aucun lancer parfait)' : a.parfait <= 0 ? ' (le lancer parfait revient !)' : ''}`;
     case 'multi': { const d = b.toupies - a.toupies; return `${sg(d)} toupie${Math.abs(d) > 1 ? 's' : ''} par lancer`; }
-    case 'nid': { const d = b.nid - a.nid; return `${sg(d)} cafard${Math.abs(d) > 1 ? 's' : ''} sur le bureau`; }
+    case 'nid': { const d = b.nid - a.nid; // 21/12 : un demi-cafard = 1 cafard de plus un lancer sur deux (capacite, match.js)
+      if (globalThis.__FICHE_PIECE_AVANT || d % 1 === 0) return `${sg(d)} cafard${Math.abs(d) > 1 ? 's' : ''} sur le bureau`;
+      const e = Math.trunc(d), u = Math.sign(d);
+      return e ? `${sg(e)} cafard${Math.abs(e) > 1 ? 's' : ''} sur le bureau, ${sg(e + u)} un lancer sur deux` : `${sg(u)} cafard sur le bureau un lancer sur deux`; }
     case 'prime': return `${sg((b.prime - 1) * 100)} % d'argent par cafard`;
     case 'chance': return `${nb(b.chanceDore * 100)} % de cafards dorés`;
     case 'combo': return `${sg((b.comboBonus - a.comboBonus) * 100)} % par cafard en combo`;
@@ -413,6 +419,23 @@ export const CONCRET = {
   feu: { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un cafard dans les flammes' },
 };
 const quoi = c => typeof c.q === 'function' ? c.q() : c.q;
+// 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT
+// Effet d'une pièce, ou null si tous ses nombres sont nuls une fois arrondis (ligne masquée plutôt que « +0 »).
+export const effetVisible = (id, v) => {
+  const t = effet(id, v); if (globalThis.__FICHE_PIECE_AVANT) return t;
+  return t != null && (t.match(/\d+(?:[.,]\d+)?/g) || ['1']).some(x => +x.replace(',', '.') !== 0) ? t : null;
+};
+// Ce que fait un pouvoir CONTRE LES CAFARDS (s = stats de la toupie avec la pièce). Cadences à 600 tr/min et vitesse moyenne (×1, physics.js) ;
+// force de l'éclair et taille de la toile : poids moyen des tireurs (÷ CHOC.masseRef, physics.js : ×1 en moyenne).
+export const POUVOIR_CAFARDS = {
+  feu: s => `${nb(s.feu * DEGATS_BASE * s.lames, 1)} dégâts par seconde à un cafard dans les flammes (flammes de ${nb(s.feuDuree)} s)`,
+  arc: s => `un éclair de ${nb(DEGATS_BASE * s.lames * s.arc, 1)} dégâts environ toutes les ${nb(TOURS_ECLAIR / s.tours, 1)} s, sur le cafard le plus proche à ${nb(s.arcPortee * 100)} cm`,
+  laser: s => `jusqu'à ${nb(DEGATS_BASE * s.lames * s.laser * 2 * 1.2, 1)} dégâts au cafard qui coupe une ligne tendue d'un bord à l'autre`, // longueur × CHOC.laserLong (2) × 1,2 (physics.js)
+  toile: s => `une toile environ toutes les ${nb(TOURS_TOILE / s.tours, 1)} s, qui reste ${nb(s.toileDuree)} s : un cafard pris dedans avance 4 fois moins vite`,
+  tornade: s => `aspire les cafards jusqu'à ${nb((s.tornadeRayon - 0.046) * 100)} cm autour de la toupie`,
+  souffle: s => `+${trmin(s.souffle * s.tours)} rendus par le 1er cafard écrasé`,
+};
+export const pouvoirCafards = (id, s) => !globalThis.__FICHE_PIECE_AVANT && POUVOIR_CAFARDS[id] && s[id] > 0 ? POUVOIR_CAFARDS[id](s) : null;
 // Texte « en jeu » d'une toupie (aide) ; et avant → après (offre de boutique). null si la stat n'en a pas.
 export const concret = (id, s) => { const c = !globalThis.__AIDE_STATS_AVANT && CONCRET[id]; if (!c) return null; const v = c.v(s); return `${c.f(v)} ${c.qx?.(v) ?? quoi(c)}`.trim(); };
 export const concretAvantApres = (id, a, b, court = false) => { const c = !globalThis.__AIDE_STATS_AVANT && CONCRET[id]; if (!c) return null; // court : texte bref (offre)

@@ -3,7 +3,9 @@
 // Clic sur le fond ou « ← » : la pièce rapetisse et on revient où on était.
 import * as THREE from 'three';
 import { PIECE, RARETES, SLOTS, NIVEAU_PIECE_MAX, nivMaxPiece, niveauxPiece, estDepart } from './data/pieces.js';
-import { STAT, effet } from './stats.js';
+import { STAT, effet, effetVisible, calculer, concretAvantApres, pouvoirCafards, POUVOIR_CAFARDS, nb } from './stats.js';
+import { POINTS_ACHAT } from './data/boutique.js';
+import { CAFARDS } from './config.js';
 import { creerPieceToupie } from './topMesh.js';
 import { creerPieceLanceur } from './lanceurMesh.js';
 import { son } from './audio.js';
@@ -68,19 +70,43 @@ function panneau() {
   const n = st.ctx.save.collection[p.id] || 0, max = Math.min(nivMaxPiece(p), n);
   const onglets = Array.from({ length: nivMaxPiece(p) }, (_, i) => i + 1).map(k =>
     `<button class="niv-onglet ${k === st.niv ? 'on' : ''} ${k > max ? 'verrou' : ''}" data-niv="${k}">${k > max ? '🔒 ' : ''}Niv ${k}</button>`).join('');
-  const effets = Object.entries(niveauxPiece(p, st.niv)).map(([s, v]) =>
-    `<div class="effet-ligne ${v > 0 ? 'plus' : 'moins'}"><span>${STAT[s]?.icone || ''} ${STAT[s]?.nom || s}</span><b>${esc(effet(s, v))}</b></div>`).join('')
+  const AV = globalThis.__FICHE_PIECE_AVANT, txt = (s, v) => AV ? effet(s, v) : effetVisible(s, v);
+  const effets = Object.entries(niveauxPiece(p, st.niv)).filter(([s, v]) => txt(s, v) != null).map(([s, v]) =>
+    `<div class="effet-ligne ${v > 0 ? 'plus' : 'moins'}"><span>${STAT[s]?.icone || ''} ${STAT[s]?.nom || s}</span><b>${esc(txt(s, v))}</b></div>`).join('')
     || '<div class="petit">Aucun effet : une pièce neutre.</div>';
+  const plus = AV || estDepart(p.id) ? '' : fichePlus(p, st.niv);
   const peut = st.ctx.onEquiper && st.niv <= max;
   $('inspecteurPanneau').innerHTML = `
     ${estDepart(p.id) ? '<div class="petit">Pièce de départ : elle n\'a pas de niveaux.</div>' : `<div class="niv-onglets">${onglets}</div>`}
     <div class="rar" style="color:${r.couleur}">${r.nom} · ${sl.icone} ${sl.nom}</div>
     <h2>${esc(p.nom)}</h2><div class="petit">${esc(p.desc)}</div>
-    <div class="effets">${effets}</div>
+    <div class="effets">${effets}</div>${plus}
     <div class="petit">${n ? `Tu en as ${n} exemplaire${n > 1 ? 's' : ''}${st.niv > max ? ` — il en faut ${st.niv} pour le niveau ${st.niv}` : ''}.` : 'Pas encore trouvée : ouvre des boîtes mystère !'}</div>
     ${st.ctx.onEquiper ? `<button class="btn" id="inspecteurEquiper" ${peut ? '' : 'disabled'}>Équiper (niveau ${st.niv})</button>` : ''}`;
   const eq = $('inspecteurEquiper');
   if (eq) eq.onclick = () => { st.ctx.onEquiper(p.id, st.niv); fermer(); };
+}
+
+// 21/12 (Louis : « bien mettre les informations dans le jeu ») : sous les effets, la valeur de la pièce en achats de boutique, ce qu'elle
+// change en jeu (toupie de base + cette pièce), l'effet de ses pouvoirs sur les cafards et l'aperçu des niveaux suivant et max.
+// Valeur = points de bonus de la pièce ÷ POINTS_ACHAT (un achat de boutique) : BUDGET_POINTS × multiplicateur du niveau. Ancien : __FICHE_PIECE_AVANT
+export const achatsPiece = (p, k) => Object.entries(niveauxPiece(p, k)).reduce((g, [s, v]) => s !== 'multi' && v > 0 ? g + v : g, 0) / POINTS_ACHAT;
+const achats = x => `${nb(x, 1)} achat${x >= 2 ? 's' : ''}`;
+function fichePlus(p, k) { // chaque morceau de texte dans son propre élément (traduction i18n morceau par morceau ; icônes à part)
+  const max = nivMaxPiece(p), niv = niveauxPiece(p, k), base = calculer({}), avec = calculer(niv);
+  const bout = (t, ic = '') => `<span class="fx">${ic ? `<i>${ic}</i> ` : ''}<span>${esc(t)}</span></span>`, liste = l => l.join(' <i>·</i> ');
+  const valeur = liste([...new Set([k, Math.min(max, k + 1), max])].map(n => bout(`${achats(achatsPiece(p, n))} de boutique (niv ${n})`)));
+  const enJeu = [...new Set(Object.keys(niv).filter(s => !POUVOIR_CAFARDS[s]).map(s => concretAvantApres(s, base, avec)).filter(Boolean))].map(t => bout(t));
+  const pouvoirs = Object.keys(niv).map(s => (t => t && bout(t, STAT[s]?.icone))(pouvoirCafards(s, avec))).filter(Boolean);
+  const apercu = n => liste(Object.entries(niveauxPiece(p, n)).map(([s, v]) => (t => t && bout(t, STAT[s]?.icone))(effetVisible(s, v))).filter(Boolean));
+  const niveaux = [...new Set([k + 1, max])].filter(n => n > k && n <= max);
+  const ligne = (ic, titre, corps) => `<div class="fiche-ligne"><i>${ic}</i> <b>${titre}</b> ${corps}</div>`;
+  return `<div class="fiche-plus petit">
+    ${ligne('💰', 'Valeur :', valeur)}
+    ${enJeu.length ? ligne('🎮', 'En jeu (toupie de base) :', liste(enJeu)) : ''}
+    ${pouvoirs.length ? ligne('🪳', 'Contre les cafards :', `${liste(pouvoirs)}<br><span>${esc(`(un cafard de la 1re manche a ${nb(CAFARDS.vieCafard(1, 1), 1)} PV)`)}</span>`) : ''}
+    ${niveaux.map(n => ligne('📈', `Niveau ${n} :`, apercu(n) || '—')).join('')}
+  </div>`;
 }
 
 $('inspecteurPanneau').addEventListener('click', e => {
