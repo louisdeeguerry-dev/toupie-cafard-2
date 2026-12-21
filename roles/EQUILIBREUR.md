@@ -51,6 +51,7 @@ Tout le reste (physique, interface, boutique, formules de `calculer()`) : **sign
 - Doc : `docs/POINTS-FIXES.md`, `tests/equilibrage/README.md`.
 
 ## Pièges connus
+- **Règle de Louis (21/12) sur K** : on ne change K (K_TOUPIE, K_CAFARD_ROTATION) que si TOUS les coups sont trop forts ou trop faibles. Si une seule des 4 valeurs de la formule de dégâts pose problème (vitesse, rotation, poids, lames), on règle CETTE stat dans la table POINT, pas K (« si toutes les toupies à lames font trop mal, faut pas changer K, faut changer les lames »). Avant de proposer une baisse de K, montrer stat par stat d'où vient l'écart.
 - Un modèle rapide faux fausse tout : **vérifier le modèle des bots contre la vraie physique** avant de croire un tournoi.
 - La valeur d'un point dépend du reste du jeu : régler par rapport à des stats de référence mesurées à la même passe.
 - `regler-point.mjs` : « POINT proposé » = valeurs du dernier tour, pas convergées ; `REF=` vide est ignoré (mettre `REF=','`).
