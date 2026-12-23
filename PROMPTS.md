@@ -3134,3 +3134,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-23 — Le jeu s'appelle « Toupie Royale » : une seule version à publier (PC)
 **Prompt optimisé** : rôle développeur web. Louis : le jeu ne s'appelle pas Toupie Cafard mais « Toupie Royale ». Remplacer l'ancien nom partout où les joueurs le voient, réunir avec la branche fluidité (claude/project-thread-3qyvft), ne rien publier, garder l'adresse actuelle, chercher des adresses libres sans le nom de Louis.
 **Fait** : titre, accueil, barre, écran de compte, partage, diag.html et assets/partage.jpg. Noms internes gardés exprès (sauvegardes, relais des duels, dépôt) : les changer effacerait les progressions. Ma cachette à outils de test abandonnée, remplacée par le retrait déjà publié. NON publié. Libres le 23/12 (registres) : toupieroyale.fr, toupie-royale.fr, toupieroyale.com ; compte GitHub toupieroyale libre.
+
+## 2026-12-23 — Aperçu de partage sans cafards (PC)
+**Prompt optimisé** : rôle développeur web. Louis : les cafards vont devenir des gobelins, dont certains poseront des pièges. Retirer les cafards de l'image et du texte de partage ; ne pas commencer la transformation, traitée à part ; ne rien publier.
+**Fait** : assets/partage.jpg montre la toupie seule, texte « Monte ta toupie, améliore-la et défie tes amis en duel ». Aucun travail sur les gobelins trouvé dans les branches et copies de travail du PC. NON publié.
