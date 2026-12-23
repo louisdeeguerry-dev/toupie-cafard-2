@@ -1,5 +1,12 @@
 # État du projet — Toupie Cafard 2
 
+## 23/12/2026 — Fluidité (branche claude/project-thread-3qyvft, PAS publiée : attend l'accord de Louis)
+- `src/regroupement.js` : mêmes triangles et mêmes matières en 2 à 3 fois moins d'envois. `Essaim` (cafards), `fusionnerRigide` (toupies en jeu, lanceur, ombre commune), `DecorFusionne` (décor : un objet qui bouge ressort tout seul du bloc). Ancien : `__SANS_REGROUPEMENT`.
+- À savoir : une nouvelle partie de toupie animée dans `majToupies` doit être ajoutée à `PARTIES_MOBILES` (physics.js), sinon elle est fusionnée et ne bouge plus. Les cafards d'origine sont sur le calque 30 (pas dessinés, toujours cliquables).
+- Interface : ce qui change à chaque image a son propre calque (`will-change`, index.html) ; ne pas animer `width` dans le HUD, utiliser `transform`.
+- Mesurer : `node outils/mesure-fluidite.mjs pc|tel solo,vrille,duel,jouer` (un seul à la fois). Vérifier l'image : `node outils/comparer-rendu.mjs bois,marin [--tel] [--pieces] [--skins]`.
+- Reste : mesurer sur un vrai téléphone. Au tout premier affichage de la recherche et de la boutique, Chrome fige environ 0,2 s (textes et ombres de l'interface), hors action.
+
 ## ⏩ REPRISE RAPIDE — 19/12/2026 (lire ceci d'abord)
 **Outils** : Claude Code (CLAUDE.md, `.claude/skills/`) et ChatGPT / Codex (AGENTS.md, `.agents/skills/`, `.codex/hooks.json`) partagent
 ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, en fin de fichier), `roles/*.md` (mémoire de chaque spécialiste),
