@@ -41,6 +41,7 @@ export default {
 "🔊 Son": "🔊 Sound",
 "💨 Élan": "💨 Momentum",
 "Glisse": "Glide",
+"Viens jouer à Toupie Royale ! Code :": "Come play Toupie Royale! Code:",
 // 23/12 : comptes joueurs (src/comptes.js)
 "Crée ton compte pour garder ta progression et la retrouver à chaque retour.": "Create your account to keep your progress and find it every time you come back.",
 "Créer un compte": "Create an account",

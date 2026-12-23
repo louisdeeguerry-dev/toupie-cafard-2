@@ -1,6 +1,6 @@
 // Point d'entrée : relie l'atelier, la partie et la boucle de rendu.
 import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene } from './scene.js';
-import { demarrerLangue, brancherSelecteurLangue } from './i18n.js';
+import { demarrerLangue, brancherSelecteurLangue, t as traduire } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { porteComptes } from './comptes.js';
 import { charger, sauver, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
@@ -1020,7 +1020,7 @@ $('creerDefi').onclick = async () => {
       $('copierLien').textContent = navigator.share ? '📤 Envoyer le lien' : '📋 Copier le lien';
       $('copierLien').onclick = () => {
         // Sur téléphone : la feuille de partage (SMS, WhatsApp…) ; sinon, copie dans le presse-papiers
-        if (navigator.share) navigator.share({ title: 'Toupie Royale', text: 'Viens jouer à Toupie Royale ! Code : ' + code, url: lien }).catch(() => {});
+        if (navigator.share) navigator.share({ title: 'Toupie Royale', text: traduire('Viens jouer à Toupie Royale ! Code :') + ' ' + code, url: lien }) /* 23/12 : nom public */.catch(() => {});
         else navigator.clipboard?.writeText(lien).then(() => statut('Lien copié : ' + lien), () => statut(lien));
       };
     } });

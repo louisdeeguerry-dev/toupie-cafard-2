@@ -3127,6 +3127,10 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 **Prompt optimisé** : rôle Développeur. Le projet Supabase n'ouvre pas les nouvelles tables à l'API et active la RLS d'office : schema.sql doit donner lui-même les GRANT au rôle authenticated, rien à anon sauf besoin prouvé ; achats en SELECT seulement.
 **Fait** : GRANT/REVOKE explicites (profil : select ; sauvegarde : select, insert, update ; achats : select ; fonctions : execute à authenticated) ; anon garde seulement usage du schéma et pseudo_libre (vérifié avant l'inscription). Non vérifié sur le vrai projet.
 
+## 2026-12-23 — Nom affiché : Toupie Royale (PC)
+**Prompt optimisé** : rôle Développeur. Louis : le nom public devient « Toupie Royale ». Changer le nom partout où un joueur le voit (FR/EN) : titre de page, accueil, logo, partage, écran de compte, aide, tutoriel, diag.html. Ne pas changer dépôt, adresse, clés localStorage, salons en ligne, EPOQUE, mentions du jeu 1, nom des cafards. Lister les noms dessinés dans des images.
+**Fait** : index.html (titre, accueil, logo, menu, écran de compte), diag.html, partage (main.js, texte traduit en EN). Aucun nom dans l'aide, le tutoriel, les images ni les modèles ; pas de balises d'aperçu de partage dans la page. Salons (toupiecafard2…) et clés gardés.
+
 ## 2026-12-23 — Jeu plus fluide dans le navigateur (PC)
 **Prompt optimisé** : rôle Développeur Three.js, performance. Louis voit des saccades dans les shorts et veut un jeu beaucoup plus fluide dans le navigateur, quitte à changer de moteur, sans perdre en qualité. Mesurer ce qui vient du jeu et ce qui vient de la capture, traiter les vraies causes, prouver que l'image reste la même, sur PC et téléphone ; ne pas mélanger avec les retouches en attente des autres fils.
 **Fait** : moteur gardé. Dessins regroupés (`src/regroupement.js` : cafards, toupies, lanceur, décor ; ancien rendu `__SANS_REGROUPEMENT`), interface de duel et barres de vie sur leur propre calque (index.html), cafards préparés avant la manche. Mesures (Chrome, RX 9070) : duel PC 81 → 223 images/s ; téléphone simulé (processeur ÷4) fin de partie chargée 31 → 68, duel 66 → 106. Envois à la carte par image : solo 340 → 106, partie chargée 538 → 184. Image comparée pixel par pixel : 7 bureaux, toutes les pièces, skins. Outils : `outils/mesure-fluidite.mjs`, `outils/comparer-rendu.mjs`. Pas encore mesuré sur un vrai téléphone. Branche à part, non publié.
@@ -3138,3 +3142,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-23 — Aperçu de partage sans cafards (PC)
 **Prompt optimisé** : rôle développeur web. Louis : les cafards vont devenir des gobelins, dont certains poseront des pièges. Retirer les cafards de l'image et du texte de partage ; ne pas commencer la transformation, traitée à part ; ne rien publier.
 **Fait** : assets/partage.jpg montre la toupie seule, texte « Monte ta toupie, améliore-la et défie tes amis en duel ». Aucun travail sur les gobelins trouvé dans les branches et copies de travail du PC. NON publié.
+
+## 2026-12-23 — Préparer le passage à Cloudflare Pages (PC)
+**Prompt optimisé** : rôle chargé de déploiement. Louis : pas de GitHub, car le jeu aura des achats intégrés. Vérifier que Cloudflare l'autorise, préparer le site pour toupieroyale.fr (toupieroyale.pages.dev en attendant), sans créer de compte ni rien publier, et réduire au minimum ce que Louis doit faire.
+**Fait** : conditions lues, aucune interdiction de site commercial trouvée. outils/preparer-site.mjs (site-public/ : 654 fichiers, 51 Mo, sans docs ni journal), testé en local PC et téléphone. Étapes dans docs/CLOUDFLARE.md. Fusion avec le renommage arrivé sur main (texte de partage traduit gardé). NON publié.

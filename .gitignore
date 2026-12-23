@@ -5,3 +5,4 @@ tests/equilibrage/sorties/
 
 # 17/12 : caches Python de Blender
 __pycache__/
+site-public/

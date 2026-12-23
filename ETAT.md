@@ -88,6 +88,7 @@ En-tête ambre et acier, terrain et propriété temporairement affichés, cadrag
 - ChatGPT / Codex a fait 11 commits le 19/12 (décor marqueterie, musiques Bach CC0, duels réseau plus fluides, visée) : relus, rien supprimé.
 
 **Ouvert / à faire** :
+- 23/12, **hébergement : Cloudflare Pages + toupieroyale.fr** (achats intégrés, GitHub exclu par Louis) : tout est prêt, étapes dans docs/CLOUDFLARE.md ; attend le compte Cloudflare et le .fr de Louis.
 - 23/12, **les cafards deviennent des gobelins** (Louis), dont certains posent des pièges contre le joueur : chantier à part, pas commencé.
 - 23/12, **nom du jeu : « Toupie Royale »** (Louis). Version à publier : branche claude/project-thread-36aeo5 = main + fluidité + nouveau nom + aperçu de partage ; attend l'accord de Louis. Ne PAS renommer les clés internes `toupie-cafard-2-…` (sauvegardes) ni les sujets du relais. Adresse conseillée : toupieroyale.fr (libre le 23/12, OVH 5,99 € puis 9,35 €/an) ou toupieroyale.github.io (gratuit, organisation à créer) ; changer d'adresse fait perdre les sauvegardes locales et oblige à corriger les balises og: et l'URL Supabase. Lien d'ami bloqué tant que le tutoriel n'est pas fait. GitHub Pages interdit un site surtout commercial : Cloudflare Pages avant les achats intégrés.
 - Les Lames pèsent peu contre les cafards (15-27 points → +13-20 % de cafards tués) : à revoir dans la table POINT (Équilibreur).

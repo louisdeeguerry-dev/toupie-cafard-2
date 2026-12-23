@@ -1,0 +1,23 @@
+# Mettre Toupie Royale sur Cloudflare Pages (préparé le 23/12/2026, rien n'est en ligne)
+
+Pourquoi : le jeu aura des achats intégrés. GitHub Pages interdit un site surtout commercial ; les conditions de Cloudflare
+(cloudflare.com/terms et conditions de la plateforme développeur, lues le 23/12/2026) ne contiennent pas cette interdiction.
+Cloudflare se réserve le droit de changer une adresse `pages.dev`, pas un domaine à nous : le .fr est l'adresse définitive.
+
+## Louis
+1. Créer un compte gratuit : https://dash.cloudflare.com/sign-up
+2. Acheter toupieroyale.fr chez OVH (Cloudflare n'affiche pas le .fr parmi les domaines qu'il vend).
+3. Cliquer « Autoriser » quand Claude ouvre la page de connexion de l'outil Cloudflare.
+4. Chez OVH, remplacer les serveurs DNS du domaine par les deux que Cloudflare donne.
+
+## Claude, ensuite (chaque publication attend l'accord de Louis)
+1. `npx wrangler login`, puis `npx wrangler pages project create toupieroyale --production-branch main`.
+   Si le nom est pris, Cloudflare ajoute une fin au nom : le dire à Louis.
+2. `node outils/versionner.mjs`, puis `node outils/preparer-site.mjs https://ADRESSE/` (dossier `site-public/`, jeu seulement).
+3. `npx wrangler pages deploy site-public --project-name toupieroyale --branch main`.
+4. Ajouter le domaine au compte Cloudflare, puis au projet Pages ; refaire 2 et 3 avec https://toupieroyale.fr/.
+5. Supabase : Site URL = la nouvelle adresse (docs/supabase/LISEZ-MOI.md).
+6. Remplacer l'ancien site GitHub par un renvoi vers la nouvelle adresse, en gardant `?ami=CODE`.
+
+À savoir : la progression est dans le navigateur, liée à l'adresse. Elle ne suit pas un changement d'adresse.
+Cloudflare conseille Workers pour les nouveaux sites ; Pages reste proposé et donne une adresse gratuite plus courte.
