@@ -3,6 +3,11 @@
 import { DEPART, PIECE, nivMaxPiece } from './data/pieces.js';
 
 const KEY = 'toupie-cafard-2-v1';
+export const CLE_SAUVEGARDE = KEY; // 23/12 : lue aussi par src/comptes.js (copie locale de la sauvegarde en ligne)
+// 23/12 (comptes) : prévenus après chaque sauvegarde (et remise à zéro), pour l'envoi en ligne regroupé
+const ecouteurs = [];
+export const surSauvegarde = fn => ecouteurs.push(fn);
+const prevenir = () => { for (const fn of ecouteurs) try { fn(); } catch { /* rien */ } };
 // REMISE À ZÉRO générale (demande de Louis, 28/11) : toute sauvegarde d'une autre « époque » est effacée au chargement →
 // chacun retrouve un jeu vierge (ni écrous, ni pièces gagnées, tutoriel à faire). Les réglages d'image et de son sont gardés.
 // Pour une nouvelle remise à zéro plus tard : changer cette valeur.
@@ -37,7 +42,24 @@ function neuf() {
   };
 }
 
+// 23/12 (Louis, sortie publique : « le mode test et le fait qu'on puisse ajouter des boulons, ça dégage ») : le mode test et le bouton
+// « +10 000 🔩 » n'existent plus qu'en local (localhost, 127.0.0.1), pour nos tests ; en ligne, rien ne les rallume.
+export const CLE_AVANT_TEST = 'toupie-cafard-2-avant-test';
+export const estLocal = () => { try { return ['localhost', '127.0.0.1'].includes(location.hostname); } catch { return false; } };
+// En ligne, un joueur resté en mode test retrouve sa vraie sauvegarde (mise de côté par le mode test), puis la clé est effacée.
+// Sauvegarde de côté illisible : on n'efface rien. Une sauvegarde d'une ancienne époque est ensuite traitée comme avant (jeu vierge).
+function sortirDuModeTest() {
+  if (estLocal()) return;
+  try {
+    const brut = localStorage.getItem(CLE_AVANT_TEST); if (brut == null) return;
+    let vraie; try { vraie = JSON.parse(brut); } catch { return; }
+    if (!vraie || typeof vraie !== 'object' || !vraie.collection || !vraie.equipe) return;
+    localStorage.setItem(KEY, brut); localStorage.removeItem(CLE_AVANT_TEST);
+  } catch { /* stockage bloqué */ }
+}
+
 export function charger() {
+  sortirDuModeTest();
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && s.epoque !== EPOQUE) { // ancienne époque : jeu vierge (et l'ancienne sauvegarde de côté du mode test aussi)
@@ -132,10 +154,12 @@ function chargerBuild(s, i) {
 export function sauver(s) {
   if (s?.equipe) noterBuild(s);
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* stockage bloqué : tant pis */ }
+  prevenir();
 }
 
 export function reinitialiser() {
   try { localStorage.removeItem(KEY); } catch { /* rien */ }
+  prevenir();
   return neuf();
 }
 
