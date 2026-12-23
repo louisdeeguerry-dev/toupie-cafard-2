@@ -33,7 +33,9 @@ async function serviceSupabase() {
     s.src = 'vendor/supabase.min.js?v=2.121.0'; s.onload = ok; s.onerror = () => ko(erreur('reseau', 'supabase-js introuvable'));
     document.head.appendChild(s);
   });
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'toupie-cafard-2-session' } });
+  // 24/12 : tests en local seulement (localhost) : localStorage 'tc2-test-hors-ligne' = '1' → le vrai service devient injoignable (panne simulée)
+  const panne = estLocal() ? (...a) => (brut('tc2-test-hors-ligne') === '1' ? Promise.reject(new TypeError('Failed to fetch (panne simulée)')) : fetch(...a)) : undefined;
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'toupie-cafard-2-session' }, ...(panne ? { global: { fetch: panne } } : {}) });
   const verifier = ({ data, error }) => { if (error) throw erreur(error.code || (error.status ? 'serveur' : 'reseau'), error.message); return data; };
   const qui = u => u && { uid: u.id, email: u.email, pseudo: u.user_metadata?.pseudo || '' };
   return {
@@ -46,7 +48,8 @@ async function serviceSupabase() {
     },
     async connecter(email, mdp) { return qui(verifier(await sb.auth.signInWithPassword({ email, password: mdp })).user); },
     async deconnecter() { await sb.auth.signOut({ scope: 'local' }); },
-    async lireSauvegarde() { const d = verifier(await sb.from('sauvegarde').select('donnees, version').maybeSingle()); return d && { donnees: d.donnees, version: d.version }; },
+    // 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). Ancien : globalThis.__COMPTES_RELANCES_AUTO = true
+    async lireSauvegarde() { const q = sb.from('sauvegarde').select('donnees, version').maybeSingle(); const d = verifier(await (globalThis.__COMPTES_RELANCES_AUTO ? q : q.retry(false))); return d && { donnees: d.donnees, version: d.version }; },
     async ecrireSauvegarde(donnees, versionAttendue) { return verifier(await sb.rpc('enregistrer_sauvegarde', { p_donnees: donnees, p_version_attendue: versionAttendue })); },
     async supprimerCompte() { verifier(await sb.rpc('supprimer_mon_compte')); await sb.auth.signOut({ scope: 'local' }).catch(() => {}); },
   };
@@ -242,6 +245,10 @@ function brancherReglages() {
 }
 
 // ---------------------------------------------------------------- Entrée (src/main.js l'attend AVANT de lire la sauvegarde)
+// 24/12 : pendant qu'un écran attend le JOUEUR (compte, message, conflit), le garde-fou de démarrage d'index.html patiente (il affichait « Le jeu n'a pas pu démarrer » après 12 s passées à taper son e-mail) ; il repart pour 12 s quand le joueur a répondu
+const attendreJoueur = f => (...a) => { window.__tc2Patience = true; return f(...a).finally(() => { window.__tc2Patience = Date.now() + 12000; }); };
+choisirConflit = attendreJoueur(choisirConflit); message = attendreJoueur(message); ecranCompte = attendreJoueur(ecranCompte);
+
 export async function porteComptes() {
   if (!comptesActifs()) return; // configuration vide : le jeu comme avant
   document.body.classList.add('comptes');

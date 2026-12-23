@@ -3122,3 +3122,9 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-23 — Nom affiché : Toupie Royale (PC)
 **Prompt optimisé** : rôle Développeur. Louis : le nom public devient « Toupie Royale ». Changer le nom partout où un joueur le voit (FR/EN) : titre de page, accueil, logo, partage, écran de compte, aide, tutoriel, diag.html. Ne pas changer dépôt, adresse, clés localStorage, salons en ligne, EPOQUE, mentions du jeu 1, nom des cafards. Lister les noms dessinés dans des images.
 **Fait** : index.html (titre, accueil, logo, menu, écran de compte), diag.html, partage (main.js, texte traduit en EN). Aucun nom dans l'aide, le tutoriel, les images ni les modèles ; pas de balises d'aperçu de partage dans la page. Salons (toupiecafard2…) et clés gardés.
+
+## 2026-12-24 — Comptes joueurs branchés sur le vrai Supabase (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur web (Three.js, Supabase). Objectif : remplir src/comptes-config.js (URL + clé publishable du projet Supabase), tester en local avec le vrai service (création, reconnexion, mauvais mot de passe, pseudo pris en FR/EN ; reprise de la progression ; deux appareils et conflit ; deux comptes sur le même navigateur ; sécurité A contre B et achats ; réseau coupé ; lien de défi ; suppression ; PC et téléphone, regles-combat), puis publier si tout passe et refaire création, reprise et suppression en ligne. Comptes de test @example.com supprimés à la fin, jamais écrits dans le dépôt. Ne pas toucher ETAT.md.
+**Fait** : configuration remplie ; les 9 points passent en local. Deux corrections : la lecture de la sauvegarde au démarrage ne relance plus 3 fois (service injoignable : 8 s → 0,9 s ; ancien : __COMPTES_RELANCES_AUTO) ; le garde-fou « Le jeu n'a pas pu démarrer » (index.html, 12 s) patiente pendant que l'écran de compte attend le joueur (ancien : __PANNE_SANS_PATIENCE). Test local de panne : localStorage tc2-test-hors-ligne = 1 (localhost seulement).
