@@ -3118,3 +3118,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-23 — schema.sql : droits explicites (PC)
 **Prompt optimisé** : rôle Développeur. Le projet Supabase n'ouvre pas les nouvelles tables à l'API et active la RLS d'office : schema.sql doit donner lui-même les GRANT au rôle authenticated, rien à anon sauf besoin prouvé ; achats en SELECT seulement.
 **Fait** : GRANT/REVOKE explicites (profil : select ; sauvegarde : select, insert, update ; achats : select ; fonctions : execute à authenticated) ; anon garde seulement usage du schéma et pseudo_libre (vérifié avant l'inscription). Non vérifié sur le vrai projet.
+
+## 2026-12-23 — Nom affiché : Toupie Royale (PC)
+**Prompt optimisé** : rôle Développeur. Louis : le nom public devient « Toupie Royale ». Changer le nom partout où un joueur le voit (FR/EN) : titre de page, accueil, logo, partage, écran de compte, aide, tutoriel, diag.html. Ne pas changer dépôt, adresse, clés localStorage, salons en ligne, EPOQUE, mentions du jeu 1, nom des cafards. Lister les noms dessinés dans des images.
+**Fait** : index.html (titre, accueil, logo, menu, écran de compte), diag.html, partage (main.js, texte traduit en EN). Aucun nom dans l'aide, le tutoriel, les images ni les modèles ; pas de balises d'aperçu de partage dans la page. Salons (toupiecafard2…) et clés gardés.
