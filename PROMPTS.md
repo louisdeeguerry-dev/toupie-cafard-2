@@ -3126,3 +3126,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-24 — Shorts : voix des vidéos « visibilité » (PC)
 **Prompt optimisé** : vidéaste de jeu — aucun service payant ; reprendre exactement la voix et la méthode des vidéos « visibilité », refaire la vidéo du duel avec et la faire écouter à Louis avant les trois autres.
 **Fait** : voix « conteur », mêmes réglages (phrase par phrase, vitesse ×1,1) ; duel remonté (25 s, 60 images/s). Avis de Louis attendu, rien publié.
+
+## 2026-12-24 — Shorts : voix plus jeune et expressive (PC)
+**Prompt optimisé** : vidéaste de jeu — garder la méthode gratuite des vidéos « visibilité », avec une voix d’homme plus jeune, plus dynamique, aux vraies intonations ; faire écouter deux ou trois variantes en audio sur le texte du duel avant tout montage.
+**Fait** : sept voix lues et mesurées, trois envoyées en audio (1 naturel, 2 créateur, 3 complice). Choix de Louis attendu.
