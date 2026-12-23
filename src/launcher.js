@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { scene, camera, renderer } from './scene.js';
 import { RAIL_XMAX, railZ } from './config.js';
 import { creerLanceur, libererLanceur, animerLanceur } from './lanceurMesh.js';
+import { fusionnerRigide } from './regroupement.js';
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plan = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const hit = new THREE.Vector3();
@@ -29,6 +30,8 @@ let modele = null;
 export function modeleLanceur(equipe) {
   if (modele) libererLanceur(modele);
   modele = creerLanceur(equipe);
+  { const { racine, parts, voyants } = modele, morceaux = Object.values(parts); // roues, ressort et voyants bougent ou s'allument : à part
+    fusionnerRigide(racine, o => o.userData.roue || morceaux.includes(o), o => voyants.includes(o.material)); }
   modele.racine.scale.setScalar(1.15);
   corps.add(modele.racine);
 }

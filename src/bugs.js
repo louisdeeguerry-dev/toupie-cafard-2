@@ -6,9 +6,14 @@ import { creerToileMesh, animerToile } from './pouvoirsFx.js';
 import { RENDU_AVANT_FLUIDITE, scene } from './scene.js';
 import { ARENE_R } from './config.js';
 import { TYPES } from './data/cafards.js';
+import { REGROUPER, CALQUE_REGROUPE, Essaim } from './regroupement.js';
 
 // Option expérimentale : les mises à jour des instances ont ralenti le rendu lors du profil Chrome.
 const PATTES_INSTANCIEES = globalThis.__PATTES_CAFARDS_INSTANCIEES === true && !RENDU_AVANT_FLUIDITE && !MODE_SUR;
+// Tous les cafards dessinés ensemble (regroupement.js) : une seule liste de places par forme et par matière.
+// Contrairement à l'essai ci-dessus (deux petites listes PAR cafard), le nombre d'envois ne dépend plus du nombre de cafards.
+const ESSAIM = REGROUPER && !PATTES_INSTANCIEES && !RENDU_AVANT_FLUIDITE && !MODE_SUR;
+let essaim = null;
 export const cafards = [];
 export const toiles = [];
 
@@ -188,6 +193,10 @@ export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 
   };
   g.position.set(c.x, c.chute, c.z);
   g.traverse(o => { o.renderOrder = 7; }); // dessiné APRÈS les toiles (3/12 : les fils passaient par-dessus le corps des cafards)
+  if (ESSAIM && type !== 'mannequin') {
+    c.essaim = []; g.traverse(o => { if (o.isMesh) { o.layers.set(CALQUE_REGROUPE); c.essaim.push(o); } });
+    g.matrixWorldAutoUpdate = false; // places calculées une fois par image, dans preparerRenduCafards
+  }
   scene.add(g);
   cafards.push(c);
   return c;
@@ -229,6 +238,12 @@ export const vivants = () => cafards.filter(c => !c.mort && c.chute <= 0);
 
 // Un envoi des poses à la carte par image, après tous les sous-pas du jeu.
 export function preparerRenduCafards() {
+  if (ESSAIM) {
+    essaim ||= new Essaim(scene, geometrieMiroir, 7);
+    essaim.debut();
+    for (const c of cafards) if (c.essaim) { c.g.updateMatrixWorld(); for (const o of c.essaim) essaim.ajouter(o); }
+    essaim.fin();
+  }
   if (!PATTES_INSTANCIEES) return;
   for (const c of cafards) if (c.pattesModifiees) {
     synchroniserPattes(c.lots);

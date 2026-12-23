@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { sfx } from './audio.js';
 import { ARENE_R } from './config.js';
-import { initDecorTerrains, decorTerrain, decorTerrainPret, animerDecorTerrain } from './decorTerrains.js'; // 17/12 : décor Blender des terrains
+import { DecorFusionne, CALQUE_REGROUPE } from './regroupement.js';
+import { initDecorTerrains, decorTerrain, decorTerrainPret, groupeTerrain, animerDecorTerrain } from './decorTerrains.js'; // 17/12 : décor Blender des terrains
 
 // 17/12 (Louis : « on voit que toutes les pièces sont au-dessus du bureau et du coup font des ombres bizarres ») : le dessus de la TABLE
 // est à y = −0,04 (scene.js : table de 6 cm centrée en −0,07) ; seul le plateau de jeu monte à 0. Tout le décor posé autour se pose
@@ -227,8 +228,13 @@ export function ambianceBureau3d(id) {
   for (const [k, g] of Object.entries(groupes)) g.visible = k === id && !decorTerrainPret(k);
   decorTerrain(id); // 17/12 : décor Blender du thème (cuisine, espace, marin, gâteau, volcan) ; l'ancien reste, masqué dès qu'il est prêt
 }
-let tPrec = 0;
+let tPrec = 0, decorFusionne = null;
 export function animerAmbiance(t, camera) {
+  animerObjets(t, camera);
+  if (!scene) return;
+  const g = groupes[actif]; (decorFusionne ||= new DecorFusionne(scene)).maj(decorTerrainPret(actif) ? groupeTerrain(actif) : g?.visible ? g : null);
+}
+function animerObjets(t, camera) {
   const g = groupes[actif]; const dt = Math.min(0.1, Math.max(0, t - tPrec)); tPrec = t;
   animerDecorTerrain(t, dt, camera); if (g && decorTerrainPret(actif)) g.visible = false;
   if (!g || !g.visible) { animerClics(t); return; }
@@ -288,7 +294,8 @@ function animerClics() {
   for (const o of cliquables) { const v = o.userData.vapeur; if (!v) continue; const b = v.userData.bouffee ? Math.max(0, 1 - (t - v.userData.bouffee) / 1.5) : 0; v.material.uniforms.opacite.value = 0.08 + 0.22 * b; }
 }
 // Clic sur le décor : rayon depuis la caméra, objets visibles du bureau actif ; le clic ne part PAS au lanceur quand il touche un objet
-const rayon = new THREE.Raycaster(), souris = new THREE.Vector2();
+const rayon = new THREE.Raycaster(); rayon.layers.enable(CALQUE_REGROUPE); // les objets fusionnés restent cliquables
+const souris = new THREE.Vector2();
 const planArene = new THREE.Plane(new THREE.Vector3(0, 1, 0)), pointArene = new THREE.Vector3();
 let cameraClic = null;
 export function activerClicsDecor(canvas, camera) {

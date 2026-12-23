@@ -396,6 +396,7 @@ function demarrer(opts = {}) {
       chauffe = prechaufferSolo(true);
       lanceur.actif = true;
       try { majLanceur(0); } finally { lanceur.actif = false; }
+      preparerRenduCafards(); // l'essaim de cafards existe déjà : ses shaders sont prêts avant l'arène
       const impact = preparerImpact();
       try { await prechaufferScene(encore, impact); }
       finally { impact.clear(); }
@@ -667,7 +668,7 @@ function boucle(maintenant) {
         if (voirD) { const pct = globalThis.__PV_MOYENNE ? l => { const v = l.filter(t => t.lancee).map(t => t.tombe ? 0 : Math.max(0, t.rotation / t.rotationMax - t.s.seuilChute) / (1 - t.s.seuilChute)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : 1; }
           : l => { const v = l.filter(t => t.lancee); return v.length ? resteCamp(v) : 1; }; // 20/12 : EXACTEMENT les PV en jeu (somme ÷ √n, resteCamp)
           for (const [cls, j, l] of [['moi', partie.moi, partie.mesToupies], ['adv', partie.adversaire, partie.sesToupies]]) {
-            const c = dh.querySelector('.' + cls), p = pct(l || []); const nomEl = c.querySelector('.dh-nom'); if (nomEl.textContent !== j.nom) nomEl.textContent = j.nom; const larg = (100 * Math.min(1, p)).toFixed(1) + '%', barre = c.querySelector('i'); if (barre.style.width !== larg) barre.style.width = larg; // DOM : on n'écrit que ce qui change (moins de recalculs de mise en page par image)
+            const c = dh.querySelector('.' + cls), p = pct(l || []); const nomEl = c.querySelector('.dh-nom'); if (nomEl.textContent !== j.nom) nomEl.textContent = j.nom; const larg = `scaleX(${Math.min(1, p).toFixed(3)})`, barre = c.querySelector('i'); if (barre.style.transform !== larg) barre.style.transform = larg; // DOM : on n'écrit que ce qui change (moins de recalculs de mise en page par image)
             { const vv = (l || []).filter(t => t.lancee && !t.tombe), m = vv.reduce((a, t) => (!a || t.rotation > a.rotation ? t : a), null); // 4/12 : tr/min actuels et Endurance calculée (s) de la toupie la plus rapide
               { const txt = l?.some(t => t.lancee) ? `${Math.round(100 * p)} %` + (m ? (innerWidth > 600 ? ` · ${Math.round(m.rotation)} tr/min` : '') + ` · ${String(Math.round(tempsRotation(m.s, m.rotation, m.rotationMax) * 10) / 10).replace('.', ',')} s` : '') : ''; const pe = c.querySelector('.dh-pct'); if (pe.textContent !== txt) pe.textContent = txt; }; } } } } } // 5/12 : % de vie (= PV en jeu) d'abord
     { const bA = document.getElementById('accelerer'), voir = mode === 'partie' && partie.type === 'cafards' && partie.phase === 'jeu' && !partie.tuto;

@@ -15,6 +15,7 @@ let outils = null; // { scene, nuage, cliquable, DESSUS_TABLE } donnés par ambi
 const fichiers = {}, groupes = {}, vies = {}; // thème → scène glTF / groupe posé / fonction d'animation
 let actif = null, lumiere = null;
 export const initDecorTerrains = o => { outils = o; };
+export const groupeTerrain = id => groupes[id];
 export const decorTerrainPret = id => !!groupes[id] && !globalThis.__DECOR_TERRAINS_V1;
 
 // ---------------------------------------------------------------- textures des particules (dessinées une fois)

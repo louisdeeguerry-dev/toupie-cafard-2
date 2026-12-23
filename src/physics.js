@@ -6,6 +6,7 @@ import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MA
 import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
+import { fusionnerRigide } from './regroupement.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
 import { cafards, toiles, poserToile } from './bugs.js';
@@ -55,9 +56,11 @@ const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours)
 
 // Les toupies sont un peu étirées en hauteur pour être lisibles vues de haut (la hauteur ne compte pas dans la physique)
 const HAUTEUR_VUE = 1.35;
+const PARTIES_MOBILES = ['gyro', 'fixe', 'balancier', 'ondule', 'bat']; // animées une à une dans majToupies : jamais fusionnées avec le reste
 export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = false, skins = [] } = {}) {
   const s = statsToupie(equipe, achats, nivPieces);
   const mesh = creerToupie(equipe, nivPieces, skins); // chaque joueur montre SES skins
+  fusionnerRigide(mesh.rotor, o => PARTIES_MOBILES.some(c => o.userData[c] != null && o.userData[c] !== false)); // mêmes pièces, moins de dessins
   const k = s.rayon / 0.042; // le diamètre se voit
   mesh.racine.scale.set(k, HAUTEUR_VUE, k);
   // Halo au sol de la couleur du camp (vert = toi, rouge = adversaire) : on repère sa toupie d'un coup d'œil.

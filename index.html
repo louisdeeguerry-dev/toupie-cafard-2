@@ -268,9 +268,9 @@
   #duelHud .dh { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #fff; text-shadow: 0 1px 4px #000; min-width: 0; }
   #duelHud .dh-nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38%; }
   #duelHud .dh-barre { flex: 1; height: 10px; background: rgba(0,0,0,.55); border-radius: 5px; overflow: hidden; border: 1px solid rgba(255,255,255,.25); }
-  #duelHud .dh-barre i { display: block; height: 100%; transition: width .15s linear; }
+  #duelHud .dh-barre i { display: block; height: 100%; width: 100%; transform-origin: left; transition: transform .15s linear; }
   #duelHud .moi .dh-barre i { background: linear-gradient(90deg, #ff7a1a, #ffd24a); }
-  #duelHud .adv .dh-barre i { background: linear-gradient(270deg, #5aa9ff, #cfe6ff); margin-left: auto; }
+  #duelHud .adv .dh-barre i { background: linear-gradient(270deg, #5aa9ff, #cfe6ff); transform-origin: right; }
   #duelHud .adv { flex-direction: row; }
   #duelHud .dh-pct { white-space: nowrap; font-size: 12px; text-align: center; line-height: 1.1; }
   @media (max-width: 520px) { #duelHud { gap: 8px; } #duelHud .dh-nom { max-width: 26%; font-size: 11px; } #duelHud .dh-pct { font-size: 10px; } }
@@ -807,6 +807,10 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 720px) { #hud.duel-compact { padding-inline: 8px; } }
+/* 23/12 (fluidité) : ce qui change à chaque image a son propre calque. Avant, le % et les tr/min d'un duel, une barre de vie ou la jauge
+   faisaient redessiner toute l'interface (plein écran) 60 fois par seconde. */
+#duelHud .dh, .barre-vie, #jauge { will-change: transform; }
+.pop { will-change: transform, opacity; }
 #argent.pulse { animation: pulseArgent .35s ease-out; }
 @keyframes pulseArgent { 40% { transform: scale(1.25); color: #fff3b0; text-shadow: 0 0 12px #ffd36b; } }
 .offre .manque { font-size: 11px; font-weight: 800; color: #ff7a6a; }

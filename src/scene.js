@@ -87,7 +87,7 @@ export function rendre(sc, cam) {
 export async function prechaufferScene(encore, impact) {
   if (!renderer.compileAsync) return;
   const objets = [];
-  const retenir = o => { if (o.material) objets.push(o); };
+  const retenir = o => { if (o.material && o.layers.test(camera.layers)) objets.push(o); };
   impact?.traverseVisible(retenir);
   scene.traverseVisible(retenir);
   for (let i = 0; i < objets.length && encore(); i += 16) {
