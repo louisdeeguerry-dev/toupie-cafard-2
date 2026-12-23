@@ -29,6 +29,12 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
   (a961d06) ; POINT.nid 0,5 (80582bb) ANNULÉ par 4b3bc82 : comparaison fausse à points égaux (un achat de Nid = 0,5 point ; à prix égal le Nid valait déjà la Prime ; l'offre rare affichait +0 cafard) → POINT.nid reste 1. Sans Flair : 2,5 à 4,5 cafards tués par lancer ;
   Combo au niveau de Prime/Trèfle (pas trop faible). Le modèle des bots (bots.js) sous-estime les tués et le Nid : à recaler.
 
+### 23/12 — Sortie publique dans le navigateur (chantier en cours, une étape à la fois)
+1. FAIT (359e10f) : mode test et « +10 000 🔩 » seulement en local (`estLocal`, save.js). Reste `window.__tc2` dans la console, à traiter avec les comptes.
+2. À FAIRE : compte obligatoire à l'arrivée, connexion et progression gardées. Supabase conseillé, choix de Louis attendu.
+3. À FAIRE : boutique en argent réel. Louis : une pièce de toupie à 0,99 €. Proposé, non validé : pièce au choix (jamais au hasard), 3 émoticônes 0,99 €, skin 1,99 €, bureau 2,99 €, pack de départ 4,99 €.
+Avant de vendre : entreprise déposée (dossier LDWorx en brouillon) et autre hébergeur (GitHub Pages interdit les boutiques).
+
 ### 19/12 — Bureau et décors
 Plateau en marqueterie, éclairage, accessoires Blender et cadrage portrait bois et atelier. GLB vérifié sans erreur, 38 678 → 16 396 triangles. Chrome PC et format mobile, clics vérifiés. Ancien rendu via __BUREAU_BOIS_AVANT. Suite son.
 
