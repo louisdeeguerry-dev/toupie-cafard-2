@@ -17,7 +17,7 @@ import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from '
 import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquipePrets, PERF_SOLO_AVANT, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
-import { adopterModeleCafard, preparerRenduCafards } from './bugs.js';
+import { adopterModeleCafard, adopterModeleGobelin, preparerRenduCafards } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
 import { initEmotes } from './emotes.js';
@@ -108,7 +108,7 @@ function placerPlaque() {
 }
 // Modèles détaillés des pièces (Blender) : dès qu'ils sont chargés, la vitrine de l'atelier est refaite avec eux
 const preparerBureau = () => {
-  adopterModeleCafard(geometriesModele('cafard'));
+  adopterModeleCafard(geometriesModele('cafard')); adopterModeleGobelin(geometriesModele('gobelin'));
   habiller({ modeleDetaille, modeleBrut });
 };
 let sceneInitialePrete = Promise.resolve();
@@ -116,7 +116,7 @@ if (PERF_SOLO_AVANT) chargerModeles().then(() => { preparerBureau(); majVitrine(
 else {
   const lanceur = chargerModeles(['lanceur-boitier', 'lanceur-pied', 'lanceur-manche', 'ressort-spirale',
     'couronne-flasque', 'ame-socle-code', 'pointe-platine']);
-  const bureau = chargerModeles(['cafard', 'decor-objets', 'decor-bureau', 'socle-augmentes',
+  const bureau = chargerModeles(['cafard', 'gobelin', 'decor-objets', 'decor-bureau', 'socle-augmentes',
     'terrain-rebond', 'terrain-collant', 'terrain-cuve']).then(preparerBureau);
   lanceur.then(() => { if (mode === 'atelier') majVitrine(); });
   sceneInitialePrete = Promise.all([lanceur, bureau]);

@@ -27,6 +27,14 @@ export function adopterModeleCafard(g) {
   corpsGeo = g.abdomen; teteGeo = g.tete || corpsGeo; pronotumGeo = g.pronotum || corpsGeo;
   if (g.patte) { patteGeo = g.patte; patteArticulee = true; }
 }
+// 24/12 (Louis : « les cafards vont être transformés par des gobelins, certains poseront des pièges contre nous ») : premier gobelin (à la place
+// du cafard de base) et gobelin piégeur (à la place de l'araignée : même vie, même effet, seul l'aspect change). Modèles : outils/blender/gobelins.py.
+// Les autres espèces suivront une fois le style choisi. Ancien : globalThis.__CAFARDS_AVANT_GOBELINS = true
+const GOBELINS = !globalThis.__CAFARDS_AVANT_GOBELINS;
+let gob = null;
+export function adopterModeleGobelin(g) { if (GOBELINS && g?.corps && g.jambe) gob = g; }
+const matGobelin = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.62 });
+const matPiege = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.42, metalness: 0.55 });
 const matDore = new THREE.MeshStandardMaterial({ color: 0xffc531, roughness: 0.25, metalness: 0.9, emissive: 0x6b4a00, emissiveIntensity: 0.4 });
 const matTete = new THREE.MeshStandardMaterial({ color: 0x2b170a, roughness: 0.5 });
 const matPatte = new THREE.MeshStandardMaterial({ color: 0x1e1108, roughness: 0.8 });
@@ -101,8 +109,23 @@ function mannequin(r) {
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return { g, pattes: [] };
 }
+// Gobelin : un corps et quatre membres qui se balancent, une seule matière. Unité du modèle = rayon de choc r.
+const estGobelin = type => !!gob && (type === 'cafard' || type === 'araignee');
+function gobelin(type, r, dore) {
+  const g = new THREE.Group(), mat = dore ? matDore : matGobelin, piegeur = type === 'araignee', pattes = [];
+  const poser = (geo, x, y, phase) => {
+    const m = new THREE.Mesh(geo, mat); m.scale.setScalar(r); m.position.set(x * r, y * r, 0); g.add(m);
+    if (phase != null) { m.userData = { phase }; pattes.push(m); }
+  };
+  poser(piegeur ? gob.corps_piegeur : gob.corps, 0, 0);
+  poser(gob.jambe, -0.24, 0.55, 0); poser(gob.jambe, 0.24, 0.55, Math.PI);
+  poser(gob.bras, 0.41, 1.04, 0); poser(piegeur ? gob.bras : gob.bras_gourdin, -0.41, 1.04, Math.PI);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return { g, pattes, lots: [], gobelin: true };
+}
 function modele(type, r, dore) {
   if (type === 'mannequin') return mannequin(r);
+  if (estGobelin(type)) return gobelin(type, r, dore);
   const g = new THREE.Group(), araignee = type === 'araignee', larve = type === 'larve';
   const corps = new THREE.Mesh(corpsGeo, dore ? matDore : matCorps(type));
   corps.scale.set(r * (araignee ? 0.8 : 0.75), r * (larve ? 0.5 : 0.38), r * (araignee ? 0.8 : type === 'coureur' ? 1.15 : 1));
@@ -177,7 +200,7 @@ function pointAuHasard() {
 export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 0, x, z }) {
   const t = TYPES[type];
   const r = (0.021 + Math.random() * 0.005) * t.taille;
-  const { g, pattes, lots } = modele(type, r, dore);
+  const { g, pattes, lots, gobelin } = modele(type, r, dore);
   const c = {
     type, t,
     ...(x != null ? { x, z } : pointAuHasard()),
@@ -189,7 +212,7 @@ export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 
     chute: x != null ? 0 : 0.5 + delai, // tombe du ciel (sauf les larves, pondues sur place)
     kx: 0, kz: 0, coup: 0, flash: 0, mort: 0,
     ponteT: 0, pontes: 0, toileT: 1 + Math.random() * 2, vieBase,
-    g, pattes, lots,
+    g, pattes, lots, gobelin, corpsX: g.children[0]?.scale.x, pose: 0,
   };
   g.position.set(c.x, c.chute, c.z);
   g.traverse(o => { o.renderOrder = 7; }); // dessiné APRÈS les toiles (3/12 : les fils passaient par-dessus le corps des cafards)
@@ -205,7 +228,30 @@ export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 
 // ---------------------------------------------------------------- Toiles d'araignée
 const toileGeo = new THREE.CircleGeometry(1, 10);
 const toileMat = new THREE.MeshBasicMaterial({ color: 0xeeeeee, transparent: true, opacity: 0.35, depthWrite: false, wireframe: true });
+// Piège à mâchoires du gobelin piégeur : MÊME zone, même durée et même ralentissement que la toile d'araignée qu'il remplace.
+// Les mâchoires claquent quand une toupie entre dans la zone (w.contact, physics.js) et se rouvrent quand elle en sort.
+function poserPiege(c) {
+  const g = new THREE.Group(), pieces = [gob.piege_socle, gob.piege_machoire, gob.piege_machoire].map(geo => { const m = new THREE.Mesh(geo, matPiege); m.castShadow = m.receiveShadow = true; g.add(m); return m; });
+  pieces[1].position.y = pieces[2].position.y = 0.07;
+  g.position.set(c.x, 0.001, c.z); g.rotation.y = Math.random() * Math.PI * 2; g.scale.setScalar(0.001);
+  if (ESSAIM) { for (const m of pieces) m.layers.set(CALQUE_REGROUPE); g.matrixWorldAutoUpdate = false; }
+  scene.add(g);
+  c.pose = 0.45; // il se baisse pour l'armer
+  toiles.push({ x: c.x, z: c.z, r: 0.05, vie: 8, m: g, piege: pieces, ferme: 0, contact: 0, age: 0 });
+}
+function animerPiege(w, dt) {
+  w.age += dt; w.contact = Math.max(0, w.contact - dt);
+  w.ferme = w.contact > 0 ? Math.min(1, w.ferme + dt / 0.07) : Math.max(0, w.ferme - dt / 0.5);
+  // toupie au milieu : les mâchoires butent sous sa couronne ; toupie sur le bord : elles se referment presque
+  if (w.contact > 0) w.butee = 0.3 + 0.75 * Math.max(0, Math.min(1, (w.dist - 0.045) / 0.025));
+  const angle = w.ferme * (w.butee || 0);
+  w.piege[1].rotation.x = angle; w.piege[2].rotation.set(-angle, Math.PI, 0, 'XYZ');
+  const k = Math.min(1, w.age / 0.25, Math.max(0.001, w.vie / 0.3)); // apparaît, puis se replie à la fin
+  w.m.scale.setScalar(w.r * k); w.m.position.y = 0.001 + (w.contact > 0 ? 0.0012 * Math.random() : 0);
+}
+function retirerToile(w) { if (!w.piege) w.m.material.dispose(); w.m.removeFromParent(); }
 function tisser(c) {
+  if (c.gobelin) return poserPiege(c);
   const m = creerToileMesh(null); // toile d'araignée (cafard) : grise
   m.position.set(c.x, 0.002, c.z);
   toiles.push({ x: c.x, z: c.z, r: 0.05, vie: 8, m });
@@ -221,7 +267,7 @@ export function poserToile(x, z, r, vie, camp, force) {
 // Toiles posées par les TOUPIES (pas celles des araignées, qui restent avec leurs cafards) : retirées pendant les attentes
 // (7/12, Louis : en multijoueur, lasers et toiles du lancer précédent restaient figés sur le plateau « En attente des autres joueurs »)
 export function viderToilesToupies() {
-  for (let i = toiles.length - 1; i >= 0; i--) if (toiles[i].camp) { toiles[i].m.material.dispose(); toiles[i].m.removeFromParent(); toiles.splice(i, 1); }
+  for (let i = toiles.length - 1; i >= 0; i--) if (toiles[i].camp) { retirerToile(toiles[i]); toiles.splice(i, 1); }
 }
 function retirerCafard(c) {
   c.g.removeFromParent();
@@ -230,7 +276,7 @@ function retirerCafard(c) {
 export function viderCafards() {
   for (const c of cafards) retirerCafard(c);
   cafards.length = 0;
-  for (const w of toiles) { w.m.material.dispose(); w.m.removeFromParent(); }
+  for (const w of toiles) retirerToile(w);
   toiles.length = 0;
 }
 
@@ -242,6 +288,7 @@ export function preparerRenduCafards() {
     essaim ||= new Essaim(scene, geometrieMiroir, 7);
     essaim.debut();
     for (const c of cafards) if (c.essaim) { c.g.updateMatrixWorld(); for (const o of c.essaim) essaim.ajouter(o); }
+    for (const w of toiles) if (w.piege) { w.m.updateMatrixWorld(); for (const o of w.piege) essaim.ajouter(o); }
     essaim.fin();
   }
   if (!PATTES_INSTANCIEES) return;
@@ -292,13 +339,20 @@ export function majCafards(dt, t, menaces = []) {
     for (const p of c.pattes) p.rotation.x = Math.sin(t * (c.t.fuite ? 40 : 22) + p.userData.phase) * 0.5;
     if (c.lots?.length) c.pattesModifiees = true;
     c.flash = Math.max(0, c.flash - dt * 6);
-    c.g.children[0].scale.x = c.r * 0.75 * (1 + c.flash * 0.25);
+    c.g.children[0].scale.x = c.corpsX * (1 + c.flash * 0.25);
+    if (c.gobelin) { // il trottine en se dandinant ; le piégeur se baisse quand il pose
+      const pas = t * (c.t.fuite ? 40 : 22) + c.r * 1e4;
+      c.pose = Math.max(0, c.pose - dt);
+      c.g.position.y = Math.abs(Math.sin(pas)) * c.r * 0.09; c.g.rotation.z = Math.sin(pas) * 0.07;
+      c.g.scale.y = 1 - 0.35 * Math.sin(Math.PI * c.pose / 0.45);
+    }
   }
   for (let i = toiles.length - 1; i >= 0; i--) {
     const w = toiles[i];
     w.vie -= dt;
-    if (animerToile(w, dt)) w.vie = 0; // déploiement, frémissement, capture
+    if (w.piege) animerPiege(w, dt);
+    else if (animerToile(w, dt)) w.vie = 0; // déploiement, frémissement, capture
     else if (!w.prise) w.m.material.opacity = Math.min(w.max || 0.6, w.vie * 0.3);
-    if (w.vie <= 0) { w.m.material.dispose(); w.m.removeFromParent(); toiles.splice(i, 1); }
+    if (w.vie <= 0) { retirerToile(w); toiles.splice(i, 1); }
   }
 }

@@ -466,6 +466,7 @@ export function majToupies(dt, cb) {
         t.vx *= k; t.vz *= k; t.rotation -= t.rotationMax * CHOC.toileRotation * w.force; t.flash = 1; w.prise = { x: t.x, z: t.z }; relais('p', { x: w.x, z: w.z, tx: t.x, tz: t.z }); // elle se referme sur la toupie (animation)
         w.used = true; continue;
       }
+      w.contact = 0.25; w.dist = Math.hypot(t.x - w.x, t.z - w.z); // piège de gobelin : les mâchoires claquent (visuel, bugs.js)
       const f = 1, k = Math.exp((-6 * f * dt) / Math.max(0.5, m));
       t.vx *= k; t.vz *= k;
       t.rotation -= t.rotation * 0.12 * f * dt;

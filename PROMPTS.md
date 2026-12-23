@@ -3146,3 +3146,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-23 — Préparer le passage à Cloudflare Pages (PC)
 **Prompt optimisé** : rôle chargé de déploiement. Louis : pas de GitHub, car le jeu aura des achats intégrés. Vérifier que Cloudflare l'autorise, préparer le site pour toupieroyale.fr (toupieroyale.pages.dev en attendant), sans créer de compte ni rien publier, et réduire au minimum ce que Louis doit faire.
 **Fait** : conditions lues, aucune interdiction de site commercial trouvée. outils/preparer-site.mjs (site-public/ : 654 fichiers, 51 Mo, sans docs ni journal), testé en local PC et téléphone. Étapes dans docs/CLOUDFLARE.md. Fusion avec le renommage arrivé sur main (texte de partage traduit gardé). NON publié.
+
+## 2026-12-24 — Premier gobelin et premier piège (PC)
+**Prompt optimisé** : rôle artiste 3D et développeur Three.js. Louis : dans Toupie Royale, les cafards deviennent des gobelins, dont certains posent des pièges contre nous. Faire un premier gobelin et un premier piège à lui montrer en image avant de décliner, garder la fluidité, ne rien publier, ne pas dépenser de crédits Meshy.
+**Fait** : gobelin au gourdin (cafard de base), gobelin piégeur (araignée) et piège à mâchoires, modélisés dans Blender ; mêmes règles et mêmes chiffres qu'avant. Vérifié en jeu PC et téléphone simulé. NON publié, style à valider.

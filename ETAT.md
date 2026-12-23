@@ -1,5 +1,11 @@
 # État du projet — Toupie Cafard 2
 
+## 24/12/2026 — Gobelins, premier essai (branche claude/project-thread-9a99vc, PAS publiée : le style attend l'avis de Louis)
+- Faits : le cafard de base devient un gobelin au gourdin ; l'araignée devient un gobelin piégeur qui pose un piège à mâchoires. Seul l'aspect change : vie, argent, zone, durée (8 s) et ralentissement identiques à la toile.
+- Modèles : `outils/blender/gobelins.py` → `assets/modeles/gobelin.glb` (sans Meshy). Code : `gobelin()`, `poserPiege()`, `animerPiege()` dans src/bugs.js ; `w.contact` / `w.dist` posés par physics.js. Ancien : `__CAFARDS_AVANT_GOBELINS`.
+- Fluidité (plan vrille, un passage par cas, cafards → gobelins) : téléphone simulé 52,8 → 55,0 i/s, PC 196,8 → 180,5 i/s, dessins 178 → 183 et 186 → 185. Plan sans piégeur.
+- Reste après accord : gros, blindé, coureur ; textes et icônes « cafard » (français, anglais), sons, noms des joueurs robots ; bruit du piège ; puis refilmer 3 vidéos.
+
 ## 23/12/2026 — Fluidité (branche claude/project-thread-3qyvft, PAS publiée : attend l'accord de Louis)
 - `src/regroupement.js` : mêmes triangles et mêmes matières en 2 à 3 fois moins d'envois. `Essaim` (cafards), `fusionnerRigide` (toupies en jeu, lanceur, ombre commune), `DecorFusionne` (décor : un objet qui bouge ressort tout seul du bloc). Ancien : `__SANS_REGROUPEMENT`.
 - À savoir : une nouvelle partie de toupie animée dans `majToupies` doit être ajoutée à `PARTIES_MOBILES` (physics.js), sinon elle est fusionnée et ne bouge plus. Les cafards d'origine sont sur le calque 30 (pas dessinés, toujours cliquables).

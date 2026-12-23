@@ -22,7 +22,7 @@ export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille',
   .concat(['standard', 'lourde', 'legere', 'gyro', 'noyau', 'tresor', 'tirelire', 'plume'].map(f => 'base-' + f))
   .concat(['standard', 'large', 'dents', 'bouclier', 'lames', 'inertie', 'tirelire'].map(f => 'couronne-' + f), ['lanceur-boitier'])
   .concat(['vide', 'oeil', 'aimant', 'ressort', 'flamme', 'sangsue', 'cyclone', 'fer', 'carapace', 'dragon', 'gland', 'phenix', 'boussole', 'ruche'].map(f => 'ame-' + f))
-  .concat(['lanceur-pied', 'lanceur-manche', 'cafard', 'decor-bureau', 'decor-objets' /* 17/12 : objets du bureau séparés, animés au clic (outils/blender/decor2.py) */, 'terrain-rebond', 'terrain-collant', 'terrain-cuve', 'boite-ferrures'])
+  .concat(['lanceur-pied', 'lanceur-manche', 'cafard', 'gobelin', 'decor-bureau', 'decor-objets' /* 17/12 : objets du bureau séparés, animés au clic (outils/blender/decor2.py) */, 'terrain-rebond', 'terrain-collant', 'terrain-cuve', 'boite-ferrures'])
   // 10/12 : pièces spécialisées (une seule stat) et ressort spirale, modélisés dans outils/blender/pieces5.py (un modèle par id)
   .concat(['pointe-pivot', 'pointe-rubis', 'pointe-chercheuse', 'couronne-amulettes', 'couronne-rempart', 'couronne-cerceau', 'ame-pepite', 'ame-enclume', 'ame-araignee', 'ressort-spirale'])
   .concat(['socle-augmentes'])
@@ -61,7 +61,7 @@ const URL_DECOR_OBJETS = globalThis.__BUREAU_BOIS_AVANT
 const URL_MODELES = { 'decor-objets': URL_DECOR_OBJETS, 'base-gyro': URL_BASE_GYRO };
 export const PERF_SOLO_AVANT = !!globalThis.__PERF_SOLO_AVANT;
 const chargeur = new GLTFLoader(), demandes = new Map(), termines = new Set();
-const MODELES_BRUTS = new Set(['cafard', 'decor-bureau', 'decor-objets', 'socle-augmentes']);
+const MODELES_BRUTS = new Set(['cafard', 'gobelin', 'decor-bureau', 'decor-objets', 'socle-augmentes']);
 function chargerModele(nom) {
   if (!demandes.has(nom)) demandes.set(nom, chargeur.loadAsync(URL_MODELES[nom] || `assets/modeles/${nom}.glb?v=${V}`).then(g => {
     const parts = [];

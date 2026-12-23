@@ -125,7 +125,7 @@ export function majBarres(cafards = [], toupies = []) {
   utilisees = 0;
   for (const c of cafards) {
     if (c.mort || c.chute > 0 || c.vie >= c.vieMax || c.t?.fixe) continue;
-    placer(barre(), c.x, c.r * 1.6 + 0.01, c.z, c.vie / c.vieMax, 'cafard');
+    placer(barre(), c.x, c.r * (c.gobelin ? 2.5 : 1.6) + 0.01, c.z, c.vie / c.vieMax, 'cafard');
   }
   for (const t of toupies) {
     if (!t.lancee || t.tombe) continue;
