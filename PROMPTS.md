@@ -3114,3 +3114,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-23 — Shorts : voix d’homme et images fluides (PC)
 **Prompt optimisé** : vidéaste de jeu — remplacer la voix des 4 shorts par une voix d’homme plus humaine, dans le style de la vidéo modèle envoyée par Louis (sans cloner la personne) ; supprimer les saccades des images ; ne pas toucher au code du jeu.
 **Fait** : saccades dues au filmage en temps réel → tournage image par image (60 images/s exactes, son compris). Trois voix d’homme originales envoyées à Louis (1 vif, 2 posé, 3 grave), choix attendu. Rien publié.
+
+## 2026-12-23 — Shorts : voix 1 fluide, Toupie Royale, gobelins (PC)
+**Prompt optimisé** : vidéaste de jeu — garder la voix 1 choisie par Louis en la rendant plus fluide ; remplacer l’ancien nom par « Toupie Royale » et les cafards par des gobelins dans les textes ; garder les montages, refilmer seulement les images quand les gobelins seront dans le jeu ; ne rien publier.
+**Fait** : voix fluide sur les 4 textes, titres et descriptions à jour, vidéo du duel terminée (60 images/s, sans cafards). Les 3 autres attendent les gobelins dans le jeu.
