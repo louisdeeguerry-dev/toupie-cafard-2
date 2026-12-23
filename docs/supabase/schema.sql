@@ -3,6 +3,11 @@
 -- NON VÉRIFIÉ sur un vrai projet Supabase (le projet n'existait pas encore) : à exécuter puis tester à la création du projet.
 -- Données gardées : e-mail (géré par Supabase Auth), pseudo, progression. Rien d'autre.
 -- Sécurité par ligne (RLS) partout : chaque joueur ne lit et n'écrit que SES lignes.
+-- Le projet n'ouvre PAS automatiquement les nouvelles tables à l'API : ce fichier donne lui-même chaque droit (GRANT), au rôle
+-- authenticated (joueur connecté) seulement. Le rôle anon (visiteur pas encore connecté) n'a qu'un droit, prouvé nécessaire :
+-- appeler pseudo_libre() avant de créer son compte. Aucune table n'est accessible à anon.
+
+grant usage on schema public to anon, authenticated;
 
 -- ---------------------------------------------------------------- Profil (pseudo unique)
 create table if not exists public.profil (
@@ -12,6 +17,8 @@ create table if not exists public.profil (
 );
 create unique index if not exists profil_pseudo_unique on public.profil (lower(pseudo)); -- « Louis » et « louis » : le même pseudo
 alter table public.profil enable row level security;
+revoke all on table public.profil from anon, authenticated;
+grant select on table public.profil to authenticated; -- lecture de SON profil (règle ci-dessous) ; écriture : déclencheur seulement
 drop policy if exists "profil : lire le sien" on public.profil;
 create policy "profil : lire le sien" on public.profil for select to authenticated using ((select auth.uid()) = id);
 -- Pas d'écriture directe : le profil est créé à l'inscription (déclencheur ci-dessous), avec le pseudo choisi.
@@ -24,6 +31,7 @@ begin
   insert into public.profil (id, pseudo) values (new.id, new.raw_user_meta_data ->> 'pseudo');
   return new;
 end; $$;
+revoke all on function public.creer_profil() from public, anon, authenticated; -- appelée par le déclencheur seulement
 drop trigger if exists a_l_inscription on auth.users;
 create trigger a_l_inscription after insert on auth.users for each row execute function public.creer_profil();
 
@@ -34,7 +42,7 @@ language sql security definer set search_path = '' stable as $$
      and not exists (select 1 from public.profil where lower(pseudo) = lower(p_pseudo));
 $$;
 revoke all on function public.pseudo_libre(text) from public;
-grant execute on function public.pseudo_libre(text) to anon, authenticated;
+grant execute on function public.pseudo_libre(text) to anon, authenticated; -- anon : nécessaire, on vérifie le pseudo AVANT d'avoir un compte
 
 -- ---------------------------------------------------------------- Sauvegarde (une par joueur, numéro de version)
 create table if not exists public.sauvegarde (
@@ -44,6 +52,8 @@ create table if not exists public.sauvegarde (
   maj_le timestamptz not null default now()
 );
 alter table public.sauvegarde enable row level security;
+revoke all on table public.sauvegarde from anon, authenticated;
+grant select, insert, update on table public.sauvegarde to authenticated; -- SA ligne seulement (règles ci-dessous) ; pas de delete (suppression du compte)
 drop policy if exists "sauvegarde : lire la sienne" on public.sauvegarde;
 create policy "sauvegarde : lire la sienne" on public.sauvegarde for select to authenticated using ((select auth.uid()) = joueur);
 drop policy if exists "sauvegarde : créer la sienne" on public.sauvegarde;
@@ -73,7 +83,7 @@ begin
   end if;
   return jsonb_build_object('ok', true, 'version', v);
 end; $$;
-revoke all on function public.enregistrer_sauvegarde(jsonb, integer) from public;
+revoke all on function public.enregistrer_sauvegarde(jsonb, integer) from public, anon;
 grant execute on function public.enregistrer_sauvegarde(jsonb, integer) to authenticated;
 
 -- ---------------------------------------------------------------- Achats (préparé, la boutique n'est pas codée)
@@ -92,7 +102,8 @@ create table if not exists public.achats (
 alter table public.achats enable row level security;
 drop policy if exists "achats : lire les siens" on public.achats;
 create policy "achats : lire les siens" on public.achats for select to authenticated using ((select auth.uid()) = joueur);
-revoke insert, update, delete on public.achats from anon, authenticated;
+revoke all on table public.achats from anon, authenticated;
+grant select on table public.achats to authenticated; -- SELECT seulement, et ses lignes seulement
 
 -- ---------------------------------------------------------------- Suppression du compte (Réglages du jeu)
 -- Efface le compte (e-mail) ; profil, sauvegarde et achats partent avec (on delete cascade).
@@ -103,5 +114,5 @@ begin
   if auth.uid() is null then raise exception 'non_connecte'; end if;
   delete from auth.users where id = auth.uid();
 end; $$;
-revoke all on function public.supprimer_mon_compte() from public;
+revoke all on function public.supprimer_mon_compte() from public, anon;
 grant execute on function public.supprimer_mon_compte() to authenticated;
