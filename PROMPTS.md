@@ -3110,3 +3110,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-23 — Shorts de promotion (PC)
 **Prompt optimisé** : vidéaste de jeu — créer des shorts verticaux très accrocheurs (TikTok, Instagram, YouTube) qui donnent envie de jouer, avec les logiciels et assets du PC, au niveau de qualité des vidéos « visibilité », avec une voix plus naturelle ; ne pas toucher au code du jeu.
 **Fait** : 4 shorts 1080×1920 de 21 à 25 s filmés dans le vrai jeu, 1 variante de voix, textes de publication ; tout est dans D:\Projets\toupie-cafard-2-shorts (hors dépôt). Voix à valider par Louis, rien publié.
+
+## 2026-12-23 — Shorts : voix d’homme et images fluides (PC)
+**Prompt optimisé** : vidéaste de jeu — remplacer la voix des 4 shorts par une voix d’homme plus humaine, dans le style de la vidéo modèle envoyée par Louis (sans cloner la personne) ; supprimer les saccades des images ; ne pas toucher au code du jeu.
+**Fait** : saccades dues au filmage en temps réel → tournage image par image (60 images/s exactes, son compris). Trois voix d’homme originales envoyées à Louis (1 vif, 2 posé, 3 grave), choix attendu. Rien publié.
