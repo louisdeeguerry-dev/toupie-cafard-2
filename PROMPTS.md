@@ -3118,3 +3118,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-23 — Shorts : voix 1 fluide, Toupie Royale, gobelins (PC)
 **Prompt optimisé** : vidéaste de jeu — garder la voix 1 choisie par Louis en la rendant plus fluide ; remplacer l’ancien nom par « Toupie Royale » et les cafards par des gobelins dans les textes ; garder les montages, refilmer seulement les images quand les gobelins seront dans le jeu ; ne rien publier.
 **Fait** : voix fluide sur les 4 textes, titres et descriptions à jour, vidéo du duel terminée (60 images/s, sans cafards). Les 3 autres attendent les gobelins dans le jeu.
+
+## 2026-12-24 — Shorts : service de voix avec clé API (PC)
+**Prompt optimisé** : vidéaste de jeu — la voix locale ne convient pas à Louis ; comparer les services de voix françaises (naturel, prix, offre gratuite, droit commercial), en recommander un avec deux ou trois voix d’homme à écouter gratuitement, et dire où ranger la clé ; rien acheter, rien refilmer.
+**Fait** : ElevenLabs Starter recommandé (voix Pdz, Orion, Victor) ; emplacement de la clé et script préparés, script pas encore essayé faute de clé. Choix de Louis attendu.
