@@ -3130,3 +3130,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-24 — Shorts : voix plus jeune et expressive (PC)
 **Prompt optimisé** : vidéaste de jeu — garder la méthode gratuite des vidéos « visibilité », avec une voix d’homme plus jeune, plus dynamique, aux vraies intonations ; faire écouter deux ou trois variantes en audio sur le texte du duel avant tout montage.
 **Fait** : sept voix lues et mesurées, trois envoyées en audio (1 naturel, 2 créateur, 3 complice). Choix de Louis attendu.
+
+## 2026-12-24 — Shorts : perfectionner la voix « jeune 1, naturel » (PC)
+**Prompt optimisé** : vidéaste de jeu — garder telle quelle la voix choisie par Louis et améliorer son jeu (intonations, phrases qui sonnent faux) ; remonter le duel, puis enregistrer les trois autres textes ; images des trois autres en attente des gobelins.
+**Fait** : cinq prises de chacune des 32 phrases, la plus juste et la plus vivante gardée à chaque fois ; duel remonté (24 s, 60 images/s) ; trois autres voix prêtes. Rien publié.
