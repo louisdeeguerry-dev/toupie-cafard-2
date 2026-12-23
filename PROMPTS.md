@@ -3106,3 +3106,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-21 — Diamètre : POINT 1,5 (option « moyenne ») (PC)
 **Prompt optimisé** : rôle Équilibreur. Appliquer exactement le choix de Louis : POINT.diametre 2,11 → 1,5 après le budget des pièces, ancien derrière `__DIAMETRE_211_21_12` (garder __DIAMETRE_AVANT_21_12) ; rien d'autre ; vérifier 10,6 / 14,9 / 19,3 cm à 0 / 6 / 12 points ; interrupteurs, tests, publication, vérification en ligne.
 **Fait** : calculer() donne 10,6 / 14,9 / 19,3 / 27,9 cm à 0 / 6 / 12 / 24 points ; repères de regles-combat.mjs retrouvés ; publié.
+
+## 2026-12-23 — Shorts de promotion (PC)
+**Prompt optimisé** : vidéaste de jeu — créer des shorts verticaux très accrocheurs (TikTok, Instagram, YouTube) qui donnent envie de jouer, avec les logiciels et assets du PC, au niveau de qualité des vidéos « visibilité », avec une voix plus naturelle ; ne pas toucher au code du jeu.
+**Fait** : 4 shorts 1080×1920 de 21 à 25 s filmés dans le vrai jeu, 1 variante de voix, textes de publication ; tout est dans D:\Projets\toupie-cafard-2-shorts (hors dépôt). Voix à valider par Louis, rien publié.
