@@ -75,6 +75,7 @@ En-tête ambre et acier, terrain et propriété temporairement affichés, cadrag
 - ChatGPT / Codex a fait 11 commits le 19/12 (décor marqueterie, musiques Bach CC0, duels réseau plus fluides, visée) : relus, rien supprimé.
 
 **Ouvert / à faire** :
+- 23/12, mise en ligne : jeu en ligne et vérifié (PC, format téléphone, salon à deux par lien). Avant la promotion, en attente de Louis : nom de domaine (.fr OVH conseillé), titre « — prototype », aucun aperçu de partage (og:), « Mode test » et « écrous de test » accessibles à tous, lien d'ami bloqué tant que le tutoriel n'est pas fait. GitHub Pages interdit un site surtout commercial : passer sur Cloudflare Pages avant les achats intégrés.
 - Les Lames pèsent peu contre les cafards (15-27 points → +13-20 % de cafards tués) : à revoir dans la table POINT (Équilibreur).
 - Louis doit écouter les nouveaux sons et regarder les pièces en ligne (avis non donné). Ancien pic du mannequin −7 dB corrigé le 19/12.
 - `outils/excel-stats.mjs` cassé → STATS.xlsx pas à jour depuis le 18/12 (POINT a changé : argent ÷2, glisse 1,17).

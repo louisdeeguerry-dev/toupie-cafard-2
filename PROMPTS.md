@@ -3106,3 +3106,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-21 — Diamètre : POINT 1,5 (option « moyenne ») (PC)
 **Prompt optimisé** : rôle Équilibreur. Appliquer exactement le choix de Louis : POINT.diametre 2,11 → 1,5 après le budget des pièces, ancien derrière `__DIAMETRE_211_21_12` (garder __DIAMETRE_AVANT_21_12) ; rien d'autre ; vérifier 10,6 / 14,9 / 19,3 cm à 0 / 6 / 12 points ; interrupteurs, tests, publication, vérification en ligne.
 **Fait** : calculer() donne 10,6 / 14,9 / 19,3 / 27,9 cm à 0 / 6 / 12 / 24 points ; repères de regles-combat.mjs retrouvés ; publié.
+
+## 2026-12-23 — Mise en ligne du jeu : contrôle et choix de l'hébergeur (PC)
+**Prompt optimisé** : rôle chargé de déploiement. Mettre Toupie Cafard 2 sur un site public ce soir : contrôler la version publiée (PC, téléphone, duel en ligne), dire ce que les duels exigent de l'hébergeur, comparer hébergements et noms de domaine aux prix du jour, en recommander un. Aucun achat, aucune modification du jeu.
+**Fait** : déjà en ligne et identique à main (https://louisdeeguerry-dev.github.io/toupie-cafard-2/). Salon à deux ouvert par lien et partie lancée via le relais public (deux onglets, même PC). Premier chargement mesuré 6,2 Mo. Recommandé : garder GitHub Pages (gratuit) + un .fr chez OVH (5,99 € puis 9,35 €/an TTC, relevé le 23/12) ; Cloudflare Pages si vente ou fort trafic. En attente de Louis : achat du domaine, titre « prototype » et aperçu de partage, boutons de test visibles.
