@@ -2,6 +2,7 @@
 import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
+import { porteComptes } from './comptes.js';
 import { charger, sauver, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets, resteCamp, diviseurCamp } from './match.js';
@@ -41,6 +42,8 @@ import { TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU, COEF, 
 import { STATS, GROUPES, AU_DELA_100, concret, statsToupie } from './stats.js';
 import { TYPES } from './data/cafards.js';
 
+// 23/12 : comptes joueurs (src/comptes.js) : écran de compte et sauvegarde en ligne AVANT de lire la sauvegarde ; configuration vide = rien
+await porteComptes();
 let save = charger();
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
 const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;

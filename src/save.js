@@ -3,6 +3,11 @@
 import { DEPART, PIECE, nivMaxPiece } from './data/pieces.js';
 
 const KEY = 'toupie-cafard-2-v1';
+export const CLE_SAUVEGARDE = KEY; // 23/12 : lue aussi par src/comptes.js (copie locale de la sauvegarde en ligne)
+// 23/12 (comptes) : prévenus après chaque sauvegarde (et remise à zéro), pour l'envoi en ligne regroupé
+const ecouteurs = [];
+export const surSauvegarde = fn => ecouteurs.push(fn);
+const prevenir = () => { for (const fn of ecouteurs) try { fn(); } catch { /* rien */ } };
 // REMISE À ZÉRO générale (demande de Louis, 28/11) : toute sauvegarde d'une autre « époque » est effacée au chargement →
 // chacun retrouve un jeu vierge (ni écrous, ni pièces gagnées, tutoriel à faire). Les réglages d'image et de son sont gardés.
 // Pour une nouvelle remise à zéro plus tard : changer cette valeur.
@@ -149,10 +154,12 @@ function chargerBuild(s, i) {
 export function sauver(s) {
   if (s?.equipe) noterBuild(s);
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* stockage bloqué : tant pis */ }
+  prevenir();
 }
 
 export function reinitialiser() {
   try { localStorage.removeItem(KEY); } catch { /* rien */ }
+  prevenir();
   return neuf();
 }
 

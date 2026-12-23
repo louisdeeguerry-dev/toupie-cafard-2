@@ -1,0 +1,262 @@
+// 23/12 (Louis, sortie publique : « une fois arrivé sur le site, il faut qu'on crée un compte pour pouvoir, quand on revient, rester
+// connecté et garder notre progression ») : comptes joueurs (Supabase) et sauvegarde en ligne.
+// - Configuration vide (src/comptes-config.js) : RIEN ne change, le jeu marche comme avant (porteComptes rend la main tout de suite).
+// - Compte obligatoire : écran à l'arrivée (créer un compte ou se connecter), avant l'accueil ; on reste connecté au retour.
+// - La sauvegarde de save.js reste dans localStorage (copie locale) ; elle est envoyée en ligne, regroupée, après chaque changement.
+// - Deux appareils : un numéro de version côté base ; on n'écrase jamais en silence une sauvegarde plus récente (le joueur choisit).
+// - Deux comptes sur le même navigateur : la copie locale est marquée du compte (CLE_META), jamais reprise par un autre compte.
+// - Panne réseau : on joue sur la copie locale, l'envoi repart au retour du réseau.
+// Tests en local seulement (localhost) : localStorage 'tc2-comptes-factices' = '1' → service FACTICE (réponses simulées, pas de réseau),
+// 'tc2-factice-hors-ligne' = '1' → panne réseau simulée (cas joués le 23/12 : création, retour connecté, reprise, conflit, changement
+// de compte, panne réseau, suppression ; voir PROMPTS.md).
+import { comptesConfigures, SUPABASE_URL, SUPABASE_CLE_PUBLIQUE } from './comptes-config.js';
+import { estLocal, CLE_SAUVEGARDE, surSauvegarde } from './save.js';
+import { t, demarrerLangue } from './i18n.js';
+
+const CLE_META = 'toupie-cafard-2-compte'; // { uid, version, enAttente } : à qui est la copie locale, et sa version en ligne
+const CLE_SANS_COMPTE = 'toupie-cafard-2-v1-sans-compte'; // progression d'avant les comptes, gardée de côté si le compte avait déjà la sienne
+const DELAI_ENVOI = 4000, RELANCE = 30000;
+const lire = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const ecrire = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage bloqué */ } };
+const brut = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const $ = id => document.getElementById(id);
+
+export const factice = () => !comptesConfigures() && estLocal() && brut('tc2-comptes-factices') === '1';
+export const comptesActifs = () => comptesConfigures() || factice();
+
+// ---------------------------------------------------------------- Services (même interface : vrai Supabase, ou factice pour les tests)
+const erreur = (code, message = code) => Object.assign(new Error(message), { code });
+
+async function serviceSupabase() {
+  if (!window.supabase?.createClient) await new Promise((ok, ko) => { // client officiel supabase-js 2.121.0 (vendor/, MIT), chargé à la demande
+    const s = document.createElement('script');
+    s.src = 'vendor/supabase.min.js?v=2.121.0'; s.onload = ok; s.onerror = () => ko(erreur('reseau', 'supabase-js introuvable'));
+    document.head.appendChild(s);
+  });
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'toupie-cafard-2-session' } });
+  const verifier = ({ data, error }) => { if (error) throw erreur(error.code || (error.status ? 'serveur' : 'reseau'), error.message); return data; };
+  const qui = u => u && { uid: u.id, email: u.email, pseudo: u.user_metadata?.pseudo || '' };
+  return {
+    async session() { return qui(verifier(await sb.auth.getSession()).session?.user); },
+    async inscrire(pseudo, email, mdp) {
+      if (!verifier(await sb.rpc('pseudo_libre', { p_pseudo: pseudo }))) throw erreur('pseudo_pris');
+      const d = verifier(await sb.auth.signUp({ email, password: mdp, options: { data: { pseudo } } }));
+      if (!d.session) throw erreur('confirmation'); // confirmation par e-mail activée dans Supabase (elle doit être coupée au début)
+      return qui(d.session.user);
+    },
+    async connecter(email, mdp) { return qui(verifier(await sb.auth.signInWithPassword({ email, password: mdp })).user); },
+    async deconnecter() { await sb.auth.signOut({ scope: 'local' }); },
+    async lireSauvegarde() { const d = verifier(await sb.from('sauvegarde').select('donnees, version').maybeSingle()); return d && { donnees: d.donnees, version: d.version }; },
+    async ecrireSauvegarde(donnees, versionAttendue) { return verifier(await sb.rpc('enregistrer_sauvegarde', { p_donnees: donnees, p_version_attendue: versionAttendue })); },
+    async supprimerCompte() { verifier(await sb.rpc('supprimer_mon_compte')); await sb.auth.signOut({ scope: 'local' }).catch(() => {}); },
+  };
+}
+
+// Service factice (local seulement) : la « base » est dans localStorage 'tc2-factice-base', comme un serveur ; la session de cet
+// « appareil » dans 'tc2-factice-session'. Mêmes règles que docs/supabase/schema.sql (pseudo unique, versions, taille).
+function serviceFactice() {
+  const BASE = 'tc2-factice-base', SESSION = 'tc2-factice-session';
+  const base = () => lire(BASE) || { comptes: {}, sauvegardes: {} };
+  const reseau = async () => { await new Promise(r => setTimeout(r, 120)); if (brut('tc2-factice-hors-ligne') === '1') throw erreur('reseau', 'Failed to fetch (factice)'); };
+  const qui = uid => { const c = Object.values(base().comptes).find(x => x.uid === uid); return c && { uid, email: c.email, pseudo: c.pseudo }; };
+  return {
+    async session() { const uid = lire(SESSION); return uid ? qui(uid) || null : null; },
+    async inscrire(pseudo, email, mdp) {
+      await reseau(); const b = base();
+      if (Object.values(b.comptes).some(c => c.pseudo.toLowerCase() === pseudo.toLowerCase())) throw erreur('pseudo_pris');
+      if (b.comptes[email]) throw erreur('user_already_exists');
+      const uid = 'factice-' + Math.random().toString(36).slice(2, 10);
+      b.comptes[email] = { uid, email, pseudo, mdp }; ecrire(BASE, b); ecrire(SESSION, uid); return qui(uid);
+    },
+    async connecter(email, mdp) { await reseau(); const c = base().comptes[email]; if (!c || c.mdp !== mdp) throw erreur('invalid_credentials'); ecrire(SESSION, c.uid); return qui(c.uid); },
+    async deconnecter() { ecrire(SESSION, null); },
+    async lireSauvegarde() { await reseau(); const uid = lire(SESSION); return base().sauvegardes[uid] || null; },
+    async ecrireSauvegarde(donnees, versionAttendue) {
+      await reseau(); const b = base(), uid = lire(SESSION), cur = b.sauvegardes[uid];
+      if (JSON.stringify(donnees).length > 262144) throw erreur('trop_gros');
+      if ((cur?.version || 0) !== versionAttendue) return { ok: false, version: cur?.version || 0 };
+      b.sauvegardes[uid] = { donnees, version: versionAttendue + 1 }; ecrire(BASE, b); return { ok: true, version: versionAttendue + 1 };
+    },
+    async supprimerCompte() {
+      await reseau(); const b = base(), uid = lire(SESSION);
+      for (const [e, c] of Object.entries(b.comptes)) if (c.uid === uid) delete b.comptes[e];
+      delete b.sauvegardes[uid]; ecrire(BASE, b); ecrire(SESSION, null);
+    },
+  };
+}
+
+// ---------------------------------------------------------------- Synchronisation
+let service = null, joueur = null, minuteur = 0, envoiEnCours = null, conflitOuvert = false;
+const meta = () => lire(CLE_META) || {};
+const majMeta = m => ecrire(CLE_META, { ...meta(), ...m });
+const prendre = (enLigne, uid) => { // la sauvegarde en ligne devient la copie locale
+  ecrire(CLE_SAUVEGARDE, enLigne.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: false });
+};
+
+// Envoi de la copie locale ; versionAttendue : la version en ligne sur laquelle elle s'appuie (null = celle de CLE_META)
+// (le choix d'un conflit se fait HORS du verrou d'envoi : garder « cet appareil » relance un envoi)
+async function envoyer(versionAttendue = null) {
+  if (!envoiEnCours) envoiEnCours = envoiBrut(versionAttendue).finally(() => { envoiEnCours = null; });
+  const r = await envoiEnCours;
+  if (r !== 'conflit') return r;
+  await conflit(); return !meta().enAttente;
+}
+function envoiBrut(versionAttendue) {
+  return (async () => {
+    const m = meta(), local = brut(CLE_SAUVEGARDE);
+    if (!joueur || m.uid !== joueur.uid || !m.enAttente || !local) return true; // rien à envoyer (copie absente : le jeu la recrée)
+    let donnees; try { donnees = JSON.parse(local); } catch { return true; }
+    try {
+      const r = await service.ecrireSauvegarde(donnees, versionAttendue ?? (m.version || 0));
+      if (r?.ok) { if (brut(CLE_SAUVEGARDE) === local) majMeta({ version: r.version, enAttente: false }); else majMeta({ version: r.version }); return true; }
+      return 'conflit'; // plus récente en ligne (autre appareil)
+    } catch (e) { if (e.code === 'trop_gros') console.warn('Sauvegarde trop grosse pour être envoyée', e); return false; } // réseau : on réessaiera
+  })();
+}
+const planifier = () => { clearTimeout(minuteur); minuteur = setTimeout(() => envoyer(), DELAI_ENVOI); };
+
+function demarrerSynchro() {
+  surSauvegarde(() => { if (!meta().enAttente) majMeta({ enAttente: true }); planifier(); });
+  addEventListener('online', () => envoyer());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') envoyer(); });
+  setInterval(() => { if (meta().enAttente) envoyer(); }, RELANCE);
+  if (meta().enAttente) planifier();
+}
+
+// Choix du joueur quand les deux sauvegardes ont changé chacune de leur côté (jamais d'écrasement silencieux)
+const resume = s => { const d = s && (typeof s === 'string' ? JSON.parse(s) : s); return d ? `${Math.round(d.ecrous || 0).toLocaleString('fr-FR')} 🔩 · ${Object.keys(d.collection || {}).length} pièces` : '—'; };
+function choisirConflit(local, enLigne) {
+  return new Promise(ok => {
+    conflitOuvert = true;
+    $('conflitIci').textContent = resume(local); $('conflitAilleurs').textContent = resume(enLigne.donnees);
+    $('compteConflit').classList.remove('cache');
+    const fin = choix => { $('compteConflit').classList.add('cache'); conflitOuvert = false; ok(choix); };
+    $('conflitGarderAilleurs').onclick = () => fin('enLigne');
+    $('conflitGarderIci').onclick = () => fin('local');
+  });
+}
+async function conflit(pendantLeJeu = true) {
+  if (conflitOuvert) return;
+  let enLigne; try { enLigne = await service.lireSauvegarde(); } catch { return; }
+  if (!enLigne) return;
+  const choix = await choisirConflit(brut(CLE_SAUVEGARDE), enLigne);
+  if (choix === 'enLigne') { prendre(enLigne, joueur.uid); if (pendantLeJeu) location.reload(); }
+  else { majMeta({ enAttente: true }); await envoyer(enLigne.version); }
+}
+
+// À la connexion : quelle sauvegarde garder ? (avant que le jeu lise la sauvegarde)
+async function reconcilier() {
+  const m = meta(), local = brut(CLE_SAUVEGARDE), uid = joueur.uid;
+  let enLigne;
+  for (;;) {
+    try { enLigne = await service.lireSauvegarde(); break; } catch {
+      if (m.uid === uid) return; // hors ligne : on joue sur la copie locale de CE compte, l'envoi repartira
+      await message(t('Impossible de joindre le serveur pour charger ta progression. Vérifie ta connexion.'), t('Réessayer')); // jamais la copie d'un autre
+    }
+  }
+  if (m.uid === uid) {
+    if (!enLigne) { if (local) { majMeta({ enAttente: true }); await envoyer(0); } return; }
+    if (enLigne.version === (m.version || 0)) { if (m.enAttente) await envoyer(); else if (!local) prendre(enLigne, uid); return; }
+    if (m.enAttente && local) { await conflit(false); return; } // les deux ont changé : le joueur choisit
+    prendre(enLigne, uid); return; // l'autre appareil est plus récent, rien de neuf ici
+  }
+  if (!m.uid && local) { // progression d'avant les comptes, sur ce navigateur
+    if (!enLigne) { ecrire(CLE_META, { uid, version: 0, enAttente: true }); await envoyer(0); return; } // compte vide : on la reprend
+    try { localStorage.setItem(CLE_SANS_COMPTE, local); } catch { /* rien */ } // le compte a déjà la sienne : celle-ci est gardée de côté
+    prendre(enLigne, uid); return;
+  }
+  // Copie locale d'un AUTRE compte (ou rien) : on ne la reprend jamais
+  if (enLigne) prendre(enLigne, uid);
+  else { ecrire(CLE_SAUVEGARDE, null); ecrire(CLE_META, { uid, version: 0, enAttente: false }); }
+}
+
+// ---------------------------------------------------------------- Écrans
+function message(texte, bouton) {
+  return new Promise(ok => {
+    $('compte').classList.remove('cache'); $('compteForm').classList.add('cache'); $('compteOnglets').classList.add('cache');
+    $('compteMessage').textContent = texte; $('compteMessage').classList.remove('cache');
+    $('compteReessayer').textContent = bouton; $('compteReessayer').classList.remove('cache');
+    $('compteReessayer').onclick = () => { $('compteReessayer').classList.add('cache'); $('compteMessage').classList.add('cache'); ok(); };
+  });
+}
+
+const PSEUDO = /^[A-Za-z0-9_À-ÖØ-öø-ÿ-]{3,20}$/;
+const MESSAGES = {
+  pseudo_pris: 'Ce pseudo est déjà pris.',
+  user_already_exists: 'Un compte existe déjà avec cet e-mail : connecte-toi.', email_exists: 'Un compte existe déjà avec cet e-mail : connecte-toi.',
+  invalid_credentials: 'E-mail ou mot de passe incorrect.',
+  weak_password: 'Mot de passe trop faible : 8 caractères au moins.',
+  email_address_invalid: 'Cette adresse e-mail n\'est pas valable.', validation_failed: 'Cette adresse e-mail n\'est pas valable.',
+  over_request_rate_limit: 'Trop d\'essais : attends un peu avant de recommencer.', over_email_send_rate_limit: 'Trop d\'essais : attends un peu avant de recommencer.',
+  confirmation: 'Compte créé : confirme ton e-mail, puis connecte-toi.',
+  reseau: 'Connexion impossible : vérifie ton réseau et réessaie.',
+};
+const texteErreur = e => MESSAGES[e?.code] || 'Une erreur est survenue. Réessaie dans un instant.';
+
+function ecranCompte() {
+  return new Promise(ok => {
+    let onglet = 'inscription';
+    const voile = $('compte'), form = $('compteForm'), err = $('compteErreur'), valider = $('compteValider');
+    voile.classList.remove('cache'); form.classList.remove('cache'); $('compteOnglets').classList.remove('cache');
+    const montrer = o => {
+      onglet = o; err.textContent = '';
+      for (const b of voile.querySelectorAll('.compte-onglet')) { const a = b.dataset.onglet === o; b.classList.toggle('actif', a); b.setAttribute('aria-selected', a); }
+      for (const el of voile.querySelectorAll('[data-pour]')) el.classList.toggle('cache', el.dataset.pour !== o);
+      $('compteMdp').autocomplete = o === 'inscription' ? 'new-password' : 'current-password';
+      valider.textContent = o === 'inscription' ? 'Créer mon compte' : 'Se connecter';
+    };
+    for (const b of voile.querySelectorAll('.compte-onglet')) b.onclick = () => montrer(b.dataset.onglet);
+    montrer(onglet);
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const pseudo = $('comptePseudo').value.trim(), email = $('compteEmail').value.trim(), mdp = $('compteMdp').value;
+      if (onglet === 'inscription' && !PSEUDO.test(pseudo)) { err.textContent = 'Pseudo : 3 à 20 lettres, chiffres, - ou _.'; return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'Cette adresse e-mail n\'est pas valable.'; return; }
+      if (mdp.length < 8) { err.textContent = 'Mot de passe trop faible : 8 caractères au moins.'; return; }
+      valider.disabled = true; err.textContent = '';
+      try {
+        const qui = onglet === 'inscription' ? await service.inscrire(pseudo, email, mdp) : await service.connecter(email, mdp);
+        $('compteMdp').value = ''; voile.classList.add('cache'); ok(qui);
+      } catch (x) { err.textContent = texteErreur(x); if (x.code === 'user_already_exists' || x.code === 'email_exists') montrer('connexion'); }
+      finally { valider.disabled = false; }
+    };
+  });
+}
+
+function brancherReglages() {
+  const zone = $('compteReglages'); if (!zone) return;
+  zone.classList.remove('cache');
+  $('compteQui').textContent = joueur.pseudo || joueur.email;
+  $('compteDeconnexion').onclick = async e => {
+    e.stopPropagation();
+    if (meta().enAttente && !(await envoyer()) && !confirm(t('Ta dernière progression n\'est pas encore envoyée (pas de réseau). Te déconnecter quand même ? Elle sera perdue.'))) return;
+    await service.deconnecter().catch(() => {});
+    ecrire(CLE_SAUVEGARDE, null); ecrire(CLE_META, null); location.reload(); // la copie locale n'est jamais laissée au compte suivant
+  };
+  $('compteSupprimer').onclick = async e => {
+    e.stopPropagation();
+    if (!confirm(t('Supprimer ton compte ? Ton e-mail, ton pseudo et toute ta progression seront effacés pour toujours. On ne peut pas revenir en arrière.'))) return;
+    try { await service.supprimerCompte(); } catch { alert(t('Suppression impossible pour l\'instant (réseau ?). Réessaie plus tard.')); return; }
+    ecrire(CLE_SAUVEGARDE, null); ecrire(CLE_META, null); location.reload();
+  };
+}
+
+// ---------------------------------------------------------------- Entrée (src/main.js l'attend AVANT de lire la sauvegarde)
+export async function porteComptes() {
+  if (!comptesActifs()) return; // configuration vide : le jeu comme avant
+  document.body.classList.add('comptes');
+  await demarrerLangue().catch(() => {}); // l'écran de compte est traduit (anglais) avant le reste du jeu
+  try { service = factice() ? serviceFactice() : await serviceSupabase(); } catch (e) {
+    console.warn('Comptes indisponibles', e);
+    if (meta().uid) return; // déjà connecté une fois sur ce navigateur : on joue sur la copie locale
+    for (;;) { await message(t('Impossible de joindre le serveur. Vérifie ta connexion.'), t('Réessayer')); try { service = await serviceSupabase(); break; } catch { /* encore */ } }
+  }
+  try { joueur = await service.session(); } catch { joueur = null; }
+  if (!joueur && meta().uid && !navigator.onLine) joueur = { uid: meta().uid, pseudo: '', email: '' }; // hors ligne au retour
+  if (!joueur) joueur = await ecranCompte();
+  await reconcilier();
+  $('compte').classList.add('cache');
+  demarrerSynchro();
+  brancherReglages();
+  window.__comptes = { joueur, meta, envoyer }; // repère pour les tests
+}
