@@ -63,7 +63,10 @@ function traduireElement(e) {
     else for (const a of ATTRS) { const v = n.getAttribute(a); if (v && /[A-Za-zÀ-ÿ]/.test(v)) { const x = tr(v.trim()); if (x !== v.trim()) n.setAttribute(a, x); } }
   }
 }
-export async function demarrerLangue() {
+// 23/12 : une seule fois (appelée aussi par src/comptes.js, avant l'écran de compte, puis par main.js)
+let langueDemarree = null;
+export function demarrerLangue() { return (langueDemarree ??= demarrerLangueUneFois()); }
+async function demarrerLangueUneFois() {
   if (langue === 'fr') return;
   DICO = (await import(`./data/i18n-${langue}.js`)).default;
   document.documentElement.lang = langue;

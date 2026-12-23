@@ -1,5 +1,12 @@
 # État du projet — Toupie Cafard 2
 
+## 23/12/2026 — Fluidité (branche claude/project-thread-3qyvft, PAS publiée : attend l'accord de Louis)
+- `src/regroupement.js` : mêmes triangles et mêmes matières en 2 à 3 fois moins d'envois. `Essaim` (cafards), `fusionnerRigide` (toupies en jeu, lanceur, ombre commune), `DecorFusionne` (décor : un objet qui bouge ressort tout seul du bloc). Ancien : `__SANS_REGROUPEMENT`.
+- À savoir : une nouvelle partie de toupie animée dans `majToupies` doit être ajoutée à `PARTIES_MOBILES` (physics.js), sinon elle est fusionnée et ne bouge plus. Les cafards d'origine sont sur le calque 30 (pas dessinés, toujours cliquables).
+- Interface : ce qui change à chaque image a son propre calque (`will-change`, index.html) ; ne pas animer `width` dans le HUD, utiliser `transform`.
+- Mesurer : `node outils/mesure-fluidite.mjs pc|tel solo,vrille,duel,jouer` (un seul à la fois). Vérifier l'image : `node outils/comparer-rendu.mjs bois,marin [--tel] [--pieces] [--skins]`.
+- Reste : mesurer sur un vrai téléphone. Au tout premier affichage de la recherche et de la boutique, Chrome fige environ 0,2 s (textes et ombres de l'interface), hors action.
+
 ## ⏩ REPRISE RAPIDE — 19/12/2026 (lire ceci d'abord)
 **Outils** : Claude Code (CLAUDE.md, `.claude/skills/`) et ChatGPT / Codex (AGENTS.md, `.agents/skills/`, `.codex/hooks.json`) partagent
 ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, en fin de fichier), `roles/*.md` (mémoire de chaque spécialiste),
@@ -28,6 +35,12 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
 - 20/12 : argent des cafards par paliers après chaque duel (PALIERS_PRIME, ×2,81 à l'étape 9 ; ed4be6c) ; POINT.tornade 0,2 → 0,07
   (a961d06) ; POINT.nid 0,5 (80582bb) ANNULÉ par 4b3bc82 : comparaison fausse à points égaux (un achat de Nid = 0,5 point ; à prix égal le Nid valait déjà la Prime ; l'offre rare affichait +0 cafard) → POINT.nid reste 1. Sans Flair : 2,5 à 4,5 cafards tués par lancer ;
   Combo au niveau de Prime/Trèfle (pas trop faible). Le modèle des bots (bots.js) sous-estime les tués et le Nid : à recaler.
+
+### 23/12 — Sortie publique dans le navigateur (chantier en cours, une étape à la fois)
+1. FAIT (359e10f) : mode test et « +10 000 🔩 » seulement en local (`estLocal`, save.js). Reste `window.__tc2` dans la console, à traiter avec les comptes.
+2. À FAIRE : compte obligatoire à l'arrivée, connexion et progression gardées. Supabase conseillé, choix de Louis attendu.
+3. À FAIRE : boutique en argent réel. Louis : une pièce de toupie à 0,99 €. Proposé, non validé : pièce au choix (jamais au hasard), 3 émoticônes 0,99 €, skin 1,99 €, bureau 2,99 €, pack de départ 4,99 €.
+Avant de vendre : entreprise déposée (dossier LDWorx en brouillon) et autre hébergeur (GitHub Pages interdit les boutiques).
 
 ### 19/12 — Bureau et décors
 Plateau en marqueterie, éclairage, accessoires Blender et cadrage portrait bois et atelier. GLB vérifié sans erreur, 38 678 → 16 396 triangles. Chrome PC et format mobile, clics vérifiés. Ancien rendu via __BUREAU_BOIS_AVANT. Suite son.
@@ -75,7 +88,7 @@ En-tête ambre et acier, terrain et propriété temporairement affichés, cadrag
 - ChatGPT / Codex a fait 11 commits le 19/12 (décor marqueterie, musiques Bach CC0, duels réseau plus fluides, visée) : relus, rien supprimé.
 
 **Ouvert / à faire** :
-- 23/12, mise en ligne : jeu en ligne et vérifié (PC, format téléphone, salon à deux par lien). Avant la promotion, en attente de Louis : nom de domaine (.fr OVH conseillé), publication des retouches prêtes sur claude/project-thread-36aeo5 (titre sans « prototype », aperçu de partage, outils de test cachés : 5 appuis sur la version), lien d'ami bloqué tant que le tutoriel n'est pas fait. GitHub Pages interdit un site surtout commercial : passer sur Cloudflare Pages avant les achats intégrés.
+- 23/12, **nom du jeu : « Toupie Royale »** (Louis). Version à publier : branche claude/project-thread-36aeo5 = main + fluidité + nouveau nom + aperçu de partage ; attend l'accord de Louis. Ne PAS renommer les clés internes `toupie-cafard-2-…` (sauvegardes) ni les sujets du relais. Adresse conseillée : toupieroyale.fr (libre le 23/12, OVH 5,99 € puis 9,35 €/an) ou toupieroyale.github.io (gratuit, organisation à créer) ; changer d'adresse fait perdre les sauvegardes locales et oblige à corriger les balises og: et l'URL Supabase. Lien d'ami bloqué tant que le tutoriel n'est pas fait. GitHub Pages interdit un site surtout commercial : Cloudflare Pages avant les achats intégrés.
 - Les Lames pèsent peu contre les cafards (15-27 points → +13-20 % de cafards tués) : à revoir dans la table POINT (Équilibreur).
 - Louis doit écouter les nouveaux sons et regarder les pièces en ligne (avis non donné). Ancien pic du mannequin −7 dB corrigé le 19/12.
 - `outils/excel-stats.mjs` cassé → STATS.xlsx pas à jour depuis le 18/12 (POINT a changé : argent ÷2, glisse 1,17).

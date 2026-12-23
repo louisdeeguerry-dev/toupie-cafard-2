@@ -2,7 +2,8 @@
 import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
-import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
+import { porteComptes } from './comptes.js';
+import { charger, sauver, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets, resteCamp, diviseurCamp } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
@@ -41,6 +42,8 @@ import { TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU, COEF, 
 import { STATS, GROUPES, AU_DELA_100, concret, statsToupie } from './stats.js';
 import { TYPES } from './data/cafards.js';
 
+// 23/12 : comptes joueurs (src/comptes.js) : écran de compte et sauvegarde en ligne AVANT de lire la sauvegarde ; configuration vide = rien
+await porteComptes();
 let save = charger();
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
 const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;
@@ -396,6 +399,7 @@ function demarrer(opts = {}) {
       chauffe = prechaufferSolo(true);
       lanceur.actif = true;
       try { majLanceur(0); } finally { lanceur.actif = false; }
+      preparerRenduCafards(); // l'essaim de cafards existe déjà : ses shaders sont prêts avant l'arène
       const impact = preparerImpact();
       try { await prechaufferScene(encore, impact); }
       finally { impact.clear(); }
@@ -580,16 +584,17 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'partie' &
 document.addEventListener('pointerdown', () => { activerAudio(); musique(); }, { once: true });
 // Mode test : toutes les pièces et tous les terrains au niveau max. La vraie sauvegarde est mise de côté et revient
 // quand on quitte le mode test.
-const CLE_AVANT_TEST = 'toupie-cafard-2-avant-test';
-const btnTest = document.getElementById('btnTest');
-const enTest = () => { try { return !!localStorage.getItem(CLE_AVANT_TEST); } catch { return false; } };
+// 23/12 (Louis, sortie publique) : seulement en local (estLocal, save.js) ; en ligne les deux boutons sont retirés de la page.
+if (!estLocal()) { document.getElementById('btnTest')?.remove(); document.getElementById('ecrousTest')?.remove(); }
+const btnTest = document.getElementById('btnTest') || document.createElement('button');
+const enTest = () => { if (!estLocal()) return false; try { return !!localStorage.getItem(CLE_AVANT_TEST); } catch { return false; } };
 btnTest.textContent = enTest() ? '🧪 Quitter le mode test' : '🧪 Mode test (tout débloqué)';
 document.body.classList.toggle('mode-test', enTest()); // repère pour les tests (plus de bandeau à l'écran depuis le 7/12)
 if (enTest() && save.ecrous < 100000) { save.ecrous = 100000; sauver(save); atelier.rendre(); } // mode test : écrous toujours rechargés
-// Bouton de test dans la boutique : des écrous à volonté (outils de test cachés aux joueurs, voir plus bas)
-document.getElementById('ecrousTest').addEventListener('click', () => { save.ecrous += 10000; sauver(save); atelier.rendre(); UI.son?.('piece'); });
+// Bouton de test dans la boutique : des écrous à volonté (toujours disponible pendant le prototype)
+document.getElementById('ecrousTest')?.addEventListener('click', () => { save.ecrous += 10000; sauver(save); atelier.rendre(); UI.son?.('piece'); });
 btnTest.addEventListener('click', async e => {
-  e.stopPropagation();
+  e.stopPropagation(); if (!estLocal()) return;
   try {
     if (enTest()) {
       save = JSON.parse(localStorage.getItem(CLE_AVANT_TEST));
@@ -667,7 +672,7 @@ function boucle(maintenant) {
         if (voirD) { const pct = globalThis.__PV_MOYENNE ? l => { const v = l.filter(t => t.lancee).map(t => t.tombe ? 0 : Math.max(0, t.rotation / t.rotationMax - t.s.seuilChute) / (1 - t.s.seuilChute)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : 1; }
           : l => { const v = l.filter(t => t.lancee); return v.length ? resteCamp(v) : 1; }; // 20/12 : EXACTEMENT les PV en jeu (somme ÷ √n, resteCamp)
           for (const [cls, j, l] of [['moi', partie.moi, partie.mesToupies], ['adv', partie.adversaire, partie.sesToupies]]) {
-            const c = dh.querySelector('.' + cls), p = pct(l || []); const nomEl = c.querySelector('.dh-nom'); if (nomEl.textContent !== j.nom) nomEl.textContent = j.nom; const larg = (100 * Math.min(1, p)).toFixed(1) + '%', barre = c.querySelector('i'); if (barre.style.width !== larg) barre.style.width = larg; // DOM : on n'écrit que ce qui change (moins de recalculs de mise en page par image)
+            const c = dh.querySelector('.' + cls), p = pct(l || []); const nomEl = c.querySelector('.dh-nom'); if (nomEl.textContent !== j.nom) nomEl.textContent = j.nom; const larg = `scaleX(${Math.min(1, p).toFixed(3)})`, barre = c.querySelector('i'); if (barre.style.transform !== larg) barre.style.transform = larg; // DOM : on n'écrit que ce qui change (moins de recalculs de mise en page par image)
             { const vv = (l || []).filter(t => t.lancee && !t.tombe), m = vv.reduce((a, t) => (!a || t.rotation > a.rotation ? t : a), null); // 4/12 : tr/min actuels et Endurance calculée (s) de la toupie la plus rapide
               { const txt = l?.some(t => t.lancee) ? `${Math.round(100 * p)} %` + (m ? (innerWidth > 600 ? ` · ${Math.round(m.rotation)} tr/min` : '') + ` · ${String(Math.round(tempsRotation(m.s, m.rotation, m.rotationMax) * 10) / 10).replace('.', ',')} s` : '') : ''; const pe = c.querySelector('.dh-pct'); if (pe.textContent !== txt) pe.textContent = txt; }; } } } } } // 5/12 : % de vie (= PV en jeu) d'abord
     { const bA = document.getElementById('accelerer'), voir = mode === 'partie' && partie.type === 'cafards' && partie.phase === 'jeu' && !partie.tuto;
@@ -1015,7 +1020,7 @@ $('creerDefi').onclick = async () => {
       $('copierLien').textContent = navigator.share ? '📤 Envoyer le lien' : '📋 Copier le lien';
       $('copierLien').onclick = () => {
         // Sur téléphone : la feuille de partage (SMS, WhatsApp…) ; sinon, copie dans le presse-papiers
-        if (navigator.share) navigator.share({ title: 'Toupie Cafard 2', text: 'Viens jouer à Toupie Cafard 2 ! Code : ' + code, url: lien }).catch(() => {});
+        if (navigator.share) navigator.share({ title: 'Toupie Royale', text: 'Viens jouer à Toupie Royale ! Code : ' + code, url: lien }).catch(() => {});
         else navigator.clipboard?.writeText(lien).then(() => statut('Lien copié : ' + lien), () => statut(lien));
       };
     } });
@@ -1104,16 +1109,3 @@ function proposerAchat(id) {
 
 // Numéro de version affiché au menu (empreinte de main.js) : permet de vérifier qu'on a bien la dernière version en ligne
 document.getElementById('versionJeu').textContent = 'Version ' + (new URL(import.meta.url).searchParams.get('v') || 'locale');
-// 23/12 : outils de test (Mode test, +10 000 écrous) cachés aux joueurs. 5 appuis rapides sur le numéro de version les
-// montrent ou les cachent sur cet appareil ; toujours visibles pendant le mode test, pour pouvoir en sortir.
-const CLE_OUTILS = 'tc2-outils-test';
-const majOutilsTest = () => { let v = false; try { v = localStorage.getItem(CLE_OUTILS) === '1'; } catch { /* rien */ } document.body.classList.toggle('outils-test', v || enTest()); };
-majOutilsTest();
-let appuisVersion = 0, minuterieVersion;
-document.getElementById('versionJeu').addEventListener('click', () => {
-  clearTimeout(minuterieVersion); minuterieVersion = setTimeout(() => { appuisVersion = 0; }, 1500);
-  if (++appuisVersion < 5) return;
-  appuisVersion = 0;
-  try { if (localStorage.getItem(CLE_OUTILS) === '1') localStorage.removeItem(CLE_OUTILS); else localStorage.setItem(CLE_OUTILS, '1'); } catch { /* rien */ }
-  majOutilsTest(); UI.son?.('choix');
-});
