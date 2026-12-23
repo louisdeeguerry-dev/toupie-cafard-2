@@ -3106,3 +3106,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-21 — Diamètre : POINT 1,5 (option « moyenne ») (PC)
 **Prompt optimisé** : rôle Équilibreur. Appliquer exactement le choix de Louis : POINT.diametre 2,11 → 1,5 après le budget des pièces, ancien derrière `__DIAMETRE_211_21_12` (garder __DIAMETRE_AVANT_21_12) ; rien d'autre ; vérifier 10,6 / 14,9 / 19,3 cm à 0 / 6 / 12 points ; interrupteurs, tests, publication, vérification en ligne.
 **Fait** : calculer() donne 10,6 / 14,9 / 19,3 / 27,9 cm à 0 / 6 / 12 / 24 points ; repères de regles-combat.mjs retrouvés ; publié.
+
+## 2026-12-23 — Mode test et « +10 000 🔩 » retirés du jeu en ligne (PC)
+**Prompt optimisé** : rôle Développeur. Louis prépare la sortie publique : « le mode test et le fait qu'on puisse ajouter des boulons, ça dégage ». En ligne, #btnTest et #ecrousTest n'existent plus et rien ne les rallume (ni paramètre d'adresse, ni interrupteur) ; le code reste actif en local (localhost, 127.0.0.1). Un joueur resté en mode test retrouve sa vraie sauvegarde au chargement en ligne (clé effacée ensuite ; illisible : rien d'effacé), avant le contrôle d'époque. Lister les autres raccourcis de triche sans les retirer. Aucune valeur de jeu, EPOQUE inchangée.
+**Fait** : save.js `estLocal`, `CLE_AVANT_TEST`, `sortirDuModeTest()` au début de charger() ; main.js retire les deux boutons hors local et ignore le mode test. Vérifié en local (boutons OK) et en ligne (absents, restauration avec une fausse clé).

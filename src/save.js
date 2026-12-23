@@ -37,7 +37,24 @@ function neuf() {
   };
 }
 
+// 23/12 (Louis, sortie publique : « le mode test et le fait qu'on puisse ajouter des boulons, ça dégage ») : le mode test et le bouton
+// « +10 000 🔩 » n'existent plus qu'en local (localhost, 127.0.0.1), pour nos tests ; en ligne, rien ne les rallume.
+export const CLE_AVANT_TEST = 'toupie-cafard-2-avant-test';
+export const estLocal = () => { try { return ['localhost', '127.0.0.1'].includes(location.hostname); } catch { return false; } };
+// En ligne, un joueur resté en mode test retrouve sa vraie sauvegarde (mise de côté par le mode test), puis la clé est effacée.
+// Sauvegarde de côté illisible : on n'efface rien. Une sauvegarde d'une ancienne époque est ensuite traitée comme avant (jeu vierge).
+function sortirDuModeTest() {
+  if (estLocal()) return;
+  try {
+    const brut = localStorage.getItem(CLE_AVANT_TEST); if (brut == null) return;
+    let vraie; try { vraie = JSON.parse(brut); } catch { return; }
+    if (!vraie || typeof vraie !== 'object' || !vraie.collection || !vraie.equipe) return;
+    localStorage.setItem(KEY, brut); localStorage.removeItem(CLE_AVANT_TEST);
+  } catch { /* stockage bloqué */ }
+}
+
 export function charger() {
+  sortirDuModeTest();
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && s.epoque !== EPOQUE) { // ancienne époque : jeu vierge (et l'ancienne sauvegarde de côté du mode test aussi)

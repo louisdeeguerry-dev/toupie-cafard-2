@@ -2,7 +2,7 @@
 import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
-import { charger, sauver, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
+import { charger, sauver, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets, resteCamp, diviseurCamp } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
@@ -580,16 +580,17 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'partie' &
 document.addEventListener('pointerdown', () => { activerAudio(); musique(); }, { once: true });
 // Mode test : toutes les pièces et tous les terrains au niveau max. La vraie sauvegarde est mise de côté et revient
 // quand on quitte le mode test.
-const CLE_AVANT_TEST = 'toupie-cafard-2-avant-test';
-const btnTest = document.getElementById('btnTest');
-const enTest = () => { try { return !!localStorage.getItem(CLE_AVANT_TEST); } catch { return false; } };
+// 23/12 (Louis, sortie publique) : seulement en local (estLocal, save.js) ; en ligne les deux boutons sont retirés de la page.
+if (!estLocal()) { document.getElementById('btnTest')?.remove(); document.getElementById('ecrousTest')?.remove(); }
+const btnTest = document.getElementById('btnTest') || document.createElement('button');
+const enTest = () => { if (!estLocal()) return false; try { return !!localStorage.getItem(CLE_AVANT_TEST); } catch { return false; } };
 btnTest.textContent = enTest() ? '🧪 Quitter le mode test' : '🧪 Mode test (tout débloqué)';
 document.body.classList.toggle('mode-test', enTest()); // repère pour les tests (plus de bandeau à l'écran depuis le 7/12)
 if (enTest() && save.ecrous < 100000) { save.ecrous = 100000; sauver(save); atelier.rendre(); } // mode test : écrous toujours rechargés
 // Bouton de test dans la boutique : des écrous à volonté (toujours disponible pendant le prototype)
-document.getElementById('ecrousTest').addEventListener('click', () => { save.ecrous += 10000; sauver(save); atelier.rendre(); UI.son?.('piece'); });
+document.getElementById('ecrousTest')?.addEventListener('click', () => { save.ecrous += 10000; sauver(save); atelier.rendre(); UI.son?.('piece'); });
 btnTest.addEventListener('click', async e => {
-  e.stopPropagation();
+  e.stopPropagation(); if (!estLocal()) return;
   try {
     if (enTest()) {
       save = JSON.parse(localStorage.getItem(CLE_AVANT_TEST));

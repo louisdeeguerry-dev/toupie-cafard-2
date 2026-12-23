@@ -126,3 +126,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 21/12 : Combo linéaire (multCombo = x, `__COMBO_LOG`), match.js + bots.js.
 - 21/12 : formule de dégâts unique (combat.js degats, `__DEGATS_AVANT_21_12`), duel + cafards. L'aide des cafards a un « NaN tr/min » (CHOC_COUT_CAFARD lit C.ref, absent) : antérieur, signalé.
 - 21/12 : arène 0,55 m (ARENE_R_BASE, `__ARENE_06_21_12`) ; géométrie et caméra lisent ARENE_R / DESK_X, rien d'autre à changer.
+- 23/12 : mode test et +10 000 🔩 seulement en local (save.js estLocal) ; en ligne, sauvegarde de côté restaurée au chargement.
