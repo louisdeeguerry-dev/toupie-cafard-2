@@ -3122,3 +3122,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-24 — Shorts : service de voix avec clé API (PC)
 **Prompt optimisé** : vidéaste de jeu — la voix locale ne convient pas à Louis ; comparer les services de voix françaises (naturel, prix, offre gratuite, droit commercial), en recommander un avec deux ou trois voix d’homme à écouter gratuitement, et dire où ranger la clé ; rien acheter, rien refilmer.
 **Fait** : ElevenLabs Starter recommandé (voix Pdz, Orion, Victor) ; emplacement de la clé et script préparés, script pas encore essayé faute de clé. Choix de Louis attendu.
+
+## 2026-12-24 — Shorts : voix des vidéos « visibilité » (PC)
+**Prompt optimisé** : vidéaste de jeu — aucun service payant ; reprendre exactement la voix et la méthode des vidéos « visibilité », refaire la vidéo du duel avec et la faire écouter à Louis avant les trois autres.
+**Fait** : voix « conteur », mêmes réglages (phrase par phrase, vitesse ×1,1) ; duel remonté (25 s, 60 images/s). Avis de Louis attendu, rien publié.
