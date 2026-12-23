@@ -586,7 +586,7 @@ const enTest = () => { try { return !!localStorage.getItem(CLE_AVANT_TEST); } ca
 btnTest.textContent = enTest() ? '🧪 Quitter le mode test' : '🧪 Mode test (tout débloqué)';
 document.body.classList.toggle('mode-test', enTest()); // repère pour les tests (plus de bandeau à l'écran depuis le 7/12)
 if (enTest() && save.ecrous < 100000) { save.ecrous = 100000; sauver(save); atelier.rendre(); } // mode test : écrous toujours rechargés
-// Bouton de test dans la boutique : des écrous à volonté (toujours disponible pendant le prototype)
+// Bouton de test dans la boutique : des écrous à volonté (outils de test cachés aux joueurs, voir plus bas)
 document.getElementById('ecrousTest').addEventListener('click', () => { save.ecrous += 10000; sauver(save); atelier.rendre(); UI.son?.('piece'); });
 btnTest.addEventListener('click', async e => {
   e.stopPropagation();
@@ -1104,3 +1104,16 @@ function proposerAchat(id) {
 
 // Numéro de version affiché au menu (empreinte de main.js) : permet de vérifier qu'on a bien la dernière version en ligne
 document.getElementById('versionJeu').textContent = 'Version ' + (new URL(import.meta.url).searchParams.get('v') || 'locale');
+// 23/12 : outils de test (Mode test, +10 000 écrous) cachés aux joueurs. 5 appuis rapides sur le numéro de version les
+// montrent ou les cachent sur cet appareil ; toujours visibles pendant le mode test, pour pouvoir en sortir.
+const CLE_OUTILS = 'tc2-outils-test';
+const majOutilsTest = () => { let v = false; try { v = localStorage.getItem(CLE_OUTILS) === '1'; } catch { /* rien */ } document.body.classList.toggle('outils-test', v || enTest()); };
+majOutilsTest();
+let appuisVersion = 0, minuterieVersion;
+document.getElementById('versionJeu').addEventListener('click', () => {
+  clearTimeout(minuterieVersion); minuterieVersion = setTimeout(() => { appuisVersion = 0; }, 1500);
+  if (++appuisVersion < 5) return;
+  appuisVersion = 0;
+  try { if (localStorage.getItem(CLE_OUTILS) === '1') localStorage.removeItem(CLE_OUTILS); else localStorage.setItem(CLE_OUTILS, '1'); } catch { /* rien */ }
+  majOutilsTest(); UI.son?.('choix');
+});

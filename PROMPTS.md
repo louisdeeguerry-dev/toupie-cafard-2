@@ -3110,3 +3110,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-23 — Mise en ligne du jeu : contrôle et choix de l'hébergeur (PC)
 **Prompt optimisé** : rôle chargé de déploiement. Mettre Toupie Cafard 2 sur un site public ce soir : contrôler la version publiée (PC, téléphone, duel en ligne), dire ce que les duels exigent de l'hébergeur, comparer hébergements et noms de domaine aux prix du jour, en recommander un. Aucun achat, aucune modification du jeu.
 **Fait** : déjà en ligne et identique à main (https://louisdeeguerry-dev.github.io/toupie-cafard-2/). Salon à deux ouvert par lien et partie lancée via le relais public (deux onglets, même PC). Premier chargement mesuré 6,2 Mo. Recommandé : garder GitHub Pages (gratuit) + un .fr chez OVH (5,99 € puis 9,35 €/an TTC, relevé le 23/12) ; Cloudflare Pages si vente ou fort trafic. En attente de Louis : achat du domaine, titre « prototype » et aperçu de partage, boutons de test visibles.
+
+## 2026-12-23 — Retouches avant promotion (PC, proposées par Claude, pas encore validées par Louis)
+**Prompt optimisé** : rôle développeur web. Retirer « prototype » du titre, ajouter un aperçu quand on partage le lien, cacher aux joueurs « Mode test » et « +10 000 écrous » en laissant à Louis un accès discret ; rien d'autre ; ne pas publier sans son accord.
+**Fait** : titre, balises og: et assets/partage.jpg (1200×630, capture du jeu) ; 5 appuis sur le numéro de version (Paramètres) montrent ou cachent les outils de test sur l'appareil. Sur la branche claude/project-thread-36aeo5, NON publié.
