@@ -31,7 +31,9 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
 
 ### 23/12 — Sortie publique dans le navigateur (chantier en cours, une étape à la fois)
 1. FAIT (359e10f) : mode test et « +10 000 🔩 » seulement en local (`estLocal`, save.js). Reste `window.__tc2` dans la console, à traiter avec les comptes.
-2. À FAIRE : compte obligatoire à l'arrivée, connexion et progression gardées. Supabase conseillé, choix de Louis attendu.
+2. EN COURS : comptes joueurs avec Supabase (choix de Louis). Code publié mais éteint (51a535b, 14d3e0a). Projet créé à Paris, offre gratuite, tables installées et droits testés, confirmation par e-mail coupée avec l'accord de Louis (à remettre avant l'ouverture au public, avec un service d'e-mails).
+   RESTE : remplir src/comptes-config.js (URL https://cvnlvhjzbcvlxeohwdhr.supabase.co, clé publique sb_publishable_AAz6DSBVYD93IXHFLRlCzQ_LbpW1gC1), tester EN LOCAL un vrai compte (création, retour connecté, 2 appareils, suppression), puis publier. Ne pas publier la config avant ces tests.
+   Nom affiché : « Toupie Royale » (bd3c8f5) ; dépôt, adresse et clés de sauvegarde inchangés.
 3. À FAIRE : boutique en argent réel. Louis : une pièce de toupie à 0,99 €. Proposé, non validé : pièce au choix (jamais au hasard), 3 émoticônes 0,99 €, skin 1,99 €, bureau 2,99 €, pack de départ 4,99 €.
 Avant de vendre : entreprise déposée (dossier LDWorx en brouillon) et autre hébergeur (GitHub Pages interdit les boutiques).
 
