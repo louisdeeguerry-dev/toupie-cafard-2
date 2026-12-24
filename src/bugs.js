@@ -46,6 +46,19 @@ export const gobelinPret = !GOBELINS ? Promise.resolve() : new GLTFLoader().load
   if (!peau.length || !g.animations.length) return;
   gobelin = { racine: g.scene, peau, clips: Object.fromEntries(g.animations.map(a => [a.name, a])) };
 }).catch(e => console.warn('Gobelin non chargé, les cafards restent', e));
+// 24/12 (étape 3) : un modèle par espèce, couleurs d'origine, chargés EN ARRIÈRE-PLAN après le voleur (ils ne retardent pas le démarrage).
+// Tant qu'un modèle manque (pas encore chargé, ou en échec), le voleur teinté le remplace : jamais de cafard au milieu des gobelins.
+// Décalage du dessin vers l'avant (échelle 1) propre à chaque modèle : le corps est centré sur le cercle de collision.
+// Ancien rendu (le voleur teinté pour toutes les espèces) : globalThis.__GOBELIN_UN_MODELE = true
+const GOB_ESPECES = { gros: ['gobelin-gros', 0.06], blinde: ['gobelin-blinde', 0.03], coureur: ['gobelin-coureur', -0.06], araignee: ['gobelin-piegeur', 0.12] };
+const gobEspeces = {}; // type → { racine, peau, clips, avant }
+// main.js l'appelle une fois le jeu prêt (les autres espèces n'arrivent qu'à l'étape 4) : rien n'est ajouté au démarrage.
+let especesEnCours = null;
+export const chargerGobelinsEspeces = () => especesEnCours ??= !GOBELINS || GOB_V1 || globalThis.__GOBELIN_UN_MODELE ? Promise.resolve() : gobelinPret.then(() => !gobelin ? null : Promise.all(Object.entries(GOB_ESPECES).map(([type, [fichier, avant]]) =>
+  new GLTFLoader().loadAsync('assets/modeles/' + fichier + '.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
+    const peau = []; g.scene.traverse(o => { if (o.isSkinnedMesh) peau.push(o); });
+    if (peau.length && g.animations.length) gobEspeces[type] = { racine: g.scene, peau, clips: Object.fromEntries(g.animations.map(a => [a.name, a])), avant };
+  }).catch(e => console.warn('Gobelin ' + type + ' non chargé, le voleur teinté le remplace', e)))));
 // 24/12 (Louis, trèfle doré : « soit c'est le gobelin qui devient en or ») : gobelin doré TOUT EN OR, pour toutes les espèces et tous les modèles.
 // La texture est passée en niveaux de gris (relief et visage gardés, plus de vert qui vire au kaki) puis colorée or, métal + léger éclat propre.
 // Ancien doré (texture teintée en or) : globalThis.__GOBELIN_DORE_TEINTE
@@ -62,12 +75,12 @@ function texGrise(map) {
   }
   return grisDeTexture.get(map);
 }
-function matGobelin(base, type, dore) {
-  const cle = dore ? 'dore:' + (base.map?.uuid ?? base.uuid) : type;
+function matGobelin(base, type, dore, propre) {
+  const cle = dore ? 'dore:' + (base.map?.uuid ?? base.uuid) : propre ? 'propre:' + base.uuid : type;
   if (!gobMats.has(cle)) {
     const m = base.clone();
     // 24/12 soir : teinte d'espèce adoucie de moitié vers le blanc (elle multiplie la texture et ternissait la peau verte) ; ancienne : globalThis.__GOBELIN_TEINTE_FORTE
-    m.color = new THREE.Color(dore ? 0xffcf40 : GOB_TEINTE[type] ?? 0xffffff);
+    m.color = new THREE.Color(dore ? 0xffcf40 : propre ? 0xffffff : GOB_TEINTE[type] ?? 0xffffff);
     if (!dore && !globalThis.__GOBELIN_TEINTE_FORTE) m.color.lerp(new THREE.Color(0xffffff), 0.5);
     if (dore && globalThis.__GOBELIN_DORE_TEINTE) { m.metalness = 0.6; m.roughness = 0.35; }
     else if (dore) {
@@ -102,13 +115,14 @@ function haloDore(r) {
   const m = new THREE.Mesh(haloGeo, haloMat); m.scale.setScalar(r * 3.4); m.position.y = 0.0015; m.renderOrder = 1; return m;
 }
 function modeleGobelin(type, r, dore) {
-  const g = new THREE.Group(), corps = clonerAvecOs(gobelin.racine), s = r * GOB_ECHELLE;
-  corps.scale.setScalar(s); corps.position.z = GOB_AVANT * s;
-  corps.traverse(o => { if (o.isSkinnedMesh) { o.material = matGobelin(o.material, type, dore); o.castShadow = true; } });
+  const modele = gobEspeces[type] || gobelin, propre = modele !== gobelin || type === 'cafard'; // propre : couleurs d'origine du modèle de l'espèce
+  const g = new THREE.Group(), corps = clonerAvecOs(modele.racine), s = r * GOB_ECHELLE;
+  corps.scale.setScalar(s); corps.position.z = (modele.avant ?? GOB_AVANT) * s;
+  corps.traverse(o => { if (o.isSkinnedMesh) { o.material = matGobelin(o.material, type, dore, propre); o.castShadow = true; } });
   g.add(corps);
   if (dore && !globalThis.__GOBELIN_DORE_TEINTE) g.add(haloDore(r)); // 24/12 : léger éclat doré au sol (un disque additif partagé)
   const mixer = new THREE.AnimationMixer(corps), actions = {};
-  for (const [nom, clip] of Object.entries(gobelin.clips)) {
+  for (const [nom, clip] of Object.entries(modele.clips)) {
     const a = actions[nom] = mixer.clipAction(clip);
     if (['atterrissage', 'coup', 'mort', 'pose-piege'].includes(nom)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
   }

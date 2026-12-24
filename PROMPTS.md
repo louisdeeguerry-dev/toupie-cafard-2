@@ -3158,3 +3158,9 @@ Rôle : développeur Three.js. Dessin des gobelins ×1,15 (Louis : « un tout pe
 ### 🎯 Prompt optimisé
 Rôle : développeur Three.js. Objectif (Louis : « soit c'est le gobelin qui devient en or ») : gobelin doré reconnaissable au premier coup d'œil, vu de haut, sur téléphone, parmi 30, sur les 7 bureaux ; vrai matériau doré (pas une teinte qui vire au kaki), pour toutes les espèces et les futurs modèles ; éclat léger s'il ne coûte rien ; texte du trèfle doré clair en FR et EN. Aucun chiffre ne change.
 **Fait** : texture passée en niveaux de gris puis or métallique avec léger éclat propre, halo doré au sol (disque additif partagé) ; cache par texture, donc valable pour tout futur modèle ; ancien doré : __GOBELIN_DORE_TEINTE ; sac non grossi (inutile) ; rendu identique avec ou sans dorés (≈ 1,3 ms) ; description du Trèfle doré traduite en anglais (elle restait en français).
+
+## 2026-12-24 — Un gobelin par espèce (étape 3) (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js. Objectif : un modèle par espèce (gros, blindé, coureur, piégeur ; le voleur reste pour le gobelin de base), couleurs d'origine sans teinte ; chargement du voleur d'abord, les autres en arrière-plan, voleur teinté en secours (jamais de cafard) ; doré sur les cinq ; tailles cohérentes avec les rayons de collision (inchangés) ; icônes de tête par espèce si c'est simple ; LICENCES-TIERS. Modèles créés par la session « Pièces » avec Meshy (96 crédits, accord de Louis). piege-sol.glb pas intégré (étape du piège).
+**Fait** : GOB_ESPECES (fichier + décalage du dessin), chargés 2 s après que le jeu est prêt (les espèces n'arrivent qu'à l'étape 4), secours voleur teinté ; ancien rendu : __GOBELIN_UN_MODELE ; doré sur les cinq ; pas de fuite sur 10 cycles ; icônes par espèce non faites (emojis porteurs et clés anglaises à refaire : signalé).

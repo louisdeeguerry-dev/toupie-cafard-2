@@ -17,7 +17,7 @@ import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from '
 import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquipePrets, PERF_SOLO_AVANT, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
-import { adopterModeleCafard, preparerRenduCafards, gobelinPret } from './bugs.js';
+import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
 import { initEmotes } from './emotes.js';
@@ -119,7 +119,8 @@ else {
   const bureau = chargerModeles(['cafard', 'decor-objets', 'decor-bureau', 'socle-augmentes',
     'terrain-rebond', 'terrain-collant', 'terrain-cuve']).then(preparerBureau);
   lanceur.then(() => { if (mode === 'atelier') majVitrine(); });
-  sceneInitialePrete = Promise.all([lanceur, bureau, gobelinPret]); // 24/12 : + le gobelin (préchargé avant la 1re manche)
+  sceneInitialePrete = Promise.all([lanceur, bureau, gobelinPret]);
+  sceneInitialePrete.then(() => setTimeout(chargerGobelinsEspeces, 2000)); // 24/12 : les 4 autres gobelins, en arrière-plan une fois le jeu prêt // 24/12 : + le gobelin (préchargé avant la 1re manche)
   Promise.all([sceneInitialePrete, chargerModeles(modelesEquipe(save.equipe))]).then(() => chargerModeles());
 }
 
