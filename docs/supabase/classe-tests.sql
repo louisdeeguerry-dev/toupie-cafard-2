@@ -282,7 +282,8 @@ do $$ declare r jsonb; v_m uuid; begin
   r := pg_temp.envoi(12, v_m, '{3,1,4,2,5,6,7,8}');
   perform pg_temp.ok(r->>'etat' = 'fini', '6f POINT 4 : le dernier n''attend pas 45 min');
   perform pg_temp.ok(pg_temp.rang(v_m, 2) = 8 and pg_temp.rang(v_m, 3) = 7, '6g partis : 8e (parti le premier) et 7e');
-  perform pg_temp.ok(pg_temp.rang(v_m, 1) = 2 and pg_temp.points(12) = 0, '6h 12 passe devant le bot de 13 : 2e, mais seul à l''attester : 0 point gagné');
+  perform pg_temp.ok(pg_temp.rang(v_m, 1) = 6 and (select points_gagnes from public.classe_match_joueur where match = v_m and place = 1) = -20,
+                     '6h 12 dit 2e, seul à l''attester : pire place compatible, juste devant les deux partis (6e, −20)');
 
   -- 6i. POINT 2 et 3 : 5, 6, 7 ; 5 est éliminé 8e, le rend et ferme le jeu ; ENSUITE 6 part sans être éliminé.
   --     6 prend la dernière place libre à son départ (7e) ; 5 garde sa 8e place ; 7 finit 1er
@@ -290,8 +291,8 @@ do $$ declare r jsonb; v_m uuid; begin
   perform pg_temp.envoi(5, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(5);
   perform pg_temp.quitte(6);
   r := pg_temp.envoi(7, v_m, '{8,2,1,3,4,5,6,7}');
-  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 8 and pg_temp.rang(v_m, 2) = 7 and pg_temp.rang(v_m, 3) = 1,
-                     '6i POINT 2 : parti après une élimination : 7e ; l''éliminé garde sa 8e place');
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 8 and pg_temp.rang(v_m, 2) = 7 and pg_temp.rang(v_m, 3) = 6,
+                     '6i POINT 2 : parti après une élimination : 7e ; l''éliminé garde sa 8e place ; 7, seul à attester sa 1re place, reçoit la pire compatible (6e)');
   -- 6j. POINT 3 : même scène, mais 7 (seul restant) change la place que 5 avait rendue : désaccord, contesté, personne ne gagne
   v_m := pg_temp.lancer(array[5, 6, 7]);
   perform pg_temp.envoi(5, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(5);

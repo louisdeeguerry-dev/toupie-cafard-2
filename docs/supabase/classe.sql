@@ -35,8 +35,10 @@
 --   points. Le jeu n'a pas à les départager.
 -- - Absent : un humain sans place rendue qui ne s'est pas manifesté depuis 90 s (multi.js attend 25 à 45 s avant de le
 --   remplacer, plus une coupure) compte comme parti, à l'heure où on l'a vu pour la dernière fois.
--- - Place attestée par le seul joueur concerné (les autres humains déjà partis, ou éliminés sans compléter) : elle compte pour
---   le classement, mais vaut 0 point. Le jeu doit donc inviter les éliminés à rester jusqu'à la fin pour confirmer.
+-- - Place attestée par le seul joueur concerné (les autres humains déjà partis, ou éliminés sans compléter) : il reçoit la plus
+--   mauvaise place compatible avec les autres (juste devant le mieux classé de ceux qui l'ont vu encore en jeu) ; sans aucun
+--   témoin, 0 point. Le jeu doit inviter les éliminés à rester, ou compléter leur envoi en arrière-plan tant que la page est ouverte.
+-- - Matchs contestés : compteur par joueur (classe_rang.contestes), sans sanction automatique.
 -- - Tous les humains éliminés avant les bots : leurs envois suffisent, on n'attend pas la fin des bots.
 -- - Désaccord sans majorité, ou place impossible : match contesté (personne ne gagne de points, les partis perdent les leurs).
 --
@@ -51,6 +53,7 @@ create table if not exists public.classe_rang (
   joueur uuid primary key references auth.users (id) on delete cascade,
   points integer not null default 0 check (points >= 0),
   parties integer not null default 0 check (parties >= 0),
+  contestes integer not null default 0 check (contestes >= 0), -- matchs contestés joués (compteur seulement, aucune sanction)
   maj_le timestamptz not null default now()
 );
 
@@ -198,6 +201,10 @@ begin
     end if;
   end loop;
   update public.classe_match_joueur set points_gagnes = coalesce(points_gagnes, 0) where match = p_match and not bot;
+  if p_etat = 'conteste' then
+    update public.classe_rang set contestes = contestes + 1, maj_le = now()
+     where joueur in (select joueur from public.classe_match_joueur where match = p_match and joueur is not null);
+  end if;
   update public.classe_match set etat = p_etat, fini_le = now(), compte = false where id = p_match;
 end; $$;
 
@@ -244,7 +251,7 @@ declare
   v_final smallint[] := array_fill(null::smallint, array[8]);
   v_partis smallint[];                                         -- places du match des humains partis
   v_votants smallint[];                                        -- places du match des humains restés
-  v_manque integer; v_val smallint; v_nb integer; v_total integer; v_k integer; v_k2 integer; h smallint; r record;
+  v_manque integer; v_val smallint; v_nb integer; v_total integer; v_k integer; v_k2 integer; v_borne integer; h smallint; r record;
 begin
   select * into v_m from public.classe_match where id = p_match;
   if v_m.etat <> 'en_cours' then return jsonb_build_object('etat', v_m.etat); end if;
@@ -305,6 +312,25 @@ begin
     v_final[h] := greatest(1, v_place[h] - v_k + v_k2);
   end loop;
   for r in select * from public.classe_places_partis(p_match) loop v_final[r.place] := r.rang; end loop;
+  -- place attestée par lui seul : on ne le croit pas sur parole, il reçoit la PLUS MAUVAISE place compatible avec ce que
+  -- savent les autres : juste devant le mieux classé de ceux qui l'ont vu encore en jeu (témoins éliminés avant lui, et
+  -- partis qui sont sortis pendant qu'il jouait encore). S'il s'annonce plus mal que cette borne, son annonce s'applique.
+  -- Aucune borne (personne ne l'a vu jouer) : classé selon son annonce, mais 0 point.
+  foreach h in array v_votants loop
+    continue when not v_seul[h];
+    select min(x) into v_borne from (
+      select v_final[v.place]::integer as x from public.classe_vote v
+       where v.match = p_match and v.place = any (v_votants) and v.place <> h and v.places[h] is null
+      union all
+      select pp.rang::integer from public.classe_places_partis(p_match) pp
+        join public.classe_match_joueur mj on mj.match = p_match and mj.place = pp.place
+       where not exists (select 1 from public.classe_vote v where v.match = p_match and v.places[h] is not null
+                           and public.classe_avant(v.n, v.envoye_le, mj.abandon_n, mj.abandon_le))) s;
+    if v_borne is not null then
+      v_final[h] := greatest(v_final[h], v_borne - 1);
+      v_seul[h] := false;
+    end if;
+  end loop;
   perform public.classe_appliquer(p_match, v_final, v_seul);
   return jsonb_build_object('etat', 'fini');
 end; $$;
