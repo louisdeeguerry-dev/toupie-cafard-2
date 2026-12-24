@@ -23,10 +23,11 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__BLOCAGE_SOUFFLE` | src/data/aide-stats.js:18, src/stats.js:188, src/stats.js:190, src/stats.js:191 (+1) | point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true). |
 | `__BOITE_CAFARD_2` | src/magasin3d.js:76 | 24/12 : nom public Toupie Royale (ancien : globalThis.__BOITE_CAFARD_2) |
 | `__BOUTIQUE_APRES_QUITTER` | src/main.js:527, src/ui.js:820 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
+| `__BRUITS_CAFARDS` | src/audio.js:717, src/audio.js:816 | Anciens bruits de cafards : globalThis.__BRUITS_CAFARDS = true (et toujours quand les cafards sont dessinés : ?gobelins=0). |
 | `__BUDGET_POINTS` | src/data/pieces.js:368 | 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire) |
 | `__BUREAU_BOIS_AVANT` | src/ambiance3d.js:14, src/topMesh.js:58 |  |
 | `__CAFARDS_ANCIEN` | src/bots.js:80, src/bots.js:94 | (jouerLancerBotAncien, comparaison : globalThis.__CAFARDS_ANCIEN = true). |
-| `__CAFARDS_DESSIN` | src/bugs.js:19, src/bugs.js:22 | interrupteur : globalThis.__CAFARDS_DESSIN = true. Ancien réglage d'essai (éteint par défaut) : globalThis.__GOBELINS_ESSAI = true |
+| `__CAFARDS_DESSIN` | src/audio.js:816, src/bugs.js:19, src/bugs.js:22 | interrupteur : globalThis.__CAFARDS_DESSIN = true. Ancien réglage d'essai (éteint par défaut) : globalThis.__GOBELINS_ESSAI = true |
 | `__CHANCE_DIV37` | src/data/pieces.js:355, src/data/pieces.js:356 | 17/12 soir (Louis) : « on ne comprend pas pourquoi la Chance est divisée par 3,7 » : division annulée, 1 point de Chance a la même force qu'avant le 17/12 (7,33 |
 | `__CHANCE_PLAFOND` | src/bots.js:10, src/bots.js:11, src/config.js:162, src/config.js:165 (+4) | prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible). |
 | `__COLLANT_FIXE` | src/data/terrains.js:14, src/physics.js:347, src/physics.js:349 | plus vite fait REPARTIR moins vite. Ancien bord (perte fixe) : globalThis.__COLLANT_FIXE |
@@ -35,7 +36,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__COMBAT_AVANT_19_12` | src/combat.js:3, src/combat.js:6, src/config.js:25 | Ancien comportement (avant le 19/12) : globalThis.__COMBAT_AVANT_19_12 = true (physics.js garde l'ancien code). |
 | `__COMBO_LOG` | src/bots.js:132, src/match.js:302, src/match.js:303 | 21/12 : linéaire comme multCombo (match.js) ; ancien : __COMBO_LOG |
 | `__COMPOSITION_V1` | src/data/cafards.js:30, src/data/cafards.js:31 | 17/12 soir (Louis) : étapes 1 à 3 = cafards de base seulement, les espèces plus grosses (qui rapportent plus) arrivent ensuite : le mélange est décalé de 2 étap |
-| `__COMPTES_RELANCES_AUTO` | src/comptes.js:51, src/comptes.js:52 | 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). A |
+| `__COMPTES_RELANCES_AUTO` | src/comptes.js:71, src/comptes.js:72 | 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). A |
+| `__COMPTES_SESSION_STRICTE` | src/comptes.js:47, src/comptes.js:49, src/comptes.js:221, src/comptes.js:307 | Ancien comportement (toute erreur = écran de connexion) : globalThis.__COMPTES_SESSION_STRICTE = true |
 | `__COUP_CAFARD_VITESSE` | src/config.js:31, src/physics.js:444 | au lancer le rapport vaut 1, donc K = l'ancien 1er coup de la toupie de base (2,6 × 1,45 × 1,5 = 5,66 PV). Coup selon la vitesse (K_CAFARD) : globalThis.__COUP_ |
 | `__CRIT_MULT` | src/stats.js:217 | 17/12 soir (Louis) : un coup critique fait TOUJOURS ×2 (ancien : globalThis.__CRIT_MULT = true) |
 | `__CRIT_X2` | src/data/aide-stats.js:19, src/data/aide-stats.js:55, src/data/aide-stats.js:63, src/stats.js:155 (+3) | 18/12 (étape 4) : l'ancien texte (surplus → ×2,2) n'était plus vrai depuis le 17/12 soir |
@@ -53,7 +55,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__EGALITE_03` | src/config.js:87 | s : deux toupies qui tombent à moins de 0,1 s d'écart = égalité (les deux joueurs perdent leurs vies). 18/12, décision de Louis : 0,3 → 0,1 (nul presque impossi |
 | `__EMOJIS_SYSTEME` | src/icones.js:5, src/icones.js:54, src/socle-augmentes.js:50 | (option) ne peuvent pas afficher d'image : elles gardent l'emoji. Ancien affichage : globalThis.__EMOJIS_SYSTEME = true. |
 | `__EMOTES_V1` | src/emotes.js:11, src/emotes.js:12, src/emotes.js:20, src/emotes.js:31 | 17/12 soir (Louis : 5 ou 6, ANIMÉES, simples) : les 6 de départ (dessins animés : outils/emotes/dessiner-emotes-animees.mjs). Ancienne liste fixe : globalThis._ |
-| `__etatMusique` | src/audio.js:250 |  |
+| `__etatMusique` | src/audio.js:252 |  |
 | `__FICHE_PIECE_AVANT` | src/inspecteur.js:73, src/stats.js:334, src/stats.js:335, src/stats.js:347 (+4) | 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT |
 | `__FLAIR` | src/physics.js:312, src/physics.js:313 | 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true |
 | `__FORMES_AVANT_EMBOITEMENT` | src/piecesUniques.js:8, src/piecesUniques.js:9, src/topMesh.js:12, src/topMesh.js:13 | 18/12 (étape 3) : formes ramenées dans leur gabarit d'emboîtement ; anciennes formes : globalThis.__FORMES_AVANT_EMBOITEMENT = true |
@@ -86,12 +88,12 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__LOT_RARE_ACHATS` | src/data/boutique.js:98, src/data/boutique.js:99 | (avant, depuis le matin : ×1,5 / ×2 / ×3 achats). Ancien : globalThis.__LOT_RARE_ACHATS = true. |
 | `__MASSE_20` | src/config.js:9, src/config.js:10 | toupie de base. Tous les calculs utilisent poids ÷ MASSE_BASE : l'équilibrage ne change pas. Ancien : globalThis.__MASSE_20 = true (20 g). |
 | `__MATHS_17_12_NON` | src/data/pieces.js:359, src/data/pieces.js:360 | Chance de la boutique 4,62 → 2 (100 % de Chance = 15 points au lieu de 6,5 : très improbable). Ancien : globalThis.__MATHS_17_12_NON = true |
-| `__MIX_BUREAUX_AVANT` | src/audio.js:706, src/audio.js:817 |  |
+| `__MIX_BUREAUX_AVANT` | src/audio.js:708, src/audio.js:978 |  |
 | `__MONTAGE_7_AVANT` | src/topMesh.js:54 |  |
-| `__MUSIQUE_AVANT` | src/audio.js:567 |  |
-| `__MUSIQUE_SYNTH` | src/audio.js:533, src/audio.js:541 | Paramètres, bouton musique et baisse pendant les jingles marchent pareil. Musique synthétisée v2 : globalThis.__MUSIQUE_SYNTH = true. |
-| `__MUSIQUE_UNIQUE` | src/audio.js:232, src/audio.js:233 | globalThis.__MUSIQUE_UNIQUE = true. |
-| `__MUSIQUE_V1` | src/audio.js:252, src/audio.js:326, src/audio.js:528, src/audio.js:541 | petites variations (avant : notes tirées au hasard à chaque temps). Ancienne musique : globalThis.__MUSIQUE_V1 = true. |
+| `__MUSIQUE_AVANT` | src/audio.js:569 |  |
+| `__MUSIQUE_SYNTH` | src/audio.js:535, src/audio.js:543 | Paramètres, bouton musique et baisse pendant les jingles marchent pareil. Musique synthétisée v2 : globalThis.__MUSIQUE_SYNTH = true. |
+| `__MUSIQUE_UNIQUE` | src/audio.js:234, src/audio.js:235 | globalThis.__MUSIQUE_UNIQUE = true. |
+| `__MUSIQUE_V1` | src/audio.js:254, src/audio.js:328, src/audio.js:530, src/audio.js:543 | petites variations (avant : notes tirées au hasard à chaque temps). Ancienne musique : globalThis.__MUSIQUE_V1 = true. |
 | `__nanInfo` | src/physics.js:505 |  |
 | `__NID_05_20_12` | src/data/pieces.js:432, src/data/pieces.js:433 | affichait +0 cafard). POINT.nid reste à 1. Le 0,5 revient avec globalThis.__NID_05_20_12 = true |
 | `__NID_PLANCHER` | src/stats.js:233 | 17/12 soir (Louis) : plus de plancher à −9 (ancien : globalThis.__NID_PLANCHER = true) // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur de |
@@ -119,7 +121,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__REGLAGE_17_12` | src/config.js:102 | réglables par les tests |
 | `__RENDU_AVANT_FLUIDITE` | src/scene.js:14 |  |
 | `__REVENU_MANCHE` | src/config.js:192 | 💰 donnés à chaque fin de manche ; 17/12 soir (Louis) : supprimé (avant : 2 → globalThis.__REVENU_MANCHE = true) |
-| `__RONRON_V1` | src/audio.js:180, src/audio.js:791 |  |
+| `__RONRON_V1` | src/audio.js:182, src/audio.js:952 |  |
 | `__SANS_GOBELINS` | src/bugs.js:245 |  |
 | `__SANS_PLAQUE` | src/ui.js:397, src/ui.js:399 | style et 3 chiffres clés). Ancien : globalThis.__SANS_PLAQUE |
 | `__SANS_SOCLE` | src/socle-augmentes.js:5, src/socle-augmentes.js:131 | rareté avec l'icône de l'augmente (vide et gris tant qu'elle n'est pas choisie). Interrupteur : globalThis.__SANS_SOCLE. |
@@ -127,10 +129,10 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__socle` | src/socle-augmentes.js:176 | tests |
 | `__SOCLE_PRES` | src/socle-augmentes.js:18, src/socle-augmentes.js:19, src/socle-augmentes.js:38 | Anciennes places : [0.66, 0.2] et [-0.26, 0.68] (globalThis.__SOCLE_PRES). |
 | `__SOCLE_V1` | src/socle-augmentes.js:24, src/socle-augmentes.js:134, src/socle-augmentes.js:135 (+1) | (il tient dans une sphère plus petite que le demi-anneau de la fourche). Ancien arbre (médaillons qui flottent) : globalThis.__SOCLE_V1. |
-| `__SON_HORS_FENETRE` | src/audio.js:941, src/audio.js:944 | Ancien comportement (le son continuait) : globalThis.__SON_HORS_FENETRE = true |
-| `__SONS_ELECTRO` | src/audio.js:84, src/audio.js:414, src/audio.js:416 | ce qui donne un son plus boisé ou cuivré. Ancien : globalThis.__SONS_ELECTRO = true. |
+| `__SON_HORS_FENETRE` | src/audio.js:1102, src/audio.js:1105 | Ancien comportement (le son continuait) : globalThis.__SON_HORS_FENETRE = true |
+| `__SONS_ELECTRO` | src/audio.js:86, src/audio.js:416, src/audio.js:418 | ce qui donne un son plus boisé ou cuivré. Ancien : globalThis.__SONS_ELECTRO = true. |
 | `__SONS_SYNTH` | src/audio.js:15, src/audio.js:22 | Ils REMPLACENT les sons synthétisés équivalents ; ancienne version : globalThis.__SONS_SYNTH = true. |
-| `__TICTAC` | src/audio.js:818, src/audio.js:854 | oiseau (avant : tic-tac + oiseau) |
+| `__TICTAC` | src/audio.js:979, src/audio.js:1015 | oiseau (avant : tic-tac + oiseau) |
 | `__toileMesures` | src/physics.js:394 | (tests : vitesse pendant la charge) |
 | `__TORNADE_AVANT_20_12` | src/data/pieces.js:426, src/data/pieces.js:427 | elles gardent leurs points (leur effet de Tourbillon est ÷ 2,9). Ancien : globalThis.__TORNADE_AVANT_20_12 = true |
 | `__VIE_AVANT_19_12` | src/config.js:118, src/config.js:119 | sans palier ni hausse par lancer (la vie est la même pendant tout un round). Ancienne courbe : globalThis.__VIE_AVANT_19_12 = true |

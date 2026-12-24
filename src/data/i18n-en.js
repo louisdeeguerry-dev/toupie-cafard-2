@@ -529,6 +529,7 @@ export default {
 "Gobelin blindé": "Armored goblin",
 "Gobelin coureur": "Runner goblin",
 "Gobelin piégeur": "Trapper goblin",
+"Une seule connexion par navigateur : tu restes connecté ensuite.": "Sign in once per browser: you stay signed in afterwards.",
 "Nouveaux : 🧌 Gobelin piégeur": "New: 🧌 Trapper goblin",
 "🧬 nouveaux : 🧌 Gobelin piégeur": "🧬 new: 🧌 Trapper goblin",
 "Tes toupies font {n} % de dégâts aux gobelins. Rien de plus contre les toupies.": "Your tops deal {n} % damage to goblins. Nothing more against tops.",
