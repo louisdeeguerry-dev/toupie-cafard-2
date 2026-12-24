@@ -47,12 +47,14 @@ export function activerAudio() {
     comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18;
     gain.connect(comp); comp.connect(ctx.destination); bus = comp;
     Object.keys(FICHIERS).forEach(charger);
+    prechaufferGobelins();
   } catch { ctx = null; }
 }
 
 // pan : −1 (gauche) … +1 (droite), d'après la position de l'impact sur le plateau
 // (17/12) delai : en secondes ; renvoie true si le son a été joué (sinon l'appelant garde son son synthétisé)
 export function son(nom, { volume = 1, hauteur = 1, pan = 0, delai = 0, vers = null } = {}) {
+  if (sonGobelin(nom, volume, hauteur, pan)) return true; // 24/12 : les bruits de cafards deviennent des voix de gobelins (voir « Gobelins » plus bas)
   if (!ctx || !tampons[nom]?.length) return false;
   const t = ctx.currentTime;
   if (dernier[nom] && t - dernier[nom] < 0.035) return true; // pas d'empilement
@@ -708,6 +710,165 @@ sfx.choc = (force = 0.5, pan = 0, couronneA, couronneB) => {
     if (couronneB) frappe(couronneB === 'cafard' ? 'cafard' : MATIERE_COURONNE[couronneB] || 'acier', force, t + 0.004, o, 0.7 * niveau);
   } catch { /* silence */ }
 };
+
+// ---------------------------------------------------------------- Gobelins (24/12, Louis : « rajouter des bruits pour les gobelins »)
+// Une voix par espèce, fabriquée ici (aucun fichier, aucune licence) : cordes vocales (impulsion adoucie, tremblée, un peu rauque) → trois filtres
+// de voyelles qui glissent (« ou » → « i » = ouille). Chaque réplique est calculée UNE fois dans un tampon, puis rejouée en variant de ±6 %.
+// Anciens bruits de cafards : globalThis.__BRUITS_CAFARDS = true (et toujours quand les cafards sont dessinés : ?gobelins=0).
+// f : hauteur (Hz), k : taille de la gorge (petit gobelin = voyelles plus aiguës), d : longueur, r : voix rauque, s : souffle
+const ESPECES_VOIX = {
+  cafard: { f: 290, k: 1.25, d: 1, r: 0.3, s: 0.12 }, gros: { f: 118, k: 0.86, d: 1.3, r: 0.45, s: 0.1 }, blinde: { f: 196, k: 1.02, d: 1.05, r: 0.3, s: 0.1, casque: true },
+  coureur: { f: 465, k: 1.5, d: 0.68, r: 0.12, s: 0.16 }, araignee: { f: 236, k: 1.16, d: 1, r: 0.65, s: 0.26 },
+};
+const VOYELLES = { a: [750, 1250, 2550], ou: [320, 800, 2300], i: [290, 2200, 3000], e: [420, 1950, 2600], o: [480, 900, 2400], eu: [400, 1450, 2350] };
+// Une réplique = des syllabes [durée, voyelle de départ, voyelle d'arrivée, hauteur au début, au milieu, à la fin, silence après, rauque en plus]
+const hihi = (n, v, d, trou, h0, h1) => Array.from({ length: n }, (_, i) => { const h = h0 + (h1 - h0) * i / (n - 1); return [d, v, v, h * 1.08, h, h * 0.88, trou]; });
+const REPLIQUES = {
+  touche: [[[0.2, 'ou', 'i', 1, 1.35, 1]], [[0.17, 'a', 'i', 1.3, 1.2, 0.85]], [[0.12, 'eu', 'ou', 0.95, 0.8, 0.62, 0, 0.3]]], // ouille, aïe, hmpf
+  ecrase: [[[0.34, 'ou', 'a', 1.1, 1.75, 0.55]], [[0.17, 'i', 'e', 1.75, 1.6, 1.15, 0.015], [0.14, 'o', 'ou', 0.95, 0.72, 0.5]], [[0.32, 'a', 'eu', 1.45, 1.15, 0.5, 0, 0.3]]], // ouaaah, hiii-ouf, aaargl
+  ricane: [hihi(4, 'e', 0.07, 0.05, 1.25, 0.95), hihi(5, 'i', 0.055, 0.045, 1.5, 1.15), [[0.12, 'a', 'eu', 1.1, 1, 0.8, 0.06, 0.3], [0.14, 'a', 'eu', 1, 0.9, 0.7, 0, 0.3]]], // hé hé hé, hi hi hi, gnark gnark
+  arrive: [[[0.09, 'i', 'ou', 1.1, 1.3, 1.3], [0.18, 'ou', 'ou', 1.65, 1.55, 1.15]], [[0.11, 'o', 'o', 1.1, 1.5, 1.25]]], // youhou, hop
+};
+const TAUX_VOIX = 22050;
+function calculerVoix(e, rep, graine) { // → Float32Array, crête à 1
+  let g = graine * 7919 + 13; const alea = () => (g = (g * 16807) % 2147483647) / 2147483647 * 2 - 1;
+  const sr = TAUX_VOIX, trou = x => Math.round((x[6] || 0) * e.d * sr), long = x => Math.round(x[0] * e.d * sr);
+  const n = rep.reduce((a, x) => a + long(x) + trou(x), 0) + Math.round(0.03 * sr), brut = new Float32Array(n), out = new Float32Array(n);
+  const etat = [0, 1, 2].map(() => ({ x1: 0, x2: 0, y1: 0, y2: 0, b: 0, a1: 0, a2: 0 })), poids = [1, 0.75, 0.4], Q = [5, 8, 9];
+  let deb = 0, phase = 0, sub = 0, lisse = 0, derive = 0;
+  for (const syl of rep) {
+    const [, va, vb, h0, h1, h2, , r2 = 0] = syl, N = long(syl), rauque = Math.min(0.85, e.r + r2);
+    for (let i = 0; i < N; i++) {
+      const u = i / N, h = u < 0.4 ? h0 + (h1 - h0) * u / 0.4 : h1 + (h2 - h1) * (u - 0.4) / 0.6;
+      derive = derive * 0.995 + alea() * 0.004; // la voix tremble un peu : jamais une note de machine
+      const f = e.f * h * (1 + derive);
+      phase += f / sr; if (phase >= 1) phase -= 1; sub += f / 2 / sr; if (sub >= 1) sub -= 1;
+      const glotte = phase < 0.6 ? Math.sin(Math.PI * phase / 0.6) ** 2 * (phase < 0.42 ? 1 : 1 - (phase - 0.42) / 0.18) : 0;
+      const env = Math.min(1, i / (0.012 * sr)) * Math.min(1, (N - i) / (0.045 * sr)), sous = 1 - rauque * (0.5 + 0.5 * Math.sin(2 * Math.PI * sub));
+      const src = (glotte * sous + alea() * e.s * (0.35 + (u < 0.15 ? 0.6 : 0))) * env;
+      brut[deb + i] = src - lisse; lisse = src; // rayonnement des lèvres
+      if (i % 32 === 0) etat.forEach((q, j) => {
+        const w = 2 * Math.PI * Math.min(9500, e.k * (VOYELLES[va][j] + (VOYELLES[vb][j] - VOYELLES[va][j]) * Math.min(1, u * 1.3))) / sr, al = Math.sin(w) / (2 * Q[j]);
+        q.b = al / (1 + al); q.a1 = -2 * Math.cos(w) / (1 + al); q.a2 = (1 - al) / (1 + al);
+      });
+      filtrer(deb + i);
+    }
+    const fin = deb + N + trou(syl); for (let i = deb + N; i < fin; i++) filtrer(i);
+    deb = fin;
+  }
+  for (let i = deb; i < n; i++) filtrer(i);
+  function filtrer(i) {
+    const x = brut[i]; let y = 0;
+    etat.forEach((q, j) => { const v = q.b * (x - q.x2) - q.a1 * q.y1 - q.a2 * q.y2; q.x2 = q.x1; q.x1 = x; q.y2 = q.y1; q.y1 = v; y += v * poids[j]; });
+    out[i] = y;
+  }
+  if (e.casque) { const D = Math.round(0.0021 * sr); for (let i = D; i < n; i++) out[i] += out[i - D] * 0.5; } // le blindé parle dans son casque
+  let c = 1e-6; for (const x of out) c = Math.max(c, Math.abs(x));
+  for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i] / c * 1.6) / Math.tanh(1.6);
+  return out;
+}
+// Petits objets : partiels [fréquence, force, durée, départ] + claquements de bruit [départ, durée, force, douceur 0-1]
+function calculerObjet(duree, partiels, claques = [], graine = 1) {
+  let g = graine * 104729 + 7; const alea = () => (g = (g * 16807) % 2147483647) / 2147483647;
+  const sr = 44100, n = Math.round(duree * sr), out = new Float32Array(n);
+  for (const [f, a, d, t0 = 0] of partiels) for (let i = Math.round(t0 * sr), k = 0; i < n; i++, k++) { const t = k / sr; out[i] += a * Math.min(1, t / 0.0015) * Math.exp(-5 * t / d) * Math.sin(2 * Math.PI * f * t); }
+  for (const [t0, d, a, doux] of claques) { let l = 0; for (let i = Math.round(t0 * sr), k = 0; i < n && k < d * sr; i++, k++) { l = l * doux + (alea() * 2 - 1) * (1 - doux); out[i] += a * l * Math.exp(-5 * k / (d * sr)); } }
+  let c = 1e-6; for (const x of out) c = Math.max(c, Math.abs(x));
+  const fin = Math.round(0.01 * sr); for (let i = 0; i < n; i++) out[i] = out[i] / c * Math.min(1, (n - i) / fin);
+  return out;
+}
+const pieceOr = (t0, f, a = 1) => [[f, a, 0.16, t0], [f * 1.52, a * 0.6, 0.11, t0], [f * 2.31, a * 0.3, 0.06, t0]]; // une pièce qui rebondit
+const OBJETS_GOB = {
+  pieces: [[0.03, 0.1, 0.15], [0.02, 0.08, 0.17, 0.22], [0.04, 0.13]].map((ts, v) => () => calculerObjet(0.42, ts.flatMap((t0, i) => pieceOr(t0, [3150, 3720, 3400, 4100][(i + v) % 4], 1 - i * 0.2)))),
+  or: [0, 1].map(v => () => calculerObjet(0.95, [...[1568, 1976, 2349, 3136].flatMap((f, i) => [[f, 0.8, 0.6, i * 0.055], [f * 2.76, 0.18, 0.2, i * 0.055]]), ...[0.27, 0.34, 0.39, 0.47].flatMap((t0, i) => pieceOr(t0, [3400, 3900, 3150, 4200][(i + v) % 4], 0.45 - i * 0.07))])), // doré : petite gamme de clochettes d'or + pluie de pièces
+  orPetit: [() => calculerObjet(0.4, [[1976, 0.8, 0.35], [2637, 0.6, 0.3, 0.05], [1976 * 2.76, 0.15, 0.12]])],
+  armure: [540, 610].map((f, v) => () => calculerObjet(0.34, [[f, 0.7, 0.28], [f * 1.83, 0.6, 0.22], [f * 2.94, 0.45, 0.15], [f * 4.4, 0.25, 0.09]], [[0, 0.02, 0.8, 0.2]], v + 3)), // tôle de l'armure
+  piege: [0, 1].map(v => () => calculerObjet(0.3, [[1180 + v * 90, 0.35, 0.12, 0.05], [2630, 0.25, 0.08, 0.05], [310, 0.7, 0.07, 0.052], [90 * 8, 0.12, 0.05]], [[0, 0.015, 0.35, 0.3], [0.05, 0.035, 1.6, 0.35]], v + 5)), // clic du ressort, puis les mâchoires claquent
+  pouf: [0, 1].map(v => () => calculerObjet(0.16, [[118 + v * 14, 0.8, 0.12]], [[0, 0.09, 2.4, 0.93]], v + 9)), // corps mou qui touche la table
+};
+const cacheGob = new Map(), dernierChoix = {};
+function tamponGob(cle, sr, calcul) {
+  if (!cacheGob.has(cle)) { const d = calcul(), b = ctx.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); cacheGob.set(cle, b); }
+  return cacheGob.get(cle);
+}
+function auHasard(cle, n) { let i = Math.floor(Math.random() * n); if (n > 1 && i === dernierChoix[cle]) i = (i + 1) % n; dernierChoix[cle] = i; return i; } // jamais deux fois de suite la même
+const voixGob = (type, action, i) => tamponGob(`${type}-${action}-${i}`, TAUX_VOIX, () => calculerVoix(ESPECES_VOIX[type], REPLIQUES[action][i], i + 1 + type.length));
+const objetGob = (nom, i) => tamponGob(nom + i, 44100, OBJETS_GOB[nom][i]);
+// Calculées petit à petit après l'activation du son (une par pause), pour ne jamais ralentir une image pendant la manche
+function prechaufferGobelins() {
+  const l = []; if (!gobelinsSonores()) return;
+  for (const nom in OBJETS_GOB) OBJETS_GOB[nom].forEach((_, i) => l.push(() => objetGob(nom, i)));
+  for (const a of ['ecrase', 'touche', 'arrive', 'ricane']) for (const type in ESPECES_VOIX) REPLIQUES[a].forEach((_, i) => l.push(() => voixGob(type, a, i)));
+  const suite = () => { try { l.shift()?.(); } catch { return; } if (l.length) setTimeout(suite, 25); };
+  setTimeout(suite, 800);
+}
+// Limite : 5 cris et 5 petits bruits à la fois ; plus il y en a, plus chacun est discret. Au-delà, le bruit est sauté (les dorés passent toujours).
+const NIVEAU_GOB = 0.66; // réglé à la mesure : crête sous −12 dB avec 30 gobelins
+const enCours = { voix: [], objet: [] }, MAX_GOB = { voix: 5, objet: 5 };
+function jouerGob(genre, b, vol, pan, vitesse, delai = 0, toujours = false) {
+  const t = ctx.currentTime, l = enCours[genre] = enCours[genre].filter(f => f > t);
+  if (l.length >= MAX_GOB[genre] && !toujours) return;
+  jouerTampon(b, t + delai, NIVEAU_GOB * vol / Math.sqrt(1 + l.length * 0.8), gain, vitesse * (0.94 + Math.random() * 0.12), Math.max(-1, Math.min(1, pan)));
+  l.push(t + delai + b.duration / vitesse);
+}
+const direGob = (type, action, vol, pan, vitesse = 1, delai = 0, toujours = false) => jouerGob('voix', voixGob(type, action, auHasard(type + action, REPLIQUES[action].length)), vol, pan, vitesse, delai, toujours);
+const objGob = (nom, vol, pan, vitesse = 1, delai = 0, toujours = false) => jouerGob('objet', objetGob(nom, auHasard(nom, OBJETS_GOB[nom].length)), vol, pan, vitesse, delai, toujours);
+const gobelinsSonores = () => { if (globalThis.__BRUITS_CAFARDS || globalThis.__CAFARDS_DESSIN) return false; try { return localStorage.getItem('tc2-cafards-dessin') !== '1'; } catch { return true; } };
+let comboGob = 1; // les pièces montent avec le combo, comme l'ancien bruit
+// action : touche, ecrase, arrive, atterrit, ricane, piege ; type : clé de l'espèce (data/cafards.js)
+sfx.gobelin = (action, type = 'cafard', dore = false, pan = 0) => {
+  if (!ctx || !gobelinsSonores() || !ESPECES_VOIX[type]) return;
+  try {
+    const gros = type === 'gros';
+    switch (action) {
+      case 'touche': if (!pret('gobTouche', 0.09)) return; direGob(type, 'touche', 0.2, pan); if (type === 'blinde') objGob('armure', 0.13, pan); if (dore) objGob('orPetit', 0.12, pan); break;
+      case 'ecrase':
+        if (!pret('gobEcrase', 0.045) && !dore) return;
+        direGob(type, 'ecrase', dore ? 0.2 : 0.3, pan, 1, 0, dore);
+        if (dore) objGob('or', 0.24, pan, 1, 0, true); else objGob('pieces', 0.15, pan, comboGob, 0.06);
+        objGob('pouf', gros ? 0.3 : 0.18, pan, gros ? 0.7 : 1); if (type === 'blinde') objGob('armure', 0.17, pan, 0.9); if (type === 'araignee') objGob('piege', 0.13, pan, 1, 0.09);
+        break;
+      case 'arrive': if (pret('gobArrive', 0.5)) direGob(type, 'arrive', 0.13, pan); break;
+      case 'atterrit': if (!pret('gobAtterrit', 0.07)) return; objGob('pouf', gros ? 0.2 : 0.11, pan, gros ? 0.7 : 1.15); if (type === 'blinde') objGob('armure', 0.05, pan, 1.1); break;
+      case 'ricane': if (!pret('gobRicane', 3)) return; direGob(type, 'ricane', 0.12, pan); if (dore) objGob('orPetit', 0.06, pan, 1, 0.1); break;
+      case 'piege': if (pret('gobPiege', 1.4)) objGob('piege', 0.16, pan); break;
+    }
+  } catch { /* silence */ }
+};
+// Suivi des gobelins, appelé à chaque image par la boucle du jeu : UN seul appel suffit à entendre l'espèce, le côté, l'atterrissage, le piège posé
+// et les ricanements. Tant qu'il n'est pas branché, sonGobelin() ci-dessous traduit les anciens appels (espèce devinée).
+const vusGob = new WeakMap(); let suiviGob = -9, prochainRire = 0;
+sfx.gobelins = (liste, rayon = 0.35, enJeu = true) => // enJeu = false (boutique, bilan) : ni ricanement ni piège
+  {
+  if (!ctx || !gobelinsSonores()) return;
+  try {
+    const t = ctx.currentTime, reprise = t - suiviGob > 1; suiviGob = t;
+    if (reprise) prochainRire = t + 3 + Math.random() * 4;
+    const rieurs = [];
+    for (const c of liste) {
+      const v = vusGob.get(c), pan = 0.8 * c.x / rayon, dire = a => sfx.gobelin(a, c.type, c.dore, pan);
+      if (v) {
+        if (c.mort) { if (!v.mort) dire('ecrase'); }
+        else if (c.flash > v.flash + 0.3) dire('touche');
+        else if (v.chute > 0 && c.chute <= 0) dire('atterrit');
+        else if (enJeu && c.toileT > v.toileT + 1) dire('piege');
+        v.mort = c.mort; v.flash = c.flash; v.chute = c.chute; v.toileT = c.toileT;
+      } else vusGob.set(c, { mort: c.mort, flash: c.flash, chute: c.chute, toileT: c.toileT });
+      if (!c.mort && c.chute <= 0 && !c.t?.fixe) rieurs.push(dire);
+    }
+    if (!enJeu) prochainRire = Math.max(prochainRire, t + 3); else if (t > prochainRire && rieurs.length) { prochainRire = t + 5 + Math.random() * 6; rieurs[Math.floor(Math.random() * rieurs.length)]('ricane'); } // rare et irrégulier
+  } catch { /* silence */ }
+};
+// Les appels existants de match.js : écrasé ('ecrase', 'gros', ou 'piece' à 0,7 = doré), touché ('toc' 0,35 / 1,3), arrivée d'une vague ('chute' 0,4).
+// La chute de la TOUPIE ('chute' 0,6), l'achat en boutique ('piece' sans réglage) et les clics gardent leur son. Renvoie true si le gobelin s'en charge.
+function sonGobelin(nom, volume, hauteur, pan) {
+  const action = nom === 'ecrase' || nom === 'gros' || (nom === 'piece' && volume === 0.7) ? 'ecrase' : nom === 'toc' && volume === 0.35 && hauteur === 1.3 ? 'touche' : nom === 'chute' && volume === 0.4 ? 'arrive' : null;
+  if (!action || !ctx || !gobelinsSonores()) return false;
+  if (action === 'ecrase') comboGob = hauteur;
+  if (action === 'arrive') { sfx.gobelin('arrive'); return true; }
+  if (ctx.currentTime - suiviGob > 1) sfx.gobelin(action, nom === 'gros' ? 'gros' : 'cafard', nom === 'piece', pan); // sinon le suivi le dit, avec la bonne espèce
+  return true;
+}
 
 // 17/12 (Louis : « si je clique sur les crayons, ça les fait bouger ») : bruit des objets du décor quand on clique dessus.
 // matiere : une des MATIERES ci-dessus, ou papier (froissement), plante (bruissement), caoutchouc (« boing » mou), plastique (règle qui vibre).
