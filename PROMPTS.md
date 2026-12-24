@@ -3329,3 +3329,10 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — Classé : des bots aussi forts que les vrais joueurs (PC, Équilibreur)
 **Prompt optimisé** — Rôle : équilibreur. Objectif : à chaque rang, 7 bots équivalent à 7 joueurs de ce rang, même avec un seul vrai joueur ; trouver d'abord la cause de l'écart débutant / moyen. Critères : pas de bonus caché, rien dans POINT, sans rang bots identiques, mesures en solo et à 3 joueurs.
 **Fait** : simulation corrigée (le gagnant d'un duel garde 3,4 % de sa vie, mesuré en physique, pas 20 à 70 %), table REGLAGES_RANG relevée, bots variés dans une même partie (ECART_RANG 800). Pas encore branché dans `multi.js`, non publié.
+
+## 2026-12-24 — Accueil « la vitrine » et navigation (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur interface Three.js. Objectif : poser l'accueil B « la vitrine » (maquettes/menus.html, PLAN-DE-POSE étape 2) : fond violet, toupie en grand sur son présentoir (src/vitrineNeon.js), un seul bouton orange « Jouer », cartes Normale / Classée / Entre amis, étagère en bas (téléphone) ou colonne à gauche (PC) ; boutique, collection, missions, réglages au fond et aux panneaux violets. Classé inchangé, pas de Discord. Ancienne interface : `__INTERFACE_AVANT`. Critères : 375×812, 390×844, 1000×650, 1500 ; tutoriel, anglais, build et pièces, retour de partie, proposition de compte, coût de rendu, regroupement.js.
+### Fait
+index.html (bloc CSS `.ui2`, cartes, plaque du build, jeton Entraînement, Missions dans la barre, Réglages en jeton), main.js (3 lignes vitrineNeon + `body[data-ecran]`), ui.js (cartes, plaque), i18n (Normal, Ranked, With friends, PLAY). Rendu de l'accueil : 10 appels / 8 500 triangles (avant 19 / 18 000).
+
