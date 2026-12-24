@@ -3138,3 +3138,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-24 — Shorts : voix inspirée des enregistrements de Louis (PC)
 **Prompt optimisé** : directeur de voix — s'inspirer des intonations, du rythme et de l'énergie des deux enregistrements de Louis avec la voix « jeune 1 », sans cloner sa voix, avec un outil gratuit et en local ; lui faire écouter le même texte avant de refaire les vidéos.
 **Fait** : deux versions du texte envoyées (jeu réappris par la voix ; calque direct de son enregistrement). Vidéos pas encore refaites, rien publié.
+
+## 2026-12-24 — Shorts : articulation nette, lien en bio, gobelins (PC)
+**Prompt optimisé** : directeur de voix et monteur — ne reprendre de Louis que l'intonation, avec une articulation nette et un ton de vidéaste jeune et enthousiaste ; annoncer « le lien est en bio » à la fin de chaque vidéo ; refilmer les scènes avec les gobelins. Rien à publier.
+**Fait** : voix refaite, treize scènes refilmées, quatre vidéos remontées et envoyées. Adresse du jeu à l'écran prête à remplir quand elle sera connue.
