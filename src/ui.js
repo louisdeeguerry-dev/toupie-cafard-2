@@ -18,6 +18,7 @@ import { MODES, MONNAIE, PRIX_BOITE, rangDe, RANGS, xpPourNiveau, acheterBoite }
 import { son, sfx } from './audio.js';
 import { inspecter } from './inspecteur.js';
 import { rendreBanque } from './emotes.js';
+const UI2 = document.documentElement.classList.contains('ui2'); // 24/12 : nouvelle interface (index.html)
 
 import { $, esc } from './outils.js';
 import { choisirAugmente, relancerAugmente } from './match.js';
@@ -367,7 +368,9 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     const navA = document.querySelector('[data-nav="atelier"]'); // 13/12 : point rouge tant qu'une pièce obtenue n'a pas été vue
     if (navA) { let b = navA.querySelector('.point-rouge'); if (!b) { b = document.createElement('b'); b.className = 'point-rouge'; navA.appendChild(b); } b.classList.toggle('cache', !save.nouveau?.length); }
     $('modes').innerHTML = Object.entries(MODES).map(([id, m]) =>
-      `<button class="mode ${save.mode === id ? 'choisi' : ''}" data-mode="${id}" title="${esc(m.desc)}">${m.icone} ${m.nom}</button>`).join('');
+      `<button class="mode ${save.mode === id ? 'choisi' : ''}" data-mode="${id}" title="${esc(m.desc)}">${UI2 ? `<i>${m.icone}</i><span>${m.nom.replace(/^Partie (.)/, (_, c) => c.toUpperCase())}</span>` : `${m.icone} ${m.nom}`}</button>`).join('');
+    // 24/12 : accueil « la vitrine » : plaque du présentoir (build équipé ; le rang en partie classée)
+    if (UI2 && $('accueilBuild')) { $('accueilBuild').textContent = save.builds?.[save.buildActif]?.nom || ''; $('accueilRang').textContent = save.mode === 'classee' ? `${rang.icone} ${rang.nom} · ${save.rangPoints} pts` : ''; }
     $('terrains').innerHTML = TERRAINS.map(t => {
       const verrou = t.rarete && !save.terrains.includes(t.id), r = t.rarete && RARETES[t.rarete];
       return `<button class="terrain ${save.terrain === t.id ? 'choisi' : ''}" data-terrain="${t.id}" ${verrou ? 'disabled' : ''} title="${esc(t.desc)}">

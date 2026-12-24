@@ -3325,3 +3325,21 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — Tutoriel iPhone : créer son compte avant d'installer (PC, Développeur)
 **Prompt optimisé** — Rôle : intégrateur. Objectif : sur iPhone, l'application installée a un stockage séparé de Safari (WebKit, bug 181849) : un joueur sans compte y retrouve un jeu vierge. Dans le tutoriel iPhone (src/installer.js), avant l'étape 1 : non connecté → « Crée d'abord ton compte… » avec un bouton vers ouvrirCompte() ; connecté → « Connecte-toi avec le même compte dans l'application ». FR et EN.
 **Fait** : message et bouton, affichés seulement si les comptes sont actifs ; vérifié sans compte, connecté, en anglais, bouton qui ouvre l'écran de compte.
+
+## 2026-12-24 — Classé : des bots aussi forts que les vrais joueurs (PC, Équilibreur)
+**Prompt optimisé** — Rôle : équilibreur. Objectif : à chaque rang, 7 bots équivalent à 7 joueurs de ce rang, même avec un seul vrai joueur ; trouver d'abord la cause de l'écart débutant / moyen. Critères : pas de bonus caché, rien dans POINT, sans rang bots identiques, mesures en solo et à 3 joueurs.
+**Fait** : simulation corrigée (le gagnant d'un duel garde 3,4 % de sa vie, mesuré en physique, pas 20 à 70 %), table REGLAGES_RANG relevée, bots variés dans une même partie (ECART_RANG 800). Pas encore branché dans `multi.js`, non publié.
+
+## 2026-12-24 — Accueil « la vitrine » et navigation (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur interface Three.js. Objectif : poser l'accueil B « la vitrine » (maquettes/menus.html, PLAN-DE-POSE étape 2) : fond violet, toupie en grand sur son présentoir (src/vitrineNeon.js), un seul bouton orange « Jouer », cartes Normale / Classée / Entre amis, étagère en bas (téléphone) ou colonne à gauche (PC) ; boutique, collection, missions, réglages au fond et aux panneaux violets. Classé inchangé, pas de Discord. Ancienne interface : `__INTERFACE_AVANT`. Critères : 375×812, 390×844, 1000×650, 1500 ; tutoriel, anglais, build et pièces, retour de partie, proposition de compte, coût de rendu, regroupement.js.
+### Fait
+index.html (bloc CSS `.ui2`, cartes, plaque du build, jeton Entraînement, Missions dans la barre, Réglages en jeton), main.js (3 lignes vitrineNeon + `body[data-ecran]`), ui.js (cartes, plaque), i18n (Normal, Ranked, With friends, PLAY). Rendu de l'accueil : 10 appels / 8 500 triangles (avant 19 / 18 000).
+
+
+## 2026-12-24 — Correctif bloquant de l'accueil : le menu restait par-dessus la partie (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait remonter chaque clic jusqu'au body, l'écouteur `[data-ecran]` rappelait allerA() et réaffichait le menu en pleine partie. Renommer l'attribut, puis tout revérifier avec de vrais clics ; en passant : bande noire de la boutique (téléphone) et cartes de Missions violettes.
+### Fait
+`body[data-page]` (main.js + 3 sélecteurs CSS). Vrais clics : tutoriel, Normale, Classée, Entraînement, Entre amis (salon créé, rejoint d'un 2e onglet, lancé), duel, boutique de manche, retours à l'accueil, PC et téléphone, ancienne interface. Boutique téléphone : fondu violet sous le comptoir ; Missions : cartes violettes.
+

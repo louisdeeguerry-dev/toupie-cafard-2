@@ -1073,6 +1073,79 @@ input[type="range"]#pEffets, input[type="range"]#pMusique { height: 36px; }
 .i-cadre { fill: #1a120c; stroke: #e0c9a9; stroke-width: 2; } .i-barre { fill: #3a2a1f; }
 .i-point { fill: #ff8a2a; stroke: #ffd9a3; stroke-width: 2; } .i-sym { position: absolute; transform: translate(-50%, -50%); color: #fff; font: 900 12px/1 system-ui, sans-serif; } .i-sym .ico { width: 13px; height: 13px; vertical-align: top; }
 .installer-num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #ff8a2a; color: #2a1405; font-size: 12px; margin-right: 4px; }
+/* ===== 24/12 : accueil « la vitrine » (maquettes/menus.html, accueil B ; PLAN-DE-POSE étape 2) et navigation =====
+   Téléphone : étagère violette en bas ; PC : colonne à gauche. Niveau et écrous en haut à gauche, Réglages en jeton en haut à droite.
+   Le décor 3D (toupie sur son présentoir, fond violet) est src/vitrineNeon.js. Ancienne interface : globalThis.__INTERFACE_AVANT = true */
+html:not(.ui2) .ui2-seul { display: none !important; }
+.dock-accueil, .cartes-modes { display: contents; }
+.ui2 #nav { background: linear-gradient(#3b2150, #1c0d29); border: 0; border-top: 2px solid #8a6bb0; box-shadow: inset 0 1px #ffe2b044, 0 -6px 16px #0006; }
+.ui2 .nav-logo, .ui2 #nav [data-nav="ami"] { display: none; }
+.ui2 #nav [data-nav="boutiqueMeta"] { order: 1; } .ui2 #nav [data-nav="atelier"] { order: 2; } .ui2 #nav [data-nav="menu"] { order: 3; }
+.ui2 #nav [data-nav="collection"] { order: 4; } .ui2 #nav [data-nav="missions"] { order: 5; }
+.ui2 #nav .nav-onglets button { color: #d9c8ea; border: 0; border-radius: 10px; font-weight: 700; }
+.ui2 #nav .nav-onglets button:hover { background: #ffffff10; color: #fff; }
+.ui2 #nav .nav-onglets button.on { background: #1a0c2888; color: #fff; box-shadow: inset 0 -3px var(--orange); }
+.ui2 #nav .nav-onglets i img.ico { width: 1.75em; height: 1.75em; margin: -4px 0; }
+.ui2 #nav .nav-onglets button[data-nav="parametres"] { order: 9; position: fixed; top: calc(14px + env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 48px; height: 48px; min-width: 0; padding: 0;
+  border-radius: 50%; border: 1px solid #8a6bb0; background: radial-gradient(circle at 50% 30%, #5b3580, #25113a); box-shadow: inset 0 1px #ffe2b033, 0 4px 0 #0007; display: grid; place-items: center; }
+.ui2 #nav .nav-onglets button[data-nav="parametres"] span { display: none !important; }
+.ui2 #nav .nav-onglets button[data-nav="parametres"].on { box-shadow: inset 0 0 0 2px var(--cyan), 0 4px 0 #0007; }
+.ui2 #nav .nav-profil { position: fixed; top: calc(14px + env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); gap: 8px; }
+.ui2 #nav .nav-profil span { display: flex; align-items: center; gap: 5px; height: 44px; padding: 0 13px 0 9px; border-radius: 22px; border: 1px solid #8a6bb0; background: #25113af2; color: #fff; font-weight: 900; font-size: 15px; box-shadow: 0 4px 0 #0006; }
+.ui2 body[data-page="menu"] .nav-jouer { display: none; }
+@media (max-width: 720px) {
+  .ui2 #nav { height: calc(66px + env(safe-area-inset-bottom)); }
+  .ui2 #nav .nav-onglets button { font-size: 11px; min-width: 58px; min-height: 52px; justify-content: center; }
+  /* téléphone : la barre du haut seulement sur l'accueil (les autres écrans gardent toute la hauteur) */
+  .ui2 body[data-page="menu"] #nav .nav-profil { display: flex; }
+  .ui2 body:not([data-page="menu"]) #nav .nav-onglets button[data-nav="parametres"] { display: none; }
+}
+@media (min-width: 721px) {
+  .ui2 #nav { top: 0; bottom: 0; right: auto; width: 86px; height: auto; flex-direction: column; justify-content: center; gap: 0; padding: 12px 8px; padding-left: max(8px, env(safe-area-inset-left));
+    border-top: 0; border-right: 2px solid #8a6bb0; background: linear-gradient(90deg, #1c0d29, #3b2150); box-shadow: inset -1px 0 #ffe2b044, 6px 0 16px #0006; }
+  .ui2 #nav .nav-onglets { flex: none; flex-direction: column; gap: 6px; }
+  .ui2 #nav .nav-onglets button:not([data-nav="parametres"]) { flex-direction: column; justify-content: center; gap: 3px; width: 70px; height: 72px; padding: 4px 2px; font-size: 12px; }
+  .ui2 #nav .nav-onglets button span { display: block; }
+  .ui2 #nav .nav-onglets button.on:not([data-nav="parametres"]) { box-shadow: inset 3px 0 var(--orange); }
+  .ui2 #nav .nav-onglets i { font-size: 20px; }
+  .ui2 #nav .nav-profil { left: max(102px, calc(86px + env(safe-area-inset-left))); }
+  .ui2 #nav .nav-jouer { position: fixed; top: 16px; right: 74px; }
+  .ui2 .ecran { padding-left: 100px; }
+  .ui2 #atelier .gauche, .ui2 #pageBuilds, .ui2 .boutique-meta { left: 100px; }
+}
+/* Accueil : tout est posé sur l'écran, autour de la toupie (le panneau central disparaît) */
+.ui2 #menu { padding: 0; }
+.ui2 #menu .menu-centre { position: static; width: auto; margin: 0; padding: 0; display: block; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+.ui2 #menu h1, .ui2 #menu .menu-boutons.deux > [data-ecran="ami"], .ui2 #menu .menu-centre > [data-ecran="missions"], .ui2 #menu #raccourcisMenu, .ui2 #menu #profil, .ui2 #menu #refaireTutoMenu { display: none !important; }
+.ui2 #menu .dock-accueil { position: absolute; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: calc(80px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+.ui2 #menu .cartes-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ui2 #menu #modes { display: contents; }
+.ui2 #menu .mode { display: grid; justify-items: center; align-content: center; gap: 4px; height: 104px; padding: 0 4px; border-radius: 14px; border: 1px solid #8a6bb0;
+  background: linear-gradient(#3d2257, #211031); color: #eadcf7; font-weight: 800; font-size: 15px; box-shadow: inset 0 1px #ffe2b033, 0 5px 0 #0007; }
+.ui2 #menu .mode i { font-style: normal; font-size: 40px; line-height: 1; } .ui2 #menu .mode i img { width: 46px; height: 46px; }
+.ui2 #menu .mode.choisi { border: 3px solid var(--cyan); background: linear-gradient(#5b2f86, #321850); color: #fff; }
+.ui2 #menu #jouer { width: 100%; min-height: 68px; margin: 0; padding: 0 18px; font-size: 27px; }
+.ui2 #menu .nom-accueil { position: absolute; left: 50%; top: 55%; translate: -50% 0; padding: 8px 24px; text-align: center; white-space: nowrap; color: #fff; background: linear-gradient(#43265f, #211031); border-color: #8a6bb0; }
+.ui2 #menu .nom-accueil b { display: block; font-size: 19px; font-weight: 900; } .ui2 #menu .nom-accueil span { display: block; font-size: 12px; color: #d9c8ea; } .ui2 #accueilRang:empty { display: none; }
+.ui2 #menu #entrainement { position: absolute; right: max(14px, env(safe-area-inset-right)); top: calc(74px + env(safe-area-inset-top)); width: 56px; height: 56px; min-height: 0; padding: 0; border-radius: 50%;
+  border: 1px solid #8a6bb0; background: radial-gradient(circle at 50% 30%, #5b3580, #25113a); box-shadow: inset 0 1px #ffe2b033, 0 4px 0 #0007; font-size: 26px; display: grid; place-items: center; }
+.ui2 #menu #entrainement .lib { display: none; }
+.ui2 #menu #compteInvite { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(70px + env(safe-area-inset-top)); width: auto; min-height: 40px; padding: 0 12px; font-size: 13px; }
+@media (min-width: 721px) and (orientation: landscape) {
+  .ui2 #menu .dock-accueil { left: 116px; right: auto; bottom: auto; top: 128px; width: 310px; gap: 14px; }
+  .ui2 #menu .cartes-modes { grid-template-columns: 1fr; }
+  .ui2 #menu .mode { height: 84px; grid-template-columns: 60px 1fr; justify-items: start; align-items: center; padding: 0 18px; font-size: 20px; }
+  .ui2 #menu .nom-accueil { left: 70.5%; top: auto; bottom: 6%; }
+  .ui2 #menu #compteInvite { left: 102px; top: 72px; }
+}
+@media (min-width: 721px) and (orientation: portrait) { .ui2 #menu .dock-accueil { left: 116px; right: 24px; } .ui2 #menu #compteInvite { left: 102px; } }
+/* Boutique, collection, missions, réglages, défi : fond et panneaux violets (refonte complète plus tard) */
+.ui2 .ecran.menus .panneau { background: linear-gradient(#43265ff0, #211031f5); border-color: #8a6bb0; }
+.ui2 #collection.menus { background: radial-gradient(ellipse at 50% 35%, #4c2272e6, #12071df5 75%); }
+.ui2 :is(#missions, #parametres, #ami).menus { background: radial-gradient(ellipse at 30% 50%, #6a2fa040, #1a0a2ae6 75%); }
+.ui2 #missions .mission { background: linear-gradient(#3d2257, #2a1640); border: 1px solid #8a6bb066; border-left: 4px solid #8a6bb0; } .ui2 #missions .mission.finie { border-left-color: var(--vert); }
+.ui2 #missions .mission .barre { background: #1a0c28; }
+@media (max-width: 720px) { .ui2 #boutiqueMeta.menus { background: linear-gradient(#0000 34%, #2a1240e6 48%, #1c0d29); } } /* téléphone : plus de bande noire entre le comptoir 3D et le panneau */
 </style>
 </head>
 <body>
@@ -1136,18 +1209,20 @@ input[type="range"]#pEffets, input[type="range"]#pMusique { height: 36px; }
     <button data-ecran="collection" data-nav="collection" title="Collection"><i>📚</i><span>Collection</span></button>
     <button data-ecran="ami" data-nav="ami" title="Défi"><i>🤝</i><span>Défi</span></button>
     <button data-ecran="parametres" data-nav="parametres" title="Réglages"><i>⚙️</i><span>Réglages</span></button>
+    <button class="ui2-seul" data-ecran="missions" data-nav="missions" title="Missions"><i>📋</i><span>Missions</span><b class="badge badge-missions cache"></b></button><!-- 24/12 : accueil « la vitrine », Missions dans la barre -->
   </div>
   <div class="nav-profil" id="navProfil"></div>
   <button class="btn nav-jouer" id="navJouer">JOUER ▶</button>
 </nav>
-<div id="menu" class="ecran">
+<div id="menu" class="ecran menus">
   <div class="menu-centre panneau">
     <h1>TOUPIE ROYALE</h1>
-    <div class="modes" id="modes"></div>
-    <button class="btn gros" id="jouer">JOUER ▶</button>
+    <div class="dock-accueil"><div class="cartes-modes"><div class="modes" id="modes"></div><button class="mode carte-ami ui2-seul" data-ecran="ami" title="Défier un ami"><i>🤝</i><span>Entre amis</span></button></div>
+    <button class="btn gros" id="jouer">JOUER ▶</button></div>
+    <button class="plaque nom-accueil ui2-seul" data-ecran="atelier" title="Atelier"><b id="accueilBuild"></b><span id="accueilRang"></span></button>
     <div class="menu-boutons deux">
       <button class="btn second" data-ecran="ami">🤝 Défier un ami</button>
-      <button class="btn second" id="entrainement">🎯 Entraînement</button>
+      <button class="btn second" id="entrainement" title="Entraînement"><span>🎯</span> <span class="lib">Entraînement</span></button>
     </div>
     <button class="btn second" data-ecran="missions">📋 Missions <b class="badge badge-missions cache"></b></button>
     <div class="menu-boutons deux" id="raccourcisMenu">
@@ -1164,7 +1239,7 @@ input[type="range"]#pEffets, input[type="range"]#pMusique { height: 36px; }
 </div>
 
 <!-- Missions journalières, hebdomadaires, mensuelles -->
-<div id="missions" class="ecran cache">
+<div id="missions" class="ecran menus cache">
   <div class="menu-centre panneau ecran-missions">
     <button class="retour-menu" data-ecran="menu">← Menu</button>
     <h2>📋 Missions</h2>
@@ -1176,7 +1251,7 @@ input[type="range"]#pEffets, input[type="range"]#pMusique { height: 36px; }
 </div>
 
 <!-- Boutique (hors partie) : boîtes mystère -->
-<div id="ami" class="ecran cache">
+<div id="ami" class="ecran menus cache">
   <div class="menu-centre panneau defi">
     <button class="retour-menu" data-ecran="menu">← Menu</button>
     <h2>🤝 Défier un ami</h2>
@@ -1216,7 +1291,7 @@ input[type="range"]#pEffets, input[type="range"]#pMusique { height: 36px; }
   </div>
 </div>
 
-<div id="parametres" class="ecran cache">
+<div id="parametres" class="ecran menus cache">
   <div class="menu-centre panneau parametres">
     <button class="retour-menu" data-ecran="menu">← Menu</button>
     <h2>⚙️ Paramètres</h2>
@@ -1246,7 +1321,7 @@ input[type="range"]#pEffets, input[type="range"]#pMusique { height: 36px; }
   </div>
 </div>
 
-<div id="boutiqueMeta" class="ecran cache">
+<div id="boutiqueMeta" class="ecran menus cache">
   <!-- 7/12 (Louis : « refaire cet écran, boutons et ergonomie ») : cartes produits avec prix bien visible, stock et bouton Ouvrir
        à part, jauge de la garantie, bouton de test discret ; l'achat se confirme dans une fenêtre centrée -->
   <div class="panneau boutique-meta">
@@ -1266,7 +1341,7 @@ input[type="range"]#pEffets, input[type="range"]#pMusique { height: 36px; }
 </div>
 
 <!-- Collection : tout ce qu'on possède -->
-<div id="collection" class="ecran cache">
+<div id="collection" class="ecran menus cache">
   <div class="panneau collection-panneau">
     <button class="retour-menu" data-ecran="menu">← Menu</button>
     <h2>📚 Collection <span class="petit" id="collectionTotal"></span></h2>
@@ -1377,7 +1452,7 @@ input[type="range"]#pEffets, input[type="range"]#pMusique { height: 36px; }
   <div class="actions actions-pause"><button class="btn" id="pauseReprendre">▶ Reprendre</button><button class="btn second" id="pauseParametres">⚙️ Paramètres</button><button class="btn" id="pauseQuitter" style="background:linear-gradient(#ff6b5b,#c0392b);color:#fff">🏳️ Quitter la partie</button></div>
 </div></div>
 
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=a762b858","./src/ambiance3d.js":"./src/ambiance3d.js?v=9bec1a2f","./src/atelier3d.js":"./src/atelier3d.js?v=585c40e2","./src/audio.js":"./src/audio.js?v=fa653e6a","./src/augmentes.js":"./src/augmentes.js?v=d9b1ad9e","./src/bots.js":"./src/bots.js?v=81c16e41","./src/bugs.js":"./src/bugs.js?v=a91b9426","./src/bureau2.js":"./src/bureau2.js?v=54f921b1","./src/combat.js":"./src/combat.js?v=a3e4961a","./src/compat.js":"./src/compat.js?v=7a677347","./src/comptes-config.js":"./src/comptes-config.js?v=cde971fe","./src/comptes.js":"./src/comptes.js?v=026b742f","./src/config.js":"./src/config.js?v=b09190a4","./src/cuve2.js":"./src/cuve2.js?v=573e3f83","./src/data/aide-stats.js":"./src/data/aide-stats.js?v=12f4de6c","./src/data/augmentes.js":"./src/data/augmentes.js?v=6476dc92","./src/data/boutique.js":"./src/data/boutique.js?v=0b0fde1f","./src/data/bureaux.js":"./src/data/bureaux.js?v=ff762b55","./src/data/cafards.js":"./src/data/cafards.js?v=8ac84715","./src/data/i18n-en.js":"./src/data/i18n-en.js?v=1aeaaebf","./src/data/icones.js":"./src/data/icones.js?v=ac0f3b45","./src/data/pieces.js":"./src/data/pieces.js?v=09a8bdcd","./src/data/pseudos.js":"./src/data/pseudos.js?v=1b9d95b3","./src/data/strategies.js":"./src/data/strategies.js?v=90dfc494","./src/data/terrains.js":"./src/data/terrains.js?v=082d0a68","./src/decorTerrains.js":"./src/decorTerrains.js?v=44bf6847","./src/emotes.js":"./src/emotes.js?v=51e13d06","./src/enligne.js":"./src/enligne.js?v=d812c0d3","./src/fx.js":"./src/fx.js?v=21880b9d","./src/i18n.js":"./src/i18n.js?v=7ee7027d","./src/icones.js":"./src/icones.js?v=9e6da471","./src/inspecteur.js":"./src/inspecteur.js?v=0d59dd63","./src/installer.js":"./src/installer.js?v=e6bd9156","./src/lanceurMesh.js":"./src/lanceurMesh.js?v=e865ea4d","./src/launcher.js":"./src/launcher.js?v=80dc92a4","./src/lecture-duel.js":"./src/lecture-duel.js?v=06e9dfdb","./src/magasin3d.js":"./src/magasin3d.js?v=d7d072b7","./src/main.js":"./src/main.js?v=dc245890","./src/match.js":"./src/match.js?v=3d618204","./src/missions.js":"./src/missions.js?v=a7da7f3d","./src/multi.js":"./src/multi.js?v=356efd43","./src/outils.js":"./src/outils.js?v=5ec365c9","./src/ouverture3d.js":"./src/ouverture3d.js?v=de9851c1","./src/parametres.js":"./src/parametres.js?v=7813d390","./src/physics.js":"./src/physics.js?v=a7f2b3eb","./src/piecesUniques.js":"./src/piecesUniques.js?v=22f376fc","./src/pouvoirsFx.js":"./src/pouvoirsFx.js?v=bcc66b4e","./src/presentation.js":"./src/presentation.js?v=3f3934dc","./src/progression.js":"./src/progression.js?v=9dbd414e","./src/regroupement.js":"./src/regroupement.js?v=06b725d1","./src/save.js":"./src/save.js?v=316beb23","./src/scene.js":"./src/scene.js?v=bd417459","./src/skins.js":"./src/skins.js?v=77988d8c","./src/socle-augmentes.js":"./src/socle-augmentes.js?v=5b5d5479","./src/stats.js":"./src/stats.js?v=5cd75ec2","./src/strategies.js":"./src/strategies.js?v=1d7b8ab1","./src/topMesh.js":"./src/topMesh.js?v=a949443b","./src/tutoriel.js":"./src/tutoriel.js?v=124756af","./src/ui.js":"./src/ui.js?v=49eb2523","./src/vitrineNeon.js":"./src/vitrineNeon.js?v=7d4e58ed","./vendor/jsm/loaders/BufferGeometryUtils.js":"./vendor/jsm/loaders/BufferGeometryUtils.js?v=00ecb96b","./vendor/jsm/loaders/GLTFLoader.js":"./vendor/jsm/loaders/GLTFLoader.js?v=aee0c31f","./vendor/jsm/loaders/RGBELoader.js":"./vendor/jsm/loaders/RGBELoader.js?v=7626b55b","./vendor/jsm/postprocessing/EffectComposer.js":"./vendor/jsm/postprocessing/EffectComposer.js?v=eccf8177","./vendor/jsm/postprocessing/MaskPass.js":"./vendor/jsm/postprocessing/MaskPass.js?v=10b721db","./vendor/jsm/postprocessing/OutputPass.js":"./vendor/jsm/postprocessing/OutputPass.js?v=8ca54f44","./vendor/jsm/postprocessing/Pass.js":"./vendor/jsm/postprocessing/Pass.js?v=a5ec37ce","./vendor/jsm/postprocessing/RenderPass.js":"./vendor/jsm/postprocessing/RenderPass.js?v=89aaff34","./vendor/jsm/postprocessing/ShaderPass.js":"./vendor/jsm/postprocessing/ShaderPass.js?v=f145da64","./vendor/jsm/postprocessing/UnrealBloomPass.js":"./vendor/jsm/postprocessing/UnrealBloomPass.js?v=a60d7378","./vendor/jsm/shaders/CopyShader.js":"./vendor/jsm/shaders/CopyShader.js?v=6088e45f","./vendor/jsm/shaders/LuminosityHighPassShader.js":"./vendor/jsm/shaders/LuminosityHighPassShader.js?v=05b8a6dd","./vendor/jsm/shaders/OutputShader.js":"./vendor/jsm/shaders/OutputShader.js?v=251fcfe4"}}</script>
-<script type="module" src="src/main.js?v=93b557a8"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=a762b858","./src/ambiance3d.js":"./src/ambiance3d.js?v=9bec1a2f","./src/atelier3d.js":"./src/atelier3d.js?v=585c40e2","./src/audio.js":"./src/audio.js?v=fa653e6a","./src/augmentes.js":"./src/augmentes.js?v=d9b1ad9e","./src/bots.js":"./src/bots.js?v=e3b6f2fb","./src/bugs.js":"./src/bugs.js?v=a91b9426","./src/bureau2.js":"./src/bureau2.js?v=54f921b1","./src/combat.js":"./src/combat.js?v=a3e4961a","./src/compat.js":"./src/compat.js?v=7a677347","./src/comptes-config.js":"./src/comptes-config.js?v=cde971fe","./src/comptes.js":"./src/comptes.js?v=026b742f","./src/config.js":"./src/config.js?v=b09190a4","./src/cuve2.js":"./src/cuve2.js?v=573e3f83","./src/data/aide-stats.js":"./src/data/aide-stats.js?v=12f4de6c","./src/data/augmentes.js":"./src/data/augmentes.js?v=6476dc92","./src/data/boutique.js":"./src/data/boutique.js?v=0b0fde1f","./src/data/bureaux.js":"./src/data/bureaux.js?v=ff762b55","./src/data/cafards.js":"./src/data/cafards.js?v=8ac84715","./src/data/i18n-en.js":"./src/data/i18n-en.js?v=5af8fcb9","./src/data/icones.js":"./src/data/icones.js?v=ac0f3b45","./src/data/pieces.js":"./src/data/pieces.js?v=09a8bdcd","./src/data/pseudos.js":"./src/data/pseudos.js?v=1b9d95b3","./src/data/strategies.js":"./src/data/strategies.js?v=90dfc494","./src/data/terrains.js":"./src/data/terrains.js?v=082d0a68","./src/decorTerrains.js":"./src/decorTerrains.js?v=44bf6847","./src/emotes.js":"./src/emotes.js?v=51e13d06","./src/enligne.js":"./src/enligne.js?v=d812c0d3","./src/fx.js":"./src/fx.js?v=21880b9d","./src/i18n.js":"./src/i18n.js?v=7ee7027d","./src/icones.js":"./src/icones.js?v=9e6da471","./src/inspecteur.js":"./src/inspecteur.js?v=0d59dd63","./src/installer.js":"./src/installer.js?v=e6bd9156","./src/lanceurMesh.js":"./src/lanceurMesh.js?v=e865ea4d","./src/launcher.js":"./src/launcher.js?v=80dc92a4","./src/lecture-duel.js":"./src/lecture-duel.js?v=06e9dfdb","./src/magasin3d.js":"./src/magasin3d.js?v=d7d072b7","./src/main.js":"./src/main.js?v=cb3ccc3f","./src/match.js":"./src/match.js?v=3d618204","./src/missions.js":"./src/missions.js?v=a7da7f3d","./src/multi.js":"./src/multi.js?v=356efd43","./src/outils.js":"./src/outils.js?v=5ec365c9","./src/ouverture3d.js":"./src/ouverture3d.js?v=de9851c1","./src/parametres.js":"./src/parametres.js?v=7813d390","./src/physics.js":"./src/physics.js?v=a7f2b3eb","./src/piecesUniques.js":"./src/piecesUniques.js?v=22f376fc","./src/pouvoirsFx.js":"./src/pouvoirsFx.js?v=bcc66b4e","./src/presentation.js":"./src/presentation.js?v=3f3934dc","./src/progression.js":"./src/progression.js?v=9dbd414e","./src/regroupement.js":"./src/regroupement.js?v=06b725d1","./src/save.js":"./src/save.js?v=316beb23","./src/scene.js":"./src/scene.js?v=bd417459","./src/skins.js":"./src/skins.js?v=77988d8c","./src/socle-augmentes.js":"./src/socle-augmentes.js?v=5b5d5479","./src/stats.js":"./src/stats.js?v=5cd75ec2","./src/strategies.js":"./src/strategies.js?v=1d7b8ab1","./src/topMesh.js":"./src/topMesh.js?v=a949443b","./src/tutoriel.js":"./src/tutoriel.js?v=124756af","./src/ui.js":"./src/ui.js?v=54a51364","./src/vitrineNeon.js":"./src/vitrineNeon.js?v=7d4e58ed","./vendor/jsm/loaders/BufferGeometryUtils.js":"./vendor/jsm/loaders/BufferGeometryUtils.js?v=00ecb96b","./vendor/jsm/loaders/GLTFLoader.js":"./vendor/jsm/loaders/GLTFLoader.js?v=aee0c31f","./vendor/jsm/loaders/RGBELoader.js":"./vendor/jsm/loaders/RGBELoader.js?v=7626b55b","./vendor/jsm/postprocessing/EffectComposer.js":"./vendor/jsm/postprocessing/EffectComposer.js?v=eccf8177","./vendor/jsm/postprocessing/MaskPass.js":"./vendor/jsm/postprocessing/MaskPass.js?v=10b721db","./vendor/jsm/postprocessing/OutputPass.js":"./vendor/jsm/postprocessing/OutputPass.js?v=8ca54f44","./vendor/jsm/postprocessing/Pass.js":"./vendor/jsm/postprocessing/Pass.js?v=a5ec37ce","./vendor/jsm/postprocessing/RenderPass.js":"./vendor/jsm/postprocessing/RenderPass.js?v=89aaff34","./vendor/jsm/postprocessing/ShaderPass.js":"./vendor/jsm/postprocessing/ShaderPass.js?v=f145da64","./vendor/jsm/postprocessing/UnrealBloomPass.js":"./vendor/jsm/postprocessing/UnrealBloomPass.js?v=a60d7378","./vendor/jsm/shaders/CopyShader.js":"./vendor/jsm/shaders/CopyShader.js?v=6088e45f","./vendor/jsm/shaders/LuminosityHighPassShader.js":"./vendor/jsm/shaders/LuminosityHighPassShader.js?v=05b8a6dd","./vendor/jsm/shaders/OutputShader.js":"./vendor/jsm/shaders/OutputShader.js?v=251fcfe4"}}</script>
+<script type="module" src="src/main.js?v=7cc5d352"></script>
 </body>
 </html>
