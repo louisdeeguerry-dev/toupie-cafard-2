@@ -26,5 +26,6 @@ Cloudflare conseille Workers pour les nouveaux sites ; Pages reste proposé et d
 ## État au 24/12/2026
 - En ligne : https://toupieroyale.pages.dev/ (projet Pages `toupieroyale`, compte Cloudflare de Louis).
 - Wrangler autorisé par Louis sur le PC, droits limités : `npx wrangler login --scopes account:read user:read pages:write`.
-- Projet déjà créé (il a fallu `--force` pour rester sur Pages). Pour une nouvelle version validée : versionner, tests, `node outils/preparer-site.mjs ADRESSE`, puis `npx wrangler pages deploy site-public --project-name toupieroyale --branch main` (sans `--force`).
-- Reste : domaine toupieroyale.fr, Site URL Supabase, redirection de l'ancienne adresse.
+- **Mettre à jour le site (version validée)** : tout enregistrer dans git, puis `node outils/publier.mjs` (`--essai` pour contrôler sans envoyer). Il lance les tests, refuse une version qui effacerait la progression des joueurs, envoie et compare chaque fichier en ligne. Retour arrière : tableau de bord Cloudflare → toupieroyale → Déploiements → Rollback.
+- Domaine toupieroyale.fr acheté chez OVH (1 an, renouvellement automatique en déc. 2027) ; serveurs DNS : aitana et pete.ns.cloudflare.com.
+- Reste : Site URL Supabase, redirection de l'ancienne adresse.
