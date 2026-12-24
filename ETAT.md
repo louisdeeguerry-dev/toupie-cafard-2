@@ -4,7 +4,7 @@
 - Sans compte : `joueur` reste null, rien n'est envoyé. Le compte est proposé après la 1re partie et par le bouton de l'accueil ; il reprend la progression locale. Ancien écran à l'arrivée : `__COMPTE_OBLIGATOIRE`.
 
 ## 24/12/2026 — En ligne sur Cloudflare
-- https://toupieroyale.pages.dev/ : version gobelins + fluidité + comptes. Mettre en ligne une version validée : `node outils/publier.mjs` (détails : `docs/CLOUDFLARE.md`).
+- **https://toupieroyale.fr/** (adresse officielle, ou https://toupieroyale.pages.dev/) : version gobelins + fluidité + comptes. Mettre en ligne une version validée : `node outils/publier.mjs` (détails : `docs/CLOUDFLARE.md`).
 
 ## 24/12/2026 — Musiques calmes (Artiste)
 - Quatre ambiances maison d'environ 5 min (`sons/musique/calme-*.mp3`, 2,4 Mo chacune, une seule chargée à la fois) : accueil, atelier, manche, duel. Composées par `outils/musique/composer.mjs` (à relancer pour les changer).

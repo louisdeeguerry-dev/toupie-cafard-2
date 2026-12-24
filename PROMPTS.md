@@ -3253,3 +3253,7 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — Jouer sans compte (PC)
 **Prompt optimisé** : on joue tout de suite, sans écran de compte à l'arrivée ; la progression reste dans le navigateur ; le compte est proposé après la première partie et reprend cette progression.
 **Fait** : `src/comptes.js` (`ouvrirCompte`, `proposerCompte`), bouton « 👤 Garder ma progression » à l'accueil, « Continuer sans compte », choix entre les deux progressions si le compte en a déjà une, textes anglais. Ancien écran obligatoire : `__COMPTE_OBLIGATOIRE`. Vérifié avec le service simulé ; à valider par Louis avant la mise en ligne.
+
+## 2026-12-24 — toupieroyale.fr et contact@toupieroyale.fr (PC)
+**Prompt optimisé** : relier le domaine acheté au jeu, puis créer contact@toupieroyale.fr, redirigé gratuitement vers le Gmail de Louis, sans effet sur le site.
+**Fait** : https://toupieroyale.fr ouvre le jeu (www et http redirigés) ; redirection e-mail active et enregistrements DNS posés ; mail test à faire.
