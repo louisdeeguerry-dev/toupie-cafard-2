@@ -3,7 +3,7 @@
 // Pendant que tu joues tes lancers, eux « jouent » les leurs : leur argent dépend de leur toupie, de leur habileté
 // et de la résistance des cafards, et ils achètent vraiment dans la boutique (mêmes prix que toi).
 import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE } from './config.js';
-import { PIECES, SLOTS, RARETES } from './data/pieces.js';
+import { PIECES, PIECE, nivMaxPiece, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from './data/boutique.js';
 // 18/12 (étape 4) : offre de Chance au-delà de 100 % → le bot l'évalue (et l'achète) comme la stat CIBLE tirée sur l'offre (points ×3,5,
@@ -44,25 +44,52 @@ const ARCHETYPES = [
   ['endurance', 'souffle', 'equilibre', 'inertie'], // endurant
   ['prime', 'chance', 'combo', 'nid', 'lames'], // économe
 ];
-export function creerBot(nom) {
+// 24/12 (Louis : « Oui, selon le rang ») : en CLASSÉ, les bots suivent le rang (points de rang du groupe), sans aucun bonus caché : ils visent
+// mieux, possèdent de meilleures pièces et jouent plus souvent une vraie stratégie. Un réglage par rang (seuils = RANGS de progression.js),
+// progression douce : on interpole entre deux rangs ; au-delà du dernier seuil, le dernier réglage. Mesures : tests/equilibrage/bots-rang.mjs
+// h : habileté moyenne (chaque bot tire autour, ± 0,25 au plus) ; niv : chances des niveaux de pièces 1 à 5 ; strateges : part des bots à
+// stratégie ; possede : chance d'avoir chaque pièce de sa stratégie ; choix : pièces parmi lesquelles il choisit ; terrain : part des bots à terrain.
+export const REGLAGES_RANG = [
+  { points: 0, h: 0.15, niv: [1, 0, 0, 0, 0], strateges: 0, possede: 0.3, choix: 1, terrain: 0.35 }, // Carton
+  { points: 100, h: 0.2, niv: [0.9, 0.1, 0, 0, 0], strateges: 0.1, possede: 0.35, choix: 1, terrain: 0.35 }, // Bois
+  { points: 250, h: 0.3, niv: [0.75, 0.2, 0.05, 0, 0], strateges: 0.25, possede: 0.4, choix: 2, terrain: 0.35 }, // Bronze
+  { points: 450, h: 0.4, niv: [0.6, 0.3, 0.1, 0, 0], strateges: 0.4, possede: 0.5, choix: 2, terrain: 0.35 }, // Argent
+  { points: 700, h: 0.47, niv: [0.5, 0.3, 0.2, 0, 0], strateges: 0.55, possede: 0.55, choix: 3, terrain: 0.35 }, // Or
+  { points: 1000, h: 0.53, niv: [0.4, 0.3, 0.2, 0.1, 0], strateges: 0.68, possede: 0.55, choix: 3, terrain: 0.35 }, // Platine
+  { points: 1400, h: 0.58, niv: [0.25, 0.3, 0.25, 0.15, 0.05], strateges: 0.78, possede: 0.6, choix: 3, terrain: 0.35 }, // Diamant
+  { points: 1900, h: 0.61, niv: [0.2, 0.27, 0.28, 0.17, 0.08], strateges: 0.83, possede: 0.62, choix: 3, terrain: 0.35 }, // Maître de la Toupie
+  { points: 2600, h: 0.7, niv: [0.05, 0.2, 0.3, 0.25, 0.2], strateges: 0.95, possede: 0.75, choix: 4, terrain: 0.35 }, // au-delà : dernier réglage
+];
+export function reglagesRang(points) {
+  const L = REGLAGES_RANG, x = Math.max(0, +points || 0), i = L.findLastIndex(r => x >= r.points), a = L[Math.max(0, i)], b = L[Math.min(L.length - 1, i + 1)];
+  const k = b.points > a.points ? (x - a.points) / (b.points - a.points) : 0, m = (u, v) => u + (v - u) * k;
+  return { h: m(a.h, b.h), niv: a.niv.map((u, j) => m(u, b.niv[j])), strateges: m(a.strateges, b.strateges), possede: m(a.possede, b.possede), choix: Math.round(m(a.choix, b.choix)), terrain: m(a.terrain, b.terrain) };
+}
+const NIV_BOTS = [0.6, 0.28, 0.12]; // sans rang : certains bots jouent leurs doublons
+function niveauAuHasard(chances) { let x = Math.random(); for (let i = 0; i < chances.length - 1; i++) if ((x -= chances[i]) < 0) return i + 1; return chances.length; }
+
+// pointsRang (partie classée) : voir REGLAGES_RANG ; sans lui (partie normale, tutoriel, simulations), rien ne change
+export function creerBot(nom, pointsRang = null) {
+  const R = pointsRang == null ? null : reglagesRang(pointsRang);
+  const niveauDe = id => R ? Math.min(nivMaxPiece(PIECE[id]), niveauAuHasard(R.niv)) : niveauAuHasard(NIV_BOTS);
   const equipe = {}, nivPieces = {}, arch = hasard(ARCHETYPES);
   const score = p => Object.entries(p.niveaux).reduce((a, [k, v]) => a + (arch.includes(k) ? v : 0), 0);
   for (const s of SLOTS) {
     // Comme un vrai joueur : parmi quelques pièces possédées, il équipe celle qui colle à son style
-    const p = [pieceAuHasard(s.id), pieceAuHasard(s.id), pieceAuHasard(s.id)].sort((x, y) => score(y) - score(x))[0];
+    const p = Array.from({ length: R ? R.choix : 3 }, () => pieceAuHasard(s.id)).sort((x, y) => score(y) - score(x))[0];
     equipe[s.id] = p.id;
-    const r = Math.random();
-    nivPieces[p.id] = r < 0.6 ? 1 : r < 0.88 ? 2 : 3; // certains bots jouent leurs doublons
+    nivPieces[p.id] = niveauDe(p.id);
   }
   // Stratège : il prend les pièces de sa stratégie quand il les « possède » (une chance sur deux pour chacune)
-  const strategie = Math.random() < PART_BOTS_STRATEGES ? hasard(STRATEGIES) : null;
+  const strategie = Math.random() < (R ? R.strateges : PART_BOTS_STRATEGES) ? hasard(STRATEGIES) : null;
   if (strategie) {
-    const avant = { ...equipe }; Object.assign(equipe, piecesDe(strategie, equipe, () => Math.random() < 0.55));
-    for (const s of SLOTS) if (equipe[s.id] !== avant[s.id]) { delete nivPieces[avant[s.id]]; const r = Math.random(); nivPieces[equipe[s.id]] = r < 0.6 ? 1 : r < 0.88 ? 2 : 3; }
+    const avant = { ...equipe }; Object.assign(equipe, piecesDe(strategie, equipe, () => Math.random() < (R ? R.possede : 0.55)));
+    for (const s of SLOTS) if (equipe[s.id] !== avant[s.id]) { delete nivPieces[avant[s.id]]; nivPieces[equipe[s.id]] = niveauDe(equipe[s.id]); }
   }
-  const terrain = Math.random() < 0.35 ? hasard(TERRAINS.filter(t => t.id !== 'aucun')).id : 'aucun';
+  const terrain = Math.random() < (R ? R.terrain : 0.35) ? hasard(TERRAINS.filter(t => t.id !== 'aucun')).id : 'aucun';
   // Habileté : la plupart des bots sont moyens, quelques-uns très bons ou très mauvais
-  const habilete = Math.min(0.95, Math.max(0.2, (Math.random() + Math.random() + Math.random()) / 3 * 0.9 + 0.1));
+  const hasard3 = (Math.random() + Math.random() + Math.random()) / 3; // 0 à 1, centré sur 0,5
+  const habilete = R ? Math.min(0.95, Math.max(0.05, R.h + (hasard3 - 0.5) * 0.5)) : Math.min(0.95, Math.max(0.2, hasard3 * 0.9 + 0.1));
   const style = hasard(Object.keys(STYLES));
   const focus = style === 'specialiste' ? [...COMBAT].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)) : null;
   return {

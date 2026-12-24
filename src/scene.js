@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { initAmbiance, ambianceBureau3d, animerAmbiance, DESSUS_TABLE, decorModeles, avecModeles, rendreCliquable, activerClicsDecor, cadrerAmbiance, BUREAU_BOIS_AVANT } from './ambiance3d.js';
 import { decorTerrainPret } from './decorTerrains.js';
+import { bureau2, pieces2, LUMIERE2, TEINTE } from './bureau2.js'; // 24/12 : nouveau bureau bois, en essai (?bureau2=1)
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
 import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene } from './config.js';
@@ -65,6 +66,7 @@ export function reglerGraphismes({ qualite = 'haute', ombres = true, halo = true
   if (RENDU_AVANT_FLUIDITE) renderer.setPixelRatio(ratio);
   renderer.shadowMap.enabled = ombres;
   if (ombrePlateau) ombrePlateau.visible = ombres && plateau.material === placage;
+  if (nappe2) nappe2.visible = ombres && plateau.material === pieces2().plateau; // bureau 2
   if (changerTaille) { lampe.shadow.mapSize.set(taille, taille); lampe.shadow.map?.dispose(); lampe.shadow.map = null; }
   if (RENDU_AVANT_FLUIDITE) scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
   graph.halo = halo;
@@ -249,7 +251,7 @@ table.position.y = -0.07;
 table.receiveShadow = true;
 scene.add(table);
 // Ombre de contact précalculée, une seule carte au niveau de la table.
-let ombrePlateau = null;
+let ombrePlateau = null, nappe2 = null; // nappe2 : ombre et lumière de la table du bureau 2
 function creerOmbrePlateau() {
   const t = toile(128, 128, g => {
     const d = g.createRadialGradient(64, 64, 50, 64, 64, 64);
@@ -353,18 +355,23 @@ export function decorTerrain(id, duel = false) {
     : REBORD_NEUTRE;
   rebordMat.color.setHex(c.color); rebordMat.emissive.setHex(c.emissive); rebordMat.roughness = c.roughness;
   const boisRefait = bureauActuel === 'bois' && !BUREAU_BOIS_AVANT && id !== 'rebond' && id !== 'cuve' && id !== 'collant';
-  if (boisRefait && !placage.map) { placage.map = marqueterie(); placage.needsUpdate = true; }
-  plateau.material = boisRefait ? placage : bois;
-  rebordRond.geometry = boisRefait ? moulure : rebordAvant;
+  const b2 = boisRefait && bureau2() ? pieces2() : null; // bureau 2 : plateau, rebord et laiton
+  if (boisRefait && !b2 && !placage.map) { placage.map = marqueterie(); placage.needsUpdate = true; }
+  plateau.material = b2 ? b2.plateau : boisRefait ? placage : bois;
+  rebordRond.geometry = b2 ? b2.rebord : boisRefait ? moulure : rebordAvant;
+  rebordRond.material = b2 ? b2.rebordMat : rebordMat;
+  if (b2) rebordRond.add(b2.laiton); else rebordRond.clear();
   cuve.visible = id === 'cuve';
   creux.visible = duel && id !== 'cuve';
   carre.visible = id === 'rebond'; plateau.visible = rebordRond.visible = id !== 'rebond';
   // Duel sur le terrain neutre : plateau, rebord, rails et creux réduits à l'échelle (la physique suit : rayonArene)
   rayonArene(duel ? ARENE_R_DUEL_NEUTRE : ARENE_R_BASE); // 6/12 : toutes les arènes de duel à la même taille (terrains compris)
   const k = ARENE_R / ARENE_R_BASE;
-  if (boisRefait && !ombrePlateau) ombrePlateau = creerOmbrePlateau();
+  if (b2 && !nappe2) scene.add(nappe2 = b2.nappe);
+  if (nappe2) nappe2.visible = !!b2 && renderer.shadowMap.enabled;
+  if (boisRefait && !b2 && !ombrePlateau) ombrePlateau = creerOmbrePlateau();
   if (ombrePlateau) {
-    ombrePlateau.visible = boisRefait && renderer.shadowMap.enabled;
+    ombrePlateau.visible = boisRefait && !b2 && renderer.shadowMap.enabled;
     ombrePlateau.scale.set(k, k, 1);
   }
   plateau.scale.set(k, 1, k); rebordRond.scale.set(k, k, 1);
@@ -593,6 +600,10 @@ export const bureauCourant = () => bureauActuel; // 16/12 : pour le fond sonore 
 function profondeurTable(portrait, dist) {
   const prolongee = portrait && (bureauActuel === 'bois' || bureauActuel === 'atelier') && !BUREAU_BOIS_AVANT;
   table.scale.z = prolongee ? Math.max(1.7, dist * 1.85 / 1.8) : 1;
+  const b2 = bureauActuel === 'bois' && !BUREAU_BOIS_AVANT && bureau2(); // bureau 2 : la table dépasse l'écran, plus de bande noire en haut
+  if (b2 && !prolongee) table.scale.z = 1.7;
+  table.scale.x = b2 ? 1.4 : 1;
+  if (b2) pieces2().table.repeat.set(2.5 * table.scale.x, 1.4 * table.scale.z);
   boisTable.repeat.y = 1.4 * table.scale.z;
 }
 export function appliquerBureau(id = 'bois') {
@@ -607,6 +618,8 @@ export function appliquerBureau(id = 'bois') {
   table.visible = T.table !== null;
   if (id === 'bois') { mt.map = mtOrigine.map; mt.color.setHex(mtOrigine.color); }
   else if (T.table !== null) { mt.map = bois.map; mt.color.setHex(T.table); }
+  const b2 = id === 'bois' && !BUREAU_BOIS_AVANT && bureau2(); // bureau 2 : table de noyer
+  if (b2) { mt.map = pieces2().table; mt.color.copy(TEINTE.table); }
   mt.needsUpdate = true;
   profondeurTable(camera.aspect < 1, base.pos.length());
   scene.fog.color.setHex(T.fond);
@@ -615,6 +628,7 @@ export function appliquerBureau(id = 'bois') {
   lampe.position.set(refait ? -1.02 : -0.6, refait ? 1.32 : 1.6, refait ? -0.56 : 0.5);
   lampe.intensity = refait ? 1.95 : 2.2;
   contre.intensity = refait ? 0.22 : 0.6;
+  if (b2) { lampe.position.set(...LUMIERE2.position); lampe.color.setHex(LUMIERE2.lampe); lampe.intensity = LUMIERE2.force; contre.intensity = LUMIERE2.contre; }
   REBORD_NEUTRE = { color: refait ? 0x56331f : T.rebord, emissive: 0x000000, roughness: refait ? 0.75 : 0.6 };
   const v1 = !avecModeles() || !!globalThis.__DECOR_V1; // 17/12 : avec les objets Blender v2, le décor v1 (bois) et les formes de l'établi sont masqués
   if (decorBois) decorBois.visible = id === 'bois' && v1;

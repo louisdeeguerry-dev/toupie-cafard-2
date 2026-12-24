@@ -8,6 +8,8 @@ import { ARENE_R } from './config.js';
 import { DecorFusionne, CALQUE_REGROUPE } from './regroupement.js';
 import { initDecorTerrains, decorTerrain, decorTerrainPret, groupeTerrain, animerDecorTerrain } from './decorTerrains.js'; // 17/12 : décor Blender des terrains
 
+import { bureau2 } from './bureau2.js'; // 24/12 : nouveau bureau bois, en essai
+
 // 17/12 (Louis : « on voit que toutes les pièces sont au-dessus du bureau et du coup font des ombres bizarres ») : le dessus de la TABLE
 // est à y = −0,04 (scene.js : table de 6 cm centrée en −0,07) ; seul le plateau de jeu monte à 0. Tout le décor posé autour se pose
 // donc sur la table (avant : posé à 0, il flottait 4 cm au-dessus et son ombre tombait à côté). Ancien placement : __DECOR_FLOTTANT.
@@ -127,6 +129,14 @@ const PLACEMENTS_PORTRAIT = {
     metre: [0.47, 0.57, -0.4], tournevis: [0.29, 0.86, 0.9], boulon0: [0.49, -0.58, 0.3],
   },
 };
+// 24/12, bureau 2 : les objets forment des coins (café et crayons à gauche, croquis à droite, visserie en bas) au lieu d'être semés un à un
+if (bureau2()) {
+  PLACEMENTS.bois = [['pot', -0.82, -0.44, 0.2, 'pot', 'alu'], ['taille_crayon', -0.70, -0.52, 0.9, 'saut', 'alu'], ['tasse', -0.79, -0.08, -0.7, 'tasse', 'ceramique'],
+    ['postit_bloc', -0.76, 0.19, 0.25, 'postit', 'papier'], ['regle', -0.74, 0.40, 1.15, 'regle', 'plastique'], ['gomme', -0.68, 0.32, 0.9, 'saut', 'caoutchouc'],
+    ['plante', 0.86, -0.47, 0.3, 'plante', 'plante'], ['cahier', 0.76, -0.16, 0.25, 'cahier', 'papier'], ['trombone', 0.66, -0.37, 0.4, 'saut', 'alu'],
+    ['boulon0', 0.70, 0.45, 2.2, 'toupie', 'acier'], ['ecrou0', 0.77, 0.41, 0.2, 'saut', 'acier'], ['boulon1', 0.62, 0.51, 0.9, 'toupie', 'acier'], ['ecrou1', 0.70, 0.53, 0.9, 'saut', 'acier']];
+  Object.assign(PLACEMENTS_PORTRAIT.bois, { pot: [-0.40, -0.74, -0.3], plante: [-0.21, -0.86, 0.45], tasse: [0.37, -0.78, 0.45], postit_bloc: [0.17, -0.80, 0.25] });
+}
 let portrait = false;
 function placerEnPortrait(o, nom, id = 'bois') {
   if (BUREAU_BOIS_AVANT) return;
