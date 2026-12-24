@@ -33,6 +33,7 @@ create table if not exists public.concours_match (
   points integer,
   parti boolean not null,
   etat text not null,
+  humains smallint not null,           -- vrais joueurs au départ ; 1 = partie jouée seulement contre l'ordinateur (elle compte : Louis, 24/12)
   depart_le timestamptz not null,
   fini_le timestamptz not null,
   primary key (match, joueur)
@@ -70,8 +71,9 @@ insert into public.concours_points (joueur, points, parties, le)
 create or replace function public.concours_noter_match() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.concours_match (match, joueur, rang, points, parti, etat, depart_le, fini_le)
-    select mj.match, mj.joueur, mj.rang_final, mj.points_gagnes, mj.abandon_le is not null, new.etat, new.depart_le, new.fini_le
+  insert into public.concours_match (match, joueur, rang, points, parti, etat, humains, depart_le, fini_le)
+    select mj.match, mj.joueur, mj.rang_final, mj.points_gagnes, mj.abandon_le is not null, new.etat,
+           (select count(*) from public.classe_match_joueur h where h.match = new.id and not h.bot), new.depart_le, new.fini_le
       from public.classe_match_joueur mj where mj.match = new.id and mj.joueur is not null
     on conflict do nothing;
   return null;
@@ -110,15 +112,22 @@ end; $$;
 
 -- Vérification avant de payer (Louis, SQL Editor) : select * from public.concours_verifier();
 -- Suspect si presque tous les matchs gagnés l'ont été contre des comptes tout neufs, ou toujours contre les mêmes.
+-- Seul contre l'ordinateur, personne ne confirme le résultat : regarder seul_premier (toujours 1er ?), le nombre de matchs par jour
+-- et la durée (des matchs plus courts qu'une vraie partie = résultat envoyé sans jouer).
+drop function if exists public.concours_verifier(integer);
 create or replace function public.concours_verifier(p_combien integer default 5)
 returns table (rang bigint, pseudo text, email text, points integer, compte_cree_le timestamptz, matchs bigint, premieres_places bigint,
-               adversaires bigint, adversaires_neufs_pct numeric, adversaire_le_plus_frequent_pct numeric, match_le_plus_court interval)
+               adversaires bigint, adversaires_neufs_pct numeric, adversaire_le_plus_frequent_pct numeric, match_le_plus_court interval,
+               seul bigint, seul_premier bigint, seul_duree_mediane interval, max_matchs_par_jour bigint)
 language sql security definer set search_path = '' stable as $$
   select r.rang, r.pseudo, u.email::text, r.points, u.created_at,
          (select count(*) from public.concours_match m where m.joueur = r.joueur and m.etat = 'fini'),
          (select count(*) from public.concours_match m where m.joueur = r.joueur and m.etat = 'fini' and m.rang = 1),
          a.nb, a.neufs, a.frequent,
-         (select min(m.fini_le - m.depart_le) from public.concours_match m where m.joueur = r.joueur and m.etat = 'fini')
+         (select min(m.fini_le - m.depart_le) from public.concours_match m where m.joueur = r.joueur and m.etat = 'fini'),
+         s.nb, s.premier, s.mediane,
+         (select max(j.n) from (select count(*) as n from public.concours_match m where m.joueur = r.joueur and m.etat = 'fini'
+                                 group by (m.fini_le at time zone 'Europe/Paris')::date) j)
     from public.concours_rangs() r
     join auth.users u on u.id = r.joueur
     left join lateral (
@@ -131,6 +140,10 @@ language sql security definer set search_path = '' stable as $$
                 join auth.users ub on ub.id = b.joueur
                where m.joueur = r.joueur and m.etat = 'fini'
                group by b.joueur) t) a on true
+    left join lateral (
+      select count(*) as nb, count(*) filter (where m.rang = 1) as premier,
+             percentile_cont(0.5) within group (order by m.fini_le - m.depart_le) as mediane
+        from public.concours_match m where m.joueur = r.joueur and m.etat = 'fini' and m.humains = 1) s on true
    where r.rang <= p_combien order by r.rang, r.pseudo;
 $$;
 

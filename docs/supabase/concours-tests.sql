@@ -28,6 +28,14 @@ declare m uuid; j uuid; o smallint[]; begin
                               from public.classe_match_joueur where match = m) x order by place);
   foreach j in array array[t, a, b] loop perform pg_temp.comme(j, format('select public.classe_rendre_resultat(%L, %L)', m, o)); end loop; return m; end $$;
 
+-- Partie d'un seul joueur contre 7 bots, qui se déclare premier (le match est écrit à la main : la file de classe.sql n'en crée pas encore)
+create function pg_temp.seul(t uuid) returns jsonb language plpgsql as $$
+declare m uuid; begin
+  insert into public.classe_rang (joueur) values (t) on conflict do nothing;
+  insert into public.classe_match (etat, reference, depart_le) values ('en_cours', 0, now() - interval '4 minutes') returning id into m;
+  insert into public.classe_match_joueur (match, place, joueur, bot, entre_le) select m, g, case when g = 1 then t end, g > 1, now() from generate_series(1, 8) g;
+  return pg_temp.comme(t, format('select public.classe_rendre_resultat(%L, %L)', m, '{1,2,3,4,5,6,7,8}')); end $$;
+
 do $$ declare t uuid; a uuid; b uuid; r jsonb; v record; f timestamptz; m uuid; begin
   -- base propre pour le test (annulé à la fin)
   delete from public.classe_file; delete from public.classe_match where etat = 'rassemble'; delete from public.concours_points;
@@ -49,6 +57,15 @@ do $$ declare t uuid; a uuid; b uuid; r jsonb; v record; f timestamptz; m uuid; 
   perform pg_temp.ok(r::text not like '%@%' and r::text not like '%' || t || '%', 'ni e-mail ni identifiant dans le classement');
   select * into v from public.concours_verifier(1);
   perform pg_temp.ok(v.pseudo = 'zz_triche' and v.adversaires = 10 and v.adversaires_neufs_pct = 100, 'vérification : 100 % d''adversaires tout neufs, visible');
+
+  perform pg_temp.ok(v.seul = 0 and v.max_matchs_par_jour = 5, 'vérification : aucune partie seul, 5 matchs dans la journée');
+  -- seul contre l'ordinateur : ça compte, et ça se voit à la vérification
+  a := pg_temp.compte('zz_seul', now() - interval '9 days');
+  for i in 1 .. 3 loop r := pg_temp.seul(a); end loop;
+  perform pg_temp.ok((pg_temp.comme(a, 'select public.concours_classement()')->'moi'->>'points')::int = 120, 'partie seul contre l''ordinateur : elle compte au classement');
+  select * into v from public.concours_verifier(5) x where x.pseudo = 'zz_seul';
+  perform pg_temp.ok(v.seul = 3 and v.seul_premier = 3 and v.adversaires = 0 and v.seul_duree_mediane = interval '4 minutes', 'vérification : parties seul comptées à part');
+  delete from auth.users where id = a;
 
   -- égalité : même total, le premier arrivé passe devant
   a := pg_temp.compte('zz_c1', now() - interval '9 days'); b := pg_temp.compte('zz_c2', now() - interval '9 days');
