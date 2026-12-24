@@ -1,5 +1,10 @@
 # État du projet — Toupie Cafard 2
 
+## 24/12/2026 — Beauté du jeu, étape 1 : maquette des menus (Artiste)
+- `maquettes/menus.html` : avant / après pour l'accueil (A l'établi, B la vitrine), le salon, la recherche classée et la partie. Maquette seulement, rien dans `src/`.
+- `maquettes/PLAN-DE-POSE.md` : audit, règles visuelles, interrupteur prévu `__INTERFACE_AVANT`, six étapes pour le Développeur.
+- **À décider par Louis : accueil A ou B.** Ensuite : étape 2 le bureau, étape 3 le terrain creusé.
+
 ## 24/12/2026 — Musiques calmes (Artiste)
 - Quatre ambiances maison d'environ 5 min (`sons/musique/calme-*.mp3`, 2,4 Mo chacune, une seule chargée à la fois) : accueil, atelier, manche, duel. Composées par `outils/musique/composer.mjs` (à relancer pour les changer).
 - **Page d'écoute** pour Louis : `ecoute-musique.html` (nouvelle / ancienne). À valider à l'oreille.
