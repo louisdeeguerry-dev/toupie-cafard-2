@@ -10,7 +10,7 @@ Louis : la personne première du classement le 28 février (2027) gagne 100 €.
 ## Pour ouvrir, dans l'ordre
 1. Le classé en ligne marche dans le jeu. Le 24/12, seul son SQL existe (`classe.sql`), sans rien dans le jeu. Le `rangPoints` de la sauvegarde ne doit jamais servir au concours : le joueur peut le modifier.
 2. Installer `classe.sql` puis `concours.sql` dans Supabase.
-3. Compléter le règlement (organisateur : Louis en son nom, choisi le 24/12 ; restent l'e-mail de contact, la date d'ouverture et la version).
+3. Compléter le règlement (organisateur : Louis en son nom, choisi le 24/12 ; contact : contact@toupieroyale.fr, dont il faut d'abord vérifier qu'elle reçoit les messages ; restent la date d'ouverture et la version).
 4. `ouvert: true`, puis publication habituelle après l'accord de Louis. `preparer-site.mjs` envoie déjà le règlement.
 5. Après le 28 février : `select * from public.concours_verifier();`, écarter les tricheurs (`concours_exclu`), puis payer.
 
