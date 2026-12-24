@@ -3254,4 +3254,4 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 
 ### 🎯 Prompt optimisé
 Rôle : développeur. Annoncer dans le jeu que la personne première du classement le 28 février 2027 gagne 100 €, avec un classement commun à tous les joueurs, un règlement court et une vérification contre la triche. Ne rien publier avant l'accord de Louis.
-**Fait** : écran et bouton (éteints), concours.sql + contrôles, règlement à compléter, docs/CONCOURS.md. Bloqué par le classé en ligne, pas encore dans le jeu. Coquille de classe.sql corrigée.
+**Fait** : écran et bouton (éteints), concours.sql + contrôles, règlement à compléter, docs/CONCOURS.md. Bloqué par le classé en ligne, pas encore dans le jeu. Coquille de classe.sql corrigée. Ensuite : compte obligatoire dit sur l'écran et dans le règlement, organisateur = Louis.

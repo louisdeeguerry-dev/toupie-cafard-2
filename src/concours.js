@@ -3,7 +3,7 @@
 // ouvert: false → rien ne s'affiche. À passer à true seulement quand le classé en ligne marche, que concours.sql est installé et que
 // le règlement est complet. Aperçu en local : ?concours=1 (avec les comptes factices : un classement d'exemple).
 import { estLocal } from './save.js';
-import { classementConcours } from './comptes.js';
+import { classementConcours, compteConnecte } from './comptes.js';
 import { t } from './i18n.js';
 import { esc } from './outils.js';
 
@@ -30,6 +30,7 @@ let demande = 0;
 export async function majConcours() {
   const moi = ++demande, zone = $('concoursListe');
   $('concoursTemps').textContent = `⏳ ${tempsRestant()}`;
+  if (!compteConnecte()) { zone.innerHTML = '<div class="petit">Tu joues sans compte : crée un compte gratuit pour voir le classement et participer.</div>'; return; }
   zone.innerHTML = '<div class="petit">Chargement du classement…</div>';
   let c; try { c = await classementConcours(); } catch (e) { console.warn('Classement du concours', e); }
   if (moi !== demande) return; // écran rouvert entre-temps

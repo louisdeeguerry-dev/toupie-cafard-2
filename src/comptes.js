@@ -303,6 +303,7 @@ const attendreJoueur = f => (...a) => { window.__tc2Patience = true; return f(..
 choisirConflit = attendreJoueur(choisirConflit); message = attendreJoueur(message); ecranCompte = attendreJoueur(ecranCompte);
 
 // Concours (src/concours.js) : les 20 premiers et ma place, calculés par le serveur
+export const compteConnecte = () => !!joueur?.uid; // faux pour un joueur sans compte : pas de points sur le serveur, donc pas de concours
 export async function classementConcours() { if (!service) throw erreur('reseau'); return service.classementConcours(); }
 
 export async function porteComptes() {

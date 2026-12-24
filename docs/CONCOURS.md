@@ -10,7 +10,7 @@ Louis : la personne première du classement le 28 février (2027) gagne 100 €.
 ## Pour ouvrir, dans l'ordre
 1. Le classé en ligne marche dans le jeu. Le 24/12, seul son SQL existe (`classe.sql`), sans rien dans le jeu. Le `rangPoints` de la sauvegarde ne doit jamais servir au concours : le joueur peut le modifier.
 2. Installer `classe.sql` puis `concours.sql` dans Supabase.
-3. Compléter le règlement (organisateur, contact, date d'ouverture, version).
+3. Compléter le règlement (organisateur : Louis en son nom, choisi le 24/12 ; restent l'e-mail de contact, la date d'ouverture et la version).
 4. `ouvert: true`, puis publication habituelle après l'accord de Louis. `preparer-site.mjs` envoie déjà le règlement.
 5. Après le 28 février : `select * from public.concours_verifier();`, écarter les tricheurs (`concours_exclu`), puis payer.
 
@@ -26,5 +26,6 @@ Louis : la personne première du classement le 28 février (2027) gagne 100 €.
 - Participation gratuite : sans « sacrifice financier », pas de jeu d'argent interdit (art. L. 320-1 du code de la sécurité intérieure). L'interdiction vise aussi les jeux d'adresse si la participation est payante.
 - Donc aucun achat qui aide en partie classée avant la fin du concours (la pièce de toupie à 0,99 €, par exemple). Un achat décoratif ne donne pas d'avantage.
 - 18 ans et plus : les moins de 12 ans sont exclus des compétitions avec prix en argent et les mineurs ont besoin d'une autorisation écrite (R. 321-43 à R. 321-45).
+- Compte obligatoire pour participer (Louis, 24/12 : on peut jouer sans compte). `compteConnecte()` (comptes.js) doit rester faux pour un joueur sans compte.
 - Règlement accessible en ligne avec l'organisateur identifié ; pas de dépôt chez un commissaire de justice.
 - Sources : articles d'avocats (victorisavocat.com, kohenavocats.com). Légifrance et la DGCCRF n'ont pas pu être lus d'ici : non vérifié sur les textes officiels.
