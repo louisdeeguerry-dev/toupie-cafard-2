@@ -3,6 +3,7 @@
 // installer, et il garderait d'anciens fichiers (le jeu doit se mettre à jour dès la publication).
 // Ancien comportement (bouton plein écran simple, pas de tutoriel) : globalThis.__INSTALLER_AVANT
 import { langue } from './i18n.js';
+import { comptesActifs, ouvrirCompte } from './comptes.js';
 export const INSTALLER_AVANT = !!globalThis.__INSTALLER_AVANT;
 // Textes en phrases entières, FR et EN (la traduction au vol du jeu découperait les phrases autour des <b>)
 const L = (fr, en) => (langue === 'en' ? en : fr);
@@ -92,10 +93,21 @@ export function initInstaller() {
     let haut = '';
     if (navigateurIntegre) haut += '<p class="installer-alerte">' + L('⚠️ Tu es dans le navigateur d\'une application (Discord, Instagram, TikTok…) : il ne sait pas installer le jeu. Ouvre ce lien dans <b>', '⚠️ You are in an app\'s built-in browser (Discord, Instagram, TikTok…): it can\'t install the game. Open this link in <b>') + (appareil === 'ios' ? 'Safari' : 'Chrome') + L('</b> (menu ⋯ ou ⋮, « Ouvrir dans le navigateur »).', '</b> (⋯ or ⋮ menu, “Open in browser”).') + '</p>';
     else if (appareil === 'ios' && !safariIos && vu === 'ios') haut += L('<p class="installer-alerte">⚠️ Sur iPhone, ouvre ce lien dans <b>Safari</b> pour installer le jeu.</p>', '<p class="installer-alerte">⚠️ On iPhone, open this link in <b>Safari</b> to install the game.</p>');
+    // iPhone : l'application installée a son propre stockage, séparé de Safari (voulu par WebKit,
+    // https://bugs.webkit.org/show_bug.cgi?id=181849) : sans compte, on y retrouve un jeu vierge
+    if (vu === 'ios' && comptesActifs()) {
+      const connecte = !document.getElementById('compteReglages')?.classList.contains('cache');
+      haut += connecte
+        ? '<p class="installer-alerte">' + L('🔑 Dans l\'application, connecte-toi avec le <b>même compte</b> : tu y retrouveras ta progression.', '🔑 In the app, sign in with the <b>same account</b>: your progress will be there.') + '</p>'
+        : '<p class="installer-alerte">' + L('🔑 Crée d\'abord ton compte : tu retrouveras ta progression dans l\'application (sur iPhone, elle ne voit pas ce que Safari a gardé).', '🔑 Create your account first: you\'ll find your progress in the app (on iPhone, it can\'t see what Safari saved).')
+          + '<br><button type="button" class="btn" id="installerCompte">' + L('👤 Créer mon compte', '👤 Create my account') + '</button></p>';
+    }
     if (invite && vu === appareil) haut += '<button type="button" class="btn" id="installerMaintenant">' + L('📲 Installer maintenant', '📲 Install now') + '</button>';
     const etapes = ETAPES[vu].map(([d, txt], i) => `<li>${d}<span><b class="installer-num">${i + 1}</b> ${txt}</span></li>`).join('');
     panneau.innerHTML = `<div class="installer-onglets">${onglets}</div>${haut}<ol class="installer-etapes">${etapes}</ol>`;
     panneau.querySelectorAll('[data-app]').forEach(b => { b.onclick = () => { vu = b.dataset.app; dessiner(); }; });
+    const cpt = $('installerCompte');
+    if (cpt) cpt.onclick = async () => { await ouvrirCompte(); dessiner(); };
     const maint = $('installerMaintenant');
     if (maint) maint.onclick = async () => { const p = invite; invite = null; await p.prompt(); try { await p.userChoice; } catch { /* rien */ } maj(); };
   }
