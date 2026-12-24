@@ -46,14 +46,34 @@ export const gobelinPret = !GOBELINS ? Promise.resolve() : new GLTFLoader().load
   if (!peau.length || !g.animations.length) return;
   gobelin = { racine: g.scene, peau, clips: Object.fromEntries(g.animations.map(a => [a.name, a])) };
 }).catch(e => console.warn('Gobelin non chargé, les cafards restent', e));
+// 24/12 (Louis, trèfle doré : « soit c'est le gobelin qui devient en or ») : gobelin doré TOUT EN OR, pour toutes les espèces et tous les modèles.
+// La texture est passée en niveaux de gris (relief et visage gardés, plus de vert qui vire au kaki) puis colorée or, métal + léger éclat propre.
+// Ancien doré (texture teintée en or) : globalThis.__GOBELIN_DORE_TEINTE
+const grisDeTexture = new Map();
+function texGrise(map) {
+  if (!map?.image) return null;
+  if (!grisDeTexture.has(map)) {
+    const im = map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { const l = 0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2], v = Math.min(255, 120 + l * 0.75); p[i] = p[i + 1] = p[i + 2] = v; }
+    g.putImageData(d, 0, 0); const tx = new THREE.CanvasTexture(c);
+    tx.flipY = map.flipY; tx.colorSpace = map.colorSpace; tx.wrapS = map.wrapS; tx.wrapT = map.wrapT; tx.channel = map.channel;
+    grisDeTexture.set(map, tx);
+  }
+  return grisDeTexture.get(map);
+}
 function matGobelin(base, type, dore) {
-  const cle = dore ? 'dore' : type;
+  const cle = dore ? 'dore:' + (base.map?.uuid ?? base.uuid) : type;
   if (!gobMats.has(cle)) {
     const m = base.clone();
     // 24/12 soir : teinte d'espèce adoucie de moitié vers le blanc (elle multiplie la texture et ternissait la peau verte) ; ancienne : globalThis.__GOBELIN_TEINTE_FORTE
     m.color = new THREE.Color(dore ? 0xffcf40 : GOB_TEINTE[type] ?? 0xffffff);
     if (!dore && !globalThis.__GOBELIN_TEINTE_FORTE) m.color.lerp(new THREE.Color(0xffffff), 0.5);
-    if (dore) { m.metalness = 0.6; m.roughness = 0.35; }
+    if (dore && globalThis.__GOBELIN_DORE_TEINTE) { m.metalness = 0.6; m.roughness = 0.35; }
+    else if (dore) {
+      const gris = texGrise(base.map); m.map = gris; m.color = new THREE.Color(0xffc430); m.metalness = 0.75; m.roughness = 0.28;
+      m.emissive = new THREE.Color(0xa06a00); m.emissiveMap = gris; m.emissiveIntensity = 1;
+    }
     gobMats.set(cle, m);
   }
   return gobMats.get(cle);
@@ -71,11 +91,22 @@ function clonerAvecOs(racine) {
   });
   return copie;
 }
+let haloGeo, haloMat;
+function haloDore(r) {
+  if (!haloMat) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), d = g.createRadialGradient(32, 32, 4, 32, 32, 32);
+    d.addColorStop(0, 'rgba(255,220,90,1)'); d.addColorStop(0.45, 'rgba(255,190,40,0.55)'); d.addColorStop(1, 'rgba(255,170,0,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+    haloGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    haloMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
+  }
+  const m = new THREE.Mesh(haloGeo, haloMat); m.scale.setScalar(r * 3.4); m.position.y = 0.0015; m.renderOrder = 1; return m;
+}
 function modeleGobelin(type, r, dore) {
   const g = new THREE.Group(), corps = clonerAvecOs(gobelin.racine), s = r * GOB_ECHELLE;
   corps.scale.setScalar(s); corps.position.z = GOB_AVANT * s;
   corps.traverse(o => { if (o.isSkinnedMesh) { o.material = matGobelin(o.material, type, dore); o.castShadow = true; } });
   g.add(corps);
+  if (dore && !globalThis.__GOBELIN_DORE_TEINTE) g.add(haloDore(r)); // 24/12 : léger éclat doré au sol (un disque additif partagé)
   const mixer = new THREE.AnimationMixer(corps), actions = {};
   for (const [nom, clip] of Object.entries(gobelin.clips)) {
     const a = actions[nom] = mixer.clipAction(clip);
