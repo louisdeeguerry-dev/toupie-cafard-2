@@ -104,7 +104,7 @@ function fichePlus(p, k) { // chaque morceau de texte dans son propre élément 
   return `<div class="fiche-plus petit">
     ${ligne('💰', 'Valeur :', valeur)}
     ${enJeu.length ? ligne('🎮', 'En jeu (toupie de base) :', liste(enJeu)) : ''}
-    ${pouvoirs.length ? ligne('🪳', 'Contre les cafards :', `${liste(pouvoirs)}<br><span>${esc(`(un cafard de la 1re manche a ${nb(CAFARDS.vieCafard(1, 1), 1)} PV)`)}</span>`) : ''}
+    ${pouvoirs.length ? ligne('🧌', 'Contre les gobelins :', `${liste(pouvoirs)}<br><span>${esc(`(un gobelin de la 1re manche a ${nb(CAFARDS.vieCafard(1, 1), 1)} PV)`)}</span>`) : ''}
     ${niveaux.map(n => ligne('📈', `Niveau ${n} :`, apercu(n) || '—')).join('')}
   </div>`;
 }

@@ -73,7 +73,7 @@ export function texture(produit, l, h, type = 'face') {
   texteAjuste(g, '?', cx, cy + r * 0.04, r * 0.6, r * 0.6);
   // Titre sur deux lignes, ajusté à la largeur utile
   texteAjuste(g, 'TOUPIE', cx, h * 0.63, utile, l * 0.2, { contour: '#e8005a' });
-  texteAjuste(g, 'CAFARD 2', cx, h * 0.75, utile, l * 0.2, { contour: '#e8005a' });
+  texteAjuste(g, globalThis.__BOITE_CAFARD_2 ? 'CAFARD 2' : 'ROYALE', cx, h * 0.75, utile, l * 0.2, { contour: '#e8005a' }); // 24/12 : nom public Toupie Royale (ancien : globalThis.__BOITE_CAFARD_2)
   texteAjuste(g, produit.pieces > 1 ? '5 PIÈCES MYSTÈRE' : '1 PIÈCE MYSTÈRE', cx, h * 0.87, utile, l * 0.09, { remplir: '#ffe066' });
   // Pastille de prix (dans la marge, en haut à droite) : « 100 / ÉCROUS »
   if (!produit.prix || produit.prix === '?') return fin(c); // boîte à ouvrir : pas d'étiquette de prix

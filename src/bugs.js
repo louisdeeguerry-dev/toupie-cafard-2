@@ -14,7 +14,17 @@ import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 // Rien d'autre ne change : stats, vitesses, rayons, collisions, textes, icônes, toiles. Le modèle n'est téléchargé que si le réglage est allumé ;
 // s'il ne charge pas, les cafards restent. Un squelette animé par gobelin (géométrie, texture et matériau partagés), libéré à sa disparition.
 const CLE_GOBELINS = 'tc2-gobelins';
+// 24/12 soir (Louis : « qu'il n'y ait plus de cafards dans le jeu ») : gobelins ALLUMÉS pour tout le monde. ?gobelins=0 rend les cafards
+// (mémorisé sous une NOUVELLE clé : un « 0 » laissé par l'essai dans tc2-gobelins ne bloque personne), ?gobelins=1 les gobelins ;
+// interrupteur : globalThis.__CAFARDS_DESSIN = true. Ancien réglage d'essai (éteint par défaut) : globalThis.__GOBELINS_ESSAI = true
+const CLE_CAFARDS = 'tc2-cafards-dessin';
 function reglageGobelins() {
+  if (globalThis.__CAFARDS_DESSIN) return false;
+  if (!globalThis.__GOBELINS_ESSAI) try {
+    const p = new URLSearchParams(location.search).get('gobelins');
+    if (p === '0') localStorage.setItem(CLE_CAFARDS, '1'); else if (p === '1') localStorage.removeItem(CLE_CAFARDS);
+    return localStorage.getItem(CLE_CAFARDS) !== '1';
+  } catch { return true; }
   try {
     const p = new URLSearchParams(location.search).get('gobelins');
     if (p === '1' || p === '0') localStorage.setItem(CLE_GOBELINS, p);
@@ -26,7 +36,8 @@ const GOB_ECHELLE = 2.4, GOB_AVANT = 0.36; // hauteur ≈ 2,4 × rayon ; dessin 
 const GOB_TEINTE = { cafard: 0xffffff, gros: 0xd9b48c, blinde: 0xaab6c6, coureur: 0xffe2a6, araignee: 0x9a8cb4 };
 let gobelin = null; // { racine, peau, clips } une fois chargé
 const gobMats = new Map();
-if (GOBELINS) new GLTFLoader().loadAsync('assets/modeles/gobelin-voleur.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
+// Promesse attendue par main.js avant la première manche (pas de cafards qui apparaissent le temps du chargement) ; échec = cafards
+export const gobelinPret = !GOBELINS ? Promise.resolve() : new GLTFLoader().loadAsync('assets/modeles/gobelin-voleur.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
   const peau = []; g.scene.traverse(o => { if (o.isSkinnedMesh) peau.push(o); });
   if (!peau.length || !g.animations.length) return;
   gobelin = { racine: g.scene, peau, clips: Object.fromEntries(g.animations.map(a => [a.name, a])) };

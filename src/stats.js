@@ -51,16 +51,16 @@ export function interetsManche(argent, s, pour = 5, reste = 0) {
 export const STATS = [
   { id: 'endurance', groupe: 'toupie', nom: 'Perte de vitesse', icone: '🔋', desc: 'Des niveaux en plus = MOINS de perte de vitesse (% de la vitesse de départ perdu chaque seconde sans contact). Endurance affichée = temps restant avant la chute = (% de vitesse restant − seuil) ÷ % de perte par seconde, quelle que soit la vitesse en tr/min.',
     fmt: s => `ralentit de ${pctPerte(s)} % de sa vitesse de départ par seconde (tient ${nb(tempsRotation(s))} s sans choc)` },
-  { id: 'diametre', groupe: 'toupie', nom: 'Diamètre', icone: '📏', desc: 'Une toupie plus large touche plus de cafards.',
+  { id: 'diametre', groupe: 'toupie', nom: 'Diamètre', icone: '📏', desc: 'Une toupie plus large touche plus de gobelins.',
     fmt: s => `${nb((s.rayon * 200))} cm` },
   { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Attaque : avec de la vitesse (force d\'impact = vitesse × poids). Touchée, une toupie lourde est moins projetée ; une légère part loin et gagne de l\'élan.',
     fmt: s => `${nb(s.masse)} g` },
   { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Part de la vitesse de DÉPLACEMENT perdue chaque seconde (frottement de la pointe sur le plateau). Une toupie qui glisse mal perd vite son élan ; une toupie qui glisse très bien le garde (sans jamais atteindre 0 % de perte). Les chocs, les bords trampoline et l\'Élan peuvent lui redonner de la vitesse.',
     fmt: s => s.perteDepl < 0 ? `perd −${nb(-s.perteDepl * 100)} % de sa vitesse de déplacement par seconde : la toupie ACCÉLÈRE en glissant (+${nb(-s.perteDepl * 100)} %/s, jusqu'à ${nb(VITESSE_MAX_GLISSE * 100)} cm/s)`
       : `perd ${nb(s.perteDepl * 100)} % de sa vitesse de déplacement par seconde` },
-  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: `Plus de dégâts par contact (+${String(Math.round(5 * PENTE_GLOBALE * POINT.lames * 10) / 10).replace('.', ',')} % par point, toujours), sur les cafards comme sur les toupies.`,
+  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: `Plus de dégâts par contact (+${String(Math.round(5 * PENTE_GLOBALE * POINT.lames * 10) / 10).replace('.', ',')} % par point, toujours), sur les gobelins comme sur les toupies.`,
     fmt: s => s.lames >= 1 ? `+${nb((s.lames - 1) * 100)} % de dégâts` : `−${nb((1 - s.lames) * 100)} % de dégâts` },
-  { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (cafards et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
+  { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (gobelins et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'aucune réduction des dégâts reçus' : s.inertie < 1 ? `réduit de ${nb((1 - s.inertie) * 100)} % les dégâts reçus de la toupie adverse (et sa perte de vitesse)` : `augmente de ${nb((s.inertie - 1) * 100)} % les dégâts reçus` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Seuil de chute : la toupie tombe quand sa vitesse passe sous ce % de sa vitesse de départ. Plus il est bas, plus elle tient longtemps.',
     fmt: s => `ne tombe qu'en dessous de ${nb(s.seuilChute * 100)} % de sa vitesse de départ (${nb(s.seuilChute * s.tours)} tr/min) : plus c'est bas, mieux c'est` },
@@ -69,21 +69,21 @@ export const STATS = [
   /* Agressivité RETIRÉE (Louis, 29/11 : impossible à équilibrer, la toupie poursuivait et détruisait tous les cafards).
   { id: 'agressivite', groupe: 'toupie', nom: 'Agressivité', icone: '😠', special: true, desc: 'La toupie se dirige vers les cafards et les toupies proches. En duel, elle force ses virages pour foncer sur l\'adversaire : elle s\'use plus vite toute seule.',
     fmt: s => s.attraction ? `attraction ${s.attraction.toFixed(2)}, +${Math.round(40 * s.attraction)} % d'usure en duel` : '—' }, */
-  { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Au-delà de 100 % (tous les coups sont critiques), le SURPLUS devient des dégâts critiques : 120 % = coups ×2,2 (chaque niveau vaut exactement autant avant et après 100 %).',
+  { id: 'critique', groupe: 'toupie', nom: 'Coup critique', icone: '💥', special: true, desc: 'Chance d\'infliger un coup ×2, contre les gobelins comme contre les toupies. Au-delà de 100 % (tous les coups sont critiques), le SURPLUS devient des dégâts critiques : 120 % = coups ×2,2 (chaque niveau vaut exactement autant avant et après 100 %).',
     fmt: s => s.crit ? `${nb(s.crit * 100)} % de chance${s.critMult > 2 ? `, coups ×${nb(s.critMult, 2)}` : ''}` : '—' },
   { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Linéaire : chaque niveau ajoute le même %. Au-delà de 100 % (tous les coups bloqués), le SURPLUS devient de l\'Endurance (moins de perte de vitesse), point pour point. Les pouvoirs (Feu, Laser, Arc, Toile) ne sont pas des coups : le Blocage ne les arrête pas.',
     fmt: s => s.blocage ? `${s.blocage < 1 ? nb(Math.min(99.9, s.blocage * 100)) : 100} % des coups bloqués en duel${s.blocageSurplus > 0 ? ` (surplus ${nb(s.blocageSurplus * 100)} % → ${s.souffleBlocage ? `+${nb(s.souffleBlocage * 100)} % de Second souffle` : `+${nb(s.enduranceBlocage / POINT.endurance)} point${s.enduranceBlocage / POINT.endurance >= 2 ? 's' : ''} d'Endurance`})` : ''}` : '—' },
-  { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les cafards qui marchent dans les flammes brûlent.',
+  { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les gobelins qui marchent dans les flammes brûlent.',
     fmt: s => s.feu ? `brûle de ${nb(s.feu * 100)} % d'un coup par seconde, pendant ${nb(s.feuDuree)} s` : '—' },
   { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} « tours » : à 600 tr/min et à vitesse moyenne (24 cm/s), un éclair toutes les 3 s ; à 1200 tr/min, toutes les 1,5 s. Plus la toupie se déplace vite, plus elle tire souvent (linéaire, sans plafond : à l'arrêt deux fois moins, à 73 cm/s deux fois plus). L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
     fmt: s => s.arc ? `1 éclair tous les ${TOURS_ECLAIR.toLocaleString('fr-FR')} tours, ${nb(s.arc * 100)} % des dégâts d'un coup, portée ${nb(s.arcPortee * 100)} cm` : '—' },
-  { id: 'toile', groupe: 'toupie', nom: 'Lance-toile', icone: '🕸️', special: true, desc: `Filière d'araignée : chaque tour de la toupie tire du fil. Une toile tous les ${TOURS_TOILE} « tours » (à 600 tr/min et vitesse moyenne : toutes les 4 s ; plus la toupie se déplace vite, plus elle en lance, linéairement), lancée vers l'ennemi le plus proche. C'est un piège au sol : la toupie adverse qui passe dessus est freinée et perd de la rotation ; un cafard s'y englue. Idéal pour une toupie d'endurance qui reste au centre.`,
+  { id: 'toile', groupe: 'toupie', nom: 'Lance-toile', icone: '🕸️', special: true, desc: `Filière d'araignée : chaque tour de la toupie tire du fil. Une toile tous les ${TOURS_TOILE} « tours » (à 600 tr/min et vitesse moyenne : toutes les 4 s ; plus la toupie se déplace vite, plus elle en lance, linéairement), lancée vers l'ennemi le plus proche. C'est un piège au sol : la toupie adverse qui passe dessus est freinée et perd de la rotation ; un gobelin s'y englue. Idéal pour une toupie d'endurance qui reste au centre.`,
     fmt: s => s.toile ? `1 toile tous les ${TOURS_TOILE.toLocaleString('fr-FR')} tours : freine avec une force ×${nb(s.toile)}, ${nb(s.toileR * 200)} cm de large, dure ${nb(s.toileDuree)} s` : '—' },
-  { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie : à chaque rebond sur un mur, une ligne de laser se tend (départ → mur, mur → mur). Le premier cafard ou la première toupie adverse qui la traverse la casse et prend de gros dégâts.',
+  { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie : à chaque rebond sur un mur, une ligne de laser se tend (départ → mur, mur → mur). Le premier gobelin ou la première toupie adverse qui la traverse la casse et prend de gros dégâts.',
     fmt: s => s.laser ? `${nb(s.laser * 100)} % des dégâts d'un coup par ligne traversée, lignes qui durent ${nb(s.laserDuree)} s` : '—' },
-  { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque cafard écrasé redonne de la rotation, divisée par 2 à chaque fois (ex. 120 %, puis 60 %, 30 %…). Le premier gain monte sans maximum avec la stat, et la rotation peut dépasser celle du départ. En duel : pareil à chaque coup porté.',
-    fmt: s => s.souffle ? `+${nb(s.souffle * 100)} % de rotation au 1er cafard ou coup, puis moitié moins à chaque fois (${nb(2 * s.souffle * 100)} % au total)` : '—' },
-  { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les cafards proches vers elle.',
+  { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque gobelin écrasé redonne de la rotation, divisée par 2 à chaque fois (ex. 120 %, puis 60 %, 30 %…). Le premier gain monte sans maximum avec la stat, et la rotation peut dépasser celle du départ. En duel : pareil à chaque coup porté.',
+    fmt: s => s.souffle ? `+${nb(s.souffle * 100)} % de rotation au 1er gobelin ou coup, puis moitié moins à chaque fois (${nb(2 * s.souffle * 100)} % au total)` : '—' },
+  { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les gobelins proches vers elle.',
     fmt: s => s.tornade ? `aspire jusqu'à ${nb((s.tornadeRayon - 0.046) * 100)} cm autour de la toupie` : '—' },
   { id: 'puissance', groupe: 'lanceur', nom: 'Rotation', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle encaisse de coups (comptés en tr/min) et plus ses coups font mal (dégâts × tr/min actuels). Elle ne change pas la durée sans choc.',
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
@@ -94,14 +94,14 @@ export const STATS = [
   { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat de l\'offre mythique aussi (sans limite, prix 400 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
     fmt: s => s.toupies > 1 ? `${s.toupies} toupies par lancer, chacune à pleine vitesse` : '1 toupie par lancer' },
   // Bureau (économie, repris de l'atelier du jeu 1) : améliorables en partie, et donnés ou retirés par certaines pièces
-  { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de cafards sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-cafard : +0,5 = un cafard de plus un lancer sur deux. Boutique : rare +0,5, épique +1, légendaire +1,5.',
-    fmt: s => !s.nid ? '10 cafards sur le bureau' : s.nid % 1 ? `${nb(10 + s.nid)} cafards sur le bureau (${Math.floor(10 + s.nid)} et ${Math.ceil(10 + s.nid)}, un lancer sur deux)` : `${10 + s.nid} cafards sur le bureau` },
-  { id: 'prime', groupe: 'bureau', nom: 'Prime', icone: '💰', desc: 'Chaque cafard écrasé rapporte plus.',
-    fmt: s => s.prime >= 1 ? `+${nb((s.prime - 1) * 100)} % d'argent par cafard` : `−${nb((1 - s.prime) * 100)} % d'argent par cafard` },
-  { id: 'chance', groupe: 'bureau', nom: 'Trèfle doré', icone: '🍀', special: true, desc: 'Des cafards dorés qui rapportent 4 fois plus.',
-    fmt: s => s.chanceDore ? `${nb(s.chanceDore * 100)} % de cafards dorés${s.doreSurplus ? ` (surplus : +${nb(s.doreSurplus * (CAFARDS.multDore - 1) / CAFARDS.multDore * 100)} % de Prime)` : ''}` : '—' },
-  { id: 'combo', groupe: 'bureau', nom: 'Combo', icone: '🔗', desc: 'Bonus quand on écrase plusieurs cafards à la suite.',
-    fmt: s => `+${nb(s.comboBonus * 100)} % par cafard de la série (${nb(s.comboFenetre)} s pour enchaîner)` },
+  { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de gobelins sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-gobelin : +0,5 = un gobelin de plus un lancer sur deux. Boutique : rare +0,5, épique +1, légendaire +1,5.',
+    fmt: s => !s.nid ? '10 gobelins sur le bureau' : s.nid % 1 ? `${nb(10 + s.nid)} gobelins sur le bureau (${Math.floor(10 + s.nid)} et ${Math.ceil(10 + s.nid)}, un lancer sur deux)` : `${10 + s.nid} gobelins sur le bureau` },
+  { id: 'prime', groupe: 'bureau', nom: 'Prime', icone: '💰', desc: 'Chaque gobelin écrasé rapporte plus.',
+    fmt: s => s.prime >= 1 ? `+${nb((s.prime - 1) * 100)} % d'argent par gobelin` : `−${nb((1 - s.prime) * 100)} % d'argent par gobelin` },
+  { id: 'chance', groupe: 'bureau', nom: 'Trèfle doré', icone: '🍀', special: true, desc: 'Des gobelins dorés qui rapportent 4 fois plus.',
+    fmt: s => s.chanceDore ? `${nb(s.chanceDore * 100)} % de gobelins dorés${s.doreSurplus ? ` (surplus : +${nb(s.doreSurplus * (CAFARDS.multDore - 1) / CAFARDS.multDore * 100)} % de Prime)` : ''}` : '—' },
+  { id: 'combo', groupe: 'bureau', nom: 'Combo', icone: '🔗', desc: 'Bonus quand on écrase plusieurs gobelins à la suite.',
+    fmt: s => `+${nb(s.comboBonus * 100)} % par gobelin de la série (${nb(s.comboFenetre)} s pour enchaîner)` },
   { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (1 PV par point). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
     fmt: s => s.pvBonus ? `+${s.pvBonus} PV au départ` : '—' },
   { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches : 5 % de ce que tu gardes à chaque manche (seuls les 100 premiers 💰 comptent), et chaque niveau de Tirelire monte ce taux, sans maximum. La fraction s\'accumule de manche en manche.',
@@ -148,11 +148,11 @@ const PROBA_EXP = EQUILIBRE_17_12 && !!globalThis.__PROBA_EXP;
 const proba = x => PROBA_EXP ? 1 - Math.exp(-Math.max(0, x)) : Math.min(1, x);
 // Textes du jeu qui vont avec (17/12) ; les anciens restent dans STATS pour EQUILIBRE_17_12 = false
 if (EQUILIBRE_17_12) {
-  if (PROBA_EXP) STAT.critique.desc = 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre (un critique sur deux demande deux fois plus de points qu\'avant). Au-delà de ce qui valait « 100 % » avant, les critiques deviennent aussi plus forts (×2,2, ×2,5…).';
+  if (PROBA_EXP) STAT.critique.desc = 'Chance d\'infliger un coup ×2, contre les gobelins comme contre les toupies. Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre (un critique sur deux demande deux fois plus de points qu\'avant). Au-delà de ce qui valait « 100 % » avant, les critiques deviennent aussi plus forts (×2,2, ×2,5…).';
   if (PROBA_EXP) STAT.blocage.desc = 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Plus tu en as, plus le point suivant est dur à gagner : la chance s\'approche de 100 % sans jamais l\'atteindre. Les pouvoirs (Feu, Laser, Arc, Toile) ne sont pas des coups : le Blocage ne les arrête pas.';
-  STAT.chance.desc = PROBA_EXP ? 'Des cafards dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). La part de dorés s\'approche de 100 % sans jamais l\'atteindre.'
-    : 'Des cafards dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). Chaque point ajoute le même % de dorés ; au-delà de 100 %, le surplus devient de la Prime.';
-  if (!PROBA_EXP && globalThis.__CRIT_X2) STAT.critique.desc = 'Chance d\'infliger un coup ×2, contre les cafards comme contre les toupies. Un critique fait toujours ×2 : à 100 %, tous les coups sont critiques et un point de plus n\'a plus d\'effet.'; // 18/12 (étape 4) : l'ancien texte (surplus → ×2,2) n'était plus vrai depuis le 17/12 soir
+  STAT.chance.desc = PROBA_EXP ? 'Des gobelins dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). La part de dorés s\'approche de 100 % sans jamais l\'atteindre.'
+    : 'Des gobelins dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). Chaque point ajoute le même % de dorés ; au-delà de 100 %, le surplus devient de la Prime.';
+  if (!PROBA_EXP && globalThis.__CRIT_X2) STAT.critique.desc = 'Chance d\'infliger un coup ×2, contre les gobelins comme contre les toupies. Un critique fait toujours ×2 : à 100 %, tous les coups sont critiques et un point de plus n\'a plus d\'effet.'; // 18/12 (étape 4) : l'ancien texte (surplus → ×2,2) n'était plus vrai depuis le 17/12 soir
   STAT.tirelire.desc = 'Intérêts touchés en appuyant sur Prêt, sur l\'argent qu\'il te reste APRÈS tes achats : 5 % par manche, et chaque niveau de Tirelire monte ce taux, sans maximum. Sans plafond non plus sur l\'argent gardé, mais chaque 💰 gardé rapporte un peu moins que le précédent (100 💰 gardés comptent pour 69, 1 000 pour 240). La fraction s\'accumule de manche en manche.';
   STAT.endurance.desc += ' Chaque point retire la même quantité : avec énormément de points (une partie exceptionnelle), une toupie peut ne plus rien perdre.';
   STAT.tirelire.fmt = s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche (100 💰 gardés → ${nb(interets(100, s))} 💰, 1 000 → ${nb(interets(1000, s))} 💰)`;
@@ -160,7 +160,7 @@ if (EQUILIBRE_17_12) {
   STAT.glisse.desc = STAT.glisse.desc.replace(' (sans jamais atteindre 0 % de perte)', glisseNeg()
     ? ` (chaque point retire la même part du frottement ; sous 0 % la perte devient NÉGATIVE : −5 %/s = la toupie accélère de 5 % par seconde en glissant, jusqu'à ${Math.round(VITESSE_MAX_GLISSE * 100)} cm/s)`
     : ' (chaque point retire la même part du frottement, jusqu\'à 0 : la toupie ne ralentit plus en glissant)');
-  if (globalThis.__DIAMETRE_SURFACE) STAT.diametre.desc = 'Une toupie plus large touche plus de cafards. Chaque point ajoute la même SURFACE : le diamètre grandit de moins en moins vite.';
+  if (globalThis.__DIAMETRE_SURFACE) STAT.diametre.desc = 'Une toupie plus large touche plus de gobelins. Chaque point ajoute la même SURFACE : le diamètre grandit de moins en moins vite.';
 } // PENTE_GLOBALE : src/data/pieces.js ; (avant le 16/12 : sans plancher)
 
 // Coefficients par niveau réglables par les outils d'équilibrage (tests/equilibrage/matrice.js : clé COEF du JSON CHOC)
@@ -344,12 +344,12 @@ export function effet(id, n) {
     case 'precision': return `${sg((b.parfait - a.parfait) * 100)} % de zone PARFAIT${b.parfait <= 0 ? ' (toujours aucun lancer parfait)' : a.parfait <= 0 ? ' (le lancer parfait revient !)' : ''}`;
     case 'multi': { const d = b.toupies - a.toupies; return `${sg(d)} toupie${Math.abs(d) > 1 ? 's' : ''} par lancer`; }
     case 'nid': { const d = b.nid - a.nid; // 21/12 : un demi-cafard = 1 cafard de plus un lancer sur deux (capacite, match.js)
-      if (globalThis.__FICHE_PIECE_AVANT || d % 1 === 0) return `${sg(d)} cafard${Math.abs(d) > 1 ? 's' : ''} sur le bureau`;
+      if (globalThis.__FICHE_PIECE_AVANT || d % 1 === 0) return `${sg(d)} gobelin${Math.abs(d) > 1 ? 's' : ''} sur le bureau`;
       const e = Math.trunc(d), u = Math.sign(d);
-      return e ? `${sg(e)} cafard${Math.abs(e) > 1 ? 's' : ''} sur le bureau, ${sg(e + u)} un lancer sur deux` : `${sg(u)} cafard sur le bureau un lancer sur deux`; }
-    case 'prime': return `${sg((b.prime - 1) * 100)} % d'argent par cafard`;
-    case 'chance': return `${nb(b.chanceDore * 100)} % de cafards dorés`;
-    case 'combo': return `${sg((b.comboBonus - a.comboBonus) * 100)} % par cafard en combo`;
+      return e ? `${sg(e)} gobelin${Math.abs(e) > 1 ? 's' : ''} sur le bureau, ${sg(e + u)} un lancer sur deux` : `${sg(u)} gobelin sur le bureau un lancer sur deux`; }
+    case 'prime': return `${sg((b.prime - 1) * 100)} % d'argent par gobelin`;
+    case 'chance': return `${nb(b.chanceDore * 100)} % de gobelins dorés`;
+    case 'combo': return `${sg((b.comboBonus - a.comboBonus) * 100)} % par gobelin en combo`;
     case 'vitalite': return `${sg(b.pvBonus - a.pvBonus)} PV au départ`;
     case 'tirelire': return `${sg((b.tauxInteret - a.tauxInteret) * 100)} % d'intérêts par manche`;
     case 'veine': return `${sg((probaMieux(b.veine) - probaMieux(a.veine)) * 100)} % d'offres rares ou mieux`;
@@ -382,7 +382,7 @@ export const AU_DELA_100 = {
   critique: () => globalThis.__CRIT_X2 ? 'tous tes coups sont déjà critiques (×2) : un point de plus n\'a AUCUN effet (le critique reste ×2)'
     : 'tous tes coups sont déjà critiques : chaque % de Critique au-dessus de 100 devient des % de dégâts critiques (120 % → coups ×2,2, 150 % → ×2,5)',
   blocage: () => globalThis.__BLOCAGE_SOUFFLE ? 'tous les coups sont déjà bloqués : chaque point de plus devient du Second souffle' : 'tous les coups sont déjà bloqués : chaque point de plus devient 1 point d\'Endurance (moins de perte de vitesse)',
-  chance: () => 'tous les cafards sont déjà dorés : chaque point de plus devient de la Prime (autant d\'argent qu\'un doré de plus)',
+  chance: () => 'tous les gobelins sont déjà dorés : chaque point de plus devient de la Prime (autant d\'argent qu\'un doré de plus)',
   veine: () => globalThis.__CHANCE_PLAFOND ? 'que des offres légendaires : un point de plus ne fait plus monter que la chance d\'offre mythique (Multi-lancer)'
     : `que des offres légendaires : chaque offre de Chance donne désormais ses points ×${nb(MULT_CHANCE_AU_DELA, 1)} à une AUTRE stat tirée au hasard (écrite sur l'offre), au prix d'un achat de Chance : l'achat compte pour la Chance, le prix de la stat tirée ne monte pas`,
   endurance: () => 'la toupie ne perd déjà plus de vitesse sans choc : un point de plus n\'a aucun effet',
@@ -410,13 +410,13 @@ export const CONCRET = {
     f: x => Number.isFinite(x) && x >= 0 ? `${nb(x)} cm` : x < 0 ? `accélère : ${nb(VITESSE_MAX_GLISSE * 100)} cm/s en ${nb(-x)} s` : 'sans fin',
     qx: (x, court) => x < 0 ? (court ? '' : 'après le lancer, sans bord ni choc : elle glisse sans fin') : null, q: 'glissés après le lancer, sans bord ni choc', qc: 'glissés après le lancer' },
   rebond: { v: s => perteBord(s) * s.tours, f: x => x >= 0 ? trmin(x) : `+${trmin(-x)}`, q: 'perdus à chaque bord (au départ)' },
-  lames: { v: coupCafard, f: x => `${nb(x, 1)} dégâts`, q: () => `au 1er coup sur un cafard (1re manche : ${nb(CAFARDS.vieCafard(1, 1), 1)} PV)`, qc: 'au 1er coup sur un cafard' },
+  lames: { v: coupCafard, f: x => `${nb(x, 1)} dégâts`, q: () => `au 1er coup sur un gobelin (1re manche : ${nb(CAFARDS.vieCafard(1, 1), 1)} PV)`, qc: 'au 1er coup sur un gobelin' },
   critique: { v: s => 1 + s.crit * (s.critMult - 1), f: x => `×${nb(x, 2)}`, q: 'de dégâts en moyenne' },
   blocage: { v: s => 100 * s.blocage, f: x => `${nb(x, 1)} sur 100`, q: 'coups reçus bloqués en duel' },
-  chance: { v: s => 100 * s.chanceDore, f: x => `${nb(x, 1)} sur 100`, q: 'cafards dorés' },
-  prime: { v: s => CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: globalThis.__PRIME_FIXE_17_12 ? 'par cafard (sans doré ni combo)' : globalThis.__PRIME_EXPONENTIELLE ? 'par cafard à l\'étape 1 (sans doré ni combo ; +10 % par étape)' : globalThis.__PRIME_LOG_20_12 ? 'par cafard à l\'étape 1 (sans doré ni combo ; puis de plus en plus lentement, ×1,33 à l\'étape 10)' : `par cafard à l'étape 1 (sans doré ni combo ; ×${nb(CAFARDS.primeEtape(PALIERS_PRIME.length + 1), 2)} à partir de l'étape ${PALIERS_PRIME.length + 1})` }, // 19/12 : hausse par étape
-  souffle: { v: s => s.souffle * s.tours, f: x => `+${trmin(x)}`, q: 'rendus par le 1er cafard' },
-  feu: { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un cafard dans les flammes' },
+  chance: { v: s => 100 * s.chanceDore, f: x => `${nb(x, 1)} sur 100`, q: 'gobelins dorés' },
+  prime: { v: s => CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: globalThis.__PRIME_FIXE_17_12 ? 'par gobelin (sans doré ni combo)' : globalThis.__PRIME_EXPONENTIELLE ? 'par gobelin à l\'étape 1 (sans doré ni combo ; +10 % par étape)' : globalThis.__PRIME_LOG_20_12 ? 'par gobelin à l\'étape 1 (sans doré ni combo ; puis de plus en plus lentement, ×1,33 à l\'étape 10)' : `par gobelin à l'étape 1 (sans doré ni combo ; ×${nb(CAFARDS.primeEtape(PALIERS_PRIME.length + 1), 2)} à partir de l'étape ${PALIERS_PRIME.length + 1})` }, // 19/12 : hausse par étape
+  souffle: { v: s => s.souffle * s.tours, f: x => `+${trmin(x)}`, q: 'rendus par le 1er gobelin' },
+  feu: { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un gobelin dans les flammes' },
 };
 const quoi = c => typeof c.q === 'function' ? c.q() : c.q;
 // 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT
@@ -428,12 +428,12 @@ export const effetVisible = (id, v) => {
 // Ce que fait un pouvoir CONTRE LES CAFARDS (s = stats de la toupie avec la pièce). Cadences à 600 tr/min et vitesse moyenne (×1, physics.js) ;
 // force de l'éclair et taille de la toile : poids moyen des tireurs (÷ CHOC.masseRef, physics.js : ×1 en moyenne).
 export const POUVOIR_CAFARDS = {
-  feu: s => `${nb(s.feu * DEGATS_BASE * s.lames, 1)} dégâts par seconde à un cafard dans les flammes (flammes de ${nb(s.feuDuree)} s)`,
-  arc: s => `un éclair de ${nb(DEGATS_BASE * s.lames * s.arc, 1)} dégâts environ toutes les ${nb(TOURS_ECLAIR / s.tours, 1)} s, sur le cafard le plus proche à ${nb(s.arcPortee * 100)} cm`,
-  laser: s => `jusqu'à ${nb(DEGATS_BASE * s.lames * s.laser * 2 * 1.2, 1)} dégâts au cafard qui coupe une ligne tendue d'un bord à l'autre`, // longueur × CHOC.laserLong (2) × 1,2 (physics.js)
-  toile: s => `une toile environ toutes les ${nb(TOURS_TOILE / s.tours, 1)} s, qui reste ${nb(s.toileDuree)} s : un cafard pris dedans avance 4 fois moins vite`,
-  tornade: s => `aspire les cafards jusqu'à ${nb((s.tornadeRayon - 0.046) * 100)} cm autour de la toupie`,
-  souffle: s => `+${trmin(s.souffle * s.tours)} rendus par le 1er cafard écrasé`,
+  feu: s => `${nb(s.feu * DEGATS_BASE * s.lames, 1)} dégâts par seconde à un gobelin dans les flammes (flammes de ${nb(s.feuDuree)} s)`,
+  arc: s => `un éclair de ${nb(DEGATS_BASE * s.lames * s.arc, 1)} dégâts environ toutes les ${nb(TOURS_ECLAIR / s.tours, 1)} s, sur le gobelin le plus proche à ${nb(s.arcPortee * 100)} cm`,
+  laser: s => `jusqu'à ${nb(DEGATS_BASE * s.lames * s.laser * 2 * 1.2, 1)} dégâts au gobelin qui coupe une ligne tendue d'un bord à l'autre`, // longueur × CHOC.laserLong (2) × 1,2 (physics.js)
+  toile: s => `une toile environ toutes les ${nb(TOURS_TOILE / s.tours, 1)} s, qui reste ${nb(s.toileDuree)} s : un gobelin pris dedans avance 4 fois moins vite`,
+  tornade: s => `aspire les gobelins jusqu'à ${nb((s.tornadeRayon - 0.046) * 100)} cm autour de la toupie`,
+  souffle: s => `+${trmin(s.souffle * s.tours)} rendus par le 1er gobelin écrasé`,
 };
 export const pouvoirCafards = (id, s) => !globalThis.__FICHE_PIECE_AVANT && POUVOIR_CAFARDS[id] && s[id] > 0 ? POUVOIR_CAFARDS[id](s) : null;
 // Texte « en jeu » d'une toupie (aide) ; et avant → après (offre de boutique). null si la stat n'en a pas.

@@ -5,7 +5,7 @@
 // Règle de lisibilité (agent critique, 28/11) : le plateau reste uni et contrasté, les cafards sombres restent visibles.
 export const BUREAUX = [
   { id: 'bois', nom: 'Bureau en bois', icone: '🪵', desc: 'Le bureau d\'origine : tasse, pot à crayons, cahier.' },
-  { id: 'cuisine', nom: 'Plan de travail', icone: '🍳', desc: 'Marbre blanc, poêle et planche à découper : les cafards sortent de l\'évier.' },
+  { id: 'cuisine', nom: 'Plan de travail', icone: '🍳', desc: 'Marbre blanc, poêle et planche à découper : les gobelins sortent de l\'évier.' },
   { id: 'atelier', nom: 'Établi', icone: '🔧', desc: 'Tôle d\'acier rayée, étau et boulons.' },
   { id: 'espace', nom: 'Station spatiale', icone: '🚀', desc: 'Plateau de vaisseau au milieu des étoiles, astéroïdes et planète à anneaux.', delire: true },
   { id: 'marin', nom: 'Fond marin', icone: '🐙', desc: 'Sable, coquillages, ancre et bulles : le duel se joue sous la mer.', delire: true },
