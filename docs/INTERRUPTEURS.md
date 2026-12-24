@@ -84,6 +84,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ICONES_UI_FLUENT` | src/icones.js:12, src/icones.js:13 | pour ces emojis-là, partout dans le jeu. Anciennes (Fluent) : globalThis.__ICONES_UI_FLUENT = true. |
 | `__INFLATION` | src/data/boutique.js:34, src/data/boutique.js:35 | 17/12 soir (Louis : « enlève tout de suite l'inflation, c'est nul ») : 0 (avant : 0,02, chaque achat rendait tout 2 % plus cher). Pour la remettre : globalThis. |
 | `__INFO_INTERETS_AVANT` | src/ui.js:27 |  |
+| `__INSTALLER_AVANT` | src/installer.js:4, src/installer.js:6 | Ancien comportement (bouton plein écran simple, pas de tutoriel) : globalThis.__INSTALLER_AVANT |
 | `__INTERETS_LOG` | src/stats.js:41, src/stats.js:42 | 17/12 soir (Louis) : « intérêts linéaires, aucun adoucissement caché » : argent gardé × taux. Ancienne courbe logarithmique : globalThis.__INTERETS_LOG = true. |
 | `__INTERETS_SANS_PLAFOND` | src/stats.js:36, src/stats.js:43, src/stats.js:44 | globalThis.__INTERETS_SANS_PLAFOND = true : ancien calcul (8/12, option A). |
 | `__JUMELLE_MALUS` | src/config.js:40, src/data/augmentes.js:80 | 19/12 (Louis) : + toutes les stats ÷ DIVISEUR_JUMELLE (config.js) ; sans diviseur : globalThis.__JUMELLE_SANS_DIVISEUR // 19/12 (Louis : « retire le malus de la |

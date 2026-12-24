@@ -336,6 +336,7 @@ export default {
 "⚙️ Paramètres": "⚙️ Settings",
 "De la semaine": "Weekly",
 "⛶ Plein écran": "⛶ Fullscreen",
+"📲 Installer le jeu": "📲 Install the game",
 "PIÈCE MYSTÈRE": "MYSTERY PART",
 "{n} % bloqués": "{n} % blocked",
 "garde {n} % →": "keeps {n} % →",

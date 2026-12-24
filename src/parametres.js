@@ -1,4 +1,5 @@
 // Paramètres du joueur (image et son), gardés dans le navigateur
+import { initInstaller } from './installer.js';
 import { reglerGraphismes } from './scene.js';
 import { reglageFx } from './fx.js';
 import { reglerVolumes } from './audio.js';
@@ -55,6 +56,6 @@ export function initParametres() {
   for (const [id, cle] of [['pOmbres', 'ombres'], ['pHalo', 'halo'], ['pSecousses', 'secousses']]) $(id).onchange = e => { parametres[cle] = e.target.checked; appliquer(); };
   $('pEffets').oninput = e => { parametres.effets = +e.target.value; appliquer(); };
   $('pMusique').oninput = e => { parametres.musique = +e.target.value; appliquer(); };
-  $('pPleinEcran').onclick = () => { document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.().catch(() => {}); };
+  initInstaller(); // 24/12 : bouton plein écran (variantes webkit, état réel) et tutoriel « 📲 Installer le jeu » ; ancien : __INSTALLER_AVANT
   appliquer();
 }

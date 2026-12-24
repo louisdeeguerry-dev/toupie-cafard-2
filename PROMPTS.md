@@ -3309,3 +3309,11 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — Nouveau bureau, terrain creusé et versions réunies (téléphone)
 **Prompt optimisé** : Louis valide le bureau en bois 2, la Cuve 2 et les musiques ; en faire les versions normales, réunir la version du site et main, tester, publier.
 **Fait** : `__BUREAU2` et `__CUVE2` allumés par défaut (retour : `?bureau2=0`, `?cuve2=0`) ; main fusionné ; manche, duel et duel dans la Cuve essayés sur PC, accueil et duel dans la Cuve au format téléphone.
+
+## 2026-12-24 — Le jeu comme une application : installation, tutoriel, plein écran (PC, Développeur)
+**Prompt optimisé** — Rôle : intégrateur web mobile. Objectif : rendre Toupie Royale installable sur iPhone, Android et PC (manifest « Toupie Royale », plein écran puis standalone, chemins relatifs ; icônes 180/192/512/masquable tirées d'un rendu de toupie ; balises Apple ; pas de service worker), ajouter dans Réglages un tutoriel « 📲 Installer le jeu » (appareil détecté, autres consultables, un petit dessin par étape, vrai bouton Installer sur Android, alerte navigateurs intégrés, caché si déjà installé, FR et EN), fiabiliser le bouton plein écran (webkit, ouvre le tutoriel si impossible, état réel) et corriger les défauts de hauteur sur téléphone. Tester Pixel 7, iPhone, paysage, standalone simulé, PC.
+**Fait** : manifest.webmanifest, assets/app/ (icônes faites depuis la toupie de l'accueil sur fond violet), balises Apple (barre d'état « black » : le jeu commence sous l'encoche) ; src/installer.js (détection, tutoriel, beforeinstallprompt, plein écran) ; 54vh → 54dvh, marges d'encoche du menu en paysage, page remise en place après le clavier iPhone, zoom à deux doigts bloqué sur iPhone. Ancien : __INSTALLER_AVANT.
+
+## 2026-12-24 — Réunir le jeu installable et la version du site (téléphone)
+**Prompt optimisé** : fusionner « Installer le jeu » (main à 6f23228) avec la version en ligne, vérifier que le site sert le manifest et les icônes, tester, publier, puis ramener le tout dans main.
+**Fait** : fusion ; `outils/preparer-site.mjs` copie `manifest.webmanifest` ; essais PC et format téléphone. Installation réelle à essayer par Louis sur iPhone.

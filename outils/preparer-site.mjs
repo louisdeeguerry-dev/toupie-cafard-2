@@ -11,7 +11,7 @@ if (!/^https:\/\/[a-z0-9.-]+\/$/.test(adresse)) { console.error('Donne l\'adress
 
 if (existsSync(sortie)) rmSync(sortie, { recursive: true }); // dossier fabriqué par ce script, jamais écrit à la main
 mkdirSync(sortie);
-for (const f of ['index.html', 'diag.html', 'LICENCES-TIERS.md', 'assets', 'sons', 'src', 'vendor']) cpSync(join(racine, f), join(sortie, f), { recursive: true });
+for (const f of ['index.html', 'manifest.webmanifest', 'diag.html', 'LICENCES-TIERS.md', 'assets', 'sons', 'src', 'vendor']) cpSync(join(racine, f), join(sortie, f), { recursive: true });
 
 const ANCIENNE = 'https://louisdeeguerry-dev.github.io/toupie-cafard-2/';
 const index = join(sortie, 'index.html'), html = readFileSync(index, 'utf8');
