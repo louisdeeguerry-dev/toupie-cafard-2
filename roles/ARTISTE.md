@@ -59,6 +59,10 @@ Interdit : `src/data/pieces.js` (POINT), physique, interface.
 - Une seule famille : plaque de noyer, filet laiton, quatre rivets ; un seul bouton orange par écran ; cibles d'au moins 44 px ; polices du système ; pas de flou. Référence : `maquettes/menus.html` et `maquettes/PLAN-DE-POSE.md`.
 - La toupie 3D est la vedette de l'accueil. Aucun symbole de bot, nulle part (Louis).
 
+## Bureau bois 2 (24/12, en essai : `?bureau2=1`)
+- Plateau clair et peu contrasté, frise et table sombres : l'œil va à l'arène. Les teintes (`TEINTE`, `src/bureau2.js`) sont réglées à la mesure ; les remesurer si on y touche.
+- Tout rebord se calcule depuis `ARENE_R_BASE`, jamais avec un rayon écrit en dur.
+
 ## Pièges connus
 - **`__pycache__`** : lancer Blender modifie `outils/blender/__pycache__/*.pyc`. Il est dans `.gitignore` mais 2 `.pyc` (`ames2`, `toupies`) sont déjà suivis : ne JAMAIS le commiter ; avant `git pull --rebase`, `git checkout -- outils/blender/__pycache__`.
 - Pas de Python système sur le PC : tout passe par Blender (`-b -P script.py -- fonctions`).
@@ -83,3 +87,4 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 - 2026-12-24 : voix des gobelins dans `audio.js` (55 répliques, 12 petits bruits). Puis passées en bruit de fond : 10 / 9 / 10 dB sous la musique à 1 / 10 / 30 gobelins, doré 6 dB. Ligne de suivi à brancher par le Développeur dans match.js. Louis doit juger à l'oreille.
 - 2026-12-24 : musiques calmes à la place de Bach (jugé « insupportable » par Louis). Attaques par seconde : duel 5,4 → 2,2, manche 5,6 → 2,4. Page `ecoute-musique.html`. Louis doit choisir à l'oreille ; morceaux CC0 repérés en réserve (RESSOURCES.md), téléchargement à lui demander.
 - 2026-12-24 : maquette des menus et salons (deux accueils, salon à 8 places, recherche classée, partie) et plan de pose. Rien dans le jeu. Louis doit choisir l'accueil A ou B.
+- 2026-12-24 : bureau bois 2 (plateau, rebord, table, lumière, objets), en essai derrière `?bureau2=1`. Louis doit choisir. Suite : étape 3, le terrain creusé.

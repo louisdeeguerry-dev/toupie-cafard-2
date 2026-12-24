@@ -1,5 +1,12 @@
 # État du projet — Toupie Cafard 2
 
+## 24/12/2026 — Beauté du jeu, étape 2 : bureau bois en essai (Artiste)
+- **À voir avec `?bureau2=1`** à la fin de l'adresse ; sans cela, rien ne change. En faire le choix par défaut : `globalThis.__BUREAU2` dans `src/bureau2.js` (ancien : `false`).
+- Plateau de merisier, rebord de noyer en 12 douelles tenues par des clés de laiton, table de noyer, lumière centrée sur l'arène, objets regroupés. Textures : `assets/bureau2` (environ 170 Ko), refaites par `node outils/bureau2/textures.mjs`.
+- Écart de couleur avec le fond (ΔE, téléphone, avant → après) : gobelins 42 → 44, piège 26 → 27, toupie 41 → 51, viseur 33 → 35. Rendu : +1 dessin par image, +1,3 % de triangles, même temps.
+- **Défaut du bureau actuel** : son rebord est resté à la taille de l'arène de 60 cm alors qu'elle fait 55 cm depuis le 21/12, d'où le fossé noir. Les toupies rebondissent avant le rebord visible. Corrigé dans le nouveau seulement.
+- Lignes touchées dans `src/scene.js` : 5, 69, 254, 358, 359, 360, 361, 362, 363, 370, 371, 372, 374, 603, 604, 605, 606, 621, 622, 631.
+
 ## 24/12/2026 — Beauté du jeu, étape 1 : maquette des menus (Artiste)
 - `maquettes/menus.html` : avant / après pour l'accueil (A l'établi, B la vitrine), le salon, la recherche classée et la partie. Maquette seulement, rien dans `src/`.
 - `maquettes/PLAN-DE-POSE.md` : audit, règles visuelles, interrupteur prévu `__INTERFACE_AVANT`, six étapes pour le Développeur.
