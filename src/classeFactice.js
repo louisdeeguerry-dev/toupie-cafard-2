@@ -37,7 +37,7 @@ function trancher(b, m, t) {
   if (humains.some(j => !j.abandon && !m.votes[j.place])) return; // on attend encore quelqu'un
   let derniere = 8;
   for (const j of humains.filter(j => j.abandon).sort((a, c) => a.abandon - c.abandon)) j.rang = derniere--;
-  for (const j of humains.filter(j => !j.abandon)) j.rang = m.votes[j.place].p[j.place - 1];
+  for (const j of humains.filter(j => !j.abandon)) j.rang = m.votes[j.place].p[j.place - 1]; // (version simple : place annoncée ; le vrai serveur borne un témoin de lui-même)
   for (const j of humains) {
     j.points = BAREME[j.rang - 1];
     b.rang[j.uid] = Math.max(0, (b.rang[j.uid] || 0) + j.points);
@@ -52,7 +52,8 @@ function apparier(b, t) {
   const id = crypto.randomUUID(), joueurs = [];
   groupe.forEach(([uid], k) => joueurs.push({ place: k + 1, bot: false, uid, vu: t }));
   for (let k = n; k < 8; k++) joueurs.push({ place: k + 1, bot: true });
-  b.matchs[id] = { id, code: hex(32), depart: t, humains: n, etat: 'en_cours', joueurs, votes: {} };
+  const pointsBots = Math.round(groupe.reduce((s, [uid]) => s + (b.rang[uid] || 0), 0) / n); // comme classe_apparier (25/12)
+  b.matchs[id] = { id, code: hex(32), depart: t, humains: n, etat: 'en_cours', joueurs, votes: {}, pointsBots };
   for (const [uid] of groupe) delete b.file[uid];
 }
 function etatDe(b, uid, t) {
@@ -63,10 +64,10 @@ function etatDe(b, uid, t) {
     .sort((x, y) => vote(x) - vote(y) || y.depart - x.depart)[0];
   if (m) {
     const moi = m.joueurs.find(j => j.uid === uid);
-    return { etat: 'partie', match: m.id, code: m.code, moi: moi.place, mes_points, compte: true,
+    return { etat: 'partie', match: m.id, code: m.code, moi: moi.place, mes_points, compte: true, points_bots: m.pointsBots ?? 0,
       debut: new Date(m.depart).toISOString(), decision_des: new Date(m.depart + 180000).toISOString(),
       joueurs: m.joueurs.map(j => ({ place: j.place, bot: j.bot, id: j.bot ? 'bot-' + (j.place - m.humains) : 'joueur-' + j.place,
-        pseudo: j.bot ? null : (b.pseudos[j.uid] || '—'), parti: !j.bot && !!j.abandon })),
+        pseudo: j.bot ? null : (b.pseudos[j.uid] || '—'), points: j.bot ? (m.pointsBots ?? 0) : null, parti: !j.bot && !!j.abandon })),
       mon_envoi: m.votes[moi.place]?.p || null };
   }
   const f = b.file[uid];
@@ -90,6 +91,7 @@ export async function appeler(nom, args, joueur) {
     const m = enCours(), moi = m?.joueurs.find(j => j.uid === uid);
     if (m && !m.votes[moi.place]) throw refus('deja_en_partie');
     b.rang[uid] ??= 0;
+    for (const x of Object.values(b.matchs)) { const j = x.etat === 'en_cours' && x.joueurs.find(y => y.uid === uid && !y.abandon && !y.sorti); if (j && x.votes[j.place]) j.sorti = t; } // comme classe_rejoindre (25/12)
     if (b.file[uid]) b.file[uid].vu = t; else b.file[uid] = { entre: t, vu: t, points: b.rang[uid] };
     apparier(b, t);
     return fin(etatDe(b, uid, t));
@@ -112,7 +114,8 @@ export async function appeler(nom, args, joueur) {
     if (!j) throw refus('pas_dans_ce_match');
     if (m.etat !== 'en_cours') throw refus('match_termine');
     if (j.abandon) throw refus('abandonne');
-    if (m.humains === 1 && t < m.depart + 45000) throw refus('trop_tot');
+    const effectifs = m.joueurs.filter(x => !x.bot && !(x.abandon && x.abandon < m.depart + 60000)).length; // classe_seul (25/12)
+    if ((m.humains === 1 || effectifs === 1) && t < m.depart + 45000) throw refus('trop_tot');
     const p = args.p_places;
     if (!Array.isArray(p) || p.length !== 8 || p[j.place - 1] == null || p.some(x => x != null && (x < 1 || x > 8))
       || [...new Set(p.filter(x => x != null))].some(x => p.filter(y => y != null && y >= x).length !== 9 - x)) throw refus('places_invalides'); // comme classe_places_valides

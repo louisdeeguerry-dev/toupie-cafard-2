@@ -148,7 +148,7 @@ export function jouerMatch(r, { profil, rappels }) {
   M = { r, envoi: null, complet: false, fin: false, resultat: null, rappels, essai: 0 };
   ecrire(CLE_MATCH, { match: r.match, t: Date.now() });
   // Les 8 places : bots du serveur (pseudo tiré avec la graine) ou joueurs (absents/partis : bot qui garde leur pseudo)
-  const pointsBots = r.points_bots ?? r.mes_points ?? 0; // (le serveur n'envoie pas encore les points des bots : ceux du joueur, en attendant)
+  const pointsBots = r.points_bots ?? 0; // force des bots fixée par le serveur au départ (moyenne des vrais joueurs) : la même chez tous
   M.places = r.joueurs.map(j => ({ place: j.place, bot: !!j.bot, pseudo: j.pseudo, parti: !!j.parti, points: j.points ?? pointsBots }));
   M.ordre = r.joueurs.filter(j => !j.bot && !j.parti).map(j => j.place).sort((a, b) => a - b);
   M.profil = { ...profil, pseudo: joueurConnecte()?.pseudo || profil.pseudo, placeMatch: r.moi }; // pseudo du compte (celui que le serveur connaît)
