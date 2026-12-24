@@ -744,7 +744,7 @@ function calculerVoix(e, rep, graine) { // → Float32Array, crête à 1
       const f = e.f * h * (1 + derive);
       phase += f / sr; if (phase >= 1) phase -= 1; sub += f / 2 / sr; if (sub >= 1) sub -= 1;
       const glotte = phase < 0.6 ? Math.sin(Math.PI * phase / 0.6) ** 2 * (phase < 0.42 ? 1 : 1 - (phase - 0.42) / 0.18) : 0;
-      const env = Math.min(1, i / (0.012 * sr)) * Math.min(1, (N - i) / (0.045 * sr)), sous = 1 - rauque * (0.5 + 0.5 * Math.sin(2 * Math.PI * sub));
+      const env = Math.min(1, i / (0.025 * sr)) * Math.min(1, (N - i) / (0.045 * sr)), sous = 1 - rauque * (0.5 + 0.5 * Math.sin(2 * Math.PI * sub));
       const src = (glotte * sous + alea() * e.s * (0.35 + (u < 0.15 ? 0.6 : 0))) * env;
       brut[deb + i] = src - lisse; lisse = src; // rayonnement des lèvres
       if (i % 32 === 0) etat.forEach((q, j) => {
@@ -771,8 +771,8 @@ function calculerVoix(e, rep, graine) { // → Float32Array, crête à 1
 function calculerObjet(duree, partiels, claques = [], graine = 1) {
   let g = graine * 104729 + 7; const alea = () => (g = (g * 16807) % 2147483647) / 2147483647;
   const sr = 44100, n = Math.round(duree * sr), out = new Float32Array(n);
-  for (const [f, a, d, t0 = 0] of partiels) for (let i = Math.round(t0 * sr), k = 0; i < n; i++, k++) { const t = k / sr; out[i] += a * Math.min(1, t / 0.0015) * Math.exp(-5 * t / d) * Math.sin(2 * Math.PI * f * t); }
-  for (const [t0, d, a, doux] of claques) { let l = 0; for (let i = Math.round(t0 * sr), k = 0; i < n && k < d * sr; i++, k++) { l = l * doux + (alea() * 2 - 1) * (1 - doux); out[i] += a * l * Math.exp(-5 * k / (d * sr)); } }
+  for (const [f, a, d, t0 = 0] of partiels) for (let i = Math.round(t0 * sr), k = 0; i < n; i++, k++) { const t = k / sr; out[i] += a * Math.min(1, t / 0.006) * Math.exp(-5 * t / d) * Math.sin(2 * Math.PI * f * t); }
+  for (const [t0, d, a, doux] of claques) { let l = 0; for (let i = Math.round(t0 * sr), k = 0; i < n && k < d * sr; i++, k++) { l = l * doux + (alea() * 2 - 1) * (1 - doux); out[i] += a * l * Math.min(1, k / (0.004 * sr)) * Math.exp(-5 * k / (d * sr)); } }
   let c = 1e-6; for (const x of out) c = Math.max(c, Math.abs(x));
   const fin = Math.round(0.01 * sr); for (let i = 0; i < n; i++) out[i] = out[i] / c * Math.min(1, (n - i) / fin);
   return out;
@@ -803,12 +803,28 @@ function prechaufferGobelins() {
   setTimeout(suite, 800);
 }
 // Limite : 5 cris et 5 petits bruits à la fois ; plus il y en a, plus chacun est discret. Au-delà, le bruit est sauté (les dorés passent toujours).
-const NIVEAU_GOB = 0.66; // réglé à la mesure : crête sous −12 dB avec 30 gobelins
+// 24/12 soir (Louis : « faut pas non plus qu'il soit trop fort… un peu un bruit de fond ») : tous les gobelins passent par UN groupe, sous la musique.
+// NIVEAU_GOB = le réglage unique : à recaler si la musique change (mesurerFond() donne l'écart). Cible : 6 à 10 dB sous la musique.
+// Le groupe a un limiteur (30 gobelins ne sonnent pas plus fort qu'un seul) et un filtre qui retire les aigus. Le doré a sa propre entrée, un peu au-dessus.
+const NIVEAU_GOB = 0.046, DORE_GOB = 4;
+let groupeGob = null;
+function entreeGob(dore) {
+  if (!groupeGob) {
+    const niveau = ctx.createGain(), limite = ctx.createDynamicsCompressor(), doux = ctx.createBiquadFilter(), or = ctx.createGain(), douxOr = ctx.createBiquadFilter();
+    limite.threshold.value = -24; limite.knee.value = 6; limite.ratio.value = 12; limite.attack.value = 0.008; limite.release.value = 0.25;
+    doux.type = douxOr.type = 'lowpass'; doux.frequency.value = 2400; douxOr.frequency.value = 4200; doux.Q.value = douxOr.Q.value = 0.5;
+    doux.connect(limite); limite.connect(niveau); douxOr.connect(or); or.gain.value = DORE_GOB; or.connect(niveau); niveau.connect(gain);
+    niveau.gain.value = 0; groupeGob = { niveau, doux, douxOr };
+  }
+  // Musique baissée (sous 60 %, le réglage par défaut) ou coupée : les gobelins baissent aussi (jusqu'à moitié), pour ne pas paraître forts dans le silence
+  groupeGob.niveau.gain.setValueAtTime(NIVEAU_GOB * (0.5 + 0.5 * Math.min(1, musiqueActive ? volMusique / 0.6 : 0)), ctx.currentTime);
+  return dore ? groupeGob.douxOr : groupeGob.doux;
+}
 const enCours = { voix: [], objet: [] }, MAX_GOB = { voix: 5, objet: 5 };
 function jouerGob(genre, b, vol, pan, vitesse, delai = 0, toujours = false) {
   const t = ctx.currentTime, l = enCours[genre] = enCours[genre].filter(f => f > t);
   if (l.length >= MAX_GOB[genre] && !toujours) return;
-  jouerTampon(b, t + delai, NIVEAU_GOB * vol / Math.sqrt(1 + l.length * 0.8), gain, vitesse * (0.94 + Math.random() * 0.12), Math.max(-1, Math.min(1, pan)));
+  jouerTampon(b, t + delai, vol / Math.sqrt(1 + l.length), entreeGob(toujours), vitesse * (0.94 + Math.random() * 0.12), Math.max(-1, Math.min(1, pan)));
   l.push(t + delai + b.duration / vitesse);
 }
 const direGob = (type, action, vol, pan, vitesse = 1, delai = 0, toujours = false) => jouerGob('voix', voixGob(type, action, auHasard(type + action, REPLIQUES[action].length)), vol, pan, vitesse, delai, toujours);
@@ -830,7 +846,7 @@ sfx.gobelin = (action, type = 'cafard', dore = false, pan = 0) => {
         break;
       case 'arrive': if (pret('gobArrive', 0.5)) direGob(type, 'arrive', 0.13, pan); break;
       case 'atterrit': if (!pret('gobAtterrit', 0.07)) return; objGob('pouf', gros ? 0.2 : 0.11, pan, gros ? 0.7 : 1.15); if (type === 'blinde') objGob('armure', 0.05, pan, 1.1); break;
-      case 'ricane': if (!pret('gobRicane', 3)) return; direGob(type, 'ricane', 0.12, pan); if (dore) objGob('orPetit', 0.06, pan, 1, 0.1); break;
+      case 'ricane': if (pret('gobRicane', 8)) direGob(type, 'ricane', 0.07, pan); break;
       case 'piege': if (pret('gobPiege', 1.4)) objGob('piege', 0.16, pan); break;
     }
   } catch { /* silence */ }
@@ -843,7 +859,7 @@ sfx.gobelins = (liste, rayon = 0.35, enJeu = true) => // enJeu = false (boutique
   if (!ctx || !gobelinsSonores()) return;
   try {
     const t = ctx.currentTime, reprise = t - suiviGob > 1; suiviGob = t;
-    if (reprise) prochainRire = t + 3 + Math.random() * 4;
+    if (reprise) prochainRire = t + 6 + Math.random() * 8;
     const rieurs = [];
     for (const c of liste) {
       const v = vusGob.get(c), pan = 0.8 * c.x / rayon, dire = a => sfx.gobelin(a, c.type, c.dore, pan);
@@ -856,7 +872,7 @@ sfx.gobelins = (liste, rayon = 0.35, enJeu = true) => // enJeu = false (boutique
       } else vusGob.set(c, { mort: c.mort, flash: c.flash, chute: c.chute, toileT: c.toileT });
       if (!c.mort && c.chute <= 0 && !c.t?.fixe) rieurs.push(dire);
     }
-    if (!enJeu) prochainRire = Math.max(prochainRire, t + 3); else if (t > prochainRire && rieurs.length) { prochainRire = t + 5 + Math.random() * 6; rieurs[Math.floor(Math.random() * rieurs.length)]('ricane'); } // rare et irrégulier
+    if (!enJeu) prochainRire = Math.max(prochainRire, t + 6); else if (t > prochainRire && rieurs.length) { prochainRire = t + 14 + Math.random() * 14; rieurs[Math.floor(Math.random() * rieurs.length)]('ricane'); } // rare et irrégulier
   } catch { /* silence */ }
 };
 // Les appels existants de match.js : écrasé ('ecrase', 'gros', ou 'piece' à 0,7 = doré), touché ('toc' 0,35 / 1,3), arrivée d'une vague ('chute' 0,4).
@@ -1095,6 +1111,24 @@ export async function mesurerNiveau(duree = 1) {
   while (performance.now() < fin) { analyseur.getFloatTimeDomainData(d); for (const x of d) { crete = Math.max(crete, Math.abs(x)); somme += x * x; n++; } await new Promise(r => setTimeout(r, 40)); }
   const dB = x => Math.round(20 * Math.log10(Math.max(1e-6, x)) * 10) / 10;
   return { creteDb: dB(crete), rmsDb: dB(Math.sqrt(somme / n)) };
+}
+
+// 24/12 : volume PERÇU (pondération K, comme les LUFS) de la musique et du groupe des gobelins, mesurés séparément pendant que tout joue.
+// { musique, gobelins, gobelinsMax } en dB ; gobelinsMax = les 0,4 s les plus fortes. Sert à recaler NIVEAU_GOB.
+let sondes = null;
+export async function mesurerFond(duree = 4) {
+  if (!ctx || !musGain) return null;
+  entreeGob(false);
+  if (!sondes || sondes.mus !== musGain) {
+    const sonde = n => { const p = ctx.createBiquadFilter(), h = ctx.createBiquadFilter(), a = ctx.createAnalyser(); p.type = 'highshelf'; p.frequency.value = 1500; p.gain.value = 4; h.type = 'highpass'; h.frequency.value = 38; h.Q.value = 0.5; a.fftSize = 2048; n.connect(p); p.connect(h); h.connect(a); return a; };
+    sondes = { mus: musGain, m: sonde(musGain), g: sonde(groupeGob.niveau) };
+  }
+  const d = new Float32Array(2048), pm = [], pg = [], fin = performance.now() + duree * 1000, moy = l => l.reduce((a, x) => a + x, 0) / Math.max(1, l.length);
+  const lire = a => { a.getFloatTimeDomainData(d); return moy(Array.from(d, x => x * x)); };
+  while (performance.now() < fin) { pm.push(lire(sondes.m)); pg.push(lire(sondes.g)); await new Promise(r => setTimeout(r, 40)); }
+  let max = 0; for (let i = 0; i + 10 <= pg.length; i++) max = Math.max(max, moy(pg.slice(i, i + 10)));
+  const dB = (x, k) => Math.round(100 * Math.log10(Math.max(1e-12, x * k * k))) / 10;
+  return { musique: dB(moy(pm), 1), gobelins: dB(moy(pg), 0.55 * volEffets), gobelinsMax: dB(max, 0.55 * volEffets) };
 }
 
 // 17/12 soir (Louis : « quand je ferme la fenêtre sur téléphone, ou que je ne suis pas sur la fenêtre sur PC, le son se coupe ») :

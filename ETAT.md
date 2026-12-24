@@ -2,7 +2,7 @@
 
 ## 24/12/2026 — Voix des gobelins (Artiste)
 - `src/audio.js`, bloc « Gobelins » : une voix synthétisée par espèce (touché, écrasé + pièces d'or, arrivée, atterrissage, ricanement, piège posé, doré), sans fichier ni licence. `sfx.gobelin(action, type, dore, pan)`.
-- Limite : 5 cris et 5 petits bruits à la fois. Crête mesurée avec 30 gobelins : −14 dB (anciens bruits : −5,8 dB). Volume général : `NIVEAU_GOB`.
+- **Bruit de fond** (Louis, 24/12) : tout le groupe reste 9 à 10 dB sous la musique avec 1, 10 ou 30 gobelins (volume perçu, réglages par défaut) ; doré 6 dB dessous. Il baisse encore si la musique est baissée ou coupée. Réglage unique : `NIVEAU_GOB` ; à recaler avec `mesurerFond()` quand la musique sera refaite.
 - **À brancher par le Développeur** dans `majPartie` (match.js), juste après `majCafards(…)` : `sfx.gobelins?.(cafards, ARENE_R, partie.phase === 'jeu');`. Sans cette ligne : arrivée, touché et écrasé marchent (espèce devinée), mais pas l'atterrissage, les ricanements, les pièges, ni les voix de blindé, coureur et piégeur.
 - Anciens bruits : `globalThis.__BRUITS_CAFARDS = true` (et d'office avec ?gobelins=0).
 
