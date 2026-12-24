@@ -19,6 +19,7 @@ import { son, sfx } from './audio.js';
 import { inspecter } from './inspecteur.js';
 import { rendreBanque } from './emotes.js';
 const UI2 = document.documentElement.classList.contains('ui2'); // 24/12 : nouvelle interface (index.html)
+import { classeEnLigne, pointsServeur } from './classe.js'; // 24/12 : rang du classé gardé par le serveur
 
 import { $, esc } from './outils.js';
 import { choisirAugmente, relancerAugmente } from './match.js';
@@ -362,7 +363,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     $('profil').innerHTML = `
       <div class="ligne"><span>⭐ Niveau <b>${save.niveau}</b></span><span>${MONNAIE.icone} <b>${save.ecrous}</b> ${MONNAIE.nom}</span></div>
       <div class="barre xp" title="${save.xp}/${xpMax} XP — chaque niveau offre une boîte mystère"><i style="width:${(save.xp / xpMax) * 100}%"></i></div>
-      ${save.mode === 'classee' ? `<div class="ligne petit"><span>${rang.icone} Rang <b>${rang.nom}</b> · ${save.rangPoints} pts</span><span>${suivant ? `prochain rang : ${suivant.icone} ${suivant.nom} (${suivant.min} pts)` : 'rang maximum'}</span></div>` : ''}`;
+      ${save.mode === 'classee' && classeEnLigne() ? ligneRangServeur(save) : save.mode === 'classee' ? `<div class="ligne petit"><span>${rang.icone} Rang <b>${rang.nom}</b> · ${save.rangPoints} pts</span><span>${suivant ? `prochain rang : ${suivant.icone} ${suivant.nom} (${suivant.min} pts)` : 'rang maximum'}</span></div>` : ''}`;
     const navB = document.querySelector('[data-nav="boutiqueMeta"]');
     if (navB) { let b = navB.querySelector('.badge'); if (!b) { b = document.createElement('b'); b.className = 'badge'; navB.appendChild(b); } b.textContent = save.boites ? String(save.boites) : ''; b.classList.toggle('cache', !save.boites); }
     const navA = document.querySelector('[data-nav="atelier"]'); // 13/12 : point rouge tant qu'une pièce obtenue n'a pas été vue
@@ -370,7 +371,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     $('modes').innerHTML = Object.entries(MODES).map(([id, m]) =>
       `<button class="mode ${save.mode === id ? 'choisi' : ''}" data-mode="${id}" title="${esc(m.desc)}">${UI2 ? `<i>${m.icone}</i><span>${m.nom.replace(/^Partie (.)/, (_, c) => c.toUpperCase())}</span>` : `${m.icone} ${m.nom}`}</button>`).join('');
     // 24/12 : accueil « la vitrine » : plaque du présentoir (build équipé ; le rang en partie classée)
-    if (UI2 && $('accueilBuild')) { $('accueilBuild').textContent = save.builds?.[save.buildActif]?.nom || ''; $('accueilRang').textContent = save.mode === 'classee' ? `${rang.icone} ${rang.nom} · ${save.rangPoints} pts` : ''; }
+    if (UI2 && $('accueilBuild')) { $('accueilBuild').textContent = save.builds?.[save.buildActif]?.nom || ''; $('accueilRang').textContent = save.mode === 'classee' && classeEnLigne() ? texteRangServeur() : save.mode === 'classee' ? `${rang.icone} ${rang.nom} · ${save.rangPoints} pts` : ''; }
     $('terrains').innerHTML = TERRAINS.map(t => {
       const verrou = t.rarete && !save.terrains.includes(t.id), r = t.rarete && RARETES[t.rarete];
       return `<button class="terrain ${save.terrain === t.id ? 'choisi' : ''}" data-terrain="${t.id}" ${verrou ? 'disabled' : ''} title="${esc(t.desc)}">
@@ -990,9 +991,16 @@ export function afficherBilan(bilan, onPret) {
 }
 
 // ---------------------------------------------------------------- Fin
+// 24/12 : classé en ligne : rang du serveur (dernier chiffre reçu) ; l'ancien rang local devient le « meilleur rang solo »
+function texteRangServeur() { const p = pointsServeur(); if (p == null) return 'Rang : à gagner en ligne'; const g = rangDe(p); return `${g.icone} ${g.nom} · ${p} pts`; }
+function ligneRangServeur(save) {
+  const solo = rangDe(save.meilleurRang || save.rangPoints || 0);
+  return `<div class="ligne petit"><span>${texteRangServeur()}</span><span>Meilleur rang solo : ${solo.icone} ${solo.nom}</span></div>`;
+}
 export function afficherFin({ place, mode }, r, onRetour) {
   const titre = place === 1 ? '🏆 VICTOIRE !' : place <= 4 ? `Top ${place} !` : `${place}e place`;
-  const rang = mode === 'classee'
+  const rang = r.classe ? '<div class="recomp" id="finClasse"></div>' // 24/12 : classé en ligne : place et points du serveur (src/classe.js)
+    : mode === 'classee'
     ? `<div class="recomp">${r.rangApres.icone} Rang : <b>${r.points >= 0 ? '+' : ''}${r.points} pts</b> → ${r.rangApres.nom}${r.rangApres !== r.rangAvant ? (r.rangApres.min > r.rangAvant.min ? ' — PROMOTION !' : ' — rétrogradé') : ''}</div>`
     : `<div class="petit">Partie normale : ton rang ne change pas.</div>`;
   $('finContenu').innerHTML = `<h1>${titre}</h1><div class="petit">${MODES[mode].icone} ${MODES[mode].nom}</div>

@@ -57,7 +57,10 @@ function apparier(b, t) {
 }
 function etatDe(b, uid, t) {
   const mes_points = b.rang[uid] ?? null;
-  const m = Object.values(b.matchs).find(x => x.etat === 'en_cours' && x.joueurs.some(j => j.uid === uid && !j.abandon && !j.sorti));
+  // comme classe_etat_de : d'abord la partie où je joue encore (pas d'envoi), sinon la plus récente déjà rendue
+  const vote = x => !!x.votes[x.joueurs.find(j => j.uid === uid).place];
+  const m = Object.values(b.matchs).filter(x => x.etat === 'en_cours' && x.joueurs.some(j => j.uid === uid && !j.abandon && !j.sorti))
+    .sort((x, y) => vote(x) - vote(y) || y.depart - x.depart)[0];
   if (m) {
     const moi = m.joueurs.find(j => j.uid === uid);
     return { etat: 'partie', match: m.id, code: m.code, moi: moi.place, mes_points, compte: true,
@@ -80,7 +83,8 @@ export async function appeler(nom, args, joueur) {
   b.pseudos[uid] = joueur.pseudo;
   fauxJoueurs(b, t);
   const fin = r => { ecrire(b); return r; };
-  const enCours = () => Object.values(b.matchs).find(m => m.etat === 'en_cours' && m.joueurs.some(j => j.uid === uid && !j.abandon && !j.sorti));
+  const enCours = () => Object.values(b.matchs).filter(m => m.etat === 'en_cours' && m.joueurs.some(j => j.uid === uid && !j.abandon && !j.sorti))
+    .sort((x, y) => !!x.votes[x.joueurs.find(j => j.uid === uid).place] - !!y.votes[y.joueurs.find(j => j.uid === uid).place])[0];
   if (nom === 'classe_rejoindre') {
     nettoyer(b, t);
     const m = enCours(), moi = m?.joueurs.find(j => j.uid === uid);
@@ -110,7 +114,8 @@ export async function appeler(nom, args, joueur) {
     if (j.abandon) throw refus('abandonne');
     if (m.humains === 1 && t < m.depart + 45000) throw refus('trop_tot');
     const p = args.p_places;
-    if (!Array.isArray(p) || p.length !== 8 || p[j.place - 1] == null || p.some(x => x != null && (x < 1 || x > 8))) throw refus('places_invalides');
+    if (!Array.isArray(p) || p.length !== 8 || p[j.place - 1] == null || p.some(x => x != null && (x < 1 || x > 8))
+      || [...new Set(p.filter(x => x != null))].some(x => p.filter(y => y != null && y >= x).length !== 9 - x)) throw refus('places_invalides'); // comme classe_places_valides
     const avant = m.votes[j.place];
     if (avant?.fin) throw refus('deja_rendu');
     if (avant) { if (avant.p.some((x, k) => x != null && x !== p[k])) throw refus('places_changees'); m.votes[j.place] = { p: [...p], fin: true }; }

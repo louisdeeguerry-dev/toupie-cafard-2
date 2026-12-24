@@ -18,7 +18,7 @@ import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquip
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
 import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
-import { classeEnLigne, rechercher, initClasse, partieEnCours } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
+import { classeEnLigne, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
@@ -49,9 +49,8 @@ import { TYPES } from './data/cafards.js';
 await porteComptes();
 let save = charger();
 initClasse();
-// 24/12 : partie classée trouvée (étape B : le salon du match) ; une partie classée en cours au démarrage est reprise
-function entrerMatch(r) { UI.bandeau('🏆 Partie classée trouvée', `Place ${r.moi} / 8`, 3000); }
-partieEnCours().then(r => { if (r) entrerMatch(r); });
+// 24/12 : partie classée trouvée : le salon multijoueur du match (src/classe.js) ; reprise au démarrage : après rappelsSalon
+function entrerMatch(r) { activerAudio(); jouerMatch(r, { profil: profilMoi(), rappels: rappelsSalon(() => {}) }); }
 if (monnaieTouchee) sauver(save); // 24/12 : monnaie de l'ancien mode test retirée (save.js corrigerMonnaie) : copie locale et en ligne
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
 const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;
@@ -498,7 +497,7 @@ brancherInterface({
     UI.majHud();
     if (!partie.tuto) { // missions
       enregistrerMission('partie'); if (r.place <= 4) enregistrerMission('top4'); if (r.place <= 3) enregistrerMission('top3'); if (r.place === 1) enregistrerMission('victoire');
-      if (partie.multi || partie.ami || partie.mode === 'ami') enregistrerMission('ami');
+      if ((partie.multi || partie.ami || partie.mode === 'ami') && !matchClasse()) enregistrerMission('ami');
       sauver(save);
     }
     if (partie.ami) { // défi entre amis : pas de récompense, juste le résultat
@@ -507,6 +506,14 @@ brancherInterface({
       setTimeout(() => { baisserMusique(3); sfx.finPartie(gagne); UI.bandeau(gagne ? '🏆 Tu as gagné le défi !' : `💥 ${nom} a gagné le défi`, '', 4000); }, 1400);
       UI.montrer('quitter', false); UI.montrer('pause', false);
       setTimeout(retourAtelier, 5000);
+      return;
+    }
+    if (matchClasse()) { // 24/12 : partie classée en ligne : écrous et XP d'une partie normale ; place et points de rang : le serveur (bilan en attente)
+      const g = { ...recompenser(save, r.place, 'normale'), classe: true };
+      ronron(0); jingleFin = setTimeout(() => { jingleFin = null; baisserMusique(3); sfx.finPartie(r.place <= 4); }, 1400);
+      sauver(save); finMaPartie();
+      UI.montrer('quitter', false); UI.montrer('pause', false);
+      setTimeout(() => { try { UI.afficherFin({ ...r, mode: 'classee' }, g, retourAtelier); afficherResultat(); } catch (e) { console.error(e); UI.montrer('quitter', true); } }, 600);
       return;
     }
     if (partie.multi || r.mode === 'ami') r = { ...r, mode: 'normale' }; // partie multijoueur : récompenses et écran de fin d'une partie normale (MODES n'a pas de mode « ami » : l'écran plantait)
@@ -523,6 +530,7 @@ let jingleFin = null; // 17/12 : jingle de fin de partie en attente (annulé si 
 function retourAtelier() {
   quitterAmi(); finirDefi();
   if (jingleFin) { clearTimeout(jingleFin); jingleFin = null; }
+  quitterMatch(); // 24/12 : classé quitté avant la fin = parti (rien si ma partie est finie)
   sortieDePartie(); // 17/12 (Louis) : plus aucun son de la partie au menu (musique de partie, fond du bureau)
   const q = quitterPartie(); // 16/12 : 'cede' = l'hôte a passé la main à un autre joueur (migration d'hôte), la partie continue sans lui
   if (q === 'hote-actif') setTimeout(() => UI.bandeau('📡 Tu arbitres encore la partie de tes amis : garde le jeu ouvert', '', 4000), 300);
@@ -548,7 +556,7 @@ const TEXTES_QUITTER = {
   ami: { bouton: '🚪 Quitter le défi', titre: 'Quitter le défi ?', texte: 'Ton ami sera prévenu et la partie s\'arrêtera pour vous deux.', ok: '🚪 Quitter' },
   partie: { bouton: '🏳️ Abandonner', titre: 'Abandonner la partie ?', texte: 'Elle sera perdue, sans récompense.', ok: '🏳️ Abandonner' },
 };
-const texteQuitter = () => TEXTES_QUITTER[partie.mode === 'ami' || partie.mode === 'entrainement' ? partie.mode : 'partie'];
+const texteQuitter = () => TEXTES_QUITTER[(partie.mode === 'ami' && !matchClasse()) || partie.mode === 'entrainement' ? partie.mode : 'partie'];
 const majBoutonQuitter = () => { const q = document.getElementById('quitter'); if (q.textContent !== '⋯') q.textContent = '⋯'; }; // (2/12) menu « ⋯ » ; le texte d'abandon est dans le menu
 new MutationObserver(majBoutonQuitter).observe(document.getElementById('quitter'), { attributes: true, attributeFilter: ['class'] });
 document.getElementById('quitter').addEventListener('click', () => {
@@ -976,6 +984,7 @@ const rappelsSalon = st => ({
   // Migration d'hôte (16/12) : l'hôte est parti, un autre joueur arbitre la partie
   nouvelHote: (nom, moi) => { if (mode === 'partie') UI.bandeau(moi ? '👑 L\'hôte est parti : tu arbitres la partie' : `👑 L'hôte est parti : ${nom} arbitre la partie`, '', 2500); },
 });
+partieEnCours().then(r => { if (r) entrerMatch(r); }); // 24/12 : partie classée en cours (page rechargée, fermée…) : on la reprend
 $('quitterSalon').onclick = () => { essaiDefi++; fermerSalon(); majSalon({ ouvert: false }); statut(''); };
 $('salonBots').onchange = e => choisirBots(e.target.checked);
 document.querySelectorAll('[data-mode-salon]').forEach(b => { b.onclick = () => choisirMode(b.dataset.modeSalon); });

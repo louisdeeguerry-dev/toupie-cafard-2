@@ -5,14 +5,21 @@
 // rentre de nouveau dans la file si le serveur nous en a sortis), fermeture de la page (classe_quitter, au mieux), retour sur une partie
 // en cours (deja_en_partie ou partie trouvée), double onglet (un seul onglet cherche à la fois).
 // Ancien classé (partie locale contre des bots, rang dans la sauvegarde) : globalThis.__CLASSE_AVANT = true
-import { comptesActifs, connecte, ouvrirCompte, appelServeur } from './comptes.js';
+import { comptesActifs, connecte, ouvrirCompte, appelServeur, joueurConnecte } from './comptes.js';
 import { $ } from './outils.js';
+import { creerSalon, rejoindreSalon, lancerPartie, fermerSalon, salon as SALON } from './multi.js';
+import { partie } from './match.js';
+import { rangDe } from './progression.js';
 
 export const CLASSE_SERVEUR = !globalThis.__CLASSE_AVANT;
 export const classeEnLigne = () => CLASSE_SERVEUR && comptesActifs();
 const RAISON = 'Les parties classées se jouent avec un compte : ton rang est gardé sur le serveur.';
-const CLE_ONGLET = 'tc2-classe-onglet', CLE_MATCH = 'tc2-classe-match';
+const CLE_ONGLET = 'tc2-classe-onglet', CLE_MATCH = 'tc2-classe-match', CLE_POINTS = 'tc2-classe-points';
+// Points de rang gardés par le serveur (dernier chiffre reçu) : affichés à l'accueil ; null = jamais joué de partie classée en ligne
+const clePoints = () => CLE_POINTS + ':' + (joueurConnecte()?.uid || '');
+export const pointsServeur = () => { const p = lire(clePoints()); return Number.isFinite(p) ? p : null; };
 const ID_ONGLET = Math.random().toString(36).slice(2, 10);
+const cleOnglet = () => CLE_ONGLET + ':' + (joueurConnecte()?.uid || ''); // un verrou par compte
 const BATTEMENT = 3000, ONGLET_PERIME = 9000;
 
 let R = null; // recherche en cours : { t0, minuteur, horloge, coupe, rappels, attente }
@@ -21,11 +28,11 @@ const ecrire = (k, v) => { try { if (v == null) localStorage.removeItem(k); else
 
 // ---------------------------------------------------------------- Un seul onglet à la fois
 function prendreOnglet() {
-  const o = lire(CLE_ONGLET);
+  const o = lire(cleOnglet());
   if (o && o.id !== ID_ONGLET && Date.now() - o.t < ONGLET_PERIME) return false;
-  ecrire(CLE_ONGLET, { id: ID_ONGLET, t: Date.now() }); return true;
+  ecrire(cleOnglet(), { id: ID_ONGLET, t: Date.now() }); return true;
 }
-const rendreOnglet = () => { if (lire(CLE_ONGLET)?.id === ID_ONGLET) ecrire(CLE_ONGLET, null); };
+const rendreOnglet = () => { if (lire(cleOnglet())?.id === ID_ONGLET) ecrire(cleOnglet(), null); };
 
 // ---------------------------------------------------------------- Écran
 function socles(n) {
@@ -65,7 +72,7 @@ async function appel(nom) {
     if (R !== r0) return; // annulée entre-temps
     if (r.etat === 'aucun' && nom === 'classe_battre') r = await appelServeur('classe_rejoindre'); // sorti de la file (onglet en veille, coupure)
     if (R !== r0) return;
-    ecrire(CLE_ONGLET, { id: ID_ONGLET, t: Date.now() });
+    ecrire(cleOnglet(), { id: ID_ONGLET, t: Date.now() });
     if (r0.coupe) { r0.coupe = false; etat('Recherche d\'adversaires…'); }
     maj(r);
   } catch (e) {
@@ -74,7 +81,10 @@ async function appel(nom) {
     r0.coupe = true; etat('Connexion perdue… nouvelle tentative.');
   } finally { r0.enCours = false; }
 }
+const dejaJouee = r => r?.etat === 'partie' && r.mon_envoi?.[r.moi - 1] != null; // partie finie chez moi, résultat pas encore décidé
 function maj(r) {
+  if (r.mes_points != null) ecrire(clePoints(), r.mes_points);
+  if (dejaJouee(r)) return; // (le serveur la renvoie avant la file jusqu'à sa décision : on garde le dernier compte affiché)
   if (r.etat === 'partie') return trouve(r);
   if (r.etat !== 'file') return;
   const n = Math.max(1, Math.min(8, r.joueurs | 0));
@@ -89,7 +99,7 @@ function trouve(r) {
 }
 // Déjà dans une partie classée en cours (autre onglet fermé, rechargement, retour après une coupure) : on la reprend
 async function reprise() {
-  try { const r = await appelServeur('classe_battre'); if (r.etat === 'partie') return trouve(r); } catch { /* réseau */ }
+  try { const r = await appelServeur('classe_battre'); if (r.etat === 'partie' && !dejaJouee(r)) return trouve(r); } catch { /* réseau */ }
   etat('Connexion perdue… nouvelle tentative.');
 }
 function arreter() {
@@ -99,7 +109,7 @@ function arreter() {
   R = null;
 }
 export async function annulerRecherche() {
-  if (!R) return;
+  if (!R) { montrer(false); return; } // écran resté ouvert sur un message (partie commencée sans moi)
   const bloque = R.bloque, rap = R.rappels; arreter(); montrer(false);
   if (!bloque) appelServeur('classe_quitter').catch(() => {}); // le serveur nous oublie aussi tout seul après 30 s sans battement
   rap.ferme?.();
@@ -109,7 +119,7 @@ export async function annulerRecherche() {
 export async function partieEnCours() {
   if (!classeEnLigne() || !connecte()) return null;
   const m = lire(CLE_MATCH); if (!m || Date.now() - m.t > 50 * 60000) { ecrire(CLE_MATCH, null); return null; }
-  try { const r = await appelServeur('classe_battre'); if (r.etat === 'partie') return r; } catch { return null; }
+  try { const r = await appelServeur('classe_battre'); if (r.etat === 'partie' && !dejaJouee(r)) return r; } catch { return null; }
   ecrire(CLE_MATCH, null); return null;
 }
 export const oublierMatch = () => ecrire(CLE_MATCH, null);
@@ -118,5 +128,123 @@ export function initClasse() {
   $('rechercheAnnuler')?.addEventListener('click', annulerRecherche);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && R && !R.bloque) appel('classe_battre'); });
   addEventListener('pagehide', () => { if (R && !R.bloque) { appelServeur('classe_quitter').catch(() => {}); rendreOnglet(); } });
-  addEventListener('storage', e => { if (e.key === CLE_ONGLET && R?.bloque && !e.newValue) { const rap = R.rappels; arreter(); montrer(false); rechercher(rap); } }); // l'autre onglet a fini : on peut chercher ici
+  addEventListener('storage', e => { if (e.key === cleOnglet() && R?.bloque && !e.newValue) { const rap = R.rappels; arreter(); montrer(false); rechercher(rap); } }); // l'autre onglet a fini : on peut chercher ici
+}
+
+// ================================================================ ÉTAPE B : LA PARTIE (24/12)
+// Le code du match ouvre le salon multijoueur (multi.js) ; hôte = le joueur présent à la plus petite place (place 1 d'abord).
+// Hôte absent (12 s sans réponse) : la place suivante devient l'hôte, et ainsi de suite (le même calcul chez tous) ; l'hôte qui part
+// en cours de partie : migration d'hôte de multi.js. Les places sans joueur et les joueurs absents : bots creerBot(nom, points).
+// Battement toutes les 10 s ; envoi des places à mon élimination (ou à la fin si je gagne), complément quand toutes les places sont
+// connues (l'invité éliminé reste à l'écoute en arrière-plan). Bilan : place et points donnés par le SERVEUR, après sa décision.
+const ATTENTE_JOUEURS = 20000, BATTEMENT_PARTIE = 10000;
+let M = null; // match en cours : { r, places, pmDe, envoi, fin, minuteur, resultat, rappels }
+export const matchClasse = () => M;
+const codeSalon = code => 'C' + String(code).slice(0, 15).toUpperCase(); // code du relais tiré du code secret du match
+
+export function jouerMatch(r, { profil, rappels }) {
+  if (M?.r.match === r.match) return;
+  finirSuivi(); fermerSalon();
+  M = { r, envoi: null, complet: false, fin: false, resultat: null, rappels, essai: 0 };
+  ecrire(CLE_MATCH, { match: r.match, t: Date.now() });
+  // Les 8 places : bots du serveur (pseudo tiré avec la graine) ou joueurs (absents/partis : bot qui garde leur pseudo)
+  const pointsBots = r.points_bots ?? r.mes_points ?? 0; // (le serveur n'envoie pas encore les points des bots : ceux du joueur, en attendant)
+  M.places = r.joueurs.map(j => ({ place: j.place, bot: !!j.bot, pseudo: j.pseudo, parti: !!j.parti, points: j.points ?? pointsBots }));
+  M.ordre = r.joueurs.filter(j => !j.bot && !j.parti).map(j => j.place).sort((a, b) => a - b);
+  M.profil = { ...profil, pseudo: joueurConnecte()?.pseudo || profil.pseudo, placeMatch: r.moi }; // pseudo du compte (celui que le serveur connaît)
+  M.minuteur = setInterval(battreMatch, BATTEMENT_PARTIE);
+  montrer(true); socles(1); $('rechercheN').parentElement.classList.add('cache'); $('rechercheAnnuler').classList.add('cache');
+  etat('Partie trouvée ! Connexion à l\'arène…'); $('rechercheTemps').textContent = '…';
+  essayerHote(0);
+}
+function rappelsMatch() {
+  const base = M.rappels, m = M;
+  return { ...base,
+    erreur: t => { if (M !== m) return; if (/déjà commencé/.test(t)) return horsMatch('La partie a commencé sans toi.'); essayerHote(m.essai + 1); },
+    salon: () => { if (M === m && SALON.hote && !SALON.lance && SALON.joueurs.length >= m.attendus) lancerPartie(); },
+    demarrer: () => { if (M !== m) return; montrer(false); $('rechercheN').parentElement.classList.remove('cache'); $('rechercheAnnuler').classList.remove('cache'); noterPlaces(); base.demarrer?.(); },
+    classement: joueurs => { if (M === m) recevoirPlaces(joueurs); },
+    hoteParti: () => { if (M !== m) return; if (SALON.spectateur || m.fin) return; base.hoteParti?.(); },
+  };
+}
+async function essayerHote(i) {
+  const m = M; if (!m) return;
+  m.essai = i;
+  const cand = m.ordre[i];
+  if (cand == null || cand === m.r.moi) { // à moi d'accueillir (personne avant moi n'a répondu)
+    m.attendus = m.ordre.length - i;
+    await creerSalon(m.profil, rappelsMatch(), { code: codeSalon(m.r.code), places: m.places, graine: m.r.match });
+    setTimeout(() => { if (M === m && SALON.hote && !SALON.lance) lancerPartie(); }, ATTENTE_JOUEURS);
+    rappelsMatch().salon();
+  } else await rejoindreSalon(codeSalon(m.r.code), m.profil, rappelsMatch(), { code: codeSalon(m.r.code), places: m.places, graine: m.r.match });
+}
+// Place dans le match (1 à 8) de chaque toupie de la partie
+function noterPlaces() { M.pmDe = new Map((partie.joueurs || []).map(j => [j.id, j === partie.moi ? M.r.moi : j.pm])); }
+function recevoirPlaces(joueurs) {
+  if (!M.pmDe) noterPlaces();
+  const p = Array(8).fill(null);
+  for (const j of joueurs) { const pm = M.pmDe.get(j.id); if (pm && j.place > 0) p[pm - 1] = j.place; }
+  const complet = p.every(x => x != null);
+  if (p[M.r.moi - 1] == null) return; // je joue encore
+  if (!M.envoi) { M.envoi = p; M.complet = complet; envoyerPlaces(p); }
+  else if (complet && !M.complet) { M.complet = true; envoyerPlaces(p); }
+  if (complet && SALON.spectateur) fermerSalon(); // l'éliminé qui écoutait : fini
+}
+async function envoyerPlaces(p, essai = 0) {
+  const m = M; if (!m) return;
+  try { await appelServeur('classe_rendre_resultat', { p_match: m.r.match, p_places: p }); }
+  catch (e) {
+    const c = String(e?.message || '');
+    if (/trop_tot/.test(c)) return setTimeout(() => envoyerPlaces(p, essai), 8000); // partie seul contre les bots : pas avant 45 s
+    if (/deja_rendu|places_changees|match_termine|abandonne|pas_dans_ce_match|places_invalides/.test(c)) return console.warn('classé : envoi refusé', c);
+    if (essai < 6) setTimeout(() => envoyerPlaces(p, essai + 1), 4000 * (essai + 1)); // réseau
+  }
+}
+async function battreMatch() {
+  const m = M; if (!m) return;
+  try {
+    const r = await appelServeur('classe_battre');
+    if (M !== m) return;
+    if (r.mes_points != null) ecrire(clePoints(), r.mes_points);
+    if (r.etat === 'aucun' && r.dernier?.match === m.r.match) resultat(r.dernier);
+    else if (r.etat === 'aucun' && !r.dernier) resultat({ etat: 'annule' }); // plus aucune trace du match
+  } catch { /* réseau : au prochain battement */ }
+}
+function resultat(d) {
+  M.resultat = d; afficherResultat();
+  if (SALON.spectateur) fermerSalon();
+  finirSuivi();
+}
+// Bilan (écran de fin) : ligne « en attente » puis place et points du serveur
+export function afficherResultat() {
+  const el = $('finClasse'), m = M, d = m?.resultat ?? dernierResultat;
+  if (!el) return;
+  if (!d) { el.innerHTML = '⏳ Résultat classé : le serveur compare les résultats des joueurs…'; return; }
+  if (d.etat === 'fini' && d.rang != null) {
+    const pts = d.points ?? 0, p = pointsServeur(), rg = p != null ? rangDe(p) : null;
+    el.innerHTML = `🏆 Classé : <b>${d.rang}${d.rang === 1 ? 're' : 'e'} place</b> · <b>${pts >= 0 ? '+' : ''}${pts} pts</b>${rg ? ` → ${rg.icone} ${rg.nom} (${p} pts)` : ''}`;
+  } else if (d.etat === 'conteste') el.innerHTML = '⚖️ Résultats différents entre les joueurs : partie non comptée.';
+  else if (d.etat === 'fini' && d.compte === false) el.innerHTML = 'Partie classée non comptée.';
+  else el.innerHTML = 'Partie classée annulée : ton rang ne change pas.';
+}
+let dernierResultat = null;
+function finirSuivi() {
+  if (!M) return;
+  dernierResultat = M.resultat; clearInterval(M.minuteur);
+  if (M.resultat) { oublierMatch(); M = null; }
+}
+// Ma partie est finie (écran de fin) : le suivi continue jusqu'au résultat du serveur
+export function finMaPartie() { if (M) { M.fin = true; dernierResultat = null; afficherResultat(); battreMatch(); } }
+// Quitter AVANT la fin (Abandonner) : le serveur me compte parti (dernières places)
+export function quitterMatch() {
+  const m = M; if (!m || m.fin) return;
+  appelServeur('classe_quitter').catch(() => {});
+  clearInterval(m.minuteur); oublierMatch(); M = null;
+}
+function horsMatch(texte) {
+  const m = M; if (!m) return;
+  clearInterval(m.minuteur); oublierMatch(); M = null; fermerSalon();
+  etat(texte); $('rechercheTemps').textContent = '—';
+  $('rechercheAnnuler').classList.remove('cache'); $('rechercheN').parentElement.classList.remove('cache');
+  appelServeur('classe_quitter').catch(() => {});
 }
