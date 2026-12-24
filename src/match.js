@@ -421,6 +421,7 @@ export function majPartie(dt, t) {
   if (!partie.active) return;
   partie.tempsJeu += dt;
   majCafards(dt, t, partie.mesToupies.filter(enJeu));
+  sfx.gobelins?.(cafards, ARENE_R, partie.phase === 'jeu'); // 24/12 : voix des gobelins (Artiste, audio.js) ; hors du jeu (bilan, fin) : ni ricanement ni piège
   if (partie.melee && partie.type === 'duel') { majMelee(dt); return; }
   if (partie.ami && !partie.ami.hote && partie.type === 'duel') {
     if (DUEL_RESEAU_AVANT) majInvite(dt);

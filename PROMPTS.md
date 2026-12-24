@@ -3187,3 +3187,9 @@ Rôle : développeur web (comptes Supabase). Objectif (Louis : « on rentre une 
 ### 🎯 Prompt optimisé
 Rôle : développeur Three.js. Objectif (Louis : « une petite animation qui montre quand est-ce que les gobelins posent un piège », « que les pièges restent plus longtemps », « que les gobelins posent moins souvent des pièges ») : délais de l'Équilibreur (1er piège 3 à 6 s après l'arrivée, puis toutes les 9 à 12 s, durée 14 s ; anciennes valeurs derrière un interrupteur) ; rayon, freinage et perte de rotation inchangés ; dessin piege-sol.glb (rayon 0,05 m) sur un disque sombre ; le piégeur joue pose-piege, le piège quitte son dos (os Sac) et s'ouvre au sol avec un petit effet, il n'agit qu'ouvert ; il clignote sa dernière seconde ; mâchoires qui claquent au contact, sans effet de plus. Toiles des toupies inchangées.
 **Fait** : poserPiege / tisser / animerPiege dans bugs.js, attente d'ouverture lue par physics.js ; le piégeur ne s'arrête pas (déplacement réel inchangé) ; ancien : __PIEGE_ANCIEN.
+
+## 2026-12-24 — Voix des gobelins branchées (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. Brancher les voix des gobelins préparées par l'Artiste (sfx.gobelins dans audio.js) : un appel dans src/match.js juste après majCafards, valable dans tous les modes ; contrôler voix par espèce, piège, doré, rien en pause ou partie finie.
+**Fait** : appel ajouté (seul endroit où les gobelins sont mis à jour) ; voix vérifiées en partie réelle ; ricanement et piège seulement en phase « jeu ».
