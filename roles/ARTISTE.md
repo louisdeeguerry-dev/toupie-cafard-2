@@ -55,6 +55,14 @@ Interdit : `src/data/pieces.js` (POINT), physique, interface.
 - Anciens modèles : `assets/modeles/archive-2026-12-18/` (lot 1) et `archive-2026-12-18-lot2/`.
 - Socles d'âme : `socle()` choisit un style d'après le nom de la fonction appelante (`ame_oeil` → `_oeil`), table `SOCLES` ; `--socle-v1` = ancien socle noir. Prêts à brancher (code) : couronne-flasque, ame-socle-code, pointe-platine.
 
+## Interface (24/12, en maquette)
+- Une seule famille : plaque de noyer, filet laiton, quatre rivets ; un seul bouton orange par écran ; cibles d'au moins 44 px ; polices du système ; pas de flou. Référence : `maquettes/menus.html` et `maquettes/PLAN-DE-POSE.md`.
+- La toupie 3D est la vedette de l'accueil. Aucun symbole de bot, nulle part (Louis).
+
+## Bureau bois 2 (24/12, en essai : `?bureau2=1`)
+- Plateau clair et peu contrasté, frise et table sombres : l'œil va à l'arène. Les teintes (`TEINTE`, `src/bureau2.js`) sont réglées à la mesure ; les remesurer si on y touche.
+- Tout rebord se calcule depuis `ARENE_R_BASE`, jamais avec un rayon écrit en dur.
+
 ## Pièges connus
 - **`__pycache__`** : lancer Blender modifie `outils/blender/__pycache__/*.pyc`. Il est dans `.gitignore` mais 2 `.pyc` (`ames2`, `toupies`) sont déjà suivis : ne JAMAIS le commiter ; avant `git pull --rebase`, `git checkout -- outils/blender/__pycache__`.
 - Pas de Python système sur le PC : tout passe par Blender (`-b -P script.py -- fonctions`).
@@ -78,3 +86,5 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 - 2026-12-19 : avis DA duel sur captures de visée 375/1280 px. Consigne chevauchée par les jauges sur les deux formats, nom d’adversaire coupé au trait d’union sur mobile. Proposé : bloc jauges/consigne/chrono hors plateau, titre compact au-dessus du jeu, serrage caméra sur mobile et éclairage bois/ambre/acier avec accessoires atténués. Suite Développeur : vérifier à ces deux largeurs en visée et au lâcher, avec plateau, toupie et trajectoire visibles. Avis sur captures uniquement.
 - 2026-12-24 : voix des gobelins dans `audio.js` (55 répliques, 12 petits bruits). Puis passées en bruit de fond : 10 / 9 / 10 dB sous la musique à 1 / 10 / 30 gobelins, doré 6 dB. Ligne de suivi à brancher par le Développeur dans match.js. Louis doit juger à l'oreille.
 - 2026-12-24 : musiques calmes à la place de Bach (jugé « insupportable » par Louis). Attaques par seconde : duel 5,4 → 2,2, manche 5,6 → 2,4. Page `ecoute-musique.html`. Louis doit choisir à l'oreille ; morceaux CC0 repérés en réserve (RESSOURCES.md), téléchargement à lui demander.
+- 2026-12-24 : maquette des menus et salons (deux accueils, salon à 8 places, recherche classée, partie) et plan de pose. Rien dans le jeu. Louis doit choisir l'accueil A ou B.
+- 2026-12-24 : bureau bois 2 (plateau, rebord, table, lumière, objets), en essai derrière `?bureau2=1`. Louis doit choisir. Suite : étape 3, le terrain creusé.

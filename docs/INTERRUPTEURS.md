@@ -14,18 +14,20 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ARENE_06_21_12` | src/config.js:43 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
 | `__ARENE_DUEL` | src/config.js:43 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
 | `__ARENE_DUEL_035` | src/config.js:43 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
-| `__ARGENT_ADDITIF` | src/bots.js:103, src/match.js:315, src/match.js:316 | 17/12 : additifs (comme match.js) |
+| `__ARGENT_ADDITIF` | src/bots.js:103, src/match.js:317, src/match.js:318 | 17/12 : additifs (comme match.js) |
 | `__ARGENT_EGAL_NON` | src/data/pieces.js:363, src/data/pieces.js:364, src/data/pieces.js:419 | Mesure : modèle des bots, 1 500 parties de 8 étapes. Anciennes valeurs (prime 3,7, combo 8, chance 1,6, tirelire 1,1) : globalThis.__ARGENT_EGAL_NON |
-| `__ARRET_300S` | src/config.js:79, src/match.js:450 | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
+| `__ARRET_300S` | src/config.js:79, src/match.js:452 | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
 | `__AUG_FX` | src/data/augmentes.js:104 | tests seulement (réglage automatique), comme __POINT |
 | `__AVANT_K2` | src/config.js:97, src/config.js:98, src/data/boutique.js:81, src/data/boutique.js:82 (+2) | (vie é1 4,1 → 2,8 · é3 3,8 → 3,0 · é10 11,4 → 8,3). Ancien : globalThis.__AVANT_K2 = true |
 | `__BAISSE_MULT` | src/data/pieces.js:343, src/data/pieces.js:423, src/stats.js:129, src/stats.js:141 (+1) | Même effet qu'avant pour le 1er point. (1er essai du 17/12, multiplicatif : base × e^(−a·L), globalThis.__BAISSE_MULT = true) |
 | `__BLOCAGE_SOUFFLE` | src/data/aide-stats.js:18, src/stats.js:188, src/stats.js:190, src/stats.js:191 (+1) | point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true). |
 | `__BOITE_CAFARD_2` | src/magasin3d.js:76 | 24/12 : nom public Toupie Royale (ancien : globalThis.__BOITE_CAFARD_2) |
-| `__BOUTIQUE_APRES_QUITTER` | src/main.js:528, src/ui.js:820 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
+| `__BOTS_VISIBLES` | src/data/pseudos.js:6, src/data/pseudos.js:7, src/main.js:931, src/main.js:964 (+4) | Ancien comportement (liste fixe NOMS_BOTS + symbole 🤖) : globalThis.__BOTS_VISIBLES = true. |
+| `__BOUTIQUE_APRES_QUITTER` | src/main.js:528, src/ui.js:821 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
 | `__BRUITS_CAFARDS` | src/audio.js:726, src/audio.js:841 | Anciens bruits de cafards : globalThis.__BRUITS_CAFARDS = true (et toujours quand les cafards sont dessinés : ?gobelins=0). |
 | `__BUDGET_POINTS` | src/data/pieces.js:368 | 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire) |
-| `__BUREAU_BOIS_AVANT` | src/ambiance3d.js:14, src/topMesh.js:58 |  |
+| `__BUREAU_BOIS_AVANT` | src/ambiance3d.js:16, src/topMesh.js:58 |  |
+| `__BUREAU2` | src/bureau2.js:7, src/bureau2.js:8 |  |
 | `__CAFARDS_ANCIEN` | src/bots.js:80, src/bots.js:94 | (jouerLancerBotAncien, comparaison : globalThis.__CAFARDS_ANCIEN = true). |
 | `__CAFARDS_DESSIN` | src/audio.js:841, src/bugs.js:19, src/bugs.js:22 | interrupteur : globalThis.__CAFARDS_DESSIN = true. Ancien réglage d'essai (éteint par défaut) : globalThis.__GOBELINS_ESSAI = true |
 | `__CHANCE_DIV37` | src/data/pieces.js:355, src/data/pieces.js:356 | 17/12 soir (Louis) : « on ne comprend pas pourquoi la Chance est divisée par 3,7 » : division annulée, 1 point de Chance a la même force qu'avant le 17/12 (7,33 |
@@ -34,16 +36,16 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__COLLANT_SANS_INERTIE` | src/physics.js:350 | 17/12 soir (Louis, A) : l'Inertie réduit la ROTATION perdue (pas la vitesse) ; ancien : __COLLANT_SANS_INERTIE |
 | `__COLLANT_SANS_REBOND` | src/physics.js:349 |  |
 | `__COMBAT_AVANT_19_12` | src/combat.js:3, src/combat.js:6, src/config.js:25 | Ancien comportement (avant le 19/12) : globalThis.__COMBAT_AVANT_19_12 = true (physics.js garde l'ancien code). |
-| `__COMBO_LOG` | src/bots.js:132, src/match.js:302, src/match.js:303 | 21/12 : linéaire comme multCombo (match.js) ; ancien : __COMBO_LOG |
+| `__COMBO_LOG` | src/bots.js:132, src/match.js:304, src/match.js:305 | 21/12 : linéaire comme multCombo (match.js) ; ancien : __COMBO_LOG |
 | `__COMPOSITION_V1` | src/data/cafards.js:30, src/data/cafards.js:31 | 17/12 soir (Louis) : étapes 1 à 3 = cafards de base seulement, les espèces plus grosses (qui rapportent plus) arrivent ensuite : le mélange est décalé de 2 étap |
 | `__COMPTES_RELANCES_AUTO` | src/comptes.js:71, src/comptes.js:72 | 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). A |
 | `__COMPTES_SESSION_STRICTE` | src/comptes.js:47, src/comptes.js:49, src/comptes.js:224, src/comptes.js:310 | Ancien comportement (toute erreur = écran de connexion) : globalThis.__COMPTES_SESSION_STRICTE = true |
 | `__COUP_CAFARD_VITESSE` | src/config.js:31, src/physics.js:444 | au lancer le rapport vaut 1, donc K = l'ancien 1er coup de la toupie de base (2,6 × 1,45 × 1,5 = 5,66 PV). Coup selon la vitesse (K_CAFARD) : globalThis.__COUP_ |
 | `__CRIT_MULT` | src/stats.js:217 | 17/12 soir (Louis) : un coup critique fait TOUJOURS ×2 (ancien : globalThis.__CRIT_MULT = true) |
 | `__CRIT_X2` | src/data/aide-stats.js:19, src/data/aide-stats.js:55, src/data/aide-stats.js:63, src/stats.js:155 (+3) | 18/12 (étape 4) : l'ancien texte (surplus → ×2,2) n'était plus vrai depuis le 17/12 soir |
-| `__DECOR_FLOTTANT` | src/ambiance3d.js:13 |  |
+| `__DECOR_FLOTTANT` | src/ambiance3d.js:15 |  |
 | `__DECOR_TERRAINS_V1` | src/decorTerrains.js:6, src/decorTerrains.js:18, src/decorTerrains.js:310, src/decorTerrains.js:311 | Ancien décor (formes simples de scene.js DECORS et ambiance3d.js BUREAUX) : en place, masqué ; globalThis.__DECOR_TERRAINS_V1 = true |
-| `__DECOR_V1` | src/scene.js:319, src/scene.js:320, src/scene.js:619 | 17/12 : avec les objets Blender v2, le décor v1 (bois) et les formes de l'établi sont masqués |
+| `__DECOR_V1` | src/scene.js:321, src/scene.js:322, src/scene.js:633 | 17/12 : avec les objets Blender v2, le décor v1 (bois) et les formes de l'établi sont masqués |
 | `__DEGATS_AVANT_21_12` | src/combat.js:41, src/combat.js:42, src/data/aide-stats.js:4 | masse = masse ÷ MASSE_BASE, lames = lames du jeu (1 + bonus). Anciennes règles (degatsCoup, degatsCafardRotation) : globalThis.__DEGATS_AVANT_21_12 = true |
 | `__DIAMETRE_211_21_12` | src/data/pieces.js:436 | 21/12 (Louis, « moyenne », arène 0,55 m) : 2,11 → 1,5 (+0,7 cm par point) ; ancien : __DIAMETRE_211_21_12 |
 | `__DIAMETRE_AVANT_21_12` | src/data/pieces.js:435, src/data/pieces.js:436, src/stats.js:201 | Placé APRÈS le budget des pièces : elles gardent leurs points. Ancien : globalThis.__DIAMETRE_AVANT_21_12 = true |
@@ -51,7 +53,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__DIVISEUR_JUMELLE` | src/config.js:39 |  |
 | `__DUEL_ANCIEN` | src/bots.js:249, src/bots.js:259 | tests seulement : comparer avec l'ancien modèle |
 | `__DUEL_HUD_AVANT` | src/main.js:50 |  |
-| `__DUEL_RESEAU_AVANT` | src/match.js:30 |  |
+| `__DUEL_RESEAU_AVANT` | src/match.js:31 |  |
 | `__EGALITE_03` | src/config.js:87 | s : deux toupies qui tombent à moins de 0,1 s d'écart = égalité (les deux joueurs perdent leurs vies). 18/12, décision de Louis : 0,3 → 0,1 (nul presque impossi |
 | `__EMOJIS_SYSTEME` | src/icones.js:5, src/icones.js:54, src/socle-augmentes.js:50 | (option) ne peuvent pas afficher d'image : elles gardent l'emoji. Ancien affichage : globalThis.__EMOJIS_SYSTEME = true. |
 | `__EMOTES_V1` | src/emotes.js:11, src/emotes.js:12, src/emotes.js:20, src/emotes.js:31 | 17/12 soir (Louis : 5 ou 6, ANIMÉES, simples) : les 6 de départ (dessins animés : outils/emotes/dessiner-emotes-animees.mjs). Ancienne liste fixe : globalThis._ |
@@ -59,7 +61,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__FICHE_PIECE_AVANT` | src/inspecteur.js:73, src/stats.js:334, src/stats.js:335, src/stats.js:347 (+4) | 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT |
 | `__FLAIR` | src/physics.js:312, src/physics.js:313 | 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true |
 | `__FORMES_AVANT_EMBOITEMENT` | src/piecesUniques.js:8, src/piecesUniques.js:9, src/topMesh.js:12, src/topMesh.js:13 | 18/12 (étape 3) : formes ramenées dans leur gabarit d'emboîtement ; anciennes formes : globalThis.__FORMES_AVANT_EMBOITEMENT = true |
-| `__fxRecus` | src/match.js:860 | compteur pour les tests (effets vus par l'invité) |
+| `__fxRecus` | src/match.js:862 | compteur pour les tests (effets vus par l'invité) |
 | `__GLISSE_AVANT_18_12` | src/data/pieces.js:422, src/data/pieces.js:423, src/stats.js:170 | pièces : elles gardent leurs points (leur effet de Glisse est ÷ 3,8). Ancien (base et POINT) : globalThis.__GLISSE_AVANT_18_12 = true |
 | `__GLISSE_BASE_50` | src/data/aide-stats.js:12, src/stats.js:170 | 20/12 (Louis) : % de la vitesse ACTUELLE, ne s'arrête jamais ; chiffres de la base 50 %/s (18/12) |
 | `__GLISSE_LINEAIRE_19_12` | src/combat.js:20, src/combat.js:22, src/data/aide-stats.js:12 | Taux 10 %/s : 100 → 90 → 81. Négatif : la vitesse monte en proportion, jusqu'au plafond. Perte fixe du 19/12 : globalThis.__GLISSE_LINEAIRE_19_12 |
@@ -69,7 +71,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__GOBELIN_TEINTE_FORTE` | src/bugs.js:85, src/bugs.js:87 | 24/12 soir : teinte d'espèce adoucie de moitié vers le blanc (elle multiplie la texture et ternissait la peau verte) ; ancienne : globalThis.__GOBELIN_TEINTE_FO |
 | `__GOBELIN_UN_MODELE` | src/bugs.js:52, src/bugs.js:57 | Ancien rendu (le voleur teinté pour toutes les espèces) : globalThis.__GOBELIN_UN_MODELE = true |
 | `__GOBELIN_V1` | src/bugs.js:36, src/bugs.js:37 | Ancien modèle : globalThis.__GOBELIN_V1 = true (gobelin-voleur.glb, décalage 0,36) |
-| `__GOBELINS_EN_PAUSE` | src/match.js:420 |  |
+| `__GOBELINS_EN_PAUSE` | src/match.js:422 |  |
 | `__GOBELINS_ESSAI` | src/bugs.js:19, src/bugs.js:23 | interrupteur : globalThis.__CAFARDS_DESSIN = true. Ancien réglage d'essai (éteint par défaut) : globalThis.__GOBELINS_ESSAI = true |
 | `__HALO_LARGE` | src/physics.js:66, src/physics.js:67 | (0,040 → 0,046, avant 0,043 → 0,058). Ancien : globalThis.__HALO_LARGE = true |
 | `__HAUSSE_PRIME_ROUND` | src/config.js:26 | 19/12 : argent des cafards × 1,1 à chaque étape (CAFARDS.primeEtape) — remplacé le soir même par le logarithme, ci-dessous |
@@ -105,7 +107,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PALIERS_PRIME` | src/config.js:101 |  |
 | `__PATTES_CAFARDS_INSTANCIEES` | src/bugs.js:158 |  |
 | `__PENTE_GLOBALE` | src/data/pieces.js:42 | 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud) |
-| `__PERF_SOLO_AVANT` | src/fx.js:46, src/fx.js:91, src/scene.js:397, src/scene.js:398 (+2) |  |
+| `__PERF_SOLO_AVANT` | src/fx.js:46, src/fx.js:91, src/scene.js:404, src/scene.js:405 (+2) |  |
 | `__PIECES_AVANT_21_12` | src/data/pieces.js:368 | 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire) |
 | `__PIEGE_ANCIEN` | src/bugs.js:352, src/bugs.js:353 | Anciennes valeurs et ancien dessin (toile grise, posée tout de suite) : globalThis.__PIEGE_ANCIEN = true |
 | `__PLANCHER_1PC` | src/stats.js:123 | 17/12 soir (Louis) : plus de plancher à 1 % (ancien : globalThis.__PLANCHER_1PC = true) |
@@ -124,7 +126,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__RARETE_POIDS` | src/config.js:157, src/config.js:158, src/data/pieces.js:356 | src/data/pieces.js), qui s'applique aussi aux pièces. Ancien modèle (poids qui grossissent) : globalThis.__RARETE_POIDS = true. |
 | `__RECHERCHE_AVANT` | src/data/augmentes.js:66, src/data/pieces.js:440, src/stats.js:448, src/ui.js:273 (+1) | 18/12 : « Veine » → « Chance » (nom affiché de la stat) // 16/12 nuit, NERF (Louis : « nerf énormément les augmentes ») ; avant : { points: { chance: 2, veine:  |
 | `__REGLAGE_17_12` | src/config.js:102 | réglables par les tests |
-| `__RENDU_AVANT_FLUIDITE` | src/scene.js:14 |  |
+| `__RENDU_AVANT_FLUIDITE` | src/scene.js:15 |  |
 | `__REVENU_MANCHE` | src/config.js:192 | 💰 donnés à chaque fin de manche ; 17/12 soir (Louis) : supprimé (avant : 2 → globalThis.__REVENU_MANCHE = true) |
 | `__RONRON_V1` | src/audio.js:182, src/audio.js:977 |  |
 | `__SANS_GOBELINS` | src/bugs.js:248 |  |

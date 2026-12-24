@@ -14,7 +14,7 @@ create function pg_temp.compte(p_pseudo text, p_cree timestamptz) returns uuid l
 declare v uuid := gen_random_uuid(); begin
   insert into auth.users (id, email, raw_user_meta_data, aud, role, created_at, updated_at)
     values (v, p_pseudo || '@example.com', jsonb_build_object('pseudo', p_pseudo), 'authenticated', 'authenticated', p_cree, p_cree); return v; end $$;
--- Joue un vrai match classé : t gagne, a et b votent comme lui
+-- Joue un vrai match classé : t gagne, a et b rendent les mêmes places
 create function pg_temp.match(t uuid, a uuid, b uuid) returns uuid language plpgsql as $$
 declare m uuid; j uuid; o smallint[]; begin
   foreach j in array array[t, a, b] loop perform pg_temp.comme(j, 'select public.classe_rejoindre()'); end loop;
@@ -23,9 +23,10 @@ declare m uuid; j uuid; o smallint[]; begin
   select match into m from public.classe_file where joueur = t;
   update public.classe_match set depart_le = now() - interval '1 second' where id = m; perform pg_temp.comme(t, 'select public.classe_battre()');
   update public.classe_match set depart_le = now() - interval '4 minutes' where id = m;
-  o := array(select place from public.classe_match_joueur where match = m order by (joueur = t) desc nulls last, (joueur = a) desc nulls last, place);
-  perform pg_temp.comme(t, format('select public.classe_rendre_resultat(%L, %L)', m, o));
-  perform pg_temp.comme(a, format('select public.classe_rendre_resultat(%L, %L)', m, o)); return m; end $$;
+  -- les 8 places du match, vues pareil par les trois : t 1er, a 2e, b 3e, puis les bots
+  o := array(select r from (select place, row_number() over (order by (joueur = t) desc nulls last, (joueur = a) desc nulls last, place) as r
+                              from public.classe_match_joueur where match = m) x order by place);
+  foreach j in array array[t, a, b] loop perform pg_temp.comme(j, format('select public.classe_rendre_resultat(%L, %L)', m, o)); end loop; return m; end $$;
 
 do $$ declare t uuid; a uuid; b uuid; r jsonb; v record; f timestamptz; m uuid; begin
   -- base propre pour le test (annulé à la fin)

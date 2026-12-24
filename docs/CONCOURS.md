@@ -8,7 +8,7 @@ Louis : la personne première du classement le 28 février (2027) gagne 100 €.
 - `reglement-concours.html` : à compléter aux endroits surlignés en jaune.
 
 ## Pour ouvrir, dans l'ordre
-1. Le classé en ligne marche dans le jeu. Le 24/12, seul son SQL existe (`classe.sql`), sans rien dans le jeu. Le `rangPoints` de la sauvegarde ne doit jamais servir au concours : le joueur peut le modifier.
+1. Le classé en ligne marche dans le jeu. Le 24/12 à 17 h 45 (main fb6bae6) : `classe.sql` s'installe (essai local), mais aucun fichier de `src/` n'appelle encore ses fonctions, et rien n'est installé dans Supabase. Le `rangPoints` de la sauvegarde ne doit jamais servir au concours : le joueur peut le modifier.
 2. Installer `classe.sql` puis `concours.sql` dans Supabase.
 3. Compléter le règlement (organisateur : Louis en son nom, choisi le 24/12 ; contact : contact@toupieroyale.fr, dont il faut d'abord vérifier qu'elle reçoit les messages ; restent la date d'ouverture et la version).
 4. `ouvert: true`, puis publication habituelle après l'accord de Louis. `preparer-site.mjs` envoie déjà le règlement.
@@ -18,9 +18,11 @@ Louis : la personne première du classement le 28 février (2027) gagne 100 €.
 - `classe.sql` empêche d'envoyer ses propres points, mais le résultat vient du vote des joueurs. Avec deux comptes neufs à chaque match, un tricheur gagne 40 points par match sans limite : 25 matchs, 1 000 points (essai local). Le plafond de 3 matchs par paire et par jour ne l'arrête pas, car les comptes changent.
 - Le concours ne bloque pas cette triche, il la rend visible (comptes de moins de 48 h, adversaire le plus fréquent, match le plus court). La vérification avant paiement est donc obligatoire. Remettre la confirmation par e-mail rendrait les faux comptes plus longs à créer.
 
-## `classe.sql` : deux points pour la session qui fait le classé
-- Coquille : `classe_clore` commençait par `as $` au lieu de `as $$`, le fichier s'arrêtait sur une erreur. Corrigé sur cette branche.
-- Le contrôle 3i de `classe-tests.sql` échoue ensuite (Postgres 16 local) : il attend 7 joueurs, sans doute parce que le 9e, en attente, prend la place libérée (cause non vérifiée).
+## `classe.sql` : pour la session qui fait le classé
+- `concours.sql` marche avec la version révisée de `classe.sql` (places rendues par chacun, ex æquo) : contrôles repassés le 24/12.
+- La triche aux faux comptes marche toujours avec cette version (25 matchs, 1 000 points).
+- Le contrôle 3i de `classe-tests.sql` échoue sur Postgres 16 : le 9e joueur, en attente, prend la place libérée, donc 8 joueurs au lieu de 7. C'est l'attente du contrôle qui est à revoir ; il arrête les contrôles suivants.
+- Des adversaires joués par l'ordinateur ont des pseudos de joueurs (choix de Louis) : le règlement le dit, car il y a un prix.
 
 ## Règles retenues
 - Participation gratuite : sans « sacrifice financier », pas de jeu d'argent interdit (art. L. 320-1 du code de la sécurité intérieure). L'interdiction vise aussi les jeux d'adresse si la participation est payante.

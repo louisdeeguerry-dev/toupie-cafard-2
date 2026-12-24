@@ -4,6 +4,7 @@
 import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE, EQUILIBRE_17_12 } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { PIECE } from './data/pieces.js';
+import { BOTS_VISIBLES, pseudosAdversaires } from './data/pseudos.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour, inflation } from './data/boutique.js';
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
@@ -36,7 +37,8 @@ import { melanger } from './outils.js';
 // ---------------------------------------------------------------- Début de partie
 // Tout ce qui est choisi à l'atelier (pièces, niveaux de pièces, terrain) est gelé jusqu'à la fin de la partie
 export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPieces = {}, terrain = 'aucun', tuto = false, bureau = 'bois', skins = [], scenario = null } = {}) {
-  const noms = melanger([...NOMS_BOTS]);
+  // 24/12 (Louis) : pseudos inventés et plausibles au lieu de la liste fixe (ancien : __BOTS_VISIBLES)
+  const noms = BOTS_VISIBLES ? melanger([...NOMS_BOTS]) : pseudosAdversaires(PARTIE.joueurs, { exclus: [pseudo] });
   const nivEquipe = Object.fromEntries(Object.values(equipe).map(id => [id, nivPieces[id] || 1]));
   const pv0 = pvDepart(PARTIE.pv, equipe, nivEquipe);
   const joueurs = [{ nom: pseudo, bot: false, vies: pv0, pvMax: pv0, equipe: Object.freeze({ ...equipe }), nivPieces: Object.freeze(nivEquipe),
