@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Écoute des musiques — Toupie Royale</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1d1613;color:#f1e6da}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}h1{font-size:1.35rem;margin:0 0 4px}p{margin:0 0 16px;color:#c3b2a1}
+section{background:#2a201b;border:1px solid #45352b;border-radius:14px;padding:14px;margin:0 0 12px}section.joue{border-color:#e8893a}
+h2{font-size:1.05rem;margin:0}section p{margin:2px 0 12px;font-size:.92rem}
+.b{display:flex;gap:8px}button{flex:1;min-height:48px;border-radius:10px;border:1px solid #5b473a;background:#382a23;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ffc27d;outline-offset:2px}button.on{background:#e8893a;border-color:#e8893a;color:#1d1613}
+.t{display:none;align-items:center;gap:10px;margin-top:10px;font-size:.88rem;font-variant-numeric:tabular-nums}.joue .t{display:flex}input{flex:1;min-width:0;height:40px;accent-color:#e8893a}
+</style></head><body><main>
+<h1>Musiques de Toupie Royale</h1>
+<p>Touche un bouton pour écouter, touche-le encore pour arrêter. Le volume est plus fort ici que dans le jeu.</p>
+<div id="liste"></div>
+</main><script>
+const SCENES = [
+  ['Accueil', 'La plus douce : nappes et piano feutré.', 'accueil', 'menu'],
+  ['Atelier et boutique', 'Chaleureuse : guitare, contrebasse, marimba et petits bois.', 'atelier', 'atelier'],
+  ['Manche contre les gobelins', 'Légère et espiègle : cordes pincées, ocarina et tambour doux.', 'manche', 'partie'],
+  ['Duel entre toupies', 'Plus tendue mais lisse : cordes graves, pulsation sourde, tambours lointains.', 'duel', 'duel'],
+];
+const audio = new Audio(); audio.loop = true; audio.preload = 'none';
+let ctx = null, actuel = null;
+const min = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const etat = () => document.querySelectorAll('section').forEach(s => {
+  s.classList.toggle('joue', !!actuel && s === actuel.closest('section'));
+  s.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === actuel); b.setAttribute('aria-pressed', b === actuel); });
+});
+function jouer(b) {
+  if (b === actuel) { audio.pause(); actuel = null; return etat(); }
+  if (!ctx) try { ctx = new (window.AudioContext || window.webkitAudioContext)(); const g = ctx.createGain(); g.gain.value = 2.5; ctx.createMediaElementSource(audio).connect(g); g.connect(ctx.destination); } catch { /* lecture simple */ }
+  ctx?.resume(); actuel = b; audio.src = 'sons/musique/' + b.dataset.f + '.mp3'; etat();
+  audio.play().catch(() => { if (actuel === b) { actuel = null; etat(); } });
+}
+for (const [titre, texte, neuf, ancien] of SCENES) {
+  const s = document.createElement('section');
+  s.innerHTML = `<h2>${titre}</h2><p>${texte}</p><div class="b"><button data-f="calme-${neuf}">Nouvelle</button><button data-f="acoustique-${ancien}">Ancienne</button></div><div class="t"><input type="range" min="0" max="1000" value="0" aria-label="Position dans le morceau : ${titre}"><span></span></div>`;
+  s.querySelectorAll('button').forEach(b => b.addEventListener('click', () => jouer(b)));
+  s.querySelector('input').addEventListener('input', e => { if (audio.duration) audio.currentTime = audio.duration * e.target.value / 1000; });
+  document.getElementById('liste').append(s);
+}
+audio.addEventListener('timeupdate', () => { if (!actuel || !audio.duration) return; const s = actuel.closest('section'); s.querySelector('input').value = 1000 * audio.currentTime / audio.duration; s.querySelector('span').textContent = min(audio.currentTime) + ' / ' + min(audio.duration); });
+</script></body></html>

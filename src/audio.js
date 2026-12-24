@@ -574,6 +574,11 @@ function reglerPiste(lecteur, niveau, constante) {
   g.setTargetAtTime(niveau, t, constante);
 }
 
+// 24/12 (Louis : « la musique du jeu, elle est un peu insupportable… quelque chose de très lisse, de très chill ») : quatre ambiances maison d'environ
+// 5 minutes, composées par outils/musique/composer.mjs (page d'écoute : ecoute-musique.html). Anciennes (Bach) : globalThis.__MUSIQUE_BACH = true.
+// Un seul morceau chargé à la fois ; en revenant à une ambiance, elle reprend où elle s'était arrêtée au lieu de rejouer toujours son début.
+const PISTES_CALMES = { menu: 'accueil', atelier: 'atelier', partie: 'manche', duel: 'duel' };
+const fichierPiste = nom => 'sons/musique/' + (globalThis.__MUSIQUE_BACH ? 'acoustique-' + nom : 'calme-' + PISTES_CALMES[nom]) + '.mp3';
 function actualiserPiste() {
   const l = lecteurMusique;
   clearTimeout(l.transition);
@@ -586,9 +591,10 @@ function actualiserPiste() {
   }
   const charger = () => {
     l.transition = null;
+    if (l.nom) l.positions[l.nom] = l.audio.currentTime;
     l.nom = themeVoulu;
-    l.gain.gain.setValueAtTime(0, ctx.currentTime);
-    l.audio.src = 'sons/musique/acoustique-' + l.nom + '.mp3';
+    l.gain.gain.cancelScheduledValues(ctx.currentTime); l.gain.gain.setValueAtTime(0, ctx.currentTime);
+    l.audio.src = fichierPiste(l.nom);
     l.audio.play().catch(() => { /* on réessaie au prochain geste si nécessaire */ });
   };
   if (l.nom === themeVoulu) {
@@ -596,8 +602,10 @@ function actualiserPiste() {
     else reglerPiste(l, 1, 0.18);
   } else if (l.audio.paused) charger();
   else {
-    reglerPiste(l, 0, themeVoulu === 'menu' ? 0.045 : 0.075);
-    l.transition = setTimeout(charger, 360);
+    // Sortie d'une partie vers le menu : coupure nette (demande de Louis du 17/12). Partout ailleurs : fondu doux d'environ une seconde.
+    const net = globalThis.__MUSIQUE_BACH || (themeVoulu === 'menu' && l.nom !== 'atelier');
+    reglerPiste(l, 0, net ? 0.06 : 0.3);
+    l.transition = setTimeout(charger, net ? 360 : 1200);
   }
 }
 
@@ -609,9 +617,10 @@ function musiqueAcoustique(oui) {
       audio.loop = true;
       gain.gain.value = 0;
       ctx.createMediaElementSource(audio).connect(gain); gain.connect(musGain);
-      const l = lecteurMusique = { audio, gain, nom: null, voulue: false, transition: null };
+      const l = lecteurMusique = { audio, gain, nom: null, voulue: false, transition: null, positions: {} };
+      audio.addEventListener('loadedmetadata', () => { const p = l.positions[l.nom]; if (p > 1 && p < audio.duration - 8 && !globalThis.__MUSIQUE_BACH) audio.currentTime = p; });
       audio.addEventListener('playing', () => {
-        if (l.voulue && !coupeHorsFenetre && l.nom === themeVoulu) reglerPiste(l, 1, 0.18);
+        if (l.voulue && !coupeHorsFenetre && l.nom === themeVoulu) reglerPiste(l, 1, globalThis.__MUSIQUE_BACH ? 0.18 : 0.6);
       });
       const relance = () => {
         if (coupeHorsFenetre) sonFenetre();
@@ -806,7 +815,7 @@ function prechaufferGobelins() {
 // 24/12 soir (Louis : « faut pas non plus qu'il soit trop fort… un peu un bruit de fond ») : tous les gobelins passent par UN groupe, sous la musique.
 // NIVEAU_GOB = le réglage unique : à recaler si la musique change (mesurerFond() donne l'écart). Cible : 6 à 10 dB sous la musique.
 // Le groupe a un limiteur (30 gobelins ne sonnent pas plus fort qu'un seul) et un filtre qui retire les aigus. Le doré a sa propre entrée, un peu au-dessus.
-const NIVEAU_GOB = 0.046, DORE_GOB = 4;
+const NIVEAU_GOB = 0.04, DORE_GOB = 4;
 let groupeGob = null;
 function entreeGob(dore) {
   if (!groupeGob) {

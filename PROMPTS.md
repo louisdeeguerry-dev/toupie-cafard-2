@@ -3193,3 +3193,8 @@ Rôle : développeur Three.js. Objectif (Louis : « une petite animation qui mon
 ### 🎯 Prompt optimisé
 Rôle : développeur. Brancher les voix des gobelins préparées par l'Artiste (sfx.gobelins dans audio.js) : un appel dans src/match.js juste après majCafards, valable dans tous les modes ; contrôler voix par espèce, piège, doré, rien en pause ou partie finie.
 **Fait** : appel ajouté (seul endroit où les gobelins sont mis à jour) ; voix vérifiées en partie réelle ; ricanement et piège seulement en phase « jeu ».
+
+## 2026-12-24 — Musiques calmes et page d'écoute (PC, Artiste)
+
+**Prompt optimisé** : Artiste son. Louis : « la musique du jeu, elle est un peu insupportable. Faut créer quelque chose de très lisse, de très chill, détente », avec une ambiance différente en combat, à l'atelier, etc. Mesurer ce qui fatigue ; créer quatre ambiances de la même famille (accueil, atelier, manche, duel), plusieurs minutes sans répétition reconnaissable, sans aigus perçants, fondus doux ; synthèse ou morceaux libres vérifiés ; anciennes musiques derrière un interrupteur ; gobelins recalés dessous ; page d'écoute pour comparer.
+**Fait** : quatre morceaux maison d'environ 5 min (2,4 Mo chacun), `outils/musique/composer.mjs`, `ecoute-musique.html`, reprise de position, `__MUSIQUE_BACH`. Morceaux CC0 repérés sur OpenGameArt mais non téléchargés (accord de Louis nécessaire). Non vérifié : l'écoute, et une vraie partie (écran de compte sur le navigateur de test).

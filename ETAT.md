@@ -1,5 +1,12 @@
 # État du projet — Toupie Cafard 2
 
+## 24/12/2026 — Musiques calmes (Artiste)
+- Quatre ambiances maison d'environ 5 min (`sons/musique/calme-*.mp3`, 2,4 Mo chacune, une seule chargée à la fois) : accueil, atelier, manche, duel. Composées par `outils/musique/composer.mjs` (à relancer pour les changer).
+- **Page d'écoute** pour Louis : `ecoute-musique.html` (nouvelle / ancienne). À valider à l'oreille.
+- Fondu d'environ 1 s entre deux ambiances (net en quittant une partie), reprise là où l'ambiance s'était arrêtée. Anciennes musiques (Bach) : `globalThis.__MUSIQUE_BACH = true`.
+- `NIVEAU_GOB` recalé à 0,04 : gobelins 9 à 11 dB sous le niveau moyen de la manche.
+- Option à brancher (Développeur, main.js, appel `themeMusique`) : musique de l'atelier pendant la boutique entre deux manches.
+
 ## 24/12/2026 — Voix des gobelins (Artiste)
 - `src/audio.js`, bloc « Gobelins » : une voix synthétisée par espèce (touché, écrasé + pièces d'or, arrivée, atterrissage, ricanement, piège posé, doré), sans fichier ni licence. `sfx.gobelin(action, type, dore, pan)`.
 - **Bruit de fond** (Louis, 24/12) : tout le groupe reste 9 à 10 dB sous la musique avec 1, 10 ou 30 gobelins (volume perçu, réglages par défaut) ; doré 6 dB dessous. Il baisse encore si la musique est baissée ou coupée. Réglage unique : `NIVEAU_GOB` ; à recaler avec `mesurerFond()` quand la musique sera refaite.
