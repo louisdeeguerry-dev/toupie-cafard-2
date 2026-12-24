@@ -4,7 +4,7 @@
 - Sans compte : `joueur` reste null, rien n'est envoyé. Le compte est proposé après la 1re partie et par le bouton de l'accueil ; il reprend la progression locale. Ancien écran à l'arrivée : `__COMPTE_OBLIGATOIRE`.
 
 ## 24/12/2026 — En ligne sur Cloudflare
-- **https://toupieroyale.fr/** (adresse officielle, ou https://toupieroyale.pages.dev/) : version gobelins + fluidité + comptes. Mettre en ligne une version validée : `node outils/publier.mjs` (détails : `docs/CLOUDFLARE.md`).
+- **https://toupieroyale.fr/** (adresse officielle, ou https://toupieroyale.pages.dev/) : version gobelins + fluidité + jouer sans compte + adversaires incognito (24/12, main à f45631d fusionné). Mettre en ligne une version validée : `node outils/publier.mjs` (détails : `docs/CLOUDFLARE.md`).
 
 ## 24/12/2026 — Beauté du jeu, étape 2 bis : la vitrine de l'accueil (Artiste)
 - **Louis a choisi l'accueil B.** Décor 3D prêt dans `src/vitrineNeon.js`, **pas encore branché** : lignes à poser par le Développeur dans `maquettes/PLAN-DE-POSE.md`, étape 2.

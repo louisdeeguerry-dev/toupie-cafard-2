@@ -3281,3 +3281,7 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — La beauté du jeu, étape 2 bis : la vitrine de l'accueil (PC, Artiste)
 **Prompt optimisé** — Rôle : artiste 3D et directeur artistique. Contexte : Louis a choisi l'accueil B. Objectif : construire le vrai décor 3D (présentoir, deux anneaux néon, fond violet, lumière du métal) et accorder les écrans entre eux. Critères : toutes les toupies, téléphone moyen, la toupie tient par sa pointe, fichiers de l'Artiste seulement, lignes d'appel exactes pour le Développeur.
 **Fait** : `src/vitrineNeon.js` (coupelle d'acier à hauteur réglable, précession autour de la pointe), pas encore branché. Maquette et plan de pose mis à jour : B choisi, menus violets, partie en noyer, toupie toujours sur du bois.
+
+## 2026-12-24 — Mettre en ligne « Jouer sans compte » et la mise à jour du chef de projet (téléphone)
+**Prompt optimisé** : publier la version validée sur toupieroyale.fr, puis la mise à jour du chef de projet une fois terminée et testée.
+**Fait** : les deux sont en ligne ; manche, duel et salon essayés sur PC, accueil et manche au format téléphone ; nouveau bureau visible seulement avec ?bureau2=1.
