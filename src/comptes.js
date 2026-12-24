@@ -75,6 +75,7 @@ async function serviceSupabase() {
     async lireSauvegarde() { const q = sb.from('sauvegarde').select('donnees, version').maybeSingle(); const d = verifier(await (globalThis.__COMPTES_RELANCES_AUTO ? q : q.retry(false))); return d && { donnees: d.donnees, version: d.version }; },
     async ecrireSauvegarde(donnees, versionAttendue) { return verifier(await sb.rpc('enregistrer_sauvegarde', { p_donnees: donnees, p_version_attendue: versionAttendue })); },
     async supprimerCompte() { verifier(await sb.rpc('supprimer_mon_compte')); await sb.auth.signOut({ scope: 'local' }).catch(() => {}); },
+    async rpc(nom, args = {}) { return verifier(await sb.rpc(nom, args)); }, // 24/12 : parties classées (src/classe.js)
   };
 }
 
@@ -85,8 +86,11 @@ function serviceFactice() {
   const base = () => lire(BASE) || { comptes: {}, sauvegardes: {} };
   const reseau = async () => { await new Promise(r => setTimeout(r, 120)); if (brut('tc2-factice-hors-ligne') === '1') throw erreur('reseau', 'Failed to fetch (factice)'); };
   const qui = uid => { const c = Object.values(base().comptes).find(x => x.uid === uid); return c && { uid, email: c.email, pseudo: c.pseudo }; };
+  // 24/12 : un 2e compte factice dans un autre onglet (tests du classé à plusieurs) : sessionStorage 'tc2-factice-session' prime sur localStorage
+  const sess = () => { try { const v = sessionStorage.getItem(SESSION); if (v) return JSON.parse(v); } catch { /* rien */ } return lire(SESSION); };
   return {
-    async session() { const uid = lire(SESSION); return uid ? qui(uid) || null : null; },
+    async session() { const uid = sess(); return uid ? qui(uid) || null : null; },
+    async rpc(nom, args = {}) { await reseau(); const uid = sess(); return (await import('./classeFactice.js')).appeler(nom, args, uid && qui(uid)); }, // faux serveur du classé
     async inscrire(pseudo, email, mdp) {
       await reseau(); const b = base();
       if (Object.values(b.comptes).some(c => c.pseudo.toLowerCase() === pseudo.toLowerCase())) throw erreur('pseudo_pris');
@@ -312,9 +316,11 @@ choisirConflit = attendreJoueur(choisirConflit); message = attendreJoueur(messag
 // Jeu sans compte : joueur reste null (rien n'est envoyé) ; le service en ligne n'est chargé que si le joueur ouvre l'écran de compte
 let ouverture = false;
 const PROPOSE = 'tc2-compte-propose';
-export async function ouvrirCompte() {
+export async function ouvrirCompte(raison = '') { // raison (24/12) : pourquoi on demande un compte (ex. partie classée), affichée en haut de l'écran
   if (!comptesActifs() || joueur || ouverture) return;
   ouverture = true;
+  const intro = $('compteIntro'), avant = intro?.textContent;
+  if (intro && raison) intro.textContent = raison;
   try {
     if (!service) {
       try { service = factice() ? serviceFactice() : await serviceSupabase(); }
@@ -325,8 +331,12 @@ export async function ouvrirCompte() {
     joueur = j; retenir(j); await reconcilier(); // compte neuf : la progression locale y est envoyée
     const u = new URL(location.href); u.searchParams.delete('ami'); history.replaceState(null, '', u); // ne pas rejoindre de nouveau un défi
     location.reload(); // le jeu repart sur la sauvegarde du compte
-  } finally { ouverture = false; }
+  } finally { ouverture = false; if (intro && raison) intro.textContent = avant; }
 }
+// 24/12 : parties classées (src/classe.js) : compte connecté, et appel d'une fonction du serveur (classe_rejoindre, classe_battre…)
+export const connecte = () => !!(joueur && service);
+export const joueurConnecte = () => joueur;
+export async function appelServeur(nom, args) { if (!joueur || !service) throw erreur('non_connecte'); return service.rpc(nom, args); }
 // Après la première partie terminée : une seule proposition, qu'on peut remettre à plus tard (le bouton de l'accueil reste)
 export function proposerCompte() {
   if (!comptesActifs() || joueur || brut(PROPOSE)) return;

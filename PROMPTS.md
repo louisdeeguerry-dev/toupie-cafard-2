@@ -3343,3 +3343,9 @@ Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait r
 ### Fait
 `body[data-page]` (main.js + 3 sélecteurs CSS). Vrais clics : tutoriel, Normale, Classée, Entraînement, Entre amis (salon créé, rejoint d'un 2e onglet, lancé), duel, boutique de manche, retours à l'accueil, PC et téléphone, ancienne interface. Boutique téléphone : fondu violet sous le comptoir ; Missions : cartes violettes.
 
+
+## 2026-12-24 — Classé A : écran de recherche (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur. « Classée » puis Jouer ouvre la recherche (maquette 3a22a4f) : compte exigé (écran de compte qui dit pourquoi), classe_rejoindre puis classe_battre toutes les 3 s, « X / 8 joueurs trouvés », temps écoulé, Annuler (classe_quitter). Ne jamais montrer le minimum ni dire « bots » ; gérer coupure réseau, arrière-plan, fermeture, partie en cours, double onglet. Essais sur un faux serveur local seulement (pas la vraie base).
+### Fait
+src/classe.js (recherche), src/classeFactice.js (faux serveur, mêmes réponses que classe.sql), comptes.js : rpc() + appelServeur/connecte + ouvrirCompte(raison). Vrais clics PC et téléphone : sans compte, recherche 3 / 8 et 5 / 8, coupure puis reprise, Annuler, 2e onglet refusé, partie trouvée à 60 s, reprise après rechargement, anglais. Ancien classé : __CLASSE_AVANT.

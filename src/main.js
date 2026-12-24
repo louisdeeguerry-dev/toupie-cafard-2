@@ -17,7 +17,8 @@ import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from '
 import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquipePrets, PERF_SOLO_AVANT, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
-import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js'; // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
+import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
+import { classeEnLigne, rechercher, initClasse, partieEnCours } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
@@ -47,6 +48,10 @@ import { TYPES } from './data/cafards.js';
 // 23/12 : comptes joueurs (src/comptes.js) : écran de compte et sauvegarde en ligne AVANT de lire la sauvegarde ; configuration vide = rien
 await porteComptes();
 let save = charger();
+initClasse();
+// 24/12 : partie classée trouvée (étape B : le salon du match) ; une partie classée en cours au démarrage est reprise
+function entrerMatch(r) { UI.bandeau('🏆 Partie classée trouvée', `Place ${r.moi} / 8`, 3000); }
+partieEnCours().then(r => { if (r) entrerMatch(r); });
 if (monnaieTouchee) sauver(save); // 24/12 : monnaie de l'ancien mode test retirée (save.js corrigerMonnaie) : copie locale et en ligne
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
 const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;
@@ -93,7 +98,7 @@ const atelier = UI.creerAtelier(save, {
   onChange() { sauver(save); },
   onEquipe(slot) { majVitrine(slot); },
   onSelection(onglet, slot) { selectionAtelier(onglet, slot); },
-  onJouer: () => demarrer(),
+  onJouer: () => (save.tutoFait && save.mode === 'classee' && classeEnLigne() ? rechercher({ trouve: entrerMatch }) : demarrer()),
   onBoite: () => boite(),
   onBureau: id => bureauVitrine(id),
 });
