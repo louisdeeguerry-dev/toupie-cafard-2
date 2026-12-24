@@ -3180,3 +3180,10 @@ Rôle : développeur web (comptes Supabase). Objectif (Louis : « on rentre une 
 
 **Prompt optimisé** : Artiste son. Louis : « faut pas non plus qu'il soit trop fort… un peu un bruit de fond ». Tenir tout le groupe de gobelins 6 à 10 dB sous la musique (réglages par défaut), sans que le total monte avec le nombre ; ricanements plus rares et plus discrets, attaques douces, pas d'aigus perçants ; doré un peu au-dessus, sous la musique ; pas de gobelins qui ressortent si la musique est baissée ; un réglage unique. Ne pas toucher à la musique.
 **Fait** : groupe unique avec limiteur et filtre d'aigus, réglage `NIVEAU_GOB`, outil `mesurerFond()`. Écart avec la musique (0,4 s la plus forte, volume perçu) : 10 / 9 / 10 dB à 1 / 10 / 30 gobelins, doré 6 dB. Ricanements toutes les 14 à 28 s. Musique coupée : environ 6 dB de moins. Non vérifié : l'écoute.
+
+
+## 2026-12-24 — Le piège du gobelin piégeur (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js. Objectif (Louis : « une petite animation qui montre quand est-ce que les gobelins posent un piège », « que les pièges restent plus longtemps », « que les gobelins posent moins souvent des pièges ») : délais de l'Équilibreur (1er piège 3 à 6 s après l'arrivée, puis toutes les 9 à 12 s, durée 14 s ; anciennes valeurs derrière un interrupteur) ; rayon, freinage et perte de rotation inchangés ; dessin piege-sol.glb (rayon 0,05 m) sur un disque sombre ; le piégeur joue pose-piege, le piège quitte son dos (os Sac) et s'ouvre au sol avec un petit effet, il n'agit qu'ouvert ; il clignote sa dernière seconde ; mâchoires qui claquent au contact, sans effet de plus. Toiles des toupies inchangées.
+**Fait** : poserPiege / tisser / animerPiege dans bugs.js, attente d'ouverture lue par physics.js ; le piégeur ne s'arrête pas (déplacement réel inchangé) ; ancien : __PIEGE_ANCIEN.

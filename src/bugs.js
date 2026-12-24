@@ -58,7 +58,10 @@ export const chargerGobelinsEspeces = () => especesEnCours ??= !GOBELINS || GOB_
   new GLTFLoader().loadAsync('assets/modeles/' + fichier + '.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
     const peau = []; g.scene.traverse(o => { if (o.isSkinnedMesh) peau.push(o); });
     if (peau.length && g.animations.length) gobEspeces[type] = { racine: g.scene, peau, clips: Object.fromEntries(g.animations.map(a => [a.name, a])), avant };
-  }).catch(e => console.warn('Gobelin ' + type + ' non chargé, le voleur teinté le remplace', e)))));
+  }).catch(e => console.warn('Gobelin ' + type + ' non chargé, le voleur teinté le remplace', e))).concat(PIEGE_ANCIEN ? [] : [
+  new GLTFLoader().loadAsync('assets/modeles/piege-sol.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
+    let m = null; g.scene.traverse(o => { if (o.isMesh && !m) m = o; }); if (m) piegeModele = { geo: m.geometry, mat: m.material };
+  }).catch(e => console.warn('Piège non chargé, la toile reste', e))])));
 // 24/12 (Louis, trèfle doré : « soit c'est le gobelin qui devient en or ») : gobelin doré TOUT EN OR, pour toutes les espèces et tous les modèles.
 // La texture est passée en niveaux de gris (relief et visage gardés, plus de vert qui vire au kaki) puis colorée or, métal + léger éclat propre.
 // Ancien doré (texture teintée en or) : globalThis.__GOBELIN_DORE_TEINTE
@@ -126,7 +129,7 @@ function modeleGobelin(type, r, dore) {
     const a = actions[nom] = mixer.clipAction(clip);
     if (['atterrissage', 'coup', 'mort', 'pose-piege'].includes(nom)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
   }
-  const gob = { mixer, actions, corps, s, en: null, ponctuel: null };
+  const gob = { mixer, actions, corps, s, en: null, ponctuel: null, sac: corps.getObjectByName('Sac') }; // sac : l'os du piège (ou du sac d'or) dans le dos
   mixer.addEventListener('finished', e => { if (e.action === gob.ponctuel && gob.en !== 'mort') { gob.ponctuel = null; e.action.fadeOut(0.15); actions[gob.boucle]?.reset().fadeIn(0.15).play(); } });
   return { g, pattes: [], lots: [], gob };
 }
@@ -328,7 +331,7 @@ export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 
     vitesse: (0.035 + Math.random() * 0.03) * t.vitesse,
     chute: x != null ? 0 : 0.5 + delai, // tombe du ciel (sauf les larves, pondues sur place)
     kx: 0, kz: 0, coup: 0, flash: 0, mort: 0,
-    ponteT: 0, pontes: 0, toileT: 1 + Math.random() * 2, vieBase,
+    ponteT: 0, pontes: 0, toileT: PIEGE.premier[0] + Math.random() * PIEGE.premier[1], vieBase,
     g, pattes, lots, gob,
   };
   if (gob) jouerGobelin(gob, c.chute > 0 ? 'chute' : 'marche');
@@ -342,12 +345,48 @@ export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 
 // ---------------------------------------------------------------- Toiles d'araignée
 const toileGeo = new THREE.CircleGeometry(1, 10);
 const toileMat = new THREE.MeshBasicMaterial({ color: 0xeeeeee, transparent: true, opacity: 0.35, depthWrite: false, wireframe: true });
-function tisser(c) {
-  if (c.gob) jouerGobelin(c.gob, 'pose-piege', 1.5); // le gobelin pose son piège (même toile, même effet)
-  const m = creerToileMesh(null); // toile d'araignée (cafard) : grise
-  m.position.set(c.x, 0.002, c.z);
-  toiles.push({ x: c.x, z: c.z, r: 0.05, vie: 8, m });
+// 24/12 (Louis : « une petite animation qui montre quand est-ce que les gobelins posent un piège », « que les pièges restent plus longtemps »,
+// « que les gobelins posent moins souvent des pièges ») : délais mesurés par l'Équilibreur ; rayon, freinage et perte de rotation inchangés.
+// Le piégeur joue « pose-piege » (il continue d'avancer : son déplacement réel ne change pas), le piège quitte son dos (os « Sac ») et touche
+// le sol au milieu du geste, s'ouvre en 0,3 s (il n'agit qu'ouvert), clignote sa dernière seconde, et ses mâchoires claquent au contact d'une toupie.
+// Anciennes valeurs et ancien dessin (toile grise, posée tout de suite) : globalThis.__PIEGE_ANCIEN = true
+const PIEGE_ANCIEN = !!globalThis.__PIEGE_ANCIEN;
+const PIEGE = PIEGE_ANCIEN ? { premier: [1, 2], ensuite: [3.5, 2], vie: 8, lacher: 0, ouverture: 0 }
+  : { premier: [3, 3], ensuite: [9, 3], vie: 14, lacher: 0.5, ouverture: 0.3 };
+let piegeModele = null; // { geo, mat } de assets/modeles/piege-sol.glb (rayon 1), partagés par tous les pièges
+const disqueGeo = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), disqueMat = new THREE.MeshBasicMaterial({ color: 0x140c06, transparent: true, opacity: 0.5, depthWrite: false });
+const anneauGeo = new THREE.RingGeometry(0.8, 1, 28).rotateX(-Math.PI / 2);
+function poserPiege(c) {
+  if (c.gob) jouerGobelin(c.gob, 'pose-piege', PIEGE_ANCIEN ? 1.5 : 1);
+  if (PIEGE.lacher) c.lacher = PIEGE.lacher; else tisser(c);
 }
+function tisser(c) {
+  const w = { x: c.x, z: c.z, r: 0.05, vie: PIEGE.vie, attente: PIEGE.ouverture };
+  if (!PIEGE_ANCIEN && piegeModele) {
+    const g = new THREE.Group(), p = new THREE.Mesh(piegeModele.geo, piegeModele.mat), d = new THREE.Mesh(disqueGeo, disqueMat);
+    d.scale.setScalar(1.05); d.position.y = 0.004; d.renderOrder = 4; p.renderOrder = 6; p.castShadow = false;
+    const poussiere = new THREE.Mesh(anneauGeo, new THREE.MeshBasicMaterial({ color: 0xd9c7a0, transparent: true, opacity: 0.8, depthWrite: false }));
+    poussiere.position.y = 0.01; poussiere.renderOrder = 5;
+    g.add(d, p, poussiere); g.position.set(c.x, 0.0015, c.z); g.rotation.y = Math.random() * Math.PI * 2; g.scale.setScalar(0.001);
+    scene.add(g); Object.assign(w, { m: g, piege: p, poussiere });
+  } else { w.m = creerToileMesh(null); w.m.position.set(c.x, 0.002, c.z); } // toile d'araignée (cafard) : grise
+  if (c.gob?.sac && !PIEGE_ANCIEN) c.sacT = 2.5; // le piège a quitté son dos ; il en reprend un 2,5 s plus tard
+  toiles.push(w);
+}
+function animerPiege(w, dt, menaces) {
+  w.age = (w.age || 0) + dt;
+  const k = Math.min(1, w.age / PIEGE.ouverture);
+  w.m.scale.setScalar(w.r * Math.max(0.01, backOutPiege(k)));
+  if (w.poussiere) { // petit nuage de poussière à l'ouverture
+    const q = Math.min(1, w.age / 0.5); w.poussiere.scale.setScalar(1 + q * 0.9); w.poussiere.material.opacity = 0.8 * (1 - q);
+    if (q >= 1) { w.poussiere.material.dispose(); w.poussiere.removeFromParent(); w.poussiere = null; }
+  }
+  if (w.attente <= 0) for (const m of menaces) if (Math.hypot(m.x - w.x, m.z - w.z) < w.r + 0.02) { if (!(w.mord > 0)) w.mord = 0.3; break; }
+  if (w.mord > 0) { w.mord = Math.max(0, w.mord - dt); const s = Math.sin((1 - w.mord / 0.3) * Math.PI); w.piege.scale.set(1 + 0.12 * s, 1 - 0.55 * s, 1 + 0.12 * s); } // les mâchoires claquent (sans effet de plus)
+  w.m.visible = w.vie > 1 || Math.floor(w.vie * 8) % 2 === 0; // dernière seconde : il clignote
+}
+const backOutPiege = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
+function retirerToile(w) { if (w.piege) { w.poussiere?.material.dispose(); w.m.removeFromParent(); } else { w.m.material.dispose(); w.m.removeFromParent(); } }
 // Toile LANCÉE par une toupie (stat Lance-toile, 29/11) : un piège posé au sol, qui n'englue que les ennemis de son camp
 const toileMatJoueur = new THREE.MeshBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.55, depthWrite: false, wireframe: true });
 export function poserToile(x, z, r, vie, camp, force) {
@@ -369,7 +408,7 @@ function retirerCafard(c) {
 export function viderCafards() {
   for (const c of cafards) retirerCafard(c);
   cafards.length = 0;
-  for (const w of toiles) { w.m.material.dispose(); w.m.removeFromParent(); }
+  for (const w of toiles) retirerToile(w);
   toiles.length = 0;
 }
 
@@ -395,6 +434,7 @@ export function majCafards(dt, t, menaces = []) {
       if (!c.mort && c.chute <= 0) jouerGobelin(c.gob, c.t.fuite ? 'course' : 'marche', c.t.fuite ? c.vitesse / 0.12 : Math.min(2.5, Math.max(0.6, c.vitesse / 0.05)));
       c.gob.flash = c.flash;
       c.gob.mixer.update(dt);
+      if (c.gob.sac && c.sacT > 0) { c.sacT -= dt; c.gob.sac.scale.setScalar(c.sacT > 0.5 ? 0.001 : Math.max(0.001, 1 - c.sacT / 0.5)); } // après le mixer (qui ne touche pas cet os)
     }
     if (c.mort) { // aplati puis disparaît
       c.mort += dt;
@@ -416,7 +456,8 @@ export function majCafards(dt, t, menaces = []) {
       if (d < 0.12) { c.dir = Math.atan2(c.x - m.x, c.z - m.z) + (Math.random() - 0.5) * 0.6; break; }
     }
     // Araignée : tisse une toile de temps en temps
-    if (c.t.toile && (c.toileT -= dt) <= 0) { c.toileT = 3.5 + Math.random() * 2; tisser(c); }
+    if (c.t.toile && (c.toileT -= dt) <= 0) { c.toileT = PIEGE.ensuite[0] + Math.random() * PIEGE.ensuite[1]; poserPiege(c); }
+    if (c.lacher > 0 && (c.lacher -= dt) <= 0) { c.lacher = 0; tisser(c); } // le piège touche le sol au milieu du geste
     let vx = Math.sin(c.dir) * c.vitesse + c.kx, vz = Math.cos(c.dir) * c.vitesse + c.kz;
     // Toile lancée par une toupie : le cafard s'y englue (il avance 4× moins vite)
     for (const w of toiles) if (w.camp && w.vie > 0 && Math.hypot(c.x - w.x, c.z - w.z) < w.r) { vx *= 0.25; vz *= 0.25; break; }
@@ -438,9 +479,10 @@ export function majCafards(dt, t, menaces = []) {
   }
   for (let i = toiles.length - 1; i >= 0; i--) {
     const w = toiles[i];
-    w.vie -= dt;
-    if (animerToile(w, dt)) w.vie = 0; // déploiement, frémissement, capture
+    w.vie -= dt; if (w.attente > 0) w.attente -= dt;
+    if (w.piege) animerPiege(w, dt, menaces);
+    else if (animerToile(w, dt)) w.vie = 0; // déploiement, frémissement, capture
     else if (!w.prise) w.m.material.opacity = Math.min(w.max || 0.6, w.vie * 0.3);
-    if (w.vie <= 0) { w.m.material.dispose(); w.m.removeFromParent(); toiles.splice(i, 1); }
+    if (w.vie <= 0) { retirerToile(w); toiles.splice(i, 1); }
   }
 }
