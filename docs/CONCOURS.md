@@ -23,7 +23,7 @@ Louis : la personne première du classement le 28 février (2027) gagne 100 €.
 - `classe.sql` (main e748589) ne crée pas encore ces parties et donne 0 point à une place que personne d'autre ne confirme. À changer par la session qui fait le classé.
 - Risque : la partie se calcule sur l'appareil du joueur. Seul, il peut se déclarer 1er sans contradiction, 40 points à chaque fois.
 - `concours_verifier()` montre : parties seul (`seul`), combien gagnées (`seul_premier`), durée médiane, maximum de matchs en un jour. Une vraie partie dure environ 20 minutes (docs/CONCEPT.md) : des parties bien plus courtes sont suspectes. Un tricheur patient reste difficile à voir.
-- Question posée à Louis : garder cette décision, ou exclure des 100 € les parties avec moins de 3 vrais joueurs.
+- Louis a confirmé (24/12, 18 h) : elles comptent, sans total séparé. Dans le jeu, rien ne dit que l'adversaire est un bot ; le règlement, lui, le dit, car il y a un prix.
 
 ## `classe.sql` : pour la session qui fait le classé
 - `concours.sql` marche avec la version de main e748589, dont les contrôles passent aussi sur Postgres 16.
