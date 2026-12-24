@@ -3205,3 +3205,9 @@ Rôle : développeur. Brancher les voix des gobelins préparées par l'Artiste (
 ### 🎯 Prompt optimisé
 Rôle : développeur. 1) Pendant la boutique entre les manches (phase « bilan »), jouer l'ambiance « atelier », en solo et en multijoueur, sans saut de musique pour un passage de quelques secondes (attendre ~3 s). 2) Menu de pause affiché : les voix des gobelins se taisent. 3) Tester en local les musiques de l'Artiste : manche, boutique, duel, fondus, retour à l'accueil, volume 0, arrière-plan ; PC et téléphone.
 **Fait** : choisirMusique() dans main.js (atelier après 3 s de bilan, reprise du jeu immédiate ; ancien : __MUSIQUE_SANS_BOUTIQUE) ; sfx.gobelins sauté quand #pause est affiché (ancien : __GOBELINS_EN_PAUSE).
+
+## 2026-12-24 — Classé, étape 1 : le SQL (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur back-end Supabase. Écrire docs/supabase/classe.sql (sans l'exécuter : le chef le relit et l'applique) : file d'attente, appariement 3 à 8 vrais joueurs, compte à rebours 20 s, code de salon secret, résultat par vote, rang serveur, abandons, 45 min, suppression de compte, barème 3 à 8 joueurs ; identité par auth.uid() seulement, RLS partout, aucune écriture directe, fonctions security definer, internes non appelables ; rejouable sans rien effacer. Et docs/supabase/classe-tests.sql (transaction annulée) couvrant ces points.
+**Fait** : 5 tables classe_*, 4 fonctions joueur (rejoindre, battre, quitter, rendre_resultat) + barème, 7 internes ; 67 contrôles. Non exécuté (pas de Postgres sur le PC).
