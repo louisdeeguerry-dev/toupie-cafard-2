@@ -22,3 +22,9 @@ Cloudflare se réserve le droit de changer une adresse `pages.dev`, pas un domai
 À savoir : la progression gardée dans le navigateur est liée à l'adresse ; seule celle d'un compte joueur suit un changement d'adresse.
 Chez OVH : 1 an, sans DNSSEC (il bloquerait le changement de serveurs DNS), sans hébergement ni e-mail.
 Cloudflare conseille Workers pour les nouveaux sites ; Pages reste proposé et donne une adresse gratuite plus courte.
+
+## État au 24/12/2026
+- En ligne : https://toupieroyale.pages.dev/ (projet Pages `toupieroyale`, compte Cloudflare de Louis).
+- Wrangler autorisé par Louis sur le PC, droits limités : `npx wrangler login --scopes account:read user:read pages:write`.
+- Projet déjà créé (il a fallu `--force` pour rester sur Pages). Pour une nouvelle version validée : versionner, tests, `node outils/preparer-site.mjs ADRESSE`, puis `npx wrangler pages deploy site-public --project-name toupieroyale --branch main` (sans `--force`).
+- Reste : domaine toupieroyale.fr, Site URL Supabase, redirection de l'ancienne adresse.

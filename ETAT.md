@@ -1,5 +1,8 @@
 # État du projet — Toupie Cafard 2
 
+## 24/12/2026 — En ligne sur Cloudflare
+- https://toupieroyale.pages.dev/ : version gobelins + fluidité + comptes. Publier une version validée : `docs/CLOUDFLARE.md`, « État au 24/12/2026 ».
+
 ## 24/12/2026 — Musiques calmes (Artiste)
 - Quatre ambiances maison d'environ 5 min (`sons/musique/calme-*.mp3`, 2,4 Mo chacune, une seule chargée à la fois) : accueil, atelier, manche, duel. Composées par `outils/musique/composer.mjs` (à relancer pour les changer).
 - **Page d'écoute** pour Louis : `ecoute-musique.html` (nouvelle / ancienne). À valider à l'oreille.

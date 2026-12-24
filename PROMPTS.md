@@ -3236,4 +3236,4 @@ Rôle : développeur. 1) Pendant la boutique entre les manches (phase « bilan �
 
 ## 2026-12-24 — Mise en ligne sur Cloudflare (PC)
 **Prompt optimisé** : dès que Cloudflare est connecté, publier la dernière version validée du jeu (gobelins, fluidité, comptes), et ouvrir dans le vrai Chrome de Louis le panier OVH et Cloudflare.
-**Fait** : panier toupieroyale.fr (1 an, 5,99 € TTC) ouvert dans Chrome, Cloudflare déjà connecté, dernière version de main reprise et contrôlée.
+**Fait** : panier toupieroyale.fr (1 an, 5,99 € TTC) ouvert dans Chrome, Cloudflare déjà connecté, dernière version de main reprise, contrôlée et publiée sur https://toupieroyale.pages.dev/ (664 fichiers comparés, identiques).
