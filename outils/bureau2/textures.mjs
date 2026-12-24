@@ -106,3 +106,26 @@ const teinter = (A, B, t) => [mel(A[0], B[0], t), mel(A[1], B[1], t), mel(A[2], 
   }
   ecrire('rebord.webp', L, H, b, 82);
 }
+// 4. Cuve : bol tourné dans 16 quartiers de noyer clair collés. Vue de dessus, 1 = bord de l'arène.
+// Les filets de laiton sont des courbes de niveau : même hauteur entre deux filets, donc ils se serrent là où la pente est forte.
+{
+  const N = 1280, b = Buffer.alloc(N * N * 3); graine = 5150;
+  const P = Array.from({ length: 16 }, (_, i) => ({ s: 7000 + i * 29, coeur: tirage() * 16 - 4, prof: 4 + tirage() * 4, pente: 2, phase: tirage(), cerne: 0.9 + tirage() * 0.4, ton: (i % 2 ? 0.05 : -0.05) + (tirage() - 0.5) * 0.08 }));
+  const A = hex(0xb27a4a), B = hex(0x96602f), S = hex(0x5e3418), L = hex(0xe0b566), L2 = hex(0x8a6428);
+  const filets = [1, 2, 3, 4].map(k => Math.sqrt(k / 5));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = ((i + 0.5) / N - 0.5) * 2, y = ((j + 0.5) / N - 0.5) * 2, r = Math.hypot(x, y), a = ((Math.atan2(y, x) / (2 * Math.PI) + 1.03125) % 1) * 16, q = Math.floor(a), t = a - q;
+    const [ce, fi, mo, po] = planche(P[q], (t - 0.5) * r * 21.6 + 30, r * 55, 90);
+    let c = teinter(teinter(A, B, borne(0.5 + mo * 0.6)), S, ce * 0.34 + po * 0.22);
+    // Le fond reçoit moins de lumière ; le flanc côté lampe (haut gauche) est dans son ombre, le flanc d'en face l'attrape
+    const profondeur = 1 - r * r, flanc = (x * 0.88 + y * 0.48) * r;
+    let lum = (1 + P[q].ton + fi * 0.05) * 1.2 * (1 - 0.25 * profondeur) * (1 + 0.26 * flanc);
+    const joint = Math.min(t, 1 - t) * r * 21.6; lum *= 0.72 + 0.28 * palier(0.02, 0.16, joint);
+    lum *= 1 + 0.022 * Math.sin(r * 55 * 9) ; // sillons fins laissés par le tour
+    c = c.map(v => v * lum);
+    for (const f of filets) { const d = (r - f) * 55, e = 1 - palier(0.20, 0.30, Math.abs(d)); // un bord clair, un bord sombre : le filet est en creux
+      c = teinter(c, c.map(v => v * 0.45), (1 - palier(0.3, 0.55, Math.abs(d + 0.15))) * 0.7); c = teinter(c, teinter(L2, L, borne(0.45 + 0.5 * (x * 0.88 + y * 0.48) / (r || 1) + 0.1 * fi)), e); }
+    poserPx(b, j * N + i, c);
+  }
+  ecrire('cuve.webp', N, N, b, 82);
+}

@@ -3285,3 +3285,27 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — Mettre en ligne « Jouer sans compte » et la mise à jour du chef de projet (téléphone)
 **Prompt optimisé** : publier la version validée sur toupieroyale.fr, puis la mise à jour du chef de projet une fois terminée et testée.
 **Fait** : les deux sont en ligne ; manche, duel et salon essayés sur PC, accueil et manche au format téléphone ; nouveau bureau visible seulement avec ?bureau2=1.
+
+## 2026-12-24 — Classé : classe.sql testé en local (PGlite), matchs au hasard, menteurs (PC, Développeur)
+**Prompt optimisé** — Rôle : développeur serveur. Objectif : faire passer tous les contrôles de classe-tests.sql dans un Postgres embarqué (PGlite, installé hors du dépôt), reprendre le script dans outils/, corriger le test 3i sans l'affaiblir, ajouter 200 matchs simulés au hasard (3 à 8 humains, éliminations, ex æquo, départs avant ou après élimination, absents) et des cas de menteur seul parmi 3 puis 5. Rapport : nombre de contrôles et réponse sur le menteur. Jeu non publié.
+**Fait** : outils/classe-pglite.mjs + docs/supabase/classe-hasard.sql ; 120 contrôles passent (environ 30 à 50 s). Corrections trouvées par les tests : départ et envoi dans la même milliseconde (numéro d'ordre par séquence), complément d'envoi à la fin pour les éliminés restés, attente de ces compléments (sortie notée), place attestée par le seul joueur = 0 point. Reste : un contre un, un menteur peut faire contester.
+
+## 2026-12-24 — Beauté du jeu, étape 1 du plan de pose : socle .ui2 (PC, Développeur)
+**Prompt optimisé** — Rôle : intégrateur d'interface. Objectif : poser le socle commun de la nouvelle famille (maquettes/PLAN-DE-POSE.md, étape 1) : classe ui2 sur la page sauf si __INTERFACE_AVANT, variables et classes .plaque .b1 .b2 .jeton .jauge2 (et variante .menus violette) copiées de la maquette, .btn et .btn.second qui en prennent le style ; plus aucun 🤖 (déjà fait, 45b992f). Pas de refonte des écrans.
+**Fait** : socle CSS en fin de feuille de style d'index.html, préfixé .ui2 ; boutons orange et noyer avec filet laiton ; .btn.discret, l'écran VS et le bouton JOUER du haut gardent leur style. Contrôlé PC et téléphone. Ancien : __INTERFACE_AVANT.
+
+## 2026-12-24 — La beauté du jeu, étape 3 : la Cuve, un vrai bol (PC, Artiste)
+**Prompt optimisé** — Rôle : artiste 3D. Objectif : que le terrain creusé se voie du premier coup d'œil. Contexte : la physique tire déjà les toupies vers le centre, mais l'image montrait un disque plat. Critères : physique inchangée, toupies posées sur la pente, lisible sur PC et téléphone, ancien terrain gardé.
+**Fait** : `src/cuve2.js` et `assets/bureau2/cuve.webp` (calculée, sans licence tierce). Bol de 3,4 cm de creux, 16 quartiers de bois, filets de laiton en courbes de niveau. En essai avec `?cuve2=1`.
+
+## 2026-12-24 — Classé : vainqueur resté seul, pire place compatible ; compteur de contestés (PC, Développeur)
+**Prompt optimisé** — Rôle : développeur serveur. Objectif : une place attestée par son seul joueur ne vaut plus 0 point mais les points de la PLUS MAUVAISE place compatible avec les envois des autres (ex æquo et partis compris) ; 0 seulement sans aucun témoin ; ajouter un compteur de matchs contestés par joueur, sans sanction. Tests : vainqueur honnête seul, menteur seul, ex æquo, parti juste avant la fin ; 200 matchs toujours verts, avec la part des vainqueurs qui reçoivent moins que leurs vrais points.
+**Fait** : borne = juste devant le mieux classé de ceux qui l'ont vu encore en jeu (témoins éliminés avant lui, partis sortis pendant qu'il jouait) ; classe_rang.contestes ; tests B1 à B4, M3 et M4 mis à jour ; 127 contrôles passent. Sur les 200 matchs : 103 vainqueurs humains, 6 reçoivent moins que +40 (30 points de moins en moyenne), aucun à 0.
+
+## 2026-12-24 — Maquette : 8 places dans la recherche classée (PC, Artiste)
+**Prompt optimisé** — Dans la maquette et le plan de pose, afficher « X / 8 joueurs trouvés » avec 8 emplacements lisibles à 375 px, le temps écoulé et « Recherche d'adversaires… ». Ne montrer aucun minimum et ne jamais affirmer que les 8 sont de vrais joueurs.
+**Fait** : écran de recherche et étape 4 du plan de pose mis à jour.
+
+## 2026-12-24 — Nouveau bureau, terrain creusé et versions réunies (téléphone)
+**Prompt optimisé** : Louis valide le bureau en bois 2, la Cuve 2 et les musiques ; en faire les versions normales, réunir la version du site et main, tester, publier.
+**Fait** : `__BUREAU2` et `__CUVE2` allumés par défaut (retour : `?bureau2=0`, `?cuve2=0`) ; main fusionné ; manche, duel et duel dans la Cuve essayés sur PC, accueil et duel dans la Cuve au format téléphone.

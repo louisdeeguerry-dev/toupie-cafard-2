@@ -1,10 +1,10 @@
-// Bureau en bois, version 2 (24/12, Louis : « quelque chose de plus esthétique pour le bureau »). En essai : visible avec ?bureau2=1.
+// Bureau en bois, version 2 (24/12, Louis : « quelque chose de plus esthétique pour le bureau »). Choisi par Louis le 24/12 : bureau normal. Ancien : ?bureau2=0 ou globalThis.__BUREAU2 = false.
 // Plateau de merisier (7 lames collées, frise de noyer), rebord de noyer en 12 douelles tenues par des clés de laiton vissées,
 // table de noyer. Textures calculées par outils/bureau2/textures.mjs. Apparence seulement : rayon et physique inchangés.
 import * as THREE from 'three';
 import { ARENE_R_BASE } from './config.js';
 
-if (globalThis.__BUREAU2 === undefined) globalThis.__BUREAU2 = new URLSearchParams(location.search).get('bureau2') === '1';
+if (globalThis.__BUREAU2 === undefined) globalThis.__BUREAU2 = new URLSearchParams(location.search).get('bureau2') !== '0';
 export const bureau2 = () => !!globalThis.__BUREAU2;
 
 const R = ARENE_R_BASE, HAUT = 0.012; // HAUT : hauteur du mesh « rebordRond » dans scene.js
@@ -59,16 +59,22 @@ function nappe() {
 }
 // Teintes réglées à la mesure : gobelins, piège, toupie et viseur ressortent au moins autant que sur l'ancien bureau
 export const TEINTE = { plateau: new THREE.Color(0.88, 0.76, 0.65), table: new THREE.Color(0.5, 0.49, 0.5) };
-let P = null;
-export function pieces2() { // construit une seule fois, et seulement si le nouveau bureau est affiché
-  if (P) return P;
+// Rebord seul (aussi utilisé par la Cuve, src/cuve2.js) : géométrie, noyer, laiton
+let N = null;
+export function rebordNoyer() {
+  if (N) return N;
   const bandeau = image('rebord'); bandeau.flipY = false; bandeau.wrapS = THREE.RepeatWrapping;
   const cuivre = new THREE.Mesh(laiton(), new THREE.MeshStandardMaterial({ color: 0xc9973f, metalness: 0.9, roughness: 0.36, envMapIntensity: 0.8 }));
   cuivre.receiveShadow = true;
+  return N = { geo: rebord(), mat: new THREE.MeshStandardMaterial({ map: bandeau, roughness: 0.48, envMapIntensity: 0.55 }), laiton: cuivre };
+}
+let P = null;
+export function pieces2() { // construit une seule fois, et seulement si le nouveau bureau est affiché
+  if (P) return P;
+  const bord = rebordNoyer();
   return P = {
     plateau: new THREE.MeshStandardMaterial({ map: image('plateau'), roughnessMap: image('plateau-vernis', false), roughness: 1, color: TEINTE.plateau, envMapIntensity: 0.4 }),
-    rebord: rebord(), rebordMat: new THREE.MeshStandardMaterial({ map: bandeau, roughness: 0.48, envMapIntensity: 0.55 }),
-    laiton: cuivre, table: image('table', true, true), nappe: nappe(),
+    rebord: bord.geo, rebordMat: bord.mat, laiton: bord.laiton, table: image('table', true, true), nappe: nappe(),
   };
 }
 export const LUMIERE2 = { lampe: 0xffd6a0, force: 2.25, contre: 0.3, position: [-1.02, 1.42, -0.52] };

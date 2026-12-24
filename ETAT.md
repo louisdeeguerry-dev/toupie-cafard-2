@@ -6,13 +6,19 @@
 ## 24/12/2026 — En ligne sur Cloudflare
 - **https://toupieroyale.fr/** (adresse officielle, ou https://toupieroyale.pages.dev/) : version gobelins + fluidité + jouer sans compte + adversaires incognito (24/12, main à f45631d fusionné). Mettre en ligne une version validée : `node outils/publier.mjs` (détails : `docs/CLOUDFLARE.md`).
 
+## 24/12/2026 — Beauté du jeu, étape 3 : la Cuve, un vrai bol (Artiste)
+- **Cuve normale depuis le 24/12 (Louis), ancienne : `?cuve2=0`** (`src/cuve2.js`, interrupteur `__CUVE2`) ; visible quand un duel se joue sur la Cuve. L'ancienne reste par défaut.
+- La physique est inchangée et reste à plat. `rendre()` (scene.js) descend les objets sur la pente avec `avantRendu`, puis les remet en place avec `apresRendu`.
+- Le creux dessiné (3,4 cm) est le double de celui que donnerait la pente de la physique (1,7 cm), pour se voir d'en haut.
+- Lignes touchées dans `src/scene.js` : l'import, `rendre()` / `dessiner()`, et `poserCuve` dans `decorTerrain()`. Rebord partagé avec le bureau 2 (`rebordNoyer`, `src/bureau2.js`).
+
 ## 24/12/2026 — Beauté du jeu, étape 2 bis : la vitrine de l'accueil (Artiste)
 - **Louis a choisi l'accueil B.** Décor 3D prêt dans `src/vitrineNeon.js`, **pas encore branché** : lignes à poser par le Développeur dans `maquettes/PLAN-DE-POSE.md`, étape 2.
 - Règle d'accord : menus violets, partie en noyer, toupie toujours posée sur du bois, bouton principal toujours orange. Maquette à jour (`maquettes/menus.html`).
 - À demander à Louis : l'atelier garde-t-il son fond orange ou passe-t-il au violet ?
 
 ## 24/12/2026 — Beauté du jeu, étape 2 : bureau bois en essai (Artiste)
-- **À voir avec `?bureau2=1`** à la fin de l'adresse ; sans cela, rien ne change. En faire le choix par défaut : `globalThis.__BUREAU2` dans `src/bureau2.js` (ancien : `false`).
+- **Bureau normal depuis le 24/12 (Louis), ancien : `?bureau2=0`.** En faire le choix par défaut : `globalThis.__BUREAU2` dans `src/bureau2.js` (ancien : `false`).
 - Plateau de merisier, rebord de noyer en 12 douelles tenues par des clés de laiton, table de noyer, lumière centrée sur l'arène, objets regroupés. Textures : `assets/bureau2` (environ 170 Ko), refaites par `node outils/bureau2/textures.mjs`.
 - Écart de couleur avec le fond (ΔE, téléphone, avant → après) : gobelins 42 → 44, piège 26 → 27, toupie 41 → 51, viseur 33 → 35. Rendu : +1 dessin par image, +1,3 % de triangles, même temps.
 - **Défaut du bureau actuel** : son rebord est resté à la taille de l'arène de 60 cm alors qu'elle fait 55 cm depuis le 21/12, d'où le fossé noir. Les toupies rebondissent avant le rebord visible. Corrigé dans le nouveau seulement.
