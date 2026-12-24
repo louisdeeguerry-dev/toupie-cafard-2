@@ -68,9 +68,10 @@ Les identifiants existants sont gardés, donc les écouteurs aussi. À ajouter �
 - Fini quand : 1, 4 et 8 joueurs tiennent sans défiler à 375×812.
 
 ### 4. Recherche classée
-- Dépend du classé (`docs/supabase/classe.sql`, pas encore exécuté). `#recherche` et `rechercher()` : compteur « 2 / 3 joueurs trouvés », temps écoulé, Annuler, Discord.
+- Dépend du classé (`docs/supabase/classe.sql`, pas encore exécuté). `#recherche` et `rechercher()` : compteur « X / 8 joueurs trouvés », 8 emplacements (4 par ligne), temps écoulé, texte « Recherche d'adversaires… », Annuler, Discord.
+- Ne pas afficher de minimum de joueurs, et ne jamais affirmer que les 8 sont de vrais joueurs (Louis, 24/12).
 - Après 60 s, la partie non classée est proposée dans la plaque centrale.
-- Partie normale : même écran, sans compteur « / 3 ».
+- Partie normale : même écran, sans compteur « / 8 ».
 - Fini quand : Annuler sort vraiment de la file du serveur.
 
 ### 5. Interface en partie

@@ -3257,3 +3257,7 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — Classé : vainqueur resté seul, pire place compatible ; compteur de contestés (PC, Développeur)
 **Prompt optimisé** — Rôle : développeur serveur. Objectif : une place attestée par son seul joueur ne vaut plus 0 point mais les points de la PLUS MAUVAISE place compatible avec les envois des autres (ex æquo et partis compris) ; 0 seulement sans aucun témoin ; ajouter un compteur de matchs contestés par joueur, sans sanction. Tests : vainqueur honnête seul, menteur seul, ex æquo, parti juste avant la fin ; 200 matchs toujours verts, avec la part des vainqueurs qui reçoivent moins que leurs vrais points.
 **Fait** : borne = juste devant le mieux classé de ceux qui l'ont vu encore en jeu (témoins éliminés avant lui, partis sortis pendant qu'il jouait) ; classe_rang.contestes ; tests B1 à B4, M3 et M4 mis à jour ; 127 contrôles passent. Sur les 200 matchs : 103 vainqueurs humains, 6 reçoivent moins que +40 (30 points de moins en moyenne), aucun à 0.
+
+## 2026-12-24 — Maquette : 8 places dans la recherche classée (PC, Artiste)
+**Prompt optimisé** — Dans la maquette et le plan de pose, afficher « X / 8 joueurs trouvés » avec 8 emplacements lisibles à 375 px, le temps écoulé et « Recherche d'adversaires… ». Ne montrer aucun minimum et ne jamais affirmer que les 8 sont de vrais joueurs.
+**Fait** : écran de recherche et étape 4 du plan de pose mis à jour.
