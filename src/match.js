@@ -417,10 +417,13 @@ function minuteurs(dt, lancees) {
 }
 
 // ---------------------------------------------------------------- Boucle
+const GOBELINS_EN_PAUSE = !!globalThis.__GOBELINS_EN_PAUSE;
+let elPause = null; const menuPause = () => { elPause ??= document.getElementById('pause'); return !!elPause && !elPause.classList.contains('cache'); };
 export function majPartie(dt, t) {
   if (!partie.active) return;
   partie.tempsJeu += dt;
   majCafards(dt, t, partie.mesToupies.filter(enJeu));
+  if (GOBELINS_EN_PAUSE || !menuPause()) sfx.gobelins?.(cafards, ARENE_R, partie.phase === 'jeu'); // menu de pause affiché : les gobelins se taisent (24/12 ; ancien : __GOBELINS_EN_PAUSE) // 24/12 : voix des gobelins (Artiste, audio.js) ; hors du jeu (bilan, fin) : ni ricanement ni piège
   if (partie.melee && partie.type === 'duel') { majMelee(dt); return; }
   if (partie.ami && !partie.ami.hote && partie.type === 'duel') {
     if (DUEL_RESEAU_AVANT) majInvite(dt);

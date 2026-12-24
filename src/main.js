@@ -17,7 +17,7 @@ import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from '
 import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquipePrets, PERF_SOLO_AVANT, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
-import { adopterModeleCafard, preparerRenduCafards, gobelinPret } from './bugs.js';
+import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
 import { initEmotes } from './emotes.js';
@@ -119,7 +119,8 @@ else {
   const bureau = chargerModeles(['cafard', 'decor-objets', 'decor-bureau', 'socle-augmentes',
     'terrain-rebond', 'terrain-collant', 'terrain-cuve']).then(preparerBureau);
   lanceur.then(() => { if (mode === 'atelier') majVitrine(); });
-  sceneInitialePrete = Promise.all([lanceur, bureau, gobelinPret]); // 24/12 : + le gobelin (préchargé avant la 1re manche)
+  sceneInitialePrete = Promise.all([lanceur, bureau, gobelinPret]);
+  sceneInitialePrete.then(() => setTimeout(chargerGobelinsEspeces, 2000)); // 24/12 : les 4 autres gobelins, en arrière-plan une fois le jeu prêt // 24/12 : + le gobelin (préchargé avant la 1re manche)
   Promise.all([sceneInitialePrete, chargerModeles(modelesEquipe(save.equipe))]).then(() => chargerModeles());
 }
 
@@ -616,6 +617,18 @@ const btnMusique = document.getElementById('btnMusique');
 btnMusique.textContent = musiqueActive ? '🔊 Musique' : '🔇 Musique';
 btnMusique.addEventListener('click', e => { e.stopPropagation(); activerAudio(); btnMusique.textContent = basculerMusique() ? '🔊 Musique' : '🔇 Musique'; });
 
+// 24/12 (chef de projet) : pendant la boutique entre les manches (phase « bilan »), l'ambiance « atelier ».
+// L'ambiance atelier n'arrive qu'après ~3 s de boutique : un bilan de quelques secondes ne fait pas sauter la musique ;
+// la reprise du jeu, l'entrée dans une partie et la sortie restent immédiates. Ancien : globalThis.__MUSIQUE_SANS_BOUTIQUE = true.
+const MUSIQUE_SANS_BOUTIQUE = !!globalThis.__MUSIQUE_SANS_BOUTIQUE, DELAI_THEME = 3000;
+let themeVise = '', themeViseDepuis = 0, themeJoue = '';
+function choisirMusique(maintenant) {
+  if (MUSIQUE_SANS_BOUTIQUE) { themeMusique(mode === 'partie' ? (partie.type === 'duel' ? 'duel' : 'partie') : ecranActuel === 'atelier' ? 'atelier' : 'menu'); return; }
+  const voulu = mode === 'partie' ? 'p:' + (partie.phase === 'bilan' ? 'atelier' : partie.type === 'duel' ? 'duel' : 'partie') : 'm:' + (ecranActuel === 'atelier' ? 'atelier' : 'menu');
+  if (voulu !== themeVise) { themeVise = voulu; themeViseDepuis = maintenant; }
+  if (voulu !== themeJoue && (voulu !== 'p:atelier' || themeJoue[0] !== 'p' || maintenant - themeViseDepuis >= DELAI_THEME)) themeJoue = voulu;
+  themeMusique(themeJoue.slice(2));
+}
 // ---------------------------------------------------------------- Boucle
 let avant = performance.now(), t = 0;
 function boucle(maintenant) {
@@ -683,7 +696,7 @@ function boucle(maintenant) {
     if (mesT[0]) chantPointe(PIECE_PAR_ID[mesT[0].equipe?.pointe]?.forme); // 16/12 : le chant de la rotation dépend de la pointe
     ronronPointe(mesT.length ? Math.max(...mesT.map(x => x.rotation / x.rotationMax)) : 0);
     // 16/12 : ambiance musicale selon l'écran / la phase, et fond sonore du bureau affiché
-    themeMusique(mode === 'partie' ? (partie.type === 'duel' ? 'duel' : 'partie') : ecranActuel === 'atelier' ? 'atelier' : 'menu');
+    choisirMusique(maintenant);
     ambianceBureau(mode === 'partie' ? bureauCourant() : globalThis.__AMBIANCE_MENUS ? save.bureau || 'bois' : null); // 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans les menus
     const chauffe = prechaufferSolo();
     rendre(scene, camera);

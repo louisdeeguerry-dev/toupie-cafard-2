@@ -217,3 +217,9 @@ et [jwagner/simplex-noise.js](https://github.com/jwagner/simplex-noise.js) (brui
 - Générer automatiquement captures et vidéos verticales des stores avec Playwright + FFmpeg.
 – [KhronosGroup/glTF-Validator](https://github.com/KhronosGroup/glTF-Validator) (Apache-2.0) — vérifier hors jeu les modèles GLB exportés par Blender avant publication.
 - [Wikimedia Commons](https://commons.wikimedia.org/) — quatre interprétations de Bach sous CC0 vérifiées pour le jeu, références dans LICENCES-TIERS.md.
+
+## Musiques calmes CC0 repérées (24/12/2026, licence lue sur chaque page, rien de téléchargé)
+- [Morning Sky](https://opengameart.org/content/morning-sky) — Centurion_of_war, CC0, avec une version piano (7 Mo)
+- [Calm Ambient 3](https://opengameart.org/content/calm-ambient-3-lifewave-2k) — cynicmusic, CC0 (7,5 Mo)
+- [Calm Track](https://opengameart.org/content/calm-track) — pmiller, CC0, version en boucle (3,4 Mo)
+- [Chill Beats](https://opengameart.org/content/chill-beats-collection) — CC0 (zip de 81 Mo)

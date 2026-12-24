@@ -459,7 +459,7 @@ export function majToupies(dt, cb) {
 
     // Toiles d'araignée : engluent la toupie (moins si elle est lourde)
     for (const w of toiles) {
-      if (w.vie <= 0 || w.used || w.camp === t.camp || Math.hypot(t.x - w.x, t.z - w.z) > w.r + r * 0.5) continue; // ses propres toiles : aucun effet
+      if (w.vie <= 0 || w.used || w.attente > 0 || w.camp === t.camp || Math.hypot(t.x - w.x, t.z - w.z) > w.r + r * 0.5) continue; // ses propres toiles : aucun effet ; 24/12 : un piège de gobelin n'agit qu'une fois ouvert (attente)
       // (3/12, Louis) la Traînée de feu ne détruit plus les toiles
       if (w.camp) { // toile LANCÉE (piège à usage unique) : freine d'un coup, coûte un peu de rotation, puis se déchire
         const k = 1 - CHOC.toileFrein * w.force / (w.force + m); // (3/12 : sans min ni max)

@@ -27,6 +27,7 @@ export const comptesActifs = () => comptesConfigures() || factice();
 // ---------------------------------------------------------------- Services (même interface : vrai Supabase, ou factice pour les tests)
 const erreur = (code, message = code) => Object.assign(new Error(message), { code });
 
+const DELAI_SESSION = 4000;
 async function serviceSupabase() {
   if (!window.supabase?.createClient) await new Promise((ok, ko) => { // client officiel supabase-js 2.121.0 (vendor/, MIT), chargé à la demande
     const s = document.createElement('script');
@@ -39,7 +40,26 @@ async function serviceSupabase() {
   const verifier = ({ data, error }) => { if (error) throw erreur(error.code || (error.status ? 'serveur' : 'reseau'), error.message); return data; };
   const qui = u => u && { uid: u.id, email: u.email, pseudo: u.user_metadata?.pseudo || '' };
   return {
-    async session() { return qui(verifier(await sb.auth.getSession()).session?.user); },
+    // 24/12 (Louis : « on rentre une seule fois les codes et une fois qu'on est connecté, on reste connecté ») : supabase-js 2.121.0, quand le jeton
+    // d'une heure a expiré et que son renouvellement échoue, renvoie session null + une erreur : réseau (AuthRetryableFetchError : la session RESTE
+    // dans le stockage), refus du serveur (session effacée par supabase-js), ou renouvellement fait au même moment par un autre onglet
+    // (AuthRefreshDiscardedError : on relit). Seul le refus du serveur vaut « pas de session » ; le réseau lève 'reseau' (le jeu continue).
+    // Ancien comportement (toute erreur = écran de connexion) : globalThis.__COMPTES_SESSION_STRICTE = true
+    async session() {
+      if (globalThis.__COMPTES_SESSION_STRICTE) return qui(verifier(await sb.auth.getSession()).session?.user);
+      for (let essai = 0; essai < 3; essai++) {
+        // supabase-js relance lui-même un renouvellement qui échoue faute de réseau (~18 s mesurées) : au-delà de 4 s, on joue sur la copie locale ; il continue en fond
+        const r = await Promise.race([sb.auth.getSession(), new Promise(ok => setTimeout(() => ok(null), DELAI_SESSION))]);
+        if (!r) throw erreur('reseau', 'renouvellement trop long');
+        const { data, error } = r;
+        if (data?.session) return qui(data.session.user);
+        if (!error) return null;
+        if (window.supabase.isAuthRefreshDiscardedError?.(error)) continue; // un autre onglet vient de renouveler : sa session est dans le stockage
+        if (window.supabase.isAuthRetryableFetchError?.(error)) throw erreur('reseau', error.message);
+        return null; // refusée par le serveur
+      }
+      throw erreur('reseau', 'renouvellement concurrent');
+    },
     async inscrire(pseudo, email, mdp) {
       if (!verifier(await sb.rpc('pseudo_libre', { p_pseudo: pseudo }))) throw erreur('pseudo_pris');
       const d = verifier(await sb.auth.signUp({ email, password: mdp, options: { data: { pseudo } } }));
@@ -177,7 +197,7 @@ async function reconcilier() {
 function message(texte, bouton) {
   return new Promise(ok => {
     $('compte').classList.remove('cache'); $('compteForm').classList.add('cache'); $('compteOnglets').classList.add('cache');
-    $('compteMessage').textContent = texte; $('compteMessage').classList.remove('cache');
+    $('compteMessage').textContent = texte; $('compteMessage').classList.remove('cache'); $('compteAstuce')?.classList.add('cache');
     $('compteReessayer').textContent = bouton; $('compteReessayer').classList.remove('cache');
     $('compteReessayer').onclick = () => { $('compteReessayer').classList.add('cache'); $('compteMessage').classList.add('cache'); ok(); };
   });
@@ -198,9 +218,10 @@ const texteErreur = e => MESSAGES[e?.code] || 'Une erreur est survenue. Réessai
 
 function ecranCompte() {
   return new Promise(ok => {
-    let onglet = 'inscription';
+    const connu = globalThis.__COMPTES_SESSION_STRICTE ? null : brut(CLE_EMAIL);
+    let onglet = connu ? 'connexion' : 'inscription', envoiNatif = false;
     const voile = $('compte'), form = $('compteForm'), err = $('compteErreur'), valider = $('compteValider');
-    voile.classList.remove('cache'); form.classList.remove('cache'); $('compteOnglets').classList.remove('cache');
+    voile.classList.remove('cache'); form.classList.remove('cache'); $('compteOnglets').classList.remove('cache'); $('compteAstuce')?.classList.remove('cache');
     const montrer = o => {
       onglet = o; err.textContent = '';
       for (const b of voile.querySelectorAll('.compte-onglet')) { const a = b.dataset.onglet === o; b.classList.toggle('actif', a); b.setAttribute('aria-selected', a); }
@@ -210,7 +231,9 @@ function ecranCompte() {
     };
     for (const b of voile.querySelectorAll('.compte-onglet')) b.onclick = () => montrer(b.dataset.onglet);
     montrer(onglet);
+    if (connu) { $('compteEmail').value = connu; setTimeout(() => $('compteMdp').focus(), 50); }
     form.onsubmit = async e => {
+      if (envoiNatif) { envoiNatif = false; return; } // 2e passage : le navigateur envoie vraiment le formulaire (vers un cadre caché), ce qui déclenche « enregistrer le mot de passe »
       e.preventDefault();
       const pseudo = $('comptePseudo').value.trim(), email = $('compteEmail').value.trim(), mdp = $('compteMdp').value;
       if (onglet === 'inscription' && !PSEUDO.test(pseudo)) { err.textContent = 'Pseudo : 3 à 20 lettres, chiffres, - ou _.'; return; }
@@ -219,7 +242,8 @@ function ecranCompte() {
       valider.disabled = true; err.textContent = '';
       try {
         const qui = onglet === 'inscription' ? await service.inscrire(pseudo, email, mdp) : await service.connecter(email, mdp);
-        $('compteMdp').value = ''; voile.classList.add('cache'); ok(qui);
+        envoiNatif = true; try { form.requestSubmit ? form.requestSubmit() : form.submit(); } catch { envoiNatif = false; }
+        setTimeout(() => { $('compteMdp').value = ''; }, 0); voile.classList.add('cache'); ok(qui);
       } catch (x) { err.textContent = texteErreur(x); if (x.code === 'user_already_exists' || x.code === 'email_exists') montrer('connexion'); }
       finally { valider.disabled = false; }
     };
@@ -240,8 +264,29 @@ function brancherReglages() {
     e.stopPropagation();
     if (!confirm(t('Supprimer ton compte ? Ton e-mail, ton pseudo et toute ta progression seront effacés pour toujours. On ne peut pas revenir en arrière.'))) return;
     try { await service.supprimerCompte(); } catch { alert(t('Suppression impossible pour l\'instant (réseau ?). Réessaie plus tard.')); return; }
+    try { localStorage.removeItem(CLE_EMAIL); localStorage.removeItem(CLE_PSEUDO); } catch { /* rien */ } // compte supprimé : on n'en garde pas l'e-mail
     ecrire(CLE_SAUVEGARDE, null); ecrire(CLE_META, null); location.reload();
   };
+}
+
+// 24/12 : e-mail (jamais le mot de passe) et pseudo du dernier compte de ce navigateur : l'écran rouvre « Se connecter » avec l'e-mail rempli
+const CLE_EMAIL = 'tc2-compte-email', CLE_PSEUDO = 'tc2-compte-pseudo';
+function retenir(j) {
+  if (!j?.email) return;
+  try { localStorage.setItem(CLE_EMAIL, j.email); if (j.pseudo) localStorage.setItem(CLE_PSEUDO, j.pseudo); } catch { /* stockage bloqué */ }
+  navigator.storage?.persist?.().catch(() => {}); // demande au navigateur de ne pas vider ce stockage (session comprise)
+}
+// Session injoignable au démarrage : on réessaie en fond (toutes les 20 s et au retour du réseau) ; le même compte seulement
+function reprendreSession() {
+  let fini = false;
+  const essai = async () => {
+    if (fini) return;
+    let j; try { j = await service.session(); } catch { return; } // toujours injoignable
+    fini = true; clearInterval(minuteurReprise); removeEventListener('online', essai);
+    if (j?.uid === joueur.uid) { Object.assign(joueur, j); retenir(j); $('compteQui') && ($('compteQui').textContent = j.pseudo || j.email); envoyer(); }
+    // refusée par le serveur (ou autre compte) : rien pendant la partie ; l'écran de connexion viendra au prochain lancement, la copie locale reste en attente d'envoi
+  };
+  const minuteurReprise = setInterval(essai, 20000); addEventListener('online', essai);
 }
 
 // ---------------------------------------------------------------- Entrée (src/main.js l'attend AVANT de lire la sauvegarde)
@@ -258,10 +303,15 @@ export async function porteComptes() {
     if (meta().uid) return; // déjà connecté une fois sur ce navigateur : on joue sur la copie locale
     for (;;) { await message(t('Impossible de joindre le serveur. Vérifie ta connexion.'), t('Réessayer')); try { service = await serviceSupabase(); break; } catch { /* encore */ } }
   }
-  try { joueur = await service.session(); } catch { joueur = null; }
-  if (!joueur && meta().uid && !navigator.onLine) joueur = { uid: meta().uid, pseudo: '', email: '' }; // hors ligne au retour
+  let injoignable = false;
+  try { joueur = await service.session(); } catch (e) { joueur = null; injoignable = !globalThis.__COMPTES_SESSION_STRICTE && e?.code === 'reseau'; }
+  // 24/12 : session gardée mais serveur injoignable (réseau du téléphone au réveil) : on joue sur la copie locale de CE compte, la session revient en arrière-plan
+  let surCopieLocale = false;
+  if (!joueur && meta().uid && (injoignable || !navigator.onLine)) { joueur = { uid: meta().uid, pseudo: brut(CLE_PSEUDO) || '', email: brut(CLE_EMAIL) || '' }; surCopieLocale = true; reprendreSession(); }
   if (!joueur) joueur = await ecranCompte();
-  await reconcilier();
+  retenir(joueur);
+  // serveur injoignable : pas de lecture en ligne (supabase-js la ferait attendre derrière son renouvellement, ~20 s) ; l'envoi repartira avec le réseau
+  if (!surCopieLocale) await reconcilier();
   $('compte').classList.add('cache');
   demarrerSynchro();
   brancherReglages();

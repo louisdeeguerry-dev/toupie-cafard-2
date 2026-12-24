@@ -3180,3 +3180,60 @@ Rôle : développeur Three.js. Dessin des gobelins ×1,15 (Louis : « un tout pe
 ## 2026-12-24 — Panier toupieroyale.fr et version en attente avec les gobelins (PC)
 **Prompt optimisé** : rôle chargé de déploiement. Louis : « fais-moi les étapes pour acheter toupieroyale.fr et je ferai le paiement ». Préparer le panier OVH (1 an, sans hébergement ni option payante) jusqu'à la connexion, vérifier l'accès Cloudflare, remettre la version en attente à jour avec main. Rien payer, rien publier.
 **Fait** : panier à 5,99 € TTC (OVH propose 3 ans et DNSSEC par défaut : retirés, DNSSEC gênerait le passage à Cloudflare). Compte Cloudflare pas connecté dans le navigateur intégré. Fusion de main (gobelins, comptes) ; src/bugs.js : gobelins exclus du regroupement des dessins, sinon leur squelette animé serait figé. Partie lancée en local, PC et téléphone. NON publié.
+
+## 2026-12-24 — Trèfle doré : gobelin tout en or (étape 4) (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js. Objectif (Louis : « soit c'est le gobelin qui devient en or ») : gobelin doré reconnaissable au premier coup d'œil, vu de haut, sur téléphone, parmi 30, sur les 7 bureaux ; vrai matériau doré (pas une teinte qui vire au kaki), pour toutes les espèces et les futurs modèles ; éclat léger s'il ne coûte rien ; texte du trèfle doré clair en FR et EN. Aucun chiffre ne change.
+**Fait** : texture passée en niveaux de gris puis or métallique avec léger éclat propre, halo doré au sol (disque additif partagé) ; cache par texture, donc valable pour tout futur modèle ; ancien doré : __GOBELIN_DORE_TEINTE ; sac non grossi (inutile) ; rendu identique avec ou sans dorés (≈ 1,3 ms) ; description du Trèfle doré traduite en anglais (elle restait en français).
+
+## 2026-12-24 — Un gobelin par espèce (étape 3) (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js. Objectif : un modèle par espèce (gros, blindé, coureur, piégeur ; le voleur reste pour le gobelin de base), couleurs d'origine sans teinte ; chargement du voleur d'abord, les autres en arrière-plan, voleur teinté en secours (jamais de cafard) ; doré sur les cinq ; tailles cohérentes avec les rayons de collision (inchangés) ; icônes de tête par espèce si c'est simple ; LICENCES-TIERS. Modèles créés par la session « Pièces » avec Meshy (96 crédits, accord de Louis). piege-sol.glb pas intégré (étape du piège).
+**Fait** : GOB_ESPECES (fichier + décalage du dessin), chargés 2 s après que le jeu est prêt (les espèces n'arrivent qu'à l'étape 4), secours voleur teinté ; ancien rendu : __GOBELIN_UN_MODELE ; doré sur les cinq ; pas de fuite sur 10 cycles ; icônes par espèce non faites (emojis porteurs et clés anglaises à refaire : signalé).
+
+## 2026-12-24 — Rester connecté (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur web (comptes Supabase). Objectif (Louis : « on rentre une seule fois les codes et une fois qu'on est connecté, on reste connecté ») : seule une session refusée par le serveur ou une déconnexion voulue montre l'écran de connexion ; serveur injoignable = jeu sur la copie locale, session reprise en fond ; session perdue = « Se connecter » avec l'e-mail rempli (jamais le mot de passe) ; formulaire rempli par le trousseau / gestionnaire (name, autocomplete, vrai envoi) ; navigator.storage.persist() ; ligne « Une seule connexion par navigateur » FR/EN.
+**Fait** : session() distingue réseau, refus et renouvellement par un autre onglet (vérifié dans supabase-js 2.121.0 : la session reste stockée sur erreur réseau) ; délai de 4 s au lieu de ~20 s hors ligne ; ancien comportement : __COMPTES_SESSION_STRICTE ; tests faits avec le compte d'essai 849adadc (essai@example.com, créé par erreur le 23/12 en croyant le service factice actif).
+
+## 2026-12-24 — Bruits des gobelins (PC, Artiste)
+
+**Prompt optimisé** : Artiste son. Remplacer dans `src/audio.js` les bruits des cafards par des voix de gobelins organiques et drôles : touché, écrasé avec pièces d'or, arrivée, atterrissage, ricanements rares ; une voix par espèce (gros grave, coureur aigu, blindé métallique, piégeur avec claquement, doré tintant) ; variantes au hasard, volume modéré, limite de sons simultanés ; synthèse maison ou CC0 ; anciens bruits derrière un interrupteur. Pas de musique.
+**Fait** : 55 répliques et 12 petits bruits synthétisés, 5 cris et 5 petits bruits à la fois au plus. Crête à 1 / 10 / 30 gobelins : −17 / −16 / −14 dB (avant : −11 / −8 / −6). Ancien : `__BRUITS_CAFARDS`. Reste une ligne à brancher dans match.js (Développeur) pour les espèces, les ricanements, les pièges et l'atterrissage. Non vérifié : une vraie manche en format téléphone, et l'écoute.
+
+## 2026-12-24 — Bruits des gobelins en bruit de fond (PC, Artiste)
+
+**Prompt optimisé** : Artiste son. Louis : « faut pas non plus qu'il soit trop fort… un peu un bruit de fond ». Tenir tout le groupe de gobelins 6 à 10 dB sous la musique (réglages par défaut), sans que le total monte avec le nombre ; ricanements plus rares et plus discrets, attaques douces, pas d'aigus perçants ; doré un peu au-dessus, sous la musique ; pas de gobelins qui ressortent si la musique est baissée ; un réglage unique. Ne pas toucher à la musique.
+**Fait** : groupe unique avec limiteur et filtre d'aigus, réglage `NIVEAU_GOB`, outil `mesurerFond()`. Écart avec la musique (0,4 s la plus forte, volume perçu) : 10 / 9 / 10 dB à 1 / 10 / 30 gobelins, doré 6 dB. Ricanements toutes les 14 à 28 s. Musique coupée : environ 6 dB de moins. Non vérifié : l'écoute.
+
+
+## 2026-12-24 — Le piège du gobelin piégeur (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js. Objectif (Louis : « une petite animation qui montre quand est-ce que les gobelins posent un piège », « que les pièges restent plus longtemps », « que les gobelins posent moins souvent des pièges ») : délais de l'Équilibreur (1er piège 3 à 6 s après l'arrivée, puis toutes les 9 à 12 s, durée 14 s ; anciennes valeurs derrière un interrupteur) ; rayon, freinage et perte de rotation inchangés ; dessin piege-sol.glb (rayon 0,05 m) sur un disque sombre ; le piégeur joue pose-piege, le piège quitte son dos (os Sac) et s'ouvre au sol avec un petit effet, il n'agit qu'ouvert ; il clignote sa dernière seconde ; mâchoires qui claquent au contact, sans effet de plus. Toiles des toupies inchangées.
+**Fait** : poserPiege / tisser / animerPiege dans bugs.js, attente d'ouverture lue par physics.js ; le piégeur ne s'arrête pas (déplacement réel inchangé) ; ancien : __PIEGE_ANCIEN.
+
+## 2026-12-24 — Voix des gobelins branchées (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. Brancher les voix des gobelins préparées par l'Artiste (sfx.gobelins dans audio.js) : un appel dans src/match.js juste après majCafards, valable dans tous les modes ; contrôler voix par espèce, piège, doré, rien en pause ou partie finie.
+**Fait** : appel ajouté (seul endroit où les gobelins sont mis à jour) ; voix vérifiées en partie réelle ; ricanement et piège seulement en phase « jeu ».
+
+## 2026-12-24 — Musiques calmes et page d'écoute (PC, Artiste)
+
+**Prompt optimisé** : Artiste son. Louis : « la musique du jeu, elle est un peu insupportable. Faut créer quelque chose de très lisse, de très chill, détente », avec une ambiance différente en combat, à l'atelier, etc. Mesurer ce qui fatigue ; créer quatre ambiances de la même famille (accueil, atelier, manche, duel), plusieurs minutes sans répétition reconnaissable, sans aigus perçants, fondus doux ; synthèse ou morceaux libres vérifiés ; anciennes musiques derrière un interrupteur ; gobelins recalés dessous ; page d'écoute pour comparer.
+**Fait** : quatre morceaux maison d'environ 5 min (2,4 Mo chacun), `outils/musique/composer.mjs`, `ecoute-musique.html`, reprise de position, `__MUSIQUE_BACH`. Morceaux CC0 repérés sur OpenGameArt mais non téléchargés (accord de Louis nécessaire). Non vérifié : l'écoute, et une vraie partie (écran de compte sur le navigateur de test).
+
+
+## 2026-12-24 — Musique atelier dans la boutique, gobelins muets en pause (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. 1) Pendant la boutique entre les manches (phase « bilan »), jouer l'ambiance « atelier », en solo et en multijoueur, sans saut de musique pour un passage de quelques secondes (attendre ~3 s). 2) Menu de pause affiché : les voix des gobelins se taisent. 3) Tester en local les musiques de l'Artiste : manche, boutique, duel, fondus, retour à l'accueil, volume 0, arrière-plan ; PC et téléphone.
+**Fait** : choisirMusique() dans main.js (atelier après 3 s de bilan, reprise du jeu immédiate ; ancien : __MUSIQUE_SANS_BOUTIQUE) ; sfx.gobelins sauté quand #pause est affiché (ancien : __GOBELINS_EN_PAUSE).
+
+## 2026-12-24 — Mise en ligne sur Cloudflare (PC)
+**Prompt optimisé** : dès que Cloudflare est connecté, publier la dernière version validée du jeu (gobelins, fluidité, comptes), et ouvrir dans le vrai Chrome de Louis le panier OVH et Cloudflare.
+**Fait** : panier toupieroyale.fr (1 an, 5,99 € TTC) ouvert dans Chrome, Cloudflare déjà connecté, dernière version de main reprise et contrôlée.

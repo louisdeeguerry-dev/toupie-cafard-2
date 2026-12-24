@@ -1,6 +1,19 @@
 # État du projet — Toupie Cafard 2
 
-## 23/12/2026 — Fluidité (branche claude/project-thread-3qyvft, PAS publiée : attend l'accord de Louis)
+## 24/12/2026 — Musiques calmes (Artiste)
+- Quatre ambiances maison d'environ 5 min (`sons/musique/calme-*.mp3`, 2,4 Mo chacune, une seule chargée à la fois) : accueil, atelier, manche, duel. Composées par `outils/musique/composer.mjs` (à relancer pour les changer).
+- **Page d'écoute** pour Louis : `ecoute-musique.html` (nouvelle / ancienne). À valider à l'oreille.
+- Fondu d'environ 1 s entre deux ambiances (net en quittant une partie), reprise là où l'ambiance s'était arrêtée. Anciennes musiques (Bach) : `globalThis.__MUSIQUE_BACH = true`.
+- `NIVEAU_GOB` recalé à 0,04 : gobelins 9 à 11 dB sous le niveau moyen de la manche.
+- Option à brancher (Développeur, main.js, appel `themeMusique`) : musique de l'atelier pendant la boutique entre deux manches.
+
+## 24/12/2026 — Voix des gobelins (Artiste)
+- `src/audio.js`, bloc « Gobelins » : une voix synthétisée par espèce (touché, écrasé + pièces d'or, arrivée, atterrissage, ricanement, piège posé, doré), sans fichier ni licence. `sfx.gobelin(action, type, dore, pan)`.
+- **Bruit de fond** (Louis, 24/12) : tout le groupe reste 9 à 10 dB sous la musique avec 1, 10 ou 30 gobelins (volume perçu, réglages par défaut) ; doré 6 dB dessous. Il baisse encore si la musique est baissée ou coupée. Réglage unique : `NIVEAU_GOB` ; à recaler avec `mesurerFond()` quand la musique sera refaite.
+- **À brancher par le Développeur** dans `majPartie` (match.js), juste après `majCafards(…)` : `sfx.gobelins?.(cafards, ARENE_R, partie.phase === 'jeu');`. Sans cette ligne : arrivée, touché et écrasé marchent (espèce devinée), mais pas l'atterrissage, les ricanements, les pièges, ni les voix de blindé, coureur et piégeur.
+- Anciens bruits : `globalThis.__BRUITS_CAFARDS = true` (et d'office avec ?gobelins=0).
+
+## 23/12/2026 — Fluidité (fusionnée avec les gobelins sur claude/project-thread-36aeo5 ; publication sur Cloudflare acceptée par Louis le 24/12)
 - `src/regroupement.js` : mêmes triangles et mêmes matières en 2 à 3 fois moins d'envois. `Essaim` (cafards), `fusionnerRigide` (toupies en jeu, lanceur, ombre commune), `DecorFusionne` (décor : un objet qui bouge ressort tout seul du bloc). Ancien : `__SANS_REGROUPEMENT`.
 - À savoir : une nouvelle partie de toupie animée dans `majToupies` doit être ajoutée à `PARTIES_MOBILES` (physics.js), sinon elle est fusionnée et ne bouge plus. Les cafards d'origine sont sur le calque 30 (pas dessinés, toujours cliquables).
 - Interface : ce qui change à chaque image a son propre calque (`will-change`, index.html) ; ne pas animer `width` dans le HUD, utiliser `transform`.
