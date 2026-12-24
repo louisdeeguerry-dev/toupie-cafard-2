@@ -3198,3 +3198,10 @@ Rôle : développeur. Brancher les voix des gobelins préparées par l'Artiste (
 
 **Prompt optimisé** : Artiste son. Louis : « la musique du jeu, elle est un peu insupportable. Faut créer quelque chose de très lisse, de très chill, détente », avec une ambiance différente en combat, à l'atelier, etc. Mesurer ce qui fatigue ; créer quatre ambiances de la même famille (accueil, atelier, manche, duel), plusieurs minutes sans répétition reconnaissable, sans aigus perçants, fondus doux ; synthèse ou morceaux libres vérifiés ; anciennes musiques derrière un interrupteur ; gobelins recalés dessous ; page d'écoute pour comparer.
 **Fait** : quatre morceaux maison d'environ 5 min (2,4 Mo chacun), `outils/musique/composer.mjs`, `ecoute-musique.html`, reprise de position, `__MUSIQUE_BACH`. Morceaux CC0 repérés sur OpenGameArt mais non téléchargés (accord de Louis nécessaire). Non vérifié : l'écoute, et une vraie partie (écran de compte sur le navigateur de test).
+
+
+## 2026-12-24 — Musique atelier dans la boutique, gobelins muets en pause (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. 1) Pendant la boutique entre les manches (phase « bilan »), jouer l'ambiance « atelier », en solo et en multijoueur, sans saut de musique pour un passage de quelques secondes (attendre ~3 s). 2) Menu de pause affiché : les voix des gobelins se taisent. 3) Tester en local les musiques de l'Artiste : manche, boutique, duel, fondus, retour à l'accueil, volume 0, arrière-plan ; PC et téléphone.
+**Fait** : choisirMusique() dans main.js (atelier après 3 s de bilan, reprise du jeu immédiate ; ancien : __MUSIQUE_SANS_BOUTIQUE) ; sfx.gobelins sauté quand #pause est affiché (ancien : __GOBELINS_EN_PAUSE).

@@ -616,6 +616,18 @@ const btnMusique = document.getElementById('btnMusique');
 btnMusique.textContent = musiqueActive ? '🔊 Musique' : '🔇 Musique';
 btnMusique.addEventListener('click', e => { e.stopPropagation(); activerAudio(); btnMusique.textContent = basculerMusique() ? '🔊 Musique' : '🔇 Musique'; });
 
+// 24/12 (chef de projet) : pendant la boutique entre les manches (phase « bilan »), l'ambiance « atelier ».
+// L'ambiance atelier n'arrive qu'après ~3 s de boutique : un bilan de quelques secondes ne fait pas sauter la musique ;
+// la reprise du jeu, l'entrée dans une partie et la sortie restent immédiates. Ancien : globalThis.__MUSIQUE_SANS_BOUTIQUE = true.
+const MUSIQUE_SANS_BOUTIQUE = !!globalThis.__MUSIQUE_SANS_BOUTIQUE, DELAI_THEME = 3000;
+let themeVise = '', themeViseDepuis = 0, themeJoue = '';
+function choisirMusique(maintenant) {
+  if (MUSIQUE_SANS_BOUTIQUE) { themeMusique(mode === 'partie' ? (partie.type === 'duel' ? 'duel' : 'partie') : ecranActuel === 'atelier' ? 'atelier' : 'menu'); return; }
+  const voulu = mode === 'partie' ? 'p:' + (partie.phase === 'bilan' ? 'atelier' : partie.type === 'duel' ? 'duel' : 'partie') : 'm:' + (ecranActuel === 'atelier' ? 'atelier' : 'menu');
+  if (voulu !== themeVise) { themeVise = voulu; themeViseDepuis = maintenant; }
+  if (voulu !== themeJoue && (voulu !== 'p:atelier' || themeJoue[0] !== 'p' || maintenant - themeViseDepuis >= DELAI_THEME)) themeJoue = voulu;
+  themeMusique(themeJoue.slice(2));
+}
 // ---------------------------------------------------------------- Boucle
 let avant = performance.now(), t = 0;
 function boucle(maintenant) {
@@ -683,7 +695,7 @@ function boucle(maintenant) {
     if (mesT[0]) chantPointe(PIECE_PAR_ID[mesT[0].equipe?.pointe]?.forme); // 16/12 : le chant de la rotation dépend de la pointe
     ronronPointe(mesT.length ? Math.max(...mesT.map(x => x.rotation / x.rotationMax)) : 0);
     // 16/12 : ambiance musicale selon l'écran / la phase, et fond sonore du bureau affiché
-    themeMusique(mode === 'partie' ? (partie.type === 'duel' ? 'duel' : 'partie') : ecranActuel === 'atelier' ? 'atelier' : 'menu');
+    choisirMusique(maintenant);
     ambianceBureau(mode === 'partie' ? bureauCourant() : globalThis.__AMBIANCE_MENUS ? save.bureau || 'bois' : null); // 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans les menus
     const chauffe = prechaufferSolo();
     rendre(scene, camera);
