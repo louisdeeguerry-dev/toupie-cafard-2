@@ -3336,3 +3336,10 @@ Rôle : développeur interface Three.js. Objectif : poser l'accueil B « la vitr
 ### Fait
 index.html (bloc CSS `.ui2`, cartes, plaque du build, jeton Entraînement, Missions dans la barre, Réglages en jeton), main.js (3 lignes vitrineNeon + `body[data-ecran]`), ui.js (cartes, plaque), i18n (Normal, Ranked, With friends, PLAY). Rendu de l'accueil : 10 appels / 8 500 triangles (avant 19 / 18 000).
 
+
+## 2026-12-24 — Correctif bloquant de l'accueil : le menu restait par-dessus la partie (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait remonter chaque clic jusqu'au body, l'écouteur `[data-ecran]` rappelait allerA() et réaffichait le menu en pleine partie. Renommer l'attribut, puis tout revérifier avec de vrais clics ; en passant : bande noire de la boutique (téléphone) et cartes de Missions violettes.
+### Fait
+`body[data-page]` (main.js + 3 sélecteurs CSS). Vrais clics : tutoriel, Normale, Classée, Entraînement, Entre amis (salon créé, rejoint d'un 2e onglet, lancé), duel, boutique de manche, retours à l'accueil, PC et téléphone, ancienne interface. Boutique téléphone : fondu violet sous le comptoir ; Missions : cartes violettes.
+

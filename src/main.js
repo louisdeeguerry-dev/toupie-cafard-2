@@ -147,7 +147,7 @@ function allerA(ecran) {
   for (const e of ECRANS) UI.montrer(e, e === ecran);
   document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === ecran));
   placerVitrine({ menu: 0.24, parametres: 0.16, ami: 0.2, missions: 0.2 }[ecran] || 0);
-  if (UI2) { vitrineNeon(ecran === 'menu'); document.body.dataset.ecran = ecran; }
+  if (UI2) { vitrineNeon(ecran === 'menu'); document.body.dataset.page = ecran; }
   if (ecran === 'parametres') rendreAideStats(); // 18/12 : valeurs « en jeu » de la toupie équipée
   if (ecran === 'missions') majMissions(); // accueil (PC) : la toupie à gauche, la carte à droite
   controlesActifs(ecran === 'atelier'); // dans l'atelier : glisser pour pivoter, molette pour zoomer
