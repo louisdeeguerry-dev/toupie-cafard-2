@@ -71,6 +71,7 @@ async function serviceSupabase() {
     // 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). Ancien : globalThis.__COMPTES_RELANCES_AUTO = true
     async lireSauvegarde() { const q = sb.from('sauvegarde').select('donnees, version').maybeSingle(); const d = verifier(await (globalThis.__COMPTES_RELANCES_AUTO ? q : q.retry(false))); return d && { donnees: d.donnees, version: d.version }; },
     async ecrireSauvegarde(donnees, versionAttendue) { return verifier(await sb.rpc('enregistrer_sauvegarde', { p_donnees: donnees, p_version_attendue: versionAttendue })); },
+    async classementConcours() { return verifier(await sb.rpc('concours_classement')); },
     async supprimerCompte() { verifier(await sb.rpc('supprimer_mon_compte')); await sb.auth.signOut({ scope: 'local' }).catch(() => {}); },
   };
 }
@@ -94,6 +95,10 @@ function serviceFactice() {
     async connecter(email, mdp) { await reseau(); const c = base().comptes[email]; if (!c || c.mdp !== mdp) throw erreur('invalid_credentials'); ecrire(SESSION, c.uid); return qui(c.uid); },
     async deconnecter() { ecrire(SESSION, null); },
     async lireSauvegarde() { await reseau(); const uid = lire(SESSION); return base().sauvegardes[uid] || null; },
+    async classementConcours() { // exemple pour l'aperçu local : 20 joueurs, et moi plus bas
+      await reseau(); const n = ['Zéphyr', 'Lame-Douce', 'Kiki_38', 'TourneVis', 'Mirabelle', 'Gob-Hunter', 'Pistache', 'Vrille', 'Noisette', 'Turbo_Mamie'];
+      return { fin: '2027-02-28T23:00:00Z', fini: false, joueurs: 57, premiers: Array.from({ length: 20 }, (_, i) => ({ rang: i + 1, pseudo: n[i % 10] + (i > 9 ? i : ''), points: 1240 - i * 47, moi: false })), moi: { rang: 34, points: 90 } };
+    },
     async ecrireSauvegarde(donnees, versionAttendue) {
       await reseau(); const b = base(), uid = lire(SESSION), cur = b.sauvegardes[uid];
       if (JSON.stringify(donnees).length > 262144) throw erreur('trop_gros');
@@ -296,6 +301,9 @@ function reprendreSession() {
 // 24/12 : pendant qu'un écran attend le JOUEUR (compte, message, conflit), le garde-fou de démarrage d'index.html patiente (il affichait « Le jeu n'a pas pu démarrer » après 12 s passées à taper son e-mail) ; il repart pour 12 s quand le joueur a répondu
 const attendreJoueur = f => (...a) => { window.__tc2Patience = true; return f(...a).finally(() => { window.__tc2Patience = Date.now() + 12000; }); };
 choisirConflit = attendreJoueur(choisirConflit); message = attendreJoueur(message); ecranCompte = attendreJoueur(ecranCompte);
+
+// Concours (src/concours.js) : les 20 premiers et ma place, calculés par le serveur
+export async function classementConcours() { if (!service) throw erreur('reseau'); return service.classementConcours(); }
 
 export async function porteComptes() {
   if (!comptesActifs()) return; // configuration vide : le jeu comme avant

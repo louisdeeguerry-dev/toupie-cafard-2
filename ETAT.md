@@ -1,5 +1,8 @@
 # État du projet — Toupie Cafard 2
 
+## 24/12/2026 — Concours 100 € (prêt, éteint)
+- Écran, classement public et règlement prêts, rien d'installé ni publié. Attend le classé en ligne : `docs/CONCOURS.md`.
+
 ## 24/12/2026 — En ligne sur Cloudflare
 - https://toupieroyale.pages.dev/ : version gobelins + fluidité + comptes. Publier une version validée : `docs/CLOUDFLARE.md`, « État au 24/12/2026 ».
 

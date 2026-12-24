@@ -3249,3 +3249,9 @@ Rôle : développeur back-end Supabase. Écrire docs/supabase/classe.sql (sans l
 ### 🎯 Prompt optimisé
 Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les précédents comptes aient pu se donner. » Corriger UNE fois chaque sauvegarde d'avant la fin du mode test : écrous remis à 0 s'ils dépassent ce qu'un joueur pouvait gagner (seuil tiré des gains réels du code, joueur honnête intact), sur la copie locale ET en ligne quel que soit l'ordre (nouveau compte, autre appareil, conflit, copie mise de côté). Ne toucher ni pièces, ni skins, ni bureaux, ni niveaux. Ancien montant gardé, interrupteur de retour. Ajouter sauvegarde_archive à schema.sql. Dire, sans coder, comment empêcher un joueur de modifier ses écrous.
 **Fait** : corrigerMonnaie() (save.js), seuil 5 000 + 500 par partie, marqueur monnaieVerifiee, ecrousAvantCorrection ; appliquée au chargement, à l'envoi, à la réception et sur l'écran de choix ; ancien : __MONNAIE_SANS_CORRECTION.
+
+## 2026-12-24 — Concours : 100 € au premier du classement (téléphone)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. Annoncer dans le jeu que la personne première du classement le 28 février 2027 gagne 100 €, avec un classement commun à tous les joueurs, un règlement court et une vérification contre la triche. Ne rien publier avant l'accord de Louis.
+**Fait** : écran et bouton (éteints), concours.sql + contrôles, règlement à compléter, docs/CONCOURS.md. Bloqué par le classé en ligne, pas encore dans le jeu. Coquille de classe.sql corrigée.

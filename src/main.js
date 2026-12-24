@@ -21,6 +21,7 @@ import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelins
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
 import { initEmotes } from './emotes.js';
+import { initConcours, majConcours } from './concours.js';
 import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
 import { initParametres, surveillerPerf } from './parametres.js';
@@ -126,7 +127,7 @@ else {
 }
 
 // ---------------------------------------------------------------- Écrans hors partie : menu, atelier, boutique, collection
-const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
+const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions', 'concours'];
 initControles(renderer.domElement);
 initParametres();
 // 17/12 soir (Louis : « des icônes avec de la personnalité ») : icônes maison 3D néon (Blender, outils/blender/icones) dans la barre
@@ -144,9 +145,10 @@ function allerA(ecran) {
   window.__fil?.('écran ' + ecran);
   for (const e of ECRANS) UI.montrer(e, e === ecran);
   document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === ecran));
-  placerVitrine({ menu: 0.24, parametres: 0.16, ami: 0.2, missions: 0.2 }[ecran] || 0);
+  placerVitrine({ menu: 0.24, parametres: 0.16, ami: 0.2, missions: 0.2, concours: 0.2 }[ecran] || 0);
   if (ecran === 'parametres') rendreAideStats(); // 18/12 : valeurs « en jeu » de la toupie équipée
   if (ecran === 'missions') majMissions(); // accueil (PC) : la toupie à gauche, la carte à droite
+  if (ecran === 'concours') majConcours();
   controlesActifs(ecran === 'atelier'); // dans l'atelier : glisser pour pivoter, molette pour zoomer
   if (ecran === 'collection') UI.rendreCollection(save);
   if (ecran === 'boutiqueMeta') selectionAtelier('boutique', null); // la caméra va au comptoir
@@ -238,6 +240,7 @@ document.addEventListener('click', e => {
   UI.son?.('choix', { volume: 0.5 });
   allerA(b.dataset.ecran);
 });
+initConcours();
 allerA('menu');
 
 // Ouverture des boîtes en 3D (1 ou 5 à la fois, toutes ensemble) : voir src/ouverture3d.js
