@@ -9,7 +9,7 @@ export const TYPES = {
     desc: 'Cible immobile pour tester sa toupie.' },
   cafard: { nom: 'Gobelin', icone: '🧌', vie: 1, taille: 1, vitesse: 1, prime: 1, couleur: 0x5a3214,
     desc: 'Le gobelin de base.' },
-  gros: { nom: 'Gros gobelin', icone: '🐛', vie: 2.2, taille: 1.35, vitesse: 0.65, prime: 2, masse: 3, couleur: 0x3e2210,
+  gros: { nom: 'Gros gobelin', icone: '🧌', /* 24/12 : ex-🐛 */ vie: 2.2, taille: 1.35, vitesse: 0.65, prime: 2, masse: 3, couleur: 0x3e2210,
     desc: 'Énorme et lourd : il repousse les toupies légères.', contre: ['poids', 'lames'] },
   blinde: { nom: 'Gobelin blindé', icone: '🛡️', vie: 1.6, taille: 1.1, vitesse: 0.8, prime: 2, armure: 0.25, couleur: 0x56616d, metal: true,
     desc: 'Armure : chaque coup perd une partie de ses dégâts. Il faut frapper fort.', contre: ['lames', 'critique'] },

@@ -3146,3 +3146,9 @@ Rôle : développeur Three.js et i18n. Objectif : gobelins allumés par défaut 
 ### 🎯 Prompt optimisé
 Rôle : développeur Three.js. Objectif (Louis : « de haut on voit pas trop que c'est des gobelins », « le sac d'or est un peu trop gros ») : remplacer le modèle par gobelin-voleur-v3.glb (peau verte, longues oreilles, sac plus petit), ancien gardé derrière un interrupteur ; décalage du dessin 0,16 au lieu de 0,36 ; vérifier les trous de la capuche ; lisibilité à la vraie caméra sur tous les bureaux et terrains, teinte d'espèce adoucie si elle ternit le vert ; proposer une taille de dessin sans la publier. Aucune stat ni collision ne change.
 **Fait** : v3 en jeu (__GOBELIN_V1 rend l'ancien) ; capuche sans trou visible (le modèle est déjà en deux faces, coût non mesurable avec 30 gobelins) ; teinte d'espèce adoucie de moitié vers le blanc, doré inchangé (__GOBELIN_TEINTE_FORTE pour l'ancienne) ; taille ×1,15 proposée au chef, non publiée.
+
+## 2026-12-24 — Gobelins un peu plus grands, icône du gros gobelin (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js. Dessin des gobelins ×1,15 (Louis : « un tout petit peu plus visuel »), collision inchangée, interrupteur pour l'ancienne taille ; « Gros gobelin » prend la tête de gobelin à la place de 🐛 (cafards.js, i18n-en), les espèces restent distinctes par leur nom.
+**Fait** : GOB_ECHELLE ×1,15 (__GOBELIN_TAILLE_1 pour l'ancienne), dessin toujours centré sur la collision ; icône 🧌 pour le gros gobelin.

@@ -35,7 +35,8 @@ export const GOBELINS = typeof location !== 'undefined' && reglageGobelins();
 // 24/12 soir : modèle v3 (peau verte, longues oreilles, sac plus petit : il dépasse de 0,56 m derrière et 0,22 m devant → dessin avancé de 0,16).
 // Ancien modèle : globalThis.__GOBELIN_V1 = true (gobelin-voleur.glb, décalage 0,36)
 const GOB_V1 = !!globalThis.__GOBELIN_V1, GOB_FICHIER = GOB_V1 ? 'gobelin-voleur' : 'gobelin-voleur-v3';
-const GOB_ECHELLE = 2.4, GOB_AVANT = GOB_V1 ? 0.36 : 0.16; // hauteur ≈ 2,4 × rayon ; dessin avancé de 0,36 (échelle 1) : le sac est centré sur le cercle de collision
+// 24/12 : dessin ×1,15 (Louis : « un tout petit peu plus visuel ») ; collision inchangée ; ancienne taille : globalThis.__GOBELIN_TAILLE_1
+const GOB_ECHELLE = 2.4 * (globalThis.__GOBELIN_TAILLE_1 ? 1 : 1.15), GOB_AVANT = GOB_V1 ? 0.36 : 0.16; // hauteur ≈ 2,4 × rayon ; dessin avancé de 0,36 (échelle 1) : le sac est centré sur le cercle de collision
 const GOB_TEINTE = { cafard: 0xffffff, gros: 0xd9b48c, blinde: 0xaab6c6, coureur: 0xffe2a6, araignee: 0x9a8cb4 };
 let gobelin = null; // { racine, peau, clips } une fois chargé
 const gobMats = new Map();
