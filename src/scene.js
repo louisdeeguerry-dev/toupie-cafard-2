@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { initAmbiance, ambianceBureau3d, animerAmbiance, DESSUS_TABLE, decorModeles, avecModeles, rendreCliquable, activerClicsDecor, cadrerAmbiance, BUREAU_BOIS_AVANT } from './ambiance3d.js';
 import { decorTerrainPret } from './decorTerrains.js';
 import { bureau2, pieces2, LUMIERE2, TEINTE } from './bureau2.js'; // 24/12 : nouveau bureau bois, en essai (?bureau2=1)
+import { cuve2, poserCuve, avantRendu, apresRendu } from './cuve2.js'; // 24/12 : nouvelle Cuve, en essai (?cuve2=1)
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
 import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene } from './config.js';
@@ -74,6 +75,11 @@ export function reglerGraphismes({ qualite = 'haute', ombres = true, halo = true
   else if (changerRatio) redimensionner(conteneur.clientWidth || innerWidth, conteneur.clientHeight || innerHeight, ratio);
 }
 export function rendre(sc, cam) {
+  if (sc !== scene) return dessiner(sc, cam);
+  avantRendu(scene); // Cuve 2 : ce qui est posé dans le bol descend sur la pente, le temps du dessin
+  try { dessiner(sc, cam); } finally { apresRendu(); }
+}
+function dessiner(sc, cam) {
   if (!RENDU_AVANT_FLUIDITE) renderer.info.reset();
   if (!graph.halo) { renderer.render(sc, cam); return; } // sans halo : rendu direct, plus léger
   passeRendu.scene = sc; passeRendu.camera = cam;
@@ -362,6 +368,7 @@ export function decorTerrain(id, duel = false) {
   rebordRond.material = b2 ? b2.rebordMat : rebordMat;
   if (b2) rebordRond.add(b2.laiton); else rebordRond.clear();
   cuve.visible = id === 'cuve';
+  const c2 = id === 'cuve' && cuve2(); // Cuve 2 : son bol et son rebord remplacent le plateau, la pente et les cercles
   creux.visible = duel && id !== 'cuve';
   carre.visible = id === 'rebond'; plateau.visible = rebordRond.visible = id !== 'rebond';
   // Duel sur le terrain neutre : plateau, rebord, rails et creux réduits à l'échelle (la physique suit : rayonArene)
@@ -369,6 +376,8 @@ export function decorTerrain(id, duel = false) {
   const k = ARENE_R / ARENE_R_BASE;
   if (b2 && !nappe2) scene.add(nappe2 = b2.nappe);
   if (nappe2) nappe2.visible = !!b2 && renderer.shadowMap.enabled;
+  poserCuve(scene, c2, [railJoueur, railAdverse]);
+  if (c2) { plateau.visible = rebordRond.visible = cuve.visible = false; if (habits.cuve) habits.cuve.visible = false; }
   if (boisRefait && !b2 && !ombrePlateau) ombrePlateau = creerOmbrePlateau();
   if (ombrePlateau) {
     ombrePlateau.visible = boisRefait && !b2 && renderer.shadowMap.enabled;

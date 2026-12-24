@@ -28,13 +28,16 @@ declare m uuid; j uuid; o smallint[]; begin
                               from public.classe_match_joueur where match = m) x order by place);
   foreach j in array array[t, a, b] loop perform pg_temp.comme(j, format('select public.classe_rendre_resultat(%L, %L)', m, o)); end loop; return m; end $$;
 
--- Partie d'un seul joueur contre 7 bots, qui se déclare premier (le match est écrit à la main : la file de classe.sql n'en crée pas encore)
-create function pg_temp.seul(t uuid) returns jsonb language plpgsql as $$
+-- Partie d'un seul joueur contre 7 bots, gagnée. Écrite à la main, comme classe_appliquer l'écrira : le 24/12, la file de classe.sql
+-- ne crée pas encore ces parties, et classe_appliquer leur donne 0 point (décision de Louis : elles comptent).
+create function pg_temp.seul(t uuid) returns void language plpgsql as $$
 declare m uuid; begin
   insert into public.classe_rang (joueur) values (t) on conflict do nothing;
   insert into public.classe_match (etat, reference, depart_le) values ('en_cours', 0, now() - interval '4 minutes') returning id into m;
   insert into public.classe_match_joueur (match, place, joueur, bot, entre_le) select m, g, case when g = 1 then t end, g > 1, now() from generate_series(1, 8) g;
-  return pg_temp.comme(t, format('select public.classe_rendre_resultat(%L, %L)', m, '{1,2,3,4,5,6,7,8}')); end $$;
+  update public.classe_match_joueur set rang_final = 1, points_gagnes = 40 where match = m and place = 1;
+  update public.classe_rang set points = points + 40, parties = parties + 1, maj_le = now() where joueur = t;
+  update public.classe_match set etat = 'fini', fini_le = now(), compte = true where id = m; end $$;
 
 do $$ declare t uuid; a uuid; b uuid; r jsonb; v record; f timestamptz; m uuid; begin
   -- base propre pour le test (annulé à la fin)
@@ -61,7 +64,7 @@ do $$ declare t uuid; a uuid; b uuid; r jsonb; v record; f timestamptz; m uuid; 
   perform pg_temp.ok(v.seul = 0 and v.max_matchs_par_jour = 5, 'vérification : aucune partie seul, 5 matchs dans la journée');
   -- seul contre l'ordinateur : ça compte, et ça se voit à la vérification
   a := pg_temp.compte('zz_seul', now() - interval '9 days');
-  for i in 1 .. 3 loop r := pg_temp.seul(a); end loop;
+  for i in 1 .. 3 loop perform pg_temp.seul(a); end loop;
   perform pg_temp.ok((pg_temp.comme(a, 'select public.concours_classement()')->'moi'->>'points')::int = 120, 'partie seul contre l''ordinateur : elle compte au classement');
   select * into v from public.concours_verifier(5) x where x.pseudo = 'zz_seul';
   perform pg_temp.ok(v.seul = 3 and v.seul_premier = 3 and v.adversaires = 0 and v.seul_duree_mediane = interval '4 minutes', 'vérification : parties seul comptées à part');

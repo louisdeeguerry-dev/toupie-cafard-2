@@ -3275,3 +3275,29 @@ Rôle : développeur. Annoncer dans le jeu que la personne première du classeme
 ## 2026-12-24 — Classé : bots plus forts selon le rang (PC, Équilibreur)
 **Prompt optimisé** — Rôle : équilibreur. Objectif : en classé, des bots de plus en plus forts avec le rang (habileté, pièces, stratégies), sans bonus caché, sans toucher POINT, prix ni vie des gobelins. Critères : sans rang, comportement strictement identique ; un débutant finit au milieu au premier rang ; un expert gagne encore un peu au dernier ; mesurer avant et après.
 **Fait** : `creerBot(nom, pointsRang)` et table REGLAGES_RANG dans `src/bots.js` ; simulation `tests/equilibrage/bots-rang.mjs`. Débutant à Carton : place 4,39 (6,79 avant) ; expert à Maître : 4,23, +3,1 points par partie. Pas encore branché dans `multi.js` (Développeur), non publié.
+
+## 2026-12-24 — La beauté du jeu, étape 2 bis : la vitrine de l'accueil (PC, Artiste)
+**Prompt optimisé** — Rôle : artiste 3D et directeur artistique. Contexte : Louis a choisi l'accueil B. Objectif : construire le vrai décor 3D (présentoir, deux anneaux néon, fond violet, lumière du métal) et accorder les écrans entre eux. Critères : toutes les toupies, téléphone moyen, la toupie tient par sa pointe, fichiers de l'Artiste seulement, lignes d'appel exactes pour le Développeur.
+**Fait** : `src/vitrineNeon.js` (coupelle d'acier à hauteur réglable, précession autour de la pointe), pas encore branché. Maquette et plan de pose mis à jour : B choisi, menus violets, partie en noyer, toupie toujours sur du bois.
+
+## 2026-12-24 — Classé : classe.sql testé en local (PGlite), matchs au hasard, menteurs (PC, Développeur)
+**Prompt optimisé** — Rôle : développeur serveur. Objectif : faire passer tous les contrôles de classe-tests.sql dans un Postgres embarqué (PGlite, installé hors du dépôt), reprendre le script dans outils/, corriger le test 3i sans l'affaiblir, ajouter 200 matchs simulés au hasard (3 à 8 humains, éliminations, ex æquo, départs avant ou après élimination, absents) et des cas de menteur seul parmi 3 puis 5. Rapport : nombre de contrôles et réponse sur le menteur. Jeu non publié.
+**Fait** : outils/classe-pglite.mjs + docs/supabase/classe-hasard.sql ; 120 contrôles passent (environ 30 à 50 s). Corrections trouvées par les tests : départ et envoi dans la même milliseconde (numéro d'ordre par séquence), complément d'envoi à la fin pour les éliminés restés, attente de ces compléments (sortie notée), place attestée par le seul joueur = 0 point. Reste : un contre un, un menteur peut faire contester.
+
+## 2026-12-24 — Beauté du jeu, étape 1 du plan de pose : socle .ui2 (PC, Développeur)
+**Prompt optimisé** — Rôle : intégrateur d'interface. Objectif : poser le socle commun de la nouvelle famille (maquettes/PLAN-DE-POSE.md, étape 1) : classe ui2 sur la page sauf si __INTERFACE_AVANT, variables et classes .plaque .b1 .b2 .jeton .jauge2 (et variante .menus violette) copiées de la maquette, .btn et .btn.second qui en prennent le style ; plus aucun 🤖 (déjà fait, 45b992f). Pas de refonte des écrans.
+**Fait** : socle CSS en fin de feuille de style d'index.html, préfixé .ui2 ; boutons orange et noyer avec filet laiton ; .btn.discret, l'écran VS et le bouton JOUER du haut gardent leur style. Contrôlé PC et téléphone. Ancien : __INTERFACE_AVANT.
+
+## 2026-12-24 — La beauté du jeu, étape 3 : la Cuve, un vrai bol (PC, Artiste)
+**Prompt optimisé** — Rôle : artiste 3D. Objectif : que le terrain creusé se voie du premier coup d'œil. Contexte : la physique tire déjà les toupies vers le centre, mais l'image montrait un disque plat. Critères : physique inchangée, toupies posées sur la pente, lisible sur PC et téléphone, ancien terrain gardé.
+**Fait** : `src/cuve2.js` et `assets/bureau2/cuve.webp` (calculée, sans licence tierce). Bol de 3,4 cm de creux, 16 quartiers de bois, filets de laiton en courbes de niveau. En essai avec `?cuve2=1`.
+
+## 2026-12-24 — Classé : vainqueur resté seul, pire place compatible ; compteur de contestés (PC, Développeur)
+**Prompt optimisé** — Rôle : développeur serveur. Objectif : une place attestée par son seul joueur ne vaut plus 0 point mais les points de la PLUS MAUVAISE place compatible avec les envois des autres (ex æquo et partis compris) ; 0 seulement sans aucun témoin ; ajouter un compteur de matchs contestés par joueur, sans sanction. Tests : vainqueur honnête seul, menteur seul, ex æquo, parti juste avant la fin ; 200 matchs toujours verts, avec la part des vainqueurs qui reçoivent moins que leurs vrais points.
+**Fait** : borne = juste devant le mieux classé de ceux qui l'ont vu encore en jeu (témoins éliminés avant lui, partis sortis pendant qu'il jouait) ; classe_rang.contestes ; tests B1 à B4, M3 et M4 mis à jour ; 127 contrôles passent. Sur les 200 matchs : 103 vainqueurs humains, 6 reçoivent moins que +40 (30 points de moins en moyenne), aucun à 0.
+
+## 2026-12-24 — Concours : les parties contre des bots comptent (téléphone)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. Louis : une partie jouée seulement contre des bots compte pour le classement du concours. Adapter le règlement, le journal et la vérification avant paiement, et le dire clairement aux joueurs.
+**Fait** : règlement (articles 5 et 7), concours.sql (vrais joueurs par match, parties seul comptées à part dans concours_verifier), contrôles passés. Rien d'installé ni publié.
