@@ -1,6 +1,8 @@
 -- Toupie Cafard 2 : parties classées entre vrais joueurs (recherche de partie, rang serveur) — 24/12/2026
--- Étape 1 du classé (décisions de Louis du 24/12 : au moins 3 VRAIS joueurs pour lancer ; bots jusqu'à 8 ; partie non classée
--- contre des bots proposée après 60 s ; rang serveur qui repart de zéro).
+-- Étape 1 du classé (décisions de Louis du 24/12 ; rang serveur qui repart de zéro).
+-- Recherche (Louis, 24/12 18 h) : on cherche 8 joueurs ; départ TOUT DE SUITE à 8 vrais joueurs (sans bot), dès 30 s à 3 vrais
+-- joueurs ou plus, à 60 s même seul ; complété par des bots jusqu'à 8. L'attente ne dépasse jamais une minute (plus d'offre de
+-- partie non classée). Le minimum de 3 n'est jamais montré au joueur. Une partie contre des bots COMPTE, même avec un seul vrai joueur.
 -- 24/12 soir (Louis : « les joueurs peuvent perdre contre les bots, et ça leur ferait perdre des points ») : les bots COMPTENT.
 -- Le rang dépend de la place finale parmi les 8 (humains et bots), barème POINTS_RANG ; les bots n'ont pas de rang et ne votent pas.
 -- À coller dans Supabase : SQL Editor → New query → Run, APRÈS schema.sql. Rejouable : rien n'est effacé
@@ -36,14 +38,20 @@
 -- - Absent : un humain sans place rendue qui ne s'est pas manifesté depuis 90 s (multi.js attend 25 à 45 s avant de le
 --   remplacer, plus une coupure) compte comme parti, à l'heure où on l'a vu pour la dernière fois.
 -- - Place attestée par le seul joueur concerné (les autres humains déjà partis, ou éliminés sans compléter) : il reçoit la plus
---   mauvaise place compatible avec les autres (juste devant le mieux classé de ceux qui l'ont vu encore en jeu) ; sans aucun
---   témoin, 0 point. Le jeu doit inviter les éliminés à rester, ou compléter leur envoi en arrière-plan tant que la page est ouverte.
+--   mauvaise place compatible avec les autres (juste devant le mieux classé de ceux qui l'ont vu encore en jeu) ; si cette borne
+--   est moins bonne que sa place annoncée, ses points sont max(0, barème de la borne) : un vainqueur n'est jamais puni, un menteur
+--   ne gagne rien (au mieux il évite une perte). S'il annonce lui-même une place perdante, elle s'applique. Sans aucun témoin, 0 point.
+-- - Match parti avec UN seul vrai joueur (contre 7 bots) : sa place annoncée s'applique, barème normal (gains et pertes) ; s'il
+--   abandonne ou ne répond plus : dernière place. Résultat refusé s'il arrive moins de 45 s après le départ (appel direct : le
+--   premier duel, avant lequel personne n'est éliminé, finit au plus tôt ~81 s après le départ, mesuré dans le jeu le 24/12).
+--   Pas de plafond par paire (il n'y a pas de paire). Cumul à part : classe_rang.points_solo. Le jeu doit inviter les éliminés à rester, ou compléter leur envoi en arrière-plan tant que la page est ouverte.
 -- - Matchs contestés : compteur par joueur (classe_rang.contestes), sans sanction automatique.
 -- - Tous les humains éliminés avant les bots : leurs envois suffisent, on n'attend pas la fin des bots.
 -- - Désaccord sans majorité, ou place impossible : match contesté (personne ne gagne de points, les partis perdent les leurs).
 --
 -- Réglages (en dur ci-dessous, à changer ici seulement) :
---   joueur vu depuis moins de 30 s dans la file ; 3 à 8 vrais joueurs ; compte à rebours 20 s (heure du serveur) ;
+--   joueur vu depuis moins de 30 s dans la file ; départ à 8 vrais joueurs, ou 3 et plus à 30 s, ou à 60 s (attente du plus ancien) ;
+--   vrais joueurs minimum pour donner des points : classe_min_humains() = 1 ; résultat solo refusé avant 45 s ;
 --   écart de rang accepté : 150 pts, +100 toutes les 15 s d'attente, tous les rangs après 60 s ;
 --   absent en partie après 90 s ; résultat décidé au plus tôt 3 min après le départ ; partie non rendue après 45 min = annulée ;
 --   au plus 3 matchs comptés par jour (heure de Paris) entre deux mêmes joueurs ; historique gardé 7 jours.
@@ -56,6 +64,8 @@ create table if not exists public.classe_rang (
   contestes integer not null default 0 check (contestes >= 0), -- matchs contestés joués (compteur seulement, aucune sanction)
   maj_le timestamptz not null default now()
 );
+-- 24/12 : points gagnés (ou perdus) dans les matchs à un seul vrai joueur, cumulés à part (l'historique s'efface après 7 jours)
+alter table public.classe_rang add column if not exists points_solo integer not null default 0;
 
 create table if not exists public.classe_match (
   id uuid primary key default gen_random_uuid(),
@@ -70,6 +80,9 @@ create table if not exists public.classe_match (
   compte boolean                           -- false : joué mais sans points (plafond par paire, annulé, contesté)
 );
 create index if not exists classe_match_etat on public.classe_match (etat, depart_le);
+-- 24/12 : traces (aucun effet sur les points) : vrais joueurs au départ, durée jusqu'au dernier envoi
+alter table public.classe_match add column if not exists humains smallint;
+alter table public.classe_match add column if not exists duree_s integer;
 
 -- Les 8 places d'un match parti. place = numéro dans le match : 1 à N pour les humains (1 = l'hôte, le plus ancien dans la file),
 -- N+1 à 8 pour les bots (bot = true, joueur NULL), fixés par le serveur au départ ; le jeu nomme les bots « bot-1 », « bot-2 »…
@@ -142,6 +155,13 @@ $$;
 revoke all on function public.classe_bareme(integer) from public, anon, authenticated;
 grant execute on function public.classe_bareme(integer) to authenticated; -- sans danger (aucune table) : le jeu peut l'afficher
 
+-- ---------------------------------------------------------------- Réglages
+-- Nombre minimal de vrais joueurs au départ pour qu'une partie donne des points (Louis, 24/12 : « ça compte » même seul) ;
+-- en dessous, la partie se joue et se termine normalement mais donne 0 point, abandon compris (l'état renvoie compte = false).
+create or replace function public.classe_min_humains() returns integer language sql immutable set search_path = '' as $$ select 1 $$;
+-- Délai minimal entre le départ et un résultat d'un match solo (voir l'en-tête)
+create or replace function public.classe_duree_min_solo() returns interval language sql immutable set search_path = '' as $$ select interval '45 seconds' $$;
+
 -- ---------------------------------------------------------------- Fonctions internes (aucun joueur ne peut les appeler)
 -- Écart de rang accepté selon l'attente
 create or replace function public.classe_fenetre(p_entre timestamptz) returns integer
@@ -190,14 +210,16 @@ $$;
 -- Clôture sans classement (annulé ou contesté) : seuls les partis perdent (places ci-dessus), pour que fuir ne protège pas
 create or replace function public.classe_clore(p_match uuid, p_etat text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare r record; v_perte integer; v_joueur uuid;
+declare r record; v_perte integer; v_joueur uuid; v_m public.classe_match;
 begin
+  select * into v_m from public.classe_match where id = p_match;
   for r in select * from public.classe_places_partis(p_match) loop
-    v_perte := public.classe_bareme(r.rang);
+    v_perte := case when coalesce(v_m.humains, 8) < public.classe_min_humains() then 0 else public.classe_bareme(r.rang) end;
     update public.classe_match_joueur set rang_final = r.rang, points_gagnes = v_perte
      where match = p_match and place = r.place returning joueur into v_joueur;
     if v_joueur is not null then
-      update public.classe_rang set points = greatest(0, points + v_perte), parties = parties + 1, maj_le = now() where joueur = v_joueur;
+      update public.classe_rang set points = greatest(0, points + v_perte), parties = parties + 1, maj_le = now(),
+             points_solo = points_solo + case when v_m.humains = 1 then v_perte else 0 end where joueur = v_joueur;
     end if;
   end loop;
   update public.classe_match_joueur set points_gagnes = coalesce(points_gagnes, 0) where match = p_match and not bot;
@@ -205,17 +227,21 @@ begin
     update public.classe_rang set contestes = contestes + 1, maj_le = now()
      where joueur in (select joueur from public.classe_match_joueur where match = p_match and joueur is not null);
   end if;
-  update public.classe_match set etat = p_etat, fini_le = now(), compte = false where id = p_match;
+  update public.classe_match set etat = p_etat, fini_le = now(), compte = false,
+         duree_s = (select floor(extract(epoch from max(v.envoye_le) - v_m.depart_le))::integer from public.classe_vote v where v.match = p_match)
+   where id = p_match;
 end; $$;
 
--- Applique les places finales des humains (p_final : 8 cases, NULL pour les bots). p_seul[k] : la place de k n'est attestée
--- que par son propre envoi (les autres humains étaient partis ou éliminés avant, sans compléter) : invérifiable, elle compte
--- pour le classement mais vaut 0 point (sinon un menteur resté seul se mettrait 1er, ou éviterait une perte). Appelée une seule fois par match
+-- Applique les places finales des humains (p_final : 8 cases, NULL pour les bots). p_points[k] non NULL : points imposés à k
+-- (place attestée par lui seul, voir classe_trancher : 0 sans témoin, max(0, barème de la borne) sinon) ; NULL : barème normal.
+-- Appelée une seule fois par match
 -- (sous le verrou, état « en_cours » vérifié par classe_trancher).
-create or replace function public.classe_appliquer(p_match uuid, p_final smallint[], p_seul boolean[]) returns void
+drop function if exists public.classe_appliquer(uuid, smallint[], boolean[]); -- ancienne version (p_seul)
+create or replace function public.classe_appliquer(p_match uuid, p_final smallint[], p_points integer[]) returns void
 language plpgsql security definer set search_path = '' as $$
-declare v_compte boolean; v_delta integer; r record;
+declare v_compte boolean; v_delta integer; r record; v_m public.classe_match;
 begin
+  select * into v_m from public.classe_match where id = p_match;
   -- Plafond anti-complices : si deux joueurs de ce match ont déjà 3 matchs comptés ensemble aujourd'hui (heure de Paris),
   -- le match est joué mais ne donne pas de points (sauf la perte des partis).
   v_compte := not exists (
@@ -228,17 +254,21 @@ begin
        and a.joueur in (select joueur from public.classe_match_joueur where match = p_match and joueur is not null)
        and b.joueur in (select joueur from public.classe_match_joueur where match = p_match and joueur is not null)
      group by a.joueur, b.joueur
-    having count(*) >= 3);
+    having count(*) >= 3)
+    and coalesce(v_m.humains, 8) >= public.classe_min_humains();
   for r in select place, joueur, (abandon_le is not null or joueur is null) as parti
              from public.classe_match_joueur where match = p_match and not bot loop
     v_delta := case when v_compte or r.parti then public.classe_bareme(p_final[r.place]) else 0 end;
-    if coalesce(p_seul[r.place], false) then v_delta := 0; end if; -- invérifiable : ni gain ni perte (mentir ne rapporte rien)
+    if not r.parti and p_points[r.place] is not null then v_delta := p_points[r.place]; end if; -- place attestée par lui seul
     update public.classe_match_joueur set rang_final = p_final[r.place], points_gagnes = v_delta where match = p_match and place = r.place;
     if r.joueur is not null and (v_compte or r.parti) then
-      update public.classe_rang set points = greatest(0, points + v_delta), parties = parties + 1, maj_le = now() where joueur = r.joueur;
+      update public.classe_rang set points = greatest(0, points + v_delta), parties = parties + 1, maj_le = now(),
+             points_solo = points_solo + case when v_m.humains = 1 then v_delta else 0 end where joueur = r.joueur;
     end if;
   end loop;
-  update public.classe_match set etat = 'fini', fini_le = now(), compte = v_compte where id = p_match;
+  update public.classe_match set etat = 'fini', fini_le = now(), compte = v_compte,
+         duree_s = (select floor(extract(epoch from max(v.envoye_le) - v_m.depart_le))::integer from public.classe_vote v where v.match = p_match)
+   where id = p_match;
 end; $$;
 
 -- Décide d'un match en cours d'après les envois des humains (règles en tête du fichier).
@@ -248,6 +278,7 @@ declare
   v_m public.classe_match;
   v_place smallint[] := array_fill(null::smallint, array[8]);  -- place établie de chaque humain resté (votant)
   v_seul boolean[] := array_fill(false, array[8]);              -- place attestée par lui seul
+  v_pts integer[] := array_fill(null::integer, array[8]);      -- points imposés (NULL : barème normal)
   v_final smallint[] := array_fill(null::smallint, array[8]);
   v_partis smallint[];                                         -- places du match des humains partis
   v_votants smallint[];                                        -- places du match des humains restés
@@ -283,7 +314,7 @@ begin
       perform public.classe_clore(p_match, 'conteste'); return jsonb_build_object('etat', 'conteste', 'raison', 'desaccord');
     end if;
     v_place[h] := v_val;
-    v_seul[h] := v_total = 1;
+    v_seul[h] := v_total = 1 and v_m.humains is distinct from 1; -- match solo : sa place annoncée s'applique
   end loop;
   -- cohérence : celui qui a vu h encore en jeu (case vide) a fini derrière lui ; sinon place impossible (dernier votant qui se
   -- met devant quelqu'un qui l'avait vu éliminé, par exemple)
@@ -315,7 +346,8 @@ begin
   -- place attestée par lui seul : on ne le croit pas sur parole, il reçoit la PLUS MAUVAISE place compatible avec ce que
   -- savent les autres : juste devant le mieux classé de ceux qui l'ont vu encore en jeu (témoins éliminés avant lui, et
   -- partis qui sont sortis pendant qu'il jouait encore). S'il s'annonce plus mal que cette borne, son annonce s'applique.
-  -- Aucune borne (personne ne l'a vu jouer) : classé selon son annonce, mais 0 point.
+  -- Si la borne est moins bonne que son annonce : max(0, barème de la borne) (un vainqueur n'est jamais puni) ; annonce perdante :
+  -- elle s'applique. Aucune borne (personne ne l'a vu jouer) : classé selon son annonce, mais 0 point.
   foreach h in array v_votants loop
     continue when not v_seul[h];
     select min(x) into v_borne from (
@@ -326,12 +358,14 @@ begin
         join public.classe_match_joueur mj on mj.match = p_match and mj.place = pp.place
        where not exists (select 1 from public.classe_vote v where v.match = p_match and v.places[h] is not null
                            and public.classe_avant(v.n, v.envoye_le, mj.abandon_n, mj.abandon_le))) s;
-    if v_borne is not null then
-      v_final[h] := greatest(v_final[h], v_borne - 1);
-      v_seul[h] := false;
-    end if;
+    if v_borne is null then
+      v_pts[h] := 0;
+    elsif v_borne - 1 > v_final[h] and public.classe_bareme(v_final[h]) >= 0 then
+      v_final[h] := v_borne - 1;
+      v_pts[h] := greatest(0, public.classe_bareme(v_final[h]));
+    end if; -- sinon (annonce égale ou moins bonne que la borne, ou annonce perdante) : son annonce, barème normal
   end loop;
-  perform public.classe_appliquer(p_match, v_final, v_seul);
+  perform public.classe_appliquer(p_match, v_final, v_pts);
   return jsonb_build_object('etat', 'fini');
 end; $$;
 
@@ -374,35 +408,34 @@ begin
   delete from public.classe_match where etat in ('fini', 'conteste', 'annule') and fini_le < now() - interval '7 days';
 end; $$;
 
--- Appariement : du plus ancien au plus récent dans la file, rejoindre un groupe en compte à rebours qui a de la place,
--- sinon former un groupe d'au moins 3 (8 au plus) de rang proche. Appelée sous le verrou, après classe_nettoyer().
+-- Appariement (Louis, 24/12 18 h) : du plus ancien au plus récent dans la file, le groupe de rang proche (8 au plus) part
+-- TOUT DE SUITE à 8, dès 30 s d'attente du plus ancien du groupe s'ils sont 3 ou plus, à 60 s quel que soit leur nombre (à
+-- 60 s, l'écart de rang accepté n'a plus de limite : tous ceux qui cherchent sont réunis). Bots jusqu'à 8. Appelée sous le
+-- verrou, après classe_nettoyer(). (Les groupes « rassemble » à compte à rebours ne sont plus créés.)
 create or replace function public.classe_apparier() returns void
 language plpgsql security definer set search_path = '' as $$
-declare p record; v_f public.classe_file; v_m uuid; v_groupe uuid[];
+declare p record; v_f public.classe_file; v_m uuid; v_groupe uuid[]; v_n integer; v_age interval;
 begin
   for p in select joueur from public.classe_file where match is null order by entre_le, joueur loop
     select * into v_f from public.classe_file where joueur = p.joueur and match is null;
-    if not found then continue; end if; -- pris entre-temps dans un groupe
-    v_m := null;
-    select m.id into v_m from public.classe_match m
-     where m.etat = 'rassemble' and m.depart_le > now()
-       and (select count(*) from public.classe_file f where f.match = m.id) < 8
-       and abs(m.reference - v_f.points) <= greatest(public.classe_fenetre(v_f.entre_le),
-             (select public.classe_fenetre(min(f.entre_le)) from public.classe_file f where f.match = m.id))
-     order by abs(m.reference - v_f.points), m.cree_le limit 1;
-    if v_m is not null then
-      update public.classe_file set match = v_m where joueur = v_f.joueur;
-      continue;
-    end if;
+    if not found then continue; end if; -- parti entre-temps dans un match
     select array_agg(t.joueur) into v_groupe from (
       select f.joueur from public.classe_file f
        where f.match is null
          and abs(f.points - v_f.points) <= greatest(public.classe_fenetre(v_f.entre_le), public.classe_fenetre(f.entre_le))
        order by (f.joueur = v_f.joueur) desc, f.entre_le, f.joueur
        limit 8) t;
-    if coalesce(array_length(v_groupe, 1), 0) >= 3 then
-      insert into public.classe_match (reference, depart_le) values (v_f.points, now() + interval '20 seconds') returning id into v_m;
-      update public.classe_file set match = v_m where joueur = any (v_groupe);
+    v_n := coalesce(array_length(v_groupe, 1), 0);
+    select now() - min(entre_le) into v_age from public.classe_file where joueur = any (v_groupe);
+    if v_n = 8 or (v_n >= 3 and v_age >= interval '30 seconds') or v_age >= interval '60 seconds' then
+      -- départ : places 1 à N dans l'ordre d'arrivée dans la file (1 = l'hôte), bots ensuite jusqu'à 8
+      insert into public.classe_match (reference, depart_le, etat, humains) values (v_f.points, now(), 'en_cours', v_n) returning id into v_m;
+      insert into public.classe_match_joueur (match, place, joueur, entre_le, vu_le)
+        select v_m, (row_number() over (order by f.entre_le, f.joueur))::smallint, f.joueur, f.entre_le, f.vu_le
+          from public.classe_file f where f.joueur = any (v_groupe);
+      insert into public.classe_match_joueur (match, place, joueur, bot, entre_le)
+        select v_m, g::smallint, null, true, now() from generate_series(v_n + 1, 8) as g;
+      delete from public.classe_file where joueur = any (v_groupe);
     end if;
   end loop;
 end; $$;
@@ -421,6 +454,7 @@ begin
   if v_place is not null then
     select * into v_m from public.classe_match where id = v_id;
     return jsonb_build_object('etat', 'partie', 'match', v_m.id, 'code', v_m.code, 'moi', v_place, 'mes_points', v_points,
+      'compte', coalesce(v_m.humains, 8) >= public.classe_min_humains(), -- « compte pour le classement : oui / non » (bilan)
       'debut', v_m.depart_le, 'decision_des', v_m.depart_le + interval '3 minutes',
       'joueurs', (select jsonb_agg(jsonb_build_object('place', mj.place, 'bot', mj.bot,
                                                       'id', case when mj.bot then 'bot-' || (mj.place - (select count(*) from public.classe_match_joueur h where h.match = mj.match and not h.bot)) else 'joueur-' || mj.place end,
@@ -434,15 +468,17 @@ begin
   if found then
     if v_f.match is not null then
       select * into v_m from public.classe_match where id = v_f.match;
-      return jsonb_build_object('etat', 'rassemble', 'mes_points', v_points, 'max', 8,
+      return jsonb_build_object('etat', 'file', 'mes_points', v_points, 'max', 8, -- groupe d'avant le 24/12 (compte à rebours)
         'joueurs', (select count(*) from public.classe_file where match = v_f.match),
-        'depart_dans', greatest(0, ceil(extract(epoch from v_m.depart_le - now())))::integer);
+        'attente', floor(extract(epoch from now() - v_f.entre_le))::integer);
     end if;
-    return jsonb_build_object('etat', 'file', 'mes_points', v_points, 'besoin', 3,
+    -- « X / 8 joueurs trouvés » : vrais joueurs de rang proche qui cherchent, lui compris (même calcul que le départ) ;
+    -- le minimum de 3 n'est jamais renvoyé
+    return jsonb_build_object('etat', 'file', 'mes_points', v_points, 'max', 8,
       'attente', floor(extract(epoch from now() - v_f.entre_le))::integer,
-      'proches', (select count(*) from public.classe_file f
+      'joueurs', least(8, 1 + (select count(*) from public.classe_file f
                    where f.match is null and f.joueur <> p_joueur
-                     and abs(f.points - v_f.points) <= greatest(public.classe_fenetre(v_f.entre_le), public.classe_fenetre(f.entre_le))));
+                     and abs(f.points - v_f.points) <= greatest(public.classe_fenetre(v_f.entre_le), public.classe_fenetre(f.entre_le)))));
   end if;
   select jsonb_build_object('match', m.id, 'etat', m.etat, 'compte', m.compte, 'rang', mj.rang_final, 'points', mj.points_gagnes,
                             'parti', mj.abandon_le is not null)
@@ -459,7 +495,9 @@ revoke all on function public.classe_places_valides(smallint[]) from public, ano
 revoke all on function public.classe_avant(bigint, timestamptz, bigint, timestamptz) from public, anon, authenticated;
 revoke all on function public.classe_places_partis(uuid) from public, anon, authenticated;
 revoke all on function public.classe_clore(uuid, text) from public, anon, authenticated;
-revoke all on function public.classe_appliquer(uuid, smallint[], boolean[]) from public, anon, authenticated;
+revoke all on function public.classe_appliquer(uuid, smallint[], integer[]) from public, anon, authenticated;
+revoke all on function public.classe_min_humains() from public, anon, authenticated;
+revoke all on function public.classe_duree_min_solo() from public, anon, authenticated;
 revoke all on function public.classe_trancher(uuid) from public, anon, authenticated;
 revoke all on function public.classe_nettoyer() from public, anon, authenticated;
 revoke all on function public.classe_apparier() from public, anon, authenticated;
@@ -540,6 +578,7 @@ begin
   select * into v_m from public.classe_match where id = p_match for update;
   if v_m.etat <> 'en_cours' then raise exception 'match_termine'; end if;
   if v_parti then raise exception 'abandonne'; end if;
+  if v_m.humains = 1 and now() < v_m.depart_le + public.classe_duree_min_solo() then raise exception 'trop_tot'; end if;
   if not public.classe_places_valides(p_places) or p_places[v_place] is null then raise exception 'places_invalides'; end if;
   select places, fin into v_avant, v_fin from public.classe_vote where match = p_match and place = v_place;
   if v_fin is not null then raise exception 'deja_rendu'; end if;

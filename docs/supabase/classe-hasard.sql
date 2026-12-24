@@ -35,12 +35,14 @@ create function pg_temp.lancer(p integer[]) returns uuid language plpgsql as $$
 declare i integer; v_m uuid;
 begin
   foreach i in array p loop perform pg_temp.sur(i, 'select public.classe_rejoindre()'); end loop;
-  v_m := (select match from public.classe_file where joueur = pg_temp.u(p[1]));
-  if v_m is null or (select count(*) from public.classe_file where match = v_m) <> cardinality(p) then
+  update public.classe_file set entre_le = now() - case when cardinality(p) >= 3 then interval '31 seconds' else interval '61 seconds' end
+   where joueur in (select pg_temp.u(x) from unnest(p) x);
+  perform pg_temp.sur(p[1], 'select public.classe_battre()');
+  select mj.match into v_m from public.classe_match_joueur mj join public.classe_match m on m.id = mj.match
+   where mj.joueur = pg_temp.u(p[1]) and m.etat = 'en_cours' order by m.cree_le desc, m.depart_le desc limit 1;
+  if v_m is null or (select count(*) from public.classe_match_joueur where match = v_m and not bot) <> cardinality(p) then
     raise exception 'ÉCHEC : groupe mal formé pour %', p;
   end if;
-  update public.classe_match set depart_le = now() - interval '1 second' where id = v_m;
-  perform pg_temp.sur(p[1], 'select public.classe_battre()');
   update public.classe_match set depart_le = now() - interval '4 minutes' where id = v_m;
   return v_m;
 end $$;
@@ -143,6 +145,7 @@ begin
       i := (select points_gagnes from public.classe_match_joueur where match = v_m and place = k);
       if i < 40 then nb_leses := nb_leses + 1; manque_pts := manque_pts + 40 - i; end if;
       if i = 0 then nb_zero := nb_zero + 1; end if;
+      if i < 0 then raise exception 'ÉCHEC : H2 un vrai vainqueur perd % points (match %)', i, m; end if;
     end loop;
     -- places entre 1 et 8 ; points appliqués une fois (500 + gain) ; une partie comptée par joueur
     if exists (select 1 from public.classe_match_joueur mj left join public.classe_rang cr on cr.joueur = mj.joueur
@@ -165,7 +168,7 @@ begin
       raise exception 'ÉCHEC : un joueur encore en jeu classé derrière un parti (match %, partie %, comportements %)', m, jeu, comp;
     end if;
   end loop;
-  perform pg_temp.ok(true, format('H2 vainqueurs humains : %s, dont %s reçoivent moins que +40 (%s %%, en moyenne %s points de moins ; %s à 0 faute de témoin)',
+  perform pg_temp.ok(true, format('H2 vainqueurs humains : %s, dont %s reçoivent moins que +40 (%s %%, en moyenne %s points de moins ; %s à 0 ; aucun vainqueur ne perd de points)',
                                   nb_gagnants, nb_leses, round(100.0 * nb_leses / greatest(nb_gagnants, 1)), round(manque_pts::numeric / greatest(nb_leses, 1), 1), nb_zero));
   perform pg_temp.ok(true, format('H1 200 matchs au hasard : %s finis, %s annulés (tous partis), %s départs, %s ex æquo, %s places attestées par le seul joueur ; aucun bloqué ni contesté',
                                   nb_fini, nb_annule, nb_partis, nb_exaequo, nb_seul));
@@ -210,13 +213,13 @@ do $$ declare v_m uuid; r jsonb; begin
   perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = -30 and pg_temp.gain(v_m, 2) = 30,
                      'M3 bis l''éliminé complète à la fin : 2 contre 1, le menteur reprend sa vraie place');
   -- M4. dernier humain en jeu, les deux autres éliminés ont rendu puis fermé : il est 6e et se dit 1er.
-  --     Les deux l'ont vu encore en jeu (8e et 7e) : au pire 6e, c'est ce qu'il reçoit (s'il avait dit vrai : pareil)
+  --     Les deux l'ont vu encore en jeu (8e et 7e) : au pire 6e ; il annonce mieux : max(0, −20) = 0 (il évite la perte, sans rien gagner)
   v_m := pg_temp.lancer(array[165, 166, 167]);
   perform pg_temp.envoi(165, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.comme(pg_temp.u(165), 'select public.classe_quitter()');
   perform pg_temp.envoi(166, v_m, '{8,7,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.comme(pg_temp.u(166), 'select public.classe_quitter()');
   r := pg_temp.envoi(167, v_m, '{8,7,1,6,2,3,4,5}');
-  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = -20 and pg_temp.gain(v_m, 1) = -40 and pg_temp.gain(v_m, 2) = -30,
-                     'M4 menteur resté seul (6e, se dit 1er) : jamais mieux que la borne (6e, −20) ; les autres gardent leur perte');
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = 0 and pg_temp.gain(v_m, 1) = -40 and pg_temp.gain(v_m, 2) = -30,
+                     'M4 menteur resté seul (6e, se dit 1er) : classé 6e, 0 point (il ne gagne rien) ; les autres gardent leur perte');
   -- M5. pareil, mais les éliminés restent et complètent : 6e, −20
   v_m := pg_temp.lancer(array[168, 169, 170]);
   perform pg_temp.envoi(168, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}');
@@ -262,6 +265,40 @@ do $$ declare v_m uuid; r jsonb; begin
   perform pg_temp.ok(r->>'etat' = 'fini' and (select rang_final from public.classe_match_joueur where match = v_m and place = 2) = 3
                      and (select rang_final from public.classe_match_joueur where match = v_m and place = 1) = 4 and pg_temp.gain(v_m, 3) = 30,
                      'B4 parti juste avant la fin : 3e ; le vainqueur seul au pire 2e (+30), l''éliminé garde sa 4e place');
+  perform pg_temp.ok((select sum(points_solo) from public.classe_rang where joueur in (select pg_temp.u(x) from generate_series(101, 185) x)) = 0,
+                     'S0 matchs à plusieurs vrais joueurs : rien dans le cumul solo');
+  -- S1. seul contre 7 bots (parti après 60 s d'attente) : sa place annoncée s'applique, barème normal
+  v_m := pg_temp.lancer(array[186]);
+  perform pg_temp.ok((select humains from public.classe_match where id = v_m) = 1 and (select count(*) from public.classe_match_joueur where match = v_m and bot) = 7,
+                     'S1 un seul vrai joueur : 7 bots ; trace « 1 vrai joueur au départ »');
+  r := pg_temp.envoi(186, v_m, '{1,2,3,4,5,6,7,8}');
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 1) = 40 and (select compte from public.classe_match where id = v_m)
+                     and (select duree_s from public.classe_match where id = v_m) >= 240, 'S1 solo 1er : +40, le match compte, durée gardée');
+  -- S2. solo 8e (complète son envoi en regardant les bots)
+  v_m := pg_temp.lancer(array[187]);
+  perform pg_temp.envoi(187, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}');
+  r := pg_temp.envoi(187, v_m, '{8,1,2,3,4,5,6,7}');
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 1) = -40, 'S2 solo 8e : −40');
+  -- S3. solo qui part sans rendre : dernière place, −40, le match se clôt sans attendre 45 min
+  v_m := pg_temp.lancer(array[188]);
+  perform pg_temp.comme(pg_temp.u(188), 'select public.classe_quitter()');
+  perform pg_temp.ok((select etat from public.classe_match where id = v_m) = 'annule' and pg_temp.gain(v_m, 1) = -40 and pg_temp.pg(188) = 0,
+                     'S3 solo qui part : 8e, −40 (rang bloqué à 0), match clos tout de suite');
+  -- S4. résultat solo arrivé trop vite (appel direct) : refusé ; à 50 s : accepté
+  v_m := pg_temp.lancer(array[189]);
+  update public.classe_match set depart_le = now() - interval '30 seconds' where id = v_m;
+  r := pg_temp.comme(pg_temp.u(189), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,2,3,4,5,6,7,8}'));
+  perform pg_temp.ok(r->>'erreur' = 'trop_tot', 'S4 résultat solo 30 s après le départ : refusé (trop tôt)');
+  update public.classe_match set depart_le = now() - interval '50 seconds' where id = v_m;
+  r := pg_temp.comme(pg_temp.u(189), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,2,3,4,5,6,7,8}'));
+  perform pg_temp.ok(r->>'etat' = 'attente', 'S4 bis à 50 s : accepté (décision à 3 min, comme les autres)');
+  -- S5. cumul solo exact : 186 rejoue seul et finit 6e (−20) → 40 − 20 = 20 ; 187 : −40 ; 188 : −40
+  v_m := pg_temp.lancer(array[186]);
+  r := pg_temp.envoi(186, v_m, '{6,1,2,3,4,5,7,8}');
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 1) = -20, 'S5 solo 6e : −20');
+  perform pg_temp.ok((select array_agg(points_solo order by joueur) from public.classe_rang where joueur in (pg_temp.u(186), pg_temp.u(187), pg_temp.u(188)))
+                       = (select array_agg(x order by pg_temp.u(i)) from (values (186, 20), (187, -40), (188, -40)) v(i, x))
+                     and pg_temp.pg(186) = 20, 'S5 cumul solo exact (+40 −20 = 20 ; −40 ; −40) ; rang de 186 : 20');
 end $$;
 
 do $$ begin raise notice 'HASARD ET MENTEURS : TOUS LES CONTRÔLES SONT PASSÉS'; end $$;

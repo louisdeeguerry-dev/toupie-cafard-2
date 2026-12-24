@@ -145,3 +145,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 24/12 : socle .ui2 (index.html, fin du <style>) ; variables --texte2/--doux2 pour ne pas écraser --texte/--doux ; .ui2 .btn exclut .second, .discret, .vs-pret et .nav-jouer.
 - 24/12 : classe_trancher : joueur seul à attester sa place → greatest(sa place, borne − 1), borne = min des places finales des témoins (v.places[h] null) et des partis sortis pendant qu'il jouait ; classe_rang.contestes compté dans classe_clore.
 - 24/12 : installation (manifest.webmanifest, assets/app/, src/installer.js) ; src/icones.js change les emoji en <img> : jamais d'emoji dans un <text> SVG (le poser en HTML par-dessus).
+- 24/12 : classé : classe_apparier lance directement les matchs (8 / 30 s à 3+ / 60 s) ; classe_appliquer(uuid, smallint[], integer[]) (points imposés) ; colonnes humains, duree_s, points_solo ; outils de test pg_temp.lancer (vieillit l'attente), vieillir, match_de.
