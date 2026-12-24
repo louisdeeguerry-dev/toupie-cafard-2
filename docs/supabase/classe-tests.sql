@@ -121,8 +121,11 @@ do $$ declare r jsonb; v_m uuid; i integer; begin
   update public.classe_match set depart_le = now() - interval '1 second' where id = v_m;
   r := pg_temp.comme(pg_temp.u(1), 'select public.classe_battre()');
   perform pg_temp.ok(r->>'etat' = 'partie' and (r->>'moi')::int = 1, '3j départ ; le plus ancien est la place 1 (hôte)');
-  perform pg_temp.ok((select array_agg(place order by place) from public.classe_match_joueur where match = v_m) = '{1,2,3,4,5,6,7}',
-                     '3k places 1 à 7, sans trou ni doublon');
+  perform pg_temp.ok((select array_agg(place order by place) from public.classe_match_joueur where match = v_m) = '{1,2,3,4,5,6,7,8}',
+                     '3k 8 places, sans trou ni doublon');
+  perform pg_temp.ok((select array_agg(place order by place) from public.classe_match_joueur where match = v_m and bot) = '{8}'
+                     and not exists (select 1 from public.classe_match_joueur where match = v_m and bot and joueur is not null),
+                     '3k bis 7 humains (places 1 à 7) + 1 bot (place 8) fixé par le serveur');
   perform pg_temp.ok(not exists (select 1 from public.classe_file where match = v_m), '3l les partants quittent la file');
   r := pg_temp.comme(pg_temp.u(1), 'select public.classe_rejoindre()');
   perform pg_temp.ok(r->>'erreur' = 'deja_en_partie', '3m un joueur dans un seul match');
@@ -135,7 +138,8 @@ do $$ declare r jsonb; v_m uuid; i integer; begin
   perform pg_temp.ok(r->>'etat' = 'rassemble' and (r->>'joueurs')::int = 3, '3o après 60 s d''attente : tous les rangs');
   update public.classe_match set depart_le = now() - interval '1 second' where id = (select match from public.classe_file where joueur = pg_temp.u(9));
   r := pg_temp.comme(pg_temp.u(9), 'select public.classe_battre()');
-  perform pg_temp.ok(r->>'etat' = 'partie', '3p le second match part');
+  perform pg_temp.ok(r->>'etat' = 'partie' and (select count(*) from public.classe_match_joueur mj where mj.bot and mj.match =
+                       (select match from public.classe_match_joueur where joueur = pg_temp.u(9))) = 5, '3p le second match part : 3 humains + 5 bots');
 end $$;
 
 -- ---------------------------------------------------------------- 4. Code du salon et pseudos
@@ -146,27 +150,30 @@ do $$ declare r1 jsonb; r9 jsonb; r2 jsonb; begin
   perform pg_temp.ok(r1->>'code' ~ '^[0-9a-f]{64}$', '4a code long (64 caractères) et tiré au hasard');
   perform pg_temp.ok(r1->>'code' <> r9->>'code', '4b chaque match a son code');
   perform pg_temp.ok(r2->>'etat' = 'aucun' and not (r2 ? 'code'), '4c hors du match : pas de code');
-  perform pg_temp.ok(jsonb_array_length(r1->'joueurs') = 7 and r1->'joueurs'->0->>'pseudo' = 'zz_classe_1', '4d pseudos affichés');
+  perform pg_temp.ok(jsonb_array_length(r1->'joueurs') = 8 and r1->'joueurs'->0->>'pseudo' = 'zz_classe_1', '4d pseudos affichés');
+  perform pg_temp.ok((r1->'joueurs'->7->>'bot')::boolean and r1->'joueurs'->7->>'id' = 'bot-1', '4d bis le bot a son identifiant');
   perform pg_temp.ok(position('@' in r1::text) = 0 and position('@' in r9::text) = 0, '4e aucun e-mail exposé');
 end $$;
 
 -- ---------------------------------------------------------------- 5. Résultat
--- Match à 7 : places 1 à 7 = joueurs 1, 3, 4, 5, 6, 7, 8 (le joueur 8 a 100 pts)
-do $$ declare r jsonb; v_m uuid; v_o text := '{2,1,3,4,7,5,6}'; begin
+-- Match à 8 places : 1 à 7 = joueurs 1, 3, 4, 5, 6, 7, 8 (le joueur 8 a 100 pts), place 8 = bot-1
+do $ declare r jsonb; v_m uuid; v_o text := '{2,8,1,3,4,7,5,6}'; begin
   v_m := (select match from public.classe_match_joueur where joueur = pg_temp.u(1) order by match limit 1);
   r := pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, v_o));
   perform pg_temp.ok(r->>'erreur' = 'trop_tot', '5a résultat refusé avant 3 min');
   update public.classe_match set depart_le = now() - interval '4 minutes' where id = v_m;
   r := pg_temp.comme(pg_temp.u(9), format('select public.classe_rendre_resultat(%L, %L)', v_m, v_o));
   perform pg_temp.ok(r->>'erreur' = 'pas_dans_ce_match', '5b un joueur d''un autre match : refusé');
-  r := pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,1,2,3,4,5,6}'));
+  r := pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,1,2,3,4,5,6,7}'));
   perform pg_temp.ok(r->>'erreur' = 'ordre_invalide', '5c doublon dans l''ordre : refusé');
   r := pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,2,3}'));
   perform pg_temp.ok(r->>'erreur' = 'ordre_invalide', '5d ordre incomplet : refusé');
   r := pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{}'));
   perform pg_temp.ok(r->>'erreur' = 'ordre_invalide', '5d bis ordre vide : refusé');
-  r := pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,2,3,4,5,6,8}'));
+  r := pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,2,3,4,5,6,7,9}'));
   perform pg_temp.ok(r->>'erreur' = 'ordre_invalide', '5e place inexistante : refusée');
+  r := pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,2,3,4,5,6,7}'));
+  perform pg_temp.ok(r->>'erreur' = 'ordre_invalide', '5e bis le bot oublié : refusé');
   -- le joueur 8 (place 7) abandonne : il finira dernier, quoi que disent les votes
   r := pg_temp.comme(pg_temp.u(8), 'select public.classe_quitter()');
   perform pg_temp.ok(r->>'etat' = 'aucun', '5f abandon');
@@ -179,14 +186,14 @@ do $$ declare r jsonb; v_m uuid; v_o text := '{2,1,3,4,7,5,6}'; begin
   perform pg_temp.comme(pg_temp.u(3), format('select public.classe_rendre_resultat(%L, %L)', v_m, v_o));
   perform pg_temp.comme(pg_temp.u(4), format('select public.classe_rendre_resultat(%L, %L)', v_m, v_o));
   r := pg_temp.comme(pg_temp.u(5), format('select public.classe_rendre_resultat(%L, %L)', v_m, v_o));
-  perform pg_temp.ok(r->>'etat' = 'fini' and (r->'moi'->>'rang')::int = 4, '5j 4 votes d''accord : match fini');
+  perform pg_temp.ok(r->>'etat' = 'fini' and (r->'moi'->>'rang')::int = 5, '5j 4 votes d''accord : match fini');
   r := pg_temp.comme(pg_temp.u(6), format('select public.classe_rendre_resultat(%L, %L)', v_m, v_o));
   perform pg_temp.ok(r->>'erreur' = 'match_termine', '5k après la fin : plus de vote');
-  -- barème à 7 : 40, 30, 15, 0, −15, −30, −35 ; ordre final : places 2, 1, 3, 4, 5, 6, puis 7 (parti)
+  -- barème : 40, 30, 20, 10, −10, −20, −30, −40 ; ordre final : places 2, 8 (bot), 1, 3, 4, 5, 6, puis 7 (parti)
   perform pg_temp.ok((select points from public.classe_rang where joueur = pg_temp.u(3)) = 40, '5l 1er (joueur 3) : +40');
-  perform pg_temp.ok((select points from public.classe_rang where joueur = pg_temp.u(1)) = 30, '5m 2e (joueur 1) : +30');
+  perform pg_temp.ok((select points from public.classe_rang where joueur = pg_temp.u(1)) = 20, '5m derrière le bot : 3e, +20 seulement');
   perform pg_temp.ok((select points from public.classe_rang where joueur = pg_temp.u(6)) = 0, '5n jamais sous 0');
-  perform pg_temp.ok((select points from public.classe_rang where joueur = pg_temp.u(8)) = 65, '5o le parti est dernier : 100 − 35');
+  perform pg_temp.ok((select points from public.classe_rang where joueur = pg_temp.u(8)) = 60, '5o le parti est dernier : 100 − 40');
   perform pg_temp.ok((select count(*) from public.classe_rang where parties = 1 and joueur in
                        (select joueur from public.classe_match_joueur where match = v_m)) = 7, '5p points appliqués une seule fois');
 end $$;
@@ -202,12 +209,12 @@ do $$ declare r jsonb; v_m uuid; k integer; v_avant integer; begin
     perform pg_temp.comme(pg_temp.u(1), 'select public.classe_battre()');
     update public.classe_match set depart_le = now() - interval '4 minutes' where id = v_m;
     v_avant := (select points from public.classe_rang where joueur = pg_temp.u(1));
-    perform pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,2,3}'));
-    r := pg_temp.comme(pg_temp.u(3), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,2,3}'));
+    perform pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,2,3,4,5,6,7,8}'));
+    r := pg_temp.comme(pg_temp.u(3), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,2,3,4,5,6,7,8}'));
     perform pg_temp.ok(r->>'etat' = 'fini', '5q match à 3 : 2 votes suffisent (' || k || ')');
     if k < 3 then
       perform pg_temp.ok((select compte from public.classe_match where id = v_m) and
-                         (select points from public.classe_rang where joueur = pg_temp.u(1)) = v_avant + 30, '5r compté : +30 (' || k || ')');
+                         (select points from public.classe_rang where joueur = pg_temp.u(1)) = v_avant + 40, '5r compté : +40 (' || k || ')');
     else
       perform pg_temp.ok(not (select compte from public.classe_match where id = v_m) and
                          (select points from public.classe_rang where joueur = pg_temp.u(1)) = v_avant, '5s 4e du jour entre les mêmes : 0 point');
@@ -225,7 +232,7 @@ do $$ declare r jsonb; v_m uuid; begin
   update public.classe_match set depart_le = now() - interval '46 minutes' where id = v_m;
   r := pg_temp.comme(pg_temp.u(9), 'select public.classe_battre()');
   perform pg_temp.ok((select etat from public.classe_match where id = v_m) = 'annule' and r->>'etat' = 'aucun', '6b 45 min sans résultat : annulé');
-  perform pg_temp.ok((select points from public.classe_rang where joueur = pg_temp.u(10)) = 875, '6c le parti perd quand même (900 − 25)');
+  perform pg_temp.ok((select points from public.classe_rang where joueur = pg_temp.u(10)) = 860, '6c le parti perd quand même (8e : 900 − 40)');
   perform pg_temp.ok((select points from public.classe_rang where joueur = pg_temp.u(11)) = 900
                      and (select points from public.classe_rang where joueur = pg_temp.u(9)) = 0, '6d les autres : rien');
   -- nouveau match 1, 3, 4 ; le joueur 4 supprime son compte en pleine partie
@@ -244,10 +251,10 @@ do $$ declare r jsonb; v_m uuid; begin
                      and not exists (select 1 from public.classe_match_joueur where joueur = pg_temp.u(4))
                      and not exists (select 1 from public.profil where id = pg_temp.u(4)), '6f aucune donnée du compte supprimé ne reste');
   update public.classe_match set depart_le = now() - interval '4 minutes' where id = v_m;
-  perform pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{3,1,2}'));
-  r := pg_temp.comme(pg_temp.u(3), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,3,2}'));
-  perform pg_temp.ok(r->>'etat' = 'fini' and (select rang_final from public.classe_match_joueur where match = v_m and place = 3) = 3,
-                     '6g les deux restants concluent ; le parti est dernier');
+  perform pg_temp.comme(pg_temp.u(1), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{3,1,2,4,5,6,7,8}'));
+  r := pg_temp.comme(pg_temp.u(3), format('select public.classe_rendre_resultat(%L, %L)', v_m, '{1,3,2,4,5,6,7,8}'));
+  perform pg_temp.ok(r->>'etat' = 'fini' and (select rang_final from public.classe_match_joueur where match = v_m and place = 3) = 8,
+                     '6g les deux restants concluent ; le parti est 8e, derrière les bots');
 end $$;
 
 do $$ begin raise notice 'TOUS LES CONTRÔLES SONT PASSÉS'; end $$;
