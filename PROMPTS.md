@@ -3237,3 +3237,7 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — Classé : bots plus forts selon le rang (PC, Équilibreur)
 **Prompt optimisé** — Rôle : équilibreur. Objectif : en classé, des bots de plus en plus forts avec le rang (habileté, pièces, stratégies), sans bonus caché, sans toucher POINT, prix ni vie des gobelins. Critères : sans rang, comportement strictement identique ; un débutant finit au milieu au premier rang ; un expert gagne encore un peu au dernier ; mesurer avant et après.
 **Fait** : `creerBot(nom, pointsRang)` et table REGLAGES_RANG dans `src/bots.js` ; simulation `tests/equilibrage/bots-rang.mjs`. Débutant à Carton : place 4,39 (6,79 avant) ; expert à Maître : 4,23, +3,1 points par partie. Pas encore branché dans `multi.js` (Développeur), non publié.
+
+## 2026-12-24 — La beauté du jeu, étape 2 bis : la vitrine de l'accueil (PC, Artiste)
+**Prompt optimisé** — Rôle : artiste 3D et directeur artistique. Contexte : Louis a choisi l'accueil B. Objectif : construire le vrai décor 3D (présentoir, deux anneaux néon, fond violet, lumière du métal) et accorder les écrans entre eux. Critères : toutes les toupies, téléphone moyen, la toupie tient par sa pointe, fichiers de l'Artiste seulement, lignes d'appel exactes pour le Développeur.
+**Fait** : `src/vitrineNeon.js` (coupelle d'acier à hauteur réglable, précession autour de la pointe), pas encore branché. Maquette et plan de pose mis à jour : B choisi, menus violets, partie en noyer, toupie toujours sur du bois.

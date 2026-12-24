@@ -63,6 +63,10 @@ Interdit : `src/data/pieces.js` (POINT), physique, interface.
 - Plateau clair et peu contrasté, frise et table sombres : l'œil va à l'arène. Les teintes (`TEINTE`, `src/bureau2.js`) sont réglées à la mesure ; les remesurer si on y touche.
 - Tout rebord se calcule depuis `ARENE_R_BASE`, jamais avec un rayon écrit en dur.
 
+## Vitrine de l'accueil (24/12, `src/vitrineNeon.js`)
+- Décor sur sa propre couche de caméra (5) : ne rien masquer dans la scène `vitrine`, qui sert aussi à l'atelier et à la boutique.
+- La hauteur de la coupelle et la taille du présentoir viennent de la toupie mesurée. Avec le halo, les couleurs vives s'éclaircissent : tubes en teintes plus franches que la palette.
+
 ## Pièges connus
 - **`__pycache__`** : lancer Blender modifie `outils/blender/__pycache__/*.pyc`. Il est dans `.gitignore` mais 2 `.pyc` (`ames2`, `toupies`) sont déjà suivis : ne JAMAIS le commiter ; avant `git pull --rebase`, `git checkout -- outils/blender/__pycache__`.
 - Pas de Python système sur le PC : tout passe par Blender (`-b -P script.py -- fonctions`).
@@ -88,3 +92,4 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 - 2026-12-24 : musiques calmes à la place de Bach (jugé « insupportable » par Louis). Attaques par seconde : duel 5,4 → 2,2, manche 5,6 → 2,4. Page `ecoute-musique.html`. Louis doit choisir à l'oreille ; morceaux CC0 repérés en réserve (RESSOURCES.md), téléchargement à lui demander.
 - 2026-12-24 : maquette des menus et salons (deux accueils, salon à 8 places, recherche classée, partie) et plan de pose. Rien dans le jeu. Louis doit choisir l'accueil A ou B.
 - 2026-12-24 : bureau bois 2 (plateau, rebord, table, lumière, objets), en essai derrière `?bureau2=1`. Louis doit choisir. Suite : étape 3, le terrain creusé.
+- 2026-12-24 : vitrine néon de l'accueil B, accord violet / noyer, maquette et plan de pose à jour. Suite : pose par le Développeur, puis étape 3, le terrain creusé.

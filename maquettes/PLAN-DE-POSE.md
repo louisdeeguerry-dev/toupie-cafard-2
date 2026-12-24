@@ -1,7 +1,7 @@
 # Plan de pose des menus (étape 1 de « la beauté du jeu »)
 
 Maquette : `maquettes/menus.html` (24/12/2026, Artiste). À lire par le Développeur. Rien n'est posé dans le jeu.
-**À décider par Louis avant l'étape 2 : accueil A (l'établi) ou B (la vitrine).**
+**Louis a choisi l'accueil B, la vitrine (24/12).** L'accueil A reste dans la maquette, marqué « non retenu ».
 
 ## Audit (jeu local, PC 1000×650 et téléphone 412×839)
 1. **Connexion** : formulaire web nu, aucune toupie. Cibles correctes (toutes ≥ 44 px).
@@ -15,10 +15,18 @@ Maquette : `maquettes/menus.html` (24/12/2026, Artiste). À lire par le Dévelop
 9. **Recherche et écran VS** : 🤖 à côté des noms, contraire au souhait de Louis ; PRÊT à mi-hauteur sur téléphone.
 10. **Partie et bilan** : boutons de 40 px en haut, loin du pouce ; pastilles éparpillées ; au bilan, Relancer et Prêt font 40 px de haut et sont calés à gauche.
 
+## Règle d'accord des écrans
+- **Menus = violet** : accueil, salon, recherche, missions, réglages, collection, boutique. On est devant la vitrine.
+- **Partie = noyer et laiton** : manches, duel, boutique entre deux manches, bilan. On est à la table.
+- **Ce qui relie les deux** : la toupie est toujours posée sur du noyer, même dans les menus ; le bouton principal est toujours orange ; mêmes formes, tailles et icônes partout.
+- L'écran VS fait la bascule entre les deux.
+- Dans le CSS : une classe `.menus` change `--noyer1`, `--noyer2`, `--laiton` et `--doux` (valeurs dans la maquette, ligne « Règle d'accord »). Le reste du style est commun.
+- L'atelier garde son décor orange aujourd'hui ; son passage au violet est à demander à Louis.
+
 ## Règles de la nouvelle famille
-- **Plaque** : noyer dégradé, filet laiton, quatre rivets. Classe `.plaque`, CSS pur, sans image ni flou.
+- **Plaque** : en partie, noyer dégradé, filet laiton, quatre rivets ; dans les menus, violet dégradé, filet lilas, sans rivets. Classe `.plaque`, CSS pur, sans image ni flou.
 - **Un seul bouton orange par écran** (`.b1`, 68 px). Le reste en noyer (`.b2`, 52 px ; `.jeton` rond, 48 à 56 px).
-- **Choix entre deux ou trois** : `.jauge2`, bord orange sur le choix actif.
+- **Choix entre deux ou trois** : `.jauge2` ; bord cyan sur le choix actif dans les menus, orange en partie.
 - Cibles d'au moins 44 px ; marges de 14 px ; tenir compte de `env(safe-area-inset-*)`.
 - Polices du système. Pas de `backdrop-filter`, pas d'ombre animée ; seules `transform` et `opacity` bougent.
 - Icônes : `assets/icones-maison`. Discord et Stats sont de simples tracés SVG écrits dans la page.
@@ -32,7 +40,7 @@ Les identifiants existants sont gardés, donc les écouteurs aussi. À ajouter �
 
 ### 1. Socle et bots invisibles (petite)
 - `index.html` : variables et classes `.plaque .b1 .b2 .jeton .jauge2` copiées de la maquette ; `.ui2 .btn` et `.ui2 .btn.second` prennent ce style.
-- Retirer le 🤖 : `rechercher()` (`src/ui.js`, vers 672), `presenterDuel()` (`src/presentation.js`, 46), nom de secours « 🤖 » (`src/multi.js`, 371 et 372). Retirer aussi la phrase « le salon est complété par des bots » de `#recherche`.
+- (Fait par le Développeur, `45b992f`.) Retirer le 🤖 : `rechercher()` (`src/ui.js`, vers 672), `presenterDuel()` (`src/presentation.js`, 46), nom de secours « 🤖 » (`src/multi.js`, 371 et 372). Retirer aussi la phrase « le salon est complété par des bots » de `#recherche`.
 - Fini quand : aucun 🤖 ni « bot » lisible du menu au bilan.
 
 ### 2. Accueil et navigation
@@ -40,8 +48,14 @@ Les identifiants existants sont gardés, donc les écouteurs aussi. À ajouter �
 - Barre du bas sur téléphone, colonne à gauche sur PC : Boutique, Atelier, Accueil, Collection, Missions. Réglages passe en haut à droite ; Défi devient « Entre amis » sur l'accueil.
 - `#navJouer` masqué sur l'accueil. `#refaireTutoMenu` va dans les Réglages. `majJouer()` (`src/main.js`, 366) : garder le cas « Tutoriel ».
 - Niveau et écrous en haut : `#navProfil`, rempli dans `src/ui.js` (358).
-- **A** : `placerVitrine()` à 0 pour `menu` dans `allerA()` ; dans `cadrer()` (`src/scene.js`, 450) rapprocher `vitrineCam` jusqu'à ce que la toupie fasse environ 85 % de la largeur sur téléphone et 60 % sur PC.
-- **B** : même cadrage, plus un plateau et deux anneaux lumineux dans la scène `vitrine` (travail de l'Artiste) et un fond violet.
+- **Décor 3D prêt** : `src/vitrineNeon.js`. Trois lignes à poser dans `src/main.js` :
+  1. en tête : `import { vitrineNeon, majVitrineNeon, prechaufferVitrineNeon } from './vitrineNeon.js';`
+  2. dans `allerA()`, juste après `placerVitrine(…)` : `if (UI2) vitrineNeon(ecran === 'menu');`
+  3. dans `boucle()`, entre `majAtelier(dt, t);` et `rendre(vitrine, vitrineCam);` : `majVitrineNeon(dt, t);`
+- Conseillé, pendant l'écran de chargement et après `majModeles` : `await prechaufferVitrineNeon(haloActif);`. Sans lui, la première image prend environ une seconde (1 039 ms contre 90 ms, mesurés une fois sur le PC).
+- Pour garder la vitrine derrière d'autres menus : `vitrineNeon(['menu', 'ami', 'missions'].includes(ecran))`. Atelier et boutique : jamais.
+- Place de la toupie à l'écran : constante `PLACE` du module. Les cartes et le bouton doivent rester sous 64 % de la hauteur sur téléphone, et dans les 43 % de gauche sur PC.
+- La plaque du nom se pose sur le pied du présentoir.
 - Bouton Discord : seulement quand le serveur existe (`docs/DISCORD.md`).
 - Fini quand : un seul bouton orange, toupie entière et visible à 375×812 et 1000×650.
 

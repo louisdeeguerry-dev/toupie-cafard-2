@@ -1,5 +1,10 @@
 # État du projet — Toupie Cafard 2
 
+## 24/12/2026 — Beauté du jeu, étape 2 bis : la vitrine de l'accueil (Artiste)
+- **Louis a choisi l'accueil B.** Décor 3D prêt dans `src/vitrineNeon.js`, **pas encore branché** : lignes à poser par le Développeur dans `maquettes/PLAN-DE-POSE.md`, étape 2.
+- Règle d'accord : menus violets, partie en noyer, toupie toujours posée sur du bois, bouton principal toujours orange. Maquette à jour (`maquettes/menus.html`).
+- À demander à Louis : l'atelier garde-t-il son fond orange ou passe-t-il au violet ?
+
 ## 24/12/2026 — Beauté du jeu, étape 2 : bureau bois en essai (Artiste)
 - **À voir avec `?bureau2=1`** à la fin de l'adresse ; sans cela, rien ne change. En faire le choix par défaut : `globalThis.__BUREAU2` dans `src/bureau2.js` (ancien : `false`).
 - Plateau de merisier, rebord de noyer en 12 douelles tenues par des clés de laiton, table de noyer, lumière centrée sur l'arène, objets regroupés. Textures : `assets/bureau2` (environ 170 Ko), refaites par `node outils/bureau2/textures.mjs`.
