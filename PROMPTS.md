@@ -3152,3 +3152,9 @@ Rôle : développeur Three.js. Objectif (Louis : « de haut on voit pas trop que
 ### 🎯 Prompt optimisé
 Rôle : développeur Three.js. Dessin des gobelins ×1,15 (Louis : « un tout petit peu plus visuel »), collision inchangée, interrupteur pour l'ancienne taille ; « Gros gobelin » prend la tête de gobelin à la place de 🐛 (cafards.js, i18n-en), les espèces restent distinctes par leur nom.
 **Fait** : GOB_ECHELLE ×1,15 (__GOBELIN_TAILLE_1 pour l'ancienne), dessin toujours centré sur la collision ; icône 🧌 pour le gros gobelin.
+
+## 2026-12-24 — Trèfle doré : gobelin tout en or (étape 4) (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js. Objectif (Louis : « soit c'est le gobelin qui devient en or ») : gobelin doré reconnaissable au premier coup d'œil, vu de haut, sur téléphone, parmi 30, sur les 7 bureaux ; vrai matériau doré (pas une teinte qui vire au kaki), pour toutes les espèces et les futurs modèles ; éclat léger s'il ne coûte rien ; texte du trèfle doré clair en FR et EN. Aucun chiffre ne change.
+**Fait** : texture passée en niveaux de gris puis or métallique avec léger éclat propre, halo doré au sol (disque additif partagé) ; cache par texture, donc valable pour tout futur modèle ; ancien doré : __GOBELIN_DORE_TEINTE ; sac non grossi (inutile) ; rendu identique avec ou sans dorés (≈ 1,3 ms) ; description du Trèfle doré traduite en anglais (elle restait en français).

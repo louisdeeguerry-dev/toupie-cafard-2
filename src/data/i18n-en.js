@@ -774,6 +774,8 @@ export default {
 "🧮 Toutes les formules du jeu (rien n'est caché)": "🧮 All the game's formulas (nothing hidden)",
 "Menu : reprendre, paramètres, quitter la partie": "Menu: resume, settings, quit the game",
 "Des gobelins dorés qui rapportent {n} fois plus.": "Golden goblins that pay {n} times more.",
+"Des gobelins dorés qui rapportent plus ({n} % de la prime de base, qui s'ajoute à la Prime et au Combo). La part de dorés s'approche de {n} % sans jamais l'atteindre.": "Golden goblins that pay more ({n} % of the base bounty, added to Bounty and Combo). The share of golden goblins gets closer to {n} % without ever reaching it.",
+"Des gobelins dorés qui rapportent plus ({n} % de la prime de base, qui s'ajoute à la Prime et au Combo). Chaque point ajoute le même % de dorés ; au-delà de {n} %, le surplus devient de la Prime.": "Golden goblins that pay more ({n} % of the base bounty, added to Bounty and Combo). Each point adds the same % of golden goblins; above {n} %, the surplus becomes Bounty.",
 "La toupie aspire les gobelins proches vers elle.": "The top sucks nearby goblins towards it.",
 "PV perdus = le % de vie qui restait à ta toupie": "HP lost = the % of life your top had left",
 "PV perdus = le % de vie qui restait à sa toupie": "HP lost = the % of life their top had left",
