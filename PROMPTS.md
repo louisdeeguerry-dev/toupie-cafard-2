@@ -3233,3 +3233,7 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — La beauté du jeu, étape 2 : le bureau (PC, Artiste)
 **Prompt optimisé** — Rôle : artiste 3D Three.js. Objectif : un bureau bois plus beau (essence, vernis, rebord, lumière, objets), sans rien ajouter dans la zone de jeu. Critères : gobelins, piège, toupie et viseur au moins aussi visibles qu'avant, coût de rendu à 10 % près, physique inchangée, ancien bureau gardé, nouveau visible seulement avec `?bureau2=1`.
 **Fait** : `src/bureau2.js`, textures calculées par `outils/bureau2/textures.mjs` (aucune licence), accroches dans `scene.js` et `ambiance3d.js`. Contraste et rendu mesurés sur la même image de jeu. Le bureau actuel reste le choix par défaut ; Louis choisira.
+
+## 2026-12-24 — Classé : bots plus forts selon le rang (PC, Équilibreur)
+**Prompt optimisé** — Rôle : équilibreur. Objectif : en classé, des bots de plus en plus forts avec le rang (habileté, pièces, stratégies), sans bonus caché, sans toucher POINT, prix ni vie des gobelins. Critères : sans rang, comportement strictement identique ; un débutant finit au milieu au premier rang ; un expert gagne encore un peu au dernier ; mesurer avant et après.
+**Fait** : `creerBot(nom, pointsRang)` et table REGLAGES_RANG dans `src/bots.js` ; simulation `tests/equilibrage/bots-rang.mjs`. Débutant à Carton : place 4,39 (6,79 avant) ; expert à Maître : 4,23, +3,1 points par partie. Pas encore branché dans `multi.js` (Développeur), non publié.
