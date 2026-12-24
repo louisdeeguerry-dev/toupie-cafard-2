@@ -3217,3 +3217,9 @@ Rôle : développeur back-end Supabase. Écrire docs/supabase/classe.sql (sans l
 ### 🎯 Prompt optimisé
 Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les précédents comptes aient pu se donner. » Corriger UNE fois chaque sauvegarde d'avant la fin du mode test : écrous remis à 0 s'ils dépassent ce qu'un joueur pouvait gagner (seuil tiré des gains réels du code, joueur honnête intact), sur la copie locale ET en ligne quel que soit l'ordre (nouveau compte, autre appareil, conflit, copie mise de côté). Ne toucher ni pièces, ni skins, ni bureaux, ni niveaux. Ancien montant gardé, interrupteur de retour. Ajouter sauvegarde_archive à schema.sql. Dire, sans coder, comment empêcher un joueur de modifier ses écrous.
 **Fait** : corrigerMonnaie() (save.js), seuil 5 000 + 500 par partie, marqueur monnaieVerifiee, ecrousAvantCorrection ; appliquée au chargement, à l'envoi, à la réception et sur l'écran de choix ; ancien : __MONNAIE_SANS_CORRECTION.
+
+## 2026-12-24 — Préparer les mails d'annonce aux anciens joueurs et youtubeurs (PC)
+
+### 🎯 Prompt optimisé
+Rôle : chargé de communication. Louis : une fois le site prêt, lire ce qu'a fait la tâche « point du matin », puis écrire aux gens et aux youtubeurs qui ont joué à Toupie contre Cafards que la suite est sortie, avec le lien, un pitch (deck builder un peu battle royale) et le concours (100 € à la personne première du classement le 28 février 2027). Dire que le jeu est mis à jour très souvent. Rien d'envoyé avant que le site soit prêt et que Louis ait validé.
+**Fait** : liste des destinataires et textes dans un document privé (aucune adresse dans ce dépôt), pitch vérifié dans le code. Rien n'est envoyé. Bloquant : pas de classement en ligne commun dans main. Le connecteur Gmail remplace les liens par une redirection Google : envoyer depuis Gmail dans le navigateur.
