@@ -32,12 +32,15 @@ function reglageGobelins() {
   } catch { return false; }
 }
 export const GOBELINS = typeof location !== 'undefined' && reglageGobelins();
-const GOB_ECHELLE = 2.4, GOB_AVANT = 0.36; // hauteur ≈ 2,4 × rayon ; dessin avancé de 0,36 (échelle 1) : le sac est centré sur le cercle de collision
+// 24/12 soir : modèle v3 (peau verte, longues oreilles, sac plus petit : il dépasse de 0,56 m derrière et 0,22 m devant → dessin avancé de 0,16).
+// Ancien modèle : globalThis.__GOBELIN_V1 = true (gobelin-voleur.glb, décalage 0,36)
+const GOB_V1 = !!globalThis.__GOBELIN_V1, GOB_FICHIER = GOB_V1 ? 'gobelin-voleur' : 'gobelin-voleur-v3';
+const GOB_ECHELLE = 2.4, GOB_AVANT = GOB_V1 ? 0.36 : 0.16; // hauteur ≈ 2,4 × rayon ; dessin avancé de 0,36 (échelle 1) : le sac est centré sur le cercle de collision
 const GOB_TEINTE = { cafard: 0xffffff, gros: 0xd9b48c, blinde: 0xaab6c6, coureur: 0xffe2a6, araignee: 0x9a8cb4 };
 let gobelin = null; // { racine, peau, clips } une fois chargé
 const gobMats = new Map();
 // Promesse attendue par main.js avant la première manche (pas de cafards qui apparaissent le temps du chargement) ; échec = cafards
-export const gobelinPret = !GOBELINS ? Promise.resolve() : new GLTFLoader().loadAsync('assets/modeles/gobelin-voleur.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
+export const gobelinPret = !GOBELINS ? Promise.resolve() : new GLTFLoader().loadAsync('assets/modeles/' + GOB_FICHIER + '.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
   const peau = []; g.scene.traverse(o => { if (o.isSkinnedMesh) peau.push(o); });
   if (!peau.length || !g.animations.length) return;
   gobelin = { racine: g.scene, peau, clips: Object.fromEntries(g.animations.map(a => [a.name, a])) };
@@ -46,7 +49,9 @@ function matGobelin(base, type, dore) {
   const cle = dore ? 'dore' : type;
   if (!gobMats.has(cle)) {
     const m = base.clone();
+    // 24/12 soir : teinte d'espèce adoucie de moitié vers le blanc (elle multiplie la texture et ternissait la peau verte) ; ancienne : globalThis.__GOBELIN_TEINTE_FORTE
     m.color = new THREE.Color(dore ? 0xffcf40 : GOB_TEINTE[type] ?? 0xffffff);
+    if (!dore && !globalThis.__GOBELIN_TEINTE_FORTE) m.color.lerp(new THREE.Color(0xffffff), 0.5);
     if (dore) { m.metalness = 0.6; m.roughness = 0.35; }
     gobMats.set(cle, m);
   }
