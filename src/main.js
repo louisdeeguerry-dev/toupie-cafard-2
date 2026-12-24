@@ -927,14 +927,19 @@ function majSalon({ ouvert = true } = {}) {
   $('salonJoueurs').innerHTML = !L.length ? ligne('⏳', 'Connexion au salon…', true)
     : L.map(j => ligne(j.id === 'h' ? '👑' : '👤', esc(j.profil?.pseudo || 'Joueur') + ` <span class="petit">${j.id === SALON.id ? '(toi)' : ''}${j.id === 'h' ? ' (hôte)' : ''}</span>`)).join('')
       + (L.length < MAX_JOUEURS ? ligne('⏳', SALON.hote ? 'En attente de joueurs… donne-leur le code' : 'D\'autres joueurs peuvent encore arriver', true) : '');
-  $('salonCompo').innerHTML = L.length ? `<b>${c.humains}</b> joueur${c.humains > 1 ? 's' : ''} + <b>${c.bots}</b> bot${c.bots > 1 ? 's' : ''}${c.force ? ' <span class="petit">(1 bot pour que chacun ait un adversaire)</span>' : ''}` : '';
+  // 24/12 (Louis) : le mot « bot » n'est plus affiché ; l'hôte règle toujours les places remplies (ancien : __BOTS_VISIBLES)
+  const BV = !!globalThis.__BOTS_VISIBLES, plur = n => n > 1 ? 's' : '';
+  $('salonCompo').innerHTML = !L.length ? '' : BV ? `<b>${c.humains}</b> joueur${plur(c.humains)} + <b>${c.bots}</b> bot${plur(c.bots)}${c.force ? ' <span class="petit">(1 bot pour que chacun ait un adversaire)</span>' : ''}`
+    : `<b>${c.humains}</b> joueur${plur(c.humains)} · <b>${c.humains + c.bots}</b> toupies en piste${c.force ? ' <span class="petit">(1 place remplie pour que chacun ait un adversaire)</span>' : ''}`;
   const melee = SALON.mode === 'melee';
   document.querySelectorAll('[data-mode-salon]').forEach(b => { b.classList.toggle('on', b.dataset.modeSalon === SALON.mode); b.disabled = !SALON.hote; });
-  $('salonModeTexte').textContent = melee ? '🌪️ Mêlée : à chaque combat, TOUS les joueurs lancent en même temps dans la même arène, chacun depuis sa part du bord, avec ou sans bots. La moitié qui tombe la première perd ses vies.'
-    : '⚔️ Duels : à chaque combat, des duels 1 contre 1 tirés au sort (avec des bots si vous le voulez).';
-  if (melee && L.length) $('salonCompo').innerHTML = `<b>${c.humains}</b> joueur${c.humains > 1 ? 's' : ''}${c.bots ? ` + <b>${c.bots}</b> bot${c.bots > 1 ? 's' : ''}` : ''} dans la même arène <span class="petit">(${c.bots ? 'avec' : 'sans'} bots)</span>`;
+  $('salonModeTexte').textContent = melee ? '🌪️ Mêlée : à chaque combat, TOUS les joueurs lancent en même temps dans la même arène, chacun depuis sa part du bord' + (BV ? ', avec ou sans bots' : '') + '. La moitié qui tombe la première perd ses vies.'
+    : '⚔️ Duels : à chaque combat, des duels 1 contre 1 tirés au sort' + (BV ? ' (avec des bots si vous le voulez).' : '.');
+  if (melee && L.length && !BV) $('salonCompo').innerHTML = `<b>${c.humains}</b> joueur${plur(c.humains)} · <b>${c.humains + c.bots}</b> toupies dans la même arène`;
+  else if (melee && L.length) $('salonCompo').innerHTML = `<b>${c.humains}</b> joueur${c.humains > 1 ? 's' : ''}${c.bots ? ` + <b>${c.bots}</b> bot${c.bots > 1 ? 's' : ''}` : ''} dans la même arène <span class="petit">(${c.bots ? 'avec' : 'sans'} bots)</span>`;
   $('salonBotsLigne').classList.toggle('cache', !SALON.hote);
-  $('salonBotsTexte').innerHTML = melee ? 'Ajouter des bots jusqu\'à 8 dans l\'arène' : 'Compléter avec des bots jusqu\'à 8 <span class="petit">(sinon : 1 bot seulement si vous êtes en nombre impair)</span>';
+  $('salonBotsTexte').innerHTML = !BV ? (melee ? 'Remplir l\'arène jusqu\'à 8 toupies' : 'Remplir les places libres jusqu\'à 8 <span class="petit">(sinon : 1 place remplie seulement si vous êtes en nombre impair)</span>')
+    : melee ? 'Ajouter des bots jusqu\'à 8 dans l\'arène' : 'Compléter avec des bots jusqu\'à 8 <span class="petit">(sinon : 1 bot seulement si vous êtes en nombre impair)</span>';
   $('salonBots').checked = SALON.bots;
   $('lancerDefi').classList.toggle('cache', !SALON.hote);
   $('lancerDefi').disabled = L.length < 2;
@@ -956,7 +961,7 @@ const rappelsSalon = st => ({
     if (mode === 'partie') { UI.bandeau('🔌 L\'hôte a quitté la partie', '', 2500); setTimeout(retourAtelier, 2500); }
     else { majSalon({ ouvert: false }); statut('L\'hôte a fermé le salon.'); }
   },
-  parti: nom => { if (mode === 'partie') UI.bandeau(`🔌 ${nom} ne répond plus : un bot le remplace`, '', 2500); },
+  parti: nom => { if (mode === 'partie') UI.bandeau(globalThis.__BOTS_VISIBLES ? `🔌 ${nom} ne répond plus : un bot le remplace` : `🔌 ${nom} ne répond plus : sa toupie continue seule`, '', 2500); },
   revenu: nom => { if (mode === 'partie') UI.bandeau(`✅ ${nom} est de retour`, '', 2000); },
   // Migration d'hôte (16/12) : l'hôte est parti, un autre joueur arbitre la partie
   nouvelHote: (nom, moi) => { if (mode === 'partie') UI.bandeau(moi ? '👑 L\'hôte est parti : tu arbitres la partie' : `👑 L'hôte est parti : ${nom} arbitre la partie`, '', 2500); },

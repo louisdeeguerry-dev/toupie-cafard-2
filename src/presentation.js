@@ -43,7 +43,7 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
   const el = document.createElement('div'); el.id = 'vsEcran';
   const braises = (n, cls) => Array.from({ length: n }, () => `<i class="${cls}" style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s;animation-duration:${(1.6 + Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
   el.innerHTML = `<div class="vs-moitie vs-gauche">${braises(16, 'vs-braise')}<div class="vs-nom">${esc(moi.nom)}</div><div class="vs-etat" id="vsEtatMoi">⏳</div></div>
-    <div class="vs-moitie vs-droite">${braises(14, 'vs-etincelle')}<div class="vs-nom">${esc(adv.nom)}${adv.bot ? ' 🤖' : ''}</div><div class="vs-etat" id="vsEtatLui">⏳</div></div>
+    <div class="vs-moitie vs-droite">${braises(14, 'vs-etincelle')}<div class="vs-nom">${esc(adv.nom)}${adv.bot && globalThis.__BOTS_VISIBLES ? ' 🤖' : ''}</div><div class="vs-etat" id="vsEtatLui">⏳</div></div>
     <div class="vs-eclair"></div><div class="vs-centre">VS</div><div class="vs-flash"></div><div class="vs-go">COMBAT !</div>
     <button class="btn vs-pret" style="--t:${dureeMax}ms">PRÊT !</button>`;
   document.body.appendChild(el);

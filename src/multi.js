@@ -11,6 +11,7 @@ import { partie, nouvellePartie, commencerManche, messageAmi, afficherAttente, c
 import { creerBot, jouerLancerBot, finMancheBot, duelSimule } from './bots.js';
 import { PARTIE } from './config.js';
 import { NOMS_BOTS } from './data/boutique.js';
+import { BOTS_VISIBLES, pseudosAdversaires } from './data/pseudos.js';
 import { BUREAUX } from './data/bureaux.js';
 
 export const MAX_JOUEURS = 8;
@@ -176,10 +177,12 @@ function recevoir(de, d) {
 export function lancerPartie() {
   if (!S.hote || S.lance || S.joueurs.length < 2) return;
   const { bots } = compo();
-  const noms = melanger(NOMS_BOTS.filter(n => !S.joueurs.some(j => j.profil.pseudo === n)));
+  // 24/12 : pseudos inventés, jamais celui d'un joueur présent ; l'hôte les envoie à tous avec la liste (même nom partout)
+  const noms = BOTS_VISIBLES ? melanger(NOMS_BOTS.filter(n => !S.joueurs.some(j => j.profil.pseudo === n)))
+    : pseudosAdversaires(bots, { exclus: S.joueurs.map(j => j.profil?.pseudo) });
   const liste = S.joueurs.map(j => ({ id: j.id, ...j.profil, nom: j.profil.pseudo || 'Joueur' }));
   for (let k = 0; k < bots; k++) {
-    const b = creerBot(noms[k] || 'Bot ' + (k + 1));
+    const b = creerBot(noms[k] || (BOTS_VISIBLES ? 'Bot ' : 'Pivot') + (k + 1));
     liste.push({ ...b, id: 'b' + k, bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: [] });
   }
   const scenario = tirerScenario().lettre; // augmentes : l'hôte tire les raretés, les mêmes pour tous
@@ -368,8 +371,8 @@ function recevoirClassement(m) {
   }
   // 16/12 : j'attendais le duel d'une étape jouée sans moi (coupure : simulée avec un bot à ma place) : je passe au bilan de cette étape
   if (!a && MIGRATION_HOTE && m.e > (partie.multi.e || 0) && partie.type === 'duel' && partie.phase === 'attente' && !partie.multi.go && partie.multi.conclu !== m.e) {
-    partie.multi.e = m.e; partie.multi.adv = { nom: '🤖' }; partie.multi.viesAvant = viesLocales;
-    a = { gagne: partie.moi.vies >= viesLocales, adversaire: '🤖', contacts: 0, duree: 0 };
+    partie.multi.e = m.e; partie.multi.adv = { nom: BOTS_VISIBLES ? '🤖' : '???' }; partie.multi.viesAvant = viesLocales;
+    a = { gagne: partie.moi.vies >= viesLocales, adversaire: BOTS_VISIBLES ? '🤖' : '???', contacts: 0, duree: 0 };
   }
   if (!a) return;
   partie.multi.conclu = m.e;
