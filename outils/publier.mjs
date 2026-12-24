@@ -16,7 +16,9 @@ const git = c => execSync('git ' + c, { cwd: racine, encoding: 'utf8' }).trim();
 
 // 1. Empreintes à jour et tout enregistré : ce qui part en ligne correspond à un commit
 node('outils/versionner.mjs');
-if (git('status --porcelain')) stop('des changements ne sont pas enregistrés dans git (ou les empreintes ont changé) :\n' + git('status --short'));
+// Contenu seulement : sous Windows, « git status » signale aussi un simple changement de fins de ligne
+const restes = [git('diff HEAD --name-only'), git('ls-files --others --exclude-standard')].filter(Boolean).join('\n');
+if (restes) stop('des changements ne sont pas enregistrés dans git (ou les empreintes ont changé) :\n' + restes);
 
 // 2. Tests rapides
 for (const t of ['regles-combat', 'recherche-atelier', 'lecture-duel']) { try { node(`tests/${t}.mjs`); } catch (e) { stop(`test ${t} raté\n${e.stdout || ''}${e.stderr || ''}`); } }
