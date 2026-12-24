@@ -86,6 +86,22 @@ end; $$;
 revoke all on function public.enregistrer_sauvegarde(jsonb, integer) from public, anon;
 grant execute on function public.enregistrer_sauvegarde(jsonb, integer) to authenticated;
 
+-- ---------------------------------------------------------------- Archive des sauvegardes (24/12, créée par le chef de projet en base)
+-- Sauvegarde mise de côté avant une remise à zéro (24/12 : celle de Louis, à sa demande). Aucun droit pour les joueurs (RLS
+-- active, aucune règle, aucun GRANT) : seuls l'éditeur SQL et la clé secrète y accèdent.
+-- À VÉRIFIER : colonnes reprises de la description du chef, pas relues dans la base (create if not exists ne change pas une
+-- table déjà là).
+create table if not exists public.sauvegarde_archive (
+  id bigint generated always as identity primary key,
+  joueur uuid references auth.users (id) on delete cascade,
+  donnees jsonb not null,
+  version integer,
+  raison text,
+  archive_le timestamptz not null default now()
+);
+alter table public.sauvegarde_archive enable row level security;
+revoke all on table public.sauvegarde_archive from public, anon, authenticated;
+
 -- ---------------------------------------------------------------- Achats (préparé, la boutique n'est pas codée)
 -- Le joueur peut LIRE ses achats, jamais les écrire : seules les écritures avec la clé secrète (serveur de paiement,
 -- webhook) passent, car aucune règle n'autorise insert / update / delete aux joueurs.

@@ -1,7 +1,10 @@
 // 23/12 (Louis, sortie publique : « une fois arrivé sur le site, il faut qu'on crée un compte pour pouvoir, quand on revient, rester
 // connecté et garder notre progression ») : comptes joueurs (Supabase) et sauvegarde en ligne.
 // - Configuration vide (src/comptes-config.js) : RIEN ne change, le jeu marche comme avant (porteComptes rend la main tout de suite).
-// - Compte obligatoire : écran à l'arrivée (créer un compte ou se connecter), avant l'accueil ; on reste connecté au retour.
+// - 24/12 (Louis : « on joue tout de suite et le compte sert à garder sa progression ») : JEU SANS COMPTE par défaut. La partie reste dans le
+//   navigateur (joueur = null) ; le compte est proposé après la 1re partie (proposerCompte) et par le bouton de l'accueil (ouvrirCompte), et
+//   reprend la progression locale. Ancien écran obligatoire à l'arrivée : globalThis.__COMPTE_OBLIGATOIRE = true.
+// - Une fois connecté, on le reste au retour ; session refusée par le serveur : l'écran de connexion revient avant l'accueil.
 // - La sauvegarde de save.js reste dans localStorage (copie locale) ; elle est envoyée en ligne, regroupée, après chaque changement.
 // - Deux appareils : un numéro de version côté base ; on n'écrase jamais en silence une sauvegarde plus récente (le joueur choisit).
 // - Deux comptes sur le même navigateur : la copie locale est marquée du compte (CLE_META), jamais reprise par un autre compte.
@@ -10,7 +13,7 @@
 // 'tc2-factice-hors-ligne' = '1' → panne réseau simulée (cas joués le 23/12 : création, retour connecté, reprise, conflit, changement
 // de compte, panne réseau, suppression ; voir PROMPTS.md).
 import { comptesConfigures, SUPABASE_URL, SUPABASE_CLE_PUBLIQUE } from './comptes-config.js';
-import { estLocal, CLE_SAUVEGARDE, surSauvegarde } from './save.js';
+import { estLocal, CLE_SAUVEGARDE, surSauvegarde, corrigerMonnaie } from './save.js';
 import { t, demarrerLangue } from './i18n.js';
 
 const CLE_META = 'toupie-cafard-2-compte'; // { uid, version, enAttente } : à qui est la copie locale, et sa version en ligne
@@ -113,7 +116,8 @@ let service = null, joueur = null, minuteur = 0, envoiEnCours = null, conflitOuv
 const meta = () => lire(CLE_META) || {};
 const majMeta = m => ecrire(CLE_META, { ...meta(), ...m });
 const prendre = (enLigne, uid) => { // la sauvegarde en ligne devient la copie locale
-  ecrire(CLE_SAUVEGARDE, enLigne.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: false });
+  const corrigee = corrigerMonnaie(enLigne.donnees); // 24/12 : monnaie de l'ancien mode test (save.js) ; corrigée = à renvoyer
+  ecrire(CLE_SAUVEGARDE, enLigne.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: corrigee });
 };
 
 // Envoi de la copie locale ; versionAttendue : la version en ligne sur laquelle elle s'appuie (null = celle de CLE_META)
@@ -126,9 +130,10 @@ async function envoyer(versionAttendue = null) {
 }
 function envoiBrut(versionAttendue) {
   return (async () => {
-    const m = meta(), local = brut(CLE_SAUVEGARDE);
+    const m = meta(); let local = brut(CLE_SAUVEGARDE);
     if (!joueur || m.uid !== joueur.uid || !m.enAttente || !local) return true; // rien à envoyer (copie absente : le jeu la recrée)
     let donnees; try { donnees = JSON.parse(local); } catch { return true; }
+    if (corrigerMonnaie(donnees)) { ecrire(CLE_SAUVEGARDE, donnees); local = brut(CLE_SAUVEGARDE); } // 24/12 : jamais d'envoi de l'ancienne monnaie
     try {
       const r = await service.ecrireSauvegarde(donnees, versionAttendue ?? (m.version || 0));
       if (r?.ok) { if (brut(CLE_SAUVEGARDE) === local) majMeta({ version: r.version, enAttente: false }); else majMeta({ version: r.version }); return true; }
@@ -147,10 +152,16 @@ function demarrerSynchro() {
 }
 
 // Choix du joueur quand les deux sauvegardes ont changé chacune de leur côté (jamais d'écrasement silencieux)
-const resume = s => { const d = s && (typeof s === 'string' ? JSON.parse(s) : s); return d ? `${Math.round(d.ecrous || 0).toLocaleString('fr-FR')} 🔩 · ${Object.keys(d.collection || {}).length} pièces` : '—'; };
-function choisirConflit(local, enLigne) {
+// 24/12 : montants affichés APRÈS la correction de la monnaie (save.js corrigerMonnaie)
+const resume = s => { const d = s && (typeof s === 'string' ? JSON.parse(s) : structuredClone(s)); corrigerMonnaie(d); return d ? `${Math.round(d.ecrous || 0).toLocaleString('fr-FR')} 🔩 · ${Object.keys(d.collection || {}).length} pièces` : '—'; };
+// sansCompte : on vient de jouer sans compte et le compte a déjà une progression (mêmes boutons, autres mots)
+function choisirConflit(local, enLigne, sansCompte = false) {
   return new Promise(ok => {
     conflitOuvert = true;
+    if (sansCompte) {
+      $('conflitTexte').textContent = 'Ton compte a déjà une progression, et tu viens de jouer sans compte. Laquelle garder ? L\'autre sera remplacée.';
+      $('conflitGarderAilleurs').textContent = 'Garder celle de mon compte'; $('conflitGarderIci').textContent = 'Garder celle de cet appareil';
+    }
     $('conflitIci').textContent = resume(local); $('conflitAilleurs').textContent = resume(enLigne.donnees);
     $('compteConflit').classList.remove('cache');
     const fin = choix => { $('compteConflit').classList.add('cache'); conflitOuvert = false; ok(choix); };
@@ -183,8 +194,10 @@ async function reconcilier() {
     if (m.enAttente && local) { await conflit(false); return; } // les deux ont changé : le joueur choisit
     prendre(enLigne, uid); return; // l'autre appareil est plus récent, rien de neuf ici
   }
-  if (!m.uid && local) { // progression d'avant les comptes, sur ce navigateur
+  if (!m.uid && local) { // progression jouée sans compte, sur ce navigateur
     if (!enLigne) { ecrire(CLE_META, { uid, version: 0, enAttente: true }); await envoyer(0); return; } // compte vide : on la reprend
+    let jouees = 0; try { jouees = JSON.parse(local).parties || 0; } catch { /* illisible */ }
+    if (jouees > 0 && await choisirConflit(local, enLigne, true) === 'local') { ecrire(CLE_META, { uid, version: enLigne.version, enAttente: true }); await envoyer(enLigne.version); return; } // 24/12 : le joueur choisit
     try { localStorage.setItem(CLE_SANS_COMPTE, local); } catch { /* rien */ } // le compte a déjà la sienne : celle-ci est gardée de côté
     prendre(enLigne, uid); return;
   }
@@ -197,7 +210,7 @@ async function reconcilier() {
 function message(texte, bouton) {
   return new Promise(ok => {
     $('compte').classList.remove('cache'); $('compteForm').classList.add('cache'); $('compteOnglets').classList.add('cache');
-    $('compteMessage').textContent = texte; $('compteMessage').classList.remove('cache'); $('compteAstuce')?.classList.add('cache');
+    $('compteMessage').textContent = texte; $('compteMessage').classList.remove('cache'); $('compteAstuce')?.classList.add('cache'); $('comptePlusTard').classList.add('cache');
     $('compteReessayer').textContent = bouton; $('compteReessayer').classList.remove('cache');
     $('compteReessayer').onclick = () => { $('compteReessayer').classList.add('cache'); $('compteMessage').classList.add('cache'); ok(); };
   });
@@ -216,12 +229,14 @@ const MESSAGES = {
 };
 const texteErreur = e => MESSAGES[e?.code] || 'Une erreur est survenue. Réessaie dans un instant.';
 
-function ecranCompte() {
+function ecranCompte(plusTard = false) { // plusTard : on peut fermer l'écran (jeu sans compte) → null
   return new Promise(ok => {
     const connu = globalThis.__COMPTES_SESSION_STRICTE ? null : brut(CLE_EMAIL);
     let onglet = connu ? 'connexion' : 'inscription', envoiNatif = false;
     const voile = $('compte'), form = $('compteForm'), err = $('compteErreur'), valider = $('compteValider');
     voile.classList.remove('cache'); form.classList.remove('cache'); $('compteOnglets').classList.remove('cache'); $('compteAstuce')?.classList.remove('cache');
+    $('comptePlusTard').classList.toggle('cache', !plusTard);
+    $('comptePlusTard').onclick = () => { $('compteMdp').value = ''; voile.classList.add('cache'); ok(null); };
     const montrer = o => {
       onglet = o; err.textContent = '';
       for (const b of voile.querySelectorAll('.compte-onglet')) { const a = b.dataset.onglet === o; b.classList.toggle('actif', a); b.setAttribute('aria-selected', a); }
@@ -294,9 +309,39 @@ function reprendreSession() {
 const attendreJoueur = f => (...a) => { window.__tc2Patience = true; return f(...a).finally(() => { window.__tc2Patience = Date.now() + 12000; }); };
 choisirConflit = attendreJoueur(choisirConflit); message = attendreJoueur(message); ecranCompte = attendreJoueur(ecranCompte);
 
+// Jeu sans compte : joueur reste null (rien n'est envoyé) ; le service en ligne n'est chargé que si le joueur ouvre l'écran de compte
+let ouverture = false;
+const PROPOSE = 'tc2-compte-propose';
+export async function ouvrirCompte() {
+  if (!comptesActifs() || joueur || ouverture) return;
+  ouverture = true;
+  try {
+    if (!service) {
+      try { service = factice() ? serviceFactice() : await serviceSupabase(); }
+      catch { await message(t('Impossible de joindre le serveur. Vérifie ta connexion.'), t('Fermer')); $('compte').classList.add('cache'); return; }
+    }
+    const j = await ecranCompte(true);
+    if (!j) return;
+    joueur = j; retenir(j); await reconcilier(); // compte neuf : la progression locale y est envoyée
+    const u = new URL(location.href); u.searchParams.delete('ami'); history.replaceState(null, '', u); // ne pas rejoindre de nouveau un défi
+    location.reload(); // le jeu repart sur la sauvegarde du compte
+  } finally { ouverture = false; }
+}
+// Après la première partie terminée : une seule proposition, qu'on peut remettre à plus tard (le bouton de l'accueil reste)
+export function proposerCompte() {
+  if (!comptesActifs() || joueur || brut(PROPOSE)) return;
+  try { localStorage.setItem(PROPOSE, '1'); } catch { return; }
+  ouvrirCompte();
+}
+
 export async function porteComptes() {
   if (!comptesActifs()) return; // configuration vide : le jeu comme avant
   document.body.classList.add('comptes');
+  // Jamais connecté sur ce navigateur (ni copie d'un compte, ni session gardée) : on joue tout de suite, sans compte
+  if (!globalThis.__COMPTE_OBLIGATOIRE && !meta().uid && !brut('toupie-cafard-2-session') && !(factice() && lire('tc2-factice-session'))) {
+    const b = $('compteInvite'); if (b) { b.classList.remove('cache'); b.onclick = () => ouvrirCompte(); }
+    return;
+  }
   await demarrerLangue().catch(() => {}); // l'écran de compte est traduit (anglais) avant le reste du jeu
   try { service = factice() ? serviceFactice() : await serviceSupabase(); } catch (e) {
     console.warn('Comptes indisponibles', e);

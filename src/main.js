@@ -2,8 +2,8 @@
 import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue, t as traduire } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
-import { porteComptes } from './comptes.js';
-import { charger, sauver, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
+import { porteComptes, proposerCompte } from './comptes.js';
+import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets, resteCamp, diviseurCamp } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
@@ -45,6 +45,7 @@ import { TYPES } from './data/cafards.js';
 // 23/12 : comptes joueurs (src/comptes.js) : écran de compte et sauvegarde en ligne AVANT de lire la sauvegarde ; configuration vide = rien
 await porteComptes();
 let save = charger();
+if (monnaieTouchee) sauver(save); // 24/12 : monnaie de l'ancien mode test retirée (save.js corrigerMonnaie) : copie locale et en ligne
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
 const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;
 const AIDE_DUEL = TACTILE ? 'Glisse en bas, vise sur le plateau, relâche pour tirer.' : 'Place le lanceur, maintiens pour viser, relâche pour tirer.';
@@ -506,7 +507,7 @@ brancherInterface({
     sauver(save);
     UI.montrer('quitter', false); UI.montrer('pause', false);
     // Filet de sécurité : si l'écran de fin ne peut pas s'afficher, on rend le bouton Quitter (on n'est jamais bloqué)
-    setTimeout(() => { try { UI.afficherFin(r, gains, retourAtelier); } catch (e) { console.error(e); UI.montrer('quitter', true); } }, 600);
+    setTimeout(() => { try { UI.afficherFin(r, gains, () => { retourAtelier(); proposerCompte(); }); } catch (e) { console.error(e); UI.montrer('quitter', true); } }, 600);
   },
 });
 

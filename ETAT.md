@@ -1,5 +1,8 @@
 # État du projet — Toupie Cafard 2
 
+## 24/12/2026 — Jouer sans compte (branche claude/project-thread-36aeo5, attend la validation de Louis)
+- Sans compte : `joueur` reste null, rien n'est envoyé. Le compte est proposé après la 1re partie et par le bouton de l'accueil ; il reprend la progression locale. Ancien écran à l'arrivée : `__COMPTE_OBLIGATOIRE`.
+
 ## 24/12/2026 — En ligne sur Cloudflare
 - https://toupieroyale.pages.dev/ : version gobelins + fluidité + comptes. Mettre en ligne une version validée : `node outils/publier.mjs` (détails : `docs/CLOUDFLARE.md`).
 
