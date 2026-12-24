@@ -143,7 +143,7 @@ export function majSocle(t = performance.now() / 1000, camera) {
 // ---------------------------------------------------------------- La page « Mes augmentes »
 const lignesApport = ap => {
   const l = [];
-  if (ap.degatsCafards) l.push(`⚔️ +${nb(ap.degatsCafards)} dégâts bonus sur les cafards`);
+  if (ap.degatsCafards) l.push(`⚔️ +${nb(ap.degatsCafards)} dégâts bonus sur les gobelins`);
   if (ap.argent) l.push(`💰 +${nb(ap.argent)} 💰 gagnés`);
   if (ap.economise) l.push(`🏷️ ${nb(ap.economise)} 💰 économisés en boutique`);
   if (ap.pvBonus) l.push(`🎯 ${ap.pvBonus > 0 ? '+' : '−'}${nb(Math.abs(ap.pvBonus))} PV infligés en plus aux adversaires`);

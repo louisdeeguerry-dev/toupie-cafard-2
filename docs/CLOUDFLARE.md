@@ -19,5 +19,6 @@ Cloudflare se réserve le droit de changer une adresse `pages.dev`, pas un domai
 5. Supabase : Site URL = la nouvelle adresse (docs/supabase/LISEZ-MOI.md).
 6. Remplacer l'ancien site GitHub par un renvoi vers la nouvelle adresse, en gardant `?ami=CODE`.
 
-À savoir : la progression est dans le navigateur, liée à l'adresse. Elle ne suit pas un changement d'adresse.
+À savoir : la progression gardée dans le navigateur est liée à l'adresse ; seule celle d'un compte joueur suit un changement d'adresse.
+Chez OVH : 1 an, sans DNSSEC (il bloquerait le changement de serveurs DNS), sans hébergement ni e-mail.
 Cloudflare conseille Workers pour les nouveaux sites ; Pages reste proposé et donne une adresse gratuite plus courte.

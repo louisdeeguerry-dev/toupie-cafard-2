@@ -222,7 +222,7 @@ const COURT = {
   critique: s => s.crit ? (s.critMult > 2 ? `crit ×${nb(s.critMult, 2)}` /* 18/12 : au-delà de 100 % */ : `${pcC(s.crit)} chance`) : '—', blocage: s => s.blocage ? `${s.blocage < 1 ? nb(Math.min(99.9, s.blocage * 100)) + ' %' : '100 %'} bloqués` : '—', // 16/12 nuit : jamais « 100 % » affiché tant qu'un coup peut passer (99,96 % s'arrondissait à 100)
   feu: s => s.feu ? `brûle ${pcC(s.feu)}` : '—', arc: s => s.arc ? `${pcC(s.arc)} dégâts` : '—', laser: s => s.laser ? `${pcC(s.laser)} dégâts` : '—',
   toile: s => s.toile ? `force ×${nb(s.toile)}` : '—', souffle: s => s.souffle ? `+${pcC(s.souffle)}` : '—', tornade: s => s.tornade ? `${nb((s.tornadeRayon - 0.046) * 100)} cm` : '—',
-  multi: s => `${s.toupies} toupie${s.toupies > 1 ? 's' : ''}`, nid: s => `${nb(10 + (s.nid || 0))} cafards`, prime: s => `${sgPc(s.prime - 1)} 💰`,
+  multi: s => `${s.toupies} toupie${s.toupies > 1 ? 's' : ''}`, nid: s => `${nb(10 + (s.nid || 0))} gobelins`, prime: s => `${sgPc(s.prime - 1)} 💰`,
   combo: s => `+${pcC(s.comboBonus)}/cafard`, tirelire: s => `${pcC(s.tauxInteret)}/manche`,
   chance: s => s.chanceDore ? `${pcC(s.chanceDore)} dorés` : '—', veine: s => `${valCourteBrute('veine', s)} rares`,
 };
@@ -383,7 +383,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     $('terrainInfo').innerHTML = `<div class="depart-terrain ${avec ? 'avec' : ''}">${avec
       ? `💸 Terrain équipé : tu commences chaque partie avec <b>${PARTIE.argentAvecTerrain} 💰</b> au lieu de ${PARTIE.argentSansTerrain} 💰.`
       : `💰 Sans terrain : tu commences chaque partie avec <b>${PARTIE.argentSansTerrain} 💰</b>. Équiper un terrain coûte cet argent de départ.`}</div>
-      Contre les cafards, le bureau est toujours neutre.
+      Contre les gobelins, le bureau est toujours neutre.
       Si ton adversaire a aussi un terrain, c'est la <b>priorité de terrain</b> qui décide : des points achetés en partie à partir de la manche ${MANCHE_PRIORITE}, secrets pour l'adversaire. Le plus de points impose son terrain ; à égalité, bureau neutre. Les terrains sont des lots légendaires des boîtes mystère (même chance pour chacun, jamais en double).`;
   }
 
@@ -730,7 +730,7 @@ export function majHud() {
   const types = [...Array(D.lancers).fill('cafards'), 'duel']; // 3 lancers + duel, puis 2 + duel en fin de partie
   if (!partie.entrainement) $('manches').innerHTML = `<span class="petit">${etroit ? 'É' : 'Étape '}${et}</span>` + types.map((t, i) => {
     const m = debut + i, cls = m < mm ? 'fait' : m === mm ? 'cours' : '';
-    return `<i class="${cls}" title="${t === 'duel' ? 'Duel' : 'Cafards'}">${t === 'duel' ? '⚔️' : '🪳'}</i>`;
+    return `<i class="${cls}" title="${t === 'duel' ? 'Duel' : 'Gobelins'}">${t === 'duel' ? '⚔️' : '🧌'}</i>`;
   }).join('');
   $('salon').innerHTML = [...partie.joueurs].sort((a, b) => (b.elimine ? -1 : b.vies) - (a.elimine ? -1 : a.vies)).map(j =>
     `<div class="${j === moi ? 'moi' : ''} ${j === partie.adversaire ? 'adv' : ''} ${j.elimine ? 'out' : ''}"><span>${esc(j.nom)}</span><span>${j.elimine ? j.place + 'e' : '❤️' + Math.round(j.vies)}</span></div>`
@@ -739,7 +739,7 @@ export function majHud() {
     $('objectif').textContent = '🎯 Vise le mannequin : il ne bouge pas et ne meurt jamais';
     $('lancers').classList.add('cache');
   } else if (partie.type === 'cafards') {
-    $('objectif').textContent = `🪳 Lancer ${Math.min(lancerDansEtape(), lancersDansEtape()) /* 16/12 : pendant le choix d'augmente la manche a déjà avancé (« 4/3 ») */}/${lancersDansEtape()} · ${partie.tues} écrasé${partie.tues > 1 ? 's' : ''}`;
+    $('objectif').textContent = `🧌 Lancer ${Math.min(lancerDansEtape(), lancersDansEtape()) /* 16/12 : pendant le choix d'augmente la manche a déjà avancé (« 4/3 ») */}/${lancersDansEtape()} · ${partie.tues} écrasé${partie.tues > 1 ? 's' : ''}`;
     $('objectif').style.color = '';
     $('lancers').textContent = `💰 +${partie.gainsManche}`;
     $('lancers').classList.remove('cache');
@@ -820,7 +820,7 @@ export function afficherBilan(bilan, onPret) {
   if (!partie.active && !globalThis.__BOUTIQUE_APRES_QUITTER) return; // 17/12 soir (Louis) : partie quittée entre-temps → pas de boutique au menu
   let resultat;
   if (bilan.type === 'cafards') {
-    resultat = `🪳 Lancer ${bilan.lancer}/${bilan.sur || 3} : <b>${bilan.tues}</b> cafard${bilan.tues > 1 ? 's' : ''} écrasé${bilan.tues > 1 ? 's' : ''} · +${bilan.gains} 💰`;
+    resultat = `🧌 Lancer ${bilan.lancer}/${bilan.sur || 3} : <b>${bilan.tues}</b> gobelin${bilan.tues > 1 ? 's' : ''} écrasé${bilan.tues > 1 ? 's' : ''} · +${bilan.gains} 💰`;
   } else {
     // 7/12 (Louis : simplifier) : une ligne courte ; l'explication reste dans l'infobulle
     resultat = bilan.gagne == null ? `<span title="Les deux toupies sont tombées en même temps">⚔️ <b>Égalité</b> contre ${esc(bilan.adversaire)} · −${bilan.degats} PV chacun</span>`
@@ -842,7 +842,7 @@ export function afficherBilan(bilan, onPret) {
   // 15/12 (Louis : « moins d'informations ») : une ligne courte ; le détail est dans l'infobulle (souris ou doigt appuyé)
   const suite = adv ? `<span title="${esc(st.nom)} · il craint : ${esc(st.contre)} · Défaite : PV perdus = % de vie restant au gagnant, au moins ${PARTIE.degatsMin}${PARTIE.multDegats(etape()) > 1 ? ', × 2' : ''}">Prochain : ⚔️ <b>${esc(adv.nom)}</b> ${st.icone}</span>`
     : bilan.prochaine === 'duel' ? '<span title="Adversaire tiré au sort quand tous les joueurs sont prêts">Prochain : ⚔️ duel</span>'
-    : ap ? `<span title="${ap.capacite} cafards${ap.evolution?.length ? ` · nouveaux : ${ap.evolution.map(t => TYPES[t].nom).join(', ')}` : ''}">Prochain : 🪳 ${ap.lancer}/${ap.sur || 3}${ap.evolution?.length ? ' 🧬' : ''}</span>` : '';
+    : ap ? `<span title="${ap.capacite} gobelins${ap.evolution?.length ? ` · nouveaux : ${ap.evolution.map(t => TYPES[t].nom).join(', ')}` : ''}">Prochain : 🧌 ${ap.lancer}/${ap.sur || 3}${ap.evolution?.length ? ' 🧬' : ''}</span>` : '';
 
   const carte = o => {
     const { id: idOffre, rarete = 'commune', cible = null } = typeof o === 'string' ? { id: o } : o;
@@ -860,7 +860,7 @@ export function afficherBilan(bilan, onPret) {
     const fmtK = String(k).replace('.', ',');
     // 18/12 (Louis : « une fois à 100 %, qu'est-ce qu'elles deviennent ? ») : la stat de l'offre est au bout → ce que donne un point de plus
     const fin = cible ? null : auDela100(idOffre, vAv), xC = nb(MULT_CHANCE_AU_DELA, 1);
-    const ligneFin = cible ? `<span class="au-dela" title="Chance à 100 % : cette offre donne ses points ×${xC} à ${esc(ac.nom)} (stat tirée au hasard), au prix d'un achat de Chance, compté pour la Chance : le prix de ${esc(ac.nom)} ne monte pas">🎲 100 % → ×${xC} sur ${ac.icone} <b>${esc(ac.nom)}</b>${cible === 'nid' ? ` (+${fmtK} cafard)` : ''}</span>`
+    const ligneFin = cible ? `<span class="au-dela" title="Chance à 100 % : cette offre donne ses points ×${xC} à ${esc(ac.nom)} (stat tirée au hasard), au prix d'un achat de Chance, compté pour la Chance : le prix de ${esc(ac.nom)} ne monte pas">🎲 100 % → ×${xC} sur ${ac.icone} <b>${esc(ac.nom)}</b>${cible === 'nid' ? ` (+${fmtK} gobelin)` : ''}</span>`
       : fin ? `<span class="au-dela" title="${esc(STAT[idOffre].nom)} à 100 % : ${esc(fin)}">🔝 100 % : ${esc(fin.split(' : ').pop())}</span>` : '';
     return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${idOffre}" data-r="${rarete}"${cible ? ` data-c="${cible}"` : ''} ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}${k > 1 ? ` (lot de +${fmtK} points)` : ''}${manque ? ` · il manque ${manque} 💰` : ''}">
       ${cible ? `<span class="badge-rarete">${R.nom} ×${xC}</span>` /* 18/12 : Chance au-delà de 100 % */ : rarete === 'commune' ? '' : `<span class="badge-rarete">${R.nom}${R.mult > 1 ? ` ×${String(R.mult).replace('.', ',')}` : ''}</span>`}

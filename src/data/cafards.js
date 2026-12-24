@@ -7,16 +7,16 @@ export const TYPES = {
   // Mannequin d'entraînement : immobile, vie infinie (mode Entraînement uniquement)
   mannequin: { nom: 'Mannequin', icone: '🎯', vie: 1e12, taille: 2.4, vitesse: 0, prime: 0, couleur: 0xc8a165, fixe: true, masse: 1e6,
     desc: 'Cible immobile pour tester sa toupie.' },
-  cafard: { nom: 'Cafard', icone: '🪳', vie: 1, taille: 1, vitesse: 1, prime: 1, couleur: 0x5a3214,
-    desc: 'Le cafard de base.' },
-  gros: { nom: 'Gros cafard', icone: '🐛', vie: 2.2, taille: 1.35, vitesse: 0.65, prime: 2, masse: 3, couleur: 0x3e2210,
+  cafard: { nom: 'Gobelin', icone: '🧌', vie: 1, taille: 1, vitesse: 1, prime: 1, couleur: 0x5a3214,
+    desc: 'Le gobelin de base.' },
+  gros: { nom: 'Gros gobelin', icone: '🧌', /* 24/12 : ex-🐛 */ vie: 2.2, taille: 1.35, vitesse: 0.65, prime: 2, masse: 3, couleur: 0x3e2210,
     desc: 'Énorme et lourd : il repousse les toupies légères.', contre: ['poids', 'lames'] },
-  blinde: { nom: 'Cafard blindé', icone: '🛡️', vie: 1.6, taille: 1.1, vitesse: 0.8, prime: 2, armure: 0.25, couleur: 0x56616d, metal: true,
-    desc: 'Carapace : chaque coup perd une partie de ses dégâts. Il faut frapper fort.', contre: ['lames', 'critique'] },
-  coureur: { nom: 'Cafard coureur', icone: '💨', vie: 0.8, taille: 0.9, vitesse: 3.2, prime: 2, fuite: true, couleur: 0xa5713a,
+  blinde: { nom: 'Gobelin blindé', icone: '🛡️', vie: 1.6, taille: 1.1, vitesse: 0.8, prime: 2, armure: 0.25, couleur: 0x56616d, metal: true,
+    desc: 'Armure : chaque coup perd une partie de ses dégâts. Il faut frapper fort.', contre: ['lames', 'critique'] },
+  coureur: { nom: 'Gobelin coureur', icone: '💨', vie: 0.8, taille: 0.9, vitesse: 3.2, prime: 2, fuite: true, couleur: 0xa5713a,
     desc: 'Très rapide, il fuit la toupie.', contre: ['diametre', 'tornade'] },
-  araignee: { nom: 'Araignée', icone: '🕷️', vie: 2, taille: 1.2, vitesse: 1.2, prime: 3, toile: true, couleur: 0x1d1d22,
-    desc: 'Tisse des toiles qui engluent la toupie et la font ralentir.', contre: ['poids', 'elan', 'feu'] },
+  araignee: { nom: 'Gobelin piégeur', icone: '🧌', /* 24/12 : ex-Araignée (nom, icône, texte ; mêmes chiffres, même toile au sol) */ vie: 2, taille: 1.2, vitesse: 1.2, prime: 3, toile: true, couleur: 0x1d1d22,
+    desc: 'Pose des pièges qui engluent la toupie et la font ralentir.', contre: ['poids', 'elan', 'feu'] },
 };
 
 // Proportions de chaque espèce selon l'étape (l'étape 5 et suivantes gardent le dernier mélange)

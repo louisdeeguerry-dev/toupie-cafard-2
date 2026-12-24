@@ -38,7 +38,9 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
 
 ### 23/12 — Sortie publique dans le navigateur (chantier en cours, une étape à la fois)
 1. FAIT (359e10f) : mode test et « +10 000 🔩 » seulement en local (`estLocal`, save.js). Reste `window.__tc2` dans la console, à traiter avec les comptes.
-2. À FAIRE : compte obligatoire à l'arrivée, connexion et progression gardées. Supabase conseillé, choix de Louis attendu.
+2. FAIT (50c156c) : comptes joueurs OBLIGATOIRES et allumés en ligne avec Supabase (Paris, offre gratuite). Configuration vide dans src/comptes-config.js = comptes éteints. Confirmation par e-mail coupée avec l'accord de Louis : à remettre avant l'ouverture au public, avec un service d'e-mails (sans lui, pas de « mot de passe oublié »).
+   ESSAI (c0984e4) : gobelin voleur à la place du dessin des cafards avec ?gobelins=1 (mémorisé ; ?gobelins=0 pour revenir), éteint par défaut. Louis sur son téléphone, 24/12 : « Fluide et joli ». Suite : quatre autres gobelins (session « Pièces », crédits Meshy à faire valider), puis le piège et les textes.
+   Nom affiché : « Toupie Royale » (bd3c8f5) ; dépôt, adresse et clés de sauvegarde inchangés.
 3. À FAIRE : boutique en argent réel. Louis : une pièce de toupie à 0,99 €. Proposé, non validé : pièce au choix (jamais au hasard), 3 émoticônes 0,99 €, skin 1,99 €, bureau 2,99 €, pack de départ 4,99 €.
 Avant de vendre : entreprise déposée (dossier LDWorx en brouillon) et autre hébergeur (GitHub Pages interdit les boutiques).
 
@@ -89,8 +91,7 @@ En-tête ambre et acier, terrain et propriété temporairement affichés, cadrag
 
 **Ouvert / à faire** :
 - 23/12, **hébergement : Cloudflare Pages + toupieroyale.fr** (achats intégrés, GitHub exclu par Louis) : tout est prêt, étapes dans docs/CLOUDFLARE.md ; attend le compte Cloudflare et le .fr de Louis.
-- 23/12, **les cafards deviennent des gobelins** (Louis), dont certains posent des pièges contre le joueur : chantier à part, pas commencé.
-- 23/12, **nom du jeu : « Toupie Royale »** (Louis). Version à publier : branche claude/project-thread-36aeo5 = main + fluidité + nouveau nom + aperçu de partage ; attend l'accord de Louis. Ne PAS renommer les clés internes `toupie-cafard-2-…` (sauvegardes) ni les sujets du relais. Adresse conseillée : toupieroyale.fr (libre le 23/12, OVH 5,99 € puis 9,35 €/an) ou toupieroyale.github.io (gratuit, organisation à créer) ; changer d'adresse fait perdre les sauvegardes locales et oblige à corriger les balises og: et l'URL Supabase. Lien d'ami bloqué tant que le tutoriel n'est pas fait. GitHub Pages interdit un site surtout commercial : Cloudflare Pages avant les achats intégrés.
+- 23/12, **nom du jeu : « Toupie Royale »** (Louis). Version à publier : branche claude/project-thread-36aeo5 = main (gobelins et comptes, 24/12) + fluidité + nouveau nom + aperçu de partage ; attend l'accord de Louis. Ne PAS renommer les clés internes `toupie-cafard-2-…` (sauvegardes) ni les sujets du relais. Adresse conseillée : toupieroyale.fr (libre le 23/12, OVH 5,99 € puis 9,35 €/an) ou toupieroyale.github.io (gratuit, organisation à créer) ; changer d'adresse fait perdre les sauvegardes locales sans compte et oblige à corriger les balises og: et l'URL Supabase. Lien d'ami bloqué tant que le tutoriel n'est pas fait. GitHub Pages interdit un site surtout commercial : Cloudflare Pages avant les achats intégrés.
 - Les Lames pèsent peu contre les cafards (15-27 points → +13-20 % de cafards tués) : à revoir dans la table POINT (Équilibreur).
 - Louis doit écouter les nouveaux sons et regarder les pièces en ligne (avis non donné). Ancien pic du mannequin −7 dB corrigé le 19/12.
 - `outils/excel-stats.mjs` cassé → STATS.xlsx pas à jour depuis le 18/12 (POINT a changé : argent ÷2, glisse 1,17).

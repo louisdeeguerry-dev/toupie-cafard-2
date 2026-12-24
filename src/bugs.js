@@ -7,6 +7,105 @@ import { RENDU_AVANT_FLUIDITE, scene } from './scene.js';
 import { ARENE_R } from './config.js';
 import { TYPES } from './data/cafards.js';
 import { REGROUPER, CALQUE_REGROUPE, Essaim } from './regroupement.js';
+import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
+
+// ---------------------------------------------------------------- Gobelins (ESSAI, 24/12)
+// Réglage d'essai pour Louis : le DESSIN de tous les cafards devient le gobelin voleur au sac d'or (assets/modeles/gobelin-voleur.glb).
+// ÉTEINT par défaut. Adresse ?gobelins=1 pour l'allumer (mémorisé dans ce navigateur), ?gobelins=0 pour revenir aux cafards.
+// Rien d'autre ne change : stats, vitesses, rayons, collisions, textes, icônes, toiles. Le modèle n'est téléchargé que si le réglage est allumé ;
+// s'il ne charge pas, les cafards restent. Un squelette animé par gobelin (géométrie, texture et matériau partagés), libéré à sa disparition.
+const CLE_GOBELINS = 'tc2-gobelins';
+// 24/12 soir (Louis : « qu'il n'y ait plus de cafards dans le jeu ») : gobelins ALLUMÉS pour tout le monde. ?gobelins=0 rend les cafards
+// (mémorisé sous une NOUVELLE clé : un « 0 » laissé par l'essai dans tc2-gobelins ne bloque personne), ?gobelins=1 les gobelins ;
+// interrupteur : globalThis.__CAFARDS_DESSIN = true. Ancien réglage d'essai (éteint par défaut) : globalThis.__GOBELINS_ESSAI = true
+const CLE_CAFARDS = 'tc2-cafards-dessin';
+function reglageGobelins() {
+  if (globalThis.__CAFARDS_DESSIN) return false;
+  if (!globalThis.__GOBELINS_ESSAI) try {
+    const p = new URLSearchParams(location.search).get('gobelins');
+    if (p === '0') localStorage.setItem(CLE_CAFARDS, '1'); else if (p === '1') localStorage.removeItem(CLE_CAFARDS);
+    return localStorage.getItem(CLE_CAFARDS) !== '1';
+  } catch { return true; }
+  try {
+    const p = new URLSearchParams(location.search).get('gobelins');
+    if (p === '1' || p === '0') localStorage.setItem(CLE_GOBELINS, p);
+    return localStorage.getItem(CLE_GOBELINS) === '1';
+  } catch { return false; }
+}
+export const GOBELINS = typeof location !== 'undefined' && reglageGobelins();
+// 24/12 soir : modèle v3 (peau verte, longues oreilles, sac plus petit : il dépasse de 0,56 m derrière et 0,22 m devant → dessin avancé de 0,16).
+// Ancien modèle : globalThis.__GOBELIN_V1 = true (gobelin-voleur.glb, décalage 0,36)
+const GOB_V1 = !!globalThis.__GOBELIN_V1, GOB_FICHIER = GOB_V1 ? 'gobelin-voleur' : 'gobelin-voleur-v3';
+// 24/12 : dessin ×1,15 (Louis : « un tout petit peu plus visuel ») ; collision inchangée ; ancienne taille : globalThis.__GOBELIN_TAILLE_1
+const GOB_ECHELLE = 2.4 * (globalThis.__GOBELIN_TAILLE_1 ? 1 : 1.15), GOB_AVANT = GOB_V1 ? 0.36 : 0.16; // hauteur ≈ 2,4 × rayon ; dessin avancé de 0,36 (échelle 1) : le sac est centré sur le cercle de collision
+const GOB_TEINTE = { cafard: 0xffffff, gros: 0xd9b48c, blinde: 0xaab6c6, coureur: 0xffe2a6, araignee: 0x9a8cb4 };
+let gobelin = null; // { racine, peau, clips } une fois chargé
+const gobMats = new Map();
+// Promesse attendue par main.js avant la première manche (pas de cafards qui apparaissent le temps du chargement) ; échec = cafards
+export const gobelinPret = !GOBELINS ? Promise.resolve() : new GLTFLoader().loadAsync('assets/modeles/' + GOB_FICHIER + '.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
+  const peau = []; g.scene.traverse(o => { if (o.isSkinnedMesh) peau.push(o); });
+  if (!peau.length || !g.animations.length) return;
+  gobelin = { racine: g.scene, peau, clips: Object.fromEntries(g.animations.map(a => [a.name, a])) };
+}).catch(e => console.warn('Gobelin non chargé, les cafards restent', e));
+function matGobelin(base, type, dore) {
+  const cle = dore ? 'dore' : type;
+  if (!gobMats.has(cle)) {
+    const m = base.clone();
+    // 24/12 soir : teinte d'espèce adoucie de moitié vers le blanc (elle multiplie la texture et ternissait la peau verte) ; ancienne : globalThis.__GOBELIN_TEINTE_FORTE
+    m.color = new THREE.Color(dore ? 0xffcf40 : GOB_TEINTE[type] ?? 0xffffff);
+    if (!dore && !globalThis.__GOBELIN_TEINTE_FORTE) m.color.lerp(new THREE.Color(0xffffff), 0.5);
+    if (dore) { m.metalness = 0.6; m.roughness = 0.35; }
+    gobMats.set(cle, m);
+  }
+  return gobMats.get(cle);
+}
+// Copie d'un modèle à squelette (même principe que SkeletonUtils.clone de Three.js) : chaque copie a SES os et son squelette
+function clonerAvecOs(racine) {
+  const copie = racine.clone(true), noms = new Map();
+  copie.traverse(o => { if (o.isBone) noms.set(o.name, o); });
+  const origines = []; racine.traverse(o => { if (o.isSkinnedMesh) origines.push(o); });
+  let i = 0;
+  copie.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    const src = origines[i++];
+    o.bind(new THREE.Skeleton(src.skeleton.bones.map(b => noms.get(b.name)), src.skeleton.boneInverses), src.bindMatrix);
+  });
+  return copie;
+}
+function modeleGobelin(type, r, dore) {
+  const g = new THREE.Group(), corps = clonerAvecOs(gobelin.racine), s = r * GOB_ECHELLE;
+  corps.scale.setScalar(s); corps.position.z = GOB_AVANT * s;
+  corps.traverse(o => { if (o.isSkinnedMesh) { o.material = matGobelin(o.material, type, dore); o.castShadow = true; } });
+  g.add(corps);
+  const mixer = new THREE.AnimationMixer(corps), actions = {};
+  for (const [nom, clip] of Object.entries(gobelin.clips)) {
+    const a = actions[nom] = mixer.clipAction(clip);
+    if (['atterrissage', 'coup', 'mort', 'pose-piege'].includes(nom)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+  }
+  const gob = { mixer, actions, corps, s, en: null, ponctuel: null };
+  mixer.addEventListener('finished', e => { if (e.action === gob.ponctuel && gob.en !== 'mort') { gob.ponctuel = null; e.action.fadeOut(0.15); actions[gob.boucle]?.reset().fadeIn(0.15).play(); } });
+  return { g, pattes: [], lots: [], gob };
+}
+// Animation en boucle (marche, course, repos, chute) ou ponctuelle (atterrissage, coup, mort, pose-piege), avec un fondu court
+function jouerGobelin(gob, nom, vitesse = 1) {
+  const a = gob.actions[nom]; if (!a) return;
+  const ponctuel = a.loop === THREE.LoopOnce;
+  if (ponctuel) {
+    if (gob.en === 'mort') return;
+    if (gob.ponctuel && gob.ponctuel !== a) gob.ponctuel.fadeOut(0.1);
+    if (gob.boucle) gob.actions[gob.boucle].fadeOut(0.1);
+    gob.ponctuel = a; a.reset().setEffectiveTimeScale(vitesse).fadeIn(0.08).play();
+    if (nom === 'mort') gob.en = 'mort';
+    return;
+  }
+  if (gob.boucle === nom) { a.setEffectiveTimeScale(vitesse); return; }
+  if (!gob.ponctuel) { if (gob.boucle) gob.actions[gob.boucle].fadeOut(0.2); a.reset().fadeIn(0.2).play(); }
+  a.setEffectiveTimeScale(vitesse); gob.boucle = nom;
+}
+function libererGobelin(gob) {
+  gob.mixer.stopAllAction(); gob.mixer.uncacheRoot(gob.corps);
+  gob.corps.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); });
+}
 
 // Option expérimentale : les mises à jour des instances ont ralenti le rendu lors du profil Chrome.
 const PATTES_INSTANCIEES = globalThis.__PATTES_CAFARDS_INSTANCIEES === true && !RENDU_AVANT_FLUIDITE && !MODE_SUR;
@@ -103,6 +202,7 @@ function mannequin(r) {
 }
 function modele(type, r, dore) {
   if (type === 'mannequin') return mannequin(r);
+  if (gobelin && !globalThis.__SANS_GOBELINS) return modeleGobelin(type, r, dore);
   const g = new THREE.Group(), araignee = type === 'araignee', larve = type === 'larve';
   const corps = new THREE.Mesh(corpsGeo, dore ? matDore : matCorps(type));
   corps.scale.set(r * (araignee ? 0.8 : 0.75), r * (larve ? 0.5 : 0.38), r * (araignee ? 0.8 : type === 'coureur' ? 1.15 : 1));
@@ -177,7 +277,7 @@ function pointAuHasard() {
 export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 0, x, z }) {
   const t = TYPES[type];
   const r = (0.021 + Math.random() * 0.005) * t.taille;
-  const { g, pattes, lots } = modele(type, r, dore);
+  const { g, pattes, lots, gob } = modele(type, r, dore);
   const c = {
     type, t,
     ...(x != null ? { x, z } : pointAuHasard()),
@@ -189,11 +289,12 @@ export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 
     chute: x != null ? 0 : 0.5 + delai, // tombe du ciel (sauf les larves, pondues sur place)
     kx: 0, kz: 0, coup: 0, flash: 0, mort: 0,
     ponteT: 0, pontes: 0, toileT: 1 + Math.random() * 2, vieBase,
-    g, pattes, lots,
+    g, pattes, lots, gob,
   };
+  if (gob) jouerGobelin(gob, c.chute > 0 ? 'chute' : 'marche');
   g.position.set(c.x, c.chute, c.z);
   g.traverse(o => { o.renderOrder = 7; }); // dessiné APRÈS les toiles (3/12 : les fils passaient par-dessus le corps des cafards)
-  if (ESSAIM && type !== 'mannequin') {
+  if (ESSAIM && !gob && type !== 'mannequin') { // pas les gobelins : un squelette animé ne se regroupe pas
     c.essaim = []; g.traverse(o => { if (o.isMesh) { o.layers.set(CALQUE_REGROUPE); c.essaim.push(o); } });
     g.matrixWorldAutoUpdate = false; // places calculées une fois par image, dans preparerRenduCafards
   }
@@ -206,6 +307,7 @@ export function ajouterCafard({ vieBase, type = 'cafard', dore = false, delai = 
 const toileGeo = new THREE.CircleGeometry(1, 10);
 const toileMat = new THREE.MeshBasicMaterial({ color: 0xeeeeee, transparent: true, opacity: 0.35, depthWrite: false, wireframe: true });
 function tisser(c) {
+  if (c.gob) jouerGobelin(c.gob, 'pose-piege', 1.5); // le gobelin pose son piège (même toile, même effet)
   const m = creerToileMesh(null); // toile d'araignée (cafard) : grise
   m.position.set(c.x, 0.002, c.z);
   toiles.push({ x: c.x, z: c.z, r: 0.05, vie: 8, m });
@@ -225,6 +327,7 @@ export function viderToilesToupies() {
 }
 function retirerCafard(c) {
   c.g.removeFromParent();
+  if (c.gob) libererGobelin(c.gob);
   for (const lot of c.lots || []) lot.mesh.dispose();
 }
 export function viderCafards() {
@@ -255,9 +358,17 @@ export function preparerRenduCafards() {
 export function majCafards(dt, t, menaces = []) {
   for (let i = cafards.length - 1; i >= 0; i--) {
     const c = cafards[i];
+    if (c.gob) { // gobelin : son animation (la mort dure 0,4 s comme l'écrasement du cafard : animation de 0,75 s accélérée)
+      if (c.mort && c.gob.en !== 'mort') jouerGobelin(c.gob, 'mort', 0.75 / 0.4);
+      else if (!c.mort && c.chute <= 0 && c.gob.boucle === 'chute') jouerGobelin(c.gob, 'atterrissage', 1.5), jouerGobelin(c.gob, c.t.fuite ? 'course' : 'marche');
+      else if (!c.mort && c.flash > (c.gob.flash ?? 0) + 0.5) jouerGobelin(c.gob, 'coup', 1.3);
+      if (!c.mort && c.chute <= 0) jouerGobelin(c.gob, c.t.fuite ? 'course' : 'marche', c.t.fuite ? c.vitesse / 0.12 : Math.min(2.5, Math.max(0.6, c.vitesse / 0.05)));
+      c.gob.flash = c.flash;
+      c.gob.mixer.update(dt);
+    }
     if (c.mort) { // aplati puis disparaît
       c.mort += dt;
-      c.g.scale.y = Math.max(0.05, 1 - c.mort * 8);
+      if (!c.gob) c.g.scale.y = Math.max(0.05, 1 - c.mort * 8);
       if (c.mort > 0.4) { retirerCafard(c); cafards.splice(i, 1); }
       continue;
     }
@@ -292,7 +403,8 @@ export function majCafards(dt, t, menaces = []) {
     for (const p of c.pattes) p.rotation.x = Math.sin(t * (c.t.fuite ? 40 : 22) + p.userData.phase) * 0.5;
     if (c.lots?.length) c.pattesModifiees = true;
     c.flash = Math.max(0, c.flash - dt * 6);
-    c.g.children[0].scale.x = c.r * 0.75 * (1 + c.flash * 0.25);
+    if (c.gob) c.gob.corps.scale.setScalar(c.gob.s * (1 + c.flash * 0.12)); // touché : il gonfle un instant, comme le cafard
+    else c.g.children[0].scale.x = c.r * 0.75 * (1 + c.flash * 0.25);
   }
   for (let i = toiles.length - 1; i >= 0; i--) {
     const w = toiles[i];

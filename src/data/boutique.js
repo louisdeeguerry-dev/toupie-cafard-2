@@ -146,7 +146,7 @@ export function paquetChance(cible, achats = {}) {
 export const paquetChanceAvant = (cible, achats = {}) => paquet(AMELIO[cible], achats[cible] || 0, 'legendaire', MULT_CHANCE_AU_DELA);
 
 export const NOMS_BOTS = [
-  'Cafouillette', 'TourneVite', 'Sir Spinzalot', 'Mamie Toupie', 'Blatte Runner', 'Gyro Gearloose',
-  'Pointe Sèche', 'La Foreuse', 'Kiki Couronne', 'Toupinator', 'Dame Vrille', 'Croque-Cafard',
+  'Cafouillette', 'TourneVite', 'Sir Spinzalot', 'Mamie Toupie', 'Gobelin Runner' /* 24/12 : ex-Blatte Runner */, 'Gyro Gearloose',
+  'Pointe Sèche', 'La Foreuse', 'Kiki Couronne', 'Toupinator', 'Dame Vrille', 'Croque-Gobelin',
   'Rotor', 'Ptit Clou', 'Vortex', 'Bzzt', 'Tornadine', 'Capitaine Pivot',
 ];

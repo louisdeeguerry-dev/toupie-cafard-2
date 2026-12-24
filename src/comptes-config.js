@@ -5,7 +5,7 @@
 // JAMAIS la clé « secret » (sb_secret_…) ici ni ailleurs dans le dépôt.
 // Les deux vides = comptes DÉSACTIVÉS : le jeu marche comme avant (sauvegarde dans le navigateur seulement).
 // Mode d'emploi complet : docs/supabase/LISEZ-MOI.md
-export const SUPABASE_URL = '';
-export const SUPABASE_CLE_PUBLIQUE = '';
+export const SUPABASE_URL = 'https://cvnlvhjzbcvlxeohwdhr.supabase.co';
+export const SUPABASE_CLE_PUBLIQUE = 'sb_publishable_AAz6DSBVYD93IXHFLRlCzQ_LbpW1gC1';
 
 export const comptesConfigures = () => !!(SUPABASE_URL && SUPABASE_CLE_PUBLIQUE);

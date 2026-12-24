@@ -3146,3 +3146,37 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-23 — Préparer le passage à Cloudflare Pages (PC)
 **Prompt optimisé** : rôle chargé de déploiement. Louis : pas de GitHub, car le jeu aura des achats intégrés. Vérifier que Cloudflare l'autorise, préparer le site pour toupieroyale.fr (toupieroyale.pages.dev en attendant), sans créer de compte ni rien publier, et réduire au minimum ce que Louis doit faire.
 **Fait** : conditions lues, aucune interdiction de site commercial trouvée. outils/preparer-site.mjs (site-public/ : 654 fichiers, 51 Mo, sans docs ni journal), testé en local PC et téléphone. Étapes dans docs/CLOUDFLARE.md. Fusion avec le renommage arrivé sur main (texte de partage traduit gardé). NON publié.
+
+## 2026-12-24 — Comptes joueurs branchés sur le vrai Supabase (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur web (Three.js, Supabase). Objectif : remplir src/comptes-config.js (URL + clé publishable du projet Supabase), tester en local avec le vrai service (création, reconnexion, mauvais mot de passe, pseudo pris en FR/EN ; reprise de la progression ; deux appareils et conflit ; deux comptes sur le même navigateur ; sécurité A contre B et achats ; réseau coupé ; lien de défi ; suppression ; PC et téléphone, regles-combat), puis publier si tout passe et refaire création, reprise et suppression en ligne. Comptes de test @example.com supprimés à la fin, jamais écrits dans le dépôt. Ne pas toucher ETAT.md.
+**Fait** : configuration remplie ; les 9 points passent en local. Deux corrections : la lecture de la sauvegarde au démarrage ne relance plus 3 fois (service injoignable : 8 s → 0,9 s ; ancien : __COMPTES_RELANCES_AUTO) ; le garde-fou « Le jeu n'a pas pu démarrer » (index.html, 12 s) patiente pendant que l'écran de compte attend le joueur (ancien : __PANNE_SANS_PATIENCE). Test local de panne : localStorage tc2-test-hors-ligne = 1 (localhost seulement).
+
+## 2026-12-24 — Gobelin voleur en essai (?gobelins=1) (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js. Objectif : mettre en essai le gobelin voleur au sac d'or (gobelin-voleur-256.glb, 2 282 triangles, 22 os, 8 animations) à la place du DESSIN de tous les cafards, derrière un réglage éteint par défaut (?gobelins=1 mémorisé, ?gobelins=0 pour revenir), modèle téléchargé seulement si le réglage est allumé, cafards si le chargement échoue. Aucune stat, vitesse, rayon, collision, texte, icône ni toile ne change. Un squelette cloné par gobelin, libéré à sa disparition. Mesurer avec et sans (PC, Pixel 7 émulé), fuites, regles-combat. Ne pas toucher ETAT.md.
+**Fait** : src/bugs.js (réglage, chargement, clonage des os, animations marche/course/chute/atterrissage/coup/mort/pose-piege, teinte par espèce, doré), assets/modeles/gobelin-voleur.glb. Mesures : 30 gobelins = ~115 appels de dessin contre ~425 pour 30 cafards, triangles équivalents, 0,15 ms d'animation par image (PC) ; aucune fuite sur 10 manches. Test sans le réglage : jeu inchangé, modèle non téléchargé.
+
+## 2026-12-24 — Plus de cafards : gobelins partout, textes et icônes (étape 1) (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js et i18n. Objectif : gobelins allumés par défaut pour tous (?gobelins=0 et un interrupteur rendent le dessin des cafards ; un ancien « 0 » d'essai ne bloque personne ; modèle préchargé avant la 1re manche, cafards en secours). Tous les textes affichés FR et EN : cafard → gobelin, roach/cockroach → goblin, phrases relues ; espèces Gobelin, Gros gobelin, Gobelin blindé, Gobelin coureur, Gobelin piégeur ; une icône tête de gobelin à la place de 🪳 et 🕷️ d'espèce. Aucun chiffre ne change. Ne pas toucher ETAT.md ni anticiper les étapes suivantes.
+**Fait** : bugs.js (clé tc2-cafards-dessin, __CAFARDS_DESSIN, gobelinPret attendu par main.js) ; 237 lignes de textes FR/EN changées par un script qui ne touche que les chaînes (jamais commentaires, identifiants, clés, salons) ; retouches : Gobelin piégeur (« pose des pièges »), « Armure », « Répulsif à gobelins / industriel » (ex-Insecticide), « un coup de son sac » (ex-morsure), bot « Gobelin Runner » (ex-Blatte Runner), boîte mystère « TOUPIE ROYALE » ; icône 🧌 dessinée (assets/icones*/1f9cc.svg).
+
+## 2026-12-24 — Gobelin v3 : plus lisible de haut (étape 2) (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js. Objectif (Louis : « de haut on voit pas trop que c'est des gobelins », « le sac d'or est un peu trop gros ») : remplacer le modèle par gobelin-voleur-v3.glb (peau verte, longues oreilles, sac plus petit), ancien gardé derrière un interrupteur ; décalage du dessin 0,16 au lieu de 0,36 ; vérifier les trous de la capuche ; lisibilité à la vraie caméra sur tous les bureaux et terrains, teinte d'espèce adoucie si elle ternit le vert ; proposer une taille de dessin sans la publier. Aucune stat ni collision ne change.
+**Fait** : v3 en jeu (__GOBELIN_V1 rend l'ancien) ; capuche sans trou visible (le modèle est déjà en deux faces, coût non mesurable avec 30 gobelins) ; teinte d'espèce adoucie de moitié vers le blanc, doré inchangé (__GOBELIN_TEINTE_FORTE pour l'ancienne) ; taille ×1,15 proposée au chef, non publiée.
+
+## 2026-12-24 — Gobelins un peu plus grands, icône du gros gobelin (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur Three.js. Dessin des gobelins ×1,15 (Louis : « un tout petit peu plus visuel »), collision inchangée, interrupteur pour l'ancienne taille ; « Gros gobelin » prend la tête de gobelin à la place de 🐛 (cafards.js, i18n-en), les espèces restent distinctes par leur nom.
+**Fait** : GOB_ECHELLE ×1,15 (__GOBELIN_TAILLE_1 pour l'ancienne), dessin toujours centré sur la collision ; icône 🧌 pour le gros gobelin.
+
+## 2026-12-24 — Panier toupieroyale.fr et version en attente avec les gobelins (PC)
+**Prompt optimisé** : rôle chargé de déploiement. Louis : « fais-moi les étapes pour acheter toupieroyale.fr et je ferai le paiement ». Préparer le panier OVH (1 an, sans hébergement ni option payante) jusqu'à la connexion, vérifier l'accès Cloudflare, remettre la version en attente à jour avec main. Rien payer, rien publier.
+**Fait** : panier à 5,99 € TTC (OVH propose 3 ans et DNSSEC par défaut : retirés, DNSSEC gênerait le passage à Cloudflare). Compte Cloudflare pas connecté dans le navigateur intégré. Fusion de main (gobelins, comptes) ; src/bugs.js : gobelins exclus du regroupement des dessins, sinon leur squelette animé serait figé. Partie lancée en local, PC et téléphone. NON publié.
