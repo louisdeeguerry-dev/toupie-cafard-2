@@ -3134,3 +3134,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-24 — Shorts : perfectionner la voix « jeune 1, naturel » (PC)
 **Prompt optimisé** : vidéaste de jeu — garder telle quelle la voix choisie par Louis et améliorer son jeu (intonations, phrases qui sonnent faux) ; remonter le duel, puis enregistrer les trois autres textes ; images des trois autres en attente des gobelins.
 **Fait** : cinq prises de chacune des 32 phrases, la plus juste et la plus vivante gardée à chaque fois ; duel remonté (24 s, 60 images/s) ; trois autres voix prêtes. Rien publié.
+
+## 2026-12-24 — Shorts : voix inspirée des enregistrements de Louis (PC)
+**Prompt optimisé** : directeur de voix — s'inspirer des intonations, du rythme et de l'énergie des deux enregistrements de Louis avec la voix « jeune 1 », sans cloner sa voix, avec un outil gratuit et en local ; lui faire écouter le même texte avant de refaire les vidéos.
+**Fait** : deux versions du texte envoyées (jeu réappris par la voix ; calque direct de son enregistrement). Vidéos pas encore refaites, rien publié.
