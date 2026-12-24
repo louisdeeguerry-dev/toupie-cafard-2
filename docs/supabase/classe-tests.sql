@@ -2,7 +2,7 @@
 -- Tout se passe dans UNE transaction annulée à la fin (rollback) : joueurs fictifs (@example.com), rien ne reste.
 -- Chaque contrôle affiche « ok : … » ; le premier qui échoue arrête tout avec « ÉCHEC : … ».
 -- Dernière ligne attendue : « TOUS LES CONTRÔLES SONT PASSÉS ».
--- NON EXÉCUTÉ par le développeur (pas de Postgres sur son PC) : à lancer avant l'installation.
+-- Lancé en local par outils/classe-pglite.mjs (PGlite). À relancer dans le SQL Editor avant l'installation si besoin.
 -- Le temps : dans une transaction, now() ne bouge pas (les départs et les envois, eux, prennent l'heure réelle). Les attentes
 -- (30 s, 20 s, 90 s, 3 min, 45 min, 60 s) sont simulées en reculant les heures enregistrées (en tant que postgres).
 -- Envois : 8 cases, une par place du match (1 à N humains dans l'ordre d'arrivée, puis les bots), NULL = encore en jeu.
@@ -99,7 +99,7 @@ do $$ declare r jsonb; t text; f text; begin
     end if;
   end loop;
   foreach f in array array['public.classe_fenetre(timestamptz)', 'public.classe_places_valides(smallint[])', 'public.classe_places_partis(uuid)',
-                           'public.classe_clore(uuid, text)', 'public.classe_appliquer(uuid, smallint[])', 'public.classe_trancher(uuid)',
+                           'public.classe_clore(uuid, text)', 'public.classe_appliquer(uuid, smallint[], boolean[])', 'public.classe_avant(bigint, timestamptz, bigint, timestamptz)', 'public.classe_trancher(uuid)',
                            'public.classe_nettoyer()', 'public.classe_apparier()', 'public.classe_etat_de(uuid)'] loop
     perform pg_temp.ok(not has_function_privilege('authenticated', f, 'EXECUTE') and not has_function_privilege('anon', f, 'EXECUTE'),
                        '2e fonction interne non appelable : ' || f);
@@ -110,7 +110,7 @@ do $$ declare r jsonb; t text; f text; begin
   end loop;
   perform pg_temp.ok(not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                                   where n.nspname = 'public' and p.proname like 'classe\_%'
-                                    and p.proname not in ('classe_bareme', 'classe_fenetre', 'classe_places_valides')
+                                    and p.proname not in ('classe_bareme', 'classe_fenetre', 'classe_places_valides', 'classe_avant')
                                     and (not p.prosecdef or not ('search_path=""' = any (coalesce(p.proconfig, '{}'))))),
                      '2g security definer et search_path vide partout');
   r := pg_temp.comme(pg_temp.u(1), 'select to_jsonb(count(*)) from public.classe_file');
@@ -143,8 +143,13 @@ do $$ declare r jsonb; v_m uuid; i integer; begin
   perform pg_temp.ok(r->>'etat' = 'rassemble', '3h avant la fin du compte à rebours : pas de départ');
   update public.classe_file set vu_le = now() - interval '31 seconds' where joueur = pg_temp.u(2);
   r := pg_temp.comme(pg_temp.u(1), 'select public.classe_battre()');
-  perform pg_temp.ok((r->>'joueurs')::int = 7 and not exists (select 1 from public.classe_file where joueur = pg_temp.u(2)),
-                     '3i absent de la file depuis plus de 30 s : retiré');
+  perform pg_temp.ok(not exists (select 1 from public.classe_file where joueur = pg_temp.u(2)), '3i absent de la file depuis plus de 30 s : retiré');
+  perform pg_temp.ok((r->>'joueurs')::int = 8 and (select match from public.classe_file where joueur = pg_temp.u(9)) = v_m,
+                     '3i bis le 9e, qui attendait, prend aussitôt la place libérée (8 joueurs)');
+  r := pg_temp.quitte(9);
+  r := pg_temp.comme(pg_temp.u(1), 'select public.classe_battre()');
+  perform pg_temp.ok((r->>'joueurs')::int = 7 and not exists (select 1 from public.classe_file where joueur = pg_temp.u(9)),
+                     '3i ter annuler la recherche : il sort du groupe (7 joueurs)');
   update public.classe_match set depart_le = now() - interval '1 second' where id = v_m;
   r := pg_temp.comme(pg_temp.u(1), 'select public.classe_battre()');
   perform pg_temp.ok(r->>'etat' = 'partie' and (r->>'moi')::int = 1, '3j départ ; le plus ancien est la place 1 (hôte)');
@@ -156,6 +161,7 @@ do $$ declare r jsonb; v_m uuid; i integer; begin
   perform pg_temp.ok(not exists (select 1 from public.classe_file where match = v_m), '3m les partants quittent la file');
   r := pg_temp.comme(pg_temp.u(1), 'select public.classe_rejoindre()');
   perform pg_temp.ok(r->>'erreur' = 'deja_en_partie', '3n un joueur dans un seul match');
+  perform pg_temp.comme(pg_temp.u(9), 'select public.classe_rejoindre()');  -- le 9e revient dans la file, après le départ
   perform pg_temp.comme(pg_temp.u(10), 'select public.classe_rejoindre()');
   r := pg_temp.comme(pg_temp.u(11), 'select public.classe_rejoindre()');
   perform pg_temp.ok(r->>'etat' = 'file', '3o écart de 900 pts : pas de groupe tout de suite');
@@ -209,8 +215,8 @@ do $$ declare r jsonb; v_m uuid; v_fin text := '{3,1,4,5,7,8,6,2}'; begin
                      '5h POINT 2 : éliminé puis sorti : pas un abandon');
   r := pg_temp.envoi(6, v_m, '{NULL,NULL,NULL,NULL,7,8,NULL,NULL}');
   perform pg_temp.ok(r->>'etat' = 'attente', '5i deuxième éliminé');
-  r := pg_temp.envoi(6, v_m, '{NULL,NULL,NULL,NULL,7,8,NULL,NULL}');
-  perform pg_temp.ok(r->>'erreur' = 'deja_rendu', '5j un seul envoi par joueur');
+  r := pg_temp.envoi(6, v_m, '{NULL,NULL,NULL,NULL,7,7,NULL,NULL}');
+  perform pg_temp.ok(r->>'erreur' = 'places_changees', '5j une place rendue ne change plus');
   perform pg_temp.quitte(6);
   -- les 4 restants rendent la fin (départ récent : on attend les 3 min)
   perform pg_temp.envoi(1, v_m, v_fin); perform pg_temp.envoi(3, v_m, v_fin); perform pg_temp.envoi(4, v_m, v_fin);
@@ -276,7 +282,7 @@ do $$ declare r jsonb; v_m uuid; begin
   r := pg_temp.envoi(12, v_m, '{3,1,4,2,5,6,7,8}');
   perform pg_temp.ok(r->>'etat' = 'fini', '6f POINT 4 : le dernier n''attend pas 45 min');
   perform pg_temp.ok(pg_temp.rang(v_m, 2) = 8 and pg_temp.rang(v_m, 3) = 7, '6g partis : 8e (parti le premier) et 7e');
-  perform pg_temp.ok(pg_temp.rang(v_m, 1) = 2 and pg_temp.points(12) = 30, '6h 12 passe devant le bot de 13 : 2e, +30');
+  perform pg_temp.ok(pg_temp.rang(v_m, 1) = 2 and pg_temp.points(12) = 0, '6h 12 passe devant le bot de 13 : 2e, mais seul à l''attester : 0 point gagné');
 
   -- 6i. POINT 2 et 3 : 5, 6, 7 ; 5 est éliminé 8e, le rend et ferme le jeu ; ENSUITE 6 part sans être éliminé.
   --     6 prend la dernière place libre à son départ (7e) ; 5 garde sa 8e place ; 7 finit 1er
@@ -306,13 +312,15 @@ do $$ declare r jsonb; v_m uuid; begin
   perform pg_temp.envoi(12, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(12);
   perform pg_temp.envoi(13, v_m, '{8,7,NULL,NULL,NULL,NULL,NULL,NULL}');   perform pg_temp.quitte(13);
   r := pg_temp.envoi(14, v_m, '{8,7,6,NULL,NULL,NULL,NULL,NULL}');
-  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 8 and pg_temp.rang(v_m, 2) = 7 and pg_temp.rang(v_m, 3) = 6,
+  perform pg_temp.ok(r->>'etat' = 'attente', '6l bis le dernier éliminé n''est pas encore sorti : on attend son complément');
+  r := pg_temp.quitte(14);
+  perform pg_temp.ok((select etat from public.classe_match where id = v_m) = 'fini' and pg_temp.rang(v_m, 1) = 8 and pg_temp.rang(v_m, 2) = 7 and pg_temp.rang(v_m, 3) = 6,
                      '6l POINT 3 : tous les humains éliminés : fini sans attendre les bots');
 
   -- 6m. POINT 5 : ex æquo. 2 et 9 éliminés dans la même manche (tous deux 7es, comme multi.js), 13 finit 1er
   v_m := pg_temp.lancer(array[2, 9, 13]);
-  perform pg_temp.envoi(2, v_m, '{7,7,NULL,NULL,NULL,NULL,NULL,NULL}');
-  perform pg_temp.envoi(9, v_m, '{7,7,NULL,NULL,NULL,NULL,NULL,NULL}');
+  perform pg_temp.envoi(2, v_m, '{7,7,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(2);
+  perform pg_temp.envoi(9, v_m, '{7,7,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(9);
   r := pg_temp.envoi(13, v_m, '{7,7,1,2,3,4,5,6}');
   perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 7 and pg_temp.rang(v_m, 2) = 7, '6m POINT 5 : ex æquo acceptés, même place');
   perform pg_temp.ok((select points_gagnes from public.classe_match_joueur where match = v_m and place = 1) = -30
