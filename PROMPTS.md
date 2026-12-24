@@ -3146,3 +3146,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-24 — Shorts : adresse toupieroyale.fr en fin de vidéo (PC)
 **Prompt optimisé** : monteur — ajouter l'adresse définitive du jeu à l'écran de fin des quatre shorts validés, sans rien publier avant que l'adresse ouvre le jeu.
 **Fait** : quatre versions finales montées, vérifiées et envoyées.
+
+## 2026-12-24 — Shorts : deux par jour sur YouTube et de nouvelles vidéos (téléphone)
+**Prompt optimisé** : en tant que chargé de communication, publier sur la chaîne YouTube Toupie Royale les quatre shorts validés, deux par jour, puis en créer de nouveaux en continu, dans un ton humoristique par contraste (« la pire torture… à l’inverse, la meilleure façon de se détendre : Toupie Royale »), même voix, montrés à Louis avant publication.
+**Fait** : quatre vidéos programmées les 25 et 26/12 à 12 h et 18 h 30, voix IA déclarée. Deux nouvelles vidéos (« La pire torture du monde », « Votre temps d’attente ») avec des scènes 3D des gobelins et le nouveau bureau, en attente de l’avis de Louis. Méthode et routine du soir dans `D:\Projets\toupie-cafard-2-shorts\LISEZ-MOI.md`.
