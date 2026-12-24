@@ -10,7 +10,7 @@
 // 'tc2-factice-hors-ligne' = '1' → panne réseau simulée (cas joués le 23/12 : création, retour connecté, reprise, conflit, changement
 // de compte, panne réseau, suppression ; voir PROMPTS.md).
 import { comptesConfigures, SUPABASE_URL, SUPABASE_CLE_PUBLIQUE } from './comptes-config.js';
-import { estLocal, CLE_SAUVEGARDE, surSauvegarde } from './save.js';
+import { estLocal, CLE_SAUVEGARDE, surSauvegarde, corrigerMonnaie } from './save.js';
 import { t, demarrerLangue } from './i18n.js';
 
 const CLE_META = 'toupie-cafard-2-compte'; // { uid, version, enAttente } : à qui est la copie locale, et sa version en ligne
@@ -113,7 +113,8 @@ let service = null, joueur = null, minuteur = 0, envoiEnCours = null, conflitOuv
 const meta = () => lire(CLE_META) || {};
 const majMeta = m => ecrire(CLE_META, { ...meta(), ...m });
 const prendre = (enLigne, uid) => { // la sauvegarde en ligne devient la copie locale
-  ecrire(CLE_SAUVEGARDE, enLigne.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: false });
+  const corrigee = corrigerMonnaie(enLigne.donnees); // 24/12 : monnaie de l'ancien mode test (save.js) ; corrigée = à renvoyer
+  ecrire(CLE_SAUVEGARDE, enLigne.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: corrigee });
 };
 
 // Envoi de la copie locale ; versionAttendue : la version en ligne sur laquelle elle s'appuie (null = celle de CLE_META)
@@ -126,9 +127,10 @@ async function envoyer(versionAttendue = null) {
 }
 function envoiBrut(versionAttendue) {
   return (async () => {
-    const m = meta(), local = brut(CLE_SAUVEGARDE);
+    const m = meta(); let local = brut(CLE_SAUVEGARDE);
     if (!joueur || m.uid !== joueur.uid || !m.enAttente || !local) return true; // rien à envoyer (copie absente : le jeu la recrée)
     let donnees; try { donnees = JSON.parse(local); } catch { return true; }
+    if (corrigerMonnaie(donnees)) { ecrire(CLE_SAUVEGARDE, donnees); local = brut(CLE_SAUVEGARDE); } // 24/12 : jamais d'envoi de l'ancienne monnaie
     try {
       const r = await service.ecrireSauvegarde(donnees, versionAttendue ?? (m.version || 0));
       if (r?.ok) { if (brut(CLE_SAUVEGARDE) === local) majMeta({ version: r.version, enAttente: false }); else majMeta({ version: r.version }); return true; }
@@ -147,7 +149,8 @@ function demarrerSynchro() {
 }
 
 // Choix du joueur quand les deux sauvegardes ont changé chacune de leur côté (jamais d'écrasement silencieux)
-const resume = s => { const d = s && (typeof s === 'string' ? JSON.parse(s) : s); return d ? `${Math.round(d.ecrous || 0).toLocaleString('fr-FR')} 🔩 · ${Object.keys(d.collection || {}).length} pièces` : '—'; };
+// 24/12 : montants affichés APRÈS la correction de la monnaie (save.js corrigerMonnaie)
+const resume = s => { const d = s && (typeof s === 'string' ? JSON.parse(s) : structuredClone(s)); corrigerMonnaie(d); return d ? `${Math.round(d.ecrous || 0).toLocaleString('fr-FR')} 🔩 · ${Object.keys(d.collection || {}).length} pièces` : '—'; };
 function choisirConflit(local, enLigne) {
   return new Promise(ok => {
     conflitOuvert = true;

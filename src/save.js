@@ -13,6 +13,31 @@ const prevenir = () => { for (const fn of ecouteurs) try { fn(); } catch { /* ri
 // Pour une nouvelle remise à zéro plus tard : changer cette valeur.
 export const EPOQUE = '2026-11-29a'; // 4e remise à zéro (Louis reteste le tutoriel sur téléphone)
 
+// 24/12 (Louis : « il faut enlever la monnaie illimitée que les précédents comptes aient pu se donner ») : jusqu'au 23/12 19 h 50,
+// le mode test (100 000 🔩) et le bouton « +10 000 🔩 » marchaient en ligne. Une sauvegarde sans le marqueur monnaieVerifiee date
+// d'avant cette version : elle est vérifiée UNE fois. Écrous au-dessus de ce qu'un joueur pouvait gagner → 0 ; l'ancien montant est
+// gardé dans ecrousAvantCorrection. Rien d'autre ne change (pièces, skins, bureaux, niveaux, boîtes).
+// Seuil : 5 000 + 500 par partie jouée. Une partie rapporte 80 🔩 au plus (progression.js) ; les missions ~400 🔩 au plus par jour
+// (missions.js : 50 fixes + 3 tirées, 100 au plus chacune, + 180 par semaine), et il faut jouer pour la plupart ; un coffre (300 🔩)
+// sort de moins d'1 boîte sur 100. Même en jouant une seule partie par jour avec toutes les missions, on reste sous 500 par partie.
+// Appliquée partout où une sauvegarde entre ou sort : chargement, envoi en ligne, sauvegarde reçue d'un autre appareil, écran de choix.
+// Retour en arrière : globalThis.__MONNAIE_SANS_CORRECTION = true (plus de correction, l'ancien montant est rendu, marqueur retiré).
+export const MONNAIE_SANS_CORRECTION = !!globalThis.__MONNAIE_SANS_CORRECTION;
+export const plafondEcrous = s => 5000 + 500 * Math.max(0, Math.floor(+s?.parties || 0));
+export function corrigerMonnaie(s) { // true si la sauvegarde a changé (à réenregistrer)
+  if (!s || typeof s !== 'object') return false;
+  if (MONNAIE_SANS_CORRECTION) {
+    if (s.monnaieVerifiee === undefined && s.ecrousAvantCorrection === undefined) return false;
+    if (+s.ecrousAvantCorrection > 0) s.ecrous = (+s.ecrous || 0) + +s.ecrousAvantCorrection;
+    delete s.monnaieVerifiee; delete s.ecrousAvantCorrection; return true;
+  }
+  if (s.monnaieVerifiee) return false;
+  s.monnaieVerifiee = 1;
+  if ((+s.ecrous || 0) > plafondEcrous(s)) { s.ecrousAvantCorrection = s.ecrous; s.ecrous = 0; }
+  return true;
+}
+export let monnaieTouchee = false; // le chargement a corrigé la sauvegarde : main.js la réenregistre (et l'envoie en ligne)
+
 function neuf() {
   return {
     collection: Object.fromEntries(Object.values(DEPART).map(id => [id, 1])),
@@ -23,6 +48,7 @@ function neuf() {
     victoires: 0,
     meilleure: 0,
     ecrous: 0, // monnaie (achète des boîtes mystère)
+    monnaieVerifiee: 1, // 24/12 : sauvegarde créée après la fin du mode test, rien à corriger (corrigerMonnaie)
     xp: 0,
     niveau: 1,
     rangPoints: 0, // parties classées
@@ -68,6 +94,7 @@ export function charger() {
     }
     if (s && s.collection && s.equipe) {
       // On retire ce qui n'existe plus dans le catalogue (pièce renommée/supprimée)
+      if (corrigerMonnaie(s)) monnaieTouchee = true; // avant le mélange avec neuf() (qui porte le marqueur)
       for (const id of Object.keys(s.collection)) if (!PIECE[id]) delete s.collection[id];
       for (const id of Object.values(DEPART)) s.collection[id] = s.collection[id] || 1; // nouveaux emplacements (lanceur)
       s.equipe = { ...DEPART, ...s.equipe };
