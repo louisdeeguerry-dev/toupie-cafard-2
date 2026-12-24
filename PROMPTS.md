@@ -3325,3 +3325,7 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — Tutoriel iPhone : créer son compte avant d'installer (PC, Développeur)
 **Prompt optimisé** — Rôle : intégrateur. Objectif : sur iPhone, l'application installée a un stockage séparé de Safari (WebKit, bug 181849) : un joueur sans compte y retrouve un jeu vierge. Dans le tutoriel iPhone (src/installer.js), avant l'étape 1 : non connecté → « Crée d'abord ton compte… » avec un bouton vers ouvrirCompte() ; connecté → « Connecte-toi avec le même compte dans l'application ». FR et EN.
 **Fait** : message et bouton, affichés seulement si les comptes sont actifs ; vérifié sans compte, connecté, en anglais, bouton qui ouvre l'écran de compte.
+
+## 2026-12-24 — Classé : des bots aussi forts que les vrais joueurs (PC, Équilibreur)
+**Prompt optimisé** — Rôle : équilibreur. Objectif : à chaque rang, 7 bots équivalent à 7 joueurs de ce rang, même avec un seul vrai joueur ; trouver d'abord la cause de l'écart débutant / moyen. Critères : pas de bonus caché, rien dans POINT, sans rang bots identiques, mesures en solo et à 3 joueurs.
+**Fait** : simulation corrigée (le gagnant d'un duel garde 3,4 % de sa vie, mesuré en physique, pas 20 à 70 %), table REGLAGES_RANG relevée, bots variés dans une même partie (ECART_RANG 800). Pas encore branché dans `multi.js`, non publié.
