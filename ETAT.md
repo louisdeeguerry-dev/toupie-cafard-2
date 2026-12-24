@@ -1,5 +1,11 @@
 # État du projet — Toupie Cafard 2
 
+## 24/12/2026 — Beauté du jeu, étape 3 : la Cuve, un vrai bol (Artiste)
+- **En essai, `?cuve2=1`** (`src/cuve2.js`, interrupteur `__CUVE2`) ; visible quand un duel se joue sur la Cuve. L'ancienne reste par défaut.
+- La physique est inchangée et reste à plat. `rendre()` (scene.js) descend les objets sur la pente avec `avantRendu`, puis les remet en place avec `apresRendu`.
+- Le creux dessiné (3,4 cm) est le double de celui que donnerait la pente de la physique (1,7 cm), pour se voir d'en haut.
+- Lignes touchées dans `src/scene.js` : l'import, `rendre()` / `dessiner()`, et `poserCuve` dans `decorTerrain()`. Rebord partagé avec le bureau 2 (`rebordNoyer`, `src/bureau2.js`).
+
 ## 24/12/2026 — Beauté du jeu, étape 2 bis : la vitrine de l'accueil (Artiste)
 - **Louis a choisi l'accueil B.** Décor 3D prêt dans `src/vitrineNeon.js`, **pas encore branché** : lignes à poser par le Développeur dans `maquettes/PLAN-DE-POSE.md`, étape 2.
 - Règle d'accord : menus violets, partie en noyer, toupie toujours posée sur du bois, bouton principal toujours orange. Maquette à jour (`maquettes/menus.html`).

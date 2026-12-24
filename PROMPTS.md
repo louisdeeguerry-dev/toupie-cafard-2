@@ -3249,3 +3249,7 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ## 2026-12-24 — Beauté du jeu, étape 1 du plan de pose : socle .ui2 (PC, Développeur)
 **Prompt optimisé** — Rôle : intégrateur d'interface. Objectif : poser le socle commun de la nouvelle famille (maquettes/PLAN-DE-POSE.md, étape 1) : classe ui2 sur la page sauf si __INTERFACE_AVANT, variables et classes .plaque .b1 .b2 .jeton .jauge2 (et variante .menus violette) copiées de la maquette, .btn et .btn.second qui en prennent le style ; plus aucun 🤖 (déjà fait, 45b992f). Pas de refonte des écrans.
 **Fait** : socle CSS en fin de feuille de style d'index.html, préfixé .ui2 ; boutons orange et noyer avec filet laiton ; .btn.discret, l'écran VS et le bouton JOUER du haut gardent leur style. Contrôlé PC et téléphone. Ancien : __INTERFACE_AVANT.
+
+## 2026-12-24 — La beauté du jeu, étape 3 : la Cuve, un vrai bol (PC, Artiste)
+**Prompt optimisé** — Rôle : artiste 3D. Objectif : que le terrain creusé se voie du premier coup d'œil. Contexte : la physique tire déjà les toupies vers le centre, mais l'image montrait un disque plat. Critères : physique inchangée, toupies posées sur la pente, lisible sur PC et téléphone, ancien terrain gardé.
+**Fait** : `src/cuve2.js` et `assets/bureau2/cuve.webp` (calculée, sans licence tierce). Bol de 3,4 cm de creux, 16 quartiers de bois, filets de laiton en courbes de niveau. En essai avec `?cuve2=1`.

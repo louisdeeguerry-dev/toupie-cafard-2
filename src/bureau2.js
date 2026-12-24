@@ -59,16 +59,22 @@ function nappe() {
 }
 // Teintes réglées à la mesure : gobelins, piège, toupie et viseur ressortent au moins autant que sur l'ancien bureau
 export const TEINTE = { plateau: new THREE.Color(0.88, 0.76, 0.65), table: new THREE.Color(0.5, 0.49, 0.5) };
-let P = null;
-export function pieces2() { // construit une seule fois, et seulement si le nouveau bureau est affiché
-  if (P) return P;
+// Rebord seul (aussi utilisé par la Cuve, src/cuve2.js) : géométrie, noyer, laiton
+let N = null;
+export function rebordNoyer() {
+  if (N) return N;
   const bandeau = image('rebord'); bandeau.flipY = false; bandeau.wrapS = THREE.RepeatWrapping;
   const cuivre = new THREE.Mesh(laiton(), new THREE.MeshStandardMaterial({ color: 0xc9973f, metalness: 0.9, roughness: 0.36, envMapIntensity: 0.8 }));
   cuivre.receiveShadow = true;
+  return N = { geo: rebord(), mat: new THREE.MeshStandardMaterial({ map: bandeau, roughness: 0.48, envMapIntensity: 0.55 }), laiton: cuivre };
+}
+let P = null;
+export function pieces2() { // construit une seule fois, et seulement si le nouveau bureau est affiché
+  if (P) return P;
+  const bord = rebordNoyer();
   return P = {
     plateau: new THREE.MeshStandardMaterial({ map: image('plateau'), roughnessMap: image('plateau-vernis', false), roughness: 1, color: TEINTE.plateau, envMapIntensity: 0.4 }),
-    rebord: rebord(), rebordMat: new THREE.MeshStandardMaterial({ map: bandeau, roughness: 0.48, envMapIntensity: 0.55 }),
-    laiton: cuivre, table: image('table', true, true), nappe: nappe(),
+    rebord: bord.geo, rebordMat: bord.mat, laiton: bord.laiton, table: image('table', true, true), nappe: nappe(),
   };
 }
 export const LUMIERE2 = { lampe: 0xffd6a0, force: 2.25, contre: 0.3, position: [-1.02, 1.42, -0.52] };
