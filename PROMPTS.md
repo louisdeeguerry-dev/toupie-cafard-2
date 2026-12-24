@@ -3237,3 +3237,15 @@ Rôle : développeur. 1) Pendant la boutique entre les manches (phase « bilan �
 ## 2026-12-24 — Mise en ligne sur Cloudflare (PC)
 **Prompt optimisé** : dès que Cloudflare est connecté, publier la dernière version validée du jeu (gobelins, fluidité, comptes), et ouvrir dans le vrai Chrome de Louis le panier OVH et Cloudflare.
 **Fait** : panier toupieroyale.fr (1 an, 5,99 € TTC) ouvert dans Chrome, Cloudflare déjà connecté, dernière version de main reprise, contrôlée et publiée sur https://toupieroyale.pages.dev/ (664 fichiers comparés, identiques).
+
+## 2026-12-24 — Classé, étape 1 : le SQL (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur back-end Supabase. Écrire docs/supabase/classe.sql (sans l'exécuter : le chef le relit et l'applique) : file d'attente, appariement 3 à 8 vrais joueurs, compte à rebours 20 s, code de salon secret, résultat par vote, rang serveur, abandons, 45 min, suppression de compte, barème 3 à 8 joueurs ; identité par auth.uid() seulement, RLS partout, aucune écriture directe, fonctions security definer, internes non appelables ; rejouable sans rien effacer. Et docs/supabase/classe-tests.sql (transaction annulée) couvrant ces points.
+**Fait** : 5 tables classe_*, 4 fonctions joueur (rejoindre, battre, quitter, rendre_resultat) + barème, 7 internes ; 67 contrôles. Non exécuté (pas de Postgres sur le PC).
+
+## 2026-12-24 — Retirer la monnaie illimitée des anciens comptes (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les précédents comptes aient pu se donner. » Corriger UNE fois chaque sauvegarde d'avant la fin du mode test : écrous remis à 0 s'ils dépassent ce qu'un joueur pouvait gagner (seuil tiré des gains réels du code, joueur honnête intact), sur la copie locale ET en ligne quel que soit l'ordre (nouveau compte, autre appareil, conflit, copie mise de côté). Ne toucher ni pièces, ni skins, ni bureaux, ni niveaux. Ancien montant gardé, interrupteur de retour. Ajouter sauvegarde_archive à schema.sql. Dire, sans coder, comment empêcher un joueur de modifier ses écrous.
+**Fait** : corrigerMonnaie() (save.js), seuil 5 000 + 500 par partie, marqueur monnaieVerifiee, ecrousAvantCorrection ; appliquée au chargement, à l'envoi, à la réception et sur l'écran de choix ; ancien : __MONNAIE_SANS_CORRECTION.
