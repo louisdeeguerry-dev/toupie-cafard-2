@@ -3397,3 +3397,24 @@ tests/tuto-anglais.mjs, tests/tuto-complet.mjs (5 cas).
 ## 2026-12-25 — Gobelin piégeur rose (PC, Artiste)
 **Prompt optimisé** — Peau du piégeur en rose, piège et accessoires inchangés, couleur dans une seule constante, ancien vert derrière un interrupteur. Vérifier les 7 bureaux, vue de dessus et caméra de suivi. Ne pas toucher à `cafards.js`.
 **Fait** : `PEAU_PIEGEUR` (`src/bugs.js`), rose vif 0xff2f92. Le rose clair se perdait sur le bureau Gâteau. Ancien : `__PIEGEUR_VERT_AVANT`.
+
+## 2026-12-25 — Succès de l'accueil dans la barre du haut (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur interface (Three.js, HTML/CSS). Louis : « Mains dans le cambouis » cache la toupie sur l'accueil. Mettre la plaque
+du succès en cours dans la barre du haut, à côté du profil, pour tous les succès ; téléphone : icône et avancement, le nom s'il y a
+vraiment la place ; PC : toujours le nom. Toucher : Missions → Succès. Rien sur la toupie, ni sur le niveau, le pseudo, les écrous,
+les boîtes ; zone ≥ 40 px ; aria-label complet. Signaler si « Garder ma progression » et l'entraînement gênent (sans les déplacer).
+Contrôles 360×640, 375×812 (marges iPhone), paysage, 1000×650, 1920×1080 ; FR/EN ; cas extrêmes. Interrupteur __SUCCES_BARRE_AVANT.
+
+**Fait** : plaque dans #barreHaut (avec le profil), tous les paliers, nom masqué s'il ne tient pas, 2e ligne si même l'avancement
+ne tient pas ; aria-label traduit ; tests/succes-barre.mjs (192 contrôles). Avant : la plaque couvrait la toupie dans 6 cas sur 20.
+
+## 2026-12-25 — Écran de recherche en anglais (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. « Adversaires trouvés ! Ta toupie est verrouillée jusqu'à la fin. » (src/ui.js) n'a pas de traduction : vérifier et
+traduire tous les textes de l'écran de recherche, commit séparé de succes-barre. Le reste du jeu en anglais viendra après le classé.
+
+**Fait** : 3 phrases ajoutées au dictionnaire, « (toi) » affiché à part pour être traduit ; tests/recherche-anglais.mjs (même écran
+joué en FR puis en EN, modes normal et classé, bots visibles ou non : tout est traduit).

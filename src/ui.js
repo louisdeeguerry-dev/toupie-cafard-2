@@ -673,7 +673,8 @@ export function rechercher(noms, mode, onPret) {
   const tick = () => {
     if (i < noms.length) {
       const li = document.createElement('li');
-      li.textContent = noms[i] + (i === 0 ? ' (toi)' : globalThis.__BOTS_VISIBLES ? ' 🤖' : ''); // 24/12 : plus de 🤖
+      li.textContent = noms[i] + (globalThis.__BOTS_VISIBLES && i > 0 ? ' 🤖' : ''); // 24/12 : plus de 🤖
+      if (i === 0) { const moi = document.createElement('span'); moi.textContent = ' (toi)'; li.appendChild(moi); } // (25/12 : à part, pour la traduction)
       ol.appendChild(li);
       son('toc', { volume: 0.3, hauteur: 1.4 });
       i++;

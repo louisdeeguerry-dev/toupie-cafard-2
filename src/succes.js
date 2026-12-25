@@ -66,10 +66,11 @@ export function liste() {
 export const aReclamerSucces = () => liste().filter(d => d.atteint && !d.recu).length;
 // Les deux premiers paliers sont finis (onglet Succès plus en premier, plaque de l'accueil cachée)
 export const debutFini = () => liste().filter(d => d.palier <= 2).every(d => d.atteint);
-// Prochain succès des paliers 1 et 2 pour la plaque de l'accueil : le plus avancé (en proportion) parmi ceux pas atteints
-export function prochain() {
-  const l = liste().filter(d => d.palier <= 2 && !d.atteint);
-  return l.sort((a, b) => b.n / b.obj - a.n / a.obj)[0] || null;
+// Prochain succès des paliers 1 et 2 pour la plaque de l'accueil : le plus avancé (en proportion) parmi ceux pas atteints.
+// tous (25/12, plaque dans la barre du haut) : tous les paliers, le plus bas d'abord, puis le plus avancé
+export function prochain(tous = false) {
+  const l = liste().filter(d => (tous || d.palier <= 2) && !d.atteint);
+  return l.sort((a, b) => (tous ? a.palier - b.palier : 0) || b.n / b.obj - a.n / a.obj)[0] || null;
 }
 // Réclamer : une seule fois (un double clic ne donne rien de plus)
 export function reclamerSucces(id) {
