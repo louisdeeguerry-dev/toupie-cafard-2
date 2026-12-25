@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { initAmbiance, ambianceBureau3d, animerAmbiance, DESSUS_TABLE, decorModeles, avecModeles, rendreCliquable, activerClicsDecor, cadrerAmbiance, BUREAU_BOIS_AVANT } from './ambiance3d.js';
 import { decorTerrainPret } from './decorTerrains.js';
 import { bureau2, pieces2, LUMIERE2, TEINTE } from './bureau2.js'; // 24/12 : nouveau bureau bois, ancien : ?bureau2=0
-import { majSuivi } from './camSuivi.js'; // 25/12 : suivi de la toupie contre les gobelins
+import { majSuivi, majSuiviDuel } from './camSuivi.js'; // 25/12 : suivi de la toupie contre les gobelins
 import { cuve2, poserCuve, avantRendu, apresRendu } from './cuve2.js'; // 24/12 : nouvelle Cuve, ancienne : ?cuve2=0
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
@@ -396,8 +396,9 @@ const cam = { pos: new THREE.Vector3(), cible: new THREE.Vector3(0, 0, 0.07), se
 export function secouer(force) { if (window.__tc2Secousses === false) return; cam.secousse = Math.max(cam.secousse, force); } // désactivable (Paramètres)
 // suivi : null (vue normale) ou { x, z, ecart } (milieu des toupies et distance entre elles)
 const posVue = new THREE.Vector3(), cibleVue = new THREE.Vector3();
+// duel : toutes les toupies debout d'un duel lancé (majSuiviDuel, camSuivi.js), sinon null
 // gobelins : mes toupies en jeu pendant une manche contre les gobelins (caméra de suivi, camSuivi.js), sinon null
-export function majCamera(dt, suivi, viseeDuel = false, gobelins = null) {
+export function majCamera(dt, suivi, viseeDuel = false, gobelins = null, duel = null) {
   // 6/12 : arène de duel plus petite → la caméra se rapproche d'autant (kz = taille de l'arène ÷ celle du bureau)
   const kz = Math.min(1, 0.25 + 0.75 * ARENE_R / ARENE_R_BASE);
   const cadrage = viseeDuel && camera.aspect < 1 ? kz * 0.92 : kz;
@@ -419,6 +420,7 @@ export function majCamera(dt, suivi, viseeDuel = false, gobelins = null) {
     else if (cam.decale) { camera.clearViewOffset(); cam.decale = false; } }
   posVue.copy(cam.pos); cibleVue.copy(cam.cible);
   majSuivi(dt, gobelins, camera, posVue, cibleVue);
+  majSuiviDuel(dt, duel, camera, posVue, cibleVue, tailleRendu.w || conteneur.clientWidth, tailleRendu.h || conteneur.clientHeight, cam.decale ? cam.decal : { x: 0, y: 0 }, ARENE_R);
   camera.position.copy(posVue);
   if (cam.secousse > 0) {
     camera.position.x += (Math.random() - 0.5) * cam.secousse;
