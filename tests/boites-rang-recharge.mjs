@@ -31,9 +31,9 @@ const ecrirePoints = (p, n) => p.evaluate(async n => { // la base du faux serveu
   localStorage.setItem('tc2-factice-classe', JSON.stringify(b)); }, n);
 async function chercher(p) { // le serveur donne le meilleur total à la recherche ; on annule aussitôt
   await p.evaluate(() => document.getElementById('jouer').click());
-  await p.waitForFunction(() => !document.getElementById('recherche')?.classList.contains('cache') || document.querySelector('.recherche:not(.cache)'), null, { timeout: 15000 }).catch(() => {});
+  await p.waitForFunction(() => !document.getElementById('rechercheClasse')?.classList.contains('cache') || document.querySelector('.recherche:not(.cache)'), null, { timeout: 15000 }).catch(() => {});
   await dodo(2500);
-  if (process.env.DEBUG) console.log('   chercher', await p.evaluate(() => [document.getElementById('recherche').className, window.__tc2.save().mode, window.__tc2.save().tutoFait, !!window.__comptes?.joueur]));
+  if (process.env.DEBUG) console.log('   chercher', await p.evaluate(() => [document.getElementById('rechercheClasse').className, window.__tc2.save().mode, window.__tc2.save().tutoFait, !!window.__comptes?.joueur]));
   await p.evaluate(() => document.getElementById('rechercheAnnuler')?.click()); await dodo(800);
 }
 async function appareil(depart, conflit = false) { // un contexte = un appareil ; depart : son stockage (sinon un compte Alice neuf)
