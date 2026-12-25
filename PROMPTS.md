@@ -3170,3 +3170,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-25 — Shorts : « La finale » et nouvelles versions du 27 (téléphone)
 **Prompt optimisé** : en tant que chargé de publication, programmer « La finale » le 29/12, remplacer les deux shorts du 27/12 par leurs versions avec la nouvelle voix (envoyer et vérifier d’abord, retirer ensuite seulement les deux anciennes) et garder ce style pour la suite. La caméra des duels est vue avec le chef de projet.
 **Fait** : « La finale » programmée le 29/12 à 18 h 30 ; « La pire torture » et « Temps d’attente » reprogrammées le 27/12 à 12 h et 18 h 30 avec la nouvelle voix ; les deux anciennes sont passées en privé, pas supprimées.
+
+## 2026-12-26 — Shorts : nouvelle méthode et cartons corrigés (téléphone)
+**Prompt optimisé** : en tant que monteur, appliquer aux shorts la méthode de communication envoyée par Louis (accroche, voix, contrôles d’image), et corriger le carton jaune qui débordait sur la première image.
+**Fait** : méthode ajoutée à la routine du soir des shorts ; carton corrigé dans l’outil de montage ; « 1 % de batterie » et « Il reste une vis » remontés et vérifiés. Rien de programmé ni de remplacé : en attente de l’accord de Louis pour le 26 et le 28.
