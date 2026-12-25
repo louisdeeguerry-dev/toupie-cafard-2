@@ -3535,3 +3535,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-25 — Caméra des duels B : suspendue, images de la Cuve (PC)
 **Prompt optimisé** — Rôle : chef de projet. Louis : « stop… j'ai pas vu pour la cuve, peux-tu m'envoyer un screen écran d'un combat dans la cuve ». Objectif : arrêter la mise en ligne et lui montrer un duel dans la Cuve avec la caméra B, sur PC et téléphone.
 **Fait** — Mise en ligne arrêtée avant publication (toupieroyale.fr est resté à `a03da34`, contrôlé). Un duel joué sur PC et un en format téléphone avec le code de `59bacb4`, 8 images envoyées. En attente de son oui.
+
+## 2026-12-25 — Caméra des duels : retour à la version fixe (PC)
+**Prompt optimisé** — Rôle : chef de projet. Louis : « je préfère la caméra fixe que la caméra qui tourne… on retourne sur la caméra fixe, donc l'option A » ; il ne comprend pas les réglages A et B du Tourbillon. Objectif : remettre la version A (sans rotation) par défaut, lui montrer la Cuve avec elle, et réexpliquer le Tourbillon simplement.
+**Fait** — Changement confié à l'Artiste ; 8 images de la Cuve en caméra fixe envoyées (orientation mesurée : 0° pendant tout le duel) ; Tourbillon réexpliqué. Rien de publié.
