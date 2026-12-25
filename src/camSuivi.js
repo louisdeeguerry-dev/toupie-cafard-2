@@ -54,24 +54,27 @@ export function majSuivi(dt, toupies, camera, pos, cible) {
 }
 export const suiviActif = () => S.b > 0;
 
-// ---------------------------------------------------------------- Duels (Louis, 25/12 : « toujours la visu sur les deux toupies, avec un peu de marge, un plan un peu large »)
-// Au lancer, la caméra descend puis suit le MILIEU des toupies. Le recul est calculé : la plus petite distance où chaque toupie ET sa barre de vie
-// tiennent dans la zone libre (marges et interface retirées). On prévoit où elles vont pour reculer d'avance ; on se rapproche lentement.
-// Ancien : globalThis.__CAMERA_DUEL_AVANT = true
+// ---------------------------------------------------------------- Duels (Louis, 25/12 : « toujours la visu sur les deux toupies », puis « plus épique, vraiment un plan près du bureau »)
+// Au lancer, la caméra plonge de la vue de dessus jusqu'au ras du plateau, puis suit toutes les toupies au plus près. Le recul est calculé : la caméra la plus
+// proche où chaque toupie ET sa barre de vie tiennent dans la zone libre. Elles s'éloignent : on recule et on remonte un peu ; elles reviennent : on replonge.
+// Ancien (vue de dessus) : globalThis.__CAMERA_DUEL_AVANT = true
 export const SUIVI_DUEL = {
-  descente: 0.9, retour: 0.55,  // secondes
-  plongee: 50, plongeeBord: 59, // degrés sous l'horizon ; près du bord avant la caméra se redresse : le rebord (et celui de la Cuve) ne cache pas la toupie
-  marge: 0.12, reserve: 0.012, aise: 0.045, // part de l'écran, sur chaque bord ; réserve en plus (secousses) ; aise visée en temps normal
-  demiLargeur: 0.57, distance: 1.4, // plan le plus serré : moitié de la largeur vue (écran étroit) et distance (m)
-  prevoir: 0.5,                 // secondes de trajet prévues
-  elan: 0.35,                   // plus une toupie file, plus le plan est large tout autour d'elle (s) : un choc peut la renvoyer n'importe où
-  milieu: 0.45, recul: 0.4,     // amortis (s)
-  rapproche: 0.1,               // rapprochement : m/s au plus
+  descente: 1.1, retour: 0.6,   // secondes
+  plongee: 9, plongeeLoin: 15, plongeeBord: 27, // inclinaison (degrés) : toupies proches, éloignées, contre le bord avant. Vues sous l'axe, les toupies le sont 5 à 15° de plus
+  hauteur: 0.6,                 // où tombe le milieu des toupies dans la zone libre (0 haut, 1 bas) : plus bas que le centre, on voit le décor derrière
+  marge: 0.07, reserve: 0.008, aise: 0.02, // part de l'écran, sur chaque bord ; réserve (secousses) ; aise visée en temps normal
+  distance: 0.62,               // au plus près (m)
+  tourne: !globalThis.__CAMERA_DUEL_FIXE, // rotation douce autour du combat (version B) ; sans : version A
+  biais: 15, biaisLarge: 65,    // angle voulu entre la ligne des toupies et le regard : écran étroit (presque l'une derrière l'autre), écran large (presque côte à côte)
+  tourMax: 75, tourVite: 30,    // rotation : degrés au plus de chaque côté, degrés par seconde au plus
+  prevoir: 0.28, elan: 0.1,    // secondes de trajet prévues ; largeur en plus selon la vitesse (s)
+  milieu: 0.3, recul: 0.28,     // amortis (s)
+  rapproche: 0.2, replonge: 1.8, // rapprochement : m/s, et part de l'écart rattrapée par seconde (vif de loin, doux à l'arrivée)
 };
-const V = { b: 0, x: 0, z: 0, vx: 0, vz: 0, d: 1, vd: 0, pic: 1, haut: 0, a: 50, va: 0, picA: 50, libre: null, lu: -1e9, suivies: new Map() };
+const V = { b: 0, x: 0, z: 0, vx: 0, vz: 0, d: 1, vd: 0, pic: 1, haut: 0, a: 14, va: 0, y: 0, vy: 0, c2: 0, s2: 0, libre: null, lu: -1e9, suivies: new Map() };
 export const etatDuel = V;
 export const duelActif = () => V.b > 0;
-// Zone libre en pixels : marges de 12 %, puis la barre du duel (haut), le tableau des joueurs (droite, grand écran), le bouton des émotes (bas)
+// Zone libre en pixels : marges, puis la barre du duel (haut), le tableau des joueurs (droite, grand écran), le bouton des émotes (bas)
 function zoneLibre(w, h, maintenant) {
   if (V.libre && V.libre.w === w && V.libre.h === h && maintenant - V.lu < 500) return V.libre;
   const m = SUIVI_DUEL.marge, r = id => { const e = document.getElementById(id), q = e?.getBoundingClientRect(); return q?.width && q.height && getComputedStyle(e).visibility !== 'hidden' ? q : null; };
@@ -81,61 +84,87 @@ function zoneLibre(w, h, maintenant) {
   if (emote && emote.top > h * 0.7) L.b = Math.min(L.b, emote.top - 4);
   V.lu = maintenant; return V.libre = L;
 }
-// Cadre le plus proche de (D, x, z) où tous les points tiennent, sous l'angle a : on fait d'abord glisser le regard, on ne recule que si ça ne suffit pas.
-// px : mètres par pixel et par mètre de distance. Chaque bord donne une borne sur le regard, qui s'écarte avec la distance.
-function cadre(points, L, a, px, D, x, z) {
-  const sa = Math.sin(a), ca = Math.cos(a), P = [], hb = 24 * px * D, lb = 30 * px * D; // barre de vie : 56 × 7 px, le % au-dessus
-  for (const p of points) { const l = Math.max(p.r, lb);
-    P.push([p.x - l, 0.075 + hb * ca, p.z - hb * sa], [p.x + l, 0.075 + hb * ca, p.z - hb * sa], [p.x - p.r, -0.034, p.z], [p.x + p.r, -0.034, p.z], [p.x, -0.034, p.z + p.r], [p.x, 0.05, p.z - p.r]); } // −3,4 cm : fond de la Cuve
-  const kh = sa - L.yh * ca, kb = sa - L.yb * ca, eh = (L.yh - L.yc) / kh, eb = (L.yc - L.yb) / kb; let lo = -9, hi = 9;
-  for (const [, Y, Z] of P) { hi = Math.min(hi, Z - Y * (ca + L.yh * sa) / kh); lo = Math.max(lo, Z - Y * (ca + L.yb * sa) / kb); }
-  D = Math.max(D, (lo - hi) / (eh + eb)); z = Math.min(hi + eh * D, Math.max(lo - eb * D, z));
-  lo = -9; hi = 9;
-  for (const [X, Y, Z] of P) { const f = -Y * sa - (Z - z) * ca; lo = Math.max(lo, X - L.xr * f); hi = Math.min(hi, X - L.xl * f); }
-  D = Math.max(D, (lo - hi) / (L.xr - L.xl)); x = Math.min(hi + (L.xc - L.xl) * D, Math.max(lo - (L.xr - L.xc) * D, x));
-  return { D, x, z };
+const RAD = Math.PI / 180, serre = (x, a, b) => Math.max(a, Math.min(b, x));
+// Repère de la caméra : inclinaison a, rotation y (0 : côté du joueur)
+function repere(a, y) {
+  const sa = Math.sin(a), ca = Math.cos(a), sy = Math.sin(y), cy = Math.cos(y);
+  return { F: [-sy * ca, -sa, -cy * ca], D: [cy, 0, -sy], H: [-sy * sa, ca, -cy * sa] };
 }
+const scal = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+// Bornes de la caméra dans SON repère (u : droite, v : haut, f : avant) pour que tout tienne : u ≥ Aᵢ + pᵢ·f et u ≤ Bⱼ + qⱼ·f (pareil pour v).
+// Deux familles : le corps des toupies, et leurs barres (taille fixe en pixels : on resserre la zone d'autant).
+function bornes(pts, K, L, px) {
+  const g = [28 * px, 0], haut = [26 * px, 0], N = () => [-1e9, -1e9], X = () => [1e9, 1e9], A = N(), B = X(), C = N(), E = X();
+  for (const p of pts) for (const [o, lx, ly, k] of [[0, 0, 0.075, 0], [p.r, 0, 0.03, 1], [-p.r, 0, 0.03, 1], [0, p.r, 0, 1], [0, -p.r, 0.06, 1]]) {
+    const q = [p.x + K.D[0] * o + K.av[0] * lx, ly, p.z + K.D[2] * o + K.av[1] * lx], u = scal(q, K.D), v = scal(q, K.H), f = scal(q, K.F);
+    A[k] = Math.max(A[k], u - (L.xr - g[k]) * f); B[k] = Math.min(B[k], u - (L.xl + g[k]) * f);
+    C[k] = Math.max(C[k], v - (L.yh - haut[k]) * f); E[k] = Math.min(E[k], v - L.yb * f);
+  }
+  let f = 1e9;
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) f = Math.min(f, (B[j] - A[i]) / (L.xr - g[i] - L.xl - g[j]), (E[j] - C[i]) / (L.yh - haut[i] - L.yb));
+  const en = f => ({ u0: Math.max(A[0] + (L.xr - g[0]) * f, A[1] + L.xr * f), u1: Math.min(B[0] + (L.xl + g[0]) * f, B[1] + L.xl * f),
+    v0: Math.max(C[0] + (L.yh - haut[0]) * f, C[1] + L.yh * f), v1: Math.min(E[0], E[1]) + L.yb * f });
+  return { f, en };
+}
+// Rotation voulue : la ligne des toupies (moyennée : si elles tournent vite l'une autour de l'autre, on ne bouge pas) vue de biais, au plus court
+function viser(toupies, R, dt, etroit) {
+  let c = 0, s = 0, n = 0;
+  for (let i = 0; i < toupies.length; i++) for (let j = i + 1; j < toupies.length; j++) { const x = toupies[i].x - toupies[j].x, z = toupies[i].z - toupies[j].z; c += z * z - x * x; s += 2 * x * z; n++; }
+  const k = 1 - Math.exp(-dt / 0.9); V.c2 += (c / (n || 1) - V.c2) * k; V.s2 += (s / (n || 1) - V.s2) * k;
+  const force = Math.hypot(V.c2, V.s2); if (force < 0.006) return V.y;
+  const ligne = Math.atan2(V.s2, V.c2) / 2, biais = (etroit ? R.biais : R.biaisLarge) * RAD, max = R.tourMax * RAD; let mieux = V.y, cout = 1e9;
+  for (const q of [-Math.PI, 0, Math.PI]) for (const e of [-biais, biais]) { const y = serre(ligne + q + e, -max, max), perte = Math.abs(ligne + q + e - y) * 1.5 + Math.abs(y - V.y) + Math.abs(y) * 0.15; if (perte < cout) { cout = perte; mieux = y; } }
+  return mieux;
+}
+// Gros choc : la caméra pousse un peu vers les toupies (appelé par secouer, donc coupé avec le réglage « secousses »)
+export function pousserDuel(force) { if (V.b === 1 && force >= 0.009) V.choc = Math.max(V.choc || 0, Math.min(1, force / 0.02)); }
 // toupies : toutes celles du duel encore debout, ou null. decal : décalage de l'image (pixels). Modifie pos et cible sur place.
 export function majSuiviDuel(dt, toupies, camera, pos, cible, w, h, decal, rayon) {
   const R = SUIVI_DUEL, oui = !!toupies?.length && w > 0 && h > 0;
   if (!oui && V.b === 0) { V.suivies.clear(); V.libre = null; return; }
-  const maintenant = performance.now(), tan = Math.tan(camera.fov * Math.PI / 360), px = 2 * tan / h, neuf = V.b === 0;
-  V.b = Math.max(0, Math.min(1, V.b + (oui ? dt / R.descente : -dt / R.retour)));
-  if (neuf) Object.assign(V, { a: R.plongee, va: 0, picA: R.plongee });
-  const s = V.b * V.b * (3 - 2 * V.b), regard = pos.clone().sub(cible), D0 = regard.length(), a0 = Math.asin(regard.y / D0), a = a0 + (V.a * Math.PI / 180 - a0) * s;
+  const maintenant = performance.now(), px = 2 * Math.tan(camera.fov * RAD / 2) / h, neuf = V.b === 0;
+  V.b = serre(V.b + (oui ? dt / R.descente : -dt / R.retour), 0, 1);
+  if (neuf) Object.assign(V, { a: R.plongeeLoin, va: 0, y: 0, vy: 0, c2: 0, s2: 0, choc: 0 });
+  const s = V.b * V.b * (3 - 2 * V.b), regard = pos.clone().sub(cible), D0 = regard.length(), a0 = Math.asin(regard.y / D0);
   // bords de la zone libre, en tangentes depuis l'axe de la caméra
   const Z = oui ? zoneLibre(w, h, maintenant) : V.libre, e = R.reserve, tx = X => (X + decal.x - w / 2) * px, ty = Y => (h / 2 - Y - decal.y) * px;
   V.haut = neuf ? Z.t : V.haut + (Z.t - V.haut) * (1 - Math.exp(-dt / 0.4));
-  const L = { xl: tx(Z.g + e * w), xr: tx(Z.d - e * w), yh: ty(V.haut + e * h), yb: ty(Z.b - e * h) };
-  const jx = R.aise * w * px, jy = R.aise * h * px, xc = (L.xl + L.xr) / 2, yc = (L.yh + L.yb) / 2; L.xc = xc * s; L.yc = yc * s;
-  const mini = Math.max(R.distance, R.demiLargeur / (tan * camera.aspect));
-  let points = null;
+  const L = { xl: tx(Z.g + e * w), xr: tx(Z.d - e * w), yh: ty(V.haut + e * h), yb: ty(Z.b - e * h) }, xc = (L.xl + L.xr) / 2, yc = L.yh + (L.yb - L.yh) * R.hauteur;
+  const SOL = 0.03; let points = null;
   if (oui) {
-    points = toupies.map(t => ({ x: t.x, z: t.z, r: (t.s?.rayon || 0.046) * 1.15 }));
-    const dans = (x, z, l) => { const n = Math.hypot(x, z), q = n > l ? l / n : 1; return [x * q, z * q]; }, plus = toupies.flatMap((t, i) => {
+    points = toupies.map(t => ({ x: t.x, z: t.z, r: (t.s?.rayon || 0.046) * 1.1 }));
+    const tous = [...points]; let avant = -9, ecart = 0; const sy = Math.sin(V.y), cy = Math.cos(V.y);
+    toupies.forEach((t, i) => {
       let m = V.suivies.get(t); if (!m) V.suivies.set(t, m = { x: t.x, z: t.z, ux: 0, uz: 0, v: 0 });
-      if (dt > 0) { const k = 1 - Math.exp(-dt / 0.1); m.ux += ((t.x - m.x) / dt - m.ux) * k; m.uz += ((t.z - m.z) / dt - m.uz) * k; m.x = t.x; m.z = t.z; m.v += (Math.hypot(m.ux, m.uz) - m.v) * (1 - Math.exp(-dt / 0.3)); }
-      const r = points[i].r, lim = Math.max(rayon - r, Math.hypot(t.x, t.z)), e = m.v * R.elan;
-      return [[m.ux * R.prevoir, m.uz * R.prevoir], [e, 0], [-e, 0], [0, e], [0, -e]].map(([a, b]) => { const [x, z] = dans(t.x + a, t.z + b, lim); return { x, z, r }; });
+      if (dt > 0) { const k = 1 - Math.exp(-dt / 0.08); m.ux += ((t.x - m.x) / dt - m.ux) * k; m.uz += ((t.z - m.z) / dt - m.uz) * k; m.x = t.x; m.z = t.z; m.v += (Math.hypot(m.ux, m.uz) - m.v) * (1 - Math.exp(-dt / 0.25)); }
+      const r = points[i].r, lim = Math.max(rayon - r, Math.hypot(t.x, t.z)); let x = t.x + m.ux * R.prevoir, z = t.z + m.uz * R.prevoir; const l = Math.hypot(x, z); if (l > lim) { x *= lim / l; z *= lim / l; }
+      tous.push({ x, z, r: r + m.v * R.elan }); avant = Math.max(avant, t.x * sy + t.z * cy, x * sy + z * cy);
+      for (const o of toupies) ecart = Math.max(ecart, Math.hypot(o.x - t.x, o.z - t.z));
     });
-    const tous = points.concat(plus), mil = c => (Math.min(...tous.map(p => p[c])) + Math.max(...tous.map(p => p[c]))) / 2, bx = mil('x'), bz = mil('z');
-    { const q = Math.max(0, Math.min(1, (Math.max(...tous.map(p => p.z)) / rayon - 0.68) / 0.14)), veut = R.plongee + (R.plongeeBord - R.plongee) * q;
-      V.picA = Math.max(veut, V.picA - 2.5 * dt); [V.a, V.va] = ressort(V.a, V.va, V.picA, 0.45, dt); }
-    const plein = { xl: L.xl + jx, xr: L.xr - jx, yh: L.yh - jy, yb: L.yb + jy, xc, yc }, ideal = cadre(tous, plein, V.a * Math.PI / 180, px, mini, bx, bz);
-    if (neuf) Object.assign(V, { x: ideal.x, z: ideal.z, d: ideal.D, pic: ideal.D, vx: 0, vz: 0, vd: 0 });
-    [V.x, V.vx] = ressort(V.x, V.vx, ideal.x, R.milieu, dt); [V.z, V.vz] = ressort(V.z, V.vz, ideal.z, R.milieu, dt);
-    V.pic = Math.max(ideal.D, V.pic - R.rapproche * dt);
-    [V.d, V.vd] = ressort(V.d, V.vd, V.pic, R.recul, dt);
+    if (R.tourne && dt > 0 && toupies.length > 1) {
+      const vm = R.tourVite * RAD, veut = serre((viser(toupies, R, dt, w < h) - V.y) / 0.9, -vm, vm) * s; V.vy += (veut - V.vy) * (1 - Math.exp(-dt / 0.45)); V.y += V.vy * dt;
+    }
+    { const q = serre((avant / rayon - 0.6) / 0.25, 0, 1), l = serre((ecart / rayon - 0.5) / 1.1, 0, 1), veut = Math.max(R.plongee + (R.plongeeLoin - R.plongee) * l, R.plongee + (R.plongeeBord - R.plongee) * q);
+      [V.a, V.va] = ressort(V.a, V.va, veut, veut > V.a ? 0.35 : 0.7, dt); }
+    const K = repere(V.a * RAD, V.y); K.av = [sy, cy]; const j = R.aise, jx = j * w * px, jy = j * h * px, b = bornes(tous, K, { xl: L.xl + jx, xr: L.xr - jx, yh: L.yh - jy, yb: L.yb + jy }, px);
+    const q = b.en(b.f), rayC = [0, 1, 2].map(i => K.F[i] + xc * K.D[i] + yc * K.H[i]);
+    const vm = tous.reduce((o, p) => { const f = scal([p.x, SOL, p.z], K.F) - b.f, v = scal([p.x, SOL, p.z], K.H) - yc * f; return [Math.min(o[0], v), Math.max(o[1], v)]; }, [9, -9]);
+    const u = (q.u0 + q.u1) / 2, v = serre((vm[0] + vm[1]) / 2, Math.min(q.v0, q.v1), Math.max(q.v0, q.v1)), P = [0, 1, 2].map(i => u * K.D[i] + v * K.H[i] + b.f * K.F[i]);
+    const d = Math.min(4, (P[1] - SOL) / -rayC[1]), but = { x: P[0] + rayC[0] * d, z: P[2] + rayC[2] * d, d: Math.max(R.distance, d) };
+    if (neuf) Object.assign(V, { x: but.x, z: but.z, d: but.d, pic: but.d, vx: 0, vz: 0, vd: 0 });
+    [V.x, V.vx] = ressort(V.x, V.vx, but.x, R.milieu, dt); [V.z, V.vz] = ressort(V.z, V.vz, but.z, R.milieu, dt);
+    V.pic = Math.max(but.d, V.pic - (R.rapproche + R.replonge * (V.pic - but.d)) * dt); [V.d, V.vd] = ressort(V.d, V.vd, V.pic, R.recul, dt);
+    V.choc = Math.max(0, (V.choc || 0) - dt / 0.35);
   }
-  let x = cible.x + (V.x - cible.x) * s, z = cible.z + (V.z - cible.z) * s; let D = D0 + (V.d - D0) * s;
-  if (oui) { // garantie : si une toupie déborderait quand même, on corrige tout de suite (en douceur au tout début de la descente)
-    const q = Math.min(1, V.b / 0.22), k = q * q * (3 - 2 * q), c = cadre(points, L, a, px, D, x, z);
-    V.manque = Math.max(Math.abs(c.D - D), Math.abs(c.x - x), Math.abs(c.z - z));
-    D += (c.D - D) * k; x += (c.x - x) * k; z += (c.z - z) * k;
-    if (V.b === 1 && V.manque > 0) { V.d = D; V.pic = Math.max(V.pic, D); V.x = x; V.z = z; }
+  const a = a0 + (V.a * RAD - a0) * s, K = repere(a, V.y * s), x = cible.x + (V.x - cible.x) * s, z = cible.z + (V.z - cible.z) * s, y = cible.y + (SOL - cible.y) * s;
+  const D = (D0 + (V.d - D0) * s) * (1 - 0.07 * Math.sin(Math.PI * Math.min(1, V.choc || 0)) * s), ray = [0, 1, 2].map(i => K.F[i] + (xc * K.D[i] + yc * K.H[i]) * s);
+  let P = [x - ray[0] * D, y - ray[1] * D, z - ray[2] * D];
+  if (oui) { // garantie : si une toupie déborderait quand même, on corrige tout de suite (en douceur au tout début de la plongée)
+    const q0 = Math.min(1, V.b / 0.22), k = q0 * q0 * (3 - 2 * q0); K.av = [Math.sin(V.y * s), Math.cos(V.y * s)];
+    const b = bornes(points, K, L, px); let u = scal(P, K.D), v = scal(P, K.H), f = scal(P, K.F); const f1 = Math.min(f, b.f), q = b.en(f1), u1 = serre(u, q.u0, q.u1), v1 = serre(v, q.v0, q.v1);
+    V.manque = Math.max(Math.abs(f1 - f), Math.abs(u1 - u), Math.abs(v1 - v));
+    u += (u1 - u) * k; v += (v1 - v) * k; f += (f1 - f) * k; P = [0, 1, 2].map(i => u * K.D[i] + v * K.H[i] + f * K.F[i]);
+    if (V.b === 1 && V.manque > 0) { const d = (P[1] - SOL) / -ray[1]; if (d > 0 && d < 5 && !V.choc) { V.d = d; V.pic = Math.max(V.pic, d); V.x = P[0] + ray[0] * d; V.z = P[2] + ray[2] * d; } }
   }
-  // la caméra se place pour que le milieu tombe au centre de la zone libre
-  const sa = Math.sin(a), ca = Math.cos(a), y = cible.y * (1 - s);
-  pos.set(x - L.xc * D, y + sa * D - L.yc * D * ca, z + ca * D + L.yc * D * sa);
-  cible.set(pos.x, pos.y - sa * D, pos.z - ca * D);
+  pos.set(P[0], P[1], P[2]); cible.set(P[0] + K.F[0] * D, P[1] + K.F[1] * D, P[2] + K.F[2] * D);
 }

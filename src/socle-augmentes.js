@@ -13,6 +13,7 @@ import { ICONES } from './data/icones.js';
 import { $ } from './outils.js';
 import { modeleBrut } from './topMesh.js';
 import { ARENE_R } from './config.js';
+import { etatDuel } from './camSuivi.js';
 
 // 18/12 (Louis : « il est un peu trop proche de l'arène, il peut la cacher ; le décaler un tout petit peu ») : écarté de l'arène.
 // Anciennes places : [0.66, 0.2] et [-0.26, 0.68] (globalThis.__SOCLE_PRES).
@@ -119,18 +120,24 @@ function majSocleAdverse(t, camera) {
     groupe.parent.add(g);
   }
   adv.groupe.visible = true;
-  const [x, z] = place(camera, true); adv.groupe.position.x = x; adv.groupe.position.z = z;
+  const [x, z] = place(camera, true); adv.groupe.position.x = x; adv.groupe.position.z = z; degager(adv.groupe);
   const l = augmentesDe(j), sig = (j.nom || '') + '|' + l.map(a => a.id).join();
   if (sig !== adv.signature) { adv.signature = sig; majMedaillons(l, adv.cadres); }
   if (camera) for (const c of adv.cadres) orienterCardan(c, camera, t);
 }
 
+// 25/12 : caméra basse des duels. Un socle entre l'objectif et les toupies s'efface en rapetissant ; derrière elles, il reste dans le décor.
+function degager(g) {
+  const devant = etatDuel.b > 0.1 && (g.position.x - etatDuel.x) * Math.sin(etatDuel.y) + (g.position.z - etatDuel.z) * Math.cos(etatDuel.y) > 0.05;
+  const k = g.userData.taille = Math.max(0, Math.min(1, (g.userData.taille ?? 1) + (devant ? -0.06 : 0.06)));
+  g.scale.setScalar(1.7 * k * k * (3 - 2 * k) || 1e-4); if (!k) g.visible = false;
+}
 export function majSocle(t = performance.now() / 1000, camera) {
   if (!groupe) return;
   majSocleAdverse(t, camera);
   groupe.visible = !globalThis.__SANS_SOCLE && !!partie.active && !tutoSobre(); // 25/12 : aussi dans le tutoriel (médaillons vides : pas d'augmente)
   if (!groupe.visible) return;
-  const [x, z] = place(camera, false); groupe.position.x = x; groupe.position.z = z;
+  const [x, z] = place(camera, false); groupe.position.x = x; groupe.position.z = z; degager(groupe);
   if (!v2 && !globalThis.__SOCLE_V1 && (v2 = construireV2())) { v1.visible = false; medaillons = v2.cadres; signature = ''; }
   if (v2) { v2.scn.visible = !globalThis.__SOCLE_V1; v1.visible = !!globalThis.__SOCLE_V1; if (globalThis.__SOCLE_V1) return; }
   const l = augmentesDe(partie.moi || {}), sig = l.map(a => a.id).join();
