@@ -1,5 +1,8 @@
 # État du projet — Toupie Cafard 2
 
+## 25/12/2026 — File d'attente (chef de projet)
+Ordre : 1. tutoriel jamais redemandé (branche `tuto-deja-fait` ; `57aee7b` refusé : « garder celle de cet appareil » effaçait la progression) · 2. entre amis, pseudo du compte affiché, plus de champ · 3. classé : parties complètes, puis essai réel (éteint sans `?classe=1`) · 4. succès, seulement des boîtes (`docs/SUCCES.md`), en ligne dès que testés · 5. caméra qui suit la toupie contre les gobelins (branche `camera-suivi`, Artiste), Louis l'essaie avant la mise en ligne · 6. mot de passe : bouton afficher / masquer · 7. « Mot aux développeurs » dans les Réglages (table Supabase en écriture seule ; accord de Louis avant d'installer le script) · 8. Discord, salon et écran de partie en ui2, boutique.
+
 ## 24/12/2026 — Jouer sans compte (branche claude/project-thread-36aeo5, en ligne le 24/12 à 17 h 48, validé par Louis)
 - Sans compte : `joueur` reste null, rien n'est envoyé. Le compte est proposé après la 1re partie et par le bouton de l'accueil ; il reprend la progression locale. Ancien écran à l'arrivée : `__COMPTE_OBLIGATOIRE`.
 
