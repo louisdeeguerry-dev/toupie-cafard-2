@@ -153,3 +153,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 25/12 tutoriel complet (branche tuto-complet) : tutoSobre() dans match.js (__TUTO_SOBRE_AVANT) ; tests/tuto-complet.mjs joue le tutoriel entier (souris / toucher CDP) ; piège : un élément position:fixed a offsetParent null.
 - 25/12 tutoriel (suite) : SCENARIO_TUTO (suite [null, 'prisme', null], tuto: true) dans match.js ; étapes « passer » sautées par l'événement d'une étape plus loin ; tests/tuto-anglais.mjs (morceaux de texte = nœuds texte de chaque bulle).
 - 25/12 : succès de l'accueil dans la barre du haut (#barreHaut, __SUCCES_BARRE_AVANT, tests/succes-barre.mjs, marges iPhone émulées par le serveur de test).
+- 25/12 : écran de recherche en anglais (tests/recherche-anglais.mjs).

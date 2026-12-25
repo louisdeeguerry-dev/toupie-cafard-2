@@ -23,7 +23,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__BLOCAGE_SOUFFLE` | src/data/aide-stats.js:18, src/stats.js:188, src/stats.js:190, src/stats.js:191 (+1) | point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true). |
 | `__BOITE_CAFARD_2` | src/magasin3d.js:76 | 24/12 : nom public Toupie Royale (ancien : globalThis.__BOITE_CAFARD_2) |
 | `__BOTS_VISIBLES` | src/data/pseudos.js:6, src/data/pseudos.js:7, src/main.js:1049, src/main.js:1082 (+4) | Ancien comportement (liste fixe NOMS_BOTS + symbole 🤖) : globalThis.__BOTS_VISIBLES = true. |
-| `__BOUTIQUE_APRES_QUITTER` | src/main.js:540, src/ui.js:824 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
+| `__BOUTIQUE_APRES_QUITTER` | src/main.js:540, src/ui.js:825 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
 | `__BRUITS_CAFARDS` | src/audio.js:726, src/audio.js:841 | Anciens bruits de cafards : globalThis.__BRUITS_CAFARDS = true (et toujours quand les cafards sont dessinés : ?gobelins=0). |
 | `__BUDGET_POINTS` | src/data/pieces.js:368 | 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire) |
 | `__BUREAU_BOIS_AVANT` | src/ambiance3d.js:17, src/topMesh.js:58 |  |
