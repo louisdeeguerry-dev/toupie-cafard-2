@@ -1,7 +1,7 @@
 # Achats intégrés : calcul du pass de combat et des lots (26/12/2026)
 
 Demande de Louis : un pass de combat de 30 jours qui booste toutes les missions, un lot de 1 pièce à 1,00 €, un lot de 5 pièces à 4,00 €.
-**Pass validé par Louis le 26/12 : 4,99 €, 30 jours, toutes les récompenses de missions doublées. Lots : prix fixés par Louis, pièces tirées AU HASARD (Louis, 26/12), avec les mêmes chances que les boîtes du jeu. Vente pas ouverte.**
+**Pass validé par Louis le 26/12 : 4,99 €, 30 jours, toutes les récompenses de missions doublées. Lots : prix fixés par Louis, pièces tirées AU HASARD (Louis, 26/12), avec les mêmes chances que les boîtes du jeu : ce sont LES boîtes du jeu, petite boîte d’une pièce à 1,00 €, grosse boîte de 5 pièces à 4,00 €. Vente pas ouverte.**
 
 ## Ce que les missions donnent aujourd'hui (src/missions.js)
 - Jour : 10 + 20 + 20 🔩, et 1 pièce de toupie si les 3 sont finies.
