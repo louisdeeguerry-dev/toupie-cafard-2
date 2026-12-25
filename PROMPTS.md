@@ -3365,3 +3365,7 @@ classe_match.points_bots, classe_seul(), etat_de (points, points_bots, file d'ab
 ## 2026-12-25 — Succès du début de jeu : proposition (PC, Équilibreur)
 **Prompt optimisé** — Rôle : équilibreur. Objectif : des succès gagnés une seule fois pour qu'un nouveau joueur remplace ses 6 pièces de départ en 3 à 5 parties, sans accélérer la suite. Critères : faisable en finissant 5e à 8e, pas d'ami, pas de légendaire, comparaison avec des boîtes simples, effet sur les joueurs actuels.
 **Fait** : `docs/SUCCES.md` (16 succès, 4 paliers, pièce au choix) et `tests/equilibrage/succes.mjs`. Débutant après 3 parties : 6 emplacements sur 6 (3 aujourd'hui). Aucun code du jeu.
+
+## 2026-12-25 — Succès : seulement des boîtes (PC, Équilibreur)
+**Prompt optimisé** — Rôle : équilibreur. Objectif : chaque succès donne des boîtes mystère ordinaires (Louis : « on gagne que des boîtes »), sans tirage truqué ni garantie ; régler le nombre de boîtes pour environ 5 emplacements sur 6 vers la 5e partie. Critères : 3 dosages mesurés, part par emplacement, long terme lent, rétroactivité.
+**Fait** : `docs/SUCCES.md` et `SUCCES` mis à jour. Conseillé : 1 boîte par succès (16) : débutant à 5,4 emplacements sur 6 après 5 parties (3,3 aujourd'hui). Aucun code du jeu.
