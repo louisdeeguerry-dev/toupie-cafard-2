@@ -3419,6 +3419,10 @@ traduire tous les textes de l'écran de recherche, commit séparé de succes-bar
 **Fait** : 3 phrases ajoutées au dictionnaire, « (toi) » affiché à part pour être traduit ; tests/recherche-anglais.mjs (même écran
 joué en FR puis en EN, modes normal et classé, bots visibles ou non : tout est traduit).
 
+## 2026-12-25 — stats d'attaque égalisées (PC)
+**Prompt optimisé** : Équilibreur : « il faut [que le Laser] soit aussi puissant que les autres stats d'attaque. Je veux vraiment que tout soit équilibré ». Mesurer les 8 stats d'attaque en vraie physique (5, 10, 20 points), régler par la table POINT dans les deux sens, faire suivre bots, aide et STATS.xlsx, tableau avant / après.
+**Fait** : branche `equilibre-attaque`. POINT : Laser 0,18, Lames 2,1, Feu 1,1, Tesla 0,18 (0,16 avant le nouveau mélange de gobelins, gobelins et argent remesurés), Toile 0,9. Six stats entre la place 3,4 et 4,3 (avant 1,0 à 5,9). Tourbillon et Rotation non réglés (POINT seul ne suffit pas). Bots recalés (écart 48 → 6 points). Détail : docs/EQUILIBRE-ATTAQUE.md.
+
 ## 2026-12-25 — gobelins une étape plus tôt (PC)
 **Prompt optimisé** : Équilibreur : Louis valide le réglage B (« ça peut éviter que les joueurs s'ennuient au début de voir tout le temps la même chose »). L'écrire dans src/data/cafards.js avec un interrupteur, recaler les bots en même temps, vérifier tutoriel, annonces, missions, succès et textes.
 **Fait** : branche `gobelins-plus-tot`. Gros à l'étape 3 ; blindé, coureur et un piégeur à la 4 ; mélange final dès la 5. Étapes 1 et 2 inchangées. Argent et gobelins écrasés des bots corrigés par `rapportMelange`. Annonce anglaise ajoutée. Ancien : `globalThis.__COMPOSITION_17_12 = true`.
