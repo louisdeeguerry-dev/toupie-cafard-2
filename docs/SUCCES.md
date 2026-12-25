@@ -17,7 +17,7 @@
 | | Mains dans le cambouis | Équipe 3 pièces qui ne sont pas de départ | 20 🔩 | **nouveau** `equiper` |
 | | Adieu, toupie de série | Possède une pièce gagnée pour les 6 emplacements | 1 📦 | lecture de `save.collection` |
 | 3. Ça tourne rond | Cinq sur cinq | Termine 5 parties | 50 🔩 | `partie` |
-| | Pépites sur pattes | Écrase 15 gobelins dorés | 30 🔩 | `dores` |
+| | Pépites sur pattes | Écrase 3 gobelins dorés (il faut acheter de la Chance : 0 % de dorés au départ) | 30 🔩 | `dores` |
 | | Double emploi | Possède une pièce en 2 exemplaires (niveau 2) | 30 🔩 | lecture de `save.collection` |
 | | La cour des grands | Finis 1 fois dans les 4 premiers | 50 🔩 | `top4` |
 | 4. Vieux briscard | Cogneur | Gagne 15 duels | 1 📦 | `duel` |
@@ -54,7 +54,7 @@ Jamais d'épique ni de légendaire. L'âme n'a pas de commune hors départ : ses
 - **Toupie cohérente** : pièces allant dans le même style après 3 parties, débutant : 1,6 aujourd'hui, 2,6 avec des boîtes, 3,6 avec le choix.
 - **Progression lente gardée** : de la 30e à la 100e partie, un débutant gagne 24,0 pièces avec les succès et 23,8 sans ; un moyen, 69,9 et 69,8. Les succès donnent environ 10 pièces en tout.
 
-**Limites.** Pas de physique. Hypothèses non mesurées : 3 parties par jour, 1 lancer PARFAIT par partie (débutant) ou 2 (moyen), 5 % de gobelins dorés, écrous dépensés en paquets à 100 🔩. Le niveau du joueur ne monte pas avec ses nouvelles pièces. Refaire : `node tests/equilibrage/succes.mjs 1500 debutant` (et `moyen`).
+**Limites.** Pas de physique. Hypothèses non mesurées : 3 parties par jour, 1 lancer PARFAIT par partie (débutant) ou 2 (moyen), 1 % de gobelins dorés (0 % sans Chance ; ce succès ne vaut que 30 🔩), écrous dépensés en paquets à 100 🔩. Le niveau du joueur ne monte pas avec ses nouvelles pièces. Refaire : `node tests/equilibrage/succes.mjs 1500 debutant` (et `moyen`).
 
 ## Joueurs actuels
 

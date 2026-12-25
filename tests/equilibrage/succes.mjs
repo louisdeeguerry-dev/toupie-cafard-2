@@ -1,7 +1,7 @@
 // 25/12 (Équilibreur) : SUCCÈS du début (docs/SUCCES.md) : pièces et emplacements remplacés après N parties, sans succès / avec des boîtes
 // simples / avec des « pièces au choix ». Parties simulées SANS PHYSIQUE (mêmes modèles que bots-rang.mjs : 1 joueur + 7 bots, partie normale).
 // Hypothèses : 3 parties par jour, missions du jour et de la semaine jouées, écrous dépensés en paquets à 100 dès que possible ;
-// lancers PARFAIT : 1 par partie (débutant), 2 (moyen), repère de missions.js ; gobelins dorés : 5 % des tués. Usage : node tests/equilibrage/succes.mjs [joueurs = 2000] [debutant|moyen]
+// lancers PARFAIT : 1 par partie (débutant), 2 (moyen), repère de missions.js ; gobelins dorés : 1 % des tués (0 % sans Chance). Usage : node tests/equilibrage/succes.mjs [joueurs = 2000] [debutant|moyen]
 import { PARTIE } from '../../src/config.js';
 import { creerBot, jouerLancerBot, finMancheBot, duelSimule } from '../../src/bots.js';
 import { STRATEGIES, piecesDe } from '../../src/strategies.js';
@@ -35,7 +35,7 @@ function partie(type) {
 export const SUCCES = [
   ['Premier tour de piste', 'partie', 1, 0, 0, 1], ['Bing !', 'duel', 1, 0, 0, 1], ['Dans le mille', 'parfait', 1, 20, 0, 0], ['Panier percé', 'achats', 10, 20, 0, 0],
   ['Gobe-gobelins', 'cafards', 150, 0, 0, 1], ['Jamais deux sans trois', 'partie', 3, 0, 0, 1], ['Mains dans le cambouis', 'equiper', 3, 20, 0, 0], ['Adieu, toupie de série', 'tenue', 6, 0, 1, 0],
-  ['Cinq sur cinq', 'partie', 5, 50, 0, 0], ['Pépites sur pattes', 'dores', 15, 30, 0, 0], ['Double emploi', 'doublon', 1, 30, 0, 0], ['La cour des grands', 'top4', 1, 50, 0, 0],
+  ['Cinq sur cinq', 'partie', 5, 50, 0, 0], ['Pépites sur pattes', 'dores', 3, 30, 0, 0], ['Double emploi', 'doublon', 1, 30, 0, 0], ['La cour des grands', 'top4', 1, 50, 0, 0],
   ['Cogneur', 'duel', 15, 0, 1, 0], ['Pilier de bureau', 'partie', 15, 0, 1, 0], ['Fléau des gobelins', 'cafards', 2000, 50, 0, 0], ['Le roi du bureau', 'victoire', 1, 0, 1, 0],
 ];
 const SEM = [['partie', 10], ['cafards', 1200], ['duel', 25], ['parfait', 20], ['victoire', 2], ['top4', 5], ['ami', 3], ['dores', 60], ['boites', 5]];
@@ -56,7 +56,7 @@ function suite(type, mode, parties, marques) {
   ouvrir(); succes();
   for (let g = 1; g <= parties; g++) {
     if (g % 3 === 1) { jour = {}; s.ecrous += 10; } if (g % 21 === 1) { sem = {}; semaine = melanger([...SEM]).slice(0, 3); }
-    const p = hasard(BANQUE[type]), avant = { j: { ...jour }, s: { ...sem } }; ajoute('partie', 1); ajoute('cafards', p.tues); ajoute('duel', p.duels); ajoute('achats', p.achats); ajoute('or', p.or); ajoute('dores', Math.round(p.tues * 0.05)); ajoute('parfait', type === 'moyen' ? 2 : 1);
+    const p = hasard(BANQUE[type]), avant = { j: { ...jour }, s: { ...sem } }; ajoute('partie', 1); ajoute('cafards', p.tues); ajoute('duel', p.duels); ajoute('achats', p.achats); ajoute('or', p.or); ajoute('dores', Math.round(p.tues * 0.01)); ajoute('parfait', type === 'moyen' ? 2 : 1);
     if (p.place <= 4) ajoute('top4', 1); if (p.place <= 3) ajoute('top3', 1); if (p.place === 1) ajoute('victoire', 1);
     s.boites += 0; recompenser(s, p.place, 'normale');
     if ((avant.j.or || 0) < 1000 && jour.or >= 1000) s.ecrous += 20; if (!avant.j.top3 && jour.top3) s.ecrous += 20;
