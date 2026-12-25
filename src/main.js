@@ -48,6 +48,8 @@ import { TYPES } from './data/cafards.js';
 // 23/12 : comptes joueurs (src/comptes.js) : écran de compte et sauvegarde en ligne AVANT de lire la sauvegarde ; configuration vide = rien
 await porteComptes();
 let save = charger();
+// 25/12 (Louis : « ça va très vite saouler les joueurs ») : tutoriel fermé après la fin de son 1er duel : considéré comme fait, récompense donnée (une fois)
+if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += 3; save.tutoRecompense = true; } sauver(save); }
 if (monnaieTouchee) sauver(save); // 24/12 : monnaie de l'ancien mode test retirée (save.js corrigerMonnaie) : copie locale et en ligne
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
 const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;
@@ -484,6 +486,7 @@ brancherInterface({
     if (!partie.tuto) { if (b.type === 'cafards') enregistrerMission('cafards', b.tues || 0); else if (b.gagne === true) enregistrerMission('duel'); }
     UI.aide(''); UI.minuteur('');
     window.__tuto?.(b.type === 'duel' ? 'bilanDuel' : 'bilan');
+    if (partie.tuto && b.type === 'duel' && !save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoDuel1 = true; sauver(save); } // 25/12 : fermé après ce duel = fait
     // Tutoriel : il s'arrête après son 2e duel (récompense) ; sinon on enchaîne la manche suivante
     const suite = () => {
       // 17/12 (Louis) : la Tirelire verse ses intérêts au Prêt, sur l'argent gardé après les achats
