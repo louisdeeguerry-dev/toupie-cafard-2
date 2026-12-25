@@ -28,6 +28,10 @@ import { creerLectureDuel, recevoirInstantane, lireInstantanes, echantillonToupi
 import { modelesEquipePrets, PERF_SOLO_AVANT } from './topMesh.js';
 
 export const partie = { active: false };
+// 25/12 (Louis : « dans le tutoriel, plein de choses ne marchent pas ») : le tutoriel montre le jeu tel qu'il est (caméra de suivi,
+// socle, ralenti de chute, coup fatal, accélération) ; il ne garde que ce qui protège le débutant (pas de chrono, bots maladroits
+// qui n'achètent rien, terrain neutre, rien de compté). Ancien tutoriel « sobre » : globalThis.__TUTO_SOBRE_AVANT = true
+export const tutoSobre = () => !!partie.tuto && !!globalThis.__TUTO_SOBRE_AVANT;
 const DUEL_RESEAU_AVANT = !!globalThis.__DUEL_RESEAU_AVANT;
 let ui = {}; // rappels vers l'interface (posés par main.js)
 export function brancherInterface(u) { ui = u; }
@@ -47,6 +51,9 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
   partie.tuto = tuto;
   for (let i = 1; i < PARTIE.joueurs; i++) joueurs.push((b => Object.assign(b, { bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: Object.values(b.equipe || {}).filter(() => Math.random() < 0.03) } /* skins des bots : rares, comme pour le joueur */))(creerBot(noms[i])));
   if (tuto) for (const j of joueurs) if (j.bot) j.habilete = 0.15; // tutoriel : bots maladroits
+  // 25/12 : terrain neutre dans le tutoriel (avant, 35 % des bots y venaient avec un terrain : rebond, colle ou cuve changeaient le duel
+  // sans que rien ne l'explique) ; leurs bureaux restent variés
+  if (tuto && !globalThis.__TUTO_SOBRE_AVANT) for (const j of joueurs) if (j.bot) { j.terrain = 'aucun'; j.argent = PARTIE.argentSansTerrain; }
   const avecTerrain = terrain && terrain !== 'aucun';
   Object.assign(partie, {
     active: true, mode, joueurs, moi: joueurs[0], manche: 0, lancerCafards: 0, ami: null, multi: null, melee: null, entrainement: null,
@@ -370,7 +377,7 @@ const rappels = {
   chute() { son('chute', { volume: 0.6 }); },
   // 14/12 (Louis : « le dernier contact qui l'a fait perdre, au ralenti ») : le coup fatal passe au ralenti DÈS l'impact
   coupFatal() {
-    if (partie.type !== 'duel' || partie.melee || partie.tuto || partie.resultat || partie.coupFatalVu) return;
+    if (partie.type !== 'duel' || partie.melee || tutoSobre() || partie.resultat || partie.coupFatalVu) return;
     partie.coupFatalVu = true; const acc = window.__tc2?.acceleration || 1;
     geler(90 / acc); ralentir(0.15, 1.1 / acc); secouer(0.012); sfx.metal?.(1);
   },
@@ -463,7 +470,7 @@ export function majPartie(dt, t) {
     if ((toutesTombees || saTombe) && !partie.resultat && partie.premiereChute == null) {
       partie.premiereChute = partie.chrono;
       for (const t of [...mes, ...ses]) if (enJeu(t)) t.rotChute = t.rotation;
-      if (!partie.tuto) { const acc = window.__tc2?.acceleration || 1; ralentir(PARTIE.ralentiChute, PARTIE.dureeRalentiChute / 1000 / acc); partie.chuteVue = { fin: performance.now() + (PARTIE.dureeRalentiChute + 300) / acc }; sfx.metal?.(0.7);
+      if (!tutoSobre()) { const acc = window.__tc2?.acceleration || 1; ralentir(PARTIE.ralentiChute, PARTIE.dureeRalentiChute / 1000 / acc); partie.chuteVue = { fin: performance.now() + (PARTIE.dureeRalentiChute + 300) / acc }; sfx.metal?.(0.7);
         // 14/12 : POURQUOI elle tombe : un coup reçu juste avant (« coup fatal ») ou l'usure (« à bout de souffle »)
         const tombees = [...mes, ...ses].filter(t => t.lancee && t.tombe), parChoc = tombees.some(t => t.dernierChoc != null && t.age - t.dernierChoc < 0.6);
         ui.causeChute?.(parChoc ? 'choc' : 'usure', toutesTombees && saTombe ? null : toutesTombees); } // 8/12 : ralenti + gros plan sur la chute (main.js)

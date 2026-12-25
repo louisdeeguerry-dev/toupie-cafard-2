@@ -14,7 +14,8 @@ const PARTIE_TUTO = [
   { attend: 'lance', cible: 'plateau', texte: TACTILE
     ? '🎯 <b>2e étape : lance !</b> Touche le plateau là où tu veux envoyer ta toupie et <b>garde le doigt appuyé</b> : la jauge de puissance monte et descend. <b>Lève le doigt</b> pour lancer (dans la zone verte = PARFAIT).'
     : '🎯 <b>2e étape : lance !</b> Clique sur le plateau là où tu veux envoyer ta toupie et <b>garde appuyé</b> : la jauge de puissance monte et descend. <b>Relâche</b> pour lancer (dans la zone verte = PARFAIT).' },
-  { attend: 'bilan', texte: 'Ta toupie écrase les gobelins : chacun rapporte des 💰.' },
+  // 25/12 : le bouton ⏩ est visible pendant cette étape (avant : caché dans le tutoriel, __TUTO_SOBRE_AVANT)
+  { attend: 'bilan', texte: globalThis.__TUTO_SOBRE_AVANT ? 'Ta toupie écrase les gobelins : chacun rapporte des 💰.' : 'Ta toupie écrase les gobelins : chacun rapporte des 💰. <b>⏩</b> accélère la manche.' },
   { attend: 'achat', cible: '#bilanContenu .offre:not([disabled])', texte: '🛒 <b>Achète une amélioration</b> : clique une offre.' },
   { attend: 'relance', passer: true, cible: '#relancer', texte: '🎲 <b>Relancer</b> change les 4 offres. Essaie !' },
   { attend: 'bannir', passer: true, cible: '[data-bannir]', texte: '🚫 Clique <b>2 fois</b> sur 🚫 pour bannir une offre (1 seule fois par partie).' },

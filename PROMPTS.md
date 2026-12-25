@@ -3350,3 +3350,16 @@ Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait r
 ## 2026-12-25 — Caméra contre les gobelins en ligne, aussi dans le tutoriel (téléphone)
 **Prompt optimisé** : publier la caméra de suivi validée par Louis (« la caméra c'est bien ») et l'activer dans le tutoriel, où elle manquait ; chercher pourquoi le laser semble ne plus marcher et pourquoi les gobelins sont toujours les mêmes.
 **Fait** : fusion de camera-suivi, `gobelinsSuivis()` ne coupe plus le suivi en tutoriel. Laser et gobelins : causes transmises au chef de projet.
+
+## 2026-12-25 — Tutoriel aussi vivant que le jeu (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay. Branche tuto-complet (sur la version du site avec la caméra). Lister ce que partie.tuto éteint ;
+allumer ce qui rend le tutoriel beau et vivant (caméra de suivi, socle, ralenti et coup fatal, ⏩) ; garder ce qui protège le
+débutant (pas de chrono, bots faibles, rien de compté) ; terrain neutre si besoin ; bulles justes malgré la caméra ; une phrase
+courte sur ⏩ seulement si utile ; ne pas toucher au laser (Artiste). Interrupteur __TUTO_SOBRE_AVANT ; tutoriel joué en entier
+avec de vrais gestes, PC et téléphone, FR et EN.
+
+### Fait
+match.js (tutoSobre, ralenti de chute, coup fatal, bots sans terrain), socle-augmentes.js, main.js (⏩), tutoriel.js (phrase ⏩ dans
+une bulle existante) ; tests/tuto-complet.mjs (4 cas, vrais gestes).
