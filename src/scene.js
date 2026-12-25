@@ -398,7 +398,7 @@ export function secouer(force) { if (window.__tc2Secousses === false) return; ca
 const posVue = new THREE.Vector3(), cibleVue = new THREE.Vector3();
 // duel : toutes les toupies debout d'un duel lancé (majSuiviDuel, camSuivi.js), sinon null
 // gobelins : mes toupies en jeu pendant une manche contre les gobelins (caméra de suivi, camSuivi.js), sinon null
-export function majCamera(dt, suivi, viseeDuel = false, gobelins = null, duel = null) {
+export function majCamera(dt, suivi, viseeDuel = false, gobelins = null, duel = null, grosDuel = false) {
   // 6/12 : arène de duel plus petite → la caméra se rapproche d'autant (kz = taille de l'arène ÷ celle du bureau)
   const kz = Math.min(1, 0.25 + 0.75 * ARENE_R / ARENE_R_BASE);
   const cadrage = viseeDuel && camera.aspect < 1 ? kz * 0.92 : kz;
@@ -420,7 +420,7 @@ export function majCamera(dt, suivi, viseeDuel = false, gobelins = null, duel = 
     else if (cam.decale) { camera.clearViewOffset(); cam.decale = false; } }
   posVue.copy(cam.pos); cibleVue.copy(cam.cible);
   majSuivi(dt, gobelins, camera, posVue, cibleVue);
-  majSuiviDuel(dt, duel, camera, posVue, cibleVue, tailleRendu.w || conteneur.clientWidth, tailleRendu.h || conteneur.clientHeight, cam.decale ? cam.decal : { x: 0, y: 0 }, ARENE_R);
+  majSuiviDuel(dt, duel, camera, posVue, cibleVue, tailleRendu.w || conteneur.clientWidth, tailleRendu.h || conteneur.clientHeight, cam.decale ? cam.decal : { x: 0, y: 0 }, ARENE_R, grosDuel);
   fondDuel();
   camera.position.copy(posVue);
   if (cam.secousse > 0) {

@@ -104,3 +104,4 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 - 2026-12-24 : la Cuve en vrai bol, en essai (?cuve2=1).
 - 2026-12-25 : caméra de suivi contre les gobelins (`src/camSuivi.js`), en essai sur la branche `camera-suivi`.
 - 25/12 : laser lisible partout (46f84d6) ; caméra des duels (branche camera-duel).
+- 25/12 : caméra des duels, version B finie (branche camera-duel). À retenir : dans la Cuve, les toupies ne descendent qu'au dessin (`creuxEn`), une mesure à plat se trompe ; une poussée de caméra se donne en vitesse, jamais en position ; mesurer les à-coups avec `__tc2Secousses = false`.

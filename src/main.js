@@ -697,8 +697,9 @@ function boucle(maintenant) {
     }
     const voirD = mode === 'partie' && partie.type === 'duel' && !partie.melee && ['jeu', 'bilan'].includes(partie.phase) && partie.lachees !== undefined && partie.adversaire;
     if (!DUEL_HUD_AVANT) UI.placerInterfaceDuel(!!voirD);
+    const grosDuel = !!suivi?.zoom && duelActif() && cameraDuelSuit(); // fin de duel : la chute puis la gagnante, sans quitter la caméra basse
     majCamera(dtReel, suivi, !DUEL_HUD_AVANT && !!voirD && partie.phase === 'jeu' && lanceur.actif, gobelinsSuivis(),
-      mode === 'partie' && duelEnCours && partie.lachees && !suivi?.zoom && cameraDuelSuit() ? enJeuT : null); // 25/12 : duel, toujours toutes les toupies à l'image
+      mode === 'partie' && duelEnCours && partie.lachees && !suivi?.zoom && cameraDuelSuit() ? enJeuT : grosDuel ? (tombees.length ? tombees : gagnantes) : null, grosDuel); // 25/12 : duel, toujours toutes les toupies à l'image
     if (suitGob) majFx(dt);
     if (!PERF_SOLO_AVANT) majBarres(_interne.cafards, _interne.toupies);
     { // Barres des deux camps en duel : % de rotation AU-DESSUS du seuil de chute (moyenne avec plusieurs toupies, = les PV en jeu)

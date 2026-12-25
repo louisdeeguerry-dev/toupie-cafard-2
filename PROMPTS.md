@@ -3408,3 +3408,7 @@ tests/tuto-anglais.mjs, tests/tuto-complet.mjs (5 cas).
 ## 2026-12-25 — aide des stats : « NaN tr/min » (PC)
 **Prompt optimisé** : Équilibreur : l'aide affiche « NaN tr/min » pour le coût d'un contact avec un gobelin. Faire lire la même valeur à l'aide et à la physique, sans changer le jeu, et ajouter un contrôle de toute l'aide (français, anglais, `__ATTAQUE_AVANT_25_12`).
 **Fait** : branche `aide-nan`. `CHOC.coutCafard` (600 × 0,012 = 7,2 tr/min, inchangé) lu par physics.js et aide-stats.js. Contrôle : `tests/aide-stats.mjs` (échoue sur l'ancien fichier, passe sur le nouveau).
+
+## 2026-12-25 — Caméra des duels au ras du bureau, version B (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste caméra Three.js. Louis choisit la B (rotation douce) : « il faut toujours qu'on ait la visu sur les deux toupies », « plus épique », « un plan près du bureau ». Intégrer `aide-nan`, ne plus laisser une toupie cacher l'autre au choc, soigner la fin de duel, mesurer au moins 30 duels sur téléphone et PC, garder l'ancienne caméra et la A derrière un interrupteur.
+**Fait** : `src/camSuivi.js` : la caméra remonte quand une toupie passe devant l'autre, poussée au choc sans à-coup, gros plan de fin au ras du bureau, vraie hauteur des toupies dans la Cuve (`creuxEn`, cuve2.js). 64 duels : 0 image hors écran, marge minimale 7 %. Caméra des gobelins inchangée. Non publié.

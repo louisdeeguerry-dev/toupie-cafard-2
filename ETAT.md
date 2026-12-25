@@ -1,11 +1,11 @@
 # État du projet — Toupie Cafard 2
 
-## 25/12/2026 — Caméra des duels (Artiste, branche camera-duel, à essayer par Louis)
-- Après le lancer, la caméra descend (0,9 s) et suit le milieu de TOUTES les toupies debout (duel, ami, mêlée). Réglages : `SUIVI_DUEL` dans `src/camSuivi.js`.
-- `cadre()` calcule où regarder et de combien reculer pour garder 12 % de marge, hors barre du duel, tableau des joueurs et bouton des émotes.
-- Près du bord avant, la caméra se redresse de 50° à 59° : le rebord ne cache pas la toupie.
-- Mesuré sur 32 duels (375×812 et 1000×650) : 0 image hors marge après la descente, marge minimale 14,6 %. Sur PC, les premières images du lancer gardent le cadrage de la visée.
-- Réglage « Caméra en partie » (gobelins et duels) ; mouvements réduits respectés. Ancien : `globalThis.__CAMERA_DUEL_AVANT = true`.
+## 25/12/2026 — Caméra des duels au ras du bureau (Artiste, branche camera-duel, version B choisie par Louis, à essayer)
+- Visée vue de dessus, puis plongée (1,1 s) jusqu'à une caméra basse, presque de côté. Elle tourne doucement (30°/s au plus) et garde toutes les toupies et leurs barres à l'image. Réglages : `SUIVI_DUEL` dans `src/camSuivi.js`.
+- Au choc, si une toupie passe devant l'autre, la caméra remonte un peu (`plongeePres`) : on voit toujours les deux. Fin de duel : la chute puis la gagnante, sans quitter la caméra basse.
+- Mesuré sur 64 duels (375×812 et 1000×650, 24 dans la Cuve) : 0 image hors écran, marge minimale 7 %, au pire 29 % d'une toupie cachée à un choc (moins de 11 % dans 95 % des cas).
+- Reste : sur PC, au tout début de la plongée, une toupie peut passer un instant sous une barre du haut (14 images sur 7 384).
+- Réglage « Caméra en partie » et mouvements réduits respectés. Vue de dessus d'avant : `globalThis.__CAMERA_DUEL_AVANT = true` ; version A sans rotation : `globalThis.__CAMERA_DUEL_FIXE = true`.
 
 ## 25/12/2026 — Laser, éclairs, toile et feu lisibles partout (Artiste, branche laser-gobelins)
 - Cause : lumière additive, invisible sur un sol clair ; et dans la Cuve 2, la ligne inclinée d'un bloc passait sous le bois.
