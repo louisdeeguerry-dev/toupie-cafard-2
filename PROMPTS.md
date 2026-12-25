@@ -3583,3 +3583,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Boutique 3D, boîtes épiques, nouvelles pièces (PC)
 **Prompt optimisé** : après le pass et les boîtes en euros, une étape à la fois : 1. l’Artiste refait la boutique en vraie 3D animée, beaucoup plus jolie (Blender, Meshy si utile) ; 2. il refait les boîtes et leur ouverture, plus épique et vivante, toujours en plusieurs clics ; 3. recherche de nouvelles pièces avec leurs effets (propositions). PC et téléphone fluides, prix et chances inchangés.
 **Fait** : demande notée ; maquette de la boutique confiée à l’Artiste, sans toucher aux fichiers du jeu tant que le Développeur y travaille.
+
+## 2026-12-26 — Boutique : tout reprendre de zéro, très fluide (PC)
+**Prompt optimisé** : chef de projet ; la boutique est refaite de zéro, avec la fluidité au même rang que la beauté : images par seconde stables, ouverture sans à-coup, caméra et clics doux et immédiats, enchaînement sans coupure avec l’ouverture des boîtes ; mesures avant/après sur PC et au format téléphone ; ancienne boutique gardée derrière un interrupteur.
+**Fait** : précision transmise à l’Artiste, qui prépare la maquette.
