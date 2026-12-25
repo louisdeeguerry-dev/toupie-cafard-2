@@ -47,6 +47,8 @@ export default {
 "Créer un compte": "Create an account",
 "👤 Garder ma progression": "👤 Keep my progress",
 "Garder ma progression": "Keep my progress",
+"👤 Déjà joué ? Se connecter": "👤 Played before? Sign in",
+"Déjà joué ? Se connecter": "Played before? Sign in",
 "Continuer sans compte": "Continue without an account",
 "Ton compte a déjà une progression, et tu viens de jouer sans compte. Laquelle garder ? L'autre sera remplacée.": "Your account already has progress, and you just played without an account. Which one do you want to keep? The other will be replaced.",
 "Garder celle de mon compte": "Keep my account's",
