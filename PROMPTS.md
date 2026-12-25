@@ -3555,3 +3555,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Bouton Discord dans le jeu (relayé par la session en ligne)
 **Prompt optimisé** — Rôle : chef de projet. Louis : « Le lien, il faut qu'il soit accessible aussi sur le site. Qu'il y ait un petit bouton « Rejoins-nous sur Discord », etc. » Petit bouton à l'accueil et dans les Réglages, français et anglais, nouvel onglet, sans cacher la toupie, PC et téléphone.
 **Fait** — invitation vérifiée (notre serveur, sans expiration) ; bouton confié à l'Artiste (`bouton-discord`) ; docs/DISCORD.md mis à jour.
+
+## 2026-12-26 — Caméra fixe des duels en ligne (PC)
+**Prompt optimisé** — Rôle : chef de projet. Contrôler le site officiel après la publication de la caméra fixe demandée par Louis.
+**Fait** — `1667237` en ligne : fichiers du site identiques au commit, un duel dans la Cuve joué sur le vrai site en format PC et téléphone, aucune image hors écran, aucune erreur. Pas essayé sur un vrai téléphone.
