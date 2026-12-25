@@ -3418,3 +3418,7 @@ traduire tous les textes de l'écran de recherche, commit séparé de succes-bar
 
 **Fait** : 3 phrases ajoutées au dictionnaire, « (toi) » affiché à part pour être traduit ; tests/recherche-anglais.mjs (même écran
 joué en FR puis en EN, modes normal et classé, bots visibles ou non : tout est traduit).
+
+## 2026-12-25 — gobelins une étape plus tôt (PC)
+**Prompt optimisé** : Équilibreur : Louis valide le réglage B (« ça peut éviter que les joueurs s'ennuient au début de voir tout le temps la même chose »). L'écrire dans src/data/cafards.js avec un interrupteur, recaler les bots en même temps, vérifier tutoriel, annonces, missions, succès et textes.
+**Fait** : branche `gobelins-plus-tot`. Gros à l'étape 3 ; blindé, coureur et un piégeur à la 4 ; mélange final dès la 5. Étapes 1 et 2 inchangées. Argent et gobelins écrasés des bots corrigés par `rapportMelange`. Annonce anglaise ajoutée. Ancien : `globalThis.__COMPOSITION_17_12 = true`.
