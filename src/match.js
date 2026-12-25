@@ -28,6 +28,10 @@ import { creerLectureDuel, recevoirInstantane, lireInstantanes, echantillonToupi
 import { modelesEquipePrets, PERF_SOLO_AVANT } from './topMesh.js';
 
 export const partie = { active: false };
+// 25/12 (Louis : « dans le tutoriel, plein de choses ne marchent pas ») : le tutoriel montre le jeu tel qu'il est (caméra de suivi,
+// socle, ralenti de chute, coup fatal, accélération) ; il ne garde que ce qui protège le débutant (pas de chrono, bots maladroits
+// qui n'achètent rien, terrain neutre, rien de compté). Ancien tutoriel « sobre » : globalThis.__TUTO_SOBRE_AVANT = true
+export const tutoSobre = () => !!partie.tuto && !!globalThis.__TUTO_SOBRE_AVANT;
 const DUEL_RESEAU_AVANT = !!globalThis.__DUEL_RESEAU_AVANT;
 let ui = {}; // rappels vers l'interface (posés par main.js)
 export function brancherInterface(u) { ui = u; }
@@ -47,15 +51,18 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
   partie.tuto = tuto;
   for (let i = 1; i < PARTIE.joueurs; i++) joueurs.push((b => Object.assign(b, { bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: Object.values(b.equipe || {}).filter(() => Math.random() < 0.03) } /* skins des bots : rares, comme pour le joueur */))(creerBot(noms[i])));
   if (tuto) for (const j of joueurs) if (j.bot) j.habilete = 0.15; // tutoriel : bots maladroits
+  // 25/12 : terrain neutre dans le tutoriel (avant, 35 % des bots y venaient avec un terrain : rebond, colle ou cuve changeaient le duel
+  // sans que rien ne l'explique) ; leurs bureaux restent variés
+  if (tuto && !globalThis.__TUTO_SOBRE_AVANT) for (const j of joueurs) if (j.bot) { j.terrain = 'aucun'; j.argent = PARTIE.argentSansTerrain; }
   const avecTerrain = terrain && terrain !== 'aucun';
   Object.assign(partie, {
     active: true, mode, joueurs, moi: joueurs[0], manche: 0, lancerCafards: 0, ami: null, multi: null, melee: null, entrainement: null,
     argent: avecTerrain ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain, resteInterets: 0,
     phase: 'attente', type: null, lancers: 0, tues: 0,
     adversaire: null, mesToupies: [], sesToupies: [], attenteRelance: 0, resultat: null, chrono: 0, gainsManche: 0,
-    combo: 0, dernierKill: -9, renfortT: 0, tempsJeu: 0, contacts: 0, forts: { coup: 0, duel: 0, combo: 0 }, // forts : moments forts de la partie (récap de fin, 4/12)
+    pouvoirTuto: null, bourseTuto: false, /* 25/12 : pouvoir offert dans la boutique du tutoriel (tirerOffres) */ combo: 0, dernierKill: -9, renfortT: 0, tempsJeu: 0, contacts: 0, forts: { coup: 0, duel: 0, combo: 0 }, // forts : moments forts de la partie (récap de fin, 4/12)
     // augmentes : scénario de raretés (le même pour tous ; en multijoueur, tiré par l'hôte), proposition en cours
-    nbDuels: 0, /* 15/12 : remis à 0 à chaque partie (avant, il continuait d'une partie à l'autre) */ scenarioAug: tuto ? null : scenario ? SCENARIO(scenario) : tirerScenario(), offreAug: null,
+    nbDuels: 0, /* 15/12 : remis à 0 à chaque partie (avant, il continuait d'une partie à l'autre) */ scenarioAug: tuto ? (globalThis.__TUTO_SOBRE_AVANT ? null : SCENARIO_TUTO) : scenario ? SCENARIO(scenario) : tirerScenario(), offreAug: null,
   });
   for (const j of joueurs) { j.aug = { ids: [], etat: {} }; j.tuesTotal = 0; j.victoires = 0; j.serie = 0; }
   return partie;
@@ -370,7 +377,7 @@ const rappels = {
   chute() { son('chute', { volume: 0.6 }); },
   // 14/12 (Louis : « le dernier contact qui l'a fait perdre, au ralenti ») : le coup fatal passe au ralenti DÈS l'impact
   coupFatal() {
-    if (partie.type !== 'duel' || partie.melee || partie.tuto || partie.resultat || partie.coupFatalVu) return;
+    if (partie.type !== 'duel' || partie.melee || tutoSobre() || partie.resultat || partie.coupFatalVu) return;
     partie.coupFatalVu = true; const acc = window.__tc2?.acceleration || 1;
     geler(90 / acc); ralentir(0.15, 1.1 / acc); secouer(0.012); sfx.metal?.(1);
   },
@@ -463,7 +470,7 @@ export function majPartie(dt, t) {
     if ((toutesTombees || saTombe) && !partie.resultat && partie.premiereChute == null) {
       partie.premiereChute = partie.chrono;
       for (const t of [...mes, ...ses]) if (enJeu(t)) t.rotChute = t.rotation;
-      if (!partie.tuto) { const acc = window.__tc2?.acceleration || 1; ralentir(PARTIE.ralentiChute, PARTIE.dureeRalentiChute / 1000 / acc); partie.chuteVue = { fin: performance.now() + (PARTIE.dureeRalentiChute + 300) / acc }; sfx.metal?.(0.7);
+      if (!tutoSobre()) { const acc = window.__tc2?.acceleration || 1; ralentir(PARTIE.ralentiChute, PARTIE.dureeRalentiChute / 1000 / acc); partie.chuteVue = { fin: performance.now() + (PARTIE.dureeRalentiChute + 300) / acc }; sfx.metal?.(0.7);
         // 14/12 : POURQUOI elle tombe : un coup reçu juste avant (« coup fatal ») ou l'usure (« à bout de souffle »)
         const tombees = [...mes, ...ses].filter(t => t.lancee && t.tombe), parChoc = tombees.some(t => t.dernierChoc != null && t.age - t.dernierChoc < 0.6);
         ui.causeChute?.(parChoc ? 'choc' : 'usure', toutesTombees && saTombe ? null : toutesTombees); } // 8/12 : ralenti + gros plan sur la chute (main.js)
@@ -592,13 +599,19 @@ function finPartie(place) {
 // ---------------------------------------------------------------- Augmentes (15/12)
 // Avant les duels 1 à 3 : le joueur reçoit 3 propositions dans la rareté du scénario (il choisit dans l'écran de boutique),
 // les bots choisissent tout de suite. Duel n° = duels déjà joués + 1.
+// 25/12 (Louis : voir les améliorations dans le tutoriel) : UN choix, avant le 2e duel, en Prisme avec la Jumelle parmi les 3 (on la
+// voit tout de suite : 2 toupies à chaque lancer) ; pas de chrono ni de relance ; les bots du tutoriel n'en prennent aucune.
+const SCENARIO_TUTO = { lettre: 'T', suite: [null, 'prisme', null], proba: 0, tuto: true };
 export const duelQuiVient = () => etape(); // étape = 1 + duels passés : le duel qui vient est celui de l'étape en cours (marche aussi en Mêlée)
 function preparerAugmente(bilan) {
   const k = rangAugmente(duelQuiVient()), sc = partie.scenarioAug;
   if (k < 0 || !sc || partie.moi.elimine || (partie.moi.aug?.ids.length || 0) > k) return;
-  const tier = sc.suite[k];
-  partie.offreAug = { rang: k, tier, offres: offresAugmente(partie.moi, tier), relance: true };
+  const tier = sc.suite[k]; if (!tier) return;
+  const offres = offresAugmente(partie.moi, tier);
+  if (sc.tuto && !offres.includes('jumelle')) offres[0] = 'jumelle';
+  partie.offreAug = { rang: k, tier, offres, relance: !sc.tuto };
   bilan.augmente = partie.offreAug;
+  if (sc.tuto) { window.__tuto?.('offreAug'); return; }
   if (!partie.multi) for (const b of vivants().filter(j => j.bot && (j.aug?.ids.length || 0) <= k)) b.argent += prendreAugmente(b, choisirAugmenteBot(b, offresAugmente(b, tier)));
 }
 // Le joueur choisit (id) ; sans id : la 1re proposition (temps écoulé)
@@ -607,7 +620,7 @@ export function choisirAugmente(id) {
   if (!o.offres.includes(id)) id = o.offres[0];
   partie.argent += prendreAugmente(partie.moi, id);
   partie.offreAug = null;
-  sfx.achat?.();
+  sfx.achat?.(); window.__tuto?.('augmente');
   return id;
 }
 // 1 relance gratuite par choix : 3 nouvelles propositions (autres que les 3 premières si possible)
@@ -628,6 +641,15 @@ export function relancerAugmente() {
 export function tirerOffres() {
   if (!BOUTIQUE.offres) { partie.offres = null; return; }
   partie.offres = tirerOffresPour(partie.moi.achats, mesStats().veine, partie.bannies);
+  // 25/12 (Louis : faire découvrir un pouvoir) : tutoriel, boutique d'après le 1er duel : une offre est toujours un pouvoir bien visible,
+  // commun, au prix normal ; le Laser, sinon (banni) le premier pouvoir visible non banni. Pour qu'il soit payable, la bourse est
+  // complétée une fois jusqu'à son prix (19 💰 ; le débutant a de 8 à 19 💰 à ce moment-là). Ancien : __TUTO_SOBRE_AVANT
+  if (partie.tuto && !globalThis.__TUTO_SOBRE_AVANT && partie.type === 'duel' && partie.nbDuels === 1 && partie.offres?.length) {
+    const p = ['laser', 'feu', 'arc', 'toile', 'tornade'].find(id => !partie.bannies?.includes(id));
+    if (p && !partie.offres.some(o => o.id === p)) partie.offres[partie.offres.length - 1] = { id: p, rarete: 'commune' };
+    partie.pouvoirTuto = p || null;
+    if (p && !partie.bourseTuto) { partie.bourseTuto = true; const prix = prixAmelio(p, 'commune'); if (prix != null && partie.argent < prix) partie.argent = prix; }
+  }
 }
 // Bannir une amélioration : elle ne sortira plus jamais en offre de toute la partie (gratuit, mais sa case reste
 // vide jusqu'au prochain tirage : ce n'est pas une relance gratuite). Un seul bannissement par partie.
