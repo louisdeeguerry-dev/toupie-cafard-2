@@ -37,11 +37,13 @@ export function boitesDeRang(save, meilleur) {
   for (const r of nouveaux) { save.boitesRang.push(r.nom); save.boites++; }
   return nouveaux;
 }
-export function fusionBoitesRang(d, o) { // ajoute à d les boîtes de rang déjà reçues dans o ; true si d a changé
+// 25/12 soir : la copie GARDÉE reçoit la boîte d'un rang qu'elle n'avait pas (sinon, en gardant l'autre appareil, le rang est noté mais la boîte perdue).
+// Une seule boîte par rang dans la sauvegarde gardée. Interrupteur : __FUSION_RANG_SANS_BOITE (avant : le rang seul, sans la boîte).
+export function fusionBoitesRang(d, o) { // ajoute à d les rangs récompensés dans o (et leur boîte) ; true si d a changé
   if (!d || typeof d !== 'object' || !Array.isArray(o?.boitesRang)) return false;
   if (!Array.isArray(d.boitesRang)) d.boitesRang = [];
   let change = false;
-  for (const n of o.boitesRang) if (typeof n === 'string' && !d.boitesRang.includes(n)) { d.boitesRang.push(n); change = true; }
+  for (const n of o.boitesRang) if (typeof n === 'string' && !d.boitesRang.includes(n)) { d.boitesRang.push(n); if (!globalThis.__FUSION_RANG_SANS_BOITE) d.boites = (d.boites || 0) + 1; change = true; }
   return change;
 }
 export const xpPourNiveau = n => 2 * (300 + 100 * (n - 1)); // ×2 le 30/11 : une boîte par niveau, deux fois moins souvent

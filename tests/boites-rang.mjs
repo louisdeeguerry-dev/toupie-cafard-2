@@ -22,10 +22,11 @@ verif(boitesDeRang(s, null).length === 0 && boitesDeRang(s, NaN).length === 0, '
 // 2. Fusion de deux sauvegardes : union, jamais deux fois la même boîte
 const a = { boites: 0, boitesRang: ['Bois'] }, b = { boites: 0, boitesRang: ['Bois', 'Bronze'] };
 verif(fusionBoitesRang(a, b) === true && a.boitesRang.join() === 'Bois,Bronze', 'fusion : la gardée note Bronze');
-verif(fusionBoitesRang(a, b) === false, 'deuxième fusion : rien ne change');
-verif(boitesDeRang(a, 300).length === 0 && a.boites === 0, 'après fusion : Bronze n\'est pas redonnée');
+verif(a.boites === 1, 'fusion : la gardée reçoit la boîte Bronze qu\'elle n\'avait pas (jamais perdue)');
+verif(fusionBoitesRang(a, b) === false && a.boites === 1, 'deuxième fusion : rien ne change');
+verif(boitesDeRang(a, 300).length === 0 && a.boites === 1, 'après fusion : Bronze n\'est pas redonnée');
 const c = { boites: 0 };
-verif(fusionBoitesRang(c, { boitesRang: ['Or'] }) && c.boitesRang.join() === 'Or' && fusionBoitesRang(c, {}) === false && fusionBoitesRang(c, null) === false, 'ancienne sauvegarde sans liste : acceptée');
+verif(fusionBoitesRang(c, { boitesRang: ['Or'] }) && c.boitesRang.join() === 'Or' && c.boites === 1 && fusionBoitesRang(c, {}) === false && fusionBoitesRang(c, null) === false, 'ancienne sauvegarde sans liste : acceptée');
 
 // 3. Faux serveur : mon_meilleur monte, ne redescend jamais
 const J = n => ({ uid: 'u' + n, pseudo: 'J' + n });
