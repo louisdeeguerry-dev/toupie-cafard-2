@@ -59,6 +59,7 @@ export const chargerGobelinsEspeces = () => especesEnCours ??= !GOBELINS || GOB_
   new GLTFLoader().loadAsync('assets/modeles/' + fichier + '.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
     const peau = []; g.scene.traverse(o => { if (o.isSkinnedMesh) peau.push(o); });
     if (peau.length && g.animations.length) gobEspeces[type] = { racine: g.scene, peau, clips: Object.fromEntries(g.animations.map(a => [a.name, a])), avant };
+    if (type === 'araignee' && !globalThis.__PIEGEUR_VERT_AVANT) peau.forEach(o => texPeauPiegeur(o.material.map)); // préparée ici : pas d'à-coup au premier piégeur
   }).catch(e => console.warn('Gobelin ' + type + ' non chargé, le voleur teinté le remplace', e))).concat(PIEGE_ANCIEN ? [] : [
   new GLTFLoader().loadAsync('assets/modeles/piege-sol.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
     let m = null; g.scene.traverse(o => { if (o.isMesh && !m) m = o; }); if (m) piegeModele = { geo: m.geometry, mat: m.material };
@@ -79,6 +80,27 @@ function texGrise(map) {
   }
   return grisDeTexture.get(map);
 }
+// 25/12 : peau du gobelin piégeur (il se confondait avec le gros). Changer de couleur = changer cette seule valeur.
+// Seul le vert de la texture est recoloré : le piège, le cuir et les boucles gardent leurs couleurs. Ancienne peau verte : globalThis.__PIEGEUR_VERT_AVANT = true
+const PEAU_PIEGEUR = 0xff2f92; // rose vif : un rose clair (0xff6fb5) se perd sur le glaçage du bureau Gâteau
+const peauxPiegeur = new Map();
+function texPeauPiegeur(map) {
+  if (!map?.image) return map;
+  if (!peauxPiegeur.has(map)) {
+    const im = map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+    const R = PEAU_PIEGEUR >> 16, V = PEAU_PIEGEUR >> 8 & 255, B = PEAU_PIEGEUR & 255;
+    for (let i = 0; i < p.length; i += 4) {
+      const vert = Math.min(1, Math.max(0, (p[i + 1] - Math.max(p[i], p[i + 2]) - 8) / 32)); if (!vert) continue; // 0 : pas de la peau ; 1 : peau
+      const l = Math.min(1.25, p[i + 1] / 215); // ombres et reliefs d'origine
+      p[i] += (R * l - p[i]) * vert; p[i + 1] += (V * l - p[i + 1]) * vert; p[i + 2] += (B * l - p[i + 2]) * vert;
+    }
+    g.putImageData(d, 0, 0); const tx = new THREE.CanvasTexture(c);
+    tx.flipY = map.flipY; tx.colorSpace = map.colorSpace; tx.wrapS = map.wrapS; tx.wrapT = map.wrapT; tx.channel = map.channel;
+    peauxPiegeur.set(map, tx);
+  }
+  return peauxPiegeur.get(map);
+}
 function matGobelin(base, type, dore, propre) {
   const cle = dore ? 'dore:' + (base.map?.uuid ?? base.uuid) : propre ? 'propre:' + base.uuid : type;
   if (!gobMats.has(cle)) {
@@ -91,6 +113,7 @@ function matGobelin(base, type, dore, propre) {
       const gris = texGrise(base.map); m.map = gris; m.color = new THREE.Color(0xffc430); m.metalness = 0.75; m.roughness = 0.28;
       m.emissive = new THREE.Color(0xa06a00); m.emissiveMap = gris; m.emissiveIntensity = 1;
     }
+    if (type === 'araignee' && !dore && !globalThis.__PIEGEUR_VERT_AVANT) m.map = texPeauPiegeur(base.map);
     gobMats.set(cle, m);
   }
   return gobMats.get(cle);

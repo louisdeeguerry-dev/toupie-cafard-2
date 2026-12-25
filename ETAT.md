@@ -1,5 +1,10 @@
 # État du projet — Toupie Cafard 2
 
+## 25/12/2026 — Gobelin piégeur rose (Artiste, branche piegeur-rose, couleur à valider par Louis)
+- Peau recolorée au chargement : seul le vert de la texture change. Le piège, le cuir et la version dorée ne bougent pas.
+- Couleur : `PEAU_PIEGEUR` dans `src/bugs.js` (0xff2f92). Un rose clair (0xff6fb5) se perd sur le bureau Gâteau.
+- Ancien : `globalThis.__PIEGEUR_VERT_AVANT = true`.
+
 ## 25/12/2026 — Laser, éclairs, toile et feu lisibles partout (Artiste, branche laser-gobelins)
 - Cause : lumière additive, invisible sur un sol clair ; et dans la Cuve 2, la ligne inclinée d'un bloc passait sous le bois.
 - `suivreRelief(matière)` (`src/cuve2.js`) fait descendre chaque point sur la pente. À utiliser pour tout nouvel effet posé au sol, avec `userData.relief = true` sur l'objet.

@@ -98,3 +98,4 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 - 2026-12-24 : vitrine néon de l'accueil B, accord violet / noyer, maquette et plan de pose à jour. Suite : pose par le Développeur, puis étape 3, le terrain creusé.
 - 2026-12-24 : la Cuve en vrai bol, en essai (?cuve2=1).
 - 2026-12-25 : caméra de suivi contre les gobelins (`src/camSuivi.js`), en essai sur la branche `camera-suivi`.
+- 25/12 : gobelin piégeur rose vif (`PEAU_PIEGEUR`, src/bugs.js). Pour juger une couleur, mesurer son écart avec le sol sur les 7 bureaux : le Gâteau est le plus dur.
