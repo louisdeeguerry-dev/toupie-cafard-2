@@ -3575,3 +3575,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Lots de pièces : au hasard (PC)
 **Prompt optimisé** : chef de projet ; noter le choix de Louis (« Au hasard ») pour les lots de 1 pièce (1,00 €) et 5 pièces (4,00 €), regarder les règles des boîtes payantes et faire préparer les lots, cachés et sans paiement.
 **Fait** : choix et précautions notés dans docs/ACHATS-INTEGRES.md ; lots confiés au Développeur, à la suite du pass. Aucune vente ouverte.
+
+## 2026-12-26 — Compteur et Tourbillon en ligne, pass contrôlé (PC)
+**Prompt optimisé** : chef de projet ; vérifier sur toupieroyale.fr le compteur anonyme et le Tourbillon approuvés par Louis, et relire le pass de combat avant de le lui montrer.
+**Fait** : `b7b92cd` en ligne et contrôlé aux tailles PC et téléphone, rien envoyé à la vraie base pendant les essais ; table du compteur encore vide. Pass relu, trois retouches d’affichage demandées.
