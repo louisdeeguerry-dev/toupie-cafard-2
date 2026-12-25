@@ -76,6 +76,8 @@ async function serviceSupabase() {
     async lireSauvegarde() { const q = sb.from('sauvegarde').select('donnees, version').maybeSingle(); const d = verifier(await (globalThis.__COMPTES_RELANCES_AUTO ? q : q.retry(false))); return d && { donnees: d.donnees, version: d.version }; },
     async ecrireSauvegarde(donnees, versionAttendue) { return verifier(await sb.rpc('enregistrer_sauvegarde', { p_donnees: donnees, p_version_attendue: versionAttendue })); },
     async supprimerCompte() { verifier(await sb.rpc('supprimer_mon_compte')); await sb.auth.signOut({ scope: 'local' }).catch(() => {}); },
+    // 25/12 : « Mot aux développeurs » (docs/supabase/messages.sql) : 'ok', 'trop_court', 'trop_long' ou 'limite'
+    async envoyerMessage(texte, version, langue) { return verifier(await sb.rpc('envoyer_message', { p_texte: texte, p_version: version, p_langue: langue })); },
   };
 }
 
@@ -108,9 +110,27 @@ function serviceFactice() {
       await reseau(); const b = base(), uid = lire(SESSION);
       for (const [e, c] of Object.entries(b.comptes)) if (c.uid === uid) delete b.comptes[e];
       delete b.sauvegardes[uid]; ecrire(BASE, b); ecrire(SESSION, null);
+      ecrire('tc2-factice-messages', (lire('tc2-factice-messages') || []).filter(m => m.joueur !== uid)); // comme on delete cascade
+    },
+    // mêmes règles que envoyer_message (messages.sql) ; messages dans localStorage 'tc2-factice-messages'
+    async envoyerMessage(texte, version, langue) {
+      await reseau(); const uid = lire(SESSION); if (!uid || !qui(uid)) throw erreur('non_connecte');
+      if (brut('tc2-factice-sans-messages') === '1') throw erreur('PGRST202', 'Could not find the function public.envoyer_message'); // essai : base sans messages.sql
+      const v = nettoyerMessage(texte);
+      if (v.length < 5) return 'trop_court';
+      if (v.length > 1000) return 'trop_long';
+      const tous = lire('tc2-factice-messages') || [], jour = d => new Date(d).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+      if (tous.filter(m => m.joueur === uid && jour(m.cree_le) === jour(Date.now())).length >= 3) return 'limite';
+      tous.push({ joueur: uid, texte: v, version: String(version || '').replace(/[^0-9A-Za-z._+-]/g, '').slice(0, 40) || null,
+        langue: String(langue || '').replace(/[^A-Za-z-]/g, '').slice(0, 10) || null, cree_le: Date.now() });
+      ecrire('tc2-factice-messages', tous); return 'ok';
     },
   };
 }
+
+// Nettoyage du texte, comme envoyer_message (messages.sql) : le compteur et le bouton suivent la longueur que le serveur comptera
+const nettoyerMessage = s => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\x01-\x09\x0B-\x1F\x7F\u200B-\u200F\u2028-\u202E\u2066-\u2069\uFEFF]/g, '')
+  .replace(/\n{4,}/g, '\n\n\n').replace(/^[ \n\t]+|[ \n\t]+$/g, '');
 
 // ---------------------------------------------------------------- Synchronisation
 let service = null, joueur = null, minuteur = 0, envoiEnCours = null, conflitOuvert = false;
@@ -421,3 +441,57 @@ export async function porteComptes() {
   brancherReglages();
   window.__comptes = { joueur, meta, envoyer }; // repère pour les tests
 }
+
+// ---------------------------------------------------------------- 25/12 : « Mot aux développeurs » (Louis)
+// Bouton dans les Réglages, CACHÉ tant que la base n'a pas la fonction envoyer_message (docs/supabase/messages.sql) :
+// MOT_DEV_ACTIF : true depuis le 25/12 (messages.sql installé et contrôlé par la session en ligne, accord de Louis). En local, localStorage 'tc2-mot-dev-essai' = '1' l'allume pour les
+// essais (service factice). Ancien comportement (pas de bouton) : globalThis.__MOT_DEV_AVANT = true.
+export const MOT_DEV_ACTIF = true;
+// La base ne connaît pas (ou plus) envoyer_message : PostgREST PGRST202, Postgres 42883 (« function does not exist »)
+const SANS_FONCTION = new Set(['PGRST202', '42883']);
+const motDevAllume = () => !globalThis.__MOT_DEV_AVANT && comptesActifs() && (MOT_DEV_ACTIF || (estLocal() && brut('tc2-mot-dev-essai') === '1'));
+const VERSION_JEU = (() => { try { return new URL(import.meta.url).searchParams.get('v') || 'locale'; } catch { return 'locale'; } })();
+const nombre = n => n.toLocaleString(langueJeu() === 'fr' ? 'fr-FR' : 'en-US');
+const langueJeu = () => { try { return localStorage.getItem('tc2-langue') || (/^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en'); } catch { return 'fr'; } };
+let motDevEnCours = false;
+function majMotDev() {
+  const n = nettoyerMessage($('motDevTexte').value).length;
+  $('motDevCompteur').textContent = `${nombre(n)} / ${nombre(1000)}`;
+  $('motDevEnvoyer').disabled = motDevEnCours || n < 5 || n > 1000;
+}
+function ouvrirMotDev() {
+  const v = $('motDev'), connecte = !!joueur;
+  $('motDevSansCompte').classList.toggle('cache', connecte); $('motDevZone').classList.toggle('cache', !connecte);
+  $('motDevEtat').textContent = ''; $('motDevEtat').classList.remove('merci');
+  v.classList.remove('cache'); majMotDev();
+  setTimeout(() => (connecte ? $('motDevTexte') : $('motDevCreer')).focus(), 50);
+}
+async function envoyerMotDev() {
+  if (motDevEnCours || !service || !joueur) return;
+  const texte = $('motDevTexte').value, etat = $('motDevEtat');
+  motDevEnCours = true; majMotDev(); etat.classList.remove('merci'); etat.textContent = t('Envoi…');
+  try {
+    const r = await service.envoyerMessage(texte, VERSION_JEU, langueJeu());
+    if (r === 'ok') { $('motDevTexte').value = ''; etat.classList.add('merci'); etat.textContent = t('Merci, c\'est envoyé !'); }
+    else etat.textContent = r === 'limite' ? t('Tu as déjà envoyé 3 messages aujourd\'hui. Réessaie demain : ton texte est gardé.')
+      : r === 'trop_long' ? t('Message trop long : 1 000 caractères au plus.') : t('Message trop court : 5 caractères au moins.');
+  } catch (e) { etat.textContent = SANS_FONCTION.has(e?.code) ? t('Les messages ne sont pas encore ouverts. Ton texte est gardé : réessaie plus tard.')
+      : t('Envoi impossible pour l\'instant (réseau ?). Ton texte est gardé : réessaie.'); }
+  finally { motDevEnCours = false; majMotDev(); }
+}
+function brancherMotDev() {
+  const b = $('motDevBouton'); if (!b || !$('motDev')) return;
+  b.classList.toggle('cache', !motDevAllume());
+  if (b.dataset.branche) return; b.dataset.branche = '1';
+  b.onclick = e => { e.stopPropagation(); ouvrirMotDev(); };
+  $('motDevFermer').onclick = () => $('motDev').classList.add('cache'); // le texte reste (page ouverte) : rien n'est gardé sur l'appareil
+  $('motDevTexte').addEventListener('input', majMotDev);
+  $('motDevEnvoyer').onclick = envoyerMotDev;
+  $('motDevCreer').onclick = async () => { $('motDev').classList.add('cache'); await ouvrirCompte('inscription'); };
+  $('motDev').addEventListener('keydown', e => { if (e.key === 'Escape') $('motDev').classList.add('cache'); });
+  // téléphone : quand le clavier s'ouvre, le bouton Envoyer reste visible au-dessus
+  const garderEnvoyer = () => { if (!$('motDev').classList.contains('cache') && document.activeElement === $('motDevTexte')) $('motDevEnvoyer').scrollIntoView({ block: 'nearest' }); };
+  globalThis.visualViewport?.addEventListener('resize', garderEnvoyer);
+  $('motDevTexte').addEventListener('focus', () => setTimeout(garderEnvoyer, 350));
+}
+if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancherMotDev); else brancherMotDev(); }

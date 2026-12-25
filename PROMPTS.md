@@ -3358,3 +3358,12 @@ Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait r
 ## 2026-12-25 — « Mot aux développeurs » installé dans la base, laser lisible en ligne (téléphone)
 **Prompt optimisé** : installer docs/supabase/messages.sql après le oui de Louis (« Oui, installe […] tant que ça change pas le jeu »), contrôler avant et après, puis publier le laser corrigé.
 **Fait** : table et fonction installées, 8 contrôles bons ; laser-gobelins (46f84d6) fusionné et publié. Le bouton arrive avec le prochain commit du Développeur.
+
+## 2026-12-25 — « Mot aux développeurs » allumé (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. Branche mot-dev-2 sur 46f84d6 : c32359f + 74e0e0a, MOT_DEV_ACTIF = true ; si la base n'a pas la fonction,
+message clair et texte gardé. Tests au faux serveur seulement (mot-dev, comptes-tutoriel, voir-mdp, succes).
+
+### Fait
+Bouton allumé ; PGRST202 / 42883 → « Les messages ne sont pas encore ouverts… » (FR/EN) ; essai 1k bis ; 4a adapté.
