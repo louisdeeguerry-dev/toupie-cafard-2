@@ -18,7 +18,7 @@ import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquip
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
 import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
-import { classeEnLigne, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
+import { classeEnLigne, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
@@ -556,6 +556,7 @@ const TEXTES_QUITTER = {
   ami: { bouton: '🚪 Quitter le défi', titre: 'Quitter le défi ?', texte: 'Ton ami sera prévenu et la partie s\'arrêtera pour vous deux.', ok: '🚪 Quitter' },
   partie: { bouton: '🏳️ Abandonner', titre: 'Abandonner la partie ?', texte: 'Elle sera perdue, sans récompense.', ok: '🏳️ Abandonner' },
 };
+const texteDepart = d => `Si tu quittes maintenant, tu finis ${d.place}${d.place === 1 ? 're' : 'e'} (${d.points >= 0 ? '+' : ''}${d.points} points).`;
 const texteQuitter = () => TEXTES_QUITTER[(partie.mode === 'ami' && !matchClasse()) || partie.mode === 'entrainement' ? partie.mode : 'partie'];
 const majBoutonQuitter = () => { const q = document.getElementById('quitter'); if (q.textContent !== '⋯') q.textContent = '⋯'; }; // (2/12) menu « ⋯ » ; le texte d'abandon est dans le menu
 new MutationObserver(majBoutonQuitter).observe(document.getElementById('quitter'), { attributes: true, attributeFilter: ['class'] });
@@ -564,6 +565,10 @@ document.getElementById('quitter').addEventListener('click', () => {
   if (partie.mode === 'entrainement' || window.__tc2?.sansConfirmation) return retourAtelier(); // l'entraînement ne perd rien : on sort direct
   document.getElementById('pauseTitre').textContent = '⏸️ Menu';
   document.getElementById('pauseTexte').textContent = 'Si tu quittes : ' + t.texte.charAt(0).toLowerCase() + t.texte.slice(1);
+  if (matchClasse()) { // 25/12 : classé : la place et les points que donnerait un départ maintenant (le serveur les recalcule)
+    const ecrire = d => { if (d) document.getElementById('pauseTexte').textContent = texteDepart(d); };
+    ecrire(siJePars()); majDepart().then(ecrire).catch(() => {});
+  }
   document.getElementById('pauseQuitter').textContent = '🏳️ Quitter la partie';
   rangerParametres();
   UI.montrer('pause');

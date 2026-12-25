@@ -141,6 +141,8 @@ export function initClasse() {
 // Battement toutes les 10 s ; envoi des places à mon élimination (ou à la fin si je gagne), complément quand toutes les places sont
 // connues (l'invité éliminé reste à l'écoute en arrière-plan). Bilan : place et points donnés par le SERVEUR, après sa décision.
 const ATTENTE_JOUEURS = 20000, BATTEMENT_PARTIE = 10000;
+// 25/12 : départ = place parmi les toupies encore en vie : chaque battement et le départ envoient les places déjà connues
+const DEPART_LISTE = !globalThis.__CLASSE_DEPART_AVANT;
 let M = null; // match en cours : { r, places, pmDe, envoi, fin, minuteur, resultat, rappels }
 export const matchClasse = () => M;
 const codeSalon = code => 'C' + String(code).slice(0, 15).toUpperCase(); // code du relais tiré du code secret du match
@@ -189,6 +191,7 @@ function recevoirPlaces(joueurs) {
   for (const j of joueurs) { const pm = M.pmDe.get(j.id); if (pm && j.place > 0) p[pm - 1] = j.place; }
   const complet = p.every(x => x != null);
   trace('places reçues', p.join(','), 'humains en jeu :', joueurs.filter(j => !j.bot && !j.elimine).length);
+  if (DEPART_LISTE && String(p) !== String(M.vus)) { M.vus = p; if (p[M.r.moi - 1] == null) battreMatch(); } // une élimination : le serveur la sait tout de suite
   if (p[M.r.moi - 1] == null) return; // je joue encore
   if (!M.envoi) { M.envoi = p; M.complet = complet; envoyerPlaces(p); }
   else if (complet && !M.complet) { M.complet = true; envoyerPlaces(p); }
@@ -211,8 +214,9 @@ async function envoyerPlaces(p, essai = 0) {
 async function battreMatch() {
   const m = M; if (!m) return;
   try {
-    const r = await appelServeur('classe_battre');
+    const r = await appelServeur('classe_battre', DEPART_LISTE && m.vus ? { p_places: m.vus } : undefined);
     if (M !== m) return;
+    if (r.etat === 'partie' && r.match === m.r.match) m.siJePars = r.si_je_pars ?? null;
     if (r.mes_points != null) ecrire(clePoints(), r.mes_points);
     if (m.sorti && r.etat === 'partie' && r.match === m.r.match) { m.sorti = false; sortirMatch(); } // ma sortie n'a pas été prise (réseau) : on la redemande
     if (r.etat === 'aucun' && r.dernier?.match === m.r.match && ['fini', 'conteste', 'annule'].includes(r.dernier.etat)) resultat(r.dernier); // (en cours : il attend)
@@ -252,9 +256,12 @@ export function apresRetour(q) { if (M?.fin && q !== 'spectateur') sortirMatch()
 // Quitter AVANT la fin (Abandonner) : le serveur me compte parti (dernières places)
 export function quitterMatch() {
   const m = M; if (!m || m.fin) return;
-  appelServeur('classe_quitter').catch(() => {});
+  appelServeur('classe_quitter', DEPART_LISTE && m.vus ? { p_places: m.vus } : undefined).catch(() => {});
   clearInterval(m.minuteur); oublierMatch(); M = null;
 }
+// « Si tu quittes maintenant, tu finis 3e (+20 points) » : place donnée par le serveur (null : inconnue ou ma partie est finie)
+export function siJePars() { const m = M; return DEPART_LISTE && m && !m.fin ? m.siJePars ?? null : null; }
+export async function majDepart() { await battreMatch(); return siJePars(); }
 function horsMatch(texte) {
   const m = M; if (!m) return;
   clearInterval(m.minuteur); oublierMatch(); M = null; fermerSalon();

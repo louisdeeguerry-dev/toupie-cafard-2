@@ -37,15 +37,47 @@ function nettoyer(b, t) {
     trancher(b, m, t);
   }
 }
-// Résultat : chaque humain qui a rendu sa place la garde ; les partis prennent les dernières places ; barème normal
+// 25/12 : départ = place parmi les toupies encore en vie (comme classe_noter_vus / classe_instantane / classe_places_partis).
+// Chaque humain envoie les places qu'il connaît ; son « instantané » = ce que savent tous les humains présents ; un parti finit
+// au rang du nombre de toupies sans place dans son instantané (sans les partis d'avant), toujours devant le parti précédent.
+// Ancien (partis aux dernières places) : globalThis.__CLASSE_DEPART_AVANT.
+const placesValides = p => Array.isArray(p) && p.length === 8 && !p.some(x => x != null && (x < 1 || x > 8))
+  && ![...new Set(p.filter(x => x != null))].some(x => p.filter(y => y != null && y >= x).length !== 9 - x);
+const presents = m => m.joueurs.filter(j => !j.bot && !j.abandon && !j.sorti && j.vus);
+function instantane(m) {
+  const ps = presents(m);
+  return Array.from({ length: 8 }, (_, k) => ps.length && ps.every(j => j.vus[k] != null) ? Math.max(...ps.map(j => j.vus[k])) : null);
+}
+function noterVus(m, j, p, t) {
+  if (globalThis.__CLASSE_DEPART_AVANT || p == null || !placesValides(p)) return;
+  if (t < m.depart + 45000 && p.some(x => x != null)) return; // aucune élimination possible si tôt
+  if (j.vus && j.vus.some((x, k) => x != null && x !== p[k])) return; // une place connue ne change plus
+  j.vus = [...p]; j.inst = instantane(m);
+}
+function placesPartis(m) {
+  const res = new Map(), avant = []; let prec = 9;
+  for (const j of m.joueurs.filter(x => !x.bot && x.abandon).sort((a, c) => a.abandon - c.abandon || a.place - c.place)) {
+    const l = globalThis.__CLASSE_DEPART_AVANT ? null : j.inst;
+    let n = [...Array(8).keys()].filter(k => !avant.includes(k + 1) && (!l || l[k] == null)).length;
+    n = Math.max(1, Math.min(n, prec - 1));
+    res.set(j.place, n); prec = n; avant.push(j.place);
+  }
+  return res;
+}
+function siDepart(m, j) {
+  const pp = placesPartis(m), l = j.inst || instantane(m);
+  const n = [...Array(8).keys()].filter(k => !pp.has(k + 1) && l[k] == null).length;
+  return Math.max(1, Math.min(n, Math.min(9, ...pp.values()) - 1));
+}
+// Résultat : chaque humain qui a rendu sa place la garde ; les partis : place parmi les toupies en vie à leur départ ; barème normal
 function trancher(b, m, t) {
   if (m.etat !== 'en_cours' || t < m.depart + reglage('tc2-factice-classe-decision', 180000)) return;
   const humains = m.joueurs.filter(j => !j.bot);
   if (humains.some(j => !j.abandon && !m.votes[j.place])) return; // on attend encore quelqu'un
   // comme classe_trancher : on attend le complément d'un éliminé tant qu'il n'est pas sorti (classe_quitter) ni absent depuis 90 s
   if (humains.some(j => !j.abandon && !j.sorti && !m.votes[j.place].fin && m.votes[j.place].p.includes(null) && t - j.vu < 90000)) return;
-  let derniere = 8;
-  for (const j of humains.filter(j => j.abandon).sort((a, c) => a.abandon - c.abandon)) j.rang = derniere--;
+  const pp = placesPartis(m);
+  for (const j of humains.filter(j => j.abandon)) j.rang = pp.get(j.place);
   for (const j of humains.filter(j => !j.abandon)) j.rang = m.votes[j.place].p[j.place - 1]; // (version simple : place annoncée, comme classe_trancher depuis le 25/12 pour un témoin de lui-même)
   for (const j of humains) {
     j.points = BAREME[j.rang - 1];
@@ -77,7 +109,8 @@ function etatDe(b, uid, t) {
       debut: new Date(m.depart).toISOString(), decision_des: new Date(m.depart + 180000).toISOString(),
       joueurs: m.joueurs.map(j => ({ place: j.place, bot: j.bot, id: j.bot ? 'bot-' + (j.place - m.humains) : 'joueur-' + j.place,
         pseudo: j.bot ? null : (b.pseudos[j.uid] || '—'), points: j.bot ? (m.pointsBots ?? 0) : null, parti: !j.bot && !!j.abandon })),
-      mon_envoi: m.votes[moi.place]?.p || null };
+      mon_envoi: m.votes[moi.place]?.p || null,
+      si_je_pars: m.votes[moi.place] || globalThis.__CLASSE_DEPART_AVANT ? null : (x => ({ place: x, points: BAREME[x - 1] }))(siDepart(m, moi)) };
   }
   const f = b.file[uid];
   if (f) return { etat: 'file', mes_points, max: 8, attente: Math.floor((t - f.entre) / 1000), joueurs: Math.min(8, Object.keys(b.file).length) };
@@ -115,14 +148,18 @@ function appelerSeul(nom, args, joueur, b) {
   }
   if (nom === 'classe_battre') {
     if (b.file[uid]) b.file[uid].vu = t;
-    const m = enCours(); if (m) m.joueurs.find(j => j.uid === uid).vu = t;
+    const m = enCours(); if (m) { const j = m.joueurs.find(x => x.uid === uid); j.vu = t; noterVus(m, j, args?.p_places, t); }
     nettoyer(b, t); apparier(b, t);
     return fin(etatDe(b, uid, t));
   }
   if (nom === 'classe_quitter') {
     delete b.file[uid];
     const m = enCours();
-    if (m) { const j = m.joueurs.find(x => x.uid === uid); if (m.votes[j.place]?.p[j.place - 1] != null) j.sorti = t; else j.abandon = t; }
+    if (m) {
+      const j = m.joueurs.find(x => x.uid === uid);
+      if (m.votes[j.place]?.p[j.place - 1] != null) j.sorti = t;
+      else { noterVus(m, j, args?.p_places, t); if (j.vus) j.inst = instantane(m); j.abandon = t; }
+    }
     nettoyer(b, t);
     return fin(etatDe(b, uid, t));
   }
@@ -140,7 +177,7 @@ function appelerSeul(nom, args, joueur, b) {
     if (avant?.fin) throw refus('deja_rendu');
     if (avant) { if (avant.p.some((x, k) => x != null && x !== p[k])) throw refus('places_changees'); m.votes[j.place] = { p: [...p], fin: true }; }
     else m.votes[j.place] = { p: [...p], fin: false };
-    j.vu = t;
+    j.vu = t; noterVus(m, j, p, t);
     trancher(b, m, t);
     return fin({ etat: m.etat, moi: { rang: j.rang ?? null, points: j.points ?? null } });
   }

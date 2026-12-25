@@ -1048,5 +1048,7 @@ export default {
 "Veine": "Fortune",
 "🍀 Veine": "🍀 Fortune",
 "🌐 Langue": "🌐 Language",
-"Langue": "Language"
+"Langue": "Language",
+"Si tu quittes maintenant, tu finis {n}e ({n} points).": "If you quit now, you finish in place {n} ({n} points).", // 25/12 : classé
+"Si tu quittes maintenant, tu finis {n}re ({n} points).": "If you quit now, you finish in place {n} ({n} points)."
 };

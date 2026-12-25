@@ -75,5 +75,6 @@ insert into public.classe_file (joueur, points) values (${u(105)}, 0);`);
   ok(JSON.stringify(sl) === JSON.stringify([[0, 0], [40, 1], [0, 0], [0, 0]]), `P6 l'ancien match : 102, seul à attester sa place, points_seul +40 ; les autres 0 (${JSON.stringify(sl)})`);
   await run('classe-tests.sql (base migrée)', lire('classe-tests.sql'));
   await run('classe-tests-seul.sql (base migrée)', lire('classe-tests-seul.sql'));
+  await run('classe-tests-depart.sql (base migrée)', lire('classe-tests-depart.sql'));
 } catch (e) { console.log("ERREUR", e.message); process.exitCode = 1; }
 console.log(notes.filter(x => x.startsWith('ok')).length, 'contrôles SQL ok ; dernier message :', notes.at(-1));
