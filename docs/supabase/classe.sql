@@ -723,6 +723,37 @@ grant execute on function public.classe_battre(smallint[]) to authenticated;
 grant execute on function public.classe_quitter(smallint[]) to authenticated;
 grant execute on function public.classe_rendre_resultat(uuid, smallint[]) to authenticated;
 
+-- ---------------------------------------------------------------- Classement (ladder)
+-- 25/12 (Louis : « ajoute un ladder aussi dans l'onglet classé ») : les 100 meilleurs par points, et ma place si je n'y suis pas.
+-- Seulement les vrais comptes (classe_rang ne contient jamais de bot) ayant au moins un match classé compté (parties > 0).
+-- Ex aequo : même place affichée (rang « 1, 1, 3 »), ordre stable par pseudo. Rend place, pseudo, points et « c'est moi »,
+-- jamais l'identifiant du compte ni l'e-mail. La règle « classe_rang : lire le sien » ne change pas (fonction du serveur).
+create index if not exists classe_rang_classement on public.classe_rang (points desc) where parties > 0;
+create or replace function public.classe_ladder() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid(); v_top jsonb; v_moi jsonb;
+begin
+  if v_uid is null then raise exception 'non_connecte'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object('place', t.place, 'pseudo', t.pseudo, 'points', t.points, 'moi', t.joueur = v_uid)
+                            order by t.n), '[]'::jsonb)
+    into v_top
+    from (select c.*, rank() over (order by c.points desc) as place,
+                 row_number() over (order by c.points desc, lower(c.pseudo), c.joueur) as n
+            from (select r.joueur, r.points, coalesce(p.pseudo, '—') as pseudo
+                    from public.classe_rang r left join public.profil p on p.id = r.joueur
+                   where r.parties > 0
+                   order by r.points desc, lower(coalesce(p.pseudo, '—')), r.joueur
+                   limit 100) c) t;
+  select jsonb_build_object('place', 1 + (select count(*) from public.classe_rang o where o.parties > 0 and o.points > r.points),
+                            'pseudo', coalesce(p.pseudo, '—'), 'points', r.points, 'moi', true)
+    into v_moi
+    from public.classe_rang r left join public.profil p on p.id = r.joueur
+   where r.joueur = v_uid and r.parties > 0;
+  return jsonb_build_object('top', v_top, 'moi', v_moi); -- moi = null : pas encore classé
+end; $$;
+revoke all on function public.classe_ladder() from public, anon, authenticated;
+grant execute on function public.classe_ladder() to authenticated;
+
 -- ---------------------------------------------------------------- Suppression de compte
 -- supprimer_mon_compte() (schema.sql) efface auth.users : classe_rang et classe_file partent avec (cascade) ;
 -- dans un match, la ligne du joueur reste avec joueur = NULL (compté parti), sans e-mail ni pseudo ;

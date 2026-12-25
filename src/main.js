@@ -57,7 +57,7 @@ quandMeilleur(meilleur => {
   if (!document.getElementById('finClasse')?.offsetParent) UI.bandeau(`📦 Boîte du rang ${n.map(r => r.icone + ' ' + r.nom).join(', ')} reçue`, 'À ouvrir dans la boutique', 3000);
   return n;
 });
-document.addEventListener('click', e => { if (e.target.closest?.('[data-rangs]')) UI.panneauRangs(save); });
+document.addEventListener('click', e => { if (e.target.closest?.('[data-rangs]')) UI.panneauRangs(save); if (e.target.closest?.('[data-ladder]')) UI.panneauLadder(); });
 initClasse();
 // 24/12 : partie classée trouvée : le salon multijoueur du match (src/classe.js) ; reprise au démarrage : après rappelsSalon
 function entrerMatch(r) { activerAudio(); jouerMatch(r, { profil: profilMoi(), rappels: rappelsSalon(() => {}) }); }

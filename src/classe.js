@@ -20,6 +20,8 @@ const RAISON = 'Les parties classées se jouent avec un compte : ton rang est ga
 const CLE_ONGLET = 'tc2-classe-onglet', CLE_MATCH = 'tc2-classe-match', CLE_POINTS = 'tc2-classe-points';
 // Points de rang gardés par le serveur (dernier chiffre reçu) : affichés à l'accueil ; null = jamais joué de partie classée en ligne
 const clePoints = () => CLE_POINTS + ':' + (joueurConnecte()?.uid || '');
+// 25/12 (Louis : « ajoute un ladder aussi dans l'onglet classé ») : les 100 meilleurs + ma place (docs/supabase/classe.sql, classe_ladder)
+export const lireLadder = () => appelServeur('classe_ladder');
 export const pointsServeur = () => { const p = lire(clePoints()); return Number.isFinite(p) ? p : null; };
 // 25/12 : meilleur total du serveur (boîtes de rang) : main.js donne les boîtes des rangs atteints (progression.js boitesDeRang)
 // (fn renvoie les rangs dont la boîte vient d'être donnée : le bilan les montre, une fois)

@@ -1061,5 +1061,22 @@ export default {
 "reçue : à ouvrir dans la boutique": "received: open it in the shop",
 "Tes points :": "Your points:",
 "· une boîte mystère par rang atteint, une seule fois.": "· one mystery box per rank reached, only once.",
-"Joue une partie classée en ligne pour obtenir un rang. · une boîte mystère par rang atteint, une seule fois.": "Play an online ranked game to get a rank. · one mystery box per rank reached, only once." // 25/12 : boîtes de rang
+"Joue une partie classée en ligne pour obtenir un rang. · une boîte mystère par rang atteint, une seule fois.": "Play an online ranked game to get a rank. · one mystery box per rank reached, only once.", // 25/12 : boîtes de rang,
+// 25/12 : classement (ladder) du classé en ligne, et les noms des rangs qui manquaient
+"Classement ▸": "Leaderboard ▸",
+"🏅 Classement": "🏅 Leaderboard",
+"🏅 Classement du classé": "🏅 Ranked leaderboard",
+"Classement du classé": "Ranked leaderboard",
+"Les 100 meilleurs joueurs, par points.": "The top 100 players, by points.",
+"Chargement…": "Loading…",
+"Connecte-toi pour voir le classement.": "Sign in to see the leaderboard.",
+"Classement indisponible pour le moment (pas de réseau ?). Réessaie plus tard.": "Leaderboard unavailable right now (no network?). Try again later.",
+"Personne n’est encore classé : joue une partie classée en ligne pour ouvrir le classement.": "Nobody is ranked yet: play an online ranked game to open the leaderboard.",
+"Tu n’es pas encore classé : termine une partie classée en ligne.": "You are not ranked yet: finish an online ranked game.",
+"Carton": "Cardboard",
+"Bois": "Wood",
+"Bronze": "Bronze",
+"Platine": "Platinum",
+"Diamant": "Diamond",
+"Maître de la Toupie": "Top Master",
 };

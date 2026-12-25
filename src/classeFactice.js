@@ -83,6 +83,7 @@ function trancher(b, m, t) {
     j.points = BAREME[j.rang - 1];
     b.rang[j.uid] = Math.max(0, (b.rang[j.uid] || 0) + j.points);
     (b.meilleur ||= {})[j.uid] = Math.max(b.meilleur[j.uid] || 0, b.rang[j.uid]); // 25/12 : meilleur total (boîtes de rang)
+    (b.parties ||= {})[j.uid] = (b.parties[j.uid] || 0) + 1; // 25/12 : matchs comptés (classement : au moins un)
   }
   m.etat = 'fini'; m.fini = t;
 }
@@ -182,5 +183,16 @@ function appelerSeul(nom, args, joueur, b) {
     trancher(b, m, t);
     return fin({ etat: m.etat, moi: { rang: j.rang ?? null, points: j.points ?? null } });
   }
+  if (nom === 'classe_ladder') return fin(ladder(b, uid));
   throw refus('fonction_inconnue');
+}
+// 25/12 : comme classe_ladder : les 100 meilleurs (au moins un match compté), ex aequo à la même place, ordre stable par pseudo
+function ladder(b, uid) {
+  const liste = Object.keys(b.parties || {}).filter(id => b.parties[id] > 0)
+    .map(id => ({ id, points: b.rang[id] || 0, pseudo: b.pseudos[id] || '—' }))
+    .sort((x, y) => y.points - x.points || x.pseudo.toLowerCase().localeCompare(y.pseudo.toLowerCase()) || (x.id < y.id ? -1 : 1));
+  const place = p => 1 + liste.filter(x => x.points > p).length;
+  const ligne = x => ({ place: place(x.points), pseudo: x.pseudo, points: x.points, moi: x.id === uid });
+  const moi = liste.find(x => x.id === uid);
+  return { top: liste.slice(0, 100).map(ligne), moi: moi ? ligne(moi) : null };
 }
