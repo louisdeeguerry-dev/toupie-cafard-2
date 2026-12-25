@@ -866,7 +866,7 @@ export function afficherBilan(bilan, onPret) {
     const fin = cible ? null : auDela100(idOffre, vAv), xC = nb(MULT_CHANCE_AU_DELA, 1);
     const ligneFin = cible ? `<span class="au-dela" title="Chance à 100 % : cette offre donne ses points ×${xC} à ${esc(ac.nom)} (stat tirée au hasard), au prix d'un achat de Chance, compté pour la Chance : le prix de ${esc(ac.nom)} ne monte pas">🎲 100 % → ×${xC} sur ${ac.icone} <b>${esc(ac.nom)}</b>${cible === 'nid' ? ` (+${fmtK} gobelin)` : ''}</span>`
       : fin ? `<span class="au-dela" title="${esc(STAT[idOffre].nom)} à 100 % : ${esc(fin)}">🔝 100 % : ${esc(fin.split(' : ').pop())}</span>` : '';
-    return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${idOffre}" data-r="${rarete}"${cible ? ` data-c="${cible}"` : ''} ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}${k > 1 ? ` (lot de +${fmtK} points)` : ''}${manque ? ` · il manque ${manque} 💰` : ''}">
+    return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${idOffre}" data-r="${rarete}"${partie.pouvoirTuto === idOffre ? ' data-tuto="pouvoir"' : ''}${cible ? ` data-c="${cible}"` : ''} ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}${k > 1 ? ` (lot de +${fmtK} points)` : ''}${manque ? ` · il manque ${manque} 💰` : ''}">
       ${cible ? `<span class="badge-rarete">${R.nom} ×${xC}</span>` /* 18/12 : Chance au-delà de 100 % */ : rarete === 'commune' ? '' : `<span class="badge-rarete">${R.nom}${R.mult > 1 ? ` ×${String(R.mult).replace('.', ',')}` : ''}</span>`}
       ${conseil ? '<span class="badge-conseil">conseillé</span>' : ''}
       <span class="ic">${a.icone}</span><b>${esc(a.nom)}</b>
@@ -883,10 +883,10 @@ export function afficherBilan(bilan, onPret) {
     $('bilanContenu').innerHTML = `
       <div class="resume">${resultat}</div>
       <div class="aug-choix" style="--tier:${t.couleur}">
-        <h3>${t.icone} Augmente ${o.rang + 1}/${NB_AUGMENTES} · <span class="aug-tier" title="${t.rarete} — la même rareté pour tous les joueurs">${t.nom}</span></h3>
+        <h3>${t.icone} Augmente ${sc?.tuto ? '' : `${o.rang + 1}/${NB_AUGMENTES} `}· <span class="aug-tier" title="${t.rarete} — la même rareté pour tous les joueurs">${t.nom}</span></h3>
         <div class="aug-cartes">${o.offres.map(carteAug).join('')}</div>
-        <div class="aug-bas"><button class="btn second" id="relancerAug" ${o.relance ? '' : 'disabled'}>🎲 ${o.relance ? 'Relancer (gratuit, 1 fois)' : 'Déjà relancé'}</button>
-          <span class="petit" title="Raretés des 3 augmentes de cette partie (Partie ${sc?.lettre || '?'})">${sc ? sc.suite.map((x, i) => i < o.rang ? TIER[x].icone : i === o.rang ? `<b>${TIER[x].icone}</b>` : '❔').join(' ') : ''} · <span id="chronoAug"></span></span></div>
+        <div class="aug-bas${sc?.tuto ? ' cache' : ''}"><button class="btn second" id="relancerAug" ${o.relance ? '' : 'disabled'}>🎲 ${o.relance ? 'Relancer (gratuit, 1 fois)' : 'Déjà relancé'}</button>
+          <span class="petit" title="Raretés des 3 augmentes de cette partie (Partie ${sc?.lettre || '?'})">${sc && !sc.tuto ? sc.suite.map((x, i) => i < o.rang ? TIER[x].icone : i === o.rang ? `<b>${TIER[x].icone}</b>` : '❔').join(' ') : ''} · <span id="chronoAug"></span></span></div>
         <div class="barre-temps"><i id="barreTempsAug"></i></div>
       </div>`;
     $('relancerAug').onclick = e => { e.stopPropagation(); if (relancerAugmente()) rendre(); };
@@ -902,6 +902,7 @@ export function afficherBilan(bilan, onPret) {
     if (offres.some(o => o.rarete === 'legendaire') && partie.offres !== dernieresOffres) sfx.legendaire();
     dernieresOffres = partie.offres;
     const prixR = prixRelance();
+    window.__relanceImpossible = () => !!partie.tuto && !partie.offreAug && prixRelance() > partie.argent; // 25/12 : l'étape « Relancer » du tutoriel ne bloque jamais
     const argent = INFO_INTERETS_AVANT
       ? `<div class="argent-gros" tabindex="0" role="button">💰 ${partie.argent}<span class="bulle-interets">+${nb(interetsPrevus())} 💰 d'intérêts en appuyant sur Prêt<br><small>sur l'argent qu'il te reste après tes achats</small><br><small>${nb(mesStatsUI().tauxInteret * 100)} % de l'argent gardé, sans plafond</small></span></div>`
       : `<div class="argent-gros" tabindex="0" role="button" data-interets="boutique" aria-controls="infoInterets" aria-expanded="false">💰 ${partie.argent}</div>`;
@@ -979,7 +980,7 @@ export function afficherBilan(bilan, onPret) {
   };
   const chrono = setInterval(() => {
     if ($('bilan').classList.contains('cache') || !partie.active) { clearInterval(chrono); return; } // partie quittée
-    if (partie.offreAug) { resteAug -= 0.25; majChronoAug(); if (resteAug <= 0) { choisirAugmente(null); rendre(); majHud(); } return; } // le temps de boutique attend le choix
+    if (partie.offreAug) { if (partie.scenarioAug?.tuto) return; resteAug -= 0.25; majChronoAug(); if (resteAug <= 0) { choisirAugmente(null); rendre(); majHud(); } return; } // le temps de boutique attend le choix
     reste -= 0.25;
     majChrono();
     if (reste <= 0) $('pret')?.click();

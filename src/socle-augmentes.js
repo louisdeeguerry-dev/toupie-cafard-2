@@ -5,7 +5,7 @@
 // rareté avec l'icône de l'augmente (vide et gris tant qu'elle n'est pas choisie). Interrupteur : globalThis.__SANS_SOCLE.
 import * as THREE from 'three';
 import { DESSUS_TABLE, rendreCliquable } from './ambiance3d.js';
-import { partie } from './match.js';
+import { partie, tutoSobre } from './match.js';
 import { augmentesDe, etatAugmente, apportDe } from './augmentes.js';
 import { TIER, NB_AUGMENTES } from './data/augmentes.js';
 import { STAT, nb } from './stats.js';
@@ -109,7 +109,7 @@ function majMedaillons(l, liste = medaillons) {
 }
 
 function majSocleAdverse(t, camera) {
-  const j = partie.adversaire, voir = !globalThis.__SANS_SOCLE_ADVERSE && !!partie.active && !partie.tuto && partie.type === 'duel' && !!j && !!v2;
+  const j = partie.adversaire, voir = !globalThis.__SANS_SOCLE_ADVERSE && !!partie.active && !tutoSobre() && partie.type === 'duel' && !!j && !!v2;
   if (!voir) { if (adv) adv.groupe.visible = false; return; }
   if (!adv) {
     const g = new THREE.Group(); g.position.y = DESSUS_TABLE; g.rotation.y = 0.5; g.scale.setScalar(1.7);
@@ -128,7 +128,7 @@ function majSocleAdverse(t, camera) {
 export function majSocle(t = performance.now() / 1000, camera) {
   if (!groupe) return;
   majSocleAdverse(t, camera);
-  groupe.visible = !globalThis.__SANS_SOCLE && !!partie.active && !partie.tuto;
+  groupe.visible = !globalThis.__SANS_SOCLE && !!partie.active && !tutoSobre(); // 25/12 : aussi dans le tutoriel (médaillons vides : pas d'augmente)
   if (!groupe.visible) return;
   const [x, z] = place(camera, false); groupe.position.x = x; groupe.position.z = z;
   if (!v2 && !globalThis.__SOCLE_V1 && (v2 = construireV2())) { v1.visible = false; medaillons = v2.cadres; signature = ''; }

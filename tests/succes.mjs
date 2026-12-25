@@ -55,7 +55,8 @@ await Promise.all([
   // 1. Joueur existant : succès rétroactifs (ce que la sauvegarde contient), une seule annonce
   (async () => {
     const o = await ouvrir({ 'toupie-cafard-2-v1': sv({ parties: 16, victoires: 1, meilleure: 1, boites: 2, collection: collection6, equipe: equipe3 }) });
-    await pret(o.p); await o.p.waitForTimeout(3500);
+    // (25/12, chef de projet : sur une machine chargée, l'annonce vient plus tard : on attend qu'elle apparaisse, 30 s au plus)
+    await pret(o.p); await o.p.waitForFunction(() => document.getElementById('succesAnnonce')?.classList.contains('visible') && /\d+ succès déjà réussis/.test(document.getElementById('succesAnnonce').innerText), null, { timeout: 30000 }).catch(() => {});
     const a = await o.p.evaluate(() => ({ atteints: [...window.__tc2.save().succes.atteints].sort(), retro: window.__tc2.save().succes.retro, bandeau: document.getElementById('succesAnnonce')?.classList.contains('visible') ? document.getElementById('succesAnnonce').innerText.match(/\d+ succès déjà réussis/)?.[0] : null, voiles: [...document.querySelectorAll('.voile')].filter(v => !v.classList.contains('cache') && v.offsetParent).length }));
     const attendus = ['doublon', 'emplacements6', 'equipe3', 'partie1', 'partie15', 'partie3', 'partie5', 'top4', 'victoire1'];
     ok(JSON.stringify(a.atteints) === JSON.stringify(attendus) && a.retro === 0 && a.bandeau === '9 succès déjà réussis' && a.voiles === 0,

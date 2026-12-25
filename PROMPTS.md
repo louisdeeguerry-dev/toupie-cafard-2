@@ -3358,3 +3358,41 @@ Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait r
 ## 2026-12-25 — Caméra des duels (PC, Artiste)
 **Prompt optimisé** — En duel, garder la vue actuelle pendant la visée, puis descendre et suivre le milieu des toupies, en plan large. Toutes les toupies et leur barre restent à l'image avec 12 % de marge, hors de l'interface. Mouvement léger, sans pompage. Un seul réglage avec les gobelins.
 **Fait** : `majSuiviDuel` (`src/camSuivi.js`), recul calculé ; réglage renommé « Caméra en partie ». 32 duels mesurés : 0 image hors marge après la descente. Ancien : `__CAMERA_DUEL_AVANT`.
+## 2026-12-25 — « Mot aux développeurs » installé dans la base, laser lisible en ligne (téléphone)
+**Prompt optimisé** : installer docs/supabase/messages.sql après le oui de Louis (« Oui, installe […] tant que ça change pas le jeu »), contrôler avant et après, puis publier le laser corrigé.
+**Fait** : table et fonction installées, 8 contrôles bons ; laser-gobelins (46f84d6) fusionné et publié. Le bouton arrive avec le prochain commit du Développeur.
+
+## 2026-12-25 — « Mot aux développeurs » allumé (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. Branche mot-dev-2 sur 46f84d6 : c32359f + 74e0e0a, MOT_DEV_ACTIF = true ; si la base n'a pas la fonction,
+message clair et texte gardé. Tests au faux serveur seulement (mot-dev, comptes-tutoriel, voir-mdp, succes).
+
+### Fait
+Bouton allumé ; PGRST202 / 42883 → « Les messages ne sont pas encore ouverts… » (FR/EN) ; essai 1k bis ; 4a adapté.
+
+## 2026-12-25 — Tutoriel aussi vivant que le jeu (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay. Branche tuto-complet (sur la version du site avec la caméra). Lister ce que partie.tuto éteint ;
+allumer ce qui rend le tutoriel beau et vivant (caméra de suivi, socle, ralenti et coup fatal, ⏩) ; garder ce qui protège le
+débutant (pas de chrono, bots faibles, rien de compté) ; terrain neutre si besoin ; bulles justes malgré la caméra ; une phrase
+courte sur ⏩ seulement si utile ; ne pas toucher au laser (Artiste). Interrupteur __TUTO_SOBRE_AVANT ; tutoriel joué en entier
+avec de vrais gestes, PC et téléphone, FR et EN.
+
+### Fait
+match.js (tutoSobre, ralenti de chute, coup fatal, bots sans terrain), socle-augmentes.js, main.js (⏩), tutoriel.js (phrase ⏩ dans
+une bulle existante) ; tests/tuto-complet.mjs (4 cas, vrais gestes).
+
+## 2026-12-25 — Tutoriel : pouvoir, augmente, anglais, « Relancer » (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay. Sur tuto-complet rebasé sur 46f84d6 : a) boutique d'après le 1er duel : un pouvoir visible (Laser de
+préférence) toujours en vente, payable, signalé par la bulle ; vérifier qu'un achat suffit à le voir ; b) UN choix d'augmente avant
+le 2e duel, une bulle courte, médaillon sur le socle, bots sans augmente, ≤ 20 s de plus ; c) toutes les bulles en anglais + contrôle ;
+d) « Relancer » ne bloque jamais (pas d'argent, bulle fermée). Rejouer aussi avec __TUTO_SOBRE_AVANT ; durées avant / après.
+
+### Fait
+match.js (offre de pouvoir, scénario d'augmente du tutoriel avec Jumelle), ui.js (pas de chrono ni relance d'augmente, Relancer
+impossible), tutoriel.js (2 bulles, étapes facultatives sautées), i18n-en.js (52 morceaux), index.html (« tap to close »),
+tests/tuto-anglais.mjs, tests/tuto-complet.mjs (5 cas).
