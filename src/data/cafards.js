@@ -19,7 +19,7 @@ export const TYPES = {
     desc: 'Pose des pièges qui engluent la toupie et la font ralentir.', contre: ['poids', 'elan', 'feu'] },
 };
 
-// Proportions de chaque espèce selon l'étape (l'étape 5 et suivantes gardent le dernier mélange)
+// (ancien, jusqu'au 25/12) Proportions de chaque espèce, décalées de 2 étapes par compositionAvant
 export const COMPOSITION = [
   { cafard: 1 },
   { cafard: 0.7, gros: 0.3 },
@@ -28,7 +28,28 @@ export const COMPOSITION = [
   { cafard: 0.3, gros: 0.15, blinde: 0.2, coureur: 0.15, araignee: 0.2 },
 ];
 // 17/12 soir (Louis) : étapes 1 à 3 = cafards de base seulement, les espèces plus grosses (qui rapportent plus) arrivent ensuite : le mélange est décalé de 2 étapes. Ancien : globalThis.__COMPOSITION_V1 = true
-export const compositionEtape = etape => COMPOSITION[Math.min(COMPOSITION.length, Math.max(1, globalThis.__ANCIEN_17_12 || globalThis.__COMPOSITION_V1 ? etape : etape - 2)) - 1];
+const compositionAvant = etape => COMPOSITION[Math.min(COMPOSITION.length, Math.max(1, globalThis.__ANCIEN_17_12 || globalThis.__COMPOSITION_V1 ? etape : etape - 2)) - 1];
+
+// 25/12 (Louis, oui au réglage B : « ça peut éviter que les joueurs s'ennuient au début de voir tout le temps la même chose ») : les espèces arrivent
+// une étape plus tôt, plus un piégeur dès l'étape 4 (docs/MELANGE-GOBELINS.md). Étapes 1 et 2 (tutoriel) : gobelin de base seulement ; 5 et + : dernier mélange.
+// Parts multiples de 0,1 ou mélange final : 10 gobelins → 3 gros à l'étape 3 ; 2 gros, 2 blindés, 1 coureur, 1 piégeur à la 4. Ancien : globalThis.__COMPOSITION_17_12 = true
+export const COMPOSITION_25_12 = [
+  { cafard: 1 },
+  { cafard: 1 },
+  { cafard: 0.7, gros: 0.3 },
+  { cafard: 0.4, gros: 0.2, blinde: 0.2, coureur: 0.1, araignee: 0.1 },
+  { cafard: 0.3, gros: 0.15, blinde: 0.2, coureur: 0.15, araignee: 0.2 },
+];
+const melangeAvant = () => globalThis.__ANCIEN_17_12 || globalThis.__COMPOSITION_V1 || globalThis.__COMPOSITION_17_12;
+export const compositionEtape = etape => (melangeAvant() ? compositionAvant(etape) : COMPOSITION_25_12[Math.min(COMPOSITION_25_12.length, Math.max(1, etape)) - 1]);
+// Le modèle des bots (bots.js, jouerLancerBot) est calé sur l'ancien mélange : [gobelins écrasés, argent] du mélange d'aujourd'hui ÷ ceux de l'ancien.
+// FACILITE = poids de chaque espèce dans le total écrasé, mesuré en vraie physique (48 mesures, écart type 2,3 %).
+const FACILITE = { cafard: 1, gros: 0.35, blinde: 0.66, coureur: 0.33, araignee: 0.19 };
+export function rapportMelange(etape) {
+  const somme = (c, prime) => Object.entries(c).reduce((a, [t, p]) => a + p * FACILITE[t] * (prime ? TYPES[t].prime : 1), 0), a = compositionEtape(etape), b = compositionAvant(etape);
+  return [somme(a, false) / somme(b, false), somme(a, true) / somme(b, true)];
+}
+export { compositionAvant };
 
 // Espèces qui apparaissent pour la première fois à cette étape
 export function nouveauxTypes(etape) {

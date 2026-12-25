@@ -3393,3 +3393,7 @@ d) « Relancer » ne bloque jamais (pas d'argent, bulle fermée). Rejouer aussi 
 match.js (offre de pouvoir, scénario d'augmente du tutoriel avec Jumelle), ui.js (pas de chrono ni relance d'augmente, Relancer
 impossible), tutoriel.js (2 bulles, étapes facultatives sautées), i18n-en.js (52 morceaux), index.html (« tap to close »),
 tests/tuto-anglais.mjs, tests/tuto-complet.mjs (5 cas).
+
+## 2026-12-25 — gobelins une étape plus tôt (PC)
+**Prompt optimisé** : Équilibreur : Louis valide le réglage B (« ça peut éviter que les joueurs s'ennuient au début de voir tout le temps la même chose »). L'écrire dans src/data/cafards.js avec un interrupteur, recaler les bots en même temps, vérifier tutoriel, annonces, missions, succès et textes.
+**Fait** : branche `gobelins-plus-tot`. Gros à l'étape 3 ; blindé, coureur et un piégeur à la 4 ; mélange final dès la 5. Étapes 1 et 2 inchangées. Argent et gobelins écrasés des bots corrigés par `rapportMelange`. Annonce anglaise ajoutée. Ancien : `globalThis.__COMPOSITION_17_12 = true`.
