@@ -3599,3 +3599,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Gobelin piégeur : piège vraiment attaché au dos (PC)
 **Prompt optimisé** : artiste 3D ; refaire le gobelin piégeur pour que son piège soit posé contre son dos, avec des attaches visibles qui expliquent comment il tient ; quand il tombe en arrière, le piège touche le sol sans espace. Rien d'autre ne change (rose, taille, réglages).
 **Fait** : cause trouvée (anneau ouvert placé derrière lui sans attache, dès le dessin de départ) ; confié à l'Artiste, juste après la maquette de la boutique ; dans Blender, sans crédits.
+
+## 2026-12-26 — Missions : plus de « parties entre amis » (PC)
+**Prompt optimisé** : développeur ; retirer la mission « Joue N parties entre amis » (semaine et mois), car on ne doit pas imposer d'avoir des amis pour finir ses missions ; ne changer aucune autre mission en cours. Expliquer à Louis « compte pour le bonus » et l'icône à côté.
+**Fait** : confié au Développeur (branche `missions-sans-amis`) ; explication donnée ; nouveau texte proposé à Louis, en attente de son avis.
