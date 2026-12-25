@@ -4,7 +4,15 @@
 //   à part (clé tc2-pass-essai) et ignorée sur le site public, donc modifier sa sauvegarde n'active rien.
 // Plus tard, le serveur dira « ce compte a le pass jusqu'à telle date » : brancher sa réponse dans finPass() et nulle part ailleurs
 // (voir docs/ACHATS-INTEGRES.md).
+import { langue } from './i18n.js';
 export const PASS = { jours: 30, prix: '4,99 €', multiplicateur: 2 };
+// 26/12 : prix affiché selon la langue (« 4,99 € » en français, « 4.99 € » ailleurs, que le dictionnaire anglais tourne en « €4.99 »)
+//   seul = prix affiché sans texte autour (le dictionnaire ne traduit pas un texte sans lettres) : « €4.99 » directement
+export const prixLocal = (s, seul = false) => {
+  if (langue === 'fr') return s;
+  const p = String(s).replace(/(\d),(\d)/g, '$1.$2');
+  return seul ? p.replace(/^([\d.]+)\s*€$/, '€$1') : p;
+};
 const CLE_ESSAI = 'tc2-pass-essai';
 const JOUR = 86400000;
 

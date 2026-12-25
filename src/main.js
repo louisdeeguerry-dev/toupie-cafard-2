@@ -33,7 +33,7 @@ import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
 import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debutFini, prochain as prochainSucces, aAnnoncer as succesAAnnoncer, retroAAnnoncer, verifier as verifierSucces, PALIERS, SUCCES_AVANT } from './succes.js';
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
-import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal } from './pass.js';
+import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal, prixLocal } from './pass.js';
 import { htmlChances } from './chances.js'; // 26/12 : chances réelles des boîtes, calculées depuis le tirage // 26/12 : pass de combat (caché : ?achats=1)
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
@@ -1225,6 +1225,7 @@ renderer.domElement.addEventListener('click', e => {
 function majCartePass() {
   const c = document.getElementById('cartePass'); if (!c) return;
   c.classList.toggle('cache', !achatsVisibles()); if (!achatsVisibles()) return;
+  const px = document.getElementById('passPrix'); if (px) px.textContent = prixLocal(PASS.prix, true);
   const etat = document.getElementById('passEtat'); etat.textContent = passActif() ? `✅ Actif : encore ${joursRestants()} j` : '';
   document.getElementById('passEssai')?.classList.toggle('cache', !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname));
 }
@@ -1233,7 +1234,7 @@ majCartePass();
 // 26/12 : prix en euros à côté du prix en écrous, et accès aux chances réelles (cachés sans ?achats=1 ou avec __SANS_LOTS_EUROS_26_12)
 function majLotsEuros() {
   const v = lotsEurosVisibles();
-  for (const el of document.querySelectorAll('[data-euros]')) { el.textContent = `ou ${PRODUITS[el.dataset.euros].euros}`; el.classList.toggle('cache', !v); }
+  for (const el of document.querySelectorAll('[data-euros]')) { el.textContent = `ou ${prixLocal(PRODUITS[el.dataset.euros].euros)}`; el.classList.toggle('cache', !v); }
   document.getElementById('voirChances')?.classList.toggle('cache', !v);
   if (!v) document.getElementById('chancesBoites')?.classList.add('cache');
 }
@@ -1249,10 +1250,10 @@ function proposerAchat(id) {
   const p = PRODUITS[id], ok = save.ecrous >= p.prix, el = $('achatPaquet'), nb = n => n.toLocaleString('fr-FR'), M = MONNAIE.icone;
   el.innerHTML = `<button class="fermer" id="annulerAchat" aria-label="Annuler">✕</button>
     <div class="ap-icone">${p.pieces > 1 ? '📦📦' : '📦'}</div><div class="grand">${p.nom}</div><div class="ap-contenu">${p.desc}</div>
-    <div class="ap-lignes"><div><span>Prix</span><b>${nb(p.prix)} ${M}</b></div>${lotsEurosVisibles() && p.euros ? `<div><span>Ou en euros</span><b>${p.euros}</b></div>` : ''}
+    <div class="ap-lignes"><div><span>Prix</span><b>${nb(p.prix)} ${M}</b></div>${lotsEurosVisibles() && p.euros ? `<div><span>Ou en euros</span><b>${prixLocal(p.euros, true)}</b></div>` : ''}
       ${ok ? `<div><span>Ton solde après l'achat</span><b>${nb(save.ecrous - p.prix)} ${M}</b></div>` : `<div class="manque"><span>Il te manque</span><b>${nb(p.prix - save.ecrous)} ${M}</b></div>`}</div>
     <button class="btn large" id="confirmerAchat" ${ok ? '' : 'disabled'}>${ok ? `📦 Acheter et ouvrir` : 'Pas assez d\'écrous'}</button>
-    ${lotsEurosVisibles() && p.euros ? `<button class="btn second large" id="payerEuros" disabled>💶 Payer ${p.euros} : bientôt</button>${enLocal() ? '<button class="lien-test" id="essaiEuros">🧪 Recevoir et ouvrir sans payer (essai local)</button>' : ''}<button class="lien-chances" id="chancesAchat">🎲 Voir les chances réelles</button><div class="chances cache" id="chancesAchatDetail"></div>` : ''}
+    ${lotsEurosVisibles() && p.euros ? `<button class="btn second large" id="payerEuros" disabled>💶 Payer ${prixLocal(p.euros)} : bientôt</button>${enLocal() ? '<button class="lien-test" id="essaiEuros">🧪 Recevoir et ouvrir sans payer (essai local)</button>' : ''}<button class="lien-chances" id="chancesAchat">🎲 Voir les chances réelles</button><div class="chances cache" id="chancesAchatDetail"></div>` : ''}
     ${ok ? `<button class="btn second large" id="garderAchat">📥 Acheter et garder pour plus tard</button>
       <div class="petit">Gardées, ${p.pieces > 1 ? 'elles s\'ajoutent' : 'elle s\'ajoute'} à ton stock (${save.boites} en ce moment) : bouton 📦 Ouvrir de la boutique.</div>` : '<div class="petit">Gagne des écrous en jouant des parties.</div>'}`;
   $('achatVoile').classList.remove('cache');

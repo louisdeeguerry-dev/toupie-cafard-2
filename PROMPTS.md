@@ -3462,3 +3462,7 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-26 — pass : trois retouches après relecture (PC, Développeur)
 **Prompt optimisé** : *Rôle* : développeur. Après relecture du pass par le chef de projet : 1) sur la carte du pass, rendre blancs le détail, « Actif : encore 30 j » et le lien d’essai (PC et téléphone) ; 2) avec le pass actif, la phrase d’aide des missions annonce 2 pièces par jour et une boîte de 10 pièces par mois (français et anglais), texte inchangé sans pass ; 3) au téléphone, garder « 3 / 3 » sur une ligne.
 **Fait** : CSS de la carte du pass (blanc, ombre), `#missionsAide` mis à jour dans majMissions() (avant la sortie de l’onglet Succès), `white-space: nowrap` sur le compteur. Mesuré sur Pixel 7 : « 3 / 3 » avec un bouton Réclamer fait 35 px de haut sans la retouche, 18 px avec.
+
+## 2026-12-26 — notes des chances plus claires, point décimal en anglais (PC, Développeur)
+**Prompt optimisé** : *Rôle* : développeur. Éclaircir les petites notes sous les chances des boîtes, comme la carte du pass. En anglais, point décimal pour le pass et les lots seulement (« €1.00 », « 54.8 % », « €4.99 »). Ensuite, fusionner origin/gh-pages dans pass-combat.
+**Fait** : notes en blanc rosé, opacité 1. `prixLocal()` (pass.js) : virgule changée en point hors français, « € » placé devant quand le prix est seul. Pourcentages des chances formatés en en-US hors français. Le français ne change pas.

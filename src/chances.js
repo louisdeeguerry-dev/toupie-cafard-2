@@ -5,6 +5,7 @@
 import { RARETES, PIECES, DEPART, CHANCE_BUREAU, CHANCE_PIECE_MYTHIQUE, PART_TERRAINS, GARANTIE_LEGENDAIRE, COFFRE } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { BUREAUX } from './data/bureaux.js';
+import { langue } from './i18n.js';
 
 export function chancesBoite(save = {}) {
   const bureauxRestants = BUREAUX.filter(b => !(save.bureaux || ['bois']).includes(b.id)).length;
@@ -27,7 +28,7 @@ export function chancesBoite(save = {}) {
   };
 }
 
-const pc = p => (p * 100).toLocaleString('fr-FR', { maximumFractionDigits: p < 0.01 ? 2 : 1 }) + ' %';
+const pc = p => (p * 100).toLocaleString(langue === 'fr' ? 'fr-FR' : 'en-US', { maximumFractionDigits: p < 0.01 ? 2 : 1 }) + ' %';
 // Tableau lisible (français ; l'anglais passe par le dictionnaire, phrase par phrase)
 export function htmlChances(save) {
   const c = chancesBoite(save), ligne = (a, b, cl = '') => `<div class="ch-ligne ${cl}"><span>${a}</span><b>${b}</b></div>`;
