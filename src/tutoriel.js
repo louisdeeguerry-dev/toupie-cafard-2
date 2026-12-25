@@ -26,6 +26,15 @@ const PARTIE_TUTO = [
   { attend: 'pret', cible: '#pret', texte: 'Les gobelins deviennent plus forts : achète, puis <b>« Prêt ▶ »</b>.' },
   { attend: 'bilanDuel', texte: null }, // dernier duel : la récompense s'affiche ensuite
 ];
+// 25/12 (Louis) : la boutique d'après le 1er duel propose toujours un pouvoir visible (match.js, tirerOffres) : la bulle le montre ;
+// avant le 2e duel, UN choix d'augmente (Jumelle parmi les 3), qui se pose sur le socle. Ancien tutoriel : __TUTO_SOBRE_AVANT
+const OFFRE_POUVOIR = '#bilanContenu .offre[data-tuto="pouvoir"]:not([disabled])';
+if (!globalThis.__TUTO_SOBRE_AVANT) PARTIE_TUTO.splice(PARTIE_TUTO.length - 2, 1,
+  { attend: 'pret', cible: OFFRE_POUVOIR, texte: '✨ Un <b>pouvoir</b> est en vente : achète-le, tu le verras en action. Puis <b>« Prêt ▶ »</b>.' },
+  { attend: 'offreAug', texte: null }, // (les manches de gobelins se jouent sans bulle)
+  { attend: 'augmente', cible: '.aug-carte[data-aug="jumelle"]', texte: '💎 <b>Augmente</b> : un bonus pour toute la partie, posé sur ton socle. Choisis-en une ! (👯 Jumelle : 2 toupies à chaque lancer.)' });
+// Pour le contrôle des traductions (tests/tuto-anglais.mjs)
+export const _textes = () => [...PARTIE_TUTO, ...BOUTIQUE_TUTO].map(e => e.texte).filter(Boolean);
 const BOUTIQUE_TUTO = [
   { attend: 'ouverture', cible: '#ouvrirBoite', texte: '📦 Tu as gagné <b>3 petits paquets</b> ! Clique sur <b>« Ouvrir »</b>.' },
   { attend: 'boiteOuverte', cible: 'centre', texte: '👆 <b>Clique sur les boîtes</b> pour les ouvrir.' },
@@ -50,7 +59,10 @@ function afficher() {
   bulle.innerHTML = `<div class="guide-texte">${e.texte}</div>${e.passer ? '<button class="btn discret" id="guidePasser">Passer ▶</button>' : ''}
     <div class="guide-etape">Tutoriel · ${etat.i + 1}/${etat.etapes.length}</div>`;
   bulle.querySelector('#guidePasser')?.addEventListener('click', suivante);
-  if (e.cible) { placerDoigt(e.cible); minuteur = setInterval(() => placerDoigt(e.cible), 250); } // l'élément peut bouger ou apparaître
+  // 25/12 : « Relancer » sans assez d'argent : l'étape passe toute seule (vérifié aussi toutes les 250 ms, bulle fermée comprise)
+  const passeSeule = () => { if (!globalThis.__TUTO_SOBRE_AVANT && e.attend === 'relance' && window.__relanceImpossible?.()) { clearInterval(minuteur); suivante(); return true; } };
+  if (passeSeule()) return;
+  if (e.cible) { placerDoigt(e.cible); minuteur = setInterval(() => passeSeule() || placerDoigt(e.cible), 250); } // l'élément peut bouger ou apparaître
 }
 // Le doigt se pose sur l'élément visé (le premier visible) ; caché s'il n'est pas à l'écran
 function placerDoigt(cible) {
@@ -92,6 +104,11 @@ export const tutoriel = {
   evenement(nom) {
     if (!etat.actif) return;
     if (nom === 'bilanDuel') etat.duels++;
+    if (!globalThis.__TUTO_SOBRE_AVANT) {
+      // étapes facultatives (« Passer ») : l'événement d'une étape plus loin (ex. « Prêt » alors que la bulle était fermée) les saute toutes
+      let j = etat.i; while (etat.etapes[j]?.passer && etat.etapes[j].attend !== nom) j++;
+      if (j > etat.i && etat.etapes[j]?.attend === nom) { etat.i = j; suivante(); return; }
+    }
     // saute : l'événement d'une étape PLUS LOIN est arrivé (ex. lancer sans avoir déplacé le lanceur) : on saute celle-ci
     let saute = false;
     if (etat.etapes[etat.i]?.saute?.includes(nom)) { etat.i++; saute = true; }

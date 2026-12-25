@@ -65,7 +65,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__FICHE_PIECE_AVANT` | src/inspecteur.js:73, src/stats.js:334, src/stats.js:335, src/stats.js:347 (+4) | 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT |
 | `__FLAIR` | src/physics.js:317, src/physics.js:318 | 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true |
 | `__FORMES_AVANT_EMBOITEMENT` | src/piecesUniques.js:8, src/piecesUniques.js:9, src/topMesh.js:12, src/topMesh.js:13 | 18/12 (étape 3) : formes ramenées dans leur gabarit d'emboîtement ; anciennes formes : globalThis.__FORMES_AVANT_EMBOITEMENT = true |
-| `__fxRecus` | src/match.js:869 | compteur pour les tests (effets vus par l'invité) |
+| `__fxRecus` | src/match.js:884 | compteur pour les tests (effets vus par l'invité) |
 | `__GLISSE_AVANT_18_12` | src/data/pieces.js:422, src/data/pieces.js:423, src/stats.js:170 | pièces : elles gardent leurs points (leur effet de Glisse est ÷ 3,8). Ancien (base et POINT) : globalThis.__GLISSE_AVANT_18_12 = true |
 | `__GLISSE_BASE_50` | src/data/aide-stats.js:12, src/stats.js:170 | 20/12 (Louis) : % de la vitesse ACTUELLE, ne s'arrête jamais ; chiffres de la base 50 %/s (18/12) |
 | `__GLISSE_LINEAIRE_19_12` | src/combat.js:20, src/combat.js:22, src/data/aide-stats.js:12 | Taux 10 %/s : 100 → 90 → 81. Négatif : la vitesse monte en proportion, jusqu'au plafond. Perte fixe du 19/12 : globalThis.__GLISSE_LINEAIRE_19_12 |
@@ -153,7 +153,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__toileMesures` | src/physics.js:399 | (tests : vitesse pendant la charge) |
 | `__TORNADE_AVANT_20_12` | src/data/pieces.js:426, src/data/pieces.js:427 | elles gardent leurs points (leur effet de Tourbillon est ÷ 2,9). Ancien : globalThis.__TORNADE_AVANT_20_12 = true |
 | `__TUTO_FUSION_AVANT` | src/comptes.js:123, src/comptes.js:400, src/main.js:54, src/main.js:492 | 25/12 : fermé après ce duel = fait |
-| `__TUTO_SOBRE_AVANT` | src/match.js:33, src/match.js:34, src/match.js:56, src/tutoriel.js:18 | qui n'achètent rien, terrain neutre, rien de compté). Ancien tutoriel « sobre » : globalThis.__TUTO_SOBRE_AVANT = true |
+| `__TUTO_SOBRE_AVANT` | src/match.js:33, src/match.js:34, src/match.js:56, src/match.js:65 (+5) | qui n'achètent rien, terrain neutre, rien de compté). Ancien tutoriel « sobre » : globalThis.__TUTO_SOBRE_AVANT = true |
 | `__VIE_AVANT_19_12` | src/config.js:118, src/config.js:119 | sans palier ni hausse par lancer (la vie est la même pendant tout un round). Ancienne courbe : globalThis.__VIE_AVANT_19_12 = true |
 | `__VIE_ETAPES` | src/config.js:116 | Ancien calcul (étapes ×1,03 puis ×1,12, et ×1,03 par lancer) : globalThis.__VIE_ETAPES = true. |
 | `__VIE_HAUSSE` | src/config.js:99 | 20/12 : vie des cafards (voir CAFARDS.vieCafard) ; hausse = % par round (Louis : 8 % « beaucoup trop » → 3 % en attendant sa valeur) |

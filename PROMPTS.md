@@ -3366,3 +3366,16 @@ avec de vrais gestes, PC et téléphone, FR et EN.
 ### Fait
 match.js (tutoSobre, ralenti de chute, coup fatal, bots sans terrain), socle-augmentes.js, main.js (⏩), tutoriel.js (phrase ⏩ dans
 une bulle existante) ; tests/tuto-complet.mjs (4 cas, vrais gestes).
+
+## 2026-12-25 — Tutoriel : pouvoir, augmente, anglais, « Relancer » (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay. Sur tuto-complet rebasé sur 46f84d6 : a) boutique d'après le 1er duel : un pouvoir visible (Laser de
+préférence) toujours en vente, payable, signalé par la bulle ; vérifier qu'un achat suffit à le voir ; b) UN choix d'augmente avant
+le 2e duel, une bulle courte, médaillon sur le socle, bots sans augmente, ≤ 20 s de plus ; c) toutes les bulles en anglais + contrôle ;
+d) « Relancer » ne bloque jamais (pas d'argent, bulle fermée). Rejouer aussi avec __TUTO_SOBRE_AVANT ; durées avant / après.
+
+### Fait
+match.js (offre de pouvoir, scénario d'augmente du tutoriel avec Jumelle), ui.js (pas de chrono ni relance d'augmente, Relancer
+impossible), tutoriel.js (2 bulles, étapes facultatives sautées), i18n-en.js (52 morceaux), index.html (« tap to close »),
+tests/tuto-anglais.mjs, tests/tuto-complet.mjs (5 cas).

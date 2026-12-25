@@ -60,9 +60,9 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
     argent: avecTerrain ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain, resteInterets: 0,
     phase: 'attente', type: null, lancers: 0, tues: 0,
     adversaire: null, mesToupies: [], sesToupies: [], attenteRelance: 0, resultat: null, chrono: 0, gainsManche: 0,
-    combo: 0, dernierKill: -9, renfortT: 0, tempsJeu: 0, contacts: 0, forts: { coup: 0, duel: 0, combo: 0 }, // forts : moments forts de la partie (récap de fin, 4/12)
+    pouvoirTuto: null, bourseTuto: false, /* 25/12 : pouvoir offert dans la boutique du tutoriel (tirerOffres) */ combo: 0, dernierKill: -9, renfortT: 0, tempsJeu: 0, contacts: 0, forts: { coup: 0, duel: 0, combo: 0 }, // forts : moments forts de la partie (récap de fin, 4/12)
     // augmentes : scénario de raretés (le même pour tous ; en multijoueur, tiré par l'hôte), proposition en cours
-    nbDuels: 0, /* 15/12 : remis à 0 à chaque partie (avant, il continuait d'une partie à l'autre) */ scenarioAug: tuto ? null : scenario ? SCENARIO(scenario) : tirerScenario(), offreAug: null,
+    nbDuels: 0, /* 15/12 : remis à 0 à chaque partie (avant, il continuait d'une partie à l'autre) */ scenarioAug: tuto ? (globalThis.__TUTO_SOBRE_AVANT ? null : SCENARIO_TUTO) : scenario ? SCENARIO(scenario) : tirerScenario(), offreAug: null,
   });
   for (const j of joueurs) { j.aug = { ids: [], etat: {} }; j.tuesTotal = 0; j.victoires = 0; j.serie = 0; }
   return partie;
@@ -599,13 +599,19 @@ function finPartie(place) {
 // ---------------------------------------------------------------- Augmentes (15/12)
 // Avant les duels 1 à 3 : le joueur reçoit 3 propositions dans la rareté du scénario (il choisit dans l'écran de boutique),
 // les bots choisissent tout de suite. Duel n° = duels déjà joués + 1.
+// 25/12 (Louis : voir les améliorations dans le tutoriel) : UN choix, avant le 2e duel, en Prisme avec la Jumelle parmi les 3 (on la
+// voit tout de suite : 2 toupies à chaque lancer) ; pas de chrono ni de relance ; les bots du tutoriel n'en prennent aucune.
+const SCENARIO_TUTO = { lettre: 'T', suite: [null, 'prisme', null], proba: 0, tuto: true };
 export const duelQuiVient = () => etape(); // étape = 1 + duels passés : le duel qui vient est celui de l'étape en cours (marche aussi en Mêlée)
 function preparerAugmente(bilan) {
   const k = rangAugmente(duelQuiVient()), sc = partie.scenarioAug;
   if (k < 0 || !sc || partie.moi.elimine || (partie.moi.aug?.ids.length || 0) > k) return;
-  const tier = sc.suite[k];
-  partie.offreAug = { rang: k, tier, offres: offresAugmente(partie.moi, tier), relance: true };
+  const tier = sc.suite[k]; if (!tier) return;
+  const offres = offresAugmente(partie.moi, tier);
+  if (sc.tuto && !offres.includes('jumelle')) offres[0] = 'jumelle';
+  partie.offreAug = { rang: k, tier, offres, relance: !sc.tuto };
   bilan.augmente = partie.offreAug;
+  if (sc.tuto) { window.__tuto?.('offreAug'); return; }
   if (!partie.multi) for (const b of vivants().filter(j => j.bot && (j.aug?.ids.length || 0) <= k)) b.argent += prendreAugmente(b, choisirAugmenteBot(b, offresAugmente(b, tier)));
 }
 // Le joueur choisit (id) ; sans id : la 1re proposition (temps écoulé)
@@ -614,7 +620,7 @@ export function choisirAugmente(id) {
   if (!o.offres.includes(id)) id = o.offres[0];
   partie.argent += prendreAugmente(partie.moi, id);
   partie.offreAug = null;
-  sfx.achat?.();
+  sfx.achat?.(); window.__tuto?.('augmente');
   return id;
 }
 // 1 relance gratuite par choix : 3 nouvelles propositions (autres que les 3 premières si possible)
@@ -635,6 +641,15 @@ export function relancerAugmente() {
 export function tirerOffres() {
   if (!BOUTIQUE.offres) { partie.offres = null; return; }
   partie.offres = tirerOffresPour(partie.moi.achats, mesStats().veine, partie.bannies);
+  // 25/12 (Louis : faire découvrir un pouvoir) : tutoriel, boutique d'après le 1er duel : une offre est toujours un pouvoir bien visible,
+  // commun, au prix normal ; le Laser, sinon (banni) le premier pouvoir visible non banni. Pour qu'il soit payable, la bourse est
+  // complétée une fois jusqu'à son prix (19 💰 ; le débutant a de 8 à 19 💰 à ce moment-là). Ancien : __TUTO_SOBRE_AVANT
+  if (partie.tuto && !globalThis.__TUTO_SOBRE_AVANT && partie.type === 'duel' && partie.nbDuels === 1 && partie.offres?.length) {
+    const p = ['laser', 'feu', 'arc', 'toile', 'tornade'].find(id => !partie.bannies?.includes(id));
+    if (p && !partie.offres.some(o => o.id === p)) partie.offres[partie.offres.length - 1] = { id: p, rarete: 'commune' };
+    partie.pouvoirTuto = p || null;
+    if (p && !partie.bourseTuto) { partie.bourseTuto = true; const prix = prixAmelio(p, 'commune'); if (prix != null && partie.argent < prix) partie.argent = prix; }
+  }
 }
 // Bannir une amélioration : elle ne sortira plus jamais en offre de toute la partie (gratuit, mais sa case reste
 // vide jusqu'au prochain tirage : ce n'est pas une relance gratuite). Un seul bannissement par partie.
