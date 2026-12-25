@@ -15,6 +15,7 @@
 import { comptesConfigures, SUPABASE_URL, SUPABASE_CLE_PUBLIQUE } from './comptes-config.js';
 import { estLocal, CLE_SAUVEGARDE, surSauvegarde, corrigerMonnaie } from './save.js';
 import { t, demarrerLangue } from './i18n.js';
+import { fusionSucces } from './succes.js';
 
 const CLE_META = 'toupie-cafard-2-compte'; // { uid, version, enAttente } : à qui est la copie locale, et sa version en ligne
 const CLE_SANS_COMPTE = 'toupie-cafard-2-v1-sans-compte'; // progression d'avant les comptes, gardée de côté si le compte avait déjà la sienne
@@ -124,10 +125,13 @@ function fusionTuto(donnees, autres, recompenseSansCompte = false) {
   if (TUTO_FUSION_AVANT) return { donnees, change: false };
   const lu = x => { try { return typeof x === 'string' ? JSON.parse(x) : x; } catch { return null; } };
   const d0 = lu(donnees); if (!d0 || typeof d0 !== 'object') return { donnees, change: false };
-  const d = { ...d0 };
+  const d = { ...d0 }; if (d0.succes && typeof d0.succes === 'object') d.succes = JSON.parse(JSON.stringify(d0.succes));
   let change = false;
-  for (const a of autres) {
+  for (const [i, a] of autres.entries()) {
     const o = lu(a); if (!o || typeof o !== 'object') continue;
+    // 25/12 : succès (compteurs, atteints, reçus) ; boîtes réclamées sans compte données au compte, depuis la copie
+    // sans compte de CE moment seulement (i = 0), jamais depuis celle mise de côté plus tôt (déjà passée à un compte)
+    if (fusionSucces(d, o, recompenseSansCompte && i === 0)) change = true;
     if (o.tutoFait && !d.tutoFait) { d.tutoFait = true; change = true; }
     // 1er duel fini mais tutoriel pas fini (connexion sans avoir rechargé) : la marque passe, main.js donne la récompense au chargement
     if (o.tutoDuel1 && !d.tutoFait && !d.tutoDuel1) { d.tutoDuel1 = true; change = true; }

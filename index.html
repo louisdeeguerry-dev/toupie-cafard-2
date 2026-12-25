@@ -1133,7 +1133,18 @@ html:not(.ui2) .ui2-seul { display: none !important; }
   border: 1px solid #8a6bb0; background: radial-gradient(circle at 50% 30%, #5b3580, #25113a); box-shadow: inset 0 1px #ffe2b033, 0 4px 0 #0007; font-size: 26px; display: grid; place-items: center; }
 .ui2 #menu #entrainement .lib { display: none; }
 .ui2 #menu #compteInvite { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(70px + env(safe-area-inset-top)); width: auto; min-height: 40px; padding: 0 12px; font-size: 13px; }
+/* 25/12 : succès (plaque de l'accueil, onglet Missions, ligne du bilan) */
+#succesPlaque { min-height: 44px; }
+#succesAnnonce { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); translate: -50% -140%; z-index: 60; max-width: min(92vw, 420px); padding: 10px 18px; border-radius: 14px; text-align: center; color: #fff; background: linear-gradient(#5b2f86, #321850); border: 1px solid #8a6bb0; box-shadow: 0 6px 18px #0008; transition: translate .35s ease; pointer-events: none; }
+#succesAnnonce.visible { translate: -50% 0; } #succesAnnonce b { display: block; font-size: 16px; } #succesAnnonce small { display: block; font-size: 12px; color: #e3d3f3; margin-top: 2px; }
+.ui2 #menu #succesPlaque { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(122px + env(safe-area-inset-top)); width: auto; max-width: min(62vw, 300px); min-height: 44px; padding: 0 12px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-color: #8a6bb0; }
+#succesPlaque span { color: #ffd36b; font-weight: 800; margin-left: 4px; }
+.succes-palier { margin: 14px 0 6px; font-size: 16px; text-align: left; } .succes-palier .petit { font-weight: 400; }
+.mission.succes .petit { opacity: .85; }
+#finSucces .ligne-succes { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
+#finSucces .btn { min-height: 44px; padding: 0 16px; font-size: 15px; }
 @media (min-width: 721px) and (orientation: landscape) {
+  .ui2 #menu #succesPlaque { left: 116px; top: auto; bottom: 22px; max-width: 310px; }
   .ui2 #menu .dock-accueil { left: 116px; right: auto; bottom: auto; top: 128px; width: 310px; gap: 14px; }
   .ui2 #menu .cartes-modes { grid-template-columns: 1fr; }
   .ui2 #menu .mode { height: 84px; grid-template-columns: 60px 1fr; justify-items: start; align-items: center; padding: 0 18px; font-size: 20px; }
@@ -1234,6 +1245,7 @@ html:not(.ui2) .ui2-seul { display: none !important; }
       <button class="btn second" data-ecran="parametres">⚙️ Paramètres</button>
     </div>
     <div id="profil"></div>
+    <button class="btn second cache" id="succesPlaque" type="button" title="Succès"></button><!-- 25/12 : prochain succès des paliers 1 et 2 (src/succes.js) -->
     <button class="btn second cache" id="compteInvite" type="button">👤 Garder ma progression</button><!-- 24/12 : jeu sans compte (src/comptes.js) : ouvre l'écran de compte -->
     <!-- 2/12 (Louis) : accueil allégé ; Tutoriel (doublon), Mode test, Musique et version sont dans ⚙️ Réglages -->
     <button class="btn discret cache" id="refaireTutoMenu" title="Relancer le tutoriel guidé (la récompense n'est donnée qu'une fois)">🎓 Tutoriel</button>

@@ -1,5 +1,6 @@
 import { marquerNouveau } from './save.js';
 import { tirerBoite } from './data/pieces.js';
+import { compter as compterSucces } from './succes.js';
 // Missions journalières, hebdomadaires et mensuelles (Louis, 30/11). Récompenses proportionnelles à l'effort demandé.
 // Tout le monde a les MÊMES missions sur une période (tirées avec une graine = la date) ; elles se renouvellent seules.
 // Les autres modules signalent les événements par window.__missions?.(evenement, nombre).
@@ -119,6 +120,7 @@ export function enregistrer(evt, n = 1) {
   if (!save || !EVENEMENTS[evt] || !(n > 0)) return;
   majPeriodes();
   for (const p of Object.keys(PERIODES)) { const e = save.missions[p]; e.prog[evt] = (e.prog[evt] || 0) + n; }
+  compterSucces(evt, n); // 25/12 : une action compte aussi pour les succès (src/succes.js)
   surChange.forEach(f => f());
 }
 export function reclamer(id) {
