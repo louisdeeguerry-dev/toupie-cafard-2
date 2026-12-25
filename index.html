@@ -726,6 +726,11 @@ if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2')
   .compte-note { opacity: .75; margin: 0; }
   #compteReglages { display: flex; flex-direction: column; gap: 6px; align-items: center; }
   #compteReglages.cache { display: none; }
+  #motDev textarea { min-height: 120px; padding: 10px 12px; border-radius: 10px; border: 1px solid #5a4330; background: #1d1510; color: #fff; font: inherit; font-size: 16px; resize: vertical; }
+  #motDev textarea:focus { outline: 2px solid var(--or, #ffd36b); }
+  #motDev .btn, #motDevBouton { min-height: 44px; } .mot-dev-ligne { display: flex; justify-content: space-between; gap: 8px; text-align: left; }
+  #motDevEtat.merci { color: var(--vert, #7fdc7f); } #motDevZone, #motDevSansCompte { display: flex; flex-direction: column; gap: 8px; } #motDevZone.cache, #motDevSansCompte.cache { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .conflit-choix { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
   .voile { position: fixed; inset: 0; background: rgba(10,7,5,.72); display: flex; align-items: center; justify-content: center; z-index: 12; padding: 12px; }
   .voile > .panneau { width: min(1040px, 100%); max-height: 100%; overflow-y: auto; padding: 18px; }
@@ -1317,6 +1322,7 @@ html:not(.ui2) .ui2-seul { display: none !important; }
     <div id="compteReglages" class="cache"><span class="petit">👤 <span id="compteQui"></span></span>
       <button class="btn discret" id="compteDeconnexion" type="button">🚪 Se déconnecter</button>
       <button class="btn discret" id="compteSupprimer" type="button">🗑️ Supprimer mon compte</button></div>
+    <button class="btn discret cache" id="motDevBouton" type="button">✉️ Mot aux développeurs</button><!-- 25/12 : src/comptes.js (MOT_DEV_ACTIF) -->
     <button class="btn discret" id="btnMusique">🔊 Musique</button>
     <span class="petit" id="versionJeu" style="opacity:.6"></span>
     <details class="aide-stats"><summary>📖 Comment marche chaque stat</summary>
@@ -1447,6 +1453,20 @@ html:not(.ui2) .ui2-seul { display: none !important; }
   <button class="btn large cache" id="compteReessayer" type="button">Réessayer</button>
   <button class="btn discret cache" id="comptePlusTard" type="button">Continuer sans compte</button>
   <p class="petit compte-note">Nous gardons seulement ton e-mail, ton pseudo et ta progression. Tu peux supprimer ton compte dans ⚙️ Réglages.</p>
+</div></div>
+<!-- 25/12 : « Mot aux développeurs » (src/comptes.js, docs/supabase/messages.sql) -->
+<div id="motDev" class="voile compte-voile cache" role="dialog" aria-modal="true" aria-labelledby="motDevTitre"><div class="panneau compte-panneau">
+  <h2 id="motDevTitre"><span aria-hidden="true">✉️</span> <span>Mot aux développeurs</span></h2>
+  <div id="motDevSansCompte" class="cache"><p class="petit">Pour nous écrire, il faut un compte : c'est ce qui nous évite les messages en masse.</p>
+    <button class="btn" id="motDevCreer" type="button">Créer un compte</button></div>
+  <div id="motDevZone" class="cache">
+    <p class="petit">Une idée, un bug, un mot gentil ? On lit tout.</p>
+    <label class="compte-champ"><span class="sr" id="motDevEtiquette">Ton message</span><textarea id="motDevTexte" maxlength="1000" rows="5" aria-labelledby="motDevEtiquette" aria-describedby="motDevPrive motDevCompteur"></textarea></label>
+    <div class="mot-dev-ligne"><span class="petit" id="motDevPrive">N'écris pas d'informations personnelles.</span><span class="petit" id="motDevCompteur" aria-live="off">0 / 1000</span></div>
+    <button class="btn" id="motDevEnvoyer" type="button" disabled>Envoyer</button>
+  </div>
+  <p class="compte-erreur" id="motDevEtat" role="status" aria-live="polite"></p>
+  <button class="btn second" id="motDevFermer" type="button">Fermer</button>
 </div></div>
 <div id="compteConflit" class="voile compte-voile cache" role="dialog" aria-modal="true"><div class="panneau compte-panneau">
   <h2>Deux progressions différentes</h2>
