@@ -1,8 +1,9 @@
 # État du projet — Toupie Cafard 2
 
 ## 25/12/2026 — File d'attente (chef de projet)
-**En ligne sur toupieroyale.fr : `a7296a7`** (branche `claude/project-thread-36aeo5`, pas encore fusionnée dans main) : tutoriel jamais redemandé, pseudo du compte entre amis, 16 succès (1 boîte chacun).
-À suivre : 1. caméra qui suit la toupie (`0c93c06`, branche `camera-suivi`, sur gh-pages) : Louis l'essaie, puis la poser sur la version du site · 2. classé (main, `9c984c0`, éteint sans `?classe=1`) : faire gagner un humain, installer `classe.sql` (`e88ea7e`) par-dessus `78c2da3` avec l'accord de Louis, essai réel · 3. mot de passe : bouton afficher / masquer (branche `voir-mdp`) · 4. « Mot aux développeurs » dans les Réglages (table Supabase en écriture seule ; accord de Louis avant d'installer) · 5. Discord, salon et écran de partie en ui2, boutique.
+**En ligne sur toupieroyale.fr : `5fea404`** (branche `claude/project-thread-36aeo5`, pas encore fusionnée dans main) : 5 espèces de gobelins, caméra qui suit la toupie, mot aux développeurs, attaques rééquilibrées.
+**Base Supabase : version finale du classé installée le 25/12 au soir** (accord de Louis) = `docs/supabase/classe.sql` de d17e191, migration `classe_depart_ladder_25_12`. Contrôlé : 23 fonctions, colonnes, index et droits identiques à une base neuve ; 4 comptes et les fonctions hors classé inchangés. Toujours masqué (`?classe=1`) ; **aucun match joué sur la vraie base**. `messages.sql` déjà installé.
+À suivre : 1. Rotation réglée (`ed332b9`, validée par Louis) : à publier sur le site · 2. caméra des duels B (`camera-duel`, `7b0f469`) : lien d'essai, puis avis de Louis · 3. classé : `classe-site` sur la branche du site (masqué), essai réel avec Louis et des amis, puis ouverture · 4. Tourbillon, puis Hydre et Marathonien (Équilibreur) · 5. traductions anglaises, Discord, salon et écran de partie en ui2, boutique.
 
 ## 24/12/2026 — Jouer sans compte (branche claude/project-thread-36aeo5, en ligne le 24/12 à 17 h 48, validé par Louis)
 - Sans compte : `joueur` reste null, rien n'est envoyé. Le compte est proposé après la 1re partie et par le bouton de l'accueil ; il reprend la progression locale. Ancien écran à l'arrivée : `__COMPTE_OBLIGATOIRE`.

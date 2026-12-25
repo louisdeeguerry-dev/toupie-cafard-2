@@ -3523,3 +3523,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-25 — Classé : retouches du classement (PC)
 **Prompt optimisé** — Rôle : développeur interface. Objectif (chef de projet) : sur PC, nom du rang en entier (« Maître de la Toupie » était coupé) ; titre « Meilleurs joueurs » (anglais « Top players »). Rien d'autre.
 **Fait** : colonne du rang élargie, panneau 540 px au plus, titre changé ; tests/ladder.mjs 23/23 (contrôle « rang en entier sur PC » ajouté).
+
+## 2026-12-25 — Classé : version finale installée dans la vraie base (PC)
+**Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, installe ». Objectif : installer la version finale de `docs/supabase/classe.sql` dans la base Supabase du jeu, sans toucher aux comptes, sauvegardes ni achats ; comparer la base avant et après ; le classé reste masqué.
+**Fait** — Mise à jour répétée d'abord sur une base locale (ancienne version + mise à jour = version finale), puis installée (`classe_depart_ladder_25_12`). Contrôlé dans la vraie base : 23 fonctions, colonnes, index et droits conformes, 4 comptes, 0 match, 6 fonctions hors classé inchangées. Pas encore joué sur la vraie base.
