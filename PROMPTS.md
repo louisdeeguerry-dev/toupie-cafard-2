@@ -3539,3 +3539,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-25 — Caméra des duels : retour à la version fixe (PC)
 **Prompt optimisé** — Rôle : chef de projet. Louis : « je préfère la caméra fixe que la caméra qui tourne… on retourne sur la caméra fixe, donc l'option A » ; il ne comprend pas les réglages A et B du Tourbillon. Objectif : remettre la version A (sans rotation) par défaut, lui montrer la Cuve avec elle, et réexpliquer le Tourbillon simplement.
 **Fait** — Changement confié à l'Artiste ; 8 images de la Cuve en caméra fixe envoyées (orientation mesurée : 0° pendant tout le duel) ; Tourbillon réexpliqué. Rien de publié.
+
+## 2026-12-25 — Caméra fixe : accord de mise en ligne ; Tourbillon : A et B refusés (PC)
+**Prompt optimisé** — Rôle : chef de projet. Louis : « oui caméra fixe tu peux mettre en ligne » ; pour les deux réglages du Tourbillon : « ni l'un ni l'autre, ». Objectif : publier la caméra fixe, et elle seule, une fois contrôlée ; ne rien changer au Tourbillon.
+**Fait** — Accord et refus notés. Caméra : derniers contrôles en cours, rien de publié. Tourbillon : inchangé, raison de Louis attendue.
