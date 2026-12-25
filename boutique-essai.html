@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Page d'essai de la boutique en 3D (26/12/2026). Elle ouvre le VRAI jeu et y pose src/boutique3d.js : aucun fichier du jeu n'est modifié.
+     Options : ?avant (boutique actuelle, pour comparer) · ?leger / ?complet (forcer une version) · ?mesure (compteur) -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Essai : boutique 3D — Toupie Royale</title>
+<style>html,body{margin:0;height:100%;background:#12081c;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}#m{position:fixed;left:50%;top:4px;translate:-50% 0;padding:2px 10px;border-radius:9px;background:#000a;color:#fff;font:12px sans-serif;pointer-events:none}</style></head>
+<body><iframe id="jeu" src="index.html" allow="autoplay; fullscreen"></iframe><div id="m" hidden></div>
+<script>
+const q = new URLSearchParams(location.search), jeu = document.getElementById('jeu');
+jeu.addEventListener('load', () => {
+  const f = jeu.contentWindow, d = f.document;
+  f.__essai = { avant: q.has('avant'), mesure: q.has('mesure') };
+  if (q.has('leger') || q.has('complet')) f.__BOUTIQUE_3D = { leger: q.has('leger') };
+  const s = d.createElement('script'); s.type = 'module';
+  s.textContent = `
+import * as THREE from 'three';
+import { vitrine, vitrineCam, renderer } from './src/scene.js';
+import * as B from './src/boutique3d.js';
+const ecran = document.getElementById('boutiqueMeta'), ouverte = () => !ecran.classList.contains('cache');
+let t0 = 0, anciens = null;
+if (!__essai.avant) {
+  B.pret();
+  vitrine.onBeforeRender = () => { // dans le jeu : boutique3d() dans allerA(), majBoutique3d() avant rendre()
+    B.boutique3d(ouverte()); const t = __essai.t ?? performance.now() / 1000, dt = t - t0; t0 = t; if (!B.boutique3dActive()) return;
+    B.majBoutique3d(dt, t);
+    // le jeu cherche le produit cliqué sur les anciennes boîtes (invisibles ici) : on les met à la place des nouvelles
+    const P = B.etatBoutique3d(); if (!anciens) { anciens = []; vitrine.traverse(o => { if (o.userData.produit && !P.produits.includes(o)) anciens.push(o); }); }
+    for (const o of anciens) { const n = P.produits.find(p => p.userData.produit === o.userData.produit), a = o.geometry.parameters, b = n.geometry.parameters; o.matrixWorld.copy(n.matrixWorld).multiply(new THREE.Matrix4().makeScale(b.width / a.width, b.height / a.height, b.depth / a.depth).setPosition(0, b.height / 2, 0)); }
+  };
+  const ndc = e => ({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 });
+  addEventListener('pointermove', e => { const n = ndc(e); B.pointer(n.x, n.y); B.viser(e.target === renderer.domElement ? n : { x: 9, y: 9 }); });
+}
+window.__boutique = { B, renderer, vitrine, vitrineCam };
+(function attendre() { if (window.__tc2?.allerA) { if (__essai.passer !== false) setTimeout(() => window.__tc2.allerA('boutiqueMeta'), 1200); } else setTimeout(attendre, 200); })();
+`;
+  d.body.appendChild(s);
+  if (q.has('mesure')) { const m = document.getElementById('m'); m.hidden = false; let n = 0, t = performance.now(); (function b() { n++; const x = performance.now(); if (x - t > 1000) { const i = f.__boutique?.renderer.info.render; m.textContent = `${Math.round(n * 1000 / (x - t))} images/s · ${i?.calls} appels · ${Math.round((i?.triangles || 0) / 1000)} k triangles`; n = 0; t = x; } f.requestAnimationFrame(b); })(); }
+});
+</script></body></html>

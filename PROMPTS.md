@@ -3458,3 +3458,7 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-25 — Tourbillon : attirer les gobelins un peu plus fort (PC)
 **Prompt optimisé** : Équilibreur : augmente un tout petit peu la force du Tourbillon sur les gobelins, pour que ceux qui marchent à l'opposé s'échappent moins. Pas plus loin, rien de changé en duel, ni frein ni élan volé. Mesurer avant et après en vraie physique, prendre la plus petite hausse utile.
 **Fait** : force sur les gobelins +20 % (`CHOC.tornadeCafard` 1,2, branche `equilibre-tourbillon-gobelins`). À 10 points, gobelin normal qui fuit : 53 → 63 % touchés en début de lancer, 26 → 37 % en fin. Portée et duels identiques. Argent du spécialiste 671 → 729 💰. Aide, bots et STATS.xlsx inchangés. Rien de publié.
+
+## 2026-12-26 — boutique en vraie 3D, étape 1 : la maquette (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste 3D. Louis : « que tu fasses vraiment quelque chose en 3D, animé […] quelque chose de beaucoup plus joli ». Une seule proposition de magasin de toupies en néon, animée avec une raison mécanique, jouable dans une page d'essai, sans toucher au jeu ni dépenser de crédits Meshy, fluide sur téléphone. Prévoir la place des futures boîtes.
+**Fait** : branche `boutique-3d` : magasin en noyer et néons (Blender), plateaux à engrenages (manivelle, bielle, 19/34/50 dents), convoyeur à chaîne, toupies, gobelin curieux. 27 appels de dessin sur PC et 25 sur téléphone, contre 47 et 42. Non publié.
