@@ -52,6 +52,8 @@ export const CHOC = {
   cuvette: 0, // pente de l'arène de duel vers le centre (m/s² par m) ; 6/12 : Louis préfère d'abord une arène plus petite (1 → 6,6 contacts par duel au lieu de 1,8)
   rebond: 0.5, // élasticité d'un choc entre deux toupies adverses (0,85 entre ses propres toupies)
   poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
+  // 25/12 (Louis : « un tout petit peu plus fort, mais pas plus loin ») : force du Tourbillon sur les GOBELINS seulement ; portée et duel inchangés.
+  tornadeCafard: globalThis.__TORNADE_CAFARD_AVANT_25_12 ? 1 : 1.2,
   tornadeToupie: 0.4, feuToupie: 0.009, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
   masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ poids de base) des tireurs et vitesse moyenne pendant la charge (mesurés)
 };
@@ -415,7 +417,7 @@ export function majToupies(dt, cb) {
     if (s.tornade) for (const c of cafards) {
       if (c.mort || c.chute > 0) continue;
       const dx = t.x - c.x, dz = t.z - c.z, d = Math.hypot(dx, dz);
-      if (d - r < portee && d > 0.001) { c.x += (dx / d) * s.tornade * ratio * dt; c.z += (dz / d) * s.tornade * ratio * dt; }
+      if (d - r < portee && d > 0.001) { const a = CHOC.tornadeCafard * s.tornade * ratio * dt; c.x += (dx / d) * a; c.z += (dz / d) * a; }
     }
     // En duel, il attire aussi la toupie adverse, comme une gravité : une ACCÉLÉRATION (elle garde son élan et sa trajectoire
     // se courbe), divisée par sa masse (une toupie légère est bien déviée, une lourde résiste), qui faiblit avec la distance
