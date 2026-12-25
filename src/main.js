@@ -1,5 +1,5 @@
 // Point d'entrée : relie l'atelier, la partie et la boucle de rendu.
-import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene } from './scene.js';
+import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene, supportVitrine } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue, t as traduire } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { porteComptes, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs } from './comptes.js';
@@ -154,7 +154,7 @@ function allerA(ecran) {
   for (const e of ECRANS) UI.montrer(e, e === ecran);
   document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === ecran));
   placerVitrine({ menu: 0.24, parametres: 0.16, ami: 0.2, missions: 0.2 }[ecran] || 0);
-  if (UI2) { vitrineNeon(ecran === 'menu'); document.body.dataset.page = ecran; }
+  if (UI2) { vitrineNeon(ecran === 'menu'); document.body.dataset.page = ecran; dispatchEvent(new Event('tc2-page')); }
   if (ecran === 'parametres') rendreAideStats(); // 18/12 : valeurs « en jeu » de la toupie équipée
   if (ecran === 'missions') majMissions(); // accueil (PC) : la toupie à gauche, la carte à droite
   controlesActifs(ecran === 'atelier'); // dans l'atelier : glisser pour pivoter, molette pour zoomer
@@ -892,12 +892,36 @@ function annonceSucces(titre, sous = '', duree = 2600) {
   t.innerHTML = `<b>${esc(titre)}</b>${sous ? `<small>${esc(sous)}</small>` : ''}`; t.classList.add('visible');
   clearTimeout(annonceSucces.t); annonceSucces.t = setTimeout(() => t.classList.remove('visible'), duree);
 }
+// 25/12 (Louis : « ça cache la toupie ») : la plaque passe dans la barre du haut, à côté du profil, pour TOUS les succès ;
+// sur téléphone, l'icône et l'avancement seulement, le nom s'il reste de la place (ancien : __SUCCES_BARRE_AVANT, sur l'accueil)
+const SUCCES_BARRE = !globalThis.__SUCCES_BARRE_AVANT;
 function majPlaqueSucces() {
   const b = document.getElementById('succesPlaque'); if (!b) return;
-  const p = !SUCCES_AVANT && save.tutoFait && !debutFini() ? prochainSucces() : null, r = SUCCES_AVANT ? 0 : aReclamerSucces();
+  const p = !SUCCES_AVANT && save.tutoFait && (SUCCES_BARRE || !debutFini()) ? prochainSucces(SUCCES_BARRE) : null, r = SUCCES_AVANT ? 0 : aReclamerSucces();
   b.classList.toggle('cache', !p && !r);
-  if (r) b.innerHTML = `🏆 <b>${r > 1 ? r + ' succès' : 'Succès'} à réclamer</b>`;
-  else if (p) b.innerHTML = `${p.icone} <b>${p.nom}</b> <span>${p.n} / ${p.obj}</span>`;
+  if (r) b.innerHTML = SUCCES_BARRE ? `🏆 <b class="nom">${r > 1 ? r + ' succès' : 'Succès'} à réclamer</b> <span>${r}</span>` : `🏆 <b>${r > 1 ? r + ' succès' : 'Succès'} à réclamer</b>`;
+  else if (p) b.innerHTML = `${p.icone} <b${SUCCES_BARRE ? ' class="nom"' : ''}>${p.nom}</b> <span>${p.n} / ${p.obj}</span>`;
+  if (!SUCCES_BARRE) return;
+  const aria = r ? `${traduire(r > 1 ? '{n} succès à réclamer' : 'Succès à réclamer').replace('{n}', r)}. ${traduire('Ouvrir les succès')}`
+    : p ? `${traduire('Succès')} : ${traduire(p.nom)}, ${p.n} / ${p.obj}. ${traduire('Ouvrir les succès')}` : '';
+  if (aria) { b.setAttribute('aria-label', aria); b.title = aria; } else b.removeAttribute('aria-label');
+  ajusterPlaque();
+}
+// Le nom ne s'affiche que s'il tient sur la ligne du profil (sinon : icône et avancement). Si même cela ne tient pas (petit écran
+// et très gros nombres), la plaque passe sur une 2e ligne, sous le profil, et « Garder ma progression » descend d'autant.
+function ajusterPlaque() {
+  const b = document.getElementById('succesPlaque'), pr = document.getElementById('navProfil'); if (!b || !pr || !SUCCES_BARRE) return;
+  const deuxLignes = () => b.offsetParent && b.getBoundingClientRect().top > pr.getBoundingClientRect().top + 4;
+  b.classList.remove('court'); document.body.classList.remove('barre-2-lignes');
+  if (deuxLignes() || b.scrollWidth > b.clientWidth + 1) b.classList.add('court');
+  if (deuxLignes()) document.body.classList.add('barre-2-lignes');
+}
+if (SUCCES_BARRE) { // la plaque rejoint le profil (niveau, écrous, boîtes) dans une barre en haut de l'écran
+  const nav = document.getElementById('nav'), pr = document.getElementById('navProfil'), pl = document.getElementById('succesPlaque');
+  if (nav && pr && pl) { const w = document.createElement('div'); w.id = 'barreHaut'; nav.insertBefore(w, pr); w.append(pr, pl); }
+  addEventListener('resize', ajusterPlaque); addEventListener('tc2-page', ajusterPlaque);
+  let rafPlaque = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(rafPlaque); rafPlaque = requestAnimationFrame(ajusterPlaque); }); // écrous, niveau, boîtes qui changent
+  ro.observe(pr); ro.observe(document.getElementById('barreHaut'));
 }
 let premiereVueMissions = true;
 function majMissions() {
@@ -977,7 +1001,11 @@ screen.orientation?.addEventListener?.('change', apresRotation);
 window.visualViewport?.addEventListener('resize', () => { if (innerWidth + 'x' + innerHeight !== tailleVue) apresRotation(); });
 
 // Accès pour les tests automatiques (Playwright) et le débogage dans la console
-window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, acheter, interne: _interne, appliquerBureau, // (16/12 : tests des décors)
+window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, majAccueil: () => { majMissions(); }, // (25/12 : essais de la barre du haut)
+  ecranToupie() { const o = supportVitrine.children.find(c => c.visible); if (!o) return null; const c = renderer.domElement.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const v = new THREE_V();
+    o.updateWorldMatrix(true, true); o.traverseVisible(m => { const a = m.isMesh && m.geometry?.attributes?.position; if (!a) return; const pas = Math.max(1, Math.floor(a.count / 4000));
+      for (let i = 0; i < a.count; i += pas) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).project(vitrineCam); const px = c.x + (v.x + 1) / 2 * c.width, py = c.y + (1 - v.y) / 2 * c.height; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); } });
+    return x1 > x0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null; }, acheter, interne: _interne, appliquerBureau, // (16/12 : tests des décors)
   ouvrirBoites(n = 1) { save.boites = Math.max(save.boites, n); allerA('boutiqueMeta'); boite(n); }, cliquerBoites, allerA, // tests visuels (6/12)
   // Démarre directement une manche donnée (ex. 3 = premier duel) sans passer par l'atelier
   demarrerTest(manche = 3) {

@@ -243,6 +243,7 @@ export default {
 "Une boîte mystère par succès, à ouvrir dans la Boutique.": "One mystery box per achievement, to open in the Shop.",
 "Succès débloqué :": "Achievement unlocked:",
 "Succès à réclamer": "Achievement to claim",
+"Ouvrir les succès": "Open achievements",
 "{n} succès à réclamer": "{n} achievements to claim",
 "{n} succès déjà réussis !": "{n} achievements already completed!",
 "Tes boîtes t'attendent dans Missions → Succès": "Your boxes are waiting in Missions → Achievements",
