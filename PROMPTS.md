@@ -3154,3 +3154,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-25 — Shorts : programmation du 27, vidéos du 28 et version anglaise (téléphone)
 **Prompt optimisé** : en tant que chargé de communication, programmer les deux shorts acceptés par Louis (« Les shorts, c’est oui »), puis préparer deux nouvelles vidéos sur le même principe humoristique et une version anglaise de « Un seul lancer » pour Reddit, montrées à Louis avant toute publication.
 **Fait** : « La pire torture du monde » et « 47 minutes » programmées le 27/12 (12 h, 18 h 30). « 1 % de batterie » et « Il reste une vis » montées pour le 28/12, en attente de son avis. Version anglaise sans voix prête, non publiée.
+
+## 2026-12-25 — Shorts : idées plus accrocheuses et nouvelle voix (téléphone)
+**Prompt optimisé** : en tant que créateur de vidéos courtes, trouver des idées marrantes ou dynamiques avec un début très accrocheur, puis reprendre les shorts qui n’ont pas encore la nouvelle méthode de voix de « visibilité », avec un ton adapté à chaque vidéo, à faire écouter à Louis avant tout remplacement.
+**Fait** : six idées proposées ; textes, scènes 3D et montage du documentaire animalier et du match commenté préparés. Voix en attente d’une clé Google propre à Toupie Royale : un seul essai d’abord, les autres après l’accord de Louis.
