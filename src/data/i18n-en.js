@@ -1165,5 +1165,18 @@ export default {
 "Bravo ! Clique": "Well done! Click",
 "« Continuer »": "“Continue”",
 "Va dans l'": "Go to the",
-"pour équiper tes nouvelles pièces.": "to equip your new parts."
+"pour équiper tes nouvelles pièces.": "to equip your new parts.",
+// 26/12 : pass de combat (caché sans ?achats=1)
+"Pass de combat": "Battle pass",
+"{n} jours": "{n} days",
+"Toutes les récompenses des missions ×{n} pendant {n} jours": "All mission rewards ×{n} for {n} days",
+"Écrous du jour et de la semaine ×{n} · {n} pièces de toupie par jour au lieu d'{n} · boîte du mois de {n} pièces au lieu de {n}": "Daily and weekly nuts ×{n} · {n} top parts a day instead of {n} · monthly box of {n} parts instead of {n}",
+"Bientôt": "Soon",
+"✅ Actif : encore {n} j": "✅ Active: {n} days left",
+"🧪 Activer {n} jours (essai local)": "🧪 Activate {n} days (local test)",
+"Actif : encore {n} j": "Active: {n} days left",
+"Activer {n} jours (essai local)": "Activate {n} days (local test)",
+"🎟️ Pass de combat : {n} j restants": "🎟️ Battle pass: {n} days left",
+"🧩 {n} pièces de toupie": "🧩 {n} top parts",
+"📦 Boîte de {n} pièces de toupie": "📦 Box of {n} top parts"
 };

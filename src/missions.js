@@ -1,6 +1,7 @@
 import { marquerNouveau } from './save.js';
 import { tirerBoite } from './data/pieces.js';
 import { compter as compterSucces } from './succes.js';
+import { multiplicateurPass } from './pass.js'; // 26/12 : pass de combat (récompenses ×2, date de la réclamation)
 // Missions journalières, hebdomadaires et mensuelles (Louis, 30/11). Récompenses proportionnelles à l'effort demandé.
 // Tout le monde a les MÊMES missions sur une période (tirées avec une graine = la date) ; elles se renouvellent seules.
 // Les autres modules signalent les événements par window.__missions?.(evenement, nombre).
@@ -96,17 +97,17 @@ function majPeriodes() {
 // Liste des missions d'une période, avec progression
 export function missions(p) {
   majPeriodes();
-  const e = save.missions[p];
+  const e = save.missions[p], x = multiplicateurPass(); // 26/12 : ×2 avec le pass de combat, au moment où l'on regarde / réclame
   return (FIXES[p] || tirer(POOLS[p], PERIODES[p].nb, p + ':' + e.cle)).map(([evt, obj, ecrous, boites, piece = 0]) => {
     const id = `${p}:${evt}:${obj}`, n = Math.min(obj, e.prog[evt] || 0);
-    return { id, p, evt, obj, n, ecrous, boites, piece, finie: n >= obj, recue: e.recues.includes(id), texte: EVENEMENTS[evt].texte(obj), icone: EVENEMENTS[evt].icone };
+    return { id, p, evt, obj, n, ecrous: ecrous * x, boites: boites * x, piece: piece * x, x2: x > 1, finie: n >= obj, recue: e.recues.includes(id), texte: EVENEMENTS[evt].texte(obj), icone: EVENEMENTS[evt].icone };
   });
 }
 // Bonus de période : TOUTES les missions de la période finies → récompense en plus (une seule fois)
 export function bonus(p) {
   const b = BONUS[p]; if (!b) return null;
-  const l = missions(p), e = save.missions[p];
-  return { ...b, n: l.filter(m => m.finie).length, obj: l.length, dispo: l.every(m => m.finie) && !e.bonusRecu, recu: !!e.bonusRecu };
+  const l = missions(p), e = save.missions[p], x = multiplicateurPass(), pieces = b.pieces * x;
+  return { ...b, pieces, x2: x > 1, texte: x > 1 ? (p === 'mois' ? `📦 Boîte de ${pieces} pièces de toupie` : `🧩 ${pieces} pièces de toupie`) : b.texte, n: l.filter(m => m.finie).length, obj: l.length, dispo: l.every(m => m.finie) && !e.bonusRecu, recu: !!e.bonusRecu };
 }
 export function reclamerBonus(p) {
   const b = bonus(p); if (!b?.dispo) return null;

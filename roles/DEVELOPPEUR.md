@@ -154,3 +154,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 25/12 tutoriel (suite) : SCENARIO_TUTO (suite [null, 'prisme', null], tuto: true) dans match.js ; étapes « passer » sautées par l'événement d'une étape plus loin ; tests/tuto-anglais.mjs (morceaux de texte = nœuds texte de chaque bulle).
 - 25/12 : succès de l'accueil dans la barre du haut (#barreHaut, __SUCCES_BARRE_AVANT, tests/succes-barre.mjs, marges iPhone émulées par le serveur de test).
 - 25/12 : écran de recherche en anglais (tests/recherche-anglais.mjs).
+- 26/12 : pass de combat caché (src/pass.js, finPass() seul point d'entrée, ?achats=1, essai en local seulement, branche pass-combat).

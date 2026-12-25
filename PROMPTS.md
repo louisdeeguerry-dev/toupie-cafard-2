@@ -3450,3 +3450,7 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-26 — bouton Discord dans le jeu (PC, Artiste)
 **Prompt optimisé** : *Rôle* : intégrateur d'interface. Louis : « qu'il y ait un petit bouton « Rejoins-nous sur Discord » ». L'ajouter à l'accueil et aux réglages, français et anglais, sans rien cacher ; lien écrit à un seul endroit, nouvel onglet, 40 px au moins.
 **Fait** : branche `bouton-discord`. `DISCORD` (src/config.js), icône dessinée dans le code (bulle à deux yeux, pas le logo officiel). Contrôlé à 1000×650, 375×812 et 360×640, dans les deux langues : aucun chevauchement, aucune erreur. Non publié.
+
+## 2026-12-26 — pass de combat caché, sans paiement (PC, Développeur)
+**Prompt optimisé** : *Rôle* : développeur. Pass de 30 jours (Louis : 4,99 €, récompenses des missions doublées). Il est caché sans `?achats=1`, n'a pas de paiement, s'active seulement en local, et passe par une seule fonction qui lit la date de fin. Branche `pass-combat` partie de gh-pages, rien publié.
+**Fait** : src/pass.js (`finPass()`, interrupteur `__SANS_PASS_26_12`). Le ×2 se fait dans missions.js, au moment de la réclamation. Écran des missions : marque ×2 et jours restants. Boutique : carte « Bientôt ». Textes en anglais. docs/ACHATS-INTEGRES.md dit ce qu'il faudra côté serveur. Test sans serveur : sans pass, avec pass, pass expiré, réclamer deux fois, pas de rétroactif, site public, téléphone.

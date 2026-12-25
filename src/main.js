@@ -33,6 +33,7 @@ import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
 import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debutFini, prochain as prochainSucces, aAnnoncer as succesAAnnoncer, retroAAnnoncer, verifier as verifierSucces, PALIERS, SUCCES_AVANT } from './succes.js';
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
+import { PASS, achatsVisibles, passActif, joursRestants, activerPassEssai } from './pass.js'; // 26/12 : pass de combat (caché : ?achats=1)
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
 import { recompenser } from './progression.js';
@@ -938,15 +939,15 @@ function majMissions() {
     return `<button class="chip-skin ${p === periodeMissions ? 'on' : ''}" data-periode="${p}">${P.nom}${k ? ` <b class="badge">${k}</b>` : ''}</button>`; }).join('') + (debutFini() ? ongletSucces : '');
   if (periodeMissions === 'succes' && !SUCCES_AVANT) { $m('missionsTemps').textContent = '🏆 Une boîte mystère par succès, à ouvrir dans la Boutique.'; el.innerHTML = htmlSucces();
     setTimeout(() => el.querySelectorAll('[data-ouvrir-boite]').forEach(b => { b.disabled = false; }), 700); return; } // (un double clic sur Réclamer n'ouvre pas la boutique)
-  $m('missionsTemps').textContent = `⏳ Nouvelles missions dans ${dureeRestante(periodeMissions)}`;
+  $m('missionsTemps').textContent = `⏳ Nouvelles missions dans ${dureeRestante(periodeMissions)}` + (passActif() ? ` · 🎟️ Pass de combat : ${joursRestants()} j restants` : '');
   el.innerHTML = missions(periodeMissions).map(m => `<div class="mission ${m.recue ? 'recue' : m.finie ? 'finie' : ''}">
     <div class="m-titre">${m.icone} ${m.texte}</div>
     <div class="barre"><i style="width:${Math.round(100 * m.n / m.obj)}%"></i></div>
-    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${[m.ecrous ? m.ecrous + ' 🔩' : '', m.boites ? m.boites + ' 📦' : '', m.piece ? '🧩 1 pièce de toupie' : ''].filter(Boolean).join(' + ') || '🎯 compte pour le bonus'}</span>
+    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${[m.ecrous ? m.ecrous + ' 🔩' : '', m.boites ? m.boites + ' 📦' : '', m.piece ? (m.piece > 1 ? `🧩 ${m.piece} pièces de toupie` : '🧩 1 pièce de toupie') : ''].filter(Boolean).join(' + ') || '🎯 compte pour le bonus'}${m.x2 && (m.ecrous || m.boites || m.piece) ? ' <b class="x2">×2</b>' : ''}</span>
     ${m.recue ? '<span class="petit">✔ Reçue</span>' : m.finie && (m.ecrous || m.boites || m.piece) ? `<button class="btn" data-reclamer="${m.id}">Réclamer</button>` : m.finie ? '<span class="petit">✔ Réussie</span>' : ''}</div></div>`).join('')
     + (bo => bo ? `<div class="mission bonus ${bo.recu ? 'recue' : bo.dispo ? 'finie' : ''}"><div class="m-titre">🏆 Toutes les missions ${periodeMissions === 'mois' ? 'du mois' : 'du jour'}</div>
     <div class="barre"><i style="width:${Math.round(100 * bo.n / bo.obj)}%"></i></div>
-    <div class="m-bas"><span class="petit">${bo.n} / ${bo.obj}</span><span class="m-gain">${bo.texte}</span>${bo.recu ? '<span class="petit">✔ Reçu</span>' : bo.dispo ? `<button class="btn" data-bonus="${periodeMissions}">Réclamer</button>` : ''}</div></div>` : '')(bonusMissions(periodeMissions));
+    <div class="m-bas"><span class="petit">${bo.n} / ${bo.obj}</span><span class="m-gain">${bo.texte}${bo.x2 ? ' <b class="x2">×2</b>' : ''}</span>${bo.recu ? '<span class="petit">✔ Reçu</span>' : bo.dispo ? `<button class="btn" data-bonus="${periodeMissions}">Réclamer</button>` : ''}</div></div>` : '')(bonusMissions(periodeMissions));
 }
 initSucces(save, () => majMissions());
 initMissions(save, () => majMissions());
@@ -1211,6 +1212,15 @@ renderer.domElement.addEventListener('click', e => {
   if (id) proposerAchat(id);
 });
 // Les mêmes paquets en boutons dans le panneau (plus simple au doigt et au clavier)
+// 26/12 : carte du pass de combat (cachée sans ?achats=1 ; achat inactif ; activation d'essai en local seulement)
+function majCartePass() {
+  const c = document.getElementById('cartePass'); if (!c) return;
+  c.classList.toggle('cache', !achatsVisibles()); if (!achatsVisibles()) return;
+  const etat = document.getElementById('passEtat'); etat.textContent = passActif() ? `✅ Actif : encore ${joursRestants()} j` : '';
+  document.getElementById('passEssai')?.classList.toggle('cache', !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname));
+}
+document.getElementById('passEssai')?.addEventListener('click', () => { if (activerPassEssai()) { majCartePass(); majMissions(); } });
+majCartePass();
 document.getElementById('produitsMeta').addEventListener('click', e => { const b = e.target.closest('[data-produit]'); if (b) proposerAchat(b.dataset.produit); });
 // Confirmation d'achat (7/12) : fenêtre centrée sur un voile — prix, solde après achat, « Acheter et ouvrir » en grand,
 // « Acheter et garder » en second, ✕ / Échap / clic à côté pour annuler, Entrée pour acheter et ouvrir
