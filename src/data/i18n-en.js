@@ -756,6 +756,8 @@ export default {
 "Secousses de l'écran": "Screen shake",
 "Caméra contre les gobelins": "Camera against goblins",
 "Suivre la toupie": "Follow the top",
+"Caméra en partie": "In-game camera",
+"Suivre les toupies": "Follow the tops",
 "Vue de dessus": "Top view",
 "🏳️ Quitter la partie": "🏳️ Quit the game",
 "⏱️ {n} s pour lancer": "⏱️ {n} s to launch",

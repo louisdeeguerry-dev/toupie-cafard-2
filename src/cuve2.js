@@ -12,6 +12,7 @@ export const cuve2 = () => !!globalThis.__CUVE2;
 const CREUX = 0.034, R = ARENE_R_BASE;
 let P = null, active = false, visee = null;
 export const hauteurCuve = r => { const q = Math.min(1, r / ARENE_R); return -CREUX * (ARENE_R / R) * (1 - q * q); };
+export const creuxEn = (x, z) => (active ? hauteurCuve(Math.hypot(x, z)) : 0); // hauteur où la toupie est vraiment dessinée (caméra des duels)
 
 function construire() {
   const pts = []; for (let i = 0; i <= 28; i++) { const r = Math.max(0.0001, R * i / 28); pts.push(new THREE.Vector2(r, -CREUX * (1 - (r / R) ** 2))); }

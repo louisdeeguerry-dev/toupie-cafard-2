@@ -3355,6 +3355,9 @@ Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait r
 **Prompt optimisé** — Rendre le laser clairement rouge et lisible sur tous les bureaux et terrains, en vue de dessus et en suivi, Cuve comprise. Même contrôle pour le feu, les éclairs et la toile. Effet et dégâts inchangés.
 **Fait** : laser peint (bord sombre, corps rouge, fil clair) au lieu d'une simple lumière ; laser, éclairs, toiles et feu épousent la Cuve. Ancien aspect : `__LASER_AVANT`.
 
+## 2026-12-25 — Caméra des duels (PC, Artiste)
+**Prompt optimisé** — En duel, garder la vue actuelle pendant la visée, puis descendre et suivre le milieu des toupies, en plan large. Toutes les toupies et leur barre restent à l'image avec 12 % de marge, hors de l'interface. Mouvement léger, sans pompage. Un seul réglage avec les gobelins.
+**Fait** : `majSuiviDuel` (`src/camSuivi.js`), recul calculé ; réglage renommé « Caméra en partie ». 32 duels mesurés : 0 image hors marge après la descente. Ancien : `__CAMERA_DUEL_AVANT`.
 ## 2026-12-25 — « Mot aux développeurs » installé dans la base, laser lisible en ligne (téléphone)
 **Prompt optimisé** : installer docs/supabase/messages.sql après le oui de Louis (« Oui, installe […] tant que ça change pas le jeu »), contrôler avant et après, puis publier le laser corrigé.
 **Fait** : table et fonction installées, 8 contrôles bons ; laser-gobelins (46f84d6) fusionné et publié. Le bouton arrive avec le prochain commit du Développeur.
@@ -3430,3 +3433,7 @@ joué en FR puis en EN, modes normal et classé, bots visibles ou non : tout est
 ## 2026-12-25 — aide des stats : « NaN tr/min » (PC)
 **Prompt optimisé** : Équilibreur : l'aide affiche « NaN tr/min » pour le coût d'un contact avec un gobelin. Faire lire la même valeur à l'aide et à la physique, sans changer le jeu, et ajouter un contrôle de toute l'aide (français, anglais, `__ATTAQUE_AVANT_25_12`).
 **Fait** : branche `aide-nan`. `CHOC.coutCafard` (600 × 0,012 = 7,2 tr/min, inchangé) lu par physics.js et aide-stats.js. Contrôle : `tests/aide-stats.mjs` (échoue sur l'ancien fichier, passe sur le nouveau).
+
+## 2026-12-25 — Caméra des duels au ras du bureau, version B (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste caméra Three.js. Louis choisit la B (rotation douce) : « il faut toujours qu'on ait la visu sur les deux toupies », « plus épique », « un plan près du bureau ». Intégrer `aide-nan`, ne plus laisser une toupie cacher l'autre au choc, soigner la fin de duel, mesurer au moins 30 duels sur téléphone et PC, garder l'ancienne caméra et la A derrière un interrupteur.
+**Fait** : `src/camSuivi.js` : la caméra remonte quand une toupie passe devant l'autre, poussée au choc sans à-coup, gros plan de fin au ras du bureau, vraie hauteur des toupies dans la Cuve (`creuxEn`, cuve2.js). 64 duels : 0 image hors écran, marge minimale 7 %. Caméra des gobelins inchangée. Non publié.

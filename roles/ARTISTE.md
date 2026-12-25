@@ -70,6 +70,11 @@ Interdit : `src/data/pieces.js` (POINT), physique, interface.
 ## Cuve 2 (24/12, `src/cuve2.js`)
 - Ce qui bouge descend dans le bol seulement pendant le dessin. Un objet de décor ajouté à `scene` doit rester exactement à l'origine, sinon il descend aussi.
 
+## Caméra et effets au sol (25/12)
+- Caméra en partie : `src/camSuivi.js` (`SUIVI_GOB`, `SUIVI_DUEL`). Pour régler, rejouer les MÊMES trajectoires avec chaque réglage : deux séries de duels au hasard ne se comparent pas.
+- Sur téléphone, un petit décentrage coûte beaucoup de recul : faire glisser le cadre avant de reculer.
+- Effet posé au sol : `suivreRelief(matière)` et `userData.relief = true`, sinon il passe sous la Cuve. Une lumière additive disparaît sur un sol clair : la peindre.
+
 ## Pièges connus
 - **`__pycache__`** : lancer Blender modifie `outils/blender/__pycache__/*.pyc`. Il est dans `.gitignore` mais 2 `.pyc` (`ames2`, `toupies`) sont déjà suivis : ne JAMAIS le commiter ; avant `git pull --rebase`, `git checkout -- outils/blender/__pycache__`.
 - Pas de Python système sur le PC : tout passe par Blender (`-b -P script.py -- fonctions`).
@@ -99,3 +104,6 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 - 2026-12-24 : la Cuve en vrai bol, en essai (?cuve2=1).
 - 2026-12-25 : caméra de suivi contre les gobelins (`src/camSuivi.js`), en essai sur la branche `camera-suivi`.
 - 25/12 : gobelin piégeur rose vif (`PEAU_PIEGEUR`, src/bugs.js). Pour juger une couleur, mesurer son écart avec le sol sur les 7 bureaux : le Gâteau est le plus dur.
+
+- 25/12 : laser lisible partout (46f84d6) ; caméra des duels (branche camera-duel).
+- 25/12 : caméra des duels, version B finie (branche camera-duel). À retenir : dans la Cuve, les toupies ne descendent qu'au dessin (`creuxEn`), une mesure à plat se trompe ; une poussée de caméra se donne en vitesse, jamais en position ; mesurer les à-coups avec `__tc2Secousses = false`.

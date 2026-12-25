@@ -5,6 +5,13 @@
 - Couleur : `PEAU_PIEGEUR` dans `src/bugs.js` (0xff2f92). Un rose clair (0xff6fb5) se perd sur le bureau Gâteau.
 - Ancien : `globalThis.__PIEGEUR_VERT_AVANT = true`.
 
+## 25/12/2026 — Caméra des duels au ras du bureau (Artiste, branche camera-duel, version B choisie par Louis, à essayer)
+- Visée vue de dessus, puis plongée (1,1 s) jusqu'à une caméra basse, presque de côté. Elle tourne doucement (30°/s au plus) et garde toutes les toupies et leurs barres à l'image. Réglages : `SUIVI_DUEL` dans `src/camSuivi.js`.
+- Au choc, si une toupie passe devant l'autre, la caméra remonte un peu (`plongeePres`) : on voit toujours les deux. Fin de duel : la chute puis la gagnante, sans quitter la caméra basse.
+- Mesuré sur 64 duels (375×812 et 1000×650, 24 dans la Cuve) : 0 image hors écran, marge minimale 7 %, au pire 29 % d'une toupie cachée à un choc (moins de 11 % dans 95 % des cas).
+- Reste : sur PC, au tout début de la plongée, une toupie peut passer un instant sous une barre du haut (14 images sur 7 384).
+- Réglage « Caméra en partie » et mouvements réduits respectés. Vue de dessus d'avant : `globalThis.__CAMERA_DUEL_AVANT = true` ; version A sans rotation : `globalThis.__CAMERA_DUEL_FIXE = true`.
+
 ## 25/12/2026 — Laser, éclairs, toile et feu lisibles partout (Artiste, branche laser-gobelins)
 - Cause : lumière additive, invisible sur un sol clair ; et dans la Cuve 2, la ligne inclinée d'un bloc passait sous le bois.
 - `suivreRelief(matière)` (`src/cuve2.js`) fait descendre chaque point sur la pente. À utiliser pour tout nouvel effet posé au sol, avec `userData.relief = true` sur l'objet.

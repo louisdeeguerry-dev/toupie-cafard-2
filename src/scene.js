@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { initAmbiance, ambianceBureau3d, animerAmbiance, DESSUS_TABLE, decorModeles, avecModeles, rendreCliquable, activerClicsDecor, cadrerAmbiance, BUREAU_BOIS_AVANT } from './ambiance3d.js';
 import { decorTerrainPret } from './decorTerrains.js';
 import { bureau2, pieces2, LUMIERE2, TEINTE } from './bureau2.js'; // 24/12 : nouveau bureau bois, ancien : ?bureau2=0
-import { majSuivi } from './camSuivi.js'; // 25/12 : suivi de la toupie contre les gobelins
+import { majSuivi, majSuiviDuel, pousserDuel, etatDuel } from './camSuivi.js'; // 25/12 : suivi de la toupie contre les gobelins
 import { cuve2, poserCuve, avantRendu, apresRendu } from './cuve2.js'; // 24/12 : nouvelle Cuve, ancienne : ?cuve2=0
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
@@ -393,11 +393,12 @@ export function decorTerrain(id, duel = false) {
 // Caméra : position de base (tout le bureau) ; en duel elle se rapproche des toupies ; secousse sur les gros chocs
 const base = { pos: new THREE.Vector3(), cible: new THREE.Vector3(0, 0, 0.07) };
 const cam = { pos: new THREE.Vector3(), cible: new THREE.Vector3(0, 0, 0.07), secousse: 0 };
-export function secouer(force) { if (window.__tc2Secousses === false) return; cam.secousse = Math.max(cam.secousse, force); } // désactivable (Paramètres)
+export function secouer(force) { if (window.__tc2Secousses === false) return; cam.secousse = Math.max(cam.secousse, force); pousserDuel(force); } // désactivable (Paramètres)
 // suivi : null (vue normale) ou { x, z, ecart } (milieu des toupies et distance entre elles)
 const posVue = new THREE.Vector3(), cibleVue = new THREE.Vector3();
+// duel : toutes les toupies debout d'un duel lancé (majSuiviDuel, camSuivi.js), sinon null
 // gobelins : mes toupies en jeu pendant une manche contre les gobelins (caméra de suivi, camSuivi.js), sinon null
-export function majCamera(dt, suivi, viseeDuel = false, gobelins = null) {
+export function majCamera(dt, suivi, viseeDuel = false, gobelins = null, duel = null, grosDuel = false) {
   // 6/12 : arène de duel plus petite → la caméra se rapproche d'autant (kz = taille de l'arène ÷ celle du bureau)
   const kz = Math.min(1, 0.25 + 0.75 * ARENE_R / ARENE_R_BASE);
   const cadrage = viseeDuel && camera.aspect < 1 ? kz * 0.92 : kz;
@@ -419,10 +420,13 @@ export function majCamera(dt, suivi, viseeDuel = false, gobelins = null) {
     else if (cam.decale) { camera.clearViewOffset(); cam.decale = false; } }
   posVue.copy(cam.pos); cibleVue.copy(cam.cible);
   majSuivi(dt, gobelins, camera, posVue, cibleVue);
+  majSuiviDuel(dt, duel, camera, posVue, cibleVue, tailleRendu.w || conteneur.clientWidth, tailleRendu.h || conteneur.clientHeight, cam.decale ? cam.decal : { x: 0, y: 0 }, ARENE_R, grosDuel);
+  fondDuel();
   camera.position.copy(posVue);
   if (cam.secousse > 0) {
-    camera.position.x += (Math.random() - 0.5) * cam.secousse;
-    camera.position.y += (Math.random() - 0.5) * cam.secousse;
+    const force = cam.secousse * (etatDuel.b > 0 ? Math.min(1, etatDuel.d / 2) : 1); // de près, la même secousse se verrait trois fois plus
+    camera.position.x += (Math.random() - 0.5) * force;
+    camera.position.y += (Math.random() - 0.5) * force;
     cam.secousse = Math.max(0, cam.secousse - dt * 0.06);
   }
   camera.lookAt(cibleVue);
@@ -560,6 +564,24 @@ const PLATEAUX = {
 };
 // Fonds : dégradés dessinés (derrière tout le reste)
 const fondDegrade = (haut, bas, extra) => toile(512, 512, (g, l, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, haut); d.addColorStop(1, bas); g.fillStyle = d; g.fillRect(0, 0, l, h); extra?.(g, l, h); });
+// Le fond de la pièce, vu seulement par la caméra basse des duels (bois et établi n'avaient que du noir) : lampes floues au loin, sombre à l'horizon comme la brume
+const fondPiece = (haut, lueur) => fondDegrade(haut, '#1d1712', (g, l, h) => {
+  const halo = (x, y, r, a) => { const d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, `rgba(${lueur},${a})`); d.addColorStop(0.7, `rgba(${lueur},${a * 0.55})`); d.addColorStop(1, `rgba(${lueur},0)`); g.fillStyle = d; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  halo(l * 0.3, h * 0.16, 230, 0.34); halo(l * 0.85, h * 0.28, 160, 0.2);
+  for (let i = 0; i < 26; i++) halo(hasard() * l, h * (0.06 + hasard() * 0.34), 7 + hasard() * 17, 0.1 + hasard() * 0.22);
+});
+const FONDS_BAS = { bois: () => fondPiece('#3a2516', '255,190,110'), atelier: () => fondPiece('#3b332b', '255,214,160') };
+let fondHaut = null; // fond normal, rendu quand la caméra remonte
+function fondDuel() {
+  const bas = etatDuel.b > 0.1 && FONDS_BAS[bureauActuel] ? (cache.fonds['bas-' + bureauActuel] ||= FONDS_BAS[bureauActuel]()) : null;
+  if (bas && scene.background !== bas) { fondHaut = scene.background; scene.background = bas; }
+  else if (!bas && fondHaut) { if (scene.background === cache.fonds['bas-bois'] || scene.background === cache.fonds['bas-atelier']) scene.background = fondHaut; fondHaut = null; }
+  // le fond défile quand la caméra tourne (sinon il semble collé à l'écran), et celui de la pièce n'est pas étiré sur un écran étroit
+  const x = scene.background; if (!x?.isTexture || (etatDuel.b === 0 && !x.offset.x)) return;
+  if (x.wrapS !== THREE.MirroredRepeatWrapping) { x.wrapS = THREE.MirroredRepeatWrapping; x.needsUpdate = true; }
+  if (x === bas) x.repeat.set(Math.min(1, camera.aspect), Math.min(1, 1 / camera.aspect));
+  x.offset.set(-etatDuel.y * etatDuel.b * x.repeat.x / (2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect)), x === bas ? 1 - x.repeat.y : 0);
+}
 const FONDS = {
   cuisine: () => fondDegrade('#c9d6dc', '#7f8d93', (g, l) => { g.strokeStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < l; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 300); g.moveTo(0, i); g.lineTo(l, i); g.stroke(); } }),
   atelier: () => fondDegrade('#4a4038', '#1c1714'),
