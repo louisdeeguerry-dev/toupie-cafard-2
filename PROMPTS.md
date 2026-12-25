@@ -3527,3 +3527,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-25 — Classé : version finale installée dans la vraie base (PC)
 **Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, installe ». Objectif : installer la version finale de `docs/supabase/classe.sql` dans la base Supabase du jeu, sans toucher aux comptes, sauvegardes ni achats ; comparer la base avant et après ; le classé reste masqué.
 **Fait** — Mise à jour répétée d'abord sur une base locale (ancienne version + mise à jour = version finale), puis installée (`classe_depart_ladder_25_12`). Contrôlé dans la vraie base : 23 fonctions, colonnes, index et droits conformes, 4 comptes, 0 match, 6 fonctions hors classé inchangées. Pas encore joué sur la vraie base.
+
+## 2026-12-25 — Caméra des duels B : validée par Louis (PC)
+**Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, oui, pour la caméra, tu peux lancer, c'est parfait ». Objectif : faire mettre sur toupieroyale.fr la version essayée (`59bacb4`), sans rien y ajouter, puis contrôler le site.
+**Fait** — Demande transmise à la session de mise en ligne ; contrôle du site à faire à son retour.
