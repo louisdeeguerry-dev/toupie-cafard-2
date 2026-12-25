@@ -20,24 +20,22 @@ declare m uuid; j uuid; o smallint[]; begin
   foreach j in array array[t, a, b] loop perform pg_temp.comme(j, 'select public.classe_rejoindre()'); end loop;
   update public.classe_file set entre_le = now() - interval '61 seconds';
   perform pg_temp.comme(t, 'select public.classe_battre()');
-  select match into m from public.classe_file where joueur = t;
-  update public.classe_match set depart_le = now() - interval '1 second' where id = m; perform pg_temp.comme(t, 'select public.classe_battre()');
+  select mj.match into strict m from public.classe_match_joueur mj join public.classe_match x on x.id = mj.match where mj.joueur = t and x.etat = 'en_cours';
   update public.classe_match set depart_le = now() - interval '4 minutes' where id = m;
   -- les 8 places du match, vues pareil par les trois : t 1er, a 2e, b 3e, puis les bots
   o := array(select r from (select place, row_number() over (order by (joueur = t) desc nulls last, (joueur = a) desc nulls last, place) as r
                               from public.classe_match_joueur where match = m) x order by place);
   foreach j in array array[t, a, b] loop perform pg_temp.comme(j, format('select public.classe_rendre_resultat(%L, %L)', m, o)); end loop; return m; end $$;
 
--- Partie d'un seul joueur contre 7 bots, gagnée. Écrite à la main, comme classe_appliquer l'écrira : le 24/12, la file de classe.sql
--- ne crée pas encore ces parties, et classe_appliquer leur donne 0 point (décision de Louis : elles comptent).
+-- Partie d'un seul joueur contre 7 bots, qui se déclare premier
 create function pg_temp.seul(t uuid) returns void language plpgsql as $$
 declare m uuid; begin
-  insert into public.classe_rang (joueur) values (t) on conflict do nothing;
-  insert into public.classe_match (etat, reference, depart_le) values ('en_cours', 0, now() - interval '4 minutes') returning id into m;
-  insert into public.classe_match_joueur (match, place, joueur, bot, entre_le) select m, g, case when g = 1 then t end, g > 1, now() from generate_series(1, 8) g;
-  update public.classe_match_joueur set rang_final = 1, points_gagnes = 40 where match = m and place = 1;
-  update public.classe_rang set points = points + 40, parties = parties + 1, maj_le = now() where joueur = t;
-  update public.classe_match set etat = 'fini', fini_le = now(), compte = true where id = m; end $$;
+  perform pg_temp.comme(t, 'select public.classe_rejoindre()');
+  update public.classe_file set entre_le = now() - interval '61 seconds';
+  perform pg_temp.comme(t, 'select public.classe_battre()');
+  select mj.match into strict m from public.classe_match_joueur mj join public.classe_match x on x.id = mj.match where mj.joueur = t and x.etat = 'en_cours';
+  update public.classe_match set depart_le = now() - interval '4 minutes' where id = m;
+  perform pg_temp.comme(t, format('select public.classe_rendre_resultat(%L, %L)', m, '{1,2,3,4,5,6,7,8}')); end $$;
 
 do $$ declare t uuid; a uuid; b uuid; r jsonb; v record; f timestamptz; m uuid; begin
   -- base propre pour le test (annulé à la fin)

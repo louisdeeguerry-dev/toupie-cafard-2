@@ -1,4 +1,4 @@
-// La Cuve, version 2 (24/12, Louis : « rendre plus visuel le terrain en forme de bol »). En essai : visible avec ?cuve2=1.
+// La Cuve, version 2 (24/12, Louis : « rendre plus visuel le terrain en forme de bol »). Choisie par Louis le 24/12 : Cuve normale. Ancienne : ?cuve2=0 ou globalThis.__CUVE2 = false.
 // Un vrai bol tourné, de 3,4 cm de creux. La physique ne change pas : elle reste à plat et calcule la pente vers le centre
 // (1,1 m/s² par mètre). C'est la forme d'une parabole ; le creux exact serait de 1,7 cm, doublé ici pour se voir d'en haut.
 // Au moment de dessiner, tout ce qui est posé sur le plateau descend sur la pente, puis reprend sa place.
@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { ARENE_R, ARENE_R_BASE, RAIL_R } from './config.js';
 import { rebordNoyer } from './bureau2.js';
 
-if (globalThis.__CUVE2 === undefined) globalThis.__CUVE2 = new URLSearchParams(location.search).get('cuve2') === '1';
+if (globalThis.__CUVE2 === undefined) globalThis.__CUVE2 = new URLSearchParams(location.search).get('cuve2') !== '0';
 export const cuve2 = () => !!globalThis.__CUVE2;
 
 const CREUX = 0.034, R = ARENE_R_BASE;

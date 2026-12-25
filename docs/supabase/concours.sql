@@ -33,7 +33,7 @@ create table if not exists public.concours_match (
   points integer,
   parti boolean not null,
   etat text not null,
-  humains smallint not null,           -- vrais joueurs au départ ; 1 = partie jouée seulement contre l'ordinateur (elle compte : Louis, 24/12)
+  seul boolean not null,               -- classe_seul() : un seul vrai joueur effectif, le reste contre l'ordinateur (elle compte : Louis, 24/12)
   depart_le timestamptz not null,
   fini_le timestamptz not null,
   primary key (match, joueur)
@@ -71,9 +71,9 @@ insert into public.concours_points (joueur, points, parties, le)
 create or replace function public.concours_noter_match() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.concours_match (match, joueur, rang, points, parti, etat, humains, depart_le, fini_le)
+  insert into public.concours_match (match, joueur, rang, points, parti, etat, seul, depart_le, fini_le)
     select mj.match, mj.joueur, mj.rang_final, mj.points_gagnes, mj.abandon_le is not null, new.etat,
-           (select count(*) from public.classe_match_joueur h where h.match = new.id and not h.bot), new.depart_le, new.fini_le
+           public.classe_seul(new.id), new.depart_le, new.fini_le
       from public.classe_match_joueur mj where mj.match = new.id and mj.joueur is not null
     on conflict do nothing;
   return null;
@@ -143,7 +143,7 @@ language sql security definer set search_path = '' stable as $$
     left join lateral (
       select count(*) as nb, count(*) filter (where m.rang = 1) as premier,
              percentile_cont(0.5) within group (order by m.fini_le - m.depart_le) as mediane
-        from public.concours_match m where m.joueur = r.joueur and m.etat = 'fini' and m.humains = 1) s on true
+        from public.concours_match m where m.joueur = r.joueur and m.etat = 'fini' and m.seul) s on true
    where r.rang <= p_combien order by r.rang, r.pseudo;
 $$;
 

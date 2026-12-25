@@ -24,7 +24,10 @@ Chez OVH : 1 an, sans DNSSEC (il bloquerait le changement de serveurs DNS), sans
 Cloudflare conseille Workers pour les nouveaux sites ; Pages reste proposé et donne une adresse gratuite plus courte.
 
 ## État au 24/12/2026
-- En ligne : https://toupieroyale.pages.dev/ (projet Pages `toupieroyale`, compte Cloudflare de Louis).
+- **Adresse officielle : https://toupieroyale.fr/** (HTTPS ; http et www y renvoient, liens `?ami=` gardés). Même site : https://toupieroyale.pages.dev/ (projet Pages `toupieroyale`, compte Cloudflare de Louis).
 - Wrangler autorisé par Louis sur le PC, droits limités : `npx wrangler login --scopes account:read user:read pages:write`.
-- Projet déjà créé (il a fallu `--force` pour rester sur Pages). Pour une nouvelle version validée : versionner, tests, `node outils/preparer-site.mjs ADRESSE`, puis `npx wrangler pages deploy site-public --project-name toupieroyale --branch main` (sans `--force`).
-- Reste : domaine toupieroyale.fr, Site URL Supabase, redirection de l'ancienne adresse.
+- **Mettre à jour le site (version validée)** : tout enregistrer dans git, puis `node outils/publier.mjs` (`--essai` pour contrôler sans envoyer). Il lance les tests, refuse une version qui effacerait la progression des joueurs, envoie et compare chaque fichier en ligne. Retour arrière : tableau de bord Cloudflare → toupieroyale → Déploiements → Rollback.
+- Domaine toupieroyale.fr acheté chez OVH (1 an, renouvellement automatique en déc. 2027) ; serveurs DNS : aitana et pete.ns.cloudflare.com.
+- E-mail : contact@toupieroyale.fr est redirigé vers le Gmail de Louis (Cloudflare → Service de messagerie → Routage des e-mails, gratuit). Réception seulement ; mail test pas encore fait.
+- Cache : Mise en cache → Configuration → « Durée de vie du cache du navigateur » = « Respecter les en-têtes existants » (24/12 ; la valeur d'origine, 4 h, gardait d'anciennes images après une mise à jour).
+- Reste : Site URL Supabase, redirection de l'ancienne adresse.

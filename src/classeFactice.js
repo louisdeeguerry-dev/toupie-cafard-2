@@ -1,0 +1,148 @@
+// Faux serveur du classé (24/12) : tests en local seulement, avec le service factice de comptes.js (localhost + 'tc2-comptes-factices').
+// Mêmes noms, mêmes paramètres et mêmes réponses que docs/supabase/classe.sql, en plus simple (pas de fenêtre de rang, place annoncée
+// = place gardée). La « base » est dans localStorage 'tc2-factice-classe' : tous les onglets la partagent, comme un vrai serveur.
+// Réglages de test (localStorage) : 'tc2-factice-classe-autres' = n faux joueurs qui attendent (ils ne viennent jamais en partie :
+// hôte absent, joueurs partis) ; 'tc2-factice-classe-decision' = délai avant le résultat en ms (3 min comme le serveur, par défaut).
+const CLE = 'tc2-factice-classe';
+const BAREME = [40, 30, 20, 10, -10, -20, -30, -40];
+const lireBase = () => { try { return JSON.parse(localStorage.getItem(CLE)) || null; } catch { return null; } };
+const base = () => lireBase() || { file: {}, matchs: {}, rang: {}, pseudos: {} };
+let aEcrire = null; // base à enregistrer à la fin de l'appel en cours
+const ecrire = b => { aEcrire = b; localStorage.setItem(CLE, JSON.stringify(b)); }; // (copie lisible dans localStorage : pilotes, essais)
+// 25/12 : comme le vrai serveur (verrou puis relecture), un appel à la fois pour TOUS les onglets : verrou du navigateur
+// (navigator.locks) et base dans IndexedDB, à jour d'un onglet à l'autre. Avant, deux onglets qui écrivaient localStorage
+// au même instant pouvaient perdre un envoi (partie jamais tranchée). Ancien : globalThis.__FACTICE_CLASSE_SANS_VERROU.
+const idb = () => new Promise((ok, ko) => { const r = indexedDB.open('tc2-factice-classe', 1); r.onupgradeneeded = () => r.result.createObjectStore('b'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+const lireIDB = async () => { const d = await idb(); try { return await new Promise((ok, ko) => { const q = d.transaction('b').objectStore('b').get('base'); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ko(q.error); }); } finally { d.close(); } };
+const ecrireIDB = async v => { const d = await idb(); try { await new Promise((ok, ko) => { const tx = d.transaction('b', 'readwrite'); tx.objectStore('b').put(v, 'base'); tx.oncomplete = ok; tx.onerror = () => ko(tx.error); }); } finally { d.close(); } };
+const refus = code => Object.assign(new Error(code), { code: 'P0001' });
+const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => x.toString(16).padStart(2, '0')).join('');
+const reglage = (k, def) => { const v = +localStorage.getItem(k); return Number.isFinite(v) && v > 0 ? v : def; };
+
+function fauxJoueurs(b, t) {
+  const n = Math.min(7, reglage('tc2-factice-classe-autres', 0) | 0);
+  for (let k = 0; k < n; k++) {
+    const id = 'autre-' + k; b.pseudos[id] = 'Autre' + (k + 1);
+    const enPartie = Object.values(b.matchs).some(m => m.etat === 'en_cours' && m.joueurs.some(j => j.uid === id));
+    if (!enPartie && !b.file[id]) b.file[id] = { entre: t, vu: t, points: b.rang[id] || 0 };
+    if (b.file[id]) b.file[id].vu = t;
+  }
+}
+function nettoyer(b, t) {
+  for (const [id, f] of Object.entries(b.file)) if (t - f.vu > 30000) delete b.file[id];
+  for (const m of Object.values(b.matchs)) {
+    if (m.etat !== 'en_cours') continue;
+    for (const j of m.joueurs) if (!j.bot && !j.abandon && !m.votes[j.place] && t - j.vu > 90000) j.abandon = j.vu; // absent : parti
+    if (t - m.depart > 45 * 60000) { m.etat = 'annule'; m.fini = t; continue; }
+    trancher(b, m, t);
+  }
+}
+// Résultat : chaque humain qui a rendu sa place la garde ; les partis prennent les dernières places ; barème normal
+function trancher(b, m, t) {
+  if (m.etat !== 'en_cours' || t < m.depart + reglage('tc2-factice-classe-decision', 180000)) return;
+  const humains = m.joueurs.filter(j => !j.bot);
+  if (humains.some(j => !j.abandon && !m.votes[j.place])) return; // on attend encore quelqu'un
+  // comme classe_trancher : on attend le complément d'un éliminé tant qu'il n'est pas sorti (classe_quitter) ni absent depuis 90 s
+  if (humains.some(j => !j.abandon && !j.sorti && !m.votes[j.place].fin && m.votes[j.place].p.includes(null) && t - j.vu < 90000)) return;
+  let derniere = 8;
+  for (const j of humains.filter(j => j.abandon).sort((a, c) => a.abandon - c.abandon)) j.rang = derniere--;
+  for (const j of humains.filter(j => !j.abandon)) j.rang = m.votes[j.place].p[j.place - 1]; // (version simple : place annoncée, comme classe_trancher depuis le 25/12 pour un témoin de lui-même)
+  for (const j of humains) {
+    j.points = BAREME[j.rang - 1];
+    b.rang[j.uid] = Math.max(0, (b.rang[j.uid] || 0) + j.points);
+  }
+  m.etat = 'fini'; m.fini = t;
+}
+function apparier(b, t) {
+  const file = Object.entries(b.file).sort((a, c) => a[1].entre - c[1].entre);
+  if (!file.length) return;
+  const groupe = file.slice(0, 8), age = t - groupe[0][1].entre, n = groupe.length;
+  if (!(n >= 8 || (n >= 3 && age >= 30000) || age >= 60000)) return;
+  const id = crypto.randomUUID(), joueurs = [];
+  groupe.forEach(([uid], k) => joueurs.push({ place: k + 1, bot: false, uid, vu: t }));
+  for (let k = n; k < 8; k++) joueurs.push({ place: k + 1, bot: true });
+  const pointsBots = Math.round(groupe.reduce((s, [uid]) => s + (b.rang[uid] || 0), 0) / n); // comme classe_apparier (25/12)
+  b.matchs[id] = { id, code: hex(32), depart: t, humains: n, etat: 'en_cours', joueurs, votes: {}, pointsBots };
+  for (const [uid] of groupe) delete b.file[uid];
+}
+function etatDe(b, uid, t) {
+  const mes_points = b.rang[uid] ?? null;
+  // comme classe_etat_de : d'abord la partie où je joue encore (pas d'envoi), sinon la plus récente déjà rendue
+  const vote = x => !!x.votes[x.joueurs.find(j => j.uid === uid).place];
+  const m = Object.values(b.matchs).filter(x => x.etat === 'en_cours' && x.joueurs.some(j => j.uid === uid && !j.abandon && !j.sorti))
+    .sort((x, y) => vote(x) - vote(y) || y.depart - x.depart)[0];
+  if (m) {
+    const moi = m.joueurs.find(j => j.uid === uid);
+    return { etat: 'partie', match: m.id, code: m.code, moi: moi.place, mes_points, compte: true, points_bots: m.pointsBots ?? 0,
+      debut: new Date(m.depart).toISOString(), decision_des: new Date(m.depart + 180000).toISOString(),
+      joueurs: m.joueurs.map(j => ({ place: j.place, bot: j.bot, id: j.bot ? 'bot-' + (j.place - m.humains) : 'joueur-' + j.place,
+        pseudo: j.bot ? null : (b.pseudos[j.uid] || '—'), points: j.bot ? (m.pointsBots ?? 0) : null, parti: !j.bot && !!j.abandon })),
+      mon_envoi: m.votes[moi.place]?.p || null };
+  }
+  const f = b.file[uid];
+  if (f) return { etat: 'file', mes_points, max: 8, attente: Math.floor((t - f.entre) / 1000), joueurs: Math.min(8, Object.keys(b.file).length) };
+  const d = Object.values(b.matchs).filter(x => x.joueurs.some(j => j.uid === uid && (x.etat !== 'en_cours' && t - x.fini < 15 * 60000 || x.etat === 'en_cours' && j.abandon)))
+    .sort((a, c) => (c.fini || c.depart) - (a.fini || a.depart))[0];
+  const j = d?.joueurs.find(x => x.uid === uid);
+  return { etat: 'aucun', mes_points, dernier: d ? { match: d.id, etat: d.etat, compte: true, rang: j.rang ?? null, points: j.points ?? null, parti: !!j.abandon } : null };
+}
+
+export async function appeler(nom, args, joueur) {
+  if (globalThis.__FACTICE_CLASSE_SANS_VERROU || !globalThis.navigator?.locks || !globalThis.indexedDB) return appelerSeul(nom, args, joueur, base());
+  return navigator.locks.request(CLE, async () => {
+    const b = (await lireIDB()) || base(); aEcrire = null;
+    try { return appelerSeul(nom, args, joueur, b); }
+    finally { if (aEcrire) await ecrireIDB(aEcrire); aEcrire = null; }
+  });
+}
+function appelerSeul(nom, args, joueur, b) {
+  if (!joueur) throw refus('non_connecte');
+  const t = Date.now(), uid = joueur.uid;
+  b.pseudos[uid] = joueur.pseudo;
+  fauxJoueurs(b, t);
+  const fin = r => { ecrire(b); return r; };
+  const enCours = () => Object.values(b.matchs).filter(m => m.etat === 'en_cours' && m.joueurs.some(j => j.uid === uid && !j.abandon && !j.sorti))
+    .sort((x, y) => !!x.votes[x.joueurs.find(j => j.uid === uid).place] - !!y.votes[y.joueurs.find(j => j.uid === uid).place])[0];
+  if (nom === 'classe_rejoindre') {
+    nettoyer(b, t);
+    const m = enCours(), moi = m?.joueurs.find(j => j.uid === uid);
+    if (m && !m.votes[moi.place]) throw refus('deja_en_partie');
+    b.rang[uid] ??= 0;
+    for (const x of Object.values(b.matchs)) { const j = x.etat === 'en_cours' && x.joueurs.find(y => y.uid === uid && !y.abandon && !y.sorti); if (j && x.votes[j.place]) j.sorti = t; } // comme classe_rejoindre (25/12)
+    if (b.file[uid]) b.file[uid].vu = t; else b.file[uid] = { entre: t, vu: t, points: b.rang[uid] };
+    apparier(b, t);
+    return fin(etatDe(b, uid, t));
+  }
+  if (nom === 'classe_battre') {
+    if (b.file[uid]) b.file[uid].vu = t;
+    const m = enCours(); if (m) m.joueurs.find(j => j.uid === uid).vu = t;
+    nettoyer(b, t); apparier(b, t);
+    return fin(etatDe(b, uid, t));
+  }
+  if (nom === 'classe_quitter') {
+    delete b.file[uid];
+    const m = enCours();
+    if (m) { const j = m.joueurs.find(x => x.uid === uid); if (m.votes[j.place]?.p[j.place - 1] != null) j.sorti = t; else j.abandon = t; }
+    nettoyer(b, t);
+    return fin(etatDe(b, uid, t));
+  }
+  if (nom === 'classe_rendre_resultat') {
+    const m = b.matchs[args.p_match], j = m?.joueurs.find(x => x.uid === uid);
+    if (!j) throw refus('pas_dans_ce_match');
+    if (m.etat !== 'en_cours') throw refus('match_termine');
+    if (j.abandon) throw refus('abandonne');
+    const effectifs = m.joueurs.filter(x => !x.bot && !(x.abandon && x.abandon < m.depart + 60000)).length; // classe_seul (25/12)
+    if ((m.humains === 1 || effectifs === 1) && t < m.depart + 45000) throw refus('trop_tot');
+    const p = args.p_places;
+    if (!Array.isArray(p) || p.length !== 8 || p[j.place - 1] == null || p.some(x => x != null && (x < 1 || x > 8))
+      || [...new Set(p.filter(x => x != null))].some(x => p.filter(y => y != null && y >= x).length !== 9 - x)) throw refus('places_invalides'); // comme classe_places_valides
+    const avant = m.votes[j.place];
+    if (avant?.fin) throw refus('deja_rendu');
+    if (avant) { if (avant.p.some((x, k) => x != null && x !== p[k])) throw refus('places_changees'); m.votes[j.place] = { p: [...p], fin: true }; }
+    else m.votes[j.place] = { p: [...p], fin: false };
+    j.vu = t;
+    trancher(b, m, t);
+    return fin({ etat: m.etat, moi: { rang: j.rang ?? null, points: j.points ?? null } });
+  }
+  throw refus('fonction_inconnue');
+}

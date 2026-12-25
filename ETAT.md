@@ -1,13 +1,20 @@
 # État du projet — Toupie Cafard 2
 
 ## 24/12/2026 — Concours 100 € (prêt, éteint)
-- Écran, classement public et règlement prêts, rien d'installé ni publié. Attend le classé en ligne : `docs/CONCOURS.md`.
+- Écran, classement public et règlement prêts, rien d'installé ni publié. Conditions validées par Louis le 25/12. Attend l'ouverture du classé : `docs/CONCOURS.md`.
+
+## 25/12/2026 — File d'attente (chef de projet)
+**En ligne sur toupieroyale.fr : `a7296a7`** (branche `claude/project-thread-36aeo5`, pas encore fusionnée dans main) : tutoriel jamais redemandé, pseudo du compte entre amis, 16 succès (1 boîte chacun).
+À suivre : 1. caméra qui suit la toupie (`0c93c06`, branche `camera-suivi`, sur gh-pages) : Louis l'essaie, puis la poser sur la version du site · 2. classé (main, `9c984c0`, éteint sans `?classe=1`) : faire gagner un humain, installer `classe.sql` (`e88ea7e`) par-dessus `78c2da3` avec l'accord de Louis, essai réel · 3. mot de passe : bouton afficher / masquer (branche `voir-mdp`) · 4. « Mot aux développeurs » dans les Réglages (table Supabase en écriture seule ; accord de Louis avant d'installer) · 5. Discord, salon et écran de partie en ui2, boutique.
+
+## 24/12/2026 — Jouer sans compte (branche claude/project-thread-36aeo5, en ligne le 24/12 à 17 h 48, validé par Louis)
+- Sans compte : `joueur` reste null, rien n'est envoyé. Le compte est proposé après la 1re partie et par le bouton de l'accueil ; il reprend la progression locale. Ancien écran à l'arrivée : `__COMPTE_OBLIGATOIRE`.
 
 ## 24/12/2026 — En ligne sur Cloudflare
-- https://toupieroyale.pages.dev/ : version gobelins + fluidité + comptes. Publier une version validée : `docs/CLOUDFLARE.md`, « État au 24/12/2026 ».
+- **https://toupieroyale.fr/** (adresse officielle, ou https://toupieroyale.pages.dev/) : version gobelins + fluidité + jouer sans compte + adversaires incognito + bureau 2 et Cuve 2 (24/12, main à 3a22a4f fusionné). Mettre en ligne une version validée : `node outils/publier.mjs` (détails : `docs/CLOUDFLARE.md`).
 
 ## 24/12/2026 — Beauté du jeu, étape 3 : la Cuve, un vrai bol (Artiste)
-- **En essai, `?cuve2=1`** (`src/cuve2.js`, interrupteur `__CUVE2`) ; visible quand un duel se joue sur la Cuve. L'ancienne reste par défaut.
+- **Cuve normale depuis le 24/12 (Louis), ancienne : `?cuve2=0`** (`src/cuve2.js`, interrupteur `__CUVE2`) ; visible quand un duel se joue sur la Cuve.
 - La physique est inchangée et reste à plat. `rendre()` (scene.js) descend les objets sur la pente avec `avantRendu`, puis les remet en place avec `apresRendu`.
 - Le creux dessiné (3,4 cm) est le double de celui que donnerait la pente de la physique (1,7 cm), pour se voir d'en haut.
 - Lignes touchées dans `src/scene.js` : l'import, `rendre()` / `dessiner()`, et `poserCuve` dans `decorTerrain()`. Rebord partagé avec le bureau 2 (`rebordNoyer`, `src/bureau2.js`).
@@ -18,7 +25,7 @@
 - À demander à Louis : l'atelier garde-t-il son fond orange ou passe-t-il au violet ?
 
 ## 24/12/2026 — Beauté du jeu, étape 2 : bureau bois en essai (Artiste)
-- **À voir avec `?bureau2=1`** à la fin de l'adresse ; sans cela, rien ne change. En faire le choix par défaut : `globalThis.__BUREAU2` dans `src/bureau2.js` (ancien : `false`).
+- **Bureau normal depuis le 24/12 (Louis), ancien : `?bureau2=0`.** Interrupteur : `__BUREAU2` (`src/bureau2.js`).
 - Plateau de merisier, rebord de noyer en 12 douelles tenues par des clés de laiton, table de noyer, lumière centrée sur l'arène, objets regroupés. Textures : `assets/bureau2` (environ 170 Ko), refaites par `node outils/bureau2/textures.mjs`.
 - Écart de couleur avec le fond (ΔE, téléphone, avant → après) : gobelins 42 → 44, piège 26 → 27, toupie 41 → 51, viseur 33 → 35. Rendu : +1 dessin par image, +1,3 % de triangles, même temps.
 - **Défaut du bureau actuel** : son rebord est resté à la taille de l'arène de 60 cm alors qu'elle fait 55 cm depuis le 21/12, d'où le fossé noir. Les toupies rebondissent avant le rebord visible. Corrigé dans le nouveau seulement.

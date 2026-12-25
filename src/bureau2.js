@@ -1,10 +1,10 @@
-// Bureau en bois, version 2 (24/12, Louis : « quelque chose de plus esthétique pour le bureau »). En essai : visible avec ?bureau2=1.
+// Bureau en bois, version 2 (24/12, Louis : « quelque chose de plus esthétique pour le bureau »). Choisi par Louis le 24/12 : bureau normal. Ancien : ?bureau2=0 ou globalThis.__BUREAU2 = false.
 // Plateau de merisier (7 lames collées, frise de noyer), rebord de noyer en 12 douelles tenues par des clés de laiton vissées,
 // table de noyer. Textures calculées par outils/bureau2/textures.mjs. Apparence seulement : rayon et physique inchangés.
 import * as THREE from 'three';
 import { ARENE_R_BASE } from './config.js';
 
-if (globalThis.__BUREAU2 === undefined) globalThis.__BUREAU2 = new URLSearchParams(location.search).get('bureau2') === '1';
+if (globalThis.__BUREAU2 === undefined) globalThis.__BUREAU2 = new URLSearchParams(location.search).get('bureau2') !== '0';
 export const bureau2 = () => !!globalThis.__BUREAU2;
 
 const R = ARENE_R_BASE, HAUT = 0.012; // HAUT : hauteur du mesh « rebordRond » dans scene.js

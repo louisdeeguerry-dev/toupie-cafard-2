@@ -22,6 +22,7 @@ export function tempsRestant(maintenant = Date.now()) {
 
 export function initConcours() {
   if (!visible()) return;
+  document.body.classList.add('concours');
   $('menuConcours').classList.remove('cache');
   $('menuConcoursTemps').textContent = tempsRestant();
 }

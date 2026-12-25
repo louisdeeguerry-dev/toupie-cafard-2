@@ -3250,6 +3250,14 @@ Rôle : développeur back-end Supabase. Écrire docs/supabase/classe.sql (sans l
 Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les précédents comptes aient pu se donner. » Corriger UNE fois chaque sauvegarde d'avant la fin du mode test : écrous remis à 0 s'ils dépassent ce qu'un joueur pouvait gagner (seuil tiré des gains réels du code, joueur honnête intact), sur la copie locale ET en ligne quel que soit l'ordre (nouveau compte, autre appareil, conflit, copie mise de côté). Ne toucher ni pièces, ni skins, ni bureaux, ni niveaux. Ancien montant gardé, interrupteur de retour. Ajouter sauvegarde_archive à schema.sql. Dire, sans coder, comment empêcher un joueur de modifier ses écrous.
 **Fait** : corrigerMonnaie() (save.js), seuil 5 000 + 500 par partie, marqueur monnaieVerifiee, ecrousAvantCorrection ; appliquée au chargement, à l'envoi, à la réception et sur l'écran de choix ; ancien : __MONNAIE_SANS_CORRECTION.
 
+## 2026-12-24 — Jouer sans compte (PC)
+**Prompt optimisé** : on joue tout de suite, sans écran de compte à l'arrivée ; la progression reste dans le navigateur ; le compte est proposé après la première partie et reprend cette progression.
+**Fait** : `src/comptes.js` (`ouvrirCompte`, `proposerCompte`), bouton « 👤 Garder ma progression » à l'accueil, « Continuer sans compte », choix entre les deux progressions si le compte en a déjà une, textes anglais. Ancien écran obligatoire : `__COMPTE_OBLIGATOIRE`. Vérifié avec le service simulé ; à valider par Louis avant la mise en ligne.
+
+## 2026-12-24 — toupieroyale.fr et contact@toupieroyale.fr (PC)
+**Prompt optimisé** : relier le domaine acheté au jeu, puis créer contact@toupieroyale.fr, redirigé gratuitement vers le Gmail de Louis, sans effet sur le site.
+**Fait** : https://toupieroyale.fr ouvre le jeu (www et http redirigés) ; redirection e-mail active et enregistrements DNS posés ; mail test à faire.
+
 ## 2026-12-24 — Concours : 100 € au premier du classement (téléphone)
 
 ### 🎯 Prompt optimisé
@@ -3280,6 +3288,10 @@ Rôle : développeur. Annoncer dans le jeu que la personne première du classeme
 **Prompt optimisé** — Rôle : artiste 3D et directeur artistique. Contexte : Louis a choisi l'accueil B. Objectif : construire le vrai décor 3D (présentoir, deux anneaux néon, fond violet, lumière du métal) et accorder les écrans entre eux. Critères : toutes les toupies, téléphone moyen, la toupie tient par sa pointe, fichiers de l'Artiste seulement, lignes d'appel exactes pour le Développeur.
 **Fait** : `src/vitrineNeon.js` (coupelle d'acier à hauteur réglable, précession autour de la pointe), pas encore branché. Maquette et plan de pose mis à jour : B choisi, menus violets, partie en noyer, toupie toujours sur du bois.
 
+## 2026-12-24 — Mettre en ligne « Jouer sans compte » et la mise à jour du chef de projet (téléphone)
+**Prompt optimisé** : publier la version validée sur toupieroyale.fr, puis la mise à jour du chef de projet une fois terminée et testée.
+**Fait** : les deux sont en ligne ; manche, duel et salon essayés sur PC, accueil et manche au format téléphone ; nouveau bureau visible seulement avec ?bureau2=1.
+
 ## 2026-12-24 — Classé : classe.sql testé en local (PGlite), matchs au hasard, menteurs (PC, Développeur)
 **Prompt optimisé** — Rôle : développeur serveur. Objectif : faire passer tous les contrôles de classe-tests.sql dans un Postgres embarqué (PGlite, installé hors du dépôt), reprendre le script dans outils/, corriger le test 3i sans l'affaiblir, ajouter 200 matchs simulés au hasard (3 à 8 humains, éliminations, ex æquo, départs avant ou après élimination, absents) et des cas de menteur seul parmi 3 puis 5. Rapport : nombre de contrôles et réponse sur le menteur. Jeu non publié.
 **Fait** : outils/classe-pglite.mjs + docs/supabase/classe-hasard.sql ; 120 contrôles passent (environ 30 à 50 s). Corrections trouvées par les tests : départ et envoi dans la même milliseconde (numéro d'ordre par séquence), complément d'envoi à la fin pour les éliminés restés, attente de ces compléments (sortie notée), place attestée par le seul joueur = 0 point. Reste : un contre un, un menteur peut faire contester.
@@ -3296,8 +3308,216 @@ Rôle : développeur. Annoncer dans le jeu que la personne première du classeme
 **Prompt optimisé** — Rôle : développeur serveur. Objectif : une place attestée par son seul joueur ne vaut plus 0 point mais les points de la PLUS MAUVAISE place compatible avec les envois des autres (ex æquo et partis compris) ; 0 seulement sans aucun témoin ; ajouter un compteur de matchs contestés par joueur, sans sanction. Tests : vainqueur honnête seul, menteur seul, ex æquo, parti juste avant la fin ; 200 matchs toujours verts, avec la part des vainqueurs qui reçoivent moins que leurs vrais points.
 **Fait** : borne = juste devant le mieux classé de ceux qui l'ont vu encore en jeu (témoins éliminés avant lui, partis sortis pendant qu'il jouait) ; classe_rang.contestes ; tests B1 à B4, M3 et M4 mis à jour ; 127 contrôles passent. Sur les 200 matchs : 103 vainqueurs humains, 6 reçoivent moins que +40 (30 points de moins en moyenne), aucun à 0.
 
+## 2026-12-24 — Maquette : 8 places dans la recherche classée (PC, Artiste)
+**Prompt optimisé** — Dans la maquette et le plan de pose, afficher « X / 8 joueurs trouvés » avec 8 emplacements lisibles à 375 px, le temps écoulé et « Recherche d'adversaires… ». Ne montrer aucun minimum et ne jamais affirmer que les 8 sont de vrais joueurs.
+**Fait** : écran de recherche et étape 4 du plan de pose mis à jour.
+
+## 2026-12-24 — Nouveau bureau, terrain creusé et versions réunies (téléphone)
+**Prompt optimisé** : Louis valide le bureau en bois 2, la Cuve 2 et les musiques ; en faire les versions normales, réunir la version du site et main, tester, publier.
+**Fait** : `__BUREAU2` et `__CUVE2` allumés par défaut (retour : `?bureau2=0`, `?cuve2=0`) ; main fusionné ; manche, duel et duel dans la Cuve essayés sur PC, accueil et duel dans la Cuve au format téléphone.
+
+## 2026-12-24 — Le jeu comme une application : installation, tutoriel, plein écran (PC, Développeur)
+**Prompt optimisé** — Rôle : intégrateur web mobile. Objectif : rendre Toupie Royale installable sur iPhone, Android et PC (manifest « Toupie Royale », plein écran puis standalone, chemins relatifs ; icônes 180/192/512/masquable tirées d'un rendu de toupie ; balises Apple ; pas de service worker), ajouter dans Réglages un tutoriel « 📲 Installer le jeu » (appareil détecté, autres consultables, un petit dessin par étape, vrai bouton Installer sur Android, alerte navigateurs intégrés, caché si déjà installé, FR et EN), fiabiliser le bouton plein écran (webkit, ouvre le tutoriel si impossible, état réel) et corriger les défauts de hauteur sur téléphone. Tester Pixel 7, iPhone, paysage, standalone simulé, PC.
+**Fait** : manifest.webmanifest, assets/app/ (icônes faites depuis la toupie de l'accueil sur fond violet), balises Apple (barre d'état « black » : le jeu commence sous l'encoche) ; src/installer.js (détection, tutoriel, beforeinstallprompt, plein écran) ; 54vh → 54dvh, marges d'encoche du menu en paysage, page remise en place après le clavier iPhone, zoom à deux doigts bloqué sur iPhone. Ancien : __INSTALLER_AVANT.
+
+## 2026-12-24 — Réunir le jeu installable et la version du site (téléphone)
+**Prompt optimisé** : fusionner « Installer le jeu » (main à 6f23228) avec la version en ligne, vérifier que le site sert le manifest et les icônes, tester, publier, puis ramener le tout dans main.
+**Fait** : fusion ; `outils/preparer-site.mjs` copie `manifest.webmanifest` ; essais PC et format téléphone. Installation réelle à essayer par Louis sur iPhone.
+
+## 2026-12-24 — Classé : vainqueur jamais puni, départs à 8 / 30 s / 60 s, solo contre bots compté (PC, Développeur)
+**Prompt optimisé** — Rôle : développeur serveur. Objectif (règles de Louis, 24/12 vers 18 h) : dans classe.sql, (1) un joueur seul à attester sa place, ramené à une borne moins bonne que son annonce, reçoit max(0, barème de la borne) ; (2) recherche : départ tout de suite à 8 vrais joueurs (sans bot), dès 30 s à 3 et plus, à 60 s quel que soit le nombre (tous les rangs réunis) ; plus de compte à rebours de 20 s ni d'offre non classée ; la réponse ne montre que « X / 8 joueurs trouvés » ; (3) une partie avec un seul vrai joueur compte (place annoncée, barème normal, abandon = dernière place), réglage unique classe_min_humains() = 1, pas de plafond par paire en solo ; (4) traces : vrais joueurs au départ et durée par match, points_solo cumulés ; résultat solo refusé s'il arrive trop vite (durée minimale mesurée dans le jeu, marge large). Tests demandés pour chaque règle.
+**Fait** : tout cela ; durée mesurée : le 1er duel (avant lequel personne n'est éliminé) finit au plus tôt ~81 s après le départ → refus avant 45 s ; tests mis à jour (section 3 réécrite, 3 bis remet les matchs des sections suivantes) ; 139 contrôles passent, aucun vainqueur ne perd de points sur les 200 matchs.
+
+## 2026-12-24 — Tutoriel iPhone : créer son compte avant d'installer (PC, Développeur)
+**Prompt optimisé** — Rôle : intégrateur. Objectif : sur iPhone, l'application installée a un stockage séparé de Safari (WebKit, bug 181849) : un joueur sans compte y retrouve un jeu vierge. Dans le tutoriel iPhone (src/installer.js), avant l'étape 1 : non connecté → « Crée d'abord ton compte… » avec un bouton vers ouvrirCompte() ; connecté → « Connecte-toi avec le même compte dans l'application ». FR et EN.
+**Fait** : message et bouton, affichés seulement si les comptes sont actifs ; vérifié sans compte, connecté, en anglais, bouton qui ouvre l'écran de compte.
+
+## 2026-12-24 — Classé : des bots aussi forts que les vrais joueurs (PC, Équilibreur)
+**Prompt optimisé** — Rôle : équilibreur. Objectif : à chaque rang, 7 bots équivalent à 7 joueurs de ce rang, même avec un seul vrai joueur ; trouver d'abord la cause de l'écart débutant / moyen. Critères : pas de bonus caché, rien dans POINT, sans rang bots identiques, mesures en solo et à 3 joueurs.
+**Fait** : simulation corrigée (le gagnant d'un duel garde 3,4 % de sa vie, mesuré en physique, pas 20 à 70 %), table REGLAGES_RANG relevée, bots variés dans une même partie (ECART_RANG 800). Pas encore branché dans `multi.js`, non publié.
+
+## 2026-12-24 — Accueil « la vitrine » et navigation (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur interface Three.js. Objectif : poser l'accueil B « la vitrine » (maquettes/menus.html, PLAN-DE-POSE étape 2) : fond violet, toupie en grand sur son présentoir (src/vitrineNeon.js), un seul bouton orange « Jouer », cartes Normale / Classée / Entre amis, étagère en bas (téléphone) ou colonne à gauche (PC) ; boutique, collection, missions, réglages au fond et aux panneaux violets. Classé inchangé, pas de Discord. Ancienne interface : `__INTERFACE_AVANT`. Critères : 375×812, 390×844, 1000×650, 1500 ; tutoriel, anglais, build et pièces, retour de partie, proposition de compte, coût de rendu, regroupement.js.
+### Fait
+index.html (bloc CSS `.ui2`, cartes, plaque du build, jeton Entraînement, Missions dans la barre, Réglages en jeton), main.js (3 lignes vitrineNeon + `body[data-ecran]`), ui.js (cartes, plaque), i18n (Normal, Ranked, With friends, PLAY). Rendu de l'accueil : 10 appels / 8 500 triangles (avant 19 / 18 000).
+
+
+## 2026-12-24 — Correctif bloquant de l'accueil : le menu restait par-dessus la partie (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait remonter chaque clic jusqu'au body, l'écouteur `[data-ecran]` rappelait allerA() et réaffichait le menu en pleine partie. Renommer l'attribut, puis tout revérifier avec de vrais clics ; en passant : bande noire de la boutique (téléphone) et cartes de Missions violettes.
+### Fait
+`body[data-page]` (main.js + 3 sélecteurs CSS). Vrais clics : tutoriel, Normale, Classée, Entraînement, Entre amis (salon créé, rejoint d'un 2e onglet, lancé), duel, boutique de manche, retours à l'accueil, PC et téléphone, ancienne interface. Boutique téléphone : fondu violet sous le comptoir ; Missions : cartes violettes.
+
+
+## 2026-12-24 — Classé A : écran de recherche (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur. « Classée » puis Jouer ouvre la recherche (maquette 3a22a4f) : compte exigé (écran de compte qui dit pourquoi), classe_rejoindre puis classe_battre toutes les 3 s, « X / 8 joueurs trouvés », temps écoulé, Annuler (classe_quitter). Ne jamais montrer le minimum ni dire « bots » ; gérer coupure réseau, arrière-plan, fermeture, partie en cours, double onglet. Essais sur un faux serveur local seulement (pas la vraie base).
+### Fait
+src/classe.js (recherche), src/classeFactice.js (faux serveur, mêmes réponses que classe.sql), comptes.js : rpc() + appelServeur/connecte + ouvrirCompte(raison). Vrais clics PC et téléphone : sans compte, recherche 3 / 8 et 5 / 8, coupure puis reprise, Annuler, 2e onglet refusé, partie trouvée à 60 s, reprise après rechargement, anglais. Ancien classé : __CLASSE_AVANT.
+
+## 2026-12-24 — Classé B : la partie classée (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur. Le code reçu ouvre le salon multijoueur (hôte = place 1, puis la suivante si absente ; hôte qui part : migration). Bots creerBot(nom, points de rang), mêmes pseudos chez tous (graine = identifiant du match). Battement 10 s, envoi des places à l'élimination, complément à la fin en arrière-plan. Bilan : place et points du SERVEUR, avec attente. Ancien rang = « meilleur rang solo ». Proposer une règle pour le joueur resté seul (sans toucher la base). Essais sur faux serveur local.
+### Fait
+classe.js (jouerMatch, envois, battement, bilan), multi.js (salon du match : code donné, liste par places, solo permis, éliminé spectateur pour le complément), main.js (bilan classé, abandon = classe_quitter), ui.js (rang du serveur, meilleur rang solo). Essais : match à 2 (Alice + Bob + 6 bots, mêmes pseudos), envois partiel + complément, décision (+40 / −40), bilan ; hôte absent (place 2 accueille) ; abandon par vrais clics ; Entre amis intact. Une partie entière n'a pas pu être jouée (panneau caché : le jeu n'avance pas).
+
+## 2026-12-25 — Classé : classe.sql (points des bots, file d'abord, joueur resté seul) (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur SQL. Dans classe.sql (écrit et testé en local, installé par le chef) : a) « points » de chaque bot = moyenne des points des humains, fixée au départ dans classe_match, plus de mes_points côté client ; b) « file » avant une partie déjà rendue ; c) humains « effectifs » (partis dans les 60 premières s non comptés) : un seul effectif = match solo (45 s, partis punis, vainqueur jamais puni). Tests demandés + passage depuis la base installée (78c2da3) sans perte.
+### Fait
+classe_match.points_bots, classe_seul(), etat_de (points, points_bots, file d'abord), trancher/appliquer/clore/rendre (seul effectif) ; en plus : une nouvelle recherche marque « sorti » des parties déjà rendues (sinon le match l'attendait 45 min). classe-tests-seul.sql (S1 à S6) et outils/classe-passage.mjs : 162 contrôles + passage OK. Client et faux serveur alignés.
+
+## 2026-12-25 — Succès du début de jeu : proposition (PC, Équilibreur)
+**Prompt optimisé** — Rôle : équilibreur. Objectif : des succès gagnés une seule fois pour qu'un nouveau joueur remplace ses 6 pièces de départ en 3 à 5 parties, sans accélérer la suite. Critères : faisable en finissant 5e à 8e, pas d'ami, pas de légendaire, comparaison avec des boîtes simples, effet sur les joueurs actuels.
+**Fait** : `docs/SUCCES.md` (16 succès, 4 paliers, pièce au choix) et `tests/equilibrage/succes.mjs`. Débutant après 3 parties : 6 emplacements sur 6 (3 aujourd'hui). Aucun code du jeu.
+
+## 2026-12-25 — Succès : seulement des boîtes (PC, Équilibreur)
+**Prompt optimisé** — Rôle : équilibreur. Objectif : chaque succès donne des boîtes mystère ordinaires (Louis : « on gagne que des boîtes »), sans tirage truqué ni garantie ; régler le nombre de boîtes pour environ 5 emplacements sur 6 vers la 5e partie. Critères : 3 dosages mesurés, part par emplacement, long terme lent, rétroactivité.
+**Fait** : `docs/SUCCES.md` et `SUCCES` mis à jour. Conseillé : 1 boîte par succès (16) : débutant à 5,4 emplacements sur 6 après 5 parties (3,3 aujourd'hui). Aucun code du jeu.
+
+## 2026-12-25 — Classé : parties entières jouées (Playwright), correctif « sorti », classé éteint par défaut (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay/réseau. Jouer de vraies parties classées entières (Playwright sans fenêtre, faux serveur local,
+deux joueurs) : seul contre 7 bots, à deux jusqu'au bilan (les envois concordent-ils ?), hôte qui ferme, invité qui ferme après
+son élimination ; vérifier __CLASSE_AVANT. Puis (chef) : nouveau classé éteint par défaut, allumé par ?classe=1 (gardé pour la
+session), aucun appel classe_* sans lui. Main seulement, rien sur gh-pages, aucune écriture dans la vraie base.
+
+### Fait
+- Défaut trouvé en jouant : quand tous les humains sont éliminés, personne ne connaît la fin (que des bots) : aucun complément,
+  et le serveur attendait jusqu'à l'annulation (45 min). Correctif : l'éliminé qui ne complètera plus se déclare « sorti »
+  (classe_quitter, place gardée), redemandé au battement suivant si la demande s'est perdue ; « aucun » sans dernier n'est plus
+  pris pour une annulation (attente, 50 min au plus). Faux serveur fidèle : il attend le complément d'un éliminé non sorti.
+- match.js : en multijoueur, l'éliminé ne met plus les survivants 1ers (interrupteur __PLACES_FIN_AVANT).
+- Classé éteint par défaut (?classe=1, sessionStorage tc2-classe-1) ; contrôle : sans lui, ni recherche ni faux serveur créé.
+- outils/classe-partie-auto.mjs (pilote Playwright, traces [classe] avec __CLASSE_TRACES).
+
+## 2026-12-25 — Tutoriel déjà fait jamais redemandé (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur comptes/sauvegarde. Louis se voit redemander le tutoriel déjà fait (« ça va très vite saouler les joueurs »).
+Quand une copie en remplace une autre, garder tutoFait d'un côté ou de l'autre (jamais entre deux comptes) ; récompense une fois
+par compte ; tutoriel fermé après le 1er duel = fait ; jeu vierge : « Déjà joué ? Se connecter ». Commit à part sur la version du site.
+
+### Fait
+57aee7b puis d2e5509 (corrections du chef : double encodage dans garderIci, tutoDuel1 ; garde-fou d'envoi) ; tests/comptes-tutoriel.mjs
+7/7 et 14 essais joués. Publié par le chef (ec4d3b9).
+
+## 2026-12-25 — Entre amis : plus de pseudo à saisir (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur interface/réseau. Retirer le champ « Ton pseudo » d'Entre amis : connecté, le pseudo du compte ; sans compte,
+« Joueur » + 4 chiffres gardés sur l'appareil, lien « Créer un compte » ; nom reçu limité à 20 caractères. FR/EN, 375×812.
+
+### Fait
+bf9f199 (publié par le chef, e296a6a) ; vrais clics à deux onglets FR 12/12, EN 10/10.
+
+## 2026-12-25 — Succès du début de jeu (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay/interface. Coder les 16 succès de docs/SUCCES.md (dosage A : 1 boîte chacun) : mêmes événements que
+les missions (tutoriel exclu), compteurs à vie, réclamés une seule fois, suivis à la connexion d'un joueur sans compte sans
+jamais donner deux fois la même boîte ; rétroactifs calmes ; onglet Succès, ligne au bilan, plaque de l'accueil, « Ouvrir ».
+Branche « succes » sur la version du site, sans le classé.
+
+### Fait
+871145e (branche succes) : src/data/succes.js, src/succes.js, tests/succes.mjs 13/13 ; partie complète jouée PC et téléphone.
+
+## 2026-12-25 — Classé : un humain qui gagne (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur réseau. Jouer, avec le pilote et le faux serveur, les cas où un humain gagne : seul (8 places, +40) ;
+à deux avec Bob éliminé tôt puis parti ; à deux avec Bob qui regarde jusqu'au bout (envois complets concordants).
+Réglage dans le pilote seulement, aucun classement injecté, rien dans le jeu.
+
+### Fait
+outils/classe-partie-auto.mjs : scénarios gagne-seul, gagne-parti, gagne-regarde (vies réglées sur la page de l'hôte).
+Les 3 passent : 8 places envoyées, 1re +40 « VICTOIRE », envois identiques. Un essai bloqué (deux écritures au même
+instant dans le faux serveur), le suivant tranché en 9 s.
+
+## 2026-12-25 — Mot de passe : afficher / masquer (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur interface. Bouton afficher / masquer dans #compteMdp (inscription et connexion) : 44 px, FR/EN,
+étiquette lecteur d'écran, remis en masqué à la fermeture et à l'envoi, enregistrement par le navigateur intact, pas
+d'envoi du formulaire ni de perte du curseur. Branche voir-mdp sur la version du site.
+
+### Fait
+6e0819f (branche voir-mdp) ; tests/voir-mdp.mjs 28/28 (souris PC, doigt téléphone, anglais).
+
+## 2026-12-25 — Classé : cause de la partie non tranchée, listes réelles contre classe.sql (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur réseau. Trouver pourquoi deux envois complets identiques n'ont pas tranché la partie (faux serveur) ;
+rejouer les listes de places des parties jouées contre le vrai classe.sql (PGlite), dans l'ordre réel des appels, et les
+ajouter aux contrôles. Corriger le faux serveur s'il ment ; prévenir avant de toucher classe.sql.
+
+### Fait
+Cause : faux serveur seulement (deux onglets écrivaient localStorage en même temps : 20 joueurs perdus sur 80 dans un essai
+fait exprès). Corrigé : verrou du navigateur + base dans IndexedDB (80/80), __FACTICE_CLASSE_SANS_VERROU. classe-tests.sql
+section 7 (5 listes réelles) : tout tranché tout de suite ; 169 contrôles. classe.sql inchangé.
+
+## 2026-12-25 — Mot aux développeurs (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur comptes/interface. docs/supabase/messages.sql (table message_dev, fonction envoyer_message : connectés,
+5 à 1 000 caractères, 3 par jour, search_path fixé, illisible depuis le jeu) + tests PGlite ; bouton dans les Réglages
+(compteur, Envoyer, merci, texte gardé, sans compte → créer un compte, 44 px, FR/EN, clavier du téléphone), caché par une
+constante éteinte ; service factice. Branche mot-dev sur la version du site ; correction du test « bannière » à part.
+
+### Fait
+c32359f et 74e0e0a (branche mot-dev) : messages-tests 27/27, tests/mot-dev.mjs 23/23, succes 13/13.
+
+## 2026-12-25 — Classé : le joueur resté seul garde sa place annoncée (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur base de données. Dans classe_trancher, quand un humain resté est seul à attester sa place, appliquer sa
+place annoncée au barème normal (comme en solo) tant qu'elle ne contredit aucun envoi ; retirer la borne et le 0 point
+sans témoin ; garder contesté, partis, 3 min, plafond. Adapter les contrôles (avant / après), ajouter 3 humains (gagne / 3e),
+faux serveur, passage depuis 78c2da3. Écrire la conséquence (tricheur resté seul) et dire ce que la base garde pour vérifier.
+
+### Fait
+classe.sql (dernière boucle de classe_trancher, commentaires) ; contrôles 6h, 6i, M4, B1 à B4, S1e, 7c, P4, P5 adaptés ;
+7f, 7g, 7h ajoutés ; 172 contrôles et le passage passent.
+
+## 2026-12-25 — Classé : colonnes points_seul et parties_seul (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur base de données. Ajouter à classe_rang points_seul (points réellement appliqués, plancher et plafond
+compris) et parties_seul, mis à jour par classe_appliquer quand la place ne repose que sur l'envoi du joueur (solo compris) ;
+rejouable, compatible avec 78c2da3 (0 au départ), lisible par le joueur seul. Contrôles : solo, 7c, 7f, à plusieurs, passage.
+
+### Fait
+classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; contrôles 7a bis, 7b bis, 7c bis, 7f bis, 7i
+(plancher), 7j (plafond), 7k (illisible), passage P1 bis et P6 ; 179 contrôles et le passage passent.
+
+## 2026-12-25 — mélange des gobelins par étape (PC)
+
+**Prompt optimisé** : Rôle : équilibreur. Louis ne voit jamais le piégeur et trouve les gobelins toujours pareils. Mesurer qui atteint les étapes 2 à 6, comparer 2 ou 3 mélanges (nouveauté dès l'étape 2, piégeur à la 3 ou 4), argent et gobelins écrasés avant et après, sans toucher à la table POINT ; en conseiller un, avec interrupteur ; aucun code du jeu.
+
+**Fait** : `docs/MELANGE-GOBELINS.md` (3 variantes, vraie physique + parties simulées). Conseil : variante A (coureurs à l'étape 2, un piégeur à la 3), or des étapes 2 à 5 stable (0 à −2 %), primes inchangées. Le modèle d'argent des bots est à recaler en même temps. Rien d'appliqué.
+
+## 2026-12-25 — le Laser est-il trop faible ? (PC)
+
+**Prompt optimisé** : Rôle : équilibreur. Louis croit que le Laser ne marche plus. Mesurer en vraie physique, à points égaux (5, 10, 20), Laser, Feu, Arc, Lames et Toile : gobelins écrasés et duels gagnés ; dire si POINT.laser est juste ; proposer un changement par la table POINT en regardant les autres stats. Ne rien changer au jeu.
+
+**Fait** : `docs/LASER.md`. Le Laser marche, mais n'écrase aucun gobelin de plus jusqu'à 20 points et gagne 63 % des duels à 10 points. Proposition : POINT.laser 0,0685 → 0,274, avec le modèle de duel des bots recalé. Arc bien trop fort (signalé). Rien d'appliqué.
+
+## 2026-12-25 — gobelins : deux petits décalages (PC)
+
+**Prompt optimisé** : Rôle : équilibreur. Louis veut les espèces « peut-être un tout petit peu plus tôt. À voir ». Comparer avec aujourd'hui : A, tout une étape plus tôt ; B, pareil avec quelques piégeurs dès l'étape 4. Qui voit quoi, argent, difficulté, plus petite correction de prime si besoin ; une recommandation simple ; rien d'appliqué.
+
+**Fait** : 2e partie de `docs/MELANGE-GOBELINS.md`. Conseil : B (piégeur vu par 66 / 85 / 91 % au lieu de 21 / 63 / 75 %), or −1 à −3 %, aucune prime à corriger. Rien d'appliqué.
+
 ## 2026-12-24 — Concours : les parties contre des bots comptent (téléphone)
 
 ### 🎯 Prompt optimisé
 Rôle : développeur. Louis : une partie jouée seulement contre des bots compte pour le classement du concours. Adapter le règlement, le journal et la vérification avant paiement, et le dire clairement aux joueurs.
 **Fait** : règlement (articles 5 et 7), concours.sql (vrais joueurs par match, parties seul comptées à part dans concours_verifier), contrôles passés. Rien d'installé ni publié.
+
+## 2026-12-25 — Concours : conditions validées, accord avec le classé (téléphone)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. Louis valide les conditions du concours. Accorder concours.sql et l'écran avec la dernière version du jeu (classé branché, nouvel accueil), sans rien ouvrir.
+**Fait** : fusion de main, contrôles du concours passés avec le nouveau classe.sql, bouton placé sur le nouvel accueil (PC et téléphone), liste d'ouverture à jour. Rien d'installé ni publié.

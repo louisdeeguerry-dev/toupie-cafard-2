@@ -50,27 +50,29 @@ const ARCHETYPES = [
 // h : habileté moyenne (chaque bot tire autour, ± 0,25 au plus) ; niv : chances des niveaux de pièces 1 à 5 ; strateges : part des bots à
 // stratégie ; possede : chance d'avoir chaque pièce de sa stratégie ; choix : pièces parmi lesquelles il choisit ; terrain : part des bots à terrain.
 export const REGLAGES_RANG = [
-  { points: 0, h: 0.15, niv: [1, 0, 0, 0, 0], strateges: 0, possede: 0.3, choix: 1, terrain: 0.35 }, // Carton
-  { points: 100, h: 0.2, niv: [0.9, 0.1, 0, 0, 0], strateges: 0.1, possede: 0.35, choix: 1, terrain: 0.35 }, // Bois
-  { points: 250, h: 0.3, niv: [0.75, 0.2, 0.05, 0, 0], strateges: 0.25, possede: 0.4, choix: 2, terrain: 0.35 }, // Bronze
-  { points: 450, h: 0.4, niv: [0.6, 0.3, 0.1, 0, 0], strateges: 0.4, possede: 0.5, choix: 2, terrain: 0.35 }, // Argent
-  { points: 700, h: 0.47, niv: [0.5, 0.3, 0.2, 0, 0], strateges: 0.55, possede: 0.55, choix: 3, terrain: 0.35 }, // Or
-  { points: 1000, h: 0.53, niv: [0.4, 0.3, 0.2, 0.1, 0], strateges: 0.68, possede: 0.55, choix: 3, terrain: 0.35 }, // Platine
-  { points: 1400, h: 0.58, niv: [0.25, 0.3, 0.25, 0.15, 0.05], strateges: 0.78, possede: 0.6, choix: 3, terrain: 0.35 }, // Diamant
-  { points: 1900, h: 0.61, niv: [0.2, 0.27, 0.28, 0.17, 0.08], strateges: 0.83, possede: 0.62, choix: 3, terrain: 0.35 }, // Maître de la Toupie
-  { points: 2600, h: 0.7, niv: [0.05, 0.2, 0.3, 0.25, 0.2], strateges: 0.95, possede: 0.75, choix: 4, terrain: 0.35 }, // au-delà : dernier réglage
+  { points: 0, h: 0.2, niv: [0.9, 0.1, 0, 0, 0], strateges: 0.05, possede: 0.35, choix: 2, terrain: 0.35 }, // Carton
+  { points: 100, h: 0.3, niv: [0.7, 0.2, 0.1, 0, 0], strateges: 0.25, possede: 0.45, choix: 2, terrain: 0.35 }, // Bois
+  { points: 250, h: 0.45, niv: [0.5, 0.3, 0.15, 0.05, 0], strateges: 0.52, possede: 0.5, choix: 2, terrain: 0.35 }, // Bronze
+  { points: 450, h: 0.63, niv: [0.25, 0.3, 0.25, 0.15, 0.05], strateges: 0.87, possede: 0.65, choix: 3, terrain: 0.35 }, // Argent
+  { points: 700, h: 0.68, niv: [0.1, 0.25, 0.3, 0.2, 0.15], strateges: 0.92, possede: 0.7, choix: 3, terrain: 0.35 }, // Or
+  { points: 1000, h: 0.72, niv: [0, 0.1, 0.3, 0.3, 0.3], strateges: 0.97, possede: 0.8, choix: 4, terrain: 0.35 }, // Platine
+  { points: 1400, h: 0.8, niv: [0, 0, 0.15, 0.35, 0.5], strateges: 1, possede: 0.9, choix: 4, terrain: 0.35 }, // Diamant
+  { points: 1900, h: 0.87, niv: [0, 0, 0, 0.2, 0.8], strateges: 1, possede: 1, choix: 5, terrain: 0.35 }, // Maître de la Toupie
+  { points: 2600, h: 0.92, niv: [0, 0, 0, 0, 1], strateges: 1, possede: 1, choix: 5, terrain: 0.35 }, // au-delà : dernier réglage
 ];
 export function reglagesRang(points) {
   const L = REGLAGES_RANG, x = Math.max(0, +points || 0), i = L.findLastIndex(r => x >= r.points), a = L[Math.max(0, i)], b = L[Math.min(L.length - 1, i + 1)];
   const k = b.points > a.points ? (x - a.points) / (b.points - a.points) : 0, m = (u, v) => u + (v - u) * k;
   return { h: m(a.h, b.h), niv: a.niv.map((u, j) => m(u, b.niv[j])), strateges: m(a.strateges, b.strateges), possede: m(a.possede, b.possede), choix: Math.round(m(a.choix, b.choix)), terrain: m(a.terrain, b.terrain) };
 }
+export const ECART_RANG = 800; // essai : globalThis.__ECART_RANG (0 = bots tous au niveau du rang)
 const NIV_BOTS = [0.6, 0.28, 0.12]; // sans rang : certains bots jouent leurs doublons
 function niveauAuHasard(chances) { let x = Math.random(); for (let i = 0; i < chances.length - 1; i++) if ((x -= chances[i]) < 0) return i + 1; return chances.length; }
 
 // pointsRang (partie classée) : voir REGLAGES_RANG ; sans lui (partie normale, tutoriel, simulations), rien ne change
 export function creerBot(nom, pointsRang = null) {
-  const R = pointsRang == null ? null : reglagesRang(pointsRang);
+  // bots variés : chacun a son propre niveau, autour du rang de la partie (± ECART_RANG points, le plus souvent près du milieu)
+  const R = pointsRang == null ? null : reglagesRang(pointsRang + (globalThis.__ECART_RANG ?? ECART_RANG) * (Math.random() + Math.random() - 1));
   const niveauDe = id => R ? Math.min(nivMaxPiece(PIECE[id]), niveauAuHasard(R.niv)) : niveauAuHasard(NIV_BOTS);
   const equipe = {}, nivPieces = {}, arch = hasard(ARCHETYPES);
   const score = p => Object.entries(p.niveaux).reduce((a, [k, v]) => a + (arch.includes(k) ? v : 0), 0);
