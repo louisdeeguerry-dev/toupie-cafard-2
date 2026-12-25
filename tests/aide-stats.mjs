@@ -30,7 +30,7 @@ for (const langue of ['fr', 'en']) for (const avant of [false, true]) {
       for (const m of e.textContent.matchAll(/NaN|undefined|\bnull\b|Infinity|\[object/g)) faux.push(`${id} : …${e.textContent.slice(Math.max(0, m.index - 60), m.index + 40)}…`);
     }
     const texte = document.getElementById('aideStats').textContent;
-    return { faux, blocs, stats: STATS.length, cout: CHOC.coutCafard, laser: POINT.laser, affiche: texte.includes(`${String(+CHOC.coutCafard.toFixed(1)).replace('.', ',')} tr/min × Inertie`) || texte.includes(`${+CHOC.coutCafard.toFixed(1)} rpm × Inertia`), titre: document.querySelector('#aideStats > h4')?.textContent, extrait: texte.match(/[^.]*× (?:Inertie|Inertia)\. [^.]*/)?.[0].slice(-160) };
+    return { faux, blocs, stats: STATS.length, cout: CHOC.coutCafard, laser: POINT.laser, affiche: texte.includes(`${String(+CHOC.coutCafard.toFixed(1)).replace('.', ',')} tr/min × Inertie`) || texte.includes(`${String(+CHOC.coutCafard.toFixed(1)).replace('.', ',')} rpm × Inertia`) /* 25/12 : l'anglais garde le nombre écrit en français */, titre: document.querySelector('#aideStats > h4')?.textContent, extrait: texte.match(/[^.]*× (?:Inertie|Inertia)\. [^.]*/)?.[0].slice(-160) };
   });
   const ok = !r.faux.length && r.affiche && r.blocs.aideStats > r.stats && r.blocs.aideStatsFenetre === r.blocs.aideStats && !err.length;
   if (!ok) echecs++;

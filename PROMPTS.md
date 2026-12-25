@@ -3621,3 +3621,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-25 — classé : infobulle « Meilleurs joueurs » (PC)
 **Prompt optimisé** : Développeur : sur la branche classe-site, renommer l’infobulle du bouton 🏅 « Classement du classé » en « Meilleurs joueurs » (anglais « Top players »), rejouer classe-masque, ladder et aide-stats, pousser classe-site sans forcer.
 **Fait** : index.html et i18n-en.js. classe-masque 4/4, ladder 23/23, aide-stats 4/4. Le test succes échoue au hasard depuis la fusion (bannière bien montrée, pas vue par le test) : signalé.
+
+## 2026-12-25 — anglais : aides des stats, quitter la partie (PC)
+**Prompt optimisé** : Développeur : sur une branche à part partie de classe-site, traduire en anglais les aides longues des stats encore en français, les avertissements quand on quitte une partie, et les autres textes que les contrôles trouvent. Textes seulement : aucune règle ni aucun chiffre changé. Critère : un test automatique qui ne trouve plus aucun texte français dans le jeu en anglais.
+**Fait** : branche `anglais-aides`. 88 traductions ajoutées dans i18n-en.js. Cause de beaucoup de textes oubliés : les icônes coupaient « ⚙️ Paramètres » avant que l'anglais soit chargé. Maintenant la langue démarre d'abord (ancien ordre : __ICONES_AVANT_LANGUE_25_12), et les textes coupés de leur emoji retrouvent leur traduction. Nouveau test tests/aide-anglais.mjs : 774 textes, 0 en français, 8/8 avertissements traduits.

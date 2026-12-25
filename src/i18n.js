@@ -25,6 +25,24 @@ const PATRONS = [
   [/^Terrain : (.+) \(celui de (.+)\)$/, m => `Arena: ${tr(m[1])} (${m[2]}'s)`],
 ];
 const SEPARATEURS = [' — ', ' · ', ' → ', '\n', ' : '];
+// 25/12 : src/icones.js remplace chaque emoji par une image, ce qui coupe « ⚙️ Paramètres » en une image + « Paramètres ».
+// Si le texte seul n'est pas dans le dictionnaire, on cherche la clé qui a le même texte avec un emoji devant ou derrière
+// (la traduction garde ce même emoji au même endroit : on le retire aussi).
+const BORD = /^(?:\p{Extended_Pictographic}\uFE0F?\s*)+|(?:\s*\p{Extended_Pictographic}\uFE0F?)+$/gu;
+let nus = null;
+function sansIcone(t) {
+  if (!nus) {
+    nus = new Map();
+    for (const [k, v] of Object.entries(DICO)) {
+      const kn = k.replace(BORD, ''); if (kn === k || !kn || nus.has(kn)) continue;
+      const debut = k.slice(0, k.indexOf(kn)), fin = k.slice(k.indexOf(kn) + kn.length);
+      if (v.startsWith(debut) && v.endsWith(fin)) nus.set(kn, v.slice(debut.length, v.length - fin.length || undefined));
+    }
+  }
+  let r = nus.get(t);
+  if (r == null) { const nums = t.match(NUM); if (nums) { const k = nus.get(t.replace(NUM, '{n}')); if (k != null) { let i = 0; r = k.replace(/\{n\}/g, () => nums[i++] ?? ''); } } }
+  return r ?? null;
+}
 function tr(t, prof = 0) {
   if (!DICO || !t) return t;
   if (cache.has(t)) return cache.get(t);
@@ -33,6 +51,7 @@ function tr(t, prof = 0) {
     const nums = t.match(NUM);
     if (nums) { const k = DICO[t.replace(NUM, '{n}')]; if (k != null) { let i = 0; r = k.replace(/\{n\}/g, () => nums[i++] ?? ''); } }
   }
+  if (r == null) r = sansIcone(t); // 25/12 : texte coupé de son emoji par src/icones.js
   if (r == null) for (const [re, f] of PATRONS) { const m = t.match(re); if (m) { r = f(m); break; } }
   if (r == null && prof < 3) for (const sep of SEPARATEURS) { // phrase composée : morceau par morceau
     if (!t.includes(sep)) continue;

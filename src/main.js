@@ -157,8 +157,11 @@ if (!globalThis.__ICONES_MENU_EMOJI) for (const [nav, n] of Object.entries({ men
   i.dataset.emojis = ''; i.innerHTML = `<img class="ico-menu" src="assets/icones-maison/128/${n}.png" alt="" draggable="false">`;
 }
 initEmotes(() => save); initSocle(scene, camera); // 17/12 soir : socle des augmentes sur le bureau // 17/12 soir : émoticônes en partie (banque du joueur)
-initIcones(); // 17/12 soir : icônes dessinées à la place des emojis
-demarrerLangue(); brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages)
+// 25/12 : la langue d'abord, les icônes ensuite : sinon les icônes coupent « 💰 tu gardes tes 7 💰 de départ » en morceaux
+// avant que le dictionnaire anglais soit chargé, et ces morceaux ne se traduisent plus. Ancien ordre : globalThis.__ICONES_AVANT_LANGUE_25_12 = true
+if (globalThis.__ICONES_AVANT_LANGUE_25_12) { initIcones(); demarrerLangue(); } // 17/12 soir : icônes dessinées à la place des emojis
+else demarrerLangue().catch(() => {}).finally(initIcones);
+brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages)
 let ecranActuel = 'menu';
 function allerA(ecran) {
   ecranActuel = ecran;
