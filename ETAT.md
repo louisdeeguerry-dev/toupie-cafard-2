@@ -1,5 +1,9 @@
 # État du projet — Toupie Cafard 2
 
+## 25/12/2026 — Rotation réglée, validée par Louis (Équilibreur, branche equilibre-rotation)
+- `POINT.puissance` 0,2 → 0,8 : chaque point de Rotation donne 52 tr/min au départ (13 avant). Pièces, STATS.xlsx et bots recalculés.
+- Ancien : `globalThis.__ROTATION_AVANT_25_12 = true`. Mesures : docs/EQUILIBRE-ATTAQUE.md.
+
 ## 25/12/2026 — Gobelin piégeur rose (Artiste, branche piegeur-rose, couleur à valider par Louis)
 - Peau recolorée au chargement : seul le vert de la texture change. Le piège, le cuir et la version dorée ne bougent pas.
 - Couleur : `PEAU_PIEGEUR` dans `src/bugs.js` (0xff2f92). Un rose clair (0xff6fb5) se perd sur le bureau Gâteau.
