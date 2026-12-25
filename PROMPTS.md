@@ -3450,3 +3450,7 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-26 — bouton Discord dans le jeu (PC, Artiste)
 **Prompt optimisé** : *Rôle* : intégrateur d'interface. Louis : « qu'il y ait un petit bouton « Rejoins-nous sur Discord » ». L'ajouter à l'accueil et aux réglages, français et anglais, sans rien cacher ; lien écrit à un seul endroit, nouvel onglet, 40 px au moins.
 **Fait** : branche `bouton-discord`. `DISCORD` (src/config.js), icône dessinée dans le code (bulle à deux yeux, pas le logo officiel). Contrôlé à 1000×650, 375×812 et 360×640, dans les deux langues : aucun chevauchement, aucune erreur. Non publié.
+
+## 2026-12-26 — compteur anonyme de joueurs (PC)
+**Prompt optimisé** : Développeur : brancher le compteur anonyme fourni (src/compteur.js, docs/supabase/compteur.sql, déjà installé, aucun SQL lancé) sur la branche compteur-joueurs partie de 59bacb4 : un « joueur » par jour et par appareil au lancement de chaque partie (tutoriel compris), une « partie » par partie finie hors tutoriel, rien à l'écran, sauvegarde inchangée (seule clé : tc2-jour-compte). Tester en simulant toupieroyale.fr, tous les appels réseau interceptés. Pousser la branche sans publier.
+**Fait** : export `connecte` ajouté à comptes.js ; compterJoueur() dans demarrer() (solo, tutoriel), demarrerAmi() (défi) et multi.js (partie privée) ; compterPartie() dans fin(r), une fois par partie (verrou sur partie.moi). Partie quittée : comptée comme joueur, pas comme partie. Sans compteur : `globalThis.__SANS_COMPTEUR_26_12 = true`.

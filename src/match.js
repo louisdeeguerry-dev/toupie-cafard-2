@@ -4,6 +4,7 @@
 import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE, EQUILIBRE_17_12 } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { PIECE } from './data/pieces.js';
+import { compterJoueur } from './compteur.js'; // 26/12 : compteur anonyme (défi entre amis)
 import { BOTS_VISIBLES, pseudosAdversaires } from './data/pseudos.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour, inflation } from './data/boutique.js';
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
@@ -744,6 +745,7 @@ export function demarrerAmi({ hote, envoyer, moi, ami }) {
   // augmentes : même scénario de raretés des deux côtés, calculé à partir des deux profils et du jour (aucun message en plus)
   const graine = [JSON.stringify(moi.equipe) + (moi.pseudo || ''), JSON.stringify(ami.equipe) + (ami.pseudo || '')].sort().join('|') + new Date().toISOString().slice(0, 10);
   let h = 2166136261; for (let i = 0; i < graine.length; i++) { h ^= graine.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  if (!globalThis.__SANS_COMPTEUR_26_12) compterJoueur();
   nouvellePartie(moi.equipe, { pseudo: moi.pseudo || 'Toi', nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || [], scenario: tirerScenario(h / 4294967296).lettre });
   const joueurAmi = { aug: { ids: [], etat: {} }, tuesTotal: 0, victoires: 0, serie: 0, nom: ami.pseudo || 'Ton ami', bot: false, vies: pvDepart(PARTIE.pv, ami.equipe, ami.nivPieces || {}), pvMax: pvDepart(PARTIE.pv, ami.equipe, ami.nivPieces || {}), equipe: ami.equipe, nivPieces: ami.nivPieces,
     terrain: ami.terrain || 'aucun', bureau: ami.bureau || 'bois', skins: ami.skins || [], niveaux: {}, achats: {}, elimine: false, place: 0 };
