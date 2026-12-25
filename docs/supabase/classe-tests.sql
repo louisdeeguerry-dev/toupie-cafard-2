@@ -89,7 +89,7 @@ do $$ declare r jsonb; begin
   perform pg_temp.ok((select points from public.classe_file where joueur = pg_temp.u(1)) = 0, '1c points lus dans classe_rang (0)');
   perform pg_temp.ok(not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                                   where n.nspname = 'public' and p.proname in ('classe_rejoindre', 'classe_battre', 'classe_quitter')
-                                    and p.pronargs > 0), '1d aucun paramètre d''identité ni de points');
+                                    and p.pronargs > 0 and not (p.proname in ('classe_battre', 'classe_quitter') and p.pronargs = 1 and p.proargnames = '{p_places}'::text[] and p.proargtypes::text = ('smallint[]'::regtype::oid)::text)), '1d aucun paramètre d''identité ni de points (25/12 : seulement la liste des places, p_places)');
   perform pg_temp.ok(not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                                   where n.nspname = 'public' and p.proname = 'classe_rendre_resultat'
                                     and pg_get_function_arguments(p.oid) <> 'p_match uuid, p_places smallint[]'),
@@ -112,7 +112,7 @@ do $$ declare r jsonb; t text; f text; begin
     perform pg_temp.ok(not has_function_privilege('authenticated', f, 'EXECUTE') and not has_function_privilege('anon', f, 'EXECUTE'),
                        '2e fonction interne non appelable : ' || f);
   end loop;
-  foreach f in array array['public.classe_rejoindre()', 'public.classe_battre()', 'public.classe_quitter()', 'public.classe_rendre_resultat(uuid, smallint[])'] loop
+  foreach f in array array['public.classe_rejoindre()', 'public.classe_battre(smallint[])', 'public.classe_quitter(smallint[])', 'public.classe_rendre_resultat(uuid, smallint[])'] loop
     perform pg_temp.ok(has_function_privilege('authenticated', f, 'EXECUTE') and not has_function_privilege('anon', f, 'EXECUTE'),
                        '2f joueurs connectés seulement : ' || f);
   end loop;

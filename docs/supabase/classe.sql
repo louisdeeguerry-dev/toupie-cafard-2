@@ -120,6 +120,11 @@ create table if not exists public.classe_match_joueur (
 );
 create unique index if not exists classe_mj_un_joueur on public.classe_match_joueur (match, joueur) where joueur is not null;
 create index if not exists classe_mj_joueur on public.classe_match_joueur (joueur);
+-- 25/12 (départ = place des vivants) : dernière liste des places connues envoyée par cet humain (battement, sortie, envoi), même
+-- forme qu'un envoi (8 cases, NULL = encore en jeu), et ce que TOUS les humains présents savaient à son dernier battement ou à sa
+-- sortie (classe_instantane) : c'est elle qui donne sa place s'il part. NULL : ancien jeu (sans liste) ou ligne d'avant le 25/12.
+alter table public.classe_match_joueur add column if not exists vus smallint[];
+alter table public.classe_match_joueur add column if not exists instantane smallint[];
 
 -- File d'attente. match non NULL = dans un groupe en compte à rebours (un seul à la fois : la clé est le joueur).
 create table if not exists public.classe_file (
@@ -212,24 +217,76 @@ language sql stable security definer set search_path = '' as $$
     from public.classe_match m where m.id = p_match;
 $$;
 
--- Places des humains partis : la dernière place encore libre à leur départ. Derrière eux : ceux déjà éliminés à ce moment
--- (places connues par un envoi fait AVANT le départ, bots compris, les autres partis exclus) et les partis plus anciens.
--- Devant eux : tous les autres (encore en jeu), y compris les partis plus récents. Ex. : premier parti, rien d'éliminé → 8e.
--- (un compte supprimé sans heure de départ compte comme parti le premier ; deux départs à la même heure : ordre des places)
-create or replace function public.classe_places_partis(p_match uuid) returns table (place smallint, rang smallint)
+-- 25/12 (départ = place des vivants, chef de projet) : un humain qui part (quitte, se déconnecte, compte supprimé) finit à la
+-- place du NOMBRE DE TOUPIES ENCORE EN VIE quand il part, lui compris, bots compris, mais sans les bots qui remplacent des partis
+-- plus anciens (le bot d'un parti ne gagne ni ne fait perdre de place à personne). Barème normal pour cette place.
+-- Ce nombre se lit dans les listes de places que chaque humain envoie avec son battement et sa sortie (même forme qu'un envoi).
+-- Listes contradictoires (délais) : la moins favorable à celui qui part : une toupie n'est comptée éliminée que si TOUS les
+-- humains présents qui ont envoyé une liste la savent éliminée (classe_instantane). Le nombre ne remonte jamais : chaque parti
+-- finit au moins une place devant le parti précédent. Absent (déconnexion) : la liste de son dernier battement.
+-- Sans liste (ancien jeu, match d'avant le 25/12) : les envois faits avant le départ, comme avant.
+-- Ex. : départ avant toute élimination → 8e ; il reste 3 toupies → 3e (+20).
+create or replace function public.classe_instantane(p_match uuid) returns smallint[]
 language sql stable security definer set search_path = '' as $$
-  with p as (
-    select mj.place, coalesce(mj.abandon_le, '-infinity'::timestamptz) as t, mj.abandon_n as n
-      from public.classe_match_joueur mj
-     where mj.match = p_match and not mj.bot and (mj.abandon_le is not null or mj.joueur is null))
-  select p.place,
-         (1 + (select count(*) from generate_series(1, 8) as k
-                where k not in (select q.place from p q)
-                  and not exists (select 1 from public.classe_vote v
-                                   where v.match = p_match and v.places[k] is not null
-                                     and public.classe_avant(v.n, v.envoye_le, p.n, p.t)))
-            + (select count(*) from p l where (l.t, coalesce(l.n, 0), l.place) > (p.t, coalesce(p.n, 0), p.place)))::smallint
-    from p;
+  select array_agg((select case when count(*) > 0 and count(*) = count(mj.vus[k]) then max(mj.vus[k]) end
+                      from public.classe_match_joueur mj
+                     where mj.match = p_match and not mj.bot and mj.joueur is not null and mj.abandon_le is null
+                       and mj.sorti_le is null and mj.vus is not null) order by k)
+    from generate_series(1, 8) as k;
+$$;
+
+-- Liste reçue d'un humain (battement, sortie, envoi) : gardée si elle est valide, ne contredit pas la précédente (une place
+-- connue ne change plus) et n'annonce aucune élimination avant 45 s (le premier duel finit au plus tôt ~81 s après le départ).
+-- Puis son « instantané » : ce que tous les humains présents savent maintenant.
+create or replace function public.classe_noter_vus(p_match uuid, p_place smallint, p_places smallint[]) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_avant smallint[]; v_depart timestamptz;
+begin
+  if p_places is null or not public.classe_places_valides(p_places) then return; end if;
+  select depart_le into v_depart from public.classe_match where id = p_match;
+  if now() < v_depart + public.classe_duree_min_solo() and exists (select 1 from unnest(p_places) as x where x is not null) then return; end if;
+  select vus into v_avant from public.classe_match_joueur where match = p_match and place = p_place;
+  if v_avant is not null and exists (select 1 from generate_series(1, 8) as k where v_avant[k] is not null and v_avant[k] is distinct from p_places[k]) then return; end if;
+  update public.classe_match_joueur set vus = p_places where match = p_match and place = p_place;
+  update public.classe_match_joueur set instantane = public.classe_instantane(p_match) where match = p_match and place = p_place;
+end; $$;
+
+-- Liste qui fait foi pour un parti : son instantané, sinon (ancien jeu) les places rendues par des envois faits avant son départ
+create or replace function public.classe_liste_depart(p_match uuid, p_place smallint) returns smallint[]
+language sql stable security definer set search_path = '' as $$
+  select coalesce(mj.instantane,
+           (select array_agg((select max(v.places[k]) from public.classe_vote v
+                               where v.match = p_match and v.places[k] is not null
+                                 and public.classe_avant(v.n, v.envoye_le, mj.abandon_n, mj.abandon_le)) order by k)
+              from generate_series(1, 8) as k))
+    from public.classe_match_joueur mj where mj.match = p_match and mj.place = p_place;
+$$;
+
+-- Places des humains partis, dans l'ordre des départs (compte supprimé sans heure : le premier ; même heure : ordre des places)
+create or replace function public.classe_places_partis(p_match uuid) returns table (place smallint, rang smallint)
+language plpgsql stable security definer set search_path = '' as $$
+declare r record; v_liste smallint[]; v_avant smallint[] := '{}'; v_prec integer := 9; v_n integer;
+begin
+  for r in select mj.place from public.classe_match_joueur mj
+            where mj.match = p_match and not mj.bot and (mj.abandon_le is not null or mj.joueur is null)
+            order by coalesce(mj.abandon_le, '-infinity'::timestamptz), coalesce(mj.abandon_n, 0), mj.place loop
+    v_liste := public.classe_liste_depart(p_match, r.place);
+    select count(*) into v_n from generate_series(1, 8) as k where k <> all (v_avant) and (v_liste is null or v_liste[k] is null);
+    v_n := greatest(1, least(v_n, v_prec - 1));
+    place := r.place; rang := v_n; return next;
+    v_prec := v_n; v_avant := v_avant || r.place;
+  end loop;
+end; $$;
+
+-- Place qu'aurait un humain encore en jeu s'il partait maintenant (avertissement du jeu avant de quitter)
+create or replace function public.classe_place_si_depart(p_match uuid, p_place smallint) returns integer
+language sql stable security definer set search_path = '' as $$
+  select greatest(1, least(
+           (select count(*) from generate_series(1, 8) as k, public.classe_match_joueur mj
+             where mj.match = p_match and mj.place = p_place
+               and k not in (select q.place from public.classe_places_partis(p_match) q)
+               and (coalesce(mj.instantane, public.classe_instantane(p_match)))[k] is null),
+           coalesce((select min(q.rang) from public.classe_places_partis(p_match) q), 9) - 1))::integer;
 $$;
 
 -- Clôture sans classement (annulé ou contesté) : seuls les partis perdent (places ci-dessus), pour que fuir ne protège pas
@@ -371,8 +428,7 @@ begin
     end loop;
     select count(*) into v_k2 from public.classe_match_joueur mj
      where mj.match = p_match and mj.place = any (v_partis)
-       and exists (select 1 from public.classe_vote v where v.match = p_match and v.places[h] is not null
-                      and public.classe_avant(v.n, v.envoye_le, mj.abandon_n, mj.abandon_le));
+       and (public.classe_liste_depart(p_match, mj.place))[h] is not null; -- 25/12 : h était éliminé quand ce parti est parti
     v_final[h] := greatest(1, v_place[h] - v_k + v_k2);
   end loop;
   for r in select * from public.classe_places_partis(p_match) loop v_final[r.place] := r.rang; end loop;
@@ -492,7 +548,10 @@ begin
                                                       'parti', not mj.bot and (mj.abandon_le is not null or mj.joueur is null)) order by mj.place)
                     from public.classe_match_joueur mj left join public.profil pr on pr.id = mj.joueur
                    where mj.match = v_m.id),
-      'mon_envoi', (select v.places from public.classe_vote v where v.match = v_m.id and v.place = v_place));
+      'mon_envoi', (select v.places from public.classe_vote v where v.match = v_m.id and v.place = v_place),
+      -- 25/12 : « Si tu quittes maintenant, tu finis 3e (+20 points) » (encore en jeu seulement)
+      'si_je_pars', case when not v_rendu then (select jsonb_build_object('place', x, 'points', public.classe_bareme(x))
+                                                  from public.classe_place_si_depart(v_m.id, v_place) as x) end);
   end if;
   select * into v_f from public.classe_file where joueur = p_joueur;
   if found then
@@ -525,6 +584,10 @@ revoke all on function public.classe_places_valides(smallint[]) from public, ano
 revoke all on function public.classe_avant(bigint, timestamptz, bigint, timestamptz) from public, anon, authenticated;
 revoke all on function public.classe_places_partis(uuid) from public, anon, authenticated;
 revoke all on function public.classe_seul(uuid) from public, anon, authenticated;
+revoke all on function public.classe_instantane(uuid) from public, anon, authenticated;
+revoke all on function public.classe_noter_vus(uuid, smallint, smallint[]) from public, anon, authenticated;
+revoke all on function public.classe_liste_depart(uuid, smallint) from public, anon, authenticated;
+revoke all on function public.classe_place_si_depart(uuid, smallint) from public, anon, authenticated;
 revoke all on function public.classe_clore(uuid, text) from public, anon, authenticated;
 revoke all on function public.classe_appliquer(uuid, smallint[], integer[]) from public, anon, authenticated;
 revoke all on function public.classe_min_humains() from public, anon, authenticated;
@@ -563,15 +626,22 @@ begin
 end; $$;
 
 -- Battement (~ toutes les 3 s pendant l'attente, ~ toutes les 10 s en partie) : « je suis là », puis l'état à afficher
-create or replace function public.classe_battre() returns jsonb
+-- 25/12 : p_places = places connues en partie (même forme qu'un envoi, ma case vide tant que je joue) : elles donnent ma place si
+-- je pars (départ = place des vivants). L'ancienne version sans argument est remplacée (sinon deux fonctions du même nom).
+drop function if exists public.classe_battre();
+create or replace function public.classe_battre(p_places smallint[] default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
-declare v_uid uuid := auth.uid();
+declare v_uid uuid := auth.uid(); v_match uuid; v_place smallint;
 begin
   if v_uid is null then raise exception 'non_connecte'; end if;
   perform pg_advisory_xact_lock(7024122601);
   update public.classe_file set vu_le = now() where joueur = v_uid;
   update public.classe_match_joueur set vu_le = now()
    where joueur = v_uid and abandon_le is null and sorti_le is null and match in (select id from public.classe_match where etat = 'en_cours');
+  select mj.match, mj.place into v_match, v_place from public.classe_match_joueur mj join public.classe_match m on m.id = mj.match
+   where mj.joueur = v_uid and m.etat = 'en_cours' and mj.abandon_le is null and mj.sorti_le is null
+   order by exists (select 1 from public.classe_vote v where v.match = mj.match and v.place = mj.place), m.depart_le desc limit 1;
+  if v_match is not null and p_places is not null then perform public.classe_noter_vus(v_match, v_place, p_places); end if;
   perform public.classe_nettoyer();
   perform public.classe_apparier();
   return public.classe_etat_de(v_uid);
@@ -579,7 +649,8 @@ end; $$;
 
 -- Annuler la recherche ; en partie : sortir. Après avoir rendu sa place (éliminé), on garde sa place réelle ;
 -- avant, c'est un abandon (dernière place encore libre).
-create or replace function public.classe_quitter() returns jsonb
+drop function if exists public.classe_quitter();
+create or replace function public.classe_quitter(p_places smallint[] default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare v_uid uuid := auth.uid(); v_match uuid; v_place smallint;
 begin
@@ -590,6 +661,9 @@ begin
    where mj.joueur = v_uid and m.etat = 'en_cours' and mj.abandon_le is null and mj.sorti_le is null limit 1;
   if v_match is not null and not exists (select 1 from public.classe_vote v
                                           where v.match = v_match and v.place = v_place and v.places[v_place] is not null) then
+    -- 25/12 : sa place = toupies encore en vie maintenant (sa dernière liste, et ce que savent tous les humains présents)
+    if p_places is not null then perform public.classe_noter_vus(v_match, v_place, p_places); end if;
+    update public.classe_match_joueur set instantane = public.classe_instantane(v_match) where match = v_match and place = v_place and vus is not null;
     update public.classe_match_joueur set abandon_le = clock_timestamp(), abandon_n = nextval('public.classe_ordre')
      where match = v_match and place = v_place;
   elsif v_match is not null then  -- éliminé qui a rendu sa place : il garde sa place, on n'attend plus son complément
@@ -628,18 +702,19 @@ begin
     -- heure réelle de l'envoi (clock_timestamp) : elle dit qui était déjà éliminé quand un autre est parti
     insert into public.classe_vote (match, place, places, envoye_le) values (p_match, v_place, p_places, clock_timestamp());
   end if;
+  perform public.classe_noter_vus(p_match, v_place, p_places); -- 25/12 : un envoi est aussi une liste des places connues
   v_r := public.classe_trancher(p_match);
   return v_r || jsonb_build_object('moi', (select jsonb_build_object('rang', rang_final, 'points', points_gagnes)
                                              from public.classe_match_joueur where match = p_match and place = v_place));
 end; $$;
 
 revoke all on function public.classe_rejoindre() from public, anon, authenticated;
-revoke all on function public.classe_battre() from public, anon, authenticated;
-revoke all on function public.classe_quitter() from public, anon, authenticated;
+revoke all on function public.classe_battre(smallint[]) from public, anon, authenticated;
+revoke all on function public.classe_quitter(smallint[]) from public, anon, authenticated;
 revoke all on function public.classe_rendre_resultat(uuid, smallint[]) from public, anon, authenticated;
 grant execute on function public.classe_rejoindre() to authenticated;
-grant execute on function public.classe_battre() to authenticated;
-grant execute on function public.classe_quitter() to authenticated;
+grant execute on function public.classe_battre(smallint[]) to authenticated;
+grant execute on function public.classe_quitter(smallint[]) to authenticated;
 grant execute on function public.classe_rendre_resultat(uuid, smallint[]) to authenticated;
 
 -- ---------------------------------------------------------------- Suppression de compte

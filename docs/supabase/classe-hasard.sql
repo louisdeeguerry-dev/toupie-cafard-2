@@ -59,8 +59,11 @@ delete from public.classe_file;
 delete from public.classe_match where etat = 'rassemble';
 
 -- ---------------------------------------------------------------- 1. 200 matchs au hasard
-do $$
+-- 25/12 : la même simulation sert deux fois : sans listes (ancien jeu : H1, H2) puis avec les listes des places envoyées à chaque
+-- battement (départ = place des vivants : H3), dont un humain sur quatre, à chaque tour, ne donne pas de nouvelles (retard).
+create function pg_temp.hasard(p_listes boolean, p_nb integer) returns void language plpgsql as $$
 declare
+  vivants smallint[]; attendu integer[]; partis_avant integer[]; retard boolean; nb_exact integer := 0; nb_pire integer := 0; nb_dep integer := 0;
   v_m uuid; n integer; ids integer[]; h integer[];      -- h[place] = numéro du joueur humain à cette place du match
   ordre integer[]; jeu smallint[]; tour integer[];      -- ordre : places du match du 1er au 8e ; jeu : place dans la partie ; tour d'élimination
   comp text[];                                          -- comportement de chaque humain
@@ -70,8 +73,8 @@ declare
   nb_gagnants integer := 0; nb_leses integer := 0; nb_zero integer := 0; manque_pts integer := 0;
   nb_fini integer := 0; nb_annule integer := 0; nb_partis integer := 0; nb_exaequo integer := 0; nb_seul integer := 0;
 begin
-  perform setseed(0.24);
-  for m in 1 .. 200 loop
+  perform setseed(case when p_listes then 0.25 else 0.24 end);
+  for m in 1 .. p_nb loop
     update public.classe_rang set points = 500, parties = 0 where joueur in (select pg_temp.u(x) from generate_series(101, 140) x);
     update public.classe_match set compte = false where etat = 'fini'; -- plafond par paire neutralisé (testé à part) : chaque match compte
     n := 3 + floor(random() * 6)::integer;
@@ -108,9 +111,24 @@ begin
     end loop;
     perform pg_temp.sur(141 + (m % 3), 'select public.classe_battre()'); -- un passant : le ménage marque les absents
     -- déroulé, tour par tour
+    attendu := array_fill(null::integer, array[8]); partis_avant := '{}'; retard := false;
+    for k in 1 .. 8 loop if comp[k] = 'absent' then attendu[k] := 8 - cardinality(partis_avant); partis_avant := partis_avant || k; end if; end loop;
     for t in 1 .. nb_tours loop
+      vivants := array_fill(null::smallint, array[8]);   -- ce qu'on sait au début du tour t (éliminations des tours d'avant)
+      for k in 1 .. 8 loop if tour[k] < t then vivants[k] := jeu[k]; end if; end loop;
+      if p_listes then
+        for k in 1 .. 8 loop
+          continue when h[k] is null or comp[k] = 'absent' or (comp[k] = 'part' and sortie[k] < t) or (comp[k] = 'rend_ferme' and tour[k] < t);
+          if random() < 0.25 then retard := true; continue; end if;            -- pas de nouvelles de lui à ce tour
+          perform pg_temp.sur(h[k], format('select public.classe_battre(%L::smallint[])', vivants));
+        end loop;
+      end if;
       for k in 1 .. 8 loop
-        if comp[k] = 'part' and sortie[k] = t then perform pg_temp.sur(h[k], 'select public.classe_quitter()'); end if;
+        if comp[k] = 'part' and sortie[k] = t then
+          attendu[k] := (select count(*) from generate_series(1, 8) x where vivants[x] is null and x <> all (partis_avant));
+          partis_avant := partis_avant || k;
+          perform pg_temp.sur(h[k], case when p_listes then format('select public.classe_quitter(%L::smallint[])', vivants) else 'select public.classe_quitter()' end);
+        end if;
       end loop;
       connu := array_fill(null::smallint, array[8]);
       for k in 1 .. 8 loop if tour[k] <= t then connu[k] := jeu[k]; end if; end loop;
@@ -129,6 +147,23 @@ begin
     end loop;
     perform pg_temp.sur(141 + (m % 3), 'select public.classe_battre()');
     v_etat := (select etat from public.classe_match where id = v_m);
+    -- 25/12 (avec listes) : place d'un parti = toupies en vie à son départ (sans les bots des partis plus anciens) ; jamais
+    -- meilleure (retard : la liste la moins favorable) ; toutes les places des partis différentes, et différentes de celles des restés
+    if p_listes then
+      for k in 1 .. 8 loop
+        continue when attendu[k] is null or comp[k] = 'absent';
+        i := (select rang_final from public.classe_match_joueur where match = v_m and place = k);
+        nb_dep := nb_dep + 1;
+        if i < attendu[k] then raise exception 'ÉCHEC : H3 parti mieux classé que les vivants (match %, place %, attendu %, partie %, comportements %)', m, i, attendu[k], jeu, comp; end if;
+        if i = attendu[k] then nb_exact := nb_exact + 1; else nb_pire := nb_pire + 1; end if;
+        if not retard and i <> attendu[k] then raise exception 'ÉCHEC : H3 sans retard, place du parti % au lieu de % (match %)', i, attendu[k], m; end if;
+      end loop;
+      if exists (select 1 from public.classe_match_joueur a join public.classe_match_joueur b on b.match = a.match and b.place > a.place
+                  where a.match = v_m and not a.bot and not b.bot and a.rang_final = b.rang_final
+                    and (a.abandon_le is not null or b.abandon_le is not null or a.joueur is null or b.joueur is null)) then
+        raise exception 'ÉCHEC : H3 deux joueurs à la même place dont un parti (match %, partie %, comportements %)', m, jeu, comp;
+      end if;
+    end if;
     if v_etat = 'fini' then nb_fini := nb_fini + 1;
     elsif v_etat = 'annule' and not exists (select 1 from public.classe_match_joueur where match = v_m and not bot and abandon_le is null) then
       nb_annule := nb_annule + 1;
@@ -168,11 +203,17 @@ begin
       raise exception 'ÉCHEC : un joueur encore en jeu classé derrière un parti (match %, partie %, comportements %)', m, jeu, comp;
     end if;
   end loop;
+  if p_listes then
+    perform pg_temp.ok(nb_dep > 50, format('H3 %s matchs avec listes : %s départs en cours de partie, %s à la place exacte des vivants, %s plus bas (retard des listes) ; jamais mieux ; places des partis toutes différentes',
+                                            p_nb, nb_dep, nb_exact, nb_pire));
+  end if;
   perform pg_temp.ok(true, format('H2 vainqueurs humains : %s, dont %s reçoivent moins que +40 (%s %%, en moyenne %s points de moins ; %s à 0 ; aucun vainqueur ne perd de points)',
                                   nb_gagnants, nb_leses, round(100.0 * nb_leses / greatest(nb_gagnants, 1)), round(manque_pts::numeric / greatest(nb_leses, 1), 1), nb_zero));
-  perform pg_temp.ok(true, format('H1 200 matchs au hasard : %s finis, %s annulés (tous partis), %s départs, %s ex æquo, %s places attestées par le seul joueur ; aucun bloqué ni contesté',
-                                  nb_fini, nb_annule, nb_partis, nb_exaequo, nb_seul));
+  perform pg_temp.ok(true, format('H1 %s matchs au hasard' || case when p_listes then ' (avec listes)' else '' end || ' : %s finis, %s annulés (tous partis), %s départs, %s ex æquo, %s places attestées par le seul joueur ; aucun bloqué ni contesté',
+                                  p_nb, nb_fini, nb_annule, nb_partis, nb_exaequo, nb_seul));
 end $$;
+select pg_temp.hasard(false, 200);
+select pg_temp.hasard(true, 200);
 
 -- ---------------------------------------------------------------- 2. Menteurs (joueurs neufs : le plafond par paire ne joue pas)
 -- Places du match par ordre des identifiants : 1er nommé = place 1, etc. ; bots ensuite. barème : 40 30 20 10 −10 −20 −30 −40
