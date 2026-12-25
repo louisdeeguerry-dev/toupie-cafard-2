@@ -5,7 +5,9 @@
 // Un contexte par scénario (sa propre « base » factice) ; deux joueurs = deux pages du même contexte, deux comptes (Bob dans
 // sessionStorage). Le relais multijoueur est ?local (BroadcastChannel entre les pages du contexte).
 // Lancement : node outils/classe-partie-auto.mjs <dossier de playwright-core> [scénarios…]   (serveur sur http://localhost:8124)
-// Scénarios : solo, duo, hote-ferme, invite-ferme, avant (globalThis.__CLASSE_AVANT), gagne-seul, gagne-parti, gagne-regarde. Sortie : un résumé par scénario.
+// Scénarios : solo, duo, hote-ferme, invite-ferme, avant (globalThis.__CLASSE_AVANT), gagne-seul, gagne-parti, gagne-regarde,
+// boites-depart (25/12 : Alice sur PC part de 80 pts, Bob sur téléphone lit l'avertissement de départ puis quitte ; boîte du rang Bois).
+// Sortie : un résumé par scénario. CAPTURES=dossier : 4 captures du scénario boites-depart.
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
@@ -23,15 +25,15 @@ const note = (sc, txt) => { const l = `[${s()} s] ${sc} : ${txt}`; journal.push(
 const navigateur = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
 
 // Prépare une page : compte factice, sauvegarde (tutoriel fait, mode classée), puis recharge
-async function preparer(ctx, compte, { avant = false, premier = false } = {}) {
-  const p = await ctx.newPage({ viewport: { width: 420, height: 760 } });
+async function preparer(ctx, compte, { avant = false, premier = false, vue = { width: 420, height: 760 }, base: depart = null } = {}) {
+  const p = await ctx.newPage({ viewport: vue, deviceScaleFactor: 1 });
   await p.addInitScript(() => { globalThis.__CLASSE_TRACES = true; });
   p.on('pageerror', e => note(compte, 'ERREUR JS ' + e.message));
   p.on('console', m => { if (m.text().startsWith('[classe]')) note(compte, m.text()); });
   if (avant) await p.addInitScript(() => { globalThis.__CLASSE_AVANT = true; });
   await p.goto(URL_JEU, { waitUntil: 'load' });
   await p.waitForFunction(() => window.__tc2?.save, null, { timeout: 60000 });
-  await p.evaluate(({ compte, premier }) => {
+  await p.evaluate(({ compte, premier, depart }) => {
     localStorage.setItem('tc2-comptes-factices', '1');
     if (premier) {
       localStorage.setItem('tc2-factice-base', JSON.stringify({ comptes: {
@@ -39,12 +41,13 @@ async function preparer(ctx, compte, { avant = false, premier = false } = {}) {
         'bob@example.com': { uid: 'factice-bob', email: 'bob@example.com', pseudo: 'Bob', mdp: 'x' } }, sauvegardes: {} }));
       localStorage.setItem('tc2-factice-session', JSON.stringify('factice-alice'));
       localStorage.removeItem('tc2-factice-classe');
+      if (depart) localStorage.setItem('tc2-factice-classe', JSON.stringify(depart));
     }
     if (compte === 'Bob') sessionStorage.setItem('tc2-factice-session', JSON.stringify('factice-bob'));
     const k = 'toupie-cafard-2-v1', sv = JSON.parse(localStorage.getItem(k) || '{}');
     sv.tutoFait = true; sv.mode = 'classee'; localStorage.setItem(k, JSON.stringify(sv));
     localStorage.setItem('tc2-musique', '0');
-  }, { compte, premier });
+  }, { compte, premier, depart });
   await p.reload({ waitUntil: 'load' });
   await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 60000 });
   await p.evaluate(() => { const sv = window.__tc2.save(); sv.tutoFait = true; sv.mode = 'classee'; }); // (la sauvegarde du compte a remplacé la locale)
@@ -113,7 +116,39 @@ const forcer = (p, q) => p.isClosed() ? null : p.evaluate(q => { const P = windo
   // en plus, un bot perd sa dernière vie à chaque manche de duel (sinon, avec le lancer automatique, Alice perd ses duels et les derniers bots ne tombent jamais)
   if (q.bots && P.type === 'duel' && P.multi && window.__piloteManche !== P.multi.e) { const b = P.joueurs.find(j => j.bot && !j.elimine && j.vies > 0); if (b) { b.vies = 0; window.__piloteManche = P.multi.e; } } }, q).catch(() => null);
 const complet = v => v && !v.places.split(',').some(x => x === '');
+const capt = async (p, nom) => { if (process.env.CAPTURES && !p.isClosed()) await p.screenshot({ path: join(process.env.CAPTURES, nom + '.png') }).catch(() => {}); };
 const S = {
+  'boites-depart': () => scenario('boites-depart', async ctx => {
+    const a = await preparer(ctx, 'Alice', { premier: true, vue: { width: 1000, height: 650 }, base: { file: {}, matchs: {}, rang: { 'factice-alice': 80 }, meilleur: { 'factice-alice': 80 }, pseudos: {} } });
+    const b = await preparer(ctx, 'Bob', { vue: { width: 412, height: 915 } });
+    const boitesAvant = await a.evaluate(() => window.__tc2.save().boites || 0);
+    const r = { boitesAvant };
+    await jouer('boites-depart', [a, b], async (e, p) => {
+      if (p === a) await forcer(p, { moi: 'fort', fort: ['Alice'], bots: true });
+      if (p === b && !b.isClosed() && !r.avert && e.type === 'cafards' && e.phase === 'jeu' && !e.elimine && Date.now() - (b.t0 ??= Date.now()) > 60000) {
+        r.avert = await b.evaluate(async () => { document.getElementById('quitter').click(); await new Promise(o => setTimeout(o, 2500));
+          return document.getElementById('pauseTexte').textContent; });
+        note('boites-depart', 'Bob ouvre le menu ⋯ : « ' + r.avert + ' »'); await capt(b, 'tel-avertissement');
+        await b.click('#pauseQuitter'); note('boites-depart', 'Bob QUITTE'); await dodo(4000); await b.close();
+      }
+    });
+    await dodo(3000);
+    r.finClasse = await a.evaluate(() => document.getElementById('finClasse')?.innerHTML);
+    r.apres = await a.evaluate(() => ({ boites: window.__tc2.save().boites, boitesRang: window.__tc2.save().boitesRang }));
+    await capt(a, 'pc-bilan');
+    await a.evaluate(() => document.querySelector('#finClasse [data-rangs]')?.click()); await dodo(800);
+    r.tableau = await a.evaluate(() => document.querySelector('#rangsVoile')?.innerText);
+    await capt(a, 'pc-rangs');
+    const t = await ctx.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1 }); // téléphone : le même compte, le tableau des rangs
+    await t.goto(URL_JEU, { waitUntil: 'load' }); await t.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 60000 });
+    await dodo(8000); // l'accueil interroge le serveur : aucune boîte en plus (déjà reçue)
+    r.telephone = await t.evaluate(() => ({ boites: window.__tc2.save().boites, boitesRang: window.__tc2.save().boitesRang }));
+    await t.evaluate(() => { const el = document.createElement('button'); el.dataset.rangs = ''; document.body.appendChild(el); el.click(); el.remove(); }); await dodo(800);
+    r.tableauTel = await t.evaluate(() => document.querySelector('#rangsVoile')?.innerText);
+    await capt(t, 'tel-rangs');
+    r.serveur = resume(await base(a));
+    return r;
+  }),
   'gagne-seul': () => scenario('gagne-seul', async ctx => {
     const a = await preparer(ctx, 'Alice', { premier: true });
     await jouer('gagne-seul', [a], (e, p) => forcer(p, { moi: 'fort', fort: ['Alice'], bots: true }));

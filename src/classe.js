@@ -21,6 +21,14 @@ const CLE_ONGLET = 'tc2-classe-onglet', CLE_MATCH = 'tc2-classe-match', CLE_POIN
 // Points de rang gardés par le serveur (dernier chiffre reçu) : affichés à l'accueil ; null = jamais joué de partie classée en ligne
 const clePoints = () => CLE_POINTS + ':' + (joueurConnecte()?.uid || '');
 export const pointsServeur = () => { const p = lire(clePoints()); return Number.isFinite(p) ? p : null; };
+// 25/12 : meilleur total du serveur (boîtes de rang) : main.js donne les boîtes des rangs atteints (progression.js boitesDeRang)
+// (fn renvoie les rangs dont la boîte vient d'être donnée : le bilan les montre, une fois)
+let surMeilleur = null, boitesAMontrer = [];
+export const quandMeilleur = fn => { surMeilleur = fn; };
+function noterPoints(r) {
+  if (r.mes_points != null) ecrire(clePoints(), r.mes_points);
+  if (r.mon_meilleur != null) try { const n = surMeilleur?.(r.mon_meilleur); if (n?.length) { boitesAMontrer.push(...n); if (M?.fin) afficherResultat(); } } catch (e) { console.error(e); }
+}
 const ID_ONGLET = Math.random().toString(36).slice(2, 10);
 const cleOnglet = () => CLE_ONGLET + ':' + (joueurConnecte()?.uid || ''); // un verrou par compte
 const BATTEMENT = 3000, ONGLET_PERIME = 9000;
@@ -86,7 +94,7 @@ async function appel(nom) {
 }
 const dejaJouee = r => r?.etat === 'partie' && r.mon_envoi?.[r.moi - 1] != null; // partie finie chez moi, résultat pas encore décidé
 function maj(r) {
-  if (r.mes_points != null) ecrire(clePoints(), r.mes_points);
+  noterPoints(r);
   if (dejaJouee(r)) return; // (le serveur la renvoie avant la file jusqu'à sa décision : on garde le dernier compte affiché)
   if (r.etat === 'partie') return trouve(r);
   if (r.etat !== 'file') return;
@@ -217,7 +225,7 @@ async function battreMatch() {
     const r = await appelServeur('classe_battre', DEPART_LISTE && m.vus ? { p_places: m.vus } : undefined);
     if (M !== m) return;
     if (r.etat === 'partie' && r.match === m.r.match) m.siJePars = r.si_je_pars ?? null;
-    if (r.mes_points != null) ecrire(clePoints(), r.mes_points);
+    noterPoints(r);
     if (m.sorti && r.etat === 'partie' && r.match === m.r.match) { m.sorti = false; sortirMatch(); } // ma sortie n'a pas été prise (réseau) : on la redemande
     if (r.etat === 'aucun' && r.dernier?.match === m.r.match && ['fini', 'conteste', 'annule'].includes(r.dernier.etat)) resultat(r.dernier); // (en cours : il attend)
     else if (r.etat === 'aucun' && !r.dernier && Date.now() - m.debut > 50 * 60000) resultat({ etat: 'annule' }); // plus aucune trace du match (sorti : « aucun » sans dernier tant qu'il n'est pas décidé)
@@ -235,7 +243,10 @@ export function afficherResultat() {
   if (!d) { el.innerHTML = '⏳ Résultat classé : le serveur compare les résultats des joueurs…'; return; }
   if (d.etat === 'fini' && d.rang != null) {
     const pts = d.points ?? 0, p = pointsServeur(), rg = p != null ? rangDe(p) : null;
-    el.innerHTML = `🏆 Classé : <b>${d.rang}${d.rang === 1 ? 're' : 'e'} place</b> · <b>${pts >= 0 ? '+' : ''}${pts} pts</b>${rg ? ` → ${rg.icone} ${rg.nom} (${p} pts)` : ''}`;
+    const avant = p != null ? rangDe(Math.max(0, p - pts)) : null, change = rg && avant && avant !== rg; // 25/12 : changement de rang animé
+    el.innerHTML = `🏆 Classé : <b>${d.rang}${d.rang === 1 ? 're' : 'e'} place</b> · <b>${pts >= 0 ? '+' : ''}${pts} pts</b>${rg ? ` → ${change ? `<span class="rang-change ${pts > 0 ? 'monte' : 'descend'}">${avant.icone} ${avant.nom} ${pts > 0 ? '⬆' : '⬇'} ${rg.icone} <b>${rg.nom}</b></span>` : `${rg.icone} ${rg.nom}`} (${p} pts)` : ''}`
+      + boitesAMontrer.map(r => `<div class="boite-rang">📦 Boîte du rang <b>${r.icone} ${r.nom}</b> reçue : à ouvrir dans la boutique</div>`).join('')
+      + '<div><button class="lien-rangs" data-rangs>Voir les rangs ▸</button></div>';
   } else if (d.etat === 'conteste') el.innerHTML = '⚖️ Résultats différents entre les joueurs : partie non comptée.';
   else if (d.etat === 'fini' && d.compte === false) el.innerHTML = 'Partie classée non comptée.';
   else el.innerHTML = 'Partie classée annulée : ton rang ne change pas.';
@@ -247,7 +258,7 @@ function finirSuivi() {
   if (M.resultat) { oublierMatch(); M = null; }
 }
 // Ma partie est finie (écran de fin) : le suivi continue jusqu'au résultat du serveur
-export function finMaPartie() { if (M) { M.fin = true; dernierResultat = null; afficherResultat(); battreMatch(); } }
+export function finMaPartie() { if (M) { M.fin = true; dernierResultat = null; boitesAMontrer = []; afficherResultat(); battreMatch(); } }
 // Je ne complèterai plus mon envoi (plus d'écoute) : « sorti » pour le serveur, qui garde ma place et ne m'attend plus
 const trace = (...a) => { if (globalThis.__CLASSE_TRACES) console.info('[classe]', ...a); }; // essais (outils/classe-partie-auto.mjs)
 function sortirMatch() { const m = M; trace('sortir ?', !!m, m?.sorti, !!m?.envoi, m?.complet); if (!m || m.sorti || !m.envoi || m.complet) return; m.sorti = true; appelServeur('classe_quitter').catch(() => { m.sorti = false; }); }

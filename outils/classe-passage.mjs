@@ -59,6 +59,8 @@ insert into public.classe_file (joueur, points) values (${u(105)}, 0);`);
   ok(JSON.stringify(avant) === JSON.stringify(apres), `P1 rien de perdu (${JSON.stringify(apres)})`);
   const s0 = (await db.query(`select count(*)::int n, sum(points_seul)::int p, sum(parties_seul)::int q from public.classe_rang`)).rows[0];
   ok(s0.n === 4 && s0.p === 0 && s0.q === 0, `P1 bis colonnes points_seul / parties_seul ajoutées, 0 pour les 4 joueurs déjà là (${JSON.stringify(s0)})`);
+  const s1 = (await db.query(`select count(*)::int n from public.classe_rang where meilleur <> points`)).rows[0];
+  ok(s1.n === 0, 'P1 ter colonne meilleur ajoutée : égale aux points actuels pour les joueurs déjà là (25/12, boîtes de rang)');
   const m2 = (await db.query(`select points_bots, reference from public.classe_match where id = '10000000-0000-4000-8000-000000000002'`)).rows[0];
   ok(m2.points_bots === null && m2.reference === 60, 'P2 ancien match : points_bots vide (colonne ajoutée), référence gardée');
   await db.query(`select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000102","role":"authenticated"}', false)`);

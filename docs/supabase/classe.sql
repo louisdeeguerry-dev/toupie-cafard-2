@@ -76,6 +76,10 @@ alter table public.classe_rang add column if not exists points_solo integer not 
 -- (match solo compris). Rejouable ; 0 au départ pour une base déjà installée. Lisibles par le joueur seul, comme points_solo.
 alter table public.classe_rang add column if not exists points_seul integer not null default 0;
 alter table public.classe_rang add column if not exists parties_seul integer not null default 0;
+-- 25/12 (Louis) : meilleur total de points jamais atteint (une boîte mystère par rang atteint, une seule fois : le jeu la donne
+-- d'après ce nombre, qui ne redescend jamais). Rejouable : une base déjà installée part de ses points actuels.
+alter table public.classe_rang add column if not exists meilleur integer not null default 0;
+update public.classe_rang set meilleur = points where meilleur < points;
 
 create table if not exists public.classe_match (
   id uuid primary key default gen_random_uuid(),
@@ -301,6 +305,7 @@ begin
      where match = p_match and place = r.place returning joueur into v_joueur;
     if v_joueur is not null then
       update public.classe_rang set points = greatest(0, points + v_perte), parties = parties + 1, maj_le = now(),
+             meilleur = greatest(meilleur, points + v_perte),
              points_solo = points_solo + case when public.classe_seul(p_match) then v_perte else 0 end where joueur = v_joueur;
     end if;
   end loop;
@@ -346,6 +351,7 @@ begin
     if r.joueur is not null and (v_compte or r.parti) then
       -- (à droite du « = », points est l'ancienne valeur : greatest(0, points + v_delta) - points = ce qui est vraiment appliqué)
       update public.classe_rang set points = greatest(0, points + v_delta), parties = parties + 1, maj_le = now(),
+             meilleur = greatest(meilleur, points + v_delta),
              points_solo = points_solo + case when public.classe_seul(p_match) then v_delta else 0 end,
              points_seul = points_seul + case when not r.parti and p_points[r.place] is not null then greatest(0, points + v_delta) - points else 0 end,
              parties_seul = parties_seul + case when not r.parti and p_points[r.place] is not null then 1 else 0 end
@@ -525,9 +531,9 @@ end; $$;
 -- Ce que le jeu affiche : file, groupe en compte à rebours, partie (avec le code et les pseudos), ou rien (+ dernier résultat)
 create or replace function public.classe_etat_de(p_joueur uuid) returns jsonb
 language plpgsql security definer set search_path = '' stable as $$
-declare v_m public.classe_match; v_id uuid; v_place smallint; v_f public.classe_file; v_points integer; v_dernier jsonb; v_rendu boolean;
+declare v_m public.classe_match; v_id uuid; v_place smallint; v_f public.classe_file; v_points integer; v_meilleur integer; v_dernier jsonb; v_rendu boolean;
 begin
-  select points into v_points from public.classe_rang where joueur = p_joueur;
+  select points, meilleur into v_points, v_meilleur from public.classe_rang where joueur = p_joueur;
   select mj.match, mj.place, exists (select 1 from public.classe_vote v where v.match = mj.match and v.place = mj.place) into v_id, v_place, v_rendu
     from public.classe_match_joueur mj join public.classe_match m on m.id = mj.match
    where mj.joueur = p_joueur and m.etat = 'en_cours' and mj.abandon_le is null and mj.sorti_le is null
@@ -537,7 +543,7 @@ begin
   if v_place is not null and v_rendu and exists (select 1 from public.classe_file where joueur = p_joueur) then v_place := null; end if;
   if v_place is not null then
     select * into v_m from public.classe_match where id = v_id;
-    return jsonb_build_object('etat', 'partie', 'match', v_m.id, 'code', v_m.code, 'moi', v_place, 'mes_points', v_points,
+    return jsonb_build_object('etat', 'partie', 'match', v_m.id, 'code', v_m.code, 'moi', v_place, 'mes_points', v_points, 'mon_meilleur', v_meilleur,
       'compte', coalesce(v_m.humains, 8) >= public.classe_min_humains(), -- « compte pour le classement : oui / non » (bilan)
       'debut', v_m.depart_le, 'decision_des', v_m.depart_le + interval '3 minutes',
       'points_bots', coalesce(v_m.points_bots, v_m.reference), -- 25/12 : force des bots, la même pour tous les joueurs du match
@@ -557,13 +563,13 @@ begin
   if found then
     if v_f.match is not null then
       select * into v_m from public.classe_match where id = v_f.match;
-      return jsonb_build_object('etat', 'file', 'mes_points', v_points, 'max', 8, -- groupe d'avant le 24/12 (compte à rebours)
+      return jsonb_build_object('etat', 'file', 'mes_points', v_points, 'mon_meilleur', v_meilleur, 'max', 8, -- groupe d'avant le 24/12 (compte à rebours)
         'joueurs', (select count(*) from public.classe_file where match = v_f.match),
         'attente', floor(extract(epoch from now() - v_f.entre_le))::integer);
     end if;
     -- « X / 8 joueurs trouvés » : vrais joueurs de rang proche qui cherchent, lui compris (même calcul que le départ) ;
     -- le minimum de 3 n'est jamais renvoyé
-    return jsonb_build_object('etat', 'file', 'mes_points', v_points, 'max', 8,
+    return jsonb_build_object('etat', 'file', 'mes_points', v_points, 'mon_meilleur', v_meilleur, 'max', 8,
       'attente', floor(extract(epoch from now() - v_f.entre_le))::integer,
       'joueurs', least(8, 1 + (select count(*) from public.classe_file f
                    where f.match is null and f.joueur <> p_joueur
@@ -576,7 +582,7 @@ begin
    where mj.joueur = p_joueur and (m.etat in ('fini', 'conteste', 'annule') and m.fini_le > now() - interval '15 minutes'
                                    or m.etat = 'en_cours' and mj.abandon_le is not null)
    order by coalesce(m.fini_le, m.depart_le) desc limit 1;
-  return jsonb_build_object('etat', 'aucun', 'mes_points', v_points, 'dernier', v_dernier);
+  return jsonb_build_object('etat', 'aucun', 'mes_points', v_points, 'mon_meilleur', v_meilleur, 'dernier', v_dernier);
 end; $$;
 
 revoke all on function public.classe_fenetre(timestamptz) from public, anon, authenticated;

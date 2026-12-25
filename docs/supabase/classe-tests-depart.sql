@@ -233,6 +233,24 @@ do $$ declare v_m uuid := gen_random_uuid(); f text; r jsonb; begin
   end loop;
 end $$;
 
+-- ---------------------------------------------------------------- D13. Meilleur total (boîtes de rang) : monte, ne redescend jamais
+do $$ declare v_m uuid; r jsonb; begin
+  insert into public.classe_rang (joueur, points, meilleur) values (pg_temp.u(246), 230, 230)
+    on conflict (joueur) do update set points = 230, meilleur = 230;
+  v_m := pg_temp.lancer(array[246]);
+  perform pg_temp.bat(246, pg_temp.liste(array[8, 7, 6, 5, 4, 3, 2]));
+  r := pg_temp.envoi(246, v_m, pg_temp.liste(array[8, 7, 6, 5, 4, 3, 2, 1]));
+  perform pg_temp.ok((select points = 270 and meilleur = 270 from public.classe_rang where joueur = pg_temp.u(246)), 'D13a victoire : 230 → 270, meilleur 270 (Bronze atteint)');
+  v_m := pg_temp.lancer(array[246]);
+  perform pg_temp.bat(246, '{}');
+  r := pg_temp.envoi(246, v_m, '{8,1,2,3,4,5,6,7}');
+  perform pg_temp.ok((select points = 230 and meilleur = 270 from public.classe_rang where joueur = pg_temp.u(246)), 'D13b 8e : 270 → 230, le meilleur reste 270');
+  r := pg_temp.comme_u(246, 'select public.classe_battre()');
+  perform pg_temp.ok((r->>'mon_meilleur')::int = 270 and (r->>'mes_points')::int = 230, 'D13c le jeu reçoit mes_points 230 et mon_meilleur 270');
+  r := pg_temp.comme_u(246, 'update public.classe_rang set meilleur = 99999');
+  perform pg_temp.ok((select meilleur = 270 from public.classe_rang where joueur = pg_temp.u(246)), 'D13d le joueur ne peut pas écrire son meilleur');
+end $$;
+
 do $$ begin raise notice 'DÉPART = PLACE DES VIVANTS : TOUS LES CONTRÔLES SONT PASSÉS'; end $$;
 
 rollback;

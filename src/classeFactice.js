@@ -82,6 +82,7 @@ function trancher(b, m, t) {
   for (const j of humains) {
     j.points = BAREME[j.rang - 1];
     b.rang[j.uid] = Math.max(0, (b.rang[j.uid] || 0) + j.points);
+    (b.meilleur ||= {})[j.uid] = Math.max(b.meilleur[j.uid] || 0, b.rang[j.uid]); // 25/12 : meilleur total (boîtes de rang)
   }
   m.etat = 'fini'; m.fini = t;
 }
@@ -98,14 +99,14 @@ function apparier(b, t) {
   for (const [uid] of groupe) delete b.file[uid];
 }
 function etatDe(b, uid, t) {
-  const mes_points = b.rang[uid] ?? null;
+  const mes_points = b.rang[uid] ?? null, mon_meilleur = mes_points == null ? null : Math.max(b.meilleur?.[uid] || 0, mes_points);
   // comme classe_etat_de : d'abord la partie où je joue encore (pas d'envoi), sinon la plus récente déjà rendue
   const vote = x => !!x.votes[x.joueurs.find(j => j.uid === uid).place];
   const m = Object.values(b.matchs).filter(x => x.etat === 'en_cours' && x.joueurs.some(j => j.uid === uid && !j.abandon && !j.sorti))
     .sort((x, y) => vote(x) - vote(y) || y.depart - x.depart)[0];
   if (m) {
     const moi = m.joueurs.find(j => j.uid === uid);
-    return { etat: 'partie', match: m.id, code: m.code, moi: moi.place, mes_points, compte: true, points_bots: m.pointsBots ?? 0,
+    return { etat: 'partie', match: m.id, code: m.code, moi: moi.place, mes_points, mon_meilleur, compte: true, points_bots: m.pointsBots ?? 0,
       debut: new Date(m.depart).toISOString(), decision_des: new Date(m.depart + 180000).toISOString(),
       joueurs: m.joueurs.map(j => ({ place: j.place, bot: j.bot, id: j.bot ? 'bot-' + (j.place - m.humains) : 'joueur-' + j.place,
         pseudo: j.bot ? null : (b.pseudos[j.uid] || '—'), points: j.bot ? (m.pointsBots ?? 0) : null, parti: !j.bot && !!j.abandon })),
@@ -113,11 +114,11 @@ function etatDe(b, uid, t) {
       si_je_pars: m.votes[moi.place] || globalThis.__CLASSE_DEPART_AVANT ? null : (x => ({ place: x, points: BAREME[x - 1] }))(siDepart(m, moi)) };
   }
   const f = b.file[uid];
-  if (f) return { etat: 'file', mes_points, max: 8, attente: Math.floor((t - f.entre) / 1000), joueurs: Math.min(8, Object.keys(b.file).length) };
+  if (f) return { etat: 'file', mes_points, mon_meilleur, max: 8, attente: Math.floor((t - f.entre) / 1000), joueurs: Math.min(8, Object.keys(b.file).length) };
   const d = Object.values(b.matchs).filter(x => x.joueurs.some(j => j.uid === uid && (x.etat !== 'en_cours' && t - x.fini < 15 * 60000 || x.etat === 'en_cours' && j.abandon)))
     .sort((a, c) => (c.fini || c.depart) - (a.fini || a.depart))[0];
   const j = d?.joueurs.find(x => x.uid === uid);
-  return { etat: 'aucun', mes_points, dernier: d ? { match: d.id, etat: d.etat, compte: true, rang: j.rang ?? null, points: j.points ?? null, parti: !!j.abandon } : null };
+  return { etat: 'aucun', mes_points, mon_meilleur, dernier: d ? { match: d.id, etat: d.etat, compte: true, rang: j.rang ?? null, points: j.points ?? null, parti: !!j.abandon } : null };
 }
 
 export async function appeler(nom, args, joueur) {

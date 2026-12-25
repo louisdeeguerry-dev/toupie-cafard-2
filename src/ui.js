@@ -995,7 +995,21 @@ export function afficherBilan(bilan, onPret) {
 function texteRangServeur() { const p = pointsServeur(); if (p == null) return 'Rang : à gagner en ligne'; const g = rangDe(p); return `${g.icone} ${g.nom} · ${p} pts`; }
 function ligneRangServeur(save) {
   const solo = rangDe(save.meilleurRang || save.rangPoints || 0);
-  return `<div class="ligne petit"><span>${texteRangServeur()}</span><span>Meilleur rang solo : ${solo.icone} ${solo.nom}</span></div>`;
+  return `<div class="ligne petit"><span>${texteRangServeur()} <button class="lien-rangs" data-rangs>Rangs ▸</button></span><span>Meilleur rang solo : ${solo.icone} ${solo.nom}</span></div>`;
+}
+// 25/12 (Louis) : tableau des rangs du classé en ligne : seuils, rang actuel, boîte reçue (✅) ou à venir (🎁)
+export function panneauRangs(save) {
+  document.getElementById('rangsVoile')?.remove();
+  const p = pointsServeur(), actuel = p != null ? rangDe(p) : null, recus = save.boitesRang || [];
+  const v = document.createElement('div');
+  v.className = 'voile'; v.id = 'rangsVoile'; v.style.zIndex = 40;
+  v.innerHTML = `<div class="panneau tableau-rangs" style="width:min(440px,100%)">
+    <h2>🏆 Rangs du classé</h2><p class="petit">${p != null ? `Tes points : <b>${p}</b>` : 'Joue une partie classée en ligne pour obtenir un rang.'} · une boîte mystère par rang atteint, une seule fois.</p>
+    <table>${RANGS.map((r, i) => `<tr class="${r === actuel ? 'actuel' : ''}"><td>${r.icone} <b>${r.nom}</b></td><td>${r.min} pts</td><td>${i === 0 ? '—' : recus.includes(r.nom) ? '✅ boîte reçue' : '🎁 boîte à gagner'}</td></tr>`).join('')}</table>
+    <div class="actions" style="margin-top:12px"><button class="btn" id="rangsOk">Fermer</button></div></div>`;
+  document.body.appendChild(v);
+  v.querySelector('#rangsOk').onclick = () => v.remove();
+  v.onclick = e => { if (e.target === v) v.remove(); };
 }
 export function afficherFin({ place, mode }, r, onRetour) {
   const titre = place === 1 ? '🏆 VICTOIRE !' : place <= 4 ? `Top ${place} !` : `${place}e place`;

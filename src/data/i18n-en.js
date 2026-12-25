@@ -1050,5 +1050,16 @@ export default {
 "🌐 Langue": "🌐 Language",
 "Langue": "Language",
 "Si tu quittes maintenant, tu finis {n}e ({n} points).": "If you quit now, you finish in place {n} ({n} points).", // 25/12 : classé
-"Si tu quittes maintenant, tu finis {n}re ({n} points).": "If you quit now, you finish in place {n} ({n} points)."
+"Si tu quittes maintenant, tu finis {n}re ({n} points).": "If you quit now, you finish in place {n} ({n} points).",
+"Rangs ▸": "Ranks ▸",
+"Voir les rangs ▸": "See the ranks ▸",
+"🏆 Rangs du classé": "🏆 Ranked tiers",
+"✅ boîte reçue": "✅ box received",
+"🎁 boîte à gagner": "🎁 box to win",
+"À ouvrir dans la boutique": "Open it in the shop",
+"📦 Boîte du rang": "📦 Rank box",
+"reçue : à ouvrir dans la boutique": "received: open it in the shop",
+"Tes points :": "Your points:",
+"· une boîte mystère par rang atteint, une seule fois.": "· one mystery box per rank reached, only once.",
+"Joue une partie classée en ligne pour obtenir un rang. · une boîte mystère par rang atteint, une seule fois.": "Play an online ranked game to get a rank. · one mystery box per rank reached, only once." // 25/12 : boîtes de rang
 };

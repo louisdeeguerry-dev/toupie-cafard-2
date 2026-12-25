@@ -15,6 +15,7 @@
 import { comptesConfigures, SUPABASE_URL, SUPABASE_CLE_PUBLIQUE } from './comptes-config.js';
 import { estLocal, CLE_SAUVEGARDE, surSauvegarde, corrigerMonnaie } from './save.js';
 import { t, demarrerLangue } from './i18n.js';
+import { fusionBoitesRang } from './progression.js'; // 25/12 : boîtes de rang du classé, jamais données deux fois
 
 const CLE_META = 'toupie-cafard-2-compte'; // { uid, version, enAttente } : à qui est la copie locale, et sa version en ligne
 const CLE_SANS_COMPTE = 'toupie-cafard-2-v1-sans-compte'; // progression d'avant les comptes, gardée de côté si le compte avait déjà la sienne
@@ -119,9 +120,15 @@ function serviceFactice() {
 let service = null, joueur = null, minuteur = 0, envoiEnCours = null, conflitOuvert = false;
 const meta = () => lire(CLE_META) || {};
 const majMeta = m => ecrire(CLE_META, { ...meta(), ...m });
-const prendre = (enLigne, uid) => { // la sauvegarde en ligne devient la copie locale
+// 25/12 : la copie écartée (local) peut avoir reçu des boîtes de rang : la gardée les note aussi (sinon le rang les redonnerait)
+const boitesDe = brutOuObjet => { try { return typeof brutOuObjet === 'string' ? JSON.parse(brutOuObjet) : brutOuObjet; } catch { return null; } };
+const prendre = (enLigne, uid, ecartee = null) => { // la sauvegarde en ligne devient la copie locale
   const corrigee = corrigerMonnaie(enLigne.donnees); // 24/12 : monnaie de l'ancien mode test (save.js) ; corrigée = à renvoyer
-  ecrire(CLE_SAUVEGARDE, enLigne.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: corrigee });
+  const fusion = fusionBoitesRang(enLigne.donnees, boitesDe(ecartee));
+  ecrire(CLE_SAUVEGARDE, enLigne.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: corrigee || fusion });
+};
+const garderIci = enLigne => { // la copie locale est gardée : elle note les boîtes de rang reçues sur l'autre
+  const d = boitesDe(brut(CLE_SAUVEGARDE)); if (d && fusionBoitesRang(d, enLigne?.donnees)) ecrire(CLE_SAUVEGARDE, d);
 };
 
 // Envoi de la copie locale ; versionAttendue : la version en ligne sur laquelle elle s'appuie (null = celle de CLE_META)
@@ -178,8 +185,8 @@ async function conflit(pendantLeJeu = true) {
   let enLigne; try { enLigne = await service.lireSauvegarde(); } catch { return; }
   if (!enLigne) return;
   const choix = await choisirConflit(brut(CLE_SAUVEGARDE), enLigne);
-  if (choix === 'enLigne') { prendre(enLigne, joueur.uid); if (pendantLeJeu) location.reload(); }
-  else { majMeta({ enAttente: true }); await envoyer(enLigne.version); }
+  if (choix === 'enLigne') { prendre(enLigne, joueur.uid, brut(CLE_SAUVEGARDE)); if (pendantLeJeu) location.reload(); }
+  else { garderIci(enLigne); majMeta({ enAttente: true }); await envoyer(enLigne.version); }
 }
 
 // À la connexion : quelle sauvegarde garder ? (avant que le jeu lise la sauvegarde)
@@ -201,7 +208,7 @@ async function reconcilier() {
   if (!m.uid && local) { // progression jouée sans compte, sur ce navigateur
     if (!enLigne) { ecrire(CLE_META, { uid, version: 0, enAttente: true }); await envoyer(0); return; } // compte vide : on la reprend
     let jouees = 0; try { jouees = JSON.parse(local).parties || 0; } catch { /* illisible */ }
-    if (jouees > 0 && await choisirConflit(local, enLigne, true) === 'local') { ecrire(CLE_META, { uid, version: enLigne.version, enAttente: true }); await envoyer(enLigne.version); return; } // 24/12 : le joueur choisit
+    if (jouees > 0 && await choisirConflit(local, enLigne, true) === 'local') { garderIci(enLigne); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: true }); await envoyer(enLigne.version); return; } // 24/12 : le joueur choisit
     try { localStorage.setItem(CLE_SANS_COMPTE, local); } catch { /* rien */ } // le compte a déjà la sienne : celle-ci est gardée de côté
     prendre(enLigne, uid); return;
   }
