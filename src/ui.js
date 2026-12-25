@@ -1019,8 +1019,8 @@ export async function panneauLadder() {
   document.getElementById('ladderVoile')?.remove();
   const v = document.createElement('div');
   v.className = 'voile'; v.id = 'ladderVoile'; v.style.zIndex = 41;
-  v.innerHTML = `<div class="panneau ladder" style="width:min(480px,100%)">
-    <h2>🏅 Classement du classé</h2><p class="petit">Les 100 meilleurs joueurs, par points.</p>
+  v.innerHTML = `<div class="panneau ladder" style="width:min(540px,100%)">
+    <h2>🏅 Meilleurs joueurs</h2><p class="petit">Les 100 meilleurs joueurs, par points.</p>
     <div class="ladder-corps"><p class="petit ladder-info">Chargement…</p></div>
     <div class="actions" style="margin-top:12px"><button class="btn" id="ladderOk">Fermer</button></div></div>`;
   document.body.appendChild(v);

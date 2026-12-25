@@ -3519,3 +3519,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-25 — Classé : classement (ladder) dans l'onglet classé (PC)
 **Prompt optimisé** — Rôle : développeur (Supabase + interface). Objectif : les 100 meilleurs joueurs du classé en ligne par points (place, pseudo, rang et icône, points), ma ligne en évidence, ma place en bas hors des 100 ; seuls les vrais comptes avec au moins un match compté ; ex aequo à la même place, ordre stable ; fonction serveur pour connectés seulement, sans identifiant ni e-mail, index et limite 100 ; cas vide, pas classé, hors ligne, pseudo long ; français et anglais ; contrôles PGlite, faux serveur, images téléphone et PC. Toujours masqué (?classe=1), rien dans la vraie base.
 **Fait** : classe_ladder + index dans classe.sql, 19 contrôles PGlite (classe-tests-ladder.sql, aussi sur la base migrée depuis 78c2da3), faux serveur (compteur de matchs + classe_ladder), bouton 🏅 sur l'accueil en classée et lien « Classement ▸ », panneau du classement, textes anglais (+ noms des rangs), pseudos jamais traduits ; tests/ladder.mjs 21/21.
+
+## 2026-12-25 — Classé : retouches du classement (PC)
+**Prompt optimisé** — Rôle : développeur interface. Objectif (chef de projet) : sur PC, nom du rang en entier (« Maître de la Toupie » était coupé) ; titre « Meilleurs joueurs » (anglais « Top players »). Rien d'autre.
+**Fait** : colonne du rang élargie, panneau 540 px au plus, titre changé ; tests/ladder.mjs 23/23 (contrôle « rang en entier sur PC » ajouté).

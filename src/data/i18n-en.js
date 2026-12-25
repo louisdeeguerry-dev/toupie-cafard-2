@@ -1065,7 +1065,7 @@ export default {
 // 25/12 : classement (ladder) du classé en ligne, et les noms des rangs qui manquaient
 "Classement ▸": "Leaderboard ▸",
 "🏅 Classement": "🏅 Leaderboard",
-"🏅 Classement du classé": "🏅 Ranked leaderboard",
+"🏅 Meilleurs joueurs": "🏅 Top players",
 "Classement du classé": "Ranked leaderboard",
 "Les 100 meilleurs joueurs, par points.": "The top 100 players, by points.",
 "Chargement…": "Loading…",

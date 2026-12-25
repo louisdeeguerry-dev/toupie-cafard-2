@@ -45,7 +45,8 @@ async function ouvrir(cas, { w = 375, h = 812, image } = {}) {
     const ps = v.querySelector('.ladder-liste td.ps'), pan = v.querySelector('.panneau').getBoundingClientRect();
     return { lignes: lignes.map(val), bas: [...v.querySelectorAll('.ladder-moi tr')].map(val), info: v.querySelector('.ladder-info')?.textContent || '',
       titre: v.querySelector('h2').textContent, panneau: { g: pan.left, d: pan.right, larg: innerWidth }, debord: [...v.querySelectorAll('td')].some(td => td.getBoundingClientRect().right > pan.right + 1),
-      hautLigne: lignes[0]?.getBoundingClientRect().height || 0 };
+      hautLigne: lignes[0]?.getBoundingClientRect().height || 0,
+      rangCoupe: [...v.querySelectorAll('td.rg')].some(td => getComputedStyle(td.querySelector('span')).display !== 'none' && td.scrollWidth > td.clientWidth + 1) };
   });
   if (image) await p.screenshot({ path: image });
   r.bouton = bouton; r.erreurs = erreurs;
@@ -65,6 +66,7 @@ verif(!r.lignes.some(l => l.pseudo === 'SansMatch'), 'joueur sans match compté 
 const a = r.lignes.filter(l => l.moi);
 verif(a.length === 1 && a[0].pseudo === 'Alice' && a[0].place === 56, 'ma ligne en évidence, place 56 (ex aequo avec Joueur55)', a);
 verif(r.bas.length === 0, 'pas de ligne en bas quand je suis dans les 100');
+verif(!r.rangCoupe || r.panneau.larg < 700, 'rang en entier sur PC', r.rangCoupe);
 verif(!r.debord && r.panneau.g >= 0 && r.panneau.d <= r.panneau.larg, 'rien ne déborde (pseudo de 20 caractères compris)', r.panneau);
 verif(r.hautLigne >= 34, 'lignes assez hautes pour le doigt', r.hautLigne);
 const cles = new Set(r.brut.top.flatMap(Object.keys).concat(Object.keys(r.brut.moi)));
@@ -80,6 +82,7 @@ verif(!r.debord, 'rien ne déborde à 360 px');
 
 console.log('3. Pas encore classé (PC 1000×650)');
 r = await ouvrir({ alice: null, autres: 130 }, { w: 1000, h: 650, image: img('ladder-pc-1000x650.png') });
+verif(!r.rangCoupe, 'PC : rang « Maître de la Toupie » en entier');
 verif(r.lignes.length === 100 && !r.bas.length && /pas encore classé/.test(r.info), 'liste + « pas encore classé »', r.info);
 
 console.log('4. Liste vide');
@@ -92,7 +95,7 @@ verif(!r.lignes.length && /indisponible/.test(r.info), 'message « indisponible 
 
 console.log('6. En anglais');
 r = await ouvrir({ alice: 120, autres: 130, langue: 'en' }, { w: 1000, h: 650 });
-verif(/Ranked leaderboard/.test(r.titre), 'titre anglais', r.titre);
+verif(/Top players/.test(r.titre), 'titre anglais', r.titre);
 verif(r.lignes.some(l => l.pseudo === 'TrèsLongPseudo_2026x') && r.bas[0]?.pseudo === 'Alice', 'pseudos jamais traduits');
 r = await ouvrir({ alice: null, autres: 130, langue: 'en' });
 verif(/not ranked yet/.test(r.info), '« not ranked yet »', r.info);
