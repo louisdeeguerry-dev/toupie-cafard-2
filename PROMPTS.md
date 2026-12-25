@@ -3166,3 +3166,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-25 — Shorts : voix acceptée, rythme plus rapide (téléphone)
 **Prompt optimisé** : en tant que monteur de vidéos courtes, accélérer très légèrement « Le gobelin sauvage » pour garder les gens jusqu’à la fin et monter un tout petit peu la voix par rapport au fond, appliquer ces réglages aux shorts suivants, programmer la version corrigée et montrer chaque nouvelle version à Louis.
 **Fait** : « Le gobelin sauvage » passé d’environ 36 à 33 secondes, programmé sur YouTube le 29/12 à 12 h. « La finale » et les deux shorts du 27 refaits et envoyés à Louis ; voix des shorts du 26 et du 28 enregistrées, montage en cours. En attente de son accord pour « La finale » et pour remplacer les vidéos du 27.
+
+## 2026-12-25 — Shorts : « La finale » et nouvelles versions du 27 (téléphone)
+**Prompt optimisé** : en tant que chargé de publication, programmer « La finale » le 29/12, remplacer les deux shorts du 27/12 par leurs versions avec la nouvelle voix (envoyer et vérifier d’abord, retirer ensuite seulement les deux anciennes) et garder ce style pour la suite. La caméra des duels est vue avec le chef de projet.
+**Fait** : « La finale » programmée le 29/12 à 18 h 30 ; « La pire torture » et « Temps d’attente » reprogrammées le 27/12 à 12 h et 18 h 30 avec la nouvelle voix ; les deux anciennes sont passées en privé, pas supprimées.
