@@ -3354,3 +3354,12 @@ Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait r
 ## 2026-12-25 — Le laser redevient visible (PC, Artiste)
 **Prompt optimisé** — Rendre le laser clairement rouge et lisible sur tous les bureaux et terrains, en vue de dessus et en suivi, Cuve comprise. Même contrôle pour le feu, les éclairs et la toile. Effet et dégâts inchangés.
 **Fait** : laser peint (bord sombre, corps rouge, fil clair) au lieu d'une simple lumière ; laser, éclairs, toiles et feu épousent la Cuve. Ancien aspect : `__LASER_AVANT`.
+
+## 2026-12-25 — « Mot aux développeurs » allumé (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur. Branche mot-dev-2 sur 46f84d6 : c32359f + 74e0e0a, MOT_DEV_ACTIF = true ; si la base n'a pas la fonction,
+message clair et texte gardé. Tests au faux serveur seulement (mot-dev, comptes-tutoriel, voir-mdp, succes).
+
+### Fait
+Bouton allumé ; PGRST202 / 42883 → « Les messages ne sont pas encore ouverts… » (FR/EN) ; essai 1k bis ; 4a adapté.

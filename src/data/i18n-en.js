@@ -231,6 +231,7 @@ export default {
 "Message trop long : 1 000 caractères au plus.": "Message too long: 1,000 characters at most.",
 "Message trop court : 5 caractères au moins.": "Message too short: at least 5 characters.",
 "Envoi impossible pour l'instant (réseau ?). Ton texte est gardé : réessaie.": "Can't send right now (network?). Your text is kept: try again.",
+"Les messages ne sont pas encore ouverts. Ton texte est gardé : réessaie plus tard.": "Messages aren't open yet. Your text is kept: try again later.",
 "Masquer le mot de passe": "Hide password",
 // 25/12 : succès (src/data/succes.js)
 "{n} succès débloqués": "{n} achievements unlocked",

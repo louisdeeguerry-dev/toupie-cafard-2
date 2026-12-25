@@ -74,6 +74,10 @@ async function ecrire(o, texte) { await o.appuyer('#motDevTexte'); await o.p.fil
   await o.p.evaluate(() => localStorage.removeItem('tc2-factice-hors-ligne'));
   await o.p.click('#motDevEnvoyer'); await o.p.waitForFunction(() => /Merci/.test(document.getElementById('motDevEtat').textContent), null, { timeout: 5000 }).catch(() => {});
   ok('1k réseau revenu : le même texte part', (await messages(o.p)).at(-1)?.texte === 'Message pendant une panne');
+  await o.p.evaluate(() => localStorage.setItem('tc2-factice-sans-messages', '1'));
+  await ecrire(o, 'Base sans la fonction'); await o.p.click('#motDevEnvoyer'); await o.p.waitForFunction(() => /pas encore ouverts/.test(document.getElementById('motDevEtat').textContent), null, { timeout: 5000 }).catch(() => {});
+  ok('1k bis base sans envoyer_message (PGRST202) : message clair, texte gardé, rien d\'enregistré', (await o.p.inputValue('#motDevTexte')) === 'Base sans la fonction' && /pas encore ouverts/.test((await vue(o.p, 'motDevEtat')).txt) && (await messages(o.p)).length === 2, (await vue(o.p, 'motDevEtat')).txt);
+  await o.p.evaluate(() => localStorage.removeItem('tc2-factice-sans-messages'));
   await ecrire(o, 'Troisième message'); await o.p.click('#motDevEnvoyer'); await dodo(600);
   await ecrire(o, 'Quatrième message'); await o.p.click('#motDevEnvoyer'); await o.p.waitForFunction(() => /3 messages/.test(document.getElementById('motDevEtat').textContent), null, { timeout: 5000 }).catch(() => {});
   ok('1l 4e message du jour : « limite », texte gardé, toujours 3 messages', (await messages(o.p)).length === 3 && (await o.p.inputValue('#motDevTexte')) === 'Quatrième message', (await vue(o.p, 'motDevEtat')).txt);
@@ -112,9 +116,9 @@ async function ecrire(o, texte) { await o.appuyer('#motDevTexte'); await o.p.fil
   ok('3b « Thanks, it\'s sent! », langue en enregistrée', (await vue(o.p, 'motDevEtat')).txt === 'Thanks, it\'s sent!' && (await messages(o.p))[0]?.langue === 'en', (await vue(o.p, 'motDevEtat')).txt);
   await o.ctx.close(); }
 
-// 4. Éteint : sans l'essai (constante MOT_DEV_ACTIF = false) et avec __MOT_DEV_AVANT
+// 4. Sans l'essai : constante MOT_DEV_ACTIF = true depuis le 25/12, bouton visible ; __MOT_DEV_AVANT l'éteint
 { const o = await ouvrir({ viewport: { width: 1000, height: 650 } }, { essai: false }); await reglages(o);
-  ok('4a constante éteinte : bouton caché', !(await vue(o.p, 'motDevBouton')).vis); await o.ctx.close(); }
+  ok('4a constante allumée (sans l\'essai) : bouton visible', (await vue(o.p, 'motDevBouton')).vis); await o.ctx.close(); }
 { const o = await ouvrir({ viewport: { width: 1000, height: 650 } }, { avant: true }); await reglages(o);
   ok('4b __MOT_DEV_AVANT : bouton caché', !(await vue(o.p, 'motDevBouton')).vis); await o.ctx.close(); }
 

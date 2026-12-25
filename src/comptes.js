@@ -115,6 +115,7 @@ function serviceFactice() {
     // mêmes règles que envoyer_message (messages.sql) ; messages dans localStorage 'tc2-factice-messages'
     async envoyerMessage(texte, version, langue) {
       await reseau(); const uid = lire(SESSION); if (!uid || !qui(uid)) throw erreur('non_connecte');
+      if (brut('tc2-factice-sans-messages') === '1') throw erreur('PGRST202', 'Could not find the function public.envoyer_message'); // essai : base sans messages.sql
       const v = nettoyerMessage(texte);
       if (v.length < 5) return 'trop_court';
       if (v.length > 1000) return 'trop_long';
@@ -443,9 +444,11 @@ export async function porteComptes() {
 
 // ---------------------------------------------------------------- 25/12 : « Mot aux développeurs » (Louis)
 // Bouton dans les Réglages, CACHÉ tant que la base n'a pas la fonction envoyer_message (docs/supabase/messages.sql) :
-// MOT_DEV_ACTIF passe à true une fois le script installé. En local, localStorage 'tc2-mot-dev-essai' = '1' l'allume pour les
+// MOT_DEV_ACTIF : true depuis le 25/12 (messages.sql installé et contrôlé par la session en ligne, accord de Louis). En local, localStorage 'tc2-mot-dev-essai' = '1' l'allume pour les
 // essais (service factice). Ancien comportement (pas de bouton) : globalThis.__MOT_DEV_AVANT = true.
-export const MOT_DEV_ACTIF = false;
+export const MOT_DEV_ACTIF = true;
+// La base ne connaît pas (ou plus) envoyer_message : PostgREST PGRST202, Postgres 42883 (« function does not exist »)
+const SANS_FONCTION = new Set(['PGRST202', '42883']);
 const motDevAllume = () => !globalThis.__MOT_DEV_AVANT && comptesActifs() && (MOT_DEV_ACTIF || (estLocal() && brut('tc2-mot-dev-essai') === '1'));
 const VERSION_JEU = (() => { try { return new URL(import.meta.url).searchParams.get('v') || 'locale'; } catch { return 'locale'; } })();
 const nombre = n => n.toLocaleString(langueJeu() === 'fr' ? 'fr-FR' : 'en-US');
@@ -472,7 +475,8 @@ async function envoyerMotDev() {
     if (r === 'ok') { $('motDevTexte').value = ''; etat.classList.add('merci'); etat.textContent = t('Merci, c\'est envoyé !'); }
     else etat.textContent = r === 'limite' ? t('Tu as déjà envoyé 3 messages aujourd\'hui. Réessaie demain : ton texte est gardé.')
       : r === 'trop_long' ? t('Message trop long : 1 000 caractères au plus.') : t('Message trop court : 5 caractères au moins.');
-  } catch { etat.textContent = t('Envoi impossible pour l\'instant (réseau ?). Ton texte est gardé : réessaie.'); }
+  } catch (e) { etat.textContent = SANS_FONCTION.has(e?.code) ? t('Les messages ne sont pas encore ouverts. Ton texte est gardé : réessaie plus tard.')
+      : t('Envoi impossible pour l\'instant (réseau ?). Ton texte est gardé : réessaie.'); }
   finally { motDevEnCours = false; majMotDev(); }
 }
 function brancherMotDev() {
