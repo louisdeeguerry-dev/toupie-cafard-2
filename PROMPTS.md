@@ -3579,3 +3579,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Compteur et Tourbillon en ligne, pass contrôlé (PC)
 **Prompt optimisé** : chef de projet ; vérifier sur toupieroyale.fr le compteur anonyme et le Tourbillon approuvés par Louis, et relire le pass de combat avant de le lui montrer.
 **Fait** : `b7b92cd` en ligne et contrôlé aux tailles PC et téléphone, rien envoyé à la vraie base pendant les essais ; table du compteur encore vide. Pass relu, trois retouches d’affichage demandées.
+
+## 2026-12-26 — Boutique 3D, boîtes épiques, nouvelles pièces (PC)
+**Prompt optimisé** : après le pass et les boîtes en euros, une étape à la fois : 1. l’Artiste refait la boutique en vraie 3D animée, beaucoup plus jolie (Blender, Meshy si utile) ; 2. il refait les boîtes et leur ouverture, plus épique et vivante, toujours en plusieurs clics ; 3. recherche de nouvelles pièces avec leurs effets (propositions). PC et téléphone fluides, prix et chances inchangés.
+**Fait** : demande notée ; maquette de la boutique confiée à l’Artiste, sans toucher aux fichiers du jeu tant que le Développeur y travaille.
