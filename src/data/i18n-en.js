@@ -1198,7 +1198,7 @@ export default {
 "Classement ▸": "Leaderboard ▸",
 "🏅 Classement": "🏅 Leaderboard",
 "🏅 Meilleurs joueurs": "🏅 Top players",
-"Classement du classé": "Ranked leaderboard",
+"Meilleurs joueurs": "Top players",
 "Les 100 meilleurs joueurs, par points.": "The top 100 players, by points.",
 "Chargement…": "Loading…",
 "Connecte-toi pour voir le classement.": "Sign in to see the leaderboard.",
