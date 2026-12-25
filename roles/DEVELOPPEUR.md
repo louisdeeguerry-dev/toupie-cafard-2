@@ -171,3 +171,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 25/12 : infobulle 🏅 « Meilleurs joueurs » sur classe-site. Piège : tests/succes.mjs cas 1 instable depuis la fusion (bannière de 5 s ratée sous charge), 13/13 seul la plupart du temps.
 - 25/12 : anglais des aides des stats et de « quitter » (branche anglais-aides, tests/aide-anglais.mjs). Piège : initIcones() coupait les textes en morceaux (émoji → image) avant le chargement du dictionnaire ; l'anglais garde les nombres écrits à la française (7,2 rpm).
 - 26/12 : anglais-aides : test aide-anglais étendu (partie, bilan, fin), 17 textes traduits, mesure des icônes au démarrage (défaut si dictionnaire lent, signalé).
+- 26/12 : anglais-aides : secours des icônes à 10 s si le dictionnaire n'arrive jamais (mesuré : muet et retard 5 s).

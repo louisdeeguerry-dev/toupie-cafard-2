@@ -160,7 +160,10 @@ initEmotes(() => save); initSocle(scene, camera); // 17/12 soir : socle des augm
 // 25/12 : la langue d'abord, les icônes ensuite : sinon les icônes coupent « 💰 tu gardes tes 7 💰 de départ » en morceaux
 // avant que le dictionnaire anglais soit chargé, et ces morceaux ne se traduisent plus. Ancien ordre : globalThis.__ICONES_AVANT_LANGUE_25_12 = true
 if (globalThis.__ICONES_AVANT_LANGUE_25_12) { initIcones(); demarrerLangue(); } // 17/12 soir : icônes dessinées à la place des emojis
-else demarrerLangue().catch(() => {}).finally(initIcones);
+else { // 26/12 : secours : icônes au plus tard 10 s après le démarrage si le dictionnaire n'arrive jamais. Sans secours : globalThis.__ICONES_SANS_SECOURS_26_12 = true
+  let iconesFaites = false; const icones = () => { if (!iconesFaites) { iconesFaites = true; initIcones(); } };
+  if (!globalThis.__ICONES_SANS_SECOURS_26_12) setTimeout(icones, 10000);
+  demarrerLangue().catch(() => {}).finally(icones); }
 brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages)
 let ecranActuel = 'menu';
 function allerA(ecran) {
