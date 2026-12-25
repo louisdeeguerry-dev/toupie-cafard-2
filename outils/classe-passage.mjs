@@ -57,6 +57,8 @@ insert into public.classe_file (joueur, points) values (${u(105)}, 0);`);
   const apres = await compter();
   const ok = (c, nom) => { console.log(c ? 'ok :' : 'ÉCHEC :', nom); if (!c) process.exitCode = 1; };
   ok(JSON.stringify(avant) === JSON.stringify(apres), `P1 rien de perdu (${JSON.stringify(apres)})`);
+  const s0 = (await db.query(`select count(*)::int n, sum(points_seul)::int p, sum(parties_seul)::int q from public.classe_rang`)).rows[0];
+  ok(s0.n === 4 && s0.p === 0 && s0.q === 0, `P1 bis colonnes points_seul / parties_seul ajoutées, 0 pour les 4 joueurs déjà là (${JSON.stringify(s0)})`);
   const m2 = (await db.query(`select points_bots, reference from public.classe_match where id = '10000000-0000-4000-8000-000000000002'`)).rows[0];
   ok(m2.points_bots === null && m2.reference === 60, 'P2 ancien match : points_bots vide (colonne ajoutée), référence gardée');
   await db.query(`select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000102","role":"authenticated"}', false)`);
@@ -69,6 +71,8 @@ insert into public.classe_file (joueur, points) values (${u(105)}, 0);`);
   ok(r.etat === 'fini' && r.moi?.rang === 1 && r.moi?.points === 40, `P4 l'ancien match se termine après le passage, règle du 25/12 (seul témoin : sa place annoncée, 1er +40) (${JSON.stringify(r)})`);
   const rg = (await db.query(`select joueur, points from public.classe_rang order by joueur`)).rows.map(x => x.points);
   ok(JSON.stringify(rg) === JSON.stringify([120, 60 + 40, 0, 300 - 40]), `P5 rangs : anciens gardés, résultat appliqué (${rg})`);
+  const sl = (await db.query(`select points_seul, parties_seul from public.classe_rang order by joueur`)).rows.map(x => [x.points_seul, x.parties_seul]);
+  ok(JSON.stringify(sl) === JSON.stringify([[0, 0], [40, 1], [0, 0], [0, 0]]), `P6 l'ancien match : 102, seul à attester sa place, points_seul +40 ; les autres 0 (${JSON.stringify(sl)})`);
   await run('classe-tests.sql (base migrée)', lire('classe-tests.sql'));
   await run('classe-tests-seul.sql (base migrée)', lire('classe-tests-seul.sql'));
 } catch (e) { console.log("ERREUR", e.message); process.exitCode = 1; }

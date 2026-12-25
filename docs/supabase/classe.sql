@@ -71,6 +71,11 @@ create table if not exists public.classe_rang (
 );
 -- 24/12 : points gagnés (ou perdus) dans les matchs à un seul vrai joueur, cumulés à part (l'historique s'efface après 7 jours)
 alter table public.classe_rang add column if not exists points_solo integer not null default 0;
+-- 25/12 (chef de projet) : pour vérifier un gagnant (concours) après l'effacement des matchs (7 jours) : points RÉELLEMENT
+-- appliqués (plancher à 0 et plafond anti-complices compris) et parties comptées où sa place ne reposait que sur son propre envoi
+-- (match solo compris). Rejouable ; 0 au départ pour une base déjà installée. Lisibles par le joueur seul, comme points_solo.
+alter table public.classe_rang add column if not exists points_seul integer not null default 0;
+alter table public.classe_rang add column if not exists parties_seul integer not null default 0;
 
 create table if not exists public.classe_match (
   id uuid primary key default gen_random_uuid(),
@@ -252,8 +257,9 @@ begin
    where id = p_match;
 end; $$;
 
--- Applique les places finales des humains (p_final : 8 cases, NULL pour les bots). p_points[k] non NULL : points imposés à k
--- (plus utilisé depuis le 25/12 : classe_trancher passe toujours NULL ; gardé pour ne pas changer la signature) ; NULL : barème normal.
+-- Applique les places finales des humains (p_final : 8 cases, NULL pour les bots), barème normal. p_points[k] non NULL (25/12) :
+-- la place de k ne repose que sur son propre envoi (compté dans points_seul / parties_seul) ; avant le 25/12 : points imposés.
+-- Le nom et la signature sont gardés pour remplacer la fonction déjà installée sans la supprimer.
 -- Appelée une seule fois par match
 -- (sous le verrou, état « en_cours » vérifié par classe_trancher).
 drop function if exists public.classe_appliquer(uuid, smallint[], boolean[]); -- ancienne version (p_seul)
@@ -279,11 +285,14 @@ begin
   for r in select place, joueur, (abandon_le is not null or joueur is null) as parti
              from public.classe_match_joueur where match = p_match and not bot loop
     v_delta := case when v_compte or r.parti then public.classe_bareme(p_final[r.place]) else 0 end;
-    if not r.parti and p_points[r.place] is not null then v_delta := p_points[r.place]; end if; -- place attestée par lui seul
     update public.classe_match_joueur set rang_final = p_final[r.place], points_gagnes = v_delta where match = p_match and place = r.place;
     if r.joueur is not null and (v_compte or r.parti) then
+      -- (à droite du « = », points est l'ancienne valeur : greatest(0, points + v_delta) - points = ce qui est vraiment appliqué)
       update public.classe_rang set points = greatest(0, points + v_delta), parties = parties + 1, maj_le = now(),
-             points_solo = points_solo + case when public.classe_seul(p_match) then v_delta else 0 end where joueur = r.joueur;
+             points_solo = points_solo + case when public.classe_seul(p_match) then v_delta else 0 end,
+             points_seul = points_seul + case when not r.parti and p_points[r.place] is not null then greatest(0, points + v_delta) - points else 0 end,
+             parties_seul = parties_seul + case when not r.parti and p_points[r.place] is not null then 1 else 0 end
+       where joueur = r.joueur;
     end if;
   end loop;
   update public.classe_match set etat = 'fini', fini_le = now(), compte = v_compte,
@@ -298,7 +307,7 @@ declare
   v_m public.classe_match;
   v_place smallint[] := array_fill(null::smallint, array[8]);  -- place établie de chaque humain resté (votant)
   v_seul boolean[] := array_fill(false, array[8]);              -- place attestée par lui seul
-  v_pts integer[] := array_fill(null::integer, array[8]);      -- points imposés (NULL : barème normal)
+  v_pts integer[] := array_fill(null::integer, array[8]);      -- 25/12 : 1 = place attestée par lui seul (points_seul), NULL sinon
   v_final smallint[] := array_fill(null::smallint, array[8]);
   v_partis smallint[];                                         -- places du match des humains partis
   v_votants smallint[];                                        -- places du match des humains restés
@@ -337,6 +346,7 @@ begin
     end if;
     v_place[h] := v_val;
     v_seul[h] := v_total = 1 and not v_solo; -- match solo (un seul humain effectif) : sa place annoncée s'applique
+    if v_total = 1 then v_pts[h] := 1; end if; -- seul à attester sa place (solo compris) : compté dans points_seul / parties_seul
   end loop;
   -- cohérence : celui qui a vu h encore en jeu (case vide) a fini derrière lui ; sinon place impossible (dernier votant qui se
   -- met devant quelqu'un qui l'avait vu éliminé, par exemple)

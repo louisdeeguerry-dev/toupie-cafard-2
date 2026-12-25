@@ -3474,3 +3474,14 @@ faux serveur, passage depuis 78c2da3. Écrire la conséquence (tricheur resté s
 ### Fait
 classe.sql (dernière boucle de classe_trancher, commentaires) ; contrôles 6h, 6i, M4, B1 à B4, S1e, 7c, P4, P5 adaptés ;
 7f, 7g, 7h ajoutés ; 172 contrôles et le passage passent.
+
+## 2026-12-25 — Classé : colonnes points_seul et parties_seul (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur base de données. Ajouter à classe_rang points_seul (points réellement appliqués, plancher et plafond
+compris) et parties_seul, mis à jour par classe_appliquer quand la place ne repose que sur l'envoi du joueur (solo compris) ;
+rejouable, compatible avec 78c2da3 (0 au départ), lisible par le joueur seul. Contrôles : solo, 7c, 7f, à plusieurs, passage.
+
+### Fait
+classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; contrôles 7a bis, 7b bis, 7c bis, 7f bis, 7i
+(plancher), 7j (plafond), 7k (illisible), passage P1 bis et P6 ; 179 contrôles et le passage passent.
