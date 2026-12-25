@@ -3567,3 +3567,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Achats intégrés : pass de combat et lots (PC)
 **Prompt optimisé** : chef de projet ; calculer, à partir des vraies récompenses des missions, le prix d'un pass de combat de 30 jours qui les booste et ce qu'il donne au joueur ; ajouter un lot de 1 pièce à 1,00 € et un lot de 5 pièces à 4,00 €. Rien à coder avant l'accord de Louis.
 **Fait** : calcul dans docs/ACHATS-INTEGRES.md. Proposé : récompenses doublées à 4,99 € (≈ 58 pièces de plus pour qui finit tout, ≈ 33 pour un joueur régulier). En attente de Louis.
+
+## 2026-12-26 — Pass de combat validé (PC)
+**Prompt optimisé** : chef de projet ; noter l'accord de Louis (« Oui, 4,99 € et doublé ») et faire préparer le pass de 30 jours dans le jeu, caché et sans paiement, par le Développeur.
+**Fait** : décision notée dans docs/ACHATS-INTEGRES.md ; pass confié au Développeur. Aucune vente ouverte.
