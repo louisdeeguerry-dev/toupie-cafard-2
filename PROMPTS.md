@@ -3401,3 +3401,7 @@ tests/tuto-anglais.mjs, tests/tuto-complet.mjs (5 cas).
 ## 2026-12-25 — gobelins une étape plus tôt (PC)
 **Prompt optimisé** : Équilibreur : Louis valide le réglage B (« ça peut éviter que les joueurs s'ennuient au début de voir tout le temps la même chose »). L'écrire dans src/data/cafards.js avec un interrupteur, recaler les bots en même temps, vérifier tutoriel, annonces, missions, succès et textes.
 **Fait** : branche `gobelins-plus-tot`. Gros à l'étape 3 ; blindé, coureur et un piégeur à la 4 ; mélange final dès la 5. Étapes 1 et 2 inchangées. Argent et gobelins écrasés des bots corrigés par `rapportMelange`. Annonce anglaise ajoutée. Ancien : `globalThis.__COMPOSITION_17_12 = true`.
+
+## 2026-12-25 — aide des stats : « NaN tr/min » (PC)
+**Prompt optimisé** : Équilibreur : l'aide affiche « NaN tr/min » pour le coût d'un contact avec un gobelin. Faire lire la même valeur à l'aide et à la physique, sans changer le jeu, et ajouter un contrôle de toute l'aide (français, anglais, `__ATTAQUE_AVANT_25_12`).
+**Fait** : branche `aide-nan`. `CHOC.coutCafard` (600 × 0,012 = 7,2 tr/min, inchangé) lu par physics.js et aide-stats.js. Contrôle : `tests/aide-stats.mjs` (échoue sur l'ancien fichier, passe sur le nouveau).
