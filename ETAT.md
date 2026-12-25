@@ -1,5 +1,10 @@
 # État du projet — Toupie Cafard 2
 
+## 25/12/2026 — Laser, éclairs, toile et feu lisibles partout (Artiste, branche laser-gobelins)
+- Cause : lumière additive, invisible sur un sol clair ; et dans la Cuve 2, la ligne inclinée d'un bloc passait sous le bois.
+- `suivreRelief(matière)` (`src/cuve2.js`) fait descendre chaque point sur la pente. À utiliser pour tout nouvel effet posé au sol, avec `userData.relief = true` sur l'objet.
+- Laser, liseré des éclairs et feu sont peints. Dégâts et physique inchangés. Ancien aspect : `globalThis.__LASER_AVANT = true`.
+
 ## 25/12/2026 — Caméra de suivi contre les gobelins (branche camera-suivi, en essai, à valider par Louis)
 - Au lancer, la caméra descend en 0,8 s puis suit la toupie ; retour en 0,5 s à la fin du lancer. Tous les réglages sont dans `SUIVI_GOB` (`src/camSuivi.js`).
 - L'orientation est fixe en suivi : la caméra glisse, elle ne tourne pas. Elle recule quand la toupie va vite (×2 et ×3 compris).

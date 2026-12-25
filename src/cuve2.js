@@ -25,10 +25,24 @@ function construire() {
   const groupe = new THREE.Group(); groupe.add(bol, bord);
   return groupe;
 }
+// Effets posés à plat et étendus (laser, éclair, toile, feu) : chaque point de leur surface descend sur la pente, dans la carte graphique.
+// Un objet long ne peut pas être simplement incliné : il passerait sous le bois. Marquer aussi l'objet : userData.relief = true.
+const creuxG = { value: 0 }, rayonG = { value: 1 };
+export function suivreRelief(mat) {
+  mat.onBeforeCompile = s => {
+    s.uniforms.uCreux = creuxG; s.uniforms.uRayon = rayonG;
+    s.vertexShader = 'uniform float uCreux, uRayon;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 auSol = modelMatrix * vec4(transformed, 1.0);
+      float qr = min(1.0, length(auSol.xz) / uRayon); auSol.y -= uCreux * (1.0 - qr * qr);
+      vec4 mvPosition = viewMatrix * auSol; gl_Position = projectionMatrix * mvPosition;`);
+  };
+  mat.customProgramCacheKey = () => 'relief';
+  return mat;
+}
 // Appelée par decorTerrain (scene.js). rails : à rayon constant, ils descendent d'un bloc
 export function poserCuve(scene, oui, rails) {
   active = oui;
   if (oui && !P) scene.add(P = construire());
+  creuxG.value = oui ? CREUX * (ARENE_R / R) : 0; rayonG.value = ARENE_R;
   if (P) { P.visible = oui; P.scale.setScalar(ARENE_R / R); }
   for (const r of rails) r.position.y = oui ? hauteurCuve(RAIL_R) : 0;
 }
@@ -37,7 +51,7 @@ const deplaces = [], haut = new THREE.Vector3(0, 1, 0), nor = new THREE.Vector3(
 export function avantRendu(scene) {
   if (!active) return;
   for (const o of scene.children) {
-    if (!o.visible || o === P || o.isLight) continue;
+    if (!o.visible || o === P || o.isLight || o.userData.relief) continue;
     if (o.name === 'visee-lanceur') { plierVisee(o); continue; }
     const { x, z } = o.position, r = Math.hypot(x, z);
     if (r === 0 && !o.children.some(e => e.userData.halo)) continue; // décor ; une toupie pile au centre garde son halo, on la reconnaît à ça
