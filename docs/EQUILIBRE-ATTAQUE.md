@@ -110,6 +110,23 @@ Toupie de départ + points d'une seule stat. Duels : moyenne contre 4 adversaire
 - **Points donnés par des augmentes et mises** (moteur, canon de verre, série, adrénaline, surpuissance, kamikaze, croissance…) : même nombre de points, donc effet × 4. Non corrigé.
 - **Stats de tenue** : très inégales entre elles (12 spécialistes, places de 1,2 pour Équilibre à 11,3 pour Glisse). La Rotation est donc calée sur les stats d'attaque.
 
+## Tourbillon : un peu plus fort sur les gobelins (25/12, branche `equilibre-tourbillon-gobelins`)
+Louis : « un tout petit peu plus fort, mais pas plus loin ». `CHOC.tornadeCafard` = 1,2 (physics.js), hors table POINT : POINT.tornade aurait aussi changé la portée et le duel. Ancien : `__TORNADE_CAFARD_AVANT_25_12`.
+
+Gobelin déjà dans le tourbillon qui marche pile à l'opposé, part touchée par la toupie (vraie physique, `tests/equilibrage/fuite.js`, environ 2 550 essais par case au début du lancer, 670 à la fin) :
+
+| | force 1 (avant) | 1,2 (retenu) | 1,35 | 1,5 |
+|---|---|---|---|---|
+| normal, 5 points, début / fin | 38 / 16 % | 38 / 16 % | 41 / 17 % | 42 / 16 % |
+| normal, 10 points | 53 / 26 % | 63 / 37 % | 68 / 44 % | 71 / 53 % |
+| normal, 20 points | 82 / 65 % | 87 / 67 % | 92 / 69 % | 96 / 70 % |
+| coureur, 10 points | 16 / 1 % | 21 / 1 % | 24 / 1 % | 25 / 2 % |
+| coureur, 20 points | 34 / 2 % | 46 / 2 % | 58 / 6 % | 67 / 11 % |
+
+« Début » et « fin » = du lancer (rotation à 75-95 % puis 35-55 %) : la marche des gobelins ne dépend pas de l'étape.
+Lancers complets (1 550 par case, 11 cas) : 3,82 → 3,89 gobelins tués en moyenne. Spécialiste : 671 ± 26 → 729 ± 24 💰 par partie, place 6,4 → 6,2 sur 8, duels 38 → 40 % (marges qui se recouvrent). Avec 1,35 et 1,5, sur moins de lancers : 767 et 847 💰.
+Portée au bord inchangée : 5,64 / 5,88 / 6,36 cm à 5 / 10 / 20 points. Duel à toupies identiques : 200 duels sur 200 strictement pareils. Le petit gain en duel du spécialiste vient des points achetés avec l'argent en plus.
+
 ## Conséquences à connaître
 
 - **Pièces** : elles gardent leurs points, donc leur effet suit la table. Celles qui ont un malus de Lames le paient 3 fois plus (pire assemblage niveau 5 : dégâts × 0,22 au lieu de × 0,75) ; la Couronne bobinée (Tesla) perd les trois quarts de son éclair.

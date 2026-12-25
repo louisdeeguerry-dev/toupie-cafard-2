@@ -3466,3 +3466,11 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-26 — notes des chances plus claires, point décimal en anglais (PC, Développeur)
 **Prompt optimisé** : *Rôle* : développeur. Éclaircir les petites notes sous les chances des boîtes, comme la carte du pass. En anglais, point décimal pour le pass et les lots seulement (« €1.00 », « 54.8 % », « €4.99 »). Ensuite, fusionner origin/gh-pages dans pass-combat.
 **Fait** : notes en blanc rosé, opacité 1. `prixLocal()` (pass.js) : virgule changée en point hors français, « € » placé devant quand le prix est seul. Pourcentages des chances formatés en en-US hors français. Le français ne change pas.
+
+## 2026-12-26 — compteur anonyme de joueurs (PC)
+**Prompt optimisé** : Développeur : brancher le compteur anonyme fourni (src/compteur.js, docs/supabase/compteur.sql, déjà installé, aucun SQL lancé) sur la branche compteur-joueurs partie de 59bacb4 : un « joueur » par jour et par appareil au lancement de chaque partie (tutoriel compris), une « partie » par partie finie hors tutoriel, rien à l'écran, sauvegarde inchangée (seule clé : tc2-jour-compte). Tester en simulant toupieroyale.fr, tous les appels réseau interceptés. Pousser la branche sans publier.
+**Fait** : export `connecte` ajouté à comptes.js ; compterJoueur() dans demarrer() (solo, tutoriel), demarrerAmi() (défi) et multi.js (partie privée) ; compterPartie() dans fin(r), une fois par partie (verrou sur partie.moi). Partie quittée : comptée comme joueur, pas comme partie. Sans compteur : `globalThis.__SANS_COMPTEUR_26_12 = true`.
+
+## 2026-12-25 — Tourbillon : attirer les gobelins un peu plus fort (PC)
+**Prompt optimisé** : Équilibreur : augmente un tout petit peu la force du Tourbillon sur les gobelins, pour que ceux qui marchent à l'opposé s'échappent moins. Pas plus loin, rien de changé en duel, ni frein ni élan volé. Mesurer avant et après en vraie physique, prendre la plus petite hausse utile.
+**Fait** : force sur les gobelins +20 % (`CHOC.tornadeCafard` 1,2, branche `equilibre-tourbillon-gobelins`). À 10 points, gobelin normal qui fuit : 53 → 63 % touchés en début de lancer, 26 → 37 % en fin. Portée et duels identiques. Argent du spécialiste 671 → 729 💰. Aide, bots et STATS.xlsx inchangés. Rien de publié.

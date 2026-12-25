@@ -387,6 +387,7 @@ let ouverture = false;
 const PROPOSE = 'tc2-compte-propose';
 // 25/12 (Louis : « c'est notre pseudo à nous qui est affiché ») : pseudo du compte connecté, sinon null
 export const pseudoCompte = () => (joueur?.pseudo || null);
+export const connecte = () => !!(joueur && service); // 26/12 : compteur anonyme (src/compteur.js) : avec ou sans compte, rien d'autre
 export async function ouvrirCompte(onglet = null) { // onglet (25/12) : 'connexion' pour « Déjà joué ? Se connecter »
   if (!comptesActifs() || joueur || ouverture) return;
   ouverture = true;

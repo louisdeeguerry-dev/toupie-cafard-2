@@ -158,3 +158,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 26/12 : boîtes en euros cachées (PRODUITS.euros, lotsEurosVisibles() dans pass.js, __SANS_LOTS_EUROS_26_12) et chances calculées depuis le tirage (src/chances.js, simulation de contrôle).
 - 26/12 : retouches du pass (carte en blanc, #missionsAide selon multiplicateurPass(), compteur des missions en nowrap).
 - 26/12 : prixLocal() (pass.js) pour les prix du pass et des boîtes selon la langue ; chances en en-US hors français.
+- 26/12 : compteur anonyme (branche compteur-joueurs) : compterJoueur aux 3 lancements (main demarrer, match demarrerAmi, multi demarrer), compterPartie dans fin(r) avec verrou partie.moi ; test : domaine simulé par page.route, tout intercepté (scratchpad compteur-test.mjs).
