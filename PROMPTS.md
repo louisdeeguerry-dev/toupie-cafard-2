@@ -3563,3 +3563,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Tourbillon, compteur et bouton Discord : mise en ligne (PC)
 **Prompt optimisé** — Rôle : chef de projet. Mettre en ligne le Tourbillon qui attire les gobelins 20 % plus fort (Louis : « Oui, en ligne »), avec le compteur et le bouton Discord déjà autorisés.
 **Fait** — Code relu, fusions simulées, publication confiée à la session en ligne. Site à recontrôler ensuite. Mesures de l’Équilibreur : argent du spécialiste 671 → 729 💰, place 6,4 → 6,2, duels identiques.
+
+## 2026-12-26 — Achats intégrés : pass de combat et lots (PC)
+**Prompt optimisé** : chef de projet ; calculer, à partir des vraies récompenses des missions, le prix d'un pass de combat de 30 jours qui les booste et ce qu'il donne au joueur ; ajouter un lot de 1 pièce à 1,00 € et un lot de 5 pièces à 4,00 €. Rien à coder avant l'accord de Louis.
+**Fait** : calcul dans docs/ACHATS-INTEGRES.md. Proposé : récompenses doublées à 4,99 € (≈ 58 pièces de plus pour qui finit tout, ≈ 33 pour un joueur régulier). En attente de Louis.

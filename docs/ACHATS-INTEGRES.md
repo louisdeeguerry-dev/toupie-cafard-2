@@ -1,0 +1,29 @@
+# Achats intégrés : calcul du pass de combat et des lots (26/12/2026)
+
+Demande de Louis : un pass de combat de 30 jours qui booste toutes les missions, un lot de 1 pièce à 1,00 €, un lot de 5 pièces à 4,00 €.
+**Proposé, pas encore validé par Louis, rien n'est codé.**
+
+## Ce que les missions donnent aujourd'hui (src/missions.js)
+- Jour : 10 + 20 + 20 🔩, et 1 pièce de toupie si les 3 sont finies.
+- Semaine : 3 × 60 🔩. Mois : une boîte de 5 pièces si les 3 sont finies.
+- Il n'existe pas de missions de saison.
+
+## Ce qu'un pass « récompenses doublées » ajoute en 30 jours (écrous convertis en boîtes à 100 🔩)
+| Joueur | Écrous en plus | Pièces en plus | Total en pièces | Valeur à 0,80 € la pièce |
+|---|---|---|---|---|
+| Finit tout | 2 271 | 35 | ≈ 58 | ≈ 46 € |
+| 4 jours sur 7 + missions de la semaine, pas le mois | 1 629 | 17 | ≈ 33 | ≈ 27 € |
+| 2 jours sur 7 seulement | 429 | 9 | ≈ 13 | ≈ 10 € |
+
+## Prix proposés et ce qu'il reste après les frais de carte (Stripe, carte européenne standard : 1,5 % + 0,25 €), avant impôts
+| Produit | Prix | Reste |
+|---|---|---|
+| Pass 30 jours, récompenses doublées | 4,99 € | 4,67 € |
+| 1 pièce | 1,00 € | 0,73 € |
+| 5 pièces | 4,00 € | 3,69 € (0,74 € par pièce) |
+
+## À trancher ou à faire avant de vendre
+- Pièce choisie par le joueur ou tirée au hasard (au hasard = règles des boîtes payantes selon les pays, à vérifier).
+- Écrous et pièces vérifiés par le serveur : aujourd'hui ils sont dans la sauvegarde du joueur.
+- Statut d'entreprise de Louis, TVA et moyen de paiement.
+- Avantage des payeurs en classé (les pièces rendent plus fort).

@@ -90,7 +90,7 @@ ce dépôt et CES fichiers : ETAT.md (état), PROMPTS.md (journal unique, CRLF, 
 2. FAIT (50c156c) : comptes joueurs OBLIGATOIRES et allumés en ligne avec Supabase (Paris, offre gratuite). Configuration vide dans src/comptes-config.js = comptes éteints. Confirmation par e-mail coupée avec l'accord de Louis : à remettre avant l'ouverture au public, avec un service d'e-mails (sans lui, pas de « mot de passe oublié »).
    ESSAI (c0984e4) : gobelin voleur à la place du dessin des cafards avec ?gobelins=1 (mémorisé ; ?gobelins=0 pour revenir), éteint par défaut. Louis sur son téléphone, 24/12 : « Fluide et joli ». Suite : quatre autres gobelins (session « Pièces », crédits Meshy à faire valider), puis le piège et les textes.
    Nom affiché : « Toupie Royale » (bd3c8f5) ; dépôt, adresse et clés de sauvegarde inchangés.
-3. À FAIRE : boutique en argent réel. Louis : une pièce de toupie à 0,99 €. Proposé, non validé : pièce au choix (jamais au hasard), 3 émoticônes 0,99 €, skin 1,99 €, bureau 2,99 €, pack de départ 4,99 €.
+3. Boutique en argent réel : pass de combat et lots calculés le 26/12 dans docs/ACHATS-INTEGRES.md (proposé, pas validé). Avant : Louis : une pièce de toupie à 0,99 €. Proposé, non validé : pièce au choix (jamais au hasard), 3 émoticônes 0,99 €, skin 1,99 €, bureau 2,99 €, pack de départ 4,99 €.
 Avant de vendre : entreprise déposée (dossier LDWorx en brouillon) et autre hébergeur (GitHub Pages interdit les boutiques).
 
 ### 19/12 — Bureau et décors
