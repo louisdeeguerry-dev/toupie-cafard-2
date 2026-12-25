@@ -38,7 +38,7 @@ export function boitesDeRang(save, meilleur) {
   return nouveaux;
 }
 // 25/12 soir : la copie GARDÉE reçoit la boîte d'un rang qu'elle n'avait pas (sinon, en gardant l'autre appareil, le rang est noté mais la boîte perdue).
-// Une seule boîte par rang dans la sauvegarde gardée. Interrupteur : __FUSION_RANG_SANS_BOITE (avant : le rang seul, sans la boîte).
+// Une seule boîte par rang dans la sauvegarde gardée. Interrupteur : __FUSION_RANG_SANS_BOITE (avant : le rang seul, sans la boîte).
 export function fusionBoitesRang(d, o) { // ajoute à d les rangs récompensés dans o (et leur boîte) ; true si d a changé
   if (!d || typeof d !== 'object' || !Array.isArray(o?.boitesRang)) return false;
   if (!Array.isArray(d.boitesRang)) d.boitesRang = [];
