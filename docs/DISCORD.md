@@ -1,7 +1,7 @@
 # Discord « Toupie Royale » — plan (24/12/2026)
 
 Demande de Louis : créer le serveur, le relier à Claude par un bot, mettre le lien dans le jeu, s'inspirer des meilleurs serveurs.
-État : rien n'est créé.
+État (26/12) : serveur « Toupie Royale » en ligne, mode Communauté actif, invitation permanente vérifiée : https://discord.gg/Wjb8jkzSrG (salon bienvenue). Ne pas relancer `installer.mjs` sans avoir regardé le serveur. Reste : le bouton dans le jeu (`bouton-discord`, Artiste).
 
 ## Inspirations
 Guide Discord pour les jeux, et exemples cités par Discord : Fortnite (catégories nouvelles, recherche d'équipe, discussion, bugs, aide), Deep Rock Galactic (vocaux de 4 places pour jouer, salon de créations), Rainbow 6 (salons de lecture soignés). Conseil commun : commencer avec PEU de salons.

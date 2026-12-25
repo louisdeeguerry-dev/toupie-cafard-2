@@ -3551,3 +3551,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-25 — Compteur anonyme de joueurs : accord de mise en ligne (PC)
 **Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, tu peux mettre le compteur en ligne. » Compter chaque jour les joueurs et les parties, même sans compte, en totaux anonymes, sans rien changer à l'écran ni à la sauvegarde du jeu.
 **Fait** — confié au Développeur (branche `compteur-joueurs`), à contrôler puis à publier après la caméra fixe.
+
+## 2026-12-26 — Bouton Discord dans le jeu (relayé par la session en ligne)
+**Prompt optimisé** — Rôle : chef de projet. Louis : « Le lien, il faut qu'il soit accessible aussi sur le site. Qu'il y ait un petit bouton « Rejoins-nous sur Discord », etc. » Petit bouton à l'accueil et dans les Réglages, français et anglais, nouvel onglet, sans cacher la toupie, PC et téléphone.
+**Fait** — invitation vérifiée (notre serveur, sans expiration) ; bouton confié à l'Artiste (`bouton-discord`) ; docs/DISCORD.md mis à jour.
