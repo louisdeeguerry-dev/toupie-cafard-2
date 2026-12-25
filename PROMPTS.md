@@ -3430,3 +3430,7 @@ joué en FR puis en EN, modes normal et classé, bots visibles ou non : tout est
 ## 2026-12-25 — aide des stats : « NaN tr/min » (PC)
 **Prompt optimisé** : Équilibreur : l'aide affiche « NaN tr/min » pour le coût d'un contact avec un gobelin. Faire lire la même valeur à l'aide et à la physique, sans changer le jeu, et ajouter un contrôle de toute l'aide (français, anglais, `__ATTAQUE_AVANT_25_12`).
 **Fait** : branche `aide-nan`. `CHOC.coutCafard` (600 × 0,012 = 7,2 tr/min, inchangé) lu par physics.js et aide-stats.js. Contrôle : `tests/aide-stats.mjs` (échoue sur l'ancien fichier, passe sur le nouveau).
+
+## 2026-12-25 — équilibre de la Rotation (PC)
+**Prompt optimisé** : Équilibreur : rendre un spécialiste Rotation aussi fort que les autres à points égaux, en duel et contre les gobelins, par la seule table POINT. Recalculer pièces, STATS.xlsx, aide et bots, mesurer avant et après, garder l'ancien réglage derrière un interrupteur, ne rien publier.
+**Fait** : branche `equilibre-rotation`. POINT.puissance 0,2 → 0,8, 21 pièces recalculées. Place du spécialiste 7,0 → 4,1 ; duels pas plus longs. Modèle de gobelins des bots recalé pour les tours. Ancien : `globalThis.__ROTATION_AVANT_25_12 = true`. Détail : docs/EQUILIBRE-ATTAQUE.md. En attente de l'avis de Louis.

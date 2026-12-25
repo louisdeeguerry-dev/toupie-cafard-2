@@ -110,6 +110,9 @@ export function creerBot(nom, pointsRang = null) {
 // log(tués) = somme des grandeurs × coefficients (pour une habileté moyenne 0,55, celle du lancer « humain » des mesures)
 export const NOMS_CAFARDS = ['1', 'coups', 'rayon', 'vitesse', 'rotation', 'tornade', 'toupies', 'capacite', 'souffle', 'masse', 'etape', 'tours'];
 export const POIDS_CAFARDS = [1.2241, -0.0635, 0.4661, 0.0902, 0.156, 0.4236, 0.9165, 0.2495, 0.8055, -0.1736, -0.0937, 1.2665];
+// 25/12 (Rotation réglée) : au-delà de 600 tr/min, tourner plus vite n'écrase que peu de gobelins en plus (vraie physique, 80 cas de toupies
+// complètes + Rotation seule) : le poids 1,2665 des tours y devient 0,34. Erreur du modèle : 1,29 → 0,28 gobelin par lancer. Ancien : __ROTATION_AVANT_25_12.
+const POIDS_TOURS_HAUT = globalThis.__ANCIEN_17_12 || globalThis.__ROTATION_AVANT_25_12 ? 1 : 0.34 / 1.2665;
 export const COMBO_CAFARDS = 0.1284; // bonus du combo ≈ 0,128 × comboBonus × (tués − 1) × min(1, fenêtre en s), mesuré
 export function grandeursCafards(s, n, etape, multCafards = 1) {
   const comp = compositionAvant(etape); // 25/12 : le mélange sur lequel POIDS_CAFARDS est calé ; celui d'aujourd'hui passe par rapportMelange (jouerLancerBot)
@@ -117,7 +120,7 @@ export function grandeursCafards(s, n, etape, multCafards = 1) {
   const coups = Math.max(1, vieMoy / (2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
   const capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid));
   return [1, Math.log(coups), Math.log(s.rayon / 0.04), Math.log(s.vitesse / 0.95), Math.log(Math.max(1, tempsRotation(s)) / 22.5), Math.sqrt(Math.max(0, s.tornade || 0) / 0.15),
-    Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / MASSE_BASE), Math.min(9, etape) - 1, Math.log(Math.max(30, s.tours) / 600)];
+    Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / MASSE_BASE), Math.min(9, etape) - 1, Math.log(Math.max(30, s.tours) / 600) * (s.tours > 600 ? POIDS_TOURS_HAUT : 1)];
 }
 export function jouerLancerBot(b, n, etape) {
   if (globalThis.__CAFARDS_ANCIEN) return jouerLancerBotAncien(b, n, etape);
