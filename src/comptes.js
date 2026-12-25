@@ -128,7 +128,9 @@ function fusionTuto(donnees, autres, recompenseSansCompte = false) {
   let change = false;
   for (const a of autres) {
     const o = lu(a); if (!o || typeof o !== 'object') continue;
-    if ((o.tutoFait || o.tutoDuel1) && !d.tutoFait) { d.tutoFait = true; change = true; }
+    if (o.tutoFait && !d.tutoFait) { d.tutoFait = true; change = true; }
+    // 1er duel fini mais tutoriel pas fini (connexion sans avoir rechargé) : la marque passe, main.js donne la récompense au chargement
+    if (o.tutoDuel1 && !d.tutoFait && !d.tutoDuel1) { d.tutoDuel1 = true; change = true; }
     if (o.tutoRecompense && !d.tutoRecompense) {
       d.tutoRecompense = true; change = true;
       if (recompenseSansCompte) d.boites = (d.boites || 0) + 3; // gagnée sans compte : le compte reçoit les 3 boîtes
@@ -136,7 +138,7 @@ function fusionTuto(donnees, autres, recompenseSansCompte = false) {
   }
   return { donnees: change ? (typeof donnees === 'string' ? JSON.stringify(d) : d) : donnees, change };
 }
-const garderIci = remplacees => { const f = fusionTuto(brut(CLE_SAUVEGARDE), remplacees.filter(Boolean)); if (f.change) ecrire(CLE_SAUVEGARDE, f.donnees); }; // copie de l'appareil gardée
+const garderIci = remplacees => { const f = fusionTuto(brut(CLE_SAUVEGARDE), remplacees.filter(Boolean)); if (f.change) ecrire(CLE_SAUVEGARDE, typeof f.donnees === 'string' ? JSON.parse(f.donnees) : f.donnees); }; // (ecrire encode : jamais deux fois) // copie de l'appareil gardée
 const prendre = (enLigne, uid, remplacees = [], recompenseSansCompte = false) => { // la sauvegarde en ligne devient la copie locale
   const f = fusionTuto(enLigne.donnees, remplacees.filter(Boolean), recompenseSansCompte);
   const corrigee = corrigerMonnaie(f.donnees); // 24/12 : monnaie de l'ancien mode test (save.js) ; corrigée = à renvoyer
@@ -156,6 +158,8 @@ function envoiBrut(versionAttendue) {
     const m = meta(); let local = brut(CLE_SAUVEGARDE);
     if (!joueur || m.uid !== joueur.uid || !m.enAttente || !local) return true; // rien à envoyer (copie absente : le jeu la recrée)
     let donnees; try { donnees = JSON.parse(local); } catch { return true; }
+    // 25/12 : garde-fou : jamais d'envoi d'une copie abîmée (pas un objet de sauvegarde avec collection et equipe)
+    if (!donnees || typeof donnees !== 'object' || Array.isArray(donnees) || !donnees.collection || !donnees.equipe) { console.warn('Sauvegarde locale illisible : pas d\'envoi'); return true; }
     if (corrigerMonnaie(donnees)) { ecrire(CLE_SAUVEGARDE, donnees); local = brut(CLE_SAUVEGARDE); } // 24/12 : jamais d'envoi de l'ancienne monnaie
     try {
       const r = await service.ecrireSauvegarde(donnees, versionAttendue ?? (m.version || 0));
