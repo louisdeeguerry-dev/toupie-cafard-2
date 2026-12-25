@@ -336,6 +336,8 @@ choisirConflit = attendreJoueur(choisirConflit); message = attendreJoueur(messag
 // Jeu sans compte : joueur reste null (rien n'est envoyé) ; le service en ligne n'est chargé que si le joueur ouvre l'écran de compte
 let ouverture = false;
 const PROPOSE = 'tc2-compte-propose';
+// 25/12 (Louis : « c'est notre pseudo à nous qui est affiché ») : pseudo du compte connecté, sinon null
+export const pseudoCompte = () => (joueur?.pseudo || null);
 export async function ouvrirCompte(onglet = null) { // onglet (25/12) : 'connexion' pour « Déjà joué ? Se connecter »
   if (!comptesActifs() || joueur || ouverture) return;
   ouverture = true;

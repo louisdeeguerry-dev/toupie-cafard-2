@@ -1021,6 +1021,8 @@ if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2')
    filtres de la collection sur plusieurs lignes, bouton Fermer de l'aide toujours visible */
 .onglets button { min-height: 44px; }
 #pseudo { min-height: 40px; }
+#defiNom b { overflow-wrap: anywhere; }
+#defiCreerCompte { display: block; margin: 6px auto 0; min-height: 44px; background: none; border: 0; color: inherit; text-decoration: underline; font: inherit; font-size: 13px; opacity: .85; cursor: pointer; }
 #fermerAide { position: sticky; top: 0; z-index: 2; float: right; }
 @media (max-width: 720px) {
   .ouverture-aide { bottom: calc(96px + env(safe-area-inset-bottom)); font-size: 18px; white-space: nowrap; }
@@ -1260,7 +1262,7 @@ html:not(.ui2) .ui2-seul { display: none !important; }
       <li><b>2</b><span>Puis vos toupies s'affrontent en <b>duel</b>, en temps réel.</span></li>
       <li><b>3</b><span>100 PV chacun ; un duel perdu coûte le % de rotation qui reste au gagnant (×2 dès l'étape 6).</span></li>
     </ol>
-    <label class="defi-pseudo">Ton pseudo <input id="pseudo" maxlength="16" placeholder="Toi"></label>
+    <p class="defi-pseudo" id="defiNom">Tu joues sous le nom de <b id="defiNomVal">…</b><button type="button" class="lien-discret cache" id="defiCreerCompte">Créer un compte pour choisir ton pseudo</button></p><!-- 25/12 : pseudo imposé (compte, sinon Joueur + 4 chiffres) -->
     <div class="defi-colonnes">
       <section>
         <h3>🎟️ Inviter</h3>

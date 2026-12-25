@@ -265,6 +265,8 @@ export default {
 "📦 Boutique": "📦 Shop",
 "🎓 Tutoriel": "🎓 Tutorial",
 "Ton pseudo": "Your nickname",
+"Tu joues sous le nom de": "You play as",
+"Créer un compte pour choisir ton pseudo": "Create an account to choose your name",
 "🎟️ Inviter": "🎟️ Invite",
 "CAFARD {n}": "ROACH {n}",
 "Tes écrous": "Your nuts",
