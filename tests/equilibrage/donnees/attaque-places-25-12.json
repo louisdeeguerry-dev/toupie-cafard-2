@@ -1,19 +1,23 @@
 {
- "note": "Place moyenne sur 8 (4,5 = la moyenne, plus petit = mieux) de 8 joueurs spécialisés dans une stat, 20 séries de 700 parties où chaque mesure de physique est retirée dans sa marge. « Avant » : ancien mélange de gobelins ; « maintenant » : mélange du 25/12 (espèces une étape plus tôt).",
+ "note": "Place moyenne sur 8 (4,5 = la moyenne, plus petit = mieux) de 8 joueurs spécialisés dans une stat, 20 séries de 700 parties où chaque mesure de physique est retirée dans sa marge. « Avant » : ancien mélange de gobelins ; « maintenant » : mélange du 25/12 (espèces une étape plus tôt). « Rotation réglée » : même calcul après POINT.puissance 0,2 → 0,8, avec les mesures de Rotation refaites sur le nouveau réglage (rotation-25-12.json).",
  "lignes": [
   {
    "id": "laser",
    "avant": 0.0685,
    "placeAvant": 5.78,
    "placeApres": 3.6,
-   "incertitude": 0.4
+   "incertitude": 0.4,
+   "placeRotation": 4.1,
+   "incertitudeRotation": 0.6
   },
   {
    "id": "lames",
    "avant": 0.668,
    "placeAvant": 5.9,
    "placeApres": 4,
-   "incertitude": 0.4
+   "incertitude": 0.4,
+   "placeRotation": 4.3,
+   "incertitudeRotation": 0.5
   },
   {
    "id": "critique",
@@ -21,28 +25,36 @@
    "placeAvant": 3.63,
    "placeApres": 3.7,
    "incertitude": 0.4,
-   "remarque": "référence, inchangée"
+   "remarque": "référence, inchangée",
+   "placeRotation": 4.1,
+   "incertitudeRotation": 0.45
   },
   {
    "id": "feu",
    "avant": 0.27,
    "placeAvant": 5.93,
    "placeApres": 3.4,
-   "incertitude": 0.5
+   "incertitude": 0.5,
+   "placeRotation": 4,
+   "incertitudeRotation": 0.5
   },
   {
    "id": "arc",
    "avant": 0.618,
    "placeAvant": 1,
    "placeApres": 3.9,
-   "incertitude": 0.5
+   "incertitude": 0.5,
+   "placeRotation": 4.3,
+   "incertitudeRotation": 0.5
   },
   {
    "id": "toile",
    "avant": 1.59,
    "placeAvant": 2.42,
    "placeApres": 4.3,
-   "incertitude": 0.5
+   "incertitude": 0.5,
+   "placeRotation": 4.7,
+   "incertitudeRotation": 0.4
   },
   {
    "id": "tornade",
@@ -50,7 +62,9 @@
    "placeAvant": 5.18,
    "placeApres": 6,
    "incertitude": 0.35,
-   "remarque": "inchangé : aucun effet en duel, POINT ne peut pas le corriger"
+   "remarque": "inchangé : aucun effet en duel, POINT ne peut pas le corriger",
+   "placeRotation": 6.4,
+   "incertitudeRotation": 0.3
   },
   {
    "id": "puissance",
@@ -58,7 +72,9 @@
    "placeAvant": 6.16,
    "placeApres": 7,
    "incertitude": 0.15,
-   "remarque": "inchangée : décision à prendre (malus de nombreuses pièces)"
+   "remarque": "réglée à part le 25/12 (0,2 → 0,8) : seule la dernière place en tient compte",
+   "placeRotation": 4.1,
+   "incertitudeRotation": 0.5
   }
  ]
 }

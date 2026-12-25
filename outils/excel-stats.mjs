@@ -137,7 +137,7 @@ F.forEach(([id, sortie, e, fmt, , rem], i) => {
 const vp = wb.addWorksheet('Valeur des points');
 vp.addRow(['Stat', 'Nom', 'POINT avant la passe', 'Valeur avant (places pour +2 points)', 'POINT maintenant', 'Valeur maintenant (places pour +2 points)', 'Valeur d\'1 point (places)', 'Remarque']); entete(vp, 1);
 const MES = JSON.parse(fs.readFileSync(path.join(RACINE, 'tests/equilibrage/donnees/valeur-points-16-12.json'), 'utf8'));
-const ATTAQUE_25 = ['laser', 'lames', 'feu', 'arc', 'toile'];
+const ATTAQUE_25 = ['laser', 'lames', 'feu', 'arc', 'toile', 'puissance'];
 Object.entries(MES.stats).forEach(([id, o], k) => { const r = k + 2;
   vp.addRow([id, NOM[id] || id, o.pointAvant ?? null, o.avant ?? null, POINT[id], o.maintenant ?? null, o.maintenant != null ? { formula: `F${r}/2`, result: o.maintenant / 2 } : null, [o.remarque, ATTAQUE_25.includes(id) ? 'POINT changé le 25/12 : ces valeurs datent du 16/12, voir l\'onglet Attaque 25-12' : ''].filter(Boolean).join(' ; ')]);
   ['D', 'F', 'G'].forEach(c => (vp.getCell(`${c}${r}`).numFmt = '0.00')); });
@@ -180,10 +180,10 @@ mb.getColumn(1).width = 30; mb.getColumn(2).width = 10; police(mb);
 
 // Stats d'attaque, avant / après le 25/12 (docs/EQUILIBRE-ATTAQUE.md)
 const at = wb.addWorksheet('Attaque 25-12');
-at.addRow(['Stat', 'Nom', 'POINT avant', 'POINT maintenant', 'Place avant', 'Place maintenant', 'Incertitude (±, 2 écarts-types)', 'Remarque']); entete(at, 1);
+at.addRow(['Stat', 'Nom', 'POINT avant', 'POINT maintenant', 'Place avant', 'Place après les stats d\'attaque', 'Incertitude (±, 2 écarts-types)', 'Place maintenant (Rotation réglée)', 'Incertitude (±)', 'Remarque']); entete(at, 1);
 const AT = JSON.parse(fs.readFileSync(path.join(RACINE, 'tests/equilibrage/donnees/attaque-places-25-12.json'), 'utf8'));
-AT.lignes.forEach(o => at.addRow([o.id, NOM[o.id] || o.id, o.avant, POINT[o.id], o.placeAvant, o.placeApres, o.incertitude, o.remarque || '']));
-at.addRow([]); at.addRow([AT.note]); [11, 16, 12, 16, 12, 16, 18, 70].forEach((w, i) => (at.getColumn(i + 1).width = w)); police(at);
+AT.lignes.forEach(o => at.addRow([o.id, NOM[o.id] || o.id, o.avant, POINT[o.id], o.placeAvant, o.placeApres, o.incertitude, o.placeRotation, o.incertitudeRotation, o.remarque || '']));
+at.addRow([]); at.addRow([AT.note]); [11, 16, 12, 16, 12, 18, 18, 20, 14, 70].forEach((w, i) => (at.getColumn(i + 1).width = w)); police(at);
 
 const SORTIE = path.join(RACINE, 'docs', 'STATS.xlsx');
 await wb.xlsx.writeFile(SORTIE);

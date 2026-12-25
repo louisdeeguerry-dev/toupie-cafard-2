@@ -362,6 +362,11 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__MATHS_17_12_NON) Object.assign(P
 // Prime, Combo, Trèfle doré et Tirelire rapportent chacune ×2,2 d'argent sur une partie de cafards (avant : ×5,45 / ×1,56 / ×1,31 / ×2,01).
 // Mesure : modèle des bots, 1 500 parties de 8 étapes. Anciennes valeurs (prime 3,7, combo 8, chance 1,6, tirelire 1,1) : globalThis.__ARGENT_EGAL_NON
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON) Object.assign(POINT, { prime: 1.0, combo: 5.11, chance: 6.41, tirelire: 1.24 }); // combo : calé avec la VRAIE formule du jeu (match.js, cafard par cafard ; le modèle des bots le sous-estime : 17,9 y donnait ×2,2 mais ×3,48 en vrai)
+// 25/12, ROTATION (docs/EQUILIBRE-ATTAQUE.md) : 0,2 → 0,8 (1 point = +52 tr/min au lieu de +13). En vraie physique, un spécialiste Rotation finissait 7e sur 8 ;
+// à 0,8 il finit à la même place que les stats d'attaque. Posé AVANT le budget des pièces, contrairement aux autres réglages du 25/12 : sinon les malus de
+// Rotation des pièces seraient × 4 et le pire assemblage partirait avec une rotation négative. Les recettes des pièces sont donc reconverties en points.
+// Ancien réglage (POINT, pièces et poids des tours dans le modèle de gobelins des bots) : globalThis.__ROTATION_AVANT_25_12 = true
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__ROTATION_AVANT_25_12) POINT.puissance = 0.8;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
@@ -437,7 +442,7 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__DIAMETRE_AVANT_21_12) POINT.diam
 // 25/12 (Louis : « il faut qu'il [le Laser] soit aussi puissant que les autres stats d'attaque. Je veux vraiment que tout soit équilibré ») : stats
 // d'ATTAQUE réglées en vraie physique (docs/EQUILIBRE-ATTAQUE.md) : des joueurs spécialisés, une stat chacun, finissent à la même place. Référence :
 // Critique (0,945, inchangée). Avant : laser 0,0685, lames 0,668, feu 0,27, arc 0,618, toile 1,59, réglés le 16/12 avec un modèle de duel des bots
-// devenu faux depuis les règles de combat du 19/12. Posé après le budget : les pièces gardent leurs points. Rotation et Tourbillon : non touchés (voir le
+// devenu faux depuis les règles de combat du 19/12. Posé après le budget : les pièces gardent leurs points. Rotation : réglée à part, plus haut (avant le budget). Tourbillon : non touché (voir le
 // document). Ancien réglage (POINT et modèle des bots) : globalThis.__ATTAQUE_AVANT_25_12 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__ATTAQUE_AVANT_25_12) Object.assign(POINT, { laser: 0.18, lames: 2.1, feu: 1.1, arc: 0.18 /* 0,16 avant le nouveau mélange des gobelins */, toile: 0.9 }, globalThis.__POINT);
 

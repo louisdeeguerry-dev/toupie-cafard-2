@@ -3,6 +3,7 @@
 // revenus, intérêts, PV, barème des duels. Toupie de départ, même habileté, pas d'augmente.
 // Achats : la moitié de l'argent dans SA stat, l'autre moitié dans les stats de tenue (Endurance, Rebond, Inertie, Équilibre…, pareil pour tous :
 // +0,22 de θ par point, moyenne des deux mélanges mesurés du panel, HYPOTHÈSE d'addition) ; chaque point au prix du jeu, sans attendre la bonne offre.
+// STATS=a,b,c… : d'autres stats que les 8 d'attaque (il faut leurs mesures dans le fichier ; REGLER compare toujours à critique).
 // PUR=1 : tout dans sa stat. VRAIE=1 : la vraie boutique (4 offres au hasard, relances), tout dans sa stat.
 // Usage : node places-attaque.mjs <donnees.json> [parties = 20000] [MULT='{"laser":4}' = force du point × 4] [REGLER=1 : cherche les MULT qui égalisent]
 import fs from 'node:fs';
@@ -17,7 +18,7 @@ const D = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 // BRUIT=1 : chaque mesure est retirée au hasard dans sa marge d'erreur (répéter pour avoir l'incertitude sur les places)
 if (process.env.BRUIT) { const z = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); for (const o of Object.values(D)) for (const [i, j] of [[1, 2], [5, 6]]) { const m = o[i] / o[0], se = Math.sqrt(Math.max(0, o[j] / o[0] - m * m) / o[0]); o[i] = Math.max(0, o[i] + o[0] * se * z()); if (i === 1 && o[8]) o[1] = Math.min(o[1], o[0]); } }
 const N = +(process.argv[3] || 20000);
-export const S = ['laser', 'lames', 'critique', 'feu', 'arc', 'toile', 'tornade', 'puissance'], PAN = ['{}', '{poids:5}', '{endurance:2.5,rebond:5}', '{inertie:5,equilibre:2.5}'];
+export const S = (process.env.STATS || 'laser,lames,critique,feu,arc,toile,tornade,puissance').split(','), PAN = ['{}', '{poids:5}', '{endurance:2.5,rebond:5}', '{inertie:5,equilibre:2.5}'];
 const DOSES = Object.fromEntries(S.map(s => [s, [...new Set(Object.keys(D).map(k => k.match(new RegExp(`^\\[g,1,\\{${s}:([\\d.]+)\\}`))?.[1]).filter(Boolean).map(Number))].sort((a, b) => a - b)]));
 // Force de duel θ (échelle logistique) : P(gagner) = 1 / (1 + e^(θ adverse − θ)), égalité = une demi-victoire. Panel d'abord (θ de la toupie de départ = 0)
 const duel = (a, b) => D[`[d,${a},${b}]`], lg = x => 1 / (1 + Math.exp(-x));
@@ -64,4 +65,4 @@ const affiche = (r, mult) => { for (const s of S) console.log(`${s.padEnd(10)} �
 console.log('θ du panel', P.map(x => x.toFixed(2)).join(' '));
 for (const s of S) console.log(s.padEnd(10), 'θ', TH[s].map(([d, x]) => d + ':' + x.toFixed(2)).join(' '), '| or é1', OR[s][1].map(x => x[1].toFixed(1)).join(' '), '| é5', OR[s][5].map(x => x[1].toFixed(1)).join(' '));
 let mult = JSON.parse(process.env.MULT || '{}'); affiche(places(mult, N), mult);
-if (process.env.REGLER) { for (const s of S) mult[s] ??= 1; const max = Object.fromEntries(S.map(s => [s, DOSES[s].at(-1) / 10])); for (let k = 0; k < 25; k++) { const r = places(mult, 3000); for (const s of S) if (s !== 'critique') mult[s] = Math.max(0.03, Math.min(max[s], (mult[s] || 1) * Math.exp(0.22 * (r[s].place - r.critique.place) / (1 + k / 10)))); const g = Math.exp(S.reduce((a, s) => a + Math.log(mult[s]), 0) / 8); if (process.env.MOYENNE) for (const s of S) mult[s] /= g; } console.log('\nRéglé :', JSON.stringify(Object.fromEntries(S.map(s => [s, +mult[s].toFixed(3)])))); affiche(places(mult, N), mult); }
+if (process.env.REGLER) { for (const s of S) mult[s] ??= 1; const max = Object.fromEntries(S.map(s => [s, DOSES[s].at(-1) / 10])); for (let k = 0; k < 25; k++) { const r = places(mult, 3000); for (const s of S) if (s !== 'critique') mult[s] = Math.max(0.03, Math.min(max[s], (mult[s] || 1) * Math.exp(0.22 * (r[s].place - r.critique.place) / (1 + k / 10)))); const g = Math.exp(S.reduce((a, s) => a + Math.log(mult[s]), 0) / S.length); if (process.env.MOYENNE) for (const s of S) mult[s] /= g; } console.log('\nRéglé :', JSON.stringify(Object.fromEntries(S.map(s => [s, +mult[s].toFixed(3)])))); affiche(places(mult, N), mult); }
