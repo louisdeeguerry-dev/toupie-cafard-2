@@ -11,7 +11,7 @@ import { partie, nouvellePartie, commencerManche, messageAmi, afficherAttente, c
 import { creerBot, jouerLancerBot, finMancheBot, duelSimule } from './bots.js';
 import { PARTIE } from './config.js';
 import { NOMS_BOTS } from './data/boutique.js';
-import { BOTS_VISIBLES, pseudosAdversaires } from './data/pseudos.js';
+import { BOTS_VISIBLES, pseudosAdversaires, nomRecu } from './data/pseudos.js';
 import { BUREAUX } from './data/bureaux.js';
 
 export const MAX_JOUEURS = 8;
@@ -144,7 +144,8 @@ function recevoir(de, d) {
       if (S.lance) return envoyer(de, { type: 'refus', raison: 'La partie a déjà commencé.' });
       const deja = S.joueurs.find(j => j.id === de);
       if (!deja && S.joueurs.length >= MAX_JOUEURS) return envoyer(de, { type: 'refus', raison: 'Le salon est complet (8 joueurs).' });
-      if (deja) deja.profil = d.profil; else S.joueurs.push({ id: de, profil: d.profil });
+      const profil = d.profil && typeof d.profil === 'object' ? { ...d.profil, pseudo: nomRecu(d.profil.pseudo) } : { pseudo: 'Joueur' }; // 25/12 : nom non fiable, 20 caractères
+      if (deja) deja.profil = profil; else S.joueurs.push({ id: de, profil });
       envoyer(de, { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code });
       return diffuserSalon();
     }

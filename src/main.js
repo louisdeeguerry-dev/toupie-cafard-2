@@ -2,7 +2,8 @@
 import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue, t as traduire } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
-import { porteComptes, proposerCompte } from './comptes.js';
+import { porteComptes, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs } from './comptes.js';
+import { pseudoAppareil, nomRecu } from './data/pseudos.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets, resteCamp, diviseurCamp } from './match.js';
@@ -143,6 +144,7 @@ demarrerLangue(); brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages
 let ecranActuel = 'menu';
 function allerA(ecran) {
   ecranActuel = ecran;
+  if (ecran === 'ami') try { majNomDefi(); } catch { /* démarrage : fait plus bas */ } // 25/12 : nom affiché à jour (compte)
   window.__fil?.('écran ' + ecran);
   for (const e of ECRANS) UI.montrer(e, e === ecran);
   document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === ecran));
@@ -917,11 +919,19 @@ window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, acheter, inter
 // ---------------------------------------------------------------- Défier un ami (temps réel)
 let defi = null, conn = null;
 function finirDefi() { const c = conn; conn = null; try { c?.close(); } catch { /* déjà fermé */ } try { defi?.fermer(); } catch { /* rien */ } defi = null; }
-$('pseudo').value = save.pseudo || '';
-$('pseudo').oninput = e => { save.pseudo = e.target.value.trim().slice(0, 16); sauver(save); };
+// 25/12 (Louis) : plus de pseudo à saisir entre amis : celui du compte, sinon « Joueur » + 4 chiffres gardés sur l'appareil.
+// Ancien (champ libre, save.pseudo) : globalThis.__PSEUDO_LIBRE_AVANT = true.
+const PSEUDO_LIBRE_AVANT = !!globalThis.__PSEUDO_LIBRE_AVANT;
+const monNom = () => PSEUDO_LIBRE_AVANT ? (save.pseudo || 'Joueur') : (pseudoCompte() || pseudoAppareil());
+function majNomDefi() {
+  $('defiNomVal').textContent = monNom();
+  $('defiCreerCompte').classList.toggle('cache', PSEUDO_LIBRE_AVANT || !!pseudoCompte() || !comptesActifs());
+}
+$('defiCreerCompte').onclick = () => ouvrirCompte();
+majNomDefi();
 const statut = t => { $('statutDefi').textContent = t; };
 // Salon d'attente multijoueur (2 à 8 joueurs, multi.js) : on crée, les amis entrent le code, l'hôte lance quand il veut
-const profilMoi = () => ({ pseudo: save.pseudo || 'Joueur', equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() });
+const profilMoi = () => ({ pseudo: monNom(), equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() });
 function majSalon({ ouvert = true } = {}) {
   $('ami').classList.toggle('en-salon', ouvert);
   $('salonAmi').classList.toggle('cache', !ouvert);
@@ -978,7 +988,7 @@ $('lancerDefi').onclick = () => lancerMulti();
 function brancher(c, hote) {
   conn = c;
   statut(hote ? 'En attente de ton ami…' : 'Connexion à ton ami…');
-  const moi = { pseudo: save.pseudo || 'Joueur', equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() };
+  const moi = { pseudo: monNom(), equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() };
   let lance = false, ami = null;
   majSalon({ hote });
   // Salon (Louis, 29/11) : quand l'ami arrive, la partie NE démarre PAS toute seule : l'hôte la lance quand il veut
@@ -1005,7 +1015,7 @@ function brancher(c, hote) {
     if (m.type === 'bonjour') {
       if (!m.reponse) c.send({ type: 'bonjour', joueur: moi, reponse: true }); // on répond : il a peut-être raté le nôtre
       if (lance) return;
-      ami = m.joueur;
+      ami = m.joueur && typeof m.joueur === 'object' ? { ...m.joueur, pseudo: nomRecu(m.joueur.pseudo, '') } : {}; // nom non fiable : 20 caractères
       majSalon({ hote, ami });
       if (hote) statut(`✅ ${ami.pseudo || 'Ton ami'} est dans ton salon. Lance la partie quand tu veux.`);
       else statut(`✅ Tu es dans le salon de ${ami.pseudo || 'ton ami'}. En attente qu'il lance la partie…`);

@@ -50,6 +50,16 @@ const INTERDIT = ['admin', 'modo', 'moder', 'officiel', 'official', 'staff', 'su
 // suites de chiffres refusées (symboles haineux ou sexuels) : 88, 18, 14, 69, 666, 1312, 420, 33 n'est PAS refusé (Gironde)
 const CHIFFRES_INTERDITS = /88|18|14|69|666|1312|420|1488|28/;
 const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// 25/12 : joueur sans compte : « Joueur » + 4 chiffres, tirés une fois et gardés sur l'appareil (jamais une suite refusée)
+const CLE_NOM_APPAREIL = 'tc2-nom-appareil';
+export function pseudoAppareil() {
+  try { const d = localStorage.getItem(CLE_NOM_APPAREIL); if (/^Joueur\d{4}$/.test(d || '')) return d; } catch { /* stockage bloqué */ }
+  let n; do n = 'Joueur' + String(1000 + Math.floor(Math.random() * 9000)); while (!pseudoAcceptable(n));
+  try { localStorage.setItem(CLE_NOM_APPAREIL, n); } catch { /* rien */ }
+  return n;
+}
+// Nom reçu d'un autre joueur : donnée non fiable (texte, 20 caractères au plus ; l'affichage l'échappe)
+export const nomRecu = (p, defaut = 'Joueur') => (typeof p === 'string' && p.trim() ? p.trim().slice(0, 20) : defaut);
 export function pseudoAcceptable(p) {
   if (typeof p !== 'string' || p.length < 3 || p.length > 16) return false;
   const plat = sansAccent(p).toLowerCase().replace(/[^a-z0-9]/g, '');
