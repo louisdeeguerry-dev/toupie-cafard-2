@@ -20,8 +20,9 @@ node('outils/versionner.mjs');
 const restes = [git('diff HEAD --name-only'), git('ls-files --others --exclude-standard')].filter(Boolean).join('\n');
 if (restes) stop('des changements ne sont pas enregistrés dans git (ou les empreintes ont changé) :\n' + restes);
 
-// 2. Tests rapides
-for (const t of ['regles-combat', 'recherche-atelier', 'lecture-duel', 'sauvegarde-ancienne', 'comptes-tutoriel', 'voir-mdp', 'mot-dev', 'tuto-anglais', 'succes']) { try { node(`tests/${t}.mjs`); } catch (e) { stop(`test ${t} raté\n${e.stdout || ''}${e.stderr || ''}`); } }
+// 2. Tests rapides (ports à part : une autre session peut lancer les mêmes tests au même moment)
+const PORTS = { 'comptes-tutoriel': '8181', 'voir-mdp': '8182', 'mot-dev': '8183', succes: '8184' };
+for (const t of ['regles-combat', 'recherche-atelier', 'lecture-duel', 'sauvegarde-ancienne', 'comptes-tutoriel', 'voir-mdp', 'mot-dev', 'tuto-anglais', 'succes']) { try { node(`tests/${t}.mjs`, ...(PORTS[t] ? ['', PORTS[t]] : [])); } catch (e) { stop(`test ${t} raté\n${e.stdout || ''}${e.stderr || ''}`); } }
 
 // 3. Progression des joueurs : la clé de sauvegarde et l'« époque » (remise à zéro générale) doivent être celles du site en ligne
 const reperes = s => [/const KEY = '([^']+)'/, /EPOQUE = '([^']+)'/].map(r => s.match(r)?.[1]);
