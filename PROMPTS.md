@@ -3559,3 +3559,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Caméra fixe des duels en ligne (PC)
 **Prompt optimisé** — Rôle : chef de projet. Contrôler le site officiel après la publication de la caméra fixe demandée par Louis.
 **Fait** — `1667237` en ligne : fichiers du site identiques au commit, un duel dans la Cuve joué sur le vrai site en format PC et téléphone, aucune image hors écran, aucune erreur. Pas essayé sur un vrai téléphone.
+
+## 2026-12-26 — Tourbillon, compteur et bouton Discord : mise en ligne (PC)
+**Prompt optimisé** — Rôle : chef de projet. Mettre en ligne le Tourbillon qui attire les gobelins 20 % plus fort (Louis : « Oui, en ligne »), avec le compteur et le bouton Discord déjà autorisés.
+**Fait** — Code relu, fusions simulées, publication confiée à la session en ligne. Site à recontrôler ensuite. Mesures de l’Équilibreur : argent du spécialiste 671 → 729 💰, place 6,4 → 6,2, duels identiques.
