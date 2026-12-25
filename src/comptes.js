@@ -261,14 +261,34 @@ const MESSAGES = {
 };
 const texteErreur = e => MESSAGES[e?.code] || 'Une erreur est survenue. Réessaie dans un instant.';
 
+// 25/12 : afficher / masquer le mot de passe. Le bouton n'envoie pas le formulaire (type button) et ne prend pas le focus
+// (le curseur reste dans le champ, à la même place). Toujours remis en masqué à l'ouverture, à la fermeture et à l'envoi
+// (le navigateur ne propose d'enregistrer qu'un champ de type password). Ancien : globalThis.__MDP_SANS_VOIR = true.
+function voirMdp(visible) {
+  const i = $('compteMdp'), b = $('compteVoirMdp'); if (!i || !b) return;
+  const debut = i.selectionStart, fin = i.selectionEnd;
+  i.type = visible ? 'text' : 'password';
+  const lib = visible ? t('Masquer le mot de passe') : t('Afficher le mot de passe');
+  b.setAttribute('aria-pressed', String(!!visible)); b.setAttribute('aria-label', lib); b.title = lib; b.textContent = visible ? '🙈' : '👁️';
+  if (document.activeElement === i && debut != null) try { i.setSelectionRange(debut, fin); } catch { /* rien */ }
+}
+function brancherVoirMdp() {
+  const b = $('compteVoirMdp'); if (!b || b.dataset.branche) return;
+  if (globalThis.__MDP_SANS_VOIR) { b.classList.add('cache'); return; }
+  b.dataset.branche = '1';
+  b.addEventListener('pointerdown', e => e.preventDefault()); // garde le focus (et le clavier du téléphone) dans le champ
+  b.addEventListener('mousedown', e => e.preventDefault());
+  b.addEventListener('click', e => { e.preventDefault(); voirMdp($('compteMdp').type === 'password'); });
+}
 function ecranCompte(plusTard = false, ongletVoulu = null) { // plusTard : on peut fermer l'écran (jeu sans compte) → null
   return new Promise(ok => {
+    brancherVoirMdp(); voirMdp(false);
     const connu = globalThis.__COMPTES_SESSION_STRICTE ? null : brut(CLE_EMAIL);
     let onglet = ongletVoulu || (connu ? 'connexion' : 'inscription'), envoiNatif = false;
     const voile = $('compte'), form = $('compteForm'), err = $('compteErreur'), valider = $('compteValider');
     voile.classList.remove('cache'); form.classList.remove('cache'); $('compteOnglets').classList.remove('cache'); $('compteAstuce')?.classList.remove('cache');
     $('comptePlusTard').classList.toggle('cache', !plusTard);
-    $('comptePlusTard').onclick = () => { $('compteMdp').value = ''; voile.classList.add('cache'); ok(null); };
+    $('comptePlusTard').onclick = () => { voirMdp(false); $('compteMdp').value = ''; voile.classList.add('cache'); ok(null); };
     const montrer = o => {
       onglet = o; err.textContent = '';
       for (const b of voile.querySelectorAll('.compte-onglet')) { const a = b.dataset.onglet === o; b.classList.toggle('actif', a); b.setAttribute('aria-selected', a); }
@@ -289,6 +309,7 @@ function ecranCompte(plusTard = false, ongletVoulu = null) { // plusTard : on pe
       valider.disabled = true; err.textContent = '';
       try {
         const qui = onglet === 'inscription' ? await service.inscrire(pseudo, email, mdp) : await service.connecter(email, mdp);
+        voirMdp(false); // masqué avant l'envoi réel : le navigateur propose d'enregistrer le mot de passe
         envoiNatif = true; try { form.requestSubmit ? form.requestSubmit() : form.submit(); } catch { envoiNatif = false; }
         setTimeout(() => { $('compteMdp').value = ''; }, 0); voile.classList.add('cache'); ok(qui);
       } catch (x) { err.textContent = texteErreur(x); if (x.code === 'user_already_exists' || x.code === 'email_exists') montrer('connexion'); }

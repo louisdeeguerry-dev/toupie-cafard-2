@@ -719,6 +719,9 @@ if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2')
   .compte-champ { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
   .compte-champ input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #5a4330; background: #1d1510; color: #fff; font-size: 16px; }
   .compte-champ input:focus { outline: 2px solid var(--or, #ffd36b); }
+  .mdp-boite { position: relative; display: flex; } .mdp-boite input { flex: 1; min-width: 0; padding-right: 52px; }
+  .voir-mdp { position: absolute; right: 2px; top: 50%; translate: 0 -50%; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #fff; font-size: 20px; cursor: pointer; display: grid; place-items: center; opacity: .8; -webkit-tap-highlight-color: transparent; }
+  .voir-mdp:hover, .voir-mdp:focus-visible { opacity: 1; outline: 2px solid var(--or, #ffd36b); } .voir-mdp[aria-pressed="true"] { opacity: 1; }
   .compte-erreur { min-height: 1.3em; color: #ff8f7a; font-size: 14px; text-align: center; }
   .compte-note { opacity: .75; margin: 0; }
   #compteReglages { display: flex; flex-direction: column; gap: 6px; align-items: center; }
@@ -1431,7 +1434,7 @@ html:not(.ui2) .ui2-seul { display: none !important; }
   <form id="compteForm" name="compte" method="post" action="about:blank" target="compteCible" novalidate><!-- 24/12 : vrai envoi (cadre caché) pour que le trousseau, Face ID ou le gestionnaire Google proposent d'enregistrer puis de remplir -->
     <label class="compte-champ" data-pour="inscription"><span>Pseudo</span><input id="comptePseudo" name="pseudo" maxlength="20" autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="3 à 20 caractères"></label>
     <label class="compte-champ"><span>E-mail</span><input id="compteEmail" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email"></label>
-    <label class="compte-champ"><span>Mot de passe</span><input id="compteMdp" name="password" type="password" autocomplete="new-password" placeholder="8 caractères au moins"></label>
+    <label class="compte-champ"><span>Mot de passe</span><span class="mdp-boite"><input id="compteMdp" name="password" type="password" autocomplete="new-password" placeholder="8 caractères au moins"><button type="button" class="voir-mdp" id="compteVoirMdp" aria-controls="compteMdp" aria-pressed="false" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">👁️</button></span></label><!-- 25/12 : afficher / masquer (src/comptes.js) -->
     <div class="compte-erreur" id="compteErreur" role="alert"></div>
     <button class="btn large" id="compteValider" type="submit">Créer mon compte</button>
   </form>

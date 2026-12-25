@@ -216,6 +216,8 @@ export default {
 "Réglages": "Settings",
 "⭐ Niveau": "⭐ Level",
 "Réclamer": "Claim",
+"Afficher le mot de passe": "Show password",
+"Masquer le mot de passe": "Hide password",
 // 25/12 : succès (src/data/succes.js)
 "{n} succès débloqués": "{n} achievements unlocked",
 "Réclamer ({n})": "Claim ({n})",
