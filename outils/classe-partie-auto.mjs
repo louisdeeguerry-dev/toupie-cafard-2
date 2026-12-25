@@ -5,7 +5,7 @@
 // Un contexte par scénario (sa propre « base » factice) ; deux joueurs = deux pages du même contexte, deux comptes (Bob dans
 // sessionStorage). Le relais multijoueur est ?local (BroadcastChannel entre les pages du contexte).
 // Lancement : node outils/classe-partie-auto.mjs <dossier de playwright-core> [scénarios…]   (serveur sur http://localhost:8124)
-// Scénarios : solo, duo, hote-ferme, invite-ferme, avant (globalThis.__CLASSE_AVANT). Sortie : un résumé par scénario.
+// Scénarios : solo, duo, hote-ferme, invite-ferme, avant (globalThis.__CLASSE_AVANT), gagne-seul, gagne-parti, gagne-regarde. Sortie : un résumé par scénario.
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
@@ -82,6 +82,7 @@ async function jouer(nom, pages, evenement = () => {}) {
       const cle = JSON.stringify([e.recherche, e.phase === 'jeu' || e.phase === 'presentation' ? 'jeu' : e.phase, e.type, e.elimine, e.fin, e.finClasse]);
       if (vu.get(p) !== cle) { vu.set(p, cle); note(nom, `${p.compte} : ${e.ferme ? 'page fermée' : e.recherche ? 'recherche (' + e.etatRech + ')' : `${e.type || ''} ${e.phase || ''}${e.elimine ? ' ÉLIMINÉ' : ''}${e.fin ? ' BILAN « ' + e.titreFin + ' » ' + (e.finClasse || '') : ''}`}`); }
       if (e.joueurs && !p.vuJoueurs) { p.vuJoueurs = true; note(nom, `${p.compte} : partie à ${e.joueurs} toupies, humains ${e.humains.join(', ')}`); }
+      if (e.finClasse && /compare/.test(e.finClasse)) { p.attente ??= Date.now(); if (Date.now() - p.attente > 120000 && !p.releve) { p.releve = true; note(nom, `${p.compte} attend le serveur depuis 2 min : ` + JSON.stringify(resume(await base(p)))); } }
       await evenement(e, p);
       if (!fini(e)) tous = false;
     }
@@ -101,7 +102,43 @@ const resume = b => b && Object.values(b.matchs).map(m => ({ etat: m.etat, humai
   votes: Object.fromEntries(Object.entries(m.votes).map(([k, v]) => [k, { places: v.p.join(','), fin: v.fin }])),
   joueurs: m.joueurs.filter(j => !j.bot).map(j => ({ place: j.place, qui: j.uid, rang: j.rang, points: j.points, abandon: !!j.abandon, sorti: !!j.sorti })) }));
 
+// Scénarios « un humain gagne » (chef de projet, 25/12) : réglage DANS LE PILOTE seulement (rien dans le jeu, pas de
+// classement injecté) : la toupie d'Alice ne perd jamais ses vies, les bots n'en gardent qu'une (ils tombent au 1er duel
+// perdu, contre Alice ou entre eux), Bob n'en garde qu'une (éliminé tôt).
+// (l'hôte tient les vies de tous : réglé sur sa page, par nom ; partie.moi aussi pour l'affichage)
+const forcer = (p, q) => p.isClosed() ? null : p.evaluate(q => { const P = window.__tc2.partie; if (!P?.joueurs?.length || !P.multi) return; // (partie multijoueur : partie.mode n'est pas « classee »)
+  for (const j of [...P.joueurs, P.moi]) { if (!j || j.elimine) continue;
+    if (q.fort?.includes(j.nom) || (j === P.moi && q.moi === 'fort')) j.vies = Math.max(j.vies, 400);
+    else if ((q.faible?.includes(j.nom) || (j.bot && q.bots)) && j.vies > 1) j.vies = 1; }
+  // en plus, un bot perd sa dernière vie à chaque manche de duel (sinon, avec le lancer automatique, Alice perd ses duels et les derniers bots ne tombent jamais)
+  if (q.bots && P.type === 'duel' && P.multi && window.__piloteManche !== P.multi.e) { const b = P.joueurs.find(j => j.bot && !j.elimine && j.vies > 0); if (b) { b.vies = 0; window.__piloteManche = P.multi.e; } } }, q).catch(() => null);
+const complet = v => v && !v.places.split(',').some(x => x === '');
 const S = {
+  'gagne-seul': () => scenario('gagne-seul', async ctx => {
+    const a = await preparer(ctx, 'Alice', { premier: true });
+    await jouer('gagne-seul', [a], (e, p) => forcer(p, { moi: 'fort', fort: ['Alice'], bots: true }));
+    const r = resume(await base(a)), v = r?.[0]?.votes?.[1];
+    note('gagne-seul', `ENVOI : ${v?.places} (fin ${v?.fin}) → ${complet(v) ? '8 places' : 'INCOMPLET'}`);
+    return r;
+  }),
+  'gagne-parti': () => scenario('gagne-parti', async ctx => {
+    const a = await preparer(ctx, 'Alice', { premier: true }), b = await preparer(ctx, 'Bob');
+    await jouer('gagne-parti', [a, b], async (e, p) => {
+      await (p === a ? forcer(p, { moi: 'fort', fort: ['Alice'], faible: ['Bob'], bots: true }) : null);
+      if (p === b && !b.isClosed() && e.elimine) { note('gagne-parti', 'Bob éliminé : FERME LA PAGE'); await dodo(3000); await b.close(); }
+    });
+    await dodo(5000);
+    const r = resume(await base(a)), v = r?.[0]?.votes || {};
+    note('gagne-parti', `ENVOIS : Alice ${v[1]?.places} (fin ${v[1]?.fin}) / Bob ${v[2]?.places} (fin ${v[2]?.fin}) → Alice ${complet(v[1]) ? '8 places' : 'INCOMPLET'}`);
+    return r;
+  }),
+  'gagne-regarde': () => scenario('gagne-regarde', async ctx => {
+    const a = await preparer(ctx, 'Alice', { premier: true }), b = await preparer(ctx, 'Bob');
+    await jouer('gagne-regarde', [a, b], (e, p) => (p === a ? forcer(p, { moi: 'fort', fort: ['Alice'], faible: ['Bob'], bots: true }) : null));
+    const r = resume(await base(a)), v = r?.[0]?.votes || {}, A = v[1]?.places, B = v[2]?.places;
+    note('gagne-regarde', `ENVOIS : Alice ${A} (fin ${v[1]?.fin}) / Bob ${B} (fin ${v[2]?.fin}) → ${complet(v[1]) && A === B ? 'CONCORDENT sur les 8 places' : 'DIFFÉRENTS ou incomplets'}`);
+    return r;
+  }),
   solo: () => scenario('solo', async ctx => {
     const a = await preparer(ctx, 'Alice', { premier: true });
     await jouer('solo', [a]);

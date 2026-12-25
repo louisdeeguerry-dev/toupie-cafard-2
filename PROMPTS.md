@@ -3386,3 +3386,56 @@ session), aucun appel classe_* sans lui. Main seulement, rien sur gh-pages, aucu
 - match.js : en multijoueur, l'éliminé ne met plus les survivants 1ers (interrupteur __PLACES_FIN_AVANT).
 - Classé éteint par défaut (?classe=1, sessionStorage tc2-classe-1) ; contrôle : sans lui, ni recherche ni faux serveur créé.
 - outils/classe-partie-auto.mjs (pilote Playwright, traces [classe] avec __CLASSE_TRACES).
+
+## 2026-12-25 — Tutoriel déjà fait jamais redemandé (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur comptes/sauvegarde. Louis se voit redemander le tutoriel déjà fait (« ça va très vite saouler les joueurs »).
+Quand une copie en remplace une autre, garder tutoFait d'un côté ou de l'autre (jamais entre deux comptes) ; récompense une fois
+par compte ; tutoriel fermé après le 1er duel = fait ; jeu vierge : « Déjà joué ? Se connecter ». Commit à part sur la version du site.
+
+### Fait
+57aee7b puis d2e5509 (corrections du chef : double encodage dans garderIci, tutoDuel1 ; garde-fou d'envoi) ; tests/comptes-tutoriel.mjs
+7/7 et 14 essais joués. Publié par le chef (ec4d3b9).
+
+## 2026-12-25 — Entre amis : plus de pseudo à saisir (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur interface/réseau. Retirer le champ « Ton pseudo » d'Entre amis : connecté, le pseudo du compte ; sans compte,
+« Joueur » + 4 chiffres gardés sur l'appareil, lien « Créer un compte » ; nom reçu limité à 20 caractères. FR/EN, 375×812.
+
+### Fait
+bf9f199 (publié par le chef, e296a6a) ; vrais clics à deux onglets FR 12/12, EN 10/10.
+
+## 2026-12-25 — Succès du début de jeu (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay/interface. Coder les 16 succès de docs/SUCCES.md (dosage A : 1 boîte chacun) : mêmes événements que
+les missions (tutoriel exclu), compteurs à vie, réclamés une seule fois, suivis à la connexion d'un joueur sans compte sans
+jamais donner deux fois la même boîte ; rétroactifs calmes ; onglet Succès, ligne au bilan, plaque de l'accueil, « Ouvrir ».
+Branche « succes » sur la version du site, sans le classé.
+
+### Fait
+871145e (branche succes) : src/data/succes.js, src/succes.js, tests/succes.mjs 13/13 ; partie complète jouée PC et téléphone.
+
+## 2026-12-25 — Classé : un humain qui gagne (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur réseau. Jouer, avec le pilote et le faux serveur, les cas où un humain gagne : seul (8 places, +40) ;
+à deux avec Bob éliminé tôt puis parti ; à deux avec Bob qui regarde jusqu'au bout (envois complets concordants).
+Réglage dans le pilote seulement, aucun classement injecté, rien dans le jeu.
+
+### Fait
+outils/classe-partie-auto.mjs : scénarios gagne-seul, gagne-parti, gagne-regarde (vies réglées sur la page de l'hôte).
+Les 3 passent : 8 places envoyées, 1re +40 « VICTOIRE », envois identiques. Un essai bloqué (deux écritures au même
+instant dans le faux serveur), le suivant tranché en 9 s.
+
+## 2026-12-25 — Mot de passe : afficher / masquer (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur interface. Bouton afficher / masquer dans #compteMdp (inscription et connexion) : 44 px, FR/EN,
+étiquette lecteur d'écran, remis en masqué à la fermeture et à l'envoi, enregistrement par le navigateur intact, pas
+d'envoi du formulaire ni de perte du curseur. Branche voir-mdp sur la version du site.
+
+### Fait
+6e0819f (branche voir-mdp) ; tests/voir-mdp.mjs 28/28 (souris PC, doigt téléphone, anglais).
