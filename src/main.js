@@ -33,7 +33,7 @@ import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
 import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debutFini, prochain as prochainSucces, aAnnoncer as succesAAnnoncer, retroAAnnoncer, verifier as verifierSucces, PALIERS, SUCCES_AVANT } from './succes.js';
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
-import { PASS, achatsVisibles, passActif, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal } from './pass.js';
+import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal } from './pass.js';
 import { htmlChances } from './chances.js'; // 26/12 : chances réelles des boîtes, calculées depuis le tirage // 26/12 : pass de combat (caché : ?achats=1)
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
@@ -934,6 +934,14 @@ function majMissions() {
   document.querySelectorAll('.badge-missions').forEach(b => { b.textContent = n ? String(n) : ''; b.classList.toggle('cache', !n); });
   majPlaqueSucces();
   const el = $m('missionsListe'); if (!el) return;
+  // 26/12 : phrase d'aide avec le pass (2 pièces par jour, boîte de 10) ; sans pass, le texte d'origine n'est pas touché
+  const aide = $m('missionsAide');
+  if (aide && (passActif() || aide.dataset.pass)) {
+    const x = multiplicateurPass();
+    aide.textContent = x > 1 ? `Récompenses : des écrous 🔩 ×${x} avec le pass (100 = 1 boîte). Toutes les missions du jour : 🧩 ${x} pièces de toupie. Tout le mois : 📦 une boîte de ${5 * x} pièces.`
+      : 'Récompenses : des écrous 🔩 (100 = 1 boîte). Toutes les missions du jour : 🧩 1 pièce de toupie. Tout le mois : 📦 une boîte de 5 pièces.';
+    aide.dataset.pass = x > 1 ? '1' : '';
+  }
   if (premiereVueMissions) { premiereVueMissions = false; if (!SUCCES_AVANT && !debutFini()) periodeMissions = 'succes'; }
   const ongletSucces = SUCCES_AVANT ? '' : (k => `<button class="chip-skin ${periodeMissions === 'succes' ? 'on' : ''}" data-periode="succes">🏆 Succès${k ? ` <b class="badge">${k}</b>` : ''}</button>`)(aReclamerSucces());
   $m('missionsOnglets').innerHTML = (debutFini() ? '' : ongletSucces) + Object.entries(PERIODES).map(([p, P]) => { const k = missions(p).filter(m => m.finie && !m.recue).length + (bonusMissions(p)?.dispo ? 1 : 0);
