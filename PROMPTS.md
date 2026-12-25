@@ -3150,3 +3150,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-24 — Shorts : deux par jour sur YouTube et de nouvelles vidéos (téléphone)
 **Prompt optimisé** : en tant que chargé de communication, publier sur la chaîne YouTube Toupie Royale les quatre shorts validés, deux par jour, puis en créer de nouveaux en continu, dans un ton humoristique par contraste (« la pire torture… à l’inverse, la meilleure façon de se détendre : Toupie Royale »), même voix, montrés à Louis avant publication.
 **Fait** : quatre vidéos programmées les 25 et 26/12 à 12 h et 18 h 30, voix IA déclarée. Deux nouvelles vidéos (« La pire torture du monde », « Votre temps d’attente ») avec des scènes 3D des gobelins et le nouveau bureau, en attente de l’avis de Louis. Méthode et routine du soir dans `D:\Projets\toupie-cafard-2-shorts\LISEZ-MOI.md`.
+
+## 2026-12-25 — Shorts : programmation du 27, vidéos du 28 et version anglaise (téléphone)
+**Prompt optimisé** : en tant que chargé de communication, programmer les deux shorts acceptés par Louis (« Les shorts, c’est oui »), puis préparer deux nouvelles vidéos sur le même principe humoristique et une version anglaise de « Un seul lancer » pour Reddit, montrées à Louis avant toute publication.
+**Fait** : « La pire torture du monde » et « 47 minutes » programmées le 27/12 (12 h, 18 h 30). « 1 % de batterie » et « Il reste une vis » montées pour le 28/12, en attente de son avis. Version anglaise sans voix prête, non publiée.
