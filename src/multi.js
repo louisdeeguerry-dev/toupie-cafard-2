@@ -34,6 +34,7 @@ const plusFort = (genA, idA, genB, idB) => genA > genB || (genA === genB && idA 
 import { melanger } from './outils.js';
 import { argentDuel, infliger, sauverPhenix, prendreAugmente, choisirAugmenteBot, offresAugmente, rangAugmente } from './augmentes.js'; // 15/12 : augmentes
 import { tirerScenario } from './data/augmentes.js';
+import { compterJoueur } from './compteur.js'; // 26/12 : compteur anonyme (partie multijoueur)
 const idAuHasard = () => Math.random().toString(36).slice(2, 8);
 const envoyer = (a, d) => { try { S.net?.envoyer(a, d); } catch { /* coupé */ } };
 const triple = (a, d) => { envoyer(a, d); setTimeout(() => envoyer(a, d), 400); setTimeout(() => envoyer(a, d), 1200); }; // le relais peut perdre un message
@@ -194,6 +195,7 @@ function demarrer(liste, scenario = null) {
   if (S.lance) return;
   S.lance = true;
   const moi = liste.find(j => j.id === S.id);
+  if (!globalThis.__SANS_COMPTEUR_26_12) compterJoueur();
   nouvellePartie(moi.equipe, { pseudo: moi.nom, nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || {}, scenario });
   partie.moi.id = S.id;
   partie.joueurs = liste.map(j => j.id === S.id ? partie.moi : {

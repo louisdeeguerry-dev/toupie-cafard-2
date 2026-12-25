@@ -3,6 +3,9 @@ import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene, support
 import { demarrerLangue, brancherSelecteurLangue, t as traduire } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { porteComptes, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs } from './comptes.js';
+// 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_26_12 = true
+import { compterJoueur, compterPartie } from './compteur.js';
+let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée : une partie n'est comptée qu'une fois
 import { pseudoAppareil, nomRecu } from './data/pseudos.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
@@ -378,6 +381,7 @@ document.getElementById('navJouer')?.addEventListener('click', () => document.ge
 function demarrer(opts = {}) {
   activerAudio();
   const tuto = !save.tutoFait || opts.tuto === true; // tant que le tutoriel n'est pas fait, « Jouer » lance le tutoriel guidé ; on peut aussi le refaire
+  if (!globalThis.__SANS_COMPTEUR_26_12) compterJoueur(); // une fois par jour et par appareil, tutoriel compris
   nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : save.mode, nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto, bureau: save.bureau || 'bois', skins: skinsPortes() });
   if (PERF_SOLO_AVANT) {
     modeleLanceur(save.equipe);
@@ -502,6 +506,7 @@ brancherInterface({
     if (!partie.tuto) { // missions
       enregistrerMission('partie'); if (r.place <= 4) enregistrerMission('top4'); if (r.place <= 3) enregistrerMission('top3'); if (r.place === 1) enregistrerMission('victoire');
       if (partie.multi || partie.ami || partie.mode === 'ami') enregistrerMission('ami');
+      if (!globalThis.__SANS_COMPTEUR_26_12 && partieComptee !== partie.moi) { partieComptee = partie.moi; compterPartie(); } // partie finie (solo, défi, multi)
       sauver(save);
     }
     if (partie.ami) { // défi entre amis : pas de récompense, juste le résultat
