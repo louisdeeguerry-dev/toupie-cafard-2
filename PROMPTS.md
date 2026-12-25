@@ -3571,3 +3571,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Pass de combat validé (PC)
 **Prompt optimisé** : chef de projet ; noter l'accord de Louis (« Oui, 4,99 € et doublé ») et faire préparer le pass de 30 jours dans le jeu, caché et sans paiement, par le Développeur.
 **Fait** : décision notée dans docs/ACHATS-INTEGRES.md ; pass confié au Développeur. Aucune vente ouverte.
+
+## 2026-12-26 — Lots de pièces : au hasard (PC)
+**Prompt optimisé** : chef de projet ; noter le choix de Louis (« Au hasard ») pour les lots de 1 pièce (1,00 €) et 5 pièces (4,00 €), regarder les règles des boîtes payantes et faire préparer les lots, cachés et sans paiement.
+**Fait** : choix et précautions notés dans docs/ACHATS-INTEGRES.md ; lots confiés au Développeur, à la suite du pass. Aucune vente ouverte.
