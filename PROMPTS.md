@@ -3434,3 +3434,7 @@ joué en FR puis en EN, modes normal et classé, bots visibles ou non : tout est
 ## 2026-12-25 — équilibre de la Rotation (PC)
 **Prompt optimisé** : Équilibreur : rendre un spécialiste Rotation aussi fort que les autres à points égaux, en duel et contre les gobelins, par la seule table POINT. Recalculer pièces, STATS.xlsx, aide et bots, mesurer avant et après, garder l'ancien réglage derrière un interrupteur, ne rien publier.
 **Fait** : branche `equilibre-rotation`. POINT.puissance 0,2 → 0,8, 21 pièces recalculées. Place du spécialiste 7,0 → 4,1 ; duels pas plus longs. Modèle de gobelins des bots recalé pour les tours. Ancien : `globalThis.__ROTATION_AVANT_25_12 = true`. Détail : docs/EQUILIBRE-ATTAQUE.md. En attente de l'avis de Louis.
+
+## 2026-12-25 — augmentes de Rotation et propositions pour le Tourbillon (PC)
+**Prompt optimisé** : Équilibreur : 1) mesurer, sans rien changer, si les augmentes de Rotation (effet × 4) deviennent trop fortes pour leur rareté, Hydre et Mise comprises ; 2) proposer un ou deux réglages simples du Tourbillon avec place, duels, argent et durée avant et après. Rien d'appliqué ni de publié, Louis choisit.
+**Fait** : branche `equilibre-tourbillon`, documents seulement. Aucune augmente trop forte. Tourbillon : frein de rotation en duel (hors table POINT), seul (proposition 1) ou plus fort avec POINT ÷ 2 (proposition 2, conseillée). Détail : docs/EQUILIBRE-ATTAQUE.md. En attente du choix de Louis.

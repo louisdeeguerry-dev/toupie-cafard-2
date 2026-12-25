@@ -107,8 +107,54 @@ Toupie de départ + points d'une seule stat. Duels : moyenne contre 4 adversaire
 - **Stratégies, duels gagnés** : Hydre 90,3 → 90,7 %, Marathonien 83,1 → 80,8 % (relevé, non corrigé).
 - **Bots** : leur modèle de gobelins croyait que les tours rapportent beaucoup plus de gobelins qu'en vrai (l'argent du tournoi montait à tort de 19 à 48 %). Poids des tours recalé au-delà de 600 tr/min : 1,27 → 0,34, erreur 1,29 → 0,28 gobelin par lancer (0,27 avant le réglage). Poids de duel inchangés : écart avec la physique 6,3 → 6,5 points.
 - **Limites** : sous 600 tr/min le modèle n'est pas recalé ; il sous-estime l'Hydre (2,1 gobelins par lancer contre 4,4 en vrai), et ses dépenses passent de 190 à 273 en tournoi alors que la physique ne bouge pas (4,37 → 4,42). À l'étape 1, il surestime une Rotation seule de 20 points (5,4 contre 3,7).
-- **Points donnés par des augmentes et mises** (moteur, canon de verre, série, adrénaline, surpuissance, kamikaze, croissance…) : même nombre de points, donc effet × 4. Non corrigé.
+- **Points donnés par des augmentes** (moteur, canon de verre, série, adrénaline, surpuissance, kamikaze, croissance…) : même nombre de points, donc effet × 4. Mesuré ensuite : aucune trop forte (section « Augmentes de Rotation »). La Mise ne donne que de l'argent, pas de Rotation.
 - **Stats de tenue** : très inégales entre elles (12 spécialistes, places de 1,2 pour Équilibre à 11,3 pour Glisse). La Rotation est donc calée sur les stats d'attaque.
+
+## Augmentes de Rotation : mesure avant / après (25/12, rien changé)
+
+**Aucune ne devient trop forte.** Canon de verre, Adrénaline et Kamikaze étaient nuisibles, elles deviennent à peu près neutres.
+
+Même toupie avec l'augmente contre la même sans, vraie physique, étape 8, environ 1 240 duels par case (± 3 points), % gagnés avant → après :
+
+| Rareté | Augmente | Artilleur | Forteresse | Marathonien | Hydre |
+|---|---|---|---|---|---|
+| Argent | Moteur | 50 → 53 | 50 → 53 | 49 → 52 | 44 → 45 |
+| Argent | Canon de verre | 43 → 52 | 25 → 37 | 39 → 49 | 34 → 38 |
+| Argent | *Escargot (repère, sans Rotation)* | 57 → 56 | 66 → 75 | 63 → 58 | 55 → 59 |
+| Or | Atelier | 53 → 57 | 53 → 56 | 55 → 58 | 46 → 48 |
+| Or | Série (une fois obtenue) | 51 → 60 | 50 → 57 | 53 → 61 | 45 → 46 |
+| Or | Croissance (après 4 duels) | 49 → 57 | 50 → 54 | 49 → 56 | 44 → 46 |
+| Or | Adrénaline | 42 → 51 | 29 → 39 | 42 → 54 | 36 → 39 |
+| Prisme | Surpuissance | 57 → 65 | 55 → 61 | 57 → 61 | 46 → 45 |
+| Prisme | Croissance folle (après 4 duels) | 58 → 66 | 54 → 63 | 59 → 64 | 45 → 49 |
+| Prisme | Kamikaze | 45 → 58 | 29 → 42 | 42 → 53 | 34 → 41 |
+| Prisme | *Pièces parfaites (repère, sans Rotation)* | 68 → 66 | 80 → 69 | 66 → 62 | 54 → 54 |
+
+- **Tournoi, augmentes tirées au hasard** (48 000 parties avant, 48 000 après ; moyenne 4,39) : Surpuissance 4,36 → 4,31, Atelier 4,34 → 4,35, Moteur 4,41 → 4,37, Série 4,38 → 4,39, Croissance 4,40 → 4,39, Croissance folle 4,39 → 4,42, Adrénaline 4,56 → 4,49, Kamikaze 4,57 → 4,50, Canon de verre 4,54 → 4,50 (± 0,03 à 0,05). Les meilleures restent sans Rotation : Phénix 3,64, Immortel 4,21.
+- **Hydre** : en physique, ces augmentes lui apportent 0 à 7 points. En tournoi, sa place moyenne passe de 1,61 à 1,44 toutes augmentes confondues ; avec la Mise, de 1,38 à 1,21, soit le même écart qu'avant (0,23 place). Le problème est l'Hydre elle-même, pas ces augmentes.
+
+## Tourbillon : deux propositions (25/12, branche `equilibre-tourbillon`, RIEN appliqué)
+
+**La table POINT seule ne peut pas le régler** : en duel il gagne 27 à 29 % à toutes les doses, et attirer plus fort l'adversaire le fait perdre davantage (attraction × 10 : 26 % ; × 30 : 22 %). Il lui faut un effet de duel : **le vent freine la rotation de la toupie adverse** quand elle est dans la portée, plus fort de près. C'est une nouvelle règle de physique, **hors table POINT**. Elle ne touche pas les gobelins.
+
+- **Proposition 1** : frein de 0,35, POINT inchangé (0,07).
+- **Proposition 2** : frein de 1,2, et POINT.tornade divisé par 2 (0,07 → 0,035).
+
+| Spécialiste Tourbillon | Aujourd'hui | Proposition 1 | Proposition 2 |
+|---|---|---|---|
+| Place moyenne sur 8 (les autres : 4,2 à 5,1 après) | 6,4 ± 0,3 | 4,0 ± 0,3 | 4,1 ± 0,7 |
+| Duels gagnés dans la partie | 38 % | 53 % | 53 % |
+| Argent des gobelins par partie (les autres : 560 à 690) | 682 ± 37 | 845 ± 41 | 728 ± 69 |
+| Duels gagnés, stat seule, 5 / 10 / 20 points | 27 / 27 / 27 % | 34 / 43 / 55 % | 40 / 52 / 68 % |
+| Durée d'un duel, 10 points | 19,67 s | 19,63 s | 19,51 s |
+
+Repères à 5 / 10 / 20 points : Critique 42 / 52 / 66 %, Rotation 44 / 55,5 / 67 %.
+
+- **Argent** : la proposition 1 ne change pas ce que rapporte un lancer, mais le total par partie monte de 24 %, au-dessus de toutes les autres stats. La proposition 2 baisse le gain par lancer (étape 5, 10 points : 7,5 → 6,4) et le total reste à + 7 %, dans la marge d'erreur.
+- **Conseil : proposition 2.** Même place, mais l'argent ne s'emballe pas.
+- **Ferme à gobelins** (stratégie complète, 3 et 4,5 points de Tourbillon, étape 8, environ 150 duels par adversaire) : duels 51,8 et 62,6 % aujourd'hui, 55,5 et 63,4 % avec la proposition 2 ; or par lancer 18,7 → 17,5 et 25,6 → 21,8.
+- **Limites** : places calculées par un modèle nourri de vrais duels, ± = 2 écarts-types entre séries de 1 000 parties. Les valeurs de la proposition 2 viennent de la même force obtenue avec moitié moins de points ; la division du POINT elle-même n'a été jouée que sur la Ferme. Tournoi des bots non fait. Appliquer demanderait de recaler les bots et de changer l'aide et STATS.xlsx.
+- **Refaire** : dans la branche duel de `physics.js`, après l'attraction : `o.rotation -= o.rotationMax * FREIN * s.tornade * ratio * (1 - Math.max(0, bord) / portee) * dt`.
 
 ## Conséquences à connaître
 
