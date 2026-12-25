@@ -73,3 +73,41 @@ Visée au hasard autour du centre (le tireur n'évite pas les pièges ni ne vise
 
 ## Refaire les mesures
 `node tests/equilibrage/melange-gobelins.mjs 700` (`PESSIMISTE=1` : tableau 1 ; `SANS_RECALAGE=1` : modèle des bots brut) ; physique : `tests/equilibrage/melange-gobelins-phys.js` dans un onglet ; données : `tests/equilibrage/donnees/melange-gobelins-25-12.json` (par joueur, étape, variante, espèce : [écrasés, écrasés × prime du joueur et combo] par lancer).
+
+---
+# 2e demande (25/12, Louis : « peut-être un tout petit peu plus tôt. À voir ») : deux PETITS décalages
+
+**Conseil : le petit décalage B** (tout une étape plus tôt, plus un piégeur dès l'étape 4). L'argent ne bouge presque pas (−1 à −3 %) : aucune prime à corriger. Rien d'appliqué.
+
+Sur 10 gobelins (étapes 1 et 2 : gobelins de base dans les trois cas) :
+| Étape | Aujourd'hui | Petit décalage A | **Petit décalage B** |
+|---|---|---|---|
+| 3 | 10 base | 3 gros | 3 gros |
+| 4 | 3 gros | 2 gros, 2 blindés, 1 coureur | 2 gros, 2 blindés, 1 coureur, **1 piégeur** |
+| 5 | 2 gros, 2 blindés, 1 coureur | 2 gros, 2 blindés, 2 coureurs, **1 piégeur** | pareil que A |
+| 6 et + | 2 gros, 2 blindés, 2 coureurs, 1 piégeur | pareil | pareil |
+
+Part des joueurs qui voient l'espèce, débutant / moyen / bon (hypothèse basse sur les duels, voir le point 1 ; 3 000 parties par type, à 1 ou 2 points près) :
+| | Aujourd'hui | A | B |
+|---|---|---|---|
+| Gros | 67 / 86 / 91 % | 89 / 95 / 97 % | 89 / 95 / 97 % |
+| Blindé, coureur | 40 / 74 / 84 % | 66 / 85 / 91 % | 66 / 85 / 91 % |
+| **Piégeur** | **21 / 63 / 75 %** | 40 / 74 / 84 % | **66 / 85 / 91 %** |
+
+Argent et difficulté, étapes 3 à 5, vraie physique (113 à 460 étapes de 3 lancers par case, 1re et 2e séries réunies) :
+| | A : or | B : or | A : écrasés | B : écrasés |
+|---|---|---|---|---|
+| Débutant | −1 % | −1 % | −17 % | −19 % |
+| Moyen | −2 % | −2 % | −16 % | −19 % |
+| Bon | −3 % | −3 % | −16 % | −19 % |
+
+- Par étape, l'or varie de −6 à +3 %. La même mesure refaite deux fois varie jusqu'à 6 % : ces écarts sont dans le bruit.
+- Difficulté : environ un demi-gobelin écrasé en moins par lancer (B, moyen : 3,9 → 3,1 à l'étape 3, 3,1 → 2,5 à la 4, 2,9 → 2,3 à la 5).
+- Partie entière simulée (1 500 parties) : or des gobelins de −3 à +1 %, places à moins de 0,06 près.
+- Bots : ils suivent la table, mais `jouerLancerBot` est à recaler en même temps (point 4).
+
+Table B (même interrupteur qu'au point 5) :
+```js
+[{ cafard: 1 }, { cafard: 1 }, { cafard: 0.7, gros: 0.3 }, { cafard: 0.4, gros: 0.2, blinde: 0.2, coureur: 0.1, araignee: 0.1 }, { cafard: 0.3, gros: 0.15, blinde: 0.2, coureur: 0.15, araignee: 0.2 }]
+```
+Dans les outils et les données, A s'appelle `tot1` et B `tot1p` (clés « 2e série|… »).

@@ -3497,3 +3497,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Rôle : équilibreur. Louis croit que le Laser ne marche plus. Mesurer en vraie physique, à points égaux (5, 10, 20), Laser, Feu, Arc, Lames et Toile : gobelins écrasés et duels gagnés ; dire si POINT.laser est juste ; proposer un changement par la table POINT en regardant les autres stats. Ne rien changer au jeu.
 
 **Fait** : `docs/LASER.md`. Le Laser marche, mais n'écrase aucun gobelin de plus jusqu'à 20 points et gagne 63 % des duels à 10 points. Proposition : POINT.laser 0,0685 → 0,274, avec le modèle de duel des bots recalé. Arc bien trop fort (signalé). Rien d'appliqué.
+
+## 2026-12-25 — gobelins : deux petits décalages (PC)
+
+**Prompt optimisé** : Rôle : équilibreur. Louis veut les espèces « peut-être un tout petit peu plus tôt. À voir ». Comparer avec aujourd'hui : A, tout une étape plus tôt ; B, pareil avec quelques piégeurs dès l'étape 4. Qui voit quoi, argent, difficulté, plus petite correction de prime si besoin ; une recommandation simple ; rien d'appliqué.
+
+**Fait** : 2e partie de `docs/MELANGE-GOBELINS.md`. Conseil : B (piégeur vu par 66 / 85 / 91 % au lieu de 21 / 63 / 75 %), or −1 à −3 %, aucune prime à corriger. Rien d'appliqué.
