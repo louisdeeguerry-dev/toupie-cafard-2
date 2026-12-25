@@ -3367,3 +3367,29 @@ message clair et texte gardé. Tests au faux serveur seulement (mot-dev, comptes
 
 ### Fait
 Bouton allumé ; PGRST202 / 42883 → « Les messages ne sont pas encore ouverts… » (FR/EN) ; essai 1k bis ; 4a adapté.
+
+## 2026-12-25 — Tutoriel aussi vivant que le jeu (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay. Branche tuto-complet (sur la version du site avec la caméra). Lister ce que partie.tuto éteint ;
+allumer ce qui rend le tutoriel beau et vivant (caméra de suivi, socle, ralenti et coup fatal, ⏩) ; garder ce qui protège le
+débutant (pas de chrono, bots faibles, rien de compté) ; terrain neutre si besoin ; bulles justes malgré la caméra ; une phrase
+courte sur ⏩ seulement si utile ; ne pas toucher au laser (Artiste). Interrupteur __TUTO_SOBRE_AVANT ; tutoriel joué en entier
+avec de vrais gestes, PC et téléphone, FR et EN.
+
+### Fait
+match.js (tutoSobre, ralenti de chute, coup fatal, bots sans terrain), socle-augmentes.js, main.js (⏩), tutoriel.js (phrase ⏩ dans
+une bulle existante) ; tests/tuto-complet.mjs (4 cas, vrais gestes).
+
+## 2026-12-25 — Tutoriel : pouvoir, augmente, anglais, « Relancer » (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay. Sur tuto-complet rebasé sur 46f84d6 : a) boutique d'après le 1er duel : un pouvoir visible (Laser de
+préférence) toujours en vente, payable, signalé par la bulle ; vérifier qu'un achat suffit à le voir ; b) UN choix d'augmente avant
+le 2e duel, une bulle courte, médaillon sur le socle, bots sans augmente, ≤ 20 s de plus ; c) toutes les bulles en anglais + contrôle ;
+d) « Relancer » ne bloque jamais (pas d'argent, bulle fermée). Rejouer aussi avec __TUTO_SOBRE_AVANT ; durées avant / après.
+
+### Fait
+match.js (offre de pouvoir, scénario d'augmente du tutoriel avec Jumelle), ui.js (pas de chrono ni relance d'augmente, Relancer
+impossible), tutoriel.js (2 bulles, étapes facultatives sautées), i18n-en.js (52 morceaux), index.html (« tap to close »),
+tests/tuto-anglais.mjs, tests/tuto-complet.mjs (5 cas).

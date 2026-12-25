@@ -149,3 +149,6 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 24/12 : accueil « la vitrine » : tout en CSS `.ui2` + `body[data-ecran]` (posé par allerA) ; `#plaqueBuild` existe déjà (plaque de l'atelier), d'où `#accueilBuild` ; `renderer.info.autoReset` est faux : faire `info.reset()` avant de compter les appels.
 - 24/12 : ne JAMAIS poser `data-ecran` sur un ancêtre (body…) : l'écouteur de clics de main.js prend le premier `[data-ecran]` trouvé en remontant. Tester les boutons de lancement par de VRAIS clics et vérifier que #menu reste caché.
 - 25/12 mot-dev-2 : MOT_DEV_ACTIF = true ; base sans envoyer_message (PGRST202/42883) = message clair ; factice : 'tc2-factice-sans-messages'.
+
+- 25/12 tutoriel complet (branche tuto-complet) : tutoSobre() dans match.js (__TUTO_SOBRE_AVANT) ; tests/tuto-complet.mjs joue le tutoriel entier (souris / toucher CDP) ; piège : un élément position:fixed a offsetParent null.
+- 25/12 tutoriel (suite) : SCENARIO_TUTO (suite [null, 'prisme', null], tuto: true) dans match.js ; étapes « passer » sautées par l'événement d'une étape plus loin ; tests/tuto-anglais.mjs (morceaux de texte = nœuds texte de chaque bulle).
