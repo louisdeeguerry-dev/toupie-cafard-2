@@ -21,7 +21,7 @@ const restes = [git('diff HEAD --name-only'), git('ls-files --others --exclude-s
 if (restes) stop('des changements ne sont pas enregistrés dans git (ou les empreintes ont changé) :\n' + restes);
 
 // 2. Tests rapides
-for (const t of ['regles-combat', 'recherche-atelier', 'lecture-duel', 'sauvegarde-ancienne']) { try { node(`tests/${t}.mjs`); } catch (e) { stop(`test ${t} raté\n${e.stdout || ''}${e.stderr || ''}`); } }
+for (const t of ['regles-combat', 'recherche-atelier', 'lecture-duel', 'sauvegarde-ancienne', 'comptes-tutoriel']) { try { node(`tests/${t}.mjs`); } catch (e) { stop(`test ${t} raté\n${e.stdout || ''}${e.stderr || ''}`); } }
 
 // 3. Progression des joueurs : la clé de sauvegarde et l'« époque » (remise à zéro générale) doivent être celles du site en ligne
 const reperes = s => [/const KEY = '([^']+)'/, /EPOQUE = '([^']+)'/].map(r => s.match(r)?.[1]);
