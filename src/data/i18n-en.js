@@ -1178,5 +1178,27 @@ export default {
 "Activer {n} jours (essai local)": "Activate {n} days (local test)",
 "🎟️ Pass de combat : {n} j restants": "🎟️ Battle pass: {n} days left",
 "🧩 {n} pièces de toupie": "🧩 {n} top parts",
-"📦 Boîte de {n} pièces de toupie": "📦 Box of {n} top parts"
+"📦 Boîte de {n} pièces de toupie": "📦 Box of {n} top parts",
+// 26/12 : boîtes en euros et chances réelles (cachées sans ?achats=1)
+"ou {n} €": "or €{n}",
+"Ou en euros": "Or in euros",
+"💶 Payer {n} € : bientôt": "💶 Pay €{n}: soon",
+"Payer {n} € : bientôt": "Pay €{n}: soon",
+"🧪 Recevoir et ouvrir sans payer (essai local)": "🧪 Get and open without paying (local test)",
+"Recevoir et ouvrir sans payer (essai local)": "Get and open without paying (local test)",
+"🎲 Voir les chances réelles": "🎲 See the real odds",
+"Voir les chances réelles": "See the real odds",
+"🎲 Chances réelles des boîtes": "🎲 Real odds of the boxes",
+"Chances réelles des boîtes": "Real odds of the boxes",
+"🎲 Chances à chaque pièce tirée (le Gros carton en tire {n})": "🎲 Odds for each part drawn (the Big crate draws {n})",
+"Chances à chaque pièce tirée (le Gros carton en tire {n})": "Odds for each part drawn (the Big crate draws {n})",
+"Dont lot légendaire : terrain de duel": "Of which legendary prize: duel arena",
+"Dont lot légendaire : pièce légendaire": "Of which legendary prize: legendary part",
+"Dont lot légendaire : coffre de {n} écrous": "Of which legendary prize: chest of {n} nuts",
+"Pièce mythique": "Mythic part",
+"Bureau mythique": "Mythic desk",
+"✨ Légendaire garanti à la {n}e boîte d'affilée sans légendaire.": "✨ Legendary guaranteed on the {n}th box in a row without a legendary.",
+"Légendaire garanti à la {n}e boîte d'affilée sans légendaire.": "Legendary guaranteed on the {n}th box in a row without a legendary.",
+"Une pièce déjà au niveau {n} qui ressort devient un skin pour cette pièce.": "A part already at level {n} that comes out again becomes a skin for that part.",
+"Chances calculées pour ta collection actuelle : terrains et bureaux déjà gagnés ne ressortent pas.": "Odds computed for your current collection: arenas and desks already won do not come out again."
 };

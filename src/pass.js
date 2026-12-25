@@ -9,7 +9,11 @@ const CLE_ESSAI = 'tc2-pass-essai';
 const JOUR = 86400000;
 
 export const achatsVisibles = () => { try { return new URLSearchParams(location.search).get('achats') === '1'; } catch { return false; } };
-const enLocal = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+export const enLocal = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
+// 26/12 (Louis) : les deux boîtes vendues aussi en euros (Petit paquet 1,00 €, Gros carton 4,00 €), cachées comme le pass.
+// UN interrupteur les masque sans toucher au pass (vente interdite dans certains pays, ou aux mineurs) : globalThis.__SANS_LOTS_EUROS_26_12 = true
+export const lotsEurosVisibles = () => achatsVisibles() && !globalThis.__SANS_LOTS_EUROS_26_12;
 
 let finServeur = 0; // date de fin donnée par le serveur (ms) : rien tant que le serveur n'existe pas
 // LE SEUL endroit qui lit la date de fin du pass (0 = pas de pass). Tant que le pass est caché, il ne compte qu'avec ?achats=1.
