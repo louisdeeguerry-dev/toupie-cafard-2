@@ -9,14 +9,13 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const RACINE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ExcelJS = createRequire(path.join(process.env.EXCELJS || '.', 'x.js'))('exceljs');
+const ExcelJS = process.env.EXCELJS ? createRequire(path.join(process.env.EXCELJS, 'x.js'))('exceljs') : await import('./mini-xlsx.mjs'); // 25/12 : sans EXCELJS, petit écrivain maison (rien à installer)
 const { CAFARDS } = await import('../src/config.js'); // 16/12 nuit : MULT_DORE
 const ST = await import('../src/stats.js'), PI = await import('../src/data/pieces.js'), B = await import('../src/bots.js');
 const { POINT, PENTE_GLOBALE, PIECES, SLOTS, RARETES, niveauxPiece, BUDGET_POINTS } = PI;
 
 // ------------------------------------------------------------------ constantes (onglet Réglages)
 const CONST = [
-  ['PLANCHER', ST.PLANCHER, 'Plancher : une stat ne descend jamais sous 1 % de sa base (16/12, malus d\'augmentes)'],
   ['MASSE_BASE', 100, 'Poids de la toupie de base en grammes (17/12 : 100 g au lieu de 20 g, tous les calculs en poids ÷ MASSE_BASE)'],
   ['PENTE', PENTE_GLOBALE, 'PENTE_GLOBALE (src/data/pieces.js) : pente commune de toutes les formules'],
   ['TAUX_INTERET', ST.TAUX_INTERET, 'Intérêts de base par manche (Tirelire à 0)'],
@@ -40,10 +39,10 @@ const VAL = Object.fromEntries(CONST.map(([n, v]) => [n, v]));
 // L = niveaux d'effet de la stat (points × POINT) ; P = MAX(0, L) ; L_xxx = niveaux d'effet d'une autre stat
 const F = [
   ['endurance', 'Perte de rotation par seconde', 'C_PERTE*MAX(0,1-C_ENDURANCE*PENTE*(L+MAX(0,MAX(0,L_blocage)-1/(0.03*PENTE))*ENDURANCE_PAR_BLOCAGE))*MAX(0,1-0.12*PENTE*L_inertie)', '0.00%', 'perte', 'moins = tourne plus longtemps (l\'Inertie la baisse aussi ; le Blocage au-delà de 100 % aussi, 16/12 nuit)'],
-  ['diametre', 'Rayon (cm)', '4.6*(1+0.08*PENTE*L)', '0.00', s => s.rayon * 100, 'plus large : touche plus de cafards'],
+  ['diametre', 'Rayon (cm)', '5.29*(1+0.08*PENTE*L)', '0.00', s => s.rayon * 100, 'plus large : touche plus de cafards'],
   ['poids', 'Masse (g)', 'MASSE_BASE*(1+0.15*PENTE*L)', '0.0', 'masse', 'pousse plus fort en duel'],
-  ['glisse', 'Frottement', 'C_FROTTEMENT*MAX(0,1-C_GLISSE*PENTE*L)', '0.000', 'frottement', 'moins = garde sa vitesse de déplacement'],
-  ['lames', 'Dégâts (×)', 'MAX(PLANCHER,1+0.05*PENTE*L)', '0.000', 'lames', 'dégâts aux cafards et aux toupies'],
+  ['glisse', 'Frottement', 'C_FROTTEMENT*(1-C_GLISSE*PENTE*L)', '0.000', 'frottement', 'moins = garde sa vitesse de déplacement'],
+  ['lames', 'Dégâts (×)', '(1+0.05*PENTE*L)', '0.000', 'lames', 'dégâts aux cafards et aux toupies'],
   ['inertie', 'Rotation perdue aux chocs (×)', 'MAX(0,1-0.12*PENTE*L)', '0.000', 'inertie', 'moins = encaisse mieux les coups'],
   ['equilibre', 'Seuil de chute (part de la rotation)', '0.25*MAX(0,1-C_EQUILIBRE*PENTE*L)', '0.0%', 'seuilChute', 'tombe quand la rotation passe sous ce seuil'],
   ['rebond', 'Rotation gardée au bord', 'REBOND_BASE*(1+0.04*PENTE*L)', '0.000', 'rebond', ''],
@@ -66,16 +65,16 @@ const F = [
   ['elan', 'Vitesse de lancer', '0.95*(1+0.1*PENTE*L)', '0.000', 'vitesse', ''],
   ['precision', 'Zone PARFAIT du lanceur', '0.1*(1+0.2*PENTE*L)', '0.000', 'parfait', ''],
   ['multi', 'Toupies lancées', '1+ROUND(MAX(0,L),0)', '0', 'toupies', ''],
-  ['nid', 'Cafards en plus sur le bureau', 'MAX(-9,TRUNC(2*L+SIGN(L)*0.000001)/2)', '0.0', 'nid', 'au demi-cafard près (0,5 = 1 de plus un lancer sur deux)'],
-  ['prime', 'Argent par cafard (×)', 'MAX(PLANCHER,1+0.12*PENTE*L)*(1+MAX(0,(0.025/REF_CHANCE+0.015*PENTE)*MAX(0,L_chance)-1)*(MULT_DORE-1)/MULT_DORE)', '0.000', 'prime', 'le surplus de cafards dorés au-delà de 100 % s\'ajoute ici (16/12 nuit)'],
+  ['nid', 'Cafards en plus sur le bureau', 'TRUNC(2*L+SIGN(L)*0.000001)/2', '0.0', 'nid', 'au demi-cafard près (0,5 = 1 de plus un lancer sur deux)'],
+  ['prime', 'Argent par cafard (×)', '(1+0.12*PENTE*L)*(1+MAX(0,(0.025/REF_CHANCE+0.015*PENTE)*MAX(0,L_chance)-1)*(MULT_DORE-1)/MULT_DORE)', '0.000', 'prime', 'le surplus de cafards dorés au-delà de 100 % s\'ajoute ici (16/12 nuit)'],
   ['chance', 'Cafards dorés (+80 % d\'argent)', 'MIN(1,(0.025/REF_CHANCE+0.015*PENTE)*P)', '0.0%', 'chanceDore', 'proportionnel aux points ; plafonné à 100 %, le surplus va à la Prime (16/12 nuit)'],
-  ['combo', 'Fenêtre pour enchaîner (s)', 'MAX(PLANCHER,1+0.15*PENTE*L)', '0.00', 'comboFenetre', ''],
+  ['combo', 'Fenêtre pour enchaîner (s)', '(1+0.15*PENTE*L)', '0.00', 'comboFenetre', ''],
   ['combo', 'Bonus par cafard de la série', '0.06*(1+0.5*PENTE*L)', '0.0%', 'comboBonus', ''],
   ['vitalite', 'PV en plus au départ', 'ROUND(PV_VITALITE*PENTE*P,0)', '0', 'pvBonus', 'seulement par des pièces'],
   ['tirelire', 'Intérêts par manche (argent gardé ×)', 'TAUX_INTERET*(1+TIRELIRE_NIV*PENTE*L)', '0.0%', 'tauxInteret', 'taux sans maximum ; seuls les PLAFOND_INTERETS premiers 💰 gardés rapportent (16/12 nuit)'],
   ['veine', 'Chance boutique (niveaux d\'effet)', 'P', '0.00', 'veine', 'offres rares ou mieux plus fréquentes'],
 ];
-for (const x of F) x[2] = x[2].replace(/\(1\+([0-9A-Z_.]+\*PENTE\*L(?:_[a-z]+)?)\)/g, 'MAX(PLANCHER,1+$1)'); // f() du jeu : plancher à 1 %
+// 25/12 : le jeu n'a plus de plancher à 1 % (stats linéaires depuis le 17/12) : les formules non plus
 const JSF = { MAX: Math.max, MIN: Math.min, ROUND: x => Math.round(x), TRUNC: Math.trunc, SIGN: Math.sign };
 const versJS = (e, L, Lid) => new Function(...Object.keys(JSF), `return ${e.replace(/L_([a-z]+)/g, (_, id) => `(${Lid(id)})`).replace(/\bP\b/g, `Math.max(0,${L})`).replace(/\bL\b/g, `(${L})`).replace(/\b([A-Z][A-Z_]+)\b/g, (m) => (m in VAL ? VAL[m] : m))}`)(...Object.values(JSF));
 // vérification contre le vrai calculer() : +2,5 points (et −1,5) de chaque stat
@@ -104,11 +103,11 @@ const lm = wb.addWorksheet('Lisez-moi');
   ['• Les pouvoirs (Feu, Arc, Toile, Laser, Second souffle, Tourbillon) et la Chance sont proportionnels aux points.'],
   [`• Une pièce donne ${BUDGET_POINTS} point de bonus ET ${BUDGET_POINTS} de malus au niveau 1 (plus aux niveaux suivants, voir Pièces).`], [],
   ['Mode d\'emploi'], ['• Texte BLEU = valeurs que tu peux changer : points de la toupie (Stats, colonne D), table POINT (Stats, colonne C), constantes (Réglages).'],
-  ['• Plancher : une stat ne descend jamais sous 1 % de sa base (MAX(PLANCHER; …) dans les formules).'], ['• Texte noir = formules : elles se recalculent. Colonne G = sans points, colonne H = avec tes points.'],
+  ['• Pas de plancher : les stats sont linéaires, un gros malus peut les rendre négatives (depuis le 17/12).'], ['• Texte noir = formules : elles se recalculent. Colonne G = sans points, colonne H = avec tes points.'],
   ['• Exemple déjà rempli : 1 point dans chaque stat.'], [],
   ['Onglets'], ['Réglages : constantes du jeu.'], ['Stats : le calculateur.'], ['Pièces : points de chaque pièce au niveau 1, avec le contrôle du budget.'],
   ['Valeur des points : ce que valent +2 points de chaque stat en parties complètes (places gagnées, tournoi des bots recalé sur la physique).'],
-  ['Modèle des bots : coefficients des modèles de duel et de cafards (calés sur la vraie physique le 16/12).']].forEach(l => lm.addRow(l));
+  ['Modèle des bots : coefficients des modèles de duel et de cafards (cafards : calés sur la vraie physique le 16/12 ; duel : recalé le 25/12).']].forEach(l => lm.addRow(l));
 lm.getCell('A1').font = { ...GRAS, size: 14 }; ['A4', 'A10', 'A15'].forEach(a => (lm.getCell(a).font = GRAS)); lm.getColumn(1).width = 130; police(lm);
 
 // Réglages
@@ -138,8 +137,9 @@ F.forEach(([id, sortie, e, fmt, , rem], i) => {
 const vp = wb.addWorksheet('Valeur des points');
 vp.addRow(['Stat', 'Nom', 'POINT avant la passe', 'Valeur avant (places pour +2 points)', 'POINT maintenant', 'Valeur maintenant (places pour +2 points)', 'Valeur d\'1 point (places)', 'Remarque']); entete(vp, 1);
 const MES = JSON.parse(fs.readFileSync(path.join(RACINE, 'tests/equilibrage/donnees/valeur-points-16-12.json'), 'utf8'));
+const ATTAQUE_25 = ['laser', 'lames', 'feu', 'arc', 'toile'];
 Object.entries(MES.stats).forEach(([id, o], k) => { const r = k + 2;
-  vp.addRow([id, NOM[id] || id, o.pointAvant ?? null, o.avant ?? null, POINT[id], o.maintenant ?? null, o.maintenant != null ? { formula: `F${r}/2`, result: o.maintenant / 2 } : null, o.remarque || '']);
+  vp.addRow([id, NOM[id] || id, o.pointAvant ?? null, o.avant ?? null, POINT[id], o.maintenant ?? null, o.maintenant != null ? { formula: `F${r}/2`, result: o.maintenant / 2 } : null, [o.remarque, ATTAQUE_25.includes(id) ? 'POINT changé le 25/12 : ces valeurs datent du 16/12, voir l\'onglet Attaque 25-12' : ''].filter(Boolean).join(' ; ')]);
   ['D', 'F', 'G'].forEach(c => (vp.getCell(`${c}${r}`).numFmt = '0.00')); });
 vp.addRow([]); vp.addRow([`Visée : environ ${MES.vise} place pour +2 points (médiane des stats). 4,5 = place moyenne à 8 joueurs ; +0,6 = 0,6 place de mieux. ${MES.note || ''}`]);
 [11, 16, 12, 18, 14, 18, 14, 70].forEach((w, i) => (vp.getColumn(i + 1).width = w)); police(vp);
@@ -177,6 +177,13 @@ mb.addRow([]); const r0 = mb.rowCount + 1;
 mb.addRow(['Cafards : tués = exp(Σ grandeur × poids) × habileté × hasard ; argent = tués × prime × … × (1 + combo)']); mb.getCell(`A${r0}`).font = GRAS;
 mb.addRow(['Grandeur', 'Poids']); entete(mb, r0 + 1); B.NOMS_CAFARDS.forEach((n, i) => mb.addRow([n, B.POIDS_CAFARDS[i]])); mb.addRow(['combo', B.COMBO_CAFARDS]);
 mb.getColumn(1).width = 30; mb.getColumn(2).width = 10; police(mb);
+
+// Stats d'attaque, avant / après le 25/12 (docs/EQUILIBRE-ATTAQUE.md)
+const at = wb.addWorksheet('Attaque 25-12');
+at.addRow(['Stat', 'Nom', 'POINT avant', 'POINT maintenant', 'Place avant', 'Place maintenant', 'Incertitude (±, 2 écarts-types)', 'Remarque']); entete(at, 1);
+const AT = JSON.parse(fs.readFileSync(path.join(RACINE, 'tests/equilibrage/donnees/attaque-places-25-12.json'), 'utf8'));
+AT.lignes.forEach(o => at.addRow([o.id, NOM[o.id] || o.id, o.avant, POINT[o.id], o.placeAvant, o.placeApres, o.incertitude, o.remarque || '']));
+at.addRow([]); at.addRow([AT.note]); [11, 16, 12, 16, 12, 16, 18, 70].forEach((w, i) => (at.getColumn(i + 1).width = w)); police(at);
 
 const SORTIE = path.join(RACINE, 'docs', 'STATS.xlsx');
 await wb.xlsx.writeFile(SORTIE);

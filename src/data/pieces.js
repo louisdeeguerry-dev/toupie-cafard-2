@@ -434,6 +434,12 @@ if (!globalThis.__ANCIEN_17_12 && globalThis.__NID_05_20_12) POINT.nid = 0.5;
 // 21/12 (Louis, option B, docs/notes-sessions/2026-12-21-diametre.md) : rayon de base ×1,15 (stats.js) et évolution −10 % en cm par point : 2,7 → 2,11.
 // Placé APRÈS le budget des pièces : elles gardent leurs points. Ancien : globalThis.__DIAMETRE_AVANT_21_12 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__DIAMETRE_AVANT_21_12) POINT.diametre = globalThis.__DIAMETRE_211_21_12 ? 2.11 : 1.5; // 21/12 (Louis, « moyenne », arène 0,55 m) : 2,11 → 1,5 (+0,7 cm par point) ; ancien : __DIAMETRE_211_21_12
+// 25/12 (Louis : « il faut qu'il [le Laser] soit aussi puissant que les autres stats d'attaque. Je veux vraiment que tout soit équilibré ») : stats
+// d'ATTAQUE réglées en vraie physique (docs/EQUILIBRE-ATTAQUE.md) : des joueurs spécialisés, une stat chacun, finissent à la même place. Référence :
+// Critique (0,945, inchangée). Avant : laser 0,0685, lames 0,668, feu 0,27, arc 0,618, toile 1,59, réglés le 16/12 avec un modèle de duel des bots
+// devenu faux depuis les règles de combat du 19/12. Posé après le budget : les pièces gardent leurs points. Rotation et Tourbillon : non touchés (voir le
+// document). Ancien réglage (POINT et modèle des bots) : globalThis.__ATTAQUE_AVANT_25_12 = true
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__ATTAQUE_AVANT_25_12) Object.assign(POINT, { laser: 0.18, lames: 2.1, feu: 1.1, arc: 0.18 /* 0,16 avant le nouveau mélange des gobelins */, toile: 0.9 }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT

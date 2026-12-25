@@ -43,7 +43,9 @@ const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 // Effet des bords par terrain (affiché tel quel dans l'atelier, onglet Terrain : une seule source de vérité)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
 export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse: 0.15, collantRotation: 0.04, collantRef: 0.4, neutreRotation: 0.02 };
+const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours)
 export const CHOC = {
+  coutCafard: ROTATION_REF * 0.012, // tr/min perdus à chaque contact avec un gobelin (× Inertie) ; lu aussi par l'aide des stats (25/12)
   K: 40, parRotation: 0.15, vitessePropre: 0.8, // dégâts entre toupies (voir plus haut) ; vitessePropre (9/12) : part de la frappe qui vient de SA propre vitesse
   danseSeuil: 0.1, danseForce: 1.5, // la toupie ne danse que dans les derniers 10 % de sa marge avant la chute (11/12, Louis : « c'est quand elle n'a plus trop de vitesse qu'elle se met à danser » ; 20 % avant), un peu plus fort au bout
   penchSeuil: 0.2, // affichage : la toupie reste DROITE tant qu'il lui reste plus de 20 % de marge (gyroscope), puis penche de plus en plus (au carré)
@@ -53,7 +55,6 @@ export const CHOC = {
   tornadeToupie: 0.4, feuToupie: 0.009, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
   masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ poids de base) des tireurs et vitesse moyenne pendant la charge (mesurés)
 };
-const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours)
 
 // Les toupies sont un peu étirées en hauteur pour être lisibles vues de haut (la hauteur ne compte pas dans la physique)
 const HAUTEUR_VUE = 1.35;
@@ -445,7 +446,7 @@ export function majToupies(dt, cb) {
       if (d >= min + 0.004) continue;
       if (c.coup <= 0) {
         c.coup = 0.12;
-        t.rotation -= ROTATION_REF * 0.012 * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
+        t.rotation -= CHOC.coutCafard * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
         frapperCafard(t, c, reglesCombat() ? (degatsUniques() ? degats(COMBAT.K_CAFARD_ROTATION, vitesse, t.rotation, m, s.lames) /* 21/12 : formule unique */ : globalThis.__COUP_CAFARD_VITESSE ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) : degatsCafardRotation(COMBAT.K_CAFARD_ROTATION, t.rotation, t.rotationMax, m, s.lames)) /* 19/12 soir (Louis) : selon la ROTATION ; cadence : 1 coup par cafard toutes les 0,12 s au contact (c.coup) */ /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
       }
       if (d > 0 && d < min) { // on se sépare et on se repousse

@@ -53,7 +53,7 @@ export const gobelinPret = !GOBELINS ? Promise.resolve() : new GLTFLoader().load
 // Ancien rendu (le voleur teinté pour toutes les espèces) : globalThis.__GOBELIN_UN_MODELE = true
 const GOB_ESPECES = { gros: ['gobelin-gros', 0.06], blinde: ['gobelin-blinde', 0.03], coureur: ['gobelin-coureur', -0.06], araignee: ['gobelin-piegeur', 0.12] };
 const gobEspeces = {}; // type → { racine, peau, clips, avant }
-// main.js l'appelle une fois le jeu prêt (les autres espèces n'arrivent qu'à l'étape 4) : rien n'est ajouté au démarrage.
+// main.js l'appelle une fois le jeu prêt (les autres espèces n'arrivent qu'à l'étape 3) : rien n'est ajouté au démarrage.
 let especesEnCours = null;
 export const chargerGobelinsEspeces = () => especesEnCours ??= !GOBELINS || GOB_V1 || globalThis.__GOBELIN_UN_MODELE ? Promise.resolve() : gobelinPret.then(() => !gobelin ? null : Promise.all(Object.entries(GOB_ESPECES).map(([type, [fichier, avant]]) =>
   new GLTFLoader().loadAsync('assets/modeles/' + fichier + '.glb?v=' + (new URL(import.meta.url).searchParams.get('v') || '0')).then(g => {
