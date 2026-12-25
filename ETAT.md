@@ -1,5 +1,12 @@
 # État du projet — Toupie Cafard 2
 
+## 25/12/2026 — Caméra des duels (Artiste, branche camera-duel, à essayer par Louis)
+- Après le lancer, la caméra descend (0,9 s) et suit le milieu de TOUTES les toupies debout (duel, ami, mêlée). Réglages : `SUIVI_DUEL` dans `src/camSuivi.js`.
+- `cadre()` calcule où regarder et de combien reculer pour garder 12 % de marge, hors barre du duel, tableau des joueurs et bouton des émotes.
+- Près du bord avant, la caméra se redresse de 50° à 59° : le rebord ne cache pas la toupie.
+- Mesuré sur 32 duels (375×812 et 1000×650) : 0 image hors marge après la descente, marge minimale 14,6 %. Sur PC, les premières images du lancer gardent le cadrage de la visée.
+- Réglage « Caméra en partie » (gobelins et duels) ; mouvements réduits respectés. Ancien : `globalThis.__CAMERA_DUEL_AVANT = true`.
+
 ## 25/12/2026 — Laser, éclairs, toile et feu lisibles partout (Artiste, branche laser-gobelins)
 - Cause : lumière additive, invisible sur un sol clair ; et dans la Cuve 2, la ligne inclinée d'un bloc passait sous le bois.
 - `suivreRelief(matière)` (`src/cuve2.js`) fait descendre chaque point sur la pente. À utiliser pour tout nouvel effet posé au sol, avec `userData.relief = true` sur l'objet.

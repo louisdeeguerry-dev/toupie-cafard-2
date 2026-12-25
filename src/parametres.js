@@ -14,9 +14,11 @@ const petiteMemoire = tactile && (navigator.deviceMemory || 8) <= 4;
 const DEFAUT = { qualite: 'auto', cranAuto: petiteMemoire ? 'basse' : tactile ? 'moyenne' : 'haute', ombres: true, halo: true, secousses: true, camera: 'auto', effets: 80, musique: 60 };
 export const parametres = (() => { try { return { ...DEFAUT, ...JSON.parse(localStorage.getItem(CLE) || '{}') }; } catch { return { ...DEFAUT }; } })();
 
-// Caméra contre les gobelins : tant que le joueur n'a rien choisi, on suit la toupie, sauf si l'appareil demande moins d'animations
+// Caméra en partie (gobelins et duels) : tant que le joueur n'a rien choisi, on suit la toupie, sauf si l'appareil demande moins d'animations
 const moinsAnime = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-export const cameraSuit = () => !globalThis.__CAMERA_GOBELINS_AVANT && (parametres.camera === 'auto' ? !moinsAnime?.matches : parametres.camera === 'suivre');
+const suivre = () => (parametres.camera === 'auto' ? !moinsAnime?.matches : parametres.camera === 'suivre');
+export const cameraSuit = () => !globalThis.__CAMERA_GOBELINS_AVANT && suivre();
+export const cameraDuelSuit = () => !globalThis.__CAMERA_DUEL_AVANT && suivre();
 
 function reglagesEffectifs() {
   if (parametres.qualite !== 'auto') return parametres;
@@ -56,8 +58,8 @@ export function initParametres() {
   $('pQualite').value = parametres.qualite;
   $('pOmbres').checked = parametres.ombres; $('pHalo').checked = parametres.halo; $('pSecousses').checked = parametres.secousses;
   $('pEffets').value = parametres.effets; $('pMusique').value = parametres.musique;
-  if (globalThis.__CAMERA_GOBELINS_AVANT) $('pCamera').closest('label').classList.add('cache');
-  $('pCamera').value = cameraSuit() ? 'suivre' : 'dessus';
+  if (globalThis.__CAMERA_GOBELINS_AVANT && globalThis.__CAMERA_DUEL_AVANT) $('pCamera').closest('label').classList.add('cache');
+  $('pCamera').value = suivre() ? 'suivre' : 'dessus';
   $('pCamera').onchange = e => { parametres.camera = e.target.value; appliquer(); };
   $('pQualite').onchange = e => { parametres.qualite = e.target.value; appliquer(); };
   for (const [id, cle] of [['pOmbres', 'ombres'], ['pHalo', 'halo'], ['pSecousses', 'secousses']]) $(id).onchange = e => { parametres[cle] = e.target.checked; appliquer(); };

@@ -3354,3 +3354,7 @@ Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait r
 ## 2026-12-25 — Le laser redevient visible (PC, Artiste)
 **Prompt optimisé** — Rendre le laser clairement rouge et lisible sur tous les bureaux et terrains, en vue de dessus et en suivi, Cuve comprise. Même contrôle pour le feu, les éclairs et la toile. Effet et dégâts inchangés.
 **Fait** : laser peint (bord sombre, corps rouge, fil clair) au lieu d'une simple lumière ; laser, éclairs, toiles et feu épousent la Cuve. Ancien aspect : `__LASER_AVANT`.
+
+## 2026-12-25 — Caméra des duels (PC, Artiste)
+**Prompt optimisé** — En duel, garder la vue actuelle pendant la visée, puis descendre et suivre le milieu des toupies, en plan large. Toutes les toupies et leur barre restent à l'image avec 12 % de marge, hors de l'interface. Mouvement léger, sans pompage. Un seul réglage avec les gobelins.
+**Fait** : `majSuiviDuel` (`src/camSuivi.js`), recul calculé ; réglage renommé « Caméra en partie ». 32 duels mesurés : 0 image hors marge après la descente. Ancien : `__CAMERA_DUEL_AVANT`.
