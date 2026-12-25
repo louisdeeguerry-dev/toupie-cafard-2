@@ -170,3 +170,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 25/12 : fusion de main dans le site (branche classe-site depuis 5fea404). Pièges : prendre()/garderIci() du site prennent un TABLEAU de sauvegardes remplacées ; ouvrirCompte(onglet, raison) ; tests/ladder et boites-rang-recharge : port par TC2_PORT.
 - 25/12 : infobulle 🏅 « Meilleurs joueurs » sur classe-site. Piège : tests/succes.mjs cas 1 instable depuis la fusion (bannière de 5 s ratée sous charge), 13/13 seul la plupart du temps.
 - 25/12 : anglais des aides des stats et de « quitter » (branche anglais-aides, tests/aide-anglais.mjs). Piège : initIcones() coupait les textes en morceaux (émoji → image) avant le chargement du dictionnaire ; l'anglais garde les nombres écrits à la française (7,2 rpm).
+- 26/12 : anglais-aides : test aide-anglais étendu (partie, bilan, fin), 17 textes traduits, mesure des icônes au démarrage (défaut si dictionnaire lent, signalé).

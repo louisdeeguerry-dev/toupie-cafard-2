@@ -1303,4 +1303,23 @@ export default {
 "En jeu, ta toupie": "In game, your top",
 // 25/12 : titre du menu de pause
 "⏸️ Menu": "⏸️ Menu",
+// 25/12 : écran de fin de partie (src/ui.js afficherFin)
+"{n}e place": "{n}th place",
+"Top {n} !": "Top {n}!",
+"{n} Écrous": "{n} Nuts",
+"{n} XP": "{n} XP",
+"{n} XP —": "{n} XP —",
+"niveau supérieur !": "level up!",
+"{n} boîtes mystère": "{n} mystery boxes",
+"Tes moments forts": "Your highlights",
+"Plus gros coup": "Biggest hit",
+"Plus long duel": "Longest duel",
+"Meilleur combo": "Best combo",
+"Rang :": "Rank:",
+"PROMOTION !": "PROMOTED!",
+"rétrogradé": "demoted",
+"Partie normale : ton rang ne change pas.": "Normal game: your rank does not change.",
+"Retour à l'atelier": "Back to the workshop",
+// 25/12 : « La <b>rotation</b>… » (aides des stats) : article seul devant le mot en gras
+"La": "The",
 };
