@@ -3485,3 +3485,9 @@ rejouable, compatible avec 78c2da3 (0 au départ), lisible par le joueur seul. C
 ### Fait
 classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; contrôles 7a bis, 7b bis, 7c bis, 7f bis, 7i
 (plancher), 7j (plafond), 7k (illisible), passage P1 bis et P6 ; 179 contrôles et le passage passent.
+
+## 2026-12-25 — mélange des gobelins par étape (PC)
+
+**Prompt optimisé** : Rôle : équilibreur. Louis ne voit jamais le piégeur et trouve les gobelins toujours pareils. Mesurer qui atteint les étapes 2 à 6, comparer 2 ou 3 mélanges (nouveauté dès l'étape 2, piégeur à la 3 ou 4), argent et gobelins écrasés avant et après, sans toucher à la table POINT ; en conseiller un, avec interrupteur ; aucun code du jeu.
+
+**Fait** : `docs/MELANGE-GOBELINS.md` (3 variantes, vraie physique + parties simulées). Conseil : variante A (coureurs à l'étape 2, un piégeur à la 3), or des étapes 2 à 5 stable (0 à −2 %), primes inchangées. Le modèle d'argent des bots est à recaler en même temps. Rien d'appliqué.
