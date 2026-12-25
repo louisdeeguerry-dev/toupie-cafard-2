@@ -18,7 +18,7 @@ import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquip
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
 import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
-import { classeEnLigne, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
+import { classeEnLigne, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
@@ -532,7 +532,7 @@ function retourAtelier() {
   if (jingleFin) { clearTimeout(jingleFin); jingleFin = null; }
   quitterMatch(); // 24/12 : classé quitté avant la fin = parti (rien si ma partie est finie)
   sortieDePartie(); // 17/12 (Louis) : plus aucun son de la partie au menu (musique de partie, fond du bureau)
-  const q = quitterPartie(); // 16/12 : 'cede' = l'hôte a passé la main à un autre joueur (migration d'hôte), la partie continue sans lui
+  const q = quitterPartie(); apresRetour(q); // 16/12 (25/12 : classé, plus d'écoute → sorti) : 'cede' = l'hôte a passé la main à un autre joueur (migration d'hôte), la partie continue sans lui
   if (q === 'hote-actif') setTimeout(() => UI.bandeau('📡 Tu arbitres encore la partie de tes amis : garde le jeu ouvert', '', 4000), 300);
   abandonner();
   majBarres(); // plus aucune barre de vie au menu

@@ -11,7 +11,10 @@ import { creerSalon, rejoindreSalon, lancerPartie, fermerSalon, salon as SALON }
 import { partie } from './match.js';
 import { rangDe } from './progression.js';
 
-export const CLASSE_SERVEUR = !globalThis.__CLASSE_AVANT;
+// 25/12 (chef de projet) : ÉTEINT par défaut jusqu'à l'essai réel avec Louis : l'ancien classé reste celui de tous ; le nouveau
+// s'allume avec ?classe=1 dans l'adresse (gardé pour la session de l'onglet). Éteint : aucun appel classe_* au serveur.
+const ALLUME = (() => { try { if (new URLSearchParams(location.search).get('classe') === '1') sessionStorage.setItem('tc2-classe-1', '1'); return sessionStorage.getItem('tc2-classe-1') === '1'; } catch { return false; } })();
+export const CLASSE_SERVEUR = !globalThis.__CLASSE_AVANT && ALLUME;
 export const classeEnLigne = () => CLASSE_SERVEUR && comptesActifs();
 const RAISON = 'Les parties classées se jouent avec un compte : ton rang est gardé sur le serveur.';
 const CLE_ONGLET = 'tc2-classe-onglet', CLE_MATCH = 'tc2-classe-match', CLE_POINTS = 'tc2-classe-points';
@@ -145,7 +148,7 @@ const codeSalon = code => 'C' + String(code).slice(0, 15).toUpperCase(); // code
 export function jouerMatch(r, { profil, rappels }) {
   if (M?.r.match === r.match) return;
   finirSuivi(); fermerSalon();
-  M = { r, envoi: null, complet: false, fin: false, resultat: null, rappels, essai: 0 };
+  M = { r, envoi: null, complet: false, fin: false, resultat: null, rappels, essai: 0, debut: Date.now() };
   ecrire(CLE_MATCH, { match: r.match, t: Date.now() });
   // Les 8 places : bots du serveur (pseudo tiré avec la graine) ou joueurs (absents/partis : bot qui garde leur pseudo)
   const pointsBots = r.points_bots ?? 0; // force des bots fixée par le serveur au départ (moyenne des vrais joueurs) : la même chez tous
@@ -164,7 +167,7 @@ function rappelsMatch() {
     salon: () => { if (M === m && SALON.hote && !SALON.lance && SALON.joueurs.length >= m.attendus) lancerPartie(); },
     demarrer: () => { if (M !== m) return; montrer(false); $('rechercheN').parentElement.classList.remove('cache'); $('rechercheAnnuler').classList.remove('cache'); noterPlaces(); base.demarrer?.(); },
     classement: joueurs => { if (M === m) recevoirPlaces(joueurs); },
-    hoteParti: () => { if (M !== m) return; if (SALON.spectateur || m.fin) return; base.hoteParti?.(); },
+    hoteParti: () => { trace('hôte parti / salon fermé'); if (M !== m) return; if (SALON.spectateur || m.fin) { if (m.envoi && !m.complet) sortirMatch(); return; } base.hoteParti?.(); },
   };
 }
 async function essayerHote(i) {
@@ -185,13 +188,18 @@ function recevoirPlaces(joueurs) {
   const p = Array(8).fill(null);
   for (const j of joueurs) { const pm = M.pmDe.get(j.id); if (pm && j.place > 0) p[pm - 1] = j.place; }
   const complet = p.every(x => x != null);
+  trace('places reçues', p.join(','), 'humains en jeu :', joueurs.filter(j => !j.bot && !j.elimine).length);
   if (p[M.r.moi - 1] == null) return; // je joue encore
   if (!M.envoi) { M.envoi = p; M.complet = complet; envoyerPlaces(p); }
   else if (complet && !M.complet) { M.complet = true; envoyerPlaces(p); }
   if (complet && SALON.spectateur) fermerSalon(); // l'éliminé qui écoutait : fini
+  // 25/12 (partie entière jouée) : plus aucun humain en jeu, seuls des bots restent : personne ne verra la fin, pas de complément
+  // possible ; le serveur attend le complément d'un éliminé tant qu'il n'est pas « sorti » (classe_quitter après son envoi)
+  if (!complet && !joueurs.some(j => !j.bot && !j.elimine)) sortirMatch();
 }
 async function envoyerPlaces(p, essai = 0) {
   const m = M; if (!m) return;
+  trace('envoi', p.join(','));
   try { await appelServeur('classe_rendre_resultat', { p_match: m.r.match, p_places: p }); }
   catch (e) {
     const c = String(e?.message || '');
@@ -206,8 +214,9 @@ async function battreMatch() {
     const r = await appelServeur('classe_battre');
     if (M !== m) return;
     if (r.mes_points != null) ecrire(clePoints(), r.mes_points);
-    if (r.etat === 'aucun' && r.dernier?.match === m.r.match) resultat(r.dernier);
-    else if (r.etat === 'aucun' && !r.dernier) resultat({ etat: 'annule' }); // plus aucune trace du match
+    if (m.sorti && r.etat === 'partie' && r.match === m.r.match) { m.sorti = false; sortirMatch(); } // ma sortie n'a pas été prise (réseau) : on la redemande
+    if (r.etat === 'aucun' && r.dernier?.match === m.r.match && ['fini', 'conteste', 'annule'].includes(r.dernier.etat)) resultat(r.dernier); // (en cours : il attend)
+    else if (r.etat === 'aucun' && !r.dernier && Date.now() - m.debut > 50 * 60000) resultat({ etat: 'annule' }); // plus aucune trace du match (sorti : « aucun » sans dernier tant qu'il n'est pas décidé)
   } catch { /* réseau : au prochain battement */ }
 }
 function resultat(d) {
@@ -235,6 +244,11 @@ function finirSuivi() {
 }
 // Ma partie est finie (écran de fin) : le suivi continue jusqu'au résultat du serveur
 export function finMaPartie() { if (M) { M.fin = true; dernierResultat = null; afficherResultat(); battreMatch(); } }
+// Je ne complèterai plus mon envoi (plus d'écoute) : « sorti » pour le serveur, qui garde ma place et ne m'attend plus
+const trace = (...a) => { if (globalThis.__CLASSE_TRACES) console.info('[classe]', ...a); }; // essais (outils/classe-partie-auto.mjs)
+function sortirMatch() { const m = M; trace('sortir ?', !!m, m?.sorti, !!m?.envoi, m?.complet); if (!m || m.sorti || !m.envoi || m.complet) return; m.sorti = true; appelServeur('classe_quitter').catch(() => { m.sorti = false; }); }
+// Retour à l'accueil après ma partie : si je n'écoute pas la fin en arrière-plan (hôte qui cède, salon fermé), je sors
+export function apresRetour(q) { if (M?.fin && q !== 'spectateur') sortirMatch(); }
 // Quitter AVANT la fin (Abandonner) : le serveur me compte parti (dernières places)
 export function quitterMatch() {
   const m = M; if (!m || m.fin) return;

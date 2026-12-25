@@ -35,6 +35,8 @@ function trancher(b, m, t) {
   if (m.etat !== 'en_cours' || t < m.depart + reglage('tc2-factice-classe-decision', 180000)) return;
   const humains = m.joueurs.filter(j => !j.bot);
   if (humains.some(j => !j.abandon && !m.votes[j.place])) return; // on attend encore quelqu'un
+  // comme classe_trancher : on attend le complément d'un éliminé tant qu'il n'est pas sorti (classe_quitter) ni absent depuis 90 s
+  if (humains.some(j => !j.abandon && !j.sorti && !m.votes[j.place].fin && m.votes[j.place].p.includes(null) && t - j.vu < 90000)) return;
   let derniere = 8;
   for (const j of humains.filter(j => j.abandon).sort((a, c) => a.abandon - c.abandon)) j.rang = derniere--;
   for (const j of humains.filter(j => !j.abandon)) j.rang = m.votes[j.place].p[j.place - 1]; // (version simple : place annoncée ; le vrai serveur borne un témoin de lui-même)
@@ -72,7 +74,7 @@ function etatDe(b, uid, t) {
   }
   const f = b.file[uid];
   if (f) return { etat: 'file', mes_points, max: 8, attente: Math.floor((t - f.entre) / 1000), joueurs: Math.min(8, Object.keys(b.file).length) };
-  const d = Object.values(b.matchs).filter(x => x.joueurs.some(j => j.uid === uid) && (x.etat !== 'en_cours' && t - x.fini < 15 * 60000 || x.etat === 'en_cours'))
+  const d = Object.values(b.matchs).filter(x => x.joueurs.some(j => j.uid === uid && (x.etat !== 'en_cours' && t - x.fini < 15 * 60000 || x.etat === 'en_cours' && j.abandon)))
     .sort((a, c) => (c.fini || c.depart) - (a.fini || a.depart))[0];
   const j = d?.joueurs.find(x => x.uid === uid);
   return { etat: 'aucun', mes_points, dernier: d ? { match: d.id, etat: d.etat, compte: true, rang: j.rang ?? null, points: j.points ?? null, parti: !!j.abandon } : null };

@@ -3369,3 +3369,20 @@ classe_match.points_bots, classe_seul(), etat_de (points, points_bots, file d'ab
 ## 2026-12-25 — Succès : seulement des boîtes (PC, Équilibreur)
 **Prompt optimisé** — Rôle : équilibreur. Objectif : chaque succès donne des boîtes mystère ordinaires (Louis : « on gagne que des boîtes »), sans tirage truqué ni garantie ; régler le nombre de boîtes pour environ 5 emplacements sur 6 vers la 5e partie. Critères : 3 dosages mesurés, part par emplacement, long terme lent, rétroactivité.
 **Fait** : `docs/SUCCES.md` et `SUCCES` mis à jour. Conseillé : 1 boîte par succès (16) : débutant à 5,4 emplacements sur 6 après 5 parties (3,3 aujourd'hui). Aucun code du jeu.
+
+## 2026-12-25 — Classé : parties entières jouées (Playwright), correctif « sorti », classé éteint par défaut (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay/réseau. Jouer de vraies parties classées entières (Playwright sans fenêtre, faux serveur local,
+deux joueurs) : seul contre 7 bots, à deux jusqu'au bilan (les envois concordent-ils ?), hôte qui ferme, invité qui ferme après
+son élimination ; vérifier __CLASSE_AVANT. Puis (chef) : nouveau classé éteint par défaut, allumé par ?classe=1 (gardé pour la
+session), aucun appel classe_* sans lui. Main seulement, rien sur gh-pages, aucune écriture dans la vraie base.
+
+### Fait
+- Défaut trouvé en jouant : quand tous les humains sont éliminés, personne ne connaît la fin (que des bots) : aucun complément,
+  et le serveur attendait jusqu'à l'annulation (45 min). Correctif : l'éliminé qui ne complètera plus se déclare « sorti »
+  (classe_quitter, place gardée), redemandé au battement suivant si la demande s'est perdue ; « aucun » sans dernier n'est plus
+  pris pour une annulation (attente, 50 min au plus). Faux serveur fidèle : il attend le complément d'un éliminé non sorti.
+- match.js : en multijoueur, l'éliminé ne met plus les survivants 1ers (interrupteur __PLACES_FIN_AVANT).
+- Classé éteint par défaut (?classe=1, sessionStorage tc2-classe-1) ; contrôle : sans lui, ni recherche ni faux serveur créé.
+- outils/classe-partie-auto.mjs (pilote Playwright, traces [classe] avec __CLASSE_TRACES).
