@@ -3158,3 +3158,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-25 — Shorts : idées plus accrocheuses et nouvelle voix (téléphone)
 **Prompt optimisé** : en tant que créateur de vidéos courtes, trouver des idées marrantes ou dynamiques avec un début très accrocheur, puis reprendre les shorts qui n’ont pas encore la nouvelle méthode de voix de « visibilité », avec un ton adapté à chaque vidéo, à faire écouter à Louis avant tout remplacement.
 **Fait** : six idées proposées ; textes, scènes 3D et montage du documentaire animalier et du match commenté préparés. Voix en attente d’une clé Google propre à Toupie Royale : un seul essai d’abord, les autres après l’accord de Louis.
+
+## 2026-12-25 — Shorts : essai de la nouvelle voix et publication élargie (téléphone)
+**Prompt optimisé** : en tant que chargé de communication, enregistrer un premier short avec la nouvelle voix grâce à la clé Google créée par Louis, le lui faire écouter, puis publier le plus possible les shorts validés sur YouTube et Instagram, et préparer TikTok.
+**Fait** : « Le gobelin sauvage » monté avec la nouvelle voix et envoyé à Louis pour avis. Textes Instagram des six shorts validés prêts. En attente : connexion à Instagram dans le navigateur intégré, validation de la chaîne YouTube pour épingler le lien, accord sur la voix avant de refaire les autres shorts.
