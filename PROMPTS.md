@@ -3543,3 +3543,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-25 — Caméra fixe : accord de mise en ligne ; Tourbillon : A et B refusés (PC)
 **Prompt optimisé** — Rôle : chef de projet. Louis : « oui caméra fixe tu peux mettre en ligne » ; pour les deux réglages du Tourbillon : « ni l'un ni l'autre, ». Objectif : publier la caméra fixe, et elle seule, une fois contrôlée ; ne rien changer au Tourbillon.
 **Fait** — Accord et refus notés. Caméra : derniers contrôles en cours, rien de publié. Tourbillon : inchangé, raison de Louis attendue.
+
+## 2026-12-25 — Tourbillon plus fort sur les gobelins ; caméra fixe en ligne ; achats à venir (PC)
+**Prompt optimisé** — Rôle : chef de projet. Louis : 1. Tourbillon : « qu'il attire un tout petit peu plus fort, mais pas plus loin », rien ne change en duel. 2. Caméra fixe : « c'est parfait, tu peux le mettre en ligne ». 3. Quand tout est fini : calculer le prix et le contenu d'un pass de combat de 30 jours (boosts sur les missions journalières, saisonnières et mensuelles), un lot de 1 pièce à 1 € et un lot de 5 pièces à 4 €.
+**Fait** — 1. confié à l'Équilibreur, mesures en cours. 2. `55324d3` contrôlé (82 duels, aucune toupie hors écran), publication demandée. 3. noté dans ETAT, à traiter après.
