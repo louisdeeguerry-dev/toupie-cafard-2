@@ -27,9 +27,10 @@ const TH = {}, OR = {}, TU = {}, RG = {}; // par stat : valeur à chaque dose (d
 const g0 = e => D[`[g,${e},{}]`], moy = (o, i) => o[i] / o[0];
 for (const s of S) { TH[s] = [[0, 0], ...DOSES[s].map(d => [d, mv(PAN.map((p, i) => [duel(`{${s}:${d}}`, p), P[i]]))])];
   RG[s] = [[0, 0.02], ...DOSES[s].map(d => { const o = PAN.map(p => duel(`{${s}:${d}}`, p)); return [d, o.reduce((a, x) => a + x[7], 0) / Math.max(1, o.reduce((a, x) => a + x[8], 0))]; })];
-  for (const [T, i] of [[OR, 5], [TU, 1]]) T[s] = Object.fromEntries([1, 5].map(e => [e, [[0, moy(g0(e), i)], ...DOSES[s].map(d => [d, moy(D[`[g,${e},{${s}:${d}}]`], i)])]])); }
+  for (const [T, i] of [[OR, 5], [TU, 1]]) T[s] = Object.fromEntries([1, 3, 5].filter(g0).map(e => [e, [[0, moy(g0(e), i)], ...DOSES[s].filter(d => D[`[g,${e},{${s}:${d}}]`]).map(d => [d, moy(D[`[g,${e},{${s}:${d}}]`], i)])]])); }
 const lire = (t, d) => { for (let i = 1; i < t.length; i++) if (d <= t[i][0]) { const [a, x] = t[i - 1], [b, y] = t[i]; return x + (y - x) * (d - a) / (b - a); } return t[t.length - 1][1]; };
-const parEtape = (T, d, e) => { const a = lire(T[1], d); if (e <= 3) return a; const b = lire(T[5], d); return e === 4 ? (a + b) / 2 : b; };
+// étapes 1, 3 et 5 mesurées depuis le mélange du 25/12 (3 gros dès l'étape 3) ; sans mesure à l'étape 3 (ancien mélange) : comme l'étape 1
+const parEtape = (T, d, e) => { const a = lire(e >= 3 && T[3] ? T[3] : T[1], d); if (e <= 3) return a; const b = lire(T[5], d); return e === 4 ? (a + b) / 2 : b; };
 for (const s of S) { const st = { id: 'pur-' + s, nom: s, objectif: 'top4', pieces: {}, phases: [{ si: {}, achats: [s], garde: 0, partMax: 1, seuil: 0, relances: 4 }] }; STRATEGIES.push(st); STRATEGIE[st.id] = st; }
 const NIV1 = Object.fromEntries(Object.values(DEPART).map(p => [p, 1])), SB = statsToupie({ ...DEPART }, {}, NIV1);
 function manche(b, m, e) {

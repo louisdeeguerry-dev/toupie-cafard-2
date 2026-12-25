@@ -3396,7 +3396,7 @@ tests/tuto-anglais.mjs, tests/tuto-complet.mjs (5 cas).
 
 ## 2026-12-25 — stats d'attaque égalisées (PC)
 **Prompt optimisé** : Équilibreur : « il faut [que le Laser] soit aussi puissant que les autres stats d'attaque. Je veux vraiment que tout soit équilibré ». Mesurer les 8 stats d'attaque en vraie physique (5, 10, 20 points), régler par la table POINT dans les deux sens, faire suivre bots, aide et STATS.xlsx, tableau avant / après.
-**Fait** : branche `equilibre-attaque`. POINT : Laser 0,18, Lames 2,1, Feu 1,1, Tesla 0,16, Toile 0,9. Six stats entre la place 3,5 et 4,4 (avant 1,0 à 5,9). Tourbillon et Rotation non réglés (POINT seul ne suffit pas). Bots recalés (écart 48 → 6 points). Détail : docs/EQUILIBRE-ATTAQUE.md.
+**Fait** : branche `equilibre-attaque`. POINT : Laser 0,18, Lames 2,1, Feu 1,1, Tesla 0,18 (0,16 avant le nouveau mélange de gobelins, gobelins et argent remesurés), Toile 0,9. Six stats entre la place 3,4 et 4,3 (avant 1,0 à 5,9). Tourbillon et Rotation non réglés (POINT seul ne suffit pas). Bots recalés (écart 48 → 6 points). Détail : docs/EQUILIBRE-ATTAQUE.md.
 
 ## 2026-12-25 — gobelins une étape plus tôt (PC)
 **Prompt optimisé** : Équilibreur : Louis valide le réglage B (« ça peut éviter que les joueurs s'ennuient au début de voir tout le temps la même chose »). L'écrire dans src/data/cafards.js avec un interrupteur, recaler les bots en même temps, vérifier tutoriel, annonces, missions, succès et textes.

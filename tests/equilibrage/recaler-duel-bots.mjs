@@ -2,6 +2,7 @@
 // donnees/duels-strategies-25-12.json (toupies complètes des 10 stratégies, 2 850 essais par paire) et donnees/attaque-apres-25-12.json (une stat contre
 // un panel). Affiche aussi l'écart sur des achats jamais vus par le réglage. Usage : node tests/equilibrage/recaler-duel-bots.mjs
 import fs from 'node:fs';
+globalThis.__POINT = { arc: 0.16 }; // les mesures ont été faites avec la Tesla à 0,16 (0,18 aujourd'hui) ; les poids portent sur l'effet, pas sur les points
 const B = await import('../../src/bots.js'), { statsToupie } = await import('../../src/stats.js'), { DEPART } = await import('../../src/data/pieces.js');
 const lire = f => JSON.parse(fs.readFileSync(new URL('donnees/' + f, import.meta.url), 'utf8')), { charges, duels } = lire('duels-strategies-25-12.json');
 const Phi = x => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), p = 0.3989423 * Math.exp(-x * x / 2) * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
