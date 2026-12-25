@@ -1,5 +1,11 @@
 # État du projet — Toupie Cafard 2
 
+## 25/12/2026 — Caméra de suivi contre les gobelins (branche camera-suivi, en essai, à valider par Louis)
+- Au lancer, la caméra descend en 0,8 s puis suit la toupie ; retour en 0,5 s à la fin du lancer. Tous les réglages sont dans `SUIVI_GOB` (`src/camSuivi.js`).
+- L'orientation est fixe en suivi : la caméra glisse, elle ne tourne pas. Elle recule quand la toupie va vite (×2 et ×3 compris).
+- Duel, entraînement et tutoriel : inchangés (`gobelinsSuivis()`, main.js). Réglage dans les paramètres ; `prefers-reduced-motion` garde la vue de dessus tant que le joueur n'a rien choisi.
+- Ancien : `globalThis.__CAMERA_GOBELINS_AVANT = true`.
+
 ## 24/12/2026 — Jouer sans compte (branche claude/project-thread-36aeo5, en ligne le 24/12 à 17 h 48, validé par Louis)
 - Sans compte : `joueur` reste null, rien n'est envoyé. Le compte est proposé après la 1re partie et par le bouton de l'accueil ; il reprend la progression locale. Ancien écran à l'arrivée : `__COMPTE_OBLIGATOIRE`.
 

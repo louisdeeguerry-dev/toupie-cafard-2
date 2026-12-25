@@ -26,7 +26,8 @@ export function pieceVolante(x, z, n = 1) {
   if (!cible || document.hidden) return;
   const rect = rectToile(), r = cible.getBoundingClientRect();
   v.set(x, 0.05, z).project(camera);
-  const x0 = (v.x * 0.5 + 0.5) * rect.width, y0 = (-v.y * 0.5 + 0.5) * rect.height;
+  const derriere = v.z > 1; // 25/12, caméra de suivi : gobelin écrasé derrière la caméra, la pièce part du bas de l'écran
+  const x0 = (derriere ? 0.5 : v.x * 0.5 + 0.5) * rect.width, y0 = (derriere ? 1 : -v.y * 0.5 + 0.5) * rect.height;
   for (let i = 0; i < Math.min(4, n); i++) {
     const el = document.createElement('div');
     el.className = 'piece-volante'; el.textContent = '🪙';
@@ -75,7 +76,7 @@ export function majFx(dt) {
     p.t += dt;
     v.set(p.x, 0.06 + p.t * 0.08, p.z).project(camera);
     p.el.style.transform = `translate(${(v.x * 0.5 + 0.5) * rect.width}px, ${(-v.y * 0.5 + 0.5) * rect.height}px) translate(-50%, -50%)`;
-    p.el.style.opacity = String(Math.max(0, 1 - Math.max(0, p.t - 0.5) / 0.5));
+    p.el.style.opacity = v.z > 1 ? '0' : String(Math.max(0, 1 - Math.max(0, p.t - 0.5) / 0.5)); // derrière la caméra : caché
     if (p.t > 1) { p.el.remove(); textes.splice(i, 1); }
   }
   for (let i = taches.length - 1; i >= 0; i--) {
@@ -107,7 +108,7 @@ function barre() {
 }
 function placer(b, x, y, z, frac, classe, texte = '') {
   const rect = rectToile();
-  v.set(x, y, z).project(camera);
+  v.set(x, y, z).project(camera); if (v.z > 1) v.set(9, 9, 0); // derrière la caméra : hors de l'écran
   // On n'écrit dans la page que ce qui a changé (moins de recalculs de style)
   const cl = 'barre-vie ' + classe, l = Math.max(0, Math.min(100, frac * 100)).toFixed(0) + '%';
   if (b.className !== cl) b.className = cl;
