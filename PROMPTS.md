@@ -3491,3 +3491,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Rôle : équilibreur. Louis ne voit jamais le piégeur et trouve les gobelins toujours pareils. Mesurer qui atteint les étapes 2 à 6, comparer 2 ou 3 mélanges (nouveauté dès l'étape 2, piégeur à la 3 ou 4), argent et gobelins écrasés avant et après, sans toucher à la table POINT ; en conseiller un, avec interrupteur ; aucun code du jeu.
 
 **Fait** : `docs/MELANGE-GOBELINS.md` (3 variantes, vraie physique + parties simulées). Conseil : variante A (coureurs à l'étape 2, un piégeur à la 3), or des étapes 2 à 5 stable (0 à −2 %), primes inchangées. Le modèle d'argent des bots est à recaler en même temps. Rien d'appliqué.
+
+## 2026-12-25 — le Laser est-il trop faible ? (PC)
+
+**Prompt optimisé** : Rôle : équilibreur. Louis croit que le Laser ne marche plus. Mesurer en vraie physique, à points égaux (5, 10, 20), Laser, Feu, Arc, Lames et Toile : gobelins écrasés et duels gagnés ; dire si POINT.laser est juste ; proposer un changement par la table POINT en regardant les autres stats. Ne rien changer au jeu.
+
+**Fait** : `docs/LASER.md`. Le Laser marche, mais n'écrase aucun gobelin de plus jusqu'à 20 points et gagne 63 % des duels à 10 points. Proposition : POINT.laser 0,0685 → 0,274, avec le modèle de duel des bots recalé. Arc bien trop fort (signalé). Rien d'appliqué.
