@@ -3343,3 +3343,10 @@ Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait r
 ### Fait
 `body[data-page]` (main.js + 3 sélecteurs CSS). Vrais clics : tutoriel, Normale, Classée, Entraînement, Entre amis (salon créé, rejoint d'un 2e onglet, lancé), duel, boutique de manche, retours à l'accueil, PC et téléphone, ancienne interface. Boutique téléphone : fondu violet sous le comptoir ; Missions : cartes violettes.
 
+## 2026-12-25 — La caméra suit la toupie contre les gobelins (PC, Artiste)
+**Prompt optimisé** — Rôle : réalisateur et développeur Three.js. Objectif : vue de dessus jusqu'au lancer, puis descente fluide et suivi de la toupie, plus près des gobelins mais avec au moins la moitié du plateau visible. Critères : ni tremblement ni rotation autour de la toupie, téléphone d'abord, duel inchangé, réglage FR et EN.
+**Fait** : `src/camSuivi.js`, réglage « Caméra contre les gobelins », interrupteur `__CAMERA_GOBELINS_AVANT`. En essai sur la branche `camera-suivi`.
+
+## 2026-12-25 — Caméra contre les gobelins en ligne, aussi dans le tutoriel (téléphone)
+**Prompt optimisé** : publier la caméra de suivi validée par Louis (« la caméra c'est bien ») et l'activer dans le tutoriel, où elle manquait ; chercher pourquoi le laser semble ne plus marcher et pourquoi les gobelins sont toujours les mêmes.
+**Fait** : fusion de camera-suivi, `gobelinsSuivis()` ne coupe plus le suivi en tutoriel. Laser et gobelins : causes transmises au chef de projet.

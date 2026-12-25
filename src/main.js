@@ -11,6 +11,7 @@ import { PARTIE as PARTIE_CFG } from './config.js';
 import { partie, nouvellePartie, commencerManche, majPartie, majReseauDuel, prechaufferSolo, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles, preparerImpact } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
+import { suiviActif } from './camSuivi.js';
 import { presenterDuel } from './presentation.js';
 import { Vector3 as THREE_V } from 'three';
 import { tutoriel } from './tutoriel.js';
@@ -26,7 +27,7 @@ import * as UI from './ui.js';
 import { initEmotes } from './emotes.js';
 import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
-import { initParametres, surveillerPerf } from './parametres.js';
+import { initParametres, surveillerPerf, cameraSuit } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces, definirEclat, definirFin } from './ouverture3d.js';
 import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
@@ -641,6 +642,12 @@ function choisirMusique(maintenant) {
   themeMusique(themeJoue.slice(2));
 }
 // ---------------------------------------------------------------- Boucle
+// 25/12 (Louis) : contre les gobelins, la caméra suit la toupie dès le lancer ; retour à la vue de dessus dès que le lancer est joué.
+// Entraînement : vue de dessus. Tutoriel : suivi aussi (Louis, 25/12 matin : « dans le tutoriel […] le mode caméra » manquait).
+function gobelinsSuivis() {
+  if (mode !== 'partie' || partie.type !== 'cafards' || partie.phase !== 'jeu' || partie.entrainement || partie.attenteRelance > 0 || !cameraSuit()) return null;
+  return partie.mesToupies.filter(x => x.lancee && !x.tombe);
+}
 let avant = performance.now(), t = 0;
 function boucle(maintenant) {
   surveillerPerf(maintenant - avant);
@@ -662,7 +669,8 @@ function boucle(maintenant) {
     majReseauDuel(dt);
     preparerRenduCafards();
     majLanceur(dt);
-    majFx(dt);
+    const suitGob = suiviActif(); // pendant le suivi, les textes sont placés après la caméra, sinon ils traînent d'une image
+    if (!suitGob) majFx(dt);
     majEtincelles(dt); majTrainees(dt);
     if (PERF_SOLO_AVANT) majBarres(_interne.cafards, _interne.toupies);
     // Caméra : en duel, elle se rapproche des toupies une fois lancées
@@ -689,7 +697,8 @@ function boucle(maintenant) {
     }
     const voirD = mode === 'partie' && partie.type === 'duel' && !partie.melee && ['jeu', 'bilan'].includes(partie.phase) && partie.lachees !== undefined && partie.adversaire;
     if (!DUEL_HUD_AVANT) UI.placerInterfaceDuel(!!voirD);
-    majCamera(dtReel, suivi, !DUEL_HUD_AVANT && !!voirD && partie.phase === 'jeu' && lanceur.actif);
+    majCamera(dtReel, suivi, !DUEL_HUD_AVANT && !!voirD && partie.phase === 'jeu' && lanceur.actif, gobelinsSuivis());
+    if (suitGob) majFx(dt);
     if (!PERF_SOLO_AVANT) majBarres(_interne.cafards, _interne.toupies);
     { // Barres des deux camps en duel : % de rotation AU-DESSUS du seuil de chute (moyenne avec plusieurs toupies, = les PV en jeu)
       const dh = document.getElementById('duelHud');

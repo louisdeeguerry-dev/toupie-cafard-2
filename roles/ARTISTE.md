@@ -97,3 +97,4 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 - 2026-12-24 : bureau bois 2 (plateau, rebord, table, lumière, objets), en essai derrière `?bureau2=1`. Louis doit choisir. Suite : étape 3, le terrain creusé.
 - 2026-12-24 : vitrine néon de l'accueil B, accord violet / noyer, maquette et plan de pose à jour. Suite : pose par le Développeur, puis étape 3, le terrain creusé.
 - 2026-12-24 : la Cuve en vrai bol, en essai (?cuve2=1).
+- 2026-12-25 : caméra de suivi contre les gobelins (`src/camSuivi.js`), en essai sur la branche `camera-suivi`.
