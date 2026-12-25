@@ -3591,3 +3591,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Boîtes en euros contrôlées (PC)
 **Prompt optimisé** : chef de projet ; relire et rejouer les boîtes à 1,00 € et 4,00 € du Développeur, vérifier les chances affichées et une ouverture complète, puis montrer le résultat à Louis.
 **Fait** : `1179f62` bon, 0 erreur ; caché et sans paiement ; retouches et fusion demandées ; trois défauts d’affichage de l’ouverture notés pour l’étape des boîtes.
+
+## 2026-12-26 — Pass de combat : version finale contrôlée (PC)
+**Prompt optimisé** : chef de projet ; relire les retouches du pass et la fusion avec la version en ligne, rejouer les tests, signaler ce qui peut tromper un joueur.
+**Fait** : `8c84b25` bon (tests des boîtes et ouverture complète au format téléphone rejoués, 0 erreur) ; badge « ×2 » trompeur à remplacer ; rien de publié.
