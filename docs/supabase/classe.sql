@@ -37,10 +37,13 @@
 --   points. Le jeu n'a pas à les départager.
 -- - Absent : un humain sans place rendue qui ne s'est pas manifesté depuis 90 s (multi.js attend 25 à 45 s avant de le
 --   remplacer, plus une coupure) compte comme parti, à l'heure où on l'a vu pour la dernière fois.
--- - Place attestée par le seul joueur concerné (les autres humains déjà partis, ou éliminés sans compléter) : il reçoit la plus
---   mauvaise place compatible avec les autres (juste devant le mieux classé de ceux qui l'ont vu encore en jeu) ; si cette borne
---   est moins bonne que sa place annoncée, ses points sont max(0, barème de la borne) : un vainqueur n'est jamais puni, un menteur
---   ne gagne rien (au mieux il évite une perte). S'il annonce lui-même une place perdante, elle s'applique. Sans aucun témoin, 0 point.
+-- - Place attestée par le seul joueur concerné (les autres humains déjà partis, ou éliminés sans compléter) : 25/12 (chef de
+--   projet) sa place annoncée s'applique, barème normal (gains et pertes), comme en solo, tant qu'elle ne contredit rien de ce
+--   que les autres ont envoyé : désaccord ou ordre impossible = contesté ; prendre la place d'un autre humain (sauf ex æquo que
+--   cet autre a lui-même rendu) = contesté. Il ne gagne jamais plus que ce qu'il annonce (sa place se déduit de son envoi par
+--   les mêmes règles que pour tous). Avant : pire place compatible et max(0, barème), 0 point sans témoin.
+--   CONSÉQUENCE : un tricheur resté seul peut mentir sur sa place (en avançant sa toupie), comme en solo. Pour un concours, les
+--   parties du gagnant sont à vérifier avant de payer (voir classe_match, classe_vote : effacés après 7 jours).
 -- - Match parti avec UN seul vrai joueur (contre 7 bots) : sa place annoncée s'applique, barème normal (gains et pertes) ; s'il
 --   abandonne ou ne répond plus : dernière place. Résultat refusé s'il arrive moins de 45 s après le départ (appel direct : le
 --   premier duel, avant lequel personne n'est éliminé, finit au plus tôt ~81 s après le départ, mesuré dans le jeu le 24/12).
@@ -250,7 +253,7 @@ begin
 end; $$;
 
 -- Applique les places finales des humains (p_final : 8 cases, NULL pour les bots). p_points[k] non NULL : points imposés à k
--- (place attestée par lui seul, voir classe_trancher : 0 sans témoin, max(0, barème de la borne) sinon) ; NULL : barème normal.
+-- (plus utilisé depuis le 25/12 : classe_trancher passe toujours NULL ; gardé pour ne pas changer la signature) ; NULL : barème normal.
 -- Appelée une seule fois par match
 -- (sous le verrou, état « en_cours » vérifié par classe_trancher).
 drop function if exists public.classe_appliquer(uuid, smallint[], boolean[]); -- ancienne version (p_seul)
@@ -299,7 +302,7 @@ declare
   v_final smallint[] := array_fill(null::smallint, array[8]);
   v_partis smallint[];                                         -- places du match des humains partis
   v_votants smallint[];                                        -- places du match des humains restés
-  v_manque integer; v_val smallint; v_nb integer; v_total integer; v_k integer; v_k2 integer; v_borne integer; h smallint; r record;
+  v_manque integer; v_val smallint; v_nb integer; v_total integer; v_k integer; v_k2 integer; h smallint; r record;
   v_solo boolean;                                              -- 25/12 : un seul humain effectif (classe_seul)
 begin
   select * into v_m from public.classe_match where id = p_match;
@@ -363,27 +366,17 @@ begin
     v_final[h] := greatest(1, v_place[h] - v_k + v_k2);
   end loop;
   for r in select * from public.classe_places_partis(p_match) loop v_final[r.place] := r.rang; end loop;
-  -- place attestée par lui seul : on ne le croit pas sur parole, il reçoit la PLUS MAUVAISE place compatible avec ce que
-  -- savent les autres : juste devant le mieux classé de ceux qui l'ont vu encore en jeu (témoins éliminés avant lui, et
-  -- partis qui sont sortis pendant qu'il jouait encore). S'il s'annonce plus mal que cette borne, son annonce s'applique.
-  -- Si la borne est moins bonne que son annonce : max(0, barème de la borne) (un vainqueur n'est jamais puni) ; annonce perdante :
-  -- elle s'applique. Aucune borne (personne ne l'a vu jouer) : classé selon son annonce, mais 0 point.
+  -- place attestée par lui seul (25/12, chef de projet) : sa place annoncée s'applique, barème normal, comme en solo ;
+  -- l'ordre impossible est déjà contesté plus haut. Il ne peut pas non plus prendre la place d'un autre humain (resté ou parti) :
+  -- seul un ex æquo que cet autre a lui-même rendu est accepté. (Avant : pire place compatible, max(0, barème), 0 sans témoin.)
   foreach h in array v_votants loop
     continue when not v_seul[h];
-    select min(x) into v_borne from (
-      select v_final[v.place]::integer as x from public.classe_vote v
-       where v.match = p_match and v.place = any (v_votants) and v.place <> h and v.places[h] is null
-      union all
-      select pp.rang::integer from public.classe_places_partis(p_match) pp
-        join public.classe_match_joueur mj on mj.match = p_match and mj.place = pp.place
-       where not exists (select 1 from public.classe_vote v where v.match = p_match and v.places[h] is not null
-                           and public.classe_avant(v.n, v.envoye_le, mj.abandon_n, mj.abandon_le))) s;
-    if v_borne is null then
-      v_pts[h] := 0;
-    elsif v_borne - 1 > v_final[h] and public.classe_bareme(v_final[h]) >= 0 then
-      v_final[h] := v_borne - 1;
-      v_pts[h] := greatest(0, public.classe_bareme(v_final[h]));
-    end if; -- sinon (annonce égale ou moins bonne que la borne, ou annonce perdante) : son annonce, barème normal
+    if exists (select 1 from public.classe_match_joueur mj
+                where mj.match = p_match and not mj.bot and mj.place <> h and v_final[mj.place] = v_final[h]
+                  and not exists (select 1 from public.classe_vote v where v.match = p_match and v.place = mj.place
+                                    and (coalesce(v.fin, v.places))[h] = (coalesce(v.fin, v.places))[mj.place])) then
+      perform public.classe_clore(p_match, 'conteste'); return jsonb_build_object('etat', 'conteste', 'raison', 'incoherent');
+    end if;
   end loop;
   perform public.classe_appliquer(p_match, v_final, v_pts);
   return jsonb_build_object('etat', 'fini');

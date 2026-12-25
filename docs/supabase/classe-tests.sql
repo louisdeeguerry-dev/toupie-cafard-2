@@ -337,8 +337,9 @@ do $$ declare r jsonb; v_m uuid; begin
   r := pg_temp.envoi(12, v_m, '{3,1,4,2,5,6,7,8}');
   perform pg_temp.ok(r->>'etat' = 'fini', '6f POINT 4 : le dernier n''attend pas 45 min');
   perform pg_temp.ok(pg_temp.rang(v_m, 2) = 8 and pg_temp.rang(v_m, 3) = 7, '6g partis : 8e (parti le premier) et 7e');
-  perform pg_temp.ok(pg_temp.rang(v_m, 1) = 6 and (select points_gagnes from public.classe_match_joueur where match = v_m and place = 1) = 0,
-                     '6h 12 dit 2e, seul à l''attester : pire place compatible (6e), mais un vainqueur n''est jamais puni : max(0, −20) = 0');
+  -- (25/12 : avant, pire place compatible 6e et 0 point ; maintenant son annonce, barème normal)
+  perform pg_temp.ok(pg_temp.rang(v_m, 1) = 2 and (select points_gagnes from public.classe_match_joueur where match = v_m and place = 1) = 30,
+                     '6h 12 dit 2e, seul à l''attester : sa place annoncée s''applique, barème normal (2e : +30)');
 
   -- 6i. POINT 2 et 3 : 5, 6, 7 ; 5 est éliminé 8e, le rend et ferme le jeu ; ENSUITE 6 part sans être éliminé.
   --     6 prend la dernière place libre à son départ (7e) ; 5 garde sa 8e place ; 7 finit 1er
@@ -346,10 +347,13 @@ do $$ declare r jsonb; v_m uuid; begin
   perform pg_temp.envoi(5, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(5);
   perform pg_temp.quitte(6);
   r := pg_temp.envoi(7, v_m, '{8,2,1,3,4,5,6,7}');
-  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 8 and pg_temp.rang(v_m, 2) = 7 and pg_temp.rang(v_m, 3) = 6,
-                     '6i POINT 2 : parti après une élimination : 7e ; l''éliminé garde sa 8e place ; 7, seul à attester sa 1re place, reçoit la pire compatible (6e)');
-  perform pg_temp.ok((select points_gagnes from public.classe_match_joueur where match = v_m and place = 3) = 0,
-                     '6i bis le vainqueur ramené à la 6e place n''est pas puni : 0 point (et non −20)');
+  -- (25/12 : avant, 7 était ramené à la 6e place avec 0 point ; maintenant sa 1re place annoncée, +40)
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 8 and pg_temp.rang(v_m, 2) = 7 and pg_temp.rang(v_m, 3) = 1,
+                     '6i POINT 2 : parti après une élimination : 7e ; l''éliminé garde sa 8e place ; 7, seul à attester sa 1re place, est 1er');
+  perform pg_temp.ok((select points_gagnes from public.classe_match_joueur where match = v_m and place = 3) = 40
+                     and (select points_gagnes from public.classe_match_joueur where match = v_m and place = 1) = -40
+                     and (select points_gagnes from public.classe_match_joueur where match = v_m and place = 2) = -30,
+                     '6i bis barème normal : vainqueur +40, l''éliminé −40, le parti −30');
   -- 6j. POINT 3 : même scène, mais 7 (seul restant) change la place que 5 avait rendue : désaccord, contesté, personne ne gagne
   v_m := pg_temp.lancer(array[5, 6, 7]);
   perform pg_temp.envoi(5, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(5);
@@ -433,7 +437,8 @@ do $$ declare r jsonb; v_m uuid; begin
   perform pg_temp.bat(12);
   r := pg_temp.envoi(12, v_m, '{1,5,8,5,4,3,2,5}');
   raise notice '7c résultat : % ; Alice rang % points % ; Bob rang % points %', r->>'etat', pg_temp.rang(v_m, 1), pg_temp.pts(v_m, 1), pg_temp.rang(v_m, 2), pg_temp.pts(v_m, 2);
-  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 2) = 5, '7c Bob parti tôt : tranché, Bob 5e');
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 1 and pg_temp.pts(v_m, 1) = 40 and pg_temp.rang(v_m, 2) = 5 and pg_temp.pts(v_m, 2) = -10,
+                     '7c Bob éliminé tôt puis parti : Alice, seule à attester, 1re +40 (avant : 4e +10) ; Bob 5e −10');
 
   -- 7d. à deux, Bob éliminé 5e reste à regarder ; complément, puis les deux envois complets coup sur coup
   v_m := pg_temp.lancer(array[5, 6]);
@@ -457,6 +462,34 @@ do $$ declare r jsonb; v_m uuid; begin
   r := pg_temp.envoi(8, v_m, '{1,4,4,3,4,4,4,2}');
   raise notice '7e résultat : % ; Alice rang % points % ; Bob rang % points %', r->>'etat', pg_temp.rang(v_m, 1), pg_temp.pts(v_m, 1), pg_temp.rang(v_m, 2), pg_temp.pts(v_m, 2);
   perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 1 and pg_temp.rang(v_m, 2) = 4, '7e listes de l''essai bloqué : tranché tout de suite');
+
+  -- 7f. 3 humains : deux éliminés (8e, puis 7e) rendent et partent ; le troisième, seul à attester sa place, gagne : 1er +40
+  v_m := pg_temp.lancer(array[3, 9, 14]);
+  perform pg_temp.bat(3); perform pg_temp.bat(9); perform pg_temp.bat(14);
+  perform pg_temp.envoi(3, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(3);
+  perform pg_temp.bat(9); perform pg_temp.bat(14);
+  perform pg_temp.envoi(9, v_m, '{8,7,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(9);
+  perform pg_temp.bat(14);
+  r := pg_temp.envoi(14, v_m, '{8,7,1,2,3,4,5,6}');
+  raise notice '7f résultat : % ; rangs % % % ; points % % %', r->>'etat', pg_temp.rang(v_m, 1), pg_temp.rang(v_m, 2), pg_temp.rang(v_m, 3), pg_temp.pts(v_m, 1), pg_temp.pts(v_m, 2), pg_temp.pts(v_m, 3);
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 3) = 1 and pg_temp.pts(v_m, 3) = 40 and pg_temp.pts(v_m, 1) = -40 and pg_temp.pts(v_m, 2) = -30,
+                     '7f 3 humains, deux éliminés et partis : le troisième gagne, 1er +40 ; les autres −40 et −30');
+  -- 7g. même scène, le troisième finit 3e (deux bots devant lui) : 3e +20
+  v_m := pg_temp.lancer(array[3, 9, 14]);
+  perform pg_temp.bat(3); perform pg_temp.bat(9); perform pg_temp.bat(14);
+  perform pg_temp.envoi(3, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(3);
+  perform pg_temp.envoi(9, v_m, '{8,7,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(9);
+  r := pg_temp.envoi(14, v_m, '{8,7,3,1,2,4,5,6}');
+  raise notice '7g résultat : % ; rangs % % % ; points % % %', r->>'etat', pg_temp.rang(v_m, 1), pg_temp.rang(v_m, 2), pg_temp.rang(v_m, 3), pg_temp.pts(v_m, 1), pg_temp.pts(v_m, 2), pg_temp.pts(v_m, 3);
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 3) = 3 and pg_temp.pts(v_m, 3) = 20, '7g le même finit 3e : 3e +20 (jamais plus que ce qu''il annonce)');
+  -- 7h. il ne peut pas prendre la place déjà attestée pour un autre humain : 3 éliminé 8e (rend, part) ; 9 part encore en jeu ;
+  --     14, seul, dit que 3 a fini 7e et lui aussi (ex æquo) : désaccord avec l'envoi de 3, contesté
+  v_m := pg_temp.lancer(array[3, 9, 14]);
+  perform pg_temp.envoi(3, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.quitte(3);
+  perform pg_temp.quitte(9);
+  r := pg_temp.envoi(14, v_m, '{7,1,7,2,3,4,5,6}');
+  raise notice '7h résultat : % (%)', r->>'etat', r->>'raison';
+  perform pg_temp.ok(r->>'etat' = 'conteste', '7h seul, il prend la place attestée pour un autre humain : contesté');
 end $$;
 
 do $$ begin raise notice 'TOUS LES CONTRÔLES SONT PASSÉS'; end $$;

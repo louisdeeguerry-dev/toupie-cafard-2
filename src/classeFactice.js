@@ -46,7 +46,7 @@ function trancher(b, m, t) {
   if (humains.some(j => !j.abandon && !j.sorti && !m.votes[j.place].fin && m.votes[j.place].p.includes(null) && t - j.vu < 90000)) return;
   let derniere = 8;
   for (const j of humains.filter(j => j.abandon).sort((a, c) => a.abandon - c.abandon)) j.rang = derniere--;
-  for (const j of humains.filter(j => !j.abandon)) j.rang = m.votes[j.place].p[j.place - 1]; // (version simple : place annoncée ; le vrai serveur borne un témoin de lui-même)
+  for (const j of humains.filter(j => !j.abandon)) j.rang = m.votes[j.place].p[j.place - 1]; // (version simple : place annoncée, comme classe_trancher depuis le 25/12 pour un témoin de lui-même)
   for (const j of humains) {
     j.points = BAREME[j.rang - 1];
     b.rang[j.uid] = Math.max(0, (b.rang[j.uid] || 0) + j.points);

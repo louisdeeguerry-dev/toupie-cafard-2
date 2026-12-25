@@ -38,5 +38,5 @@ grant usage on schema auth, public to anon, authenticated; grant execute on func
 } catch { echec = true; }
 const ok = notes.filter(x => x.startsWith('ok'));
 console.log(ok.length, 'contrôles ok ; dernier message :', notes.at(-1), `; ${((Date.now() - debut) / 1000).toFixed(1)} s`);
-for (const n of notes.filter(x => /^ok : (H|M)\d/.test(x) || /^7[a-e] résultat/.test(x))) console.log(n);
+for (const n of notes.filter(x => /^ok : (H|M)\d/.test(x) || /^7[a-h] résultat/.test(x))) console.log(n);
 process.exit(echec ? 1 : 0);

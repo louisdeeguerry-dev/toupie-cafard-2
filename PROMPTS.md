@@ -3462,3 +3462,15 @@ constante éteinte ; service factice. Branche mot-dev sur la version du site ; c
 
 ### Fait
 c32359f et 74e0e0a (branche mot-dev) : messages-tests 27/27, tests/mot-dev.mjs 23/23, succes 13/13.
+
+## 2026-12-25 — Classé : le joueur resté seul garde sa place annoncée (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur base de données. Dans classe_trancher, quand un humain resté est seul à attester sa place, appliquer sa
+place annoncée au barème normal (comme en solo) tant qu'elle ne contredit aucun envoi ; retirer la borne et le 0 point
+sans témoin ; garder contesté, partis, 3 min, plafond. Adapter les contrôles (avant / après), ajouter 3 humains (gagne / 3e),
+faux serveur, passage depuis 78c2da3. Écrire la conséquence (tricheur resté seul) et dire ce que la base garde pour vérifier.
+
+### Fait
+classe.sql (dernière boucle de classe_trancher, commentaires) ; contrôles 6h, 6i, M4, B1 à B4, S1e, 7c, P4, P5 adaptés ;
+7f, 7g, 7h ajoutés ; 172 contrôles et le passage passent.

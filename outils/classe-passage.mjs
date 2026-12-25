@@ -65,9 +65,10 @@ insert into public.classe_file (joueur, points) values (${u(105)}, 0);`);
   ok(r.etat === 'partie' && r.points_bots === 60 && r.joueurs.filter(j => j.bot).every(j => j.points === 60), 'P3 ancien match en cours : bots à la référence (60) pour tous');
   r = (await db.query(`select public.classe_rendre_resultat('10000000-0000-4000-8000-000000000002', '{1,8,2,3,4,5,6,7}') as r`)).rows[0].r;
   await db.query(`set role postgres`);
-  ok(r.etat === 'fini' && r.moi?.rang === 7 && r.moi?.points === 0, `P4 l'ancien match se termine après le passage, règles d'avant (seul témoin : borne 7e, 0) (${JSON.stringify(r)})`);
+  // 25/12 : seul témoin de lui-même : sa place annoncée, barème normal (avant le 25/12 : borne 7e, 0 point)
+  ok(r.etat === 'fini' && r.moi?.rang === 1 && r.moi?.points === 40, `P4 l'ancien match se termine après le passage, règle du 25/12 (seul témoin : sa place annoncée, 1er +40) (${JSON.stringify(r)})`);
   const rg = (await db.query(`select joueur, points from public.classe_rang order by joueur`)).rows.map(x => x.points);
-  ok(JSON.stringify(rg) === JSON.stringify([120, 60, 0, 300 - 40]), `P5 rangs : anciens gardés, résultat appliqué (${rg})`);
+  ok(JSON.stringify(rg) === JSON.stringify([120, 60 + 40, 0, 300 - 40]), `P5 rangs : anciens gardés, résultat appliqué (${rg})`);
   await run('classe-tests.sql (base migrée)', lire('classe-tests.sql'));
   await run('classe-tests-seul.sql (base migrée)', lire('classe-tests-seul.sql'));
 } catch (e) { console.log("ERREUR", e.message); process.exitCode = 1; }

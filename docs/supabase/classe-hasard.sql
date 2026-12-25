@@ -213,13 +213,14 @@ do $$ declare v_m uuid; r jsonb; begin
   perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = -30 and pg_temp.gain(v_m, 2) = 30,
                      'M3 bis l''éliminé complète à la fin : 2 contre 1, le menteur reprend sa vraie place');
   -- M4. dernier humain en jeu, les deux autres éliminés ont rendu puis fermé : il est 6e et se dit 1er.
-  --     Les deux l'ont vu encore en jeu (8e et 7e) : au pire 6e ; il annonce mieux : max(0, −20) = 0 (il évite la perte, sans rien gagner)
+  --     25/12 (chef de projet) : sa place annoncée s'applique, comme en solo : le menteur resté seul GAGNE (+40). Avant : classé 6e,
+  --     max(0, −20) = 0. C'est le prix de la règle : les parties d'un gagnant de concours sont à vérifier avant de payer.
   v_m := pg_temp.lancer(array[165, 166, 167]);
   perform pg_temp.envoi(165, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.comme(pg_temp.u(165), 'select public.classe_quitter()');
   perform pg_temp.envoi(166, v_m, '{8,7,NULL,NULL,NULL,NULL,NULL,NULL}'); perform pg_temp.comme(pg_temp.u(166), 'select public.classe_quitter()');
   r := pg_temp.envoi(167, v_m, '{8,7,1,6,2,3,4,5}');
-  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = 0 and pg_temp.gain(v_m, 1) = -40 and pg_temp.gain(v_m, 2) = -30,
-                     'M4 menteur resté seul (6e, se dit 1er) : classé 6e, 0 point (il ne gagne rien) ; les autres gardent leur perte');
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = 40 and pg_temp.gain(v_m, 1) = -40 and pg_temp.gain(v_m, 2) = -30,
+                     'M4 CONSTAT : menteur resté seul (6e, se dit 1er) : cru sur parole, +40 ; les autres gardent leur perte');
   -- M5. pareil, mais les éliminés restent et complètent : 6e, −20
   v_m := pg_temp.lancer(array[168, 169, 170]);
   perform pg_temp.envoi(168, v_m, '{8,NULL,NULL,NULL,NULL,NULL,NULL,NULL}');
@@ -228,43 +229,43 @@ do $$ declare v_m uuid; r jsonb; begin
   perform pg_temp.envoi(168, v_m, '{8,7,6,1,2,3,4,5}');
   r := pg_temp.envoi(169, v_m, '{8,7,6,1,2,3,4,5}');
   perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = -20, 'M5 les éliminés restés confirment : le menteur a sa vraie place (6e, −20)');
-  -- B1. vainqueur honnête resté seul : les deux autres, éliminés 5e puis 4e, ont rendu et fermé : au pire 3e, +20
+  -- B1. vainqueur honnête resté seul : les deux autres, éliminés 5e puis 4e, ont rendu et fermé : 1er, +40
+  --     (25/12 : sa place annoncée s'applique ; avant : au pire 3e, +20)
   v_m := pg_temp.lancer(array[171, 172, 173]);
   perform pg_temp.envoi(171, v_m, '{5,NULL,NULL,NULL,NULL,6,7,8}'); perform pg_temp.comme(pg_temp.u(171), 'select public.classe_quitter()');
   perform pg_temp.envoi(172, v_m, '{5,4,NULL,NULL,NULL,6,7,8}');    perform pg_temp.comme(pg_temp.u(172), 'select public.classe_quitter()');
   r := pg_temp.envoi(173, v_m, '{5,4,1,2,3,6,7,8}');
-  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = 20 and pg_temp.gain(v_m, 1) = -10 and pg_temp.gain(v_m, 2) = 10,
-                     'B1 vainqueur honnête resté seul : points de la borne (3e, +20 au lieu de 0)');
-  -- B2. même scène, menteur vraiment 3e qui se dit 1er : il reçoit la borne, jamais plus (3e, +20 = la vérité)
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = 40 and pg_temp.gain(v_m, 1) = -10 and pg_temp.gain(v_m, 2) = 10,
+                     'B1 vainqueur honnête resté seul : sa place annoncée (1er, +40)');
+  -- B2. même scène, menteur vraiment 3e qui se dit 1er : 25/12, cru sur parole (+40) ; avant : la borne (3e, +20)
   v_m := pg_temp.lancer(array[174, 175, 176]);
   perform pg_temp.envoi(174, v_m, '{5,NULL,NULL,NULL,NULL,6,7,8}'); perform pg_temp.comme(pg_temp.u(174), 'select public.classe_quitter()');
   perform pg_temp.envoi(175, v_m, '{5,4,NULL,NULL,NULL,6,7,8}');    perform pg_temp.comme(pg_temp.u(175), 'select public.classe_quitter()');
   r := pg_temp.envoi(176, v_m, '{5,4,1,3,2,6,7,8}');
-  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = 20, 'B2 menteur resté seul : jamais plus que la borne (3e, +20)');
-  -- B2 bis. s'il s'annonce plus mal que la borne (5e alors que la borne dit au pire 3e), c'est contraire aux témoins : contesté
-  -- (ici il dit 3e : son annonce égale la borne)
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = 40, 'B2 CONSTAT : menteur resté seul (vraiment 3e, se dit 1er) : +40');
+  -- B2 bis. il s'annonce 3e (sa vraie place) : son annonce, barème normal (inchangé le 25/12)
   v_m := pg_temp.lancer(array[177, 178, 179]);
   perform pg_temp.envoi(177, v_m, '{5,NULL,NULL,NULL,NULL,6,7,8}'); perform pg_temp.comme(pg_temp.u(177), 'select public.classe_quitter()');
   perform pg_temp.envoi(178, v_m, '{5,4,NULL,NULL,NULL,6,7,8}');    perform pg_temp.comme(pg_temp.u(178), 'select public.classe_quitter()');
   r := pg_temp.envoi(179, v_m, '{5,4,3,1,2,6,7,8}');
   perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = 20 and (select rang_final from public.classe_match_joueur where match = v_m and place = 3) = 3,
-                     'B2 bis annonce égale à la borne : sa place annoncée (3e, +20)');
-  -- B3. ex æquo : les deux témoins éliminés ensemble, 4es tous les deux ; vainqueur seul : au pire 3e, +20 ; les ex æquo +10 chacun
+                     'B2 bis resté seul, il s''annonce 3e : sa place annoncée (3e, +20)');
+  -- B3. ex æquo : les deux témoins éliminés ensemble, 4es tous les deux ; vainqueur seul : 1er, +40 (avant : au pire 3e, +20) ; les ex æquo +10 chacun
   v_m := pg_temp.lancer(array[180, 181, 182]);
   perform pg_temp.envoi(180, v_m, '{4,4,NULL,NULL,NULL,6,7,8}'); perform pg_temp.comme(pg_temp.u(180), 'select public.classe_quitter()');
   perform pg_temp.envoi(181, v_m, '{4,4,NULL,NULL,NULL,6,7,8}'); perform pg_temp.comme(pg_temp.u(181), 'select public.classe_quitter()');
   r := pg_temp.envoi(182, v_m, '{4,4,1,2,3,6,7,8}');
-  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = 20 and pg_temp.gain(v_m, 1) = 10 and pg_temp.gain(v_m, 2) = 10,
-                     'B3 ex æquo : témoins 4es ensemble (+10 chacun), vainqueur seul au pire 3e (+20)');
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.gain(v_m, 3) = 40 and pg_temp.gain(v_m, 1) = 10 and pg_temp.gain(v_m, 2) = 10,
+                     'B3 ex æquo : témoins 4es ensemble (+10 chacun), vainqueur seul 1er (+40)');
   -- B4. parti juste avant la fin : 183 éliminé 4e (rend, ferme) ; 184 part encore en jeu juste avant la fin ; 185 gagne.
-  --     184 prend la dernière place libre à son départ (3e) ; 185, seul, au pire juste devant lui : 2e, +30
+  --     184 prend la dernière place libre à son départ (3e) ; 185, seul : sa 1re place annoncée, +40 (avant : au pire 2e, +30)
   v_m := pg_temp.lancer(array[183, 184, 185]);
   perform pg_temp.envoi(183, v_m, '{4,NULL,NULL,NULL,5,6,7,8}'); perform pg_temp.comme(pg_temp.u(183), 'select public.classe_quitter()');
   perform pg_temp.comme(pg_temp.u(184), 'select public.classe_quitter()');
   r := pg_temp.envoi(185, v_m, '{4,2,1,3,5,6,7,8}');
   perform pg_temp.ok(r->>'etat' = 'fini' and (select rang_final from public.classe_match_joueur where match = v_m and place = 2) = 3
-                     and (select rang_final from public.classe_match_joueur where match = v_m and place = 1) = 4 and pg_temp.gain(v_m, 3) = 30,
-                     'B4 parti juste avant la fin : 3e ; le vainqueur seul au pire 2e (+30), l''éliminé garde sa 4e place');
+                     and (select rang_final from public.classe_match_joueur where match = v_m and place = 1) = 4 and pg_temp.gain(v_m, 3) = 40,
+                     'B4 parti juste avant la fin : 3e ; le vainqueur seul 1er (+40), l''éliminé garde sa 4e place');
   perform pg_temp.ok((select sum(points_solo) from public.classe_rang where joueur in (select pg_temp.u(x) from generate_series(101, 185) x)) = 0,
                      'S0 matchs à plusieurs vrais joueurs : rien dans le cumul solo');
   -- S1. seul contre 7 bots (parti après 60 s d'attente) : sa place annoncée s'applique, barème normal

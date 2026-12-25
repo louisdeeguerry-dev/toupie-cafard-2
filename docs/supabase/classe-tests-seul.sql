@@ -104,8 +104,9 @@ do $$ declare v_m uuid; r jsonb; begin
   perform pg_temp.quitte_a(4, v_m, 70);
   perform pg_temp.ok(not public.classe_seul(v_m), 'S1d parti à 70 s : deux humains effectifs');
   r := pg_temp.envoi(3, v_m, '{1,5,2,3,4,6,7,8}');
-  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.pts_match(v_m, 1) = 0 and pg_temp.rang(v_m, 1) = 7 and pg_temp.solo(3) = 0,
-                     'S1e parti à 70 s : règle d''avant (seul témoin de lui-même), le vainqueur n''est pas puni : 0');
+  -- (25/12 : avant, ramené à la 7e place, 0 point ; maintenant sa place annoncée, barème normal, hors cumul solo)
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.pts_match(v_m, 1) = 40 and pg_temp.rang(v_m, 1) = 1 and pg_temp.solo(3) = 0,
+                     'S1e parti à 70 s : seul témoin de lui-même, sa place annoncée (1er, +40), pas dans le cumul solo');
   perform pg_temp.ok(pg_temp.pts_match(v_m, 2) = -40, 'S1f le parti à 70 s : −40');
 end $$;
 
