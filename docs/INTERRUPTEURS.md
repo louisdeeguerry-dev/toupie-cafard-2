@@ -63,6 +63,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__EMOJIS_SYSTEME` | src/icones.js:5, src/icones.js:54, src/socle-augmentes.js:50 | (option) ne peuvent pas afficher d'image : elles gardent l'emoji. Ancien affichage : globalThis.__EMOJIS_SYSTEME = true. |
 | `__EMOTES_V1` | src/emotes.js:11, src/emotes.js:12, src/emotes.js:20, src/emotes.js:31 | 17/12 soir (Louis : 5 ou 6, ANIMÉES, simples) : les 6 de départ (dessins animés : outils/emotes/dessiner-emotes-animees.mjs). Ancienne liste fixe : globalThis._ |
 | `__etatMusique` | src/audio.js:252 |  |
+| `__FACTICE_CLASSE_SANS_VERROU` | src/classeFactice.js:14, src/classeFactice.js:91 | au même instant pouvaient perdre un envoi (partie jamais tranchée). Ancien : globalThis.__FACTICE_CLASSE_SANS_VERROU. |
 | `__FICHE_PIECE_AVANT` | src/inspecteur.js:73, src/stats.js:334, src/stats.js:335, src/stats.js:347 (+4) | 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT |
 | `__FLAIR` | src/physics.js:315, src/physics.js:316 | 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true |
 | `__FORMES_AVANT_EMBOITEMENT` | src/piecesUniques.js:8, src/piecesUniques.js:9, src/topMesh.js:12, src/topMesh.js:13 | 18/12 (étape 3) : formes ramenées dans leur gabarit d'emboîtement ; anciennes formes : globalThis.__FORMES_AVANT_EMBOITEMENT = true |

@@ -402,6 +402,63 @@ do $$ declare r jsonb; v_m uuid; begin
                      '6r les deux restants concluent ; le compte supprimé est 8e, les autres passent devant son bot');
 end $$;
 
+-- ---------------------------------------------------------------- 7. Un humain gagne (25/12, listes des parties jouées en entier)
+-- Listes rendues par le jeu (outils/classe-partie-auto.mjs, scénarios gagne-*), dans l'ordre réel des appels :
+-- battements pendant la partie, envoi partiel à l'élimination, envois complets à la fin, sortie. Une seule connexion :
+-- deux envois « presque en même temps » passent l'un après l'autre (classe.sql les sérialise par un verrou).
+create function pg_temp.bat(i integer) returns jsonb language sql as $$ select pg_temp.comme_u(i, 'select public.classe_battre()') $$;
+create function pg_temp.pts(p_m uuid, p_place integer) returns integer language sql as
+$$ select points_gagnes from public.classe_match_joueur where match = p_m and place = p_place $$;
+do $$ declare r jsonb; v_m uuid; begin
+  -- (des joueurs différents à chaque cas : le plafond anti-complices compte les matchs déjà joués ensemble plus haut)
+  -- 7a. seule contre 7 bots, 1re
+  v_m := pg_temp.lancer(array[14]);
+  perform pg_temp.bat(14);
+  r := pg_temp.envoi(14, v_m, '{1,7,5,7,3,2,5,3}');
+  raise notice '7a résultat : % rang % points %', r->>'etat', pg_temp.rang(v_m, 1), pg_temp.pts(v_m, 1);
+  perform pg_temp.ok(r->>'etat' = 'fini', '7a seule et 1re : tranché tout de suite');
+
+  -- 7b. à deux, Bob éliminé dans le dernier duel puis parti : envois complets identiques
+  v_m := pg_temp.lancer(array[10, 11]);
+  perform pg_temp.bat(10); perform pg_temp.bat(11);
+  perform pg_temp.envoi(11, v_m, '{1,2,5,7,5,3,3,7}'); perform pg_temp.quitte(11);
+  r := pg_temp.envoi(10, v_m, '{1,2,5,7,5,3,3,7}');
+  raise notice '7b résultat : % ; Alice rang % points % ; Bob rang % points %', r->>'etat', pg_temp.rang(v_m, 1), pg_temp.pts(v_m, 1), pg_temp.rang(v_m, 2), pg_temp.pts(v_m, 2);
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 1 and pg_temp.rang(v_m, 2) = 2, '7b à deux, Bob parti : 1re et 2e');
+
+  -- 7c. à deux, Bob éliminé TÔT (5e) puis parti : il ne connaît que les places déjà tombées
+  v_m := pg_temp.lancer(array[12, 13]);
+  perform pg_temp.bat(12); perform pg_temp.bat(13);
+  perform pg_temp.envoi(13, v_m, '{NULL,5,8,5,NULL,NULL,NULL,5}'); perform pg_temp.quitte(13);
+  perform pg_temp.bat(12);
+  r := pg_temp.envoi(12, v_m, '{1,5,8,5,4,3,2,5}');
+  raise notice '7c résultat : % ; Alice rang % points % ; Bob rang % points %', r->>'etat', pg_temp.rang(v_m, 1), pg_temp.pts(v_m, 1), pg_temp.rang(v_m, 2), pg_temp.pts(v_m, 2);
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 2) = 5, '7c Bob parti tôt : tranché, Bob 5e');
+
+  -- 7d. à deux, Bob éliminé 5e reste à regarder ; complément, puis les deux envois complets coup sur coup
+  v_m := pg_temp.lancer(array[5, 6]);
+  perform pg_temp.bat(5); perform pg_temp.bat(6);
+  r := pg_temp.envoi(6, v_m, '{NULL,5,8,5,NULL,NULL,NULL,5}');
+  perform pg_temp.ok(r->>'etat' = 'attente', '7d Bob éliminé, encore là : on attend');
+  perform pg_temp.bat(5); perform pg_temp.bat(6);
+  r := pg_temp.envoi(6, v_m, '{1,5,8,5,4,3,2,5}');
+  perform pg_temp.ok(r->>'etat' = 'attente', '7d bis complément de Bob : on attend encore Alice');
+  r := pg_temp.envoi(5, v_m, '{1,5,8,5,4,3,2,5}');
+  raise notice '7d résultat : % ; Alice rang % points % ; Bob rang % points %', r->>'etat', pg_temp.rang(v_m, 1), pg_temp.pts(v_m, 1), pg_temp.rang(v_m, 2), pg_temp.pts(v_m, 2);
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 1 and pg_temp.rang(v_m, 2) = 5 and pg_temp.pts(v_m, 1) = 40,
+                     '7d deux envois complets identiques : tranché tout de suite, Alice 1re +40, Bob 5e');
+
+  -- 7e. même chose avec les listes de l'essai resté bloqué sur le faux serveur (Alice envoie la première)
+  v_m := pg_temp.lancer(array[7, 8]);
+  perform pg_temp.bat(7); perform pg_temp.bat(8);
+  perform pg_temp.envoi(8, v_m, '{NULL,4,4,NULL,4,4,4,NULL}');
+  perform pg_temp.bat(8); perform pg_temp.bat(7);
+  perform pg_temp.envoi(7, v_m, '{1,4,4,3,4,4,4,2}');
+  r := pg_temp.envoi(8, v_m, '{1,4,4,3,4,4,4,2}');
+  raise notice '7e résultat : % ; Alice rang % points % ; Bob rang % points %', r->>'etat', pg_temp.rang(v_m, 1), pg_temp.pts(v_m, 1), pg_temp.rang(v_m, 2), pg_temp.pts(v_m, 2);
+  perform pg_temp.ok(r->>'etat' = 'fini' and pg_temp.rang(v_m, 1) = 1 and pg_temp.rang(v_m, 2) = 4, '7e listes de l''essai bloqué : tranché tout de suite');
+end $$;
+
 do $$ begin raise notice 'TOUS LES CONTRÔLES SONT PASSÉS'; end $$;
 
 rollback;

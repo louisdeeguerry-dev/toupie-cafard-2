@@ -3439,3 +3439,26 @@ d'envoi du formulaire ni de perte du curseur. Branche voir-mdp sur la version du
 
 ### Fait
 6e0819f (branche voir-mdp) ; tests/voir-mdp.mjs 28/28 (souris PC, doigt téléphone, anglais).
+
+## 2026-12-25 — Classé : cause de la partie non tranchée, listes réelles contre classe.sql (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur réseau. Trouver pourquoi deux envois complets identiques n'ont pas tranché la partie (faux serveur) ;
+rejouer les listes de places des parties jouées contre le vrai classe.sql (PGlite), dans l'ordre réel des appels, et les
+ajouter aux contrôles. Corriger le faux serveur s'il ment ; prévenir avant de toucher classe.sql.
+
+### Fait
+Cause : faux serveur seulement (deux onglets écrivaient localStorage en même temps : 20 joueurs perdus sur 80 dans un essai
+fait exprès). Corrigé : verrou du navigateur + base dans IndexedDB (80/80), __FACTICE_CLASSE_SANS_VERROU. classe-tests.sql
+section 7 (5 listes réelles) : tout tranché tout de suite ; 169 contrôles. classe.sql inchangé.
+
+## 2026-12-25 — Mot aux développeurs (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur comptes/interface. docs/supabase/messages.sql (table message_dev, fonction envoyer_message : connectés,
+5 à 1 000 caractères, 3 par jour, search_path fixé, illisible depuis le jeu) + tests PGlite ; bouton dans les Réglages
+(compteur, Envoyer, merci, texte gardé, sans compte → créer un compte, 44 px, FR/EN, clavier du téléphone), caché par une
+constante éteinte ; service factice. Branche mot-dev sur la version du site ; correction du test « bannière » à part.
+
+### Fait
+c32359f et 74e0e0a (branche mot-dev) : messages-tests 27/27, tests/mot-dev.mjs 23/23, succes 13/13.

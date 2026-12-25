@@ -7,7 +7,14 @@ const CLE = 'tc2-factice-classe';
 const BAREME = [40, 30, 20, 10, -10, -20, -30, -40];
 const lireBase = () => { try { return JSON.parse(localStorage.getItem(CLE)) || null; } catch { return null; } };
 const base = () => lireBase() || { file: {}, matchs: {}, rang: {}, pseudos: {} };
-const ecrire = b => localStorage.setItem(CLE, JSON.stringify(b));
+let aEcrire = null; // base à enregistrer à la fin de l'appel en cours
+const ecrire = b => { aEcrire = b; localStorage.setItem(CLE, JSON.stringify(b)); }; // (copie lisible dans localStorage : pilotes, essais)
+// 25/12 : comme le vrai serveur (verrou puis relecture), un appel à la fois pour TOUS les onglets : verrou du navigateur
+// (navigator.locks) et base dans IndexedDB, à jour d'un onglet à l'autre. Avant, deux onglets qui écrivaient localStorage
+// au même instant pouvaient perdre un envoi (partie jamais tranchée). Ancien : globalThis.__FACTICE_CLASSE_SANS_VERROU.
+const idb = () => new Promise((ok, ko) => { const r = indexedDB.open('tc2-factice-classe', 1); r.onupgradeneeded = () => r.result.createObjectStore('b'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+const lireIDB = async () => { const d = await idb(); try { return await new Promise((ok, ko) => { const q = d.transaction('b').objectStore('b').get('base'); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ko(q.error); }); } finally { d.close(); } };
+const ecrireIDB = async v => { const d = await idb(); try { await new Promise((ok, ko) => { const tx = d.transaction('b', 'readwrite'); tx.objectStore('b').put(v, 'base'); tx.oncomplete = ok; tx.onerror = () => ko(tx.error); }); } finally { d.close(); } };
 const refus = code => Object.assign(new Error(code), { code: 'P0001' });
 const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => x.toString(16).padStart(2, '0')).join('');
 const reglage = (k, def) => { const v = +localStorage.getItem(k); return Number.isFinite(v) && v > 0 ? v : def; };
@@ -81,8 +88,16 @@ function etatDe(b, uid, t) {
 }
 
 export async function appeler(nom, args, joueur) {
+  if (globalThis.__FACTICE_CLASSE_SANS_VERROU || !globalThis.navigator?.locks || !globalThis.indexedDB) return appelerSeul(nom, args, joueur, base());
+  return navigator.locks.request(CLE, async () => {
+    const b = (await lireIDB()) || base(); aEcrire = null;
+    try { return appelerSeul(nom, args, joueur, b); }
+    finally { if (aEcrire) await ecrireIDB(aEcrire); aEcrire = null; }
+  });
+}
+function appelerSeul(nom, args, joueur, b) {
   if (!joueur) throw refus('non_connecte');
-  const b = base(), t = Date.now(), uid = joueur.uid;
+  const t = Date.now(), uid = joueur.uid;
   b.pseudos[uid] = joueur.pseudo;
   fauxJoueurs(b, t);
   const fin = r => { ecrire(b); return r; };
