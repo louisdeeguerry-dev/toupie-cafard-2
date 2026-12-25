@@ -197,3 +197,5 @@ export const ECONOMIE = {
   // Un duel ne rapporte ni ne coûte d'argent : il ne fait perdre que des vies.
 };
 
+// 26/12 : invitation permanente du serveur Discord (seul endroit où l'écrire)
+export const DISCORD = 'https://discord.gg/Wjb8jkzSrG';

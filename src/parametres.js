@@ -3,6 +3,7 @@ import { initInstaller } from './installer.js';
 import { reglerGraphismes } from './scene.js';
 import { reglageFx } from './fx.js';
 import { reglerVolumes } from './audio.js';
+import { DISCORD } from './config.js';
 
 const CLE = 'tc2-parametres';
 // Qualité « auto » (par défaut) : on part de « moyenne » sur téléphone, « haute » sur ordinateur, et on descend tout seul
@@ -55,6 +56,7 @@ window.__tc2Perf = () => ({ ...parametres });
 
 export function initParametres() {
   const $ = id => document.getElementById(id);
+  for (const a of document.querySelectorAll('[data-discord]')) a.href = DISCORD; // 26/12 : accueil et réglages
   $('pQualite').value = parametres.qualite;
   $('pOmbres').checked = parametres.ombres; $('pHalo').checked = parametres.halo; $('pSecousses').checked = parametres.secousses;
   $('pEffets').value = parametres.effets; $('pMusique').value = parametres.musique;

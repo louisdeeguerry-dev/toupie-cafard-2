@@ -3446,3 +3446,7 @@ joué en FR puis en EN, modes normal et classé, bots visibles ou non : tout est
 **Prompt optimisé** : *Rôle* : artiste caméra Three.js. Louis : « je préfère la caméra fixe que la caméra qui tourne […] donc l'option A ». Mettre A par défaut, garder B derrière un interrupteur, contrôler A sur tous les terrains (PC et téléphone), ne rien changer d'autre.
 **Fait** : `src/camSuivi.js` : A par défaut ; B : `globalThis.__CAMERA_DUEL_TOURNE = true` (remplace `__CAMERA_DUEL_FIXE`). 82 duels (4 terrains, 7 bureaux) : 0 image hors écran, 0 sous une barre après la plongée, rotation nulle.
 Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en ligne ») et mis en ligne le 25/12.
+
+## 2026-12-26 — bouton Discord dans le jeu (PC, Artiste)
+**Prompt optimisé** : *Rôle* : intégrateur d'interface. Louis : « qu'il y ait un petit bouton « Rejoins-nous sur Discord » ». L'ajouter à l'accueil et aux réglages, français et anglais, sans rien cacher ; lien écrit à un seul endroit, nouvel onglet, 40 px au moins.
+**Fait** : branche `bouton-discord`. `DISCORD` (src/config.js), icône dessinée dans le code (bulle à deux yeux, pas le logo officiel). Contrôlé à 1000×650, 375×812 et 360×640, dans les deux langues : aucun chevauchement, aucune erreur. Non publié.

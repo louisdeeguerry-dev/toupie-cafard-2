@@ -1,5 +1,10 @@
 # État du projet — Toupie Cafard 2
 
+## 26/12/2026 — Bouton « Rejoins-nous sur Discord » (Artiste, branche bouton-discord, à publier)
+- Accueil et réglages. L'adresse n'est écrite qu'à un endroit : `DISCORD` dans `src/config.js` ; tout lien `<a data-discord>` la reçoit (`src/parametres.js`).
+- Accueil : sous JOUER sur PC, au-dessus des modes sur un grand téléphone (800 px de haut et plus), petit rond sans texte sous l'entraînement ailleurs.
+- Caché dans les réglages ouverts pendant une partie. Pas sur l'écran d'attente du classé (masqué).
+
 ## 25/12/2026 — Rotation réglée, validée par Louis (Équilibreur, branche equilibre-rotation)
 - `POINT.puissance` 0,2 → 0,8 : chaque point de Rotation donne 52 tr/min au départ (13 avant). Pièces, STATS.xlsx et bots recalculés.
 - Ancien : `globalThis.__ROTATION_AVANT_25_12 = true`. Mesures : docs/EQUILIBRE-ATTAQUE.md.
