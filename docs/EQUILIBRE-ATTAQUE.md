@@ -1,6 +1,6 @@
 # Stats d'attaque égalisées (25/12, branche `equilibre-attaque`, pas en ligne)
 
-**Conclusion : cinq stats réglées dans la table POINT. Laser, Lames, Feu, Critique, Bobine Tesla et Toile finissent maintenant entre la place 3,4 et 4,3 (avant : de 1,0 à 5,9), avec le nouveau mélange de gobelins. Deux restent en retrait : Tourbillon (POINT ne peut rien) et Rotation (POINT casserait des pièces) : décision à prendre.**
+**Conclusion : cinq stats réglées dans la table POINT. Laser, Lames, Feu, Critique, Bobine Tesla et Toile finissent maintenant entre la place 3,4 et 4,3 (avant : de 1,0 à 5,9), avec le nouveau mélange de gobelins. La Rotation, réglée ensuite (section plus bas), les rejoint : place 4,1. Reste en retrait : Tourbillon (POINT ne peut rien), décision à prendre.**
 
 Le Laser n'était pas « faible contre les gobelins et fort en duel » : il était faible aux deux. Les 77 % de duels écrits dans bots.js venaient du modèle des bots, faux depuis les règles de combat du 19/12.
 
@@ -15,7 +15,7 @@ Le Laser n'était pas « faible contre les gobelins et fort en duel » : il éta
 | Toile | 1,59 | **0,9** | ÷ 1,8 | 2,4 | 4,3 | ± 0,5 |
 | Critique (référence) | 0,945 | 0,945 | | 3,6 | 3,7 | ± 0,4 |
 | Tourbillon | 0,07 | 0,07 | | 5,2 | 6,0 | ± 0,3 |
-| Rotation (« Puissance ») | 0,2 | 0,2 | | 6,2 | 7,0 | ± 0,2 |
+| Rotation (« Puissance »), avant son réglage | 0,2 | 0,2 | | 6,2 | 7,0 | ± 0,2 |
 
 Place moyenne sur 8 (plus petit = mieux) quand 8 joueurs prennent chacun UNE stat. La moitié de leur argent va dans cette stat, l'autre dans des stats de tenue (**hypothèse** : ces points valent pareil pour tous). Parties simulées à partir des mesures de physique. Incertitude = 2 écarts-types sur 20 séries où chaque mesure est retirée dans sa marge. « Avant » : ancien mélange de gobelins ; « après » : le nouveau. Toile (4,3) contre Feu (3,4) : à la limite de l'incertitude, donc pas retouché.
 
@@ -84,10 +84,31 @@ Toupie de départ + points d'une seule stat. Duels : moyenne contre 4 adversaire
 |  | 10 | 35 % | 3,6 | 2,5 | 5,6 | 5,0 |
 |  | 20 | 43 % | 3,6 | 2,5 | 5,5 | 4,9 |
 
-## Les deux stats non réglées
+## La stat non réglée : Tourbillon
 
 - **Tourbillon** : 27 % de duels à toutes les doses, mais le plus d'argent. En × 2,7 il atteignait la même place que les autres (ancien mélange), avec 60 % d'argent de gobelins en plus (973 contre ~600 par partie) : l'argent s'emballe. Solutions : 1) lui donner un effet en duel (constante `CHOC.tornadeToupie`), 2) le garder comme stat d'argent, hors comparaison.
-- **Rotation** : il faudrait × 3,7. Or des pièces la portent en malus : le pire assemblage, niveau 5, passe de 313 à environ −460 tours (toupie morte au lancer). Solutions : 1) recalculer aussi la recette des pièces avec le nouveau POINT (38 pièces sur 95 changent, essai fait puis retiré), 2) une hausse limitée (× 1,5 : pire cas ~170 tours, non mesuré).
+## Rotation réglée ensuite (25/12, branche `equilibre-rotation`)
+
+**POINT.puissance 0,2 → 0,8** : 1 point = +52 tr/min (avant : +13). Le nouveau POINT est posé avant le budget des pièces : 21 pièces sont recalculées, aucune de départ, et leurs malus de Rotation gardent le même effet (environ −19 tr/min).
+
+| 8 spécialistes, place moyenne | Avant | Après (± 0,5) |
+|---|---|---|
+| Laser | 3,7 | 4,1 |
+| Lames | 4,1 | 4,3 |
+| Critique | 3,7 | 4,1 |
+| Feu | 3,4 | 4,0 |
+| Tesla | 3,9 | 4,3 |
+| Toile | 4,3 | 4,7 |
+| Tourbillon | 6,1 | 6,4 |
+| **Rotation** | **7,0** | **4,1** |
+
+- **Duels** (vraie physique, Rotation seule, 5 / 10 / 20 points) : 31,5 / 35 / 43 % → 44 / 55,5 / 67 % (Critique : 42 / 52 / 66 %). Durée des duels de stratégies : 18,96 → 18,45 s.
+- **Gobelins** (étape 5, 20 points) : 2,2 → 3,0 écrasés par lancer ; presque rien à l'étape 1.
+- **Stratégies, duels gagnés** : Hydre 90,3 → 90,7 %, Marathonien 83,1 → 80,8 % (relevé, non corrigé).
+- **Bots** : leur modèle de gobelins croyait que les tours rapportent beaucoup plus de gobelins qu'en vrai (l'argent du tournoi montait à tort de 19 à 48 %). Poids des tours recalé au-delà de 600 tr/min : 1,27 → 0,34, erreur 1,29 → 0,28 gobelin par lancer (0,27 avant le réglage). Poids de duel inchangés : écart avec la physique 6,3 → 6,5 points.
+- **Limites** : sous 600 tr/min le modèle n'est pas recalé ; il sous-estime l'Hydre (2,1 gobelins par lancer contre 4,4 en vrai), et ses dépenses passent de 190 à 273 en tournoi alors que la physique ne bouge pas (4,37 → 4,42). À l'étape 1, il surestime une Rotation seule de 20 points (5,4 contre 3,7).
+- **Points donnés par des augmentes et mises** (moteur, canon de verre, série, adrénaline, surpuissance, kamikaze, croissance…) : même nombre de points, donc effet × 4. Non corrigé.
+- **Stats de tenue** : très inégales entre elles (12 spécialistes, places de 1,2 pour Équilibre à 11,3 pour Glisse). La Rotation est donc calée sur les stats d'attaque.
 
 ## Conséquences à connaître
 
@@ -98,4 +119,4 @@ Toupie de départ + points d'une seule stat. Duels : moyenne contre 4 adversaire
 
 ## Refaire, revenir en arrière
 
-`tests/equilibrage/phys-attaque.js` (mesures), `places-attaque.mjs` (places), `recaler-duel-bots.mjs` (bots), données dans `donnees/*-25-12.json` (`attaque-apres-melange` = la dernière, Tesla mesurée à 0,16 : lancer places-attaque avec `MULT='{"arc":1.125}'`). Ancien réglage complet : `globalThis.__ATTAQUE_AVANT_25_12 = true`.
+`tests/equilibrage/phys-attaque.js` (mesures), `places-attaque.mjs` (places), `recaler-duel-bots.mjs` (bots), données dans `donnees/*-25-12.json` (`attaque-apres-melange` = la dernière, Tesla mesurée à 0,16 : lancer places-attaque avec `MULT='{"arc":1.125}'`). Ancien réglage complet : `globalThis.__ATTAQUE_AVANT_25_12 = true`. Rotation seule : `globalThis.__ROTATION_AVANT_25_12 = true` (POINT, pièces et bots) ; données `rotation-25-12.json` et `attaque-rotation-25-12.json`, celles-ci avec `MULT='{"arc":1.125,"puissance":4}'`.
