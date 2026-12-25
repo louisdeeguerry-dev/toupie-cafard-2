@@ -3438,3 +3438,7 @@ joué en FR puis en EN, modes normal et classé, bots visibles ou non : tout est
 ## 2026-12-25 — augmentes de Rotation et propositions pour le Tourbillon (PC)
 **Prompt optimisé** : Équilibreur : 1) mesurer, sans rien changer, si les augmentes de Rotation (effet × 4) deviennent trop fortes pour leur rareté, Hydre et Mise comprises ; 2) proposer un ou deux réglages simples du Tourbillon avec place, duels, argent et durée avant et après. Rien d'appliqué ni de publié, Louis choisit.
 **Fait** : branche `equilibre-tourbillon`, documents seulement. Aucune augmente trop forte. Tourbillon : frein de rotation en duel (hors table POINT), seul (proposition 1) ou plus fort avec POINT ÷ 2 (proposition 2, conseillée). Détail : docs/EQUILIBRE-ATTAQUE.md. En attente du choix de Louis.
+
+## 2026-12-25 — Tourbillon : l'élan volé (PC)
+**Prompt optimisé** : Équilibreur : abandonner le frein du Tourbillon (Louis : « jamais on acceptera ça »). Étudier l'idée de Louis : la vitesse que la toupie attirée gagne grâce au tourbillon est donnée à la toupie qui attire, au lieu de renforcer le coup de l'adversaire. Mesurer duels, place, argent et durée, sans rien appliquer.
+**Fait** : branche `equilibre-tourbillon`, documents seulement. L'idée marche si l'aspiration est plus forte et si l'élan volé compte plusieurs fois. Deux réglages (A : POINT inchangé ; B : POINT ÷ 2, conseillé). En attente du choix de Louis.

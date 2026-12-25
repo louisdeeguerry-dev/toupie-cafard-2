@@ -133,7 +133,7 @@ Même toupie avec l'augmente contre la même sans, vraie physique, étape 8, env
 - **Tournoi, augmentes tirées au hasard** (48 000 parties avant, 48 000 après ; moyenne 4,39) : Surpuissance 4,36 → 4,31, Atelier 4,34 → 4,35, Moteur 4,41 → 4,37, Série 4,38 → 4,39, Croissance 4,40 → 4,39, Croissance folle 4,39 → 4,42, Adrénaline 4,56 → 4,49, Kamikaze 4,57 → 4,50, Canon de verre 4,54 → 4,50 (± 0,03 à 0,05). Les meilleures restent sans Rotation : Phénix 3,64, Immortel 4,21.
 - **Hydre** : en physique, ces augmentes lui apportent 0 à 7 points. En tournoi, sa place moyenne passe de 1,61 à 1,44 toutes augmentes confondues ; avec la Mise, de 1,38 à 1,21, soit le même écart qu'avant (0,23 place). Le problème est l'Hydre elle-même, pas ces augmentes.
 
-## Tourbillon : deux propositions (25/12, branche `equilibre-tourbillon`, RIEN appliqué)
+## Tourbillon : propositions avec frein (REFUSÉES par Louis le 25/12 : jamais de frein)
 
 **La table POINT seule ne peut pas le régler** : en duel il gagne 27 à 29 % à toutes les doses, et attirer plus fort l'adversaire le fait perdre davantage (attraction × 10 : 26 % ; × 30 : 22 %). Il lui faut un effet de duel : **le vent freine la rotation de la toupie adverse** quand elle est dans la portée, plus fort de près. C'est une nouvelle règle de physique, **hors table POINT**. Elle ne touche pas les gobelins.
 
@@ -155,6 +155,26 @@ Repères à 5 / 10 / 20 points : Critique 42 / 52 / 66 %, Rotation 44 / 55,5 / 6
 - **Ferme à gobelins** (stratégie complète, 3 et 4,5 points de Tourbillon, étape 8, environ 150 duels par adversaire) : duels 51,8 et 62,6 % aujourd'hui, 55,5 et 63,4 % avec la proposition 2 ; or par lancer 18,7 → 17,5 et 25,6 → 21,8.
 - **Limites** : places calculées par un modèle nourri de vrais duels, ± = 2 écarts-types entre séries de 1 000 parties. Les valeurs de la proposition 2 viennent de la même force obtenue avec moitié moins de points ; la division du POINT elle-même n'a été jouée que sur la Ferme. Tournoi des bots non fait. Appliquer demanderait de recaler les bots et de changer l'aide et STATS.xlsx.
 - **Refaire** : dans la branche duel de `physics.js`, après l'attraction : `o.rotation -= o.rotationMax * FREIN * s.tornade * ratio * (1 - Math.max(0, bord) / portee) * dt`.
+
+## Tourbillon : l'élan volé (idée de Louis, 25/12, mesurée, RIEN appliqué)
+
+**Principe** : la vitesse que l'aspiration donne à l'adversaire ne renforce plus son coup ; elle renforce celui de la toupie qui attire. Hors table POINT (physique du duel), gobelins non touchés.
+
+- **Constat** : un coup dépend bien de la vitesse du frappeur, mais pour un quart environ (vitesse, rotation, poids, Lames). Aujourd'hui l'adversaire ne gagne que 0,002 m/s sur 0,46 avant un choc : l'aspiration est presque nulle en duel (10 points : 27,8 % ; 0 point : 28,3 %).
+- **Le transfert seul ne suffit pas** : à la force actuelle 27,4 %, aspiration × 30 : 26,6 %. Il faut aussi que l'élan volé compte plusieurs fois dans le coup.
+- **Réglage A** : aspiration en duel × 30 (0,4 → 12), élan volé compté 5 fois, POINT inchangé.
+- **Réglage B** : aspiration × 60 (24), élan volé compté 8 fois, POINT.tornade ÷ 2 (0,035). À points égaux, l'attraction visible est la même que dans A.
+
+| Spécialiste Tourbillon | Aujourd'hui | A | B |
+|---|---|---|---|
+| Place sur 8 | 6,4 | 4,1 | 3,9 |
+| Duels gagnés dans la partie | 38 % | 52 % | 53 % |
+| Argent des gobelins par partie (les autres : 560 à 690) | 682 | 837 | 738 |
+| Stat seule, 5 / 10 / 20 points | 27 / 27 / 27 % | 33 / 42 / 58 % | 39 / 52 / 71 % |
+
+- **Durée des duels** : 19,7 s aujourd'hui, 19,3 à 19,4 s avec A ou B à 10 points.
+- **Limites** : places issues du modèle, une seule série de 4 000 parties par réglage ; POINT ÷ 2 déduit de la même force avec moitié moins de points ; aspect de l'attraction non regardé dans le jeu ; bots, aide et STATS.xlsx à recaler si on applique.
+- **Refaire** : au moment d'attirer, cumuler sur la toupie attirée la hausse de sa vitesse (`asp`, jamais négative) ; au choc, elle frappe avec `v − asp`, l'autre avec `v + N × asp`, puis `asp = 0`.
 
 ## Conséquences à connaître
 
