@@ -3474,3 +3474,7 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-25 — Tourbillon : attirer les gobelins un peu plus fort (PC)
 **Prompt optimisé** : Équilibreur : augmente un tout petit peu la force du Tourbillon sur les gobelins, pour que ceux qui marchent à l'opposé s'échappent moins. Pas plus loin, rien de changé en duel, ni frein ni élan volé. Mesurer avant et après en vraie physique, prendre la plus petite hausse utile.
 **Fait** : force sur les gobelins +20 % (`CHOC.tornadeCafard` 1,2, branche `equilibre-tourbillon-gobelins`). À 10 points, gobelin normal qui fuit : 53 → 63 % touchés en début de lancer, 26 → 37 % en fin. Portée et duels identiques. Argent du spécialiste 671 → 729 💰. Aide, bots et STATS.xlsx inchangés. Rien de publié.
+
+## 2026-12-26 — missions : badge « 🎟️ Pass » au lieu de « ×2 » (PC, Développeur)
+**Prompt optimisé** : *Rôle* : développeur. Sur les cartes des missions (jour, semaine, mois), remplacer le badge « ×2 » par « 🎟️ Pass », même style, car les montants sont déjà doublés ; ancien badge derrière un interrupteur ; montants et phrase d’aide inchangés ; vérifier Pixel 7 (carte finie avec Réclamer) et l’anglais.
+**Fait** : constante BADGE_PASS dans main.js (`__BADGE_X2_AVANT_26_12` pour l’ancien), badge en nowrap. Testé fr, en et ancien badge sur les trois onglets : badges sur une ligne, cartes sans débordement, montants 20 / 120 🔩, 2 et 10 pièces inchangés.

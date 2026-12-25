@@ -159,3 +159,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 26/12 : retouches du pass (carte en blanc, #missionsAide selon multiplicateurPass(), compteur des missions en nowrap).
 - 26/12 : prixLocal() (pass.js) pour les prix du pass et des boîtes selon la langue ; chances en en-US hors français.
 - 26/12 : compteur anonyme (branche compteur-joueurs) : compterJoueur aux 3 lancements (main demarrer, match demarrerAmi, multi demarrer), compterPartie dans fin(r) avec verrou partie.moi ; test : domaine simulé par page.route, tout intercepté (scratchpad compteur-test.mjs).
+- 26/12 : badge « 🎟️ Pass » des missions au lieu de « ×2 » (BADGE_PASS, __BADGE_X2_AVANT_26_12).

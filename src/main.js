@@ -933,6 +933,8 @@ if (SUCCES_BARRE) { // la plaque rejoint le profil (niveau, écrous, boîtes) da
   ro.observe(pr); ro.observe(document.getElementById('barreHaut'));
 }
 let premiereVueMissions = true;
+// 26/12 (chef de projet) : badge « 🎟️ Pass » au lieu de « ×2 » (les montants sont déjà doublés). Ancien badge : globalThis.__BADGE_X2_AVANT_26_12 = true
+const BADGE_PASS = globalThis.__BADGE_X2_AVANT_26_12 ? `<b class="x2">×2</b>` : `<b class="x2">🎟️ Pass</b>`;
 function majMissions() {
   if (!SUCCES_AVANT) verifierSucces();
   const n = aReclamer() + (SUCCES_AVANT ? 0 : aReclamerSucces());
@@ -957,11 +959,11 @@ function majMissions() {
   el.innerHTML = missions(periodeMissions).map(m => `<div class="mission ${m.recue ? 'recue' : m.finie ? 'finie' : ''}">
     <div class="m-titre">${m.icone} ${m.texte}</div>
     <div class="barre"><i style="width:${Math.round(100 * m.n / m.obj)}%"></i></div>
-    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${[m.ecrous ? m.ecrous + ' 🔩' : '', m.boites ? m.boites + ' 📦' : '', m.piece ? (m.piece > 1 ? `🧩 ${m.piece} pièces de toupie` : '🧩 1 pièce de toupie') : ''].filter(Boolean).join(' + ') || '🎯 compte pour le bonus'}${m.x2 && (m.ecrous || m.boites || m.piece) ? ' <b class="x2">×2</b>' : ''}</span>
+    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${[m.ecrous ? m.ecrous + ' 🔩' : '', m.boites ? m.boites + ' 📦' : '', m.piece ? (m.piece > 1 ? `🧩 ${m.piece} pièces de toupie` : '🧩 1 pièce de toupie') : ''].filter(Boolean).join(' + ') || '🎯 compte pour le bonus'}${m.x2 && (m.ecrous || m.boites || m.piece) ? ' ' + BADGE_PASS : ''}</span>
     ${m.recue ? '<span class="petit">✔ Reçue</span>' : m.finie && (m.ecrous || m.boites || m.piece) ? `<button class="btn" data-reclamer="${m.id}">Réclamer</button>` : m.finie ? '<span class="petit">✔ Réussie</span>' : ''}</div></div>`).join('')
     + (bo => bo ? `<div class="mission bonus ${bo.recu ? 'recue' : bo.dispo ? 'finie' : ''}"><div class="m-titre">🏆 Toutes les missions ${periodeMissions === 'mois' ? 'du mois' : 'du jour'}</div>
     <div class="barre"><i style="width:${Math.round(100 * bo.n / bo.obj)}%"></i></div>
-    <div class="m-bas"><span class="petit">${bo.n} / ${bo.obj}</span><span class="m-gain">${bo.texte}${bo.x2 ? ' <b class="x2">×2</b>' : ''}</span>${bo.recu ? '<span class="petit">✔ Reçu</span>' : bo.dispo ? `<button class="btn" data-bonus="${periodeMissions}">Réclamer</button>` : ''}</div></div>` : '')(bonusMissions(periodeMissions));
+    <div class="m-bas"><span class="petit">${bo.n} / ${bo.obj}</span><span class="m-gain">${bo.texte}${bo.x2 ? ' ' + BADGE_PASS : ''}</span>${bo.recu ? '<span class="petit">✔ Reçu</span>' : bo.dispo ? `<button class="btn" data-bonus="${periodeMissions}">Réclamer</button>` : ''}</div></div>` : '')(bonusMissions(periodeMissions));
 }
 initSucces(save, () => majMissions());
 initMissions(save, () => majMissions());
