@@ -3441,3 +3441,8 @@ joué en FR puis en EN, modes normal et classé, bots visibles ou non : tout est
 ## 2026-12-25 — équilibre de la Rotation (PC)
 **Prompt optimisé** : Équilibreur : rendre un spécialiste Rotation aussi fort que les autres à points égaux, en duel et contre les gobelins, par la seule table POINT. Recalculer pièces, STATS.xlsx, aide et bots, mesurer avant et après, garder l'ancien réglage derrière un interrupteur, ne rien publier.
 **Fait** : branche `equilibre-rotation`. POINT.puissance 0,2 → 0,8, 21 pièces recalculées. Place du spécialiste 7,0 → 4,1 ; duels pas plus longs. Modèle de gobelins des bots recalé pour les tours. Ancien : `globalThis.__ROTATION_AVANT_25_12 = true`. Détail : docs/EQUILIBRE-ATTAQUE.md. Validé par Louis (« Valider ») et mis en ligne le 25/12.
+
+## 2026-12-25 — Caméra des duels : version A, fixe, par défaut (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste caméra Three.js. Louis : « je préfère la caméra fixe que la caméra qui tourne […] donc l'option A ». Mettre A par défaut, garder B derrière un interrupteur, contrôler A sur tous les terrains (PC et téléphone), ne rien changer d'autre.
+**Fait** : `src/camSuivi.js` : A par défaut ; B : `globalThis.__CAMERA_DUEL_TOURNE = true` (remplace `__CAMERA_DUEL_FIXE`). 82 duels (4 terrains, 7 bureaux) : 0 image hors écran, 0 sous une barre après la plongée, rotation nulle.
+Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en ligne ») et mis en ligne le 25/12.

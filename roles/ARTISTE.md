@@ -107,3 +107,4 @@ Mettre à jour cette fiche : nouveaux assets (nom du script → fichier produit)
 
 - 25/12 : laser lisible partout (46f84d6) ; caméra des duels (branche camera-duel).
 - 25/12 : caméra des duels, version B finie (branche camera-duel). À retenir : dans la Cuve, les toupies ne descendent qu'au dessin (`creuxEn`), une mesure à plat se trompe ; une poussée de caméra se donne en vitesse, jamais en position ; mesurer les à-coups avec `__tc2Secousses = false`.
+- 25/12 : caméra des duels, Louis préfère finalement la version A, fixe (défaut) ; B derrière `__CAMERA_DUEL_TOURNE`. À retenir : pour un combat, il préfère une caméra qui ne tourne pas.
