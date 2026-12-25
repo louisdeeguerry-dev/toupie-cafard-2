@@ -3547,3 +3547,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-25 — Tourbillon plus fort sur les gobelins ; caméra fixe en ligne ; achats à venir (PC)
 **Prompt optimisé** — Rôle : chef de projet. Louis : 1. Tourbillon : « qu'il attire un tout petit peu plus fort, mais pas plus loin », rien ne change en duel. 2. Caméra fixe : « c'est parfait, tu peux le mettre en ligne ». 3. Quand tout est fini : calculer le prix et le contenu d'un pass de combat de 30 jours (boosts sur les missions journalières, saisonnières et mensuelles), un lot de 1 pièce à 1 € et un lot de 5 pièces à 4 €.
 **Fait** — 1. confié à l'Équilibreur, mesures en cours. 2. `55324d3` contrôlé (82 duels, aucune toupie hors écran), publication demandée. 3. noté dans ETAT, à traiter après.
+
+## 2026-12-25 — Compteur anonyme de joueurs : accord de mise en ligne (PC)
+**Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, tu peux mettre le compteur en ligne. » Compter chaque jour les joueurs et les parties, même sans compte, en totaux anonymes, sans rien changer à l'écran ni à la sauvegarde du jeu.
+**Fait** — confié au Développeur (branche `compteur-joueurs`), à contrôler puis à publier après la caméra fixe.
