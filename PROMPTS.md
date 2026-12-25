@@ -3430,3 +3430,188 @@ joué en FR puis en EN, modes normal et classé, bots visibles ou non : tout est
 ## 2026-12-25 — aide des stats : « NaN tr/min » (PC)
 **Prompt optimisé** : Équilibreur : l'aide affiche « NaN tr/min » pour le coût d'un contact avec un gobelin. Faire lire la même valeur à l'aide et à la physique, sans changer le jeu, et ajouter un contrôle de toute l'aide (français, anglais, `__ATTAQUE_AVANT_25_12`).
 **Fait** : branche `aide-nan`. `CHOC.coutCafard` (600 × 0,012 = 7,2 tr/min, inchangé) lu par physics.js et aide-stats.js. Contrôle : `tests/aide-stats.mjs` (échoue sur l'ancien fichier, passe sur le nouveau).
+
+
+## 2026-12-24 — Classé A : écran de recherche (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur. « Classée » puis Jouer ouvre la recherche (maquette 3a22a4f) : compte exigé (écran de compte qui dit pourquoi), classe_rejoindre puis classe_battre toutes les 3 s, « X / 8 joueurs trouvés », temps écoulé, Annuler (classe_quitter). Ne jamais montrer le minimum ni dire « bots » ; gérer coupure réseau, arrière-plan, fermeture, partie en cours, double onglet. Essais sur un faux serveur local seulement (pas la vraie base).
+### Fait
+src/classe.js (recherche), src/classeFactice.js (faux serveur, mêmes réponses que classe.sql), comptes.js : rpc() + appelServeur/connecte + ouvrirCompte(raison). Vrais clics PC et téléphone : sans compte, recherche 3 / 8 et 5 / 8, coupure puis reprise, Annuler, 2e onglet refusé, partie trouvée à 60 s, reprise après rechargement, anglais. Ancien classé : __CLASSE_AVANT.
+
+## 2026-12-24 — Classé B : la partie classée (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur. Le code reçu ouvre le salon multijoueur (hôte = place 1, puis la suivante si absente ; hôte qui part : migration). Bots creerBot(nom, points de rang), mêmes pseudos chez tous (graine = identifiant du match). Battement 10 s, envoi des places à l'élimination, complément à la fin en arrière-plan. Bilan : place et points du SERVEUR, avec attente. Ancien rang = « meilleur rang solo ». Proposer une règle pour le joueur resté seul (sans toucher la base). Essais sur faux serveur local.
+### Fait
+classe.js (jouerMatch, envois, battement, bilan), multi.js (salon du match : code donné, liste par places, solo permis, éliminé spectateur pour le complément), main.js (bilan classé, abandon = classe_quitter), ui.js (rang du serveur, meilleur rang solo). Essais : match à 2 (Alice + Bob + 6 bots, mêmes pseudos), envois partiel + complément, décision (+40 / −40), bilan ; hôte absent (place 2 accueille) ; abandon par vrais clics ; Entre amis intact. Une partie entière n'a pas pu être jouée (panneau caché : le jeu n'avance pas).
+
+## 2026-12-25 — Classé : classe.sql (points des bots, file d'abord, joueur resté seul) (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur SQL. Dans classe.sql (écrit et testé en local, installé par le chef) : a) « points » de chaque bot = moyenne des points des humains, fixée au départ dans classe_match, plus de mes_points côté client ; b) « file » avant une partie déjà rendue ; c) humains « effectifs » (partis dans les 60 premières s non comptés) : un seul effectif = match solo (45 s, partis punis, vainqueur jamais puni). Tests demandés + passage depuis la base installée (78c2da3) sans perte.
+### Fait
+classe_match.points_bots, classe_seul(), etat_de (points, points_bots, file d'abord), trancher/appliquer/clore/rendre (seul effectif) ; en plus : une nouvelle recherche marque « sorti » des parties déjà rendues (sinon le match l'attendait 45 min). classe-tests-seul.sql (S1 à S6) et outils/classe-passage.mjs : 162 contrôles + passage OK. Client et faux serveur alignés.
+
+## 2026-12-25 — Succès du début de jeu : proposition (PC, Équilibreur)
+**Prompt optimisé** — Rôle : équilibreur. Objectif : des succès gagnés une seule fois pour qu'un nouveau joueur remplace ses 6 pièces de départ en 3 à 5 parties, sans accélérer la suite. Critères : faisable en finissant 5e à 8e, pas d'ami, pas de légendaire, comparaison avec des boîtes simples, effet sur les joueurs actuels.
+**Fait** : `docs/SUCCES.md` (16 succès, 4 paliers, pièce au choix) et `tests/equilibrage/succes.mjs`. Débutant après 3 parties : 6 emplacements sur 6 (3 aujourd'hui). Aucun code du jeu.
+
+## 2026-12-25 — Succès : seulement des boîtes (PC, Équilibreur)
+**Prompt optimisé** — Rôle : équilibreur. Objectif : chaque succès donne des boîtes mystère ordinaires (Louis : « on gagne que des boîtes »), sans tirage truqué ni garantie ; régler le nombre de boîtes pour environ 5 emplacements sur 6 vers la 5e partie. Critères : 3 dosages mesurés, part par emplacement, long terme lent, rétroactivité.
+**Fait** : `docs/SUCCES.md` et `SUCCES` mis à jour. Conseillé : 1 boîte par succès (16) : débutant à 5,4 emplacements sur 6 après 5 parties (3,3 aujourd'hui). Aucun code du jeu.
+
+## 2026-12-25 — Classé : parties entières jouées (Playwright), correctif « sorti », classé éteint par défaut (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay/réseau. Jouer de vraies parties classées entières (Playwright sans fenêtre, faux serveur local,
+deux joueurs) : seul contre 7 bots, à deux jusqu'au bilan (les envois concordent-ils ?), hôte qui ferme, invité qui ferme après
+son élimination ; vérifier __CLASSE_AVANT. Puis (chef) : nouveau classé éteint par défaut, allumé par ?classe=1 (gardé pour la
+session), aucun appel classe_* sans lui. Main seulement, rien sur gh-pages, aucune écriture dans la vraie base.
+
+### Fait
+- Défaut trouvé en jouant : quand tous les humains sont éliminés, personne ne connaît la fin (que des bots) : aucun complément,
+  et le serveur attendait jusqu'à l'annulation (45 min). Correctif : l'éliminé qui ne complètera plus se déclare « sorti »
+  (classe_quitter, place gardée), redemandé au battement suivant si la demande s'est perdue ; « aucun » sans dernier n'est plus
+  pris pour une annulation (attente, 50 min au plus). Faux serveur fidèle : il attend le complément d'un éliminé non sorti.
+- match.js : en multijoueur, l'éliminé ne met plus les survivants 1ers (interrupteur __PLACES_FIN_AVANT).
+- Classé éteint par défaut (?classe=1, sessionStorage tc2-classe-1) ; contrôle : sans lui, ni recherche ni faux serveur créé.
+- outils/classe-partie-auto.mjs (pilote Playwright, traces [classe] avec __CLASSE_TRACES).
+
+## 2026-12-25 — Tutoriel déjà fait jamais redemandé (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur comptes/sauvegarde. Louis se voit redemander le tutoriel déjà fait (« ça va très vite saouler les joueurs »).
+Quand une copie en remplace une autre, garder tutoFait d'un côté ou de l'autre (jamais entre deux comptes) ; récompense une fois
+par compte ; tutoriel fermé après le 1er duel = fait ; jeu vierge : « Déjà joué ? Se connecter ». Commit à part sur la version du site.
+
+### Fait
+57aee7b puis d2e5509 (corrections du chef : double encodage dans garderIci, tutoDuel1 ; garde-fou d'envoi) ; tests/comptes-tutoriel.mjs
+7/7 et 14 essais joués. Publié par le chef (ec4d3b9).
+
+## 2026-12-25 — Entre amis : plus de pseudo à saisir (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur interface/réseau. Retirer le champ « Ton pseudo » d'Entre amis : connecté, le pseudo du compte ; sans compte,
+« Joueur » + 4 chiffres gardés sur l'appareil, lien « Créer un compte » ; nom reçu limité à 20 caractères. FR/EN, 375×812.
+
+### Fait
+bf9f199 (publié par le chef, e296a6a) ; vrais clics à deux onglets FR 12/12, EN 10/10.
+
+## 2026-12-25 — Succès du début de jeu (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay/interface. Coder les 16 succès de docs/SUCCES.md (dosage A : 1 boîte chacun) : mêmes événements que
+les missions (tutoriel exclu), compteurs à vie, réclamés une seule fois, suivis à la connexion d'un joueur sans compte sans
+jamais donner deux fois la même boîte ; rétroactifs calmes ; onglet Succès, ligne au bilan, plaque de l'accueil, « Ouvrir ».
+Branche « succes » sur la version du site, sans le classé.
+
+### Fait
+871145e (branche succes) : src/data/succes.js, src/succes.js, tests/succes.mjs 13/13 ; partie complète jouée PC et téléphone.
+
+## 2026-12-25 — Classé : un humain qui gagne (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur réseau. Jouer, avec le pilote et le faux serveur, les cas où un humain gagne : seul (8 places, +40) ;
+à deux avec Bob éliminé tôt puis parti ; à deux avec Bob qui regarde jusqu'au bout (envois complets concordants).
+Réglage dans le pilote seulement, aucun classement injecté, rien dans le jeu.
+
+### Fait
+outils/classe-partie-auto.mjs : scénarios gagne-seul, gagne-parti, gagne-regarde (vies réglées sur la page de l'hôte).
+Les 3 passent : 8 places envoyées, 1re +40 « VICTOIRE », envois identiques. Un essai bloqué (deux écritures au même
+instant dans le faux serveur), le suivant tranché en 9 s.
+
+## 2026-12-25 — Mot de passe : afficher / masquer (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur interface. Bouton afficher / masquer dans #compteMdp (inscription et connexion) : 44 px, FR/EN,
+étiquette lecteur d'écran, remis en masqué à la fermeture et à l'envoi, enregistrement par le navigateur intact, pas
+d'envoi du formulaire ni de perte du curseur. Branche voir-mdp sur la version du site.
+
+### Fait
+6e0819f (branche voir-mdp) ; tests/voir-mdp.mjs 28/28 (souris PC, doigt téléphone, anglais).
+
+## 2026-12-25 — Classé : cause de la partie non tranchée, listes réelles contre classe.sql (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur réseau. Trouver pourquoi deux envois complets identiques n'ont pas tranché la partie (faux serveur) ;
+rejouer les listes de places des parties jouées contre le vrai classe.sql (PGlite), dans l'ordre réel des appels, et les
+ajouter aux contrôles. Corriger le faux serveur s'il ment ; prévenir avant de toucher classe.sql.
+
+### Fait
+Cause : faux serveur seulement (deux onglets écrivaient localStorage en même temps : 20 joueurs perdus sur 80 dans un essai
+fait exprès). Corrigé : verrou du navigateur + base dans IndexedDB (80/80), __FACTICE_CLASSE_SANS_VERROU. classe-tests.sql
+section 7 (5 listes réelles) : tout tranché tout de suite ; 169 contrôles. classe.sql inchangé.
+
+## 2026-12-25 — Mot aux développeurs (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur comptes/interface. docs/supabase/messages.sql (table message_dev, fonction envoyer_message : connectés,
+5 à 1 000 caractères, 3 par jour, search_path fixé, illisible depuis le jeu) + tests PGlite ; bouton dans les Réglages
+(compteur, Envoyer, merci, texte gardé, sans compte → créer un compte, 44 px, FR/EN, clavier du téléphone), caché par une
+constante éteinte ; service factice. Branche mot-dev sur la version du site ; correction du test « bannière » à part.
+
+### Fait
+c32359f et 74e0e0a (branche mot-dev) : messages-tests 27/27, tests/mot-dev.mjs 23/23, succes 13/13.
+
+## 2026-12-25 — Classé : le joueur resté seul garde sa place annoncée (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur base de données. Dans classe_trancher, quand un humain resté est seul à attester sa place, appliquer sa
+place annoncée au barème normal (comme en solo) tant qu'elle ne contredit aucun envoi ; retirer la borne et le 0 point
+sans témoin ; garder contesté, partis, 3 min, plafond. Adapter les contrôles (avant / après), ajouter 3 humains (gagne / 3e),
+faux serveur, passage depuis 78c2da3. Écrire la conséquence (tricheur resté seul) et dire ce que la base garde pour vérifier.
+
+### Fait
+classe.sql (dernière boucle de classe_trancher, commentaires) ; contrôles 6h, 6i, M4, B1 à B4, S1e, 7c, P4, P5 adaptés ;
+7f, 7g, 7h ajoutés ; 172 contrôles et le passage passent.
+
+## 2026-12-25 — Classé : colonnes points_seul et parties_seul (PC, Développeur)
+
+### 🎯 Prompt optimisé
+Rôle : développeur base de données. Ajouter à classe_rang points_seul (points réellement appliqués, plancher et plafond
+compris) et parties_seul, mis à jour par classe_appliquer quand la place ne repose que sur l'envoi du joueur (solo compris) ;
+rejouable, compatible avec 78c2da3 (0 au départ), lisible par le joueur seul. Contrôles : solo, 7c, 7f, à plusieurs, passage.
+
+### Fait
+classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; contrôles 7a bis, 7b bis, 7c bis, 7f bis, 7i
+(plancher), 7j (plafond), 7k (illisible), passage P1 bis et P6 ; 179 contrôles et le passage passent.
+
+## 2026-12-25 — mélange des gobelins par étape (PC)
+
+**Prompt optimisé** : Rôle : équilibreur. Louis ne voit jamais le piégeur et trouve les gobelins toujours pareils. Mesurer qui atteint les étapes 2 à 6, comparer 2 ou 3 mélanges (nouveauté dès l'étape 2, piégeur à la 3 ou 4), argent et gobelins écrasés avant et après, sans toucher à la table POINT ; en conseiller un, avec interrupteur ; aucun code du jeu.
+
+**Fait** : `docs/MELANGE-GOBELINS.md` (3 variantes, vraie physique + parties simulées). Conseil : variante A (coureurs à l'étape 2, un piégeur à la 3), or des étapes 2 à 5 stable (0 à −2 %), primes inchangées. Le modèle d'argent des bots est à recaler en même temps. Rien d'appliqué.
+
+## 2026-12-25 — le Laser est-il trop faible ? (PC)
+
+**Prompt optimisé** : Rôle : équilibreur. Louis croit que le Laser ne marche plus. Mesurer en vraie physique, à points égaux (5, 10, 20), Laser, Feu, Arc, Lames et Toile : gobelins écrasés et duels gagnés ; dire si POINT.laser est juste ; proposer un changement par la table POINT en regardant les autres stats. Ne rien changer au jeu.
+
+**Fait** : `docs/LASER.md`. Le Laser marche, mais n'écrase aucun gobelin de plus jusqu'à 20 points et gagne 63 % des duels à 10 points. Proposition : POINT.laser 0,0685 → 0,274, avec le modèle de duel des bots recalé. Arc bien trop fort (signalé). Rien d'appliqué.
+
+## 2026-12-25 — gobelins : deux petits décalages (PC)
+
+**Prompt optimisé** : Rôle : équilibreur. Louis veut les espèces « peut-être un tout petit peu plus tôt. À voir ». Comparer avec aujourd'hui : A, tout une étape plus tôt ; B, pareil avec quelques piégeurs dès l'étape 4. Qui voit quoi, argent, difficulté, plus petite correction de prime si besoin ; une recommandation simple ; rien d'appliqué.
+
+**Fait** : 2e partie de `docs/MELANGE-GOBELINS.md`. Conseil : B (piégeur vu par 66 / 85 / 91 % au lieu de 21 / 63 / 75 %), or −1 à −3 %, aucune prime à corriger. Rien d'appliqué.
+
+## 2026-12-25 — Classé : quitter = place parmi les toupies encore en vie, côté jeu (PC)
+**Prompt optimisé** — Rôle : développeur (Supabase + JS). Objectif : finir la règle décidée par Louis : celui qui quitte une partie classée finit à la place du nombre de toupies encore en vie (bots compris), barème normal ; le jeu envoie sa liste d'éliminés à chaque battement et prévient avant de quitter (« Si tu quittes maintenant, tu finis 3e (+20 points). »). Faux serveur aligné, cas nommés contrôlés dans PGlite, passage depuis 78c2da3. Masqué (?classe=1), rien dans la vraie base.
+**Fait** — src/classe.js (listes envoyées, siJePars, majDepart, interrupteur __CLASSE_DEPART_AVANT), src/main.js (avertissement), faux serveur (src/classeFactice.js, tests/classe-depart-factice.mjs 17/17), docs/supabase/classe-tests-depart.sql (D1 à D12) : 216 contrôles PGlite ok, passage depuis 78c2da3 ok. Tableau : il reste N toupies → Ne, points −40 −30 −20 −10 +10 +20 +30 (N = 8 → 2).
+
+## 2026-12-25 — Classé : une boîte mystère par rang atteint, une seule fois (PC)
+**Prompt optimisé** — Rôle : développeur (Supabase + JS). Objectif : en classé en ligne, donner une boîte mystère à chaque rang atteint (Bois à Maître de la Toupie, 7 au plus), une seule fois par rang : le serveur garde le meilleur total (classe_rang.meilleur, ne redescend jamais) ; la sauvegarde garde la liste des rangs récompensés, fusionnée entre deux sauvegardes ; bilan : changement de rang animé puis la boîte ; tableau des rangs (seuils, rang actuel, boîtes reçues ou à venir). Match joué en entier avec le faux serveur (PC et téléphone), avertissement de départ vérifié. Masqué (?classe=1), rien dans la vraie base.
+**Fait** — classe.sql (colonne meilleur + reprise des points actuels, mon_meilleur rendu), classe-tests-depart.sql D13, passage P1 ter ; faux serveur (meilleur) ; progression.js boitesDeRang / fusionBoitesRang (interrupteur __BOITES_RANG_AVANT) ; classe.js, main.js, ui.js (panneauRangs), comptes.js (fusion au choix d'une sauvegarde) ; tests/boites-rang.mjs 14/14 ; scénario boites-depart du pilote de parties.
+
+## 2026-12-25 — Classé : une boîte de rang jamais perdue au rechargement (PC)
+**Prompt optimisé** — Rôle : développeur. Trouver pourquoi une boîte de rang a disparu après rechargement (faux compte seul ou aussi vrai compte), corriger, et contrôler : rechargement immédiat, deuxième appareil plus ancien, coupure de réseau, boîte ouverte puis rechargement (jamais redonnée). Masqué, rien dans la vraie base.
+**Fait** — Écart de l'essai : deux faux comptes dans un même navigateur (artefact du test). Vraie perte trouvée (vrai compte aussi) : en conflit, « garder cet appareil » notait le rang sans la boîte. fusionBoitesRang ajoute la boîte (interrupteur __FUSION_RANG_SANS_BOITE). tests/boites-rang-recharge.mjs 17/17 (14/17 avec l'ancien code).
+
+## 2026-12-25 — Classé : classement (ladder) dans l'onglet classé (PC)
+**Prompt optimisé** — Rôle : développeur (Supabase + interface). Objectif : les 100 meilleurs joueurs du classé en ligne par points (place, pseudo, rang et icône, points), ma ligne en évidence, ma place en bas hors des 100 ; seuls les vrais comptes avec au moins un match compté ; ex aequo à la même place, ordre stable ; fonction serveur pour connectés seulement, sans identifiant ni e-mail, index et limite 100 ; cas vide, pas classé, hors ligne, pseudo long ; français et anglais ; contrôles PGlite, faux serveur, images téléphone et PC. Toujours masqué (?classe=1), rien dans la vraie base.
+**Fait** : classe_ladder + index dans classe.sql, 19 contrôles PGlite (classe-tests-ladder.sql, aussi sur la base migrée depuis 78c2da3), faux serveur (compteur de matchs + classe_ladder), bouton 🏅 sur l'accueil en classée et lien « Classement ▸ », panneau du classement, textes anglais (+ noms des rangs), pseudos jamais traduits ; tests/ladder.mjs 21/21.
+
+## 2026-12-25 — Classé : retouches du classement (PC)
+**Prompt optimisé** — Rôle : développeur interface. Objectif (chef de projet) : sur PC, nom du rang en entier (« Maître de la Toupie » était coupé) ; titre « Meilleurs joueurs » (anglais « Top players »). Rien d'autre.
+**Fait** : colonne du rang élargie, panneau 540 px au plus, titre changé ; tests/ladder.mjs 23/23 (contrôle « rang en entier sur PC » ajouté).
+
+## 2026-12-25 — Classé : fusion de main dans le site (branche classe-site) (PC)
+**Prompt optimisé** — Rôle : développeur. Objectif (chef de projet) : branche classe-site depuis 5fea404 (en ligne sur toupieroyale.fr), y fusionner main sans rien perdre du site (tutoriel, messages, gobelins, POINT laser 0,18 / lames 2,1 / feu 1,1 / arc 0,18 / toile 0,9, aide sans NaN) ; fusionTuto ET fusionBoitesRang dans les deux chemins avec un contrôle ; classé masqué sans ?classe=1 ; rejouer les tests ; vraie partie classée puis ladder ; PGlite complète et passage depuis 78c2da3. Ne pas pousser sur la branche du site.
+**Fait** : fusion (conflits comptes.js, main.js, i18n-en.js, classe.js résolus en gardant les deux), tests/fusion-tuto-rang.mjs 4/4, tests/classe-masque.mjs 4/4, vraie partie classée jouée (1re, +40, joueur visible au classement ensuite), PGlite et passage repassés.

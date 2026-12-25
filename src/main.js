@@ -19,7 +19,8 @@ import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from '
 import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquipePrets, PERF_SOLO_AVANT, geometriesModele, modeleDetaille, modeleBrut, definirMesSkins } from './topMesh.js';
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
-import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js'; // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
+import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
+import { classeEnLigne, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
@@ -35,7 +36,7 @@ import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debu
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
-import { recompenser } from './progression.js';
+import { recompenser, boitesDeRang } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
 import { BUREAU, BUREAUX } from './data/bureaux.js';
 import { initSocle } from './socle-augmentes.js';
@@ -52,6 +53,19 @@ await porteComptes();
 let save = charger();
 // 25/12 (Louis : « ça va très vite saouler les joueurs ») : tutoriel fermé après la fin de son 1er duel : considéré comme fait, récompense donnée (une fois)
 if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += 3; save.tutoRecompense = true; } sauver(save); }
+// 25/12 (Louis) : classé en ligne : une boîte mystère par rang atteint, une seule fois (meilleur total du serveur).
+// Au bilan, classe.js la montre ; ailleurs (accueil), un bandeau. Le tableau des rangs s'ouvre par [data-rangs].
+quandMeilleur(meilleur => {
+  const n = boitesDeRang(save, meilleur);
+  if (!n.length) return n;
+  sauver(save); try { atelier.rendre(); } catch { /* pas encore créé */ }
+  if (!document.getElementById('finClasse')?.offsetParent) UI.bandeau(`📦 Boîte du rang ${n.map(r => r.icone + ' ' + r.nom).join(', ')} reçue`, 'À ouvrir dans la boutique', 3000);
+  return n;
+});
+document.addEventListener('click', e => { if (e.target.closest?.('[data-rangs]')) UI.panneauRangs(save); if (e.target.closest?.('[data-ladder]')) UI.panneauLadder(); });
+initClasse();
+// 24/12 : partie classée trouvée : le salon multijoueur du match (src/classe.js) ; reprise au démarrage : après rappelsSalon
+function entrerMatch(r) { activerAudio(); jouerMatch(r, { profil: profilMoi(), rappels: rappelsSalon(() => {}) }); }
 if (monnaieTouchee) sauver(save); // 24/12 : monnaie de l'ancien mode test retirée (save.js corrigerMonnaie) : copie locale et en ligne
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
 const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;
@@ -98,7 +112,7 @@ const atelier = UI.creerAtelier(save, {
   onChange() { sauver(save); },
   onEquipe(slot) { majVitrine(slot); },
   onSelection(onglet, slot) { selectionAtelier(onglet, slot); },
-  onJouer: () => demarrer(),
+  onJouer: () => (save.tutoFait && save.mode === 'classee' && classeEnLigne() ? rechercher({ trouve: entrerMatch }) : demarrer()),
   onBoite: () => boite(),
   onBureau: id => bureauVitrine(id),
 });
@@ -501,7 +515,7 @@ brancherInterface({
     UI.majHud();
     if (!partie.tuto) { // missions
       enregistrerMission('partie'); if (r.place <= 4) enregistrerMission('top4'); if (r.place <= 3) enregistrerMission('top3'); if (r.place === 1) enregistrerMission('victoire');
-      if (partie.multi || partie.ami || partie.mode === 'ami') enregistrerMission('ami');
+      if ((partie.multi || partie.ami || partie.mode === 'ami') && !matchClasse()) enregistrerMission('ami');
       sauver(save);
     }
     if (partie.ami) { // défi entre amis : pas de récompense, juste le résultat
@@ -510,6 +524,14 @@ brancherInterface({
       setTimeout(() => { baisserMusique(3); sfx.finPartie(gagne); UI.bandeau(gagne ? '🏆 Tu as gagné le défi !' : `💥 ${nom} a gagné le défi`, '', 4000); }, 1400);
       UI.montrer('quitter', false); UI.montrer('pause', false);
       setTimeout(retourAtelier, 5000);
+      return;
+    }
+    if (matchClasse()) { // 24/12 : partie classée en ligne : écrous et XP d'une partie normale ; place et points de rang : le serveur (bilan en attente)
+      const g = { ...recompenser(save, r.place, 'normale'), classe: true };
+      ronron(0); jingleFin = setTimeout(() => { jingleFin = null; baisserMusique(3); sfx.finPartie(r.place <= 4); }, 1400);
+      sauver(save); finMaPartie();
+      UI.montrer('quitter', false); UI.montrer('pause', false);
+      setTimeout(() => { try { UI.afficherFin({ ...r, mode: 'classee' }, g, retourAtelier); afficherResultat(); } catch (e) { console.error(e); UI.montrer('quitter', true); } }, 600);
       return;
     }
     if (partie.multi || r.mode === 'ami') r = { ...r, mode: 'normale' }; // partie multijoueur : récompenses et écran de fin d'une partie normale (MODES n'a pas de mode « ami » : l'écran plantait)
@@ -526,8 +548,9 @@ let jingleFin = null; // 17/12 : jingle de fin de partie en attente (annulé si 
 function retourAtelier() {
   quitterAmi(); finirDefi();
   if (jingleFin) { clearTimeout(jingleFin); jingleFin = null; }
+  quitterMatch(); // 24/12 : classé quitté avant la fin = parti (rien si ma partie est finie)
   sortieDePartie(); // 17/12 (Louis) : plus aucun son de la partie au menu (musique de partie, fond du bureau)
-  const q = quitterPartie(); // 16/12 : 'cede' = l'hôte a passé la main à un autre joueur (migration d'hôte), la partie continue sans lui
+  const q = quitterPartie(); apresRetour(q); // 16/12 (25/12 : classé, plus d'écoute → sorti) : 'cede' = l'hôte a passé la main à un autre joueur (migration d'hôte), la partie continue sans lui
   if (q === 'hote-actif') setTimeout(() => UI.bandeau('📡 Tu arbitres encore la partie de tes amis : garde le jeu ouvert', '', 4000), 300);
   abandonner();
   majBarres(); // plus aucune barre de vie au menu
@@ -551,7 +574,8 @@ const TEXTES_QUITTER = {
   ami: { bouton: '🚪 Quitter le défi', titre: 'Quitter le défi ?', texte: 'Ton ami sera prévenu et la partie s\'arrêtera pour vous deux.', ok: '🚪 Quitter' },
   partie: { bouton: '🏳️ Abandonner', titre: 'Abandonner la partie ?', texte: 'Elle sera perdue, sans récompense.', ok: '🏳️ Abandonner' },
 };
-const texteQuitter = () => TEXTES_QUITTER[partie.mode === 'ami' || partie.mode === 'entrainement' ? partie.mode : 'partie'];
+const texteDepart = d => `Si tu quittes maintenant, tu finis ${d.place}${d.place === 1 ? 're' : 'e'} (${d.points >= 0 ? '+' : ''}${d.points} points).`;
+const texteQuitter = () => TEXTES_QUITTER[(partie.mode === 'ami' && !matchClasse()) || partie.mode === 'entrainement' ? partie.mode : 'partie'];
 const majBoutonQuitter = () => { const q = document.getElementById('quitter'); if (q.textContent !== '⋯') q.textContent = '⋯'; }; // (2/12) menu « ⋯ » ; le texte d'abandon est dans le menu
 new MutationObserver(majBoutonQuitter).observe(document.getElementById('quitter'), { attributes: true, attributeFilter: ['class'] });
 document.getElementById('quitter').addEventListener('click', () => {
@@ -559,6 +583,10 @@ document.getElementById('quitter').addEventListener('click', () => {
   if (partie.mode === 'entrainement' || window.__tc2?.sansConfirmation) return retourAtelier(); // l'entraînement ne perd rien : on sort direct
   document.getElementById('pauseTitre').textContent = '⏸️ Menu';
   document.getElementById('pauseTexte').textContent = 'Si tu quittes : ' + t.texte.charAt(0).toLowerCase() + t.texte.slice(1);
+  if (matchClasse()) { // 25/12 : classé : la place et les points que donnerait un départ maintenant (le serveur les recalcule)
+    const ecrire = d => { if (d) document.getElementById('pauseTexte').textContent = texteDepart(d); };
+    ecrire(siJePars()); majDepart().then(ecrire).catch(() => {});
+  }
   document.getElementById('pauseQuitter').textContent = '🏳️ Quitter la partie';
   rangerParametres();
   UI.montrer('pause');
@@ -1084,6 +1112,7 @@ const rappelsSalon = st => ({
   // Migration d'hôte (16/12) : l'hôte est parti, un autre joueur arbitre la partie
   nouvelHote: (nom, moi) => { if (mode === 'partie') UI.bandeau(moi ? '👑 L\'hôte est parti : tu arbitres la partie' : `👑 L'hôte est parti : ${nom} arbitre la partie`, '', 2500); },
 });
+partieEnCours().then(r => { if (r) entrerMatch(r); }); // 24/12 : partie classée en cours (page rechargée, fermée…) : on la reprend
 $('quitterSalon').onclick = () => { essaiDefi++; fermerSalon(); majSalon({ ouvert: false }); statut(''); };
 $('salonBots').onchange = e => choisirBots(e.target.checked);
 document.querySelectorAll('[data-mode-salon]').forEach(b => { b.onclick = () => choisirMode(b.dataset.modeSalon); });

@@ -16,6 +16,7 @@ import { comptesConfigures, SUPABASE_URL, SUPABASE_CLE_PUBLIQUE } from './compte
 import { estLocal, CLE_SAUVEGARDE, surSauvegarde, corrigerMonnaie } from './save.js';
 import { t, demarrerLangue } from './i18n.js';
 import { fusionSucces } from './succes.js';
+import { fusionBoitesRang } from './progression.js'; // 25/12 : boîtes de rang du classé, jamais données deux fois
 
 const CLE_META = 'toupie-cafard-2-compte'; // { uid, version, enAttente } : à qui est la copie locale, et sa version en ligne
 const CLE_SANS_COMPTE = 'toupie-cafard-2-v1-sans-compte'; // progression d'avant les comptes, gardée de côté si le compte avait déjà la sienne
@@ -78,6 +79,7 @@ async function serviceSupabase() {
     async supprimerCompte() { verifier(await sb.rpc('supprimer_mon_compte')); await sb.auth.signOut({ scope: 'local' }).catch(() => {}); },
     // 25/12 : « Mot aux développeurs » (docs/supabase/messages.sql) : 'ok', 'trop_court', 'trop_long' ou 'limite'
     async envoyerMessage(texte, version, langue) { return verifier(await sb.rpc('envoyer_message', { p_texte: texte, p_version: version, p_langue: langue })); },
+    async rpc(nom, args = {}) { return verifier(await sb.rpc(nom, args)); }, // 24/12 : parties classées (src/classe.js)
   };
 }
 
@@ -88,8 +90,11 @@ function serviceFactice() {
   const base = () => lire(BASE) || { comptes: {}, sauvegardes: {} };
   const reseau = async () => { await new Promise(r => setTimeout(r, 120)); if (brut('tc2-factice-hors-ligne') === '1') throw erreur('reseau', 'Failed to fetch (factice)'); };
   const qui = uid => { const c = Object.values(base().comptes).find(x => x.uid === uid); return c && { uid, email: c.email, pseudo: c.pseudo }; };
+  // 24/12 : un 2e compte factice dans un autre onglet (tests du classé à plusieurs) : sessionStorage 'tc2-factice-session' prime sur localStorage
+  const sess = () => { try { const v = sessionStorage.getItem(SESSION); if (v) return JSON.parse(v); } catch { /* rien */ } return lire(SESSION); };
   return {
-    async session() { const uid = lire(SESSION); return uid ? qui(uid) || null : null; },
+    async session() { const uid = sess(); return uid ? qui(uid) || null : null; },
+    async rpc(nom, args = {}) { await reseau(); const uid = sess(); return (await import('./classeFactice.js')).appeler(nom, args, uid && qui(uid)); }, // faux serveur du classé
     async inscrire(pseudo, email, mdp) {
       await reseau(); const b = base();
       if (Object.values(b.comptes).some(c => c.pseudo.toLowerCase() === pseudo.toLowerCase())) throw erreur('pseudo_pris');
@@ -162,11 +167,21 @@ function fusionTuto(donnees, autres, recompenseSansCompte = false) {
   }
   return { donnees: change ? (typeof donnees === 'string' ? JSON.stringify(d) : d) : donnees, change };
 }
-const garderIci = remplacees => { const f = fusionTuto(brut(CLE_SAUVEGARDE), remplacees.filter(Boolean)); if (f.change) ecrire(CLE_SAUVEGARDE, typeof f.donnees === 'string' ? JSON.parse(f.donnees) : f.donnees); }; // (ecrire encode : jamais deux fois) // copie de l'appareil gardée
+// 25/12 : une copie écartée peut avoir reçu des boîtes de rang (classé) : la gardée les note aussi (sinon le rang les redonnerait)
+const boitesDe = brutOuObjet => { try { return typeof brutOuObjet === 'string' ? JSON.parse(brutOuObjet) : brutOuObjet; } catch { return null; } };
+const rangsDe = (d, remplacees) => { let c = false; if (d) for (const r of remplacees) if (fusionBoitesRang(d, boitesDe(r))) c = true; return c; };
+const garderIci = remplacees => { // copie de l'appareil gardée : tutoriel et boîtes de rang des copies remplacées
+  remplacees = remplacees.filter(Boolean);
+  const f = fusionTuto(brut(CLE_SAUVEGARDE), remplacees);
+  const d = boitesDe(f.donnees); const rangs = rangsDe(d, remplacees);
+  if (f.change || rangs) ecrire(CLE_SAUVEGARDE, d); // (ecrire encode : jamais deux fois)
+};
 const prendre = (enLigne, uid, remplacees = [], recompenseSansCompte = false) => { // la sauvegarde en ligne devient la copie locale
-  const f = fusionTuto(enLigne.donnees, remplacees.filter(Boolean), recompenseSansCompte);
+  remplacees = remplacees.filter(Boolean);
+  const f = fusionTuto(enLigne.donnees, remplacees, recompenseSansCompte);
   const corrigee = corrigerMonnaie(f.donnees); // 24/12 : monnaie de l'ancien mode test (save.js) ; corrigée = à renvoyer
-  ecrire(CLE_SAUVEGARDE, f.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: corrigee || f.change }); // fusion : renvoyée en ligne
+  const d = boitesDe(f.donnees); const rangs = rangsDe(d, remplacees);
+  ecrire(CLE_SAUVEGARDE, rangs ? d : f.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: corrigee || f.change || rangs }); // fusion : renvoyée en ligne
 };
 
 // Envoi de la copie locale ; versionAttendue : la version en ligne sur laquelle elle s'appuie (null = celle de CLE_META)
@@ -387,9 +402,11 @@ let ouverture = false;
 const PROPOSE = 'tc2-compte-propose';
 // 25/12 (Louis : « c'est notre pseudo à nous qui est affiché ») : pseudo du compte connecté, sinon null
 export const pseudoCompte = () => (joueur?.pseudo || null);
-export async function ouvrirCompte(onglet = null) { // onglet (25/12) : 'connexion' pour « Déjà joué ? Se connecter »
+export async function ouvrirCompte(onglet = null, raison = '') { // onglet (25/12) : 'connexion' pour « Déjà joué ? Se connecter » ; raison (24/12) : pourquoi on demande un compte (ex. partie classée), affichée en haut de l'écran
   if (!comptesActifs() || joueur || ouverture) return;
   ouverture = true;
+  const intro = $('compteIntro'), avant = intro?.textContent;
+  if (intro && raison) intro.textContent = raison;
   try {
     if (!service) {
       try { service = factice() ? serviceFactice() : await serviceSupabase(); }
@@ -400,8 +417,12 @@ export async function ouvrirCompte(onglet = null) { // onglet (25/12) : 'connexi
     joueur = j; retenir(j); await reconcilier(); // compte neuf : la progression locale y est envoyée
     const u = new URL(location.href); u.searchParams.delete('ami'); history.replaceState(null, '', u); // ne pas rejoindre de nouveau un défi
     location.reload(); // le jeu repart sur la sauvegarde du compte
-  } finally { ouverture = false; }
+  } finally { ouverture = false; if (intro && raison) intro.textContent = avant; }
 }
+// 24/12 : parties classées (src/classe.js) : compte connecté, et appel d'une fonction du serveur (classe_rejoindre, classe_battre…)
+export const connecte = () => !!(joueur && service);
+export const joueurConnecte = () => joueur;
+export async function appelServeur(nom, args) { if (!joueur || !service) throw erreur('non_connecte'); return service.rpc(nom, args); }
 // Après la première partie terminée : une seule proposition, qu'on peut remettre à plus tard (le bouton de l'accueil reste)
 export function proposerCompte() {
   if (!comptesActifs() || joueur || brut(PROPOSE)) return;

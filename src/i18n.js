@@ -49,6 +49,7 @@ export const t = s => (DICO ? tr(s) : s);
 const posees = new WeakMap(); // nœud → dernier texte traduit posé (pour ignorer nos propres modifications)
 function traduireNoeud(n) {
   if (posees.get(n) === n.data) return;
+  if (n.parentElement?.closest('[translate="no"]')) return; // 25/12 : pseudos de joueurs (classement) : jamais traduits
   const brut = n.data, s = brut.trim(); if (!s || !/[A-Za-zÀ-ÿ]/.test(s)) return;
   const x = tr(s); if (x === s) return;
   const nouveau = brut.replace(s, x); posees.set(n, nouveau); n.data = nouveau;

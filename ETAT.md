@@ -16,6 +16,10 @@
 - Duel, entraînement et tutoriel : inchangés (`gobelinsSuivis()`, main.js). Réglage dans les paramètres ; `prefers-reduced-motion` garde la vue de dessus tant que le joueur n'a rien choisi.
 - Ancien : `globalThis.__CAMERA_GOBELINS_AVANT = true`.
 
+## 25/12/2026 — File d'attente (chef de projet)
+**En ligne sur toupieroyale.fr : `a7296a7`** (branche `claude/project-thread-36aeo5`, pas encore fusionnée dans main) : tutoriel jamais redemandé, pseudo du compte entre amis, 16 succès (1 boîte chacun).
+À suivre : 1. caméra qui suit la toupie (`0c93c06`, branche `camera-suivi`, sur gh-pages) : Louis l'essaie, puis la poser sur la version du site · 2. classé (main, `9c984c0`, éteint sans `?classe=1`) : faire gagner un humain, installer `classe.sql` (`e88ea7e`) par-dessus `78c2da3` avec l'accord de Louis, essai réel · 3. mot de passe : bouton afficher / masquer (branche `voir-mdp`) · 4. « Mot aux développeurs » dans les Réglages (table Supabase en écriture seule ; accord de Louis avant d'installer) · 5. Discord, salon et écran de partie en ui2, boutique.
+
 ## 24/12/2026 — Jouer sans compte (branche claude/project-thread-36aeo5, en ligne le 24/12 à 17 h 48, validé par Louis)
 - Sans compte : `joueur` reste null, rien n'est envoyé. Le compte est proposé après la 1re partie et par le bouton de l'accueil ; il reprend la progression locale. Ancien écran à l'arrivée : `__COMPTE_OBLIGATOIRE`.
 

@@ -589,7 +589,8 @@ function finPartie(place) {
     const tombes = vivants().filter(j => j.vies <= 0), pl = vivants().length - tombes.length + 1;
     for (const j of tombes) { j.elimine = true; j.place = pl; j.vies = 0; }
   }
-  for (const j of vivants()) j.place = 1;
+  // 25/12 : en multijoueur, l'éliminé (l'hôte surtout, qui envoie le classement) ne met pas les survivants 1ers : la partie continue
+  if (!partie.multi || vivants().length === 1 || globalThis.__PLACES_FIN_AVANT) for (const j of vivants()) j.place = 1;
   partie.phase = 'fin';
   partie.active = false;
   lanceur.actif = false;
