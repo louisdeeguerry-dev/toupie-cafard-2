@@ -3618,3 +3618,6 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-25 — équilibre de la Rotation (PC)
 **Prompt optimisé** : Équilibreur : rendre un spécialiste Rotation aussi fort que les autres à points égaux, en duel et contre les gobelins, par la seule table POINT. Recalculer pièces, STATS.xlsx, aide et bots, mesurer avant et après, garder l'ancien réglage derrière un interrupteur, ne rien publier.
 **Fait** : branche `equilibre-rotation`. POINT.puissance 0,2 → 0,8, 21 pièces recalculées. Place du spécialiste 7,0 → 4,1 ; duels pas plus longs. Modèle de gobelins des bots recalé pour les tours. Ancien : `globalThis.__ROTATION_AVANT_25_12 = true`. Détail : docs/EQUILIBRE-ATTAQUE.md. En attente de l'avis de Louis.
+## 2026-12-25 — classé : infobulle « Meilleurs joueurs » (PC)
+**Prompt optimisé** : Développeur : sur la branche classe-site, renommer l’infobulle du bouton 🏅 « Classement du classé » en « Meilleurs joueurs » (anglais « Top players »), rejouer classe-masque, ladder et aide-stats, pousser classe-site sans forcer.
+**Fait** : index.html et i18n-en.js. classe-masque 4/4, ladder 23/23, aide-stats 4/4. Le test succes échoue au hasard depuis la fusion (bannière bien montrée, pas vue par le test) : signalé.
