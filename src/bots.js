@@ -271,7 +271,11 @@ export function grandeursDuel(s) {
 // [1.968, 7.468, 1.588, 1.109, 2.04, 0.442, 1.862, 0.27, 0.219, 0.813, 0.22, 9.666, 0.934, 0.16, 1.896]
 // Vitesse imposée à 0,5 (FIXE) : même vraisemblance (6 413 contre 6 410) mais l'Élan retrouve sa valeur physique (+2 points : 61 % contre 59 % mesuré ;
 // le calage libre donnait −0,009, soit 50 %, et le réglage des pièces aurait puni toutes les pièces d'Élan). Calage libre : [2.109, 7.122, 1.579, 0.912, 3.126, -0.009, 5.033, 0.304, 0.151, 1.319, 0.116, 14.907, 1.834, 1.351, 2.13]
-export const POIDS_DUEL = [1.86, 10.123, 2.808, 1.191, 5.609, 0.5, 7.408, 0.453, 0.129, 2.291, 0.122, 22.344, 4.565, 1.52, 2.13];
+// 25/12 : TOUS les poids recalés sur la physique d'aujourd'hui (docs/EQUILIBRE-ATTAQUE.md) : 720 duels entre stratégies complètes × 2 850 essais + stats
+// seules contre un panel. Écart moyen avec la physique : 6 points de % (ancien : 48 ; il donnait 3 % de victoires à l'Hydre, la physique 87 à 93 %).
+// Refaire : tests/equilibrage/recaler-duel-bots.mjs. Ancien (16/12) : globalThis.__ATTAQUE_AVANT_25_12 = true
+export const POIDS_DUEL = globalThis.__ATTAQUE_AVANT_25_12 ? [1.86, 10.123, 2.808, 1.191, 5.609, 0.5, 7.408, 0.453, 0.129, 2.291, 0.122, 22.344, 4.565, 1.52, 2.13]
+  : [0.369, 10.993, 0.452, 0.661, 2.769, 0.004, 2.986, 0.034, 0.273, 0.485, 0.094, 12.214, 0.446, 0.609, 1.242];
 export const SIGMA_DUEL = 0.272;
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);

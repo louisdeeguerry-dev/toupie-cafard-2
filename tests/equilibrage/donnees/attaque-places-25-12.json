@@ -1,0 +1,64 @@
+{
+ "note": "Place moyenne sur 8 (4,5 = la moyenne, plus petit = mieux) de 8 joueurs spécialisés dans une stat, 20 séries de 700 parties où chaque mesure de physique est retirée dans sa marge.",
+ "lignes": [
+  {
+   "id": "laser",
+   "avant": 0.0685,
+   "placeAvant": 5.78,
+   "placeApres": 3.89,
+   "incertitude": 0.52
+  },
+  {
+   "id": "lames",
+   "avant": 0.668,
+   "placeAvant": 5.9,
+   "placeApres": 3.57,
+   "incertitude": 0.42
+  },
+  {
+   "id": "critique",
+   "avant": 0.945,
+   "placeAvant": 3.63,
+   "placeApres": 3.92,
+   "incertitude": 0.39,
+   "remarque": "référence, inchangée"
+  },
+  {
+   "id": "feu",
+   "avant": 0.27,
+   "placeAvant": 5.93,
+   "placeApres": 3.54,
+   "incertitude": 0.61
+  },
+  {
+   "id": "arc",
+   "avant": 0.618,
+   "placeAvant": 1,
+   "placeApres": 4.42,
+   "incertitude": 0.42
+  },
+  {
+   "id": "toile",
+   "avant": 1.59,
+   "placeAvant": 2.42,
+   "placeApres": 3.89,
+   "incertitude": 0.53
+  },
+  {
+   "id": "tornade",
+   "avant": 0.07,
+   "placeAvant": 5.18,
+   "placeApres": 5.93,
+   "incertitude": 0.29,
+   "remarque": "inchangé : aucun effet en duel, POINT ne peut pas le corriger"
+  },
+  {
+   "id": "puissance",
+   "avant": 0.2,
+   "placeAvant": 6.16,
+   "placeApres": 6.84,
+   "incertitude": 0.2,
+   "remarque": "inchangée : décision à prendre (malus de nombreuses pièces)"
+  }
+ ]
+}

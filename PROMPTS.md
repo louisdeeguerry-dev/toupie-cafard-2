@@ -3367,3 +3367,7 @@ message clair et texte gardé. Tests au faux serveur seulement (mot-dev, comptes
 
 ### Fait
 Bouton allumé ; PGRST202 / 42883 → « Les messages ne sont pas encore ouverts… » (FR/EN) ; essai 1k bis ; 4a adapté.
+
+## 2026-12-25 — stats d'attaque égalisées (PC)
+**Prompt optimisé** : Équilibreur : « il faut [que le Laser] soit aussi puissant que les autres stats d'attaque. Je veux vraiment que tout soit équilibré ». Mesurer les 8 stats d'attaque en vraie physique (5, 10, 20 points), régler par la table POINT dans les deux sens, faire suivre bots, aide et STATS.xlsx, tableau avant / après.
+**Fait** : branche `equilibre-attaque`. POINT : Laser 0,18, Lames 2,1, Feu 1,1, Tesla 0,16, Toile 0,9. Six stats entre la place 3,5 et 4,4 (avant 1,0 à 5,9). Tourbillon et Rotation non réglés (POINT seul ne suffit pas). Bots recalés (écart 48 → 6 points). Détail : docs/EQUILIBRE-ATTAQUE.md.
