@@ -3361,3 +3361,7 @@ classe.js (jouerMatch, envois, battement, bilan), multi.js (salon du match : cod
 Rôle : développeur SQL. Dans classe.sql (écrit et testé en local, installé par le chef) : a) « points » de chaque bot = moyenne des points des humains, fixée au départ dans classe_match, plus de mes_points côté client ; b) « file » avant une partie déjà rendue ; c) humains « effectifs » (partis dans les 60 premières s non comptés) : un seul effectif = match solo (45 s, partis punis, vainqueur jamais puni). Tests demandés + passage depuis la base installée (78c2da3) sans perte.
 ### Fait
 classe_match.points_bots, classe_seul(), etat_de (points, points_bots, file d'abord), trancher/appliquer/clore/rendre (seul effectif) ; en plus : une nouvelle recherche marque « sorti » des parties déjà rendues (sinon le match l'attendait 45 min). classe-tests-seul.sql (S1 à S6) et outils/classe-passage.mjs : 162 contrôles + passage OK. Client et faux serveur alignés.
+
+## 2026-12-25 — Succès du début de jeu : proposition (PC, Équilibreur)
+**Prompt optimisé** — Rôle : équilibreur. Objectif : des succès gagnés une seule fois pour qu'un nouveau joueur remplace ses 6 pièces de départ en 3 à 5 parties, sans accélérer la suite. Critères : faisable en finissant 5e à 8e, pas d'ami, pas de légendaire, comparaison avec des boîtes simples, effet sur les joueurs actuels.
+**Fait** : `docs/SUCCES.md` (16 succès, 4 paliers, pièce au choix) et `tests/equilibrage/succes.mjs`. Débutant après 3 parties : 6 emplacements sur 6 (3 aujourd'hui). Aucun code du jeu.
