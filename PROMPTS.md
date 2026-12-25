@@ -3587,3 +3587,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Boutique : tout reprendre de zéro, très fluide (PC)
 **Prompt optimisé** : chef de projet ; la boutique est refaite de zéro, avec la fluidité au même rang que la beauté : images par seconde stables, ouverture sans à-coup, caméra et clics doux et immédiats, enchaînement sans coupure avec l’ouverture des boîtes ; mesures avant/après sur PC et au format téléphone ; ancienne boutique gardée derrière un interrupteur.
 **Fait** : précision transmise à l’Artiste, qui prépare la maquette.
+
+## 2026-12-26 — Boîtes en euros contrôlées (PC)
+**Prompt optimisé** : chef de projet ; relire et rejouer les boîtes à 1,00 € et 4,00 € du Développeur, vérifier les chances affichées et une ouverture complète, puis montrer le résultat à Louis.
+**Fait** : `1179f62` bon, 0 erreur ; caché et sans paiement ; retouches et fusion demandées ; trois défauts d’affichage de l’ouverture notés pour l’étape des boîtes.
