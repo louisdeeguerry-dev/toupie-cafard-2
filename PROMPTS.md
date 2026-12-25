@@ -3162,3 +3162,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-25 — Shorts : essai de la nouvelle voix et publication élargie (téléphone)
 **Prompt optimisé** : en tant que chargé de communication, enregistrer un premier short avec la nouvelle voix grâce à la clé Google créée par Louis, le lui faire écouter, puis publier le plus possible les shorts validés sur YouTube et Instagram, et préparer TikTok.
 **Fait** : « Le gobelin sauvage » monté avec la nouvelle voix et envoyé à Louis pour avis. Textes Instagram des six shorts validés prêts. En attente : connexion à Instagram dans le navigateur intégré, validation de la chaîne YouTube pour épingler le lien, accord sur la voix avant de refaire les autres shorts.
+
+## 2026-12-25 — Shorts : voix acceptée, rythme plus rapide (téléphone)
+**Prompt optimisé** : en tant que monteur de vidéos courtes, accélérer très légèrement « Le gobelin sauvage » pour garder les gens jusqu’à la fin et monter un tout petit peu la voix par rapport au fond, appliquer ces réglages aux shorts suivants, programmer la version corrigée et montrer chaque nouvelle version à Louis.
+**Fait** : « Le gobelin sauvage » passé d’environ 36 à 33 secondes, programmé sur YouTube le 29/12 à 12 h. « La finale » et les deux shorts du 27 refaits et envoyés à Louis ; voix des shorts du 26 et du 28 enregistrées, montage en cours. En attente de son accord pour « La finale » et pour remplacer les vidéos du 27.
