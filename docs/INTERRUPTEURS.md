@@ -70,9 +70,9 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__GLISSE_BASE_50` | src/data/aide-stats.js:12, src/stats.js:170 | 20/12 (Louis) : % de la vitesse ACTUELLE, ne s'arrête jamais ; chiffres de la base 50 %/s (18/12) |
 | `__GLISSE_LINEAIRE_19_12` | src/combat.js:20, src/combat.js:22, src/data/aide-stats.js:12 | Taux 10 %/s : 100 → 90 → 81. Négatif : la vitesse monte en proportion, jusqu'au plafond. Perte fixe du 19/12 : globalThis.__GLISSE_LINEAIRE_19_12 |
 | `__GLISSE_PLANCHER_0` | src/config.js:17, src/config.js:41, src/data/aide-stats.js:12, src/data/aide-stats.js:52 (+1) | Ancien comportement (Glisse bloquée à 0 % de perte) : globalThis.__GLISSE_PLANCHER_0 = true |
-| `__GOBELIN_DORE_TEINTE` | src/bugs.js:68, src/bugs.js:89, src/bugs.js:127 | Ancien doré (texture teintée en or) : globalThis.__GOBELIN_DORE_TEINTE |
+| `__GOBELIN_DORE_TEINTE` | src/bugs.js:69, src/bugs.js:111, src/bugs.js:150 | Ancien doré (texture teintée en or) : globalThis.__GOBELIN_DORE_TEINTE |
 | `__GOBELIN_TAILLE_1` | src/bugs.js:39, src/bugs.js:40 | 24/12 : dessin ×1,15 (Louis : « un tout petit peu plus visuel ») ; collision inchangée ; ancienne taille : globalThis.__GOBELIN_TAILLE_1 |
-| `__GOBELIN_TEINTE_FORTE` | src/bugs.js:86, src/bugs.js:88 | 24/12 soir : teinte d'espèce adoucie de moitié vers le blanc (elle multiplie la texture et ternissait la peau verte) ; ancienne : globalThis.__GOBELIN_TEINTE_FO |
+| `__GOBELIN_TEINTE_FORTE` | src/bugs.js:108, src/bugs.js:110 | 24/12 soir : teinte d'espèce adoucie de moitié vers le blanc (elle multiplie la texture et ternissait la peau verte) ; ancienne : globalThis.__GOBELIN_TEINTE_FO |
 | `__GOBELIN_UN_MODELE` | src/bugs.js:53, src/bugs.js:58 | Ancien rendu (le voleur teinté pour toutes les espèces) : globalThis.__GOBELIN_UN_MODELE = true |
 | `__GOBELIN_V1` | src/bugs.js:37, src/bugs.js:38 | Ancien modèle : globalThis.__GOBELIN_V1 = true (gobelin-voleur.glb, décalage 0,36) |
 | `__GOBELINS_EN_PAUSE` | src/match.js:429 |  |
@@ -113,11 +113,12 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__NID_PLANCHER` | src/stats.js:233 | 17/12 soir (Louis) : plus de plancher à −9 (ancien : globalThis.__NID_PLANCHER = true) // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur de |
 | `__ouvrirSocle` | src/socle-augmentes.js:176 | tests |
 | `__PALIERS_PRIME` | src/config.js:101 |  |
-| `__PATTES_CAFARDS_INSTANCIEES` | src/bugs.js:159 |  |
+| `__PATTES_CAFARDS_INSTANCIEES` | src/bugs.js:182 |  |
 | `__PENTE_GLOBALE` | src/data/pieces.js:42 | 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud) |
 | `__PERF_SOLO_AVANT` | src/fx.js:47, src/fx.js:92, src/scene.js:416, src/scene.js:417 (+2) |  |
 | `__PIECES_AVANT_21_12` | src/data/pieces.js:368 | 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire) |
-| `__PIEGE_ANCIEN` | src/bugs.js:361, src/bugs.js:362 | Anciennes valeurs et ancien dessin (toile grise, posée tout de suite) : globalThis.__PIEGE_ANCIEN = true |
+| `__PIEGE_ANCIEN` | src/bugs.js:384, src/bugs.js:385 | Anciennes valeurs et ancien dessin (toile grise, posée tout de suite) : globalThis.__PIEGE_ANCIEN = true |
+| `__PIEGEUR_VERT_AVANT` | src/bugs.js:62, src/bugs.js:84, src/bugs.js:116 | préparée ici : pas d'à-coup au premier piégeur |
 | `__PLANCHER_1PC` | src/stats.js:123 | 17/12 soir (Louis) : plus de plancher à 1 % (ancien : globalThis.__PLANCHER_1PC = true) |
 | `__PLANCHER_ROTATION` | src/stats.js:138, src/stats.js:139 | Remettre le plancher de 1 % : globalThis.__PLANCHER_ROTATION = true |
 | `__POINT` | src/data/pieces.js:365 | tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE |
@@ -138,7 +139,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__RENDU_AVANT_FLUIDITE` | src/scene.js:17 |  |
 | `__REVENU_MANCHE` | src/config.js:192 | 💰 donnés à chaque fin de manche ; 17/12 soir (Louis) : supprimé (avant : 2 → globalThis.__REVENU_MANCHE = true) |
 | `__RONRON_V1` | src/audio.js:182, src/audio.js:977 |  |
-| `__SANS_GOBELINS` | src/bugs.js:253 |  |
+| `__SANS_GOBELINS` | src/bugs.js:276 |  |
 | `__SANS_PLAQUE` | src/ui.js:400, src/ui.js:402 | style et 3 chiffres clés). Ancien : globalThis.__SANS_PLAQUE |
 | `__SANS_REGROUPEMENT` | src/regroupement.js:7, src/regroupement.js:10 | Ancien rendu : globalThis.__SANS_REGROUPEMENT = true avant le chargement. |
 | `__SANS_SOCLE` | src/socle-augmentes.js:5, src/socle-augmentes.js:131 | rareté avec l'icône de l'augmente (vide et gris tant qu'elle n'est pas choisie). Interrupteur : globalThis.__SANS_SOCLE. |

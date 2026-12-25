@@ -3393,3 +3393,7 @@ d) « Relancer » ne bloque jamais (pas d'argent, bulle fermée). Rejouer aussi 
 match.js (offre de pouvoir, scénario d'augmente du tutoriel avec Jumelle), ui.js (pas de chrono ni relance d'augmente, Relancer
 impossible), tutoriel.js (2 bulles, étapes facultatives sautées), i18n-en.js (52 morceaux), index.html (« tap to close »),
 tests/tuto-anglais.mjs, tests/tuto-complet.mjs (5 cas).
+
+## 2026-12-25 — Gobelin piégeur rose (PC, Artiste)
+**Prompt optimisé** — Peau du piégeur en rose, piège et accessoires inchangés, couleur dans une seule constante, ancien vert derrière un interrupteur. Vérifier les 7 bureaux, vue de dessus et caméra de suivi. Ne pas toucher à `cafards.js`.
+**Fait** : `PEAU_PIEGEUR` (`src/bugs.js`), rose vif 0xff2f92. Le rose clair se perdait sur le bureau Gâteau. Ancien : `__PIEGEUR_VERT_AVANT`.
