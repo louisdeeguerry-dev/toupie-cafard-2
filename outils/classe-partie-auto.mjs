@@ -64,7 +64,7 @@ async function piloter(p) {
     if (vis($('pret'))) $('pret').click();
     const acc = $('accelerer'); if (vis(acc) && !/×3/.test(acc.textContent)) acc.click();
     const fin = $('fin'), fc = $('finClasse');
-    return { phase: P.phase, type: P.type, mode: P.mode, recherche: vis($('recherche')), etatRech: $('rechercheEtat')?.textContent,
+    return { phase: P.phase, type: P.type, mode: P.mode, recherche: vis($('rechercheClasse')), etatRech: $('rechercheEtat')?.textContent,
       elimine: !!P.moi?.elimine, vies: P.moi?.vies, fin: vis(fin), finClasse: fc?.textContent || null, titreFin: vis(fin) ? $('finContenu')?.querySelector('h1')?.textContent : null,
       joueurs: P.joueurs?.length || 0, humains: (P.joueurs || []).filter(j => !j.bot).map(j => j.nom), menu: vis($('menu')) };
   }).catch(e => ({ erreur: e.message }));

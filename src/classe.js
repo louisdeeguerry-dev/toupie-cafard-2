@@ -63,7 +63,7 @@ function horloge() {
   $('rechercheTemps').textContent = mmss(s);
 }
 function etat(texte) { $('rechercheEtat').textContent = texte; }
-function montrer(oui) { $('recherche').classList.toggle('cache', !oui); }
+function montrer(oui) { $('rechercheClasse').classList.toggle('cache', !oui); }
 
 // ---------------------------------------------------------------- Recherche
 // rappels.trouve(etat) : partie trouvée (étape B) ; rappels.ferme() : retour à l'accueil
