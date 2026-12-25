@@ -3412,3 +3412,7 @@ tests/tuto-anglais.mjs, tests/tuto-complet.mjs (5 cas).
 ## 2026-12-25 — Caméra des duels au ras du bureau, version B (PC, Artiste)
 **Prompt optimisé** : *Rôle* : artiste caméra Three.js. Louis choisit la B (rotation douce) : « il faut toujours qu'on ait la visu sur les deux toupies », « plus épique », « un plan près du bureau ». Intégrer `aide-nan`, ne plus laisser une toupie cacher l'autre au choc, soigner la fin de duel, mesurer au moins 30 duels sur téléphone et PC, garder l'ancienne caméra et la A derrière un interrupteur.
 **Fait** : `src/camSuivi.js` : la caméra remonte quand une toupie passe devant l'autre, poussée au choc sans à-coup, gros plan de fin au ras du bureau, vraie hauteur des toupies dans la Cuve (`creuxEn`, cuve2.js). 64 duels : 0 image hors écran, marge minimale 7 %. Caméra des gobelins inchangée. Non publié.
+
+## 2026-12-25 — Caméra des duels : version A, fixe, par défaut (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste caméra Three.js. Louis : « je préfère la caméra fixe que la caméra qui tourne […] donc l'option A ». Mettre A par défaut, garder B derrière un interrupteur, contrôler A sur tous les terrains (PC et téléphone), ne rien changer d'autre.
+**Fait** : `src/camSuivi.js` : A par défaut ; B : `globalThis.__CAMERA_DUEL_TOURNE = true` (remplace `__CAMERA_DUEL_FIXE`). 82 duels (4 terrains, 7 bureaux) : 0 image hors écran, 0 sous une barre après la plongée, rotation nulle.

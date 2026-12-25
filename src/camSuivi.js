@@ -58,14 +58,14 @@ export const suiviActif = () => S.b > 0;
 // ---------------------------------------------------------------- Duels (Louis, 25/12 : « toujours la visu sur les deux toupies », puis « plus épique, vraiment un plan près du bureau »)
 // Au lancer, la caméra plonge de la vue de dessus jusqu'au ras du plateau, puis suit toutes les toupies au plus près. Le recul est calculé : la caméra la plus
 // proche où chaque toupie ET sa barre de vie tiennent dans la zone libre. Elles s'éloignent : on recule et on remonte un peu ; elles reviennent : on replonge.
-// Ancien (vue de dessus) : globalThis.__CAMERA_DUEL_AVANT = true ; version A, sans rotation : globalThis.__CAMERA_DUEL_FIXE = true
+// Ancien (vue de dessus) : globalThis.__CAMERA_DUEL_AVANT = true ; défaut : version A, sans rotation (Louis, 25/12) ; version B, qui tourne : globalThis.__CAMERA_DUEL_TOURNE = true
 export const SUIVI_DUEL = {
   descente: 1.1, retour: 0.6,   // secondes
   plongee: 9, plongeeLoin: 15, plongeeBord: 27, // inclinaison (degrés) : toupies proches, éloignées, contre le bord avant. Vues sous l'axe, les toupies le sont 5 à 15° de plus
   hauteur: 0.6,                 // où tombe le milieu des toupies dans la zone libre (0 haut, 1 bas) : plus bas que le centre, on voit le décor derrière
   marge: 0.07, reserve: 0.008, aise: 0.03, // part de l'écran, sur chaque bord ; réserve (secousses) ; aise visée en temps normal
   distance: 0.62, distanceFin: 0.42, // au plus près (m) ; gros plan de fin de duel
-  tourne: !globalThis.__CAMERA_DUEL_FIXE, // rotation douce autour du combat (version B) ; sans : version A
+  tourne: !!globalThis.__CAMERA_DUEL_TOURNE, // false : caméra fixe (version A, défaut) ; true : rotation douce autour du combat (version B)
   biais: 15, biaisLarge: 65,    // angle voulu entre la ligne des toupies et le regard : écran étroit (presque l'une derrière l'autre), écran large (presque côte à côte)
   plongeePres: 34, contact: 0.24, // l'une passe devant l'autre : on remonte (degrés) dès que leurs bords sont à moins de cette distance (m), pour toujours voir les deux au choc
   tourMax: 75, tourVite: 30,    // rotation : degrés au plus de chaque côté, degrés par seconde au plus
