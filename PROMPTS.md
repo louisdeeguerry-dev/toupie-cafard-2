@@ -3350,3 +3350,7 @@ Rôle : développeur. Défaut bloquant de 8adfdaf : `body[data-ecran]` faisait r
 ## 2026-12-25 — Caméra contre les gobelins en ligne, aussi dans le tutoriel (téléphone)
 **Prompt optimisé** : publier la caméra de suivi validée par Louis (« la caméra c'est bien ») et l'activer dans le tutoriel, où elle manquait ; chercher pourquoi le laser semble ne plus marcher et pourquoi les gobelins sont toujours les mêmes.
 **Fait** : fusion de camera-suivi, `gobelinsSuivis()` ne coupe plus le suivi en tutoriel. Laser et gobelins : causes transmises au chef de projet.
+
+## 2026-12-25 — Le laser redevient visible (PC, Artiste)
+**Prompt optimisé** — Rendre le laser clairement rouge et lisible sur tous les bureaux et terrains, en vue de dessus et en suivi, Cuve comprise. Même contrôle pour le feu, les éclairs et la toile. Effet et dégâts inchangés.
+**Fait** : laser peint (bord sombre, corps rouge, fil clair) au lieu d'une simple lumière ; laser, éclairs, toiles et feu épousent la Cuve. Ancien aspect : `__LASER_AVANT`.

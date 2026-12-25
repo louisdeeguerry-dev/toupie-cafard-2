@@ -10,6 +10,7 @@ import { fusionnerRigide } from './regroupement.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
 import { cafards, toiles, poserToile } from './bugs.js';
+import { suivreRelief } from './cuve2.js';
 import { creerLaser, pulserLaser, casserLaser, eclairFx, jetToile, majPouvoirsFx, viderPouvoirsFx } from './pouvoirsFx.js';
 
 export const toupies = [];
@@ -225,7 +226,8 @@ const reserveFlammes = [];
 function nouvelleFlamme(x, z, r, duree, force, toupie) {
   let mesh = reserveFlammes.find(m => !m.visible);
   if (!mesh) {
-    mesh = new THREE.Mesh(flammeGeo, new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    mesh = new THREE.Mesh(flammeGeo, suivreRelief(new THREE.MeshBasicMaterial({ color: globalThis.__LASER_AVANT ? 0xff7a1a : 0xff6a0c, transparent: true, opacity: 0.7, depthWrite: false, blending: globalThis.__LASER_AVANT ? THREE.AdditiveBlending : THREE.NormalBlending /* 25/12 : visible aussi sur un sol clair */, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+    mesh.userData.relief = true;
     mesh.renderOrder = 4; // après taches/ombres du sol, avant toiles (5) et faisceaux (6)
     mesh.rotation.x = -Math.PI / 2;
     scene.add(mesh);
