@@ -3527,3 +3527,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ### Fait
 - Nouveau src/coupDePouce.js (geste, repère 👆, aide), physics.js (coupDePouce), match.js (bots, réseau hôte/invité/mêlée), stats.js + pieces.js (POINT.pouce = 1 PROVISOIRE), bots.js (POUCE_VITESSE PROVISOIRE), textes, son.
 - Tests (Supabase bloqué, profil vide) : gobelins PC + téléphone, bot, duel ?local hôte/invité 7/7, mêlée 6/6, 2 toupies, vues suivie/dessus, anglais, vieille sauvegarde : 0 erreur.
+
+## 2026-12-26 — Réglage du Coup de pouce (PC)
+**Prompt optimisé** : Rôle : équilibreur. Régler le Coup de pouce (base, pente, POINT.pouce, modèle des bots) pour que le geste gratuit rapporte moins, que les points se sentent tout en restant sous l'Élan, et que bots et joueurs en profitent pareil ; mesurer avant et après (gobelins, argent, duels, tournoi, mélanges). Ne pas publier.
+**Fait** : base 0,5 → 0,2, POINT.pouce 1 → 1,3, modèle des bots corrigé (GAIN_POUCE). Geste gratuit : +17 à +26 % de gobelins → +8 à +9 %. Pouce sous l'Élan contre les gobelins. En duel, les points font un peu perdre. 8 bots sur 8 : hasard. Détails : docs/EQUILIBRE-COUP-DE-POUCE.md. Branche `coup-de-pouce-equilibre`, non publiée.

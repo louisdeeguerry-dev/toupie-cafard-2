@@ -9,7 +9,7 @@ import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from '
 // 18/12 (étape 4) : offre de Chance au-delà de 100 % → le bot l'évalue (et l'achète) comme la stat CIBLE tirée sur l'offre (points ×3,5,
 // prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible).
 export const offreBot = (o, achats) => (o.cible && !globalThis.__CHANCE_PLAFOND ? { id: o.cible, pq: (q => q && { ...q, idAchats: 'veine' })(paquetChance(o.cible, achats)) } /* 18/12 (Louis) : prix d'un lot commun de Chance, achats comptés pour la Chance */ : { id: o.id, pq: paquet(AMELIO[o.id], achats[o.id] || 0, o.rarete) });
-import { statsToupie, tempsRotation, pvDepart, interets, interetsManche, BASE_POUCE } from './stats.js';
+import { statsToupie, tempsRotation, pvDepart, interets, interetsManche } from './stats.js';
 import { compositionAvant, compositionEtape, rapportMelange, TYPES } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
 import { modAug, prixAug, apresAchat, relancesGratuites, finMancheAug, reserveMission } from './augmentes.js'; // 15/12 : augmentes (aussi pour les bots)
@@ -114,17 +114,20 @@ export const POIDS_CAFARDS = [1.2241, -0.0635, 0.4661, 0.0902, 0.156, 0.4236, 0.
 // complètes + Rotation seule) : le poids 1,2665 des tours y devient 0,34. Erreur du modèle : 1,29 → 0,28 gobelin par lancer. Ancien : __ROTATION_AVANT_25_12.
 const POIDS_TOURS_HAUT = globalThis.__ANCIEN_17_12 || globalThis.__ROTATION_AVANT_25_12 ? 1 : 0.34 / 1.2665;
 export const COMBO_CAFARDS = 0.1284; // bonus du combo ≈ 0,128 × comboBonus × (tués − 1) × min(1, fenêtre en s), mesuré
-// 26/12 : Coup de pouce dans le modèle (tournoi des bots). VALEUR PROVISOIRE, à caler sur la vraie physique par l'Équilibreur
-// (tests/monte-carlo.js, avec et sans SANS_POUCE=1) : chaque point de « part » au-dessus du geste de base (tout le monde l'a, déjà dans
-// les mesures du modèle) compte comme POUCE_VITESSE point de vitesse en plus. 0 avec __SANS_COUP_DE_POUCE (s.pouce = 0).
-export const POUCE_VITESSE = 0.5;
-const vitessePouce = s => s.vitesse * (1 + POUCE_VITESSE * Math.max(0, (s.pouce || 0) - BASE_POUCE));
+// 26/12 : le Coup de pouce contre les gobelins. POIDS_CAFARDS a été calé AVANT que le geste existe : sans ce facteur, seuls les vrais joueurs
+// en profitaient. Gobelins écrasés × GAIN_POUCE(part), geste de base compris : vraie physique, visée « humaine » (hypothèse), moyenne des étapes 1, 4
+// et 7 (docs/EQUILIBRE-COUP-DE-POUCE.md). 1 avec __SANS_COUP_DE_POUCE (s.pouce = 0). Rien en duel : non modélisé (en physique, 4 à 8 points y font plutôt perdre : 42 à 46 % contre une toupie sans points).
+export const GAIN_POUCE = [[0, 1], [0.2, 1.09], [0.35, 1.14], [0.5, 1.22], [0.7, 1.24], [1, 1.29]];
+export function gainPouce(part) {
+  const i = GAIN_POUCE.findIndex(([p]) => p >= part); if (i <= 0) return i ? GAIN_POUCE.at(-1)[1] : 1;
+  const [p0, g0] = GAIN_POUCE[i - 1], [p1, g1] = GAIN_POUCE[i]; return g0 + (g1 - g0) * (part - p0) / (p1 - p0);
+}
 export function grandeursCafards(s, n, etape, multCafards = 1) {
   const comp = compositionAvant(etape); // 25/12 : le mélange sur lequel POIDS_CAFARDS est calé ; celui d'aujourd'hui passe par rapportMelange (jouerLancerBot)
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
   const coups = Math.max(1, vieMoy / (2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
   const capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid));
-  return [1, Math.log(coups), Math.log(s.rayon / 0.04), Math.log(vitessePouce(s) / 0.95), Math.log(Math.max(1, tempsRotation(s)) / 22.5), Math.sqrt(Math.max(0, s.tornade || 0) / 0.15),
+  return [1, Math.log(coups), Math.log(s.rayon / 0.04), Math.log(s.vitesse / 0.95), Math.log(Math.max(1, tempsRotation(s)) / 22.5), Math.sqrt(Math.max(0, s.tornade || 0) / 0.15),
     Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / MASSE_BASE), Math.min(9, etape) - 1, Math.log(Math.max(30, s.tours) / 600) * (s.tours > 600 ? POIDS_TOURS_HAUT : 1)];
 }
 export function jouerLancerBot(b, n, etape) {
@@ -133,7 +136,7 @@ export function jouerLancerBot(b, n, etape) {
   const comp = compositionAvant(etape), [rTues, rOr] = rapportMelange(etape), capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid)); // 25/12 : nouveau mélange (1 et 1 avec l'ancien)
   const attendu = Math.exp(grandeursCafards(s, n, etape, modAug(b, 'cafards')).reduce((t, x, i) => t + x * POIDS_CAFARDS[i], 0)); // augmentes Insecticide…
   const hab = (0.6 + 0.8 * b.habilete) / (0.6 + 0.8 * 0.55), vise = STRATEGIE[b.strategie]?.vise ? 1.1 : 1;
-  const tues = Math.max(0, Math.min(capacite, Math.round(attendu * rTues * hab * vise * entre(0.6, 1.4))));
+  const tues = Math.max(0, Math.min(capacite, Math.round(attendu * gainPouce(s.pouce || 0) * rTues * hab * vise * entre(0.6, 1.4))));
   const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].prime, 0);
   const primeReelle = 1 - 0.05 * (Math.min(3, etape) - 1); // mesuré : les cafards tués sont un peu moins payés que la moyenne (les gros résistent)
   const bonusCombo = COMBO_CAFARDS * s.comboBonus * Math.max(0, tues - 1) * Math.min(1, s.comboFenetre);
@@ -270,7 +273,7 @@ export const DUEL_MULTI = 2.1;
 // Grandeurs du duel (ln des grandeurs physiques + pouvoirs spéciaux) et leurs poids, calés par tests/equilibrage/caler-duel.mjs
 export const NOMS_DUEL = ['tours', 'rotation', 'lames', 'masse', 'inertie', 'vitesse', 'rebond', 'feu', 'arc', 'laser', 'toile', 'souffle', 'blocage', 'critique', 'toupies'];
 export function grandeursDuel(s) {
-  return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / MASSE_BASE), -Math.log(s.inertie), Math.log(vitessePouce(s)), Math.log(s.rebond),
+  return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / MASSE_BASE), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
     s.feu || 0, s.arc || 0, s.laser || 0, s.toile || 0, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1];
 }
 // 78 mesures (33 « avec / sans points » + 45 paires de stratégies) : +2 points de Second souffle gagnent 91 % des duels, Laser 77 %, Endurance 80 %…

@@ -3,9 +3,10 @@
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
 import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise } from './config.js';
-// 26/12 (Coup de pouce) : PROVISOIRE, réglé par l'Équilibreur. Tout le monde a le geste (base) ; la stat le rend plus fort.
+// 26/12 (Coup de pouce) : réglé par l'Équilibreur (docs/EQUILIBRE-COUP-DE-POUCE.md ; avant : base 0,5). Tout le monde a le geste (base) ; la stat le rend plus fort.
+// Base basse exprès : le gain en gobelins plafonne vers une part de 0,5 ; en partant de 0,5, les points n'ajoutaient presque rien.
 // À points égaux, il doit rendre moins de vitesse que l'Élan (mesure : tests/pouce-vs-elan.mjs).
-export const BASE_POUCE = 0.5, PENTE_POUCE = 0.05;
+export const BASE_POUCE = 0.2, PENTE_POUCE = 0.05;
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -234,7 +235,7 @@ export function calculer(niv) {
     tours: 600 * plancherTours(f(0.19, L('puissance'))),
     vitesse: 0.95 * f(0.1, L('elan')),
     // 26/12 (Louis : Coup de pouce) : part de la vitesse du lancer rendue par le geste = base + pente × points (au plus 100 %).
-    // BASE_POUCE et PENTE_POUCE PROVISOIRES (l'Équilibreur les réglera, avec POINT.pouce). Ancien jeu sans le geste : globalThis.__SANS_COUP_DE_POUCE = true
+    // La force de la stat se règle par POINT.pouce (src/data/pieces.js). Ancien jeu sans le geste : globalThis.__SANS_COUP_DE_POUCE = true
     pouce: globalThis.__SANS_COUP_DE_POUCE ? 0 : Math.max(0, Math.min(1, BASE_POUCE + PENTE_POUCE * PENTE_GLOBALE * L('pouce'))),
     parfait: 0.1 * f(0.2, L('precision')), // jamais sous 1 % de sa valeur de base (protection des pièces, pieces.js)
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
