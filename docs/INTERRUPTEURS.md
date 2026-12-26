@@ -44,7 +44,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__CLASSE_AVANT` | src/classe.js:7, src/classe.js:24 | Ancien classé (partie locale contre des bots, rang dans la sauvegarde) : globalThis.__CLASSE_AVANT = true |
 | `__CLASSE_DEPART_AVANT` | src/classe.js:197, src/classeFactice.js:43, src/classeFactice.js:52, src/classeFactice.js:60 (+1) | Ancien (partis aux dernières places) : globalThis.__CLASSE_DEPART_AVANT. |
 | `__CLASSE_TRACES` | src/classe.js:311 | essais (outils/classe-partie-auto.mjs) |
-| `__CLE_REPRISE` | src/multi.js:44 | __CLE_REPRISE : essais (deux joueurs dans un même navigateur) |
+| `__CLE_REPRISE` | src/multi.js:47 | __CLE_REPRISE : essais (deux joueurs dans un même navigateur) |
 | `__COLLANT_FIXE` | src/data/terrains.js:14, src/physics.js:355, src/physics.js:357 | plus vite fait REPARTIR moins vite. Ancien bord (perte fixe) : globalThis.__COLLANT_FIXE |
 | `__COLLANT_SANS_INERTIE` | src/physics.js:358 | 17/12 soir (Louis, A) : l'Inertie réduit la ROTATION perdue (pas la vitesse) ; ancien : __COLLANT_SANS_INERTIE |
 | `__COLLANT_SANS_REBOND` | src/physics.js:357 |  |
@@ -172,6 +172,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SANS_PASS_26_12` | src/pass.js:33 | sans pass du tout : globalThis.__SANS_PASS_26_12 = true |
 | `__SANS_PLAQUE` | src/ui.js:416, src/ui.js:418 | style et 3 chiffres clés). Ancien : globalThis.__SANS_PLAQUE |
 | `__SANS_REGROUPEMENT` | src/regroupement.js:7, src/regroupement.js:10 | Ancien rendu : globalThis.__SANS_REGROUPEMENT = true avant le chargement. |
+| `__SANS_REPRISE_SEULE` | src/multi.js:39, src/multi.js:40 | globalThis.__SANS_REPRISE_SEULE = true : ancien comportement (« La partie est terminée (plus personne ne répond) »). |
 | `__SANS_RETOUR_PARTIE` | src/classe.js:221, src/classe.js:232, src/classe.js:319, src/main.js:1217 (+2) | 26/12 : page rechargée : je rentre d'abord dans MA partie (même hôte ou non) |
 | `__SANS_SOCLE` | src/socle-augmentes.js:5, src/socle-augmentes.js:138 | rareté avec l'icône de l'augmente (vide et gris tant qu'elle n'est pas choisie). Interrupteur : globalThis.__SANS_SOCLE. |
 | `__SANS_SOCLE_ADVERSE` | src/socle-augmentes.js:33, src/socle-augmentes.js:113 | De l'autre côté de l'arène, seulement en duel. Interrupteur : globalThis.__SANS_SOCLE_ADVERSE. |

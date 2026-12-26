@@ -35,6 +35,9 @@ export const RETOUR_SALON = true;
 // de juger quelqu'un muet ; un hôte muet sans remplaçant = « Connexion perdue, on te reconnecte… » (90 s) au lieu d'une sortie.
 // globalThis.__SANS_RETOUR_PARTIE = true : ancien comportement (essais).
 const avecRetour = () => !globalThis.__SANS_RETOUR_PARTIE;
+// 27/12 : page rechargée et personne ne répond (j'étais le seul humain) : je reprends ma partie seul, en hôte, avec les bots.
+// globalThis.__SANS_REPRISE_SEULE = true : ancien comportement (« La partie est terminée (plus personne ne répond) »).
+const avecRepriseSeule = () => !globalThis.__SANS_REPRISE_SEULE;
 const GRACE_REVEIL = 8000, DELAI_COUPURE = 90000;
 function reveil() { const now = performance.now(), gele = S.tic && now - S.tic > 6000; S.tic = now; if (gele) S.grace = now + GRACE_REVEIL; return avecRetour() && now < (S.grace || 0); }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sauverReprise(); if (avecRetour() && document.visibilityState === 'visible' && S.net) { S.grace = performance.now() + GRACE_REVEIL; envoyer(S.hote ? 'tous' : S.hoteId, S.hote ? { type: 'ping', hote: 1, gen: S.gen || 0 } : { type: 'ping' }); } });
@@ -51,7 +54,8 @@ function sauverReprise(force = false) {
     const p = {}; for (const [k, v] of Object.entries(partie)) if (!HORS_COPIE.has(k) && typeof v !== 'function') p[k] = v;
     const mu = partie.multi;
     localStorage.setItem(cleReprise(), JSON.stringify({ t: Date.now(), code: S.code, id: S.id, classe: S.classe, mode: S.mode, scenario: S.scenario ?? null,
-      partie: p, moi: partie.joueurs.indexOf(partie.moi), joueurs: partie.joueurs, multi: { e: mu.e || 0, conclu: mu.conclu ?? null, synchro: mu.synchro } }));
+      partie: p, moi: partie.joueurs.indexOf(partie.moi), joueurs: partie.joueurs, multi: { e: mu.e || 0, conclu: mu.conclu ?? null, synchro: mu.synchro },
+      gen: S.gen || 0, humains: S.joueurs, M: S.hote ? archiver().M : S.archive?.M || null })); // (27/12 : gen, humains, M : reprise seul, en hôte)
   } catch (e) { console.warn('reprise : copie impossible', e); }
 }
 export function repriseSauvee() {
@@ -66,7 +70,7 @@ function envoyerReprise(id) {
     joueurs: partie.joueurs.map(j => ({ id: j.id, vies: j.vies, elimine: j.elimine, place: j.place, bot: j.bot, aug: j.aug })) });
 }
 // Chez celui qui revient : la partie est reconstruite depuis sa copie, puis remise à l'heure de l'hôte
-function reprendre(de, d) {
+function reprendre(de, d, hote = false) {
   const R = S.reprise; S.reprise = null; if (!R) return;
   Object.assign(S, { hoteId: de, gen: d.gen || 0, accueilli: true, joueurs: d.humains || [], mode: R.mode || 'duels', scenario: R.scenario, lance: true });
   S.vus[de] = performance.now();
@@ -82,6 +86,7 @@ function reprendre(de, d) {
   }
   partie.mode = 'ami';
   partie.multi = { id: S.id, hote: false, go: false, pret: envoyerPret, pretCafards, finDuel, melee: S.mode === 'melee', synchro: R.multi.synchro ?? -1, e: R.multi.e, conclu: R.multi.conclu, sauver: () => sauverReprise() };
+  if (hote) reprendreEnHote(R);
   S.rappels.demarrer?.();
   if (S.classe) S.rappels.classement?.(d.joueurs || []); // classé : places déjà connues
   if (partie.moi.elimine) { oublierReprise(); return S.rappels.reprise?.({ elimine: true }); }
@@ -94,6 +99,27 @@ function reprendre(de, d) {
   const b = !saute && partie.mancheAffichee === partie.manche - 1 ? partie.dernierBilan : null;
   S.rappels.reprise?.({ bilan: b });
   if (!b) setTimeout(() => commencerManche(), 600);
+}
+// 27/12 (chef de projet : seul humain avec des bots, page rechargée : personne ne répond, la partie était perdue) : je reprends
+// ma partie depuis ma copie, comme HÔTE, avec les bots. Comme une migration : génération +1 (un autre hôte encore là : le plus
+// fort garde la main, plusFort), les autres humains de la copie sont attendus (battement : partis au bout de 25 s sans nouvelles).
+function reprendreSeul() {
+  const R = S.reprise, ids = new Set((R.humains || []).map(h => h.id));
+  reprendre(S.id, { gen: R.gen || 0, fait: R.multi.e || 0, humains: R.humains?.length ? R.humains : [{ id: S.id, profil: S.profil }],
+    joueurs: R.joueurs.map(j => ({ id: j.id, vies: j.vies, elimine: j.elimine, place: j.place, bot: j.bot && !ids.has(j.id), aug: j.aug })) }, true);
+}
+function reprendreEnHote(R) {
+  const M0 = R.M || {}, now = performance.now();
+  Object.assign(S, { hote: true, hoteId: S.id, gen: (R.gen || 0) + 1, partis: {} });
+  if (!S.joueurs.some(h => h.id === S.id)) S.joueurs.push({ id: S.id, profil: S.profil });
+  for (const h of S.joueurs) S.vus[h.id] = now;
+  for (const j of partie.joueurs) if (j.id !== S.id && !j.bot) j.distant = true;
+  partie.multi.hote = true;
+  S.M = { round: M0.round ?? (R.multi.e || 0), lancers: M0.lancers || 0, manche: M0.manche || 0, prets: {}, paires: null, resolus: null,
+    derniers: M0.derniers || {}, rencontres: M0.rencontres || {}, dernierElimine: M0.dernierElimine || null, minuteurDuels: null, deg: M0.deg };
+  clearInterval(S.minuteur); S.minuteur = setInterval(battementHote, 2000);
+  triple('tous', { type: 'nouvel-hote', gen: S.gen });
+  diffuserArchive();
 }
 const plusFort = (genA, idA, genB, idB) => genA > genB || (genA === genB && idA < idB); // entre deux hôtes : le plus récent, sinon le plus petit id
 import { melanger } from './outils.js';
@@ -134,7 +160,7 @@ export async function rejoindreSalon(code, profil, rappels, classe = null) {
   const t0 = performance.now();
   const frapper = () => {
     if (S.accueilli || !S.net) return;
-    if (performance.now() - t0 > (classe ? 12000 : 15000) && S.reprise) { oublierReprise(); S.reprise = null; fermerSalon(); rappels.erreur?.('La partie est terminée (plus personne ne répond).'); return; } // (classé : classe.js essaie ensuite le salon normal)
+    if (performance.now() - t0 > (classe ? 12000 : 15000) && S.reprise) { if (avecRepriseSeule()) return reprendreSeul(); oublierReprise(); S.reprise = null; fermerSalon(); rappels.erreur?.('La partie est terminée (plus personne ne répond).'); return; } // (classé : classe.js essaie ensuite le salon normal ; 27/12 : je reprends seul, en hôte)
     if (performance.now() - t0 > (classe ? 12000 : 15000)) { rappels.erreur?.('Aucun salon avec ce code (vérifie le code, et que ton ami est toujours dans son salon).'); fermerSalon(); return; }
     if (S.reprise) envoyer('tous', { type: 'entrer', profil, reprise: 1 }); else envoyer('h', { type: 'entrer', profil }); setTimeout(frapper, 1500); // (l'hôte a pu changer : à tous)
   };
