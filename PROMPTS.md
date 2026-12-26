@@ -3754,3 +3754,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : guider Louis page par page dans l’activation de son compte Stripe, remplir seulement ce qui n’est pas personnel, refuser les options payantes, puis contrôler l’état du compte et le site officiel.
 
 **Fait** : dossier envoyé par Louis, compte réel ACTIF (paiements et virements, aucune tâche en attente). toupieroyale.fr contrôlé : version `b699611`, aucun prix en euros visible. Restent : clés réelles, pages légales, e-mail de contact, médiateur.
+
+## 2026-12-26 — adresse de contact et pages légales (PC)
+
+**Prompt optimisé** : Chef de projet : créer contact@toupieroyale.fr (renvoi gratuit vers le Gmail de Louis), la mettre dans les pages légales, puis remplir ce qui peut l’être avec des sources officielles.
+
+**Fait** : l’adresse existait déjà et est active, rien créé. `439b1b1` (`achats-ouverture`) : adresse, lieu des serveurs, durée de conservation et téléphone de l’hébergeur remplis ; 9 trous restants. Tarif du médiateur CM2C lu sur son site.
