@@ -3178,3 +3178,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-26 — Shorts : les deux du jour avec la nouvelle voix (téléphone)
 **Prompt optimisé** : en tant que chargé de publication, remplacer les deux shorts du 26/12 par leurs versions à la nouvelle voix, aux mêmes horaires (12 h et 18 h 30), sans que les anciennes sortent en double.
 **Fait** : « Il y a des gobelins PARTOUT » programmé à 12 h et « Cette toupie est nulle » à 18 h 30 ; les deux anciennes versions passées en privé, pas supprimées ; liste YouTube relue. Restent à décider par Louis : les shorts du 28 et les titres qui dépassent sur ceux du 27 et « Le gobelin sauvage ».
+
+## 2026-12-26 — Shorts : titres corrigés et 28/12 programmé (téléphone)
+**Prompt optimisé** : en tant que monteur et chargé de publication, corriger le titre qui dépassait de l'écran sur les deux shorts du 27/12 et sur « Le gobelin sauvage », les remplacer aux mêmes horaires, et programmer « 1 % de batterie » et « Il reste une vis » le 28/12 à 12 h et 18 h 30.
+**Fait** : trois shorts remontés, vérifiés et reprogrammés aux mêmes horaires (27/12 à 12 h et 18 h 30, 29/12 à 12 h) ; les trois anciennes versions passées en privé, pas supprimées ; les deux du 28/12 programmés ; liste YouTube relue, aucun doublon programmé.
