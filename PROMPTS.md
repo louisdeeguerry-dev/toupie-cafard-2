@@ -3784,3 +3784,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : en classée ET en normale, « Jouer » cherche de vrais joueurs pendant 30 secondes et les réunit dans la même partie ; des bots complètent ensuite, sans jamais être présentés comme de vrais joueurs. Files séparées, SQL prouvé hors ligne, rien d’installé sur la vraie base sans l’accord de Louis.
 
 **Fait** : cause trouvée : la recherche classée existe (`classe-site`) mais n’est pas dans la version en ligne ; la normale n’a pas de file. Brief écrit : docs/notes-sessions/2026-12-26-recherche-joueurs.md. Codage après l’étape 3. Aussi : CM2C payé (48,00 €), médiateur inscrit dans les pages légales ; Atelier contrôlé sur toupieroyale.fr.
+
+## 2026-12-26 — notifications et marché noir, à faire après les étapes en cours (PC)
+
+**Prompt optimisé** : Chef de projet : une fois les étapes en cours finies, (1) vérifier si le jeu installé sur téléphone peut envoyer des notifications et, si oui, les ajouter ; (2) créer un marché noir dans la boutique : pièces précises tirées au hasard chaque jour, communes à tous, achetables seulement en euros, prix calculés d’après la boîte à 1 € et la rareté (commune 0,65 à 0,80 €, légendaire 2,40 €).
+
+**Fait** : faisabilité des notifications vérifiée (possible sur iPhone depuis iOS 16.4, jeu ajouté à l’écran d’accueil) ; grille de prix calculée : 0,70 / 1,10 / 1,60 / 2,40 €. Rien de codé. Aussi : contexte de Claude passé de 200 000 à 300 000.
