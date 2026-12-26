@@ -3778,3 +3778,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Équilibreur : régler le Coup de pouce pour que chaque point compte, tout en restant moins fort que l’Élan.
 
 **Fait** : `e0c3588` (branche `coup-de-pouce-equilibre`, non publié) : base 0,2, POINT 1,3. Contre les gobelins, le Pouce reste sous l’Élan à points égaux (4, 8 et 16 points, étapes 1, 4 et 7). À revoir avant publication : en duel, 4 à 8 points font un peu perdre contre une toupie sans points (42 et 46 % de victoires).
+
+## 2026-12-26 — étape 4 : vraie recherche de joueurs (PC)
+
+**Prompt optimisé** : Développeur : en classée ET en normale, « Jouer » cherche de vrais joueurs pendant 30 secondes et les réunit dans la même partie ; des bots complètent ensuite, sans jamais être présentés comme de vrais joueurs. Files séparées, SQL prouvé hors ligne, rien d’installé sur la vraie base sans l’accord de Louis.
+
+**Fait** : cause trouvée : la recherche classée existe (`classe-site`) mais n’est pas dans la version en ligne ; la normale n’a pas de file. Brief écrit : docs/notes-sessions/2026-12-26-recherche-joueurs.md. Codage après l’étape 3. Aussi : CM2C payé (48,00 €), médiateur inscrit dans les pages légales ; Atelier contrôlé sur toupieroyale.fr.
