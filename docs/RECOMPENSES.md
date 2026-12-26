@@ -6,7 +6,7 @@ Louis : « les récompenses, faut qu'elles soient jaugées par rapport à l'effo
 |---|---|---|
 | Fin de partie (1er → 8e) | 80 60 45 35 25 20 15 10 | 50 40 30 20 15 10 8 5 |
 | 16 succès | 1 boîte chacun (16 boîtes) | 10 à 100 écrous selon la difficulté (505 en tout) |
-| Tutoriel | 3 boîtes | 1 boîte |
+| Tutoriel | 3 boîtes | 3 boîtes (gardées, Louis 26/12) |
 | Missions du jour | 50 écrous + 1 pièce | 25 écrous + 15 si tout est fini |
 | Semaine, mois, niveaux, rangs, prix, chances | inchangé | inchangé |
 
@@ -14,7 +14,7 @@ Louis : « les récompenses, faut qu'elles soient jaugées par rapport à l'effo
 - 20 boîtes : 5,7 emplacements sur 6 remplis. 50 : meilleure pièce de chaque emplacement au niveau 2,9 en moyenne. 100 : 4,3. 200 : 4,8 sur 5.
 
 ## Jours de jeu pour y arriver
-Hypothèses : 3e place en moyenne, 150 XP par partie, TOUTES les missions faites, départ et succès comptés dès le premier jour (donc un peu optimiste).
+Calculé avec 1 boîte au tutoriel (les 2 de plus gardées ensuite avancent un peu les dates). Hypothèses : 3e place en moyenne, 150 XP par partie, TOUTES les missions faites, départ et succès comptés dès le premier jour (donc un peu optimiste).
 
 | Joueur | 50 boîtes, avant → après | 200 boîtes, avant → après | 200 boîtes avec le pass, après |
 |---|---|---|---|

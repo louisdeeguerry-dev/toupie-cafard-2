@@ -3624,3 +3624,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — récompenses selon l'effort (PC, chef de projet)
 **Prompt optimisé** : *Rôle* : chef de projet, économie de jeu. Regarder comment d'autres jeux gratuits récompensent et vendent, puis ajuster les récompenses à l'effort fourni : peu pour ce qui est facile, plus pour ce qui est long ou difficile. Donner envie d'acheter sans dégoûter ni devenir « pay to win » ; un gros joueur gratuit doit pouvoir monter une belle toupie. Chiffres délégués par Louis. Aussi : finir tout ce qui est en cours et terminer chaque message par un topo ligne par ligne.
 **Fait** : recherche, simulation des boîtes et des profils, chiffres fixés (docs/RECOMPENSES.md), Développeur chargé du code (branche `recompenses-effort`). Bouton de vue contrôlé, publié avec les récompenses.
+
+## 2026-12-26 — tutoriel : garder les 3 boîtes (PC, chef de projet)
+**Prompt optimisé** : dans le changement des récompenses, laisser le tutoriel à 3 boîtes comme aujourd'hui ; tout le reste des nouveaux chiffres est maintenu.
+**Fait** : consigne transmise au Développeur avant publication, docs/RECOMPENSES.md corrigé.
