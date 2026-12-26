@@ -278,6 +278,7 @@ export default {
 "Gagne {n} duel": "Win {n} duel",
 "Gagne {n} duels": "Win {n} duels",
 "Réussis {n} lancer PARFAIT": "Land {n} PERFECT launch",
+"Réussis {n} lancers PARFAIT": "Land {n} PERFECT launches", // 26/12 : mission du mois qui remplace « entre amis »
 "Achète {n} améliorations en partie": "Buy {n} upgrades in a game",
 "Écrase {n} gobelins": "Squash {n} goblins",
 "Équipe {n} pièces qui ne sont pas de départ": "Equip {n} non-starter parts",

@@ -62,11 +62,14 @@ export function finPeriode(p, d = new Date()) {
   return new Date(d.getFullYear(), d.getMonth() + 1, 1);
 }
 // Tirage déterministe (même graine = mêmes missions pour tout le monde)
+// 26/12 (Louis : « On ne doit pas imposer aux gens de jouer des amis s'ils n'ont pas d'amis ») : la mission « entre amis » est sautée au choix,
+// le mélange ne change pas (seule cette mission est remplacée par la suivante du tirage). Avec elle : globalThis.__MISSION_AMI_AVANT_26_12 = true
+const SANS = globalThis.__MISSION_AMI_AVANT_26_12 ? {} : { ami: true };
 function tirer(pool, nb, graine) {
   let h = 2166136261; for (const c of graine) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
   const a = [...pool]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  const vus = new Set(), r = []; for (const m of a) { if (vus.has(m[0])) continue; vus.add(m[0]); r.push(m); if (r.length >= nb) break; }
+  const vus = new Set(), r = []; for (const m of a) { if (vus.has(m[0]) || SANS[m[0]]) continue; vus.add(m[0]); r.push(m); if (r.length >= nb) break; }
   return r;
 }
 
