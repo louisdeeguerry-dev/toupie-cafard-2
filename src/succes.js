@@ -1,6 +1,6 @@
 // Succès du début de jeu (25/12/2026, Louis : de quoi construire une première toupie). Données : src/data/succes.js.
 // Sauvegarde (save.succes) : { c: compteurs à vie par événement, atteints: [id], recus: [id], vus: [id], retro: n }.
-//   atteints : condition remplie un jour (reste acquise) ; recus : boîte réclamée (une seule fois, jamais deux) ;
+//   atteints : condition remplie un jour (reste acquise) ; recus : récompense réclamée (une seule fois, jamais deux) ;
 //   vus : déjà annoncé (ligne du bilan) ; retro : succès déjà réussis par un joueur existant, à annoncer UNE fois.
 // Les compteurs avancent avec les événements des missions (src/missions.js appelle compter) : une action compte pour les deux.
 // Ancien jeu (aucun succès) : globalThis.__SUCCES_AVANT = true.
@@ -77,7 +77,7 @@ export function reclamerSucces(id) {
   if (SUCCES_AVANT || !save?.succes) return null;
   const d = SUCCES.find(x => x.id === id), g = save.succes;
   if (!d || !g.atteints.includes(id) || g.recus.includes(id)) return null;
-  g.recus.push(id); save.boites = (save.boites || 0) + d.boites;
+  g.recus.push(id); save.boites = (save.boites || 0) + (d.boites || 0); save.ecrous = (save.ecrous || 0) + (d.ecrous || 0); // 26/12 : des écrous
   surChange.forEach(f => f());
   return d;
 }
@@ -96,8 +96,8 @@ export function retroAAnnoncer() {
 
 // Connexion (src/comptes.js, fusionTuto) : la copie gardée d reprend les succès de la copie remplacée o.
 // Compteurs : le plus grand ; atteints et reçus : réunis (une boîte n'est jamais donnée deux fois).
-// donnerBoites : o est la progression SANS compte de cet appareil, remplacée par celle du compte : les boîtes qu'elle avait
-// réclamées et que le compte n'a pas sont données au compte (sinon perdues). Entre deux copies du même compte : pas de boîtes.
+// donnerBoites : o est la progression SANS compte de cet appareil, remplacée par celle du compte : les récompenses (écrous
+// depuis le 26/12, boîtes avant) des succès qu'elle avait réclamés et que le compte n'a pas sont données au compte (sinon perdues). Entre deux copies du même compte : pas de boîtes.
 export function fusionSucces(d, o, donnerBoites = false) {
   if (SUCCES_AVANT || !o?.succes || typeof o.succes !== 'object') return false;
   const a = o.succes;
@@ -109,7 +109,7 @@ export function fusionSucces(d, o, donnerBoites = false) {
   for (const id of a.vus || []) if (!g.vus.includes(id)) g.vus.push(id);
   for (const id of a.recus || []) if (!g.recus.includes(id)) {
     g.recus.push(id);
-    const s = SUCCES.find(x => x.id === id); if (donnerBoites && s) d.boites = (d.boites || 0) + s.boites;
+    const s = SUCCES.find(x => x.id === id); if (donnerBoites && s) { d.boites = (d.boites || 0) + (s.boites || 0); d.ecrous = (d.ecrous || 0) + (s.ecrous || 0); }
   }
   return JSON.stringify(g) !== avant;
 }

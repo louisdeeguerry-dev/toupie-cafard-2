@@ -16,6 +16,7 @@ import { comptesConfigures, SUPABASE_URL, SUPABASE_CLE_PUBLIQUE } from './compte
 import { estLocal, CLE_SAUVEGARDE, surSauvegarde, corrigerMonnaie } from './save.js';
 import { t, demarrerLangue } from './i18n.js';
 import { fusionSucces } from './succes.js';
+import { BOITES_TUTO } from './progression.js';
 
 const CLE_META = 'toupie-cafard-2-compte'; // { uid, version, enAttente } : à qui est la copie locale, et sa version en ligne
 const CLE_SANS_COMPTE = 'toupie-cafard-2-v1-sans-compte'; // progression d'avant les comptes, gardée de côté si le compte avait déjà la sienne
@@ -137,7 +138,7 @@ let service = null, joueur = null, minuteur = 0, envoiEnCours = null, conflitOuv
 const meta = () => lire(CLE_META) || {};
 const majMeta = m => ecrire(CLE_META, { ...meta(), ...m });
 // 25/12 (Louis : tutoriel redemandé alors qu'il était fait) : quand une copie en remplace une autre, le tutoriel reste fait s'il
-// l'est d'un côté ; sa récompense (3 boîtes) n'est donnée qu'une fois par compte : gagnée sans compte et pas encore dans le compte,
+// l'est d'un côté ; sa récompense (BOITES_TUTO : 1 boîte, 3 avant le 26/12) n'est donnée qu'une fois par compte : gagnée sans compte et pas encore dans le compte,
 // le compte la reçoit. donnees : la copie gardée (objet, ou chaîne JSON) ; autres : celles qu'elle remplace (même compte, ou progression
 // SANS compte de ce navigateur ; jamais celle d'un autre compte). Renvoie la copie (modifiée ou non) et s'il faut la renvoyer.
 const TUTO_FUSION_AVANT = !!globalThis.__TUTO_FUSION_AVANT;
@@ -157,7 +158,7 @@ function fusionTuto(donnees, autres, recompenseSansCompte = false) {
     if (o.tutoDuel1 && !d.tutoFait && !d.tutoDuel1) { d.tutoDuel1 = true; change = true; }
     if (o.tutoRecompense && !d.tutoRecompense) {
       d.tutoRecompense = true; change = true;
-      if (recompenseSansCompte) d.boites = (d.boites || 0) + 3; // gagnée sans compte : le compte reçoit les 3 boîtes
+      if (recompenseSansCompte) d.boites = (d.boites || 0) + BOITES_TUTO; // gagnée sans compte : le compte reçoit la récompense
     }
   }
   return { donnees: change ? (typeof donnees === 'string' ? JSON.stringify(d) : d) : donnees, change };

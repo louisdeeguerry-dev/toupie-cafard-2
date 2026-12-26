@@ -36,7 +36,8 @@ if (!globalThis.__TUTO_SOBRE_AVANT) PARTIE_TUTO.splice(PARTIE_TUTO.length - 2, 1
 // Pour le contrôle des traductions (tests/tuto-anglais.mjs)
 export const _textes = () => [...PARTIE_TUTO, ...BOUTIQUE_TUTO].map(e => e.texte).filter(Boolean);
 const BOUTIQUE_TUTO = [
-  { attend: 'ouverture', cible: '#ouvrirBoite', texte: '📦 Tu as gagné <b>3 petits paquets</b> ! Clique sur <b>« Ouvrir »</b>.' },
+  { attend: 'ouverture', cible: '#ouvrirBoite', texte: globalThis.__RECOMPENSES_AVANT_26_12 ? '📦 Tu as gagné <b>3 petits paquets</b> ! Clique sur <b>« Ouvrir »</b>.'
+    : '📦 Tu as gagné <b>1 petit paquet</b> ! Clique sur <b>« Ouvrir »</b>.' }, // 26/12 : 1 paquet (+ la boîte de départ)
   { attend: 'boiteOuverte', cible: 'centre', texte: '👆 <b>Clique sur les boîtes</b> pour les ouvrir.' },
   { attend: 'finOuverture', cible: '#finOuverture', texte: 'Bravo ! Clique <b>« Continuer »</b>.' },
   { attend: 'atelier', cible: '#nav [data-nav="atelier"]', texte: 'Va dans l\'<b>Atelier</b> pour équiper tes nouvelles pièces.' },

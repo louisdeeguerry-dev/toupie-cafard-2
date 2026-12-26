@@ -17,8 +17,8 @@ export const EPOQUE = '2026-11-29a'; // 4e remise à zéro (Louis reteste le tut
 // le mode test (100 000 🔩) et le bouton « +10 000 🔩 » marchaient en ligne. Une sauvegarde sans le marqueur monnaieVerifiee date
 // d'avant cette version : elle est vérifiée UNE fois. Écrous au-dessus de ce qu'un joueur pouvait gagner → 0 ; l'ancien montant est
 // gardé dans ecrousAvantCorrection. Rien d'autre ne change (pièces, skins, bureaux, niveaux, boîtes).
-// Seuil : 5 000 + 500 par partie jouée. Une partie rapporte 80 🔩 au plus (progression.js) ; les missions ~400 🔩 au plus par jour
-// (missions.js : 50 fixes + 3 tirées, 100 au plus chacune, + 180 par semaine), et il faut jouer pour la plupart ; un coffre (300 🔩)
+// Seuil : 5 000 + 500 par partie jouée. Une partie rapporte 80 🔩 au plus (50 depuis le 26/12, progression.js) ; les missions ~400 🔩 au plus par jour
+// (missions.js : 50 fixes, 25 + 15 de bonus depuis le 26/12, + 3 tirées, 100 au plus chacune, + 180 par semaine), et il faut jouer pour la plupart ; un coffre (300 🔩)
 // sort de moins d'1 boîte sur 100. Même en jouant une seule partie par jour avec toutes les missions, on reste sous 500 par partie.
 // Appliquée partout où une sauvegarde entre ou sort : chargement, envoi en ligne, sauvegarde reçue d'un autre appareil, écran de choix.
 // Retour en arrière : globalThis.__MONNAIE_SANS_CORRECTION = true (plus de correction, l'ancien montant est rendu, marqueur retiré).
