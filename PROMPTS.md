@@ -3841,3 +3841,7 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-26 — Pièges des gobelins moins forts (PC)
 **Prompt optimisé** : Rôle : équilibreur et développeur. Un piège de gobelin ralentit la toupie sans jamais l'arrêter et coûte nettement moins de rotation ; même logique de poids et d'Inertie que la toile, sans plafond caché. Ne pas publier.
 **Fait** : un seul coup de frein à chaque entrée. Toupie normale : −20 % de vitesse et −2 % de rotation, au lieu d'un arrêt complet et −12,5 %. Écrasés et argent inchangés. Interrupteur `__PIEGES_AVANT_26_12`. Non publié.
+
+## 2026-12-26 — Traînée de feu selon le poids, la rotation et les Lames (PC)
+**Prompt optimisé** : Équilibreur. Les dégâts d'une flamme suivent en ligne droite le poids, la rotation (au moment de la pose) et les Lames de la toupie qui la pose ; les points allongent la durée ; la propagation suit la vitesse. Régler par la référence et `POINT.feu`, mesurer en vraie physique (toupie légère, moyenne, lourde), garder un interrupteur.
+**Fait** : référence 8 PV/s et 11 %/s, `POINT.feu` 0,2 → 0,19 ; Feu à la place 3,93 (Critique 4,03). Bots, fiche, aide FR/EN, tableur à jour. Branche `feu-proportionnel`, non publiée.
