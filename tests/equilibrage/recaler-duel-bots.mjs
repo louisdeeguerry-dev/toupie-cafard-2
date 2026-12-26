@@ -2,7 +2,7 @@
 // donnees/duels-strategies-25-12.json (toupies complètes des 10 stratégies, 2 850 essais par paire) et donnees/attaque-apres-25-12.json (une stat contre
 // un panel). Affiche aussi l'écart sur des achats jamais vus par le réglage. Usage : node tests/equilibrage/recaler-duel-bots.mjs
 import fs from 'node:fs';
-globalThis.__TOILE_AVANT_26_12 = true; globalThis.__FEU_AVANT_26_12 = true; // les mesures datent d'avant le feu à dégâts fixes
+globalThis.__ENDURANCE_AVANT_26_12 = true; globalThis.__TOILE_AVANT_26_12 = true; globalThis.__FEU_AVANT_26_12 = true; // les mesures datent d'avant le feu à dégâts fixes
 globalThis.__ROTATION_AVANT_25_12 = true; // les achats et les pièces des mesures datent d'avant la Rotation à 0,8 (la physique, elle, ne dépend que des effets)
 globalThis.__POINT = { arc: 0.16 }; // les mesures ont été faites avec la Tesla à 0,16 (0,18 aujourd'hui) ; les poids portent sur l'effet, pas sur les points
 const B = await import('../../src/bots.js'), { statsToupie } = await import('../../src/stats.js'), { DEPART } = await import('../../src/data/pieces.js');
