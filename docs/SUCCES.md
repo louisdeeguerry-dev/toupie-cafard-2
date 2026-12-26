@@ -4,6 +4,8 @@ Règle de Louis (25/12) : « les récompenses sont toujours aléatoires. On gagn
 
 **Conclusion : 1 boîte par succès, soit 16 boîtes en tout (dosage A).** Vers la 5e partie, un débutant a remplacé 5,4 emplacements sur 6 (3,3 aujourd'hui) ; 92 % en ont au moins 5. Donner plus de boîtes coûte cher pour peu de gain. Rien n'est codé dans le jeu.
 
+> **26/12 : les succès donnent des écrous et plus de boîte** (10 à 100 selon l’effort, 505 en tout). Montants : `src/data/succes.js` et docs/RECOMPENSES.md. Les boîtes citées ci-dessous et dans tests/equilibrage/succes.mjs sont l’ancien dosage, gardé derrière `__RECOMPENSES_AVANT_26_12`.
+
 ## Les 16 succès (1 📦 chacun)
 
 | Palier | Nom | Condition | Événement |
