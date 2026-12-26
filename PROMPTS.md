@@ -3644,3 +3644,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — quels papiers d'entreprise pour vendre dans le jeu (PC, chef de projet)
 **Prompt optimisé** : *Rôle* : chef de projet. Louis a une micro-entreprise (vente en ligne, création de site) : dire ce qu'il faut vérifier avant d'encaisser dans le jeu, sans demander de document sensible.
 **Fait** : trois renseignements demandés (code APE, libellé de l'activité, TVA) ; aucun numéro à envoyer. Rien n'est en vente.
+
+## 2026-12-26 — préparer le paiement en mode test (PC, chef de projet)
+**Prompt optimisé** : *Rôle* : chef de projet. Préparer les achats en euros (pass 4,99 €, boîtes 1 € et 4 €) avec de l'argent fictif : paiement, livraison et remboursement décidés par le serveur. Rien d'installé, rien en vente sans accord de Louis.
+**Fait** : pass et boîtes adaptés à la boutique 3D (`pass-combat` `37d611f`), relus et testés, toujours cachés. Développeur chargé de préparer le code du paiement en local.
