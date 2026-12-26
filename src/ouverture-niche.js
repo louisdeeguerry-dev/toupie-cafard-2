@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import * as Ancienne from './ouverture3d.js';
 import { tirerLots } from './tirage-boites.js';
 import { habillerSkin } from './skins.js';
-import { creerPieceToupie } from './topMesh.js';
+import * as Top from './topMesh.js';
 import { creerPieceLanceur } from './lanceurMesh.js';
 import { RARETES } from './data/pieces.js';
 import { son } from './audio.js';
@@ -28,6 +28,7 @@ let F = null, o = null, surEclat = null, surFin = null, surPasser = null, jeton 
 // ---------------------------------------------------------------- effets, créés une seule fois avec le magasin
 const canevas = (l, h, f) => { const c = document.createElement('canvas'); c.width = l; c.height = h; f(c.getContext('2d'), l, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 ajouterAPreparer(async P => {
+  Top.prechaufferMotifs?.(); // textures des pièces, dessinées à part (outils/motifs-prets.txt)
   const g = new THREE.Group(); g.position.set(NICHE.x, NICHE.y, NICHE.z); g.visible = false; P.g.add(g); await souffle();
   const rond = canevas(128, 128, (x, n) => { const d = x.createRadialGradient(64, 64, 0, 64, 64, 64); d.addColorStop(0, '#fff'); d.addColorStop(0.3, 'rgba(255,255,255,.45)'); d.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = d; x.fillRect(0, 0, n, n); });
   const rais = canevas(256, 256, (x, n) => { const c = n / 2; x.translate(c, c); for (let i = 0; i < 14; i++) { x.rotate(Math.PI / 7); const d = x.createLinearGradient(0, 0, 0, -c); d.addColorStop(0, 'rgba(255,255,255,.8)'); d.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = d; const w = c * [0.13, 0.05, 0.09][i % 3]; x.beginPath(); x.moveTo(0, 0); x.lineTo(-w, -c); x.lineTo(w, -c); x.fill(); } x.globalCompositeOperation = 'destination-in'; const m = x.createRadialGradient(0, 0, 0, 0, 0, c); m.addColorStop(0, '#000'); m.addColorStop(0.45, 'rgba(0,0,0,.7)'); m.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = m; x.fillRect(-c, -c, n, n); });
@@ -62,8 +63,8 @@ function majEffets(dt, t) {
 // ---------------------------------------------------------------- les lots
 function modele(lot, coul, P) {
   let m; const lanceur = p => p.slot === 'engrenage' || p.slot === 'ressort', std = p => new THREE.MeshStandardMaterial(p);
-  if (lot.type === 'skin') { const p = lot.piece; m = lanceur(p) ? creerPieceLanceur(p.id) : creerPieceToupie(p.id, 1, lot.famille); if (lanceur(p)) habillerSkin(m, p.id, p.couleur, lot.famille); }
-  else if (lot.type === 'piece') m = lanceur(lot.piece) ? creerPieceLanceur(lot.piece.id) : creerPieceToupie(lot.piece.id);
+  if (lot.type === 'skin') { const p = lot.piece; m = lanceur(p) ? creerPieceLanceur(p.id) : Top.creerPieceToupie(p.id, 1, lot.famille); if (lanceur(p)) habillerSkin(m, p.id, p.couleur, lot.famille); }
+  else if (lot.type === 'piece') m = lanceur(lot.piece) ? creerPieceLanceur(lot.piece.id) : Top.creerPieceToupie(lot.piece.id);
   else if (lot.type === 'coffre') m = new THREE.Mesh(P.formes.coffre, P.laque);
   else { // terrain ou bureau : une petite maquette, avec l'icône du lot dessinée dessus
     const bureau = lot.type === 'bureau', image = canevas(256, 256, (x, n) => { x.fillStyle = bureau ? '#3a1050' : '#d9a35b'; x.fillRect(0, 0, n, n); x.strokeStyle = '#' + coul.getHexString(); x.lineWidth = 12; if (bureau) x.strokeRect(14, 14, 228, 228); else for (const r of [118, 84]) { x.beginPath(); x.arc(128, 128, r, 0, 6.3); x.stroke(); } x.font = '120px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText((lot.bureau || lot.terrain).icone, 128, 138); });
@@ -78,7 +79,7 @@ async function preparerLots(P, moi) { for (const l of o.lots) { await souffle();
 
 // ---------------------------------------------------------------- écran : tout se décale à droite du menu sur PC
 const feuille = `#ouverture.niche{left:var(--gauche,0px)}#ouverture.niche .ouverture-lots{width:min(920px,calc(100% - 24px));animation:niche-monte .35s ease-out}@keyframes niche-monte{from{opacity:0;transform:translateY(40px)}}
-body.en-ouverture #nav,body.en-ouverture #refaireTutoMenu{pointer-events:none;opacity:.45;transition:opacity .2s}
+body.en-ouverture #nav,body.en-ouverture #refaireTutoMenu{pointer-events:none}body.en-ouverture #nav [data-nav],body.en-ouverture #navJouer,body.en-ouverture #refaireTutoMenu{filter:brightness(.55) saturate(.6)}
 #ouverture.niche .ouverture-aide[style*="24px"]{top:auto!important;bottom:calc(var(--cartes,40vh) + 10px)!important;font-size:15px}
 #ouvertureVite{pointer-events:auto;position:absolute;right:16px;bottom:20px;min-height:44px;padding:0 16px;z-index:2}#ouvertureVite[hidden]{display:none}
 @media (max-width:720px){#ouverture.niche .ouverture-aide{bottom:calc(150px + env(safe-area-inset-bottom))}#ouvertureVite{right:50%;translate:50% 0;bottom:calc(88px + env(safe-area-inset-bottom))}}
@@ -91,7 +92,7 @@ function preparerEcran() {
 }
 function mesurerZone() { if (!o) return; const W = innerWidth, H = innerHeight, pc = W > 720, n = document.getElementById('nav')?.getBoundingClientRect(), r = recap.getBoundingClientRect(), g = pc && n && n.width && n.right < W / 2 ? n.right : 0;
   ecran.style.setProperty('--gauche', g + 'px'); if (r.height) ecran.style.setProperty('--cartes', Math.round(H - r.top) + 'px');
-  zone.x0 = g; zone.x1 = W; zone.y0 = pc ? 72 : 64; zone.y1 = r.height ? r.top - 40 : o.etape < 4 ? H - (pc ? 60 : 180) : H - (pc ? 170 : 260); }
+  zone.x0 = g; zone.x1 = W; { const q = document.getElementById('guide')?.getBoundingClientRect(); zone.y0 = Math.max(pc ? 72 : 64, q?.height && q.bottom < H * 0.4 ? q.bottom + 8 : 0); } /* sous la bulle du tutoriel */ zone.y1 = r.height ? r.top - 40 : o.etape < 4 ? H - (pc ? 60 : 180) : H - (pc ? 170 : 260); }
 
 // ---------------------------------------------------------------- déroulement
 export function demarrerOuverture(save, n) {

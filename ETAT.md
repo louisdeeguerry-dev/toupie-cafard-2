@@ -6,7 +6,7 @@
 - Étape 2, les boîtes : `outils/blender/boites.py` → `boites-finition.mjs` ; montage `src/boites3d.js` ; ouverture dans la niche `src/ouverture-niche.js` (mêmes fonctions qu'`ouverture3d.js`, qui reste la solution de secours).
 - 4 clics : sceau tiré, grenouillères, toupie-vis dévissée, ressort. Couleur neutre jusqu'au 3e clic, puis vraie couleur du meilleur lot. « Tout ouvrir » à plusieurs boîtes.
 - Tirage copié mot pour mot dans `src/tirage-boites.js` ; contrôle : `node outils/controle-tirage.mjs`. Emballages en images : `node outils/emballages.mjs` après tout changement de prix ou de dessin.
-- Pour la poser dans le jeu : liste des branchements dans `docs/notes-sessions/2026-12-26-boites-3d-branchements.md`.
+- Pour la poser dans le jeu : liste des branchements dans `docs/notes-sessions/2026-12-26-boites-3d-branchements.md`. Les deux ajouts à `topMesh.js` (`outils/cellules-rapides.txt`, `outils/motifs-prets.txt`) suppriment les blocages dus aux textures des pièces.
 
 ## 26/12/2026 — Bouton « Rejoins-nous sur Discord » (Artiste, branche bouton-discord, à publier)
 - Accueil et réglages. L'adresse n'est écrite qu'à un endroit : `DISCORD` dans `src/config.js` ; tout lien `<a data-discord>` la reçoit (`src/parametres.js`).

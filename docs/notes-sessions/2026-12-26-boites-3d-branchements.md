@@ -2,7 +2,7 @@
 
 Tout est déjà fait ainsi dans `boutique-essai.html`, sans toucher aux fichiers du jeu. Dans l'ordre :
 
-1. **`src/topMesh.js`**, fonction `dessiner()` : remplacer `const cellules = …` par le texte de `outils/cellules-rapides.txt`. Même résultat au bit près, 13 à 17 fois plus vite. Utile même sans la boutique 3D.
+1. **`src/topMesh.js`**, fonction `dessiner()` : remplacer `const cellules = …` par le texte de `outils/cellules-rapides.txt`. Même résultat au bit près, 13 à 17 fois plus vite. Utile même sans la boutique 3D. Ajouter aussi `outils/motifs-prets.txt` (deux endroits, indiqués en tête) : les textures des pièces se dessinent dans un Worker pendant l'accueil.
 2. **`src/main.js` ligne 34 et `src/atelier3d.js` ligne 9** : importer depuis `./ouverture-niche.js` au lieu de `./ouverture3d.js`. Garder `ouverture3d.js` : il sert de secours si le magasin 3D n'est pas prêt.
 3. **`allerA()`** : `boutique3d(ecran === 'boutiqueMeta')`. Une fois l'accueil affiché : `preparerBoutique3d()`. Dans la boucle, entre `majAtelier` et `rendre()` : `majBoutique3d(dt, t)`.
 4. **Gestes** : `pointer`, `appuyer`, `relacher`, `survoler`, et `choisir(id ou null)` à l'ouverture et à la fermeture de la fenêtre d'achat. Le clic sur le comptoir doit viser les nouvelles boîtes (`etatBoutique3d().produits`) dans `produitSous()`.
