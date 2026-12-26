@@ -15,7 +15,7 @@ import { habillerSkin } from './skins.js';
 import * as Top from './topMesh.js';
 import { creerPieceLanceur } from './lanceurMesh.js';
 import { RARETES } from './data/pieces.js';
-import { son } from './audio.js';
+import { son, sfx } from './audio.js';
 import { PAS_VIS } from './boites3d.js';
 import { LEGER, NICHE, COUCHE, calme, Ressort, ajouterAPreparer, envoyer, souffle, boutique3dActive, etatBoutique3d, jouerScene, produitDe, dernierChoix, retenir } from './boutique3d.js';
 
@@ -129,6 +129,7 @@ export function finirOuverture() {
   for (const m of o.P.produits) { m.visible = m.userData.ombre.visible = true; } // le comptoir est regarni
 }
 function vider() { if (!o) return; for (const l of o.lots) l.m?.removeFromParent(); o.b.g.visible = false; F.g.visible = false; eteindre(); o = null; }
+const borneP = x => Math.max(-0.5, Math.min(0.5, x)); // côté où se pose le lot, pour le son
 const bruit = (n, p) => { try { son(n, p); } catch { /* un son ne doit jamais arrêter le jeu */ } };
 
 const scene = { maitre: false, finie: false, jour: 1, lampe: 1, tube: 1, niche: 0, tremble: 0,
@@ -154,7 +155,7 @@ const scene = { maitre: false, finie: false, jour: 1, lampe: 1, tube: 1, niche: 
     if (n >= 2) { const a = n > 2 ? 1 : k; b.loquets.forEach((l, i) => { const q = (a - i * 0.16) / 0.5; l.levier.rotation.z = 1.5 * (cal ? doux(a) : dos(q)); l.anse.rotation.z = -2.5 * (cal ? doux(a) : dos((q - 0.35) / 0.9)); }); /* le levier s'ouvre, l'anse lâche le couvercle et retombe */ }
     const leve = o.leve.vers(n < 2 ? 0 : n === 2 ? (k > 0.55 ? 0.005 : 0) : 0.007 + (n === 3 && !cal ? 0.0015 * Math.sin(t * 19) : 0), r);
     // 3. la toupie-vis : dévissée, elle danse sur sa douille
-    if (n === 3) { o.angle = Math.PI * 2 * TOURS * (cal ? doux(k) : k < 1 ? 1 - (1 - k) ** 1.8 : 1); if (k >= 1 && !cal) o.libre = (o.libre || 0) + r * 17; }
+    if (n === 3) { o.angle = Math.PI * 2 * TOURS * (cal ? doux(k) : k < 1 ? 1 - (1 - k) ** 1.8 : 1); const cran = Math.floor(o.angle / Math.PI); if (cran > (o.cran || 0) && k < 1) { o.cran = cran; sfx.visBoite?.(cran / (2 * TOURS), Math.max(0, o.etape - 3)); } /* un crissement par demi-tour */ if (k >= 1 && !cal) o.libre = (o.libre || 0) + r * 17; }
     if (n < 4) { b.couvercle.position.y = b.axes.couvercle[1] + leve; const p = n === 3 && k >= 1 && !cal ? 0.10 : 0; b.vis.position.y = b.axes.vis[1] + leve + o.angle / (Math.PI * 2) * PAS_VIS; b.vis.rotation.set(Math.cos(t * 7) * p, o.angle + (o.libre || 0), Math.sin(t * 7) * p); }
     // 4. tout s'ouvre
     if (n === 4) ouvrir(b, r, t, cal);
@@ -168,7 +169,7 @@ function debut(n) { // une étape commence : son et étincelles à l'endroit de 
 }
 function ouvrir(b, r, t, cal) {
   if (o.suspense > 0) { o.suspense -= r * (o.tout ? 3 : 1); scene.tremble = cal ? 0 : 0.0008; const a = Math.sin(t * 53) * 0.012 * (cal ? 0 : 1); b.corps.rotation.z = a; b.corps.scale.y = cal ? 1 : 0.985; b.vis.rotation.y += 24 * r; const y = b.axes.couvercle[1] + 0.007; b.couvercle.position.y = y - (cal ? 0 : 0.004); b.vis.position.y = b.axes.vis[1] + 0.003 + TOURS * PAS_VIS;
-    if (o.suspense > 0 || !o.ordre[0].pret) return; o.suspense = 0; o.plat.v = cal ? 0 : 3; F.coul = o.couleur; F.force = 1 + 0.12 * o.meilleur; if (!cal) { F.tEclair = F.tChoc = 0; F.choc.position.set(0, b.H, 0.07); F.eclair.position.set(0, b.H, 0.08); etincelles(40 + 12 * o.meilleur, 0, b.H, 0, b.L * 0.7, b.P * 0.7, 0.35, 0.75, o.couleur); } bruit('bois', { volume: 0.7, hauteur: 0.65 }); o.attente = cal ? 0 : 0.16; }
+    if (o.suspense > 0 || !o.ordre[0].pret) return; o.suspense = 0; o.plat.v = cal ? 0 : 3; F.coul = o.couleur; F.force = 1 + 0.12 * o.meilleur; if (!cal) { F.tEclair = F.tChoc = 0; F.choc.position.set(0, b.H, 0.07); F.eclair.position.set(0, b.H, 0.08); etincelles(40 + 12 * o.meilleur, 0, b.H, 0, b.L * 0.7, b.P * 0.7, 0.35, 0.75, o.couleur); } bruit('bois', { volume: 0.7, hauteur: 0.65 }); sfx.ressortBoite?.(b.id === 'carton'); o.attente = cal ? 0 : 0.16; }
   scene.tremble = cal ? 0 : Math.max(0, scene.tremble - r * 0.004); const s = o.k4 += r * (cal ? 4 : 1), a = borne(s / 0.75), H = b.H, dz = -(b.P / 2 + 0.026 * b.k);
   // le couvercle saute, bascule en arrière et finit debout derrière la boîte
   b.couvercle.position.set(0, H + (cal ? 0 : 0.17 * 4 * a * (1 - a)) - (H - b.P / 2 - 0.008) * a * a, dz * doux(a * 1.15)); b.couvercle.rotation.x = -(Math.PI / 2 + 0.06) * doux(a) - (cal ? 0 : Math.PI * 2 * doux(a) * (b.id === 'carton' ? 0 : 1));
@@ -179,7 +180,7 @@ function ouvrir(b, r, t, cal) {
   const y = Math.max(0.012, 0.012 + 0.048 * Math.max(0, o.plat.vers(1, r))); b.plateau.position.y = y; b.ressort.scale.y = Math.max(0.05, (y - 0.009) / 0.05);
   // les lots sortent un par un, le meilleur en dernier
   o.attente -= r; const suivant = o.ordre[o.sortis];
-  if (suivant && o.attente <= 0 && suivant.pret) { suivant.t = 0; o.sortis++; const apres = o.ordre[o.sortis]; o.attente = !apres ? 0 : o.tout ? 0.10 : cal ? 0.15 : 0.52 + (o.sortis === o.ordre.length - 1 ? 0.18 * apres.rang : 0); }
+  if (suivant && o.attente <= 0 && suivant.pret) { suivant.t = 0; sfx.lotBoite?.(o.sortis, borneP(suivant.x * 2.5)); o.sortis++; const apres = o.ordre[o.sortis]; o.attente = !apres ? 0 : o.tout ? 0.10 : cal ? 0.15 : 0.52 + (o.sortis === o.ordre.length - 1 ? 0.18 * apres.rang : 0); }
   let sortis = 0; for (const l of o.lots) { if (l.t < 0) continue; const D = cal ? 0.2 : 0.62, av = l.t; l.t += r; const e = borne(l.t / D), m = l.m, g = cal ? 1 : dos(e), haut = b.H + 0.03; m.visible = true;
     if (cal) m.position.set(l.x, l.y, l.z); else { const u = doux(e), w = 1 - u; m.position.set(2 * w * u * l.x * 0.2 + u * u * l.x, w * w * (y + 0.03) + 2 * w * u * (haut + 0.05) + u * u * l.y, 2 * w * u * 0.03 + u * u * l.z); }
     if (av < D * 0.45 && l.t >= D * 0.45) eclat(l, cal);
