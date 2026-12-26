@@ -3610,4 +3610,4 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 ## 2026-12-26 — Gobelin piégeur en ligne (PC)
 **Prompt optimisé** : chef de projet ; publier le nouveau gobelin piégeur (« Oui, en ligne »), sans la boutique ni le pass, après une vraie manche de contrôle.
-**Fait** : `7d44ca9` sur le lien d’essai, essai PC et format téléphone sans erreur ; toupieroyale.fr demandé à la session en ligne.
+**Fait** : `7d44ca9` sur le lien d’essai, essai PC et format téléphone sans erreur ; puis en ligne sur toupieroyale.fr.
