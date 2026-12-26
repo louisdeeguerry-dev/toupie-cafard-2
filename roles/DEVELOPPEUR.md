@@ -158,3 +158,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 26/12 : mission « entre amis » sautée au tirage (SANS dans missions.js, __MISSION_AMI_AVANT_26_12), mélange inchangé.
 - 26/12 : bouton de vue en partie (#vueCam, basculerVue dans parametres.js, __SANS_BOUTON_VUE) ; test scratchpad vue-test.mjs (FORMAT=pc|tel|petit, LANGUE=en ; choc provoqué en rapprochant les toupies).
 - 26/12 : récompenses selon l’effort (__RECOMPENSES_AVANT_26_12 : progression ECROUS/BOITES_TUTO, data/succes ecrous, missions FIXES/BONUS.jour ecrous) ; tests scratchpad recomp-test.mjs (A–G) et tuto-recomp.mjs (AVANT=1 pour l’ancien) ; aide des missions écrite en JS (un seul nœud, traduit).
+- 26/12 : tutoriel remis à 3 boîtes (Louis), BOITES_TUTO retiré ; tests/succes.mjs passé aux écrous (save.ecrous suivi dans etat()) ; scratchpad tuto-vue.mjs = tuto-recomp + relevés du bouton de vue (bulle, boutique).

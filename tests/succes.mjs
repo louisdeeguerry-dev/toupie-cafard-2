@@ -1,9 +1,9 @@
 // Essai relançable (25/12) : succès du début de jeu (src/succes.js). Service de comptes FACTICE : le petit serveur
 // ci-dessous remplace src/comptes-config.js par une configuration vide (sinon, sur localhost, le jeu parle à la VRAIE base).
 //   node tests/succes.mjs [chemin de playwright-core] [port]
-// Vrais clics (Playwright, Chrome installé, sans fenêtre) : onglet Succès, Réclamer (double clic), Ouvrir, plaque de
+// Vrais clics (Playwright, Chrome installé, sans fenêtre) : onglet Succès, Réclamer (double clic, des écrous depuis le 26/12), plaque de
 // l'accueil (375×812 et 1000×650), joueur existant (annonce unique), connexion d'un joueur sans compte (succès et
-// compteurs suivis, aucune boîte donnée deux fois), conflit entre deux appareils du même compte.
+// compteurs suivis, aucune récompense donnée deux fois), conflit entre deux appareils du même compte.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const PW = process.argv[2] || 'D:/Projets/power clash/Sources/node_modules/playwright-core';
 const PORT = +(process.argv[3] || 8132);
@@ -39,7 +39,7 @@ async function ouvrir(stockage, vue = { width: 390, height: 844 }) {
 }
 const pret = async p => { await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 60000 }); await p.waitForTimeout(1500); };
 const etat = p => p.evaluate(() => { const s = window.__tc2.save(); const b = JSON.parse(localStorage.getItem('tc2-factice-base') || '{}').sauvegardes?.['u-a'];
-  const f = x => x && { c: x.succes?.c, atteints: [...(x.succes?.atteints || [])].sort(), recus: [...(x.succes?.recus || [])].sort(), boites: x.boites };
+  const f = x => x && { c: x.succes?.c, atteints: [...(x.succes?.atteints || [])].sort(), recus: [...(x.succes?.recus || [])].sort(), boites: x.boites, ecrous: x.ecrous };
   return { jeu: f(s), enLigne: b ? { ...f(b.donnees), v: b.version } : null }; });
 
 // Pièces gagnées pour les emplacements (ids réels lus dans le jeu)
@@ -69,17 +69,15 @@ await Promise.all([
     const onglets = await o.p.evaluate(() => [...document.querySelectorAll('#missionsOnglets [data-periode]')].map(b => b.dataset.periode));
     const pastille = await o.p.evaluate(() => document.querySelector('.badge-missions')?.textContent);
     ok(onglets[0] === 'succes' && +pastille >= 9, '1c Missions : onglet Succès en premier (paliers 1-2 pas finis), pastille', { onglets, pastille });
-    const avant = await o.p.evaluate(() => window.__tc2.save().boites);
+    const avant = await o.p.evaluate(() => ({ boites: window.__tc2.save().boites, ecrous: window.__tc2.save().ecrous || 0 }));
     await o.p.dblclick('[data-succes="partie1"]'); await o.p.waitForTimeout(400);
-    const apres = await o.p.evaluate(() => ({ boites: window.__tc2.save().boites, ouvrir: !!document.querySelector('[data-ouvrir-boite]'), recus: window.__tc2.save().succes.recus }));
-    ok(apres.boites === avant + 1 && apres.ouvrir && apres.recus.length === 1, '1d double clic sur Réclamer : 1 seule boîte, bouton « Ouvrir »', { avant, ...apres });
+    const apres = await o.p.evaluate(() => ({ boites: window.__tc2.save().boites, ecrous: window.__tc2.save().ecrous, ouvrir: !!document.querySelector('[data-ouvrir-boite]'), recus: window.__tc2.save().succes.recus }));
+    ok(apres.ecrous === avant.ecrous + 10 && apres.boites === avant.boites && apres.recus.length === 1, '1d double clic sur Réclamer « Premier tour de piste » : +10 🔩 une seule fois, aucune boîte (26/12)', { avant, ...apres });
     if (CAP) await o.p.screenshot({ path: CAP + '-missions-tel.png' });
-    await o.p.waitForTimeout(800); await o.p.click('[data-ouvrir-boite]'); await o.p.waitForTimeout(600);
-    const ecran = await o.p.evaluate(() => [...document.querySelectorAll('.ecran')].find(e => !e.classList.contains('cache'))?.id);
-    ok(ecran === 'boutiqueMeta', '1e « Ouvrir » mène à la boutique', { ecran });
+    ok(!apres.ouvrir, '1e pas de bouton « Ouvrir » (aucune boîte à ouvrir)', { ouvrir: apres.ouvrir });
     await o.p.reload(); await pret(o.p);
-    const r = await o.p.evaluate(() => ({ boites: window.__tc2.save().boites, recus: window.__tc2.save().succes.recus }));
-    ok(r.boites === avant + 1 && r.recus.length === 1, '1f rechargé : la boîte n\'est pas redonnée', r);
+    const r = await o.p.evaluate(() => ({ boites: window.__tc2.save().boites, ecrous: window.__tc2.save().ecrous, recus: window.__tc2.save().succes.recus }));
+    ok(r.ecrous === avant.ecrous + 10 && r.boites === avant.boites && r.recus.length === 1, '1f rechargé : les écrous ne sont pas redonnés', r);
     await o.ctx.close();
   })(),
   // 2. Plaque de l'accueil : 375×812 et 1000×650, sans toucher la toupie ni « Garder ma progression »
@@ -98,49 +96,49 @@ await Promise.all([
   // 3. Sans compte (succès, compteurs, 1 boîte réclamée) → connexion à un compte ancien sans succès : tout suit, la boîte
   //    réclamée sans compte est donnée au compte, une seule fois (aussi après rechargement)
   (async () => {
-    const local = sv({ boites: 3, parties: 0, succes: { c: { partie: 1, cafards: 120, duel: 1 }, atteints: ['partie1', 'duel1'], recus: ['partie1'], vus: ['partie1', 'duel1'], retro: 0 } });
-    const o = await ouvrir({ 'tc2-factice-base': base({ version: 4, donnees: sv({ boites: 5, parties: 0 }) }), 'toupie-cafard-2-v1': local });
+    const local = sv({ boites: 3, ecrous: 50, parties: 0, succes: { c: { partie: 1, cafards: 120, duel: 1 }, atteints: ['partie1', 'duel1'], recus: ['partie1'], vus: ['partie1', 'duel1'], retro: 0 } });
+    const o = await ouvrir({ 'tc2-factice-base': base({ version: 4, donnees: sv({ boites: 5, ecrous: 200, parties: 0 }) }), 'toupie-cafard-2-v1': local });
     await pret(o.p);
     await o.p.evaluate(() => document.getElementById('compteInvite').click()); await o.p.waitForSelector('#compteEmail', { state: 'visible' });
     await o.p.evaluate(() => document.querySelector('[data-onglet="connexion"]').click());
     await o.p.fill('#compteEmail', 'a@example.com'); await o.p.fill('#compteMdp', MDP); await o.p.click('#compteValider');
     await o.p.waitForTimeout(5000); await pret(o.p);
     const a = await etat(o.p); await o.p.reload(); await pret(o.p); await o.p.waitForTimeout(2000); const b = await etat(o.p);
-    const bon = s => s.jeu.boites === 6 && s.enLigne.boites === 6 && s.jeu.c.cafards === 120 && s.jeu.c.duel === 1 && s.jeu.atteints.includes('duel1') && s.jeu.recus.join() === 'partie1' && s.enLigne.recus.join() === 'partie1';
-    ok(bon(a) && bon(b) && !o.err.length, '3 sans compte → compte ancien : compteurs et succès suivis, la boîte réclamée sans compte passe au compte (5 + 1), une seule fois', { apres: a, recharge: b, err: o.err });
+    const bon = s => s.jeu.boites === 5 && s.enLigne.boites === 5 && s.jeu.ecrous === 210 && s.enLigne.ecrous === 210 && s.jeu.c.cafards === 120 && s.jeu.c.duel === 1 && s.jeu.atteints.includes('duel1') && s.jeu.recus.join() === 'partie1' && s.enLigne.recus.join() === 'partie1';
+    ok(bon(a) && bon(b) && !o.err.length, '3 sans compte → compte ancien : compteurs et succès suivis, les 10 🔩 réclamés sans compte passent au compte (200 + 10), une seule fois', { apres: a, recharge: b, err: o.err });
     // le succès « Bing ! » (atteint, pas réclamé) se réclame une fois dans le compte
     await o.p.evaluate(() => document.querySelector('[data-ecran="missions"]').click()); await o.p.waitForTimeout(400);
     await o.p.evaluate(() => document.querySelector('[data-periode="succes"]')?.click()); await o.p.waitForTimeout(300);
     await o.p.dblclick('[data-succes="duel1"]'); await o.p.waitForTimeout(2500);
     const c = await etat(o.p);
-    ok(c.jeu.boites === 7 && c.jeu.recus.join() === 'duel1,partie1', '3b dans le compte, « Bing ! » réclamé (double clic) : +1 boîte', c);
+    ok(c.jeu.ecrous === 220 && c.jeu.boites === 5 && c.jeu.recus.join() === 'duel1,partie1', '3b dans le compte, « Bing ! » réclamé (double clic) : +10 🔩', c);
     await o.ctx.close();
   })(),
   // 4. Sans compte → compte qui a DÉJÀ réclamé la même boîte : rien en plus
   (async () => {
-    const local = sv({ boites: 3, parties: 0, succes: { c: { partie: 1 }, atteints: ['partie1'], recus: ['partie1'], vus: ['partie1'], retro: 0 } });
-    const o = await ouvrir({ 'tc2-factice-base': base({ version: 4, donnees: sv({ boites: 5, parties: 2, succes: { c: { partie: 2 }, atteints: ['partie1'], recus: ['partie1'], vus: ['partie1'], retro: 0 } }) }), 'toupie-cafard-2-v1': local });
+    const local = sv({ boites: 3, ecrous: 50, parties: 0, succes: { c: { partie: 1 }, atteints: ['partie1'], recus: ['partie1'], vus: ['partie1'], retro: 0 } });
+    const o = await ouvrir({ 'tc2-factice-base': base({ version: 4, donnees: sv({ boites: 5, ecrous: 200, parties: 2, succes: { c: { partie: 2 }, atteints: ['partie1'], recus: ['partie1'], vus: ['partie1'], retro: 0 } }) }), 'toupie-cafard-2-v1': local });
     await pret(o.p);
     await o.p.evaluate(() => document.getElementById('compteInvite').click()); await o.p.waitForSelector('#compteEmail', { state: 'visible' });
     await o.p.evaluate(() => document.querySelector('[data-onglet="connexion"]').click());
     await o.p.fill('#compteEmail', 'a@example.com'); await o.p.fill('#compteMdp', MDP); await o.p.click('#compteValider');
     await o.p.waitForTimeout(5000); await pret(o.p);
     const a = await etat(o.p);
-    ok(a.jeu.boites === 5 && a.jeu.recus.join() === 'partie1' && a.jeu.c.partie === 2, '4 sans compte → compte qui a déjà réclamé « Premier tour de piste » : aucune boîte en plus', a);
+    ok(a.jeu.boites === 5 && a.jeu.ecrous === 200 && a.jeu.recus.join() === 'partie1' && a.jeu.c.partie === 2, '4 sans compte → compte qui a déjà réclamé « Premier tour de piste » : rien en plus', a);
     await o.ctx.close();
   })(),
   // 5. Même compte, deux appareils (conflit) : succès réunis, aucune boîte ajoutée
   ...['ici', 'compte'].map(choix => (async () => {
-    const ici = sv({ boites: 2, parties: 3, succes: { c: { partie: 3, cafards: 40 }, atteints: ['partie1', 'partie3'], recus: ['partie1'], vus: ['partie1', 'partie3'], retro: 0 } });
-    const la = sv({ boites: 4, parties: 2, succes: { c: { partie: 2, duel: 1 }, atteints: ['partie1', 'duel1'], recus: ['duel1'], vus: ['partie1', 'duel1'], retro: 0 } });
+    const ici = sv({ boites: 2, ecrous: 30, parties: 3, succes: { c: { partie: 3, cafards: 40 }, atteints: ['partie1', 'partie3'], recus: ['partie1'], vus: ['partie1', 'partie3'], retro: 0 } });
+    const la = sv({ boites: 4, ecrous: 70, parties: 2, succes: { c: { partie: 2, duel: 1 }, atteints: ['partie1', 'duel1'], recus: ['duel1'], vus: ['partie1', 'duel1'], retro: 0 } });
     const o = await ouvrir({ 'tc2-factice-base': base({ version: 5, donnees: la }), 'tc2-factice-session': '"u-a"', 'toupie-cafard-2-compte': { uid: 'u-a', version: 4, enAttente: true }, 'toupie-cafard-2-v1': ici });
     await o.p.waitForSelector(choix === 'ici' ? '#conflitGarderIci' : '#conflitGarderAilleurs', { state: 'visible', timeout: 20000 });
     await o.p.click(choix === 'ici' ? '#conflitGarderIci' : '#conflitGarderAilleurs');
     await o.p.waitForTimeout(4000); await pret(o.p);
     const a = await etat(o.p);
-    const boites = choix === 'ici' ? 2 : 4;
-    ok(a.jeu.boites === boites && a.jeu.recus.join() === 'duel1,partie1' && a.jeu.atteints.join() === 'duel1,partie1,partie3' && a.jeu.c.partie === 3 && a.jeu.c.duel === 1,
-      `5 même compte, conflit, « ${choix === 'ici' ? 'garder cet appareil' : 'garder l\'autre'} » : succès réunis, ${boites} boîtes (aucune ajoutée)`, a);
+    const boites = choix === 'ici' ? 2 : 4, ecrous = choix === 'ici' ? 30 : 70;
+    ok(a.jeu.boites === boites && a.jeu.ecrous === ecrous && a.jeu.recus.join() === 'duel1,partie1' && a.jeu.atteints.join() === 'duel1,partie1,partie3' && a.jeu.c.partie === 3 && a.jeu.c.duel === 1,
+      `5 même compte, conflit, « ${choix === 'ici' ? 'garder cet appareil' : 'garder l\'autre'} » : succès réunis, ${boites} boîtes et ${ecrous} 🔩 (rien d'ajouté)`, a);
     await o.ctx.close();
   })()),
 ]);
