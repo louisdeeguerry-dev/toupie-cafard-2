@@ -1,0 +1,13 @@
+// À AJOUTER juste avant « const REPET = » dans src/topMesh.js ; et, dans textures(), « const c = dessiner(nom); » devient « const c = prets[nom] || dessiner(nom); delete prets[nom]; »
+// Les textures d'usinage se dessinent à part (Worker) pendant l'accueil : plus aucune image retenue quand une pièce apparaît. Même dessin, même code ; seul le hasard du grain est tiré ailleurs.
+const prets = {}; let prechauffe = false;
+export function prechaufferMotifs() {
+  if (prechauffe || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return; prechauffe = true;
+  try {
+    const code = `const document = { createElement: () => new OffscreenCanvas(1, 1) }; const alea = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })(); ${dessiner}
+      onmessage = e => { for (const nom of e.data) { const c = dessiner(nom), d = c.getContext('2d').getImageData(0, 0, c.width, c.height); postMessage({ nom, d }, [d.data.buffer]); } postMessage({}); };`;
+    const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), w = new Worker(url), fin = () => { w.terminate(); URL.revokeObjectURL(url); }; w.onerror = fin;
+    w.onmessage = ({ data: { nom, d } }) => { if (!nom) return fin(); if (motifs[nom]) return; const c = document.createElement('canvas'); c.width = d.width; c.height = d.height; c.getContext('2d').putImageData(d, 0, 0); prets[nom] = c; };
+    w.postMessage(Object.keys(REPET).filter(n => !motifs[n]).sort((a, b) => /cuir|cristal|rouille|craquelure/.test(b) - /cuir|cristal|rouille|craquelure/.test(a)));
+  } catch { /* secours : dessinées au besoin, comme avant */ }
+}
