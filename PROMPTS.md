@@ -3190,3 +3190,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-26 — Shorts : TikTok lancé et programmé (téléphone)
 **Prompt optimisé** : en tant que chargé de publication, remplir le compte TikTok @toupieroyale encore vide : photo de profil, shorts déjà sortis sur YouTube, puis programmation des suivants aux mêmes dates et heures, avec l'étiquette IA.
 **Fait** : photo mise ; shorts 1, 2 et 3 publiés ; shorts 4 à 10 programmés du 26/12 à 18 h 30 au 29/12 à 18 h 30, dates relues sur le profil ; étiquettes « généré par IA » et « ta marque » activées. Le commentaire avec le lien n'est pas posé : TikTok demande un puzzle anti-robot, à faire par Louis.
+
+## 2026-12-26 — Shorts : commentaires TikTok et Instagram (téléphone)
+**Prompt optimisé** : en tant que chargé de publication, poser le lien du jeu en commentaire sous les shorts TikTok sortis, puis publier et programmer les shorts sur Instagram @toupieroyale avec l'étiquette IA.
+**Fait** : commentaire posé sous les shorts 1, 2 et 3 (l'épinglage n'est pas proposé sur le site web). Instagram pas commencé : le navigateur intégré affiche encore la page de connexion.
