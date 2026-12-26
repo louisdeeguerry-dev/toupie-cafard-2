@@ -3726,3 +3726,15 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : prévoir l'e-mail de confirmation de Stripe après chaque achat (accord de Louis, environ 2 centimes par pass).
 
 **Fait** : décision notée dans `ETAT.md` ; réglage `PAIEMENT_FACTURE` = `oui` posé dans Supabase (mode test) ; achat d'essai et réception de l'e-mail non vérifiés.
+
+## 2026-12-26 — neuf étapes demandées par Louis : découpage (PC)
+
+**Prompt optimisé** : Chef de projet : traiter une par une, dans l'ordre : 1) Stripe fini et achats ouverts en ligne ; 2) Atelier plus clair (pièces équipées en évidence, petit panneau du montage toujours visible, bouton des stats toujours disponible en partie) ; 3) étincelles aux contacts entre toupies ; 4) vraie recherche de joueurs de 30 s en partie normale et classée ; 5) mode séparé « Entraînement contre des bots » ; 6) rang, victoires, défaites et place moyenne affichés en classé ; 7) Second souffle entre toupies, affiché dans la stat ; 8) toile d'araignée proportionnelle aux dégâts adverses et à notre poids, notre inertie, etc., tout linéaire, sans nouvelle stat ; 9) pièges des gobelins qui ralentissent sans arrêter net. Dire à Louis quand c'est fini.
+
+**Fait** : liste posée ; chaque étape aura sa propre entrée.
+
+## 2026-12-26 — étape 1 : finir Stripe et ouvrir les achats (PC)
+
+**Prompt optimisé** : Développeur : préparer l'ouverture réelle des achats sur la branche `achats-ouverture` : boutique visible sans adresse spéciale quand la vente est ouverte, chances affichées, Belgique bloquée, carte seulement, pages légales à compléter ; un garde-fou empêche d'ouvrir tant qu'il manque une information. Chef de projet : guider Louis pour ce qu'il est seul à pouvoir faire (activation du compte Stripe, clés réelles).
+
+**Fait** : brief envoyé ; en cours.
