@@ -150,6 +150,7 @@ function engrenage(p) {
     sat.rotation.y = Math.PI / sat.userData.dents;
     g.add(sat);
   }
+  if (p.forme === 'graisse') { const md = modeleDetaille('engrenage-graisse', M(0xe8a92c, 0, 0.12, { emissive: 0x4a2c00, emissiveIntensity: 0.5 }), 0); if (md) principale.add(md); } // graisseur, tubes et graisse : solidaires de la roue (pieces6.py)
   if (p.forme === 'briquet') monterBriquet(g, principale);
   if (p.forme === 'conique') monterConique(g, principale, p);
   g.userData.R = R;
@@ -187,6 +188,8 @@ function ressort(p) {
     // Spirale : ressort en volute (bande enroulée en spirale conique, les spires rentrent les unes dans les autres) — détente et rebond, mais vrille (Précision −)
     // 10/12 (Louis) : modèle Blender (outils/blender/pieces5.py), placé dans la place LIBRE du manche (après le pied et son pignon,
     // au-dessus des voyants) : il ne traverse aucune pièce, quel que soit l'engrenage (vérifié par tests/ressort-collisions.html)
+    // Poussoir (26/12) : gros bouton creusé pour le pouce au bout du manche ; le ressort est derrière (pieces6.py)
+    case 'ressort-poussoir': { const md = modeleDetaille('ressort-poussoir', M(p.couleur, 0.35, 0.35), HY); if (md) { g.add(md); return g; } helice(6, 0.0112, 0.00125); return g; }
     case 'ressort-spirale': { const md = modeleDetaille('ressort-spirale', M(p.couleur, 0.85, 0.22), HY); if (md) { g.add(md); return g; }
       ruban(6, 0.0076, 0.0125, 0.004, { avance: 0.0335, depart: 0.0345 }); return g; }
     // Titane : fil fin, spires fines et très serrées (Élan ++, léger) ; bagues d'extrémité anodisées bleues

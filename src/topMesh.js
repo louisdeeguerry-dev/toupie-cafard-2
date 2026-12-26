@@ -25,6 +25,7 @@ export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille',
   .concat(['lanceur-pied', 'lanceur-manche', 'cafard', 'decor-bureau', 'decor-objets' /* 17/12 : objets du bureau séparés, animés au clic (outils/blender/decor2.py) */, 'terrain-rebond', 'terrain-collant', 'terrain-cuve', 'boite-ferrures'])
   // 10/12 : pièces spécialisées (une seule stat) et ressort spirale, modélisés dans outils/blender/pieces5.py (un modèle par id)
   .concat(['pointe-pivot', 'pointe-rubis', 'pointe-chercheuse', 'couronne-amulettes', 'couronne-rempart', 'couronne-cerceau', 'ame-pepite', 'ame-enclume', 'ame-araignee', 'ressort-spirale'])
+  .concat(['couronne-moletee', 'base-roue-libre', 'ame-de', 'ressort-poussoir', 'pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse']) // 26/12 : pièces du Coup de pouce (outils/blender/pieces6.py)
   .concat(['socle-augmentes'])
   .concat(['couronne-flasque', 'ame-socle-code', 'pointe-platine']); // 18/12 (étape 3) : pièces de montage des pièces du code (outils/blender, Artiste) ; voir montage() // 18/12 : socle des augmentes v2, bras à cardan (outils/blender/socle.py)
 const SCENES = {};
@@ -92,7 +93,7 @@ export function chargerModeles(noms) {
   })));
 }
 export function modelesEquipe(equipe) {
-  return ['pointe', 'base', 'couronne', 'ame'].flatMap(slot => {
+  return ['pointe', 'base', 'couronne', 'ame', 'engrenage', 'ressort'].flatMap(slot => { // 26/12 : lanceur compris (ressort spirale, poussoir, engrenage graissé), sinon il gardait sa forme de secours
     const piece = PIECE[equipe[slot]];
     const nom = piece && nomModele(slot, piece);
     return MODELES_DISPO.includes(nom) ? [nom] : [];
@@ -862,7 +863,7 @@ const SIG = (() => {
 function signature(p, g, d) { const f = p && SIG[p.id]; if (f) f(g, p, d); }
 // 6/12 : pièces à silhouette propre (src/piecesUniques.js) — elles remplacent la forme partagée ET la signature
 let UNIQUE = null;
-const unique = p => p && (UNIQUE ||= { ...fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }), ...fabriquesDecembre() })[p.id];
+const unique = p => p && (UNIQUE ||= { ...fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }), ...fabriquesDecembre(), ...fabriquesPouce() })[p.id];
 function pointe(p, k = 1) { if (unique(p)) return unique(p)(p, k); const r = pointeBrut(p, k); signature(p, r.g, { h: r.h }); return r; }
 function base(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = baseBrut(p, y, k); signature(p, r.g, { y0: y, y1: r.top, r: p?.forme === 'lourde' ? 0.029 : 0.026 }); return r; }
 function couronne(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034, modelee: r.modelee }); return r; }
@@ -1008,6 +1009,29 @@ function fabriquesDecembre() {
       });
       A.finir(); { const mf = mat(0x2b2f36, { metalness: 0.3 }, 'tourne'), md = montage('couronne-flasque', mf, y); if (md) g.add(md); else { const o = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.003, 40), mf); o.position.y = y; g.add(o); } }
       return { g };
+    },
+  };
+}
+
+// 26/12 (Louis : pièces liées au Coup de pouce) : modèles Blender (outils/blender/pieces6.py). Le doigt accroche : moletée, roue libre, dé à coudre ;
+// il glisse ou force : savonnette, miroir, crampons. Ici : seulement celles qui ont leur propre matière ou une partie mobile.
+function fabriquesPouce() {
+  const couronneP = matiere => (p, y, k) => {
+    const g = new THREE.Group(), m = finition(matiere(p), p), md = modele(p.id, m, y), f = montage('couronne-flasque', mat(0x2b2f36, { metalness: 0.3 }, 'tourne'), y);
+    if (md) g.add(md); else { const t = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0045, 12, 48), m); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); }
+    if (f) g.add(f); rivetsNiveau(g, k, 0.0285, y + 0.002); return { g };
+  };
+  const baseP = matiere => (p, y, k) => { const g = new THREE.Group(), m = finition(matiere(p), p), md = modele(p.id, m, y); if (md) g.add(md); else { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.014, 40), m); c.position.y = y + 0.007; g.add(c); } return { g, m, md, top: y + 0.014 }; };
+  return {
+    'couronne-moletee': couronneP(p => mat(p.couleur, { metalness: 0.85, roughness: 0.32 })),
+    'couronne-miroir': couronneP(p => mat(p.couleur, { metalness: 1, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02 })), // poli miroir, aucun motif : rien n'accroche
+    'ame-de': (p, y, k) => { const m = mat(p.couleur, { metalness: 0.95, roughness: 0.25, emissive: p.couleur, emissiveIntensity: 0.03 * k }), md = modele(p.id, m, y), g = new THREE.Group(); if (md) g.add(md); else { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.0067, 0.0082, 0.0114, 24), m); c.position.y = y + 0.0097; g.add(c); } return { g }; }, // métal poli : c'est l'ombre des creux qui se lit, pas la lueur
+    'base-savonnette': (p, y, k) => { const r = baseP(q => mat(q.couleur, { metalness: 0, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.06, sheen: 1, sheenRoughness: 0.4, sheenColor: new THREE.Color(0xffffff) }))(p, y, k); rivetsNiveau(r.g, k, 0.0203, y + 0.0142); return { g: r.g, top: r.top }; }, // savon mouillé
+    'base-roue-libre': (p, y, k) => { // la bague crantée est libre sur ses billes : elle reste presque immobile quand la toupie tourne, on peut donc la pousser du doigt
+      const nom = p.id, parts = MODELES[nom];
+      if (parts && !FUSION[nom + '#bague']) { FUSION[nom + '#bague'] = fusionner(parts.filter(q => q.nom.startsWith('bague'))); FUSION[nom] = fusionner(parts.filter(q => !q.nom.startsWith('bague'))); }
+      const r = baseP(q => mat(q.couleur, { metalness: 0.7, roughness: 0.3 }))(p, y, k), bague = new THREE.Group(), b = modele(nom + '#bague', mat(0xf08a24, { metalness: 0.1, roughness: 0.5, clearcoat: 0.3 }), 0);
+      if (b) bague.add(b); rivetsNiveau(bague, k, 0.0228, 0.0166); bague.position.y = y; bague.userData.fixe = true; r.g.add(bague); return { g: r.g, top: r.top };
     },
   };
 }
