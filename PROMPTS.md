@@ -3866,3 +3866,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Actualiser la version du jeu (PC)
 **Prompt optimisé** : Développeur ; un bouton « Actualiser le jeu » et une actualisation automatique à la fin de chaque partie, sans rien perdre (récompenses, rang, sauvegarde, connexion) et jamais en pleine partie, aussi sur le jeu installé.
 **Fait** : vérifié que rien ne détecte aujourd'hui une nouvelle version ; consigne `docs/notes-sessions/2026-12-26-actualisation-du-jeu.md` envoyée au Développeur, après le retour en partie et avant les duels fluides.
+
+## 2026-12-26 — Coup de pouce en ligne, tutoriel et pièces (PC)
+**Prompt optimisé** : mettre le Coup de pouce en ligne avec la règle précisée (premier → dernier point, élans additionnés) ; l'apprendre dans le tutoriel en le faisant faire ; créer de nouvelles pièces avec bonus ou malus de Coup de pouce.
+**Fait** : vérifié qu'il n'est pas en ligne (ancienne règle, sur une branche à part) ; consigne `docs/notes-sessions/2026-12-26-coup-de-pouce-en-ligne.md` ; modèles 3D confiés à l'Artiste, règle et tutoriel au Développeur, équilibre à l'Équilibreur ensuite.
