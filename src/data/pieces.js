@@ -456,6 +456,10 @@ if (!globalThis.__ANCIEN_17_12 && globalThis.__NID_05_20_12) POINT.nid = 0.5;
 // 21/12 (Louis, option B, docs/notes-sessions/2026-12-21-diametre.md) : rayon de base ×1,15 (stats.js) et évolution −10 % en cm par point : 2,7 → 2,11.
 // Placé APRÈS le budget des pièces : elles gardent leurs points. Ancien : globalThis.__DIAMETRE_AVANT_21_12 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__DIAMETRE_AVANT_21_12) POINT.diametre = globalThis.__DIAMETRE_211_21_12 ? 2.11 : 1.5; // 21/12 (Louis, « moyenne », arène 0,55 m) : 2,11 → 1,5 (+0,7 cm par point) ; ancien : __DIAMETRE_211_21_12
+// 26/12 (Louis : « diminuer la diminution de perte de vitesse […] ne pas changer le coût en boutique mais changer le rapport de réduction ») : un point
+// d'Endurance retire 2 fois moins de perte de vitesse (3,33 %/s : 3,25 à 10 points, 2,92 à 50 ; 0 % à 408 points au lieu de 203). Posé après le budget :
+// les pièces gardent leurs points. docs/EQUILIBRE-ENDURANCE.md. Avant (0,0865) : globalThis.__ENDURANCE_AVANT_26_12 = true
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__ENDURANCE_AVANT_26_12) POINT.endurance = 0.043;
 // 25/12 (Louis : « il faut qu'il [le Laser] soit aussi puissant que les autres stats d'attaque. Je veux vraiment que tout soit équilibré ») : stats
 // d'ATTAQUE réglées en vraie physique (docs/EQUILIBRE-ATTAQUE.md) : des joueurs spécialisés, une stat chacun, finissent à la même place. Référence :
 // Critique (0,945, inchangée). Avant : laser 0,0685, lames 0,668, feu 0,27, arc 0,618, toile 1,59, réglés le 16/12 avec un modèle de duel des bots
