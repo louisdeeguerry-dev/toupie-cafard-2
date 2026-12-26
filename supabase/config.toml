@@ -1,0 +1,8 @@
+# Réglages des fonctions serveur du paiement (26/12/2026, mode test). Fichier lu par l'outil officiel « supabase » au déploiement.
+# Le webhook est appelé par Stripe, qui n'a pas de jeton de joueur : la vérification du jeton Supabase y est coupée,
+# et c'est la signature Stripe qui protège la fonction (voir functions/_partage/achats.js).
+[functions.paiement-creer]
+verify_jwt = true
+
+[functions.paiement-webhook]
+verify_jwt = false

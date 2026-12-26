@@ -24,6 +24,8 @@ export const enLocal = () => ['localhost', '127.0.0.1', '[::1]'].includes(locati
 export const lotsEurosVisibles = () => achatsVisibles() && !globalThis.__SANS_LOTS_EUROS_26_12;
 
 let finServeur = 0; // date de fin donnée par le serveur (ms) : rien tant que le serveur n'existe pas
+// 26/12 : rempli par src/paiement.js (fonction SQL ma_fin_de_pass, docs/supabase/achats.sql), seulement quand le paiement est branché
+export function fixerFinServeur(ms) { finServeur = Number.isFinite(+ms) && +ms > 0 ? +ms : 0; }
 // LE SEUL endroit qui lit la date de fin du pass (0 = pas de pass). Tant que le pass est caché, il ne compte qu'avec ?achats=1.
 export function finPass() {
   if (globalThis.__SANS_PASS_26_12 || !achatsVisibles()) return 0; // sans pass du tout : globalThis.__SANS_PASS_26_12 = true

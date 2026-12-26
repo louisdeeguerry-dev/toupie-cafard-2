@@ -78,6 +78,13 @@ async function serviceSupabase() {
     async supprimerCompte() { verifier(await sb.rpc('supprimer_mon_compte')); await sb.auth.signOut({ scope: 'local' }).catch(() => {}); },
     // 25/12 : « Mot aux développeurs » (docs/supabase/messages.sql) : 'ok', 'trop_court', 'trop_long' ou 'limite'
     async envoyerMessage(texte, version, langue) { return verifier(await sb.rpc('envoyer_message', { p_texte: texte, p_version: version, p_langue: langue })); },
+    // 26/12 : paiements (docs/supabase/achats.sql, supabase/functions/) : fin du pass (ms, 0 = aucun), boîtes payées / remboursées
+    async finDePass() { const d = verifier(await sb.rpc('ma_fin_de_pass')); return d ? Date.parse(d) || 0 : 0; },
+    async recupererBoites() { return verifier(await sb.rpc('recuperer_mes_boites')); },
+    async creerPaiement(produit) { // le jeu n'envoie que le nom du produit : le prix est fixé par le serveur
+      const { data, error } = await sb.functions.invoke('paiement-creer', { body: { produit } });
+      if (error || !data?.url) throw erreur('paiement', error?.message || 'sans adresse'); return data.url;
+    },
   };
 }
 
@@ -89,6 +96,8 @@ function serviceFactice() {
   const reseau = async () => { await new Promise(r => setTimeout(r, 120)); if (brut('tc2-factice-hors-ligne') === '1') throw erreur('reseau', 'Failed to fetch (factice)'); };
   const qui = uid => { const c = Object.values(base().comptes).find(x => x.uid === uid); return c && { uid, email: c.email, pseudo: c.pseudo }; };
   return {
+    async finDePass() { return 0; }, async recupererBoites() { return { ajout: 0, retrait: 0 }; }, // pas de paiement en factice
+    async creerPaiement() { throw erreur('paiement', 'factice'); },
     async session() { const uid = lire(SESSION); return uid ? qui(uid) || null : null; },
     async inscrire(pseudo, email, mdp) {
       await reseau(); const b = base();
@@ -447,6 +456,14 @@ export async function porteComptes() {
 // Bouton dans les Réglages, CACHÉ tant que la base n'a pas la fonction envoyer_message (docs/supabase/messages.sql) :
 // MOT_DEV_ACTIF : true depuis le 25/12 (messages.sql installé et contrôlé par la session en ligne, accord de Louis). En local, localStorage 'tc2-mot-dev-essai' = '1' l'allume pour les
 // essais (service factice). Ancien comportement (pas de bouton) : globalThis.__MOT_DEV_AVANT = true.
+// 26/12 : paiements (src/paiement.js). null = pas connecté ; sinon { fin (ms), ajout, retrait } lus sur le serveur.
+export async function achatsDuServeur() {
+  if (!service || !joueur) return null;
+  const fin = await service.finDePass(), b = await service.recupererBoites();
+  return { fin, ajout: +b?.ajout || 0, retrait: +b?.retrait || 0 };
+}
+export async function pageDePaiement(produit) { if (!service || !joueur) throw erreur('non_connecte'); return service.creerPaiement(produit); }
+
 export const MOT_DEV_ACTIF = true;
 // La base ne connaît pas (ou plus) envoyer_message : PostgREST PGRST202, Postgres 42883 (« function does not exist »)
 const SANS_FONCTION = new Set(['PGRST202', '42883']);

@@ -3521,3 +3521,10 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-26 — Sons de l'ouverture des boîtes fusionnés, correction de la fusion du pass (PC)
 **Prompt optimisé** : (Développeur) Fusionner les sons de l'ouverture (`boutique-3d` ad05ca1) dans `boutique-en-jeu` puis dans `pass-combat`.
 **Fait** : sons fusionnés. Correction : la fusion précédente (6beff98) avait pris tout index.html côté boutique et perdu la carte du pass, les chances et le style du badge ; index.html refait par fusion à trois voies. Badge 🎟️ : pastille claire bordée de rose au lieu du rose plein. Tests pass PC et téléphone 3/3 (carte du pass visible avec `?achats=1`).
+
+## 2026-12-26 — Paiement Stripe en mode test, local seulement (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur serveur et jeu. Objectif : préparer l'achat du pass (4,99 €, 30 j), de la petite boîte (1 €) et de la grosse (4 €) en argent fictif, le serveur décidant de tout. Livrables : docs/ACHATS-INTEGRES.md réuni (main + pass-combat) ; fonctions serveur (page Stripe Checkout, webhook signé, livraison une seule fois, remboursement, lecture de la fin du pass par le jeu), prix fixés côté serveur ; SQL dans un fichier, non installé ; tests locaux avec un faux Stripe (paiement normal, webhook en double, mauvaise signature, abandon, remboursement, non connecté). Interdits : vraie base, compte Stripe, clé dans le dépôt, publication ; ?achats=1 toujours nécessaire.
+
+Fait : supabase/functions/ (paiement-creer, paiement-webhook, logique commune sans dépendance), docs/supabase/achats.sql (non installé), src/paiement.js éteint (PAIEMENT_ACTIF = false, coupure __SANS_PAIEMENT_26_12), outils/paiement-test.mjs : 62/62. Jeu inchangé à l'écran (pc, tel, pass, pass-tel ok). SQL non testé (PGlite absent du PC).
