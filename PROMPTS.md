@@ -3458,3 +3458,7 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-25 — Tourbillon : attirer les gobelins un peu plus fort (PC)
 **Prompt optimisé** : Équilibreur : augmente un tout petit peu la force du Tourbillon sur les gobelins, pour que ceux qui marchent à l'opposé s'échappent moins. Pas plus loin, rien de changé en duel, ni frein ni élan volé. Mesurer avant et après en vraie physique, prendre la plus petite hausse utile.
 **Fait** : force sur les gobelins +20 % (`CHOC.tornadeCafard` 1,2, branche `equilibre-tourbillon-gobelins`). À 10 points, gobelin normal qui fuit : 53 → 63 % touchés en début de lancer, 26 → 37 % en fin. Portée et duels identiques. Argent du spécialiste 671 → 729 💰. Aide, bots et STATS.xlsx inchangés. Rien de publié.
+
+## 2026-12-26 — gobelin piégeur : le piège tient vraiment à son dos (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste 3D. Louis : « le piège n'est pas du tout collé à son dos. Il n'y a pas vraiment d'explication de comment il tient. […] il y a encore de l'espace entre le piège et le sol. Faut le refaire. » Refaire le piège porté dans Blender, sans crédit Meshy : contre le dos dans toutes les animations, attaches visibles, piège au sol à la mort, même taille de gobelin, ancien modèle gardé.
+**Fait** : branche `piegeur-dos`. Piège replié sur la dossière, tenu par deux équerres et un crochet. Écart maximal entre piège et corps : de 4 à 7 % de la hauteur selon l'animation avant, 0 après. Mort : à plat dos. Non publié.

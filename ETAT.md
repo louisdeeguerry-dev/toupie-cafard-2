@@ -1,5 +1,10 @@
 # État du projet — Toupie Cafard 2
 
+## 26/12/2026 — Gobelin piégeur : piège accroché au dos (Artiste, branche piegeur-dos, à voir par Louis, non publié)
+- `assets/modeles/gobelin-piegeur-dos.glb` : piège replié posé sur la dossière (deux équerres, un crochet) ; à la mort, le gobelin finit à plat dos sur son piège. Ancien : `globalThis.__PIEGEUR_ANNEAU_AVANT = true`.
+- `src/bugs.js` : seulement le nom du fichier et l'interrupteur. Piège au sol et réglages inchangés. Script : `outils/blender/piegeur-dos.py` (sources dans D:\Claude\Travail\gobelins).
+- Connu, pas touché (déjà avant) : pendant la pose et l'atterrissage, les mains passent sous le plateau.
+
 ## 26/12/2026 — Bouton « Rejoins-nous sur Discord » (Artiste, branche bouton-discord, à publier)
 - Accueil et réglages. L'adresse n'est écrite qu'à un endroit : `DISCORD` dans `src/config.js` ; tout lien `<a data-discord>` la reçoit (`src/parametres.js`).
 - Accueil : sous JOUER sur PC, au-dessus des modes sur un grand téléphone (800 px de haut et plus), petit rond sans texte sous l'entraînement ailleurs.
