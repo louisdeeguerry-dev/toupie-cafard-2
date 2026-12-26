@@ -3194,3 +3194,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-26 — Shorts : commentaires TikTok et Instagram (téléphone)
 **Prompt optimisé** : en tant que chargé de publication, poser le lien du jeu en commentaire sous les shorts TikTok sortis, puis publier et programmer les shorts sur Instagram @toupieroyale avec l'étiquette IA.
 **Fait** : commentaire posé sous les shorts 1, 2 et 3 (l'épinglage n'est pas proposé sur le site web). Instagram pas commencé : le navigateur intégré affiche encore la page de connexion.
+
+## 2026-12-26 — Shorts : Instagram lancé (téléphone)
+**Prompt optimisé** : en tant que chargé de publication, maintenant que Louis est connecté à Instagram @toupieroyale, mettre la photo de profil, publier les shorts déjà sortis avec l'étiquette IA, poser le lien du jeu en commentaire et prévoir les suivants aux mêmes heures qu'ailleurs.
+**Fait** : photo mise ; shorts 1, 2 et 3 publiés, commentaire posé et épinglé sous chacun. Le site d'Instagram ne propose pas la programmation sur ce compte : les shorts 4 à 10 seront publiés à la main, du 26/12 à 18 h 30 au 29/12 à 18 h 30.
