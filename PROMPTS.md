@@ -3198,3 +3198,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-26 — Shorts : Instagram lancé (téléphone)
 **Prompt optimisé** : en tant que chargé de publication, maintenant que Louis est connecté à Instagram @toupieroyale, mettre la photo de profil, publier les shorts déjà sortis avec l'étiquette IA, poser le lien du jeu en commentaire et prévoir les suivants aux mêmes heures qu'ailleurs.
 **Fait** : photo mise ; shorts 1, 2 et 3 publiés, commentaire posé et épinglé sous chacun. Le site d'Instagram ne propose pas la programmation sur ce compte : les shorts 4 à 10 seront publiés à la main, du 26/12 à 18 h 30 au 29/12 à 18 h 30.
+
+## 2026-12-26 — Shorts : routine du soir, deux nouveaux shorts (PC)
+**Prompt optimisé** : en tant que chargé de com et monteur, commenter le short sorti le soir, relever les vues, puis fabriquer deux nouveaux shorts drôles et les montrer à Louis sans rien publier.
+**Fait** : n°4 publié et commenté ; vues YouTube vers 19 h : 994, 447, 857, 120. Shorts 11 « Réunion de crise » et 16 « Le gobelin volant » montés et envoyés à Louis, en attente de son avis pour le 30/12.
