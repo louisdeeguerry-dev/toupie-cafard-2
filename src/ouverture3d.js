@@ -11,6 +11,7 @@ import { vitrine } from './scene.js';
 import { texture } from './magasin3d.js';
 import { creerPieceToupie } from './topMesh.js';
 import { creerPieceLanceur } from './lanceurMesh.js';
+import { tirerLots } from './tirage-boites.js';
 import { RARETES, tirerBoite, GARANTIE_LEGENDAIRE, PIECE, CHANCE_BUREAU, NIVEAU_PIECE_MAX, nivMaxPiece } from './data/pieces.js';
 
 export const POSITION_OUVERTURE = new THREE.Vector3(-1.6, 0, 0.2);
@@ -132,33 +133,7 @@ export function demarrerOuverture(save, n) {
   window.__fil?.(`ouverture de ${n} boîte(s)`);
   for (const b of etat.boites) b.g.removeFromParent();
   etat.boites = [];
-  const lots = [];
-  for (let i = 0; i < n && save.boites > 0; i++) {
-    save.boites--;
-    // Bureau mythique : très rare (CHANCE_BUREAU), parmi ceux qu'on n'a pas encore
-    const sansBureau = BUREAUX.filter(b => !(save.bureaux ||= ['bois']).includes(b.id));
-    if (sansBureau.length && Math.random() < CHANCE_BUREAU) {
-      const bureau = sansBureau[Math.floor(Math.random() * sansBureau.length)];
-      save.bureaux.push(bureau.id); lots.push({ type: 'bureau', bureau, rarete: 'mythique' }); continue;
-    }
-    let lot = tirerBoite(save.terrains, { garantie: save.boitesSansLegendaire >= GARANTIE_LEGENDAIRE - 1 });
-    // Skin (Louis, 29/11) : un DOUBLON d'une pièce déjà au niveau 5 (5 exemplaires) devient un skin aléatoire de cette pièce
-    if (lot.type === 'piece' && (save.collection[lot.piece.id] || 0) >= nivMaxPiece(lot.piece) && SKINS[lot.piece.id]) {
-      const id = lot.piece.id, a = ((save.skins ||= {})[id] ||= []), libres = Object.keys(FAMILLES).filter(f => !a.includes(f));
-      if (libres.length) {
-        const famille = libres[Math.floor(Math.random() * libres.length)];
-        const deja = [...a]; // familles déjà possédées (grisées sur la roue du skin, main.js)
-        a.push(famille); (save.skinsChoisis ||= {})[id] ??= famille; // porté tout de suite s'il n'en portait aucun
-        save.boitesSansLegendaire = lot.rarete === 'legendaire' ? 0 : save.boitesSansLegendaire + 1;
-        lots.push({ type: 'skin', piece: lot.piece, famille, deja, rarete: 'mythique' }); continue;
-      }
-    }
-    save.boitesSansLegendaire = lot.rarete === 'legendaire' ? 0 : save.boitesSansLegendaire + 1;
-    if (lot.type === 'piece') { lot.neuve = !save.collection[lot.piece.id]; save.collection[lot.piece.id] = (save.collection[lot.piece.id] || 0) + 1; lot.exemplaires = save.collection[lot.piece.id]; marquerNouveau(save, lot.piece.id); }
-    if (lot.type === 'terrain') save.terrains.push(lot.terrain.id);
-    if (lot.type === 'coffre') save.ecrous += lot.coffre.ecrous;
-    lots.push(lot);
-  }
+  const lots = tirerLots(save, n); // 26/12 : un seul tirage pour les deux ouvertures (src/tirage-boites.js, mêmes chances, même garantie)
   lots.forEach((lot, i) => {
     const b = creerBoite(lot), k = lots.length, a = k === 1 ? 0 : (i / (k - 1) - 0.5);
     b.g.position.set(a * 0.42, 0, Math.abs(a) * 0.12 - 0.03); // en arc de cercle, face à la caméra
