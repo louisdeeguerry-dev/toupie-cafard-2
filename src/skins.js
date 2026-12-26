@@ -36,6 +36,9 @@ const T = {
   'couronne-tisseuse': ['Toile d\'Étoiles', 'G'], 'pointe-silex': ['Silex Préhistorique', 'B'], 'pointe-ressort': ['Ressort Bug', 'X'], 'pointe-cristal': ['Cristal de Glace', 'C'],
   'pointe-bille-folle': ['Bille Folle Disco', 'N'], 'ame-ecureuil': ['Gland Sculpté', 'B'], 'ame-phenix': ['Phénix Renaissant', 'L'], 'ame-boussole': ['Boussole Stellaire', 'G'],
   'ame-ruche': ['Ruche de Miel d\'Ambre', 'O'], 'ressort-spirale': ['Spirale Glitchée', 'X'], 'couronne-tirelire': ['Tirelire Holo', 'H'], 'pointe-piece': ['Pièce du Trésor', 'O'],
+  // 26/12 : les 8 pièces de docs/IDEES-PIECES.md
+  'base-soucoupe': ['Soucoupe Volante', 'G'], 'base-compte-tours': ['Compteur Fou', 'X'], 'couronne-masselottes': ['Masselottes du Banquier', 'O'], 'pointe-helice': ['Hélice de Glace', 'C'],
+  'pointe-retournable': ['Culbuto Sculpté', 'B'], 'engrenage-briquet': ['Briquet Infernal', 'L'], 'engrenage-conique': ['Cônes Prismatiques', 'H'], 'ressort-dynamo': ['Dynamo Néon', 'N'],
 };
 export const SKINS = Object.fromEntries(Object.entries(T).map(([id, [nom, famille]]) => [id, { id, nom, famille }]));
 // Chaque pièce peut porter un skin de CHACUNE des 8 familles (29/11, Louis) : le nom « signature » ci-dessus est celui de sa

@@ -1,5 +1,10 @@
 # État du projet — Toupie Cafard 2
 
+## 26/12/2026 — Les 8 nouvelles pièces en 3D (Artiste, branche nouvelles-pieces-3d, à voir par Louis, non publié)
+- Formes de toupie : `fabriquesDecembre()` dans `src/topMesh.js` ; lanceur : `monterBriquet`, `monterConique` et le cas `dynamo` dans `src/lanceurMesh.js`. Outil commun : `assembleur()` (cotes en mm, une seule forme par matière).
+- Sans les données de l'Équilibreur (branche `nouvelles-pieces`), rien n'apparaît dans le jeu : il faut fusionner les deux branches.
+- Dentures : briquet 40 dents, conique 38 dents sur le pignon du pied ; cônes 48/12, rapport 4 exact. Dynamo : la bobine se tasse, l'aimant reste fixe (`userData.rigide`).
+- 8 skins uniques de plus dans `src/skins.js` (le total affiché monte de 64).
 ## 26/12/2026 — Gobelin piégeur : piège accroché au dos (Artiste, branche piegeur-dos, à voir par Louis, non publié)
 - `assets/modeles/gobelin-piegeur-dos.glb` : piège replié posé sur la dossière (deux équerres, un crochet) ; à la mort, le gobelin finit à plat dos sur son piège. Ancien : `globalThis.__PIEGEUR_ANNEAU_AVANT = true`.
 - `src/bugs.js` : seulement le nom du fichier et l'interrupteur. Piège au sol et réglages inchangés. Script : `outils/blender/piegeur-dos.py` (sources dans D:\Claude\Travail\gobelins).
