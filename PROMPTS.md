@@ -3611,3 +3611,12 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Gobelin piégeur en ligne (PC)
 **Prompt optimisé** : chef de projet ; publier le nouveau gobelin piégeur (« Oui, en ligne »), sans la boutique ni le pass, après une vraie manche de contrôle.
 **Fait** : `7d44ca9` sur le lien d’essai, essai PC et format téléphone sans erreur ; puis en ligne sur toupieroyale.fr.
+
+## 2026-12-26 — Bouton de vue en jeu, vie des gobelins (PC)
+**Prompt optimisé** : Développeur : ajouter en jeu un petit bouton qui passe de la vue du dessus à la vue suivie à tout moment, contre les joueurs et contre les gobelins. Confirmer si la vie des gobelins monte de façon linéaire.
+**Fait** : bouton confié au Développeur (en cours). Vie des gobelins : +3 % par étape, donc pas linéaire ; Louis : « Laisse comme c'est actuellement. »
+
+## 2026-12-26 — Récompenses trop généreuses (PC)
+**Prompt optimisé** : Équilibreur : les succès et autres récompenses donnent trop de monnaie et de boîtes pour un jeu qui doit aussi vendre. Vérifier si les 4 500 écrous de Louis après une seule partie gagnée viennent d'un bug, recenser tous les cadeaux, proposer des cadeaux plus petits.
+**Trouvé** : pas un bug du jeu. Notre essai du 23/12 (sortie du mode test) avait écrit 4 242 écrous dans la sauvegarde du navigateur de Claude, passée ensuite au compte de Louis. 4 242 + 80 (victoire) = 4 322, dont 4 050 dépensés en 45 boîtes. Les quatre autres comptes en ligne ont de 40 à 600 écrous. En revanche, 12 boîtes gratuites dès la première partie (départ 1, tutoriel 3, succès 8), c'est réel.
+**Proposé, en attente de l'accord de Louis** : succès 10/20/30/40 écrous selon le palier (400 au total au lieu de 16 boîtes), tutoriel 1 boîte au lieu de 3, toutes les missions du jour 30 écrous au lieu d'une pièce. Rien n'est modifié.
