@@ -433,6 +433,21 @@ export async function ouvrirCompte(onglet = null, raison = '') { // onglet (25/1
 }
 // 24/12 : parties classées (src/classe.js) : compte connecté, et appel d'une fonction du serveur (classe_rejoindre, classe_battre…)
 export const joueurConnecte = () => joueur;
+// 26/12 (étape 4) : appel SANS compte (file de la partie normale, docs/supabase/recherche.sql) : clé publique seule, comme compteur.js.
+// En local : 'tc2-test-hors-ligne' = '1' → panne simulée ; en factice, le faux serveur (classeFactice.js) sans joueur.
+export async function appelPublic(nom, args = {}) {
+  if (factice()) {
+    await new Promise(r => setTimeout(r, 120));
+    if (brut('tc2-factice-hors-ligne') === '1') throw erreur('reseau', 'Failed to fetch (factice)');
+    return (await import('./classeFactice.js')).appeler(nom, args, null);
+  }
+  if (!comptesConfigures()) throw erreur('non_configure');
+  if (estLocal() && brut('tc2-test-hors-ligne') === '1') throw erreur('reseau', 'Failed to fetch (panne simulée)');
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nom}`, { method: 'POST', headers: { apikey: SUPABASE_CLE_PUBLIQUE, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const d = await r.json().catch(() => null);
+  if (!r.ok) throw erreur(d?.code || 'http_' + r.status, d?.message || 'http_' + r.status);
+  return d;
+}
 export async function appelServeur(nom, args) { if (!joueur || !service) throw erreur('non_connecte'); return service.rpc(nom, args); }
 // Après la première partie terminée : une seule proposition, qu'on peut remettre à plus tard (le bouton de l'accueil reste)
 export function proposerCompte() {

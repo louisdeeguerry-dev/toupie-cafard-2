@@ -416,7 +416,7 @@ function recevoirClassement(m) {
 // identifiant, puis se déconnecte pour de bon. Sa toupie, si elle est encore en vie, devient un bot.
 export function quitterPartie() {
   if (!S.net) return;
-  if (S.classe && !S.hote && partie.moi?.elimine && S.lance) { S.spectateur = true; partie.multi = null; return 'spectateur'; } // 24/12 : il écoute la fin en arrière-plan (src/classe.js ferme)
+  if (S.classe && !S.classe.normale && !S.hote && partie.moi?.elimine && S.lance) { S.spectateur = true; partie.multi = null; return 'spectateur'; } // 24/12 : il écoute la fin en arrière-plan (src/classe.js ferme)
   const autres = S.lance && partie.joueurs?.some(j => !j.bot && !j.elimine && j.id !== S.id);
   if (MIGRATION_HOTE && S.hote && autres) return ceder();
   if (S.hote && autres) { // ancien comportement (MIGRATION_HOTE = false)

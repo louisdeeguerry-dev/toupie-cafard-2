@@ -23,7 +23,7 @@ import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquip
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
 import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
-import { classeEnLigne, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
+import { classeEnLigne, normaleEnLigne, matchNormale, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
@@ -122,7 +122,10 @@ const atelier = UI.creerAtelier(save, {
   onChange() { sauver(save); },
   onEquipe(slot) { majVitrine(slot); },
   onSelection(onglet, slot) { selectionAtelier(onglet, slot); },
-  onJouer: () => (save.tutoFait && save.mode === 'classee' && classeEnLigne() ? rechercher({ trouve: entrerMatch }) : demarrer()),
+  onJouer: () => (save.tutoFait && save.mode === 'classee' && classeEnLigne() ? rechercher({ mode: 'classee', trouve: entrerMatch })
+    // 26/12 (étape 4) : vraie recherche de joueurs en normale aussi (sans compte) ; serveur injoignable : partie contre des bots après l'attente
+    : save.tutoFait && save.mode !== 'classee' && normaleEnLigne() ? rechercher({ mode: 'normale', pseudo: monNom(), trouve: entrerMatch, horsLigne: () => demarrer({ direct: true }) })
+    : demarrer()),
   onBoite: () => boite(),
   onBureau: id => bureauVitrine(id),
   onAller() { if (enListeBuilds) pageBuilds(false); }, // 26/12 : panneau Montage depuis la page des builds
@@ -421,7 +424,7 @@ function demarrer(opts = {}) {
   let ouvrirManche, chauffe, recherche = true;
   const encore = () => recherche && partie.active && partie.moi === moi && mode === 'atelier';
   const cacherReserve = () => { if (chauffe) for (const t of chauffe) if (!t.lancee) t.mesh.racine.visible = false; };
-  UI.rechercher(partie.joueurs.map(j => j.nom), save.mode, () => {
+  (opts.direct ? (noms, m, pret) => pret() : UI.rechercher)(partie.joueurs.map(j => j.nom), save.mode, () => { // 26/12 : direct = après la vraie recherche (pas de 2e animation)
     if (!encore()) return;
     recherche = false;
     cacherReserve();
@@ -532,7 +535,7 @@ brancherInterface({
     UI.majHud();
     if (!partie.tuto) { // missions
       enregistrerMission('partie'); if (r.place <= 4) enregistrerMission('top4'); if (r.place <= 3) enregistrerMission('top3'); if (r.place === 1) enregistrerMission('victoire');
-      if ((partie.multi || partie.ami || partie.mode === 'ami') && !matchClasse()) enregistrerMission('ami');
+      if ((partie.multi || partie.ami || partie.mode === 'ami') && !matchClasse() && !matchNormale()) enregistrerMission('ami'); // (26/12 : la normale trouvée n'est pas une partie entre amis)
       if (!globalThis.__SANS_COMPTEUR_26_12 && partieComptee !== partie.moi) { partieComptee = partie.moi; compterPartie(); } // partie finie (solo, défi, multi)
       sauver(save);
     }
@@ -605,7 +608,7 @@ const TEXTES_QUITTER = {
   partie: { bouton: '🏳️ Abandonner', titre: 'Abandonner la partie ?', texte: 'Elle sera perdue, sans récompense.', ok: '🏳️ Abandonner' },
 };
 const texteDepart = d => `Si tu quittes maintenant, tu finis ${d.place}${d.place === 1 ? 're' : 'e'} (${d.points >= 0 ? '+' : ''}${d.points} points).`;
-const texteQuitter = () => TEXTES_QUITTER[(partie.mode === 'ami' && !matchClasse()) || partie.mode === 'entrainement' ? partie.mode : 'partie'];
+const texteQuitter = () => TEXTES_QUITTER[(partie.mode === 'ami' && !matchClasse() && !matchNormale()) || partie.mode === 'entrainement' ? partie.mode : 'partie'];
 const majBoutonQuitter = () => { const q = document.getElementById('quitter'); if (q.textContent !== '⋯') q.textContent = '⋯'; }; // (2/12) menu « ⋯ » ; le texte d'abandon est dans le menu
 new MutationObserver(majBoutonQuitter).observe(document.getElementById('quitter'), { attributes: true, attributeFilter: ['class'] });
 document.getElementById('quitter').addEventListener('click', () => {

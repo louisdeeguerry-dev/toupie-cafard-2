@@ -91,7 +91,8 @@ function apparier(b, t) {
   const file = Object.entries(b.file).sort((a, c) => a[1].entre - c[1].entre);
   if (!file.length) return;
   const groupe = file.slice(0, 8), age = t - groupe[0][1].entre, n = groupe.length;
-  if (!(n >= 8 || (n >= 3 && age >= 30000) || age >= 60000)) return;
+  // 26/12 (étape 4, recherche.sql) : 8 tout de suite, sinon 30 s après le plus ancien. Ancien (3 à 30 s, sinon 60 s) : globalThis.__RECHERCHE_AVANT.
+  if (globalThis.__RECHERCHE_AVANT ? !(n >= 8 || (n >= 3 && age >= 30000) || age >= 60000) : !(n >= 8 || age >= 30000)) return;
   const id = crypto.randomUUID(), joueurs = [];
   groupe.forEach(([uid], k) => joueurs.push({ place: k + 1, bot: false, uid, vu: t }));
   for (let k = n; k < 8; k++) joueurs.push({ place: k + 1, bot: true });
@@ -115,11 +116,46 @@ function etatDe(b, uid, t) {
       si_je_pars: m.votes[moi.place] || globalThis.__CLASSE_DEPART_AVANT ? null : (x => ({ place: x, points: BAREME[x - 1] }))(siDepart(m, moi)) };
   }
   const f = b.file[uid];
-  if (f) return { etat: 'file', mes_points, mon_meilleur, max: 8, attente: Math.floor((t - f.entre) / 1000), joueurs: Math.min(8, Object.keys(b.file).length) };
+  if (f && globalThis.__RECHERCHE_AVANT) return { etat: 'file', mes_points, mon_meilleur, max: 8, attente: Math.floor((t - f.entre) / 1000), joueurs: Math.min(8, Object.keys(b.file).length) };
+  if (f) { const g = groupeDe(b.file, uid); return { etat: 'file', mes_points, mon_meilleur, max: 8, attente: Math.floor((t - g[0][1].entre) / 1000), joueurs: g.length }; } // 26/12 : âge du plus ancien de mon groupe
   const d = Object.values(b.matchs).filter(x => x.joueurs.some(j => j.uid === uid && (x.etat !== 'en_cours' && t - x.fini < 15 * 60000 || x.etat === 'en_cours' && j.abandon)))
     .sort((a, c) => (c.fini || c.depart) - (a.fini || a.depart))[0];
   const j = d?.joueurs.find(x => x.uid === uid);
   return { etat: 'aucun', mes_points, mon_meilleur, dernier: d ? { match: d.id, etat: d.etat, compte: true, rang: j.rang ?? null, points: j.points ?? null, parti: !!j.abandon } : null };
+}
+
+// 26/12 (étape 4) : mon groupe = mon paquet de 8 dans l'ordre d'arrivée (comme normale_etat_de ; le classé factice n'a pas de fenêtre de rang)
+function groupeDe(file, id) {
+  const l = Object.entries(file).sort((a, c) => a[1].entre - c[1].entre || (a[0] < c[0] ? -1 : 1)), k = l.findIndex(([x]) => x === id);
+  return l.slice(k - k % 8, k - k % 8 + 8);
+}
+// 26/12 (étape 4) : partie NORMALE sans compte, comme normale_rejoindre / normale_battre / normale_quitter (recherche.sql) : file à part,
+// joueur reconnu par son jeton, aucun rang ; 8 tout de suite, sinon 30 s ; matchs oubliés après 10 min.
+function normale(nom, args, b, t) {
+  const n = (b.normale ||= { file: {}, matchs: {} }), jeton = args?.p_jeton;
+  if (typeof jeton !== 'string' || !/^[a-z0-9]{24,64}$/.test(jeton)) throw refus('jeton_invalide');
+  const fin = r => { ecrire(b); return r; };
+  for (const [j, f] of Object.entries(n.file)) if (t - f.vu > 30000) delete n.file[j];
+  for (const [id, m] of Object.entries(n.matchs)) if (t - m.depart > 600000) delete n.matchs[id];
+  if (nom === 'normale_quitter') { delete n.file[jeton]; return fin({ etat: 'aucun' }); }
+  if (nom === 'normale_rejoindre') {
+    if (!n.file[jeton] && Object.keys(n.file).length >= 200) throw refus('file_pleine');
+    const pseudo = String(args.p_pseudo ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) || 'Joueur';
+    if (n.file[jeton]) Object.assign(n.file[jeton], { vu: t, pseudo }); else n.file[jeton] = { entre: t, vu: t, pseudo };
+  } else if (nom === 'normale_battre') { if (n.file[jeton]) n.file[jeton].vu = t; }
+  else throw refus('fonction_inconnue');
+  for (;;) {
+    const g = Object.entries(n.file).sort((a, c) => a[1].entre - c[1].entre || (a[0] < c[0] ? -1 : 1)).slice(0, 8);
+    if (!g.length || !(g.length === 8 || t - g[0][1].entre >= 30000)) break;
+    const id = crypto.randomUUID();
+    n.matchs[id] = { id, code: hex(32), depart: t, joueurs: Array.from({ length: 8 }, (_, k) => g[k] ? { place: k + 1, jeton: g[k][0], pseudo: g[k][1].pseudo } : { place: k + 1, jeton: null, pseudo: null }) };
+    for (const [j] of g) delete n.file[j];
+  }
+  if (n.file[jeton]) { const g = groupeDe(n.file, jeton); return fin({ etat: 'file', max: 8, joueurs: g.length, attente: Math.floor((t - g[0][1].entre) / 1000) }); }
+  const m = Object.values(n.matchs).filter(x => t - x.depart < 120000 && x.joueurs.some(j => j.jeton === jeton)).sort((x, y) => y.depart - x.depart)[0];
+  if (!m) return fin({ etat: 'aucun' });
+  return fin({ etat: 'partie', match: m.id, code: m.code, moi: m.joueurs.find(j => j.jeton === jeton).place, debut: new Date(m.depart).toISOString(),
+    joueurs: m.joueurs.map(j => ({ place: j.place, bot: !j.jeton, pseudo: j.pseudo })) });
 }
 
 export async function appeler(nom, args, joueur) {
@@ -131,6 +167,7 @@ export async function appeler(nom, args, joueur) {
   });
 }
 function appelerSeul(nom, args, joueur, b) {
+  if (/^normale_/.test(nom)) return normale(nom, args, b, Date.now()); // sans compte
   if (!joueur) throw refus('non_connecte');
   const t = Date.now(), uid = joueur.uid;
   b.pseudos[uid] = joueur.pseudo;

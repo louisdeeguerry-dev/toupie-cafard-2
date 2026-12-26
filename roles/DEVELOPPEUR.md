@@ -196,3 +196,8 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 25/12 : fusion de main dans le site (branche classe-site depuis 5fea404). Pièges : prendre()/garderIci() du site prennent un TABLEAU de sauvegardes remplacées ; ouvrirCompte(onglet, raison) ; tests/ladder et boites-rang-recharge : port par TC2_PORT.
 - 25/12 : infobulle 🏅 « Meilleurs joueurs » sur classe-site. Piège : tests/succes.mjs cas 1 instable depuis la fusion (bannière de 5 s ratée sous charge), 13/13 seul la plupart du temps.
 - 25/12 : tests/succes.mjs cas 1 : observateur posé avant le chargement (texte, durée, à l'écran, une seule fois). Pièges : la bannière a pointer-events: none (elementFromPoint tombe sur le canvas) ; document.documentElement n'existe pas encore dans un addInitScript (observer document).
+
+- 26/12 : étape 4, recherche de joueurs (branche recherche-joueurs). Pièges :
+  - le factice ne marche qu'avec un comptes-config VIDE ;
+  - deux navigateurs séparés (contextes Playwright) ne partagent ni localStorage ni BroadcastChannel : le banc outils/recherche-deux-navigateurs.mjs fait tourner classeFactice dans Node et remplace window.mqtt par un relais en mémoire ;
+  - classe-tests.sql (partie 3) vérifie l'ANCIENNE règle des 60 s : il échoue après recherche.sql, c'est normal.
