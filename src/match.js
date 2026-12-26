@@ -578,6 +578,7 @@ function terminerManche(bilan) {
   partie.conseils = bilan.apercu ? [...new Set(bilan.apercu.especes.flatMap(t => TYPES[t].contre || []))] : [];
   partie.relances = 0;
   tirerOffres();
+  partie.dernierBilan = bilan; partie.multi?.sauver?.(); // 26/12 : retour en partie (multi.js) : copie dès la boutique, qui se rouvrira telle quelle
   ui.bilan?.(bilan);
 }
 

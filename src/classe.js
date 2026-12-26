@@ -13,7 +13,7 @@
 // pas de file normale) : globalThis.__RECHERCHE_AVANT = true.
 import { comptesActifs, connecte, ouvrirCompte, appelServeur, appelPublic, joueurConnecte } from './comptes.js';
 import { $ } from './outils.js';
-import { creerSalon, rejoindreSalon, lancerPartie, fermerSalon, salon as SALON } from './multi.js';
+import { creerSalon, rejoindreSalon, lancerPartie, fermerSalon, salon as SALON, repriseSauvee } from './multi.js';
 import { partie } from './match.js';
 import { rangDe } from './progression.js';
 
@@ -229,6 +229,8 @@ async function essayerHote(i) {
   const m = M; if (!m) return;
   m.essai = i;
   const cand = m.ordre[i];
+  const rep = i === 0 && !globalThis.__SANS_RETOUR_PARTIE ? repriseSauvee() : null; // 26/12 : page rechargée : je rentre d'abord dans MA partie (même hôte ou non)
+  if (rep && rep.code === codeSalon(m.r.code, m.normale)) return rejoindreSalon(rep.code, m.profil, rappelsMatch(), { code: rep.code, places: m.places, graine: m.r.match, normale: m.normale });
   if (cand == null || cand === m.r.moi) { // à moi d'accueillir (personne avant moi n'a répondu)
     m.attendus = m.ordre.length - i;
     await creerSalon(m.profil, rappelsMatch(), { code: codeSalon(m.r.code, m.normale), places: m.places, graine: m.r.match, normale: m.normale }); // (normale : pas d'écoute après élimination)
