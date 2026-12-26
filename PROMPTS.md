@@ -3632,3 +3632,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — intégrer les achats dans le jeu (PC, chef de projet)
 **Prompt optimisé** : *Rôle* : chef de projet. Après les récompenses et les nouvelles boîtes, préparer les vrais achats dans le jeu : pass de combat 30 jours à 4,99 €, boîte d'une pièce à 1 €, grosse boîte de 5 pièces à 4 €. Lister ce qui manque pour encaisser proprement (paiement, livraison sûre, règles des boîtes au hasard, statut), sans rien ouvrir à la vente sans l'accord de Louis.
 **Fait** : ajouté à la suite des tâches ; statut d'entreprise demandé à Louis.
+
+## 2026-12-26 — mettre la nouvelle boutique en ligne (PC, chef de projet)
+**Prompt optimisé** : *Rôle* : chef de projet. Mettre la boutique 3D, ses boîtes et leur ouverture en plusieurs clics dans le vrai jeu, puis en ligne. Fluide sur PC et téléphone, tirages et prix inchangés, tutoriel intact, ancienne boutique derrière un interrupteur, achats en euros toujours cachés. Contrôle avant et après publication.
+**Fait** : accord de Louis (« Oui, en ligne ») ; Développeur chargé du branchement (`boutique-en-jeu`), Artiste chargé des trois sons manquants.
