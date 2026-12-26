@@ -3878,3 +3878,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Toile d'araignée et pièges moins forts (PC)
 **Prompt optimisé** : Équilibreur ; toile proportionnelle aux dégâts de l'adversaire et réduite par notre poids et notre inertie, pièges qui ralentissent sans stopper, tout linéaire, sans nouvelle stat ; mesurer avant et après.
 **Fait** : Traînée de feu contrôlée (`f1cf0bb`, mesures rejouées) et publiée sur le lien d'essai ; consigne `docs/notes-sessions/2026-12-26-toile-et-pieges.md` envoyée.
+
+## 2026-12-26 — Feu proportionnel, Perte de vitesse, Coup de pouce en %, grande passe (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Reprendre les demandes envoyées par Louis dans la session de mise en ligne : la Traînée de feu brûle selon le poids, la rotation et les Lames de la toupie, et s'étale selon sa vitesse ; la Perte de vitesse atteint 0 % moins vite, au même prix ; le Coup de pouce est un % de l'élan, avec une valeur moyenne pour toute toupie ; puis une grande passe d'équilibrage. *Critères* : linéaire, réglé par la table POINT, mesuré en vraie physique, une étape à la fois.
+**Fait** : consigne `docs/notes-sessions/2026-12-26-feu-perte-et-grande-passe.md`, envoyée à l'Équilibreur et au Développeur. Vente contrôlée : achat réel de 1 € enregistré et livré une fois. Musique d'accueil envoyée à Louis pour avis.

@@ -28,3 +28,9 @@ Base, `POINT.pouce`, modèle des bots, en vraie physique avec la nouvelle règle
 
 ## Publication
 Règle + tutoriel + équilibre partent ensemble. Les pièces suivent dès qu'elles sont prêtes : elles ne doivent pas retarder le Coup de pouce.
+
+## Ajout de Louis (26/12, 18:25 UTC, reçu le soir)
+« Le coup de pouce doit être en % de l'élan de base » ; « La toupie de base doit avoir un coup de pouce moyen ». Donc à l'étape 1 (règle) :
+- force = X % de l'élan de lancer de la toupie, affiché en % ;
+- toute toupie a un Coup de pouce moyen sans aucun point : le geste marche pour tout le monde dès la première partie (le tutoriel aussi) ;
+- valeur provisoire à mettre dans une seule constante ; l'Équilibreur la règle (`2026-12-26-feu-perte-et-grande-passe.md`, étape 3).
