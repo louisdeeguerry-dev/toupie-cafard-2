@@ -3829,3 +3829,7 @@ Rôle : développeur Three.js. Ajouter à l'accueil un 3e mode à part « Contre
 ### 🎯 Prompt optimisé
 Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consigne docs/notes-sessions/2026-12-26-ouverture-des-achats.md) : outil qui remplit les pages légales hors dépôt, interrupteur VENTE_OUVERTE limité au vrai site, Supabase prestataire de base de données, bouton « Commander avec obligation de paiement », pseudo gardé une dizaine de minutes, liens lisibles, nouvelle description de la partie normale. Livrer fermé, poussé, non publié.
 **Fait** : outils/pages-legales.mjs (nouveau), src/paiement.js (VENTE_OUVERTE + adresse toupieroyale.fr), outils/achats-pret.mjs (dossier du site préparé), pages légales, bouton d'accord (FR/EN), progression.js. Tests : paiement 136/136, PGlite 80/80, recherche 27/27 ; essais avec un faux fichier d'informations ; captures apercus/achats-prets/.
+
+## 2026-12-26 — pages légales dans la publication (PC)
+**Prompt optimisé** : Mise en ligne : faire appeler outils/pages-legales.mjs puis outils/achats-pret.mjs par outils/preparer-site.mjs après la copie, avec arrêt en cas d'échec. Informations privées jamais affichées ni dans git. Essai local, rien de publié.
+**Fait** : les deux appels, et site-public/ effacé si l'un échoue. Essais dans une copie : normal, trou inconnu, vente ouverte, noindex resté. Rien de publié.
