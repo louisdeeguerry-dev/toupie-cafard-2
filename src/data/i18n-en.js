@@ -188,6 +188,7 @@ export default {
 "Tornade": "Tornado",
 "🧱 Bords": "🧱 Edges",
 "Accueil": "Home",
+"Retour à l'accueil": "Back to home",
 "Atelier": "Workshop",
 "Du jour": "Daily",
 "Du mois": "Monthly",
