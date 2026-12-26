@@ -3814,3 +3814,11 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : préciser deux stats à venir. (1) Coup de pouce : utilisable quand on veut après le lancer ; direction du premier point (appui) au dernier point (relâchement), le dessin entre les deux ne compte pas ; son élan s’additionne à celui de la toupie (100 vers le haut + 100 vers la droite = départ à 45°). (2) Lames déployables : un diamètre proportionnel à la rotation restante, 100 % au lancer, plus avec un lancer parfait ; en tenir compte dans l’équilibrage et voir s’il faut réduire un peu le parfait.
 
 **Fait** : règles écrites dans la consigne du Coup de pouce et la fiche des Lames, écarts avec le code actuel relevés (geste déclenché trop tôt, direction remplacée au lieu d’être additionnée). Codage à leur tour, après les pièges des gobelins ; réglages du Coup de pouce à refaire.
+
+## 2026-12-26 — Mode « Contre des bots » (PC)
+**Prompt optimisé** : développeur ; ajouter un mode à part « Contre des bots » (départ immédiat, sans file ni réseau) ; normale et classée restent en ligne.
+**Fait** : branche `mode-bots` `556a7df`, contrôlée (27/27 et 17/17, captures PC et téléphone), publiée sur le lien d'essai et transmise pour toupieroyale.fr.
+
+## 2026-12-26 — Finir les achats en euros (PC)
+**Prompt optimisé** : chef de projet ; terminer l'ouverture des achats avec Louis, guidé en détail, liste complète et sans étape surprise ; ses informations ne vont jamais dans le dépôt public.
+**Fait** : règles officielles vérifiées (bouton de commande, mentions obligatoires, objets non revendables), consigne `docs/notes-sessions/2026-12-26-ouverture-des-achats.md`, fichier d'informations local à remplir par Louis. Achats encore fermés.
