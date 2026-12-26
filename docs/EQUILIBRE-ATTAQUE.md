@@ -157,3 +157,39 @@ Avant, 1 passage à 10 points faisait déjà plusieurs fois les dégâts d'une f
 Forme nouvelle : plus faible au début, plus fort à 20 points, car des flammes qui durent se cumulent. À surveiller : l'argent d'un gros investissement (étape 5, 20 points : 8,8 contre 7,2 au Critique).
 Bots : la force en duel suit la durée (`FEU_DUREE_DUEL`, bots.js), aucun poids de POIDS_DUEL ne bouge. Leur modèle des gobelins ignore toujours le Feu (comme Laser, Tesla et Toile).
 Refaire : `tests/equilibrage/feu.mjs` ; données `donnees/feu-fixe-26-12.json`. Ancienne règle : `globalThis.__FEU_AVANT_26_12 = true`.
+
+## 26/12 : toile proportionnelle aux dégâts, réduite par le poids et l'Inertie (Louis, branche `toile-pieges`)
+
+Règle (`freiner`, physics.js) : F = force de Toile × Lames du lanceur × part reçue (Inertie) ÷ (poids ÷ 100 g). La vitesse est divisée par (1 + 0,03 × F) et la rotation baisse de 1,3 % × F.
+Deux fois plus de force = deux fois plus de ralentissement ; la vitesse ne peut pas atteindre zéro, sans plafond. Une perte en ligne droite « vitesse × (1 − c × F) » a été écartée : elle arrête net une toupie dès que c × F atteint 1.
+`POINT.toile` reste à 0,9 : le niveau en duel n'a pas bougé.
+
+Une toile prise, en vraie physique, vitesse / rotation (points de % de la rotation de départ), avant → après :
+
+| lanceur | cible légère (−5 Poids) | normale | lourde (+10 Poids) |
+|---|---|---|---|
+| Toile 5 | −17 / −1,6 → −4 / −2,0 | −15 / −1,6 → −3 / −1,6 | −13 / −1,6 → −2 / −1,1 |
+| Toile 10 | −21 / −3,1 → −8 / −4,0 | −20 / −3,1 → −7 / −3,1 | −18 / −3,1 → −5 / −2,2 |
+| Toile 20 + Lames 10 | −24 / −6,3 → −23 / −12,8 | −23 / −6,3 → −19 / −10 | −22 / −6,3 → −14 / −7,0 |
+| Toile 40 + Lames 30 (extrême) | −26 / −12,5 → −51 / −44,9 | −25 / −12,5 → −45 / −35 | −24 / −12,5 → −36 / −24,3 |
+
+Duels gagnés contre le panel (240 essais avant, 900 après) à 5 / 10 / 20 points : 42 / 57 / 70 → 42 / 58 / 72 % (Critique 41 / 51 / 66). Place du spécialiste : 4,8 → 4,85 (Critique 4,1).
+Une toupie lance environ 2 toiles par duel et en place 0,6 : l'ancienne toile n'arrêtait donc jamais (−26 % au pire). L'arrêt net que Louis a vu vient des pièges des gobelins.
+À surveiller : Toile et Lames se multiplient ; à l'extrême, trois toiles prises font tomber la toupie.
+Bots : grandeur `toile` × Lames, poids inchangés ; modèle contre mesure à 5 / 10 / 20 points : 0,11 / 0,23 / 0,45 contre 0,10 / 0,26 / 0,41 ; Toile 10 + Lames 10 : 0,57 contre 0,55.
+Refaire : `tests/equilibrage/feu.mjs … toile` ; données `donnees/toile-26-12.json`. Ancienne règle : `globalThis.__TOILE_AVANT_26_12 = true`.
+
+## 26/12 : pièges des gobelins, un coup de frein par entrée (Louis, branche `toile-pieges`)
+
+Avant, le frein agissait tant que la toupie était dedans : elle s'arrêtait dans le piège et perdait 12 % de sa rotation par seconde, jusqu'à ce que le piège disparaisse.
+Maintenant, même formule que la toile avec une force de 1, une seule fois à chaque entrée : vitesse ÷ (1 + 0,25 × f), rotation −2 % × f, f = part reçue (Inertie) ÷ (poids ÷ 100 g).
+
+Lancer fort, vitesse / rotation (points de %) après 1,2 s, avant → après :
+
+| course | légère (−5 Poids) | normale | lourde (+10 Poids) | pire (−6 Poids, −8 Inertie) |
+|---|---|---|---|---|
+| 1 piège | −100 / −12,5 → −24 / −2,6 | −100 / −12,5 → −20 / −2,0 | −75 / −3,9 → −15 / −1,4 | −100 / −12,5 → −26 / −2,8 |
+| 2 pièges | −100 / −12,5 → −43 / −5,1 | −100 / −12,5 → −36 / −4,0 | −99 / −12,1 → −27 / −2,8 | −100 / −12,5 → −45 / −5,6 |
+
+Avec un lancer mou (40 %), les pertes d'après sont les mêmes. Contre 10 gobelins (1 000 lancers par case), rien ne bouge au-delà du hasard : toupie sans points à l'étape 5, 2,14 → 2,10 écrasés et 5,3 → 5,2 d'argent ; avec 10 Poids, 2,12 → 2,22.
+Le modèle des bots contre les gobelins reste donc inchangé. Refaire : `tests/equilibrage/feu.mjs … pieges`. Ancienne règle : `globalThis.__PIEGES_AVANT_26_12 = true`.

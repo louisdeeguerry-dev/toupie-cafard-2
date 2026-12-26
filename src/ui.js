@@ -223,7 +223,7 @@ const COURT = {
   rebond: s => `garde ${pcC(s.vitesseBord)}`, precision: s => `zone ${pcC(Math.max(0, s.parfait))}`, // 8/12 : vitesse gardée sur un bord normal
   critique: s => s.crit ? (s.critMult > 2 ? `crit ×${nb(s.critMult, 2)}` /* 18/12 : au-delà de 100 % */ : `${pcC(s.crit)} chance`) : '—', blocage: s => s.blocage ? `${s.blocage < 1 ? nb(Math.min(99.9, s.blocage * 100)) + ' %' : '100 %'} bloqués` : '—', // 16/12 nuit : jamais « 100 % » affiché tant qu'un coup peut passer (99,96 % s'arrondissait à 100)
   feu: s => s.feu ? globalThis.__FEU_AVANT_26_12 ? `brûle ${pcC(s.feu)}` : `${nb(s.feuDuree)} s` : '—', arc: s => s.arc ? `${pcC(s.arc)} dégâts` : '—', laser: s => s.laser ? `${pcC(s.laser)} dégâts` : '—',
-  toile: s => s.toile ? `force ×${nb(s.toile)}` : '—', souffle: s => s.souffle ? `+${pcC(s.souffle)}` : '—', tornade: s => s.tornade ? `${nb((s.tornadeRayon - 0.046) * 100)} cm` : '—',
+  toile: s => s.toile ? `force ×${nb(s.toile * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames))}` : '—', souffle: s => s.souffle ? `+${pcC(s.souffle)}` : '—', tornade: s => s.tornade ? `${nb((s.tornadeRayon - 0.046) * 100)} cm` : '—',
   multi: s => `${s.toupies} toupie${s.toupies > 1 ? 's' : ''}`, nid: s => `${nb(10 + (s.nid || 0))} gobelins`, prime: s => `${sgPc(s.prime - 1)} 💰`,
   combo: s => `+${pcC(s.comboBonus)}/cafard`, tirelire: s => `${pcC(s.tauxInteret)}/manche`,
   chance: s => s.chanceDore ? `${pcC(s.chanceDore)} dorés` : '—', veine: s => `${valCourteBrute('veine', s)} rares`,
