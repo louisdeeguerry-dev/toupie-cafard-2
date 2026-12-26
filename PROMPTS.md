@@ -3753,4 +3753,4 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé** : Chef de projet : guider Louis page par page dans l’activation de son compte Stripe, remplir seulement ce qui n’est pas personnel, refuser les options payantes, puis contrôler l’état du compte et le site officiel.
 
-**Fait** : dossier envoyé par Louis, compte réel accessible (vérification par Stripe à suivre). toupieroyale.fr contrôlé : version `b699611`, aucun prix en euros visible. Restent : clés réelles, pages légales, e-mail de contact, médiateur.
+**Fait** : dossier envoyé par Louis, compte réel ACTIF (paiements et virements, aucune tâche en attente). toupieroyale.fr contrôlé : version `b699611`, aucun prix en euros visible. Restent : clés réelles, pages légales, e-mail de contact, médiateur.
