@@ -2,7 +2,8 @@
 import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene, supportVitrine } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue, t as traduire } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
-import { porteComptes, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs } from './comptes.js';
+import { porteComptes, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs, sauvegardeEnvoyee } from './comptes.js';
+import { ACTUALISATION, versionActuelle, versionEnLigne, nouvelleVersionAuto, retourDePaiement, recharger, motApresMiseAJour } from './actualisation.js';
 // 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_26_12 = true
 import { compterJoueur, compterPartie } from './compteur.js';
 let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau de la partie (sinon « Lancer 1/3 » l'efface aussitôt)
@@ -24,7 +25,7 @@ import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquip
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
 import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
-import { classeEnLigne, normaleEnLigne, matchNormale, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
+import { classeEnLigne, normaleEnLigne, matchNormale, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur, suiviEnCours } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
 if (globalThis.__CROIX_ACCUEIL_AVANT) document.documentElement.classList.add('croix-avant'); // 26/12 : sans la ✕ de retour à l'accueil (Missions, Réglages, Entre amis, Boutique, Collection, Classement, compte) ni Échap sur Classement et compte
 else {
@@ -546,6 +547,7 @@ brancherInterface({
     setTimeout(() => UI.afficherBilan(b, suite), b.type === 'duel' ? 250 : 400);
   },
   fin(r) {
+    actuApresPartie = true; // 26/12 : actualisation du jeu au retour à l'accueil
     UI.majHud();
     if (!partie.tuto) { // missions
       enregistrerMission('partie'); if (r.place <= 4) enregistrerMission('top4'); if (r.place <= 3) enregistrerMission('top3'); if (r.place === 1) enregistrerMission('victoire');
@@ -600,7 +602,36 @@ function retourAtelier() {
   UI.minuteur('');
   allerA('menu');
   majVitrine();
+  if (actuApresPartie) actuMinuteur = setTimeout(actualiserApresPartie, 1500);
 }
+
+// 26/12 (Louis : « un bouton pour actualiser aussi la version du jeu et une actualisation automatique à la fin de chaque partie ») : src/actualisation.js
+// Jamais pendant une partie, une recherche, un salon ouvert, le suivi de la Classée (résultat pas encore reçu), une ouverture de boîtes,
+// la fenêtre de paiement ou le tutoriel. Le retour en partie ne s'y trompe pas : retourAtelier → quitterPartie() a effacé la copie (multi.js).
+let actuApresPartie = false, actuMinuteur = null;
+const actuBloquee = () => mode !== 'atelier' || partie.active || SALON.net || suiviEnCours() || tutoriel.actif || ouverture
+  || document.getElementById('accordPayer') || retourDePaiement();
+async function actualiserApresPartie(essai = 0) {
+  clearTimeout(actuMinuteur); if (!ACTUALISATION || !actuApresPartie) return;
+  const plusTard = () => { if (essai < 30) actuMinuteur = setTimeout(() => actualiserApresPartie(essai + 1), 10000); }; // 5 min (résultat classé) ; au-delà : à la prochaine partie
+  if (actuBloquee()) return plusTard();
+  let e; try { e = await nouvelleVersionAuto(); } catch { return; } // hors ligne : à la prochaine partie
+  if (!e) { actuApresPartie = false; return; } // déjà la dernière version
+  sauver(save); if (!(await sauvegardeEnvoyee().catch(() => false))) return; // sauvegarde en ligne pas envoyée : pas de rechargement (prochaine partie)
+  if (actuBloquee()) return plusTard();
+  recharger(e);
+}
+const btnActu = document.getElementById('btnActualiser');
+if (btnActu && !ACTUALISATION) btnActu.remove();
+else if (btnActu) btnActu.onclick = async () => {
+  if (mode !== 'atelier' || partie.active || SALON.net) { UI.bandeau('🎮 Termine d\'abord ta partie', '', 2200); return; }
+  btnActu.disabled = true;
+  try {
+    if (await versionEnLigne() === versionActuelle()) UI.bandeau('✅ Tu as déjà la dernière version', '', 2500);
+    else { sauver(save); if (await sauvegardeEnvoyee().catch(() => false)) recharger(); else UI.bandeau('☁️ Sauvegarde en ligne pas encore envoyée : réessaie dans un instant', '', 3500); }
+  } catch { UI.bandeau('📡 Pas de connexion : impossible de vérifier la version', '', 3500); }
+  btnActu.disabled = false;
+};
 
 lanceur.onLancer = lancer;
 document.getElementById('btnStats').addEventListener('click', UI.basculerStats);
@@ -1438,3 +1469,4 @@ function proposerAchat(id) {
 
 // Numéro de version affiché au menu (empreinte de main.js) : permet de vérifier qu'on a bien la dernière version en ligne
 document.getElementById('versionJeu').textContent = 'Version ' + (new URL(import.meta.url).searchParams.get('v') || 'locale');
+motApresMiseAJour(UI.bandeau); // 26/12 : « ✨ Jeu mis à jour » après une actualisation
