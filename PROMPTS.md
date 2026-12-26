@@ -3738,3 +3738,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : préparer l'ouverture réelle des achats sur la branche `achats-ouverture` : boutique visible sans adresse spéciale quand la vente est ouverte, chances affichées, Belgique bloquée, carte seulement, pages légales à compléter ; un garde-fou empêche d'ouvrir tant qu'il manque une information. Chef de projet : guider Louis pour ce qu'il est seul à pouvoir faire (activation du compte Stripe, clés réelles).
 
 **Fait** : brief envoyé ; en cours.
+
+## 2026-12-26 — étape 7 : Second souffle, ne rien toucher (PC)
+**Prompt optimisé** : Second souffle marche déjà entre toupies et sa description le dit : Louis demande de ne RIEN y changer (ni calcul, ni affichage).
+**Fait** : étape retirée de la liste, aucun code modifié.
