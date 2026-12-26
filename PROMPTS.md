@@ -3854,3 +3854,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Contrôle des croix et du bouton Discord (PC)
 **Prompt optimisé** : chef de projet ; vérifier que chaque écran a une croix qui ramène à l'accueil et que Discord ne cache plus aucun bouton, puis réunir avec la version de vente.
 **Fait** : testé à 3 tailles (16 croix sur 16, 44 px, rien de recouvert, cachée en partie), Discord sans chevauchement à 10 tailles ; réuni dans `achats-ouverts` `5d8d6ec`, publié sur le lien d'essai. Atelier au téléphone : pas de croix (place insuffisante), retour par la barre du bas.
+
+## 2026-12-26 — Traînée de feu à dégâts fixes, PRIORITAIRE (PC)
+**Prompt optimisé** : Équilibreur ; dégâts de la Traînée de feu fixes (aucune amélioration ne les augmente), les améliorations allongent seulement la durée du feu au sol, deux passages au même endroit = deux fois les dégâts et rien de plus ; mesurer, corriger les textes, publier.
+**Fait** : code lu (les dégâts montaient avec le Feu et les Lames, et un seul passage brûlait déjà plusieurs fois), consigne `docs/notes-sessions/2026-12-26-trainee-de-feu.md` envoyée à l'Équilibreur.
