@@ -3561,3 +3561,13 @@ Rôle : développeur JS. Le jeu se bloque au chargement quand un succès « éta
 ### Fait
 - src/missions.js : missions() renvoie [] et bonus() null tant que initMissions n'a pas tourné ; main.js refait l'affichage complet juste après (ligne 1003).
 - Test (navigateur, hors dépôt) 10/10 : blocage reproduit avec l'ancien fichier, puis démarrage, succès « equipe3 » affiché et réclamé une seule fois, connexion = 1 (aussi après rechargement), sauvegarde neuve et anciennes sauvegardes démarrent. Aucun autre rappel du même genre trouvé.
+
+## 2026-12-26 — Achats en euros : « achat définitif » à accepter avant de payer (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur JS (jeu + fonctions serveur). Louis : pas de remboursement des achats en euros. Le droit de rétractation de 14 jours ne tombe que si le joueur accepte expressément de recevoir tout de suite, reconnaît perdre ce droit et reçoit une confirmation écrite. Branche pass-combat : 1) fusionner b5bab1f ; 2) une fenêtre unique avant Stripe (produit, prix, texte « achat définitif », case non cochée, « Payer X € » inactif sans la case, Annuler), FR + EN, PC et téléphone ; 3) serveur préparé sans l'installer : accord exigé, date et version gardées, texte sur la page Stripe et dans l'e-mail si possible, SQL à part ; 4) garder remboursement et contestation ; 5) docs. Ne rien publier, ne toucher ni Supabase ni Stripe.
+### Fait
+- Fusion a6f46be (8 pièces + correction du démarrage), contenu du pass gardé.
+- src/paiement.js demanderAccord : fenêtre pour pass, petit paquet, gros carton ; case jamais mémorisée ; traductions EN.
+- Serveur : 400 accord_manquant sans accord ; version et date dans la base et les metadata Stripe ; texte à côté du bouton Payer de Stripe ; facture par e-mail possible (PAIEMENT_FACTURE=oui, payante chez Stripe). docs/supabase/achats-accord.sql (non installé).
+- Tests : paiement-test 117/117, PGlite 80/80, nouvelles-pieces OK, parcours navigateur 18/18 PC et téléphone.
+- Limite : confirmation par e-mail pas encore assurée (reçus Stripe sans texte libre) : choix de Louis.

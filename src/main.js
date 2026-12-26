@@ -1289,7 +1289,11 @@ function majCartePass() {
   const b = document.getElementById('passAcheter'); // 26/12 : actif seulement quand le paiement est branché (src/paiement.js)
   if (b && paiementPret()) { b.disabled = false; b.textContent = 'Acheter'; }
 }
-document.getElementById('passAcheter')?.addEventListener('click', e => { e.currentTarget.disabled = true; payer('pass').catch(() => { e.currentTarget.disabled = false; alert('Paiement indisponible pour l\'instant. Réessaie plus tard.'); }); });
+document.getElementById('passAcheter')?.addEventListener('click', e => { // 26/12 : fenêtre « achat définitif » avant Stripe (src/paiement.js)
+  const b = e.currentTarget; b.disabled = true;
+  payer('pass', { nom: `Pass de combat (${PASS.jours} jours)`, prix: prixLocal(PASS.prix) }).then(parti => { if (!parti) b.disabled = false; })
+    .catch(() => { b.disabled = false; alert('Paiement indisponible pour l\'instant. Réessaie plus tard.'); });
+});
 document.getElementById('passEssai')?.addEventListener('click', () => { if (activerPassEssai()) { majCartePass(); majMissions(); } });
 majCartePass();
 lireLivraisons(save, sauver).then(r => { if (r) { majCartePass(); majMissions(); atelier.rendre(); } }); // rien tant que PAIEMENT_ACTIF = false
@@ -1326,7 +1330,9 @@ function proposerAchat(id) {
   // 26/12 : lots en euros (caché, sans paiement). Chances calculées depuis le code ; essai de l'ouverture en local seulement
   if ($('chancesAchat')) $('chancesAchat').onclick = () => { const d = $('chancesAchatDetail'); d.innerHTML = htmlChances(save); d.classList.toggle('cache'); };
   if ($('payerEuros') && paiementPret()) $('payerEuros').onclick = () => { // 26/12 : le serveur fixe le prix ; le jeu n'envoie que le produit
-    $('payerEuros').disabled = true; payer({ paquet: 'petite', carton: 'grosse' }[p.id]).catch(() => { $('payerEuros').disabled = false; alert('Paiement indisponible pour l\'instant. Réessaie plus tard.'); });
+    const b = $('payerEuros'); b.disabled = true; // 26/12 : fenêtre « achat définitif » avant Stripe (src/paiement.js)
+    payer({ paquet: 'petite', carton: 'grosse' }[p.id], { nom: p.nom, prix: prixLocal(p.euros) }).then(parti => { if (!parti) b.disabled = false; })
+      .catch(() => { b.disabled = false; alert('Paiement indisponible pour l\'instant. Réessaie plus tard.'); });
   };
   if ($('essaiEuros')) $('essaiEuros').onclick = () => { if (!enLocal()) return; save.boites += p.pieces; fermerAchat(); sauver(save); atelier.rendre(); boite(p.pieces); };
   // Acheter et GARDER (30/11) : les boîtes vont au stock, pour les ouvrir plus tard (toutes d'un coup si on veut)

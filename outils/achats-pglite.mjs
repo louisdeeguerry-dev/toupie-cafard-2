@@ -28,7 +28,8 @@ const serveur = async (sql, p) => { const r = await en('service_role', null, sql
 const refuse = r => !!r.erreur && /permission denied|row-level security/i.test(r.erreur);
 const finPass = async j => (await db.query('select extract(epoch from fin - now()) / 86400 as j from public.pass_combat where joueur = $1', [j])).rows[0]?.j;
 const total = async j => (await en('authenticated', j, 'select public.mes_achats() r')).rows?.[0].r || {}; // comme le jeu, connecté
-const noter = (s, j, prod, c, jours, b) => serveur('select public.achat_noter($1,$2::uuid,$3,$4,$5,$6)', [s, j, prod, c, jours, b]);
+const ACC = '2026-12-26'; // achats-accord.sql : chaque paiement noté porte la version du texte accepté et sa date
+const noter = (s, j, prod, c, jours, b, v = ACC, le = '2027-01-10T11:00:00Z') => serveur('select public.achat_noter($1,$2::uuid,$3,$4,$5,$6,$7,$8::timestamptz)', [s, j, prod, c, jours, b, v, le]);
 const livrer = (s, c = null, dev = 'eur') => serveur('select public.achat_livrer($1,$2,$3,$4)', [s, 'pi_' + s, c, dev]);
 const rembourser = (s, raison = 'rembourse') => serveur('select public.achat_rembourser($1,$2)', ['pi_' + s, raison]);
 
@@ -43,10 +44,18 @@ insert into auth.users (id) values ('${A}'), ('${B}');`);
   await db.exec(lire('schema.sql'));
   await db.exec(lire('achats.sql'));
   await db.exec(lire('achats.sql'));
-  console.log('OK schema.sql + achats.sql (rejoué)');
+  await db.exec(lire('achats-accord.sql'));
+  await db.exec(lire('achats-accord.sql'));
+  console.log('OK schema.sql + achats.sql (rejoué) + achats-accord.sql (rejoué)');
+  verif('accord : ancienne fonction à 6 arguments retirée', (await db.query("select count(*)::int n from pg_proc where proname = 'achat_noter'")).rows[0].n === 1);
+  for (const [nom, v, le] of [['sans version', null, '2027-01-10T11:00:00Z'], ['version vide', '', '2027-01-10T11:00:00Z'], ['sans date', ACC, null]])
+    verif(`accord ${nom} : refusé, rien noté`, await noter('cs_sans_' + nom, A, 'pass', 499, 30, 0, v, le).then(() => false, e => /accord_manquant/.test(e.message))
+      && (await db.query("select count(*)::int n from public.paiements where session like 'cs_sans_%'")).rows[0].n === 0);
 
   // ---- Livraison
   verif('noter', await noter('cs_1', A, 'pass', 499, 30, 0) === 'note');
+  verif('accord gardé avec le paiement', (await db.query("select accord_version v, accord_le = '2027-01-10T11:00:00Z'::timestamptz d from public.paiements where session = 'cs_1'")).rows[0]?.v === ACC
+    && (await db.query("select accord_le = '2027-01-10T11:00:00Z'::timestamptz d from public.paiements where session = 'cs_1'")).rows[0].d === true);
   verif('noter deux fois sans doublon', await noter('cs_1', A, 'pass', 1, 30, 0) === 'note'
     && (await db.query("select centimes from public.paiements where session='cs_1'")).rows[0].centimes === 499);
   verif('mauvais produit refusé par la table', await noter('cs_x', A, 'mega', 100, 0, 1).then(() => false, () => true));
@@ -115,7 +124,7 @@ insert into auth.users (id) values ('${A}'), ('${B}');`);
     ['effacer un remboursement noté', `delete from public.reprises_anticipees`],
     ['écrire un achat', `insert into public.achats (joueur, produit, montant_centimes, fournisseur, reference_fournisseur) values ('${A}','pass',0,'x','y')`],
     ['appeler achat_livrer', `select public.achat_livrer('cs_5','pi',400,'eur')`],
-    ['appeler achat_noter', `select public.achat_noter('cs_10','${A}','pass',1,365,0)`],
+    ['appeler achat_noter', `select public.achat_noter('cs_10','${A}','pass',1,365,0,'${ACC}',now())`],
     ['appeler achat_abandonner', `select public.achat_abandonner('cs_6')`],
     ['appeler achat_rembourser', `select public.achat_rembourser('pi_cs_4','rembourse')`],
     ['appeler achat_evenement', `select public.achat_evenement('e','t','r')`],
@@ -148,7 +157,9 @@ insert into auth.users (id) values ('${A}'), ('${B}');`);
 
   // ---- Rejouer achats.sql une 3e fois avec des données : rien de perdu
   const n1 = (await db.query('select count(*)::int n from public.paiements')).rows[0].n;
-  await db.exec(lire('achats.sql'));
+  await db.exec(lire('achats.sql')); await db.exec(lire('achats-accord.sql')); // rejouer achats.sql = rejouer aussi achats-accord.sql
+  verif('rejoué avec données : accord gardé', (await db.query("select accord_version v from public.paiements where session = 'cs_1'")).rows[0]?.v === ACC
+    && (await db.query("select count(*)::int n from pg_proc where proname = 'achat_noter'")).rows[0].n === 1);
   verif('rejoué avec données : rien perdu', (await db.query('select count(*)::int n from public.paiements')).rows[0].n === n1
     && (await total(B)).boites === 5);
 } catch (e) { ko++; console.log('ERREUR :', e.message); }

@@ -3,6 +3,7 @@
 // Contrôle supabase/functions/_partage/achats.js (la logique des deux fonctions serveur). La fausse base reproduit les règles de
 // docs/supabase/achats.sql, mais ce n'est PAS le SQL lui-même (le SQL est testé par outils/achats-pglite.mjs).
 import * as A from '../supabase/functions/_partage/achats.js';
+import { ACCORD_VERSION as VERSION_JEU } from '../src/paiement.js';
 
 const SECRET = 'whsec_essai_local_pas_une_vraie_cle', JOUR = 86400000;
 let horloge = Date.parse('2027-01-10T12:00:00Z');
@@ -17,10 +18,12 @@ function fausseBase() {
     comptes: new Set(['uuid-alice', 'uuid-bob']) };
   const JOUEURS = { 'jeton-alice': 'uuid-alice', 'jeton-bob': 'uuid-bob' };
   const fn = {
-    achat_noter({ p_session, p_joueur, p_produit, p_centimes, p_jours, p_boites }) {
+    achat_noter({ p_session, p_joueur, p_produit, p_centimes, p_jours, p_boites, p_accord_version, p_accord_le }) {
       if (!['pass', 'petite', 'grosse'].includes(p_produit) || !(p_centimes > 0)) throw new Error('contrainte');
+      if (!p_accord_version || !p_accord_le) throw new Error('accord_manquant'); // achats-accord.sql
       if (!t.paiements.has(p_session)) t.paiements.set(p_session, { session: p_session, joueur: t.comptes.has(p_joueur) ? p_joueur : null,
-        produit: p_produit, centimes: p_centimes, jours: p_jours, boites: p_boites, etat: 'en_attente', intent: null });
+        produit: p_produit, centimes: p_centimes, jours: p_jours, boites: p_boites, etat: 'en_attente', intent: null,
+        accord_version: p_accord_version, accord_le: p_accord_le });
       return 'note';
     },
     achat_livrer({ p_session, p_intent, p_centimes, p_devise }) {
@@ -74,7 +77,9 @@ async function envoyer(ctx, corps, { secret = SECRET, decalage = 0, entete } = {
   const r = await A.webhook(new Request('http://x/paiement-webhook', { method: 'POST', body: corps, headers: { 'stripe-signature': sig } }), { env: ctx.env || env, db: ctx.db, maintenant });
   return { statut: r.status, ...(await r.json()) };
 }
-async function creer(ctx, jeton, corps) {
+const ACCORD_OK = { immediat: true, renonce: true, version: A.ACCORD_VERSION };
+async function creer(ctx, jeton, corps) { // le jeu envoie l'accord (case cochée) ; un test sans accord passe la clé « accord » lui-même
+  if (corps && typeof corps === 'object' && !('accord' in corps)) corps = { ...corps, accord: ACCORD_OK };
   const r = await A.creerPaiement(new Request('http://x/paiement-creer', { method: 'POST', body: JSON.stringify(corps),
     headers: jeton ? { authorization: `Bearer ${jeton}` } : {} }), { env: ctx.env || env, db: ctx.db, st: ctx.st, maintenant });
   return { statut: r.status, ...(await r.json()) };
@@ -281,8 +286,11 @@ await cas('9. (2) Remboursement ou contestation reçus AVANT la livraison', asyn
 
 await cas('10. (3) Paiement à nous mais session inconnue de la base', async () => {
   const c = nouveau();
-  const nous = { id: 'cs_test_perdue', payment_status: 'paid', payment_intent: 'pi_perdue', amount_total: 100, currency: 'eur', metadata: { joueur: 'uuid-bob', produit: 'petite' } };
+  const nous = { id: 'cs_test_perdue', payment_status: 'paid', payment_intent: 'pi_perdue', amount_total: 100, currency: 'eur', metadata: { joueur: 'uuid-bob', produit: 'petite', accord_version: A.ACCORD_VERSION, accord_le: '2027-01-10T11:00:00.000Z' } };
   const r = await envoyer(c, evenement('checkout.session.completed', nous));
+  verif('accord de Stripe gardé dans la base', c.db.t.paiements.get('cs_test_perdue').accord_le === '2027-01-10T11:00:00.000Z');
+  const sansAcc = await envoyer(c, evenement('checkout.session.completed', { ...nous, id: 'cs_test_sans_accord', metadata: { joueur: 'uuid-bob', produit: 'petite' } }));
+  verif('session sans accord : refusée (500, Stripe réessaie), rien livré', sansAcc.statut === 500 && c.db.total('uuid-bob') === 1, JSON.stringify(sansAcc));
   verif('reconstruit d\'après les metadata et livré', r.statut === 200 && r.resultat === 'livre' && c.db.total('uuid-bob') === 1);
   verif('prix pris chez nous (100), pas dans l\'événement', c.db.t.paiements.get('cs_test_perdue').centimes === 100);
   const triche = await envoyer(c, evenement('checkout.session.completed', { ...nous, id: 'cs_test_perdue2', amount_total: 1 }));
@@ -310,7 +318,7 @@ await cas('11. (5) Compte supprimé : la preuve du paiement reste, rien ne plant
   verif('paiement reçu après suppression : 200, noté livré sans joueur', l.statut === 200 && l.resultat === 'sans_joueur' && c.db.t.paiements.get(b.id).etat === 'livre');
   const r = await envoyer(c, evenement('charge.refunded', { payment_intent: `pi_${a.id}`, refunded: true }));
   verif('remboursement après suppression : repris, 200', r.statut === 200 && r.resultat === 'repris');
-  const m = await envoyer(c, evenement('checkout.session.completed', { id: 'cs_test_fantome', payment_status: 'paid', payment_intent: 'pi_f', amount_total: 100, currency: 'eur', metadata: { joueur: 'uuid-alice', produit: 'petite' } }));
+  const m = await envoyer(c, evenement('checkout.session.completed', { id: 'cs_test_fantome', payment_status: 'paid', payment_intent: 'pi_f', amount_total: 100, currency: 'eur', metadata: { joueur: 'uuid-alice', produit: 'petite', accord_version: A.ACCORD_VERSION, accord_le: '2027-01-10T11:00:00.000Z' } }));
   verif('reconstruit pour un compte supprimé : sans joueur, 200', m.statut === 200 && m.resultat === 'sans_joueur');
 });
 
@@ -339,6 +347,32 @@ await cas('12. (6) Verrou du mode réel', async () => {
   await creer(ouvert, 'jeton-alice', { produit: 'pass' });
   const ok2 = await envoyer(ouvert, JSON.stringify({ id: 'evt_l2', type: 'checkout.session.completed', livemode: true, data: { object: paye(session(ouvert), 499) } }));
   verif('livemode avec PAIEMENT_MODE_REEL = oui : livré', ok2.resultat === 'livre');
+});
+
+await cas('13. Accord « achat définitif » (26/12) : obligatoire, gardé, montré sur la page Stripe', async () => {
+  verif('même version de texte dans le jeu et le serveur', VERSION_JEU === A.ACCORD_VERSION, VERSION_JEU + ' / ' + A.ACCORD_VERSION);
+  for (const [nom, accord] of [['absent', undefined], ['null', null], ['case non cochée', { immediat: true, renonce: false, version: A.ACCORD_VERSION }],
+    ['« oui » en texte', { immediat: 'true', renonce: 'true', version: A.ACCORD_VERSION }], ['ancienne version', { immediat: true, renonce: true, version: '2020-01-01' }]]) {
+    const c = nouveau(); const r = await creer(c, 'jeton-alice', { produit: 'pass', accord });
+    verif(`accord ${nom} : 400 accord_manquant, ni page Stripe ni ligne`, r.statut === 400 && r.erreur === 'accord_manquant' && c.st.sessions.length === 0 && c.db.t.paiements.size === 0, JSON.stringify(r));
+  }
+  const c = nouveau(); const r = await creer(c, 'jeton-alice', { produit: 'grosse' }); const p = session(c).params, l = c.db.t.paiements.get(session(c).id);
+  verif('accord valide : page créée', r.statut === 200);
+  verif('date et version gardées avec le paiement (date du serveur)', l.accord_version === A.ACCORD_VERSION && l.accord_le === new Date(horloge).toISOString(), JSON.stringify(l));
+  verif('date et version aussi dans les metadata Stripe', p['metadata[accord_version]'] === A.ACCORD_VERSION && p['metadata[accord_le]'] === l.accord_le
+    && p['payment_intent_data[metadata][accord_version]'] === A.ACCORD_VERSION);
+  verif('texte à côté du bouton Payer de Stripe (≤ 1200 car.)', p['custom_text[submit][message]'] === A.ACCORD.fr.rappel && A.ACCORD.fr.rappel.length <= 1200
+    && /remboursement/.test(p['custom_text[submit][message]']) && /rétractation/.test(p['custom_text[submit][message]']));
+  verif('texte aussi dans la description du paiement', p['payment_intent_data[description]'].includes(A.ACCORD.fr.rappel));
+  verif('page Stripe en français', p.locale === 'fr');
+  verif('sans PAIEMENT_FACTURE : pas de facture (payante chez Stripe)', !Object.keys(p).some(k => k.startsWith('invoice_creation')));
+  const e = nouveau(); await creer(e, 'jeton-alice', { produit: 'pass', langue: 'en' }); const pe = session(e).params;
+  verif('joueur anglais : page et texte en anglais', pe.locale === 'en' && pe['custom_text[submit][message]'] === A.ACCORD.en.rappel && /refund/.test(A.ACCORD.en.rappel));
+  const x = nouveau(); await creer(x, 'jeton-alice', { produit: 'pass', langue: 'xx' });
+  verif('langue inconnue : français', session(x).params.locale === 'fr');
+  const fct = { ...nouveau(), env: n => ({ ...ENV, PAIEMENT_FACTURE: 'oui' })[n] || '' }; await creer(fct, 'jeton-alice', { produit: 'pass' }); const pf = session(fct).params;
+  verif('PAIEMENT_FACTURE = oui : facture envoyée par e-mail avec le texte en pied', pf['invoice_creation[enabled]'] === 'true' && pf['invoice_creation[invoice_data][footer]'] === A.ACCORD.fr.rappel);
+  verif('le jeu ne peut pas changer le prix avec l\'accord', p['line_items[0][price_data][unit_amount]'] === 400 || p['line_items[0][price_data][unit_amount]'] === '400', p['line_items[0][price_data][unit_amount]']);
 });
 
 console.log(`\n${ok} contrôles ok, ${ko} échec(s)`);

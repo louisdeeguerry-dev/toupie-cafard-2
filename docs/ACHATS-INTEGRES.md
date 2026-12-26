@@ -66,7 +66,7 @@ Demande de Louis : un pass de combat de 30 jours qui booste toutes les missions,
   - `charge.refunded` (total) ou `charge.dispute.created` → le pass perd les 30 jours de ce paiement (sans finir avant maintenant), les boîtes sortent du total livré. Reçu **avant** la livraison (Stripe ne garantit pas l'ordre) → noté dans `reprises_anticipees`, et la livraison qui suit ne donne rien (état « remboursé »/« contesté »). Remboursement partiel : rien repris (à traiter à la main) ;
   - erreur de la base pendant le traitement → 500 (Stripe renvoie) et trace.
 - `supabase/config.toml` : le webhook sans vérification de jeton Supabase (Stripe n'en a pas), l'autre avec.
-- `docs/supabase/achats.sql` (non installé) : tables `paiements`, `pass_combat`, `reprises_anticipees`, `evenements_stripe`, écrites seulement par le serveur (clé secrète) ; RLS : chaque joueur lit ses lignes, rien d'autre. Joueur : `ma_fin_de_pass()`, `mes_achats()` (fin du pass + **total cumulé** des boîtes livrées moins remboursées, jamais remis à zéro). Chaque livraison ajoute aussi une ligne à l'historique `achats` de schema.sql. `paiements.joueur` est en `on delete set null` : un compte supprimé garde la preuve du paiement (sans le joueur), et un paiement reçu après la suppression est noté « sans joueur » sans planter. **À savoir (schema.sql non modifié)** : la table `achats` a le joueur obligatoire et `on delete cascade`, donc l'historique disparaît avec le compte ; la preuve durable est dans `paiements`.
+- `docs/supabase/achats.sql` (installé le 26/12 sur Supabase, mode test) : tables `paiements`, `pass_combat`, `reprises_anticipees`, `evenements_stripe`, écrites seulement par le serveur (clé secrète) ; RLS : chaque joueur lit ses lignes, rien d'autre. Joueur : `ma_fin_de_pass()`, `mes_achats()` (fin du pass + **total cumulé** des boîtes livrées moins remboursées, jamais remis à zéro). Chaque livraison ajoute aussi une ligne à l'historique `achats` de schema.sql. `paiements.joueur` est en `on delete set null` : un compte supprimé garde la preuve du paiement (sans le joueur), et un paiement reçu après la suppression est noté « sans joueur » sans planter. **À savoir (schema.sql non modifié)** : la table `achats` a le joueur obligatoire et `on delete cascade`, donc l'historique disparaît avec le compte ; la preuve durable est dans `paiements`.
 - Jeu : `src/paiement.js`, **éteint** (`PAIEMENT_ACTIF = false`), et même allumé rien sans `?achats=1`. Coupure d'urgence : `globalThis.__SANS_PAIEMENT_26_12 = true`. Il lit la fin du pass (→ `finServeur` de `src/pass.js`) et le total des boîtes au démarrage, et jusqu'à 5 fois au retour d'un paiement réussi (le webhook peut arriver après le joueur). La sauvegarde garde le total déjà pris en compte (`boitesPayees`) et la fin du pass déjà vue (`passVu`) et n'applique que la différence : relire ne donne rien de plus, une réponse perdue ou une page fermée se rattrape au chargement suivant, une ancienne sauvegarde aussi.
 - Variables (noms seulement, valeurs chez Supabase, jamais dans le dépôt) : `STRIPE_SECRET_KEY` (sk_test_…), `STRIPE_WEBHOOK_SECRET` (whsec_…), `PAIEMENT_RETOUR_URL` (adresse du jeu), `PAIEMENT_ORIGINE` (facultative : site autorisé à appeler), `PAIEMENT_MODE_REEL` (à **ne pas poser** en mode test ; `oui` seulement le jour du mode réel). `SUPABASE_URL` et la clé secrète de la base sont fournies par Supabase.
 - Test : `node outils/paiement-test.mjs` (faux Stripe + fausse base en mémoire, aucun réseau) : 98 contrôles.
@@ -89,3 +89,42 @@ Demande de Louis : un pass de combat de 30 jours qui booste toutes les missions,
 4. Chez Stripe (Développeurs → Webhooks) : ajouter l'adresse de `paiement-webhook`, cocher les 6 événements listés plus haut, puis poser le `whsec_…` donné par Stripe en secret `STRIPE_WEBHOOK_SECRET`.
 5. Payer en test avec la carte de test Stripe, puis rembourser depuis le tableau de bord Stripe, pour voir le pass et les boîtes arriver puis repartir.
 6. Trancher la liste « À trancher » plus haut (pays, mineurs, TVA, statut) avant le mode réel ; seulement alors passer `PAIEMENT_ACTIF` à `true`, les clés en mode réel et `PAIEMENT_MODE_REEL=oui`.
+
+# Pas de remboursement : achat définitif (26/12, branche pass-combat, rien d'installé ni de publié)
+
+**Règle de Louis (26/12)** : les achats en euros (pass, petit paquet, gros carton) ne sont pas remboursés ; pas de retour en arrière.
+
+## Pourquoi un simple texte ne suffit pas (Code de la consommation, L221-28 13°)
+Le joueur a normalement 14 jours pour se rétracter. Pour un contenu numérique livré tout de suite, il ne perd ce droit que si
+1) il donne son accord exprès pour recevoir l'achat tout de suite, 2) il reconnaît perdre son droit de rétractation,
+3) il reçoit une confirmation écrite (un e-mail).
+
+## Ce qui est fait
+- **Jeu** (`src/paiement.js`, `demanderAccord`) : une seule fenêtre pour les trois produits, juste avant Stripe : produit, prix,
+  « Achat définitif : ni remboursement, ni retour en arrière. Tu reçois ton achat tout de suite. » et une case **non cochée** :
+  « Je veux recevoir mon achat tout de suite et je reconnais perdre mon droit de rétractation de 14 jours. » Le bouton
+  « Payer X € » reste inactif tant que la case n'est pas cochée ; Annuler, Échap ou un clic à côté : rien ne part.
+  Case remise à zéro à chaque achat (jamais mémorisée). Français et anglais.
+- **Serveur** (`supabase/functions/_partage/achats.js`, préparé, PAS installé) : le jeu envoie `{ produit, accord, langue }` ;
+  `paiement-creer` répond 400 `accord_manquant` sans accord valide (case cochée, bonne version du texte). La version du texte
+  (`ACCORD_VERSION`, la même dans le jeu et le serveur : changer un texte = changer la version) et la date de l'accord (heure du
+  serveur) sont gardées avec le paiement et dans les metadata Stripe. Le texte est aussi sur la page Stripe, à côté du bouton
+  Payer (`custom_text[submit][message]`), et dans la description du paiement ; la page Stripe est dans la langue du joueur.
+- **Base** : `docs/supabase/achats-accord.sql` (à coller APRÈS achats.sql, déjà installé) ajoute `accord_version` et
+  `accord_le` à `paiements` ; `achat_noter` refuse un paiement sans accord. **Pas installé : attend l'accord de Louis.**
+- Tests : `node outils/paiement-test.mjs` (cas 13), `node outils/achats-pglite.mjs D:/Outils/pglite`.
+
+## Limite : la confirmation écrite par e-mail (3e condition) n'est PAS encore assurée
+D'après la documentation de Stripe : les reçus automatiques n'acceptent pas de texte libre, et ne partent qu'en mode réel
+(réglage du tableau de bord), jamais en test. Deux possibilités, à choisir par Louis :
+- **Facture Stripe** : mettre le secret `PAIEMENT_FACTURE = oui` ; Stripe envoie alors une facture par e-mail avec le texte en
+  pied de page (`invoice_creation`). Code prêt et testé, mais **Stripe facture cette option à part** (montant non vérifié :
+  voir la page des prix de Stripe avant).
+- **Notre propre e-mail** de confirmation après le paiement (service d'envoi à choisir) : non écrit.
+Tant que ni l'un ni l'autre n'est en place, le joueur garde en droit ses 14 jours.
+
+## Ce qui limite la règle, même avec l'accord
+- **Produit défectueux ou non livré** : le joueur a droit à la livraison ou au remboursement (garantie légale de conformité).
+- **Contestation bancaire** : la banque du joueur peut reprendre l'argent malgré la règle. C'est pourquoi `charge.refunded` et
+  `charge.dispute.created` restent traités : les boîtes et les jours de pass repartent.
+- On ne propose jamais de remboursement, mais un remboursement fait par Louis depuis Stripe (cas ci-dessus) est bien suivi.

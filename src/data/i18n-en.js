@@ -1227,4 +1227,14 @@ export default {
 "Des rainures en spirale brassent l'air au ras du plateau : cet air qui tourne la tient droite (Équilibre) et aspire les gobelins (Tourbillon), mais il la freine (Perte de vitesse +, Glisse −).": "Spiral grooves churn the air right above the board: the swirling air holds it upright (Balance) and sucks in goblins (Whirlwind), but it slows it down (Spin loss +, Glide −).",
 "Pointe retournable": "Flip tip",
 "Une boule en bas, une tige en haut : si l'une casse, on tourne sur l'autre (Vitalité), et la boule rebondit bien (Rebond). Mais elle penche facilement (Équilibre −) et frotte pour se retourner (Perte de vitesse +).": "A ball below, a stem above: if one breaks, it spins on the other (Vitality), and the ball bounces well (Bounce). But it leans easily (Balance −) and rubs as it flips over (Spin loss +).",
+// 26/12 : fenêtre « achat définitif » avant de payer en euros (src/paiement.js)
+"Avant de payer": "Before you pay",
+"Produit": "Product",
+"Prix": "Price",
+"Annuler": "Cancel",
+"Pass de combat ({n} jours)": "Battle pass ({n} days)",
+"Achat définitif : ni remboursement, ni retour en arrière. Tu reçois ton achat tout de suite.": "Final purchase: no refund, no going back. You get your purchase right away.",
+"Je veux recevoir mon achat tout de suite et je reconnais perdre mon droit de rétractation de {n} jours.": "I want to receive my purchase right away and I acknowledge that I lose my {n}-day right of withdrawal.",
+"💶 Payer {n} €": "💶 Pay €{n}",
+"Payer {n} €": "Pay €{n}",
 };

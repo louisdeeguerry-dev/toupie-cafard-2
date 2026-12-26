@@ -81,8 +81,8 @@ async function serviceSupabase() {
     // 26/12 : paiements (docs/supabase/achats.sql, supabase/functions/) : fin du pass (ms, 0 = aucun), boîtes payées / remboursées
     async finDePass() { const d = verifier(await sb.rpc('ma_fin_de_pass')); return d ? Date.parse(d) || 0 : 0; },
     async mesAchats() { return verifier(await sb.rpc('mes_achats')); }, // { fin, boites } : total cumulé, rien n'est remis à zéro
-    async creerPaiement(produit) { // le jeu n'envoie que le nom du produit : le prix est fixé par le serveur
-      const { data, error } = await sb.functions.invoke('paiement-creer', { body: { produit } });
+    async creerPaiement(produit, accord, langue) { // le jeu n'envoie que le produit et l'accord « pas de remboursement » : le prix est fixé par le serveur
+      const { data, error } = await sb.functions.invoke('paiement-creer', { body: { produit, accord, langue } });
       if (error || !data?.url) throw erreur('paiement', error?.message || 'sans adresse'); return data.url;
     },
   };
@@ -462,7 +462,7 @@ export async function achatsDuServeur() {
   const r = await service.mesAchats();
   return { fin: r?.fin ? Date.parse(r.fin) || 0 : 0, boites: Math.max(0, Math.floor(+r?.boites || 0)) };
 }
-export async function pageDePaiement(produit) { if (!service || !joueur) throw erreur('non_connecte'); return service.creerPaiement(produit); }
+export async function pageDePaiement(produit, accord, langue) { if (!service || !joueur) throw erreur('non_connecte'); return service.creerPaiement(produit, accord, langue); }
 
 export const MOT_DEV_ACTIF = true;
 // La base ne connaît pas (ou plus) envoyer_message : PostgREST PGRST202, Postgres 42883 (« function does not exist »)

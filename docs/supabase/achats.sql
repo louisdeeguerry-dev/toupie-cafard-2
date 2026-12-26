@@ -1,5 +1,6 @@
--- Paiements Stripe (26/12/2026, MODE TEST) : NON INSTALLÉ. À coller dans le SQL Editor de Supabase APRÈS schema.sql,
--- seulement quand Louis l'aura décidé (voir docs/ACHATS-INTEGRES.md, « Ce que Louis devra faire »). Rejouable sans danger.
+-- Paiements Stripe (26/12/2026, MODE TEST) : INSTALLÉ le 26/12/2026 sur Supabase, en mode test (collé dans le SQL Editor APRÈS
+-- schema.sql). Rejouable sans danger. À compléter par docs/supabase/achats-accord.sql (accord « achat définitif », PAS encore
+-- installé : attend l'accord de Louis) ; si on rejoue ce fichier, rejouer achats-accord.sql juste après.
 -- Principe : seul le serveur (fonctions supabase/functions/*, avec la clé secrète = rôle service_role) écrit ;
 -- chaque joueur ne LIT que ses propres lignes (RLS) et ne lance que deux fonctions : ma_fin_de_pass() et mes_achats().
 -- Les prix et les quantités viennent de supabase/functions/_partage/achats.js (PRODUITS), jamais du jeu.

@@ -10,6 +10,24 @@ export const PRODUITS = {
   grosse: { nom: 'Grosse boîte (5 pièces)',   centimes: 400, jours: 0,  boites: 5 },
 };
 
+// Accord du joueur avant de payer (26/12/2026, Louis : pas de remboursement). Code de la consommation, L221-28 13° : le droit de
+// rétractation de 14 jours ne tombe que si le joueur 1) demande à recevoir tout de suite, 2) reconnaît perdre ce droit, 3) en reçoit
+// la confirmation écrite. Le jeu montre ces textes avec une case non cochée (src/paiement.js, même ACCORD_VERSION) et envoie
+// { immediat: true, renonce: true, version }. Sans cet accord, pas de page de paiement. Changer un texte = changer la version.
+export const ACCORD_VERSION = '2026-12-26';
+export const ACCORD = {
+  fr: { definitif: 'Achat définitif : ni remboursement, ni retour en arrière. Tu reçois ton achat tout de suite.',
+    case: 'Je veux recevoir mon achat tout de suite et je reconnais perdre mon droit de rétractation de 14 jours.',
+    rappel: 'Achat définitif : ni remboursement, ni retour en arrière. Tu as demandé à recevoir ton achat tout de suite et reconnu perdre ton droit de rétractation de 14 jours.' },
+  en: { definitif: 'Final purchase: no refund, no going back. You get your purchase right away.',
+    case: 'I want to receive my purchase right away and I acknowledge that I lose my 14-day right of withdrawal.',
+    rappel: 'Final purchase: no refund, no going back. You asked to receive your purchase right away and acknowledged that you lose your 14-day right of withdrawal.' },
+};
+export const accordValide = a => !!a && typeof a === 'object' && a.immediat === true && a.renonce === true && a.version === ACCORD_VERSION;
+// Confirmation écrite (3e condition) : les reçus Stripe n'ont pas de texte libre ; la facture Checkout (invoice_creation, envoyée par
+// e-mail avec un pied de page) en a un, mais elle est facturée à part par Stripe : allumée seulement si PAIEMENT_FACTURE vaut « oui ».
+export const factureActive = env => env('PAIEMENT_FACTURE') === 'oui';
+
 // Verrou du mode réel : tant que la variable serveur PAIEMENT_MODE_REEL ne vaut pas exactement « oui », seules les clés de
 // test Stripe (sk_test_… ou rk_test_…) sont acceptées et tout événement livemode = true est refusé : rien ne peut encaisser
 // pour de vrai par erreur.
@@ -63,7 +81,8 @@ export function stripe(env, f = fetch) {
 }
 
 // ------------------------------------------------------------------ Fonction 1 : paiement-creer
-// Le jeu (joueur connecté) envoie { produit: 'pass' | 'petite' | 'grosse' } ; rien d'autre n'est lu.
+// Le jeu (joueur connecté) envoie { produit: 'pass' | 'petite' | 'grosse', accord: { immediat, renonce, version }, langue: 'fr' | 'en' }.
+// Sans accord valide : 400 accord_manquant, aucune page Stripe. La date de l'accord est celle du serveur.
 // Réponse : { url } de la page de paiement Stripe (Checkout), sur laquelle le jeu envoie le joueur.
 export async function creerPaiement(req, { env, db, st, maintenant = () => Date.now() }) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env) });
@@ -72,10 +91,12 @@ export async function creerPaiement(req, { env, db, st, maintenant = () => Date.
   const jeton = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   const joueur = await db.joueur(jeton);
   if (!joueur) return avecCors(json(401, { erreur: 'non_connecte' }));
-  let produit;
-  try { produit = (await req.json())?.produit; } catch { /* corps illisible */ }
+  let produit, accord, langue;
+  try { ({ produit, accord, langue } = (await req.json()) || {}); } catch { /* corps illisible */ }
   const p = Object.hasOwn(PRODUITS, produit) ? PRODUITS[produit] : null;
   if (!p) return avecCors(json(400, { erreur: 'produit_inconnu' }));
+  if (!accordValide(accord)) return avecCors(json(400, { erreur: 'accord_manquant' }));
+  const L = langue === 'en' ? 'en' : 'fr', T = ACCORD[L], accordLe = new Date(maintenant()).toISOString();
   if (!modeReelPermis(env) && !cleDeTest(env('STRIPE_SECRET_KEY'))) return avecCors(json(500, { erreur: 'mode_reel_interdit' }));
   const retour = env('PAIEMENT_RETOUR_URL'); // adresse du jeu fixée côté serveur (jamais celle envoyée par le jeu)
   if (!retour) return avecCors(json(500, { erreur: 'serveur_non_configure' }));
@@ -89,13 +110,20 @@ export async function creerPaiement(req, { env, db, st, maintenant = () => Date.
     client_reference_id: joueur,
     'metadata[joueur]': joueur, 'metadata[produit]': produit,
     'payment_intent_data[metadata][joueur]': joueur, 'payment_intent_data[metadata][produit]': produit,
+    'metadata[accord_version]': ACCORD_VERSION, 'metadata[accord_le]': accordLe,
+    'payment_intent_data[metadata][accord_version]': ACCORD_VERSION, 'payment_intent_data[metadata][accord_le]': accordLe,
+    'payment_intent_data[description]': `${p.nom}. ${T.rappel}`,
+    locale: L,
+    'custom_text[submit][message]': T.rappel, // affiché à côté du bouton Payer de la page Stripe (1200 caractères au plus)
+    ...(factureActive(env) ? { 'invoice_creation[enabled]': 'true', 'invoice_creation[invoice_data][footer]': T.rappel,
+      'invoice_creation[invoice_data][metadata][accord_version]': ACCORD_VERSION } : {}),
     success_url: `${retour}${sep}achats=1&paiement=ok`,
     cancel_url: `${retour}${sep}achats=1&paiement=annule`,
     expires_at: String(Math.floor(maintenant() / 1000) + DUREE_PAGE_S),
   });
   // Le paiement est noté « en attente » AVANT d'envoyer le joueur sur Stripe : le webhook ne livrera que ce qui est noté ici.
   await db.rpc('achat_noter', { p_session: session.id, p_joueur: joueur, p_produit: produit, p_centimes: p.centimes,
-    p_jours: p.jours, p_boites: p.boites });
+    p_jours: p.jours, p_boites: p.boites, p_accord_version: ACCORD_VERSION, p_accord_le: accordLe });
   return avecCors(json(200, { url: session.url }));
 }
 
@@ -149,7 +177,8 @@ export async function webhook(req, { env, db, maintenant = () => Date.now() }) {
         if (resultat === 'inconnu' && estANous(o)) { // notre paiement, mais pas noté chez nous (panne entre Stripe et la base) :
           const p = PRODUITS[o.metadata.produit];      // on le note d'après ses metadata, avec NOS prix, puis on livre
           await db.rpc('achat_noter', { p_session: o.id, p_joueur: o.metadata.joueur, p_produit: o.metadata.produit,
-            p_centimes: p.centimes, p_jours: p.jours, p_boites: p.boites });
+            p_centimes: p.centimes, p_jours: p.jours, p_boites: p.boites,
+            p_accord_version: o.metadata.accord_version || null, p_accord_le: o.metadata.accord_le || null }); // accord gardé par Stripe
           resultat = await livrer(db, o);
           if (resultat === 'inconnu') throw new Error('paiement introuvable après reconstruction');
         }
