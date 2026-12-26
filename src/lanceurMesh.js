@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { habillerSkin } from './skins.js';
 import { mesSkins } from './topMesh.js';
-import { modeleDetaille, matPiece } from './topMesh.js';
+import { modeleDetaille, matPiece, assembleur, tourneMm, heliceMm } from './topMesh.js';
 import { PIECE } from './data/pieces.js';
 
 const HY = 0.05; // hauteur du boîtier
@@ -57,6 +57,8 @@ const ROUES = {
   // 6/12 : pièces à silhouette propre. Rouillé : même diamètre que le standard (même rapport), dents grossières et ébréchées ;
   // horloger : petit diamètre (moins de tours de pignon : Élan −) et dents très fines et nombreuses (Précision +)
   'engrenage-rouille': { r: 0.038, pas: 0.0078, abime: true, trous: 4 }, 'engrenage-horloger': { r: 0.033, pas: 0.0031, ajours: 5, fins: true },
+  // 26/12 : rayons EXACTS pour leur nombre de dents (40 et 38 dents au pas de 6 mm). Briquet : même diamètre que le standard ; conique : un peu plus petit (Rotation −)
+  briquet: { r: 40 * 0.006 / (Math.PI * 2), pas: 0.006 }, conique: { r: 38 * 0.006 / (Math.PI * 2), pas: 0.006 },
 };
 const geoRoue = (r, pas, ep, { trou = 0.003, ajours = 0, abime = false, trous = 0, fins = false } = {}) => {
   const n = Math.max(8, Math.round((Math.PI * 2 * r) / pas)), sh = new THREE.Shape();
@@ -84,10 +86,49 @@ export function roueDentee(r, pas, mat, { ep = 0.0035, ajours = 0, moyeu = 0x2b2
   grp.userData = { roue: true, dents: n };
   return grp;
 }
+// Roue conique : le profil denté diminue vers le sommet du cône (en 0,0,0) ; axe Y, r = rayon primitif au gros bout, d = distance du sommet (tan δ = r / d), en mm ; trou = rayon du passage de l'axe
+function roueConique(n, r, d, larg, trou = 0) {
+  const pos = [], uv = [], idx = [], L = Math.hypot(r, d), sd = r / L, cd = d / L, h = (Math.PI * r / n) * 0.7, k1 = 1 - larg / L, pts = [];
+  for (let i = 0; i < n; i++) for (const [f, s] of [[-0.5, -1], [-0.24, -1], [-0.12, 1], [0.12, 1], [0.24, -1]]) { const a = ((i + f) / n) * Math.PI * 2; pts.push([(r + s * h * cd) * Math.cos(a), d - s * h * sd, (r + s * h * cd) * Math.sin(a)]); }
+  const m = pts.length, sommet = (x, y, z) => { pos.push(x, y, z); uv.push(x / 24, z / 24); return pos.length / 3 - 1; };
+  const k = (q, e) => q.map(v => v * e), bout = (e, sens) => { // un bout : disque plat au rayon du creux des dents, puis une face par dent
+    const tri = (...q) => { const [a, b, c] = q.map(v => sommet(...v)); idx.push(a, ...(sens ? [b, c] : [c, b])); }, o = k([0, d + h * sd, 0], e);
+    for (let i = 0; i < m; i += 5) { const [r0, r1, t0, t1, r2] = pts.slice(i, i + 5).map(q => k(q, e)), s = k(pts[(i + 5) % m], e); for (const [a, b] of [[r0, r1], [r1, r2], [r2, s]]) { if (!trou) { tri(a, b, o); continue; } const [p, q] = [a, b].map(v => { const l = trou / Math.hypot(v[0], v[2]); return [v[0] * l, v[1], v[2] * l]; }); tri(a, b, q); tri(a, q, p); } tri(r1, t0, t1); tri(r1, t1, r2); } };
+  for (let i = 0; i < m; i++) { const A = pts[i], B = pts[(i + 1) % m], a = sommet(...A), b = sommet(...B), c = sommet(...k(A, k1)), e = sommet(...k(B, k1)); idx.push(a, b, c, b, e, c); } // flancs
+  bout(1, false); bout(k1, true);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  return geo;
+}
+const cylMm = (rh, rb, h, s = 20) => new THREE.CylinderGeometry(rh, rb, h, s);
+// Briquet : sous la roue dentée et boulonnée à elle, une couronne striée ; une pierre à feu, poussée par son ressort dans un étui porté par l'axe, frotte dessus (Feu +)
+function monterBriquet(g, principale) {
+  const T = Math.PI * 2, fer = M(0x59616b, 0.9, 0.42), or = M(0xd4a83a, 0.95, 0.28), noir = M(0x23272e, 0.7, 0.4), feu = new THREE.MeshBasicMaterial({ color: 0xffa52e });
+  const sh = new THREE.Shape(); for (let i = 0; i < 180; i++) { const a = (i / 180) * T, r = i % 2 ? 30 : 28.7; (i ? sh.lineTo : sh.moveTo).call(sh, Math.cos(a) * r, Math.sin(a) * r); } sh.closePath();
+  const trou = new THREE.Path(); trou.absarc(0, 0, 23, 0, T, true); sh.holes.push(trou);
+  const A = assembleur(principale); A.poser(new THREE.ExtrudeGeometry(sh, { depth: 4.6, bevelEnabled: false, curveSegments: 24 }), fer, 0, -7.9, 0, -Math.PI / 2);
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * T; A.poser(cylMm(1.7, 1.7, 6.6, 6), or, Math.cos(a) * 26, -0.4, Math.sin(a) * 26); } A.finir();
+  const s = new THREE.Group(); s.rotation.y = -0.25; g.add(s); // support immobile, sur le côté : loin du pied et bien visible du joueur
+  const B = assembleur(s); B.poser(tourneMm([[4.1, -3.1], [6, -3.1], [6, -10.4], [0, -10.4], [0, -9.3], [4.1, -9.3], [4.1, -3.1]], 24), noir);
+  B.poser(new THREE.BoxGeometry(33, 1.4, 5), noir, 21, -9.7); B.poser(new THREE.BoxGeometry(2.4, 6.4, 5), noir, 37.4, -7.2);
+  B.poser(cylMm(2.7, 2.7, 6), or, 37, -5.4, 0, 0, 0, Math.PI / 2); B.poser(cylMm(1.1, 1.1, 13, 10), fer, 45, -5.4, 0, 0, 0, Math.PI / 2); B.poser(heliceMm(5, 2.1, 0.5, 0, 9.4, 12, 6), or, 40, -5.4, 0, 0, 0, -Math.PI / 2); B.poser(cylMm(1.6, 1.6, 5, 12), M(0x3a3f47, 0.2, 0.75), 32.5, -5.4, 0, 0, 0, Math.PI / 2); // étui, tige, ressort et pierre
+  B.poser(cylMm(3.3, 3.3, 2, 6), fer, 50.4, -5.4, 0, 0, 0, Math.PI / 2); // vis qui règle la pression
+  for (const [x, y, z, e] of [[32.5, -3.4, 4.4, 1], [36, -4.2, 7, 0.8], [42.8, -3, 6.2, 0.8], [45, -4.4, 9.4, 0.55], [33, -7, 6, 0.6]]) B.poser(new THREE.OctahedronGeometry(1.1 * e, 0), feu, x, y, z, 0.4, 0.3, 0.6, 0.6, 1.7, 0.6);
+  B.finir();
+}
+// Conique : sous la roue dentée, une roue en cône de 48 dents mène un pignon conique de 12 dents dont l'axe est à angle droit (rapport exact 4). Les deux cônes ont le même sommet
+function monterConique(g, principale, p) {
+  const S = -12, or = M(0xd4a83a, 0.95, 0.28), noir = M(0x2b3038, 0.7, 0.4), clair = M(p.couleur, 0.85, 0.3);
+  const A = assembleur(principale); A.poser(roueConique(48, 32, 8, 8, 7), clair, 0, S, 0); A.poser(tourneMm([[8, -3.2], [30, -3.2], [30, -2], [8, -2], [8, -3.2]], 32), noir); A.finir();
+  const pignon = new THREE.Group(); pignon.position.y = S / 1000; pignon.rotation.set(-Math.PI / 2, Math.PI / 12, 0); pignon.userData = { roue: true, dents: 12, rapport: -4 }; g.add(pignon);
+  const B = assembleur(pignon); B.poser(roueConique(12, 8, 32, 8), or, 0, 0, 0); B.poser(cylMm(1.8, 1.8, 33, 14), noir, 0, 19.5); B.poser(cylMm(3.4, 4.2, 2.4, 6), noir, 0, 35.4); B.finir();
+  const C = assembleur(g); // palier immobile, enfilé au bout de l'axe : il tient les deux axes à 90°
+  C.poser(tourneMm([[4.1, -3.4], [5.8, -3.4], [5.8, S + 3.6], [4.1, S + 3.6], [4.1, -3.4]], 24), or); C.poser(new THREE.BoxGeometry(8.4, 5.6, 8.4), or, 0, S); C.finir();
+}
 function engrenage(p) {
   const R = ROUES[p.id] || ROUES[p.forme] || ROUES.standard, g = new THREE.Group();
   const mat = p.id === 'engrenage-rouille' ? matPiece(p.couleur, { metalness: 0.55, roughness: 0.85, clearcoat: 0 }, 'rouille')
-    : p.id === 'engrenage-horloger' ? matPiece(p.couleur, { metalness: 0.8, roughness: 0.25 }, 'grave') : M(p.couleur, 0.85, 0.28);
+    : p.id === 'engrenage-horloger' ? matPiece(p.couleur, { metalness: 0.8, roughness: 0.25 }, 'grave')
+    : p.forme === 'briquet' ? M(new THREE.Color(p.couleur).lerp(new THREE.Color(0xe08a4a), 0.3), 0.92, 0.3) : M(p.couleur, 0.85, 0.28);
   const principale = roueDentee(R.r, R.pas, mat, { ajours: R.ajours ?? (R.trous ? 0 : p.forme === 'fin' ? 6 : 5), abime: R.abime, trous: R.trous, fins: R.fins, ep: R.fins ? 0.0022 : 0.0035 });
   principale.userData.rapport = 1;
   g.add(principale);
@@ -109,6 +150,8 @@ function engrenage(p) {
     sat.rotation.y = Math.PI / sat.userData.dents;
     g.add(sat);
   }
+  if (p.forme === 'briquet') monterBriquet(g, principale);
+  if (p.forme === 'conique') monterConique(g, principale, p);
   g.userData.R = R;
   return g;
 }
@@ -154,6 +197,20 @@ function ressort(p) {
     }
   }
   switch (p.forme) {
+    // Dynamo (26/12) : bobine de cuivre qui coulisse autour d'un aimant fixé au manche. Quand elle se détend, le fil passe devant l'aimant : du courant (Arc +),
+    // et l'aimant retient le fil (Rotation −, Élan −). Tout tient dans la place libre du manche (z de 43 à 75 mm : le plus gros pignon, celui du Grand engrenage, s'arrête avant) ; l'aimant ne se comprime pas (userData.rigide)
+    case 'dynamo': {
+      const s = new THREE.Group(); s.position.y = HY; s.rotation.x = Math.PI / 2; g.add(s); // Y de l'assembleur → axe du manche (z)
+      const B = assembleur(s), cuivre = M(p.couleur, 0.95, 0.24), h = heliceMm(5, 11.8, 1.15, 46.5, 68.3, 26, 7), bout = (a, b) => heliceMm(1.5, 11.8, 1.15, a, b, 26, 7);
+      B.poser(h, cuivre); B.poser(bout(44.2, 46.5), cuivre, 0, 0, 0, 0, Math.PI); B.poser(bout(68.3, 70.6), cuivre); B.finir();
+      const f = new THREE.Group(); f.position.set(0, HY, 0.057); f.rotation.x = Math.PI / 2; f.userData = { rigide: 0.057, roue: true }; g.add(f); // « roue » : launcher.js garde ce groupe à part quand il fusionne le lanceur
+      const A = assembleur(f), tube = (a, b, r1, r0 = 6.8) => tourneMm([[r0, a], [r1, a], [r1, b], [r0, b], [r0, a]], 32), noir = M(0x23272e, 0.6, 0.4);
+      A.poser(tube(-12, 0, 9.3), M(0xd63031, 0.35, 0.35)); A.poser(tube(0, 12.5, 9.3), M(0xdfe6ee, 0.6, 0.3)); // aimant : pôle rouge, pôle clair
+      A.poser(tube(-13.2, -12, 9.6), noir); A.poser(tube(12.5, 13.7, 9.6), noir);
+      A.poser(tube(16.5, 18, 12.4, 7.8), M(0xd4a83a, 0.95, 0.28)); A.poser(new THREE.SphereGeometry(1.7, 12, 8), new THREE.MeshBasicMaterial({ color: 0x5fe3ff }), 0, 17.2, -12.4); // bague de sortie et son témoin
+      A.finir();
+      break;
+    }
     case 'souple': helice(6, 0.0095, 0.0009); break;
     case 'renforce': helice(15, 0.0095, 0.0016); break;
     case 'catapulte': {
@@ -246,6 +303,7 @@ export function animerLanceur(l, dt, charge, actif) {
   const k = 1 - 0.45 * charge;
   l.parts.ressort.scale.z = k;
   l.parts.ressort.position.z = NZ1 * (1 - k); // le ressort se tasse contre la butée
+  for (const o of l.parts.ressort.children) if (o.userData.rigide) { o.scale.y = 1 / k; o.position.z = (o.userData.rigide - NZ1 * (1 - k)) / k; } // l'aimant de la dynamo, fixé au manche, ne bouge pas
   l.voyants.forEach((m, i) => { m.emissiveIntensity = charge > i / 4 ? 1.4 : 0.1; });
 }
 

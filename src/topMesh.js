@@ -862,7 +862,7 @@ const SIG = (() => {
 function signature(p, g, d) { const f = p && SIG[p.id]; if (f) f(g, p, d); }
 // 6/12 : pièces à silhouette propre (src/piecesUniques.js) — elles remplacent la forme partagée ET la signature
 let UNIQUE = null;
-const unique = p => p && (UNIQUE ||= fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }))[p.id];
+const unique = p => p && (UNIQUE ||= { ...fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }), ...fabriquesDecembre() })[p.id];
 function pointe(p, k = 1) { if (unique(p)) return unique(p)(p, k); const r = pointeBrut(p, k); signature(p, r.g, { h: r.h }); return r; }
 function base(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = baseBrut(p, y, k); signature(p, r.g, { y0: y, y1: r.top, r: p?.forme === 'lourde' ? 0.029 : 0.026 }); return r; }
 function couronne(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034, modelee: r.modelee }); return r; }
@@ -895,6 +895,121 @@ export function creerToupie(equipe, nivPieces = {}, skins = mesSkins) {
 export function libererToupie(t) {
   t.racine.traverse(o => { if (o.isMesh) { if (!o.userData.geoPartagee) o.geometry.dispose(); if (!o.userData.matPartage) o.material.dispose(); } });
   t.racine.removeFromParent();
+}
+
+// ---------------------------------------------------------------- 26/12 : pièces de docs/IDEES-PIECES.md (soucoupe, compte-tours, hélice, retournable, masselottes)
+// Dessinées en MILLIMÈTRES. Assembleur : toutes les formes d'une même matière sont fondues en un seul maillage (peu d'appels de dessin sur téléphone).
+export function assembleur(g, y = 0) {
+  const lots = new Map(), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
+  return {
+    poser(geo, m, x = 0, yy = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+      geo.applyMatrix4(M4.compose(new THREE.Vector3(x, yy, z), Q.setFromEuler(E.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)));
+      if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]);
+      if (!lots.has(m)) lots.set(m, []); lots.get(m).push(geo);
+    },
+    finir() { for (const [m, l] of lots) { const geo = l.length > 1 ? mergeGeometries(l) : l[0]; geo.scale(0.001, 0.001, 0.001); const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = true; g.add(o); if (l.length > 1) l.forEach(q => q.dispose()); } lots.clear(); return g; },
+  };
+}
+export const tourneMm = (profil, s = 48) => { // profil tourné ; un point doublé à chaque angle vif garde l'arête nette
+  const v = profil.map(([x, y]) => new THREE.Vector2(x, y)), pts = v.flatMap((q, i) => { const p = v[i - 1], n = v[i + 1]; return p && n && Math.abs(q.clone().sub(p).angleTo(n.clone().sub(q))) > 0.6 ? [q, q.clone()] : [q]; });
+  return new THREE.LatheGeometry(pts, s); };
+export const heliceMm = (pas, rayon, fil, y0, y1, n = 14, rs = 6) => { // fil enroulé autour de Y, de y0 à y1
+  const pts = []; for (let i = 0; i <= pas * n; i++) { const s = i / (pas * n), a = s * pas * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * rayon, y0 + (y1 - y0) * s, Math.sin(a) * rayon)); }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.round(pas * n), fil, rs); };
+const veines = (geo, e, vertical = false) => { const q = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < q.count; i++) uv.setXY(i, q.getX(i) * e * 0.35 + 0.3, (vertical ? q.getY(i) + q.getZ(i) * 0.4 : q.getZ(i) + q.getY(i) * 0.5) * e); return geo; }; // bois tourné : les veines traversent la pièce tout droit
+let bandeChiffres = null; // 0 à 9, deux fois : la bande peinte de la roue du compte-tours (dessinée une fois)
+function chiffres() {
+  if (bandeChiffres) return bandeChiffres;
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 64;
+  g.fillStyle = '#fff3d6'; g.fillRect(0, 0, 1024, 64); g.font = '900 60px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < 20; i++) { const x = (i + 0.5) * 51.2; g.fillStyle = i % 10 ? '#14202e' : '#d62f1f'; g.fillText(i % 10, x, 35); g.fillStyle = '#8a7a58'; g.fillRect((i + 1) * 51.2 - 1.5, 0, 3, 64); }
+  bandeChiffres = new THREE.CanvasTexture(c); bandeChiffres.wrapS = THREE.RepeatWrapping; bandeChiffres.colorSpace = THREE.SRGBColorSpace; bandeChiffres.anisotropy = 4;
+  return bandeChiffres;
+}
+function fabriquesDecembre() {
+  const PI = Math.PI, TAU = PI * 2, cyl = (rh, rb, h, s = 20) => new THREE.CylinderGeometry(rh, rb, h, s), acier = () => mat(0xc9d0d8, { metalness: 1, roughness: 0.25 }, 'brosse'), laiton = () => mat(0xd4a83a, { metalness: 1, roughness: 0.25 });
+  const tour = (n, f, a0 = 0) => { for (let i = 0; i < n; i++) { const a = a0 + (i / n) * TAU; f(a, Math.cos(a), Math.sin(a), i); } };
+  const platine = (g, p, h) => { const m = finition(mat(p.couleur, { metalness: 0.9, roughness: 0.3 }, 'tourne'), p), md = montage('pointe-platine', m, h); if (md) g.add(md); else { const o = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.0075, 0.004, 24), m); o.position.y = h - 0.002; g.add(o); } };
+  return {
+    // Soucoupe : une assiette de bois cerclée d'acier. Le bol porte la couronne et l'âme ; son bord s'étale SOUS la couronne (Diamètre +, Équilibre +),
+    // bas et dur : il cogne le mur à plat (Rebond −) et frotte (Glisse −). Dessus du bord à plus de 8,8 mm sous l'axe de la couronne : aucune ne le touche.
+    'base-soucoupe': (p, y, k) => {
+      const g = new THREE.Group(), A = assembleur(g, y), bois = finition(mat(p.couleur, { metalness: 0.02, roughness: 0.42, clearcoat: 0.8 }, 'bois'), p), brun = mat(0x7b3f1d, { metalness: 0.05, roughness: 0.5 }), h = 11;
+      A.poser(veines(tourneMm([[0, 0], [17, 0], [21, -1], [28, -4], [37, -6.6], [37.6, -6.4], [37.6, -4.9], [37, -4.7], [30, -3.7], [27.6, -2], [25.6, 0.8], [25.2, 5], [23.6, 8.4], [20.5, 10.4], [17.5, h], [0, h]], 56), 0.0065), bois);
+      A.poser(tourneMm([[37, -6.9], [38.4, -6.9], [38.9, -6.2], [38.9, -5.2], [38.4, -4.5], [36.6, -4.5], [36.6, -4.8], [37, -6.9]], 56), acier()); // cerclage d'acier
+      for (const [r, yy] of [[33.4, -4.1], [31.6, -3.85], [24.9, 6.1]]) A.poser(new THREE.TorusGeometry(r, 0.42, 6, 56), brun, 0, yy, 0, PI / 2); // filets peints
+      A.finir(); rivetsNiveau(g, k, 0.0195, y + 0.0112);
+      return { g, top: y + h / 1000 };
+    },
+    // Compte-tours : une cage à jour (deux plateaux, six colonnes) autour d'une roue à chiffres libre sur son axe. Le creux allège (Poids −, Inertie −).
+    // La roue (userData.fixe) reste presque immobile pendant que la cage et son index rouge tournent autour : les chiffres se lisent en jeu.
+    'base-compte-tours': (p, y, k) => {
+      const g = new THREE.Group(), A = assembleur(g, y), m = finition(mat(p.couleur, { metalness: 0.6, roughness: 0.35 }, 'brosse'), p), or = laiton(), h = 15;
+      A.poser(tourneMm([[0, 0], [23.6, 0], [25.2, 0.8], [25.2, 1.9], [24.6, 2.4], [0, 2.4]]), m);
+      A.poser(tourneMm([[21.7, 12.5], [25, 12.5], [25.4, 13], [25.4, 14.5], [24.9, h], [21.7, h], [21.7, 12.5]]), m);
+      A.poser(tourneMm([[0, 12.8], [16.4, 12.8], [16.8, 13.2], [16.8, 14.6], [16.3, h], [0, h]]), m); // moyeu : l'âme se pose dessus
+      A.poser(cyl(4.6, 5, 10.6), or, 0, 7.6);
+      tour(6, (a, c, s) => A.poser(cyl(1.15, 1.15, 10.4, 10), or, c * 23.4, 7.4, s * 23.4), PI / 6);
+      A.poser(new THREE.ConeGeometry(1.5, 3.2, 3), mat(0xe0301e, { metalness: 0.1, roughness: 0.35, emissive: 0x7a0c04, emissiveIntensity: 0.6 }), 0, 14.75, 20.7, -PI / 2, 0, 0, 1, 1, 0.3); // index rouge, tenu par le cadre
+      A.finir();
+      const roue = new THREE.Group(); roue.userData.fixe = true; g.add(roue);
+      const B = assembleur(roue, y), blanc = mat(0xffffff, { metalness: 0, roughness: 0.5, clearcoat: 0.4, map: chiffres(), emissive: 0x2a2418 });
+      B.poser(tourneMm([[5.4, 11.1], [19.6, 11.1], [19.6, 3.6], [20.9, 3.6], [20.9, 14.1], [17.2, 14.1], [17.2, 12.4], [5.4, 12.4], [5.4, 11.1]]), acier());
+      B.poser(new THREE.CylinderGeometry(21, 21, 8.4, 48, 1, true), blanc, 0, 7.9);
+      const an = new THREE.RingGeometry(17.4, 20.8, 48, 1), q = an.attributes.position, uv = an.attributes.uv; // chiffres à plat, le haut vers le centre
+      for (let i = 0; i < q.count; i++) uv.setXY(i, (i % 49) / 48, Math.hypot(q.getX(i), q.getY(i)) < 19 ? 1 : 0);
+      B.poser(an, blanc, 0, 14.18, 0, -PI / 2);
+      B.finir(); rivetsNiveau(g, k, 0.0231, y + 0.0152);
+      return { g, top: y + h / 1000 };
+    },
+    // Hélice : quatre pales tordues en spirale, creusées de rainures profondes : elles brassent l'air au ras du plateau (Tourbillon +) et freinent (Endurance −, Glisse −)
+    'pointe-helice': (p, k) => {
+      const g = new THREE.Group(), m = finition(mat(0xffffff, { metalness: 0.75, roughness: 0.28, vertexColors: true, side: THREE.DoubleSide }), p), N = 72, H = 26, haut = 13.9;
+      const pos = [], col = [], uv = [], idx = [], clair = new THREE.Color(p.couleur).lerp(new THREE.Color(0xffffff), 0.45), fond = new THREE.Color(p.couleur).multiplyScalar(0.28), c = new THREE.Color();
+      for (let j = 0; j <= H + 1; j++) { const v = Math.min(1, j / H), yy = v * haut, R = j > H ? 6 : 0.7 + 12 * Math.pow(v, 1.12) - 1.3 * v ** 6;
+        for (let i = 0; i <= N; i++) { const s = (i * 4 / N) % 1, a = (i / N - v * 0.62) * TAU, /* le maillage suit la spirale : arêtes nettes */ creux = Math.sin(PI * s) ** 0.8, r = j > H ? R : R * (1 - 0.5 * creux * Math.min(1, v * 6));
+          pos.push(Math.cos(a) * r, yy, Math.sin(a) * r); uv.push(i / N, v); c.copy(clair).lerp(fond, Math.min(1, creux * 1.05)); col.push(c.r, c.g, c.b);
+          if (i < N && j <= H) { const b = j * (N + 1) + i; idx.push(b, b + N + 1, b + 1, b + 1, b + N + 1, b + N + 2); } } }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+      const A = assembleur(g); A.poser(geo, m); A.poser(new THREE.SphereGeometry(0.95, 12, 8), acier(), 0, 0.95); A.finir();
+      platine(g, p, 0.018);
+      return { g, h: 0.018 };
+    },
+    // Retournable : un culbuto à deux bouts, boule en bas et tige en haut, monté sur un axe dans une fourche : on le bascule d'un demi-tour et l'autre bout sert
+    // (Vitalité +). Boule à 9,5 mm de l'axe, tige à 9,4 mm : la toupie garde la même hauteur et rien ne touche la platine. Montée haut (23,5 mm) : elle penche (Équilibre −)
+    'pointe-retournable': (p, k) => {
+      const g = new THREE.Group(), A = assembleur(g), bois = finition(mat(p.couleur, { metalness: 0.1, roughness: 0.22, clearcoat: 1 }, 'bois'), p), or = laiton(), ac = acier(), Y = 9.5;
+      const boule = []; for (let i = 0; i <= 14; i++) { const a = -PI / 2 + (i / 14) * (PI * 0.79); boule.push([Math.max(0, 5.6 * Math.cos(a)), 5.6 + 5.6 * Math.sin(a)]); }
+      A.poser(veines(tourneMm([...boule, [2.6, 9.9], [2.1, 11], [0, 11]], 32), 0.022, true), bois);
+      A.poser(tourneMm([[0, 10.8], [1.9, 10.8], [1.6, 12], [1.6, 15.6], [2.3, 16.4], [2.4, 17.4], [1.7, 18.5], [0, 18.9]], 24), ac); // la tige, avec son propre bout arrondi
+      A.poser(new THREE.TorusGeometry(5.6, 0.34, 6, 32), or, 0, 5.6, 0, PI / 2);
+      A.poser(cyl(0.95, 0.95, 16.6, 14), ac, 0, Y, 0, 0, 0, PI / 2);
+      for (const s of [-1, 1]) { // la fourche
+        A.poser(new THREE.BoxGeometry(1.5, 10.6, 3.6), or, s * 7.3, 14.6);
+        A.poser(cyl(2.3, 2.3, 1.7, 20), or, s * 7.3, Y, 0, 0, 0, PI / 2);
+        A.poser(cyl(1.5, 1.5, 0.8, 6), ac, s * 8.5, Y, 0, 0, 0, PI / 2);
+      }
+      A.finir(); platine(g, p, 0.0235);
+      return { g, h: 0.0235 };
+    },
+    // Masselottes : des poids de laiton au bout de bras qui pivotent sur l'anneau, chacun rappelé par un ressort. Lancés, ils s'écartent : la masse est loin de
+    // l'axe (Inertie +, Endurance +), mais tout bouge (Équilibre −) et les ressorts avalent les chocs (Rebond −). Un poids de plus par niveau
+    'couronne-masselottes': (p, y, k) => {
+      const g = new THREE.Group(), A = assembleur(g, y), m = finition(mat(p.couleur, { metalness: 0.75, roughness: 0.35 }, 'moletage'), p), or = finition(laiton(), p), ac = acier(), noir = mat(0x23272e, { metalness: 0.8, roughness: 0.35 });
+      A.poser(new THREE.TorusGeometry(34, 3.3, 10, 56), m, 0, 0, 0, PI / 2);
+      const n = 3 + k, D = 0.38, dx = 47 * Math.cos(D) - 34, dz = 47 * Math.sin(D), L = Math.hypot(dx, dz), inc = Math.atan2(dz, dx);
+      tour(n, a => { const pose = (geo, mm, x, yy, z, rx = 0, ry = 0, rz = 0) => { const q = new THREE.Matrix4().compose(new THREE.Vector3(x, yy, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)); geo.applyMatrix4(q); A.poser(geo, mm, 0, 0, 0, 0, -a, 0); };
+        pose(cyl(1.7, 2.1, 2.6, 14), noir, 34, 4.1, 0); // pivot sur l'anneau
+        pose(new THREE.BoxGeometry(L, 1.3, 2.5), ac, 34 + dx / 2, 4.9, dz / 2, 0, -inc, 0); // bras
+        const px = 34 + dx, c = Math.cos(D), s = Math.sin(D);
+        pose(tourneMm([[0, -5.6], [3.8, -5.6], [4.6, -4.8], [4.6, -1], [4.1, -0.6], [4.1, 0.2], [4.6, 0.6], [4.6, 3.3], [3.8, 4.1], [0, 4.1]], 22), or, px, 0, dz); // le poids
+        pose(new THREE.CylinderGeometry(1.4, 1.4, 1.1, 6), noir, px, 5.9, dz);
+        pose(heliceMm(4, 1.9, 0.45, 0, 5.6, 10, 5), ac, 36.9 * c, 0, 36.9 * s, 0, -D, -PI / 2); // ressort de rappel, de l'anneau au poids
+      });
+      A.finir(); { const mf = mat(0x2b2f36, { metalness: 0.3 }, 'tourne'), md = montage('couronne-flasque', mf, y); if (md) g.add(md); else { const o = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.003, 40), mf); o.position.y = y; g.add(o); } }
+      return { g };
+    },
+  };
 }
 
 // Une seule pièce de toupie, centrée (écran d'inspection de la collection / de l'atelier)

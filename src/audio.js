@@ -712,6 +712,7 @@ const MATIERES = {
   verre: { f: 2600, p: [[1, 0.8, 0.55], [2.7, 0.4, 0.35], [5.4, 0.2, 0.2]], b: [10000, 7000, 0.5] }, // prisme : « gling » de verre
   or: { f: 1760, p: [[1, 1, 0.6], [2.4, 0.4, 0.35], [1.5, 0.5, 0.45]], b: [7000, 4000, 0.4] }, // pièces d'or qui sonnent
   cuivre: { f: 610, p: [[1, 0.8, 0.3], [2.2, 0.35, 0.18]], b: [5000, 2000, 0.6], extra: 'gresil' }, // bobine : + grésillement
+  masselottes: { f: 340, p: [[1, 0.9, 0.2], [2.4, 0.4, 0.11]], b: [3600, 1400, 0.7], extra: 'maillons' }, // poids de laiton sur ressorts : choc mat, puis petit cliquetis
   soie: { f: 200, p: [[1, 0.5, 0.08]], b: [900, 400, 1.2], onde: 'triangle' }, // fils : choc étouffé
   ceramique: { f: 1300, p: [[1, 0.8, 0.22], [2.9, 0.4, 0.12]], b: [7000, 3500, 0.9] }, // tirelire : « tink » de céramique
   cafard: { f: 170, p: [[1, 0.4, 0.05]], b: [1500, 500, 1.5], onde: 'triangle' }, // carapace d'insecte : « crac » mou
@@ -721,6 +722,7 @@ export const MATIERE_COURONNE = {
   'couronne-galet': 'pierre', 'couronne-roulement': 'roulement', 'couronne-lames': 'lame', 'couronne-inertie': 'laiton', 'couronne-amulettes': 'breloques',
   'couronne-rempart': 'blinde', 'couronne-cerceau': 'alu', 'couronne-epines': 'bois', 'couronne-crocs': 'os', 'couronne-chaine': 'chaine',
   'couronne-prisme': 'verre', 'couronne-or': 'or', 'couronne-bobinee': 'cuivre', 'couronne-ailettes': 'alu', 'couronne-tisseuse': 'soie', 'couronne-tirelire': 'ceramique',
+  'couronne-masselottes': 'masselottes',
 };
 function frappe(mat, force, t, o, vol = 1) {
   const m = MATIERES[mat] || MATIERES.acier, v = Math.min(0.5, 0.1 + force * 0.33) * vol, f = m.f * (0.94 + Math.random() * 0.12) * (1 - force * 0.18);
@@ -993,7 +995,8 @@ const TIMBRES = {
 };
 // 17/12 : timbres v2 plus doux (plus de dent de scie ni de carré en continu) ; anciens : __RONRON_V1
 const TIMBRES_V2 = { standard: { onde: 'sine', coupe: 300 }, clou: { onde: 'sine', coupe: 350, sifflet: 0.004 }, bille: { onde: 'sine', coupe: 400, bruit: [1800, 0.8, 0.012] },
-  diamant: { onde: 'sine', coupe: 500, sifflet: 0.008 }, foreuse: { onde: 'triangle', coupe: 260, bruit: [900, 1.5, 0.025] }, ventouse: { onde: 'sine', coupe: 220 }, piece: { onde: 'triangle', coupe: 380, sifflet: 0.005 } };
+  diamant: { onde: 'sine', coupe: 500, sifflet: 0.008 }, foreuse: { onde: 'triangle', coupe: 260, bruit: [900, 1.5, 0.025] }, ventouse: { onde: 'sine', coupe: 220 }, piece: { onde: 'triangle', coupe: 380, sifflet: 0.005 },
+  helice: { onde: 'sine', coupe: 280, bruit: [650, 0.9, 0.02] }, retournable: { onde: 'sine', coupe: 330, bruit: [420, 1.2, 0.01] } }; // 26/12 : l'hélice souffle ; la boule de bois roule sourdement
 let timbre = null, bruitN = null, bruitF = null, bruitG = null, sifO = null, sifG = null;
 export function chantPointe(forme) {
   if (!ctx || !osc || timbre === forme) return;

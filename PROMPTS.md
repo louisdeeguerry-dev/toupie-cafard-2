@@ -3497,3 +3497,11 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-26 — Les 8 nouvelles pièces : données et mesure (PC)
 **Prompt optimisé** : (Équilibreur) Ajouter dans `src/data/pieces.js` les 8 pièces de docs/IDEES-PIECES.md (identifiants fixés), sans stat nouvelle, sans changer les 95 autres ni la table POINT. Mesurer argent, place, gobelins et duel aux niveaux 1 et 5, avec les cumuls à risque ; corriger seulement la recette d'une nouvelle pièce qui dépasse. Vérifier sauvegardes, bots, boîtes, succès et missions. Branche `nouvelles-pieces`, sans publier.
 **Fait** : 103 pièces, 95 anciennes et POINT identiques (script). 7 recettes gardées. Pointe hélice corrigée : or par lancer en physique au niveau 5 6,6 → 5,6 (meilleure ancienne pointe 5,4). Base compte-tours : pas d'emballement (argent des bots sous la Base tirelire). Tests ok. Textes anglais prêts dans docs/notes-sessions/2026-12-26-nouvelles-pieces-anglais.md, à coller dans i18n-en.js. Non publié.
+
+## 2026-12-26 — les 8 nouvelles pièces en 3D (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste 3D. Louis a validé les 8 idées de `docs/IDEES-PIECES.md` (« mets-les dans le jeu »). Dessiner soucoupe, compte-tours, hélice, retournable, masselottes, briquet, conique et dynamo : mécanique crédible, dentures exactes, même finition et même poids que les pièces en ligne, lisibles sur téléphone, sans Meshy ; aucune pièce existante ne change ; les données restent à l'Équilibreur.
+**Fait** : 8 formes en code (branche `nouvelles-pieces-3d`), 8 skins uniques, sons de choc et de pointe. 1 244 poses contrôlées sans traversée ; 95 pièces existantes identiques à la version en ligne ; atelier, boîte, collection et combat vus sur PC et au format téléphone, 0 erreur. Non publié.
+
+## 2026-12-26 — les 8 nouvelles pièces réunies pour la mise en ligne (PC)
+**Prompt optimisé** : (Chef de projet) Réunir les données de l'Équilibreur et les formes de l'Artiste, ajouter les textes anglais, vérifier sur PC et téléphone, publier. Louis : « créer ces pièces, mets-les dans le jeu, c'est parfait ».
+**Fait** : fusion de `nouvelles-pieces` et `nouvelles-pieces-3d` (103 pièces, les 95 anciennes identiques), 16 textes anglais ajoutés.
