@@ -175,3 +175,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 26/12 : bannière « succès déjà réussis » : écrous au lieu de boîtes (ancien texte avec __RECOMPENSES_AVANT_26_12) ; branche texte-ecrous-succes.
 - 26/12 : ouverture des achats préparée (branche achats-ouverture) ; garde-fou node outils/achats-pret.mjs ; Belgique = fuseau + PAYS_ENTETE facultatif ; carte seule non vérifiée contre le vrai Stripe.
 - 26/12 soir : STRIPE_VERSION fixée (webhook : version du point d'entrée, à créer en 2026-12-16.endive) ; liens légaux cachés tant que fermé ; achats-pret vérifie le retrait du noindex.
+- 26/12 soir : chances sans défilement interne (le voile .achat-voile défile, align-items: safe center).

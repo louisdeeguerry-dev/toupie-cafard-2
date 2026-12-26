@@ -3590,3 +3590,9 @@ Rôle : développeur web (paiements, interface, textes légaux). Préparer l'ouv
 Rôle : développeur paiements. Sur achats-ouverture : fixer Stripe-Version 2026-12-16.endive (une constante, test) ; cacher les liens légaux de Paramètres tant que les achats sont fermés, noindex sur les pages vérifié par achats-pret ; remplir seulement les trous prouvés par une source officielle (TVA franchise, conservation, Cloudflare, Supabase, Stripe). PAIEMENT_ACTIF reste false, rien publié ni déployé.
 ### Fait
 - STRIPE_VERSION + en-tête ; liens cachés ; garde-fou noindex ; TVA, Cloudflare, Supabase, Stripe remplis ; conservation laissée (version en vigueur de L123-22 non confirmée). Tests 136/136, 80/80, navigateur ok.
+
+## 2026-12-26 — Achats : liste des chances entière, sans défilement interne (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur interface. Avant un achat en euros, toutes les lignes de chances visibles sans défiler dans la liste (fenêtre d'achat et « Avant de payer »), PC 1000×650 et téléphone ; la fenêtre peut défiler. Une capture PC, une téléphone.
+### Fait
+- Plus de hauteur max sur la liste ; c'est le voile de la fenêtre qui défile ; ouvrir les chances fait défiler jusqu'à la liste. Test navigateur : 13 lignes sans défilement partout.

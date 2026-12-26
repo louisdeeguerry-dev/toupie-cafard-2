@@ -1331,7 +1331,8 @@ function proposerAchat(id) {
   $('annulerAchat').onclick = fermerAchat;
   // 26/12 : lots en euros (caché, sans paiement). Chances calculées depuis le code ; essai de l'ouverture en local seulement
   // 26/12 : chances réelles affichées d'office (avant de payer) ; le bouton les replie
-  if ($('chancesAchat')) $('chancesAchat').onclick = () => { const d = $('chancesAchatDetail'), c = d.classList.toggle('cache'); $('chancesAchat').textContent = c ? '🎲 Voir les chances réelles' : '🎲 Masquer les chances réelles'; };
+  if ($('chancesAchat')) $('chancesAchat').onclick = () => { const d = $('chancesAchatDetail'), c = d.classList.toggle('cache'); $('chancesAchat').textContent = c ? '🎲 Voir les chances réelles' : '🎲 Masquer les chances réelles';
+    if (!c) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; // 26/12 : la fenêtre défile pour montrer toute la liste
   if ($('payerEuros') && paiementPret()) $('payerEuros').onclick = () => { // 26/12 : le serveur fixe le prix ; le jeu n'envoie que le produit
     const b = $('payerEuros'); b.disabled = true; // 26/12 : fenêtre « achat définitif » avant Stripe (src/paiement.js)
     payer({ paquet: 'petite', carton: 'grosse' }[p.id], { nom: p.nom, prix: prixLocal(p.euros), chances: htmlChances(save) }).then(parti => { if (!parti) b.disabled = false; })
