@@ -3850,3 +3850,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Déconnexion : l'ami avait changé d'application (PC)
 **Prompt optimisé** : chef de projet ; transmettre au Développeur le cas exact : jeu mis en arrière-plan quelques secondes sur Android, joueur sorti de la partie au retour.
 **Fait** : consigne `retour-en-partie` complétée, ce cas devient le premier à reproduire et à corriger.
+
+## 2026-12-26 — Contrôle des croix et du bouton Discord (PC)
+**Prompt optimisé** : chef de projet ; vérifier que chaque écran a une croix qui ramène à l'accueil et que Discord ne cache plus aucun bouton, puis réunir avec la version de vente.
+**Fait** : testé à 3 tailles (16 croix sur 16, 44 px, rien de recouvert, cachée en partie), Discord sans chevauchement à 10 tailles ; réuni dans `achats-ouverts` `5d8d6ec`, publié sur le lien d'essai. Atelier au téléphone : pas de croix (place insuffisante), retour par la barre du bas.
