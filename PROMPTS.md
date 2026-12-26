@@ -3528,3 +3528,10 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 Rôle : développeur serveur et jeu. Objectif : préparer l'achat du pass (4,99 €, 30 j), de la petite boîte (1 €) et de la grosse (4 €) en argent fictif, le serveur décidant de tout. Livrables : docs/ACHATS-INTEGRES.md réuni (main + pass-combat) ; fonctions serveur (page Stripe Checkout, webhook signé, livraison une seule fois, remboursement, lecture de la fin du pass par le jeu), prix fixés côté serveur ; SQL dans un fichier, non installé ; tests locaux avec un faux Stripe (paiement normal, webhook en double, mauvaise signature, abandon, remboursement, non connecté). Interdits : vraie base, compte Stripe, clé dans le dépôt, publication ; ?achats=1 toujours nécessaire.
 
 Fait : supabase/functions/ (paiement-creer, paiement-webhook, logique commune sans dépendance), docs/supabase/achats.sql (non installé), src/paiement.js éteint (PAIEMENT_ACTIF = false, coupure __SANS_PAIEMENT_26_12), outils/paiement-test.mjs : 62/62. Jeu inchangé à l'écran (pc, tel, pass, pass-tel ok). SQL non testé (PGlite absent du PC).
+
+## 2026-12-26 — Test du SQL des paiements sur PGlite (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur serveur. Tester docs/supabase/achats.sql sur PGlite (D:\Outils\pglite) : lecture de ses seules lignes, écriture refusée au joueur, livraison unique, remboursement ; vérifier qu'il ne dépend pas de PostgreSQL 19 (Supabase : quelle version ?).
+
+Fait : outils/achats-pglite.mjs, 49/49. Supabase propose PostgreSQL 15 et 17 (dépôt supabase/postgres) ; le SQL n'utilise rien de plus récent que PostgreSQL 10 (lu, pas exécuté sur 15/17). Envois simultanés non testés.
