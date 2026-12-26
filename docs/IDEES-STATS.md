@@ -47,7 +47,7 @@ partout, et qui se comprend sans texte : elle tourne vite, la boule s'écarte ; 
   - **Règle (précisée par Louis le 26/12 : « ne pas ajouter de dégâts », « la stat, c'est uniquement les lames qui se déplient »)** : les points donnent SEULEMENT de la portée,
     qui suit la rotation du moment. Une lame qui touche donne un coup normal de la toupie (stat Lames, critique…), ni bonus ni réduction, avec le délai et le coût en rotation d'un contact normal.
     Gobelins et duel ; jamais un frein, pas de bousculade à distance.
-  - **Équilibrage** : par la portée par point (table `POINT`) et par le prix en boutique, à points égaux avec les autres stats. Comparer surtout au Diamètre et à Lames + Rotation.
+  - **Équilibrage** : par la portée par point (table `POINT`) seulement : le prix d'un achat est le même pour toutes les stats (règle des points fixes, 15/12). À points égaux, aussi forte que les autres stats. Comparer surtout au Diamètre et à Lames + Rotation.
   - **Mécanique** : lames sur pivots, ouvertes par la force centrifuge, refermées par un ressort ; réparties tout autour, donc plus de défaut d'Équilibre obligatoire.
   - **Différence avec la stat Lames** : Lames = plus de dégâts au contact ; Lames déployables = toucher plus loin tant que ça tourne vite.
   - **Risque** : trop fort avec beaucoup de Rotation : à mesurer avant de publier. Ce qu'on voit doit être la vraie portée.
