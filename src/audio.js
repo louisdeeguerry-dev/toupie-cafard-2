@@ -600,7 +600,8 @@ function reglerPiste(lecteur, niveau, constante) {
 // 24/12 (Louis : « la musique du jeu, elle est un peu insupportable… quelque chose de très lisse, de très chill ») : quatre ambiances maison d'environ
 // 5 minutes, composées par outils/musique/composer.mjs (page d'écoute : ecoute-musique.html). Anciennes (Bach) : globalThis.__MUSIQUE_BACH = true.
 // Un seul morceau chargé à la fois ; en revenant à une ambiance, elle reprend où elle s'était arrêtée au lieu de rejouer toujours son début.
-const PISTES_CALMES = { menu: 'accueil', atelier: 'atelier', partie: 'manche', duel: 'duel' };
+// 26/12 (Louis : « refaire un peu la musique de l'accueil […] un peu plus agréable, un peu plus douce ») : nouveau morceau d'accueil. Ancien : globalThis.__MUSIQUE_ACCUEIL_AVANT = true.
+const PISTES_CALMES = { menu: globalThis.__MUSIQUE_ACCUEIL_AVANT ? 'accueil' : 'accueil-doux', atelier: 'atelier', partie: 'manche', duel: 'duel' };
 const fichierPiste = nom => 'sons/musique/' + (globalThis.__MUSIQUE_BACH ? 'acoustique-' + nom : 'calme-' + PISTES_CALMES[nom]) + '.mp3';
 function actualiserPiste() {
   const l = lecteurMusique;

@@ -3829,3 +3829,7 @@ Rôle : développeur Three.js. Ajouter à l'accueil un 3e mode à part « Contre
 ### 🎯 Prompt optimisé
 Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consigne docs/notes-sessions/2026-12-26-ouverture-des-achats.md) : outil qui remplit les pages légales hors dépôt, interrupteur VENTE_OUVERTE limité au vrai site, Supabase prestataire de base de données, bouton « Commander avec obligation de paiement », pseudo gardé une dizaine de minutes, liens lisibles, nouvelle description de la partie normale. Livrer fermé, poussé, non publié.
 **Fait** : outils/pages-legales.mjs (nouveau), src/paiement.js (VENTE_OUVERTE + adresse toupieroyale.fr), outils/achats-pret.mjs (dossier du site préparé), pages légales, bouton d'accord (FR/EN), progression.js. Tests : paiement 136/136, PGlite 80/80, recherche 27/27 ; essais avec un faux fichier d'informations ; captures apercus/achats-prets/.
+
+## 2026-12-26 — musique de l'accueil plus douce (PC, Artiste)
+**Prompt optimisé** : *Rôle* : compositeur et sound designer. Louis : « refaire un peu la musique de l'accueil pour que ça soit un peu plus agréable, un peu plus douce. » Garder le genre (nappes et piano feutré), adoucir attaques et aigus, mélodie simple, boucle longue sans silence ; ancien morceau derrière un interrupteur ; manche, duel et atelier inchangés.
+**Fait** : `calme-accueil-doux.mp3` (branche `musique-accueil`), mélodie écrite et plus grave, silence de boucle 3,4 → 0,4 s. Ancien : `__MUSIQUE_ACCUEIL_AVANT`. À juger à l'oreille par Louis. Non publié.
