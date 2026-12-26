@@ -30,7 +30,7 @@ import * as UI from './ui.js';
 import { initEmotes } from './emotes.js';
 import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
-import { initParametres, surveillerPerf, cameraSuit, cameraDuelSuit } from './parametres.js';
+import { initParametres, surveillerPerf, cameraSuit, cameraDuelSuit, vueSuivie, basculerVue } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces, definirEclat, definirFin } from './ouverture3d.js';
 import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
@@ -541,6 +541,7 @@ function retourAtelier() {
   mode = 'atelier';
   UI.montrer('hud', false); UI.montrer('pause', false);
   UI.montrer('panneauStats', false);
+  document.getElementById('vueCam')?.classList.add('cache'); // 26/12 : bouton de vue, comme ⏩
   document.getElementById('accelerer')?.classList.add('cache'); // 17/12 soir (Louis) : le bouton ⏩ ×1/×2/×3 restait affiché dans l'atelier
   if (!globalThis.__BOUTIQUE_APRES_QUITTER) { UI.montrer('bilan', false); document.getElementById('pageAugmentes')?.classList.add('cache'); } // 17/12 soir (Louis) : quitter pendant la boutique la ferme
   UI.minuteur('');
@@ -718,6 +719,13 @@ function boucle(maintenant) {
               { const txt = l?.some(t => t.lancee) ? `${Math.round(100 * p)} %` + (m ? (innerWidth > 600 ? ` · ${Math.round(m.rotation)} tr/min` : '') + ` · ${String(Math.round(tempsRotation(m.s, m.rotation, m.rotationMax) * 10) / 10).replace('.', ',')} s` : '') : ''; const pe = c.querySelector('.dh-pct'); if (pe.textContent !== txt) pe.textContent = txt; }; } } } } } // 5/12 : % de vie (= PV en jeu) d'abord
     { const bA = document.getElementById('accelerer'), voir = mode === 'partie' && partie.type === 'cafards' && partie.phase === 'jeu' && !tutoSobre();
       if (bA && bA.classList.contains('cache') === voir) bA.classList.toggle('cache', !voir); }
+    { // 26/12 (Louis) : bouton 🎥 / 🗺️ pour changer de vue quand on veut (gobelins et duels, fin de duel comprise) ; caché en entraînement, au bilan, dans les menus. Sans : __SANS_BOUTON_VUE
+      const bV = document.getElementById('vueCam'), bil = document.getElementById('bilan');
+      const voir = !globalThis.__SANS_BOUTON_VUE && mode === 'partie' && !partie.entrainement && !tutoSobre() && !(bil && !bil.classList.contains('cache'))
+        && (partie.type === 'cafards' ? partie.phase === 'jeu' && !globalThis.__CAMERA_GOBELINS_AVANT
+          : partie.type === 'duel' && !globalThis.__CAMERA_DUEL_AVANT && (partie.phase === 'jeu' || (partie.phase === 'bilan' && (tombees.length > 0 || gagnantes.length > 0))));
+      if (bV) { if (bV.classList.contains('cache') === voir) bV.classList.toggle('cache', !voir);
+        const s = vueSuivie() ? 'suivie' : 'dessus'; if (voir && bV.dataset.vue !== s) majBoutonVue(bV, s); } }
     // Ronronnement des toupies : seulement pendant le jeu (silence dès que le lancer ou le duel est fini : bilan, boutique, défi)
     const enCours = mode === 'partie' && partie.phase === 'jeu' && !partie.resultat && !partie.ami?.verdictVu;
     const mesT = enCours ? (partie.mesToupies || []).filter(x => x.lancee && !x.tombe) : [];
@@ -875,6 +883,14 @@ function annulerPV() { animPV.timers.forEach(clearTimeout); animPV.els.forEach(x
 document.getElementById('accelerer')?.addEventListener('click', e => {
   e.stopPropagation(); partie.accelManuelle = ((partie.accelManuelle || 1) % 3) + 1;
   e.currentTarget.textContent = `⏩ ×${partie.accelManuelle}`; UI.son?.('choix', { volume: 0.5 });
+});
+
+// Bouton de vue (26/12, Louis) : l'icône dit la vue affichée ; un appui passe à l'autre, avec la transition douce de la caméra (camSuivi.js)
+const TEXTES_VUE = { suivie: ['🎥 Suivie', 'Vue suivie : appuie pour passer en vue de dessus'], dessus: ['🗺️ Dessus', 'Vue de dessus : appuie pour suivre les toupies'] };
+function majBoutonVue(b, s) { b.dataset.vue = s; b.textContent = TEXTES_VUE[s][0]; b.title = TEXTES_VUE[s][1]; b.setAttribute('aria-label', TEXTES_VUE[s][1]); b.setAttribute('aria-pressed', String(s === 'suivie')); }
+document.getElementById('vueCam')?.addEventListener('pointerdown', e => e.stopPropagation()); // jamais un tir ni une visée
+document.getElementById('vueCam')?.addEventListener('click', e => {
+  e.stopPropagation(); basculerVue(); majBoutonVue(e.currentTarget, vueSuivie() ? 'suivie' : 'dessus'); UI.son?.('choix', { volume: 0.5 });
 });
 
 // ---------------------------------------------------------------- Missions (jour, semaine, mois)

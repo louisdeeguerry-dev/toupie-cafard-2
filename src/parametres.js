@@ -20,6 +20,13 @@ const moinsAnime = typeof matchMedia === 'function' ? matchMedia('(prefers-reduc
 const suivre = () => (parametres.camera === 'auto' ? !moinsAnime?.matches : parametres.camera === 'suivre');
 export const cameraSuit = () => !globalThis.__CAMERA_GOBELINS_AVANT && suivre();
 export const cameraDuelSuit = () => !globalThis.__CAMERA_DUEL_AVANT && suivre();
+// 26/12 (Louis : « un petit bouton […] pour faire une vue du dessus ou vue suivie. Qu'on puisse changer quand on veut ») : le bouton 🎥 de la partie
+// change CE réglage (gardé, et la liste des Réglages suit) ; depuis « auto », il passe à l'inverse de la vue réellement affichée
+export const vueSuivie = suivre;
+export function basculerVue() {
+  parametres.camera = suivre() ? 'dessus' : 'suivre'; appliquer();
+  const l = document.getElementById('pCamera'); if (l) l.value = parametres.camera;
+}
 
 function reglagesEffectifs() {
   if (parametres.qualite !== 'auto') return parametres;

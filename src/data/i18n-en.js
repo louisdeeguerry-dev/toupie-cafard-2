@@ -845,6 +845,10 @@ export default {
 "📊 Chaque stat (a = valeur d'un niveau)": "📊 Each stat (a = value of one level)",
 "🌀 Perte de vitesse, chute, fin de duel": "🌀 Spin loss, fall, end of duel",
 "Accélérer la manche contre les gobelins": "Speed up the round against the goblins",
+"🎥 Suivie": "🎥 Follow", // 26/12 : bouton de vue en partie
+"🗺️ Dessus": "🗺️ Top",
+"Vue suivie : appuie pour passer en vue de dessus": "Follow view: tap to switch to top view",
+"Vue de dessus : appuie pour suivre les toupies": "Top view: tap to follow the tops",
 "doublon d'une pièce déjà au niveau {n}": "duplicate of a part already at level {n}",
 "(il craint : Défense (Poids, Inertie))": "(weak to: Defense (Weight, Inertia))",
 "💸 coûte {n} 💰 de départ à chaque partie": "💸 costs {n} 💰 of starting money each game",
