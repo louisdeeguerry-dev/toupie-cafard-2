@@ -30,12 +30,12 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__BOUTIQUE_3D` | src/boutique3d.js:23 |  |
 | `__BOUTIQUE_APRES_QUITTER` | src/main.js:599, src/ui.js:848 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
 | `__BOUTIQUE_AVANT_26_12` | src/main.js:49, src/main.js:50 | 26/12 : boutique 3D, ouverture dans la niche. globalThis.__BOUTIQUE_AVANT_26_12 = true : ancienne boutique et ancienne ouverture |
-| `__BRUITS_CAFARDS` | src/audio.js:751, src/audio.js:866 | Anciens bruits de cafards : globalThis.__BRUITS_CAFARDS = true (et toujours quand les cafards sont dessinés : ?gobelins=0). |
+| `__BRUITS_CAFARDS` | src/audio.js:752, src/audio.js:867 | Anciens bruits de cafards : globalThis.__BRUITS_CAFARDS = true (et toujours quand les cafards sont dessinés : ?gobelins=0). |
 | `__BUDGET_POINTS` | src/data/pieces.js:390 | 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire) |
 | `__BUREAU_BOIS_AVANT` | src/ambiance3d.js:17, src/topMesh.js:58 |  |
 | `__BUREAU2` | src/bureau2.js:1, src/bureau2.js:7, src/bureau2.js:8 | Bureau en bois, version 2 (24/12, Louis : « quelque chose de plus esthétique pour le bureau »). Choisi par Louis le 24/12 : bureau normal. Ancien : ?bureau2=0 o |
 | `__CAFARDS_ANCIEN` | src/bots.js:109, src/bots.js:126 | (jouerLancerBotAncien, comparaison : globalThis.__CAFARDS_ANCIEN = true). |
-| `__CAFARDS_DESSIN` | src/audio.js:866, src/bugs.js:20, src/bugs.js:23 | interrupteur : globalThis.__CAFARDS_DESSIN = true. Ancien réglage d'essai (éteint par défaut) : globalThis.__GOBELINS_ESSAI = true |
+| `__CAFARDS_DESSIN` | src/audio.js:867, src/bugs.js:20, src/bugs.js:23 | interrupteur : globalThis.__CAFARDS_DESSIN = true. Ancien réglage d'essai (éteint par défaut) : globalThis.__GOBELINS_ESSAI = true |
 | `__CAMERA_DUEL_AVANT` | src/camSuivi.js:61, src/main.js:800, src/parametres.js:22, src/parametres.js:70 | Ancien (vue de dessus) : globalThis.__CAMERA_DUEL_AVANT = true ; défaut : version A, sans rotation (Louis, 25/12) ; version B, qui tourne : globalThis.__CAMERA_ |
 | `__CAMERA_DUEL_TOURNE` | src/camSuivi.js:61, src/camSuivi.js:68 | Ancien (vue de dessus) : globalThis.__CAMERA_DUEL_AVANT = true ; défaut : version A, sans rotation (Louis, 25/12) ; version B, qui tourne : globalThis.__CAMERA_ |
 | `__CAMERA_GOBELINS_AVANT` | src/camSuivi.js:4, src/main.js:799, src/parametres.js:21, src/parametres.js:70 | Ancien (vue de dessus tout le temps) : globalThis.__CAMERA_GOBELINS_AVANT = true |
@@ -118,13 +118,14 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__MATHS_17_12_NON` | src/data/pieces.js:376, src/data/pieces.js:377 | Chance de la boutique 4,62 → 2 (100 % de Chance = 15 points au lieu de 6,5 : très improbable). Ancien : globalThis.__MATHS_17_12_NON = true |
 | `__MDP_SANS_VOIR` | src/comptes.js:312, src/comptes.js:323 | (le navigateur ne propose d'enregistrer qu'un champ de type password). Ancien : globalThis.__MDP_SANS_VOIR = true. |
 | `__MISSION_AMI_AVANT_26_12` | src/missions.js:72, src/missions.js:73 | le mélange ne change pas (seule cette mission est remplacée par la suivante du tirage). Avec elle : globalThis.__MISSION_AMI_AVANT_26_12 = true |
-| `__MIX_BUREAUX_AVANT` | src/audio.js:742, src/audio.js:1029 |  |
+| `__MIX_BUREAUX_AVANT` | src/audio.js:743, src/audio.js:1030 |  |
 | `__MODE_BOTS_AVANT` | src/progression.js:5, src/progression.js:6 | Récompenses, missions et succès : ceux de la partie normale ; jamais de points de rang. Ancien accueil : globalThis.__MODE_BOTS_AVANT. |
 | `__MONNAIE_SANS_CORRECTION` | src/save.js:24, src/save.js:25 | Retour en arrière : globalThis.__MONNAIE_SANS_CORRECTION = true (plus de correction, l'ancien montant est rendu, marqueur retiré). |
 | `__MONTAGE_7_AVANT` | src/topMesh.js:54 |  |
 | `__MOT_DEV_AVANT` | src/comptes.js:495, src/comptes.js:507 | essais (service factice). Ancien comportement (pas de bouton) : globalThis.__MOT_DEV_AVANT = true. |
+| `__MUSIQUE_ACCUEIL_AVANT` | src/audio.js:603, src/audio.js:604 | 26/12 (Louis : « refaire un peu la musique de l'accueil […] un peu plus agréable, un peu plus douce ») : nouveau morceau d'accueil. Ancien : globalThis.__MUSIQU |
 | `__MUSIQUE_AVANT` | src/audio.js:592 |  |
-| `__MUSIQUE_BACH` | src/audio.js:601, src/audio.js:604, src/audio.js:629, src/audio.js:644 (+1) | 5 minutes, composées par outils/musique/composer.mjs (page d'écoute : ecoute-musique.html). Anciennes (Bach) : globalThis.__MUSIQUE_BACH = true. |
+| `__MUSIQUE_BACH` | src/audio.js:601, src/audio.js:605, src/audio.js:630, src/audio.js:645 (+1) | 5 minutes, composées par outils/musique/composer.mjs (page d'écoute : ecoute-musique.html). Anciennes (Bach) : globalThis.__MUSIQUE_BACH = true. |
 | `__MUSIQUE_SANS_BOUTIQUE` | src/main.js:709, src/main.js:710 | la reprise du jeu, l'entrée dans une partie et la sortie restent immédiates. Ancien : globalThis.__MUSIQUE_SANS_BOUTIQUE = true. |
 | `__MUSIQUE_SYNTH` | src/audio.js:558, src/audio.js:566 | Paramètres, bouton musique et baisse pendant les jingles marchent pareil. Musique synthétisée v2 : globalThis.__MUSIQUE_SYNTH = true. |
 | `__MUSIQUE_UNIQUE` | src/audio.js:257, src/audio.js:258 | globalThis.__MUSIQUE_UNIQUE = true. |
@@ -162,7 +163,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__REGLAGE_17_12` | src/config.js:102 | réglables par les tests |
 | `__RENDU_AVANT_FLUIDITE` | src/scene.js:17 |  |
 | `__REVENU_MANCHE` | src/config.js:192 | 💰 donnés à chaque fin de manche ; 17/12 soir (Louis) : supprimé (avant : 2 → globalThis.__REVENU_MANCHE = true) |
-| `__RONRON_V1` | src/audio.js:205, src/audio.js:1003 |  |
+| `__RONRON_V1` | src/audio.js:205, src/audio.js:1004 |  |
 | `__ROTATION_AVANT_25_12` | src/bots.js:115, src/data/pieces.js:385, src/data/pieces.js:386 | Ancien réglage (POINT, pièces et poids des tours dans le modèle de gobelins des bots) : globalThis.__ROTATION_AVANT_25_12 = true |
 | `__SANS_BOUTON_VUE` | src/main.js:798 |  |
 | `__SANS_COMPTEUR_26_12` | src/main.js:6, src/main.js:427, src/main.js:553, src/match.js:751 (+1) | 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_2 |
@@ -177,7 +178,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__socle` | src/socle-augmentes.js:183 | tests |
 | `__SOCLE_PRES` | src/socle-augmentes.js:19, src/socle-augmentes.js:20, src/socle-augmentes.js:39 | Anciennes places : [0.66, 0.2] et [-0.26, 0.68] (globalThis.__SOCLE_PRES). |
 | `__SOCLE_V1` | src/socle-augmentes.js:25, src/socle-augmentes.js:141, src/socle-augmentes.js:142 (+1) | (il tient dans une sphère plus petite que le demi-anneau de la fourche). Ancien arbre (médaillons qui flottent) : globalThis.__SOCLE_V1. |
-| `__SON_HORS_FENETRE` | src/audio.js:1171, src/audio.js:1174 | Ancien comportement (le son continuait) : globalThis.__SON_HORS_FENETRE = true |
+| `__SON_HORS_FENETRE` | src/audio.js:1172, src/audio.js:1175 | Ancien comportement (le son continuait) : globalThis.__SON_HORS_FENETRE = true |
 | `__SONS_ELECTRO` | src/audio.js:86, src/audio.js:439, src/audio.js:441 | ce qui donne un son plus boisé ou cuivré. Ancien : globalThis.__SONS_ELECTRO = true. |
 | `__SONS_SYNTH` | src/audio.js:15, src/audio.js:22 | Ils REMPLACENT les sons synthétisés équivalents ; ancienne version : globalThis.__SONS_SYNTH = true. |
 | `__STATS_HUD_AVANT` | src/main.js:608, src/main.js:609 | et flotte par-dessus tous les écrans de partie, à la même place ; le panneau des stats s'ouvre au-dessus. Ancien : globalThis.__STATS_HUD_AVANT |
@@ -185,7 +186,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SUCCES_BARRE_AVANT` | src/main.js:996 |  |
 | `__tc2Etincelles` | src/fx.js:212, src/fx.js:250 | (pour les tests) |
 | `__tc2Perf` | src/boutique3d.js:119 |  |
-| `__TICTAC` | src/audio.js:1030, src/audio.js:1066 | oiseau (avant : tic-tac + oiseau) |
+| `__TICTAC` | src/audio.js:1031, src/audio.js:1067 | oiseau (avant : tic-tac + oiseau) |
 | `__toileMesures` | src/physics.js:417 | (tests : vitesse pendant la charge) |
 | `__TORNADE_AVANT_20_12` | src/data/pieces.js:448, src/data/pieces.js:449 | elles gardent leurs points (leur effet de Tourbillon est ÷ 2,9). Ancien : globalThis.__TORNADE_AVANT_20_12 = true |
 | `__TORNADE_CAFARD_AVANT_25_12` | src/physics.js:56 |  |

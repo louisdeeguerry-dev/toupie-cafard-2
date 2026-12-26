@@ -1,5 +1,5 @@
 // Musiques d'ambiance de Toupie Royale : composées et jouées ici, sans enregistrement ni mélodie existante (aucune licence tierce).
-// Usage : node outils/musique/composer.mjs [accueil|atelier|manche|duel] [--wav dossier]   → sons/musique/calme-<nom>.mp3 (ffmpeg requis)
+// Usage : node outils/musique/composer.mjs [accueil|accueil-doux|atelier|manche|duel] [--wav dossier]   → sons/musique/calme-<nom>.mp3 (ffmpeg requis)
 // Principe : instruments par modèles physiques (piano feutré, guitare nylon, marimba, contrebasse, cordes, nappe, ocarina, petites percussions),
 // harmonie écrite à la main, mélodies par motif : chaque section de 8 mesures a SON motif, repris et varié, puis remplacé. Graine fixe : même résultat.
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -24,6 +24,10 @@ function modal(duree, partiels, attaque) { // partiels : [f, force, tau, écart 
 const piano = m => memo('p' + m, () => { // marteau feutré : peu d'aigus, deux cordes à peine désaccordées, deux vitesses d'extinction
   const f = hz(m), P = []; for (let n = 1; n <= 12 && f * n < 5000; n++) { const fn = f * n * Math.sqrt(1 + 0.0004 * n * n), a = (0.25 + Math.abs(Math.sin(Math.PI * n / 7.3))) / n ** 1.25 * Math.exp(-n * f / 1500), tau = 2.6 * (220 / f) ** 0.5 / (1 + 0.3 * n); P.push([fn, a * 0.75, tau * 0.45, 0.25], [fn * 1.0004, a * 0.35, tau * 1.5, -0.3]); }
   P.push([95, 0.05, 0.03]); return crete(...modal(6, P, 0.009));
+});
+const pianoDoux = m => memo('pd' + m, () => { // piano sourdine : attaque lente (90 ms), presque que la note et sa première octave, aucun bruit de marteau
+  const f = hz(m), P = []; for (let n = 1; n <= 6 && f * n < 3200; n++) { const a = [1, 0.42, 0.2, 0.1, 0.05, 0.03][n - 1] * Math.exp(-n * f / 4000), tau = 3 * (220 / f) ** 0.5 / (1 + 0.25 * n); P.push([f * n, a * 0.7, tau * 0.6, 0.2], [f * n * 1.0003, a * 0.35, tau * 1.6, -0.2]); }
+  return crete(...modal(7, P, 0.09));
 });
 const marimba = m => memo('m' + m, () => { const f = hz(m), t = 0.42 * (262 / f) ** 0.6; return crete(...modal(2, [[f, 1, t, 0.2], [f * 3.98, 0.13, t * 0.3], [f * 9.1, 0.03, 0.03], [f / 2, 0.06, 0.05]], 0.005)); });
 const basse = m => memo('b' + m, () => { const f = hz(m); return crete(...modal(2.4, [[f, 1, 0.75, 0], [f * 2.002, 0.42, 0.4, 0.1], [f * 3.01, 0.16, 0.22], [f * 4.02, 0.06, 0.12]], 0.012)); });
@@ -69,21 +73,22 @@ const frappeP = nom => memo('x' + nom + Math.floor(alea() * 3), () => crete(...p
 
 // ------------------------------------------------------------ Table de mixage et réverbération
 class Mix {
-  constructor(duree) { this.n = Math.round(duree * SR); this.l = new Float32Array(this.n); this.r = new Float32Array(this.n); this.el = new Float32Array(this.n); this.er = new Float32Array(this.n); this.notes = 0; }
+  constructor(duree, boucle = false) { this.boucle = boucle; /* la fin du morceau (notes, salle) se verse dans son début */ this.n = Math.round(duree * SR); this.l = new Float32Array(this.n); this.r = new Float32Array(this.n); this.el = new Float32Array(this.n); this.er = new Float32Array(this.n); this.notes = 0; }
   pose([a, b], t, vol, pan = 0, envoi = 0.3, { duree = 0, att = 0, rel = 0 } = {}) {
     const d = Math.max(0, Math.round(t * SR)), N = duree ? Math.min(a.length, Math.round((duree + rel) * SR)) : a.length, gl = vol * Math.cos((pan + 1) * Math.PI / 4) * 1.414, gr = vol * Math.sin((pan + 1) * Math.PI / 4) * 1.414; if (!duree) this.notes++;
-    for (let i = 0; i < N && d + i < this.n; i++) { let e = 1; if (duree) { const s = i / SR; e = (s < att ? 0.5 - 0.5 * Math.cos(Math.PI * s / att) : 1) * (s > duree ? 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (s - duree) / rel)) : 1); } const x = a[i] * gl * e, y = b[i] * gr * e, k = d + i; this.l[k] += x; this.r[k] += y; this.el[k] += x * envoi; this.er[k] += y * envoi; }
+    for (let i = 0; i < N && (this.boucle || d + i < this.n); i++) { let e = 1; if (duree) { const s = i / SR; e = (s < att ? 0.5 - 0.5 * Math.cos(Math.PI * s / att) : 1) * (s > duree ? 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (s - duree) / rel)) : 1); } const x = a[i] * gl * e, y = b[i] * gr * e, k = this.boucle ? (d + i) % this.n : d + i; this.l[k] += x; this.r[k] += y; this.el[k] += x * envoi; this.er[k] += y * envoi; }
   }
   final(rt, amorti) { // salle douce : 4 diffuseurs puis 8 lignes de retard croisées
     const D = [3041, 3373, 3727, 4099, 4481, 4919, 5381, 5861], L = D.map(d => new Float32Array(d)), pos = D.map(() => 0), lp = D.map(() => 0), g = D.map(d => 0.001 ** (d / SR / rt));
     const dif = [[347, 113], [569, 277]].map(p => p.map(d => ({ b: new Float32Array(d), i: 0 }))), passe = (q, x) => { const v = q.b[q.i], y = v - 0.62 * x; q.b[q.i] = x + 0.62 * y; q.i = (q.i + 1) % q.b.length; return y; };
     const pre = Math.round(0.028 * SR), s = new Float32Array(8); let hl = 0, hr = 0, c = 0;
-    for (let i = 0; i < this.n; i++) {
+    for (let j = this.boucle ? -12 * SR : 0; j < this.n; j++) { const i = j < 0 ? j + this.n : j; // en boucle : la salle résonne déjà de la fin du morceau
       let xl = i >= pre ? this.el[i - pre] : 0, xr = i >= pre ? this.er[i - pre] : 0; for (const q of dif[0]) xl = passe(q, xl); for (const q of dif[1]) xr = passe(q, xr);
       let som = 0; for (let k = 0; k < 8; k++) { const v = L[k][pos[k]]; lp[k] += amorti * (v - lp[k]); s[k] = lp[k] * g[k]; som += s[k]; } som *= 0.25;
       for (let k = 0; k < 8; k++) { L[k][pos[k]] = s[k] - som + (k & 1 ? xr : xl); pos[k] = (pos[k] + 1) % D[k]; }
-      const a = this.l[i] + 0.5 * (s[0] + s[2] - s[4] + s[6]), b = this.r[i] + 0.5 * (s[1] - s[3] + s[5] + s[7]); hl += 0.0045 * (a - hl); hr += 0.0045 * (b - hr); this.l[i] = a - hl; this.r[i] = b - hr; c = Math.max(c, Math.abs(this.l[i]), Math.abs(this.r[i]));
+      const a = this.l[i] + 0.5 * (s[0] + s[2] - s[4] + s[6]), b = this.r[i] + 0.5 * (s[1] - s[3] + s[5] + s[7]); hl += 0.0045 * (a - hl); hr += 0.0045 * (b - hr); if (j < 0) continue; this.l[i] = a - hl; this.r[i] = b - hr; c = Math.max(c, Math.abs(this.l[i]), Math.abs(this.r[i]));
     }
+    if (this.boucle) { for (const x of [this.l, this.r]) for (let i = 0; i < this.n; i++) x[i] *= 0.8 / c; return; } // pas d'égalisation ni d'écrêtage : les respirations restent
     // Égalisation lente (fenêtres de 6 s, aux trois quarts) : aucun passage ne s'efface ni ne ressort par rapport aux autres
     const F = 6 * SR, nf = Math.ceil(this.n / F), e = Array.from({ length: nf }, (_, k) => { let q = 0, n = 0; for (let i = k * F; i < Math.min(this.n, (k + 1) * F); i += 3, n++) q += this.l[i] ** 2 + this.r[i] ** 2; return Math.sqrt(q / n); });
     const moy = e.slice(1, -2).reduce((a, x) => a + x, 0) / (nf - 3), gk = e.map((x, k) => k > nf - 3 ? 0 : Math.min(2, Math.max(0.6, (moy / x) ** 0.75))); gk[nf - 2] = gk[nf - 1] = gk[nf - 3]; c = 0;
@@ -113,9 +118,9 @@ function chanter(motif, t0, temps, accordA, centre, jouer) { // jouer(note, temp
   let m = null; motif.forEach((x, i) => { const a = accordA(t0 + x.t * temps); m = m === null ? proche(a.notes, centre + Math.round(entre(-3, 3))) : pas(a.gamme, m, x.pas); if (m > centre + 9) m = pas(a.gamme, m, -3); if (m < centre - 8) m = pas(a.gamme, m, 3); if (x.t % 2 === 0 || i === motif.length - 1) m = proche(a.notes, m, -x.pas); jouer(m, t0 + x.t * temps, x.d * temps, 0.72 + 0.28 * Math.sin(Math.PI * (i + 1) / (motif.length + 1))); });
 }
 const vivant = (v = 0.12) => 1 + entre(-v, v), flou = (s = 0.012) => entre(-s, s);
-function cadre({ tempo, sections, progs, parAccord, queue = 7 }) { // sections de 8 mesures ; progs[nom] = suite d'accords (parAccord mesures chacun)
+function cadre({ tempo, sections, progs, parAccord, queue = 7, boucle = false }) { // sections de 8 mesures ; progs[nom] = suite d'accords (parAccord mesures chacun)
   const temps = 60 / tempo, mes = 4 * temps, liste = []; sections.forEach(([p], s) => { for (let b = 0; b < 8; b++) { const l = progs[p]; liste.push(accord(l[Math.floor(b / parAccord) % l.length])); } });
-  return { temps, mes, n: sections.length * 8, acc: liste, accordA: t => liste[Math.min(liste.length - 1, Math.max(0, Math.floor(t / mes + 1e-6)))], mix: new Mix(sections.length * 8 * mes + queue) };
+  return { temps, mes, n: sections.length * 8, acc: liste, accordA: t => liste[Math.min(liste.length - 1, Math.max(0, Math.floor(t / mes + 1e-6)))], mix: new Mix(sections.length * 8 * mes + (boucle ? 0 : queue), boucle) };
 }
 function poserNappe(c, son, vol, bas, haut, nb, parAccord, ouvert, envoi = 0.45, att = 1.8, rel = 2.6) { let av = null; for (let b = 0; b < c.n; b += parAccord) { av = voicing(c.acc[b], av, bas, haut, nb); const v = ouvert(Math.floor(b / 8), b); if (v) av.forEach((m, i) => c.mix.pose(son(m), b * c.mes, vol * v, (i / (nb - 1) - 0.5) * 0.8, envoi, { duree: parAccord * c.mes, att: Math.min(att, parAccord * c.mes * 0.6), rel })); } }
 
@@ -131,6 +136,28 @@ const MORCEAUX = {
     const R = [[[0, 2], [2, 1], [3, 3]], [[1, 1], [2, 1], [3, 1], [4, 4]], [[0, 3], [3, 1], [4, 3]], [[0, 1.5], [1.5, 0.5], [2, 2], [4, 4]], [[2, 2], [4, 1], [5, 3]]];
     S.forEach((k, s) => { if (!k) return; const m = nouveauMotif(R), voix = (n, t, d, f) => c.mix.pose(piano(n), t + flou(0.02), 0.3 * f * vivant(), 0.15, 0.55); for (const [b, mo] of k === 2 ? [[0, m], [2, varier(m)], [4, m], [6, varier(varier(m))]] : [[1, m], [5, varier(m)]]) chanter(mo, (s * 8 + b) * c.mes + (k === 1 ? 0 : 0), c.temps, c.accordA, 76, voix); });
     c.mix.final(4.2, 0.32); return c;
+  },
+  // Accueil (26/12, Louis : « un peu plus agréable, un peu plus douce ») : même famille, mais mélodie ÉCRITE (plus rien au hasard), chantée dans le médium,
+  // par petits pas, en phrases de question et de réponse ; piano en sourdine, voix de nappe qui la double, aucune percussion ; boucle sans silence.
+  'accueil-doux'() {
+    graine = 2612; const progs = { A: ['D:add9', 'B:m9', 'G:maj9', 'A:sus'], B: ['G:maj9', 'D:add9', 'E:m9', 'A:sus'], C: ['B:m9', 'F#:m7', 'G:maj9', 'D:six'], D: ['G:maj9', 'G:m6', 'D:add9', 'A:sus'] };
+    // Une ligne = 8 mesures ; [temps, durée, note MIDI] (62 = ré, 66 = fa#, 69 = la, 71 = si, 74 = ré aigu)
+    const L = {
+      a: [[[0, 2, 66], [2, 2, 69]], [[0, 3.5, 66]], [[0, 2, 66], [2, 2, 64]], [[0, 3.5, 62]], [[0, 2, 67], [2, 2, 71]], [[0, 3.5, 69]], [[0, 2, 67], [2, 2, 66]], [[0, 3.5, 64]]],
+      a2: [[[0, 2, 66], [2, 2, 69]], [[0, 2, 71], [2, 2, 69]], [[0, 2, 66], [2, 2, 64]], [[0, 3.5, 62]], [[0, 2, 67], [2, 1, 69], [3, 1, 71]], [[0, 3.5, 69]], [[0, 2, 67], [2, 2, 64]], [[0, 3.5, 64]]],
+      b: [[[0, 3, 71], [3, 1, 69]], [[0, 3.5, 67]], [[0, 3, 69], [3, 1, 66]], [[0, 3.5, 64]], [[0, 2, 67], [2, 2, 71]], [[0, 3.5, 69]], [[0, 2, 67], [2, 2, 64]], [[0, 3.5, 69]]],
+      c: [[[1, 2, 66], [3, 1, 69]], [[0, 3.5, 71]], [[0, 2, 69], [2, 2, 66]], [[0, 3.5, 64]], [[1, 1, 66], [2, 2, 71]], [[0, 3.5, 69]], [[0, 2, 66], [2, 2, 64]], [[0, 3.5, 62]]],
+      d: [[[0, 3, 71], [3, 1, 74]], [[0, 3.5, 71]], [[0, 3, 70], [3, 1, 69]], [[0, 3.5, 67]], [[0, 2, 69], [2, 2, 66]], [[0, 3.5, 69]], [[0, 2, 67], [2, 2, 66]], [[0, 3.5, 64]]],
+      e: [[], [[0, 3.5, 66]], [], [[0, 3.5, 62]], [], [[0, 3.5, 69]], [[0, 2, 67], [2, 2, 66]], [[0, 3.5, 64]]],
+    };
+    const plan = [['A', ''], ['A', 'a'], ['B', 'b'], ['A', 'a2'], ['C', 'c'], ['D', 'd'], ['A', 'a'], ['B', 'b'], ['A', 'e']], c = cadre({ tempo: 57, parAccord: 2, progs, sections: plan, boucle: true }), T = c.temps;
+    poserNappe(c, nappe, 0.17, 48, 67, 4, 2, () => 1, 0.5, 3.4, 4.2);
+    let av = null; for (let b = 0; b < c.n; b += 2) { const a = c.acc[b], t = b * c.mes, g = grave(a, 35), seul = !plan[b >> 3][1];
+      c.mix.pose(basse(g), t + 0.02, 0.12, 0, 0.12, { duree: 2, att: 0.16, rel: 0.4 }); c.mix.pose(pianoDoux(g + 12), t + 0.05 + flou(), 0.12 * vivant(0.08), -0.2, 0.4);
+      av = voicing(a, av, 52, 67, 4); [[1, 0], [2, 1], [3, 2], [5, 3], [6, 1]].forEach(([i, q], j) => { if (!seul && j === 4 && b % 4) return; c.mix.pose(pianoDoux(av[q]), t + i * T + flou(0.02), (j ? 0.1 : 0.085) * vivant(0.1), -0.25 + q * 0.12, 0.45); }); } // bercement lent, sous la mélodie
+    plan.forEach(([, l], s) => { if (l) L[l].forEach((mes, b) => mes.forEach(([t, d, m], i) => { const t0 = (s * 8 + b) * c.mes + t * T, f = (i ? 0.85 : 1) * (m > 70 ? 0.88 : 1); // les notes hautes sont jouées moins fort
+      c.mix.pose(pianoDoux(m), t0 + flou(0.015), 0.22 * f * vivant(0.06), 0.1, 0.5); c.mix.pose(nappe(m), t0, 0.07 * f, 0.15, 0.6, { duree: d * T, att: 0.5, rel: 1.1 }); })); });
+    c.mix.final(3.8, 0.24); return c;
   },
   // Atelier et boutique : guitare nylon, marimba, contrebasse, petits bois et balais, balancement léger
   atelier() {
@@ -179,9 +206,9 @@ const MORCEAUX = {
     c.mix.final(2.8, 0.36); return c;
   },
 };
-const VOLUME = { accueil: -31, atelier: -30.5, manche: -30.5, duel: -30 }; // LUFS : modéré, égalisé entre les scènes
+const VOLUME = { accueil: -31, 'accueil-doux': -32, atelier: -30.5, manche: -30.5, duel: -30 }; // LUFS : modéré, égalisé entre les scènes
 if (process.argv.includes('--justesse')) { // contrôle : écart de hauteur de chaque instrument, en centièmes de demi-ton
-  for (const [nom, f] of Object.entries({ piano, marimba, basse, guitare, pizz, nappe, cordes, ocarina: m => ocarina(m, 1) })) console.log(nom, [45, 57, 69].map(m => { const [b] = f(m), N = Math.min(b.length, SR * 0.6 | 0), d = 0.05 * SR | 0; let best = 0, bc = 0; for (let c = -60; c <= 60; c += 2) { const w = TAU * hz(m) * 2 ** (c / 1200) / SR; let x = 0, y = 0; for (let i = d; i < N; i++) { const h = 0.5 - 0.5 * Math.cos(TAU * (i - d) / (N - d)); x += b[i] * h * Math.cos(w * i); y += b[i] * h * Math.sin(w * i); } const p = x * x + y * y; if (p > best) { best = p; bc = c; } } return bc; }).join(' '));
+  for (const [nom, f] of Object.entries({ piano, pianoDoux, marimba, basse, guitare, pizz, nappe, cordes, ocarina: m => ocarina(m, 1) })) console.log(nom, [45, 57, 69].map(m => { const [b] = f(m), N = Math.min(b.length, SR * 0.6 | 0), d = 0.05 * SR | 0; let best = 0, bc = 0; for (let c = -60; c <= 60; c += 2) { const w = TAU * hz(m) * 2 ** (c / 1200) / SR; let x = 0, y = 0; for (let i = d; i < N; i++) { const h = 0.5 - 0.5 * Math.cos(TAU * (i - d) / (N - d)); x += b[i] * h * Math.cos(w * i); y += b[i] * h * Math.sin(w * i); } const p = x * x + y * y; if (p > best) { best = p; bc = c; } } return bc; }).join(' '));
   process.exit();
 }
 const args = process.argv.slice(2), iw = args.indexOf('--wav'), dossier = iw >= 0 ? args[iw + 1] : tmpdir(), noms = args.filter(x => MORCEAUX[x]);
@@ -191,7 +218,7 @@ for (const nom of noms.length ? noms : Object.keys(MORCEAUX)) {
   d.write('RIFF', 0); d.writeUInt32LE(36 + n * 4, 4); d.write('WAVEfmt ', 8); d.writeUInt32LE(16, 16); d.writeUInt16LE(1, 20); d.writeUInt16LE(2, 22); d.writeUInt32LE(SR, 24); d.writeUInt32LE(SR * 4, 28); d.writeUInt16LE(4, 32); d.writeUInt16LE(16, 34); d.write('data', 36); d.writeUInt32LE(n * 4, 40);
   for (let i = 0; i < n; i++) { d.writeInt16LE(Math.round(32767 * mix.l[i]), 44 + i * 4); d.writeInt16LE(Math.round(32767 * mix.r[i]), 46 + i * 4); }
   writeFileSync(wav, d);
-  const finale = `afade=t=in:d=0.6,afade=t=out:st=${(n / SR - 5).toFixed(2)}:d=5,highshelf=f=4500:g=-3`;
+  const finale = mix.boucle ? `highshelf=f=4500:g=-3,afade=t=in:d=0.8:curve=hsin,afade=t=out:st=${(n / SR - 1.6).toFixed(2)}:d=1.6:curve=hsin` : /* le navigateur laisse ~40 ms de vide en rebouclant : une respiration de fin de phrase le cache */ `afade=t=in:d=0.6,afade=t=out:st=${(n / SR - 5).toFixed(2)}:d=5,highshelf=f=4500:g=-3`;
   const I = +spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', wav, '-af', finale + ',ebur128=framelog=quiet', '-f', 'null', '-'], { maxBuffer: 1e9 }).stderr.toString().match(/I:\s+(-?[\d.]+) LUFS/)[1];
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-af', `${finale},volume=${(VOLUME[nom] - I).toFixed(2)}dB`, '-ar', '32000', '-c:a', 'libmp3lame', '-b:a', '64k', '-joint_stereo', '1', '-map_metadata', '-1', mp3]);
   console.log(nom, (n / SR).toFixed(0) + ' s', (mix.notes / (n / SR)).toFixed(1) + ' notes/s', 'LUFS brut', I);
