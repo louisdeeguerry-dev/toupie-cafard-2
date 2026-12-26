@@ -10,6 +10,14 @@ export const PRODUITS = {
   grosse: { nom: 'Grosse boîte (5 pièces)',   centimes: 400, jours: 0,  boites: 5 },
 };
 
+// Verrou du mode réel : tant que la variable serveur PAIEMENT_MODE_REEL ne vaut pas exactement « oui », seules les clés de
+// test Stripe (sk_test_… ou rk_test_…) sont acceptées et tout événement livemode = true est refusé : rien ne peut encaisser
+// pour de vrai par erreur.
+export const modeReelPermis = env => env('PAIEMENT_MODE_REEL') === 'oui';
+export const cleDeTest = cle => /^(sk|rk)_test_/.test(cle || '');
+// Pages de paiement valables 1 h : Stripe exige au moins 30 min (au plus 24 h) au moment où il reçoit la demande.
+export const DUREE_PAGE_S = 60 * 60;
+
 const json = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: { 'content-type': 'application/json' } });
 
 // Clé secrète de la base : nouvelle forme (SUPABASE_SECRET_KEYS, JSON {"default": "sb_secret_…"}) ou ancienne (SUPABASE_SERVICE_ROLE_KEY).
@@ -68,6 +76,7 @@ export async function creerPaiement(req, { env, db, st, maintenant = () => Date.
   try { produit = (await req.json())?.produit; } catch { /* corps illisible */ }
   const p = Object.hasOwn(PRODUITS, produit) ? PRODUITS[produit] : null;
   if (!p) return avecCors(json(400, { erreur: 'produit_inconnu' }));
+  if (!modeReelPermis(env) && !cleDeTest(env('STRIPE_SECRET_KEY'))) return avecCors(json(500, { erreur: 'mode_reel_interdit' }));
   const retour = env('PAIEMENT_RETOUR_URL'); // adresse du jeu fixée côté serveur (jamais celle envoyée par le jeu)
   if (!retour) return avecCors(json(500, { erreur: 'serveur_non_configure' }));
   const sep = retour.includes('?') ? '&' : '?';
@@ -82,7 +91,7 @@ export async function creerPaiement(req, { env, db, st, maintenant = () => Date.
     'payment_intent_data[metadata][joueur]': joueur, 'payment_intent_data[metadata][produit]': produit,
     success_url: `${retour}${sep}achats=1&paiement=ok`,
     cancel_url: `${retour}${sep}achats=1&paiement=annule`,
-    expires_at: String(Math.floor(maintenant() / 1000) + 30 * 60), // 30 min : le minimum permis par Stripe
+    expires_at: String(Math.floor(maintenant() / 1000) + DUREE_PAGE_S),
   });
   // Le paiement est noté « en attente » AVANT d'envoyer le joueur sur Stripe : le webhook ne livrera que ce qui est noté ici.
   await db.rpc('achat_noter', { p_session: session.id, p_joueur: joueur, p_produit: produit, p_centimes: p.centimes,
@@ -122,31 +131,54 @@ export async function webhook(req, { env, db, maintenant = () => Date.now() }) {
   const corps = await req.text(); // corps BRUT : la signature porte sur lui, octet pour octet
   const ok = await signatureValide(env('STRIPE_WEBHOOK_SECRET'), req.headers.get('stripe-signature'), corps, Math.floor(maintenant() / 1000));
   if (!ok) return json(400, { erreur: 'signature' });
-  const ev = JSON.parse(corps);
+  let ev; try { ev = JSON.parse(corps); } catch { return json(400, { erreur: 'corps' }); }
+  const trace = r => db.rpc('achat_evenement', { p_id: String(ev.id), p_type: String(ev.type), p_resultat: String(r) });
+  if (ev.livemode === true && !modeReelPermis(env)) { // argent réel alors que le mode réel n'est pas autorisé
+    try { await trace('mode_reel_refuse'); } catch { /* la réponse d'erreur suffit */ }
+    return json(400, { erreur: 'mode_reel_interdit' });
+  }
   const o = ev.data?.object || {};
   let resultat = 'ignore';
-  switch (ev.type) {
-    case 'checkout.session.completed':
-    case 'checkout.session.async_payment_succeeded':
-      // payment_status 'paid' = argent reçu ; 'unpaid' = moyen de paiement lent : on attend async_payment_succeeded.
-      if (o.payment_status === 'paid') resultat = await db.rpc('achat_livrer', { p_session: o.id, p_intent: o.payment_intent || null,
-        p_centimes: o.amount_total ?? -1, p_devise: o.currency || '' });
-      else resultat = 'attente';
-      break;
-    case 'checkout.session.expired':
-    case 'checkout.session.async_payment_failed':
-      resultat = await db.rpc('achat_abandonner', { p_session: o.id });
-      break;
-    case 'charge.refunded':
-      // Remboursement total seulement (refunded = true) ; un remboursement partiel ne reprend rien et reste à traiter à la main.
-      resultat = o.refunded ? await db.rpc('achat_rembourser', { p_intent: o.payment_intent || null, p_raison: 'rembourse' }) : 'partiel';
-      break;
-    case 'charge.dispute.created': // contestation auprès de la banque : traitée comme un remboursement
-      resultat = await db.rpc('achat_rembourser', { p_intent: o.payment_intent || null, p_raison: 'conteste' });
-      break;
+  try {
+    switch (ev.type) {
+      case 'checkout.session.completed':
+      case 'checkout.session.async_payment_succeeded':
+        // payment_status 'paid' = argent reçu ; 'unpaid' = moyen de paiement lent : on attend async_payment_succeeded.
+        if (o.payment_status !== 'paid') { resultat = 'attente'; break; }
+        resultat = await livrer(db, o);
+        if (resultat === 'inconnu' && estANous(o)) { // notre paiement, mais pas noté chez nous (panne entre Stripe et la base) :
+          const p = PRODUITS[o.metadata.produit];      // on le note d'après ses metadata, avec NOS prix, puis on livre
+          await db.rpc('achat_noter', { p_session: o.id, p_joueur: o.metadata.joueur, p_produit: o.metadata.produit,
+            p_centimes: p.centimes, p_jours: p.jours, p_boites: p.boites });
+          resultat = await livrer(db, o);
+          if (resultat === 'inconnu') throw new Error('paiement introuvable après reconstruction');
+        }
+        break;
+      case 'checkout.session.expired':
+      case 'checkout.session.async_payment_failed':
+        resultat = await db.rpc('achat_abandonner', { p_session: o.id });
+        break;
+      case 'charge.refunded':
+        // Remboursement total seulement (refunded = true) ; un remboursement partiel ne reprend rien et reste à traiter à la main.
+        // Reçu avant la livraison : noté (note_avant), et la livraison n'aura pas lieu.
+        resultat = o.refunded ? await db.rpc('achat_rembourser', { p_intent: o.payment_intent || null, p_raison: 'rembourse' }) : 'partiel';
+        break;
+      case 'charge.dispute.created': // contestation auprès de la banque : traitée comme un remboursement
+        resultat = await db.rpc('achat_rembourser', { p_intent: o.payment_intent || null, p_raison: 'conteste' });
+        break;
+    }
+  } catch (e) {
+    // Erreur : Stripe renverra l'événement plus tard ; la trace dit pourquoi.
+    try { await trace('erreur : ' + String(e?.message || e).slice(0, 200)); } catch { /* base injoignable */ }
+    return json(500, { erreur: 'traitement' });
   }
   // Noté APRÈS le traitement : si le traitement plante, Stripe renvoie l'événement et on recommence (chaque fonction SQL ne
   // change un paiement qu'une fois : un événement reçu deux fois ne livre ni ne reprend deux fois).
-  await db.rpc('achat_evenement', { p_id: ev.id, p_type: ev.type, p_resultat: String(resultat) });
+  await trace(resultat);
   return json(200, { recu: true, resultat });
 }
+
+const livrer = (db, o) => db.rpc('achat_livrer', { p_session: o.id, p_intent: o.payment_intent || null,
+  p_centimes: o.amount_total ?? -1, p_devise: o.currency || '' });
+// Paiement créé par paiement-creer : ses metadata portent un de NOS produits et un joueur.
+const estANous = o => !!o.metadata?.joueur && Object.hasOwn(PRODUITS, o.metadata?.produit);

@@ -1,7 +1,8 @@
 // Contrôle de docs/supabase/achats.sql sans toucher à Supabase : Postgres embarqué PGlite (installé HORS du dépôt).
 // Lancement : node outils/achats-pglite.mjs D:/Outils/pglite   (ou variable PGLITE_DIR)
 // Faux schéma auth (comme classe-pglite.mjs), schema.sql, achats.sql deux fois (rejouable), puis : droits par rôle (anon,
-// joueur connecté, serveur = service_role), livraison unique, abandon, remboursement, contestation. Une seule connexion :
+// joueur connecté, serveur = service_role), livraison unique, abandon, remboursement (avant ou après livraison), contestation,
+// total cumulé des boîtes, compte supprimé (preuve gardée), historique achats. Une seule connexion :
 // les appels simultanés ne sont PAS testés ici (le verrou « for update » ne l'est donc pas).
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -26,7 +27,7 @@ async function en(role, joueur, sql, params = []) {
 const serveur = async (sql, p) => { const r = await en('service_role', null, sql, p); if (r.erreur) throw new Error(r.erreur); return Object.values(r.rows[0])[0]; };
 const refuse = r => !!r.erreur && /permission denied|row-level security/i.test(r.erreur);
 const finPass = async j => (await db.query('select extract(epoch from fin - now()) / 86400 as j from public.pass_combat where joueur = $1', [j])).rows[0]?.j;
-const boites = async j => (await db.query('select a_recuperer r, a_reprendre p from public.boites_serveur where joueur = $1', [j])).rows[0];
+const total = async j => (await en('authenticated', j, 'select public.mes_achats() r')).rows?.[0].r || {}; // comme le jeu, connecté
 const noter = (s, j, prod, c, jours, b) => serveur('select public.achat_noter($1,$2::uuid,$3,$4,$5,$6)', [s, j, prod, c, jours, b]);
 const livrer = (s, c = null, dev = 'eur') => serveur('select public.achat_livrer($1,$2,$3,$4)', [s, 'pi_' + s, c, dev]);
 const rembourser = (s, raison = 'rembourse') => serveur('select public.achat_rembourser($1,$2)', ['pi_' + s, raison]);
@@ -56,68 +57,100 @@ insert into auth.users (id) values ('${A}'), ('${B}');`);
   verif('2e pass : 60 j', Math.abs(await finPass(A) - 60) < 0.01);
   await noter('cs_3', B, 'petite', 100, 0, 1); await noter('cs_4', B, 'grosse', 400, 0, 5);
   verif('boîtes livrées', await livrer('cs_3', 100) === 'livre' && await livrer('cs_4', 400) === 'livre');
-  verif('6 boîtes à récupérer', (await boites(B)).r === 6);
-  verif('historique achats : 4 lignes', (await db.query('select count(*)::int n from public.achats')).rows[0].n === 4);
+  verif('total 6 boîtes', (await total(B)).boites === 6);
+  verif('relire le total : toujours 6 (rien remis à zéro)', (await total(B)).boites === 6);
+  const hist = (await db.query('select joueur, produit, montant_centimes c, devise, fournisseur, reference_fournisseur r from public.achats order by r')).rows;
+  verif('historique achats : 4 lignes bien remplies', hist.length === 4 && hist[0].r === 'cs_1' && hist[0].c === 499 && hist[0].devise === 'EUR'
+    && hist[0].fournisseur === 'stripe' && hist[3].joueur === B && hist[3].produit === 'grosse', JSON.stringify(hist));
   await noter('cs_5', B, 'grosse', 400, 0, 5);
-  verif('mauvais montant : rien', await livrer('cs_5', 1) === 'montant' && (await boites(B)).r === 6);
+  verif('mauvais montant : rien', await livrer('cs_5', 1) === 'montant' && (await total(B)).boites === 6);
   await noter('cs_6', B, 'grosse', 400, 0, 5);
-  verif('mauvaise devise : rien', await livrer('cs_6', 400, 'usd') === 'montant' && (await boites(B)).r === 6);
+  verif('mauvaise devise : rien', await livrer('cs_6', 400, 'usd') === 'montant' && (await total(B)).boites === 6);
   verif('session inconnue', await livrer('cs_rien', 499) === 'inconnu');
 
-  // ---- Abandon
+  // ---- Abandon puis argent reçu quand même
   await noter('cs_7', A, 'pass', 499, 30, 0);
   verif('abandon', await serveur("select public.achat_abandonner('cs_7')") === 'abandonne');
-  verif('paiement après abandon : rien', await livrer('cs_7', 499) === 'deja' && Math.abs(await finPass(A) - 60) < 0.01);
+  verif('argent reçu après abandon : livré', await livrer('cs_7', 499) === 'livre' && Math.abs(await finPass(A) - 90) < 0.01);
   verif('abandon d\'un livré : déjà', await serveur("select public.achat_abandonner('cs_1')") === 'deja');
 
   // ---- Remboursement / contestation
-  verif('remboursement pass', await rembourser('cs_1') === 'repris' && Math.abs(await finPass(A) - 30) < 0.01);
+  verif('remboursement pass', await rembourser('cs_1') === 'repris' && Math.abs(await finPass(A) - 60) < 0.01);
   verif('remboursé deux fois : déjà', await rembourser('cs_1') === 'deja');
+  await rembourser('cs_7');
   verif('dernier pass remboursé : fin = maintenant', await rembourser('cs_2') === 'repris' && Math.abs(await finPass(A)) < 0.01);
-  verif('remboursement d\'un abandonné : pas livré', await rembourser('cs_7') === 'inconnu' || await rembourser('cs_7') === 'pas_livre');
-  // le joueur récupère ses 6 boîtes, puis la petite est remboursée (à retirer), la grosse contestée
-  const rec = await en('authenticated', B, 'select public.recuperer_mes_boites() r');
-  verif('récupérer ses boîtes', rec.rows?.[0].r.ajout === 6 && rec.rows[0].r.retrait === 0, JSON.stringify(rec));
-  const rec2 = await en('authenticated', B, 'select public.recuperer_mes_boites() r');
-  verif('une seule fois', rec2.rows?.[0].r.ajout === 0);
-  verif('petite remboursée après récupération', await rembourser('cs_3') === 'repris' && (await boites(B)).p === 1);
+  verif('petite remboursée : total 5', await rembourser('cs_3') === 'repris' && (await total(B)).boites === 5);
   await noter('cs_8', B, 'grosse', 400, 0, 5); await livrer('cs_8', 400);
-  verif('grosse contestée avant récupération : annulée', await rembourser('cs_8', 'conteste') === 'repris'
-    && (await boites(B)).r === 0 && (await boites(B)).p === 1);
+  verif('grosse contestée : total 5', (await total(B)).boites === 10 && await rembourser('cs_8', 'conteste') === 'repris' && (await total(B)).boites === 5);
   verif('raison inconnue refusée', await rembourser('cs_4', 'autre').then(() => false, () => true));
-  const rec3 = await en('authenticated', B, 'select public.recuperer_mes_boites() r');
-  verif('1 boîte à retirer de la sauvegarde', rec3.rows?.[0].r.retrait === 1 && rec3.rows[0].r.ajout === 0);
+  verif('remboursement d\'un paiement montant_faux : pas livré', await rembourser('cs_5') === 'note_avant' || await rembourser('cs_5') === 'pas_livre');
+
+  // ---- Remboursement reçu AVANT la livraison
+  await noter('cs_9', B, 'grosse', 400, 0, 5);
+  verif('remboursement d\'abord : noté', await rembourser('cs_9') === 'note_avant' && await rembourser('cs_9') === 'note_avant');
+  verif('livraison ensuite : rien livré', await livrer('cs_9', 400) === 'repris_avant' && (await total(B)).boites === 5
+    && (await db.query("select etat from public.paiements where session='cs_9'")).rows[0].etat === 'rembourse');
+  verif('pas dans l\'historique', !(await db.query("select 1 from public.achats where reference_fournisseur='cs_9'")).rows.length);
+  verif('relivrer : déjà', await livrer('cs_9', 400) === 'deja');
 
   // ---- Droits
   verif('joueur A lit son pass', (await en('authenticated', A, 'select public.ma_fin_de_pass() f')).rows?.[0].f instanceof Date);
   verif('joueur B sans pass : null', (await en('authenticated', B, 'select public.ma_fin_de_pass() f')).rows?.[0].f === null);
+  const mb = (await en('authenticated', B, 'select public.mes_achats() r')).rows?.[0].r;
+  verif('mes_achats de B : 5 boîtes, pas de pass', mb?.boites === 5 && mb.fin === null, JSON.stringify(mb));
+  verif('mes_achats de A : 0 boîte, fin du pass', (await en('authenticated', A, 'select public.mes_achats() r')).rows?.[0].r.boites === 0);
   const lus = await en('authenticated', A, 'select joueur from public.paiements');
   verif('A ne lit que ses paiements', lus.rows?.length > 0 && lus.rows.every(r => r.joueur === A), JSON.stringify(lus));
-  verif('A ne lit pas les boîtes de B', (await en('authenticated', A, 'select * from public.boites_serveur')).rows?.length === 0);
+  verif('A ne lit que son pass', (await en('authenticated', A, 'select joueur from public.pass_combat')).rows?.every(r => r.joueur === A));
   verif('A ne lit que ses achats', (await en('authenticated', A, 'select joueur from public.achats')).rows?.every(r => r.joueur === A));
   verif('journal Stripe illisible', refuse(await en('authenticated', A, 'select * from public.evenements_stripe')));
-  for (const [nom, sql] of [
+  verif('reprises anticipées illisibles', refuse(await en('authenticated', A, 'select * from public.reprises_anticipees')));
+  const ecritures = [
     ['insérer un paiement', `insert into public.paiements (session, joueur, produit, centimes) values ('cs_t','${A}','pass',1)`],
     ['se livrer un paiement', `update public.paiements set etat='livre' where joueur='${A}'`],
+    ['se donner des boîtes', `update public.paiements set boites = 99 where joueur='${A}'`],
+    ['effacer un paiement', `delete from public.paiements where joueur='${A}'`],
     ['allonger son pass', `update public.pass_combat set fin = now() + interval '1 year'`],
     ['s\'ajouter un pass', `insert into public.pass_combat values ('${B}', now() + interval '1 year')`],
-    ['s\'ajouter des boîtes', `update public.boites_serveur set a_recuperer = 99`],
-    ['effacer une boîte à retirer', `delete from public.boites_serveur`],
+    ['effacer un remboursement noté', `delete from public.reprises_anticipees`],
     ['écrire un achat', `insert into public.achats (joueur, produit, montant_centimes, fournisseur, reference_fournisseur) values ('${A}','pass',0,'x','y')`],
     ['appeler achat_livrer', `select public.achat_livrer('cs_5','pi',400,'eur')`],
-    ['appeler achat_noter', `select public.achat_noter('cs_9','${A}','pass',1,365,0)`],
+    ['appeler achat_noter', `select public.achat_noter('cs_10','${A}','pass',1,365,0)`],
+    ['appeler achat_abandonner', `select public.achat_abandonner('cs_6')`],
     ['appeler achat_rembourser', `select public.achat_rembourser('pi_cs_4','rembourse')`],
     ['appeler achat_evenement', `select public.achat_evenement('e','t','r')`],
-  ]) verif(`joueur ne peut pas ${nom}`, refuse(await en('authenticated', A, sql)), JSON.stringify(await en('authenticated', A, sql)));
-  verif('anonyme : pas de fin de pass', refuse(await en('anon', null, 'select public.ma_fin_de_pass()')));
-  verif('anonyme : pas de boîtes', refuse(await en('anon', null, 'select public.recuperer_mes_boites()')));
-  verif('anonyme : rien à lire', refuse(await en('anon', null, 'select * from public.paiements')));
-  verif('anonyme : pas de livraison', refuse(await en('anon', null, `select public.achat_livrer('cs_5','pi',400,'eur')`)));
-  verif('événement noté une fois', await serveur("select public.achat_evenement('evt_1','t','livre')") === true
-    && await serveur("select public.achat_evenement('evt_1','t','livre')") === false);
-  verif('compte effacé : tout part avec', (await db.query(`delete from auth.users where id='${A}'; `), true)
-    && (await db.query(`select count(*)::int n from public.paiements where joueur='${A}'`)).rows[0].n === 0
-    && !(await db.query(`select 1 from public.pass_combat where joueur='${A}'`)).rows.length);
+  ];
+  for (const [nom, sql] of ecritures) {
+    verif(`joueur ne peut pas ${nom}`, refuse(await en('authenticated', A, sql)), JSON.stringify(await en('authenticated', A, sql)));
+    verif(`visiteur ne peut pas ${nom}`, refuse(await en('anon', null, sql)), JSON.stringify(await en('anon', null, sql)));
+  }
+  verif('visiteur : pas de fin de pass', refuse(await en('anon', null, 'select public.ma_fin_de_pass()')));
+  verif('visiteur : pas de mes_achats', refuse(await en('anon', null, 'select public.mes_achats()')));
+  verif('visiteur : rien à lire', refuse(await en('anon', null, 'select * from public.paiements')) && refuse(await en('anon', null, 'select * from public.pass_combat')));
+  verif('ancienne fonction retirée', !(await db.query("select 1 from pg_proc where proname = 'recuperer_mes_boites'")).rows.length);
+  verif('événement noté une fois', await serveur("select public.achat_evenement('evt_1','t','erreur')") === true
+    && await serveur("select public.achat_evenement('evt_1','t','livre')") === false
+    && (await db.query("select resultat from public.evenements_stripe where id='evt_1'")).rows[0].resultat === 'livre');
+
+  // ---- Compte supprimé : la preuve reste, rien ne plante
+  await noter('cs_11', A, 'grosse', 400, 0, 5); // page ouverte, payée seulement après la suppression
+  const avant = (await db.query(`select count(*)::int n from public.paiements where joueur='${A}'`)).rows[0].n;
+  await db.query(`delete from auth.users where id='${A}'`);
+  verif('compte supprimé : paiements gardés sans joueur', avant > 0
+    && (await db.query("select count(*)::int n from public.paiements where joueur is null")).rows[0].n === avant);
+  verif('pass et historique achats partis avec le compte', !(await db.query(`select 1 from public.pass_combat where joueur='${A}'`)).rows.length
+    && !(await db.query(`select 1 from public.achats where joueur='${A}'`)).rows.length);
+  verif('payé après la suppression : noté livré, sans joueur', await livrer('cs_11', 400) === 'sans_joueur'
+    && (await db.query("select etat from public.paiements where session='cs_11'")).rows[0].etat === 'livre');
+  verif('remboursé après la suppression : sans planter', await rembourser('cs_11') === 'repris');
+  verif('reconstruit pour un compte supprimé : joueur null', await noter('cs_12', A, 'petite', 100, 0, 1) === 'note'
+    && await livrer('cs_12', 100) === 'sans_joueur');
+
+  // ---- Rejouer achats.sql une 3e fois avec des données : rien de perdu
+  const n1 = (await db.query('select count(*)::int n from public.paiements')).rows[0].n;
+  await db.exec(lire('achats.sql'));
+  verif('rejoué avec données : rien perdu', (await db.query('select count(*)::int n from public.paiements')).rows[0].n === n1
+    && (await total(B)).boites === 5);
 } catch (e) { ko++; console.log('ERREUR :', e.message); }
 console.log(`${ok} contrôles ok, ${ko} échec(s)`);
 process.exit(ko ? 1 : 0);

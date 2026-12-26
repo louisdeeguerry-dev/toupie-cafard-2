@@ -3535,3 +3535,10 @@ Fait : supabase/functions/ (paiement-creer, paiement-webhook, logique commune sa
 Rôle : développeur serveur. Tester docs/supabase/achats.sql sur PGlite (D:\Outils\pglite) : lecture de ses seules lignes, écriture refusée au joueur, livraison unique, remboursement ; vérifier qu'il ne dépend pas de PostgreSQL 19 (Supabase : quelle version ?).
 
 Fait : outils/achats-pglite.mjs, 49/49. Supabase propose PostgreSQL 15 et 17 (dépôt supabase/postgres) ; le SQL n'utilise rien de plus récent que PostgreSQL 10 (lu, pas exécuté sur 15/17). Envois simultanés non testés.
+
+## 2026-12-26 — Paiement : 6 corrections de la relecture (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur serveur (Supabase + Stripe, mode test). Corriger les 6 points relevés sur a64af80 : boîtes en total cumulé sans remise à zéro, remboursement reçu avant la livraison, paiement à nous mais session inconnue (erreur + trace), expiration avec marge, preuve de paiement gardée après suppression du compte, verrou du mode réel. Un test pour chacun, SQL testé sur PGlite (schema.sql + achats.sql), parcours du jeu PC et téléphone avec un faux serveur. Rien sur la vraie base, rien publié, aucune clé, PAIEMENT_ACTIF reste false.
+### Fait
+- mes_achats() (total livré − remboursé), sauvegarde boitesPayees / passVu ; reprises_anticipees ; session reconstruite depuis les metadata sinon 500 + trace ; abandonné puis payé = livré ; expiration 1 h ; paiements.joueur en set null ; PAIEMENT_MODE_REEL=oui obligatoire pour une clé ou un événement réels.
+- Tests : paiement-test 98/98, PGlite 74/74, parcours du jeu 11/11 PC et téléphone. Envois simultanés : non testé.

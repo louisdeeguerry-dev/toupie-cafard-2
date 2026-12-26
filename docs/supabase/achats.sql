@@ -1,15 +1,18 @@
 -- Paiements Stripe (26/12/2026, MODE TEST) : NON INSTALLÉ. À coller dans le SQL Editor de Supabase APRÈS schema.sql,
 -- seulement quand Louis l'aura décidé (voir docs/ACHATS-INTEGRES.md, « Ce que Louis devra faire »). Rejouable sans danger.
 -- Principe : seul le serveur (fonctions supabase/functions/*, avec la clé secrète = rôle service_role) écrit ;
--- chaque joueur ne LIT que ses propres lignes (RLS) et ne lance que deux fonctions : ma_fin_de_pass() et recuperer_mes_boites().
+-- chaque joueur ne LIT que ses propres lignes (RLS) et ne lance que deux fonctions : ma_fin_de_pass() et mes_achats().
 -- Les prix et les quantités viennent de supabase/functions/_partage/achats.js (PRODUITS), jamais du jeu.
 
 -- ---------------------------------------------------------------- Tables
 -- Un paiement = une page de paiement Stripe (Checkout Session). États : en_attente → livre → rembourse | conteste ;
--- en_attente → abandonne (page expirée ou paiement refusé) ; en_attente → montant_faux (montant reçu ≠ prix noté : rien livré).
+-- en_attente → abandonne (page expirée ou paiement refusé) → livre si l'argent arrive quand même ;
+-- en_attente → montant_faux (montant reçu ≠ prix noté : rien livré, à traiter à la main).
+-- C'est la PREUVE des paiements : elle reste si le compte est supprimé (joueur passe à null), contrairement à public.achats
+-- (schema.sql), qui part avec le compte (on delete cascade).
 create table if not exists public.paiements (
   session text primary key,                       -- identifiant de la Checkout Session (cs_test_…)
-  joueur uuid not null references auth.users (id) on delete cascade,
+  joueur uuid references auth.users (id) on delete set null,
   produit text not null check (produit in ('pass', 'petite', 'grosse')),
   centimes integer not null check (centimes > 0),
   jours integer not null default 0 check (jours >= 0),     -- jours de pass livrés par ce paiement
@@ -29,14 +32,15 @@ create table if not exists public.pass_combat (
   fin timestamptz not null
 );
 
--- Boîtes payées pas encore passées dans la sauvegarde du joueur, et boîtes remboursées à retirer de sa sauvegarde.
-create table if not exists public.boites_serveur (
-  joueur uuid primary key references auth.users (id) on delete cascade,
-  a_recuperer integer not null default 0 check (a_recuperer >= 0),
-  a_reprendre integer not null default 0 check (a_reprendre >= 0)
+-- Remboursement ou contestation reçu AVANT la livraison (Stripe ne garantit pas l'ordre des événements) : noté ici,
+-- et achat_livrer ne livre pas un paiement dont l'intent y figure.
+create table if not exists public.reprises_anticipees (
+  intent text primary key,
+  raison text not null check (raison in ('rembourse', 'conteste')),
+  recu_le timestamptz not null default now()
 );
 
--- Journal des événements Stripe reçus (un même événement peut arriver plusieurs fois : il n'est noté qu'une fois).
+-- Journal des événements Stripe reçus (un même événement peut arriver plusieurs fois : une ligne, dernier résultat gardé).
 create table if not exists public.evenements_stripe (
   id text primary key,                             -- evt_…
   type text not null,
@@ -46,52 +50,55 @@ create table if not exists public.evenements_stripe (
 
 alter table public.paiements enable row level security;
 alter table public.pass_combat enable row level security;
-alter table public.boites_serveur enable row level security;
+alter table public.reprises_anticipees enable row level security;
 alter table public.evenements_stripe enable row level security;
-revoke all on table public.paiements, public.pass_combat, public.boites_serveur, public.evenements_stripe from public, anon, authenticated;
-grant select on table public.paiements, public.pass_combat, public.boites_serveur to authenticated; -- lecture, et ses lignes seulement :
+revoke all on table public.paiements, public.pass_combat, public.reprises_anticipees, public.evenements_stripe
+  from public, anon, authenticated;
+grant select on table public.paiements, public.pass_combat to authenticated; -- lecture, et ses lignes seulement :
 drop policy if exists "paiements : lire les siens" on public.paiements;
 create policy "paiements : lire les siens" on public.paiements for select to authenticated using ((select auth.uid()) = joueur);
 drop policy if exists "pass : lire le sien" on public.pass_combat;
 create policy "pass : lire le sien" on public.pass_combat for select to authenticated using ((select auth.uid()) = joueur);
-drop policy if exists "boites : lire les siennes" on public.boites_serveur;
-create policy "boites : lire les siennes" on public.boites_serveur for select to authenticated using ((select auth.uid()) = joueur);
--- evenements_stripe : aucune règle = aucun joueur n'y lit ni n'y écrit.
+-- reprises_anticipees, evenements_stripe : aucune règle = aucun joueur n'y lit ni n'y écrit.
 
 -- ---------------------------------------------------------------- Fonctions du serveur (service_role seulement)
--- Noter un paiement avant d'envoyer le joueur sur Stripe.
+-- Noter un paiement avant d'envoyer le joueur sur Stripe (ou le reconstruire au webhook depuis ses metadata).
+-- Un joueur qui n'existe plus est noté null : le paiement reste prouvé.
 create or replace function public.achat_noter(p_session text, p_joueur uuid, p_produit text, p_centimes integer,
   p_jours integer, p_boites integer) returns text
 language plpgsql security definer set search_path = '' as $$
 begin
   insert into public.paiements (session, joueur, produit, centimes, jours, boites)
-  values (p_session, p_joueur, p_produit, p_centimes, p_jours, p_boites)
+  values (p_session, (select id from auth.users where id = p_joueur), p_produit, p_centimes, p_jours, p_boites)
   on conflict (session) do nothing;
   return 'note';
 end; $$;
 
--- Livrer un paiement reçu : une seule fois (verrou de ligne + état en_attente), et seulement si le montant est le bon.
+-- Livrer un paiement reçu : une seule fois (verrou de ligne + état), et seulement si le montant est le bon.
+-- Résultats : livre | deja | montant | inconnu | repris_avant (remboursé avant d'être livré) | sans_joueur (compte supprimé).
 create or replace function public.achat_livrer(p_session text, p_intent text, p_centimes integer, p_devise text) returns text
 language plpgsql security definer set search_path = '' as $$
-declare v public.paiements;
+declare v public.paiements; v_reprise text;
 begin
   select * into v from public.paiements where session = p_session for update;
   if not found then return 'inconnu'; end if;
-  if v.etat <> 'en_attente' then return 'deja'; end if;
+  if v.etat not in ('en_attente', 'abandonne') then return 'deja'; end if; -- argent reçu après abandon : on livre quand même
   if p_centimes is distinct from v.centimes or lower(coalesce(p_devise, '')) <> 'eur' then
     update public.paiements set etat = 'montant_faux', intent = p_intent where session = p_session;
     return 'montant';
   end if;
+  select raison into v_reprise from public.reprises_anticipees where intent = p_intent;
+  if v_reprise is not null then
+    update public.paiements set etat = v_reprise, intent = p_intent, repris_le = now() where session = p_session;
+    return 'repris_avant';
+  end if;
   update public.paiements set etat = 'livre', intent = p_intent, livre_le = now() where session = p_session;
+  if v.joueur is null then return 'sans_joueur'; end if;
   if v.jours > 0 then -- le pass s'ajoute à celui en cours (ou part de maintenant s'il est fini)
     insert into public.pass_combat (joueur, fin) values (v.joueur, now() + make_interval(days => v.jours))
     on conflict (joueur) do update set fin = greatest(public.pass_combat.fin, now()) + make_interval(days => v.jours);
   end if;
-  if v.boites > 0 then
-    insert into public.boites_serveur (joueur, a_recuperer) values (v.joueur, v.boites)
-    on conflict (joueur) do update set a_recuperer = public.boites_serveur.a_recuperer + v.boites;
-  end if;
-  -- Historique lisible par le joueur (table achats de schema.sql).
+  -- Historique lisible par le joueur (table achats de schema.sql, effacée avec le compte).
   insert into public.achats (joueur, produit, montant_centimes, devise, fournisseur, reference_fournisseur)
   values (v.joueur, v.produit, v.centimes, 'EUR', 'stripe', p_session) on conflict (reference_fournisseur) do nothing;
   return 'livre';
@@ -107,34 +114,37 @@ begin
   return 'inconnu';
 end; $$;
 
--- Remboursement total ou contestation : le pass perd les jours de CE paiement (sans finir avant maintenant) ;
--- les boîtes pas encore récupérées sont annulées, les autres sont à retirer de la sauvegarde à la prochaine connexion.
+-- Remboursement total ou contestation : le pass perd les jours de CE paiement (sans finir avant maintenant) ; les boîtes
+-- sortent du total livré (mes_achats), le jeu les retire de la sauvegarde. Paiement pas encore livré : noté pour plus tard.
 create or replace function public.achat_rembourser(p_intent text, p_raison text) returns text
 language plpgsql security definer set search_path = '' as $$
-declare v public.paiements; v_dispo integer;
+declare v public.paiements;
 begin
   if p_raison not in ('rembourse', 'conteste') then raise exception 'raison'; end if;
+  if p_intent is null then return 'inconnu'; end if;
   select * into v from public.paiements where intent = p_intent for update;
-  if not found then return 'inconnu'; end if;
+  if not found then
+    insert into public.reprises_anticipees (intent, raison) values (p_intent, p_raison) on conflict (intent) do nothing;
+    return 'note_avant';
+  end if;
   if v.etat in ('rembourse', 'conteste') then return 'deja'; end if;
   if v.etat <> 'livre' then return 'pas_livre'; end if;
   update public.paiements set etat = p_raison, repris_le = now() where session = v.session;
-  if v.jours > 0 then
+  if v.jours > 0 and v.joueur is not null then
     update public.pass_combat set fin = greatest(now(), fin - make_interval(days => v.jours)) where joueur = v.joueur;
-  end if;
-  if v.boites > 0 then
-    select a_recuperer into v_dispo from public.boites_serveur where joueur = v.joueur for update;
-    update public.boites_serveur set a_recuperer = a_recuperer - least(coalesce(v_dispo, 0), v.boites),
-      a_reprendre = a_reprendre + (v.boites - least(coalesce(v_dispo, 0), v.boites)) where joueur = v.joueur;
   end if;
   return 'repris';
 end; $$;
 
+-- Trace d'un événement : une ligne par événement, le dernier résultat gardé. Vrai si c'est la première fois.
 create or replace function public.achat_evenement(p_id text, p_type text, p_resultat text) returns boolean
 language plpgsql security definer set search_path = '' as $$
+declare v_nouveau boolean;
 begin
-  insert into public.evenements_stripe (id, type, resultat) values (p_id, p_type, p_resultat) on conflict (id) do nothing;
-  return found;
+  insert into public.evenements_stripe (id, type, resultat) values (p_id, p_type, p_resultat)
+  on conflict (id) do update set resultat = excluded.resultat, recu_le = now()
+  returning (xmax = 0) into v_nouveau;
+  return v_nouveau;
 end; $$;
 
 revoke all on function public.achat_noter(text, uuid, text, integer, integer, integer) from public, anon, authenticated;
@@ -155,18 +165,18 @@ language sql security definer set search_path = '' stable as $$
   select fin from public.pass_combat where joueur = auth.uid();
 $$;
 
--- Boîtes à ajouter et à retirer de la sauvegarde ; remises à zéro dans la même opération (un seul passage).
-create or replace function public.recuperer_mes_boites() returns jsonb
-language plpgsql security definer set search_path = '' as $$
-declare v_ajout integer := 0; v_retrait integer := 0;
-begin
-  if auth.uid() is null then raise exception 'non_connecte'; end if;
-  select a_recuperer, a_reprendre into v_ajout, v_retrait from public.boites_serveur where joueur = auth.uid() for update;
-  if found then update public.boites_serveur set a_recuperer = 0, a_reprendre = 0 where joueur = auth.uid(); end if;
-  return jsonb_build_object('ajout', coalesce(v_ajout, 0), 'retrait', coalesce(v_retrait, 0));
-end; $$;
+-- Fin du pass et TOTAL des boîtes livrées et non reprises, depuis toujours. Rien n'est remis à zéro : la sauvegarde garde le
+-- total déjà pris en compte et applique la différence (réponse perdue, page fermée, deux lectures : rien de perdu ni de doublé).
+create or replace function public.mes_achats() returns jsonb
+language sql security definer set search_path = '' stable as $$
+  select jsonb_build_object(
+    'fin', (select fin from public.pass_combat where joueur = auth.uid()),
+    'boites', (select coalesce(sum(boites), 0) from public.paiements where joueur = auth.uid() and etat = 'livre'));
+$$;
+-- Ancienne version (remise à zéro à la lecture : une réponse perdue faisait perdre des boîtes payées) : retirée.
+drop function if exists public.recuperer_mes_boites();
 
 revoke all on function public.ma_fin_de_pass() from public, anon;
-revoke all on function public.recuperer_mes_boites() from public, anon;
+revoke all on function public.mes_achats() from public, anon;
 grant execute on function public.ma_fin_de_pass() to authenticated;
-grant execute on function public.recuperer_mes_boites() to authenticated;
+grant execute on function public.mes_achats() to authenticated;

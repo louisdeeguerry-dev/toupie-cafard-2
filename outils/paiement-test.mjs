@@ -1,7 +1,7 @@
 // Test local des paiements (26/12/2026) : faux Stripe + fausse base en mémoire, AUCUN appel réseau, aucune vraie clé.
 // Lancement : node outils/paiement-test.mjs
 // Contrôle supabase/functions/_partage/achats.js (la logique des deux fonctions serveur). La fausse base reproduit les règles de
-// docs/supabase/achats.sql, mais ce n'est PAS le SQL lui-même (pour le SQL : Postgres embarqué, à faire).
+// docs/supabase/achats.sql, mais ce n'est PAS le SQL lui-même (le SQL est testé par outils/achats-pglite.mjs).
 import * as A from '../supabase/functions/_partage/achats.js';
 
 const SECRET = 'whsec_essai_local_pas_une_vraie_cle', JOUR = 86400000;
@@ -13,23 +13,25 @@ const env = n => ENV[n] || '';
 
 // ---------------------------------------------------------------- Fausse base (mêmes règles que achats.sql)
 function fausseBase() {
-  const t = { paiements: new Map(), pass: new Map(), boites: new Map(), evenements: new Map() };
+  const t = { paiements: new Map(), pass: new Map(), reprises: new Map(), evenements: new Map(), achats: new Map(),
+    comptes: new Set(['uuid-alice', 'uuid-bob']) };
   const JOUEURS = { 'jeton-alice': 'uuid-alice', 'jeton-bob': 'uuid-bob' };
-  const B = j => t.boites.get(j) || { a_recuperer: 0, a_reprendre: 0 };
   const fn = {
     achat_noter({ p_session, p_joueur, p_produit, p_centimes, p_jours, p_boites }) {
       if (!['pass', 'petite', 'grosse'].includes(p_produit) || !(p_centimes > 0)) throw new Error('contrainte');
-      if (!t.paiements.has(p_session)) t.paiements.set(p_session, { session: p_session, joueur: p_joueur, produit: p_produit, centimes: p_centimes,
-        jours: p_jours, boites: p_boites, etat: 'en_attente', intent: null });
+      if (!t.paiements.has(p_session)) t.paiements.set(p_session, { session: p_session, joueur: t.comptes.has(p_joueur) ? p_joueur : null,
+        produit: p_produit, centimes: p_centimes, jours: p_jours, boites: p_boites, etat: 'en_attente', intent: null });
       return 'note';
     },
     achat_livrer({ p_session, p_intent, p_centimes, p_devise }) {
       const v = t.paiements.get(p_session); if (!v) return 'inconnu';
-      if (v.etat !== 'en_attente') return 'deja';
+      if (!['en_attente', 'abandonne'].includes(v.etat)) return 'deja';
       if (p_centimes !== v.centimes || String(p_devise).toLowerCase() !== 'eur') { v.etat = 'montant_faux'; v.intent = p_intent; return 'montant'; }
+      if (t.reprises.has(p_intent)) { v.etat = t.reprises.get(p_intent); v.intent = p_intent; return 'repris_avant'; }
       v.etat = 'livre'; v.intent = p_intent;
+      if (!v.joueur) return 'sans_joueur';
       if (v.jours > 0) t.pass.set(v.joueur, Math.max(t.pass.get(v.joueur) || 0, horloge) + v.jours * JOUR);
-      if (v.boites > 0) { const b = B(v.joueur); b.a_recuperer += v.boites; t.boites.set(v.joueur, b); }
+      t.achats.set(p_session, { joueur: v.joueur, produit: v.produit, centimes: v.centimes });
       return 'livre';
     },
     achat_abandonner({ p_session }) {
@@ -37,22 +39,25 @@ function fausseBase() {
       if (v.etat !== 'en_attente') return 'deja'; v.etat = 'abandonne'; return 'abandonne';
     },
     achat_rembourser({ p_intent, p_raison }) {
-      const v = [...t.paiements.values()].find(x => x.intent && x.intent === p_intent); if (!v) return 'inconnu';
+      if (!p_intent) return 'inconnu';
+      const v = [...t.paiements.values()].find(x => x.intent && x.intent === p_intent);
+      if (!v) { if (!t.reprises.has(p_intent)) t.reprises.set(p_intent, p_raison); return 'note_avant'; }
       if (['rembourse', 'conteste'].includes(v.etat)) return 'deja';
       if (v.etat !== 'livre') return 'pas_livre';
       v.etat = p_raison;
-      if (v.jours > 0 && t.pass.has(v.joueur)) t.pass.set(v.joueur, Math.max(horloge, t.pass.get(v.joueur) - v.jours * JOUR));
-      if (v.boites > 0) { const b = B(v.joueur), pris = Math.min(b.a_recuperer, v.boites); b.a_recuperer -= pris; b.a_reprendre += v.boites - pris; t.boites.set(v.joueur, b); }
+      if (v.jours > 0 && v.joueur && t.pass.has(v.joueur)) t.pass.set(v.joueur, Math.max(horloge, t.pass.get(v.joueur) - v.jours * JOUR));
       return 'repris';
     },
-    achat_evenement({ p_id, p_type, p_resultat }) { if (t.evenements.has(p_id)) return false; t.evenements.set(p_id, { p_type, p_resultat }); return true; },
+    achat_evenement({ p_id, p_type, p_resultat }) { const neuf = !t.evenements.has(p_id); t.evenements.set(p_id, { p_type, p_resultat }); return neuf; },
   };
   return {
-    t, appels: [],
-    async rpc(nom, args) { this.appels.push(nom); return fn[nom](args); },
+    t, appels: [], panne: null,
+    async rpc(nom, args) { this.appels.push(nom); if (this.panne === nom) throw new Error('base en panne'); return fn[nom](args); },
     async joueur(jeton) { return JOUEURS[jeton] || null; },
-    // côté joueur : recuperer_mes_boites()
-    recuperer(j) { const b = B(j); t.boites.set(j, { a_recuperer: 0, a_reprendre: 0 }); return { ajout: b.a_recuperer, retrait: b.a_reprendre }; },
+    // côté joueur : mes_achats().boites = total des boîtes livrées et non reprises (jamais remis à zéro)
+    total(j) { return [...t.paiements.values()].filter(v => v.joueur === j && v.etat === 'livre').reduce((s, v) => s + v.boites, 0); },
+    supprimerCompte(j) { t.comptes.delete(j); t.pass.delete(j); for (const v of t.paiements.values()) if (v.joueur === j) v.joueur = null;
+      for (const [k, a] of t.achats) if (a.joueur === j) t.achats.delete(k); },
   };
 }
 
@@ -66,12 +71,12 @@ const evenement = (type, objet, id = `evt_${++numEv}`) => JSON.stringify({ id, t
 async function envoyer(ctx, corps, { secret = SECRET, decalage = 0, entete } = {}) {
   const ts = Math.floor(horloge / 1000) + decalage;
   const sig = entete ?? `t=${ts},v1=${await A.signer(secret, ts, corps)}`;
-  const r = await A.webhook(new Request('http://x/paiement-webhook', { method: 'POST', body: corps, headers: { 'stripe-signature': sig } }), { env, db: ctx.db, maintenant });
+  const r = await A.webhook(new Request('http://x/paiement-webhook', { method: 'POST', body: corps, headers: { 'stripe-signature': sig } }), { env: ctx.env || env, db: ctx.db, maintenant });
   return { statut: r.status, ...(await r.json()) };
 }
 async function creer(ctx, jeton, corps) {
   const r = await A.creerPaiement(new Request('http://x/paiement-creer', { method: 'POST', body: JSON.stringify(corps),
-    headers: jeton ? { authorization: `Bearer ${jeton}` } : {} }), { env, db: ctx.db, st: ctx.st, maintenant });
+    headers: jeton ? { authorization: `Bearer ${jeton}` } : {} }), { env: ctx.env || env, db: ctx.db, st: ctx.st, maintenant });
   return { statut: r.status, ...(await r.json()) };
 }
 const nouveau = () => ({ db: fausseBase(), st: fauxStripe() });
@@ -92,7 +97,7 @@ await cas('1. Paiement normal (pass, petite, grosse) ; le prix vient du serveur'
   verif('mode payment, joueur dans metadata', p.mode === 'payment' && p['metadata[joueur]'] === 'uuid-alice' && p.client_reference_id === 'uuid-alice'
     && p['payment_intent_data[metadata][produit]'] === 'pass');
   verif('retour fixé côté serveur avec ?achats=1', p.success_url === 'http://localhost:8080/index.html?achats=1&paiement=ok' && p.cancel_url.endsWith('paiement=annule'));
-  verif('expiration 30 min', +p.expires_at === Math.floor(horloge / 1000) + 1800);
+  verif('expiration 1 h (marge sur le minimum de 30 min)', +p.expires_at === Math.floor(horloge / 1000) + 3600);
   verif('noté en attente', c.db.t.paiements.get(session(c).id).etat === 'en_attente');
   verif('rien livré avant le webhook', !c.db.t.pass.has('uuid-alice'));
   const w = await envoyer(c, evenement('checkout.session.completed', paye(session(c), 499)));
@@ -104,10 +109,9 @@ await cas('1. Paiement normal (pass, petite, grosse) ; le prix vient du serveur'
   await creer(c, 'jeton-bob', { produit: 'petite' }); await envoyer(c, evenement('checkout.session.completed', paye(session(c), 100)));
   await creer(c, 'jeton-bob', { produit: 'grosse' }); const g = await envoyer(c, evenement('checkout.session.completed', paye(session(c), 400)));
   verif('prix petite 100 / grosse 400', session(c, -2).params['line_items[0][price_data][unit_amount]'] === '100' && session(c).params['line_items[0][price_data][unit_amount]'] === '400');
-  verif('boîtes de Bob : 1 + 5 à récupérer', g.resultat === 'livre' && c.db.t.boites.get('uuid-bob').a_recuperer === 6);
-  verif('Bob n\'a pas de pass, Alice pas de boîte', !c.db.t.pass.has('uuid-bob') && !c.db.t.boites.has('uuid-alice'));
-  const rec = c.db.recuperer('uuid-bob');
-  verif('récupération une seule fois', rec.ajout === 6 && c.db.recuperer('uuid-bob').ajout === 0);
+  verif('boîtes de Bob : total 1 + 5', g.resultat === 'livre' && c.db.total('uuid-bob') === 6);
+  verif('Bob n\'a pas de pass, Alice pas de boîte', !c.db.t.pass.has('uuid-bob') && c.db.total('uuid-alice') === 0);
+  verif('relire le total ne change rien', c.db.total('uuid-bob') === 6 && c.db.total('uuid-bob') === 6);
   const inconnu = await creer(c, 'jeton-alice', { produit: 'mega' });
   verif('produit inconnu refusé', inconnu.statut === 400 && inconnu.erreur === 'produit_inconnu');
   const proto = await creer(c, 'jeton-alice', { produit: '__proto__' });
@@ -115,15 +119,15 @@ await cas('1. Paiement normal (pass, petite, grosse) ; le prix vient du serveur'
   // moyen de paiement lent : 'unpaid' puis async_payment_succeeded
   await creer(c, 'jeton-bob', { produit: 'petite' });
   const lent = await envoyer(c, evenement('checkout.session.completed', paye(session(c), 100, { payment_status: 'unpaid' })));
-  verif('paiement lent : attente, rien livré', lent.resultat === 'attente' && c.db.t.boites.get('uuid-bob').a_recuperer === 0);
+  verif('paiement lent : attente, rien livré', lent.resultat === 'attente' && c.db.total('uuid-bob') === 6);
   const fini = await envoyer(c, evenement('checkout.session.async_payment_succeeded', paye(session(c), 100)));
-  verif('paiement lent réussi : livré', fini.resultat === 'livre' && c.db.t.boites.get('uuid-bob').a_recuperer === 1);
+  verif('paiement lent réussi : livré', fini.resultat === 'livre' && c.db.total('uuid-bob') === 7);
   // montant reçu différent du prix noté
   await creer(c, 'jeton-bob', { produit: 'grosse' });
   const faux = await envoyer(c, evenement('checkout.session.completed', paye(session(c), 1)));
-  verif('mauvais montant : rien livré', faux.resultat === 'montant' && c.db.t.boites.get('uuid-bob').a_recuperer === 1);
+  verif('mauvais montant : rien livré', faux.resultat === 'montant' && c.db.total('uuid-bob') === 7);
   const inc = await envoyer(c, evenement('checkout.session.completed', paye({ id: 'cs_test_pas_note' }, 499)));
-  verif('session inconnue (pas créée par nous) : rien', inc.resultat === 'inconnu');
+  verif('session inconnue sans nos metadata (étrangère) : 200, rien', inc.statut === 200 && inc.resultat === 'inconnu');
 });
 
 await cas('2. Webhook reçu deux fois (même événement, puis autre événement du même paiement)', async () => {
@@ -134,8 +138,8 @@ await cas('2. Webhook reçu deux fois (même événement, puis autre événement
   verif('1er livré, 2e déjà', a.resultat === 'livre' && b.resultat === 'deja', `${a.resultat}/${b.resultat}`);
   const d = await envoyer(c, evenement('checkout.session.async_payment_succeeded', paye(session(c), 400)));
   verif('autre événement du même paiement : déjà', d.resultat === 'deja');
-  verif('5 boîtes, pas 10 ni 15', c.db.t.boites.get('uuid-bob').a_recuperer === 5);
-  verif('événement noté une fois', [...c.db.t.evenements.keys()].filter(k => k === 'evt_double').length === 1);
+  verif('5 boîtes, pas 10 ni 15', c.db.total('uuid-bob') === 5);
+  verif('événement noté une fois', c.db.t.evenements.get('evt_double')?.p_resultat === 'deja');
   await creer(c, 'jeton-alice', { produit: 'pass' });
   const p = evenement('checkout.session.completed', paye(session(c), 499));
   await envoyer(c, p); await envoyer(c, p); await envoyer(c, p);
@@ -175,11 +179,11 @@ await cas('4. Paiement abandonné (page fermée puis expirée, ou paiement lent 
   verif('expirée : abandonné', e.resultat === 'abandonne');
   verif('rien livré', !c.db.t.pass.has('uuid-alice'));
   const tard = await envoyer(c, evenement('checkout.session.completed', paye(session(c), 499)));
-  verif('paiement après abandon : rien livré', tard.resultat === 'deja' && !c.db.t.pass.has('uuid-alice'));
+  verif('argent reçu après abandon : livré quand même', tard.resultat === 'livre' && c.db.t.pass.get('uuid-alice') === horloge + 30 * JOUR);
   await creer(c, 'jeton-bob', { produit: 'grosse' });
   await envoyer(c, evenement('checkout.session.completed', paye(session(c), 400, { payment_status: 'unpaid' })));
   const ref = await envoyer(c, evenement('checkout.session.async_payment_failed', { id: session(c).id }));
-  verif('paiement lent refusé : abandonné, 0 boîte', ref.resultat === 'abandonne' && !c.db.t.boites.has('uuid-bob'));
+  verif('paiement lent refusé : abandonné, 0 boîte', ref.resultat === 'abandonne' && c.db.total('uuid-bob') === 0);
 });
 
 await cas('5. Remboursement (pass raccourci, boîtes reprises) et contestation', async () => {
@@ -194,24 +198,23 @@ await cas('5. Remboursement (pass raccourci, boîtes reprises) et contestation',
   verif('2e remboursement du même paiement : déjà', r2.resultat === 'deja');
   const r3 = await envoyer(c, evenement('charge.refunded', { id: 'ch_2', payment_intent: `pi_${session(c).id}`, refunded: true }));
   verif('dernier pass remboursé : fini maintenant', r3.resultat === 'repris' && c.db.t.pass.get('uuid-alice') === horloge);
-  // boîtes : une pas encore récupérée (annulée), une déjà dans la sauvegarde (à retirer)
+  // boîtes : le total livré baisse au remboursement ; le jeu retire la différence de la sauvegarde
   await creer(c, 'jeton-bob', { produit: 'grosse' }); const g = session(c); await envoyer(c, evenement('checkout.session.completed', paye(g, 400)));
-  verif('5 boîtes récupérées par le jeu', c.db.recuperer('uuid-bob').ajout === 5);
   await creer(c, 'jeton-bob', { produit: 'petite' }); const p = session(c); await envoyer(c, evenement('checkout.session.completed', paye(p, 100)));
+  verif('total 6 boîtes', c.db.total('uuid-bob') === 6);
   await envoyer(c, evenement('charge.refunded', { payment_intent: `pi_${p.id}`, refunded: true }));
-  verif('petite pas encore récupérée : annulée', c.db.t.boites.get('uuid-bob').a_recuperer === 0 && c.db.t.boites.get('uuid-bob').a_reprendre === 0);
+  verif('petite remboursée : total 5', c.db.total('uuid-bob') === 5);
   await envoyer(c, evenement('charge.refunded', { payment_intent: `pi_${g.id}`, refunded: true }));
-  const rec = c.db.recuperer('uuid-bob');
-  verif('grosse déjà récupérée : 5 à retirer de la sauvegarde', rec.ajout === 0 && rec.retrait === 5, JSON.stringify(rec));
+  verif('grosse remboursée : total 0', c.db.total('uuid-bob') === 0);
   await creer(c, 'jeton-bob', { produit: 'grosse' }); const q = session(c); await envoyer(c, evenement('checkout.session.completed', paye(q, 400)));
   const part = await envoyer(c, evenement('charge.refunded', { payment_intent: `pi_${q.id}`, refunded: false, amount_refunded: 100 }));
-  verif('remboursement partiel : rien repris', part.resultat === 'partiel' && c.db.t.boites.get('uuid-bob').a_recuperer === 5);
+  verif('remboursement partiel : rien repris', part.resultat === 'partiel' && c.db.total('uuid-bob') === 5);
   const lit = await envoyer(c, evenement('charge.dispute.created', { id: 'dp_1', charge: 'ch_9', payment_intent: `pi_${q.id}` }));
-  verif('contestation : reprise', lit.resultat === 'repris' && c.db.t.boites.get('uuid-bob').a_recuperer === 0 && c.db.t.paiements.get(q.id).etat === 'conteste');
+  verif('contestation : reprise', lit.resultat === 'repris' && c.db.total('uuid-bob') === 0 && c.db.t.paiements.get(q.id).etat === 'conteste');
   const apres = await envoyer(c, evenement('charge.refunded', { payment_intent: `pi_${q.id}`, refunded: true }));
   verif('remboursement après contestation : déjà', apres.resultat === 'deja');
   const sansP = await envoyer(c, evenement('charge.refunded', { payment_intent: 'pi_inconnu', refunded: true }));
-  verif('remboursement d\'un paiement inconnu : rien', sansP.resultat === 'inconnu');
+  verif('remboursement d\'un paiement pas encore vu : noté pour plus tard', sansP.resultat === 'note_avant' && c.db.t.reprises.has('pi_inconnu'));
 });
 
 await cas('6. Joueur non connecté', async () => {
@@ -243,6 +246,99 @@ await cas('7. Appels HTTP réels construits correctement (faux fetch)', async ()
   const db2 = A.base(n => ({ SUPABASE_URL: 'http://b', SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}' })[n], f);
   await db2.rpc('x', {});
   verif('nouvelle clé : pas d\'en-tête Bearer', vus.at(-1).headers.authorization === undefined && vus.at(-1).headers.apikey === 'sb_secret_x');
+});
+
+// ---------------------------------------------------------------- Corrections de la relecture du 26/12
+await cas('8. (1) Boîtes : total cumulé, jamais remis à zéro ; la sauvegarde applique la différence', async () => {
+  const c = nouveau();
+  // même calcul que lireLivraisons (src/paiement.js) : écart = total serveur − total déjà compté
+  const appliquer = (save, total) => { const e = total - (save.boitesPayees || 0); if (e) { save.boites = Math.max(0, save.boites + e); save.boitesPayees = total; } return e; };
+  await creer(c, 'jeton-bob', { produit: 'grosse' }); await envoyer(c, evenement('checkout.session.completed', paye(session(c), 400)));
+  const save = { boites: 2 };
+  // réponse perdue : le jeu n'a rien enregistré, mais le serveur n'a rien remis à zéro
+  verif('réponse perdue : le total reste 5 au serveur', c.db.total('uuid-bob') === 5);
+  verif('lecture suivante : +5', appliquer(save, c.db.total('uuid-bob')) === 5 && save.boites === 7);
+  verif('relire : rien de plus', appliquer(save, c.db.total('uuid-bob')) === 0 && save.boites === 7);
+  const ancienne = { boites: 2 }; // ancienne sauvegarde (avant l'achat) rechargée sur un autre appareil
+  verif('ancienne sauvegarde : rattrapée une fois', appliquer(ancienne, c.db.total('uuid-bob')) === 5 && appliquer(ancienne, c.db.total('uuid-bob')) === 0);
+  await envoyer(c, evenement('charge.refunded', { payment_intent: `pi_${session(c).id}`, refunded: true }));
+  verif('remboursé : −5 une fois', appliquer(save, c.db.total('uuid-bob')) === -5 && save.boites === 2 && appliquer(save, 0) === 0);
+});
+
+await cas('9. (2) Remboursement ou contestation reçus AVANT la livraison', async () => {
+  const c = nouveau();
+  await creer(c, 'jeton-alice', { produit: 'pass' }); const s = session(c);
+  const r = await envoyer(c, evenement('charge.refunded', { payment_intent: `pi_${s.id}`, refunded: true }));
+  verif('remboursement d\'abord : noté pour plus tard', r.statut === 200 && r.resultat === 'note_avant');
+  const l = await envoyer(c, evenement('checkout.session.completed', paye(s, 499)));
+  verif('livraison ensuite : rien livré', l.resultat === 'repris_avant' && !c.db.t.pass.has('uuid-alice') && c.db.t.paiements.get(s.id).etat === 'rembourse');
+  verif('relivrer : déjà', (await envoyer(c, evenement('checkout.session.completed', paye(s, 499)))).resultat === 'deja');
+  await creer(c, 'jeton-bob', { produit: 'grosse' }); const g = session(c);
+  await envoyer(c, evenement('charge.dispute.created', { id: 'dp_2', payment_intent: `pi_${g.id}` }));
+  const lg = await envoyer(c, evenement('checkout.session.completed', paye(g, 400)));
+  verif('contestation d\'abord : 0 boîte, état conteste', lg.resultat === 'repris_avant' && c.db.total('uuid-bob') === 0 && c.db.t.paiements.get(g.id).etat === 'conteste');
+});
+
+await cas('10. (3) Paiement à nous mais session inconnue de la base', async () => {
+  const c = nouveau();
+  const nous = { id: 'cs_test_perdue', payment_status: 'paid', payment_intent: 'pi_perdue', amount_total: 100, currency: 'eur', metadata: { joueur: 'uuid-bob', produit: 'petite' } };
+  const r = await envoyer(c, evenement('checkout.session.completed', nous));
+  verif('reconstruit d\'après les metadata et livré', r.statut === 200 && r.resultat === 'livre' && c.db.total('uuid-bob') === 1);
+  verif('prix pris chez nous (100), pas dans l\'événement', c.db.t.paiements.get('cs_test_perdue').centimes === 100);
+  const triche = await envoyer(c, evenement('checkout.session.completed', { ...nous, id: 'cs_test_perdue2', amount_total: 1 }));
+  verif('montant faux : rien livré', triche.resultat === 'montant' && c.db.total('uuid-bob') === 1);
+  c.db.panne = 'achat_livrer';
+  const p = await envoyer(c, evenement('checkout.session.completed', { ...nous, id: 'cs_test_perdue3', payment_intent: 'pi_3' }, 'evt_panne'));
+  verif('base en panne : erreur 500 (Stripe renverra)', p.statut === 500 && p.erreur === 'traitement');
+  verif('et une trace', /^erreur/.test(c.db.t.evenements.get('evt_panne')?.p_resultat || ''));
+  c.db.panne = null;
+  const rp = await envoyer(c, evenement('checkout.session.completed', { ...nous, id: 'cs_test_perdue3', payment_intent: 'pi_3' }, 'evt_panne'));
+  verif('renvoi de Stripe : livré, trace mise à jour', rp.resultat === 'livre' && c.db.t.evenements.get('evt_panne').p_resultat === 'livre');
+  const etr = await envoyer(c, evenement('checkout.session.completed', { ...nous, id: 'cs_autre', metadata: { commande: '42' } }));
+  const etr2 = await envoyer(c, evenement('checkout.session.completed', { ...nous, id: 'cs_autre2', metadata: { joueur: 'x', produit: 'toString' } }));
+  verif('événement étranger : 200, rien', etr.statut === 200 && etr.resultat === 'inconnu' && etr2.statut === 200 && etr2.resultat === 'inconnu');
+  verif('rien noté pour un étranger', !c.db.t.paiements.has('cs_autre') && !c.db.t.paiements.has('cs_autre2'));
+});
+
+await cas('11. (5) Compte supprimé : la preuve du paiement reste, rien ne plante', async () => {
+  const c = nouveau();
+  await creer(c, 'jeton-alice', { produit: 'pass' }); const a = session(c); await envoyer(c, evenement('checkout.session.completed', paye(a, 499)));
+  await creer(c, 'jeton-alice', { produit: 'grosse' }); const b = session(c); // payé seulement après la suppression
+  c.db.supprimerCompte('uuid-alice');
+  verif('paiement gardé, sans joueur', c.db.t.paiements.get(a.id)?.etat === 'livre' && c.db.t.paiements.get(a.id).joueur === null);
+  const l = await envoyer(c, evenement('checkout.session.completed', paye(b, 400)));
+  verif('paiement reçu après suppression : 200, noté livré sans joueur', l.statut === 200 && l.resultat === 'sans_joueur' && c.db.t.paiements.get(b.id).etat === 'livre');
+  const r = await envoyer(c, evenement('charge.refunded', { payment_intent: `pi_${a.id}`, refunded: true }));
+  verif('remboursement après suppression : repris, 200', r.statut === 200 && r.resultat === 'repris');
+  const m = await envoyer(c, evenement('checkout.session.completed', { id: 'cs_test_fantome', payment_status: 'paid', payment_intent: 'pi_f', amount_total: 100, currency: 'eur', metadata: { joueur: 'uuid-alice', produit: 'petite' } }));
+  verif('reconstruit pour un compte supprimé : sans joueur, 200', m.statut === 200 && m.resultat === 'sans_joueur');
+});
+
+await cas('12. (6) Verrou du mode réel', async () => {
+  const avec = extra => n => ({ ...ENV, ...extra })[n] || '';
+  for (const cle of ['sk_live_x', 'rk_live_x', 'pk_test_x', '', 'sk_test']) {
+    const c = { ...nouveau(), env: avec({ STRIPE_SECRET_KEY: cle }) };
+    const r = await creer(c, 'jeton-alice', { produit: 'pass' });
+    verif(`clé « ${cle.slice(0, 7) || 'vide'} » refusée`, r.statut === 500 && r.erreur === 'mode_reel_interdit' && c.st.sessions.length === 0, JSON.stringify(r));
+  }
+  const rk = { ...nouveau(), env: avec({ STRIPE_SECRET_KEY: 'rk_test_x' }) };
+  verif('clé restreinte de test acceptée', (await creer(rk, 'jeton-alice', { produit: 'pass' })).statut === 200);
+  for (const v of ['OUI', 'true', '1', 'oui ']) {
+    const c = { ...nouveau(), env: avec({ STRIPE_SECRET_KEY: 'sk_live_x', PAIEMENT_MODE_REEL: v }) };
+    verif(`PAIEMENT_MODE_REEL « ${v} » ne déverrouille pas`, (await creer(c, 'jeton-alice', { produit: 'pass' })).statut === 500);
+  }
+  const ouvert = { ...nouveau(), env: avec({ STRIPE_SECRET_KEY: 'sk_live_x', PAIEMENT_MODE_REEL: 'oui' }) };
+  verif('PAIEMENT_MODE_REEL = oui : clé réelle acceptée', (await creer(ouvert, 'jeton-alice', { produit: 'pass' })).statut === 200);
+  const c = nouveau();
+  await creer(c, 'jeton-alice', { produit: 'pass' });
+  const vrai = await envoyer(c, JSON.stringify({ id: 'evt_live', type: 'checkout.session.completed', livemode: true, data: { object: paye(session(c), 499) } }));
+  verif('événement livemode refusé : 400, rien livré', vrai.statut === 400 && vrai.erreur === 'mode_reel_interdit' && !c.db.t.pass.has('uuid-alice'));
+  verif('et tracé', c.db.t.evenements.get('evt_live')?.p_resultat === 'mode_reel_refuse');
+  const test = await envoyer(c, JSON.stringify({ id: 'evt_t', type: 'checkout.session.completed', livemode: false, data: { object: paye(session(c), 499) } }));
+  verif('livemode false : livré', test.resultat === 'livre');
+  await creer(ouvert, 'jeton-alice', { produit: 'pass' });
+  const ok2 = await envoyer(ouvert, JSON.stringify({ id: 'evt_l2', type: 'checkout.session.completed', livemode: true, data: { object: paye(session(ouvert), 499) } }));
+  verif('livemode avec PAIEMENT_MODE_REEL = oui : livré', ok2.resultat === 'livre');
 });
 
 console.log(`\n${ok} contrôles ok, ${ko} échec(s)`);
