@@ -3603,3 +3603,9 @@ Rôle : développeur interface. Branche atelier-clair (depuis b699611), sans pub
 ### Fait
 - Marque verte « ✓ Équipée » + tri en tête (liste, recherche), coche ✓ dans les cases ; panneau Montage (PC : bande haute, en bas quand une pièce ou les builds sont ouverts ; téléphone : deux colonnes d'icônes de part et d'autre de la toupie) ; stats en 3 colonnes compactes (PC 1 → 4 cases ; téléphone : les 19 stats visibles sans défiler).
 - 📊 sorti du HUD, flottant (z 170) à sa place ; panneau des stats au-dessus (z 165) ; bouton caché tant que le panneau est ouvert. Contrôle elementFromPoint : touchable en jeu, pause, boutique, présentation du duel, duel, fin (PC + téléphone), 0 erreur.
+
+## 2026-12-26 — Étape 2, retouches et contrôles de l'atelier (PC, Développeur)
+
+**Prompt optimisé** : en dev interface, sur la branche atelier-clair : noms entiers dans le panneau Montage (2 lignes, cases de 40 px), étiquette « ✓ Équipée » séparée du mot de rareté ; contrôler 📊 pendant le choix d'augmente et en Mêlée, les deux interrupteurs, une sauvegarde avec toutes les pièces ; fusionner achats-ouverture, versionner, achats-pret, paiement-test, pousser sans publier.
+
+**Fait** : noms coupés 0/107 sur PC (téléphone : icônes seules) ; étiquette sans chevauchement ; augmente : 📊 touchable, panneau au-dessus, choix intact (PC + téléphone) ; interrupteurs : ancien atelier et ancien bouton, 0 erreur ; toutes les pièces : équipée en tête dans les 4 slots de la toupie, aucun débordement. Mêlée non vérifiée (il faut un salon en ligne). Fusion achats-ouverture : achats fermés, paiement-test 136 ok.

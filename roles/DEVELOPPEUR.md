@@ -177,3 +177,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 26/12 soir : STRIPE_VERSION fixée (webhook : version du point d'entrée, à créer en 2026-12-16.endive) ; liens légaux cachés tant que fermé ; achats-pret vérifie le retrait du noindex.
 - 26/12 soir : chances sans défilement interne (le voile .achat-voile défile, align-items: safe center).
 - 26/12 : étape 2 atelier-clair — marque « ✓ Équipée » + tri, panneau #montage (rendreMontage dans ui.js, onAller → pageBuilds(false)), stats 3 colonnes, #btnStats flottant (main.js, place .place-stats suivie toutes les 200 ms). Interrupteurs __ATELIER_AVANT, __STATS_HUD_AVANT. Test : scratchpad/atelier-test.mjs (MODE=atelier|partie|duel|jeu|all ; sonde : getClientRects, pas offsetParent, pour un élément fixed).
+- 26/12 soir : retouches atelier (noms Montage sur 2 lignes, étiquette Équipée décalée), contrôles avec scratchpad/controles.mjs (M2=toutes,interrupteurs,augmente) ; fusion achats-ouverture.
