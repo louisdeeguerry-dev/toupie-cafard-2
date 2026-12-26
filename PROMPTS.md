@@ -3846,3 +3846,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Revenir dans sa partie après une déconnexion (PC)
 **Prompt optimisé** : chef de projet, puis Développeur ; chercher pourquoi l'ami de Louis a été coupé, puis permettre à un joueur déconnecté de revenir dans sa partie tant qu'elle n'est pas finie, avec sa toupie, ses pièces et son argent.
 **Fait** : journaux du serveur lus (son téléphone a envoyé lui-même le départ ; cause exacte non prouvée), consigne `docs/notes-sessions/2026-12-26-retour-en-partie.md` envoyée au Développeur, après les croix.
+
+## 2026-12-26 — Déconnexion : l'ami avait changé d'application (PC)
+**Prompt optimisé** : chef de projet ; transmettre au Développeur le cas exact : jeu mis en arrière-plan quelques secondes sur Android, joueur sorti de la partie au retour.
+**Fait** : consigne `retour-en-partie` complétée, ce cas devient le premier à reproduire et à corriger.

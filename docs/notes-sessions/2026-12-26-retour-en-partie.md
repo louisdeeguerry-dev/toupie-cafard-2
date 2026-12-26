@@ -8,6 +8,11 @@
 - Deux chemins possibles, **non départagés** : menu ⋯ (il appelle `majDepart()`, donc un battement hors rythme) puis « Quitter la partie » ; ou `hoteParti` → bandeau « L'hôte a quitté la partie » → `setTimeout(retourAtelier, 2500)` (src/main.js:1184).
 - Une fois `abandon_le` posé, le serveur ne rend plus la partie à ce joueur (`classe_battre` : `abandon_le is null`), et `oublierMatch()` efface la trace locale.
 
+## Témoignage (Louis, 26/12 au soir) : LE CAS À REPRODUIRE EN PREMIER
+« En fait, il a changé d'application, il a basculé de volet, et puis quand il est revenu, ça l'avait quitté de la partie. »
+Donc : pas de bouton « Quitter la partie » touché, Android, jeu en arrière-plan 16 s au plus d'après les battements, éjection au retour. Le chemin `hoteParti` → `retourAtelier` (2,5 s) devient le plus probable, à prouver. À regarder aussi : `pagehide` (multi.js:587) appelle `quitterPartie()` sans savoir si la page va revenir ; les minuteurs et le relais MQTT au réveil de la page ; `visibilitychange` n'est pas traité en partie.
+Attendu : changer d'application puis revenir (5 s, 16 s, 30 s, 60 s) ne sort jamais de la partie, pour l'invité comme pour l'hôte.
+
 ## Pistes à confirmer ou écarter par un essai (hypothèses, pas des faits)
 - `parti` est diffusé à « tous » : un invité cru parti le reçoit pour LUI-MÊME et se note dans `S.partisVus` (multi.js:178). Tant que `revenu` ne l'en a pas retiré, `successeur()` l'exclut : à 2 humains, `migrer()` rend false → `fermerSalon()` + `hoteParti` → éjecté.
 - `battementInvite` compte le silence de l'hôte avec `performance.now()` : après un gel de la page (téléphone verrouillé, autre appli), le premier battement peut conclure à tort que l'hôte est muet, avant d'avoir traité ses messages.
