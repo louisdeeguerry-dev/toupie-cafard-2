@@ -3628,3 +3628,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — tutoriel : garder les 3 boîtes (PC, chef de projet)
 **Prompt optimisé** : dans le changement des récompenses, laisser le tutoriel à 3 boîtes comme aujourd'hui ; tout le reste des nouveaux chiffres est maintenu.
 **Fait** : consigne transmise au Développeur avant publication, docs/RECOMPENSES.md corrigé.
+
+## 2026-12-26 — intégrer les achats dans le jeu (PC, chef de projet)
+**Prompt optimisé** : *Rôle* : chef de projet. Après les récompenses et les nouvelles boîtes, préparer les vrais achats dans le jeu : pass de combat 30 jours à 4,99 €, boîte d'une pièce à 1 €, grosse boîte de 5 pièces à 4 €. Lister ce qui manque pour encaisser proprement (paiement, livraison sûre, règles des boîtes au hasard, statut), sans rien ouvrir à la vente sans l'accord de Louis.
+**Fait** : ajouté à la suite des tâches ; statut d'entreprise demandé à Louis.
