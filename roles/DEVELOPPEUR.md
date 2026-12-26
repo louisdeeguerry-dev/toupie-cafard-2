@@ -161,3 +161,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 26/12 : tutoriel remis à 3 boîtes (Louis), BOITES_TUTO retiré ; tests/succes.mjs passé aux écrous (save.ecrous suivi dans etat()) ; scratchpad tuto-vue.mjs = tuto-recomp + relevés du bouton de vue (bulle, boutique).
 - 26/12 : boutique 3D branchée (main.js : boutique3d()/majBoutique3d dans la boucle, gestes, secours boutique3dPanne, couche remise à 0) ; tirage unique tirerLots() ; bulle #guide sous l'enseigne (index.html) ; scratchpad bq-test.mjs (cas pc, tel, petit, en, quitter, avant, panne = 404 sur assets/boutique, aller-retour, tuto, saccade).
 - 26/12 : blocage au démarrage (succès « état » validé avant initMissions) corrigé dans src/missions.js (missions()/bonus() sans save → vide) ; test 10/10, ancien fichier reproduit le blocage.
+- 26/12 : bannière « succès déjà réussis » : écrous au lieu de boîtes (ancien texte avec __RECOMPENSES_AVANT_26_12) ; branche texte-ecrous-succes.

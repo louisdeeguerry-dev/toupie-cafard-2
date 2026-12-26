@@ -254,6 +254,7 @@ export default {
 "{n} succès à réclamer": "{n} achievements to claim",
 "{n} succès déjà réussis !": "{n} achievements already completed!",
 "Tes boîtes t'attendent dans Missions → Succès": "Your boxes are waiting in Missions → Achievements",
+"Tes écrous t'attendent dans Missions → Succès": "Your nuts are waiting in Missions → Achievements",
 "+{n} boîte mystère": "+{n} mystery box",
 "boîte mystère": "mystery box",
 "Premiers tours": "First laps",
