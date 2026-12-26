@@ -3837,3 +3837,7 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-26 — Toile d'araignée proportionnelle aux dégâts (PC)
 **Prompt optimisé** : Rôle : équilibreur et développeur. Le ralentissement d'une toile suit les dégâts et la Toile du lanceur, baisse avec le poids et l'Inertie de la cible, linéaire, sans nouvelle stat, sans jamais arrêter net. Garder la Toile au niveau des autres stats d'attaque. Ne pas publier.
 **Fait** : vitesse ÷ (1 + 0,03 × force) ; une toile à 10 points ralentit une toupie normale de 7 % au lieu de 20 %. Duels inchangés (42 / 58 / 72 %). Textes FR et EN, bots, tableur, interrupteur `__TOILE_AVANT_26_12`. Non publié.
+
+## 2026-12-26 — Pièges des gobelins moins forts (PC)
+**Prompt optimisé** : Rôle : équilibreur et développeur. Un piège de gobelin ralentit la toupie sans jamais l'arrêter et coûte nettement moins de rotation ; même logique de poids et d'Inertie que la toile, sans plafond caché. Ne pas publier.
+**Fait** : un seul coup de frein à chaque entrée. Toupie normale : −20 % de vitesse et −2 % de rotation, au lieu d'un arrêt complet et −12,5 %. Écrasés et argent inchangés. Interrupteur `__PIEGES_AVANT_26_12`. Non publié.

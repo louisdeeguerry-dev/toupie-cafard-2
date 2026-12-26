@@ -51,6 +51,17 @@ if (MODE === 'preuves') {
   for (const toileAvant of [true, false]) { const pg = await page(toileAvant ? { toileAvant } : VAR);
     console.log(toileAvant ? 'AVANT' : 'APRÈS', '(vitesse %, rotation en points de %)'); const l = [];
     for (const [na, att] of [['faible : Toile 5', { toile: 5 }], ['normal : Toile 10', { toile: 10 }], ['fort : Toile 20 + Lames 10', { toile: 20, lames: 10 }], ['extrême : Toile 40 + Lames 30', { toile: 40, lames: 30 }]]) { const o = { attaquant: na }; for (const [nd, def] of [['légère', { poids: -5 }], ['normale', {}], ['lourde', { poids: 10 }], ['lourde + inertie', { poids: 10, inertie: 10 }]]) { o[nd] = (await pg.evaluate(preuve, [att, def, 1])).join(' / '); if (nd === 'normale') o['3 toiles, normale'] = (await pg.evaluate(preuve, [att, def, 3])).join(' / '); } o['duel : lancées / prises / pire freinage %'] = (await pg.evaluate(duels, [att, 60])).join(' / '); l.push(o); } console.table(l); }
+} else if (MODE === 'pieges') {
+  // Une toupie traverse 1 puis 2 pièges de gobelin (rayon réel, même course sans piège retirée) ; course de 1,2 s
+  const preuve = async ([def, n, puissance]) => {
+    const ph = await __I('./src/physics.js'), bugs = await __I('./src/bugs.js'), P = await __I('./src/data/pieces.js'), cfg = await __I('./src/config.js'), eq = { ...P.DEPART }, niv = Object.fromEntries(Object.values(eq).map(p => [p, 1])), dt = 1 / 60;
+    const course = k => { ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(false); cfg.rayonArene(0.6); const t = ph.creerToupieJeu(eq, def, 'joueur', niv, {}); ph.lancerToupie(t, -0.5, 0, 1, 0, puissance); t.vz = 0;
+      for (let i = 0; i < k; i++) bugs.toiles.push({ x: -0.35 + i * 0.16, z: 0, r: 0.05, vie: 99, attente: 0 });
+      let min = 9; for (let i = 0; i < 72; i++) { ph.majToupies(dt, {}); min = Math.min(min, Math.hypot(t.vx, t.vz)); } const x = t.x; bugs.toiles.length = 0; return [Math.hypot(t.vx, t.vz), t.rotation / t.rotationMax, x, min]; };
+    const a = course(0), b = course(n); return Math.round(100 * (b[0] / a[0] - 1)) + ' / ' + (100 * (b[1] - a[1])).toFixed(1);
+  };
+  for (const piegesAvant of [true, false]) { const pg = await page(piegesAvant ? { piegesAvant } : VAR); console.log(piegesAvant ? 'AVANT' : 'APRÈS', '(vitesse %, rotation en points de %)'); const l = [];
+    for (const [nom, p, n] of [['1 piège, lancer fort', 1, 1], ['2 pièges, lancer fort', 1, 2], ['1 piège, lancer mou', 0.4, 1], ['2 pièges, lancer mou', 0.4, 2]]) { const o = { course: nom }; for (const [nd, def] of [['légère', { poids: -5 }], ['normale', {}], ['lourde', { poids: 10 }], ['lourde + inertie', { poids: 10, inertie: 10 }], ['pire : −6 Poids, −8 Inertie', { poids: -6, inertie: -8 }]]) o[nd] = await pg.evaluate(preuve, [def, n, p]); l.push(o); } console.table(l); }
 } else {
   const PAN = [{}, { poids: 5 }, { endurance: 2.5, rebond: 5 }, { inertie: 5, equilibre: 2.5 }], taches = [];
   for (const [s, l] of Object.entries(DOSES)) for (const d of l) { for (const e of [1, 3, 5]) taches.push(['g', e, { [s]: d }]); for (const p of PAN) taches.push(['d', { [s]: d }, p]); }

@@ -54,7 +54,7 @@ export const CHOC = {
   poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
   // 25/12 (Louis : « un tout petit peu plus fort, mais pas plus loin ») : force du Tourbillon sur les GOBELINS seulement ; portée et duel inchangés.
   tornadeCafard: globalThis.__TORNADE_CAFARD_AVANT_25_12 ? 1 : 1.2,
-  tornadeToupie: 0.4, feuToupie: 0.009 /* avant le 26/12 (× force) */, feuFixeGobelin: FEU_FIXE.gobelin, feuFixeToupie: FEU_FIXE.toupie /* 26/12 (Louis) : dégâts FIXES par seconde et par passage : points de vie d'un gobelin, part de la rotation de départ d'une toupie */, toileFrein: globalThis.__TOILE_AVANT_26_12 ? 0.28 : 0.03, toileRotation: 0.013, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
+  tornadeToupie: 0.4, feuToupie: 0.009 /* avant le 26/12 (× force) */, feuFixeGobelin: FEU_FIXE.gobelin, feuFixeToupie: FEU_FIXE.toupie /* 26/12 (Louis) : dégâts FIXES par seconde et par passage : points de vie d'un gobelin, part de la rotation de départ d'une toupie */, toileFrein: globalThis.__TOILE_AVANT_26_12 ? 0.28 : 0.03, toileRotation: 0.013, piegeFrein: 0.25, piegeRotation: 0.02 /* 26/12 : piège de gobelin, à chaque ENTRÉE dedans (voir freiner) */, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
   masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ poids de base) des tireurs et vitesse moyenne pendant la charge (mesurés)
 };
 
@@ -148,6 +148,8 @@ function verifierChute(t, cb) { if (reglesCombat() && enJeu(t) && sousSeuil(t)) 
 // plus de ralentissement, et jamais d'arrêt, sans plafond. La rotation perdue suit la même force. Force d'une toile = Toile × Dégâts (Lames) de la toupie
 // qui l'a lancée. Avant : globalThis.__TOILE_AVANT_26_12 = true
 const TOILE_AVANT = () => globalThis.__TOILE_AVANT_26_12;
+// Pièges des gobelins : même formule, force 1. Avant (frein continu, la toupie s'arrêtait dedans) : globalThis.__PIEGES_AVANT_26_12 = true
+const PIEGES_AVANT = () => globalThis.__PIEGES_AVANT_26_12;
 function freiner(t, force, frein, rotation) {
   const f = force * Math.max(0, t.s.inertie ?? 1) / (t.s.masse / MASSE_BASE), k = 1 / (1 + frein * f); // part reçue ≤ 0 : insensible (comme aux coups)
   t.vx *= k; t.vz *= k; t.rotation -= t.rotationMax * rotation * f;
@@ -488,6 +490,11 @@ export function majToupies(dt, cb) {
 
     // Toiles d'araignée : engluent la toupie (moins si elle est lourde)
     for (const w of toiles) {
+      if (!w.camp && !PIEGES_AVANT()) { // 26/12 (Louis : « que ça ralentisse, mais pas […] que ça la stoppe net ») : un coup de frein à chaque ENTRÉE, plus rien tant qu'elle reste dedans
+        const dedans = w.vie > 0 && !(w.attente > 0) && Math.hypot(t.x - w.x, t.z - w.z) <= w.r + r * 0.5;
+        if (dedans && !w.tenues?.has(t)) { (w.tenues ||= new Set()).add(t); freiner(t, 1, CHOC.piegeFrein, CHOC.piegeRotation); } else if (!dedans) w.tenues?.delete(t);
+        continue;
+      }
       if (w.vie <= 0 || w.used || w.attente > 0 || w.camp === t.camp || Math.hypot(t.x - w.x, t.z - w.z) > w.r + r * 0.5) continue; // ses propres toiles : aucun effet ; 24/12 : un piège de gobelin n'agit qu'une fois ouvert (attente)
       // (3/12, Louis) la Traînée de feu ne détruit plus les toiles
       if (w.camp) { // toile LANCÉE (piège à usage unique) : freine d'un coup, coûte un peu de rotation, puis se déchire
