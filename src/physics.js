@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT } from './config.js';
 import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
-import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_FIXE } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { fusionnerRigide } from './regroupement.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
@@ -54,7 +54,7 @@ export const CHOC = {
   poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
   // 25/12 (Louis : « un tout petit peu plus fort, mais pas plus loin ») : force du Tourbillon sur les GOBELINS seulement ; portée et duel inchangés.
   tornadeCafard: globalThis.__TORNADE_CAFARD_AVANT_25_12 ? 1 : 1.2,
-  tornadeToupie: 0.4, feuToupie: 0.009, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
+  tornadeToupie: 0.4, feuToupie: 0.009 /* avant le 26/12 (× force) */, feuFixeGobelin: FEU_FIXE.gobelin, feuFixeToupie: FEU_FIXE.toupie /* 26/12 (Louis) : dégâts FIXES par seconde et par passage : points de vie d'un gobelin, part de la rotation de départ d'une toupie */, toileFrein: 0.28, toileRotation: 0.013, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
   masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ poids de base) des tireurs et vitesse moyenne pendant la charge (mesurés)
 };
 
@@ -226,6 +226,20 @@ function majLaser(dt, cb) {
 const flammes = [];
 const flammeGeo = new THREE.CircleGeometry(1, 12);
 const reserveFlammes = [];
+// 26/12 (Louis) : dégâts FIXES, les points de Feu n'allongent que la durée, et 1 passage = 1 × les dégâts (2 passages au même endroit = 2 ×).
+// Une flamme tous les 3 cm : plusieurs flammes d'un MÊME passage touchent la cible. Elles sont numérotées (toupie.flammeNo) : une suite de numéros
+// qui se suivent = un passage. Ancienne règle (force × Feu × Lames, additionnée flamme par flamme) : globalThis.__FEU_AVANT_26_12 = true
+const FEU_AVANT = () => !!globalThis.__FEU_AVANT_26_12;
+let numeroCible = 0, poseur = null; // poseur : la dernière toupie dont une flamme touche la cible (c'est elle qui écrase le gobelin)
+function passagesDeFeu(x, z, marge, camp) { // nombre de passages de feu sur la cible (camp : celui de la cible, ses propres flammes ne comptent pas)
+  let n = 0; numeroCible++; poseur = null;
+  for (const f of flammes) { // dans l'ordre de pose
+    const p = f.toupie; if (!p || (camp !== undefined && p.camp === camp) || Math.hypot(x - f.x, z - f.z) > f.r + marge) continue;
+    if (p.feuCible !== numeroCible || p.feuVu !== f.no - 1) n++;
+    p.feuCible = numeroCible; p.feuVu = f.no; poseur = p;
+  }
+  return n;
+}
 function nouvelleFlamme(x, z, r, duree, force, toupie) {
   let mesh = reserveFlammes.find(m => !m.visible);
   if (!mesh) {
@@ -239,7 +253,8 @@ function nouvelleFlamme(x, z, r, duree, force, toupie) {
   mesh.visible = true;
   mesh.position.set(x, 0.0015, z);
   mesh.scale.setScalar(r);
-  flammes.push({ x, z, r, t: 0, duree, force, toupie, mesh });
+  if (toupie) toupie.flammeNo = (toupie.flammeNo || 0) + 1;
+  flammes.push({ x, z, r, t: 0, duree, force, toupie, mesh, no: toupie?.flammeNo });
 }
 
 // Flammes PUREMENT visuelles (6/12) : chez l'invité d'un duel entre joueurs, qui n'a pas la physique, la traînée de feu de chaque
@@ -262,13 +277,13 @@ function dessinerEclair(a, b) {
 }
 
 // ---------------------------------------------------------------- Coups sur les cafards
-function frapperCafard(t, c, degats, cb, depuisEclair = false) {
+function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false) { // fixe (26/12) : dégâts du feu, qu'aucune augmente ne change
   let crit = false;
-  degats *= t.s.multCafards || 1; // 15/12 : augmentes Insecticide (dégâts sur les cafards seulement)
+  if (!fixe) degats *= t.s.multCafards || 1; // 15/12 : augmentes Insecticide (dégâts sur les cafards seulement)
   if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) { degats *= t.s.critMult; crit = true; }
   if (c.armure) degats = (degats * degats) / (degats + c.armure); // cafard blindé : l'armure absorbe surtout les petits coups (3/12 : sans plancher)
   c.vie -= degats; c.flash = 1;
-  if (t.s.noterCafards && (t.s.multCafards || 1) !== 1) t.s.noterCafards(degats * (1 - 1 / t.s.multCafards)); // 17/12 soir : dégâts bonus des augmentes (socle)
+  if (!fixe && t.s.noterCafards && (t.s.multCafards || 1) !== 1) t.s.noterCafards(degats * (1 - 1 / t.s.multCafards)); // 17/12 soir : dégâts bonus des augmentes (socle)
   if (c.vie <= 0 && !c.mort) {
     c.mort = 0.001;
     if (t.s.souffle) { // Second souffle
@@ -493,16 +508,31 @@ export function majToupies(dt, cb) {
     f.mesh.material.opacity = 0.7 * (1 - f.t / f.duree);
     f.mesh.scale.setScalar(f.r * (1 + 0.3 * Math.sin(f.t * 20)));
     if (f.t > f.duree) { f.mesh.visible = false; flammes.splice(i, 1); continue; }
+    if (!FEU_AVANT()) continue; // 26/12 : dégâts par passage, comptés juste après
     for (const c of cafards) {
       if (c.mort || c.chute > 0 || Math.hypot(c.x - f.x, c.z - f.z) > f.r + c.r * 0.5) continue;
       c.brule = (c.brule || 0) + f.force * dt;
       if (c.brule > 0.5) { const b = c.brule; c.brule = 0; frapperCafard(f.toupie, c, b, cb, true); }
     }
     // …et les toupies ADVERSES qui passent dedans (duel) : elles perdent de la rotation tant qu'elles y sont.
-    // L'Endurance protège un peu (comme pour les chocs) ; ses propres flammes ne brûlent jamais une toupie.
+    // Ses propres flammes ne brûlent jamais une toupie.
     for (const t of toupies) {
       if (!t.lancee || t.tombe || t.camp === f.toupie?.camp || Math.hypot(t.x - f.x, t.z - f.z) > f.r + t.s.rayon * 0.6) continue;
       t.rotation -= t.rotationMax * CHOC.feuToupie * f.force * dt;
+      t.brulure = 0.3; // repère visuel (lueur orange)
+    }
+  }
+  if (flammes.length && !FEU_AVANT()) {
+    for (const c of cafards) {
+      if (c.mort || c.chute > 0) continue;
+      const n = passagesDeFeu(c.x, c.z, c.r * 0.5); if (!n) continue;
+      c.brule = (c.brule || 0) + n * CHOC.feuFixeGobelin * dt;
+      if (c.brule > 0.5) { const b = c.brule; c.brule = 0; frapperCafard(poseur, c, b, cb, true, true); }
+    }
+    for (const t of toupies) {
+      if (!t.lancee || t.tombe) continue;
+      const n = passagesDeFeu(t.x, t.z, t.s.rayon * 0.6, t.camp); if (!n) continue;
+      t.rotation -= t.rotationMax * CHOC.feuFixeToupie * n * dt;
       t.brulure = 0.3; // repère visuel (lueur orange)
     }
   }
