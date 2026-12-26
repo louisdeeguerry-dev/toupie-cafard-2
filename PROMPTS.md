@@ -3822,3 +3822,19 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Finir les achats en euros (PC)
 **Prompt optimisé** : chef de projet ; terminer l'ouverture des achats avec Louis, guidé en détail, liste complète et sans étape surprise ; ses informations ne vont jamais dans le dépôt public.
 **Fait** : règles officielles vérifiées (bouton de commande, mentions obligatoires, objets non revendables), consigne `docs/notes-sessions/2026-12-26-ouverture-des-achats.md`, fichier d'informations local à remplir par Louis. Achats encore fermés.
+
+## 2026-12-26 — Liaison réelle Stripe ↔ jeu (PC)
+**Prompt optimisé** : chef de projet ; créer, avec l'accord de Louis (« Oui, crée-la »), la liaison entre le vrai compte Stripe et le jeu, sans jamais voir une clé.
+**Fait** : liaison « toupie-royale » créée et active (6 événements, même version que l'essai). Branche `achats-prets` `60e8f92` relue et tests rejoués (136/136, 80/80, 27/27), captures vues. Vente toujours fermée.
+
+## 2026-12-26 — Le bouton Discord cache un autre bouton (PC)
+**Prompt optimisé** : développeur interface ; trouver le bouton caché par Discord à l'accueil et supprimer tout recouvrement, PC et téléphone, FR et EN.
+**Fait** : mesuré sur 10 tailles d'écran : c'est 🏅 Classement, caché à 56 % sur téléphone en mode Classée. Correction confiée au Développeur (branche `accueil-croix`).
+
+## 2026-12-26 — Une petite croix pour revenir à l'accueil (PC)
+**Prompt optimisé** : développeur interface ; ajouter une petite croix de retour sur Missions et sur tous les écrans ouverts depuis l'accueil qui n'ont pas de sortie visible.
+**Fait** : cause probable trouvée (le bouton « ← Menu » est masqué par un style, index.html:578). Confié au Développeur, même branche, après Discord.
+
+## 2026-12-26 — Musique de l'accueil plus douce (PC)
+**Prompt optimisé** : compositeur ; refaire un peu la musique de l'accueil, plus agréable et plus douce, sans changer les autres musiques.
+**Fait** : confié à l'Artiste (branche `musique-accueil`), extraits avant / après à faire écouter à Louis.
