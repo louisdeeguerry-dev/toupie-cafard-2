@@ -36,3 +36,5 @@ Demandes de Louis, une étape à la fois, dans cet ordre, APRÈS la toile et les
 - Quand les étapes 1 à 3 sont stables, avec les points des 8 pièces du Coup de pouce. La faire avant obligerait à la refaire.
 - Méthode de la règle 5 bis : stat par stat, à points égaux, on monte ET on baisse, seulement par la table `POINT` ; Prime, Combo et Trèfle doré suffisent chacun seul ; pas d'argent qui s'emballe.
 - Livrer un tableau avant → après et ce qui n'a pas été mesuré. Je relis avant toute publication.
+
+**À reprendre dans la grande passe** : la toile d'une toupie Toile 40 + Lames 30 est devenue PLUS forte qu'avant (−45 % de vitesse et −35 points de rotation, contre −25 et −12,5) ; trois toiles la font tomber. Louis trouvait déjà la toile trop dure.

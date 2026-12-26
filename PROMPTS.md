@@ -3882,3 +3882,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Feu proportionnel, Perte de vitesse, Coup de pouce en %, grande passe (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Reprendre les demandes envoyées par Louis dans la session de mise en ligne : la Traînée de feu brûle selon le poids, la rotation et les Lames de la toupie, et s'étale selon sa vitesse ; la Perte de vitesse atteint 0 % moins vite, au même prix ; le Coup de pouce est un % de l'élan, avec une valeur moyenne pour toute toupie ; puis une grande passe d'équilibrage. *Critères* : linéaire, réglé par la table POINT, mesuré en vraie physique, une étape à la fois.
 **Fait** : consigne `docs/notes-sessions/2026-12-26-feu-perte-et-grande-passe.md`, envoyée à l'Équilibreur et au Développeur. Vente contrôlée : achat réel de 1 € enregistré et livré une fois. Musique d'accueil envoyée à Louis pour avis.
+
+## 2026-12-26 — Musique d'accueil en ligne, toile et pièges moins forts (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. « Oui, mets-la en ligne » : publier la nouvelle musique d'accueil ; contrôler et publier la toile et les pièges livrés par l'Équilibreur. *Critères* : jeu lancé sur PC et téléphone, mesures rejouées, vente toujours ouverte.
+**Fait** : `1fe8485` sur le lien d'essai (balise `355e4078`), demandé pour toupieroyale.fr ; mesures en vraie physique rejouées, 0 erreur. Duel en ligne non essayé.
