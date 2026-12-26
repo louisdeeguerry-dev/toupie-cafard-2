@@ -3571,3 +3571,9 @@ Rôle : développeur JS (jeu + fonctions serveur). Louis : pas de remboursement 
 - Serveur : 400 accord_manquant sans accord ; version et date dans la base et les metadata Stripe ; texte à côté du bouton Payer de Stripe ; facture par e-mail possible (PAIEMENT_FACTURE=oui, payante chez Stripe). docs/supabase/achats-accord.sql (non installé).
 - Tests : paiement-test 117/117, PGlite 80/80, nouvelles-pieces OK, parcours navigateur 18/18 PC et téléphone.
 - Limite : confirmation par e-mail pas encore assurée (reçus Stripe sans texte libre) : choix de Louis.
+## 2026-12-26 — Bannière des succès : « Tes écrous t'attendent » (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur JS. La bannière des succès déjà réussis (src/main.js) promet des boîtes, alors que les succès donnent des écrous depuis le 26/12. La remplacer par « Tes écrous t'attendent dans Missions → Succès » (anglais : « Your nuts… », le mot déjà utilisé pour les écrous), garder l'ancien texte avec __RECOMPENSES_AVANT_26_12, chercher d'autres textes de ce genre. Commit à part sur une branche courte depuis b5bab1f, poussée, non publiée, puis reporté dans pass-combat.
+### Fait
+- src/main.js + src/data/i18n-en.js : texte selon RECOMPENSES_AVANT. Aucun autre texte faux trouvé (les autres sont déjà conditionnés).
+- Test navigateur 3/3 (français, anglais, ancien mode), 0 erreur. Branche texte-ecrous-succes.

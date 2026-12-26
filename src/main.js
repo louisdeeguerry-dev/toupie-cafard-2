@@ -1043,7 +1043,7 @@ function succesAuBilan() {
 }
 document.getElementById('succesPlaque')?.addEventListener('click', () => { periodeMissions = 'succes'; allerA('missions'); majMissions(); });
 // Joueur existant : les succès déjà réussis sont annoncés une seule fois, calmement (une bannière, pas une pluie de fenêtres)
-{ const n = save.tutoFait ? retroAAnnoncer() : 0; if (n) { sauver(save); setTimeout(() => annonceSucces(`🏆 ${n} succès déjà réussis !`, 'Tes boîtes t\'attendent dans Missions → Succès', 5000), 2500); } }
+{ const n = save.tutoFait ? retroAAnnoncer() : 0; if (n) { sauver(save); setTimeout(() => annonceSucces(`🏆 ${n} succès déjà réussis !`, RECOMPENSES_AVANT ? 'Tes boîtes t\'attendent dans Missions → Succès' : 'Tes écrous t\'attendent dans Missions → Succès', 5000), 2500); } }
 
 // Rotation du téléphone (paysage ↔ portrait) : les navigateurs mobiles annoncent la rotation AVANT d'avoir la nouvelle
 // taille. On remet la page en place et on relance tous les recadrages plusieurs fois, jusqu'à ce que la taille soit la bonne.
