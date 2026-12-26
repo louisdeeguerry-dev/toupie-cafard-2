@@ -136,6 +136,29 @@ export const sfx = {
     souffle(t, 0.05, v * 0.8, 6000, 2500, o, 0.8);
     ech('metalLeger', { volume: 0.25 + force * 0.45, hauteur: 1.15 - force * 0.3, pan }); // (17/12) + vrai choc de métal enregistré, sous la synthèse
   },
+  // 26/12 : ouverture des boîtes (src/ouverture-niche.js). Trois petits sons calés sur ce qu'on voit, plus discrets quand ils se suivent de près.
+  // La vis du couvercle crisse : un grain de frottement par demi-tour vu à l'écran, donc le son ralentit et s'arrête avec elle. k : avancement 0…1 ;
+  // retard : clics en attente (la vis va plus vite, on l'entend moins).
+  visBoite(k = 0, retard = 0) {
+    if (!pret('visBoite', 0.055)) return;
+    const t = ctx.currentTime, h = (0.95 + Math.random() * 0.1) * (1 + 0.28 * k), v = (0.9 + Math.random() * 0.2) / (1 + 0.5 * retard), o = sortie(k % 0.2 < 0.1 ? 0.08 : -0.08);
+    souffle(t, 0.1, 0.42 * v, 1500 * h, 2100 * h, o, 7, 0.018); // l'acier frotte dans le filet
+    ton(980 * h, t, 0.085, 0.028 * v, 'sine', o, 1090 * h); ton(980 * 2.31 * h, t, 0.06, 0.011 * v, 'sine', o, 1090 * 2.31 * h); // et chante un peu, plus aigu en sortant
+  },
+  // Le ressort sous le plateau se détend : souffle court, puis l'acier vibre et s'éteint. Gros carton : ressort plus long, donc plus grave.
+  ressortBoite(gros = false) {
+    const depuis = ctx.currentTime - (dernierP.ressortBoite ?? -9); if (!pret('ressortBoite', 0.1)) return;
+    const t = ctx.currentTime, f = (gros ? 165 : 215) * (0.95 + Math.random() * 0.1), v = 0.55 + 0.45 * Math.min(1, depuis / 4);
+    souffle(t, 0.16, 0.24 * v, 500, 1900, sortie(), 1.1, 0.02);
+    for (const [k, a, d] of [[1, 1, 0.65], [2.76, 0.45, 0.45], [5.4, 0.13, 0.25]]) ton(f * 1.5 * k, t, d, 0.14 * a * v, 'sine', sortie(), f * k);
+    for (let i = 1; i < 4; i++) ton(f * 2.76 * (1.25 - 0.06 * i), t + i * 0.085, 0.11, 0.05 * v / i, 'sine', sortie(), f * 2.76); // les spires rebondissent, de moins en moins fort
+  },
+  // Un lot sort : petit tintement, une note de plus à chaque lot (gamme pentatonique). Il dit « un de plus », jamais la rareté.
+  lotBoite(i = 0, pan = 0) {
+    const depuis = ctx.currentTime - (dernierP.lotBoite ?? -9); if (!pret('lotBoite', 0.05)) return;
+    const t = ctx.currentTime, f = [1175, 1319, 1568, 1760, 2093][i % 5] * (0.995 + Math.random() * 0.01), v = (0.94 + Math.random() * 0.12) * (0.45 + 0.55 * Math.min(1, depuis / 0.45)), o = sortie(pan);
+    ton(f, t, 0.5, 0.12 * v, 'sine', o); ton(f * 2.76, t, 0.18, 0.028 * v, 'sine', o); souffle(t, 0.02, 0.09 * v, 5200, 3800, o, 2);
+  },
   // Dernières secondes du minuteur : tic d'horloge, plus aigu à la fin
   // 18/12 : tic d'horloge mécanique (petite frappe de bois + ressort d'échappement) au lieu du bip carré ; ancien : __SONS_ELECTRO
   tic(urgence = 0) { if (!pret('tic', 0.2)) return; const t = ctx.currentTime;

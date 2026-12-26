@@ -3517,3 +3517,7 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-26 — Fusion d'essai de la boutique 3D dans le pass de combat, badge 🎟️ plus léger (PC)
 **Prompt optimisé** : (Développeur) Fusionner `boutique-en-jeu` dans `pass-combat`, rendre le badge « 🎟️ Pass » des missions plus discret (rose sur rose peu lisible), vérifier avec `?achats=1`. Ne pas publier.
 **Fait** : fusion (conflits seulement dans les fichiers générés, refaits par interrupteurs.mjs et versionner.mjs). Badge : classe `x2 pass`, plus petit, lavande, à côté du gain doré (ancien : `__BADGE_X2_AVANT_26_12`). Tests : pc 11/11, Pixel 7 11/11, quitter 6/6, pass PC et téléphone 2/2 sans erreur, tirage unique.
+
+## 2026-12-26 — Sons de l'ouverture des boîtes fusionnés, correction de la fusion du pass (PC)
+**Prompt optimisé** : (Développeur) Fusionner les sons de l'ouverture (`boutique-3d` ad05ca1) dans `boutique-en-jeu` puis dans `pass-combat`.
+**Fait** : sons fusionnés. Correction : la fusion précédente (6beff98) avait pris tout index.html côté boutique et perdu la carte du pass, les chances et le style du badge ; index.html refait par fusion à trois voies. Badge 🎟️ : pastille claire bordée de rose au lieu du rose plein. Tests pass PC et téléphone 3/3 (carte du pass visible avec `?achats=1`).
