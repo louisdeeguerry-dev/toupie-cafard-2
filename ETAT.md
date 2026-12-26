@@ -1,11 +1,12 @@
 # État du projet — Toupie Cafard 2
 
-## 26/12/2026 — Boutique en vraie 3D, étape 1 : maquette fluide (Artiste, branche boutique-3d, à voir par Louis, PAS dans le jeu)
-- Page d'essai : `boutique-essai.html` (ouvre le vrai jeu et y pose `src/boutique3d.js`). Options : `?avant`, `?leger`, `?complet`, `?rester` (reste à l'accueil), `?mesure`. Aucun fichier du jeu modifié.
-- Fluidité : tout est chargé, compilé et envoyé à la carte graphique pendant l'accueil ; boutique fermée = retirée de la scène ; mouvements en ressorts, donc interruptibles.
-- Décor : `outils/blender/boutique-sources.mjs` → `boutique.py … cuire 800` → `boutique-finition.mjs`. Version légère d'office sur écran tactile.
-- Pour la poser dans le jeu : le mode d'emploi est en tête de `src/boutique3d.js` (preparer, boutique3d, maj, pointer/appuyer/relacher, choisir, versOuverture, passer).
-- Étape 2 (à faire) : boîtes et ouverture dans la niche du fond ; `versOuverture()` y amène déjà la boîte choisie.
+## 26/12/2026 — Boutique en vraie 3D, étapes 1 et 2 : maquette (Artiste, branche boutique-3d, à voir par Louis, PAS dans le jeu)
+- Page d'essai : `boutique-essai.html` (ouvre le vrai jeu). Options : `?avant`, `?leger`, `?complet`, `?rester` (reste à l'accueil), `?mesure`. Aucun fichier du jeu modifié.
+- Étape 1, le magasin : `src/boutique3d.js` ; décor `outils/blender/boutique.py`. Tout est préparé pendant l'accueil ; boutique fermée = retirée de la scène.
+- Étape 2, les boîtes : `outils/blender/boites.py` → `boites-finition.mjs` ; montage `src/boites3d.js` ; ouverture dans la niche `src/ouverture-niche.js` (mêmes fonctions qu'`ouverture3d.js`, qui reste la solution de secours).
+- 4 clics : sceau tiré, grenouillères, toupie-vis dévissée, ressort. Couleur neutre jusqu'au 3e clic, puis vraie couleur du meilleur lot. « Tout ouvrir » à plusieurs boîtes.
+- Tirage copié mot pour mot dans `src/tirage-boites.js` ; contrôle : `node outils/controle-tirage.mjs`. Emballages en images : `node outils/emballages.mjs` après tout changement de prix ou de dessin.
+- Pour la poser dans le jeu : liste des branchements dans `docs/notes-sessions/2026-12-26-boites-3d-branchements.md`.
 
 ## 26/12/2026 — Bouton « Rejoins-nous sur Discord » (Artiste, branche bouton-discord, à publier)
 - Accueil et réglages. L'adresse n'est écrite qu'à un endroit : `DISCORD` dans `src/config.js` ; tout lien `<a data-discord>` la reçoit (`src/parametres.js`).

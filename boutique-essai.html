@@ -3,10 +3,15 @@
      Options : ?avant (boutique actuelle, pour comparer) · ?leger / ?complet (forcer une version) · ?mesure (compteur) -->
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Essai : boutique 3D — Toupie Royale</title>
 <style>html,body{margin:0;height:100%;background:#12081c;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}#m{position:fixed;left:50%;top:4px;translate:-50% 0;padding:2px 10px;border-radius:9px;background:#000a;color:#fff;font:12px sans-serif;pointer-events:none}</style></head>
-<body><iframe id="jeu" src="index.html" allow="autoplay; fullscreen"></iframe><div id="m" hidden></div>
+<body><iframe id="jeu" allow="autoplay; fullscreen"></iframe><div id="m" hidden></div>
 <script>
 const q = new URLSearchParams(location.search), jeu = document.getElementById('jeu');
-jeu.addEventListener('load', () => {
+// index.html est réécrit en mémoire : main.js et atelier3d.js reçoivent ouverture-niche.js à la place d'ouverture3d.js (ce que fera leur ligne d'import)
+const charger = async () => { let h = await (await fetch('index.html')).text(); const carte = h.match(/<script type="importmap">(.*?)<\/script>/s); if (!q.has('avant')) { const m = JSON.parse(carte[1]), k = './src/ouverture3d.js'; const topo = (await (await fetch(m.imports['./src/topMesh.js'])).text()).replace(/\r/g, ''), i = topo.indexOf('  const cellules = n =>'), f = topo.indexOf('return d2 - d1; }; };', i) + 21, rapide = (await (await fetch('outils/cellules-rapides.txt')).text()).split('\n').slice(1).join('\n');
+  // topMesh.js : une seule fonction remplacée (textures cuir, cristal, rouille, craquelure : jusqu'à 1,5 s de blocage dans le jeu actuel)
+  m.imports['./src/topMesh.js'] = URL.createObjectURL(new Blob([(topo.slice(0, i) + rapide + topo.slice(f)).replace(/from '(\.\.?\/[^']+)'/g, (_, u) => `from '${new URL(u, new URL('src/', location.href)).href}'`)], { type: 'text/javascript' }));
+  m.scopes = { './src/ouverture-niche.js': { [k]: m.imports[k] || k } }; m.imports[k] = './src/ouverture-niche.js'; h = h.replace(carte[1], () => JSON.stringify(m)); } const d = jeu.contentDocument; d.open(); d.write(h); d.close(); if (d.readyState === 'complete') poser(); else jeu.contentWindow.addEventListener('load', poser); };
+let pose = false; const poser = () => { if (pose) return; pose = true;
   const f = jeu.contentWindow, d = f.document;
   f.__essai = { avant: q.has('avant'), rester: q.has('rester'), mesure: q.has('mesure') };
   if (q.has('leger') || q.has('complet')) f.__BOUTIQUE_3D = { leger: q.has('leger') };
@@ -15,15 +20,16 @@ jeu.addEventListener('load', () => {
 import * as THREE from 'three';
 import { vitrine, vitrineCam, renderer } from './src/scene.js';
 import * as B from './src/boutique3d.js';
-const ecran = document.getElementById('boutiqueMeta'), ouverte = () => !ecran.classList.contains('cache');
+import * as O from './src/ouverture-niche.js';
+const ouvre = document.getElementById('ouverture'), ecran = document.getElementById('boutiqueMeta'), ouverte = () => !ecran.classList.contains('cache');
 let t0 = 0, anciens = null;
 if (!__essai.avant) {
   setTimeout(B.preparerBoutique3d, 1500); // pendant l'accueil
   vitrine.onBeforeRender = () => { // dans le jeu : boutique3d() dans allerA(), majBoutique3d() avant rendre()
-    B.boutique3d(ouverte()); const t = __essai.t ?? performance.now() / 1000, dt = t - t0; t0 = t; if (!B.boutique3dActive()) return;
+    B.boutique3d(ouverte() || !ouvre.classList.contains('cache')); const t = __essai.t ?? performance.now() / 1000, dt = t - t0; t0 = t; if (!B.boutique3dActive()) return;
     B.majBoutique3d(dt, t);
     // le jeu cherche le produit cliqué sur les anciennes boîtes (invisibles ici) : on les met à la place des nouvelles
-    const P = B.etatBoutique3d(); if (!anciens) { anciens = []; vitrine.traverse(o => { if (o.userData.produit && !P.produits.includes(o)) { const n = P.produits.find(p => p.userData.produit === o.userData.produit), a = o.geometry.parameters, b = n.geometry.parameters; anciens.push([o, n, new THREE.Matrix4().makeScale(b.width / a.width, b.height / a.height, b.depth / a.depth).setPosition(0, b.height / 2, 0)]); } }); }
+    const P = B.etatBoutique3d(); if (!anciens) { anciens = []; vitrine.traverse(o => { if (o.userData.produit && !P.produits.includes(o)) { const n = P.produits.find(p => p.userData.produit === o.userData.produit), a = o.geometry.parameters, [bl, bh, bp] = n.userData.dim; anciens.push([o, n, new THREE.Matrix4().makeScale(bl / a.width, bh / a.height, bp / a.depth).setPosition(0, bh / 2, 0)]); } }); }
     for (const [o, n, m] of anciens) o.matrixWorld.copy(n.matrixWorld).multiply(m);
   };
   const toile = renderer.domElement, carte = e => e.target.closest?.('[data-produit]')?.dataset.produit;
@@ -36,20 +42,16 @@ if (!__essai.avant) {
   toile.addEventListener('click', () => { dernier = B.mouvement().survol; }, true); document.getElementById('produitsMeta').addEventListener('click', e => { dernier = carte(e); }, true);
   const suivre = () => { const o = !voile.classList.contains('cache'); if (o) { const n = document.querySelector('#achatPaquet .grand')?.textContent; dernier = n?.includes('arton') || n?.includes('5') ? 'carton' : 'paquet'; } B.choisir(o ? dernier : null); };
   new MutationObserver(suivre).observe(voile, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
-  // achat ou bouton Ouvrir : la boîte part dans la niche, puis le jeu ouvre les boîtes comme d'habitude ; un second clic saute le trajet
-  let laisser = false;
-  addEventListener('click', async e => {
-    if (laisser) return; // le clic que l'on rend au jeu
-    if (B.mouvement().depart) { e.stopPropagation(); e.preventDefault(); B.passer(); return; }
-    const x = e.target.closest?.('#confirmerAchat, #ouvrirBoite'); if (!x || laisser || x.disabled || !B.boutique3dActive()) return;
-    e.stopPropagation(); e.preventDefault(); const id = x.id === 'confirmerAchat' ? dernier : null; voile.style.transition = ecran.style.transition = 'opacity .18s'; voile.style.opacity = ecran.style.opacity = 0;
-    await B.versOuverture(id); laisser = true; try { x.click(); } finally { laisser = false; voile.style.opacity = ecran.style.opacity = ''; }
-  }, true);
+  // ouverture : les clics de trop font sortir le lot suivant ; « Tout ouvrir » (gros carton) ; le nombre de boîtes change tout de suite
+  toile.addEventListener('pointerdown', () => { if (O.etatOuverture()?.etape >= 4) O.accelerer(); });
+  new MutationObserver(() => { if (ouvre.classList.contains('cache')) return; const n = __tc2.save().boites, h = document.querySelector('#navProfil [title="Boîtes à ouvrir"]'), b = document.querySelector('[data-nav="boutiqueMeta"] .badge'); if (h) { h.textContent = '📦 ' + n; h.style.display = n ? '' : 'none'; } if (b) b.textContent = n || ''; }).observe(ouvre, { attributes: true, attributeFilter: ['class'] }); // dans le jeu : atelier.rendre() à la fin de boite()
+  O.definirPasser(() => { for (let i = 0; i < 4 && (O.etatOuverture()?.etape ?? 4) < 4; i++) __tc2.cliquerBoites(); });
 }
-window.__boutique = { B, renderer, vitrine, vitrineCam };
+window.__boutique = { B, O, renderer, vitrine, vitrineCam };
 (function attendre() { if (window.__tc2?.allerA) { if (!__essai.rester) setTimeout(() => window.__tc2.allerA('boutiqueMeta'), 1200); } else setTimeout(attendre, 200); })();
 `;
   d.body.appendChild(s);
   if (q.has('mesure')) { const m = document.getElementById('m'); m.hidden = false; let n = 0, t = performance.now(); (function b() { n++; const x = performance.now(); if (x - t > 1000) { const i = f.__boutique?.renderer.info.render; m.textContent = `${Math.round(n * 1000 / (x - t))} images/s · ${i?.calls} appels · ${Math.round((i?.triangles || 0) / 1000)} k triangles`; n = 0; t = x; } f.requestAnimationFrame(b); })(); }
-});
+};
+charger();
 </script></body></html>

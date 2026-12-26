@@ -1,0 +1,15 @@
+// Emballages des coffrets et du convoyeur, dessinés par le jeu lui-même puis rangés en WebP (à relancer si un prix ou un dessin change).
+// node outils/emballages.mjs      (Chrome installé, puppeteer-core et sharp : D:/Outils/Graphismes-Web)
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { mkdirSync, writeFileSync } from 'node:fs'; import { extname } from 'node:path'; import { createRequire } from 'node:module';
+const S = new URL('../assets/boutique/', import.meta.url).pathname.slice(1), R = new URL('../', import.meta.url).pathname.slice(1), T = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.css': 'text/css', '.json': 'application/json' }; mkdirSync(S, { recursive: true });
+const srv = createServer(async (q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; try { let d = await readFile(R + p.slice(1)); if (p.endsWith('comptes-config.js')) d = Buffer.from(d.toString().replace(/SUPABASE_URL = '[^']*'/, "SUPABASE_URL = ''")); r.writeHead(200, { 'Content-Type': T[extname(p)] || 'application/octet-stream' }); r.end(d); } catch { r.writeHead(404); r.end(); } });
+await new Promise(f => srv.listen(0, '127.0.0.1', f));
+const b = await createRequire('D:/Outils/Graphismes-Web/')('puppeteer-core').launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, pipe: true }), p = await b.newPage();
+await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction('window.__tc2', { timeout: 60000 }); await new Promise(f => setTimeout(f, 1500));
+const im = await p.evaluate(async () => { const B = await import('./src/boites3d.js'), Q = await import('./src/magasin3d.js'), o = {}, r = async () => {};
+  if (Q.PRODUITS.paquet.prix !== B.PRIX_CUITS.paquet || Q.PRODUITS.carton.prix !== B.PRIX_CUITS.carton) return { erreur: 'changer PRIX_CUITS dans src/boites3d.js : ' + Q.PRODUITS.paquet.prix + ' / ' + Q.PRODUITS.carton.prix };
+  for (const [n, id, s] of [['paquet', 'paquet', false], ['carton', 'carton', false], ['stock', 'carton', true]]) o[n] = (await B.dessinerImage(id, 512, s, r)).toDataURL();
+  const l = 192, h = Math.round(192 * .084 / .062), c = 105, pr = { ...Q.PRODUITS.paquet, prix: '?' }, t = document.createElement('canvas'), g = t.getContext('2d'); t.width = l + c; t.height = h + c; g.drawImage(Q.texture(pr, l, h, 'face').image, 0, 0); g.drawImage(Q.texture(pr, c, h, 'cote').image, l, 0); g.drawImage(Q.texture(pr, l, c, 'dessus').image, 0, h); o.convoyeur = t.toDataURL(); return o; });
+if (im.erreur) { console.log(im.erreur); process.exit(1); }
+const sharp = createRequire('D:/Outils/Graphismes-Web/')('sharp'); for (const k in im) { const r = await sharp(Buffer.from(im[k].split(',')[1], 'base64')).webp({ quality: 88, effort: 6, smartSubsample: true }).toFile(`${S}emballage-${k}.webp`); console.log(k, r.width, r.height, Math.round(r.size / 1024), 'Ko'); }
+await b.close(); srv.close(); process.exit();
