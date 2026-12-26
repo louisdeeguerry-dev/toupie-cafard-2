@@ -3660,3 +3660,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Idées de nouvelles pièces (PC)
 **Prompt optimisé** : Équilibreur, relever les manques parmi les 95 pièces, chercher de l'inspiration, proposer 8 pièces au plus (bonus, malus, forme, risque, travail), sans rien coder.
 **Fait** : `docs/IDEES-PIECES.md`, 8 idées sans stat nouvelle. Préférées : Ressort dynamo, Base soucoupe, Pointe retournable. Force non mesurée.
+
+## 2026-12-26 — créer les 8 pièces, puis de nouvelles stats (PC)
+
+**Prompt optimisé** : Chef de projet : faire créer les 8 pièces de `docs/IDEES-PIECES.md` (données, mesure, dessin 3D), les contrôler et les mettre en ligne sans changer les pièces existantes ; puis chercher de nouvelles stats et de nouveaux fonctionnements de jeu, à proposer à Louis avant de coder.
+
+**Fait** : dossiers et branches créés depuis b8ce8e0, travail réparti entre l'Équilibreur et l'Artiste. Rien de publié à ce stade.
