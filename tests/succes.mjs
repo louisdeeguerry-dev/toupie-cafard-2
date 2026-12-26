@@ -35,6 +35,14 @@ const PIECES6 = { 'base-braise': 1, 'couronne-pics': 1, 'pointe-crayon': 2, 'eng
 async function ouvrir(stockage, vue = { width: 390, height: 844 }) {
   const ctx = await nav.newContext({ viewport: vue, deviceScaleFactor: 1 }); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
   await p.addInitScript(s => { if (localStorage.getItem('essai')) return; localStorage.setItem('essai', '1'); localStorage.setItem('tc2-comptes-factices', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }, stockage);
+  // 25/12 : un observateur posé AVANT le chargement note chaque bannière de succès (texte, début, fin, vraiment à l'écran),
+  // même si la page de test reprend la main après sa disparition (machine chargée : la bannière ne dure que 5 s)
+  await p.addInitScript(() => { window.__annonces = []; let cur = null;
+    new MutationObserver(() => { const a = document.getElementById('succesAnnonce'), v = !!a?.classList.contains('visible');
+      if (v && !cur) { cur = { texte: a.innerText.replace(/\s+/g, ' ').trim(), debut: performance.now(), fin: null, vue: null }; window.__annonces.push(cur); const x = cur;
+        setTimeout(() => { const r = a.getBoundingClientRect(), c = getComputedStyle(a); // (la bannière laisse passer les clics : pas de elementFromPoint)
+          x.vue = a.classList.contains('visible') && r.top >= 0 && r.bottom <= innerHeight && r.width > 0 && r.left >= 0 && r.right <= innerWidth && c.visibility === 'visible' && c.display !== 'none' && +c.opacity > 0.9; }, 700); }
+      if (!v && cur) { cur.fin = performance.now(); cur = null; } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); });
   await p.goto(URL); return { ctx, p, err };
 }
 const pret = async p => { await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 60000 }); await p.waitForTimeout(1500); };
@@ -55,14 +63,16 @@ await Promise.all([
   // 1. Joueur existant : succès rétroactifs (ce que la sauvegarde contient), une seule annonce
   (async () => {
     const o = await ouvrir({ 'toupie-cafard-2-v1': sv({ parties: 16, victoires: 1, meilleure: 1, boites: 2, collection: collection6, equipe: equipe3 }) });
-    // (25/12, chef de projet : sur une machine chargée, l'annonce vient plus tard : on attend qu'elle apparaisse, 30 s au plus)
-    await pret(o.p); await o.p.waitForFunction(() => document.getElementById('succesAnnonce')?.classList.contains('visible') && /\d+ succès déjà réussis/.test(document.getElementById('succesAnnonce').innerText), null, { timeout: 30000 }).catch(() => {});
-    const a = await o.p.evaluate(() => ({ atteints: [...window.__tc2.save().succes.atteints].sort(), retro: window.__tc2.save().succes.retro, bandeau: document.getElementById('succesAnnonce')?.classList.contains('visible') ? document.getElementById('succesAnnonce').innerText.match(/\d+ succès déjà réussis/)?.[0] : null, voiles: [...document.querySelectorAll('.voile')].filter(v => !v.classList.contains('cache') && v.offsetParent).length }));
+    // (25/12 : l'observateur d'ouvrir() a noté la bannière ; on attend qu'elle soit finie, 30 s au plus. Avant : on regardait
+    // la page au moment où pret() rendait la main, et sur une machine chargée la bannière de 5 s était déjà repartie)
+    await pret(o.p); await o.p.waitForFunction(() => window.__annonces.some(x => /\d+ succès déjà réussis/.test(x.texte) && x.fin != null && x.vue != null), null, { timeout: 30000 }).catch(() => {});
+    const a = await o.p.evaluate(() => ({ atteints: [...window.__tc2.save().succes.atteints].sort(), retro: window.__tc2.save().succes.retro, annonces: window.__annonces.filter(x => /succès déjà réussis/.test(x.texte)).map(x => ({ texte: x.texte.match(/\d+ succès déjà réussis/)?.[0], vue: x.vue, duree: x.fin == null ? null : Math.round(x.fin - x.debut) })), voiles: [...document.querySelectorAll('.voile')].filter(v => !v.classList.contains('cache') && v.offsetParent).length }));
     const attendus = ['doublon', 'emplacements6', 'equipe3', 'partie1', 'partie15', 'partie3', 'partie5', 'top4', 'victoire1'];
-    ok(JSON.stringify(a.atteints) === JSON.stringify(attendus) && a.retro === 0 && a.bandeau === '9 succès déjà réussis' && a.voiles === 0,
+    ok(JSON.stringify(a.atteints) === JSON.stringify(attendus) && a.retro === 0 && a.voiles === 0
+      && a.annonces.length === 1 && a.annonces[0].texte === '9 succès déjà réussis' && a.annonces[0].vue === true && a.annonces[0].duree >= 4500, // une seule, vue à l'écran, ~5 s
       '1 joueur existant (16 parties, 1 victoire, 6 emplacements, doublon, 3 pièces équipées) : 9 succès, une bannière, aucune fenêtre', a);
     await o.p.reload(); await pret(o.p); await o.p.waitForTimeout(3500);
-    const b = await o.p.evaluate(() => document.getElementById('succesAnnonce')?.classList.contains('visible') || null);
+    const b = await o.p.evaluate(() => document.getElementById('succesAnnonce')?.classList.contains('visible') || window.__annonces.some(x => /succès déjà réussis/.test(x.texte)) || null);
     ok(b === null, '1b rechargé : l\'annonce ne revient pas', { bandeau: b });
     // Missions : onglet Succès en premier, pastille, Réclamer (double clic), Ouvrir → boutique
     await o.p.evaluate(() => document.querySelector('[data-ecran="missions"]').click()); await o.p.waitForTimeout(500);

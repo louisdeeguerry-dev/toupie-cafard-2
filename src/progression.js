@@ -29,6 +29,26 @@ export const RANGS = [
   { nom: 'Maître de la Toupie', icone: '👑', min: 1900 },
 ];
 export const rangDe = points => [...RANGS].reverse().find(r => points >= r.min);
+// 25/12 (Louis) : classé en ligne : une boîte mystère par rang atteint (Bois à Maître : 7 au plus), une seule fois par rang,
+// d'après le meilleur total du serveur (classe_rang.meilleur, qui ne redescend jamais). save.boitesRang = noms des rangs déjà
+// récompensés ; deux sauvegardes se fusionnent (union) : jamais deux fois la même boîte. Interrupteur : __BOITES_RANG_AVANT.
+export const BOITES_RANG = !globalThis.__BOITES_RANG_AVANT;
+export function boitesDeRang(save, meilleur) {
+  if (!BOITES_RANG || !Number.isFinite(meilleur)) return [];
+  if (!Array.isArray(save.boitesRang)) save.boitesRang = [];
+  const nouveaux = RANGS.filter((r, i) => i > 0 && meilleur >= r.min && !save.boitesRang.includes(r.nom));
+  for (const r of nouveaux) { save.boitesRang.push(r.nom); save.boites++; }
+  return nouveaux;
+}
+// 25/12 soir : la copie GARDÉE reçoit la boîte d'un rang qu'elle n'avait pas (sinon, en gardant l'autre appareil, le rang est noté mais la boîte perdue).
+// Une seule boîte par rang dans la sauvegarde gardée. Interrupteur : __FUSION_RANG_SANS_BOITE (avant : le rang seul, sans la boîte).
+export function fusionBoitesRang(d, o) { // ajoute à d les rangs récompensés dans o (et leur boîte) ; true si d a changé
+  if (!d || typeof d !== 'object' || !Array.isArray(o?.boitesRang)) return false;
+  if (!Array.isArray(d.boitesRang)) d.boitesRang = [];
+  let change = false;
+  for (const n of o.boitesRang) if (typeof n === 'string' && !d.boitesRang.includes(n)) { d.boitesRang.push(n); if (!globalThis.__FUSION_RANG_SANS_BOITE) d.boites = (d.boites || 0) + 1; change = true; }
+  return change;
+}
 export const xpPourNiveau = n => 2 * (300 + 100 * (n - 1)); // ×2 le 30/11 : une boîte par niveau, deux fois moins souvent
 
 // Calcule et applique les récompenses ; renvoie le détail pour l'écran de fin

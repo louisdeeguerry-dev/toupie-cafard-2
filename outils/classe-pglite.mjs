@@ -33,9 +33,12 @@ grant usage on schema auth, public to anon, authenticated; grant execute on func
   await run('classe.sql', lire('classe.sql'));
   await run('classe.sql (rejoué)', lire('classe.sql'));
   await run('classe-tests.sql', lire('classe-tests.sql'));
-  await run('classe-hasard.sql', lire('classe-hasard.sql'));
+  if (!process.env.SANS_HASARD) await run('classe-hasard.sql', lire('classe-hasard.sql')); // SANS_HASARD=1 : essai rapide (~18 min de moins)
+  await run('classe-tests-seul.sql', lire('classe-tests-seul.sql'));
+  await run('classe-tests-depart.sql', lire('classe-tests-depart.sql')); // 25/12 : départ = place des vivants
+  await run('classe-tests-ladder.sql', lire('classe-tests-ladder.sql')); // 25/12 : classement des 100 meilleurs
 } catch { echec = true; }
 const ok = notes.filter(x => x.startsWith('ok'));
 console.log(ok.length, 'contrôles ok ; dernier message :', notes.at(-1), `; ${((Date.now() - debut) / 1000).toFixed(1)} s`);
-for (const n of notes.filter(x => /^ok : (H|M)\d/.test(x))) console.log(n);
+for (const n of notes.filter(x => /^ok : (H|M)\d/.test(x) || /^7[a-k] résultat/.test(x) || /^ok : D1 tableau/.test(x))) console.log(n);
 process.exit(echec ? 1 : 0);

@@ -52,22 +52,23 @@ export function compo() {
 function diffuserSalon() { envoyer('tous', { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code }); S.rappels.salon?.(); }
 export function choisirMode(m) { if (!S.hote || S.lance) return; S.mode = m === 'melee' ? 'melee' : 'duels'; diffuserSalon(); }
 
-export async function creerSalon(profil, rappels) {
+// 24/12 : partie classée (src/classe.js) : classe = { code, places : [{ place, pseudo, points, bot }] (les 8 places du match), graine }
+export async function creerSalon(profil, rappels, classe = null) {
   fermerSalon();
-  Object.assign(S, { id: 'h', hote: true, hoteId: 'h', code: nouveauCode(), joueurs: [{ id: 'h', profil }], rappels, vus: {}, lance: false, bots: true, mode: 'duels', archive: null, dernier: null, partisVus: {}, gen: 0 });
+  Object.assign(S, { classe, spectateur: false, id: 'h', hote: true, hoteId: 'h', code: classe?.code || nouveauCode(), joueurs: [{ id: 'h', profil }], rappels, vus: {}, lance: false, bots: true, mode: 'duels', archive: null, dernier: null, partisVus: {}, gen: 0 });
   S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, statut: rappels.statut });
   rappels.code?.(S.code);
   S.minuteur = setInterval(battementHote, 2000);
   diffuserSalon();
 }
-export async function rejoindreSalon(code, profil, rappels) {
+export async function rejoindreSalon(code, profil, rappels, classe = null) {
   fermerSalon();
-  Object.assign(S, { id: idAuHasard(), hote: false, code: code.trim().toUpperCase(), joueurs: [], rappels, vus: { h: performance.now() }, lance: false, accueilli: false, hoteId: 'h', archive: null, dernier: null, partisVus: {}, gen: 0, profil });
+  Object.assign(S, { classe, spectateur: false, id: idAuHasard(), hote: false, code: code.trim().toUpperCase(), joueurs: [], rappels, vus: { h: performance.now() }, lance: false, accueilli: false, hoteId: 'h', archive: null, dernier: null, partisVus: {}, gen: 0, profil });
   S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, statut: rappels.statut });
   const t0 = performance.now();
   const frapper = () => {
     if (S.accueilli || !S.net) return;
-    if (performance.now() - t0 > 15000) { rappels.erreur?.('Aucun salon avec ce code (vérifie le code, et que ton ami est toujours dans son salon).'); fermerSalon(); return; }
+    if (performance.now() - t0 > (classe ? 12000 : 15000)) { rappels.erreur?.('Aucun salon avec ce code (vérifie le code, et que ton ami est toujours dans son salon).'); fermerSalon(); return; }
     envoyer('h', { type: 'entrer', profil }); setTimeout(frapper, 1500);
   };
   frapper();
@@ -118,6 +119,12 @@ function joueurParti(id) {
 // ---------------------------------------------------------------- Messages
 function recevoir(de, d) {
   S.vus[de] = performance.now();
+  if (S.spectateur) { // 24/12 : classé, éliminé qui écoute la fin : seulement le classement, le nouvel hôte et la fermeture
+    if (d.type === 'nouvel-hote') S.hoteId = de;
+    else if (d.type === 'classement' && de === S.hoteId) recevoirClassement(d);
+    else if (d.type === 'fermer' && de === S.hoteId) { const rp = S.rappels; fermerSalon(); rp.hoteParti?.(); }
+    return;
+  }
   if (d.type === 'emote') { ecoute.emote?.(de, d.e); return; } // 17/12 soir : émoticône d'un joueur
   // Migration d'hôte : archive de la partie, passation, annonce du nouvel hôte
   if (MIGRATION_HOTE && S.lance) {
@@ -177,7 +184,8 @@ function recevoir(de, d) {
 
 // ---------------------------------------------------------------- Départ
 export function lancerPartie() {
-  if (!S.hote || S.lance || S.joueurs.length < 2) return;
+  if (!S.hote || S.lance || S.joueurs.length < (S.classe ? 1 : 2)) return;
+  if (S.classe) return lancerClasse();
   const { bots } = compo();
   // 24/12 : pseudos inventés, jamais celui d'un joueur présent ; l'hôte les envoie à tous avec la liste (même nom partout)
   const noms = BOTS_VISIBLES ? melanger(NOMS_BOTS.filter(n => !S.joueurs.some(j => j.profil.pseudo === n)))
@@ -189,6 +197,24 @@ export function lancerPartie() {
   }
   const scenario = tirerScenario().lettre; // augmentes : l'hôte tire les raretés, les mêmes pour tous
   triple('tous', { type: 'depart', liste, mode: S.mode, scenario });
+  demarrer(liste, scenario);
+}
+// 24/12 : partie classée : la liste suit les 8 places du match (champ pm) ; un joueur du match absent du salon et les places sans
+// joueur sont tenus par des bots (creerBot(nom, points de rang)) ; pseudos des places sans joueur tirés avec la graine du match
+// (identifiant) : la même liste chez tout le monde, même après une migration d'hôte
+function lancerClasse() {
+  const C = S.classe, presents = new Map(S.joueurs.map(j => [j.profil?.placeMatch, j]));
+  const libres = C.places.filter(p => p.bot).length;
+  const noms = pseudosAdversaires(libres, { exclus: C.places.map(p => p.pseudo), graine: C.graine });
+  let k = 0;
+  const liste = C.places.map(p => {
+    const h = presents.get(p.place);
+    if (h) return { id: h.id, ...h.profil, nom: h.profil.pseudo || 'Joueur', pm: p.place };
+    const b = creerBot(p.bot ? noms[k++] : (p.pseudo || 'Joueur'), p.points ?? null);
+    return { ...b, id: 'b' + p.place, pm: p.place, bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: [] };
+  });
+  const scenario = tirerScenario().lettre;
+  triple('tous', { type: 'depart', liste, mode: 'duels', scenario });
   demarrer(liste, scenario);
 }
 function demarrer(liste, scenario = null) {
@@ -356,7 +382,8 @@ function finirRound() {
   recevoirClassement(msg);
 }
 function recevoirClassement(m) {
-  if (!partie.multi) return;
+  if (S.classe && S.dernierVuClasse !== m.e) { S.dernierVuClasse = m.e; S.rappels.classement?.(m.joueurs); } // 24/12 : places pour le serveur (src/classe.js)
+  if (S.spectateur || !partie.multi) return;
   if (partie.multi.dernierClassement === JSON.stringify(m)) return; // doublons (envoi triple)
   partie.multi.dernierClassement = JSON.stringify(m);
   const viesLocales = partie.moi.vies; // (avant ce classement)
@@ -389,6 +416,7 @@ function recevoirClassement(m) {
 // identifiant, puis se déconnecte pour de bon. Sa toupie, si elle est encore en vie, devient un bot.
 export function quitterPartie() {
   if (!S.net) return;
+  if (S.classe && !S.hote && partie.moi?.elimine && S.lance) { S.spectateur = true; partie.multi = null; return 'spectateur'; } // 24/12 : il écoute la fin en arrière-plan (src/classe.js ferme)
   const autres = S.lance && partie.joueurs?.some(j => !j.bot && !j.elimine && j.id !== S.id);
   if (MIGRATION_HOTE && S.hote && autres) return ceder();
   if (S.hote && autres) { // ancien comportement (MIGRATION_HOTE = false)
