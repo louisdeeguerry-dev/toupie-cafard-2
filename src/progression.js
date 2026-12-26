@@ -12,11 +12,9 @@ export const PRIX_BOITE = 100;
 // Gains selon la place (1re → 8e)
 // 30/11 (Louis) : 80 🔩 au MAXIMUM en fin de partie (le jeu vise l'achat de boîtes : progression gratuite lente)
 // 26/12 (Louis : « les récompenses, faut qu'elles soient jaugées par rapport à l'effort fourni ») : 50 🔩 au plus.
-// Un seul interrupteur pour tous les montants du 26/12 (fin de partie, succès, tutoriel, missions du jour) :
+// Un seul interrupteur pour tous les montants du 26/12 (fin de partie, succès, missions du jour ; le tutoriel garde ses 3 boîtes, Louis 26/12) :
 export const RECOMPENSES_AVANT = !!globalThis.__RECOMPENSES_AVANT_26_12;
 const ECROUS = RECOMPENSES_AVANT ? [80, 60, 45, 35, 25, 20, 15, 10] : [50, 40, 30, 20, 15, 10, 8, 5];
-// Tutoriel fini : 1 petit paquet (3 avant le 26/12) ; la boîte de départ (save.js) reste
-export const BOITES_TUTO = RECOMPENSES_AVANT ? 3 : 1;
 const XP = [200, 170, 150, 130, 100, 90, 80, 70];
 const POINTS_RANG = [40, 30, 20, 10, -10, -20, -30, -40];
 

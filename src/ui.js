@@ -14,7 +14,7 @@ import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE, MULT_CHANCE_AU_DELA } 
 import { PIECE as PIECES_PAR_ID } from './data/pieces.js';
 import { TYPES } from './data/cafards.js';
 import { PRODUITS } from './magasin3d.js';
-import { MODES, MONNAIE, PRIX_BOITE, rangDe, RANGS, xpPourNiveau, acheterBoite, BOITES_TUTO } from './progression.js';
+import { MODES, MONNAIE, PRIX_BOITE, rangDe, RANGS, xpPourNiveau, acheterBoite } from './progression.js';
 import { son, sfx } from './audio.js';
 import { inspecter } from './inspecteur.js';
 import { rendreBanque } from './emotes.js';
@@ -1016,10 +1016,9 @@ export function finTutoriel(premiere, suite) {
   v.className = 'voile'; v.id = 'tutoFin'; v.style.zIndex = 28;
   v.innerHTML = `<div class="panneau" style="width:min(560px,100%);text-align:center">
     <h2>🎓 Tutoriel terminé !</h2><p>Tu sais lancer, acheter, relancer, bannir et te battre en duel. Les vraies parties sont débloquées.</p>
-    ${premiere ? (BOITES_TUTO > 1 ? '<p><b>Ta récompense : 3 petits paquets</b></p><div style="font-size:54px">📦📦📦</div>'
-        : '<p><b>Ta récompense : 1 petit paquet</b></p><div style="font-size:54px">📦</div>') // 26/12 : 1 (BOITES_TUTO)
-      : `<p class="petit">La récompense (${BOITES_TUTO > 1 ? '3 petits paquets' : '1 petit paquet'}) a déjà été reçue : elle n'est donnée qu'une fois.</p>`}
-    <div class="actions" style="margin-top:14px"><button class="btn" id="tutoOk">${premiere ? (BOITES_TUTO > 1 ? 'Aller les ouvrir ▶' : 'Aller l\'ouvrir ▶') : 'Continuer ▶'}</button></div></div>`;
+    ${premiere ? '<p><b>Ta récompense : 3 petits paquets</b></p><div style="font-size:54px">📦📦📦</div>'
+      : '<p class="petit">La récompense (3 petits paquets) a déjà été reçue : elle n\'est donnée qu\'une fois.</p>'}
+    <div class="actions" style="margin-top:14px"><button class="btn" id="tutoOk">${premiere ? 'Aller les ouvrir ▶' : 'Continuer ▶'}</button></div></div>`;
   document.body.appendChild(v);
   v.querySelector('#tutoOk').onclick = () => { v.remove(); suite(); };
 }

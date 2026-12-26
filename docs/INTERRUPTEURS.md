@@ -44,9 +44,9 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__COMBO_LOG` | src/bots.js:164, src/match.js:312, src/match.js:313 | 21/12 : linéaire comme multCombo (match.js) ; ancien : __COMBO_LOG |
 | `__COMPOSITION_17_12` | src/data/cafards.js:35, src/data/cafards.js:43 | Parts multiples de 0,1 ou mélange final : 10 gobelins → 3 gros à l'étape 3 ; 2 gros, 2 blindés, 1 coureur, 1 piégeur à la 4. Ancien : globalThis.__COMPOSITION_1 |
 | `__COMPOSITION_V1` | src/data/cafards.js:30, src/data/cafards.js:31, src/data/cafards.js:43 | 17/12 soir (Louis) : étapes 1 à 3 = cafards de base seulement, les espèces plus grosses (qui rapportent plus) arrivent ensuite : le mélange est décalé de 2 étap |
-| `__COMPTE_OBLIGATOIRE` | src/comptes.js:6, src/comptes.js:418 | reprend la progression locale. Ancien écran obligatoire à l'arrivée : globalThis.__COMPTE_OBLIGATOIRE = true. |
-| `__COMPTES_RELANCES_AUTO` | src/comptes.js:76, src/comptes.js:77 | 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). A |
-| `__COMPTES_SESSION_STRICTE` | src/comptes.js:52, src/comptes.js:54, src/comptes.js:307, src/comptes.js:433 | Ancien comportement (toute erreur = écran de connexion) : globalThis.__COMPTES_SESSION_STRICTE = true |
+| `__COMPTE_OBLIGATOIRE` | src/comptes.js:6, src/comptes.js:417 | reprend la progression locale. Ancien écran obligatoire à l'arrivée : globalThis.__COMPTE_OBLIGATOIRE = true. |
+| `__COMPTES_RELANCES_AUTO` | src/comptes.js:75, src/comptes.js:76 | 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). A |
+| `__COMPTES_SESSION_STRICTE` | src/comptes.js:51, src/comptes.js:53, src/comptes.js:306, src/comptes.js:432 | Ancien comportement (toute erreur = écran de connexion) : globalThis.__COMPTES_SESSION_STRICTE = true |
 | `__COUP_CAFARD_VITESSE` | src/config.js:31, src/physics.js:452 | au lancer le rapport vaut 1, donc K = l'ancien 1er coup de la toupie de base (2,6 × 1,45 × 1,5 = 5,66 PV). Coup selon la vitesse (K_CAFARD) : globalThis.__COUP_ |
 | `__CRIT_MULT` | src/stats.js:217 | 17/12 soir (Louis) : un coup critique fait TOUJOURS ×2 (ancien : globalThis.__CRIT_MULT = true) |
 | `__CRIT_X2` | src/data/aide-stats.js:19, src/data/aide-stats.js:56, src/data/aide-stats.js:64, src/stats.js:155 (+3) | 18/12 (étape 4) : l'ancien texte (surplus → ×2,2) n'était plus vrai depuis le 17/12 soir |
@@ -102,12 +102,12 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__LOT_RARE_ACHATS` | src/data/boutique.js:98, src/data/boutique.js:99 | (avant, depuis le matin : ×1,5 / ×2 / ×3 achats). Ancien : globalThis.__LOT_RARE_ACHATS = true. |
 | `__MASSE_20` | src/config.js:9, src/config.js:10 | toupie de base. Tous les calculs utilisent poids ÷ MASSE_BASE : l'équilibrage ne change pas. Ancien : globalThis.__MASSE_20 = true (20 g). |
 | `__MATHS_17_12_NON` | src/data/pieces.js:359, src/data/pieces.js:360 | Chance de la boutique 4,62 → 2 (100 % de Chance = 15 points au lieu de 6,5 : très improbable). Ancien : globalThis.__MATHS_17_12_NON = true |
-| `__MDP_SANS_VOIR` | src/comptes.js:287, src/comptes.js:298 | (le navigateur ne propose d'enregistrer qu'un champ de type password). Ancien : globalThis.__MDP_SANS_VOIR = true. |
+| `__MDP_SANS_VOIR` | src/comptes.js:286, src/comptes.js:297 | (le navigateur ne propose d'enregistrer qu'un champ de type password). Ancien : globalThis.__MDP_SANS_VOIR = true. |
 | `__MISSION_AMI_AVANT_26_12` | src/missions.js:72, src/missions.js:73 | le mélange ne change pas (seule cette mission est remplacée par la suivante du tirage). Avec elle : globalThis.__MISSION_AMI_AVANT_26_12 = true |
 | `__MIX_BUREAUX_AVANT` | src/audio.js:717, src/audio.js:1003 |  |
 | `__MONNAIE_SANS_CORRECTION` | src/save.js:24, src/save.js:25 | Retour en arrière : globalThis.__MONNAIE_SANS_CORRECTION = true (plus de correction, l'ancien montant est rendu, marqueur retiré). |
 | `__MONTAGE_7_AVANT` | src/topMesh.js:54 |  |
-| `__MOT_DEV_AVANT` | src/comptes.js:450, src/comptes.js:454 | essais (service factice). Ancien comportement (pas de bouton) : globalThis.__MOT_DEV_AVANT = true. |
+| `__MOT_DEV_AVANT` | src/comptes.js:449, src/comptes.js:453 | essais (service factice). Ancien comportement (pas de bouton) : globalThis.__MOT_DEV_AVANT = true. |
 | `__MUSIQUE_AVANT` | src/audio.js:569 |  |
 | `__MUSIQUE_BACH` | src/audio.js:578, src/audio.js:581, src/audio.js:606, src/audio.js:621 (+1) | 5 minutes, composées par outils/musique/composer.mjs (page d'écoute : ecoute-musique.html). Anciennes (Bach) : globalThis.__MUSIQUE_BACH = true. |
 | `__MUSIQUE_SANS_BOUTIQUE` | src/main.js:642, src/main.js:643 | la reprise du jeu, l'entrée dans une partie et la sortie restent immédiates. Ancien : globalThis.__MUSIQUE_SANS_BOUTIQUE = true. |
@@ -142,7 +142,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PV_MOYENNE` | src/data/aide-stats.js:75, src/main.js:716, src/main.js:782, src/main.js:783 (+3) | 20/12 : ÷ √(toupies lancées), tombées = 0 % |
 | `__RARETE_POIDS` | src/config.js:157, src/config.js:158, src/data/pieces.js:356 | src/data/pieces.js), qui s'applique aussi aux pièces. Ancien modèle (poids qui grossissent) : globalThis.__RARETE_POIDS = true. |
 | `__RECHERCHE_AVANT` | src/data/augmentes.js:66, src/data/pieces.js:451, src/stats.js:448, src/ui.js:274 (+1) | 18/12 : « Veine » → « Chance » (nom affiché de la stat) // 16/12 nuit, NERF (Louis : « nerf énormément les augmentes ») ; avant : { points: { chance: 2, veine:  |
-| `__RECOMPENSES_AVANT_26_12` | src/data/succes.js:27, src/missions.js:34, src/progression.js:16, src/tutoriel.js:39 (+1) | 26/12 récompenses selon l'effort ; ancien dosage (fin de partie 80…10, 1 boîte par succès, tuto 3 boîtes, missions 10/20/20 + 1 pièce) : globalThis.__RECOMPENSE |
+| `__RECOMPENSES_AVANT_26_12` | src/data/succes.js:27, src/missions.js:34, src/progression.js:16 | 26/12 récompenses selon l'effort ; ancien dosage (fin de partie 80…10, 1 boîte par succès, missions 10/20/20 + 1 pièce) : globalThis.__RECOMPENSES_AVANT_26_12 = |
 | `__REGLAGE_17_12` | src/config.js:102 | réglables par les tests |
 | `__RENDU_AVANT_FLUIDITE` | src/scene.js:17 |  |
 | `__REVENU_MANCHE` | src/config.js:192 | 💰 donnés à chaque fin de manche ; 17/12 soir (Louis) : supprimé (avant : 2 → globalThis.__REVENU_MANCHE = true) |
@@ -169,7 +169,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__toileMesures` | src/physics.js:402 | (tests : vitesse pendant la charge) |
 | `__TORNADE_AVANT_20_12` | src/data/pieces.js:431, src/data/pieces.js:432 | elles gardent leurs points (leur effet de Tourbillon est ÷ 2,9). Ancien : globalThis.__TORNADE_AVANT_20_12 = true |
 | `__TORNADE_CAFARD_AVANT_25_12` | src/physics.js:56 |  |
-| `__TUTO_FUSION_AVANT` | src/comptes.js:144, src/comptes.js:422, src/main.js:59, src/main.js:498 | 25/12 : fermé après ce duel = fait |
+| `__TUTO_FUSION_AVANT` | src/comptes.js:143, src/comptes.js:421, src/main.js:59, src/main.js:498 | 25/12 : fermé après ce duel = fait |
 | `__TUTO_SOBRE_AVANT` | src/match.js:34, src/match.js:35, src/match.js:57, src/match.js:66 (+5) | qui n'achètent rien, terrain neutre, rien de compté). Ancien tutoriel « sobre » : globalThis.__TUTO_SOBRE_AVANT = true |
 | `__VIE_AVANT_19_12` | src/config.js:118, src/config.js:119 | sans palier ni hausse par lancer (la vie est la même pendant tout un round). Ancienne courbe : globalThis.__VIE_AVANT_19_12 = true |
 | `__VIE_ETAPES` | src/config.js:116 | Ancien calcul (étapes ×1,03 puis ×1,12, et ×1,03 par lancer) : globalThis.__VIE_ETAPES = true. |

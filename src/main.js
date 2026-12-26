@@ -40,7 +40,7 @@ import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, act
 import { htmlChances } from './chances.js'; // 26/12 : chances réelles des boîtes, calculées depuis le tirage // 26/12 : pass de combat (caché : ?achats=1)
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
-import { recompenser, BOITES_TUTO, RECOMPENSES_AVANT } from './progression.js';
+import { recompenser, RECOMPENSES_AVANT } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
 import { BUREAU, BUREAUX } from './data/bureaux.js';
 import { initSocle } from './socle-augmentes.js';
@@ -56,7 +56,7 @@ import { TYPES } from './data/cafards.js';
 await porteComptes();
 let save = charger();
 // 25/12 (Louis : « ça va très vite saouler les joueurs ») : tutoriel fermé après la fin de son 1er duel : considéré comme fait, récompense donnée (une fois)
-if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += BOITES_TUTO; save.tutoRecompense = true; } sauver(save); }
+if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += 3; save.tutoRecompense = true; } sauver(save); }
 if (monnaieTouchee) sauver(save); // 24/12 : monnaie de l'ancien mode test retirée (save.js corrigerMonnaie) : copie locale et en ligne
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
 const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;
@@ -370,9 +370,9 @@ function precompiler(equipe, niv) {
 function finTutoriel() {
   tutoriel.arreter();
   retourAtelier();
-  // Récompense : 3 petits paquets (Louis, 28/11), 1 depuis le 26/12 (BOITES_TUTO) ; le tutoriel continue dans la boutique pour l'ouvrir
+  // Récompense : 3 petits paquets (Louis, 28/11) ; le tutoriel continue dans la boutique pour apprendre à les ouvrir
   const premiere = !save.tutoRecompense; // la récompense n'est valable qu'une seule fois
-  if (premiere) { save.boites += BOITES_TUTO; save.tutoRecompense = true; }
+  if (premiere) { save.boites += 3; save.tutoRecompense = true; }
   save.tutoFait = true;
   sauver(save); atelier.rendre(); majJouer();
   UI.finTutoriel(premiere, () => { allerA('boutiqueMeta'); if (save.boites > 0) tutoriel.commencerBoutique(); });

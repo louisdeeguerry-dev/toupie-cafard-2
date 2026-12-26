@@ -24,4 +24,4 @@ export const SUCCES_26_12 = [
   { id: 'victoire1', palier: 4, nom: 'Le roi du bureau', icone: '🏆', texte: 'Gagne 1 partie', evt: 'victoire', obj: 1, boites: 0, ecrous: 30 },
 ];
 // Ancien dosage (25/12) : 1 boîte mystère par succès, pas d'écrous
-export const SUCCES = globalThis.__RECOMPENSES_AVANT_26_12 ? SUCCES_26_12.map(d => ({ ...d, boites: 1, ecrous: 0 })) : SUCCES_26_12; // 26/12 récompenses selon l'effort ; ancien dosage (fin de partie 80…10, 1 boîte par succès, tuto 3 boîtes, missions 10/20/20 + 1 pièce) : globalThis.__RECOMPENSES_AVANT_26_12 = true
+export const SUCCES = globalThis.__RECOMPENSES_AVANT_26_12 ? SUCCES_26_12.map(d => ({ ...d, boites: 1, ecrous: 0 })) : SUCCES_26_12; // 26/12 récompenses selon l'effort ; ancien dosage (fin de partie 80…10, 1 boîte par succès, missions 10/20/20 + 1 pièce) : globalThis.__RECOMPENSES_AVANT_26_12 = true
