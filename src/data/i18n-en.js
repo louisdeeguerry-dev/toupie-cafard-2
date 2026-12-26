@@ -1248,4 +1248,9 @@ export default {
 "Confidentialité": "Privacy",
 "🇧🇪 Les boîtes payantes ne sont pas vendues en Belgique (là-bas, une boîte au contenu tiré au hasard compte comme un jeu de hasard). Le pass de combat, lui, reste disponible.": "🇧🇪 Paid boxes are not sold in Belgium (there, a box with random contents counts as gambling). The battle pass is still available.",
 "Les boîtes payantes ne sont pas vendues en Belgique (là-bas, une boîte au contenu tiré au hasard compte comme un jeu de hasard). Le pass de combat, lui, reste disponible.": "Paid boxes are not sold in Belgium (there, a box with random contents counts as gambling). The battle pass is still available.",
+  // 26/12 : atelier plus clair (pièce équipée, panneau Montage)
+  "✓ Équipée": "✓ Equipped",
+  "Équipée": "Equipped",
+  "🧩 Montage": "🧩 Setup",
+  "Montage : les pièces équipées": "Setup: equipped parts",
 };

@@ -111,6 +111,7 @@ const atelier = UI.creerAtelier(save, {
   onJouer: () => demarrer(),
   onBoite: () => boite(),
   onBureau: id => bureauVitrine(id),
+  onAller() { if (enListeBuilds) pageBuilds(false); }, // 26/12 : panneau Montage depuis la page des builds
 });
 if (save.tutoFait === undefined && save.parties > 0) { save.tutoFait = true; sauver(save); }
 majJouer();
@@ -563,6 +564,17 @@ function retourAtelier() {
 
 lanceur.onLancer = lancer;
 document.getElementById('btnStats').addEventListener('click', UI.basculerStats);
+// 26/12 (Louis : « le bouton des stats tout le temps disponible ») : le bouton 📊 sort du HUD (qui passait sous la boutique, la pause…)
+// et flotte par-dessus tous les écrans de partie, à la même place ; le panneau des stats s'ouvre au-dessus. Ancien : globalThis.__STATS_HUD_AVANT
+if (!globalThis.__STATS_HUD_AVANT) {
+  const b = document.getElementById('btnStats'), place = document.createElement('span');
+  place.className = 'pastille place-stats'; place.setAttribute('aria-hidden', 'true'); b.before(place); document.body.append(b);
+  b.classList.add('stats-flottant'); document.documentElement.classList.add('stats-flottant-on');
+  const ps = document.getElementById('panneauStats');
+  const suivre = () => { const r = place.getBoundingClientRect(), vu = r.width > 0 && r.height > 0 && ps.classList.contains('cache'); // caché quand le panneau est ouvert (sa croix ✕ reste libre)
+    b.style.display = vu ? '' : 'none'; if (vu) { b.style.left = r.left + 'px'; b.style.top = r.top + 'px'; place.style.width = b.offsetWidth + 'px'; place.style.height = b.offsetHeight + 'px'; } };
+  setInterval(suivre, 200); addEventListener('resize', suivre); const mo = new MutationObserver(suivre); for (const el of [ps, document.getElementById('hud')]) mo.observe(el, { attributes: true, attributeFilter: ['class'] }); suivre();
+}
 // Bouton Abandonner / Quitter (toujours visible en partie, même sur la boutique) : son texte dépend du mode
 const TEXTES_QUITTER = {
   entrainement: { bouton: '🚪 Quitter', titre: '' },

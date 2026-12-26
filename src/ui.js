@@ -256,7 +256,20 @@ function statsBords(id) {
     : [['↩️', 'Vitesse gardée au rebond = ta stat Rebond (75 % de base)', ''], ['🔄', `−${String(BORDS.neutreRotation * 100).replace('.', ',')} % de rotation par rebond (moins avec ta stat Rebond)`, 'moins']];
   return `<span class="bords">${st.map(([i, t, c]) => `<span class="pastille ${c}">${i} ${t}</span>`).join('')}</span>`;
 }
-export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = () => {}, onEquipe = () => {}, onBureau = () => {} }) {
+export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = () => {}, onEquipe = () => {}, onBureau = () => {}, onAller = () => {} }) {
+  // 26/12 (Louis, étape 2 : atelier plus clair) : pièce équipée marquée et en tête, panneau « Montage » toujours visible,
+  // stats plus compactes. Ancien atelier : globalThis.__ATELIER_AVANT
+  const clair = () => !globalThis.__ATELIER_AVANT;
+  const marqueEq = '<span class="marque-equipee">✓ Équipée</span>';
+  const enTete = (liste, de = x => x) => clair() ? [...liste].sort((a, b) => (save.equipe[de(b).slot] === de(b).id) - (save.equipe[de(a).slot] === de(a).id)) : liste;
+  function rendreMontage() {
+    const m = $('montage'); if (!m) return;
+    const eq = save.equipe, T = TERRAIN[save.terrain] || TERRAIN.aucun;
+    const bouton = (id, icone, nom, rar, titre, on) => `<button class="mt ${on ? 'on' : ''}" data-aller="${id}" style="--rar:${rar}" title="${esc(titre)}" aria-label="${esc(titre)}"><span class="mi">${icone}</span><span class="mn">${esc(nom)}</span></button>`;
+    m.innerHTML = '<div class="montage-tete">🧩 Montage</div><div class="montage-liste">' + SLOTS.map(s => { const p = PIECE[eq[s.id]];
+      return bouton(s.id, s.icone, p.nom, RARETES[p.rarete].couleur, s.nom + ' : ' + p.nom, s.id === slotChoisi); }).join('')
+      + bouton('terrain', T?.icone || '🏟️', T?.nom || 'Terrain', '#3d2e22', 'Terrain : ' + (T?.nom || ''), onglet === 'terrain') + '</div>';
+  }
   let onglet = 'toupie', slotChoisi = null, apercu = null; // apercu : { id, niv }
   // Recherche (3/12, Louis) : taper une stat (« endurance ») ou cliquer sur une barre de stat → toutes les pièces qui la modifient
   let recherche = '';
@@ -290,15 +303,16 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
       const a = !!save.collection[p.id], k = a ? nivDe(save, p.id) : 1;
       const badge = st ? `<span class="res-stat ${v > 0 ? 'plus' : 'moins'}">${st.icone} ${v > 0 ? 'bonus' : 'malus'}</span>` : '';
       return `<div class="carte ${a ? '' : 'manquante'} ${save.equipe[p.slot] === p.id ? 'equipee' : ''}" ${a ? `data-piece="${p.id}" data-niv="${k}"` : ''} style="--rar:${RARETES[p.rarete].couleur}">
-        <div class="petit">${SLOTS.find(s => s.id === p.slot).icone} ${SLOTS.find(s => s.id === p.slot).nom}${badge}${a ? '' : ' · 🔒 pas encore trouvée'}</div>${carteHtml(p, k)}${a ? chipsNiveaux(p) : ''}
+        <div class="petit">${SLOTS.find(s => s.id === p.slot).icone} ${SLOTS.find(s => s.id === p.slot).nom}${badge}${a ? '' : ' · 🔒 pas encore trouvée'}${clair() && save.equipe[p.slot] === p.id ? marqueEq : ''}</div>${carteHtml(p, k)}${a ? chipsNiveaux(p) : ''}
         <button class="loupe" data-inspecter="${p.id}" title="Voir la pièce en grand">🔍</button></div>`;
     };
     if (!trouve.length) return tete + `<p class="petit">Aucune pièce ${ou ? `de type ${esc(ou.nom.toLowerCase())} ` : ''}ne correspond.</p>`;
-    return tete + slotsVus.map(sl => `${slotChoisi ? '' : `<h4 class="res-groupe">${sl.icone} ${esc(sl.nom)}</h4>`}${trouve.filter(r => r.p.slot === sl.id).map(carte).join('')}`).join('');
+    return tete + slotsVus.map(sl => `${slotChoisi ? '' : `<h4 class="res-groupe">${sl.icone} ${esc(sl.nom)}</h4>`}${enTete(trouve.filter(r => r.p.slot === sl.id), r => r.p).map(carte).join('')}`).join('');
   }
 
   function rendre() {
     const eq = save.equipe;
+    $('atelier').classList.toggle('atelier-clair', clair()); rendreMontage();
     document.querySelectorAll('#onglets [data-onglet]').forEach(b => b.classList.toggle('on', b.dataset.onglet === onglet));
     document.querySelectorAll('#onglets [data-onglet]').forEach(b => { // 13/12 : point rouge sur l'onglet qui contient une pièce pas encore vue
       let d = b.querySelector('.point-rouge'); if (!d) { d = document.createElement('b'); d.className = 'point-rouge'; b.style.position = 'relative'; b.appendChild(d); }
@@ -318,19 +332,19 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
         const p = PIECE[eq[s.id]], k = nivDe(save, p.id);
         const aVoir = (save.nouveau || []).some(id => PIECE[id]?.slot === s.id);
         return `<button class="slot g-${s.groupe} ${s.id === slotChoisi ? 'choisi' : ''}" data-slot="${s.id}" style="--rar:${RARETES[p.rarete].couleur}">
-          ${aVoir ? '<b class="point-rouge"></b>' : ''}<div class="lib">${s.icone} ${s.nom}</div><div class="nom" style="color:${RARETES[p.rarete].couleur}">${esc(p.nom)}${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div>${save.skins?.[p.id]?.includes(save.skinsChoisis?.[p.id])
+          ${aVoir ? '<b class="point-rouge"></b>' : ''}<div class="lib">${s.icone} ${s.nom}</div><div class="nom" style="color:${RARETES[p.rarete].couleur}">${clair() ? '<span class="coche-eq" title="Équipée">✓</span>' : ''}${esc(p.nom)}${k > 1 ? ` <span class="niv-badge">niv ${k}</span>` : ''}</div>${save.skins?.[p.id]?.includes(save.skinsChoisis?.[p.id])
             ? `<span class="skin-puce on" data-skin-slot="${p.id}" title="Skin porté : à changer dans l'onglet ✨ Skins">✨ ${esc(nomSkin(p.id, save.skinsChoisis[p.id]))}</span>` : ''}</button>`;
       }).join('');
     if (recherche.trim() && onglet !== 'terrain' && onglet !== 'skins') {
       montrer('slots', false); $('choix').innerHTML = resultatsRecherche(); rendreStats(); return;
     }
-    const possedees = PIECES.filter(p => p.slot === slotChoisi && save.collection[p.id]);
+    const possedees = enTete(PIECES.filter(p => p.slot === slotChoisi && save.collection[p.id]));
     const slot = SLOTS.find(s => s.id === slotChoisi);
     const total = PIECES.filter(p => p.slot === slotChoisi).length;
     $('choix').innerHTML = !slot ? '' : `<button class="retour-menu retour-piece">← Retour</button>
       <h3>${slot.icone} ${slot.nom}</h3><div class="petit">${esc(slot.desc)} — ${possedees.length}/${total} trouvées</div>` + possedees.map(p => {
       const k = nivDe(save, p.id), chips = chipsNiveaux(p);
-      return `<div class="carte ${eq[slotChoisi] === p.id ? 'equipee' : ''}" data-piece="${p.id}" data-niv="${k}" style="--rar:${RARETES[p.rarete].couleur}">${save.nouveau?.includes(p.id) ? '<b class="tag-nouveau">NOUVEAU</b>' : ''}${carteHtml(p, k)}${chips}
+      return `<div class="carte ${eq[slotChoisi] === p.id ? 'equipee' : ''}" data-piece="${p.id}" data-niv="${k}" style="--rar:${RARETES[p.rarete].couleur}">${save.nouveau?.includes(p.id) ? '<b class="tag-nouveau">NOUVEAU</b>' : ''}${clair() && eq[slotChoisi] === p.id ? marqueEq : ''}${carteHtml(p, k)}${chips}
         <button class="loupe" data-inspecter="${p.id}" title="Voir la pièce en grand">🔍</button></div>`;
     }).join('');
     if (slot && save.nouveau?.some(id => PIECE[id]?.slot === slotChoisi)) { save.nouveau = save.nouveau.filter(id => PIECE[id]?.slot !== slotChoisi); sauver(save); } // vues : le point rouge s'éteint au prochain affichage
@@ -435,6 +449,13 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     slotChoisi = slotChoisi === b.dataset.slot ? null : b.dataset.slot; apercu = null;
     son('choix', { volume: 0.5 }); son('toc', { volume: 0.45, hauteur: slotChoisi ? 1.25 : 0.9 });
     rendre(); onSelection(onglet, slotChoisi);
+  });
+  $('montage')?.addEventListener('click', e => { // 26/12 : un appui sur une pièce du montage = on va à cette pièce
+    const b = e.target.closest('[data-aller]'); if (!b) return;
+    const id = b.dataset.aller; recherche = ''; $('recherchePieces').value = ''; apercu = null;
+    if (id === 'terrain') { onglet = 'terrain'; slotChoisi = null; } else { onglet = SLOTS.find(s => s.id === id).groupe; slotChoisi = id; }
+    son('choix', { volume: 0.5 }); son('toc', { volume: 0.45, hauteur: 1.25 });
+    rendre(); onSelection(onglet, slotChoisi); onAller();
   });
   const chercher = q => { recherche = q; $('recherchePieces').value = q; apercu = null; rendre(); }; // (4/12 : on reste dans l'emplacement ouvert)
   $('recherchePieces').addEventListener('input', e => { recherche = e.target.value; rendre(); });

@@ -180,3 +180,5 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__VIE_ETAPES` | src/config.js:116 | Ancien calcul (étapes ×1,03 puis ×1,12, et ×1,03 par lancer) : globalThis.__VIE_ETAPES = true. |
 | `__VIE_HAUSSE` | src/config.js:99 | 20/12 : vie des cafards (voir CAFARDS.vieCafard) ; hausse = % par round (Louis : 8 % « beaucoup trop » → 3 % en attendant sa valeur) |
 | `__VIE_LINEAIRE` | src/config.js:119 |  |
+| `__ATELIER_AVANT` | src/ui.js:262 | 26/12 (Louis, étape 2) : ancien atelier — sans marque « ✓ Équipée », sans tri de la pièce équipée en tête, sans panneau « Montage », stats en 2 colonnes |
+| `__STATS_HUD_AVANT` | src/main.js:569 | 26/12 (Louis, étape 2) : ancien bouton 📊 dans le HUD (caché par la boutique entre deux manches, la pause, l’écran de fin) |

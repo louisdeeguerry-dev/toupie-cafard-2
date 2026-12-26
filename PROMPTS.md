@@ -3596,3 +3596,10 @@ Rôle : développeur paiements. Sur achats-ouverture : fixer Stripe-Version 2026
 Rôle : développeur interface. Avant un achat en euros, toutes les lignes de chances visibles sans défiler dans la liste (fenêtre d'achat et « Avant de payer »), PC 1000×650 et téléphone ; la fenêtre peut défiler. Une capture PC, une téléphone.
 ### Fait
 - Plus de hauteur max sur la liste ; c'est le voile de la fenêtre qui défile ; ouvrir les chances fait défiler jusqu'à la liste. Test navigateur : 13 lignes sans défilement partout.
+
+## 2026-12-26 — Étape 2 : atelier plus clair, bouton 📊 toujours disponible (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur interface. Branche atelier-clair (depuis b699611), sans publier. Dans l'Atelier : marquer « ✓ Équipée » la pièce équipée et la mettre en tête ; petit panneau « Montage » toujours visible (7 pièces, un appui = aller à la pièce) sans cacher la toupie ; stats plus compactes pour voir au moins 4 cases / 1 carte entière ; bouton 📊 touchable dans toutes les phases de partie, panneau par-dessus, écran d'avant intact. Ancien comportement derrière __ATELIER_AVANT et __STATS_HUD_AVANT ; FR + EN ; cibles ≥ 40 px ; aucune stat ni sauvegarde touchée.
+### Fait
+- Marque verte « ✓ Équipée » + tri en tête (liste, recherche), coche ✓ dans les cases ; panneau Montage (PC : bande haute, en bas quand une pièce ou les builds sont ouverts ; téléphone : deux colonnes d'icônes de part et d'autre de la toupie) ; stats en 3 colonnes compactes (PC 1 → 4 cases ; téléphone : les 19 stats visibles sans défiler).
+- 📊 sorti du HUD, flottant (z 170) à sa place ; panneau des stats au-dessus (z 165) ; bouton caché tant que le panneau est ouvert. Contrôle elementFromPoint : touchable en jeu, pause, boutique, présentation du duel, duel, fin (PC + téléphone), 0 erreur.
