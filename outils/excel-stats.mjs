@@ -54,7 +54,7 @@ const F = [
   ['feu', 'Durée des flammes (s)', 'P', '0.00', 'feuDuree', '26/12 : les points n\'allongent que la durée'],
   ['arc', 'Arc électrique (force)', '(0.6/REF_ARC+0.1*PENTE)*P', '0.000', 'arc', ''],
   ['arc', 'Portée de l\'arc (m)', '0.22+0.015*PENTE*P', '0.000', 'arcPortee', ''],
-  ['toile', 'Toile (force)', '(0.5/REF_TOILE+0.08*PENTE)*P', '0.000', 'toile', ''],
+  ['toile', 'Toile (force)', '(0.5/REF_TOILE+0.08*PENTE)*P', '0.000', 'toile', '26/12 : × Lames du lanceur, ÷ poids et × part reçue (Inertie) de la cible ; vitesse ÷ (1 + 0,03 × force), rotation −1,3 % × force'],
   ['toile', 'Durée de la toile (s)', '6+PENTE*P', '0.0', 'toileDuree', ''],
   ['laser', 'Laser (force)', '(0.35/REF_LASER+0.05*PENTE)*P', '0.000', 'laser', ''],
   ['laser', 'Durée du laser (s)', '12+PENTE*P', '0.0', 'laserDuree', ''],

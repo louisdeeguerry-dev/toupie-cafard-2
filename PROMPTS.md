@@ -3833,3 +3833,7 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-26 — Traînée de feu à dégâts fixes (PC)
 **Prompt optimisé** : Rôle : équilibreur et développeur. Rendre fixes les dégâts de la Traînée de feu ; les points n'allongent que la durée des flammes ; 2 passages au même endroit = 2 fois les dégâts, rien de plus. Garder le Feu au niveau des autres stats d'attaque, corriger textes, bots et tableur, garder l'ancienne règle derrière un interrupteur. Ne pas publier.
 **Fait** : 6 PV/s à un gobelin, 8 %/s à une toupie, 0,2 s de flammes par point. Cumul 1 / 2 / 3 passages prouvé en vraie physique. Place du spécialiste Feu 3,5 (avant 3,6 ; Critique 4,0). Interrupteur `__FEU_AVANT_26_12`. Branche `feu-fixe`, non publiée.
+
+## 2026-12-26 — Toile d'araignée proportionnelle aux dégâts (PC)
+**Prompt optimisé** : Rôle : équilibreur et développeur. Le ralentissement d'une toile suit les dégâts et la Toile du lanceur, baisse avec le poids et l'Inertie de la cible, linéaire, sans nouvelle stat, sans jamais arrêter net. Garder la Toile au niveau des autres stats d'attaque. Ne pas publier.
+**Fait** : vitesse ÷ (1 + 0,03 × force) ; une toile à 10 points ralentit une toupie normale de 7 % au lieu de 20 %. Duels inchangés (42 / 58 / 72 %). Textes FR et EN, bots, tableur, interrupteur `__TOILE_AVANT_26_12`. Non publié.
