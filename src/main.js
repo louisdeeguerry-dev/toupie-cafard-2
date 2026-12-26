@@ -40,6 +40,9 @@ import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
 import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debutFini, prochain as prochainSucces, aAnnoncer as succesAAnnoncer, retroAAnnoncer, verifier as verifierSucces, PALIERS, SUCCES_AVANT } from './succes.js';
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
+import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal, prixLocal } from './pass.js';
+import { paiementPret, payer, lireLivraisons } from './paiement.js'; // 26/12 : paiement Stripe en mode test, ÉTEINT (PAIEMENT_ACTIF)
+import { htmlChances } from './chances.js'; // 26/12 : chances réelles des boîtes, calculées depuis le tirage // 26/12 : pass de combat (caché : ?achats=1)
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
 import { recompenser, RECOMPENSES_AVANT } from './progression.js';
@@ -963,29 +966,42 @@ if (SUCCES_BARRE) { // la plaque rejoint le profil (niveau, écrous, boîtes) da
   ro.observe(pr); ro.observe(document.getElementById('barreHaut'));
 }
 let premiereVueMissions = true;
+// 26/12 (chef de projet) : badge « 🎟️ Pass » au lieu de « ×2 » (les montants sont déjà doublés). Ancien badge : globalThis.__BADGE_X2_AVANT_26_12 = true
+const BADGE_PASS = globalThis.__BADGE_X2_AVANT_26_12 ? `<b class="x2">×2</b>` : `<b class="x2 pass">🎟️ Pass</b>`;
 function majMissions() {
   if (!SUCCES_AVANT) verifierSucces();
   const n = aReclamer() + (SUCCES_AVANT ? 0 : aReclamerSucces());
   document.querySelectorAll('.badge-missions').forEach(b => { b.textContent = n ? String(n) : ''; b.classList.toggle('cache', !n); });
   majPlaqueSucces();
   const el = $m('missionsListe'); if (!el) return;
+  // 26/12 : phrase d'aide avec le pass (2 pièces par jour, boîte de 10) ; sans pass, le texte d'origine n'est pas touché
+  const aide = $m('missionsAide');
+  if (aide && (passActif() || aide.dataset.pass)) {
+    const x = multiplicateurPass();
+    aide.textContent = x > 1 ? `Récompenses : des écrous 🔩 ×${x} avec le pass (100 = 1 boîte). Toutes les missions du jour : 🧩 ${x} pièces de toupie. Tout le mois : 📦 une boîte de ${5 * x} pièces.`
+      : 'Récompenses : des écrous 🔩 (100 = 1 boîte). Toutes les missions du jour : 🧩 1 pièce de toupie. Tout le mois : 📦 une boîte de 5 pièces.';
+    aide.dataset.pass = x > 1 ? '1' : '';
+  }
   if (premiereVueMissions) { premiereVueMissions = false; if (!SUCCES_AVANT && !debutFini()) periodeMissions = 'succes'; }
   const ongletSucces = SUCCES_AVANT ? '' : (k => `<button class="chip-skin ${periodeMissions === 'succes' ? 'on' : ''}" data-periode="succes">🏆 Succès${k ? ` <b class="badge">${k}</b>` : ''}</button>`)(aReclamerSucces());
   $m('missionsOnglets').innerHTML = (debutFini() ? '' : ongletSucces) + Object.entries(PERIODES).map(([p, P]) => { const k = missions(p).filter(m => m.finie && !m.recue).length + (bonusMissions(p)?.dispo ? 1 : 0);
     return `<button class="chip-skin ${p === periodeMissions ? 'on' : ''}" data-periode="${p}">${P.nom}${k ? ` <b class="badge">${k}</b>` : ''}</button>`; }).join('') + (debutFini() ? ongletSucces : '');
-  // 26/12 : aide écrite ici (un seul nœud de texte, traduit en entier ; ancien texte avec l'interrupteur)
-  if ($m('missionsAide')) $m('missionsAide').textContent = RECOMPENSES_AVANT ? 'Récompenses : des écrous 🔩 (100 = 1 boîte). Toutes les missions du jour : 🧩 1 pièce de toupie. Tout le mois : 📦 une boîte de 5 pièces.' : 'Récompenses : des écrous 🔩 (100 = 1 boîte). Toutes les missions du jour : 15 🔩 de plus. Tout le mois : 📦 une boîte de 5 pièces.';
+  // 26/12 : aide écrite ici (un seul nœud de texte, traduit en entier ; ancien texte avec l'interrupteur) ; avec le pass, bonus du jour ×2 (30 🔩)
+  if (aide && !RECOMPENSES_AVANT) { const x = multiplicateurPass(), j = (bonusMissions('jour')?.ecrous) || 15 * x;
+    aide.textContent = x > 1 ? `Récompenses : des écrous 🔩 ×${x} avec le pass (100 = 1 boîte). Toutes les missions du jour : ${j} 🔩 de plus. Tout le mois : 📦 une boîte de ${5 * x} pièces.`
+      : `Récompenses : des écrous 🔩 (100 = 1 boîte). Toutes les missions du jour : ${j} 🔩 de plus. Tout le mois : 📦 une boîte de 5 pièces.`; }
+  else if (aide && !aide.dataset.pass) aide.textContent = 'Récompenses : des écrous 🔩 (100 = 1 boîte). Toutes les missions du jour : 🧩 1 pièce de toupie. Tout le mois : 📦 une boîte de 5 pièces.';
   if (periodeMissions === 'succes' && !SUCCES_AVANT) { $m('missionsTemps').textContent = RECOMPENSES_AVANT ? '🏆 Une boîte mystère par succès, à ouvrir dans la Boutique.' : '🏆 Des écrous 🔩 pour chaque succès, selon l\'effort (100 🔩 = 1 boîte mystère).'; el.innerHTML = htmlSucces();
     setTimeout(() => el.querySelectorAll('[data-ouvrir-boite]').forEach(b => { b.disabled = false; }), 700); return; } // (un double clic sur Réclamer n'ouvre pas la boutique)
-  $m('missionsTemps').textContent = `⏳ Nouvelles missions dans ${dureeRestante(periodeMissions)}`;
+  $m('missionsTemps').textContent = `⏳ Nouvelles missions dans ${dureeRestante(periodeMissions)}` + (passActif() ? ` · 🎟️ Pass de combat : ${joursRestants()} j restants` : '');
   el.innerHTML = missions(periodeMissions).map(m => `<div class="mission ${m.recue ? 'recue' : m.finie ? 'finie' : ''}">
     <div class="m-titre">${m.icone} ${m.texte}</div>
     <div class="barre"><i style="width:${Math.round(100 * m.n / m.obj)}%"></i></div>
-    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${[m.ecrous ? m.ecrous + ' 🔩' : '', m.boites ? m.boites + ' 📦' : '', m.piece ? '🧩 1 pièce de toupie' : ''].filter(Boolean).join(' + ') || '🎯 compte pour le bonus'}</span>
+    <div class="m-bas"><span class="petit">${m.n} / ${m.obj}</span><span class="m-gain">${[m.ecrous ? m.ecrous + ' 🔩' : '', m.boites ? m.boites + ' 📦' : '', m.piece ? (m.piece > 1 ? `🧩 ${m.piece} pièces de toupie` : '🧩 1 pièce de toupie') : ''].filter(Boolean).join(' + ') || '🎯 compte pour le bonus'}${m.x2 && (m.ecrous || m.boites || m.piece) ? ' ' + BADGE_PASS : ''}</span>
     ${m.recue ? '<span class="petit">✔ Reçue</span>' : m.finie && (m.ecrous || m.boites || m.piece) ? `<button class="btn" data-reclamer="${m.id}">Réclamer</button>` : m.finie ? '<span class="petit">✔ Réussie</span>' : ''}</div></div>`).join('')
     + (bo => bo ? `<div class="mission bonus ${bo.recu ? 'recue' : bo.dispo ? 'finie' : ''}"><div class="m-titre">🏆 Toutes les missions ${periodeMissions === 'mois' ? 'du mois' : 'du jour'}</div>
     <div class="barre"><i style="width:${Math.round(100 * bo.n / bo.obj)}%"></i></div>
-    <div class="m-bas"><span class="petit">${bo.n} / ${bo.obj}</span><span class="m-gain">${bo.texte}</span>${bo.recu ? '<span class="petit">✔ Reçu</span>' : bo.dispo ? `<button class="btn" data-bonus="${periodeMissions}">Réclamer</button>` : ''}</div></div>` : '')(bonusMissions(periodeMissions));
+    <div class="m-bas"><span class="petit">${bo.n} / ${bo.obj}</span><span class="m-gain">${bo.texte}${bo.x2 ? ' ' + BADGE_PASS : ''}</span>${bo.recu ? '<span class="petit">✔ Reçu</span>' : bo.dispo ? `<button class="btn" data-bonus="${periodeMissions}">Réclamer</button>` : ''}</div></div>` : '')(bonusMissions(periodeMissions));
 }
 initSucces(save, () => majMissions());
 initMissions(save, () => majMissions());
@@ -1263,6 +1279,33 @@ renderer.domElement.addEventListener('click', e => {
   if (id) proposerAchat(id);
 });
 // Les mêmes paquets en boutons dans le panneau (plus simple au doigt et au clavier)
+// 26/12 : carte du pass de combat (cachée sans ?achats=1 ; achat inactif ; activation d'essai en local seulement)
+function majCartePass() {
+  const c = document.getElementById('cartePass'); if (!c) return;
+  c.classList.toggle('cache', !achatsVisibles()); if (!achatsVisibles()) return;
+  const px = document.getElementById('passPrix'); if (px) px.textContent = prixLocal(PASS.prix, true);
+  const etat = document.getElementById('passEtat'); etat.textContent = passActif() ? `✅ Actif : encore ${joursRestants()} j` : '';
+  document.getElementById('passEssai')?.classList.toggle('cache', !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname));
+  const b = document.getElementById('passAcheter'); // 26/12 : actif seulement quand le paiement est branché (src/paiement.js)
+  if (b && paiementPret()) { b.disabled = false; b.textContent = 'Acheter'; }
+}
+document.getElementById('passAcheter')?.addEventListener('click', e => { // 26/12 : fenêtre « achat définitif » avant Stripe (src/paiement.js)
+  const b = e.currentTarget; b.disabled = true;
+  payer('pass', { nom: `Pass de combat (${PASS.jours} jours)`, prix: prixLocal(PASS.prix) }).then(parti => { if (!parti) b.disabled = false; })
+    .catch(() => { b.disabled = false; alert('Paiement indisponible pour l\'instant. Réessaie plus tard.'); });
+});
+document.getElementById('passEssai')?.addEventListener('click', () => { if (activerPassEssai()) { majCartePass(); majMissions(); } });
+majCartePass();
+lireLivraisons(save, sauver).then(r => { if (r) { majCartePass(); majMissions(); atelier.rendre(); } }); // rien tant que PAIEMENT_ACTIF = false
+// 26/12 : prix en euros à côté du prix en écrous, et accès aux chances réelles (cachés sans ?achats=1 ou avec __SANS_LOTS_EUROS_26_12)
+function majLotsEuros() {
+  const v = lotsEurosVisibles();
+  for (const el of document.querySelectorAll('[data-euros]')) { el.textContent = `ou ${prixLocal(PRODUITS[el.dataset.euros].euros)}`; el.classList.toggle('cache', !v); }
+  document.getElementById('voirChances')?.classList.toggle('cache', !v);
+  if (!v) document.getElementById('chancesBoites')?.classList.add('cache');
+}
+document.getElementById('voirChances')?.addEventListener('click', () => { const d = document.getElementById('chancesBoites'); d.innerHTML = htmlChances(save); d.classList.toggle('cache'); });
+majLotsEuros();
 document.getElementById('produitsMeta').addEventListener('click', e => { const b = e.target.closest('[data-produit]'); if (b) proposerAchat(b.dataset.produit); });
 // Confirmation d'achat (7/12) : fenêtre centrée sur un voile — prix, solde après achat, « Acheter et ouvrir » en grand,
 // « Acheter et garder » en second, ✕ / Échap / clic à côté pour annuler, Entrée pour acheter et ouvrir
@@ -1273,9 +1316,10 @@ function proposerAchat(id) {
   const p = PRODUITS[id], ok = save.ecrous >= p.prix, el = $('achatPaquet'), nb = n => n.toLocaleString('fr-FR'), M = MONNAIE.icone;
   el.innerHTML = `<button class="fermer" id="annulerAchat" aria-label="Annuler">✕</button>
     <div class="ap-icone">${p.pieces > 1 ? '📦📦' : '📦'}</div><div class="grand">${p.nom}</div><div class="ap-contenu">${p.desc}</div>
-    <div class="ap-lignes"><div><span>Prix</span><b>${nb(p.prix)} ${M}</b></div>
+    <div class="ap-lignes"><div><span>Prix</span><b>${nb(p.prix)} ${M}</b></div>${lotsEurosVisibles() && p.euros ? `<div><span>Ou en euros</span><b>${prixLocal(p.euros, true)}</b></div>` : ''}
       ${ok ? `<div><span>Ton solde après l'achat</span><b>${nb(save.ecrous - p.prix)} ${M}</b></div>` : `<div class="manque"><span>Il te manque</span><b>${nb(p.prix - save.ecrous)} ${M}</b></div>`}</div>
     <button class="btn large" id="confirmerAchat" ${ok ? '' : 'disabled'}>${ok ? `📦 Acheter et ouvrir` : 'Pas assez d\'écrous'}</button>
+    ${lotsEurosVisibles() && p.euros ? `<button class="btn second large" id="payerEuros"${paiementPret() ? '' : ' disabled'}>💶 Payer ${prixLocal(p.euros)}${paiementPret() ? '' : ' : bientôt'}</button>${enLocal() ? '<button class="lien-test" id="essaiEuros">🧪 Recevoir et ouvrir sans payer (essai local)</button>' : ''}<button class="lien-chances" id="chancesAchat">🎲 Voir les chances réelles</button><div class="chances cache" id="chancesAchatDetail"></div>` : ''}
     ${ok ? `<button class="btn second large" id="garderAchat">📥 Acheter et garder pour plus tard</button>
       <div class="petit">Gardées, ${p.pieces > 1 ? 'elles s\'ajoutent' : 'elle s\'ajoute'} à ton stock (${save.boites} en ce moment) : bouton 📦 Ouvrir de la boutique.</div>` : '<div class="petit">Gagne des écrous en jouant des parties.</div>'}`;
   $('achatVoile').classList.remove('cache');
@@ -1283,6 +1327,14 @@ function proposerAchat(id) {
   $('achatVoile').onclick = e => { if (e.target.id === 'achatVoile') fermerAchat(); };
   addEventListener('keydown', toucheAchat);
   $('annulerAchat').onclick = fermerAchat;
+  // 26/12 : lots en euros (caché, sans paiement). Chances calculées depuis le code ; essai de l'ouverture en local seulement
+  if ($('chancesAchat')) $('chancesAchat').onclick = () => { const d = $('chancesAchatDetail'); d.innerHTML = htmlChances(save); d.classList.toggle('cache'); };
+  if ($('payerEuros') && paiementPret()) $('payerEuros').onclick = () => { // 26/12 : le serveur fixe le prix ; le jeu n'envoie que le produit
+    const b = $('payerEuros'); b.disabled = true; // 26/12 : fenêtre « achat définitif » avant Stripe (src/paiement.js)
+    payer({ paquet: 'petite', carton: 'grosse' }[p.id], { nom: p.nom, prix: prixLocal(p.euros) }).then(parti => { if (!parti) b.disabled = false; })
+      .catch(() => { b.disabled = false; alert('Paiement indisponible pour l\'instant. Réessaie plus tard.'); });
+  };
+  if ($('essaiEuros')) $('essaiEuros').onclick = () => { if (!enLocal()) return; save.boites += p.pieces; fermerAchat(); sauver(save); atelier.rendre(); boite(p.pieces); };
   // Acheter et GARDER (30/11) : les boîtes vont au stock, pour les ouvrir plus tard (toutes d'un coup si on veut)
   if ($('garderAchat')) $('garderAchat').onclick = () => {
     if (!acheterProduit(save, p)) return;

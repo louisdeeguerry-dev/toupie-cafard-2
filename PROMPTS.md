@@ -3451,6 +3451,22 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 **Prompt optimisé** : *Rôle* : intégrateur d'interface. Louis : « qu'il y ait un petit bouton « Rejoins-nous sur Discord » ». L'ajouter à l'accueil et aux réglages, français et anglais, sans rien cacher ; lien écrit à un seul endroit, nouvel onglet, 40 px au moins.
 **Fait** : branche `bouton-discord`. `DISCORD` (src/config.js), icône dessinée dans le code (bulle à deux yeux, pas le logo officiel). Contrôlé à 1000×650, 375×812 et 360×640, dans les deux langues : aucun chevauchement, aucune erreur. Non publié.
 
+## 2026-12-26 — pass de combat caché, sans paiement (PC, Développeur)
+**Prompt optimisé** : *Rôle* : développeur. Pass de 30 jours (Louis : 4,99 €, récompenses des missions doublées). Il est caché sans `?achats=1`, n'a pas de paiement, s'active seulement en local, et passe par une seule fonction qui lit la date de fin. Branche `pass-combat` partie de gh-pages, rien publié.
+**Fait** : src/pass.js (`finPass()`, interrupteur `__SANS_PASS_26_12`). Le ×2 se fait dans missions.js, au moment de la réclamation. Écran des missions : marque ×2 et jours restants. Boutique : carte « Bientôt ». Textes en anglais. docs/ACHATS-INTEGRES.md dit ce qu'il faudra côté serveur. Test sans serveur : sans pass, avec pass, pass expiré, réclamer deux fois, pas de rétroactif, site public, téléphone.
+
+## 2026-12-26 — boîtes en euros cachées, chances réelles (PC, Développeur)
+**Prompt optimisé** : *Rôle* : développeur. Vendre aussi en euros les deux boîtes du jeu (Louis : Petit paquet 1,00 €, Gros carton 4,00 €), avec le même contenu, la même ouverture et la même garantie. Les prix en écrous restent. Comme le pass : caché sans `?achats=1`, bouton « Bientôt » inactif, aucun paiement, essai en localhost seulement. Afficher les chances réelles lues dans le code. Un seul interrupteur masque les lots sans toucher au pass. Français et anglais, PC et Pixel 7.
+**Fait** : src/chances.js calcule les chances à partir des constantes du tirage (rien recopié à la main) : 54,8 / 29,9 / 12 / 3 %, terrain 1,5 %, pièce légendaire 1,3 %, coffre 0,19 %, pièce et bureau mythiques 0,2 % chacun, garantie à 30, skins. Contrôlé par une simulation de 2 millions de tirages. Prix en euros dans PRODUITS. Fenêtre d’achat : « Payer 1,00 € : bientôt » inactif, essai local. Interrupteur `__SANS_LOTS_EUROS_26_12`. Branche pass-combat.
+
+## 2026-12-26 — pass : trois retouches après relecture (PC, Développeur)
+**Prompt optimisé** : *Rôle* : développeur. Après relecture du pass par le chef de projet : 1) sur la carte du pass, rendre blancs le détail, « Actif : encore 30 j » et le lien d’essai (PC et téléphone) ; 2) avec le pass actif, la phrase d’aide des missions annonce 2 pièces par jour et une boîte de 10 pièces par mois (français et anglais), texte inchangé sans pass ; 3) au téléphone, garder « 3 / 3 » sur une ligne.
+**Fait** : CSS de la carte du pass (blanc, ombre), `#missionsAide` mis à jour dans majMissions() (avant la sortie de l’onglet Succès), `white-space: nowrap` sur le compteur. Mesuré sur Pixel 7 : « 3 / 3 » avec un bouton Réclamer fait 35 px de haut sans la retouche, 18 px avec.
+
+## 2026-12-26 — notes des chances plus claires, point décimal en anglais (PC, Développeur)
+**Prompt optimisé** : *Rôle* : développeur. Éclaircir les petites notes sous les chances des boîtes, comme la carte du pass. En anglais, point décimal pour le pass et les lots seulement (« €1.00 », « 54.8 % », « €4.99 »). Ensuite, fusionner origin/gh-pages dans pass-combat.
+**Fait** : notes en blanc rosé, opacité 1. `prixLocal()` (pass.js) : virgule changée en point hors français, « € » placé devant quand le prix est seul. Pourcentages des chances formatés en en-US hors français. Le français ne change pas.
+
 ## 2026-12-26 — compteur anonyme de joueurs (PC)
 **Prompt optimisé** : Développeur : brancher le compteur anonyme fourni (src/compteur.js, docs/supabase/compteur.sql, déjà installé, aucun SQL lancé) sur la branche compteur-joueurs partie de 59bacb4 : un « joueur » par jour et par appareil au lancement de chaque partie (tutoriel compris), une « partie » par partie finie hors tutoriel, rien à l'écran, sauvegarde inchangée (seule clé : tc2-jour-compte). Tester en simulant toupieroyale.fr, tous les appels réseau interceptés. Pousser la branche sans publier.
 **Fait** : export `connecte` ajouté à comptes.js ; compterJoueur() dans demarrer() (solo, tutoriel), demarrerAmi() (défi) et multi.js (partie privée) ; compterPartie() dans fin(r), une fois par partie (verrou sur partie.moi). Partie quittée : comptée comme joueur, pas comme partie. Sans compteur : `globalThis.__SANS_COMPTEUR_26_12 = true`.
@@ -3458,6 +3474,10 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-25 — Tourbillon : attirer les gobelins un peu plus fort (PC)
 **Prompt optimisé** : Équilibreur : augmente un tout petit peu la force du Tourbillon sur les gobelins, pour que ceux qui marchent à l'opposé s'échappent moins. Pas plus loin, rien de changé en duel, ni frein ni élan volé. Mesurer avant et après en vraie physique, prendre la plus petite hausse utile.
 **Fait** : force sur les gobelins +20 % (`CHOC.tornadeCafard` 1,2, branche `equilibre-tourbillon-gobelins`). À 10 points, gobelin normal qui fuit : 53 → 63 % touchés en début de lancer, 26 → 37 % en fin. Portée et duels identiques. Argent du spécialiste 671 → 729 💰. Aide, bots et STATS.xlsx inchangés. Rien de publié.
+
+## 2026-12-26 — missions : badge « 🎟️ Pass » au lieu de « ×2 » (PC, Développeur)
+**Prompt optimisé** : *Rôle* : développeur. Sur les cartes des missions (jour, semaine, mois), remplacer le badge « ×2 » par « 🎟️ Pass », même style, car les montants sont déjà doublés ; ancien badge derrière un interrupteur ; montants et phrase d’aide inchangés ; vérifier Pixel 7 (carte finie avec Réclamer) et l’anglais.
+**Fait** : constante BADGE_PASS dans main.js (`__BADGE_X2_AVANT_26_12` pour l’ancien), badge en nowrap. Testé fr, en et ancien badge sur les trois onglets : badges sur une ligne, cartes sans débordement, montants 20 / 120 🔩, 2 et 10 pièces inchangés.
 
 ## 2026-12-26 — missions : plus de « Joue N parties entre amis » (PC, Développeur)
 **Prompt optimisé** : *Rôle* : développeur. Louis : « On ne doit pas imposer aux gens de jouer des amis s’ils n’ont pas d’amis ». Retirer la mission `ami` (semaine et mois) sans changer le mélange de `tirer()` : on la saute au choix, seule elle est remplacée ; ancien comportement derrière un interrupteur ; récompenses, objectifs et « compte pour le bonus » inchangés ; vérifier tirages, progression déjà faite, anglais.
@@ -3494,6 +3514,34 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 **Prompt optimisé** : (Développeur) Brancher la boutique 3D et l'ouverture des boîtes de la branche `boutique-3d` dans le jeu, derrière l'interrupteur `__BOUTIQUE_AVANT_26_12`, avec retour seul à l'ancienne boutique si la 3D échoue. Un seul tirage (mêmes chances, prix, sauvegarde). Corriger la coupe vers l'ancien décor et la bulle du tutoriel sur l'enseigne. Quitter ou recharger pendant une ouverture ne perd ni ne double rien. Sans toucher aux récompenses, au tutoriel ni à l'équilibrage. Ne pas publier.
 **Fait** : branche `boutique-en-jeu` (gh-pages + boutique-3d). Tests PC, Pixel 7, 360×640 et EN tous ok ; 0 image hors du magasin pendant les ouvertures ; pire image à l'achat 750-1030 → 170-180 ms ; mémoire stable sur 30 allers-retours. Non publié.
 
+## 2026-12-26 — Fusion d'essai de la boutique 3D dans le pass de combat, badge 🎟️ plus léger (PC)
+**Prompt optimisé** : (Développeur) Fusionner `boutique-en-jeu` dans `pass-combat`, rendre le badge « 🎟️ Pass » des missions plus discret (rose sur rose peu lisible), vérifier avec `?achats=1`. Ne pas publier.
+**Fait** : fusion (conflits seulement dans les fichiers générés, refaits par interrupteurs.mjs et versionner.mjs). Badge : classe `x2 pass`, plus petit, lavande, à côté du gain doré (ancien : `__BADGE_X2_AVANT_26_12`). Tests : pc 11/11, Pixel 7 11/11, quitter 6/6, pass PC et téléphone 2/2 sans erreur, tirage unique.
+
+## 2026-12-26 — Sons de l'ouverture des boîtes fusionnés, correction de la fusion du pass (PC)
+**Prompt optimisé** : (Développeur) Fusionner les sons de l'ouverture (`boutique-3d` ad05ca1) dans `boutique-en-jeu` puis dans `pass-combat`.
+**Fait** : sons fusionnés. Correction : la fusion précédente (6beff98) avait pris tout index.html côté boutique et perdu la carte du pass, les chances et le style du badge ; index.html refait par fusion à trois voies. Badge 🎟️ : pastille claire bordée de rose au lieu du rose plein. Tests pass PC et téléphone 3/3 (carte du pass visible avec `?achats=1`).
+
+## 2026-12-26 — Paiement Stripe en mode test, local seulement (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur serveur et jeu. Objectif : préparer l'achat du pass (4,99 €, 30 j), de la petite boîte (1 €) et de la grosse (4 €) en argent fictif, le serveur décidant de tout. Livrables : docs/ACHATS-INTEGRES.md réuni (main + pass-combat) ; fonctions serveur (page Stripe Checkout, webhook signé, livraison une seule fois, remboursement, lecture de la fin du pass par le jeu), prix fixés côté serveur ; SQL dans un fichier, non installé ; tests locaux avec un faux Stripe (paiement normal, webhook en double, mauvaise signature, abandon, remboursement, non connecté). Interdits : vraie base, compte Stripe, clé dans le dépôt, publication ; ?achats=1 toujours nécessaire.
+
+Fait : supabase/functions/ (paiement-creer, paiement-webhook, logique commune sans dépendance), docs/supabase/achats.sql (non installé), src/paiement.js éteint (PAIEMENT_ACTIF = false, coupure __SANS_PAIEMENT_26_12), outils/paiement-test.mjs : 62/62. Jeu inchangé à l'écran (pc, tel, pass, pass-tel ok). SQL non testé (PGlite absent du PC).
+
+## 2026-12-26 — Test du SQL des paiements sur PGlite (PC)
+
+### 🎯 Prompt optimisé
+Rôle : développeur serveur. Tester docs/supabase/achats.sql sur PGlite (D:\Outils\pglite) : lecture de ses seules lignes, écriture refusée au joueur, livraison unique, remboursement ; vérifier qu'il ne dépend pas de PostgreSQL 19 (Supabase : quelle version ?).
+
+Fait : outils/achats-pglite.mjs, 49/49. Supabase propose PostgreSQL 15 et 17 (dépôt supabase/postgres) ; le SQL n'utilise rien de plus récent que PostgreSQL 10 (lu, pas exécuté sur 15/17). Envois simultanés non testés.
+
+## 2026-12-26 — Paiement : 6 corrections de la relecture (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur serveur (Supabase + Stripe, mode test). Corriger les 6 points relevés sur a64af80 : boîtes en total cumulé sans remise à zéro, remboursement reçu avant la livraison, paiement à nous mais session inconnue (erreur + trace), expiration avec marge, preuve de paiement gardée après suppression du compte, verrou du mode réel. Un test pour chacun, SQL testé sur PGlite (schema.sql + achats.sql), parcours du jeu PC et téléphone avec un faux serveur. Rien sur la vraie base, rien publié, aucune clé, PAIEMENT_ACTIF reste false.
+### Fait
+- mes_achats() (total livré − remboursé), sauvegarde boitesPayees / passVu ; reprises_anticipees ; session reconstruite depuis les metadata sinon 500 + trace ; abandonné puis payé = livré ; expiration 1 h ; paiements.joueur en set null ; PAIEMENT_MODE_REEL=oui obligatoire pour une clé ou un événement réels.
+- Tests : paiement-test 98/98, PGlite 74/74, parcours du jeu 11/11 PC et téléphone. Envois simultanés : non testé.
 ## 2026-12-26 — Les 8 nouvelles pièces : données et mesure (PC)
 **Prompt optimisé** : (Équilibreur) Ajouter dans `src/data/pieces.js` les 8 pièces de docs/IDEES-PIECES.md (identifiants fixés), sans stat nouvelle, sans changer les 95 autres ni la table POINT. Mesurer argent, place, gobelins et duel aux niveaux 1 et 5, avec les cumuls à risque ; corriger seulement la recette d'une nouvelle pièce qui dépasse. Vérifier sauvegardes, bots, boîtes, succès et missions. Branche `nouvelles-pieces`, sans publier.
 **Fait** : 103 pièces, 95 anciennes et POINT identiques (script). 7 recettes gardées. Pointe hélice corrigée : or par lancer en physique au niveau 5 6,6 → 5,6 (meilleure ancienne pointe 5,4). Base compte-tours : pas d'emballement (argent des bots sous la Base tirelire). Tests ok. Textes anglais prêts dans docs/notes-sessions/2026-12-26-nouvelles-pieces-anglais.md, à coller dans i18n-en.js. Non publié.
@@ -3514,6 +3562,15 @@ Rôle : développeur JS. Le jeu se bloque au chargement quand un succès « éta
 - src/missions.js : missions() renvoie [] et bonus() null tant que initMissions n'a pas tourné ; main.js refait l'affichage complet juste après (ligne 1003).
 - Test (navigateur, hors dépôt) 10/10 : blocage reproduit avec l'ancien fichier, puis démarrage, succès « equipe3 » affiché et réclamé une seule fois, connexion = 1 (aussi après rechargement), sauvegarde neuve et anciennes sauvegardes démarrent. Aucun autre rappel du même genre trouvé.
 
+## 2026-12-26 — Achats en euros : « achat définitif » à accepter avant de payer (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur JS (jeu + fonctions serveur). Louis : pas de remboursement des achats en euros. Le droit de rétractation de 14 jours ne tombe que si le joueur accepte expressément de recevoir tout de suite, reconnaît perdre ce droit et reçoit une confirmation écrite. Branche pass-combat : 1) fusionner b5bab1f ; 2) une fenêtre unique avant Stripe (produit, prix, texte « achat définitif », case non cochée, « Payer X € » inactif sans la case, Annuler), FR + EN, PC et téléphone ; 3) serveur préparé sans l'installer : accord exigé, date et version gardées, texte sur la page Stripe et dans l'e-mail si possible, SQL à part ; 4) garder remboursement et contestation ; 5) docs. Ne rien publier, ne toucher ni Supabase ni Stripe.
+### Fait
+- Fusion a6f46be (8 pièces + correction du démarrage), contenu du pass gardé.
+- src/paiement.js demanderAccord : fenêtre pour pass, petit paquet, gros carton ; case jamais mémorisée ; traductions EN.
+- Serveur : 400 accord_manquant sans accord ; version et date dans la base et les metadata Stripe ; texte à côté du bouton Payer de Stripe ; facture par e-mail possible (PAIEMENT_FACTURE=oui, payante chez Stripe). docs/supabase/achats-accord.sql (non installé).
+- Tests : paiement-test 117/117, PGlite 80/80, nouvelles-pieces OK, parcours navigateur 18/18 PC et téléphone.
+- Limite : confirmation par e-mail pas encore assurée (reçus Stripe sans texte libre) : choix de Louis.
 ## 2026-12-26 — Bannière des succès : « Tes écrous t'attendent » (PC, Développeur)
 ### 🎯 Prompt optimisé
 Rôle : développeur JS. La bannière des succès déjà réussis (src/main.js) promet des boîtes, alors que les succès donnent des écrous depuis le 26/12. La remplacer par « Tes écrous t'attendent dans Missions → Succès » (anglais : « Your nuts… », le mot déjà utilisé pour les écrous), garder l'ancien texte avec __RECOMPENSES_AVANT_26_12, chercher d'autres textes de ce genre. Commit à part sur une branche courte depuis b5bab1f, poussée, non publiée, puis reporté dans pass-combat.

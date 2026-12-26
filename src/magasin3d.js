@@ -6,8 +6,8 @@ import * as THREE from 'three';
 import { vitrine, vitrineCam } from './scene.js';
 
 export const PRODUITS = {
-  paquet: { id: 'paquet', nom: 'Petit paquet', pieces: 1, prix: 100, desc: '1 pièce mystère' },
-  carton: { id: 'carton', nom: 'Gros carton', pieces: 5, prix: 450, desc: '5 pièces mystère (une gratuite !)' },
+  paquet: { id: 'paquet', nom: 'Petit paquet', pieces: 1, prix: 100, euros: '1,00 €', desc: '1 pièce mystère' },
+  carton: { id: 'carton', nom: 'Gros carton', pieces: 5, prix: 450, euros: '4,00 €', desc: '5 pièces mystère (une gratuite !)' },
 };
 export const POSITION_BOUTIQUE = new THREE.Vector3(1.6, 0, -0.3);
 

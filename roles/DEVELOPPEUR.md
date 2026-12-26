@@ -154,11 +154,22 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 25/12 tutoriel (suite) : SCENARIO_TUTO (suite [null, 'prisme', null], tuto: true) dans match.js ; étapes « passer » sautées par l'événement d'une étape plus loin ; tests/tuto-anglais.mjs (morceaux de texte = nœuds texte de chaque bulle).
 - 25/12 : succès de l'accueil dans la barre du haut (#barreHaut, __SUCCES_BARRE_AVANT, tests/succes-barre.mjs, marges iPhone émulées par le serveur de test).
 - 25/12 : écran de recherche en anglais (tests/recherche-anglais.mjs).
+- 26/12 : pass de combat caché (src/pass.js, finPass() seul point d'entrée, ?achats=1, essai en local seulement, branche pass-combat).
+- 26/12 : boîtes en euros cachées (PRODUITS.euros, lotsEurosVisibles() dans pass.js, __SANS_LOTS_EUROS_26_12) et chances calculées depuis le tirage (src/chances.js, simulation de contrôle).
+- 26/12 : retouches du pass (carte en blanc, #missionsAide selon multiplicateurPass(), compteur des missions en nowrap).
+- 26/12 : prixLocal() (pass.js) pour les prix du pass et des boîtes selon la langue ; chances en en-US hors français.
 - 26/12 : compteur anonyme (branche compteur-joueurs) : compterJoueur aux 3 lancements (main demarrer, match demarrerAmi, multi demarrer), compterPartie dans fin(r) avec verrou partie.moi ; test : domaine simulé par page.route, tout intercepté (scratchpad compteur-test.mjs).
+- 26/12 : badge « 🎟️ Pass » des missions au lieu de « ×2 » (BADGE_PASS, __BADGE_X2_AVANT_26_12).
 - 26/12 : mission « entre amis » sautée au tirage (SANS dans missions.js, __MISSION_AMI_AVANT_26_12), mélange inchangé.
 - 26/12 : bouton de vue en partie (#vueCam, basculerVue dans parametres.js, __SANS_BOUTON_VUE) ; test scratchpad vue-test.mjs (FORMAT=pc|tel|petit, LANGUE=en ; choc provoqué en rapprochant les toupies).
 - 26/12 : récompenses selon l’effort (__RECOMPENSES_AVANT_26_12 : progression ECROUS/BOITES_TUTO, data/succes ecrous, missions FIXES/BONUS.jour ecrous) ; tests scratchpad recomp-test.mjs (A–G) et tuto-recomp.mjs (AVANT=1 pour l’ancien) ; aide des missions écrite en JS (un seul nœud, traduit).
 - 26/12 : tutoriel remis à 3 boîtes (Louis), BOITES_TUTO retiré ; tests/succes.mjs passé aux écrous (save.ecrous suivi dans etat()) ; scratchpad tuto-vue.mjs = tuto-recomp + relevés du bouton de vue (bulle, boutique).
 - 26/12 : boutique 3D branchée (main.js : boutique3d()/majBoutique3d dans la boucle, gestes, secours boutique3dPanne, couche remise à 0) ; tirage unique tirerLots() ; bulle #guide sous l'enseigne (index.html) ; scratchpad bq-test.mjs (cas pc, tel, petit, en, quitter, avant, panne = 404 sur assets/boutique, aller-retour, tuto, saccade).
+- 26/12 : boutique-en-jeu fusionnée dans pass-combat ; badge 🎟️ Pass allégé (.x2.pass). Fichiers générés en conflit : prendre un côté puis relancer interrupteurs.mjs + versionner.mjs.
+- 26/12 : piège — ne jamais résoudre un conflit d'index.html par checkout --theirs (perd le reste du fichier) ; faire git merge-file à trois voies puis versionner.mjs.
+- 26/12 Paiement Stripe test : logique dans supabase/functions/_partage/achats.js (fetch seul, signature HMAC faite main, testable sous Node) ; SQL docs/supabase/achats.sql non installé ; test node outils/paiement-test.mjs (faux Stripe). Pièges : noter l'événement APRÈS traitement (sinon une panne perd la livraison) ; Object.hasOwn pour le produit (__proto__) ; jeu éteint par PAIEMENT_ACTIF.
+- 26/12 SQL paiements testé : node outils/achats-pglite.mjs D:/Outils/pglite (49 contrôles ; rôles simulés par set role + request.jwt.claim.sub). Supabase = PG 15/17, PGlite = PG 19.
+- 26/12 : paiement corrigé après relecture (total cumulé mes_achats, remboursement avant livraison, session inconnue → 500 + trace, expiration 1 h, set null, verrou PAIEMENT_MODE_REEL) ; tests 98 + PGlite 74 + parcours jeu 11/11 PC/tél (script hors dépôt : interception de src/paiement.js).
 - 26/12 : blocage au démarrage (succès « état » validé avant initMissions) corrigé dans src/missions.js (missions()/bonus() sans save → vide) ; test 10/10, ancien fichier reproduit le blocage.
+- 26/12 : fenêtre « achat définitif » (src/paiement.js demanderAccord, même ACCORD_VERSION que le serveur) avant les 3 achats en euros ; serveur exige l'accord (achats.js + achats-accord.sql non installé) ; e-mail de confirmation encore à choisir (facture Stripe payante ou e-mail à nous).
 - 26/12 : bannière « succès déjà réussis » : écrous au lieu de boîtes (ancien texte avec __RECOMPENSES_AVANT_26_12) ; branche texte-ecrous-succes.
