@@ -3886,3 +3886,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Musique d'accueil en ligne, toile et pièges moins forts (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. « Oui, mets-la en ligne » : publier la nouvelle musique d'accueil ; contrôler et publier la toile et les pièges livrés par l'Équilibreur. *Critères* : jeu lancé sur PC et téléphone, mesures rejouées, vente toujours ouverte.
 **Fait** : `1fe8485` sur le lien d'essai (balise `355e4078`), demandé pour toupieroyale.fr ; mesures en vraie physique rejouées, 0 erreur. Duel en ligne non essayé.
+
+## 2026-12-26 — Argent des gobelins arrêté à l'étape 6, Glisse beaucoup moins forte (PC)
+**Prompt optimisé** : *Rôle* : chef de projet puis Équilibreur. Après des parties de Louis : l'argent s'emballe encore, donc l'argent donné par les gobelins n'augmente plus à partir de l'étape 6 (quand les dégâts passent à ×2) ; la Glisse écrase tous les gobelins, donc réduire fortement ce que vaut un point. *Critères* : prix inchangés, table POINT, mesures en vraie physique, dire si la règle suffit.
+**Fait** : formule vérifiée et mesures faites (paliers ×2,55 à l'étape 6, ×2,81 à l'étape 9 ; Glisse : 0 % de perte dès 15 points) ; consigne `docs/notes-sessions/2026-12-26-argent-et-glisse.md`, prioritaire chez l'Équilibreur.
