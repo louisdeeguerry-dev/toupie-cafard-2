@@ -3656,3 +3656,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — recherche de nouvelles pièces (PC, chef de projet)
 **Prompt optimisé** : *Rôle* : équilibreur et concepteur. Proposer de nouvelles pièces de toupie et leurs effets, mécaniquement crédibles, sans rien coder ni changer.
 **Fait** : confié à l'Équilibreur ; propositions à montrer à Louis.
+
+## 2026-12-26 — Idées de nouvelles pièces (PC)
+**Prompt optimisé** : Équilibreur, relever les manques parmi les 95 pièces, chercher de l'inspiration, proposer 8 pièces au plus (bonus, malus, forme, risque, travail), sans rien coder.
+**Fait** : `docs/IDEES-PIECES.md`, 8 idées sans stat nouvelle. Préférées : Ressort dynamo, Base soucoupe, Pointe retournable. Force non mesurée.
