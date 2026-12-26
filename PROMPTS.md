@@ -3790,3 +3790,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : une fois les étapes en cours finies, (1) vérifier si le jeu installé sur téléphone peut envoyer des notifications et, si oui, les ajouter ; (2) créer un marché noir dans la boutique : pièces précises tirées au hasard chaque jour, communes à tous, achetables seulement en euros, prix calculés d’après la boîte à 1 € et la rareté (commune 0,65 à 0,80 €, légendaire 2,40 €).
 
 **Fait** : faisabilité des notifications vérifiée (possible sur iPhone depuis iOS 16.4, jeu ajouté à l’écran d’accueil) ; grille de prix calculée : 0,70 / 1,10 / 1,60 / 2,40 €. Rien de codé. Aussi : contexte de Claude passé de 200 000 à 300 000.
+
+## 2026-12-26 — étape 3 : étincelles entre toupies, publiées (PC)
+
+**Prompt optimisé** : Chef de projet : contrôler la retouche des étincelles du Développeur (code, images, vrai duel PC et téléphone), la publier, puis lancer l’étape 4 (recherche de joueurs, 30 s).
+
+**Fait** : `74e73b4` publié sur gh-pages (balise `45d6c503`). Duel d’essai PC et téléphone : chocs réels, 0 erreur. Non vu en image : couleurs du coup critique et du bouclier, plateau rose. Étape 4 envoyée au Développeur.
