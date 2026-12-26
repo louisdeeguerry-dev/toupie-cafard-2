@@ -3542,3 +3542,22 @@ Rôle : développeur serveur (Supabase + Stripe, mode test). Corriger les 6 poin
 ### Fait
 - mes_achats() (total livré − remboursé), sauvegarde boitesPayees / passVu ; reprises_anticipees ; session reconstruite depuis les metadata sinon 500 + trace ; abandonné puis payé = livré ; expiration 1 h ; paiements.joueur en set null ; PAIEMENT_MODE_REEL=oui obligatoire pour une clé ou un événement réels.
 - Tests : paiement-test 98/98, PGlite 74/74, parcours du jeu 11/11 PC et téléphone. Envois simultanés : non testé.
+## 2026-12-26 — Les 8 nouvelles pièces : données et mesure (PC)
+**Prompt optimisé** : (Équilibreur) Ajouter dans `src/data/pieces.js` les 8 pièces de docs/IDEES-PIECES.md (identifiants fixés), sans stat nouvelle, sans changer les 95 autres ni la table POINT. Mesurer argent, place, gobelins et duel aux niveaux 1 et 5, avec les cumuls à risque ; corriger seulement la recette d'une nouvelle pièce qui dépasse. Vérifier sauvegardes, bots, boîtes, succès et missions. Branche `nouvelles-pieces`, sans publier.
+**Fait** : 103 pièces, 95 anciennes et POINT identiques (script). 7 recettes gardées. Pointe hélice corrigée : or par lancer en physique au niveau 5 6,6 → 5,6 (meilleure ancienne pointe 5,4). Base compte-tours : pas d'emballement (argent des bots sous la Base tirelire). Tests ok. Textes anglais prêts dans docs/notes-sessions/2026-12-26-nouvelles-pieces-anglais.md, à coller dans i18n-en.js. Non publié.
+
+## 2026-12-26 — les 8 nouvelles pièces en 3D (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste 3D. Louis a validé les 8 idées de `docs/IDEES-PIECES.md` (« mets-les dans le jeu »). Dessiner soucoupe, compte-tours, hélice, retournable, masselottes, briquet, conique et dynamo : mécanique crédible, dentures exactes, même finition et même poids que les pièces en ligne, lisibles sur téléphone, sans Meshy ; aucune pièce existante ne change ; les données restent à l'Équilibreur.
+**Fait** : 8 formes en code (branche `nouvelles-pieces-3d`), 8 skins uniques, sons de choc et de pointe. 1 244 poses contrôlées sans traversée ; 95 pièces existantes identiques à la version en ligne ; atelier, boîte, collection et combat vus sur PC et au format téléphone, 0 erreur. Non publié.
+
+## 2026-12-26 — les 8 nouvelles pièces réunies pour la mise en ligne (PC)
+**Prompt optimisé** : (Chef de projet) Réunir les données de l'Équilibreur et les formes de l'Artiste, ajouter les textes anglais, vérifier sur PC et téléphone, publier. Louis : « créer ces pièces, mets-les dans le jeu, c'est parfait ».
+**Fait** : fusion de `nouvelles-pieces` et `nouvelles-pieces-3d` (103 pièces, les 95 anciennes identiques), 16 textes anglais ajoutés.
+
+
+## 2026-12-26 — Jeu bloqué au démarrage par un succès validé à l'ouverture (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur JS. Le jeu se bloque au chargement quand un succès « état » (pièces équipées) se valide à l'ouverture : le rappel des succès appelle missions() avant initMissions (save null dans src/missions.js). Correction la plus petite et sûre, sans changer récompenses ni affichage ; vérifier ce cas, une sauvegarde neuve, une ancienne sans succes/missions, le succès affiché et réclamé une fois, la connexion comptée une fois ; chercher d'autres rappels au démarrage. Branche nouvelles-pieces, ne pas publier.
+### Fait
+- src/missions.js : missions() renvoie [] et bonus() null tant que initMissions n'a pas tourné ; main.js refait l'affichage complet juste après (ligne 1003).
+- Test (navigateur, hors dépôt) 10/10 : blocage reproduit avec l'ancien fichier, puis démarrage, succès « equipe3 » affiché et réclamé une seule fois, connexion = 1 (aussi après rechargement), sauvegarde neuve et anciennes sauvegardes démarrent. Aucun autre rappel du même genre trouvé.

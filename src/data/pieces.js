@@ -284,6 +284,23 @@ export const PIECES = [
     niveaux: { tirelire: 4, prime: 1, lames: -3, inertie: -2 }, desc: 'Un anneau de céramique creux, percé de fentes : chaque choc y fait tomber une pièce (Tirelire, un peu de Prime). Mais la céramique ne coupe pas (Lames −) et se fêle aux chocs (Inertie −).' },
   { id: 'pointe-piece', slot: 'pointe', nom: 'Pointe pièce d\'or', rarete: 'epique', forme: 'piece', couleur: 0xf1c40f,
     niveaux: { tirelire: 4, glisse: 1, equilibre: -3, precision: -2 }, desc: 'La toupie tourne sur la tranche d\'une pièce d\'or : un trésor qui rapporte (Tirelire) et glisse bien, mais l\'appui est étroit (Équilibre −) et le lancer délicat (Précision −).' },
+  // 26/12 (Louis : « ces pièces-là, tu peux les créer sans problème ») : 8 pièces de docs/IDEES-PIECES.md
+  { id: 'engrenage-briquet', slot: 'engrenage', nom: 'Engrenage briquet', rarete: 'epique', forme: 'briquet', couleur: 0x7a4a2b,
+    niveaux: { feu: 0.324, critique: 0.378, precision: -0.88, elan: -1.544 }, desc: 'Une roue striée qui frotte une pierre à feu au lancer : la toupie part enflammée (Traînée de feu) et les étincelles piquent (Critique), mais ça accroche : le lancer tremble (Précision −) et perd de la force (Élan −).' },
+  { id: 'engrenage-conique', slot: 'engrenage', nom: 'Engrenage conique', rarete: 'rare', forme: 'conique', couleur: 0xa8b8c8,
+    niveaux: { equilibre: 0.913, precision: 0.66, puissance: -0.64, elan: -1.544 }, desc: 'Deux roues en cône qui se croisent à angle droit : l\'axe reste vertical, la toupie part bien droite (Équilibre, Précision), mais ce détour perd de la force (Rotation −, Élan −).' },
+  { id: 'ressort-dynamo', slot: 'ressort', nom: 'Ressort dynamo', rarete: 'epique', forme: 'dynamo', couleur: 0xc8793a,
+    niveaux: { arc: 0.9888, puissance: -0.8, elan: -1.158 }, desc: 'Un fil de cuivre enroulé autour d\'un aimant : en se détendant, il charge la toupie, qui lance des éclairs (Arc électrique). L\'aimant freine la détente (Rotation −, Élan −).' },
+  { id: 'base-soucoupe', slot: 'base', nom: 'Base soucoupe', rarete: 'commune', forme: 'soucoupe', couleur: 0xd9c9a3,
+    niveaux: { diametre: 2.7, equilibre: 0.5478, rebond: -0.293, glisse: -2.64 }, desc: 'Un disque large et bas, posé comme une assiette : plus de place pour toucher (Diamètre) et une bonne assise (Équilibre), mais son bord cogne le mur à plat (Rebond −) et sa grande surface frotte (Glisse −).' },
+  { id: 'base-compte-tours', slot: 'base', nom: 'Base compte-tours', rarete: 'rare', forme: 'compte-tours', couleur: 0x3d5a80,
+    niveaux: { combo: 8.176, inertie: -0.04185, poids: -0.3605 }, desc: 'Une base creuse où des roues à chiffres comptent les gobelins enchaînés (Combo). Tout ce vide la rend légère (Poids −) et sensible aux chocs (Inertie −).' },
+  { id: 'couronne-masselottes', slot: 'couronne', nom: 'Couronne à masselottes', rarete: 'epique', forme: 'masselottes', couleur: 0x9a7b4f,
+    niveaux: { inertie: 0.04185, endurance: 0.06055, equilibre: -0.7304, rebond: -0.2344 }, desc: 'Des petits poids au bout de bras à ressort, qui s\'écartent quand elle tourne : elle encaisse (Inertie) et tourne plus longtemps (Endurance +), mais tout bouge : l\'axe tremble (Équilibre −) et les chocs s\'amortissent (Rebond −).' },
+  { id: 'pointe-helice', slot: 'pointe', nom: 'Pointe hélice', rarete: 'rare', forme: 'helice', couleur: 0x5fb7b0,
+    niveaux: { tornade: 0.12, equilibre: 0.913, glisse: -3.52, endurance: -0.0692 }, desc: 'Des rainures en spirale brassent l\'air au ras du plateau : cet air qui tourne la tient droite (Équilibre) et aspire les gobelins (Tourbillon), mais il la freine (Perte de vitesse +, Glisse −).' },
+  { id: 'pointe-retournable', slot: 'pointe', nom: 'Pointe retournable', rarete: 'legendaire', forme: 'retournable', couleur: 0xb5651d,
+    niveaux: { vitalite: 12.32, rebond: 0.1465, equilibre: -0.913, endurance: -0.0519 }, desc: 'Une boule en bas, une tige en haut : si l\'une casse, on tourne sur l\'autre (Vitalité), et la boule rebondit bien (Rebond). Mais elle penche facilement (Équilibre −) et frotte pour se retourner (Perte de vitesse +).' },
 ];
 
 // IMPACT : valeur en points d'un niveau de chaque stat (budget des pièces : bonus = malus en points). Recalée au Monte-Carlo

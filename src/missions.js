@@ -104,6 +104,7 @@ function majPeriodes() {
 }
 // Liste des missions d'une période, avec progression
 export function missions(p) {
+  if (!save) return []; // 26/12 : appelé avant initMissions (succès validé au démarrage) → rien, au lieu de bloquer le jeu
   majPeriodes();
   const e = save.missions[p], x = multiplicateurPass(); // 26/12 : ×2 avec le pass de combat, au moment où l'on regarde / réclame
   return (FIXES[p] || tirer(POOLS[p], PERIODES[p].nb, p + ':' + e.cle)).map(([evt, obj, ecrous, boites, piece = 0]) => {
@@ -113,7 +114,7 @@ export function missions(p) {
 }
 // Bonus de période : TOUTES les missions de la période finies → récompense en plus (une seule fois)
 export function bonus(p) {
-  const b = BONUS[p]; if (!b) return null;
+  const b = BONUS[p]; if (!b || !save) return null;
   const l = missions(p), e = save.missions[p], x = multiplicateurPass(), pieces = b.pieces * x, ecrous = (b.ecrous || 0) * x; // 26/12 : bonus du jour en écrous, ×2 aussi avec le pass
   return { ...b, pieces, ecrous, x2: x > 1, texte: x > 1 ? (p === 'mois' ? `📦 Boîte de ${pieces} pièces de toupie` : ecrous ? `${ecrous} 🔩` : `🧩 ${pieces} pièces de toupie`) : b.texte, n: l.filter(m => m.finie).length, obj: l.length, dispo: l.every(m => m.finie) && !e.bonusRecu, recu: !!e.bonusRecu };
 }
