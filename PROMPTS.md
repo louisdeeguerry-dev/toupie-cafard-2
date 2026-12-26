@@ -3666,3 +3666,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : faire créer les 8 pièces de `docs/IDEES-PIECES.md` (données, mesure, dessin 3D), les contrôler et les mettre en ligne sans changer les pièces existantes ; puis chercher de nouvelles stats et de nouveaux fonctionnements de jeu, à proposer à Louis avant de coder.
 
 **Fait** : dossiers et branches créés depuis b8ce8e0, travail réparti entre l'Équilibreur et l'Artiste. Rien de publié à ce stade.
+
+## 2026-12-26 — paiement d'essai : compte Stripe et installation (PC)
+
+**Prompt optimisé** : Chef de projet : guider Louis écran par écran, en mots simples, pour créer son compte Stripe en mode test ; avec son accord, installer les tableaux et les deux programmes de paiement sur Supabase ; puis faire un faux achat et un faux remboursement, sans argent réel ni rien de visible pour les joueurs.
+
+**Fait** : compte créé par Louis, tableaux et programmes installés, droits et refus vérifiés. Restent les deux codes secrets (collés par Louis), le webhook et le faux achat.
