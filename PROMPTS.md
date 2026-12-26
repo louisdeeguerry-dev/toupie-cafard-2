@@ -3635,4 +3635,12 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 ## 2026-12-26 — mettre la nouvelle boutique en ligne (PC, chef de projet)
 **Prompt optimisé** : *Rôle* : chef de projet. Mettre la boutique 3D, ses boîtes et leur ouverture en plusieurs clics dans le vrai jeu, puis en ligne. Fluide sur PC et téléphone, tirages et prix inchangés, tutoriel intact, ancienne boutique derrière un interrupteur, achats en euros toujours cachés. Contrôle avant et après publication.
-**Fait** : accord de Louis (« Oui, en ligne ») ; Développeur chargé du branchement (`boutique-en-jeu`), Artiste chargé des trois sons manquants.
+**Fait** : accord de Louis (« Oui, en ligne ») ; Développeur chargé du branchement (`boutique-en-jeu`), Artiste chargé des trois sons manquants. Publié le 26/12 : `b8ce8e0`, sons compris (« C'est bon, je vois les vidéos, continue et publie »).
+
+## 2026-12-26 — fichiers envoyés toujours depuis D: (PC, chef de projet)
+**Prompt optimisé** : tout ce que Louis doit ouvrir (vidéos, images) est rangé et envoyé depuis D:, jamais C:.
+**Fait** : fichiers à montrer dans `apercus/<sujet>/` du projet ; consigne passée au Développeur et à l'Artiste.
+
+## 2026-12-26 — quels papiers d'entreprise pour vendre dans le jeu (PC, chef de projet)
+**Prompt optimisé** : *Rôle* : chef de projet. Louis a une micro-entreprise (vente en ligne, création de site) : dire ce qu'il faut vérifier avant d'encaisser dans le jeu, sans demander de document sensible.
+**Fait** : trois renseignements demandés (code APE, libellé de l'activité, TVA) ; aucun numéro à envoyer. Rien n'est en vente.
