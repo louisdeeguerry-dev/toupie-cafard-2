@@ -8,7 +8,7 @@
 const q = new URLSearchParams(location.search), jeu = document.getElementById('jeu');
 jeu.addEventListener('load', () => {
   const f = jeu.contentWindow, d = f.document;
-  f.__essai = { avant: q.has('avant'), mesure: q.has('mesure') };
+  f.__essai = { avant: q.has('avant'), rester: q.has('rester'), mesure: q.has('mesure') };
   if (q.has('leger') || q.has('complet')) f.__BOUTIQUE_3D = { leger: q.has('leger') };
   const s = d.createElement('script'); s.type = 'module';
   s.textContent = `
@@ -18,19 +18,36 @@ import * as B from './src/boutique3d.js';
 const ecran = document.getElementById('boutiqueMeta'), ouverte = () => !ecran.classList.contains('cache');
 let t0 = 0, anciens = null;
 if (!__essai.avant) {
-  B.pret();
+  setTimeout(B.preparerBoutique3d, 1500); // pendant l'accueil
   vitrine.onBeforeRender = () => { // dans le jeu : boutique3d() dans allerA(), majBoutique3d() avant rendre()
     B.boutique3d(ouverte()); const t = __essai.t ?? performance.now() / 1000, dt = t - t0; t0 = t; if (!B.boutique3dActive()) return;
     B.majBoutique3d(dt, t);
     // le jeu cherche le produit cliqué sur les anciennes boîtes (invisibles ici) : on les met à la place des nouvelles
-    const P = B.etatBoutique3d(); if (!anciens) { anciens = []; vitrine.traverse(o => { if (o.userData.produit && !P.produits.includes(o)) anciens.push(o); }); }
-    for (const o of anciens) { const n = P.produits.find(p => p.userData.produit === o.userData.produit), a = o.geometry.parameters, b = n.geometry.parameters; o.matrixWorld.copy(n.matrixWorld).multiply(new THREE.Matrix4().makeScale(b.width / a.width, b.height / a.height, b.depth / a.depth).setPosition(0, b.height / 2, 0)); }
+    const P = B.etatBoutique3d(); if (!anciens) { anciens = []; vitrine.traverse(o => { if (o.userData.produit && !P.produits.includes(o)) { const n = P.produits.find(p => p.userData.produit === o.userData.produit), a = o.geometry.parameters, b = n.geometry.parameters; anciens.push([o, n, new THREE.Matrix4().makeScale(b.width / a.width, b.height / a.height, b.depth / a.depth).setPosition(0, b.height / 2, 0)]); } }); }
+    for (const [o, n, m] of anciens) o.matrixWorld.copy(n.matrixWorld).multiply(m);
   };
-  const ndc = e => ({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 });
-  addEventListener('pointermove', e => { const n = ndc(e); B.pointer(n.x, n.y); B.viser(e.target === renderer.domElement ? n : { x: 9, y: 9 }); });
+  const toile = renderer.domElement, carte = e => e.target.closest?.('[data-produit]')?.dataset.produit;
+  addEventListener('pointermove', e => { if (e.target === toile) B.pointer(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); else if (e.pointerType === 'mouse') { B.pointer(9, 9); } }, { passive: true });
+  addEventListener('pointerover', e => { const id = carte(e); if (id && e.pointerType === 'mouse') setTimeout(() => B.survoler(id), 0); });
+  addEventListener('pointerdown', e => { if (e.target === toile) { B.pointer(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); B.appuyer(); } else { const id = carte(e); if (id) B.appuyer(id); } }, { passive: true });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => B.relacher(e.pointerType !== 'mouse'), { passive: true });
+  // fenêtre d'achat : la caméra va au produit, et revient si on annule
+  const voile = document.getElementById('achatVoile'); let dernier = null;
+  toile.addEventListener('click', () => { dernier = B.mouvement().survol; }, true); document.getElementById('produitsMeta').addEventListener('click', e => { dernier = carte(e); }, true);
+  const suivre = () => { const o = !voile.classList.contains('cache'); if (o) { const n = document.querySelector('#achatPaquet .grand')?.textContent; dernier = n?.includes('arton') || n?.includes('5') ? 'carton' : 'paquet'; } B.choisir(o ? dernier : null); };
+  new MutationObserver(suivre).observe(voile, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+  // achat ou bouton Ouvrir : la boîte part dans la niche, puis le jeu ouvre les boîtes comme d'habitude ; un second clic saute le trajet
+  let laisser = false;
+  addEventListener('click', async e => {
+    if (laisser) return; // le clic que l'on rend au jeu
+    if (B.mouvement().depart) { e.stopPropagation(); e.preventDefault(); B.passer(); return; }
+    const x = e.target.closest?.('#confirmerAchat, #ouvrirBoite'); if (!x || laisser || x.disabled || !B.boutique3dActive()) return;
+    e.stopPropagation(); e.preventDefault(); const id = x.id === 'confirmerAchat' ? dernier : null; voile.style.transition = ecran.style.transition = 'opacity .18s'; voile.style.opacity = ecran.style.opacity = 0;
+    await B.versOuverture(id); laisser = true; try { x.click(); } finally { laisser = false; voile.style.opacity = ecran.style.opacity = ''; }
+  }, true);
 }
 window.__boutique = { B, renderer, vitrine, vitrineCam };
-(function attendre() { if (window.__tc2?.allerA) { if (__essai.passer !== false) setTimeout(() => window.__tc2.allerA('boutiqueMeta'), 1200); } else setTimeout(attendre, 200); })();
+(function attendre() { if (window.__tc2?.allerA) { if (!__essai.rester) setTimeout(() => window.__tc2.allerA('boutiqueMeta'), 1200); } else setTimeout(attendre, 200); })();
 `;
   d.body.appendChild(s);
   if (q.has('mesure')) { const m = document.getElementById('m'); m.hidden = false; let n = 0, t = performance.now(); (function b() { n++; const x = performance.now(); if (x - t > 1000) { const i = f.__boutique?.renderer.info.render; m.textContent = `${Math.round(n * 1000 / (x - t))} images/s · ${i?.calls} appels · ${Math.round((i?.triangles || 0) / 1000)} k triangles`; n = 0; t = x; } f.requestAnimationFrame(b); })(); }

@@ -3462,3 +3462,7 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-26 — boutique en vraie 3D, étape 1 : la maquette (PC, Artiste)
 **Prompt optimisé** : *Rôle* : artiste 3D. Louis : « que tu fasses vraiment quelque chose en 3D, animé […] quelque chose de beaucoup plus joli ». Une seule proposition de magasin de toupies en néon, animée avec une raison mécanique, jouable dans une page d'essai, sans toucher au jeu ni dépenser de crédits Meshy, fluide sur téléphone. Prévoir la place des futures boîtes.
 **Fait** : branche `boutique-3d` : magasin en noyer et néons (Blender), plateaux à engrenages (manivelle, bielle, 19/34/50 dents), convoyeur à chaîne, toupies, gobelin curieux. 27 appels de dessin sur PC et 25 sur téléphone, contre 47 et 42. Non publié.
+
+## 2026-12-26 — boutique en vraie 3D : gros travail de fluidité (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste 3D. Louis : « Faire également un gros travail de fluidité dans la boutique. Je pense que tu peux tout reprendre de zéro ». Mesurer d'abord la boutique actuelle, puis viser aucun à-coup à l'ouverture et des gestes doux, interruptibles, avec une réponse dès l'appui ; amener la boîte achetée vers sa future ouverture.
+**Fait** : module réécrit (branche `boutique-3d`). L'actuelle fabriquait 10 matières et 9 images au moment du clic ; la nouvelle n'en crée plus aucune. Pire blocage à la première ouverture : environ 910 → 113 ms sur PC, 1 143 → 175 ms au format téléphone simulé ralenti ×4. Non publié.

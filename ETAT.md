@@ -1,10 +1,11 @@
 # État du projet — Toupie Cafard 2
 
-## 26/12/2026 — Boutique en vraie 3D, étape 1 : maquette (Artiste, branche boutique-3d, à voir par Louis, PAS dans le jeu)
-- Page d'essai : `boutique-essai.html` (ouvre le vrai jeu et y pose `src/boutique3d.js`). Options : `?avant`, `?leger`, `?complet`, `?mesure`. Aucun fichier du jeu modifié.
-- Décor : `outils/blender/boutique-sources.mjs` → `boutique.py … cuire 800` → `boutique-finition.mjs`. Lumière précalculée dans `assets/boutique/` ; version légère d'office sur écran tactile.
-- Pour la poser : `boutique3d(ecran === 'boutiqueMeta')` dans allerA(), `majBoutique3d(dt, t)` avant rendre(), et `viser()` à la place de `produitSous()`.
-- Étape 2 (à faire) : boîtes et ouverture dans la niche du fond, sur le socle doré.
+## 26/12/2026 — Boutique en vraie 3D, étape 1 : maquette fluide (Artiste, branche boutique-3d, à voir par Louis, PAS dans le jeu)
+- Page d'essai : `boutique-essai.html` (ouvre le vrai jeu et y pose `src/boutique3d.js`). Options : `?avant`, `?leger`, `?complet`, `?rester` (reste à l'accueil), `?mesure`. Aucun fichier du jeu modifié.
+- Fluidité : tout est chargé, compilé et envoyé à la carte graphique pendant l'accueil ; boutique fermée = retirée de la scène ; mouvements en ressorts, donc interruptibles.
+- Décor : `outils/blender/boutique-sources.mjs` → `boutique.py … cuire 800` → `boutique-finition.mjs`. Version légère d'office sur écran tactile.
+- Pour la poser dans le jeu : le mode d'emploi est en tête de `src/boutique3d.js` (preparer, boutique3d, maj, pointer/appuyer/relacher, choisir, versOuverture, passer).
+- Étape 2 (à faire) : boîtes et ouverture dans la niche du fond ; `versOuverture()` y amène déjà la boîte choisie.
 
 ## 26/12/2026 — Bouton « Rejoins-nous sur Discord » (Artiste, branche bouton-discord, à publier)
 - Accueil et réglages. L'adresse n'est écrite qu'à un endroit : `DISCORD` dans `src/config.js` ; tout lien `<a data-discord>` la reçoit (`src/parametres.js`).
