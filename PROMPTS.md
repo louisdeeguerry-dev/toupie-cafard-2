@@ -3648,3 +3648,11 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — préparer le paiement en mode test (PC, chef de projet)
 **Prompt optimisé** : *Rôle* : chef de projet. Préparer les achats en euros (pass 4,99 €, boîtes 1 € et 4 €) avec de l'argent fictif : paiement, livraison et remboursement décidés par le serveur. Rien d'installé, rien en vente sans accord de Louis.
 **Fait** : pass et boîtes adaptés à la boutique 3D (`pass-combat` `37d611f`), relus et testés, toujours cachés. Développeur chargé de préparer le code du paiement en local.
+
+## 2026-12-26 — paiement d'essai relu et corrigé (PC, chef de projet)
+**Prompt optimisé** : *Rôle* : chef de projet. Relire le paiement en mode test, faire corriger les défauts, rejouer les essais avant d'en parler comme prêt.
+**Fait** : six défauts corrigés par le Développeur (`1ce9be3`), relus ; 98/98 et 74/74 rejoués. Rien d'installé ni en vente.
+
+## 2026-12-26 — recherche de nouvelles pièces (PC, chef de projet)
+**Prompt optimisé** : *Rôle* : équilibreur et concepteur. Proposer de nouvelles pièces de toupie et leurs effets, mécaniquement crédibles, sans rien coder ni changer.
+**Fait** : confié à l'Équilibreur ; propositions à montrer à Louis.
