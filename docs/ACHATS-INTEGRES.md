@@ -132,7 +132,8 @@ Tant que ni l'un ni l'autre n'est en place, le joueur garde en droit ses 14 jour
 # Ouverture des achats en euros : préparée, PAS ouverte (26/12, branche achats-ouverture)
 
 ## Ce qui est fait
-- **Un seul interrupteur** : `PAIEMENT_ACTIF` (`src/paiement.js`), à `false` dans le dépôt. À `true`, le pass et les boîtes en euros
+- **Un seul interrupteur** : `VENTE_OUVERTE` (`src/paiement.js`, 26/12 soir), à `false` dans le dépôt. `PAIEMENT_ACTIF` = `VENTE_OUVERTE`
+  **et** adresse `toupieroyale.fr` / `www.toupieroyale.fr` (le lien d'essai et le PC ne vendent jamais). Actif, le pass et les boîtes en euros
   se montrent sans `?achats=1` (`achatsVisibles`, `src/pass.js`) et le pass acheté compte partout. À `false`, rien ne change pour
   les joueurs ; `?achats=1` montre toujours tout. Retour de Stripe : `…?achats=1&paiement=ok|annule`, donc valable dans les deux cas.
 - **Chances réelles** (`src/chances.js`) affichées d'office dans la fenêtre d'achat d'une boîte, et rappelées dans la fenêtre
@@ -149,7 +150,10 @@ Tant que ni l'un ni l'autre n'est en place, le joueur garde en droit ses 14 jour
   `2026-09-30.endive` et suivantes (où `payment_method_types` est refusé) : la version du compte Stripe est **à vérifier**.
 - **Pages légales** (brouillon, à faire relire) : `mentions-legales.html`, `conditions-de-vente.html`, `confidentialite.html`,
   liens depuis les fenêtres d'achat et ⚙️ Paramètres. Les données de Louis sont des trous `[À COMPLÉTER : …]`.
-- **Garde-fou** : `node outils/achats-pret.mjs` échoue si `PAIEMENT_ACTIF` vaut `true` alors qu'il reste un `[À COMPLÉTER`.
+- **Garde-fou** : `node outils/achats-pret.mjs [dossier du site préparé]` échoue si `VENTE_OUVERTE` vaut `true` alors qu'il reste un `[À COMPLÉTER`.
+- **Pages remplies (26/12 soir)** : `node outils/pages-legales.mjs <dossier du site préparé> [fichier d'informations]` copie les 3 pages
+  dans ce dossier, remplit les trous depuis `D:\Projets\toupie-royale-prive\mentions-legales.txt` (hors dépôt : jamais affiché ni
+  committé) et retire le noindex. Les pages du dépôt gardent leurs trous et leur noindex.
 - Tests : `node outils/paiement-test.mjs` (132 contrôles, cas 14 = Belgique + carte seule) ; `node outils/achats-pglite.mjs
   D:/Outils/pglite` (80, aucun SQL changé).
 
@@ -161,7 +165,8 @@ Tant que ni l'un ni l'autre n'est en place, le joueur garde en droit ses 14 jour
 3. Belgique : décider de la source du pays (fuseau seul, ou un en-tête vérifié dans les journaux de la fonction → secret `PAYS_ENTETE`).
 4. Vérifier la version d'API du compte Stripe (Développeurs) ; payer en test : la page ne doit montrer que la carte.
 5. Mode réel : clés `sk_live_…`, webhook réel, `PAIEMENT_MODE_REEL=oui`.
-6. `node outils/achats-pret.mjs` doit passer ; alors seulement `PAIEMENT_ACTIF = true`, `node outils/versionner.mjs`, publier.
+6. `node outils/pages-legales.mjs <dossier>` puis `node outils/achats-pret.mjs <dossier>` doivent passer ; alors seulement
+   `VENTE_OUVERTE = true`, `node outils/versionner.mjs`, publier (avec les pages remplies du dossier).
 
 ## Sources officielles
 - Garantie légale de conformité des contenus numériques, Code de la consommation L224-25-12 à L224-25-26 :
@@ -183,7 +188,7 @@ Tant que ni l'un ni l'autre n'est en place, le joueur garde en droit ses 14 jour
   2026-12-16. Le webhook reçoit les événements dans la version **de son point d'entrée** (fixée à sa création, pas par notre en-tête) :
   créer le point d'entrée en 2026-12-16.endive pour que tout soit dans la même version.
 - **Liens légaux de Paramètres** cachés tant que les achats ne se voient pas (`PAIEMENT_ACTIF` ou `?achats=1`). Les trois pages gardent
-  `<meta name="robots" content="noindex">` ; `node outils/achats-pret.mjs` échoue si `PAIEMENT_ACTIF = true` et que la balise est encore là.
+  `<meta name="robots" content="noindex">` ; `node outils/achats-pret.mjs` échoue si `VENTE_OUVERTE = true` et que la balise est encore là.
 - **Trous remplis depuis une source** :
   - TVA : « TVA non applicable, art. 293 B du CGI » — BOFiP https://bofip.impots.gouv.fr/bofip/140-PGP.html/identifiant=BOI-TVA-DECLA-30-20-20-10-20131018
     et CGI 293 B https://www.legifrance.gouv.fr/codes/id/LEGIARTI000006304473/1992-07-03/

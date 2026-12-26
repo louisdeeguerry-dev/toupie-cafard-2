@@ -945,6 +945,7 @@ export default {
 "🚫 sur une offre : la bannir pour toute la partie ({n} fois)": "🚫 on an offer: ban it for the whole game ({n} times)",
 "↩️ Vitesse gardée au rebond = ta stat Rebond ({n} % de base)": "↩️ Speed kept on bounce = your Bounce stat ({n} % base)",
 "Pour s'entraîner et tester des toupies : pas de rang en jeu.": "To practise and test tops: no rank at stake.",
+"En ligne, pour le plaisir : pas de rang en jeu.": "Online, just for fun: no rank at stake.",
 "Zone « PARFAIT » de la jauge plus large ({n} % de puissance).": "Wider \"PERFECT\" zone on the gauge ({n} % power).",
 "Zone « PARFAIT » de la jauge plus large (lancer PARFAIT : {n} % de Rotation et d'Élan).": "Wider \"PERFECT\" zone on the gauge (PERFECT launch: {n} % Spin and Momentum).",
 "Vise juste et frappe là où ça fait mal, mais tape moins fort.": "Aims true and hits where it hurts, but hits less hard.",
@@ -1262,6 +1263,7 @@ export default {
 "Achat définitif : ni remboursement, ni retour en arrière. Tu reçois ton achat tout de suite.": "Final purchase: no refund, no going back. You get your purchase right away.",
 "Je veux recevoir mon achat tout de suite et je reconnais perdre mon droit de rétractation de {n} jours.": "I want to receive my purchase right away and I acknowledge that I lose my {n}-day right of withdrawal.",
 "💶 Payer {n} €": "💶 Pay €{n}",
+"💶 Commander avec obligation de paiement": "💶 Order with obligation to pay",
 "Payer {n} €": "Pay €{n}",
 // 26/12 : ouverture des achats (chances avant de payer, pages légales, Belgique)
 "🎲 Masquer les chances réelles": "🎲 Hide the real odds",

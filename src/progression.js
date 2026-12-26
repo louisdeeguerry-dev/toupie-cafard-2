@@ -5,7 +5,7 @@
 // Récompenses, missions et succès : ceux de la partie normale ; jamais de points de rang. Ancien accueil : globalThis.__MODE_BOTS_AVANT.
 export const MODE_BOTS_AVANT = !!globalThis.__MODE_BOTS_AVANT;
 export const MODES = {
-  normale: { nom: 'Partie normale', icone: '🎮', desc: 'Pour s\'entraîner et tester des toupies : pas de rang en jeu.' },
+  normale: { nom: 'Partie normale', icone: '🎮', desc: 'En ligne, pour le plaisir : pas de rang en jeu.' }, // 26/12 : de vrais joueurs (étape 4)
   classee: { nom: 'Partie classée', icone: '🏆', desc: 'Ta place fait monter ou descendre ton rang.' },
   ...(MODE_BOTS_AVANT ? {} : { bots: { nom: 'Contre des bots', icone: '🤖', desc: 'Entraînement contre des bots, sans attente.' } }),
 };

@@ -1,18 +1,24 @@
-// 26/12/2026 : paiement en euros (Stripe Checkout, MODE TEST), côté jeu. ÉTEINT : PAIEMENT_ACTIF = false tant que Louis n'a pas
-// installé docs/supabase/achats.sql et déployé supabase/functions/ (voir docs/ACHATS-INTEGRES.md). C'est LE SEUL interrupteur de vente :
-// à true, pass et boîtes en euros sont visibles et achetables par tous (sans ?achats=1) ; à false, seulement avec ?achats=1 (essais).
-// Avant de le passer à true : node outils/achats-pret.mjs (refuse tant qu'il reste un [À COMPLÉTER dans les pages légales).
+// 26/12/2026 : paiement en euros (Stripe Checkout, MODE TEST), côté jeu. ÉTEINT : VENTE_OUVERTE = false tant que Louis n'a pas
+// installé docs/supabase/achats.sql et déployé supabase/functions/ (voir docs/ACHATS-INTEGRES.md). C'est LE SEUL interrupteur de vente.
+// PAIEMENT_ACTIF = VENTE_OUVERTE ET adresse du vrai site (toupieroyale.fr ou www.toupieroyale.fr) : le lien d'essai et le PC ne vendent
+// jamais. Actif : pass et boîtes en euros visibles et achetables par tous ; sinon visibles seulement avec ?achats=1 (essais), sans achat.
+// Avant de passer VENTE_OUVERTE à true : node outils/achats-pret.mjs <dossier du site préparé> (pages légales remplies par
+// outils/pages-legales.mjs ; refuse s'il reste un [À COMPLÉTER ou un noindex).
 // Le jeu ne fait que trois choses : demander au serveur une page de paiement pour un produit (sans prix), y envoyer le joueur,
 // puis lire au retour ce que le serveur a livré (fin du pass, total des boîtes payées et non remboursées). Le serveur décide de tout.
 import { achatsVisibles, fixerFinServeur } from './pass.js';
 import { achatsDuServeur, pageDePaiement } from './comptes.js';
 
-export const PAIEMENT_ACTIF = false;
+export const VENTE_OUVERTE = false;
+export const SITES_DE_VENTE = ['toupieroyale.fr', 'www.toupieroyale.fr'];
+export const PAIEMENT_ACTIF = VENTE_OUVERTE && SITES_DE_VENTE.includes(globalThis.location?.hostname);
 // 26/12 : pas de boîtes payantes en Belgique (le pass reste vendable). Le VRAI refus est côté serveur (paiement-creer) ; ici, le jeu
 // montre seulement un message à la place du bouton quand le fuseau horaire de l'appareil est celui de Bruxelles (indice, pas une preuve).
 export const boitesInterditesIci = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Brussels'; } catch { return false; } };
 export const paiementPret = () => PAIEMENT_ACTIF && achatsVisibles() && !globalThis.__SANS_PAIEMENT_26_12;
 
+// 26/12 : bouton final « Commander avec obligation de paiement » + prix (Code de la consommation, L221-14 ; source :
+// https://entreprendre.service-public.gouv.fr/vosdroits/F23455).
 // 26/12 (Louis : pas de remboursement) : avant Stripe, une fenêtre montre le produit, le prix, « Achat définitif » et une case
 // NON cochée (Code de la consommation, L221-28 13°). Case à chaque achat, jamais mémorisée. Mêmes textes et même version que le
 // serveur (supabase/functions/_partage/achats.js, ACCORD), qui refuse de créer la page de paiement sans cet accord.
@@ -35,7 +41,7 @@ export function demanderAccord({ nom, prix, chances = '' }) {
       ${chances ? `<div class="chances" id="accordChances">${chances}</div>` : ''}
       <p class="accord-definitif">${TEXTE_DEFINITIF}</p>
       <label class="accord-case"><input type="checkbox" id="accordCase"><span>${TEXTE_CASE}</span></label>
-      <button class="btn large" id="accordPayer" disabled>💶 Payer ${prix}</button>
+      <button class="btn large" id="accordPayer" disabled><span>💶 Commander avec obligation de paiement</span><b class="accord-prix-bouton">${prix}</b></button>
       <button class="btn second large" id="accordAnnuler">Annuler</button>${LIENS_LEGAUX}</div>`;
     voile.querySelector('#accordNom').textContent = nom; voile.querySelector('#accordPrix').textContent = prix;
     const caseA = voile.querySelector('#accordCase'), bouton = voile.querySelector('#accordPayer');

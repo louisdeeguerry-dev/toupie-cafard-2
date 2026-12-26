@@ -205,3 +205,6 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
   - une sauvegarde de test doit avoir epoque, collection et equipe, sinon charger() la remplace par une neuve (tutoFait perdu) ;
   - un UI.bandeau juste avant demarrer() est effacé aussitôt par « Lancer 1/3 » : passer le message au 1er bandeau de la partie (avisDepart) ;
   - 4 cartes de mode : le lien Discord recouvrait JOUER à 1000×650, réglé en CSS avec :has([data-mode="bots"]).
+- 26/12 soir Achats prêts (branche achats-prets) : VENTE_OUVERTE (src/paiement.js) est le seul interrupteur, PAIEMENT_ACTIF n'est vrai que sur toupieroyale.fr / www ;
+  pages remplies par outils/pages-legales.mjs dans un dossier hors dépôt (fichier privé jamais lu ni affiché ; essais avec un faux fichier du scratchpad) ;
+  simuler le vrai site : Playwright sur https://toupieroyale.fr avec ctx.route qui sert les fichiers locaux (scratchpad/verif-achats.mjs).

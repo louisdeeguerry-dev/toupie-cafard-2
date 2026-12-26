@@ -17,7 +17,7 @@ export const prixLocal = (s, seul = false) => {
 const CLE_ESSAI = 'tc2-pass-essai';
 const JOUR = 86400000;
 
-// 26/12 : vente ouverte (PAIEMENT_ACTIF = true) : pass et boîtes en euros visibles pour tous ; sinon seulement avec ?achats=1 (essais).
+// 26/12 : vente ouverte (PAIEMENT_ACTIF : VENTE_OUVERTE et adresse du vrai site) : pass et boîtes en euros visibles pour tous ; sinon seulement avec ?achats=1 (essais).
 export const achatsVisibles = () => { if (PAIEMENT_ACTIF) return true; try { return new URLSearchParams(location.search).get('achats') === '1'; } catch { return false; } };
 export const enLocal = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
