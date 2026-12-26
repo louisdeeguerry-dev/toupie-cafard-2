@@ -3802,3 +3802,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : contrôler la vraie recherche de joueurs (30 s d’attente, normale et classée) livrée par le Développeur : code, SQL, tests, images ; puis demander à Louis l’accord d’installer la partie serveur sur la base du jeu avant de publier.
 
 **Fait** : SQL et code relus ; tests serveur 140 ok, tests de recherche 27 + 17 ok ; serveur coupé rejoué (normale : partie contre des bots après 30 s ; classée : message clair). Deux parties complètes à deux navigateurs (normale et classée) : résultats et points de rang corrects, 0 erreur (vies abaissées par le banc pour finir plus vite ; serveur et relais simulés). Rien installé, rien publié. Étincelles contrôlées sur toupieroyale.fr (PC et taille téléphone, 0 erreur).
+
+## 2026-12-26 — étape 4 : recherche de joueurs, installée et publiée (PC)
+
+**Prompt optimisé** : Chef de projet : après le « Oui, installe » de Louis, installer la recherche de joueurs sur la base du jeu, contrôler, publier sur le lien d’essai, puis essayer avec deux navigateurs sur le vrai serveur.
+
+**Fait** : base installée et contrôlée (10 fonctions identiques au fichier, tables fermées) ; `57b6405` sur gh-pages. Essai réel en partie normale : deux navigateurs se trouvent (2 / 8), attendent 30 s et entrent dans la même partie, complétée par 6 bots. Non essayé pour de vrai : la partie classée (il faut deux comptes).
