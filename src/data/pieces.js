@@ -463,7 +463,7 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__DIAMETRE_AVANT_21_12) POINT.diam
 // Critique (0,945, inchangée). Avant : laser 0,0685, lames 0,668, feu 0,27, arc 0,618, toile 1,59, réglés le 16/12 avec un modèle de duel des bots
 // devenu faux depuis les règles de combat du 19/12. Posé après le budget : les pièces gardent leurs points. Rotation : réglée à part, plus haut (avant le budget). Tourbillon : non touché (voir le
 // document). Ancien réglage (POINT et modèle des bots) : globalThis.__ATTAQUE_AVANT_25_12 = true
-if (!globalThis.__ANCIEN_17_12 && !globalThis.__ATTAQUE_AVANT_25_12) Object.assign(POINT, { laser: 0.18, lames: 2.1, feu: globalThis.__FEU_AVANT_26_12 ? 1.1 : 0.2 /* 26/12 (Louis) : dégâts fixes, 1 point = 0,2 s de flammes en plus */, arc: 0.18 /* 0,16 avant le nouveau mélange des gobelins */, toile: 0.9 }, globalThis.__POINT);
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__ATTAQUE_AVANT_25_12) Object.assign(POINT, { laser: 0.18, lames: 2.1, feu: globalThis.__FEU_AVANT_26_12 ? 1.1 : globalThis.__FEU_FIXE_26_12 ? 0.2 : 0.19 /* 26/12 (Louis) : 1 point = 0,19 s de flammes en plus (0,2 avec les dégâts fixes) */, arc: 0.18 /* 0,16 avant le nouveau mélange des gobelins */, toile: 0.9 }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT

@@ -3852,3 +3852,6 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-26 — Glisse beaucoup moins forte (PC)
 **Prompt optimisé** : Rôle : équilibreur. Baisser fortement la Glisse par la table POINT seulement ; prix et base de 33 %/s inchangés. À points égaux, elle ne doit plus dépasser les autres stats de mouvement, seule ou sur une toupie forte. Vérifier les pièces qui ont un malus de Glisse. Ne pas publier.
 **Fait** : force divisée par deux (0 % de perte à 30 points au lieu de 15). À l'étape 6, 20 points écrasent 2,4 gobelins sur 10 au lieu de 3,8 (Élan : 3,2). Pièces inchangées. Aide FR et EN calculée depuis le réglage. Interrupteur `__GLISSE_AVANT_26_12`. Non publié.
+## 2026-12-26 — Traînée de feu selon le poids, la rotation et les Lames (PC)
+**Prompt optimisé** : Équilibreur. Les dégâts d'une flamme suivent en ligne droite le poids, la rotation (au moment de la pose) et les Lames de la toupie qui la pose ; les points allongent la durée ; la propagation suit la vitesse. Régler par la référence et `POINT.feu`, mesurer en vraie physique (toupie légère, moyenne, lourde), garder un interrupteur.
+**Fait** : référence 8 PV/s et 11 %/s, `POINT.feu` 0,2 → 0,19 ; Feu à la place 3,93 (Critique 4,03). Bots, fiche, aide FR/EN, tableur à jour. Branche `feu-proportionnel`, non publiée.
