@@ -3858,3 +3858,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Traînée de feu à dégâts fixes, PRIORITAIRE (PC)
 **Prompt optimisé** : Équilibreur ; dégâts de la Traînée de feu fixes (aucune amélioration ne les augmente), les améliorations allongent seulement la durée du feu au sol, deux passages au même endroit = deux fois les dégâts et rien de plus ; mesurer, corriger les textes, publier.
 **Fait** : code lu (les dégâts montaient avec le Feu et les Lames, et un seul passage brûlait déjà plusieurs fois), consigne `docs/notes-sessions/2026-12-26-trainee-de-feu.md` envoyée à l'Équilibreur.
+
+## 2026-12-26 — Combats entre joueurs plus fluides (PC)
+**Prompt optimisé** : après la Traînée de feu, Développeur ; rendre les duels entre joueurs plus fluides avec un préchargement plus poussé (terrain, toupies, effets, sons) dès que l'adversaire est connu ; mesurer avant et après, sans changer le combat ni allonger l'attente.
+**Fait** : préchargement actuel relu, consigne `docs/notes-sessions/2026-12-26-duels-fluides.md` ; à faire après le retour en partie. Correction du changement d'application (`be1fdd3`) relue.
