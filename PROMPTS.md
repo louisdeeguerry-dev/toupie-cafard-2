@@ -3796,3 +3796,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : contrôler la retouche des étincelles du Développeur (code, images, vrai duel PC et téléphone), la publier, puis lancer l’étape 4 (recherche de joueurs, 30 s).
 
 **Fait** : `74e73b4` publié sur gh-pages (balise `45d6c503`). Duel d’essai PC et téléphone : chocs réels, 0 erreur. Non vu en image : couleurs du coup critique et du bouclier, plateau rose. Étape 4 envoyée au Développeur.
+
+## 2026-12-26 — étape 4 : recherche de joueurs, contrôle avant installation (PC)
+
+**Prompt optimisé** : Chef de projet : contrôler la vraie recherche de joueurs (30 s d’attente, normale et classée) livrée par le Développeur : code, SQL, tests, images ; puis demander à Louis l’accord d’installer la partie serveur sur la base du jeu avant de publier.
+
+**Fait** : SQL et code relus ; tests serveur 140 ok, tests de recherche 27 + 17 ok ; serveur coupé rejoué (normale : partie contre des bots après 30 s ; classée : message clair). Rien installé, rien publié. Étincelles contrôlées sur toupieroyale.fr (PC et taille téléphone, 0 erreur).
