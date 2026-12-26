@@ -3747,7 +3747,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé** : Développeur : dans l'Atelier, mettre en évidence les pièces équipées, ajouter un petit panneau « Montage » toujours visible avec toutes les pièces équipées, montrer plus de pièces sans défiler ; en partie, rendre le bouton des stats touchable dans toutes les phases (boutique, choix, duel, pause). PC et téléphone, sans toucher aux stats ni aux prix.
 
-**Fait** : brief envoyé au Développeur (branche `atelier-clair`) ; en cours.
+**Fait** : pièce équipée marquée, panneau « Montage » toujours visible, bouton 📊 touchable pendant toute la partie. Commit `e885e3a` (balise `cde717f7`), EN LIGNE sur le lien d’essai, contrôlé PC et format téléphone : 7 pièces au montage, 0 nom coupé, 0 prix en euros, 0 erreur. Envoyé à la session en ligne pour toupieroyale.fr. Non vérifié : le bouton 📊 en mêlée.
 
 ## 2026-12-26 — Stripe : dossier réel envoyé (PC)
 
@@ -3766,3 +3766,15 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : ouvrir le formulaire d’adhésion de CM2C dans le Chrome de Louis, régler les deux listes (effectif, secteur), donner d’avance la liste complète de ce qu’il doit taper ; les données, le mot de passe, l’acceptation et le paiement restent à lui.
 
 **Fait** : formulaire ouvert, « jusqu’à 10 salariés » et « B01 Vente en ligne » choisis, prix lu : 48 € HT pour 3 ans. En attente : Louis remplit, accepte et paie.
+
+## 2026-12-26 — étape 3 : étincelles entre toupies (PC)
+
+**Prompt optimisé** : Développeur : à chaque contact entre deux toupies, donné ou reçu, montrer de vraies petites étincelles qui partent du point de contact, plus fortes selon le choc, sans cacher le combat. Duel, duel entre amis et mêlée ; léger ; dégâts et synchronisation inchangés ; ancien rendu gardé.
+
+**Fait** : cause trouvée : aucune étincelle quand c’est notre toupie qui prend le coup (src/match.js, `choc`). Brief envoyé au Développeur (branche `etincelles-toupies`) ; en cours.
+
+## 2026-12-26 — Coup de pouce : réglage rendu (PC)
+
+**Prompt optimisé** : Équilibreur : régler le Coup de pouce pour que chaque point compte, tout en restant moins fort que l’Élan.
+
+**Fait** : `e0c3588` (branche `coup-de-pouce-equilibre`, non publié) : base 0,2, POINT 1,3. Contre les gobelins, le Pouce reste sous l’Élan à points égaux (4, 8 et 16 points, étapes 1, 4 et 7). À revoir avant publication : en duel, 4 à 8 points font un peu perdre contre une toupie sans points (42 et 46 % de victoires).
