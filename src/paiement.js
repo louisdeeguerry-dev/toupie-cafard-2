@@ -1,5 +1,5 @@
-// 26/12/2026 : paiement en euros (Stripe Checkout, MODE TEST), côté jeu. ÉTEINT : VENTE_OUVERTE = false tant que Louis n'a pas
-// installé docs/supabase/achats.sql et déployé supabase/functions/ (voir docs/ACHATS-INTEGRES.md). C'est LE SEUL interrupteur de vente.
+// 26/12/2026 : paiement en euros (Stripe Checkout), côté jeu. VENTE OUVERTE le 26/12 au soir (demande de Louis). Serveur :
+// docs/supabase/achats.sql et supabase/functions/ (voir docs/ACHATS-INTEGRES.md). C'est LE SEUL interrupteur de vente.
 // PAIEMENT_ACTIF = VENTE_OUVERTE ET adresse du vrai site (toupieroyale.fr ou www.toupieroyale.fr) : le lien d'essai et le PC ne vendent
 // jamais. Actif : pass et boîtes en euros visibles et achetables par tous ; sinon visibles seulement avec ?achats=1 (essais), sans achat.
 // Avant de passer VENTE_OUVERTE à true : node outils/achats-pret.mjs <dossier du site préparé> (pages légales remplies par
@@ -9,7 +9,7 @@
 import { achatsVisibles, fixerFinServeur } from './pass.js';
 import { achatsDuServeur, pageDePaiement } from './comptes.js';
 
-export const VENTE_OUVERTE = false;
+export const VENTE_OUVERTE = true;
 export const SITES_DE_VENTE = ['toupieroyale.fr', 'www.toupieroyale.fr'];
 export const PAIEMENT_ACTIF = VENTE_OUVERTE && SITES_DE_VENTE.includes(globalThis.location?.hostname);
 // 26/12 : pas de boîtes payantes en Belgique (le pass reste vendable). Le VRAI refus est côté serveur (paiement-creer) ; ici, le jeu

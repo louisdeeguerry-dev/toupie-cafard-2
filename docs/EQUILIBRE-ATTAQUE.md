@@ -137,3 +137,23 @@ Portée au bord inchangée : 5,64 / 5,88 / 6,36 cm à 5 / 10 / 20 points. Duel �
 ## Refaire, revenir en arrière
 
 `tests/equilibrage/phys-attaque.js` (mesures), `places-attaque.mjs` (places), `recaler-duel-bots.mjs` (bots), données dans `donnees/*-25-12.json` (`attaque-apres-melange` = la dernière, Tesla mesurée à 0,16 : lancer places-attaque avec `MULT='{"arc":1.125}'`). Ancien réglage complet : `globalThis.__ATTAQUE_AVANT_25_12 = true`. Rotation seule : `globalThis.__ROTATION_AVANT_25_12 = true` (POINT, pièces et bots) ; données `rotation-25-12.json` et `attaque-rotation-25-12.json`, celles-ci avec `MULT='{"arc":1.125,"puissance":4}'`.
+
+## 26/12 : Traînée de feu à dégâts fixes (Louis, branche `feu-fixe`)
+
+Règle : dégâts FIXES par seconde et par passage, **6 PV** à un gobelin et **8 % de la rotation de départ** à une toupie (`FEU_FIXE`, stats.js). Les points n'allongent que la durée :
+`POINT.feu` 1,1 → **0,2**, soit 0,2 s par point (5 points : 1 s ; 10 : 2 s ; 20 : 4 s ; 0 : pas de flammes). Pas de durée de base : une fraction de point donnerait sinon tous les dégâts.
+Un passage = une suite de flammes numérotées à la suite (physics.js, `passagesDeFeu`). Un aller-retour qui ne sort pas de la zone de la cible compte pour UN passage.
+
+Preuves (cible immobile) : 1 / 2 / 3 passages = 8 / 16 / 24 % par seconde et 6 / 12 / 18 PV par seconde, que ce soit la même toupie ou plusieurs, avec 5 à 20 points de Feu, 10 de Lames, 20 de Critique, −1 à +10 de Diamètre.
+Avant, 1 passage à 10 points faisait déjà plusieurs fois les dégâts d'une flamme, et montait avec Feu, Lames et Diamètre.
+
+| points | duels gagnés, avant → après | Critique | écrasés ét. 1 / 3 / 5, après | Critique | argent ét. 1 / 3 / 5, après | Critique |
+|---|---|---|---|---|---|---|
+| 5 | 40 → 36 % | 41 % | 3,7 / 3,0 / 2,2 | 3,7 / 3,0 / 2,3 | 5,7 / 5,2 / 5,4 | 5,7 / 5,4 / 5,7 |
+| 10 | 47 → 53 % | 51 % | 4,0 / 3,1 / 2,5 | 3,6 / 3,1 / 2,4 | 6,3 / 5,6 / 6,5 | 5,6 / 5,8 / 6,1 |
+| 20 | 55 → 76 % | 66 % | 4,6 / 3,7 / 3,4 | 3,7 / 3,3 / 2,7 | 7,1 / 6,8 / 8,8 | 5,7 / 6,4 / 7,2 |
+
+900 essais par case (avant : 400). Place des spécialistes (places-attaque.mjs, 8 joueurs) : Feu 3,6 → **3,5** ; Critique 4,0, Laser 4,1, Rotation 4,1, Tesla 4,3, Lames 4,5, Toile 4,8, Tourbillon 6,7. Incertitude ± 0,5.
+Forme nouvelle : plus faible au début, plus fort à 20 points, car des flammes qui durent se cumulent. À surveiller : l'argent d'un gros investissement (étape 5, 20 points : 8,8 contre 7,2 au Critique).
+Bots : la force en duel suit la durée (`FEU_DUREE_DUEL`, bots.js), aucun poids de POIDS_DUEL ne bouge. Leur modèle des gobelins ignore toujours le Feu (comme Laser, Tesla et Toile).
+Refaire : `tests/equilibrage/feu.mjs` ; données `donnees/feu-fixe-26-12.json`. Ancienne règle : `globalThis.__FEU_AVANT_26_12 = true`.
