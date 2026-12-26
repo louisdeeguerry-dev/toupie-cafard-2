@@ -3696,3 +3696,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Équilibreur : proposer par écrit 4 à 5 nouvelles stats et 3 à 4 nouveaux fonctionnements (règle, utilité, pièce, risque, travail), les classer et en recommander un ; rien à coder.
 
 **Fait** : `docs/IDEES-STATS.md` complété (idées du 28/11 gardées) : 4 stats, 4 fonctionnements ; conseil : le Fléau d'abord. Chiffres non vérifiés.
+
+## 2026-12-26 — accord « achat définitif » installé et essayé (PC)
+
+**Prompt optimisé** : Chef de projet : installer dans la base du jeu, en mode test, l'accord « achat définitif » ; puis essayer une carte refusée et le gros carton à 4 €.
+
+**Fait** : installé et contrôlé ; carte refusée = rien livré ; gros carton = 5 boîtes livrées une seule fois, accord daté enregistré. Rien n'est visible pour les joueurs.
