@@ -928,6 +928,7 @@ if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2')
 /* 26/12 (Louis, étape 2 : atelier plus clair) : pièce équipée marquée, panneau « Montage », stats compactes. Ancien : globalThis.__ATELIER_AVANT */
 .marque-equipee, .coche-eq, #montage { display: none; }
 #atelier.atelier-clair .marque-equipee { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; background: var(--vert, #3ecf6e); color: #062b12; font-size: 11px; font-weight: 900; line-height: 17px; white-space: nowrap; vertical-align: 1px; }
+#atelier.atelier-clair .carte:has(> .marque-equipee) { padding-top: 18px; }
 #atelier.atelier-clair .carte > .marque-equipee { position: absolute; top: -9px; left: 12px; z-index: 2; margin: 0; box-shadow: 0 2px 6px #0008; }
 #atelier.atelier-clair .coche-eq { display: inline-block; margin-right: 4px; color: var(--vert, #3ecf6e); font-weight: 900; }
 #atelier.atelier-clair .carte.equipee { background: linear-gradient(90deg, color-mix(in srgb, var(--vert, #3ecf6e) 20%, #2a1f17), #2a1f17 70%); }
@@ -936,10 +937,10 @@ if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2')
 #atelier.atelier-clair.piece-ouverte #montage, #atelier.atelier-clair.choix-build #montage { top: auto; bottom: 14px; }
 #atelier.atelier-clair #pageBuilds { max-height: calc(100% - 230px); }
 .montage-tete { font-size: 12px; font-weight: 900; color: var(--doux); margin: 0 0 4px 2px; }
-.montage-liste { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.montage-liste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .montage-liste .mt { display: flex; align-items: center; gap: 4px; min-height: 40px; min-width: 0; padding: 2px 5px; border-radius: 9px; border: 1px solid #3d2e22; border-left: 4px solid var(--rar, #3d2e22); background: #241a13; color: #fff; cursor: pointer; text-align: left; font: inherit; }
 .montage-liste .mi { font-size: 16px; flex: none; }
-.montage-liste .mn { font-size: 11px; font-weight: 800; line-height: 1.15; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.montage-liste .mn { font-size: 11px; font-weight: 800; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .montage-liste .mt:hover { background: #2e2118; } .montage-liste .mt.on { outline: 2px solid var(--accent); background: #3a2617; }
 #atelier.atelier-clair .cote .gauche { padding: 4px 16px 6px; }
 #atelier.atelier-clair .cote .gauche > h3:first-child { margin: 0 0 2px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
