@@ -177,15 +177,23 @@ const MAX_TRAITS = 96, MAX_ECLAIRS = 6;
 let graineEtinc = 0x9e3779b9;
 const hasardEtinc = () => { graineEtinc = (graineEtinc + 0x6d2b79f5) >>> 0; let t = graineEtinc; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const moinsAnimeFx = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-const COUL_TRAIT = { normal: new THREE.Color(0xffa23a), crit: new THREE.Color(0xfff3a8), bouclier: new THREE.Color(0x63d6ff) };
+// Couleur du bout de la traînée (la tête est presque blanche) ; en refroidissant, elle vire au rouge sombre
+const COUL_TRAIT = { normal: new THREE.Color(0xff9442), crit: new THREE.Color(0xffd868), bouclier: new THREE.Color(0x44c8ff) };
+const COUL_FROIDE = new THREE.Color(0xb3260a);
+let derniereMaj = 0;
 let traitsM = null, eclairsM = null;
 const traits = [], eclairs = [];
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
 const AXE_X = new THREE.Vector3(1, 0, 0);
 function preparerTraits() {
   if (traitsM) return;
-  const mat = new THREE.MeshBasicMaterial({ blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false });
-  traitsM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, MAX_TRAITS);
+  // Mélange normal (pas additif : orange sur bois clair disparaissait) ; tête blanche, queue de la couleur du choc (couleurs de sommets
+  // × couleur de l'instance : la tête vaut 3, ce qui sature en blanc)
+  const geo = new THREE.BoxGeometry(1, 1, 1), pos = geo.attributes.position, cs = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) { const h = pos.getX(i) > 0 ? 3 : 1; cs[i * 3] = cs[i * 3 + 1] = cs[i * 3 + 2] = h; }
+  geo.setAttribute('color', new THREE.BufferAttribute(cs, 3));
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, depthWrite: false, toneMapped: false });
+  traitsM = new THREE.InstancedMesh(geo, mat, MAX_TRAITS);
   traitsM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); traitsM.frustumCulled = false; traitsM.count = 0; traitsM.renderOrder = 5;
   traitsM.setColorAt(0, _c.set(0)); traitsM.instanceColor.setUsage(THREE.DynamicDrawUsage);
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -201,7 +209,7 @@ function preparerTraits() {
 // Un choc entre deux toupies : (x, z) point de contact, (nx, nz) direction a → b, pct = % de rotation perdue, sorte = normal | crit | bouclier
 export function etincellesChoc(x, z, nx, nz, pct = 0, sorte = 'normal') {
   preparerTraits();
-  const suivi = (globalThis.__tc2Etincelles ??= { chocs: 0, traits: 0, actifs: 0 }); suivi.chocs++; // (pour les tests)
+  const suivi = (globalThis.__tc2Etincelles ??= { chocs: 0, traits: 0, actifs: 0 }); suivi.chocs++; suivi.sorte = sorte; // (pour les tests)
   const d = Math.hypot(nx, nz) || 1; nx /= d; nz /= d;
   const doux = !!moinsAnimeFx?.matches, leger = reglageFx.trainees < 1;
   let n = pct < 1 ? 3 + Math.floor(hasardEtinc() * 3) : Math.min(18, 5 + Math.round(pct * 0.7)); // effleurement : 3 à 5 ; gros coup : plus, plafonné
@@ -211,35 +219,40 @@ export function etincellesChoc(x, z, nx, nz, pct = 0, sorte = 'normal') {
   const tx = nz, tz = -nx; // tangente au contact (sens de rotation de la surface)
   for (let i = 0; i < n; i++) {
     if (traits.length >= MAX_TRAITS) traits.shift(); // réserve pleine : la plus vieille s'éteint
-    const cote = i % 2 ? 1 : -1, ecart = (hasardEtinc() - 0.5) * 1.2, v = (0.45 + hasardEtinc() * 0.7) * force;
+    const cote = i % 2 ? 1 : -1, ecart = (hasardEtinc() - 0.5) * 1.4, v = (0.7 + hasardEtinc() * 0.8) * force;
     const dx = cote * tx + ecart * nx * cote, dz = cote * tz + ecart * nz * cote, l = Math.hypot(dx, dz) || 1;
     suivi.traits++;
-    traits.push({ x, y: 0.02, z, vx: (dx / l) * v, vy: (0.15 + hasardEtinc() * 0.45) * force, vz: (dz / l) * v, t: 0, vie: 0.18 + hasardEtinc() * 0.22, c: coul });
+    traits.push({ x, y: 0.03, z, vx: (dx / l) * v, vy: (0.25 + hasardEtinc() * 0.5) * force, vz: (dz / l) * v, t: 0, vie: 0.36 + hasardEtinc() * 0.4, c: coul }); // départ au bord des toupies
   }
-  if (!doux) { if (eclairs.length >= MAX_ECLAIRS) eclairs.shift(); eclairs.push({ x, z, t: 0, vie: 0.07, taille: 0.035 + Math.min(pct, 20) * 0.0012 + (sorte === 'crit' ? 0.012 : 0), c: coul }); }
+  if (!doux) { if (eclairs.length >= MAX_ECLAIRS) eclairs.shift(); eclairs.push({ x, z, t: 0, vie: 0.09, taille: 0.035 + Math.min(pct, 20) * 0.0012 + (sorte === 'crit' ? 0.012 : 0), c: coul }); }
 }
-function majTraits(dt) {
+function majTraits(dtJeu) {
   if (!traitsM) return;
+  // Temps réel (plafonné) : elles volent aussi pendant l'arrêt sur image et le ralenti des gros chocs, sans y toucher
+  const mtn = performance.now(), dt = Math.max(dtJeu, Math.min(0.05, derniereMaj ? (mtn - derniereMaj) / 1000 : 0)); derniereMaj = mtn;
+  // Épaisseur minimale à l'écran (~2,5 px) : visibles caméra éloignée et sur téléphone
+  const px = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov || 45) / 2) / Math.max(200, renderer.domElement.clientHeight || 650);
   for (let i = traits.length - 1; i >= 0; i--) {
     const e = traits[i]; e.t += dt;
     if (e.t >= e.vie) { traits.splice(i, 1); continue; }
-    e.vy -= 3 * dt; e.vx *= 1 - 2 * dt; e.vz *= 1 - 2 * dt; // elles retombent et freinent dans l'air
+    e.vy -= 2.2 * dt; e.vx *= 1 - 3 * dt; e.vz *= 1 - 3 * dt; // elles retombent et freinent dans l'air
     e.x += e.vx * dt; e.z += e.vz * dt; e.y = Math.max(0.003, e.y + e.vy * dt);
   }
   for (let i = 0; i < traits.length; i++) {
     const e = traits[i], k = 1 - e.t / e.vie, vit = Math.hypot(e.vx, e.vy, e.vz) || 1e-6;
     _v.set(e.vx / vit, e.vy / vit, e.vz / vit); _q.setFromUnitVectors(AXE_X, _v);
-    const long = Math.min(0.04, Math.max(0.012, vit * 0.04)) * (0.4 + 0.6 * k);
-    _p.set(e.x - _v.x * long / 2, e.y - _v.y * long / 2, e.z - _v.z * long / 2); _s.set(long, 0.0024, 0.0024);
+    const dist = camera.position.distanceTo(_p.set(e.x, e.y, e.z)), ep = Math.max(0.0034, 2.6 * px * dist) * (0.55 + 0.45 * k);
+    const long = Math.max(Math.min(0.065, Math.max(0.022, vit * 0.06)), 9 * px * dist) * (0.45 + 0.55 * k);
+    _p.set(e.x - _v.x * long / 2, e.y - _v.y * long / 2, e.z - _v.z * long / 2); _s.set(long, ep, ep);
     traitsM.setMatrixAt(i, _m4.compose(_p, _q, _s));
-    traitsM.setColorAt(i, _c.copy(e.c).multiplyScalar(k * (1.2 - 0.2 * k))); // en additif, le noir est invisible : la couleur s'éteint
+    traitsM.setColorAt(i, _c.copy(e.c).lerp(COUL_FROIDE, Math.max(0, 0.75 - k))); // elle refroidit (rouge) et rétrécit en fin de vie
   }
   if (globalThis.__tc2Etincelles) globalThis.__tc2Etincelles.actifs = traits.length;
   traitsM.count = traits.length; traitsM.instanceMatrix.needsUpdate = true; traitsM.instanceColor.needsUpdate = true;
   for (let i = eclairs.length - 1; i >= 0; i--) { eclairs[i].t += dt; if (eclairs[i].t >= eclairs[i].vie) eclairs.splice(i, 1); }
   for (let i = 0; i < eclairs.length; i++) {
     const e = eclairs[i], k = 1 - e.t / e.vie;
-    _p.set(e.x, 0.025, e.z); _s.setScalar(e.taille * (0.7 + 0.3 * k));
+    _p.set(e.x, 0.03, e.z); _s.setScalar(e.taille * (0.7 + 0.3 * k));
     eclairsM.setMatrixAt(i, _m4.compose(_p, camera.quaternion, _s));
     eclairsM.setColorAt(i, _c.copy(e.c).lerp(COUL_BLANC, 0.5).multiplyScalar(k));
   }
