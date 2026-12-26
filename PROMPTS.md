@@ -3174,3 +3174,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-26 — Shorts : nouvelle méthode et cartons corrigés (téléphone)
 **Prompt optimisé** : en tant que monteur, appliquer aux shorts la méthode de communication envoyée par Louis (accroche, voix, contrôles d’image), et corriger le carton jaune qui débordait sur la première image.
 **Fait** : méthode ajoutée à la routine du soir des shorts ; carton corrigé dans l’outil de montage ; « 1 % de batterie » et « Il reste une vis » remontés et vérifiés. Rien de programmé ni de remplacé : en attente de l’accord de Louis pour le 26 et le 28.
+
+## 2026-12-26 — Shorts : les deux du jour avec la nouvelle voix (téléphone)
+**Prompt optimisé** : en tant que chargé de publication, remplacer les deux shorts du 26/12 par leurs versions à la nouvelle voix, aux mêmes horaires (12 h et 18 h 30), sans que les anciennes sortent en double.
+**Fait** : « Il y a des gobelins PARTOUT » programmé à 12 h et « Cette toupie est nulle » à 18 h 30 ; les deux anciennes versions passées en privé, pas supprimées ; liste YouTube relue. Restent à décider par Louis : les shorts du 28 et les titres qui dépassent sur ceux du 27 et « Le gobelin sauvage ».
