@@ -3206,3 +3206,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-26 — Shorts : gobelin volant programmé, voix de la réunion refaites (téléphone)
 **Prompt optimisé** : en tant que chargé de publication et monteur son, programmer le short « Le gobelin volant », accepté par Louis, et refaire les voix de « Réunion de crise », jugées pas au point, puis lui montrer la nouvelle version avant toute publication.
 **Fait** : n°16 programmé le 30/12 à 18 h 30 sur YouTube et TikTok, Instagram à la main à la même heure. N°11 refait avec deux voix différentes (le chef et l'employé) au même volume ; en attente de l'avis de Louis.
+
+## 2026-12-26 — Shorts : « Réunion de crise » programmée (téléphone)
+**Prompt optimisé** : en tant que chargé de publication, programmer partout, le 30/12 à 12 h, la nouvelle version de « Réunion de crise » dont Louis a validé les voix.
+**Fait** : programmée sur YouTube et TikTok le 30/12 à 12 h ; Instagram à publier à la main à la même heure (rappel posé).
