@@ -3748,3 +3748,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : dans l'Atelier, mettre en évidence les pièces équipées, ajouter un petit panneau « Montage » toujours visible avec toutes les pièces équipées, montrer plus de pièces sans défiler ; en partie, rendre le bouton des stats touchable dans toutes les phases (boutique, choix, duel, pause). PC et téléphone, sans toucher aux stats ni aux prix.
 
 **Fait** : brief envoyé au Développeur (branche `atelier-clair`) ; en cours.
+
+## 2026-12-26 — Stripe : dossier réel envoyé (PC)
+
+**Prompt optimisé** : Chef de projet : guider Louis page par page dans l’activation de son compte Stripe, remplir seulement ce qui n’est pas personnel, refuser les options payantes, puis contrôler l’état du compte et le site officiel.
+
+**Fait** : dossier envoyé par Louis, compte réel accessible (vérification par Stripe à suivre). toupieroyale.fr contrôlé : version `b699611`, aucun prix en euros visible. Restent : clés réelles, pages légales, e-mail de contact, médiateur.
