@@ -3862,3 +3862,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Combats entre joueurs plus fluides (PC)
 **Prompt optimisé** : après la Traînée de feu, Développeur ; rendre les duels entre joueurs plus fluides avec un préchargement plus poussé (terrain, toupies, effets, sons) dès que l'adversaire est connu ; mesurer avant et après, sans changer le combat ni allonger l'attente.
 **Fait** : préchargement actuel relu, consigne `docs/notes-sessions/2026-12-26-duels-fluides.md` ; à faire après le retour en partie. Correction du changement d'application (`be1fdd3`) relue.
+
+## 2026-12-26 — Actualiser la version du jeu (PC)
+**Prompt optimisé** : Développeur ; un bouton « Actualiser le jeu » et une actualisation automatique à la fin de chaque partie, sans rien perdre (récompenses, rang, sauvegarde, connexion) et jamais en pleine partie, aussi sur le jeu installé.
+**Fait** : vérifié que rien ne détecte aujourd'hui une nouvelle version ; consigne `docs/notes-sessions/2026-12-26-actualisation-du-jeu.md` envoyée au Développeur, après le retour en partie et avant les duels fluides.
