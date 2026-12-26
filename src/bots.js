@@ -264,9 +264,12 @@ export const DUEL_MULTI = 2.1;
 // pouvoirs spéciaux et sous-estimait tout ce qui fait TENIR la toupie (+2 points d'Endurance : 80 % de victoires en vrai, 53 % dans l'ancien).
 // Grandeurs du duel (ln des grandeurs physiques + pouvoirs spéciaux) et leurs poids, calés par tests/equilibrage/caler-duel.mjs
 export const NOMS_DUEL = ['tours', 'rotation', 'lames', 'masse', 'inertie', 'vitesse', 'rebond', 'feu', 'arc', 'laser', 'toile', 'souffle', 'blocage', 'critique', 'toupies'];
+// 26/12 : le feu a des dégâts fixes, sa force en duel suit la DURÉE des flammes. Calé sur la physique (donnees/feu-fixe-26-12.json : +0,22 à 2 s, +0,47 à 4 s,
+// divisé par le poids du feu, 0,034) ; les poids de POIDS_DUEL ne changent pas.
+const FEU_DUREE_DUEL = 3.3;
 export function grandeursDuel(s) {
   return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / MASSE_BASE), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
-    s.feu || 0, s.arc || 0, s.laser || 0, s.toile || 0, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1];
+    globalThis.__FEU_AVANT_26_12 ? s.feu || 0 : FEU_DUREE_DUEL * (s.feuDuree || 0), s.arc || 0, s.laser || 0, s.toile || 0, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1];
 }
 // 78 mesures (33 « avec / sans points » + 45 paires de stratégies) : +2 points de Second souffle gagnent 91 % des duels, Laser 77 %, Endurance 80 %…
 // 16/12 (arène de duel 40 → 35 cm) : recalé sur 33 mesures +points (1 600 duels) et 45 paires (5 800 duels) en vraie physique à 35 cm

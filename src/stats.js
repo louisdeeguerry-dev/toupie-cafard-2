@@ -73,8 +73,8 @@ export const STATS = [
     fmt: s => s.crit ? `${nb(s.crit * 100)} % de chance${s.critMult > 2 ? `, coups ×${nb(s.critMult, 2)}` : ''}` : '—' },
   { id: 'blocage', groupe: 'toupie', nom: 'Blocage', icone: '🛡️', special: true, desc: 'Chance d\'ANNULER complètement un coup reçu en duel (« 🛡️ Bloqué »). Linéaire : chaque niveau ajoute le même %. Au-delà de 100 % (tous les coups bloqués), le SURPLUS devient de l\'Endurance (moins de perte de vitesse), point pour point. Les pouvoirs (Feu, Laser, Arc, Toile) ne sont pas des coups : le Blocage ne les arrête pas.',
     fmt: s => s.blocage ? `${s.blocage < 1 ? nb(Math.min(99.9, s.blocage * 100)) : 100} % des coups bloqués en duel${s.blocageSurplus > 0 ? ` (surplus ${nb(s.blocageSurplus * 100)} % → ${s.souffleBlocage ? `+${nb(s.souffleBlocage * 100)} % de Second souffle` : `+${nb(s.enduranceBlocage / POINT.endurance)} point${s.enduranceBlocage / POINT.endurance >= 2 ? 's' : ''} d'Endurance`})` : ''}` : '—' },
-  { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: 'Enflamme le plateau sur son passage : les gobelins qui marchent dans les flammes brûlent.',
-    fmt: s => s.feu ? `brûle de ${nb(s.feu * 100)} % d'un coup par seconde, pendant ${nb(s.feuDuree)} s` : '—' },
+  { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: globalThis.__FEU_AVANT_26_12 ? 'Enflamme le plateau sur son passage : les gobelins qui marchent dans les flammes brûlent.' : 'Enflamme le plateau sur son passage. Dégâts fixes : chaque point allonge la durée des flammes. Deux traînées au même endroit = deux fois les dégâts.',
+    fmt: s => s.feu ? !globalThis.__FEU_AVANT_26_12 ? `flammes pendant ${nb(s.feuDuree)} s` : `brûle de ${nb(s.feu * 100)} % d'un coup par seconde, pendant ${nb(s.feuDuree)} s` : '—' },
   { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} « tours » : à 600 tr/min et à vitesse moyenne (24 cm/s), un éclair toutes les 3 s ; à 1200 tr/min, toutes les 1,5 s. Plus la toupie se déplace vite, plus elle tire souvent (linéaire, sans plafond : à l'arrêt deux fois moins, à 73 cm/s deux fois plus). L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
     fmt: s => s.arc ? `1 éclair tous les ${TOURS_ECLAIR.toLocaleString('fr-FR')} tours, ${nb(s.arc * 100)} % des dégâts d'un coup, portée ${nb(s.arcPortee * 100)} cm` : '—' },
   { id: 'toile', groupe: 'toupie', nom: 'Lance-toile', icone: '🕸️', special: true, desc: `Filière d'araignée : chaque tour de la toupie tire du fil. Une toile tous les ${TOURS_TOILE} « tours » (à 600 tr/min et vitesse moyenne : toutes les 4 s ; plus la toupie se déplace vite, plus elle en lance, linéairement), lancée vers l'ennemi le plus proche. C'est un piège au sol : la toupie adverse qui passe dessus est freinée et perd de la rotation ; un gobelin s'y englue. Idéal pour une toupie d'endurance qui reste au centre.`,
@@ -181,6 +181,9 @@ export const CONVERSION_BLOCAGE_SOUFFLE = () => (POINT.souffle / POINT.blocage) 
 // (tournoi recalé sur la physique), 6 fois plus que les autres stats, et la table POINT ne pouvait pas le corriger.
 // Maintenant l'effet est PROPORTIONNEL aux points ; il est le même qu'avant pour une pièce typique au niveau 3 (REF_POUVOIR = son niveau d'effet).
 export const REF_POUVOIR = { feu: 0.97, arc: 1.12, toile: 2.25, laser: 1.2, souffle: 0.39, tornade: 1.0, chance: 5.1 /* 16/12 : Âme pépite niveau 3 */ };
+// 26/12 (Louis : « les dégâts sont fixes ») : Traînée de feu, dégâts par seconde ET par passage. gobelin : points de vie ; toupie : part de sa rotation
+// de départ. Rien ne les change (ni Feu, ni Lames, ni Critique, ni Diamètre, ni augmente). Réglés en vraie physique, docs/EQUILIBRE-ATTAQUE.md
+export const FEU_FIXE = { gobelin: 6, toupie: 0.08 };
 const pouvoir = (id, base, pente, v) => (globalThis.__POUVOIRS_ANCIENS ? (v ? base + pente * v : 0) : (base / REF_POUVOIR[id] + pente) * v); // (ancien : base dès > 0)
 export function calculer(niv) {
   // 15/12 (Louis : POINTS FIXES) : niv est en POINTS ; 1 point = POINT[id] niveaux d'effet des formules ci-dessous (src/data/pieces.js)
@@ -215,8 +218,10 @@ export function calculer(niv) {
     // linéaire, x × 100 %) ; au-delà de x = 1 (100 % affiché), coups × (1 + x) : 120 % → ×2,2, 150 % → ×2,5 ; un point vaut autant avant et après.
     // Toujours ×2 (17/12 soir → 18/12) : globalThis.__CRIT_X2 = true
     critMult: EQUILIBRE_17_12 && globalThis.__CRIT_X2 && !globalThis.__CRIT_MULT ? 2 : Math.max(2, 1 + 0.06 * PENTE_GLOBALE * P('critique')), // 17/12 soir (Louis) : un coup critique fait TOUJOURS ×2 (ancien : globalThis.__CRIT_MULT = true)
-    feu: pouvoir('feu', 0.33, 0.1 * PENTE_GLOBALE, P('feu')),
-    feuDuree: 1 + 0.08 * PENTE_GLOBALE * P('feu'),
+    // 26/12 (Louis) : dégâts du feu FIXES (CHOC.feuFixeGobelin / feuFixeToupie, physics.js) ; les points n'allongent que la durée, en ligne droite
+    // (1 point = POINT.feu secondes). feu = 1 : la toupie laisse des flammes. Avant : globalThis.__FEU_AVANT_26_12
+    feu: globalThis.__FEU_AVANT_26_12 ? pouvoir('feu', 0.33, 0.1 * PENTE_GLOBALE, P('feu')) : P('feu') > 0 ? 1 : 0,
+    feuDuree: globalThis.__FEU_AVANT_26_12 ? 1 + 0.08 * PENTE_GLOBALE * P('feu') : P('feu'),
     arc: pouvoir('arc', 0.6, 0.1 * PENTE_GLOBALE, P('arc')),
     arcPortee: 0.22 + 0.015 * PENTE_GLOBALE * P('arc'),
     toile: pouvoir('toile', 0.5, 0.08 * PENTE_GLOBALE, P('toile')),
@@ -252,7 +257,7 @@ export function calculer(niv) {
 function diviserJumelle(n, s) {
   if (!n || !jumelleDivise()) return s;
   const d = DIVISEUR_JUMELLE ** n, moins = x => x / d, pire = x => (x >= 0 ? x * d : x / d), compte = x => (x >= 0 ? x / d : x * d);
-  for (const k of ['rayon', 'masse', 'lames', 'rebond', 'tours', 'vitesse', 'parfait', 'prime', 'comboBonus', 'tauxInteret', 'feu', 'arc', 'toile', 'laser', 'souffle', 'tornade', 'crit', 'blocage', 'chanceDore', 'veine']) s[k] = moins(s[k]);
+  for (const k of ['rayon', 'masse', 'lames', 'rebond', 'tours', 'vitesse', 'parfait', 'prime', 'comboBonus', 'tauxInteret', ...(globalThis.__FEU_AVANT_26_12 ? ['feu'] : []), 'arc', 'toile', 'laser', 'souffle', 'tornade', 'crit', 'blocage', 'chanceDore', 'veine']) s[k] = moins(s[k]);
   for (const k of ['inertie', 'perte', 'seuilChute', 'frottement']) s[k] = pire(s[k]);
   s.perteDepl = 1 - Math.exp(-s.frottement);
   s.nid = Math.trunc(2 * compte(s.nid) + Math.sign(s.nid) * 1e-6) / 2;
@@ -416,7 +421,8 @@ export const CONCRET = {
   chance: { v: s => 100 * s.chanceDore, f: x => `${nb(x, 1)} sur 100`, q: 'gobelins dorés' },
   prime: { v: s => CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: globalThis.__PRIME_FIXE_17_12 ? 'par gobelin (sans doré ni combo)' : globalThis.__PRIME_EXPONENTIELLE ? 'par gobelin à l\'étape 1 (sans doré ni combo ; +10 % par étape)' : globalThis.__PRIME_LOG_20_12 ? 'par gobelin à l\'étape 1 (sans doré ni combo ; puis de plus en plus lentement, ×1,33 à l\'étape 10)' : `par gobelin à l'étape 1 (sans doré ni combo ; ×${nb(CAFARDS.primeEtape(PALIERS_PRIME.length + 1), 2)} à partir de l'étape ${PALIERS_PRIME.length + 1})` }, // 19/12 : hausse par étape
   souffle: { v: s => s.souffle * s.tours, f: x => `+${trmin(x)}`, q: 'rendus par le 1er gobelin' },
-  feu: { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un gobelin dans les flammes' },
+  feu: globalThis.__FEU_AVANT_26_12 ? { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un gobelin dans les flammes' }
+    : { v: s => s.feuDuree, f: x => `${nb(x, 1)} s`, q: 'de flammes au sol derrière elle' },
 };
 const quoi = c => typeof c.q === 'function' ? c.q() : c.q;
 // 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT
@@ -428,7 +434,7 @@ export const effetVisible = (id, v) => {
 // Ce que fait un pouvoir CONTRE LES CAFARDS (s = stats de la toupie avec la pièce). Cadences à 600 tr/min et vitesse moyenne (×1, physics.js) ;
 // force de l'éclair et taille de la toile : poids moyen des tireurs (÷ CHOC.masseRef, physics.js : ×1 en moyenne).
 export const POUVOIR_CAFARDS = {
-  feu: s => `${nb(s.feu * DEGATS_BASE * s.lames, 1)} dégâts par seconde à un gobelin dans les flammes (flammes de ${nb(s.feuDuree)} s)`,
+  feu: s => !globalThis.__FEU_AVANT_26_12 ? `${nb(FEU_FIXE.gobelin, 1)} dégâts par seconde à un gobelin dans les flammes, à chaque passage (flammes de ${nb(s.feuDuree)} s)` : `${nb(s.feu * DEGATS_BASE * s.lames, 1)} dégâts par seconde à un gobelin dans les flammes (flammes de ${nb(s.feuDuree)} s)`,
   arc: s => `un éclair de ${nb(DEGATS_BASE * s.lames * s.arc, 1)} dégâts environ toutes les ${nb(TOURS_ECLAIR / s.tours, 1)} s, sur le gobelin le plus proche à ${nb(s.arcPortee * 100)} cm`,
   laser: s => `jusqu'à ${nb(DEGATS_BASE * s.lames * s.laser * 2 * 1.2, 1)} dégâts au gobelin qui coupe une ligne tendue d'un bord à l'autre`, // longueur × CHOC.laserLong (2) × 1,2 (physics.js)
   toile: s => `une toile environ toutes les ${nb(TOURS_TOILE / s.tours, 1)} s, qui reste ${nb(s.toileDuree)} s : un gobelin pris dedans avance 4 fois moins vite`,
