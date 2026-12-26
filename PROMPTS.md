@@ -3874,3 +3874,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Ouverture de la vente (PC)
 **Prompt optimisé** : ouvrir les achats en euros sur toupieroyale.fr et publier les pages légales, avec l'accord écrit de Louis ; contrôler le vrai site sans acheter ; prévenir Louis dès que c'est ouvert.
 **Fait** : `5d8d6ec` publié par la session de mise en ligne ; contrôlé sur le vrai site (vente ouverte, prix 1,00 €, bouton « Commander avec obligation de paiement », 3 pages légales sans trou, PC et téléphone, 0 erreur). Reste : un achat réel.
+
+## 2026-12-26 — Toile d'araignée et pièges moins forts (PC)
+**Prompt optimisé** : Équilibreur ; toile proportionnelle aux dégâts de l'adversaire et réduite par notre poids et notre inertie, pièges qui ralentissent sans stopper, tout linéaire, sans nouvelle stat ; mesurer avant et après.
+**Fait** : Traînée de feu contrôlée (`f1cf0bb`, mesures rejouées) et publiée sur le lien d'essai ; consigne `docs/notes-sessions/2026-12-26-toile-et-pieges.md` envoyée.
