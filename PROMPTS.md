@@ -3842,3 +3842,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Ouverture de la vente en euros (PC)
 **Prompt optimisé** : chef de projet ; contrôler les informations légales de Louis, le guider pour coller les 2 vraies clés, régler le serveur, puis ouvrir la vente sur toupieroyale.fr.
 **Fait** : informations complètes (jamais affichées), clés collées par Louis (accès Stripe sans opérations sensibles), `PAIEMENT_MODE_REEL` et adresse de retour réglés, branche `achats-ouverts` `c9e1030` contrôlée et envoyée à la session en ligne. Reste : un vrai achat de 1 €.
+
+## 2026-12-26 — Revenir dans sa partie après une déconnexion (PC)
+**Prompt optimisé** : chef de projet, puis Développeur ; chercher pourquoi l'ami de Louis a été coupé, puis permettre à un joueur déconnecté de revenir dans sa partie tant qu'elle n'est pas finie, avec sa toupie, ses pièces et son argent.
+**Fait** : journaux du serveur lus (son téléphone a envoyé lui-même le départ ; cause exacte non prouvée), consigne `docs/notes-sessions/2026-12-26-retour-en-partie.md` envoyée au Développeur, après les croix.
