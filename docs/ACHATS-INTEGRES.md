@@ -174,3 +174,23 @@ Tant que ni l'un ni l'autre n'est en place, le joueur garde en droit ses 14 jour
 - Stripe (pas officiel au sens de l'État, mais la source du fournisseur) : https://docs.stripe.com/changelog/endive/2026-09-30/remove-payment-method-types-checkout-sessions
 - Supabase (région, pas de pays) : https://supabase.com/docs/guides/functions/regional-invocation
 - Non trouvé sur service-public.fr pendant cette recherche : à compléter à la relecture.
+
+## Retouches du 26/12 (soir)
+- **Version d'API Stripe fixée** : `STRIPE_VERSION = '2026-12-16.endive'` (`supabase/functions/_partage/achats.js`), envoyée en en-tête
+  `Stripe-Version` sur le seul appel à Stripe (création de la session) ; test cas 15. Champs lus par le webhook : événement (`id`, `type`,
+  `livemode`, `data.object`), session (`id`, `payment_status`, `amount_total`, `currency`, `metadata`, `payment_intent`,
+  `client_reference_id`), remboursement (`refunded`, `payment_intent`), litige (`payment_intent`). **Non relus un par un** dans la doc
+  2026-12-16. Le webhook reçoit les événements dans la version **de son point d'entrée** (fixée à sa création, pas par notre en-tête) :
+  créer le point d'entrée en 2026-12-16.endive pour que tout soit dans la même version.
+- **Liens légaux de Paramètres** cachés tant que les achats ne se voient pas (`PAIEMENT_ACTIF` ou `?achats=1`). Les trois pages gardent
+  `<meta name="robots" content="noindex">` ; `node outils/achats-pret.mjs` échoue si `PAIEMENT_ACTIF = true` et que la balise est encore là.
+- **Trous remplis depuis une source** :
+  - TVA : « TVA non applicable, art. 293 B du CGI » — BOFiP https://bofip.impots.gouv.fr/bofip/140-PGP.html/identifiant=BOI-TVA-DECLA-30-20-20-10-20131018
+    et CGI 293 B https://www.legifrance.gouv.fr/codes/id/LEGIARTI000006304473/1992-07-03/
+  - Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107 — https://www.cloudflare.com/website-terms/
+  - Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513 — https://supabase.com/terms (donnée par le chef de projet, non relue ici)
+  - Stripe Payments Europe, Limited, One Wilton Park, Wilton Place, Dublin 2, D02 FX04, Irlande (entité des entreprises de l'EEE, dont la France) — https://stripe.com/legal/legal-process-guide
+- **Laissé en trou** : durée de conservation des pièces comptables. L'ancienne rédaction de L123-22 (Code de commerce) dit 10 ans,
+  mais la version datée du 1/1/2026 sur Légifrance ne reprend pas cette phrase : à confirmer à la relecture
+  (https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006219327/2026-01-01). Téléphones de Cloudflare et Supabase, région des
+  serveurs, transferts hors UE : pas trouvés dans une source sûre.

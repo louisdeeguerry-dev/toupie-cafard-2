@@ -1296,6 +1296,8 @@ document.getElementById('passAcheter')?.addEventListener('click', e => { // 26/1
 });
 document.getElementById('passEssai')?.addEventListener('click', () => { if (activerPassEssai()) { majCartePass(); majMissions(); } });
 majCartePass();
+// 26/12 : liens des pages légales (encore à trous) montrés dans Paramètres seulement quand les achats se voient
+for (const id of ['titreLiensLegaux', 'liensLegauxParametres']) document.getElementById(id)?.classList.toggle('cache', !achatsVisibles());
 lireLivraisons(save, sauver).then(r => { if (r) { majCartePass(); majMissions(); atelier.rendre(); } }); // rien tant que PAIEMENT_ACTIF = false
 // 26/12 : prix en euros à côté du prix en écrous, et accès aux chances réelles (cachés sans ?achats=1 ou avec __SANS_LOTS_EUROS_26_12)
 function majLotsEuros() {

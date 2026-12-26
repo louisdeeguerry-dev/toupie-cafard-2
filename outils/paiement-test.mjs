@@ -406,5 +406,14 @@ await cas('14. Belgique : pas de boîtes payantes, le pass reste vendable ; page
   }
 });
 
+await cas('15. Version d\'API Stripe fixée (26/12) : en-tête Stripe-Version sur chaque appel', async () => {
+  const vus = []; const f = async (url, o) => { vus.push({ url, o }); return new Response(JSON.stringify({ id: 'cs_x', url: 'https://x' }), { status: 200 }); };
+  await A.stripe(n => ({ STRIPE_SECRET_KEY: 'sk_test_x' })[n] || '', f).creerSession({ mode: 'payment', 'allowed_payment_method_types[0]': 'card' });
+  verif('un seul appel à Stripe', vus.length === 1);
+  verif('Stripe-Version = 2026-12-16.endive', vus[0]?.o?.headers?.['stripe-version'] === '2026-12-16.endive', JSON.stringify(vus[0]?.o?.headers));
+  verif('constante exportée', A.STRIPE_VERSION === '2026-12-16.endive');
+  verif('appel vers /v1/checkout/sessions', String(vus[0]?.url).endsWith('/v1/checkout/sessions'));
+});
+
 console.log(`\n${ok} contrôles ok, ${ko} échec(s)`);
 process.exit(ko ? 1 : 0);

@@ -3584,3 +3584,9 @@ Rôle : développeur web (paiements, interface, textes légaux). Préparer l'ouv
 ### Fait
 - PAIEMENT_ACTIF seul interrupteur ; chances d'office dans la fenêtre d'achat et « Avant de payer » ; liens légaux (fenêtres + Paramètres) ; 3 pages légales (20 trous) ; Belgique : 403 pays_interdit (fuseau du jeu ou en-tête nommé par PAYS_ENTETE ; Supabase ne documente aucun en-tête de pays) ; carte seule (allowed_payment_method_types).
 - Tests : paiement-test 132/132, pglite 80/80, navigateur (éteint/allumé, PC 1280×800, téléphone 375×812, Belgique) tout ok, 0 erreur.
+
+## 2026-12-26 — Achats : trois retouches (version Stripe, brouillons cachés, trous sourcés) (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur paiements. Sur achats-ouverture : fixer Stripe-Version 2026-12-16.endive (une constante, test) ; cacher les liens légaux de Paramètres tant que les achats sont fermés, noindex sur les pages vérifié par achats-pret ; remplir seulement les trous prouvés par une source officielle (TVA franchise, conservation, Cloudflare, Supabase, Stripe). PAIEMENT_ACTIF reste false, rien publié ni déployé.
+### Fait
+- STRIPE_VERSION + en-tête ; liens cachés ; garde-fou noindex ; TVA, Cloudflare, Supabase, Stripe remplis ; conservation laissée (version en vigueur de L123-22 non confirmée). Tests 136/136, 80/80, navigateur ok.

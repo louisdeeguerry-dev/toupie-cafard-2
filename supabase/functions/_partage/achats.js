@@ -77,13 +77,16 @@ export function base(env, f = fetch) {
 }
 
 // Stripe par son API web (https://docs.stripe.com/api/checkout/sessions/create), paramètres en x-www-form-urlencoded.
+// Version d'API fixée (26/12) : allowed_payment_method_types n'existe qu'à partir de 2026-09-30.endive. Une seule constante,
+// envoyée en en-tête Stripe-Version sur chaque appel. https://docs.stripe.com/api/versioning — https://docs.stripe.com/changelog
+export const STRIPE_VERSION = '2026-12-16.endive';
 export function stripe(env, f = fetch) {
   const api = env('STRIPE_API_URL') || 'https://api.stripe.com'; // STRIPE_API_URL : seulement pour le faux Stripe des tests
   return {
     async creerSession(params) {
       const corps = new URLSearchParams(params).toString();
       const r = await f(`${api}/v1/checkout/sessions`, { method: 'POST', body: corps,
-        headers: { authorization: `Bearer ${env('STRIPE_SECRET_KEY')}`, 'content-type': 'application/x-www-form-urlencoded' } });
+        headers: { authorization: `Bearer ${env('STRIPE_SECRET_KEY')}`, 'content-type': 'application/x-www-form-urlencoded', 'stripe-version': STRIPE_VERSION } });
       const d = await r.json();
       if (!r.ok) throw new Error(`stripe : ${r.status} ${d?.error?.message || ''}`);
       return d;
