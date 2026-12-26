@@ -82,7 +82,9 @@ async function serviceSupabase() {
     async finDePass() { const d = verifier(await sb.rpc('ma_fin_de_pass')); return d ? Date.parse(d) || 0 : 0; },
     async mesAchats() { return verifier(await sb.rpc('mes_achats')); }, // { fin, boites } : total cumulé, rien n'est remis à zéro
     async creerPaiement(produit, accord, langue) { // le jeu n'envoie que le produit et l'accord « pas de remboursement » : le prix est fixé par le serveur
-      const { data, error } = await sb.functions.invoke('paiement-creer', { body: { produit, accord, langue } });
+      let fuseau = ''; try { fuseau = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* rien */ } // 26/12 : indice de pays (Belgique)
+      const { data, error } = await sb.functions.invoke('paiement-creer', { body: { produit, accord, langue, fuseau } });
+      if (error?.context?.json) { let d = null; try { d = await error.context.clone().json(); } catch { /* corps illisible */ } if (d?.erreur === 'pays_interdit') throw erreur('pays_interdit'); }
       if (error || !data?.url) throw erreur('paiement', error?.message || 'sans adresse'); return data.url;
     },
   };

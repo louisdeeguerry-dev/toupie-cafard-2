@@ -128,3 +128,49 @@ Tant que ni l'un ni l'autre n'est en place, le joueur garde en droit ses 14 jour
 - **Contestation bancaire** : la banque du joueur peut reprendre l'argent malgré la règle. C'est pourquoi `charge.refunded` et
   `charge.dispute.created` restent traités : les boîtes et les jours de pass repartent.
 - On ne propose jamais de remboursement, mais un remboursement fait par Louis depuis Stripe (cas ci-dessus) est bien suivi.
+
+# Ouverture des achats en euros : préparée, PAS ouverte (26/12, branche achats-ouverture)
+
+## Ce qui est fait
+- **Un seul interrupteur** : `PAIEMENT_ACTIF` (`src/paiement.js`), à `false` dans le dépôt. À `true`, le pass et les boîtes en euros
+  se montrent sans `?achats=1` (`achatsVisibles`, `src/pass.js`) et le pass acheté compte partout. À `false`, rien ne change pour
+  les joueurs ; `?achats=1` montre toujours tout. Retour de Stripe : `…?achats=1&paiement=ok|annule`, donc valable dans les deux cas.
+- **Chances réelles** (`src/chances.js`) affichées d'office dans la fenêtre d'achat d'une boîte, et rappelées dans la fenêtre
+  « Avant de payer », donc vues AVANT de payer.
+- **Belgique** : pas de boîtes payantes (le pass reste vendable). Refus côté serveur dans `paiement-creer` : 403 `pays_interdit`.
+  Supabase ne documente **aucun en-tête** donnant le pays de la connexion dans une Edge Function (recherche du 26/12 : la doc
+  parle seulement de `x-sb-edge-region`, la région où tourne la fonction, pas le pays du joueur). Donc deux indices :
+  1) un en-tête de pays, seulement si le secret `PAYS_ENTETE` nomme un en-tête dont la présence a été vérifiée (rien par défaut) ;
+  2) le fuseau horaire de l'appareil envoyé par le jeu (`Europe/Brussels`) : facile à changer, c'est un indice, pas une preuve.
+  Autres pistes, non faites : demander le pays au joueur à l'achat ; ou l'adresse IP + un service de géolocalisation (tiers, données
+  personnelles). Côté jeu : message « 🇧🇪 Les boîtes payantes ne sont pas vendues en Belgique… » à la place du bouton.
+- **Page Stripe : carte seulement** (`allowed_payment_method_types[0] = card`). D'après la doc Stripe, Apple Pay et Google Pay
+  passent par la carte ; Klarna, Bancontact, WeChat… ne peuvent plus apparaître. Ce paramètre est celui des versions d'API
+  `2026-09-30.endive` et suivantes (où `payment_method_types` est refusé) : la version du compte Stripe est **à vérifier**.
+- **Pages légales** (brouillon, à faire relire) : `mentions-legales.html`, `conditions-de-vente.html`, `confidentialite.html`,
+  liens depuis les fenêtres d'achat et ⚙️ Paramètres. Les données de Louis sont des trous `[À COMPLÉTER : …]`.
+- **Garde-fou** : `node outils/achats-pret.mjs` échoue si `PAIEMENT_ACTIF` vaut `true` alors qu'il reste un `[À COMPLÉTER`.
+- Tests : `node outils/paiement-test.mjs` (132 contrôles, cas 14 = Belgique + carte seule) ; `node outils/achats-pglite.mjs
+  D:/Outils/pglite` (80, aucun SQL changé).
+
+## Ce qui reste, dans l'ordre (Louis)
+1. Faire relire les trois pages légales, puis combler les trous (nom + « EI », adresse, SIRET, contact, mention TVA, directeur de
+   la publication, hébergeurs, région des serveurs, durée de conservation, médiateur). Le médiateur est **obligatoire** : en
+   choisir un inscrit sur la liste de la CECMC.
+2. Redéployer `paiement-creer` **et** `paiement-webhook` (elles partagent `supabase/functions/_partage/achats.js`).
+3. Belgique : décider de la source du pays (fuseau seul, ou un en-tête vérifié dans les journaux de la fonction → secret `PAYS_ENTETE`).
+4. Vérifier la version d'API du compte Stripe (Développeurs) ; payer en test : la page ne doit montrer que la carte.
+5. Mode réel : clés `sk_live_…`, webhook réel, `PAIEMENT_MODE_REEL=oui`.
+6. `node outils/achats-pret.mjs` doit passer ; alors seulement `PAIEMENT_ACTIF = true`, `node outils/versionner.mjs`, publier.
+
+## Sources officielles
+- Garantie légale de conformité des contenus numériques, Code de la consommation L224-25-12 à L224-25-26 :
+  https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006069565/LEGISCTA000044132865/
+- Ordonnance n° 2021-1247 du 29/09/2021 (garantie de conformité) : https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000044125847
+- DGCCRF, FAQ des garanties : https://www.economie.gouv.fr/files/files/directions_services/dgccrf/Faq/FAQ-garanties.pdf
+- Médiation de la consommation, obligations du professionnel (L612-1, coordonnées du médiateur sur le site et les CGV) :
+  https://www.economie.gouv.fr/mediation-conso/vous-etes-un-professionnel/vos-principales-obligations-0
+- Médiation, partie réglementaire (R612-1 à R616-2) : https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006069565/LEGISCTA000032808320/
+- Stripe (pas officiel au sens de l'État, mais la source du fournisseur) : https://docs.stripe.com/changelog/endive/2026-09-30/remove-payment-method-types-checkout-sessions
+- Supabase (région, pas de pays) : https://supabase.com/docs/guides/functions/regional-invocation
+- Non trouvé sur service-public.fr pendant cette recherche : à compléter à la relecture.

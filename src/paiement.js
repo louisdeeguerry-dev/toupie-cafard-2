@@ -1,11 +1,16 @@
 // 26/12/2026 : paiement en euros (Stripe Checkout, MODE TEST), côté jeu. ÉTEINT : PAIEMENT_ACTIF = false tant que Louis n'a pas
-// installé docs/supabase/achats.sql et déployé supabase/functions/ (voir docs/ACHATS-INTEGRES.md). Même allumé, rien sans ?achats=1.
+// installé docs/supabase/achats.sql et déployé supabase/functions/ (voir docs/ACHATS-INTEGRES.md). C'est LE SEUL interrupteur de vente :
+// à true, pass et boîtes en euros sont visibles et achetables par tous (sans ?achats=1) ; à false, seulement avec ?achats=1 (essais).
+// Avant de le passer à true : node outils/achats-pret.mjs (refuse tant qu'il reste un [À COMPLÉTER dans les pages légales).
 // Le jeu ne fait que trois choses : demander au serveur une page de paiement pour un produit (sans prix), y envoyer le joueur,
 // puis lire au retour ce que le serveur a livré (fin du pass, total des boîtes payées et non remboursées). Le serveur décide de tout.
 import { achatsVisibles, fixerFinServeur } from './pass.js';
 import { achatsDuServeur, pageDePaiement } from './comptes.js';
 
 export const PAIEMENT_ACTIF = false;
+// 26/12 : pas de boîtes payantes en Belgique (le pass reste vendable). Le VRAI refus est côté serveur (paiement-creer) ; ici, le jeu
+// montre seulement un message à la place du bouton quand le fuseau horaire de l'appareil est celui de Bruxelles (indice, pas une preuve).
+export const boitesInterditesIci = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Brussels'; } catch { return false; } };
 export const paiementPret = () => PAIEMENT_ACTIF && achatsVisibles() && !globalThis.__SANS_PAIEMENT_26_12;
 
 // 26/12 (Louis : pas de remboursement) : avant Stripe, une fenêtre montre le produit, le prix, « Achat définitif » et une case
@@ -14,21 +19,24 @@ export const paiementPret = () => PAIEMENT_ACTIF && achatsVisibles() && !globalT
 export const ACCORD_VERSION = '2026-12-26';
 const TEXTE_DEFINITIF = 'Achat définitif : ni remboursement, ni retour en arrière. Tu reçois ton achat tout de suite.';
 const TEXTE_CASE = 'Je veux recevoir mon achat tout de suite et je reconnais perdre mon droit de rétractation de 14 jours.';
+// 26/12 : liens vers les pages légales (fenêtres d'achat et paramètres). Pages en français, brouillon à faire relire.
+export const LIENS_LEGAUX = '<p class="liens-legaux"><a href="conditions-de-vente.html" target="_blank" rel="noopener">Conditions de vente</a> · <a href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales</a> · <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></p>';
 const langueJeu = () => { try { return localStorage.getItem('tc2-langue') || (/^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en'); } catch { return 'fr'; } };
 
-// infos : { nom, prix } tels qu'affichés (prix déjà mis à la langue). Rend l'accord à envoyer au serveur, ou null (Annuler, Échap,
+// infos : { nom, prix, chances } tels (chances : tableau des chances réelles des boîtes, montré AVANT de payer ; 26/12) qu'affichés (prix déjà mis à la langue). Rend l'accord à envoyer au serveur, ou null (Annuler, Échap,
 // clic à côté). Les touches ne vont pas à la fenêtre d'achat du dessous tant que celle-ci est ouverte.
-export function demanderAccord({ nom, prix }) {
+export function demanderAccord({ nom, prix, chances = '' }) {
   return new Promise(fin => {
     const voile = document.createElement('div');
     voile.className = 'achat-voile accord-voile'; voile.id = 'accordVoile';
     voile.innerHTML = `<div class="panneau achat-paquet accord-paquet" role="dialog" aria-modal="true" aria-labelledby="accordTitre">
       <div class="grand" id="accordTitre">Avant de payer</div>
       <div class="ap-lignes"><div><span>Produit</span><b id="accordNom"></b></div><div><span>Prix</span><b id="accordPrix"></b></div></div>
+      ${chances ? `<div class="chances" id="accordChances">${chances}</div>` : ''}
       <p class="accord-definitif">${TEXTE_DEFINITIF}</p>
       <label class="accord-case"><input type="checkbox" id="accordCase"><span>${TEXTE_CASE}</span></label>
       <button class="btn large" id="accordPayer" disabled>💶 Payer ${prix}</button>
-      <button class="btn second large" id="accordAnnuler">Annuler</button></div>`;
+      <button class="btn second large" id="accordAnnuler">Annuler</button>${LIENS_LEGAUX}</div>`;
     voile.querySelector('#accordNom').textContent = nom; voile.querySelector('#accordPrix').textContent = prix;
     const caseA = voile.querySelector('#accordCase'), bouton = voile.querySelector('#accordPayer');
     const finir = accord => { removeEventListener('keydown', touche, true); voile.remove(); fin(accord); };

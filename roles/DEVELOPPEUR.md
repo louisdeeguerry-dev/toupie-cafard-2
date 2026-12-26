@@ -173,3 +173,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 26/12 : blocage au démarrage (succès « état » validé avant initMissions) corrigé dans src/missions.js (missions()/bonus() sans save → vide) ; test 10/10, ancien fichier reproduit le blocage.
 - 26/12 : fenêtre « achat définitif » (src/paiement.js demanderAccord, même ACCORD_VERSION que le serveur) avant les 3 achats en euros ; serveur exige l'accord (achats.js + achats-accord.sql non installé) ; e-mail de confirmation encore à choisir (facture Stripe payante ou e-mail à nous).
 - 26/12 : bannière « succès déjà réussis » : écrous au lieu de boîtes (ancien texte avec __RECOMPENSES_AVANT_26_12) ; branche texte-ecrous-succes.
+- 26/12 : ouverture des achats préparée (branche achats-ouverture) ; garde-fou node outils/achats-pret.mjs ; Belgique = fuseau + PAYS_ENTETE facultatif ; carte seule non vérifiée contre le vrai Stripe.

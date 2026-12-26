@@ -375,5 +375,36 @@ await cas('13. Accord « achat définitif » (26/12) : obligatoire, gardé, mont
   verif('le jeu ne peut pas changer le prix avec l\'accord', p['line_items[0][price_data][unit_amount]'] === 400 || p['line_items[0][price_data][unit_amount]'] === '400', p['line_items[0][price_data][unit_amount]']);
 });
 
+await cas('14. Belgique : pas de boîtes payantes, le pass reste vendable ; page Stripe : carte seulement (26/12)', async () => {
+  const avec = async (corps, entetes = {}, envPlus = {}) => { const c = { ...nouveau(), env: n => ({ ...ENV, ...envPlus })[n] || '' };
+    const r = await A.creerPaiement(new Request('http://x/paiement-creer', { method: 'POST', body: JSON.stringify({ accord: ACCORD_OK, ...corps }),
+      headers: { authorization: 'Bearer jeton-alice', ...entetes } }), { env: c.env, db: c.db, st: c.st, maintenant });
+    return { c, statut: r.status, ...(await r.json()) }; };
+  for (const produit of ['petite', 'grosse']) {
+    const r = await avec({ produit, fuseau: 'Europe/Brussels' });
+    verif(`fuseau Bruxelles, ${produit} : 403 pays_interdit, ni page Stripe ni ligne`, r.statut === 403 && r.erreur === 'pays_interdit' && r.c.st.sessions.length === 0 && r.c.db.t.paiements.size === 0, JSON.stringify({ s: r.statut, e: r.erreur }));
+  }
+  const rp = await avec({ produit: 'pass', fuseau: 'Europe/Brussels' });
+  verif('fuseau Bruxelles, pass : vendu (200)', rp.statut === 200 && rp.c.st.sessions.length === 1);
+  const rf = await avec({ produit: 'grosse', fuseau: 'Europe/Paris' });
+  verif('fuseau Paris, grosse boîte : vendue', rf.statut === 200);
+  const rs = await avec({ produit: 'petite' });
+  verif('sans fuseau ni en-tête : vendue (aucun pays inventé)', rs.statut === 200);
+  const rh = await avec({ produit: 'petite' }, { 'x-pays-test': 'be' }, { PAYS_ENTETE: 'x-pays-test' });
+  verif('en-tête de pays nommé par PAYS_ENTETE = BE : 403', rh.statut === 403 && rh.erreur === 'pays_interdit');
+  const rh2 = await avec({ produit: 'petite' }, { 'x-pays-test': 'BE' });
+  verif('même en-tête sans PAYS_ENTETE : ignoré (vendue)', rh2.statut === 200);
+  const rh3 = await avec({ produit: 'pass' }, { 'x-pays-test': 'BE' }, { PAYS_ENTETE: 'x-pays-test' });
+  verif('en-tête BE, pass : vendu', rh3.statut === 200);
+  const rfr = await avec({ produit: 'grosse' }, { 'x-pays-test': 'FR' }, { PAYS_ENTETE: 'x-pays-test' });
+  verif('en-tête FR, grosse boîte : vendue', rfr.statut === 200);
+  for (const produit of ['pass', 'petite', 'grosse']) {
+    const r = await avec({ produit }); const p = r.c.st.sessions[0].params;
+    const types = Object.keys(p).filter(k => /payment_method_types/.test(k));
+    verif(`${produit} : carte seulement (allowed_payment_method_types = [card])`, p['allowed_payment_method_types[0]'] === 'card' && types.length === 1, types.join(','));
+    verif(`${produit} : ni automatic_payment_methods ni payment_method_configuration`, !Object.keys(p).some(k => /automatic_payment_methods|payment_method_configuration|payment_method_options/.test(k)));
+  }
+});
+
 console.log(`\n${ok} contrôles ok, ${ko} échec(s)`);
 process.exit(ko ? 1 : 0);

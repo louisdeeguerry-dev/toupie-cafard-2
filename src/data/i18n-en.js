@@ -1238,4 +1238,14 @@ export default {
 "Je veux recevoir mon achat tout de suite et je reconnais perdre mon droit de rétractation de {n} jours.": "I want to receive my purchase right away and I acknowledge that I lose my {n}-day right of withdrawal.",
 "💶 Payer {n} €": "💶 Pay €{n}",
 "Payer {n} €": "Pay €{n}",
+// 26/12 : ouverture des achats (chances avant de payer, pages légales, Belgique)
+"🎲 Masquer les chances réelles": "🎲 Hide the real odds",
+"Masquer les chances réelles": "Hide the real odds",
+"📄 Informations légales": "📄 Legal information",
+"Informations légales": "Legal information",
+"Conditions de vente": "Terms of sale",
+"Mentions légales": "Legal notice",
+"Confidentialité": "Privacy",
+"🇧🇪 Les boîtes payantes ne sont pas vendues en Belgique (là-bas, une boîte au contenu tiré au hasard compte comme un jeu de hasard). Le pass de combat, lui, reste disponible.": "🇧🇪 Paid boxes are not sold in Belgium (there, a box with random contents counts as gambling). The battle pass is still available.",
+"Les boîtes payantes ne sont pas vendues en Belgique (là-bas, une boîte au contenu tiré au hasard compte comme un jeu de hasard). Le pass de combat, lui, reste disponible.": "Paid boxes are not sold in Belgium (there, a box with random contents counts as gambling). The battle pass is still available.",
 };

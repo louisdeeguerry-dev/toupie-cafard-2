@@ -34,6 +34,17 @@ export const factureActive = env => env('PAIEMENT_FACTURE') === 'oui';
 export const modeReelPermis = env => env('PAIEMENT_MODE_REEL') === 'oui';
 export const cleDeTest = cle => /^(sk|rk)_test_/.test(cle || '');
 // Pages de paiement valables 1 h : Stripe exige au moins 30 min (au plus 24 h) au moment où il reçoit la demande.
+// 26/12 : pas de boîtes payantes (contenu au hasard) en Belgique ; le pass reste vendable. Supabase ne documente AUCUN en-tête
+// donnant le pays de la connexion dans une Edge Function (recherche du 26/12, voir docs/ACHATS-INTEGRES.md). Donc deux indices :
+// 1) un en-tête de pays, seulement si PAYS_ENTETE nomme un en-tête dont Louis a vérifié la présence (rien par défaut) ;
+// 2) le fuseau horaire envoyé par le jeu (Europe/Brussels), facile à changer par un tricheur : c'est un indice, pas une preuve.
+export const PAYS_SANS_BOITES = new Set(['BE']);
+export const FUSEAUX_SANS_BOITES = new Set(['Europe/Brussels']);
+export function boitesInterdites(req, fuseau, env) {
+  const nom = env('PAYS_ENTETE'), pays = nom ? String(req.headers.get(nom) || '').trim().toUpperCase() : '';
+  return PAYS_SANS_BOITES.has(pays) || FUSEAUX_SANS_BOITES.has(String(fuseau || ''));
+}
+
 export const DUREE_PAGE_S = 60 * 60;
 
 const json = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: { 'content-type': 'application/json' } });
@@ -91,10 +102,11 @@ export async function creerPaiement(req, { env, db, st, maintenant = () => Date.
   const jeton = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   const joueur = await db.joueur(jeton);
   if (!joueur) return avecCors(json(401, { erreur: 'non_connecte' }));
-  let produit, accord, langue;
-  try { ({ produit, accord, langue } = (await req.json()) || {}); } catch { /* corps illisible */ }
+  let produit, accord, langue, fuseau;
+  try { ({ produit, accord, langue, fuseau } = (await req.json()) || {}); } catch { /* corps illisible */ }
   const p = Object.hasOwn(PRODUITS, produit) ? PRODUITS[produit] : null;
   if (!p) return avecCors(json(400, { erreur: 'produit_inconnu' }));
+  if (p.boites > 0 && boitesInterdites(req, fuseau, env)) return avecCors(json(403, { erreur: 'pays_interdit' })); // Belgique
   if (!accordValide(accord)) return avecCors(json(400, { erreur: 'accord_manquant' }));
   const L = langue === 'en' ? 'en' : 'fr', T = ACCORD[L], accordLe = new Date(maintenant()).toISOString();
   if (!modeReelPermis(env) && !cleDeTest(env('STRIPE_SECRET_KEY'))) return avecCors(json(500, { erreur: 'mode_reel_interdit' }));
@@ -103,6 +115,9 @@ export async function creerPaiement(req, { env, db, st, maintenant = () => Date.
   const sep = retour.includes('?') ? '&' : '?';
   const session = await st.creerSession({
     mode: 'payment',
+    // 26/12 : carte seulement. Apple Pay et Google Pay passent par la carte (docs Stripe) ; ni Klarna, ni Bancontact, ni WeChat…
+    // allowed_payment_method_types : le paramètre des versions d'API Stripe 2026-09-30.endive et suivantes (payment_method_types y est refusé).
+    'allowed_payment_method_types[0]': 'card',
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': 'eur',
     'line_items[0][price_data][unit_amount]': String(p.centimes),

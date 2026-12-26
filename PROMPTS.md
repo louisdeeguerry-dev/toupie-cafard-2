@@ -3577,3 +3577,10 @@ Rôle : développeur JS. La bannière des succès déjà réussis (src/main.js) 
 ### Fait
 - src/main.js + src/data/i18n-en.js : texte selon RECOMPENSES_AVANT. Aucun autre texte faux trouvé (les autres sont déjà conditionnés).
 - Test navigateur 3/3 (français, anglais, ancien mode), 0 erreur. Branche texte-ecrous-succes.
+
+## 2026-12-26 — Achats en euros : préparer l'ouverture, sans ouvrir (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur web (paiements, interface, textes légaux). Préparer l'ouverture réelle des achats en euros sans l'ouvrir : un seul interrupteur PAIEMENT_ACTIF (reste false), chances réelles visibles avant de payer, pas de boîtes payantes en Belgique (refus serveur), page Stripe carte seulement, pages légales en français avec trous [À COMPLÉTER : …], garde-fou outils/achats-pret.mjs, docs à jour, anglais. Branche achats-ouverture, poussée, rien publié ni déployé.
+### Fait
+- PAIEMENT_ACTIF seul interrupteur ; chances d'office dans la fenêtre d'achat et « Avant de payer » ; liens légaux (fenêtres + Paramètres) ; 3 pages légales (20 trous) ; Belgique : 403 pays_interdit (fuseau du jeu ou en-tête nommé par PAYS_ENTETE ; Supabase ne documente aucun en-tête de pays) ; carte seule (allowed_payment_method_types).
+- Tests : paiement-test 132/132, pglite 80/80, navigateur (éteint/allumé, PC 1280×800, téléphone 375×812, Belgique) tout ok, 0 erreur.

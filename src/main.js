@@ -41,7 +41,7 @@ import { creerDefi, rejoindreDefi } from './enligne.js';
 import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debutFini, prochain as prochainSucces, aAnnoncer as succesAAnnoncer, retroAAnnoncer, verifier as verifierSucces, PALIERS, SUCCES_AVANT } from './succes.js';
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
 import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal, prixLocal } from './pass.js';
-import { paiementPret, payer, lireLivraisons } from './paiement.js'; // 26/12 : paiement Stripe en mode test, ÉTEINT (PAIEMENT_ACTIF)
+import { paiementPret, payer, lireLivraisons, LIENS_LEGAUX, boitesInterditesIci } from './paiement.js'; // 26/12 : paiement Stripe en mode test, ÉTEINT (PAIEMENT_ACTIF)
 import { htmlChances } from './chances.js'; // 26/12 : chances réelles des boîtes, calculées depuis le tirage // 26/12 : pass de combat (caché : ?achats=1)
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
@@ -1319,7 +1319,7 @@ function proposerAchat(id) {
     <div class="ap-lignes"><div><span>Prix</span><b>${nb(p.prix)} ${M}</b></div>${lotsEurosVisibles() && p.euros ? `<div><span>Ou en euros</span><b>${prixLocal(p.euros, true)}</b></div>` : ''}
       ${ok ? `<div><span>Ton solde après l'achat</span><b>${nb(save.ecrous - p.prix)} ${M}</b></div>` : `<div class="manque"><span>Il te manque</span><b>${nb(p.prix - save.ecrous)} ${M}</b></div>`}</div>
     <button class="btn large" id="confirmerAchat" ${ok ? '' : 'disabled'}>${ok ? `📦 Acheter et ouvrir` : 'Pas assez d\'écrous'}</button>
-    ${lotsEurosVisibles() && p.euros ? `<button class="btn second large" id="payerEuros"${paiementPret() ? '' : ' disabled'}>💶 Payer ${prixLocal(p.euros)}${paiementPret() ? '' : ' : bientôt'}</button>${enLocal() ? '<button class="lien-test" id="essaiEuros">🧪 Recevoir et ouvrir sans payer (essai local)</button>' : ''}<button class="lien-chances" id="chancesAchat">🎲 Voir les chances réelles</button><div class="chances cache" id="chancesAchatDetail"></div>` : ''}
+    ${lotsEurosVisibles() && p.euros ? `${boitesInterditesIci() ? '<div class="petit pays-interdit" id="paysInterdit">🇧🇪 Les boîtes payantes ne sont pas vendues en Belgique (là-bas, une boîte au contenu tiré au hasard compte comme un jeu de hasard). Le pass de combat, lui, reste disponible.</div>' : `<button class="btn second large" id="payerEuros"${paiementPret() ? '' : ' disabled'}>💶 Payer ${prixLocal(p.euros)}${paiementPret() ? '' : ' : bientôt'}</button>`}${enLocal() ? '<button class="lien-test" id="essaiEuros">🧪 Recevoir et ouvrir sans payer (essai local)</button>' : ''}<button class="lien-chances" id="chancesAchat">🎲 Masquer les chances réelles</button><div class="chances" id="chancesAchatDetail">${htmlChances(save)}</div>${LIENS_LEGAUX}` : ''}
     ${ok ? `<button class="btn second large" id="garderAchat">📥 Acheter et garder pour plus tard</button>
       <div class="petit">Gardées, ${p.pieces > 1 ? 'elles s\'ajoutent' : 'elle s\'ajoute'} à ton stock (${save.boites} en ce moment) : bouton 📦 Ouvrir de la boutique.</div>` : '<div class="petit">Gagne des écrous en jouant des parties.</div>'}`;
   $('achatVoile').classList.remove('cache');
@@ -1328,11 +1328,12 @@ function proposerAchat(id) {
   addEventListener('keydown', toucheAchat);
   $('annulerAchat').onclick = fermerAchat;
   // 26/12 : lots en euros (caché, sans paiement). Chances calculées depuis le code ; essai de l'ouverture en local seulement
-  if ($('chancesAchat')) $('chancesAchat').onclick = () => { const d = $('chancesAchatDetail'); d.innerHTML = htmlChances(save); d.classList.toggle('cache'); };
+  // 26/12 : chances réelles affichées d'office (avant de payer) ; le bouton les replie
+  if ($('chancesAchat')) $('chancesAchat').onclick = () => { const d = $('chancesAchatDetail'), c = d.classList.toggle('cache'); $('chancesAchat').textContent = c ? '🎲 Voir les chances réelles' : '🎲 Masquer les chances réelles'; };
   if ($('payerEuros') && paiementPret()) $('payerEuros').onclick = () => { // 26/12 : le serveur fixe le prix ; le jeu n'envoie que le produit
     const b = $('payerEuros'); b.disabled = true; // 26/12 : fenêtre « achat définitif » avant Stripe (src/paiement.js)
-    payer({ paquet: 'petite', carton: 'grosse' }[p.id], { nom: p.nom, prix: prixLocal(p.euros) }).then(parti => { if (!parti) b.disabled = false; })
-      .catch(() => { b.disabled = false; alert('Paiement indisponible pour l\'instant. Réessaie plus tard.'); });
+    payer({ paquet: 'petite', carton: 'grosse' }[p.id], { nom: p.nom, prix: prixLocal(p.euros), chances: htmlChances(save) }).then(parti => { if (!parti) b.disabled = false; })
+      .catch(e => { if (e?.code === 'pays_interdit') { b.outerHTML = '<div class="petit pays-interdit" id="paysInterdit">🇧🇪 Les boîtes payantes ne sont pas vendues en Belgique (là-bas, une boîte au contenu tiré au hasard compte comme un jeu de hasard). Le pass de combat, lui, reste disponible.</div>'; return; } b.disabled = false; alert('Paiement indisponible pour l\'instant. Réessaie plus tard.'); });
   };
   if ($('essaiEuros')) $('essaiEuros').onclick = () => { if (!enLocal()) return; save.boites += p.pieces; fermerAchat(); sauver(save); atelier.rendre(); boite(p.pieces); };
   // Acheter et GARDER (30/11) : les boîtes vont au stock, pour les ouvrir plus tard (toutes d'un coup si on veut)

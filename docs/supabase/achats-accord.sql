@@ -1,4 +1,4 @@
--- Accord « pas de remboursement » gardé avec chaque paiement (26/12/2026, MODE TEST) : NON INSTALLÉ, attend l'accord de Louis.
+-- Accord « pas de remboursement » gardé avec chaque paiement (26/12/2026, MODE TEST) : INSTALLÉ le 26/12/2026 sur Supabase, en mode test.
 -- À coller dans le SQL Editor de Supabase APRÈS achats.sql (déjà installé le 26/12 en mode test), et à rejouer après lui
 -- si achats.sql est rejoué. Rejouable sans danger ; ne touche à aucune ligne existante.
 -- Pourquoi : Code de la consommation, L221-28 13° — le joueur ne perd son droit de rétractation de 14 jours que s'il a demandé à
