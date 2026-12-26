@@ -17,7 +17,7 @@ import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } fro
 import { lanceur, activerLanceur, lancerAutomatiquement, BONUS_PARFAIT } from './launcher.js';
 import { railAdverse, decorTerrain, appliquerBureau, majRail } from './scene.js';
 import { BUREAUX } from './data/bureaux.js';
-import { popup, tache, viderTaches, etincelles, geler, ralentir, pieceVolante, gerbe } from './fx.js';
+import { popup, tache, viderTaches, etincelles, etincellesChoc, geler, ralentir, pieceVolante, gerbe } from './fx.js';
 import { FAMILLES, EFFETS } from './skins.js';
 import { secouer } from './scene.js';
 import { son, sfx, baisserMusique } from './audio.js';
@@ -362,7 +362,7 @@ const rappels = {
       // Impact : étincelles, arrêt sur image et secousse proportionnels à la force du choc
       const p = contact || { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
       // 5/12 (lag en duel) : nombre de particules plafonné, arrêt sur image réservé aux gros coups
-      etincelles(p.x, p.z, Math.min(22, 8 + Math.round(pct)), crit ? 0xfff27a : 0xffc46a, 0.8 + Math.min(pct, 30) / 10);
+      if (globalThis.__ETINCELLES_AVANT) etincelles(p.x, p.z, Math.min(22, 8 + Math.round(pct)), crit ? 0xfff27a : 0xffc46a, 0.8 + Math.min(pct, 30) / 10);
       gerbe(p.x, p.z, a.effet, Math.min(12, 6 + Math.round(pct / 2))); // skin de l'attaquant
       if (a.effet) sfx.skin(a.effet.famille, Math.min(1, 0.3 + pct / 15));
       if (pct >= 8 || crit) geler(Math.min(70, 20 + pct * 3));
@@ -370,6 +370,8 @@ const rappels = {
       sfx.choc(Math.min(1, pct / 10), p.x / ARENE_R, a.equipe?.couronne, b.equipe?.couronne); // 16/12 : chaque couronne sonne selon SA matière (métal, bois, verre, or…)
       if (pct > 5) son('critique', { volume: 0.3, hauteur: 0.7, pan: p.x / ARENE_R });
     }
+    // 26/12 (Louis : « petites étincelles ») : chaque contact, donné OU reçu, jaillit au point de contact (ni secousse ni arrêt sur image en plus)
+    if (!globalThis.__ETINCELLES_AVANT) { const p = contact || { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; etincellesChoc(p.x, p.z, b.x - a.x, b.z - a.z, pct, bloque ? 'bouclier' : crit ? 'crit' : 'normal'); }
     if (partie.forts && a.camp === 'joueur' && !bloque && pct > partie.forts.coup) partie.forts.coup = pct;
     popup(bloque ? '🛡️ Bloqué' : `${crit ? '💥 ' : ''}−${Math.max(1, Math.round(pct))} %`, b.x, b.z, b.camp === 'joueur' ? 'degat-moi' : 'degat');
     if (partie.ami) { const p = contact || { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; partie.ami.envoyer({ type: 'choc', x: p.x, z: p.z, bx: b.x, bz: b.z, pct, crit, bloque, cible: b.camp }); }
@@ -806,7 +808,8 @@ export function messageAmi(m) {
     if (!DUEL_RESEAU_AVANT && (!duelAmiActif() || !partie.monLancer)) return;
     // Vu de l'invité : tout est en miroir, et « joueur » / « adverse » sont inversés
     const pct = m.pct, moiTouche = m.cible === 'adverse';
-    etincelles(-m.x, -m.z, 8 + (DUEL_RESEAU_AVANT ? Math.round(pct) : Math.min(14, Math.round(pct))), m.crit ? 0xfff27a : 0xffc46a, 0.8 + pct / 10);
+    if (globalThis.__ETINCELLES_AVANT) etincelles(-m.x, -m.z, 8 + (DUEL_RESEAU_AVANT ? Math.round(pct) : Math.min(14, Math.round(pct))), m.crit ? 0xfff27a : 0xffc46a, 0.8 + pct / 10);
+    else etincellesChoc(-m.x, -m.z, m.x - m.bx, m.z - m.bz, pct, m.bloque ? 'bouclier' : m.crit ? 'crit' : 'normal'); // (le message existant suffit : aucun champ ajouté)
     if (DUEL_RESEAU_AVANT) geler(Math.min(90, 30 + pct * 6));
     secouer(Math.min(0.02, 0.004 + pct * 0.0015));
     sfx.metal(Math.min(1, pct / 10), -m.x / ARENE_R);
@@ -1073,6 +1076,7 @@ function majMeleeInvite(dt) {
   if (partie.lachees) partie.chrono += dt;
   const e = M.etat;
   if (!e) return;
+  const nouvelEtat = e !== M.etatVu; M.etatVu = e;
   for (const [id, i, x, z, ratio, tombe] of e.t) {
     const cle = id + '|' + i, [lx, lz] = tourner(x, z, -M.theta);
     let f = M.fantomes.get(cle);
@@ -1090,7 +1094,21 @@ function majMeleeInvite(dt) {
     f.mesh.racine.position.set(f.x, 0, f.z);
     f.mesh.racine.visible = !tombe;
     f.mesh.rotor.rotation.y += dt * (6 + 30 * ratio);
+    if (nouvelEtat && !globalThis.__ETINCELLES_AVANT) etincellesMeleeInvite(M, f, id, ratio, tombe);
   }
+}
+// 26/12 : l'invité de la mêlée n'a pas de physique. Un choc se reconnaît à une perte de rotation plus forte que l'usure,
+// toupie adverse collée : étincelles entre les deux (rien de neuf sur le réseau, rien de changé au jeu).
+function etincellesMeleeInvite(M, f, id, ratio, tombe) {
+  const baisse = f.ratioVu == null ? 0 : f.ratioVu - ratio; f.ratioVu = ratio;
+  const usure = f.usureVue ?? 0; f.usureVue = usure + (Math.max(0, Math.min(baisse, 0.01)) - usure) * 0.3;
+  if (tombe || baisse - usure < 0.004 || performance.now() - (f.chocVu || 0) < 120) return;
+  let o = null, dmin = Infinity;
+  for (const [cle, g] of M.fantomes) { if (g === f || g.tombe || cle.startsWith(id + '|')) continue; const d = Math.hypot(g.x - f.x, g.z - f.z); if (d < dmin) { dmin = d; o = g; } }
+  if (!o || dmin > (f.s.rayon + o.s.rayon) * 1.35 + 0.01) return;
+  f.chocVu = performance.now();
+  const k = o.s.rayon / (f.s.rayon + o.s.rayon);
+  etincellesChoc(o.x + (f.x - o.x) * k, o.z + (f.z - o.z) * k, f.x - o.x, f.z - o.z, 100 * (baisse - usure), 'normal');
 }
 function finMelee(d) {
   const M = partie.melee;

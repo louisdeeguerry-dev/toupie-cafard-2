@@ -167,7 +167,90 @@ export function etincelles_(x, z, n = 10, couleur = 0xffd27a, force = 1) {
   }
 }
 export { etincelles_ as etincelles };
+
+// ---------------------------------------------------------------- Étincelles des chocs entre toupies (26/12, Louis : « petites étincelles »)
+// Traits lumineux courts, étirés dans le sens de leur vitesse : au point de contact, chaque toupie frotte l'autre et projette
+// ses étincelles le long de SA surface (tangente au contact, une moitié de chaque côté), puis elles retombent et s'éteignent.
+// Un seul dessin pour tous les traits (InstancedMesh, réserve fixe) + un très bref éclair. Hasard à part (jamais Math.random,
+// que la physique utilise pour les critiques et le blocage) : l'effet ne change rien au duel. Ancien rendu : __ETINCELLES_AVANT.
+const MAX_TRAITS = 96, MAX_ECLAIRS = 6;
+let graineEtinc = 0x9e3779b9;
+const hasardEtinc = () => { graineEtinc = (graineEtinc + 0x6d2b79f5) >>> 0; let t = graineEtinc; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const moinsAnimeFx = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+const COUL_TRAIT = { normal: new THREE.Color(0xffa23a), crit: new THREE.Color(0xfff3a8), bouclier: new THREE.Color(0x63d6ff) };
+let traitsM = null, eclairsM = null;
+const traits = [], eclairs = [];
+const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
+const AXE_X = new THREE.Vector3(1, 0, 0);
+function preparerTraits() {
+  if (traitsM) return;
+  const mat = new THREE.MeshBasicMaterial({ blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false });
+  traitsM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, MAX_TRAITS);
+  traitsM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); traitsM.frustumCulled = false; traitsM.count = 0; traitsM.renderOrder = 5;
+  traitsM.setColorAt(0, _c.set(0)); traitsM.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d'), d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  d.addColorStop(0, 'rgba(255,255,255,1)'); d.addColorStop(0.25, 'rgba(255,255,255,0.55)'); d.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  eclairsM = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }), MAX_ECLAIRS);
+  eclairsM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); eclairsM.frustumCulled = false; eclairsM.count = 0; eclairsM.renderOrder = 5;
+  eclairsM.setColorAt(0, _c.set(0)); eclairsM.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  scene.add(traitsM, eclairsM);
+}
+// Un choc entre deux toupies : (x, z) point de contact, (nx, nz) direction a → b, pct = % de rotation perdue, sorte = normal | crit | bouclier
+export function etincellesChoc(x, z, nx, nz, pct = 0, sorte = 'normal') {
+  preparerTraits();
+  const suivi = (globalThis.__tc2Etincelles ??= { chocs: 0, traits: 0, actifs: 0 }); suivi.chocs++; // (pour les tests)
+  const d = Math.hypot(nx, nz) || 1; nx /= d; nz /= d;
+  const doux = !!moinsAnimeFx?.matches, leger = reglageFx.trainees < 1;
+  let n = pct < 1 ? 3 + Math.floor(hasardEtinc() * 3) : Math.min(18, 5 + Math.round(pct * 0.7)); // effleurement : 3 à 5 ; gros coup : plus, plafonné
+  if (sorte === 'crit') n += 4; else if (sorte === 'bouclier') n = 6;
+  if (leger || doux) n = Math.max(2, Math.round(n / 2));
+  const force = Math.min(1.6, 0.7 + pct / 20) * (doux ? 0.6 : 1), coul = COUL_TRAIT[sorte] || COUL_TRAIT.normal;
+  const tx = nz, tz = -nx; // tangente au contact (sens de rotation de la surface)
+  for (let i = 0; i < n; i++) {
+    if (traits.length >= MAX_TRAITS) traits.shift(); // réserve pleine : la plus vieille s'éteint
+    const cote = i % 2 ? 1 : -1, ecart = (hasardEtinc() - 0.5) * 1.2, v = (0.45 + hasardEtinc() * 0.7) * force;
+    const dx = cote * tx + ecart * nx * cote, dz = cote * tz + ecart * nz * cote, l = Math.hypot(dx, dz) || 1;
+    suivi.traits++;
+    traits.push({ x, y: 0.02, z, vx: (dx / l) * v, vy: (0.15 + hasardEtinc() * 0.45) * force, vz: (dz / l) * v, t: 0, vie: 0.18 + hasardEtinc() * 0.22, c: coul });
+  }
+  if (!doux) { if (eclairs.length >= MAX_ECLAIRS) eclairs.shift(); eclairs.push({ x, z, t: 0, vie: 0.07, taille: 0.035 + Math.min(pct, 20) * 0.0012 + (sorte === 'crit' ? 0.012 : 0), c: coul }); }
+}
+function majTraits(dt) {
+  if (!traitsM) return;
+  for (let i = traits.length - 1; i >= 0; i--) {
+    const e = traits[i]; e.t += dt;
+    if (e.t >= e.vie) { traits.splice(i, 1); continue; }
+    e.vy -= 3 * dt; e.vx *= 1 - 2 * dt; e.vz *= 1 - 2 * dt; // elles retombent et freinent dans l'air
+    e.x += e.vx * dt; e.z += e.vz * dt; e.y = Math.max(0.003, e.y + e.vy * dt);
+  }
+  for (let i = 0; i < traits.length; i++) {
+    const e = traits[i], k = 1 - e.t / e.vie, vit = Math.hypot(e.vx, e.vy, e.vz) || 1e-6;
+    _v.set(e.vx / vit, e.vy / vit, e.vz / vit); _q.setFromUnitVectors(AXE_X, _v);
+    const long = Math.min(0.04, Math.max(0.012, vit * 0.04)) * (0.4 + 0.6 * k);
+    _p.set(e.x - _v.x * long / 2, e.y - _v.y * long / 2, e.z - _v.z * long / 2); _s.set(long, 0.0024, 0.0024);
+    traitsM.setMatrixAt(i, _m4.compose(_p, _q, _s));
+    traitsM.setColorAt(i, _c.copy(e.c).multiplyScalar(k * (1.2 - 0.2 * k))); // en additif, le noir est invisible : la couleur s'éteint
+  }
+  if (globalThis.__tc2Etincelles) globalThis.__tc2Etincelles.actifs = traits.length;
+  traitsM.count = traits.length; traitsM.instanceMatrix.needsUpdate = true; traitsM.instanceColor.needsUpdate = true;
+  for (let i = eclairs.length - 1; i >= 0; i--) { eclairs[i].t += dt; if (eclairs[i].t >= eclairs[i].vie) eclairs.splice(i, 1); }
+  for (let i = 0; i < eclairs.length; i++) {
+    const e = eclairs[i], k = 1 - e.t / e.vie;
+    _p.set(e.x, 0.025, e.z); _s.setScalar(e.taille * (0.7 + 0.3 * k));
+    eclairsM.setMatrixAt(i, _m4.compose(_p, camera.quaternion, _s));
+    eclairsM.setColorAt(i, _c.copy(e.c).lerp(COUL_BLANC, 0.5).multiplyScalar(k));
+  }
+  eclairsM.count = eclairs.length; eclairsM.instanceMatrix.needsUpdate = true; eclairsM.instanceColor.needsUpdate = true;
+}
+const COUL_BLANC = new THREE.Color(0xffffff);
+// Créés dès le chargement : Three.js tire au hasard (Math.random) l'identifiant de chaque objet neuf ; au premier choc, ces tirages
+// décaleraient le hasard du duel (critiques, blocage).
+if (typeof document !== 'undefined') preparerTraits();
 export function majEtincelles(dt) {
+  majTraits(dt);
   for (let i = etincelles.length - 1; i >= 0; i--) {
     const e = etincelles[i];
     e.t += dt; e.vy -= 2.5 * dt;
