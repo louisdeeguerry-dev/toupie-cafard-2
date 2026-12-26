@@ -3708,3 +3708,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : ajouter deux stats, une par une. 1) Coup de pouce : un geste relance la toupie, contre les gobelins et en duel ; plus de points = plus d'élan redonné, mais toujours moins fort que l'Élan. 2) Fléau : plus la toupie tourne vite, plus elle touche loin, sans être trop forte. 3) Ensuite, créer de nombreuses pièces qui portent ces stats.
 
 **Fait** : règle du Coup de pouce écrite (`docs/notes-sessions/2026-12-26-coup-de-pouce.md`) et envoyée au Développeur ; Fléau puis pièces à suivre.
+
+## 2026-12-26 — le Fléau devient les Lames déployables (PC)
+
+**Prompt optimisé** : Chef de projet : remplacer l'idée du Fléau (boule et chaîne) par des lames qui se déploient d'autant plus que la toupie tourne vite.
+
+**Fait** : décision notée dans `docs/IDEES-STATS.md` ; à coder après le Coup de pouce.

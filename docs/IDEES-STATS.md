@@ -42,6 +42,12 @@ partout, et qui se comprend sans texte : elle tourne vite, la boule s'écarte ; 
 ## Les 4 nouvelles stats
 
 ### Fléau
+- **DÉCISION DE LOUIS (26/12) : le Fléau devient les « Lames déployables »** (« des lames qui se déploient plus on tourne vite »). Remplace la boule et la chaîne ci-dessous.
+  - **Le joueur voit** : des lames repliées dans la toupie sortent quand elle tourne vite et rentrent quand elle ralentit.
+  - **Règle** : même principe que le Fléau (portée selon la rotation du moment, une part d'un coup normal, coût en rotation à chaque coup). Gobelins et duel ; jamais un frein.
+  - **Mécanique** : lames sur pivots, ouvertes par la force centrifuge, refermées par un ressort ; réparties tout autour, donc plus de défaut d'Équilibre obligatoire.
+  - **Différence avec la stat Lames** : Lames = plus de dégâts au contact ; Lames déployables = toucher plus loin tant que ça tourne vite.
+  - **Risque** : trop fort avec beaucoup de Rotation : à mesurer avant de publier. Ce qu'on voit doit être la vraie portée.
 - **Le joueur voit** : une boule tourne autour de la toupie au bout d'une chaîne et cogne ce qui passe à côté.
 - **Règle** : portée de la boule = 4 cm × (rotation du moment ÷ rotation au lancer). Elle donne une part du coup normal de la toupie
   (la part vient des points), une fois par cible toutes les 0,5 s. Chaque coup de boule coûte à la toupie la même part du coût d'un contact normal.
