@@ -3720,3 +3720,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : la stat déplie seulement les lames, sans ajouter de dégâts ; trouver ensuite le bon prix pour l'équilibrer.
 
 **Fait** : règle précisée dans `docs/IDEES-STATS.md` ; prix à mesurer par l'Équilibreur après le code.
+
+## 2026-12-26 — e-mail de confirmation des achats (PC)
+
+**Prompt optimisé** : Chef de projet : prévoir l'e-mail de confirmation de Stripe après chaque achat (accord de Louis, environ 2 centimes par pass).
+
+**Fait** : décision notée dans `ETAT.md` ; le code installé est prêt, il reste à poser le réglage `PAIEMENT_FACTURE` = `oui` et à vérifier la réception.
