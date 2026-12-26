@@ -3844,3 +3844,7 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-26 — Pièges des gobelins moins forts (PC)
 **Prompt optimisé** : Rôle : équilibreur et développeur. Un piège de gobelin ralentit la toupie sans jamais l'arrêter et coûte nettement moins de rotation ; même logique de poids et d'Inertie que la toile, sans plafond caché. Ne pas publier.
 **Fait** : un seul coup de frein à chaque entrée. Toupie normale : −20 % de vitesse et −2 % de rotation, au lieu d'un arrêt complet et −12,5 %. Écrasés et argent inchangés. Interrupteur `__PIEGES_AVANT_26_12`. Non publié.
+
+## 2026-12-26 — Argent des gobelins gelé à l'étape 6 (PC)
+**Prompt optimisé** : Rôle : équilibreur. À partir de l'étape 6, l'argent d'un gobelin n'augmente plus (×2,55 gelé). Mesurer d'où vient l'emballement sur des parties entières et proposer un seul réglage si la règle ne suffit pas, sans l'appliquer. Ne pas publier.
+**Fait** : cinq paliers au lieu de huit, bots et textes FR et EN compris. La hausse vient surtout des paliers × espèces (×4,5 à l'étape 6), puis de Prime × dorés × Combo. Proposé : supplément des espèces divisé par deux. Interrupteur `__PALIERS_AVANT_26_12`. Non publié.
