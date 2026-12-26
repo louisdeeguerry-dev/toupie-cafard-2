@@ -3870,3 +3870,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Coup de pouce en ligne, tutoriel et pièces (PC)
 **Prompt optimisé** : mettre le Coup de pouce en ligne avec la règle précisée (premier → dernier point, élans additionnés) ; l'apprendre dans le tutoriel en le faisant faire ; créer de nouvelles pièces avec bonus ou malus de Coup de pouce.
 **Fait** : vérifié qu'il n'est pas en ligne (ancienne règle, sur une branche à part) ; consigne `docs/notes-sessions/2026-12-26-coup-de-pouce-en-ligne.md` ; modèles 3D confiés à l'Artiste, règle et tutoriel au Développeur, équilibre à l'Équilibreur ensuite.
+
+## 2026-12-26 — Ouverture de la vente (PC)
+**Prompt optimisé** : ouvrir les achats en euros sur toupieroyale.fr et publier les pages légales, avec l'accord écrit de Louis ; contrôler le vrai site sans acheter ; prévenir Louis dès que c'est ouvert.
+**Fait** : `5d8d6ec` publié par la session de mise en ligne ; contrôlé sur le vrai site (vente ouverte, prix 1,00 €, bouton « Commander avec obligation de paiement », 3 pages légales sans trou, PC et téléphone, 0 erreur). Reste : un achat réel.

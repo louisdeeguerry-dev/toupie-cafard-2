@@ -1,6 +1,7 @@
 # État du projet — Toupie Cafard 2
 
 ## 25/12/2026 — File d'attente (chef de projet)
+**VENTE OUVERTE sur toupieroyale.fr (26/12 soir)** : `5d8d6ec`, balise `d2945226`, pages légales en ligne, fenêtre de paiement contrôlée PC et téléphone ; un vrai achat reste à vérifier. Refermer vite : `achats-prets` `60e8f92`, jamais plus ancien que `b5bab1f`.
 **PRIORITÉ, 26/12 soir : Traînée de feu à dégâts fixes** (points = durée seulement, cumul par passage) : consigne `docs/notes-sessions/2026-12-26-trainee-de-feu.md`, branche `feu-fixe`, chez l'Équilibreur.
 **File du Développeur** : `retour-en-partie` point 1 livré (`be1fdd3`, relu, pas publié), point 2 en cours (revenir après un rechargement), puis bouton et actualisation automatique (`docs/notes-sessions/2026-12-26-actualisation-du-jeu.md`), puis Coup de pouce en ligne avec tutoriel (`docs/notes-sessions/2026-12-26-coup-de-pouce-en-ligne.md`, pièces 3D chez l'Artiste), puis duels fluides (`docs/notes-sessions/2026-12-26-duels-fluides.md`), puis rang en « Classée ».
 **Croix + Discord, 26/12 soir** : contrôlés et réunis avec la vente ouverte dans `achats-ouverts` `5d8d6ec` (balise `d2945226`), sur gh-pages ; remplace `c9e1030` pour toupieroyale.fr, en attente du oui de Louis dans la session en ligne. Musique `e96668d` pas incluse (avis de Louis attendu). `retour-en-partie` : en cours chez le Développeur.
