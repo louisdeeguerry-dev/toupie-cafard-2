@@ -51,7 +51,7 @@ export const gobelinPret = !GOBELINS ? Promise.resolve() : new GLTFLoader().load
 // Tant qu'un modèle manque (pas encore chargé, ou en échec), le voleur teinté le remplace : jamais de cafard au milieu des gobelins.
 // Décalage du dessin vers l'avant (échelle 1) propre à chaque modèle : le corps est centré sur le cercle de collision.
 // Ancien rendu (le voleur teinté pour toutes les espèces) : globalThis.__GOBELIN_UN_MODELE = true
-const GOB_ESPECES = { gros: ['gobelin-gros', 0.06], blinde: ['gobelin-blinde', 0.03], coureur: ['gobelin-coureur', -0.06], araignee: ['gobelin-piegeur', 0.12] };
+const GOB_ESPECES = { gros: ['gobelin-gros', 0.06], blinde: ['gobelin-blinde', 0.03], coureur: ['gobelin-coureur', -0.06], araignee: [globalThis.__PIEGEUR_ANNEAU_AVANT ? 'gobelin-piegeur' : 'gobelin-piegeur-dos', 0.12] }; // 26/12 (Louis) : piège replié accroché à sa dossière ; ancien anneau ouvert : globalThis.__PIEGEUR_ANNEAU_AVANT = true
 const gobEspeces = {}; // type → { racine, peau, clips, avant }
 // main.js l'appelle une fois le jeu prêt (les autres espèces n'arrivent qu'à l'étape 3) : rien n'est ajouté au démarrage.
 let especesEnCours = null;
