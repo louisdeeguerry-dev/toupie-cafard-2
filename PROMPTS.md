@@ -3684,3 +3684,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : aucun remboursement des achats en euros ; le joueur doit être clairement prévenu avant de payer qu'il n'y a pas de retour en arrière, d'une façon valable selon la loi.
 
 **Fait** : règle vérifiée (accord coché par le joueur + confirmation écrite) ; fenêtre d'avertissement confiée au Développeur, rien de publié ni d'installé.
+
+## 2026-12-26 — faux achats en mode test (PC)
+
+**Prompt optimisé** : Chef de projet : avec un compte joueur d'essai (mot de passe tapé par Louis), faire un faux achat complet en mode test Stripe et vérifier la livraison dans le jeu et dans la base.
+
+**Fait** : boîte à 1 € et pass à 4,99 € payés avec la fausse carte, livrés et enregistrés ; pas de double livraison au rechargement. Avertissement « achat définitif » relu (`0e1ea21`), pas encore installé.
