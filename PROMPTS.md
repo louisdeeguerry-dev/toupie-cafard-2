@@ -3690,3 +3690,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : avec un compte joueur d'essai (mot de passe tapé par Louis), faire un faux achat complet en mode test Stripe et vérifier la livraison dans le jeu et dans la base.
 
 **Fait** : boîte à 1 € et pass à 4,99 € payés avec la fausse carte, livrés et enregistrés ; pas de double livraison au rechargement. Avertissement « achat définitif » relu (`0e1ea21`), pas encore installé.
+
+## 2026-12-26 — idées de nouvelles stats et de nouveaux fonctionnements (PC)
+
+**Prompt optimisé** : Équilibreur : proposer par écrit 4 à 5 nouvelles stats et 3 à 4 nouveaux fonctionnements (règle, utilité, pièce, risque, travail), les classer et en recommander un ; rien à coder.
+
+**Fait** : `docs/IDEES-STATS.md` complété (idées du 28/11 gardées) : 4 stats, 4 fonctionnements ; conseil : le Fléau d'abord. Chiffres non vérifiés.
