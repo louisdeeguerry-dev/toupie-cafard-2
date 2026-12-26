@@ -3760,3 +3760,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : créer contact@toupieroyale.fr (renvoi gratuit vers le Gmail de Louis), la mettre dans les pages légales, puis remplir ce qui peut l’être avec des sources officielles.
 
 **Fait** : l’adresse existait déjà et est active, rien créé. `439b1b1` (`achats-ouverture`) : adresse, lieu des serveurs, durée de conservation et téléphone de l’hébergeur remplis ; 9 trous restants. Tarif du médiateur CM2C lu sur son site.
+
+## 2026-12-26 — adhésion au médiateur CM2C (PC)
+
+**Prompt optimisé** : Chef de projet : ouvrir le formulaire d’adhésion de CM2C dans le Chrome de Louis, régler les deux listes (effectif, secteur), donner d’avance la liste complète de ce qu’il doit taper ; les données, le mot de passe, l’acceptation et le paiement restent à lui.
+
+**Fait** : formulaire ouvert, « jusqu’à 10 salariés » et « B01 Vente en ligne » choisis, prix lu : 48 € HT pour 3 ans. En attente : Louis remplit, accepte et paie.
