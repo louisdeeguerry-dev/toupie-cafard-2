@@ -3672,3 +3672,15 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : guider Louis écran par écran, en mots simples, pour créer son compte Stripe en mode test ; avec son accord, installer les tableaux et les deux programmes de paiement sur Supabase ; puis faire un faux achat et un faux remboursement, sans argent réel ni rien de visible pour les joueurs.
 
 **Fait** : compte créé par Louis, tableaux et programmes installés, droits et refus vérifiés. Restent les deux codes secrets (collés par Louis), le webhook et le faux achat.
+
+## 2026-12-26 — 8 pièces en ligne, deuxième code Stripe (PC)
+
+**Prompt optimisé** : Chef de projet : vérifier que le deuxième code secret est enregistré ; publier les 8 nouvelles pièces et la correction du démarrage, puis les contrôler en ligne ; préparer le faux achat.
+
+**Fait** : deuxième code enregistré ; `b5bab1f` publié et contrôlé ; copie d'essai du paiement prête sur le PC, non publique. Reste le faux achat, qui demande un compte joueur d'essai.
+
+## 2026-12-26 — achats en euros : pas de remboursement (PC)
+
+**Prompt optimisé** : Chef de projet : aucun remboursement des achats en euros ; le joueur doit être clairement prévenu avant de payer qu'il n'y a pas de retour en arrière, d'une façon valable selon la loi.
+
+**Fait** : règle vérifiée (accord coché par le joueur + confirmation écrite) ; fenêtre d'avertissement confiée au Développeur, rien de publié ni d'installé.
