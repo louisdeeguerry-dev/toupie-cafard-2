@@ -30,6 +30,14 @@ export const MIGRATION_HOTE = true;
 const DELAI_HOTE_MUET = 20000;
 // 16/12 : salon d'attente : un joueur dont la connexion au relais a sauté (retiré du salon) y rentre tout seul
 export const RETOUR_SALON = true;
+// 26/12 (Louis : l'ami a changé d'application 16 s et s'est retrouvé hors de la partie) : une coupure ne sort plus de la partie.
+// Après un gel de la page (application changée, téléphone en veille), on laisse quelques secondes aux messages en retard avant
+// de juger quelqu'un muet ; un hôte muet sans remplaçant = « Connexion perdue, on te reconnecte… » (90 s) au lieu d'une sortie.
+// globalThis.__SANS_RETOUR_PARTIE = true : ancien comportement (essais).
+const avecRetour = () => !globalThis.__SANS_RETOUR_PARTIE;
+const GRACE_REVEIL = 8000, DELAI_COUPURE = 90000;
+function reveil() { const now = performance.now(), gele = S.tic && now - S.tic > 6000; S.tic = now; if (gele) S.grace = now + GRACE_REVEIL; return avecRetour() && now < (S.grace || 0); }
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (avecRetour() && document.visibilityState === 'visible' && S.net) { S.grace = performance.now() + GRACE_REVEIL; envoyer(S.hote ? 'tous' : S.hoteId, S.hote ? { type: 'ping', hote: 1, gen: S.gen || 0 } : { type: 'ping' }); } });
 const plusFort = (genA, idA, genB, idB) => genA > genB || (genA === genB && idA < idB); // entre deux hôtes : le plus récent, sinon le plus petit id
 import { melanger } from './outils.js';
 import { argentDuel, infliger, sauverPhenix, prendreAugmente, choisirAugmenteBot, offresAugmente, rangAugmente } from './augmentes.js'; // 15/12 : augmentes
@@ -84,6 +92,7 @@ export function choisirBots(oui) { if (!S.hote) return; S.bots = !!oui; diffuser
 // Battements de cœur : l'hôte voit qui est parti (12 s sans nouvelles) ; les invités voient si l'hôte est parti
 function battementHote() {
   envoyer('tous', MIGRATION_HOTE ? { type: 'ping', hote: 1, gen: S.gen || 0 } : { type: 'ping' });
+  if (reveil()) return; // 26/12 : je sors d'un gel : les autres n'ont pas pu me joindre, je ne juge pas tout de suite
   const now = performance.now();
   // Délai avant de déclarer un joueur parti : 25 s (45 s pendant les duels, où le relais est très chargé)
   const delai = S.M?.paires ? 45000 : 25000;
@@ -93,9 +102,13 @@ function battementInvite() {
   envoyer(S.hoteId, { type: 'ping' });
   const enDuel = partie.type === 'duel' && ['attente', 'presentation', 'jeu'].includes(partie.phase); // relais très chargé : on garde 45 s
   const delai = MIGRATION_HOTE && S.lance && partie.multi && !enDuel ? DELAI_HOTE_MUET : 45000;
-  if (S.accueilli && performance.now() - (S.vus[S.hoteId] || 0) > delai) {
+  if (reveil()) return; // 26/12 : je sors d'un gel
+  const muet = performance.now() - (S.vus[S.hoteId] || 0);
+  if (S.accueilli && muet > delai) {
     if (MIGRATION_HOTE && S.lance && partie.multi && migrer(S.hoteId)) return; // l'hôte ne répond plus : un autre joueur prend le relais
-    const r = S.rappels; fermerSalon(); r.hoteParti?.();
+    // 26/12 : en partie, on reste et on réessaie (c'est peut-être MA connexion qui a sauté) ; abandon au bout de 90 s de silence
+    if (avecRetour() && S.lance && partie.multi && muet < DELAI_COUPURE) { S.coupure = 1; S.rappels.coupure?.(true); return; }
+    const r = S.rappels, coupure = S.lance && avecRetour(); fermerSalon(); r.hoteParti?.(coupure ? 'coupure' : undefined);
   }
 }
 function joueurParti(id) {
@@ -119,6 +132,7 @@ function joueurParti(id) {
 // ---------------------------------------------------------------- Messages
 function recevoir(de, d) {
   S.vus[de] = performance.now();
+  if (S.coupure && de === S.hoteId) { S.coupure = 0; S.rappels.coupure?.(false); } // 26/12 : l'hôte répond de nouveau
   if (S.spectateur) { // 24/12 : classé, éliminé qui écoute la fin : seulement le classement, le nouvel hôte et la fermeture
     if (d.type === 'nouvel-hote') S.hoteId = de;
     else if (d.type === 'classement' && de === S.hoteId) recevoirClassement(d);
@@ -175,6 +189,7 @@ function recevoir(de, d) {
     if (d.type === 'classement') return recevoirClassement(d);
     if (d.type === 'prets') return afficherAttente(`⏳ En attente des autres joueurs (${d.n}/${d.total} prêts)…`);
     if (d.type === 'revenu') { delete S.partisVus?.[d.id]; const j = partie.joueurs?.find(x => x.id === d.id); if (j) { j.bot = false; j.distant = true; } return S.rappels.revenu?.(d.nom); }
+    if (d.type === 'parti' && d.id === S.id && avecRetour()) return envoyer(S.hoteId, { type: 'ping' }); // 26/12 : on m'a cru parti (gel) : je suis là, l'hôte me rend ma toupie
     if (d.type === 'parti') { (S.partisVus ||= {})[d.id] = true; S.rappels.parti?.(d.nom); if (MIGRATION_HOTE) adversaireParti(d.id); else if (partie.ami?.joueur?.id === d.id && partie.phase === 'jeu') finDuel(true); return; }
   }
   if (d.type === 'm-lancer' || d.type === 'm-etat' || d.type === 'm-fin') return messageMelee(de, d); // Mêlée
@@ -584,7 +599,7 @@ function armerFilet() {
   }, 70000);
 }
 // Onglet fermé en pleine partie : l'hôte cède sa place, un invité prévient l'hôte (au lieu d'attendre 25-45 s de silence)
-if (typeof window !== 'undefined') window.addEventListener('pagehide', () => { if (MIGRATION_HOTE && S.net && S.lance) quitterPartie(); });
+if (typeof window !== 'undefined') window.addEventListener('pagehide', e => { if (MIGRATION_HOTE && S.net && S.lance && !(e.persisted && avecRetour())) quitterPartie(); }); // (26/12 : page seulement mise de côté : on ne quitte pas)
 
 // ---------------------------------------------------------------- Mêlée : tous les survivants dans la même arène
 // L'arbitre (physique) est l'hôte s'il est encore en jeu, sinon le premier survivant humain. Chacun reçoit sa part du bord.

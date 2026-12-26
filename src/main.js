@@ -1192,12 +1192,14 @@ const rappelsSalon = st => ({
     mode = 'partie';
     UI.montrer('hud');
   },
-  hoteParti() {
-    if (mode === 'partie') { UI.bandeau('🔌 L\'hôte a quitté la partie', '', 2500); setTimeout(retourAtelier, 2500); }
+  hoteParti(raison) {
+    if (mode === 'partie') { UI.bandeau(raison === 'coupure' ? '🔌 Connexion perdue' : '🔌 L\'hôte a quitté la partie', '', 2500); setTimeout(retourAtelier, 2500); }
     else { majSalon({ ouvert: false }); statut('L\'hôte a fermé le salon.'); }
   },
   parti: nom => { if (mode === 'partie') UI.bandeau(globalThis.__BOTS_VISIBLES ? `🔌 ${nom} ne répond plus : un bot le remplace` : `🔌 ${nom} ne répond plus : sa toupie continue seule`, '', 2500); },
   revenu: nom => { if (mode === 'partie') UI.bandeau(`✅ ${nom} est de retour`, '', 2000); },
+  // 26/12 : l'hôte ne répond plus et personne ne le remplace : on reste dans la partie et on réessaie
+  coupure: oui => { if (mode === 'partie') UI.bandeau(oui ? '🔌 Connexion perdue, on te reconnecte…' : '✅ Reconnecté', '', oui ? 2600 : 1800); },
   // Migration d'hôte (16/12) : l'hôte est parti, un autre joueur arbitre la partie
   nouvelHote: (nom, moi) => { if (mode === 'partie') UI.bandeau(moi ? '👑 L\'hôte est parti : tu arbitres la partie' : `👑 L'hôte est parti : ${nom} arbitre la partie`, '', 2500); },
 });

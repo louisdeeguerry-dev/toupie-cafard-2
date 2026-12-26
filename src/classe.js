@@ -218,11 +218,11 @@ export function jouerMatch(r, { profil, rappels }) {
 function rappelsMatch() {
   const base = M.rappels, m = M;
   return { ...base,
-    erreur: t => { if (M !== m) return; if (/déjà commencé/.test(t)) return horsMatch('La partie a commencé sans toi.'); essayerHote(m.essai + 1); },
+    erreur: t => { if (M !== m) return; if (/déjà commencé/.test(t)) return horsMatch('La partie a commencé sans toi.', !globalThis.__SANS_RETOUR_PARTIE); essayerHote(m.essai + 1); },
     salon: () => { if (M === m && SALON.hote && !SALON.lance && SALON.joueurs.length >= m.attendus) lancerPartie(); },
     demarrer: () => { if (M !== m) return; montrer(false); $('rechercheN').parentElement.classList.remove('cache'); $('rechercheAnnuler').classList.remove('cache'); noterPlaces(); base.demarrer?.(); },
     classement: joueurs => { if (M === m) recevoirPlaces(joueurs); },
-    hoteParti: () => { trace('hôte parti / salon fermé'); if (M !== m) return; if (SALON.spectateur || m.fin) { if (m.envoi && !m.complet) sortirMatch(); return; } base.hoteParti?.(); },
+    hoteParti: raison => { trace('hôte parti / salon fermé', raison || ''); if (M !== m) return; if (raison === 'coupure') m.coupure = true; if (SALON.spectateur || m.fin) { if (m.envoi && !m.complet) sortirMatch(); return; } base.hoteParti?.(); },
   };
 }
 async function essayerHote(i) {
@@ -314,16 +314,20 @@ export function apresRetour(q) { if (M?.normale) { M = null; return; } if (M?.fi
 export function quitterMatch() {
   const m = M; if (m?.normale) { M = null; return; } // 26/12 : normale : on part, rien au serveur
   if (!m || m.fin) return;
+  if (m.coupure && !globalThis.__SANS_RETOUR_PARTIE) { trace('coupure : pas de classe_quitter'); clearInterval(m.minuteur); M = null; return; } // 26/12 : une coupure n'est pas un départ
   appelServeur('classe_quitter', DEPART_LISTE && m.vus ? { p_places: m.vus } : undefined).catch(() => {});
   clearInterval(m.minuteur); oublierMatch(); M = null;
 }
 // « Si tu quittes maintenant, tu finis 3e (+20 points) » : place donnée par le serveur (null : inconnue ou ma partie est finie)
 export function siJePars() { const m = M; return DEPART_LISTE && m && !m.fin ? m.siJePars ?? null : null; }
 export async function majDepart() { await battreMatch(); return siJePars(); }
-function horsMatch(texte) {
+// coupure (26/12) : refus « déjà commencé » après une page rechargée (application changée sur Android…) : ce n'est pas un départ,
+// pas de classe_quitter, et la partie reste notée pour y revenir
+function horsMatch(texte, coupure = false) {
   const m = M; if (!m) return;
-  clearInterval(m.minuteur); if (!m.normale) oublierMatch(); M = null; fermerSalon();
+  trace('hors du match', texte, coupure ? '(coupure : pas de classe_quitter)' : '');
+  clearInterval(m.minuteur); if (!m.normale && !coupure) oublierMatch(); M = null; fermerSalon();
   etat(texte); $('rechercheTemps').textContent = '—';
   $('rechercheAnnuler').classList.remove('cache'); $('rechercheN').parentElement.classList.remove('cache');
-  if (!m.normale) appelServeur('classe_quitter').catch(() => {});
+  if (!m.normale && !coupure) appelServeur('classe_quitter').catch(() => {});
 }

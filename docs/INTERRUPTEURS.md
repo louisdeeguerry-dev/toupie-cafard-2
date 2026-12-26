@@ -171,6 +171,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SANS_PASS_26_12` | src/pass.js:33 | sans pass du tout : globalThis.__SANS_PASS_26_12 = true |
 | `__SANS_PLAQUE` | src/ui.js:416, src/ui.js:418 | style et 3 chiffres clés). Ancien : globalThis.__SANS_PLAQUE |
 | `__SANS_REGROUPEMENT` | src/regroupement.js:7, src/regroupement.js:10 | Ancien rendu : globalThis.__SANS_REGROUPEMENT = true avant le chargement. |
+| `__SANS_RETOUR_PARTIE` | src/classe.js:221, src/classe.js:317, src/multi.js:36, src/multi.js:37 | 26/12 : une coupure n'est pas un départ |
 | `__SANS_SOCLE` | src/socle-augmentes.js:5, src/socle-augmentes.js:138 | rareté avec l'icône de l'augmente (vide et gris tant qu'elle n'est pas choisie). Interrupteur : globalThis.__SANS_SOCLE. |
 | `__SANS_SOCLE_ADVERSE` | src/socle-augmentes.js:33, src/socle-augmentes.js:113 | De l'autre côté de l'arène, seulement en duel. Interrupteur : globalThis.__SANS_SOCLE_ADVERSE. |
 | `__socle` | src/socle-augmentes.js:183 | tests |

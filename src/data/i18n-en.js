@@ -1311,4 +1311,8 @@ export default {
 "Platine": "Platinum",
 "Diamant": "Diamond",
 "Maître de la Toupie": "Top Master",
+"🔌 Connexion perdue, on te reconnecte…": "🔌 Connection lost, reconnecting you…",
+"🔌 Connexion perdue": "🔌 Connection lost",
+"✅ Reconnecté": "✅ Reconnected",
+"🔌 L'hôte a quitté la partie": "🔌 The host left the game",
 };
