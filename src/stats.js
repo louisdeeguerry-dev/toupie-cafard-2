@@ -3,6 +3,9 @@
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
 import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise } from './config.js';
+// 26/12 (Coup de pouce) : PROVISOIRE, réglé par l'Équilibreur. Tout le monde a le geste (base) ; la stat le rend plus fort.
+// À points égaux, il doit rendre moins de vitesse que l'Élan (mesure : tests/pouce-vs-elan.mjs).
+export const BASE_POUCE = 0.5, PENTE_POUCE = 0.05;
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -89,6 +92,8 @@ export const STATS = [
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
     fmt: s => `${nb(s.vitesse * 100)} cm/s` },
+  { id: 'pouce', groupe: 'lanceur', nom: 'Coup de pouce', icone: '👆', desc: 'Une fois par lancer, glisse le doigt ou la souris pendant que ta toupie tourne : elle repart dans cette direction, à une part de la vitesse de son lancer (jamais plus vite que son lancer, jamais freinée). Contre les gobelins et en duel, sur tes toupies seulement.',
+    fmt: s => s.pouce > 0 ? `relance à ${nb(s.pouce * 100)} % de la vitesse du lancer` : '—' },
   { id: 'precision', groupe: 'lanceur', nom: 'Précision', icone: '🎯', desc: 'Zone « PARFAIT » de la jauge plus large (lancer PARFAIT : +25 % de Rotation et d\'Élan).',
     fmt: s => s.parfait > 0 ? `zone de ${nb(s.parfait * 100)} %` : `aucun lancer PARFAIT (${nb(s.parfait * 100)} % : rachète de la Précision pour la retrouver)` },
   { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat de l\'offre mythique aussi (sans limite, prix 400 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
@@ -228,6 +233,9 @@ export function calculer(niv) {
     tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * P('tornade'),
     tours: 600 * plancherTours(f(0.19, L('puissance'))),
     vitesse: 0.95 * f(0.1, L('elan')),
+    // 26/12 (Louis : Coup de pouce) : part de la vitesse du lancer rendue par le geste = base + pente × points (au plus 100 %).
+    // BASE_POUCE et PENTE_POUCE PROVISOIRES (l'Équilibreur les réglera, avec POINT.pouce). Ancien jeu sans le geste : globalThis.__SANS_COUP_DE_POUCE = true
+    pouce: globalThis.__SANS_COUP_DE_POUCE ? 0 : Math.max(0, Math.min(1, BASE_POUCE + PENTE_POUCE * PENTE_GLOBALE * L('pouce'))),
     parfait: 0.1 * f(0.2, L('precision')), // jamais sous 1 % de sa valeur de base (protection des pièces, pieces.js)
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
     nid: (n => globalThis.__NID_PLANCHER ? Math.max(-9, n) : n)(Math.trunc(2 * L('nid') + Math.sign(L('nid')) * 1e-6) / 2), // 17/12 soir (Louis) : plus de plancher à −9 (ancien : globalThis.__NID_PLANCHER = true) // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur deux ; // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
@@ -252,7 +260,7 @@ export function calculer(niv) {
 function diviserJumelle(n, s) {
   if (!n || !jumelleDivise()) return s;
   const d = DIVISEUR_JUMELLE ** n, moins = x => x / d, pire = x => (x >= 0 ? x * d : x / d), compte = x => (x >= 0 ? x / d : x * d);
-  for (const k of ['rayon', 'masse', 'lames', 'rebond', 'tours', 'vitesse', 'parfait', 'prime', 'comboBonus', 'tauxInteret', 'feu', 'arc', 'toile', 'laser', 'souffle', 'tornade', 'crit', 'blocage', 'chanceDore', 'veine']) s[k] = moins(s[k]);
+  for (const k of ['rayon', 'masse', 'lames', 'rebond', 'tours', 'vitesse', 'parfait', 'prime', 'comboBonus', 'tauxInteret', 'feu', 'arc', 'toile', 'laser', 'souffle', 'tornade', 'crit', 'blocage', 'chanceDore', 'veine', 'pouce']) s[k] = moins(s[k]);
   for (const k of ['inertie', 'perte', 'seuilChute', 'frottement']) s[k] = pire(s[k]);
   s.perteDepl = 1 - Math.exp(-s.frottement);
   s.nid = Math.trunc(2 * compte(s.nid) + Math.sign(s.nid) * 1e-6) / 2;
@@ -294,6 +302,7 @@ export const BORNES = (() => {
         for (let k = 1; k <= NIVEAU_PIECE_MAX; k++) { const v = niveauxPiece(p, k)[st.id] || 0; mn = Math.min(mn, v); mx = Math.max(mx, v); }
       if (mn !== Infinity) { lo += mn; hi += mx; }
     }
+    if (lo === hi) hi = lo + 10; // 26/12 : stat sans pièce (Coup de pouce) : barre de 0 à 10 points achetés (sinon elle ne bougeait jamais)
     b[st.id] = { min: lo, max: hi };
   }
   return b;
@@ -341,6 +350,7 @@ export function effet(id, n) {
     case 'critique': return `${sg(b.crit * 100)} % de chance de critique`;
     case 'puissance': return `${sg(b.tours - a.tours)} tr/min`;
     case 'elan': return `${sg((b.vitesse - a.vitesse) * 100)} cm/s au lancer`;
+    case 'pouce': return `${sg((b.pouce - a.pouce) * 100)} % de la vitesse du lancer au Coup de pouce`;
     case 'precision': return `${sg((b.parfait - a.parfait) * 100)} % de zone PARFAIT${b.parfait <= 0 ? ' (toujours aucun lancer parfait)' : a.parfait <= 0 ? ' (le lancer parfait revient !)' : ''}`;
     case 'multi': { const d = b.toupies - a.toupies; return `${sg(d)} toupie${Math.abs(d) > 1 ? 's' : ''} par lancer`; }
     case 'nid': { const d = b.nid - a.nid; // 21/12 : un demi-cafard = 1 cafard de plus un lancer sur deux (capacite, match.js)
@@ -417,6 +427,7 @@ export const CONCRET = {
   prime: { v: s => CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: globalThis.__PRIME_FIXE_17_12 ? 'par gobelin (sans doré ni combo)' : globalThis.__PRIME_EXPONENTIELLE ? 'par gobelin à l\'étape 1 (sans doré ni combo ; +10 % par étape)' : globalThis.__PRIME_LOG_20_12 ? 'par gobelin à l\'étape 1 (sans doré ni combo ; puis de plus en plus lentement, ×1,33 à l\'étape 10)' : `par gobelin à l'étape 1 (sans doré ni combo ; ×${nb(CAFARDS.primeEtape(PALIERS_PRIME.length + 1), 2)} à partir de l'étape ${PALIERS_PRIME.length + 1})` }, // 19/12 : hausse par étape
   souffle: { v: s => s.souffle * s.tours, f: x => `+${trmin(x)}`, q: 'rendus par le 1er gobelin' },
   feu: { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un gobelin dans les flammes' },
+  pouce: { v: s => 100 * s.pouce * s.vitesse, f: x => `${nb(x)} cm/s`, q: 'rendus par le Coup de pouce (lancer à pleine jauge)', qc: 'au Coup de pouce' },
 };
 const quoi = c => typeof c.q === 'function' ? c.q() : c.q;
 // 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT

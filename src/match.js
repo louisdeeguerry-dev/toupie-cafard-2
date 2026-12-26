@@ -10,7 +10,7 @@ import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, 
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
-import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx } from './physics.js';
+import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx, coupDePouce } from './physics.js';
 import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
 import { poserToile, toiles, viderToilesToupies } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
@@ -134,7 +134,7 @@ export function commencerManche({ differee = false } = {}) {
   if (partie.ami) partie.ami.go = false;
   Object.assign(partie, { annonceMortSubite: false, gainsManche: 0, resultat: null, chrono: 0, combo: 0, renfortT: 0, tues: 0, contacts: 0, attenteRelance: 0,
     tempsLancer: 0, depuisLancer: 0, acceleration: 1, horloge: null, lanceEnvoye: false,
-    monLancer: null, sonLancer: null, lachees: false, premiereChute: null, chuteVue: null, coupFatalVu: false });
+    monLancer: null, sonLancer: null, lachees: false, premiereChute: null, chuteVue: null, coupFatalVu: false, pouceEnvoye: false, pouceBots: [] });
   if (partie.ami) {
     const A = partie.ami;
     A.fantomes.clear();
@@ -282,6 +282,7 @@ export function lancer({ x, z, dx, dz, puissance: puiss, parfait }) {
     return;
   }
   partie.mesToupies = lancerGroupe(partie.moi, 'joueur', x, z, dx, dz, l.puiss);
+  partie.pouceEnvoye = false;
   ui.hud?.();
 }
 
@@ -293,6 +294,7 @@ function tenterLacher() {
   partie.mesToupies = lancerGroupe(partie.moi, 'joueur', m.x, m.z, m.dx, m.dz, m.puiss);
   partie.sesToupies = lancerGroupe(partie.adversaire, 'adverse', s.x, s.z, s.dx, s.dz, s.puiss);
   partie.botLance = true;
+  if (!partie.ami) prevoirPouceBot(partie.adversaire, partie.sesToupies, () => partie.mesToupies);
   sfx.lancer(Math.max(m.puiss, s.puiss));
   ui.minuteur?.('', false);
 }
@@ -450,6 +452,7 @@ export function majPartie(dt, t) {
   const fige = partie.type === 'duel' && partie.resultat;
   if (fige) for (const t of [...partie.mesToupies, ...partie.sesToupies]) if (enJeu(t) && !t.fige) { t.fige = true; t.rotFige = t.rotation; } // immobile : ni déplacement, ni rotation, ni usure
   majToupies(dt, rappels);
+  pouceBots(dt);
   if (DUEL_RESEAU_AVANT && partie.ami && partie.type === 'duel') envoyerEtat();
   const mes = partie.mesToupies, lancees = mes.length > 0, toutesTombees = lancees && !mes.some(enJeu);
   minuteurs(dt, lancees);
@@ -784,6 +787,11 @@ export function messageAmi(m) {
   if (!A) return;
   if (m.type === 'emote') { relaisEmote.f?.(A.joueur?.nom || 'Adversaire', m.e); return; }
   if (m.type === 'vs-pret') { A.vsPret = m.n; A.surVsPret?.(m.n); return; } // présentation VS : l'adversaire est prêt
+  if (m.type === 'pouce') { // 26/12 : Coup de pouce de l'invité. L'hôte calcule la physique : il vérifie (une fois par lancer, nombres finis) et applique, en miroir
+    if (A.hote && partie.type === 'duel' && partie.phase === 'jeu' && partie.lachees && !partie.resultat && Number.isFinite(m.dx) && Number.isFinite(m.dz)
+      && Math.abs(m.dx) < 10 && Math.abs(m.dz) < 10 && coupDePouce(partie.sesToupies, -m.dx, -m.dz)) effetPouce(partie.sesToupies);
+    return;
+  }
   if (A.hote && m.type === 'lancer' && partie.type === 'duel' && partie.phase === 'jeu' && !partie.sonLancer) {
     // Le lancer de l'invité arrive dans SON repère : on le retourne (il est en face de nous), et on attend le nôtre
     partie.sonLancer = { x: -m.x, z: -m.z, dx: -m.dx, dz: -m.dz, puiss: m.puiss };
@@ -887,6 +895,7 @@ function effetRecu(A, m) {
   if (m.k === 'e') eclairFx({ x: -d.ax, z: -d.az }, { x: -d.bx, z: -d.bz });
   else if (m.k === 'j') jetToile({ x: -d.dx, z: -d.dz }, -d.x, -d.z, campInverse(d.camp), 0.3, () => poserToile(-d.x, -d.z, d.r, d.vie, campInverse(d.camp), 0));
   else if (m.k === 'l') (A.lasers ||= new Map()).set(d.id, { g: creerLaser({ x: -d.a.x, z: -d.a.z }, { x: -d.b.x, z: -d.b.z }), t: 0, duree: d.duree }); // (6/12 : en multijoueur, la liste n'existait pas → aucun laser)
+  else if (m.k === 'pouce') effetPouceEn(-d.x, -d.z); // 26/12 : Coup de pouce (le sien ou le mien, calculé par l'hôte)
   else if (m.k === 'lc') { const l = A.lasers?.get(d.id); if (l) { casserLaser(l.g, d.eclate); A.lasers.delete(d.id); } }
   else if (m.k === 'p') { let w = null, bd = 0.05; for (const o of toiles) { const q = Math.hypot(o.x + d.x, o.z + d.z); if (q < bd && !o.prise) { bd = q; w = o; } } if (w) { w.prise = { x: -d.tx, z: -d.tz }; w.used = true; } }
 }
@@ -1003,6 +1012,7 @@ function debutMelee() {
   angleRail(Math.PI / M.N); majRail(Math.PI / M.N); // ma part du bord
   railAdverse.visible = false;
   Object.assign(M, { lancers: {}, chutes: {}, parId: {}, etat: null, fantomes: new Map(), fin: null, tEnvoi: 0 });
+  partie.pouceEnvoye = false; partie.pouceBots = [];
   if (M.autorite) M.ids.forEach((id, k) => { const b = joueurId(id); if (!b?.bot) return;
     const xm = Math.min(RAIL_XMAX * 0.8, railZ(0) * Math.tan(Math.PI / M.N) * 0.7), x = (Math.random() * 2 - 1) * xm, z = railZ(x) * 0.92;
     const { tx, tz, puiss } = lancerDuelBot(b, null); // repère du bot : il est « en bas » comme un joueur, il vise le centre
@@ -1033,6 +1043,7 @@ function lacherMelee() {
     const ts = lancerGroupe(j, id === M.moiId ? 'joueur' : id, l.x, l.z, l.dx, l.dz, l.puiss);
     M.parId[id] = ts;
     if (id === M.moiId) partie.mesToupies = ts; else partie.sesToupies.push(...ts);
+    if (j.bot) prevoirPouceBot(j, ts, () => Object.entries(M.parId).filter(([i]) => i !== id).flatMap(([, l]) => l));
   });
   partie.botLance = true;
   sfx.lancer(0.9); ui.minuteur?.('', false);
@@ -1042,6 +1053,7 @@ function majMelee(dt) {
   if (!M.autorite) return majMeleeInvite(dt);
   if (partie.phase !== 'jeu') { majToupies(dt, rappels); return; }
   majToupies(dt, rappels);
+  pouceBots(dt);
   minuteurs(dt, partie.mesToupies.length > 0);
   if (!partie.lachees || M.fin) return;
   partie.chrono += dt;
@@ -1111,4 +1123,69 @@ export function messageMelee(de, d) {
   if (d.type === 'm-lancer' && M.autorite) recevoirLancerMelee(de, d);
   else if (d.type === 'm-etat' && !M.autorite) M.etat = d;
   else if (d.type === 'm-fin') finMelee(d);
+  else if (d.type === 'm-pouce' && M.autorite && partie.lachees && !M.fin && Number.isFinite(d.dx) && Number.isFinite(d.dz) && Math.abs(d.dx) < 10 && Math.abs(d.dz) < 10) {
+    if (coupDePouce(M.parId[de], d.dx, d.dz)) effetPouce(M.parId[de]); // 26/12 : l'arbitre applique le Coup de pouce d'un joueur (une fois par lancer)
+  }
+}
+
+// ---------------------------------------------------------------- Coup de pouce (26/12, Louis)
+// Une fois par lancer, un geste relance ses toupies debout dans une direction (physics.js, coupDePouce). Celui qui calcule la
+// physique l'applique : moi (gobelins, duel contre un bot, hôte d'un duel entre amis, arbitre d'une mêlée) ; sinon on l'envoie.
+// Sans : globalThis.__SANS_COUP_DE_POUCE = true (ni geste, ni stat, ni bots).
+const pouceDistant = () => (partie.ami && !partie.ami.hote && partie.type === 'duel') || (partie.melee && !partie.melee.autorite);
+export function pouceDispo() {
+  if (globalThis.__SANS_COUP_DE_POUCE || !partie.active || partie.phase !== 'jeu' || partie.resultat || partie.melee?.fin) return false;
+  const mes = partie.mesToupies || [];
+  if (pouceDistant()) return !partie.pouceEnvoye && mes.some(enJeu);
+  return mes.some(t => enJeu(t) && !t.fige && !t.pouceFait);
+}
+// Le repère 👆 : visible pendant que mes toupies tournent ; « utilisé » une fois le geste fait
+export const pouceEtat = () => {
+  if (globalThis.__SANS_COUP_DE_POUCE || !partie.active || partie.phase !== 'jeu' || !(partie.mesToupies || []).some(enJeu)) return null;
+  return pouceDispo() ? 'dispo' : 'utilise';
+};
+// (dx, dz) : direction du geste sur le plateau, dans le repère affiché
+export function utiliserPouce(dx, dz) {
+  if (!pouceDispo() || !Number.isFinite(dx) || !Number.isFinite(dz) || Math.hypot(dx, dz) < 1e-6) return false;
+  const n = Math.hypot(dx, dz); dx /= n; dz /= n;
+  if (partie.ami && !partie.ami.hote && partie.type === 'duel') { // invité : l'hôte applique (effet renvoyé par l'hôte)
+    partie.pouceEnvoye = true; partie.ami.envoyer({ type: 'pouce', dx: +dx.toFixed(4), dz: +dz.toFixed(4) }); sfx.pouce?.(); return true;
+  }
+  if (partie.melee) {
+    const M = partie.melee, [gx, gz] = tourner(dx, dz, M.theta);
+    if (!M.autorite) { partie.pouceEnvoye = true; M.envoyer(M.autoriteId, { type: 'm-pouce', e: M.e, dx: +gx.toFixed(4), dz: +gz.toFixed(4) }); effetPouce(partie.mesToupies); return true; }
+    if (coupDePouce(partie.mesToupies, gx, gz)) { effetPouce(partie.mesToupies); return true; }
+    return false;
+  }
+  if (!coupDePouce(partie.mesToupies, dx, dz)) return false;
+  effetPouce(partie.mesToupies);
+  return true;
+}
+function effetPouceEn(x, z) { etincelles(x, z, 12, 0x9fe8ff, 1.2); popup('👆', x, z - 0.05, 'pouce'); sfx.pouce?.(); }
+function effetPouce(liste) { for (const t of liste || []) if (enJeu(t)) effetPouceEn(t.x, t.z); }
+// Bots : un geste crédible, ni parfait ni instantané. Au bout de 1 à 3 s, s'il y gagne (sa toupie a ralenti), il relance vers
+// la toupie ennemie la plus proche, avec une erreur de visée qui dépend de son habileté. Les moins habiles l'oublient parfois.
+function prevoirPouceBot(b, ts, cibles) {
+  if (globalThis.__SANS_COUP_DE_POUCE || !b || !ts?.length) return;
+  const h = Math.min(1, Math.max(0, b.habilete ?? 0.5));
+  if (Math.random() > 0.35 + 0.6 * h) return; // il n'y pense pas à chaque lancer
+  (partie.pouceBots ||= []).push({ b, ts, cibles, t: 1 + Math.random() * 2, h, attente: 0 });
+}
+function pouceBots(dt) {
+  const L = partie.pouceBots; if (!L?.length || partie.resultat) return;
+  for (let i = L.length - 1; i >= 0; i--) {
+    const p = L[i]; p.t -= dt; if (p.t > 0) continue;
+    const miennes = p.ts.filter(t => enJeu(t) && !t.fige && !t.pouceFait);
+    if (!miennes.length) { L.splice(i, 1); continue; }
+    const ratio = Math.min(...miennes.map(t => Math.hypot(t.vx, t.vz) / Math.max(1e-6, t.vPouce0 || t.s.vitesse)));
+    p.attente += dt;
+    if (ratio > Math.min(1, miennes[0].s.pouce || 0) * 0.9 && p.attente < 4) continue; // il attend que ça vaille le coup (4 s au plus)
+    const cx = miennes.reduce((a, t) => a + t.x, 0) / miennes.length, cz = miennes.reduce((a, t) => a + t.z, 0) / miennes.length;
+    let best = null, bd = Infinity; for (const c of p.cibles() || []) if (enJeu(c)) { const d = Math.hypot(c.x - cx, c.z - cz); if (d < bd) { bd = d; best = c; } }
+    L.splice(i, 1);
+    if (!best) continue;
+    const err = (1 - p.h) * 0.6 * (Math.random() - 0.5); // erreur d'angle (radians)
+    const a = Math.atan2(best.z - cz, best.x - cx) + err;
+    if (coupDePouce(p.ts, Math.cos(a), Math.sin(a))) effetPouce(p.ts);
+  }
 }

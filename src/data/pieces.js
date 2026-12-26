@@ -384,6 +384,8 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON) Object.assign(P
 // Rotation des pièces seraient × 4 et le pire assemblage partirait avec une rotation négative. Les recettes des pièces sont donc reconverties en points.
 // Ancien réglage (POINT, pièces et poids des tours dans le modèle de gobelins des bots) : globalThis.__ROTATION_AVANT_25_12 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__ROTATION_AVANT_25_12) POINT.puissance = 0.8;
+// 26/12 (Louis : Coup de pouce) : VALEUR PROVISOIRE, à régler par l'Équilibreur (1 point = +PENTE_POUCE × PENTE_GLOBALE de la vitesse du lancer, stats.js)
+POINT.pouce = 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).

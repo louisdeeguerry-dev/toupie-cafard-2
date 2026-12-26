@@ -3520,3 +3520,10 @@ Rôle : développeur JS. La bannière des succès déjà réussis (src/main.js) 
 ### Fait
 - src/main.js + src/data/i18n-en.js : texte selon RECOMPENSES_AVANT. Aucun autre texte faux trouvé (les autres sont déjà conditionnés).
 - Test navigateur 3/3 (français, anglais, ancien mode), 0 erreur. Branche texte-ecrous-succes.
+
+## 2026-12-26 — Coup de pouce : nouvelle stat et geste (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/notes-sessions/2026-12-26-coup-de-pouce.md : un geste par lancer relance ses toupies debout dans la direction glissée (part × vitesse de lancer, jamais plus vite que le lancer, jamais un frein), base pour tous + stat ; gobelins, bots, duels entre amis, salon, mêlée ; interface, son, effet, FR/EN ; valeurs provisoires dans POINT ; stat en boutique ; modèle des simulations ; interrupteur __SANS_COUP_DE_POUCE. Branche coup-de-pouce depuis 8119180, poussée, non publiée.
+### Fait
+- Nouveau src/coupDePouce.js (geste, repère 👆, aide), physics.js (coupDePouce), match.js (bots, réseau hôte/invité/mêlée), stats.js + pieces.js (POINT.pouce = 1 PROVISOIRE), bots.js (POUCE_VITESSE PROVISOIRE), textes, son.
+- Tests (Supabase bloqué, profil vide) : gobelins PC + téléphone, bot, duel ?local hôte/invité 7/7, mêlée 6/6, 2 toupies, vues suivie/dessus, anglais, vieille sauvegarde : 0 erreur.

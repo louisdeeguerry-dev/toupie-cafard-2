@@ -123,6 +123,12 @@ export const sfx = {
     for (let i = 0; i < 5; i++) souffle(t + i * 0.025, 0.02, 0.18, 5000, 4000, sortie(), 8);
   },
   // PARFAIT : « ding » métallique clair (deux partiels inharmoniques)
+  // 26/12 : Coup de pouce : petit souffle léger qui monte + une note claire (plus doux que le lancer)
+  pouce() {
+    if (!pret('pouce', 0.15)) return;
+    const t = ctx.currentTime;
+    souffle(t, 0.22, 0.09, 700, 2600, sortie(), 1.4, 0.01); ton(1046, t + 0.03, 0.18, 0.05, 'triangle', sortie(), 1568);
+  },
   parfait() {
     if (!pret('parfait')) return;
     const t = ctx.currentTime;

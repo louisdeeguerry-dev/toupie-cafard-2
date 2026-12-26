@@ -9,6 +9,7 @@ let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée
 import { pseudoAppareil, nomRecu } from './data/pseudos.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
+import { majCoupDePouce } from './coupDePouce.js'; // 26/12 : Coup de pouce (geste, repère 👆, aide)
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets, resteCamp, diviseurCamp } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
 import { partie, tutoSobre, nouvellePartie, commencerManche, majPartie, majReseauDuel, prechaufferSolo, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
@@ -50,7 +51,7 @@ const BUREAUX_IDS = () => BUREAUX.map(b => b.id);
 import { AIDE_STATS, aideCalculs } from './data/aide-stats.js';
 import { CHOC as CHOC_AIDE, BORDS as BORDS_AIDE } from './physics.js';
 import { PARTIE as PARTIE_AIDE, CAFARDS as CAFARDS_AIDE, ECONOMIE as ECONOMIE_AIDE, MASSE_BASE as MASSE_BASE_AIDE } from './config.js';
-import { TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, REF_POUVOIR, TIRELIRE_PAR_NIVEAU, COEF, tempsRotation } from './stats.js';
+import { TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, REF_POUVOIR, TIRELIRE_PAR_NIVEAU, COEF, tempsRotation, BASE_POUCE, PENTE_POUCE } from './stats.js';
 import { STATS, GROUPES, AU_DELA_100, concret, statsToupie } from './stats.js';
 import { TYPES } from './data/cafards.js';
 
@@ -182,7 +183,7 @@ function allerA(ecran) {
 function rendreAideStats() {
 const sJ = (() => { try { return statsToupie(save.equipe, {}, save.niveauxPieces); } catch { return null; } })();
 document.getElementById('aideStats').innerHTML = GROUPES.map(g => `<div class="g-${g.id}"><h4>${g.icone} ${g.nom}</h4>` + STATS.filter(s => s.groupe === g.id)
-  .map(s => `<div class="aide"><b>${s.icone} ${s.nom}</b><br>${AIDE_STATS[s.id] || s.desc}${sJ && concret(s.id, sJ) ? `<br><span class="petit">🎮 <b>En jeu, ta toupie</b> : ${concret(s.id, sJ)}.</span>` : ''}${AU_DELA_100[s.id] ? `<br><span class="petit">🔝 <b>À 100 %</b> : ${AU_DELA_100[s.id]()}.</span>` : ''}</div>` /* 18/12 (étape 4) : ce que devient la stat au bout */).join('') + '</div>').join('') + aideCalculs({ MASSE_BASE: MASSE_BASE_AIDE, PENTE_GLOBALE, POINT, REF_POUVOIR, CHOC: CHOC_AIDE, BORDS: BORDS_AIDE, PARTIE: PARTIE_AIDE, CAFARDS: CAFARDS_AIDE, ECONOMIE: ECONOMIE_AIDE, TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU, COEF }); // (AIDE_CALCULS : ancien texte, obsolète)
+  .map(s => `<div class="aide"><b>${s.icone} ${s.nom}</b><br>${AIDE_STATS[s.id] || s.desc}${sJ && concret(s.id, sJ) ? `<br><span class="petit">🎮 <b>En jeu, ta toupie</b> : ${concret(s.id, sJ)}.</span>` : ''}${AU_DELA_100[s.id] ? `<br><span class="petit">🔝 <b>À 100 %</b> : ${AU_DELA_100[s.id]()}.</span>` : ''}</div>` /* 18/12 (étape 4) : ce que devient la stat au bout */).join('') + '</div>').join('') + aideCalculs({ MASSE_BASE: MASSE_BASE_AIDE, PENTE_GLOBALE, POINT, REF_POUVOIR, CHOC: CHOC_AIDE, BORDS: BORDS_AIDE, PARTIE: PARTIE_AIDE, CAFARDS: CAFARDS_AIDE, ECONOMIE: ECONOMIE_AIDE, TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, TIRELIRE_PAR_NIVEAU, COEF, BASE_POUCE, PENTE_POUCE }); // (AIDE_CALCULS : ancien texte, obsolète)
 // Atelier : lien « 📖 Explication des stats » → fenêtre avec le même contenu
 document.getElementById('aideStatsFenetre').innerHTML = document.getElementById('aideStats').innerHTML;
 }
@@ -670,6 +671,7 @@ function boucle(maintenant) {
   // acceleration : tests auto ; facteurTemps : arrêt sur image et ralenti des gros chocs
   const dt = dtReel * (window.__tc2?.acceleration ?? 1) * facteurTemps(dtReel) * (mode === 'partie' && partie.phase === 'jeu' ? partie.acceleration || 1 : 1);
   avant = maintenant;
+  majCoupDePouce(mode === 'partie');
   t += dt;
   animerBureau(t); majSkins(t);
   if (mode === 'atelier') {

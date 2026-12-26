@@ -45,7 +45,7 @@ visee.name = 'visee-lanceur';
 scene.add(visee);
 
 // ---------------------------------------------------------------- Entrées
-function versBureau(e) {
+export function versBureau(e) { // 26/12 : aussi pour le Coup de pouce (coupDePouce.js)
   const rect = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
