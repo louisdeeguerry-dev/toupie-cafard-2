@@ -3725,4 +3725,4 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé** : Chef de projet : prévoir l'e-mail de confirmation de Stripe après chaque achat (accord de Louis, environ 2 centimes par pass).
 
-**Fait** : décision notée dans `ETAT.md` ; le code installé est prêt, il reste à poser le réglage `PAIEMENT_FACTURE` = `oui` et à vérifier la réception.
+**Fait** : décision notée dans `ETAT.md` ; réglage `PAIEMENT_FACTURE` = `oui` posé dans Supabase (mode test) ; achat d'essai et réception de l'e-mail non vérifiés.
