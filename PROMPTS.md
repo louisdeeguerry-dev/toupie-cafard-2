@@ -3607,3 +3607,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Boutique 3D et gobelin montrés, nouvelles boîtes lancées (PC)
 **Prompt optimisé** : chef de projet ; contrôler et montrer à Louis la boutique 3D et le gobelin piégeur, puis faire refaire les boîtes et leur ouverture : plus épique, plus vivante, toujours en plusieurs clics, fluide.
 **Fait** : images et vidéos vues puis envoyées à Louis ; boîtes et ouverture confiées à l’Artiste (maquette, sans crédits, tirage inchangé). Rien de publié.
+
+## 2026-12-26 — Gobelin piégeur en ligne (PC)
+**Prompt optimisé** : chef de projet ; publier le nouveau gobelin piégeur (« Oui, en ligne »), sans la boutique ni le pass, après une vraie manche de contrôle.
+**Fait** : `7d44ca9` sur le lien d’essai, essai PC et format téléphone sans erreur ; toupieroyale.fr demandé à la session en ligne.
