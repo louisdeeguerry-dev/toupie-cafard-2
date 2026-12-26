@@ -3182,3 +3182,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-26 — Shorts : titres corrigés et 28/12 programmé (téléphone)
 **Prompt optimisé** : en tant que monteur et chargé de publication, corriger le titre qui dépassait de l'écran sur les deux shorts du 27/12 et sur « Le gobelin sauvage », les remplacer aux mêmes horaires, et programmer « 1 % de batterie » et « Il reste une vis » le 28/12 à 12 h et 18 h 30.
 **Fait** : trois shorts remontés, vérifiés et reprogrammés aux mêmes horaires (27/12 à 12 h et 18 h 30, 29/12 à 12 h) ; les trois anciennes versions passées en privé, pas supprimées ; les deux du 28/12 programmés ; liste YouTube relue, aucun doublon programmé.
+
+## 2026-12-26 — Shorts : série « T'as besoin de thunes ? » (téléphone)
+**Prompt optimisé** : réalisateur de shorts humoristiques. Parodier le slogan « T'as la dalle ? » en « T'es au chômage ? T'as besoin de thunes ? », puis parler des 100 € à gagner, avec la même énergie de pub, et décliner en variantes (salaire…). Sans cloner la voix d'une vraie personne, sans extrait, rien de sexuel ; dire que c'est un concours à un seul gagnant.
+**Fait** : quatre vidéos montées (chômage, salaire, cadeaux de Noël, étudiant), dix scènes 3D, conditions affichées à l'écran. Pas publiées ni programmées : elles attendent l'avis de Louis et l'ouverture du concours.
