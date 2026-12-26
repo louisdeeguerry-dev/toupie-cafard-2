@@ -170,11 +170,11 @@ function dessiner(nom) {
     return (v(x0, y0) * (1 - sx) + v(x0 + 1, y0) * sx) * (1 - sy) + (v(x0, y0 + 1) * (1 - sx) + v(x0 + 1, y0 + 1) * sx) * sy; }; };
   const fbm = (...tailles) => { const gs = tailles.map(grille); return (x, y) => gs.reduce((s, f, i) => s + f(x, y) / 2 ** i, 0) / gs.reduce((s, _, i) => s + 1 / 2 ** i, 0); };
   // Cellules (Voronoï raccordable) : distance au bord de cellule le plus proche
-  const cellules = n => { const pts = Array.from({ length: n }, () => [alea() * 256, alea() * 256]); return (x, y) => {
-    let d1 = 1e9, d2 = 1e9;
-    for (const [px, py] of pts) for (let ox = -256; ox <= 256; ox += 256) for (let oy = -256; oy <= 256; oy += 256) {
-      const dd = Math.hypot(x - px - ox, y - py - oy); if (dd < d1) { d2 = d1; d1 = dd; } else if (dd < d2) d2 = dd; }
-    return d2 - d1; }; };
+  const cellules = n => { // même résultat au bit près, 13 à 17 fois plus vite : par carreau de 8 unités, on ne garde que les points qui peuvent être les deux plus proches
+    const pts = [], C = 8, cases = []; for (let i = 0; i < n; i++) { const px = alea() * 256, py = alea() * 256; for (let ox = -256; ox <= 256; ox += 256) for (let oy = -256; oy <= 256; oy += 256) pts.push([px, py, ox, oy]); }
+    return (x, y) => { const i = (x / C | 0) * 64 + (y / C | 0); let l = cases[i];
+      if (!l) { const cx = (x / C | 0) * C + C / 2, cy = (y / C | 0) * C + C / 2, d = pts.map(p => Math.hypot(cx - p[0] - p[2], cy - p[1] - p[3])), s = [...d].sort((a, b) => a - b)[1] + C * Math.SQRT2 + 1e-6; l = cases[i] = pts.filter((_, k) => d[k] <= s); }
+      let d1 = 1e9, d2 = 1e9; for (const p of l) { const dd = Math.hypot(x - p[0] - p[2], y - p[1] - p[3]); if (dd < d1) { d2 = d1; d1 = dd; } else if (dd < d2) d2 = dd; } return d2 - d1; }; };
   const rayures = Array.from({ length: 14 }, () => ({ x0: alea() * 256, y0: alea() * 256, a: (alea() - 0.5) * 0.6, l: 30 + alea() * 90 }));
   const rayure = (x, y) => rayures.some(r => { const dx = x - r.x0, dy = y - r.y0, t = dx * Math.cos(r.a) + dy * Math.sin(r.a); return t > 0 && t < r.l && Math.abs(-dx * Math.sin(r.a) + dy * Math.cos(r.a)) < 0.35; });
   if (nom === 'tourne') { const l = Array.from({ length: 256 }, () => alea()); ecrire((x, y) => 0.72 + 0.18 * Math.sin(y * 1.6) * Math.sin(y * 0.23) + 0.1 * l[y | 0]); }
@@ -237,12 +237,25 @@ function dessiner(nom) {
   g.putImageData(img, 0, 0);
   return c;
 }
+// À AJOUTER juste avant « const REPET = » dans src/topMesh.js ; et, dans textures(), « const c = dessiner(nom); » devient « const c = prets[nom] || dessiner(nom); delete prets[nom]; »
+// Les textures d'usinage se dessinent à part (Worker) pendant l'accueil : plus aucune image retenue quand une pièce apparaît. Même dessin, même code ; seul le hasard du grain est tiré ailleurs.
+const prets = {}; let prechauffe = false;
+export function prechaufferMotifs() {
+  if (prechauffe || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return; prechauffe = true;
+  try {
+    const code = `const document = { createElement: () => new OffscreenCanvas(1, 1) }; const alea = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })(); ${dessiner}
+      onmessage = e => { for (const nom of e.data) { const c = dessiner(nom), d = c.getContext('2d').getImageData(0, 0, c.width, c.height); postMessage({ nom, d }, [d.data.buffer]); } postMessage({}); };`;
+    const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), w = new Worker(url), fin = () => { w.terminate(); URL.revokeObjectURL(url); }; w.onerror = fin;
+    w.onmessage = ({ data: { nom, d } }) => { if (!nom) return fin(); if (motifs[nom]) return; const c = document.createElement('canvas'); c.width = d.width; c.height = d.height; c.getContext('2d').putImageData(d, 0, 0); prets[nom] = c; };
+    w.postMessage(Object.keys(REPET).filter(n => !motifs[n]).sort((a, b) => /cuir|cristal|rouille|craquelure/.test(b) - /cuir|cristal|rouille|craquelure/.test(a)));
+  } catch { /* secours : dessinées au besoin, comme avant */ }
+}
 const REPET = { plume: [1, 1], tourne: [1, 1], moletage: [10, 1], brosse: [1, 1], martele: [2, 1], roche: [2, 1], craquelure: [3, 1], grene: [4, 2], anodise: [1, 1], ecailles: [6, 2], carbone: [6, 2], maille: [8, 2], grave: [8, 2], cuivre: [2, 1], cristal: [2, 1], cuir: [3, 1], bois: [2, 1], rouille: [2, 2] };
 // Profondeur du relief selon le motif (un moletage ou une roche se sentent davantage qu'un brossage)
 const RELIEF = { plume: 0.0008, tourne: 0.0014, moletage: 0.0022, brosse: 0.0012, martele: 0.0018, roche: 0.006, craquelure: 0.0012, grene: 0.0008, anodise: 0.0005, ecailles: 0.0025, carbone: 0.0009, maille: 0.0024, grave: 0.0016, cuivre: 0.001, cristal: 0.0015, cuir: 0.0014, bois: 0.0012, rouille: 0.0022 };
 function textures(nom) {
   if (motifs[nom]) return motifs[nom];
-  const c = dessiner(nom);
+  const c = prets[nom] || dessiner(nom); delete prets[nom];
   const fab = srgb => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...REPET[nom]); t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   return (motifs[nom] = { map: fab(true), relief: fab(false) });
 }

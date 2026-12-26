@@ -6,7 +6,7 @@ import { vitrine, vitrineCam, supportVitrine, texturesBureau } from './scene.js'
 import { creerToupie, libererToupie } from './topMesh.js';
 import { creerLanceur, libererLanceur, tournerEngrenages } from './lanceurMesh.js';
 import { majMagasin, vueBoutique } from './magasin3d.js';
-import { majOuverture, vueOuverture } from './ouverture3d.js';
+import { majOuverture, vueOuverture } from './ouverture-niche.js'; // 26/12 : nouvelle ouverture (secours : ouverture3d.js)
 
 const R = 0.2; // rayon de la mini-arène
 

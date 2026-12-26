@@ -1,0 +1,19 @@
+// Sources de boutique.py : huit vraies toupies du jeu (géométrie + couleurs) et les emballages, tirés du jeu lui-même.
+// node outils/blender/boutique-sources.mjs <dossier de sortie>      (Chrome installé, puppeteer-core : D:/Outils/Graphismes-Web)
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { mkdirSync, writeFileSync } from 'node:fs'; import { extname } from 'node:path'; import { createRequire } from 'node:module';
+const S = process.argv[2], R = new URL('../../', import.meta.url).pathname.slice(1), T = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.css': 'text/css', '.json': 'application/json' }; mkdirSync(S, { recursive: true });
+const srv = createServer(async (q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; try { let d = await readFile(R + p.slice(1)); if (p.endsWith('comptes-config.js')) d = Buffer.from(d.toString().replace(/SUPABASE_URL = '[^']*'/, "SUPABASE_URL = ''")); r.writeHead(200, { 'Content-Type': T[extname(p)] || 'application/octet-stream' }); r.end(d); } catch { r.writeHead(404); r.end(); } });
+await new Promise(f => srv.listen(0, '127.0.0.1', f));
+const b = await createRequire('D:/Outils/Graphismes-Web/')('puppeteer-core').launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, pipe: true }), p = await b.newPage();
+await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction('window.__tc2', { timeout: 60000 }); await new Promise(f => setTimeout(f, 1500));
+const E = [['standard', 'standard', 'standard', 'oeil'], ['rubis', 'plume', 'large', 'aimant'], ['bille', 'lestee', 'inertie', 'fer'], ['foreuse', 'gyro', 'dents', 'flamme'], ['diamant', 'noyau', 'lames', 'vide'], ['clou', 'tresor', 'bouclier', 'pepite'], ['cristal', 'alu', 'prisme', 'ressort'], ['ventouse', 'ecailles', 'ailettes', 'carapace']];
+for (let i = 0; i < E.length; i++) writeFileSync(`${S}/top${i}.json`, JSON.stringify(await p.evaluate(async e => {
+  const M = await import('./src/topMesh.js'), THREE = await import('three'), q = { pointe: 'pointe-' + e[0], base: 'base-' + e[1], couronne: 'couronne-' + e[2], ame: 'ame-' + e[3] }; await M.chargerModeles(M.modelesEquipe(q));
+  const t = M.creerToupie(q, {}, new Map()), P = [], C = [], I = [], v = new THREE.Vector3(), X = new THREE.Matrix4(); t.racine.updateMatrixWorld(true);
+  t.racine.traverse(m => { if (!m.isMesh || !m.visible) return; const k = Array.isArray(m.material) ? m.material[0] : m.material; if (k.transparent && k.opacity < .6) return; const g = m.geometry, a = g.attributes.position, c = k.color.clone(); if (k.emissive && k.emissiveIntensity > 0) c.add(k.emissive.clone().multiplyScalar(.4));
+    for (let z = 0; z < (m.isInstancedMesh ? m.count : 1); z++) { const o = P.length / 3; for (let j = 0; j < a.count; j++) { v.fromBufferAttribute(a, j); if (m.isInstancedMesh) { m.getMatrixAt(z, X); v.applyMatrix4(X); } v.applyMatrix4(m.matrixWorld); P.push(...v.toArray().map(x => +x.toFixed(5))); C.push(...[c.r, c.g, c.b].map(x => +Math.min(1, x).toFixed(3))); } const n = g.index ? g.index.count : a.count; for (let j = 0; j < n; j++) I.push(o + (g.index ? g.index.getX(j) : j)); } });
+  return { P, C, I };
+}, E[i])));
+const im = await p.evaluate(async () => { const M = await import('./src/magasin3d.js'), o = {}; for (const [k, pr, l, h, t] of [['face1', M.PRODUITS.paquet, 384, 524, 'face'], ['face5', M.PRODUITS.carton, 512, 614, 'face'], ['cote1', M.PRODUITS.paquet, 140, 512, 'cote'], ['cote5', M.PRODUITS.carton, 214, 512, 'cote'], ['dessus', M.PRODUITS.paquet, 256, 256, 'dessus']]) o[k] = M.texture({ ...pr, prix: '?' }, l, h, t).image.toDataURL('image/png'); return o; });
+for (const k in im) writeFileSync(`${S}/${k}.png`, Buffer.from(im[k].split(',')[1], 'base64'));
+await b.close(); srv.close(); console.log('sources prêtes'); process.exit();
