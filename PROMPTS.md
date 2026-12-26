@@ -3603,3 +3603,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Missions : plus de « parties entre amis » (PC)
 **Prompt optimisé** : développeur ; retirer la mission « Joue N parties entre amis » (semaine et mois), car on ne doit pas imposer d'avoir des amis pour finir ses missions ; ne changer aucune autre mission en cours. Expliquer à Louis « compte pour le bonus » et l'icône à côté.
 **Fait** : confié au Développeur (branche `missions-sans-amis`) ; explication donnée ; nouveau texte proposé à Louis, en attente de son avis.
+
+## 2026-12-26 — Boutique 3D et gobelin montrés, nouvelles boîtes lancées (PC)
+**Prompt optimisé** : chef de projet ; contrôler et montrer à Louis la boutique 3D et le gobelin piégeur, puis faire refaire les boîtes et leur ouverture : plus épique, plus vivante, toujours en plusieurs clics, fluide.
+**Fait** : images et vidéos vues puis envoyées à Louis ; boîtes et ouverture confiées à l’Artiste (maquette, sans crédits, tirage inchangé). Rien de publié.
