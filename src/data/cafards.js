@@ -16,7 +16,7 @@ export const TYPES = {
   coureur: { nom: 'Gobelin coureur', icone: '💨', vie: 0.8, taille: 0.9, vitesse: 3.2, prime: 2, fuite: true, couleur: 0xa5713a,
     desc: 'Très rapide, il fuit la toupie.', contre: ['diametre', 'tornade'] },
   araignee: { nom: 'Gobelin piégeur', icone: '🧌', /* 24/12 : ex-Araignée (nom, icône, texte ; mêmes chiffres, même toile au sol) */ vie: 2, taille: 1.2, vitesse: 1.2, prime: 3, toile: true, couleur: 0x1d1d22,
-    desc: 'Pose des pièges qui engluent la toupie et la font ralentir.', contre: ['poids', 'elan', 'feu'] },
+    desc: globalThis.__PIEGES_AVANT_26_12 ? 'Pose des pièges qui engluent la toupie et la font ralentir.' : 'Pose des pièges : la toupie ralentit et perd un peu de rotation chaque fois qu\'elle entre dedans (moins si elle est lourde).', contre: ['poids', 'elan', 'feu'] },
 };
 
 // (ancien, jusqu'au 25/12) Proportions de chaque espèce, décalées de 2 étapes par compositionAvant
