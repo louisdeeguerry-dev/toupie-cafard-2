@@ -103,6 +103,7 @@ function majPeriodes() {
 }
 // Liste des missions d'une période, avec progression
 export function missions(p) {
+  if (!save) return []; // 26/12 : appelé avant initMissions (succès validé au démarrage) → rien, au lieu de bloquer le jeu
   majPeriodes();
   const e = save.missions[p];
   return (FIXES[p] || tirer(POOLS[p], PERIODES[p].nb, p + ':' + e.cle)).map(([evt, obj, ecrous, boites, piece = 0]) => {
@@ -112,7 +113,7 @@ export function missions(p) {
 }
 // Bonus de période : TOUTES les missions de la période finies → récompense en plus (une seule fois)
 export function bonus(p) {
-  const b = BONUS[p]; if (!b) return null;
+  const b = BONUS[p]; if (!b || !save) return null;
   const l = missions(p), e = save.missions[p];
   return { ...b, n: l.filter(m => m.finie).length, obj: l.length, dispo: l.every(m => m.finie) && !e.bonusRecu, recu: !!e.bonusRecu };
 }

@@ -3505,3 +3505,11 @@ Validé par Louis (« c'est parfait, en caméra fixe, et tu peux le mettre en li
 ## 2026-12-26 — les 8 nouvelles pièces réunies pour la mise en ligne (PC)
 **Prompt optimisé** : (Chef de projet) Réunir les données de l'Équilibreur et les formes de l'Artiste, ajouter les textes anglais, vérifier sur PC et téléphone, publier. Louis : « créer ces pièces, mets-les dans le jeu, c'est parfait ».
 **Fait** : fusion de `nouvelles-pieces` et `nouvelles-pieces-3d` (103 pièces, les 95 anciennes identiques), 16 textes anglais ajoutés.
+
+
+## 2026-12-26 — Jeu bloqué au démarrage par un succès validé à l'ouverture (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur JS. Le jeu se bloque au chargement quand un succès « état » (pièces équipées) se valide à l'ouverture : le rappel des succès appelle missions() avant initMissions (save null dans src/missions.js). Correction la plus petite et sûre, sans changer récompenses ni affichage ; vérifier ce cas, une sauvegarde neuve, une ancienne sans succes/missions, le succès affiché et réclamé une fois, la connexion comptée une fois ; chercher d'autres rappels au démarrage. Branche nouvelles-pieces, ne pas publier.
+### Fait
+- src/missions.js : missions() renvoie [] et bonus() null tant que initMissions n'a pas tourné ; main.js refait l'affichage complet juste après (ligne 1003).
+- Test (navigateur, hors dépôt) 10/10 : blocage reproduit avec l'ancien fichier, puis démarrage, succès « equipe3 » affiché et réclamé une seule fois, connexion = 1 (aussi après rechargement), sauvegarde neuve et anciennes sauvegardes démarrent. Aucun autre rappel du même genre trouvé.
