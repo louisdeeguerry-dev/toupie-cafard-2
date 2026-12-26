@@ -28,8 +28,13 @@ export const EVENEMENTS = {
 // 30/11 (Louis) : « se calmer sur les récompenses » : le jeu vise l'achat intégré de boîtes, la progression gratuite doit être LENTE
 // (mais agréable). Repère : 100 🔩 = 1 boîte. Jour : 10 + 20 + 20 🔩, et TOUTES les missions du jour → 1 pièce de toupie.
 // Semaine : 60 🔩 par mission. Mois : missions sans récompense propre, TOUT le mois → une boîte de 5 pièces.
-const FIXES = { jour: [['connexion', 1, 10, 0, 0], ['top3', 1, 20, 0, 0], ['or', 1000, 20, 0, 0]] };
-export const BONUS = { jour: { pieces: 1, texte: '🧩 1 pièce de toupie' }, mois: { pieces: 5, texte: '📦 Boîte de 5 pièces de toupie' } };
+// 26/12 (Louis : récompenses selon l'effort) : jour 5 + 10 + 10 🔩, et TOUTES les missions du jour → 15 🔩 (plus de pièce).
+// Semaine et mois inchangés. Avant : __RECOMPENSES_AVANT_26_12. Les missions déjà tirées ne gardent pas de montant (lu ici).
+const AVANT_26_12 = !!globalThis.__RECOMPENSES_AVANT_26_12;
+const FIXES = { jour: AVANT_26_12 ? [['connexion', 1, 10, 0, 0], ['top3', 1, 20, 0, 0], ['or', 1000, 20, 0, 0]]
+  : [['connexion', 1, 5, 0, 0], ['top3', 1, 10, 0, 0], ['or', 1000, 10, 0, 0]] };
+export const BONUS = { jour: AVANT_26_12 ? { pieces: 1, texte: '🧩 1 pièce de toupie' } : { pieces: 0, ecrous: 15, texte: '15 🔩' },
+  mois: { pieces: 5, texte: '📦 Boîte de 5 pièces de toupie' } };
 const POOLS = {
   jour: [
     ['partie', 2, 80, 0], ['cafards', 200, 60, 0], ['duel', 5, 70, 0], ['parfait', 4, 60, 0], ['top4', 1, 100, 0],
@@ -115,6 +120,7 @@ export function reclamerBonus(p) {
   const b = bonus(p); if (!b?.dispo) return null;
   save.missions[p].bonusRecu = true;
   const gagnees = []; for (let i = 0; i < b.pieces; i++) { const x = pieceDeToupie(); if (x) gagnees.push(x); }
+  if (b.ecrous) { save.ecrous += b.ecrous; gagnees.ecrous = b.ecrous; } // 26/12 : bonus du jour en écrous
   surChange.forEach(f => f());
   return gagnees;
 }

@@ -38,7 +38,7 @@ import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debu
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
-import { recompenser } from './progression.js';
+import { recompenser, BOITES_TUTO, RECOMPENSES_AVANT } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
 import { BUREAU, BUREAUX } from './data/bureaux.js';
 import { initSocle } from './socle-augmentes.js';
@@ -54,7 +54,7 @@ import { TYPES } from './data/cafards.js';
 await porteComptes();
 let save = charger();
 // 25/12 (Louis : « ça va très vite saouler les joueurs ») : tutoriel fermé après la fin de son 1er duel : considéré comme fait, récompense donnée (une fois)
-if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += 3; save.tutoRecompense = true; } sauver(save); }
+if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += BOITES_TUTO; save.tutoRecompense = true; } sauver(save); }
 if (monnaieTouchee) sauver(save); // 24/12 : monnaie de l'ancien mode test retirée (save.js corrigerMonnaie) : copie locale et en ligne
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
 const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;
@@ -368,9 +368,9 @@ function precompiler(equipe, niv) {
 function finTutoriel() {
   tutoriel.arreter();
   retourAtelier();
-  // Récompense : 3 petits paquets (Louis, 28/11) ; le tutoriel continue dans la boutique pour apprendre à les ouvrir
+  // Récompense : 3 petits paquets (Louis, 28/11), 1 depuis le 26/12 (BOITES_TUTO) ; le tutoriel continue dans la boutique pour l'ouvrir
   const premiere = !save.tutoRecompense; // la récompense n'est valable qu'une seule fois
-  if (premiere) { save.boites += 3; save.tutoRecompense = true; }
+  if (premiere) { save.boites += BOITES_TUTO; save.tutoRecompense = true; }
   save.tutoFait = true;
   sauver(save); atelier.rendre(); majJouer();
   UI.finTutoriel(premiere, () => { allerA('boutiqueMeta'); if (save.boites > 0) tutoriel.commencerBoutique(); });
@@ -898,15 +898,17 @@ const $m = id => document.getElementById(id);
 let periodeMissions = 'jour';
 const dureeRestante = p => { const ms = finPeriode(p) - new Date(), h = Math.floor(ms / 3600000), j = Math.floor(h / 24); return j >= 1 ? `${j} j ${h % 24} h` : `${h} h ${Math.floor((ms % 3600000) / 60000)} min`; };
 // 25/12 : succès du début de jeu (src/succes.js) : onglet « Succès », en premier tant que les deux premiers paliers ne sont pas finis
-const ouvrables = new Set(); // succès réclamés pendant cette visite : bouton « Ouvrir » (la boîte s'ouvre dans la boutique)
+const ouvrables = new Set(); // succès à boîte réclamés pendant cette visite : bouton « Ouvrir » (la boîte s'ouvre dans la boutique)
+// 26/12 : un succès donne des écrous (plus de boîte, donc plus de bouton « Ouvrir ») ; avant : __RECOMPENSES_AVANT_26_12
+const gainSucces = d => [d.ecrous ? d.ecrous + ' 🔩' : '', d.boites ? d.boites + ' 📦' : ''].filter(Boolean).join(' + ');
 function htmlSucces() {
   const l = listeSucces();
   return PALIERS.map((nom, i) => { const p = l.filter(d => d.palier === i + 1), f = p.filter(d => d.atteint).length;
     return `<h3 class="succes-palier">${i + 1}. ${nom} <span class="petit">${f} / ${p.length}</span></h3>` + p.map(d => `<div class="mission succes ${d.recu ? 'recue' : d.atteint ? 'finie' : ''}">
     <div class="m-titre">${d.icone} <b>${d.nom}</b></div><div class="petit">${d.texte}</div>
     <div class="barre"><i style="width:${Math.round(100 * d.n / d.obj)}%"></i></div>
-    <div class="m-bas"><span class="petit">${d.n} / ${d.obj}</span><span class="m-gain">${d.boites} 📦</span>
-    ${d.recu ? (ouvrables.has(d.id) && save.boites > 0 ? '<button class="btn" data-ouvrir-boite disabled>📦 Ouvrir</button>' : '<span class="petit">✔ Reçu</span>') : d.atteint ? `<button class="btn" data-succes="${d.id}">Réclamer</button>` : ''}</div></div>`).join(''); }).join('');
+    <div class="m-bas"><span class="petit">${d.n} / ${d.obj}</span><span class="m-gain">${gainSucces(d)}</span>
+    ${d.recu ? (ouvrables.has(d.id) && d.boites > 0 && save.boites > 0 ? '<button class="btn" data-ouvrir-boite disabled>📦 Ouvrir</button>' : '<span class="petit">✔ Reçu</span>') : d.atteint ? `<button class="btn" data-succes="${d.id}">Réclamer</button>` : ''}</div></div>`).join(''); }).join('');
 }
 // Petite notification des succès (le bandeau du jeu n'est visible qu'en partie) : une à la fois, quelques secondes
 function annonceSucces(titre, sous = '', duree = 2600) {
@@ -957,7 +959,9 @@ function majMissions() {
   const ongletSucces = SUCCES_AVANT ? '' : (k => `<button class="chip-skin ${periodeMissions === 'succes' ? 'on' : ''}" data-periode="succes">🏆 Succès${k ? ` <b class="badge">${k}</b>` : ''}</button>`)(aReclamerSucces());
   $m('missionsOnglets').innerHTML = (debutFini() ? '' : ongletSucces) + Object.entries(PERIODES).map(([p, P]) => { const k = missions(p).filter(m => m.finie && !m.recue).length + (bonusMissions(p)?.dispo ? 1 : 0);
     return `<button class="chip-skin ${p === periodeMissions ? 'on' : ''}" data-periode="${p}">${P.nom}${k ? ` <b class="badge">${k}</b>` : ''}</button>`; }).join('') + (debutFini() ? ongletSucces : '');
-  if (periodeMissions === 'succes' && !SUCCES_AVANT) { $m('missionsTemps').textContent = '🏆 Une boîte mystère par succès, à ouvrir dans la Boutique.'; el.innerHTML = htmlSucces();
+  // 26/12 : aide écrite ici (un seul nœud de texte, traduit en entier ; ancien texte avec l'interrupteur)
+  if ($m('missionsAide')) $m('missionsAide').textContent = RECOMPENSES_AVANT ? 'Récompenses : des écrous 🔩 (100 = 1 boîte). Toutes les missions du jour : 🧩 1 pièce de toupie. Tout le mois : 📦 une boîte de 5 pièces.' : 'Récompenses : des écrous 🔩 (100 = 1 boîte). Toutes les missions du jour : 15 🔩 de plus. Tout le mois : 📦 une boîte de 5 pièces.';
+  if (periodeMissions === 'succes' && !SUCCES_AVANT) { $m('missionsTemps').textContent = RECOMPENSES_AVANT ? '🏆 Une boîte mystère par succès, à ouvrir dans la Boutique.' : '🏆 Des écrous 🔩 pour chaque succès, selon l\'effort (100 🔩 = 1 boîte mystère).'; el.innerHTML = htmlSucces();
     setTimeout(() => el.querySelectorAll('[data-ouvrir-boite]').forEach(b => { b.disabled = false; }), 700); return; } // (un double clic sur Réclamer n'ouvre pas la boutique)
   $m('missionsTemps').textContent = `⏳ Nouvelles missions dans ${dureeRestante(periodeMissions)}`;
   el.innerHTML = missions(periodeMissions).map(m => `<div class="mission ${m.recue ? 'recue' : m.finie ? 'finie' : ''}">
@@ -975,9 +979,9 @@ $m('missionsOnglets').addEventListener('click', e => { const b = e.target.closes
 $m('missionsListe').addEventListener('click', e => {
   if (e.target.closest('[data-ouvrir-boite]')) { allerA('boutiqueMeta'); return; }
   const bs = e.target.closest('[data-succes]');
-  if (bs) { const d = reclamerSucces(bs.dataset.succes); if (d) { ouvrables.add(d.id); sauver(save); UI.son?.('piece'); annonceSucces(`🏆 ${d.nom}`, `+${d.boites} 📦 boîte mystère`); majMissions(); } return; }
+  if (bs) { const d = reclamerSucces(bs.dataset.succes); if (d) { if (d.boites) ouvrables.add(d.id); sauver(save); UI.son?.('piece'); annonceSucces(`🏆 ${d.nom}`, d.boites ? `+${d.boites} 📦 boîte mystère` : `+${d.ecrous} 🔩 écrous`); majMissions(); } return; }
   const bb = e.target.closest('[data-bonus]');
-  if (bb) { const l = reclamerBonus(bb.dataset.bonus); if (l) { sauver(save); UI.son?.('piece'); UI.bandeau(l.length > 1 ? `📦 ${l.length} pièces de toupie !` : `🧩 ${l[0]?.nom || 'Pièce'}`, l.map(x => x.nom).join(' · ') || 'Bonus reçu !', 2600); atelier.rendre(); } return; }
+  if (bb) { const l = reclamerBonus(bb.dataset.bonus); if (l) { sauver(save); UI.son?.('piece'); if (!l.length && l.ecrous) UI.bandeau(`🎁 +${l.ecrous} 🔩`, 'Bonus reçu !', 2200); else UI.bandeau(l.length > 1 ? `📦 ${l.length} pièces de toupie !` : `🧩 ${l[0]?.nom || 'Pièce'}`, l.map(x => x.nom).join(' · ') || 'Bonus reçu !', 2600); atelier.rendre(); } return; }
   const b = e.target.closest('[data-reclamer]'); if (!b) return;
   const m = reclamer(b.dataset.reclamer);
   if (m) { sauver(save); UI.son?.('piece'); UI.bandeau(m.pieceGagnee ? `🧩 ${m.pieceGagnee.nom}` : `🎁 +${m.ecrous} 🔩${m.boites ? ` · +${m.boites} 📦` : ''}`, m.pieceGagnee ? 'Nouvelle pièce de toupie dans ta collection !' : 'Mission réussie !', 2200); atelier.rendre(); }
@@ -1000,7 +1004,9 @@ function succesAuBilan() {
     if (!b) return;
     const d = b.dataset.succesFin.split(',').map(id => reclamerSucces(id)).filter(Boolean);
     if (d.length) { sauver(save); UI.son?.('piece'); }
-    b.outerHTML = '<button class="btn second" data-ouvrir-fin disabled>📦 Ouvrir</button>'; // (un 2e clic ne redonne rien : réclamé une seule fois)
+    const boitesFin = d.reduce((t, x) => t + (x.boites || 0), 0), ecrousFin = d.reduce((t, x) => t + (x.ecrous || 0), 0);
+    b.outerHTML = boitesFin ? '<button class="btn second" data-ouvrir-fin disabled>📦 Ouvrir</button>' // (un 2e clic ne redonne rien : réclamé une seule fois)
+      : `<span class="petit">${ecrousFin ? `✔ +${ecrousFin} 🔩` : '✔ Reçu'}</span>`; // 26/12 : des écrous, rien à ouvrir
     setTimeout(() => div.querySelectorAll('[data-ouvrir-fin]').forEach(x => { x.disabled = false; }), 700); // double clic : n'ouvre pas tout de suite
     majMissions();
   });
