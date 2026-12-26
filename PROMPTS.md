@@ -3714,3 +3714,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : remplacer l'idée du Fléau (boule et chaîne) par des lames qui se déploient d'autant plus que la toupie tourne vite.
 
 **Fait** : décision notée dans `docs/IDEES-STATS.md` ; à coder après le Coup de pouce.
+
+## 2026-12-26 — Lames déployables : portée seule, sans dégâts (PC)
+
+**Prompt optimisé** : Chef de projet : la stat déplie seulement les lames, sans ajouter de dégâts ; trouver ensuite le bon prix pour l'équilibrer.
+
+**Fait** : règle précisée dans `docs/IDEES-STATS.md` ; prix à mesurer par l'Équilibreur après le code.
