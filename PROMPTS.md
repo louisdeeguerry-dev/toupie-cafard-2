@@ -3186,3 +3186,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-26 — Shorts : série « T'as besoin de thunes ? » (téléphone)
 **Prompt optimisé** : réalisateur de shorts humoristiques. Parodier le slogan « T'as la dalle ? » en « T'es au chômage ? T'as besoin de thunes ? », puis parler des 100 € à gagner, avec la même énergie de pub, et décliner en variantes (salaire…). Sans cloner la voix d'une vraie personne, sans extrait, rien de sexuel ; dire que c'est un concours à un seul gagnant.
 **Fait** : quatre vidéos montées (chômage, salaire, cadeaux de Noël, étudiant), dix scènes 3D, conditions affichées à l'écran. Pas publiées ni programmées : elles attendent l'avis de Louis et l'ouverture du concours.
+
+## 2026-12-26 — Shorts : TikTok lancé et programmé (téléphone)
+**Prompt optimisé** : en tant que chargé de publication, remplir le compte TikTok @toupieroyale encore vide : photo de profil, shorts déjà sortis sur YouTube, puis programmation des suivants aux mêmes dates et heures, avec l'étiquette IA.
+**Fait** : photo mise ; shorts 1, 2 et 3 publiés ; shorts 4 à 10 programmés du 26/12 à 18 h 30 au 29/12 à 18 h 30, dates relues sur le profil ; étiquettes « généré par IA » et « ta marque » activées. Le commentaire avec le lien n'est pas posé : TikTok demande un puzzle anti-robot, à faire par Louis.
