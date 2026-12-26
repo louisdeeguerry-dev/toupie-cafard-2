@@ -1066,7 +1066,7 @@ export function afficherFin({ place, mode }, r, onRetour) {
   const rang = r.classe ? '<div class="recomp" id="finClasse"></div>' // 24/12 : classé en ligne : place et points du serveur (src/classe.js)
     : mode === 'classee'
     ? `<div class="recomp">${r.rangApres.icone} Rang : <b>${r.points >= 0 ? '+' : ''}${r.points} pts</b> → ${r.rangApres.nom}${r.rangApres !== r.rangAvant ? (r.rangApres.min > r.rangAvant.min ? ' — PROMOTION !' : ' — rétrogradé') : ''}</div>`
-    : `<div class="petit">Partie normale : ton rang ne change pas.</div>`;
+    : `<div class="petit">${mode === 'bots' ? 'Contre des bots' : 'Partie normale'} : ton rang ne change pas.</div>`;
   $('finContenu').innerHTML = `<h1>${titre}</h1><div class="petit">${MODES[mode].icone} ${MODES[mode].nom}</div>
     <div class="petit" style="margin:6px 0 10px">Classement : ${[...partie.joueurs].sort((a, b) => (a.place || 1) - (b.place || 1)).map(j => `${j.place || 1}. ${esc(j.nom)}`).join(' · ')}</div>
     <div class="recomp">${MONNAIE.icone} +${r.ecrous} ${MONNAIE.nom}</div>

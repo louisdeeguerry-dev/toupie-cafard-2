@@ -1,10 +1,15 @@
 // Progression hors partie : monnaie, expérience (niveau de joueur), rang (parties classées), boîtes mystère.
 // À la fin de chaque partie on gagne selon sa place ; en partie classée, le rang monte ou descend.
 
+// 26/12 (Louis, étape 5) : un 3e mode à part « Contre des bots » (la partie d'avant, sans file ni réseau) ; normale et classée = de vrais joueurs.
+// Récompenses, missions et succès : ceux de la partie normale ; jamais de points de rang. Ancien accueil : globalThis.__MODE_BOTS_AVANT.
+export const MODE_BOTS_AVANT = !!globalThis.__MODE_BOTS_AVANT;
 export const MODES = {
   normale: { nom: 'Partie normale', icone: '🎮', desc: 'Pour s\'entraîner et tester des toupies : pas de rang en jeu.' },
   classee: { nom: 'Partie classée', icone: '🏆', desc: 'Ta place fait monter ou descendre ton rang.' },
+  ...(MODE_BOTS_AVANT ? {} : { bots: { nom: 'Contre des bots', icone: '🤖', desc: 'Entraînement contre des bots, sans attente.' } }),
 };
+export const modeJeu = m => (MODES[m] ? m : 'normale'); // sauvegarde ancienne ou interrupteur remis : mode inconnu = partie normale
 
 export const MONNAIE = { nom: 'Écrous', icone: '🔩' };
 export const PRIX_BOITE = 100;

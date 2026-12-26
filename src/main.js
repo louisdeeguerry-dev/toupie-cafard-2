@@ -5,6 +5,7 @@ import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, 
 import { porteComptes, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs } from './comptes.js';
 // 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_26_12 = true
 import { compterJoueur, compterPartie } from './compteur.js';
+let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau de la partie (sinon « Lancer 1/3 » l'efface aussitôt)
 let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée : une partie n'est comptée qu'une fois
 import { pseudoAppareil, nomRecu } from './data/pseudos.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
@@ -46,7 +47,7 @@ import { paiementPret, payer, lireLivraisons, LIENS_LEGAUX, boitesInterditesIci 
 import { htmlChances } from './chances.js'; // 26/12 : chances réelles des boîtes, calculées depuis le tirage // 26/12 : pass de combat (caché : ?achats=1)
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
-import { recompenser, RECOMPENSES_AVANT, boitesDeRang } from './progression.js';
+import { recompenser, RECOMPENSES_AVANT, boitesDeRang, MODES, MODE_BOTS_AVANT, modeJeu } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
 import { BUREAU, BUREAUX } from './data/bureaux.js';
 import { initSocle } from './socle-augmentes.js';
@@ -122,9 +123,10 @@ const atelier = UI.creerAtelier(save, {
   onChange() { sauver(save); },
   onEquipe(slot) { majVitrine(slot); },
   onSelection(onglet, slot) { selectionAtelier(onglet, slot); },
-  onJouer: () => (save.tutoFait && save.mode === 'classee' && classeEnLigne() ? rechercher({ mode: 'classee', trouve: entrerMatch })
+  onJouer: () => (save.tutoFait && save.mode === 'bots' && MODES.bots ? demarrer({ direct: true }) // 26/12 : contre des bots, tout de suite, sans file ni réseau
+    : save.tutoFait && save.mode === 'classee' && classeEnLigne() ? rechercher({ mode: 'classee', trouve: entrerMatch })
     // 26/12 (étape 4) : vraie recherche de joueurs en normale aussi (sans compte) ; serveur injoignable : partie contre des bots après l'attente
-    : save.tutoFait && save.mode !== 'classee' && normaleEnLigne() ? rechercher({ mode: 'normale', pseudo: monNom(), trouve: entrerMatch, horsLigne: () => demarrer({ direct: true }) })
+    : save.tutoFait && save.mode !== 'classee' && normaleEnLigne() ? rechercher({ mode: 'normale', pseudo: monNom(), trouve: entrerMatch, horsLigne: () => { if (!MODE_BOTS_AVANT) avisDepart = 'Serveur injoignable : partie contre des bots'; demarrer({ direct: true }); } })
     : demarrer()),
   onBoite: () => boite(),
   onBureau: id => bureauVitrine(id),
@@ -412,7 +414,7 @@ function demarrer(opts = {}) {
   activerAudio();
   const tuto = !save.tutoFait || opts.tuto === true; // tant que le tutoriel n'est pas fait, « Jouer » lance le tutoriel guidé ; on peut aussi le refaire
   if (!globalThis.__SANS_COMPTEUR_26_12) compterJoueur(); // une fois par jour et par appareil, tutoriel compris
-  nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : save.mode, nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto, bureau: save.bureau || 'bois', skins: skinsPortes() });
+  nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : modeJeu(save.mode), nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto, bureau: save.bureau || 'bois', skins: skinsPortes() });
   if (PERF_SOLO_AVANT) {
     modeleLanceur(save.equipe);
     precompiler(save.equipe, save.niveauxPieces);
@@ -424,7 +426,7 @@ function demarrer(opts = {}) {
   let ouvrirManche, chauffe, recherche = true;
   const encore = () => recherche && partie.active && partie.moi === moi && mode === 'atelier';
   const cacherReserve = () => { if (chauffe) for (const t of chauffe) if (!t.lancee) t.mesh.racine.visible = false; };
-  (opts.direct ? (noms, m, pret) => pret() : UI.rechercher)(partie.joueurs.map(j => j.nom), save.mode, () => { // 26/12 : direct = après la vraie recherche (pas de 2e animation)
+  (opts.direct ? (noms, m, pret) => pret() : UI.rechercher)(partie.joueurs.map(j => j.nom), modeJeu(save.mode), () => { // 26/12 : direct = après la vraie recherche (pas de 2e animation)
     if (!encore()) return;
     recherche = false;
     cacherReserve();
@@ -476,7 +478,8 @@ brancherInterface({
       window.__tuto?.('duel');
       UI.aide((partie.lancesFaits || 0) < 2 ? (DUEL_HUD_AVANT ? AIDE : AIDE_DUEL) : '');
     } else {
-      if (partie.evolution?.length) UI.bandeau('🧬 Les gobelins ont évolué !', 'Nouveaux : ' + partie.evolution.map(t => TYPES[t].icone + ' ' + TYPES[t].nom).join(', '), 2600);
+      if (avisDepart) { UI.bandeau(avisDepart, `🧌 Lancer ${lancerDansEtape()}/${lancersDansEtape()}`, 3500); avisDepart = ''; }
+      else if (partie.evolution?.length) UI.bandeau('🧬 Les gobelins ont évolué !', 'Nouveaux : ' + partie.evolution.map(t => TYPES[t].icone + ' ' + TYPES[t].nom).join(', '), 2600);
       else UI.bandeau(`🧌 Lancer ${lancerDansEtape()}/${lancersDansEtape()}`, `${partie.renfort ? `+${partie.renfort} gobelins` : ''}`); // 15/12 (Louis : moins d'infos) : seulement les renforts);
       UI.aide((partie.lancesFaits || 0) < 2 ? AIDE : ''); // l'aide disparaît après 2 lancers
     }

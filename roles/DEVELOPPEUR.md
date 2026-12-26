@@ -201,3 +201,7 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
   - le factice ne marche qu'avec un comptes-config VIDE ;
   - deux navigateurs séparés (contextes Playwright) ne partagent ni localStorage ni BroadcastChannel : le banc outils/recherche-deux-navigateurs.mjs fait tourner classeFactice dans Node et remplace window.mqtt par un relais en mémoire ;
   - classe-tests.sql (partie 3) vérifie l'ANCIENNE règle des 60 s : il échoue après recherche.sql, c'est normal.
+- 26/12 : étape 5, mode « Contre des bots » (branche mode-bots). Pièges :
+  - une sauvegarde de test doit avoir epoque, collection et equipe, sinon charger() la remplace par une neuve (tutoFait perdu) ;
+  - un UI.bandeau juste avant demarrer() est effacé aussitôt par « Lancer 1/3 » : passer le message au 1er bandeau de la partie (avisDepart) ;
+  - 4 cartes de mode : le lien Discord recouvrait JOUER à 1000×650, réglé en CSS avec :has([data-mode="bots"]).
