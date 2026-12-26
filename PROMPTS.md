@@ -3838,3 +3838,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Musique de l'accueil plus douce (PC)
 **Prompt optimisé** : compositeur ; refaire un peu la musique de l'accueil, plus agréable et plus douce, sans changer les autres musiques.
 **Fait** : confié à l'Artiste (branche `musique-accueil`), extraits avant / après à faire écouter à Louis.
+
+## 2026-12-26 — Ouverture de la vente en euros (PC)
+**Prompt optimisé** : chef de projet ; contrôler les informations légales de Louis, le guider pour coller les 2 vraies clés, régler le serveur, puis ouvrir la vente sur toupieroyale.fr.
+**Fait** : informations complètes (jamais affichées), clés collées par Louis (accès Stripe sans opérations sensibles), `PAIEMENT_MODE_REEL` et adresse de retour réglés, branche `achats-ouverts` `c9e1030` contrôlée et envoyée à la session en ligne. Reste : un vrai achat de 1 €.
