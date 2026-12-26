@@ -26,6 +26,16 @@ import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant }
 import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
 import { classeEnLigne, normaleEnLigne, matchNormale, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
+if (globalThis.__CROIX_ACCUEIL_AVANT) document.documentElement.classList.add('croix-avant'); // 26/12 : sans la ✕ de retour à l'accueil (Missions, Réglages, Entre amis, Boutique, Collection, Classement, compte) ni Échap sur Classement et compte
+else {
+  document.getElementById('compteCroix')?.addEventListener('click', () => document.getElementById('comptePlusTard')?.click()); // = « Continuer sans compte »
+  addEventListener('keydown', e => { // Échap ferme le Classement, et le compte quand on peut continuer sans compte (les écrans, eux, reviennent déjà à l'accueil plus bas)
+    if (e.key !== 'Escape') return;
+    const l = document.getElementById('ladderVoile'), c = document.getElementById('compte'), p = document.getElementById('comptePlusTard');
+    if (l) l.remove(); else if (c && !c.classList.contains('cache') && p && !p.classList.contains('cache')) p.click(); else return;
+    e.stopImmediatePropagation();
+  }, true);
+}
 if (globalThis.__DISCORD_ACCUEIL_AVANT) document.documentElement.classList.add('discord-avant'); // 26/12 : ancien placement du bouton Discord de l'accueil (sur 🏅 au téléphone, 6 px sous JOUER sur PC)
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';

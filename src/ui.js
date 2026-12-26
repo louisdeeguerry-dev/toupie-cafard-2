@@ -1045,9 +1045,9 @@ export async function panneauLadder() {
   v.innerHTML = `<div class="panneau ladder" style="width:min(540px,100%)">
     <h2>🏅 Meilleurs joueurs</h2><p class="petit">Les 100 meilleurs joueurs, par points.</p>
     <div class="ladder-corps"><p class="petit ladder-info">Chargement…</p></div>
-    <div class="actions" style="margin-top:12px"><button class="btn" id="ladderOk">Fermer</button></div></div>`;
+    <div class="actions" style="margin-top:12px"><button class="btn" id="ladderOk">Fermer</button></div></div><button class="croix-accueil" type="button" aria-label="Fermer" title="Fermer">✕</button>`; // 26/12 : ✕ (cachée par __CROIX_ACCUEIL_AVANT)
   document.body.appendChild(v);
-  v.querySelector('#ladderOk').onclick = () => v.remove();
+  v.querySelector('#ladderOk').onclick = v.querySelector('.croix-accueil').onclick = () => v.remove();
   v.onclick = e => { if (e.target === v) v.remove(); };
   const corps = v.querySelector('.ladder-corps'), info = t => `<p class="petit ladder-info">${t}</p>`;
   let r;
