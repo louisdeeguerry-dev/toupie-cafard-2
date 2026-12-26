@@ -47,6 +47,11 @@ partout, et qui se comprend sans texte : elle tourne vite, la boule s'écarte ; 
   - **Règle (précisée par Louis le 26/12 : « ne pas ajouter de dégâts », « la stat, c'est uniquement les lames qui se déplient »)** : les points donnent SEULEMENT de la portée,
     qui suit la rotation du moment. Une lame qui touche donne un coup normal de la toupie (stat Lames, critique…), ni bonus ni réduction, avec le délai et le coût en rotation d'un contact normal.
     Gobelins et duel ; jamais un frein, pas de bousculade à distance.
+  - **RÈGLE DU DÉPLOIEMENT, précisée par Louis (26/12 au soir)** : « une sorte de diamètre, mais proportionnel à la vitesse de la toupie » ; « à 1500 tours, on vient de lancer, le déploiement est à 100 %, et en fonction de la perte de vitesse, le déploiement réduit » ; « un lancer parfait déploiera encore plus ».
+    - Portée ajoutée = points × `POINT` × (rotation du moment ÷ rotation d'un lancer normal à fond de CETTE toupie). Linéaire.
+    - Donc 100 % après un lancer normal à fond, 50 % à mi-rotation, 125 % après un PARFAIT (il donne +25 % de rotation) ; moins de 100 % après un lancer mou.
+    - C'est un pourcentage, pas un nombre de tours : ajouter des points de Rotation ne déploie pas plus (lecture de « je ne veux pas que ça soit une stat par rapport à la vitesse », dite à Louis). L'Endurance, elle, garde les lames ouvertes plus longtemps.
+    - **Parfait** : à compter dans l'équilibrage (part réelle de lancers parfaits, avec et sans Précision). Louis demande de « voir si on ne doit pas réduire un petit peu le parfait » : mesurer, puis lui proposer un chiffre AVANT de toucher au +25 %.
   - **Équilibrage** : par la portée par point (table `POINT`) seulement : le prix d'un achat est le même pour toutes les stats (règle des points fixes, 15/12). À points égaux, aussi forte que les autres stats. Comparer surtout au Diamètre et à Lames + Rotation.
   - **Mécanique** : lames sur pivots, ouvertes par la force centrifuge, refermées par un ressort ; réparties tout autour, donc plus de défaut d'Équilibre obligatoire.
   - **Différence avec la stat Lames** : Lames = plus de dégâts au contact ; Lames déployables = toucher plus loin tant que ça tourne vite.

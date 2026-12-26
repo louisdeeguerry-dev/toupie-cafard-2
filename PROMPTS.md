@@ -3808,3 +3808,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : après le « Oui, installe » de Louis, installer la recherche de joueurs sur la base du jeu, contrôler, publier sur le lien d’essai, puis essayer avec deux navigateurs sur le vrai serveur.
 
 **Fait** : base installée et contrôlée (10 fonctions identiques au fichier, tables fermées) ; `57b6405` sur gh-pages. Essai réel en partie normale : deux navigateurs se trouvent (2 / 8), attendent 30 s et entrent dans la même partie, complétée par 6 bots ; suivie 9 minutes : manches ensemble, deux duels l’un contre l’autre, 0 erreur (arrêtée avant l’écran des résultats, vu seulement avec un serveur simulé). En ligne sur toupieroyale.fr, contrôlée PC et téléphone. Non essayé pour de vrai : la partie classée (il faut deux comptes).
+
+## 2026-12-26 — règles du Coup de pouce et des Lames déployables (PC)
+
+**Prompt optimisé** : Chef de projet : préciser deux stats à venir. (1) Coup de pouce : utilisable quand on veut après le lancer ; direction du premier point (appui) au dernier point (relâchement), le dessin entre les deux ne compte pas ; son élan s’additionne à celui de la toupie (100 vers le haut + 100 vers la droite = départ à 45°). (2) Lames déployables : un diamètre proportionnel à la rotation restante, 100 % au lancer, plus avec un lancer parfait ; en tenir compte dans l’équilibrage et voir s’il faut réduire un peu le parfait.
+
+**Fait** : règles écrites dans la consigne du Coup de pouce et la fiche des Lames, écarts avec le code actuel relevés (geste déclenché trop tôt, direction remplacée au lieu d’être additionnée). Codage à leur tour, après les pièges des gobelins ; réglages du Coup de pouce à refaire.
