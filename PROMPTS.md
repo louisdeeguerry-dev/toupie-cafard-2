@@ -4102,3 +4102,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : prépare l'étape A du plan (le serveur compare chaque sauvegarde à la précédente et note les écarts), puis l'étape B (journal des origines). Repérage seulement ; base réelle inchangée avant un nouvel accord de Louis.
 
 **Fait** : Louis a dit « Oui, A puis B ». Étape A confiée au Développeur, hors du dépôt public. Amplification à charges cumulées (`dc8fe83`) relue, essais bons.
+
+## 2026-12-27 — Engrenage double : pourquoi le calcul contredit Louis (PC)
+
+**Prompt optimisé** : Équilibreur / chef de projet : Louis n'est pas gêné par l'Engrenage double quand il tombe contre ; vérifier si la mesure est fausse, avec les vrais robots du jeu et d'anciennes versions.
+
+**Fait** : 4,3 % des adversaires le portent en partie normale (26 % des parties en ont au moins un). Même toupie avec contre sans, vraie physique : 56 % de duels gagnés le 15/12, 42 % le 17/12, 80 à 99 % juste avant la formule du 21/12, 97 à 100 % depuis (bascule entre le 17 et le 21/12, avec les règles de combat du 19/12). Joueur fort contre vrais robots : 84 à 95 % de duels gagnés sans la pièce en face, 15 à 21 % avec. Pièce inchangée. Aura d'Amplification validée par Louis (« On garde comme ça »). Suivi des boîtes : étape A écrite et rejouée (22 essais bons), pas installée ; étape B confiée au Développeur.
