@@ -124,7 +124,15 @@ await essai('interrupteur', async () => { ETAL = ETAL1; const { ctx, p } = await
   const v = await p.evaluate(() => Promise.all([...document.querySelectorAll('#marchePieces img.mn-image')].map(async im => { await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
     const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) { n++; s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; }
     return { couvert: +(n / (d.length / 4)).toFixed(2), clarte: Math.round(s / Math.max(1, n)) }; })));
-  ok('vignettes : 4 images, aucune vide', v.length === 4 && v.every(x => x.couvert > 0.05), v); await ctx.close(); });
+  ok('vignettes : 4 images, aucune vide', v.length === 4 && v.every(x => x.couvert > 0.05), v);
+  // Vidéo de l'iPhone de Louis (images vides jusqu'au toucher) : un nouveau dessin ne recrée pas les cases, pas de filtre CSS sur l'image
+  const r = await p.evaluate(async () => {
+    const z = document.getElementById('marchePieces'), avant = [...z.querySelectorAll('.mn-piece, img.mn-image')];
+    const m = await import(performance.getEntriesByType('resource').map(r => r.name).find(n => n.includes('/src/marcheNoir.js')));
+    await m.majMarche(); await new Promise(ok => setTimeout(ok, 300));
+    return { gardes: avant.filter(e => z.contains(e)).length, total: avant.length, filtres: [...z.querySelectorAll('img.mn-image')].map(i => getComputedStyle(i).filter) };
+  });
+  ok('redessin : cases et images gardées (pas recréées), aucun filtre', r.gardes === r.total && r.total === 8 && r.filtres.every(f => f === 'none'), r); await ctx.close(); });
 
 await essai('déjà achetée', async () => { ETAL = ETAL1; const { ctx, p } = await ouvrir({ deja: ['ame-aimant'] }); await p.waitForTimeout(1500); const l = await lire(p);
   ok('pièce déjà achetée aujourd\'hui : découverte, « Achetée »', !l.cases[1].cache && /Achetée/.test(l.cases[1].texte) && [0, 2, 3].every(i => l.cases[i].cache), l.cases.map(c => c.texte)); await ctx.close(); });

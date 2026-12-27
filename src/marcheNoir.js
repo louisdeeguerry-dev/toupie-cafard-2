@@ -105,7 +105,9 @@ async function dessinerVignettes(ids) {
       const g = new THREE.Group(); g.add(m); g.scale.setScalar(1 / Math.max(d.x, d.y, d.z, 0.001)); g.rotation.set(0.35, 0.6, 0);
       scene.add(g); r.render(scene, cam); scene.remove(g);
       if (liseret(sortie, toile) < 0.01) continue; // image vide (contexte raté) : on garde l'icône et on réessaiera à la prochaine ouverture
-      st.images[id] = sortie.toDataURL('image/png'); st.cles[id] = cle;
+      const url = sortie.toDataURL('image/png'), im = new Image(); im.src = url;
+      try { await im.decode(); } catch { continue; } // 27/12 : l'image n'entre dans la carte qu'une fois décodée (Safari peignait un vide)
+      st.images[id] = url; st.cles[id] = cle;
       dessiner();
     }
   } catch { /* pas de WebGL : les cartes gardent l'icône de l'emplacement */ }
@@ -122,8 +124,10 @@ function dessiner() {
   const ok = visible() && st.etal;
   c.classList.toggle('cache', !ok); if (!ok) return;
   $('marcheReste').textContent = resteTexte();
-  const garde = document.activeElement?.closest?.('#marchePieces [data-case]')?.dataset.case; // le clavier reste sur la même case
-  $('marchePieces').innerHTML = piecesEtal().map((x, i) => {
+  const zone = $('marchePieces'), garde = document.activeElement?.closest?.('#marchePieces [data-case]')?.dataset.case; // le clavier reste sur la même case
+  // 27/12 (vidéo de l'iPhone de Louis : images vides jusqu'au toucher) : les cases ne sont plus toutes recréées à chaque dessin
+  // (chaque vignette, toutes les 30 s) ; seule une case dont le contenu change est remplacée, les autres restent telles quelles.
+  const cases = piecesEtal().map((x, i) => {
     // Case cachée : AUCUNE information (ni nom, rareté, couleur, image, prix, type, état), pas même dans le texte lu par un lecteur d'écran
     if (!decouverte(x.piece)) return `<button class="mn-piece mn-cache" data-case="${i}" aria-label="Découvrir la pièce ${i + 1}">
       <span class="mn-sceau" aria-hidden="true">?</span><b class="mn-decouvrir">Découvrir</b></button>`;
@@ -137,8 +141,16 @@ function dessiner() {
       ${img ? `<img class="mn-image" src="${img}" alt="">` : `<span class="mn-image mn-icone">${sl?.icone || '⚙️'}</span>`}
       <span class="mn-rar">${esc(r.nom)}</span><b class="mn-nom">${esc(p.nom)}</b>
       ${etat || `<span class="cp-prix mn-prix">${euros(x.centimes)}</span>`}${voile}</button>`;
-  }).join('');
-  if (garde != null) $('marchePieces').querySelector(`[data-case="${garde}"]`)?.focus({ preventScroll: true });
+  });
+  const sig = h => h.replace(/;--t:-\d+ms/, ''); // l'instant de l'animation ne compte pas : une case qui s'ouvre n'est pas relancée
+  const vieux = [...zone.children];
+  if (vieux.length !== cases.length) zone.innerHTML = cases.join('');
+  else cases.forEach((h, i) => {
+    if (vieux[i].dataset.sig === sig(h)) return;
+    const t = document.createElement('template'); t.innerHTML = h.trim(); vieux[i].replaceWith(t.content.firstElementChild);
+  });
+  [...zone.children].forEach((el, i) => { el.dataset.sig = sig(cases[i]); });
+  if (garde != null && !zone.contains(document.activeElement)) zone.querySelector(`[data-case="${garde}"]`)?.focus({ preventScroll: true });
 }
 
 export async function majMarche() {
