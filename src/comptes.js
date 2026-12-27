@@ -413,6 +413,11 @@ let ouverture = false;
 const PROPOSE = 'tc2-compte-propose';
 // 25/12 (Louis : « c'est notre pseudo à nous qui est affiché ») : pseudo du compte connecté, sinon null
 export const pseudoCompte = () => (joueur?.pseudo || null);
+// 26/12 (actualisation du jeu) : sauvegarde en ligne à jour avant de recharger ? Envoi tenté tout de suite ; false = pas envoyée (on ne recharge pas)
+export async function sauvegardeEnvoyee() {
+  const enAttente = () => { const m = meta(); return !!(joueur && service && m.uid === joueur.uid && m.enAttente); }; // comme envoiBrut : copie d'un autre compte = rien à envoyer
+  if (!enAttente()) return true; clearTimeout(minuteur); const r = await envoyer(); return r === true && !enAttente();
+}
 export const connecte = () => !!(joueur && service); // 26/12 : compteur anonyme (src/compteur.js) : avec ou sans compte, rien d'autre
 export async function ouvrirCompte(onglet = null, raison = '') { // onglet (25/12) : 'connexion' pour « Déjà joué ? Se connecter » ; raison (24/12) : pourquoi on demande un compte (ex. partie classée), affichée en haut de l'écran
   if (!comptesActifs() || joueur || ouverture) return;

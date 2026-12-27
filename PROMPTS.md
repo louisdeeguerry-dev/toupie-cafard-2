@@ -3848,3 +3848,7 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-27 — Retour en partie publié (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Contrôler puis publier la possibilité de revenir dans une partie en ligne après une coupure, un changement d'application ou une page rechargée.
 **Fait** : fusion, puis tests entre amis (relais local) : l'invité recharge et retrouve manche et argent, un seul hôte ; l'ami part et l'hôte recharge : il reprend avec les bots. Solo PC et téléphone sans erreur. Recharger pendant une manche de gobelins la recommence : laissé tel quel.
+
+## 2026-12-27 — Bouton « Actualiser le jeu » et actualisation automatique publiés (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Contrôler puis publier le bouton d'actualisation (Paramètres) et la mise à jour automatique à la fin de chaque partie.
+**Fait** : fusion ; bouton essayé sur PC et téléphone (même version, pendant une partie, nouvelle version) ; vraie fin de partie : un seul rechargement s'il y a une nouvelle version, aucun sinon, écrous gardés, 0 erreur.
