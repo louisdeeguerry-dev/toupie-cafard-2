@@ -106,6 +106,9 @@ export const STATS = [
   // × rotation du moment ÷ rotation d'un lancer normal à fond (physics.js, porteeLames). Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true
   { id: 'deploie', groupe: 'toupie', nom: 'Lames déployables', icone: '🗡️', special: true, desc: 'Des lames sur pivots, rangées dans la toupie : la force centrifuge les ouvre quand elle tourne vite, un ressort les referme quand elle ralentit. Elles touchent plus loin, c\'est tout : un coup de lame est un contact normal.',
     fmt: s => s.deploie ? `touchent jusqu'à ${nb(s.deploie * 100)} cm au-delà du bord (lancer normal à fond)` : '—' },
+  // 27/12 (Louis) : Amplification (docs/IDEES-STATS.md). s.amplification = part de dégâts en plus du prochain coup après un bord. Ancien jeu sans elle : globalThis.__SANS_AMPLIFICATION = true
+  ...(globalThis.__SANS_AMPLIFICATION ? [] : [{ id: 'amplification', groupe: 'toupie', nom: 'Amplification', icone: '🔆', special: true, desc: 'Toucher un bord du terrain charge la toupie : elle s\'allume, et son prochain coup fait plus de dégâts. Une seule charge à la fois : plusieurs bords de suite ne donnent rien de plus.',
+    fmt: s => !s.amplification ? '—' : globalThis.__MULTIPLICATIONS_27_12 ? `+${nb(s.amplification * 100)} % de dégâts au prochain coup après un bord` : `+${nb(s.amplification)} ${motDegat(s.amplification)} au prochain coup après un bord (+${nb(ampliDuel(s.amplification))} en duel)` /* 27/12 : valeurs fixes */ }]),
   { id: 'puissance', groupe: 'lanceur', nom: 'Rotation', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle encaisse de coups (comptés en tr/min) et plus ses coups font mal (dégâts × tr/min actuels). Elle ne change pas la durée sans choc.',
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
@@ -222,6 +225,9 @@ export const forceFeu = (s, rotation = s.tours) => globalThis.__FEU_FIXE_26_12 ?
 // Ancien jeu entier (multiplications) : globalThis.__MULTIPLICATIONS_27_12 = true
 export const VALEURS_FIXES = () => !globalThis.__MULTIPLICATIONS_27_12;
 // 27/12 : un coup est une SOMME (combat.js, degats : K × (vitesse + rotation + poids + lames) ÷ 4) : les Lames y ajoutent K × (lames − 1) ÷ 4
+// 27/12 : Amplification en dégâts fixes. s.amplification est compté contre un gobelin ; en duel, même part du coup (rapport des deux coefficients, comme les Lames)
+export const ampliDuel = x => x * COMBAT.K_TOUPIE / COMBAT.K_CAFARD_ROTATION;
+const motDegat = x => Math.abs(x) >= 2 ? 'dégâts' : 'dégât';
 export const plusCoupLames = s => ({ gobelin: COMBAT.K_CAFARD_ROTATION * (s.lames - 1) / 4, duel: COMBAT.K_TOUPIE * (s.lames - 1) / 4 });
 // 27/12 : Glisse en ligne droite. Base 33 %/s ; pas = la baisse que donnait le 1er point de l'ancienne formule (≈ 0,90 point de % par point)
 export const PERTE_DEPL_BASE = () => 1 - Math.exp(-COEF.frottement);
@@ -291,6 +297,7 @@ export function calculer(niv) {
     tornade: pouvoir('tornade', 0.12, 0.03 * PENTE_GLOBALE, P('tornade')),
     tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * P('tornade'),
     deploie: globalThis.__SANS_LAMES_DEPLOYABLES ? 0 : 0.01 * P('deploie'), // 27/12 : portée des Lames déployables (m) au lancer normal à fond ; jamais sous 0
+    amplification: globalThis.__SANS_AMPLIFICATION ? 0 : globalThis.__MULTIPLICATIONS_27_12 ? 0.04 * Math.max(0, niv.amplification || 0) /* ancien : 1 point = +4 % du coup */ : P('amplification'), // 27/12 (valeurs fixes) : dégâts AJOUTÉS (contre un gobelin) au coup qui suit un bord ; jamais sous 0
     tours: 600 * plancherTours(f(0.19, L('puissance'))),
     vitesse: 0.95 * f(0.1, L('elan')),
     // 26/12 (Louis : Coup de pouce) : part de la vitesse du lancer rendue par le geste = base + pente × points (au plus 100 %).
@@ -326,7 +333,7 @@ export function calculer(niv) {
 function diviserJumelle(n, s) {
   if (!n || !jumelleDivise()) return s;
   const d = DIVISEUR_JUMELLE ** n, moins = x => x / d, pire = x => (x >= 0 ? x * d : x / d), compte = x => (x >= 0 ? x / d : x * d);
-  for (const k of ['rayon', 'masse', 'lames', 'rebond', 'tours', 'vitesse', 'parfait', 'prime', 'comboBonus', 'tauxInteret', ...(globalThis.__FEU_AVANT_26_12 ? ['feu'] : []), 'arc', 'toile', 'laser', 'souffle', 'tornade', 'crit', 'blocage', 'chanceDore', 'veine', 'pouce', 'deploie']) s[k] = moins(s[k]);
+  for (const k of ['rayon', 'masse', 'lames', 'rebond', 'tours', 'vitesse', 'parfait', 'prime', 'comboBonus', 'tauxInteret', ...(globalThis.__FEU_AVANT_26_12 ? ['feu'] : []), 'arc', 'toile', 'laser', 'souffle', 'tornade', 'crit', 'blocage', 'chanceDore', 'veine', 'pouce', 'deploie', 'amplification']) s[k] = moins(s[k]);
   for (const k of ['inertie', 'perte', 'seuilChute', 'frottement']) s[k] = pire(s[k]);
   s.perteDepl = 1 - Math.exp(-s.frottement);
   s.nid = Math.trunc(2 * compte(s.nid) + Math.sign(s.nid) * 1e-6) / 2;
@@ -420,6 +427,7 @@ export function effet(id, n) {
     case 'elan': return `${sg((b.vitesse - a.vitesse) * 100)} cm/s au lancer`;
     case 'pouce': return avantPouce() ? `${sg((b.pouce - a.pouce) * 100)} % de la vitesse du lancer au Coup de pouce` : `${sg((b.pouce - a.pouce) * 100)} % de l'élan ${pouceSurLancer() ? 'du lancer' : 'de base'} au Coup de pouce`;
     case 'deploie': return `${sg((b.deploie - a.deploie) * 100)} cm de portée des lames (lancer normal à fond)`;
+    case 'amplification': { const d = b.amplification - a.amplification; return globalThis.__MULTIPLICATIONS_27_12 ? `${sg(d * 100)} % de dégâts au prochain coup après un bord` : `${sg(d)} ${motDegat(d)} au prochain coup après un bord`; } // 27/12 : valeurs fixes
     case 'precision': return `${sg((b.parfait - a.parfait) * 100)} % de zone PARFAIT${b.parfait <= 0 ? ' (toujours aucun lancer parfait)' : a.parfait <= 0 ? ' (le lancer parfait revient !)' : ''}`;
     case 'multi': { const d = b.toupies - a.toupies; return `${sg(d)} toupie${Math.abs(d) > 1 ? 's' : ''} par lancer`; }
     case 'nid': { const d = b.nid - a.nid; // 21/12 : un demi-cafard = 1 cafard de plus un lancer sur deux (capacite, match.js)
@@ -498,6 +506,8 @@ export const CONCRET = {
   feu: globalThis.__FEU_AVANT_26_12 ? { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un gobelin dans les flammes' }
     : { v: s => s.feuDuree, f: x => `${nb(x, 1)} s`, q: 'de flammes au sol derrière elle' },
   deploie: { v: s => 100 * s.deploie, f: x => `${nb(x)} cm`, q: 'de portée des lames au-delà du bord (lancer normal à fond ; ×1,25 au parfait, moins quand elle ralentit)', qc: 'de portée des lames' },
+  amplification: globalThis.__MULTIPLICATIONS_27_12 ? { v: s => 100 * s.amplification, f: x => `+${nb(x)} %`, q: 'de dégâts au prochain coup après un bord', qc: 'au coup après un bord' }
+    : { v: s => s.amplification, f: x => `+${nb(x)} ${motDegat(x)}`, q: 'au prochain coup après un bord (contre un gobelin)', qc: 'au coup après un bord' }, // 27/12 : valeurs fixes
   pouce: { v: s => 100 * s.pouce * (pouceSurLancer() ? s.vitesse : elanDeBase()), f: x => `${avantPouce() ? '' : '+'}${nb(x)} cm/s`, q: () => avantPouce() ? 'rendus par le Coup de pouce (lancer à pleine jauge)' : pouceSurLancer() ? 'ajoutés par le Coup de pouce (lancer à pleine jauge)' : 'ajoutés par le Coup de pouce', qc: 'au Coup de pouce' },
 };
 const quoi = c => typeof c.q === 'function' ? c.q() : c.q;

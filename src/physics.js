@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT } from './config.js';
 import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
-import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, elanDeBase, pouceSurLancer, pouvoirAvecLames } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, elanDeBase, pouceSurLancer, pouvoirAvecLames, ampliDuel } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { fusionnerRigide } from './regroupement.js';
 import { styleLames, calculerLames, ouvrirLames, geometrieLame, matiereLame } from './lamesFormes.js';
@@ -124,7 +124,7 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
   Object.assign(t, {
     x, z, vx: (dx / n) * v, vz: (dz / n) * v,
     rotationMax: t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)) * (puissance > 1 ? puissance : 1),
-    age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, souffleN: 0, laserDe: { x, z }, laserD: 0,
+    age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, souffleN: 0, laserDe: { x, z }, laserD: 0, charge: false,
   });
   if (reglesCombat()) { // 19/12 (règle 1) : références du lancer ; la jauge (puissance 0 à 1) est gardée, le parfait (× 1,25) ne change pas la base
     const parfait = puissance > 1, R = referencesLancer(t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)), t.s.vitesse * (parfait ? 1 : 0.35 + 0.65 * puissance), parfait);
@@ -135,6 +135,27 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
   t.mesh.racine.visible = true;
   t.mesh.racine.position.set(x, 0, z);
   t.mesh.inclinaison.rotation.set(0, 0, 0);
+}
+
+// 27/12 (Louis) : Amplification. Un bord touché charge la toupie ; son prochain coup de CONTACT (corps ou lames, gobelin ou toupie) fait
+// + s.amplification de dégâts, puis la charge est vidée. Rend le bonus du coup. Sans la stat : globalThis.__SANS_AMPLIFICATION (stats.js)
+const prendreCharge = t => { if (!t.charge) return 0; t.charge = false; return t.s.amplification; }; // valeurs fixes : des dégâts contre un gobelin (ancien jeu : une part du coup)
+// Toupie chargée : elle s'allume (une lueur dorée sur elle), éteinte au coup. Aussi appelé par l'invité en ligne (match.js).
+let matCharge = null;
+export function majCharge(t, oui) {
+  let l = t.mesh.lueurCharge;
+  if (!l && !oui) return;
+  if (!l) {
+    if (!matCharge) {
+      const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      d.addColorStop(0, 'rgba(255,214,110,.3)'); d.addColorStop(0.6, 'rgba(255,190,60,.55)'); d.addColorStop(0.78, 'rgba(255,170,30,.35)'); d.addColorStop(1, 'rgba(255,150,0,0)');
+      g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+      matCharge = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
+    }
+    l = t.mesh.lueurCharge = new THREE.Sprite(matCharge); l.renderOrder = 8; l.position.y = 0.025; l.scale.setScalar(0.135); // l'échelle de la toupie s'y ajoute
+    t.mesh.racine.add(l);
+  }
+  l.visible = !!oui;
 }
 
 export const enJeu = t => t.lancee && !t.tombe;
@@ -316,11 +337,13 @@ function dessinerEclair(a, b) {
 }
 
 // ---------------------------------------------------------------- Coups sur les cafards
-function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false) { // fixe (26/12) : dégâts du feu, qu'aucune augmente ne change
+function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false, bonus = 0) { // bonus (27/12) : Amplification, coup de contact seulement ; fixe (26/12) : dégâts du feu, qu'aucune augmente ne change
   let crit = false;
   const plusAugCafards = !fixe && !globalThis.__MULTIPLICATIONS_27_12 ? t.s.plusCafards || 0 : 0; // 27/12 : +X dégâts par coup (valeurs fixes)
   if (!fixe) { if (globalThis.__MULTIPLICATIONS_27_12) degats *= t.s.multCafards || 1; else degats += plusAugCafards; } // 15/12 : augmentes Insecticide (dégâts sur les cafards seulement)
-  if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) { degats *= t.s.critMult; crit = true; }
+  if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) crit = true;
+  if (globalThis.__MULTIPLICATIONS_27_12) { if (crit || bonus) degats *= (crit ? t.s.critMult : 1) + bonus; } // ancien : l'Amplification était un % du coup, ajouté au multiplicateur du critique
+  else { if (crit) degats *= t.s.critMult; degats += bonus; } // 27/12 (valeurs fixes) : +X dégâts, ajoutés une seule fois, jamais multipliés par le critique
   if (c.armure) degats = (degats * degats) / (degats + c.armure); // cafard blindé : l'armure absorbe surtout les petits coups (3/12 : sans plancher)
   c.vie -= degats; c.flash = 1;
   if (plusAugCafards && t.s.noterCafards) t.s.noterCafards(plusAugCafards); // 27/12 (valeurs fixes)
@@ -433,6 +456,7 @@ export function majToupies(dt, cb) {
         t.rotation *= 1 - BORDS.neutreRotation * q;
       }
       if (s.laser) nouveauSegment(t); // laser : une ligne du point précédent (lanceur ou mur) jusqu'à ce mur
+      if (s.amplification > 0) t.charge = true; // 27/12 : Amplification, une seule charge à la fois
       cb.mur?.(t);
     };
     // Terrain rebondissant : plateau CARRÉ (côtés plats face aux lanceurs, même distance au rail que le rond).
@@ -518,7 +542,7 @@ export function majToupies(dt, cb) {
     const coupContact = c => {
       c.coup = 0.12;
         t.rotation -= CHOC.coutCafard * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
-        frapperCafard(t, c, reglesCombat() ? (degatsUniques() ? degats(COMBAT.K_CAFARD_ROTATION, vitesse, t.rotation, m, s.lames) /* 21/12 : formule unique */ : globalThis.__COUP_CAFARD_VITESSE ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) : degatsCafardRotation(COMBAT.K_CAFARD_ROTATION, t.rotation, t.rotationMax, m, s.lames)) /* 19/12 soir (Louis) : selon la ROTATION ; cadence : 1 coup par cafard toutes les 0,12 s au contact (c.coup) */ /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
+        frapperCafard(t, c, reglesCombat() ? (degatsUniques() ? degats(COMBAT.K_CAFARD_ROTATION, vitesse, t.rotation, m, s.lames) /* 21/12 : formule unique */ : globalThis.__COUP_CAFARD_VITESSE ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) : degatsCafardRotation(COMBAT.K_CAFARD_ROTATION, t.rotation, t.rotationMax, m, s.lames)) /* 19/12 soir (Louis) : selon la ROTATION ; cadence : 1 coup par cafard toutes les 0,12 s au contact (c.coup) */ /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb, false, false, prendreCharge(t));
       if (pl > 0) (t.lamesDans ||= new Set()).add(c); // ce passage dans la portée a déjà son coup
     };
     for (const c of cafards) {
@@ -699,6 +723,7 @@ export function majToupies(dt, cb) {
   }
 
   // Affichage
+  for (const t of toupies) majCharge(t, t.charge && enJeu(t));
   for (const t of toupies) {
     if (!t.lancee || t.tombe || t.fige) continue;
     const ratio = Math.max(0, t.rotation / t.rotationMax);
@@ -850,7 +875,9 @@ function frapperToupie(att, cible, vImpact, wAtt, cb, contact, sansPoussee = fal
     att.souffleN = (att.souffleN || 0) + 1; att.rotation += gain; /* 8/12 : plus de maximum (Louis) — le souffle peut dépasser la rotation de départ */ att.souffleRendu += gain;
   }
   const crit = !!(att.s.crit && Math.random() < att.s.crit); // mêmes critiques que contre les cafards
-  if (crit) perte *= att.s.critMult;
+  const bonus = prendreCharge(att); // 27/12 : Amplification (vidée même si le coup est bloqué)
+  if (globalThis.__MULTIPLICATIONS_27_12) { if (crit || bonus) perte *= (crit ? att.s.critMult : 1) + bonus; } // ancien : % du coup
+  else { if (crit) perte *= att.s.critMult; if (bonus) perte += rotationPerdueCoup(cible.rotationMax, ampliDuel(bonus), cible.s.inertie); } // 27/12 : +X dégâts de duel, une seule fois, hors critique
   // Blocage : un % des coups reçus est ANNULÉ (ni dégâts, ni projection)
   if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
   // Projection : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient

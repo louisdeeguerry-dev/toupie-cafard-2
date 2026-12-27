@@ -423,6 +423,7 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ROTATION_AVANT_25_12) POINT.puis
 // moins fort que l'Élan à points égaux. Avec l'ancienne règle du geste (__POUCE_AVANT_27_12), l'ancien réglage revient.
 POINT.pouce = globalThis.__POUCE_AVANT_27_12 ? 1.3 : globalThis.__POUCE_AVANT_RENFORT ? 1.75 : 4.5;
 POINT.deploie = 0.25; // 27/12 (Lames déployables, docs/LAMES-DEPLOYABLES-VALEURS.md) : 1 point = +0,25 cm de portée après un lancer normal à fond (provisoire avant : 0,7). Réglé en vraie physique AVEC la riposte de l'adversaire gardée après un coup de lame (à corriger dans physics.js)
+POINT.amplification = 0.226; // 27/12 (valeurs fixes) : 1 point = +0,226 dégât contre un gobelin au coup de contact qui suit un bord (= les anciens 4 % du coup d'une toupie de base, 5,655) ; en duel, la même part du coup (ampliDuel, stats.js). Ancien : 1 point = +4 % (globalThis.__MULTIPLICATIONS_27_12). Trop forte pour son prix normal → prix × 2 (PRIX_PROPRE, boutique.js)
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).

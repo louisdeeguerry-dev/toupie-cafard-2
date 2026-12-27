@@ -9,7 +9,7 @@ import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from '
 // 18/12 (étape 4) : offre de Chance au-delà de 100 % → le bot l'évalue (et l'achète) comme la stat CIBLE tirée sur l'offre (points ×3,5,
 // prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible).
 export const offreBot = (o, achats) => (o.cible && !globalThis.__CHANCE_PLAFOND ? { id: o.cible, pq: (q => q && { ...q, idAchats: 'veine' })(paquetChance(o.cible, achats)) } /* 18/12 (Louis) : prix d'un lot commun de Chance, achats comptés pour la Chance */ : { id: o.id, pq: paquet(AMELIO[o.id], achats[o.id] || 0, o.rarete) });
-import { statsToupie, tempsRotation, pvDepart, interets, interetsManche, forceFeu, usurePlusieurs, VALEURS_FIXES } from './stats.js';
+import { statsToupie, tempsRotation, pvDepart, interets, interetsManche, forceFeu, usurePlusieurs, VALEURS_FIXES, coupCafard } from './stats.js';
 import { compositionAvant, compositionEtape, rapportMelange, TYPES, PRIME_CALEE, PART_SUPPLEMENT } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
 import { modAug, plusAug, prixAug, apresAchat, relancesGratuites, finMancheAug, reserveMission } from './augmentes.js'; // 15/12 : augmentes (aussi pour les bots)
@@ -137,7 +137,7 @@ export function jouerLancerBot(b, n, etape) {
   const comp = compositionAvant(etape), [rTues, rOr] = rapportMelange(etape), capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid)); // 25/12 : nouveau mélange (1 et 1 avec l'ancien)
   const attendu = Math.exp(grandeursCafards(s, n, etape, modAug(b, 'cafards'), plusAug(b, 'cafards', 1)).reduce((t, x, i) => t + x * POIDS_CAFARDS[i], 0)); // augmentes Insecticide…
   const hab = (0.6 + 0.8 * b.habilete) / (0.6 + 0.8 * 0.55), vise = STRATEGIE[b.strategie]?.vise ? 1.1 : 1;
-  const tues = Math.max(0, Math.min(capacite, Math.round(attendu * gainPouce(s.pouce || 0) * gainLames(s.deploie || 0) * rTues * hab * vise * entre(0.6, 1.4))));
+  const tues = Math.max(0, Math.min(capacite, Math.round(attendu * gainPouce(s.pouce || 0) * gainLames(s.deploie || 0) * gainAmpli(partAmpli(s)) * rTues * hab * vise * entre(0.6, 1.4))));
   const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * PRIME_CALEE[t], 0);
   const primeReelle = 1 - 0.05 * (Math.min(3, etape) - 1); // mesuré : les cafards tués sont un peu moins payés que la moyenne (les gros résistent)
   const cale = primeMoy * primeReelle * (rOr / rTues), paieEspece = cale > 1 ? 1 + (cale - 1) * PART_SUPPLEMENT : cale; // 27/12 : 💰 par gobelin écrasé ÷ gobelin normal (gros gobelins moins payés)
@@ -303,6 +303,12 @@ export const POIDS_DUEL = globalThis.__ATTAQUE_AVANT_25_12 ? [1.86, 10.123, 2.80
 export const SIGMA_DUEL = 0.272;
 // 27/12 : Lames déployables (s.deploie en m, portée au lancer normal à fond), calé sur la vraie physique, riposte gardée (docs/LAMES-DEPLOYABLES-VALEURS.md)
 export const LAMES_DUEL = 4.8; // force × exp(4,8 × portée). Compromis : 3,7 colle contre une toupie sans points (53 / 60 / 75 / 85 % à 5 / 10 / 20 / 30 points), mais sous-estime contre une toupie équilibrée au même nombre de points (42 / 43 / 54 / 63 %)
+// 27/12 : Amplification (s.amplification = part de dégâts en plus du coup qui suit un bord), calé sur la vraie physique (docs/AMPLIFICATION.md) :
+// duel : force × exp(0,6 × bonus) (mesuré 0,51 à 0,77 de 15 % à 150 %) ; gobelins : presque rien (+10 % à l'étape 6 avec 30 points, 0 à l'étape 2)
+export const AMPLI_DUEL = 0.6;
+export const gainAmpli = bonus => 1 + 0.04 * bonus;
+// 27/12 (valeurs fixes) : le jeu AJOUTE s.amplification dégâts au coup ; les bots en prennent la part du coup de leur toupie (même effet, mêmes calages)
+export const partAmpli = s => globalThis.__MULTIPLICATIONS_27_12 ? s.amplification || 0 : (s.amplification || 0) / Math.max(0.1, coupCafard(s));
 export const gainLames = portee => (1 + 15 * portee) ** 0.8; // gobelins écrasés : × 1,25 / 1,40 / 1,83 / 2,12 (moyenne des étapes 2, 4 et 6)
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);
@@ -310,7 +316,7 @@ export function forceDuel(j) {
   // 27/12 : usure à plusieurs (essai éteint, stats.js) : en vraie physique elle pèse un tiers de moins que ce que dit la durée de rotation seule
   // (Hydre : 95 % de duels sans la règle, 62 % avec 8 %, 51 % avec 10 %)
   const usure = globalThis.__USURE_PLUSIEURS ? 3.55 * Math.log(usurePlusieurs(s.toupies - 1 - (j.niveaux?.jumelle || 0))) : 0;
-  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], usure + LAMES_DUEL * (s.deploie || 0)));
+  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], usure + LAMES_DUEL * (s.deploie || 0) + AMPLI_DUEL * partAmpli(s)));
 }
 // (obsolète 15/12, gardé pour comparer) ancien modèle : hasard uniforme 0,7-1,3
 function forceDuelAncien(s) {

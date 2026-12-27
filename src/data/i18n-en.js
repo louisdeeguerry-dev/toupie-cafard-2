@@ -1467,6 +1467,23 @@ export default {
 "Crée un compte (ou connecte-toi) pour acheter : la pièce est livrée sur ton compte, sur tous tes appareils.": "Create an account (or log in) to buy: the part is delivered to your account, on all your devices.",
 "🕶️ Reçu du marché noir": "🕶️ Received from the black market",
 "Ta pièce est dans ta collection": "Your part is in your collection",
+// 27/12 : Amplification
+"Amplification": "Amplification",
+"🔆 Amplification": "🔆 Amplification",
+"Toucher un bord du terrain charge la toupie : elle s'allume, et son prochain coup fait plus de dégâts. Une seule charge à la fois : plusieurs bords de suite ne donnent rien de plus.": "Touching an edge of the arena charges the top: it lights up, and its next hit deals more damage. Only one charge at a time: several edges in a row give nothing more.",
+"{n} % de dégâts au prochain coup après un bord": "{n}% damage on the next hit after an edge",
+"de dégâts au prochain coup après un bord": "damage on the next hit after an edge",
+"{n} % au coup après un bord": "{n}% on the hit after an edge",
+// 27/12 : Amplification en dégâts fixes
+"{n} dégât au prochain coup après un bord ({n} en duel)": "{n} damage on the next hit after an edge ({n} in duels)",
+"{n} dégâts au prochain coup après un bord ({n} en duel)": "{n} damage on the next hit after an edge ({n} in duels)",
+"{n} dégât au prochain coup après un bord": "{n} damage on the next hit after an edge",
+"{n} dégâts au prochain coup après un bord": "{n} damage on the next hit after an edge",
+"au prochain coup après un bord (contre un gobelin)": "on the next hit after an edge (against a goblin)",
+"{n} dégât": "{n} damage",
+"Amplification : quand ta toupie touche un bord du terrain, elle se charge et s'allume. Son prochain coup de contact (gobelin ou toupie, corps ou lames) fait X dégâts de plus (contre une toupie, la même part du coup), puis elle s'éteint. Une seule charge à la fois : cinq bords de suite valent un seul bord. Le bonus s'ajoute une seule fois : un coup critique ne le multiplie pas. Un coup bloqué vide aussi la charge. Le feu, le laser, les éclairs et les toiles n'en profitent pas. Son prix en boutique est le double des autres stats.": "Amplification: when your top touches an edge of the arena, it charges and lights up. Its next contact hit (goblin or top, body or blades) deals X more damage (against a top, the same share of the hit), then the light goes out. Only one charge at a time: five edges in a row are worth a single one. The bonus is added only once: a critical hit does not multiply it. A blocked hit uses up the charge too. Fire, laser, lightning and webs do not benefit. Its shop price is double that of other stats.",
+"au coup après un bord": "on the hit after an edge",
+"Amplification : quand ta toupie touche un bord du terrain, elle se charge et s'allume. Son prochain coup de contact (gobelin ou toupie, corps ou lames) fait X % de dégâts en plus, puis elle s'éteint. Une seule charge à la fois : cinq bords de suite valent un seul bord. Avec un coup critique, les deux bonus s'ajoutent (×{n} et {n} % = ×{n}). Un coup bloqué vide aussi la charge. Le feu, le laser, les éclairs et les toiles n'en profitent pas. Son prix en boutique est le double des autres stats.": "Amplification: when your top touches an edge of the arena, it charges and lights up. Its next contact hit (goblin or top, body or blades) deals X % more damage, then the light goes out. Only one charge at a time: five edges in a row are worth a single one. With a critical hit, the two bonuses add up (×{n} and {n}% = ×{n}). A blocked hit uses up the charge too. Fire, laser, lightning and webs do not benefit. Its shop price is double that of other stats.",
 // 27/12 : écran de fin du tutoriel à un seul duel
 "🎓 Tu es prêt à jouer !": "🎓 You're ready to play!",
 "Tu sais lancer ta toupie, lui donner un coup de pouce, acheter des améliorations et te battre en duel. Les vraies parties sont débloquées.": "You know how to launch your top, give it a nudge, buy upgrades and fight a duel. Real games are unlocked.",
