@@ -17,7 +17,7 @@ import { $, esc } from './outils.js';
 import { t, langue } from './i18n.js';
 
 const visible = () => !globalThis.__SANS_MARCHE_NOIR && paiementPret();
-const st = { etal: null, deja: [], images: {}, chargement: null, minuteur: null, ctx: null };
+const st = { etal: null, deja: [], images: {}, cles: {}, dessin: null, encore: null, chargement: null, minuteur: null, ctx: null };
 
 // « 2,40 € » (français) ; prixLocal le met à la langue
 const euros = c => prixLocal(`${Math.floor(c / 100)},${String(c % 100).padStart(2, '0')} €`, true);
@@ -31,11 +31,21 @@ export const etatMarche = () => (visible() && st.etal && st.ctx ? st.etal.pieces
   niveau: niveauApres(PIECE[x.piece]), etat: st.deja.includes(x.piece) ? 'deja' : auMax(PIECE[x.piece]) ? 'max' : null })) : null);
 
 // ---- Vignettes 3D : un seul rendu hors écran pour les 4 pièces, puis le contexte est rendu (pas de 2e WebGL qui reste ouvert)
+// Une image est gardée tant que sa pièce et le niveau montré n'ont pas changé (clé « id@niveau ») : rouvrir la boutique ne redessine rien.
+// Le dessin est réparti : une pièce par image affichée, la carte se met à jour au fur et à mesure (avant : les 4 d'un bloc, ~70 à 470 ms figés).
+const cleImage = id => `${id}@${niveauApres(PIECE[id])}`;
+const imageSuivante = () => new Promise(ok => { const t = setTimeout(ok, 50); requestAnimationFrame(() => { clearTimeout(t); setTimeout(ok, 0); }); });
 function vignettes(ids) {
-  const manque = ids.filter(id => !st.images[id] && PIECE[id]);
+  if (st.dessin) { st.encore = ids; return st.dessin; } // un dessin en cours : on refera le point à la fin
+  st.dessin = dessinerVignettes(ids).finally(() => { st.dessin = null; const i = st.encore; st.encore = null; if (i) vignettes(i); });
+  return st.dessin;
+}
+async function dessinerVignettes(ids) {
+  const manque = ids.filter(id => PIECE[id] && st.cles[id] !== cleImage(id));
   if (!manque.length) return;
   let r;
   try {
+    await imageSuivante();
     const toile = document.createElement('canvas'); toile.width = toile.height = 256;
     r = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, preserveDrawingBuffer: true });
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
@@ -45,11 +55,14 @@ function vignettes(ids) {
     const contre = new THREE.DirectionalLight(0x8fc4ff, 1.6); contre.position.set(-2, 1, -2); scene.add(contre);
     cam.position.set(0, 0.55, 1.9); cam.lookAt(0, 0, 0);
     for (const id of manque) {
-      const p = PIECE[id], m = p.slot === 'engrenage' || p.slot === 'ressort' ? creerPieceLanceur(id) : creerPieceToupie(id, niveauApres(p));
+      await imageSuivante();
+      if (!st.etal?.pieces.some(x => x.piece === id)) continue; // l'étal a changé entre-temps
+      const cle = cleImage(id), p = PIECE[id], m = p.slot === 'engrenage' || p.slot === 'ressort' ? creerPieceLanceur(id) : creerPieceToupie(id, niveauApres(p));
       const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3()), d = b.getSize(new THREE.Vector3());
       m.position.sub(c);
       const g = new THREE.Group(); g.add(m); g.scale.setScalar(1 / Math.max(d.x, d.y, d.z, 0.001)); g.rotation.set(0.35, 0.6, 0);
-      scene.add(g); r.render(scene, cam); st.images[id] = toile.toDataURL('image/png'); scene.remove(g);
+      scene.add(g); r.render(scene, cam); st.images[id] = toile.toDataURL('image/png'); st.cles[id] = cle; scene.remove(g);
+      dessiner();
     }
   } catch { /* pas de WebGL : les cartes gardent l'icône de l'emplacement */ }
   finally { r?.dispose(); r?.forceContextLoss?.(); }
@@ -86,7 +99,7 @@ export async function majMarche() {
     dessiner();
     clearInterval(st.minuteur);
     if (st.etal) st.minuteur = setInterval(() => {
-      if (Date.now() >= Date.parse(st.etal.fin)) { clearInterval(st.minuteur); st.images = {}; majMarche(); return; } // minuit : nouvel étal
+      if (Date.now() >= Date.parse(st.etal.fin)) { clearInterval(st.minuteur); majMarche(); return; } // minuit : nouvel étal
       dessiner(); const r = $('mnReste'); if (r) r.textContent = resteTexte();
     }, 30000);
   })().finally(() => { st.chargement = null; });
@@ -164,6 +177,6 @@ export function demarrerMarche(ctx) {
   $('marchePieces')?.addEventListener('click', e => { const b = e.target.closest('[data-piece]'); if (b) fiche(b.dataset.piece); });
   // À chaque ouverture de la boutique : l'étal et les niveaux sont relus (un achat livré, une boîte ouverte entre-temps)
   const bm = $('boutiqueMeta');
-  if (bm) new MutationObserver(() => { if (!bm.classList.contains('cache')) { st.images = {}; majMarche(); } }).observe(bm, { attributes: true, attributeFilter: ['class'] });
+  if (bm) new MutationObserver(() => { if (!bm.classList.contains('cache')) majMarche(); }).observe(bm, { attributes: true, attributeFilter: ['class'] });
   majMarche();
 }

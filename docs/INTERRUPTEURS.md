@@ -205,7 +205,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SUCCES_AVANT` | src/succes.js:6, src/succes.js:10 | Ancien jeu (aucun succès) : globalThis.__SUCCES_AVANT = true. |
 | `__SUCCES_BARRE_AVANT` | src/main.js:1036 |  |
 | `__tc2Etincelles` | src/fx.js:212, src/fx.js:250 | (pour les tests) |
-| `__tc2Perf` | src/boutique3d.js:119 |  |
+| `__tc2Perf` | src/boutique3d.js:126 |  |
 | `__TICTAC` | src/audio.js:1043, src/audio.js:1079 | oiseau (avant : tic-tac + oiseau) |
 | `__TOILE_AVANT_26_12` | src/bots.js:281, src/data/aide-stats.js:31, src/data/aide-stats.js:90, src/physics.js:59 (+5) | pouvoirs contre les toupies |
 | `__toileMesures` | src/physics.js:468 | (tests : vitesse pendant la charge) |
