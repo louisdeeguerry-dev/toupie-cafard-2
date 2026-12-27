@@ -1349,6 +1349,7 @@ export default {
 "🎁 boîte à gagner": "🎁 box to win",
 "À ouvrir dans la boutique": "Open it in the shop",
 "🎁 Cadeau Instagram : {n} boîte mystère !": "🎁 Instagram gift: {n} mystery box!",
+"Cadeau Instagram : {n} boîte mystère !": "Instagram gift: {n} mystery box!", // 27/12 : même phrase quand icones.js a déjà changé 🎁 en image (chargement lent)
 "Ta boîte mystère est enregistrée : à ouvrir après le tutoriel": "Your mystery box is saved: open it after the tutorial",
 "Cadeau déjà reçu": "Gift already received",
 "📦 Boîte du rang": "📦 Rank box",

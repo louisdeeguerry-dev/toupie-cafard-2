@@ -156,8 +156,10 @@ const atelier = UI.creerAtelier(save, {
 if (save.tutoFait === undefined && save.parties > 0) { save.tutoFait = true; sauver(save); }
 // 27/12 (Louis) : lien cadeau (src/cadeaux.js) : la boîte est enregistrée tout de suite ; le message attend la fin du tutoriel (même après un rechargement)
 { const r = traiterLien(save, cadeauPermis()); if (r === 'donne') sauver(save); // un compte = un cadeau (compte connecté : après la 1re synchronisation)
-  if (r === 'donne' && !save.tutoFait) bandeauCadeau(TEXTE_ARRIVEE, '🎁'); else if (r === 'deja') bandeauCadeau(TEXTE_DEJA); }
-const annoncerCadeaux = () => { const l = save.tutoFait ? cadeauxAAnnoncer(save) : []; if (!l.length) return; sauver(save); l.forEach((x, i) => setTimeout(() => annonceSucces(x, 'À ouvrir dans la boutique', 4000), 1500 + 4200 * i)); }; // (annonce visible hors partie, comme les succès)
+  // (après la langue : sinon le bandeau s'affiche un instant en français avant d'être traduit ; pas s'il y a déjà une partie lancée)
+  const avecLangue = f => demarrerLangue().catch(() => {}).then(() => { if (mode === 'atelier') f(); });
+  if (r === 'donne' && !save.tutoFait) avecLangue(() => bandeauCadeau(TEXTE_ARRIVEE, '🎁')); else if (r === 'deja') avecLangue(() => bandeauCadeau(TEXTE_DEJA)); }
+const annoncerCadeaux = () => { const l = save.tutoFait ? cadeauxAAnnoncer(save) : []; if (!l.length) return; sauver(save); demarrerLangue().catch(() => {}).then(() => l.forEach((x, i) => setTimeout(() => annonceSucces(x, 'À ouvrir dans la boutique', 4000), 1500 + 4200 * i))); }; // (après la langue, voir plus haut) // (annonce visible hors partie, comme les succès)
 annoncerCadeaux(); window.__tutoFini = annoncerCadeaux; // fin du tutoriel de la boutique (tutoriel.js)
 majJouer();
 // Refaire le tutoriel quand on veut (Réglages ou accueil) : il se lance tout de suite, sans rien bloquer ; la récompense n'est donnée qu'une fois
