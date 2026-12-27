@@ -17,6 +17,7 @@ import { estLocal, CLE_SAUVEGARDE, surSauvegarde, corrigerMonnaie } from './save
 import { t, demarrerLangue } from './i18n.js';
 import { fusionSucces } from './succes.js';
 import { fusionBoitesRang } from './progression.js'; // 25/12 : boîtes de rang du classé, jamais données deux fois
+import { fusionCadeaux } from './cadeaux.js'; // 27/12 : cadeau du lien (?cadeau=insta), jamais donné deux fois
 
 const CLE_META = 'toupie-cafard-2-compte'; // { uid, version, enAttente } : à qui est la copie locale, et sa version en ligne
 const CLE_SANS_COMPTE = 'toupie-cafard-2-v1-sans-compte'; // progression d'avant les comptes, gardée de côté si le compte avait déjà la sienne
@@ -150,6 +151,8 @@ const nettoyerMessage = s => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\
   .replace(/\n{4,}/g, '\n\n\n').replace(/^[ \n\t]+|[ \n\t]+$/g, '');
 
 // ---------------------------------------------------------------- Synchronisation
+let lueEnLigne = false; // 27/12 : la 1re lecture de la sauvegarde en ligne a réussi (cadeau du lien : src/cadeaux.js)
+export const cadeauPermis = () => !joueur || lueEnLigne; // sans compte : tout de suite ; compte connecté : après la 1re synchronisation
 let service = null, joueur = null, minuteur = 0, envoiEnCours = null, conflitOuvert = false;
 const meta = () => lire(CLE_META) || {};
 const majMeta = m => ecrire(CLE_META, { ...meta(), ...m });
@@ -181,7 +184,7 @@ function fusionTuto(donnees, autres, recompenseSansCompte = false) {
 }
 // 25/12 : une copie écartée peut avoir reçu des boîtes de rang (classé) : la gardée les note aussi (sinon le rang les redonnerait)
 const boitesDe = brutOuObjet => { try { return typeof brutOuObjet === 'string' ? JSON.parse(brutOuObjet) : brutOuObjet; } catch { return null; } };
-const rangsDe = (d, remplacees) => { let c = false; if (d) for (const r of remplacees) if (fusionBoitesRang(d, boitesDe(r))) c = true; return c; };
+const rangsDe = (d, remplacees) => { let c = false; if (d) for (const r of remplacees) { const o = boitesDe(r); if (fusionBoitesRang(d, o)) c = true; if (!globalThis.__SANS_CADEAU_LIEN && fusionCadeaux(d, o)) c = true; } return c; }; // 27/12 : et les cadeaux du lien (même règle)
 const garderIci = remplacees => { // copie de l'appareil gardée : tutoriel et boîtes de rang des copies remplacées
   remplacees = remplacees.filter(Boolean);
   const f = fusionTuto(brut(CLE_SAUVEGARDE), remplacees);
@@ -261,7 +264,7 @@ async function reconcilier() {
   const m = meta(), local = brut(CLE_SAUVEGARDE), uid = joueur.uid;
   let enLigne;
   for (;;) {
-    try { enLigne = await service.lireSauvegarde(); break; } catch {
+    try { enLigne = await service.lireSauvegarde(); lueEnLigne = true; break; } catch {
       if (m.uid === uid) return; // hors ligne : on joue sur la copie locale de CE compte, l'envoi repartira
       await message(t('Impossible de joindre le serveur pour charger ta progression. Vérifie ta connexion.'), t('Réessayer')); // jamais la copie d'un autre
     }

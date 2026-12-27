@@ -10,7 +10,7 @@ import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, 
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche, VALEURS_FIXES, gainGobelin } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES, payer } from './data/cafards.js';
-import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx, coupDePouce, poussee, majLamesDeployees } from './physics.js';
+import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx, coupDePouce, poussee, majLamesDeployees, majCharge } from './physics.js';
 import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
 import { poserToile, toiles, viderToilesToupies } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
@@ -792,7 +792,7 @@ function envoyerEtat() {
   for (const [camp, l] of [['joueur', partie.mesToupies], ['adverse', partie.sesToupies]]) l.forEach((t, i) => {
     if (t.lancee) liste.push([camp, i, +t.x.toFixed(4), +t.z.toFixed(4), +(t.rotation / t.rotationMax).toFixed(3), t.tombe ? 1 : 0,
       +t.mesh.inclinaison.rotation.x.toFixed(3), +t.mesh.inclinaison.rotation.z.toFixed(3), +t.vx.toFixed(3), +t.vz.toFixed(3),
-      +(t.rotation / t.s.tours).toFixed(3)]); // 27/12 : rotation ÷ lancer normal à fond, pour les Lames déployables de l'invité
+      +(t.rotation / t.s.tours).toFixed(3), t.charge | 0]); // 27/12 : rotation ÷ lancer normal à fond, pour les Lames déployables de l'invité ; puis Amplification : nombre de charges (27/12 soir)
   });
   // Le résultat du duel voyage aussi dans l'état (si le message « fin » se perd sur le relais, l'invité conclut quand même)
   // h : horloge de l'hôte (ms) ; j : temps de JEU de l'hôte (s) — l'invité interpole sur ces horloges, pas sur l'heure d'arrivée (gigue du réseau)
@@ -889,6 +889,7 @@ function majInvite(dt) {
     f.mesh.inclinaison.rotation.set(-ix, 0, -iz);
     f.mesh.rotor.rotation.y += dt * (6 + 30 * ratio);
     majLamesDeployees(f, v1[10] ?? ratio * f.rotationMax / f.s.tours); // 27/12 : lames ouvertes comme chez l'hôte
+    majCharge(f, tombe ? false : v1[11] | 0); // 27/12 : Amplification, même niveau que chez l'hôte (27/12 soir : nombre de charges)
   }
   majPouvoirsFx(dt); majFlammesFx(dt);
   for (const [id, l] of A.lasers || []) { l.t += dt; if (l.t >= l.duree) { casserLaser(l.g, false); A.lasers.delete(id); } else pulserLaser(l.g, Math.min(1, l.duree - l.t), dt); }
@@ -1083,7 +1084,7 @@ function majMelee(dt) {
   if (now - M.tEnvoi > 100) {
     M.tEnvoi = now;
     const t = [];
-    for (const [id, ts] of Object.entries(M.parId)) ts.forEach((o, i) => { if (o.lancee) t.push([id, i, +o.x.toFixed(4), +o.z.toFixed(4), +(o.rotation / o.rotationMax).toFixed(3), o.tombe ? 1 : 0, +(o.rotation / o.s.tours).toFixed(3)]); });
+    for (const [id, ts] of Object.entries(M.parId)) ts.forEach((o, i) => { if (o.lancee) t.push([id, i, +o.x.toFixed(4), +o.z.toFixed(4), +(o.rotation / o.rotationMax).toFixed(3), o.tombe ? 1 : 0, +(o.rotation / o.s.tours).toFixed(3), o.charge | 0]); });
     M.envoyer('tous', { type: 'm-etat', e: M.e, t });
   }
   for (const [id, ts] of Object.entries(M.parId)) if (M.chutes[id] == null && !ts.some(enJeu)) M.chutes[id] = partie.chrono;
@@ -1108,7 +1109,7 @@ function majMeleeInvite(dt) {
   const e = M.etat;
   if (!e) return;
   const nouvelEtat = e !== M.etatVu; M.etatVu = e;
-  for (const [id, i, x, z, ratio, tombe, ratioTours] of e.t) {
+  for (const [id, i, x, z, ratio, tombe, ratioTours, charge] of e.t) {
     const cle = id + '|' + i, [lx, lz] = tourner(x, z, -M.theta);
     let f = M.fantomes.get(cle);
     if (!f) {
@@ -1127,6 +1128,7 @@ function majMeleeInvite(dt) {
     f.mesh.racine.visible = !tombe;
     f.mesh.rotor.rotation.y += dt * (6 + 30 * ratio);
     majLamesDeployees(f, ratioTours ?? ratio * f.rotationMax / f.s.tours); // 27/12 : Lames déployables
+    majCharge(f, tombe ? false : charge | 0); // 27/12 : Amplification (27/12 soir : nombre de charges)
     if (nouvelEtat && !globalThis.__ETINCELLES_AVANT) etincellesMeleeInvite(M, f, id, ratio, tombe);
   }
 }

@@ -8,16 +8,17 @@ const MESURES = {
   combo: [s => s.comboPlus, '💰 par gobelin enchaîné'],
   lames: [s => st.pouvoirAvecLames(0.66, s, 'arc', 1) + st.pouvoirAvecLames(0.38, s, 'laser') + st.pouvoirAvecLames(0.6, s, 'toile'), 'force d\'Arc + Laser + Toile'],
   poids: [s => st.forceFeu(s, 600), 'force du Feu'],
+  amplification: [s => s.amplification, 'dégâts ajoutés au coup après un bord (gobelin)'], // 27/12
 };
 const FEU_LAMES = s => st.forceFeu(s, 600); // les Lames comptent aussi dans le Feu
-const AUTRES = { puissance: 12, poids: 8, lames: 10, prime: 15, combo: 9, chance: 20, elan: 6 };
+const AUTRES = { puissance: 12, poids: 8, lames: 10, prime: 15, combo: 9, chance: 20, elan: 6, amplification: 7 };
 let rate = 0;
 const verifier = (nom, f, pts, autres) => {
   const base = { ...autres }, plus = { ...autres };
   base[nom] = (autres[nom] || 0) + pts; plus[nom] = base[nom] + 1;
   return f(st.calculer(plus)) - f(st.calculer(base));
 };
-for (const [nom, [f, unite]] of Object.entries({ ...MESURES, 'lames (Feu)': [FEU_LAMES, 'force du Feu'] })) {
+for (const [nom, [f, unite]] of Object.entries({ ...MESURES, 'lames (Feu)': [FEU_LAMES, 'force du Feu'], 'amplification (duel)': [s => st.ampliDuel(s.amplification), 'dégâts de duel ajoutés au coup après un bord'] })) {
   const id = nom.split(' ')[0], cas = [];
   for (const [pts, autres] of [[0, {}], [30, {}], [0, Object.fromEntries(Object.entries(AUTRES).filter(([k]) => k !== id))], [30, Object.fromEntries(Object.entries(AUTRES).filter(([k]) => k !== id))]]) cas.push(verifier(id, f, pts, autres));
   const ok = cas.every(x => Math.abs(x - cas[0]) < 1e-9);
