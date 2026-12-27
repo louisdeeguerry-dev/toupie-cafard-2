@@ -73,6 +73,7 @@ async function serviceSupabase() {
     },
     async connecter(email, mdp) { return qui(verifier(await sb.auth.signInWithPassword({ email, password: mdp })).user); },
     async deconnecter() { await sb.auth.signOut({ scope: 'local' }); },
+    async jeton() { return (await sb.auth.getSession()).data?.session?.access_token || null; }, // 27/12 : notifications liées au compte (effacées avec lui)
     // 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). Ancien : globalThis.__COMPTES_RELANCES_AUTO = true
     async lireSauvegarde() { const q = sb.from('sauvegarde').select('donnees, version').maybeSingle(); const d = verifier(await (globalThis.__COMPTES_RELANCES_AUTO ? q : q.retry(false))); return d && { donnees: d.donnees, version: d.version }; },
     async ecrireSauvegarde(donnees, versionAttendue) { return verifier(await sb.rpc('enregistrer_sauvegarde', { p_donnees: donnees, p_version_attendue: versionAttendue })); },
@@ -419,6 +420,8 @@ export async function sauvegardeEnvoyee() {
   if (!enAttente()) return true; clearTimeout(minuteur); const r = await envoyer(); return r === true && !enAttente();
 }
 export const connecte = () => !!(joueur && service); // 26/12 : compteur anonyme (src/compteur.js) : avec ou sans compte, rien d'autre
+// 27/12 : jeton de connexion du joueur connecté (src/notifications.js : abonnement lié au compte, effacé avec lui) ; sinon null
+export async function jetonCompte() { if (!joueur || !service?.jeton) return null; try { return await service.jeton(); } catch { return null; } }
 export async function ouvrirCompte(onglet = null, raison = '') { // onglet (25/12) : 'connexion' pour « Déjà joué ? Se connecter » ; raison (24/12) : pourquoi on demande un compte (ex. partie classée), affichée en haut de l'écran
   if (!comptesActifs() || joueur || ouverture) return;
   ouverture = true;
