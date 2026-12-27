@@ -489,7 +489,7 @@ export function majPartie(dt, t) {
       for (const t of [...mes, ...ses]) if (enJeu(t)) t.rotChute = t.rotation;
       if (!tutoSobre()) { const acc = window.__tc2?.acceleration || 1; ralentir(PARTIE.ralentiChute, PARTIE.dureeRalentiChute / 1000 / acc); partie.chuteVue = { fin: performance.now() + (PARTIE.dureeRalentiChute + 300) / acc }; sfx.metal?.(0.7);
         // 14/12 : POURQUOI elle tombe : un coup reçu juste avant (« coup fatal ») ou l'usure (« à bout de souffle »)
-        const tombees = [...mes, ...ses].filter(t => t.lancee && t.tombe), parChoc = tombees.some(t => t.dernierChoc != null && t.age - t.dernierChoc < 0.6);
+        const tombees = [...mes, ...ses].filter(t => t.lancee && t.tombe), parChoc = tombees.some(t => t.dernierChoc != null && t.age - Math.max(t.dernierChoc, t.derniereLameRecue ?? -9) < 0.6); // (27/12 : coup de lame compris)
         ui.causeChute?.(parChoc ? 'choc' : 'usure', toutesTombees && saTombe ? null : toutesTombees); } // 8/12 : ralenti + gros plan sur la chute (main.js)
     }
     // Le premier camp dont toutes les toupies se sont arrêtées a perdu. ÉGALITÉ si l'autre tombe aussi moins de

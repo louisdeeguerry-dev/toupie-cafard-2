@@ -4,6 +4,8 @@
 // 2. un seul coup par passage (gobelin immobile dans la portée ; toupie qui passe, à 60 images/s et en accéléré × 8) ;
 // 3. coup de lame = coup de contact normal (mêmes dégâts, même coût de rotation), sans poussée ; même chose en duel ;
 // 4. interrupteur __SANS_LAMES_DEPLOYABLES : ancien jeu.
+// 5. (27/12) choc de corps juste après un coup de lame : l'adversaire riposte normalement, le porteur ne refrappe pas cette cible dans
+//    le délai (sa projection manque donc aussi) ; rebond et poussée normaux ; deux toupies à lames ; plusieurs toupies et mêlée.
 // Lancer : node tests/lames-deployables.mjs <dossier playwright-core>
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const PW = process.argv[2], R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -64,9 +66,35 @@ const res = await pg.evaluate(async () => {
     if (cas === 'lame') for (let k = 0; k < 120; k++) { a.x = 0; a.z = 0; a.vx = 0; a.vz = 0.5; b.x = dist; b.z = 0; b.vx = b.vz = 0; rprev = b.rotation; ph.majToupies(1 / 60, {}); if (rprev - b.rotation > 0.5) n++; }
     out.duel.push({ cas: cas === 'lame' ? 'coup de lame (b dans la portée)' : 'contact du corps', 'rotation perdue par b au 1er coup': +perte1.toFixed(2), 'coups en 2 s': cas === 'lame' ? n : '—', 'b poussée (vx)': +bvx.toFixed(4) });
   }
+  // 5. (27/12, correctif) choc de corps juste après un coup de lame : l'adversaire riposte normalement, le porteur ne refrappe pas
+  //    cette cible dans le délai ; rebond et poussée du choc de corps normaux. Deux toupies à lames, plusieurs toupies, mêlée.
+  out.riposte = [];
+  const T = (pts, camp, x) => { const t = neuve(pts, camp); ph.lancerToupie(t, x, 0, 1, 0, 1); t.x = x; t.z = 0; t.vx = t.vz = 0; t.age = 1; return t; };
+  const pas = (ts, place) => { const r = ts.map(t => t.rotation); place(); ph.majToupies(1 / 60, {}); return ts.map((t, i) => r[i] - t.rotation); };
+  const F = x => x > 0.5 ? `frappée (−${x.toFixed(1)})` : 'rien';
+  const duo = (nom, pa, pb, attente) => {
+    reset(); ph.modeDuel(true); const a = T(pa, 'joueur', 0), b = T(pb, 'adverse', 0.2), min = a.s.rayon + b.s.rayon;
+    const portee = Math.min(...[a, b].map(t => ph.porteeLames(t) || 1e9));
+    const l = pas([a, b], () => { a.x = 0; b.x = min + 0.5 * portee; a.vx = b.vx = a.vz = b.vz = 0; });
+    if (attente) { a.age += attente; b.age += attente; }
+    const v0 = 0.6, c = pas([a, b], () => { a.x = 0; b.x = min - 0.002; a.vx = v0; b.vx = 0; a.vz = b.vz = 0; });
+    out.riposte.push({ cas: nom, 'a au coup de lame': F(l[0]), 'b au coup de lame': F(l[1]), 'a au choc de corps': F(c[0]), 'b au choc de corps': F(c[1]), 'b.vx (rebond + projection du coup de a)': +b.vx.toFixed(3), 'poussée : b.vz': +b.vz.toFixed(4) });
+  };
+  duo('sans lames (référence du choc de corps)', 0, 0, 0);
+  duo('a à lames, choc de corps juste après', PTS, 0, 0);
+  duo('a à lames, choc de corps après le délai', PTS, 0, ph.CHOC.delai + 0.05);
+  duo('deux toupies à lames, choc juste après', PTS, PTS, 0);
+  { // plusieurs toupies / mêlée : a (lames) touche b à la lame, puis heurte c (autre adversaire) dans le délai : coup normal contre c
+    for (const [nom, campC] of [['plusieurs toupies : c = 2e toupie de b', 'adverse'], ['mêlée : c = 3e joueur', 'autre']]) {
+      reset(); ph.modeDuel(true); const a = T(PTS, 'joueur', 0), b = T(0, 'adverse', 0.3), c = T(0, campC, -0.3), min = a.s.rayon + b.s.rayon;
+      const l = pas([a, b, c], () => { a.x = 0; b.x = min + 0.5 * ph.porteeLames(a); c.x = -0.3; c.z = 0.3; });
+      const k = pas([a, b, c], () => { b.x = 0.4; b.z = 0.3; c.x = -(a.s.rayon + c.s.rayon - 0.002); c.z = 0; a.x = 0; a.vx = -0.6; c.vx = 0; });
+      out.riposte.push({ cas: nom, 'a au coup de lame': F(l[0]), 'b au coup de lame': F(l[1]), 'a au choc de corps': `${F(k[0])} (par c)`, 'b au choc de corps': `c : ${F(k[2])}` });
+    }
+  }
   // 4. interrupteur
   globalThis.__SANS_LAMES_DEPLOYABLES = true; reset(); const t0 = neuve(PTS);
   out.divers['ancien jeu : portée (cm), lames visibles'] = `${100 * t0.s.deploie}, ${!!t0.mesh.lamesDeployees}`; delete globalThis.__SANS_LAMES_DEPLOYABLES;
   return out;
 });
-for (const k of ['portee', 'coups', 'degats', 'duel']) console.table(res[k]); console.log(res.divers); await nav.close();
+for (const k of ['portee', 'coups', 'degats', 'duel', 'riposte']) console.table(res[k]); console.log(res.divers); await nav.close();

@@ -178,13 +178,13 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__RONRON_V1` | src/audio.js:211, src/audio.js:1010 |  |
 | `__ROTATION_AVANT_25_12` | src/bots.js:115, src/data/pieces.js:402, src/data/pieces.js:403 | Ancien réglage (POINT, pièces et poids des tours dans le modèle de gobelins des bots) : globalThis.__ROTATION_AVANT_25_12 = true |
 | `__SANS_ACTUALISATION` | src/actualisation.js:4 |  |
-| `__SANS_ANTI_TRAVERSEE` | src/physics.js:636, src/physics.js:842 | 27/12 : sans l'anti-traversée (ancien) : globalThis.__SANS_ANTI_TRAVERSEE = true |
+| `__SANS_ANTI_TRAVERSEE` | src/physics.js:636, src/physics.js:844 | 27/12 : sans l'anti-traversée (ancien) : globalThis.__SANS_ANTI_TRAVERSEE = true |
 | `__SANS_ANTI_TRAVERSEE_GOBELINS` | src/physics.js:349, src/physics.js:524 | un contact : on la ramène au point de contact, le long de son trajet du pas. Ancien : globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS = true |
 | `__SANS_BOUTON_VUE` | src/main.js:837 |  |
 | `__SANS_COMPTEUR_26_12` | src/main.js:7, src/main.js:434, src/main.js:562, src/match.js:768 (+1) | 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_2 |
 | `__SANS_COUP_DE_POUCE` | src/coupDePouce.js:5, src/match.js:1172, src/match.js:1175, src/match.js:1182 (+5) | 26/12 : sans le Coup de pouce (ni geste, ni stat, ni bots, ni modèle des simulations) : globalThis.__SANS_COUP_DE_POUCE = true. |
 | `__SANS_GOBELINS` | src/bugs.js:276 |  |
-| `__SANS_LAMES_DEPLOYABLES` | src/physics.js:352, src/physics.js:512, src/physics.js:758, src/stats.js:99 (+1) | Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true |
+| `__SANS_LAMES_DEPLOYABLES` | src/physics.js:352, src/physics.js:512, src/physics.js:760, src/stats.js:99 (+1) | Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true |
 | `__SANS_LOTS_EUROS_26_12` | src/pass.js:25, src/pass.js:26 | UN interrupteur les masque sans toucher au pass (vente interdite dans certains pays, ou aux mineurs) : globalThis.__SANS_LOTS_EUROS_26_12 = true |
 | `__SANS_PAIEMENT_26_12` | src/paiement.js:18 |  |
 | `__SANS_PASS_26_12` | src/pass.js:33 | sans pass du tout : globalThis.__SANS_PASS_26_12 = true |

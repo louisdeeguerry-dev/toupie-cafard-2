@@ -682,12 +682,14 @@ export function majToupies(dt, cb) {
     const vImpactA = fermeture * ((1 - vp) + vp * 2 * partA) + frot, vImpactB = fermeture * ((1 - vp) + vp * 2 * (1 - partA)) + frot;
     // Coup RÉCIPROQUE et simultané : chacune frappe avec ses tr/min d'AVANT le choc
     const wa = a.rotation, wb = b.rotation;
+    // 27/12 : juste après son coup de lame sur l'autre, une toupie ne refrappe pas au choc de corps (l'autre riposte normalement)
+    const la = a.age - (a.lameSur?.get(b) ?? -9) < CHOC.delai, lb = b.age - (b.lameSur?.get(a) ?? -9) < CHOC.delai;
     if (reglesCombat()) { // 19/12 (règle 4) : les deux coups sur l'état AVANT le choc (vitesses va0/vb0 ; la rotation ne compte plus), appliqués ensemble, puis la chute
-      frapperToupie(a, b, va0, wa, cb, contact); frapperToupie(b, a, vb0, wb, cb, contact);
+      if (!la) frapperToupie(a, b, va0, wa, cb, contact); if (!lb) frapperToupie(b, a, vb0, wb, cb, contact);
       verifierChute(a, cb); verifierChute(b, cb);
     } else {
-    frapperToupie(a, b, vImpactA, wa, cb, contact);
-    frapperToupie(b, a, vImpactB, wb, cb, contact);
+    if (!la) frapperToupie(a, b, vImpactA, wa, cb, contact);
+    if (!lb) frapperToupie(b, a, vImpactB, wb, cb, contact);
     }
     a.flash = b.flash = 1;
   }
@@ -847,8 +849,10 @@ function coupDeLame(att, cible, dx, dz, d, cb) {
   if (!dans) { vus.delete(cible); return; }
   if (vus.has(cible)) return;
   if (d < min) { vus.add(cible); return; } // contact du corps : coup normal ailleurs
-  if (att.age - att.dernierChoc < CHOC.delai) return; // même cadence qu'un contact
-  vus.add(cible); att.dernierChoc = att.age;
+  if (att.age - att.dernierChoc < CHOC.delai || att.age - (att.derniereLame ?? -9) < CHOC.delai) return; // même cadence qu'un contact
+  // 27/12 (correctif) : le coup de lame ne touche pas aux délais du choc de corps (sinon il bloquait la riposte de l'adversaire) ;
+  // il est noté à part : le porteur ne refrappe pas CETTE cible au choc de corps qui suit, dans le délai
+  const dc = cible.dernierChoc; vus.add(cible); att.derniereLame = att.age; (att.lameSur ||= new Map()).set(cible, att.age);
   const nx = dx / d, nz = dz / d;
   let v;
   if (reglesCombat()) v = Math.hypot(att.vx, att.vz); // comme un contact : la vitesse de l'attaquant avant le coup
@@ -858,7 +862,7 @@ function coupDeLame(att, cible, dx, dz, d, cb) {
     v = fermeture * ((1 - vp) + vp * 2 * part) + CHOC.parRotation * (att.rotation + cible.rotation) / (2 * ROTATION_REF);
   }
   const contact = { x: att.x + nx * (att.s.rayon + pl), z: att.z + nz * (att.s.rayon + pl) };
-  frapperToupie(att, cible, v, att.rotation, cb, contact, true);
+  frapperToupie(att, cible, v, att.rotation, cb, contact, true); cible.dernierChoc = dc; cible.derniereLameRecue = cible.age;
   if (reglesCombat()) verifierChute(cible, cb);
   att.flash = cible.flash = 1;
 }
