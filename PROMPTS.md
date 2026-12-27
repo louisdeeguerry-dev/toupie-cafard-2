@@ -3952,3 +3952,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : *Rôle* : chef de projet. *Objectif* : enrichir le jeu de nombreuses pièces, comme pour le Coup de pouce et les Lames déployables, et refaire les pièces pas assez belles. *Livrables* : état des lieux, pièces refaites, nouvelles pièces équilibrées et mécaniquement crédibles, publiées dès qu'elles sont prêtes.
 
 **Fait** : 118 pièces photographiées et jugées ; 17 à revoir confiées à l'Artiste (surtout des âmes plates). Nouvelles pièces : après la correction du Coup de pouce, chez l'Équilibreur. Nouvelles stats Ricochet et Quilles proposées à Louis.
+
+## 2026-12-27 — Nouvelle stat Amplification, Quilles refusée (PC)
+
+**Prompt optimisé** : *Rôle* : chef de projet. *Objectif* : créer la stat Amplification : chaque bord touché charge un bonus de dégâts pour le coup suivant. *Contrainte* : l'équilibrer sur le pire cas, une toupie rapide qui garde sa vitesse et rebondit beaucoup. *Refus* : pas de Quilles, le Poids projette déjà et certaines toupies légères veulent être projetées.
+
+**Fait** : décisions notées (docs/IDEES-STATS.md, ETAT.md). Réalisation chez l'Équilibreur, juste après la correction du Coup de pouce.

@@ -67,6 +67,7 @@ partout, et qui se comprend sans texte : elle tourne vite, la boule s'écarte ; 
   existe déjà : il faut une forme bien différente. **Travail : moyen.**
 
 ### Ricochet
+- **DÉCISION DE LOUIS (27/12) : OUI, sous le nom « Amplification »** (il propose « chargement ou amplification ») : « à chaque fois qu'elle touche un bord du terrain, elle prend un boost de dégâts pour son prochain coup ». Attention demandée par Louis : une toupie avec beaucoup d'Élan, peu de perte de vitesse et des bords rebondissants touche beaucoup de murs ; l'équilibrer sur ce cas-là.
 - **Le joueur voit** : la toupie tape le bord, s'allume, et son coup suivant est plus gros.
 - **Règle** : après un choc contre un mur, le prochain coup donné dans les 2 s est augmenté de X % (X vient des points). Un seul coup, sans cumul.
 - **Gobelins** : le 1er gobelin après le mur prend plus. **Duel** : pareil sur l'adversaire ; viser le mur d'abord devient un vrai choix.
@@ -75,6 +76,7 @@ partout, et qui se comprend sans texte : elle tourne vite, la boule s'écarte ; 
 - **Risque** : trop fort avec les Bords rebondissants, peut-être inutile dans la Cuve (à mesurer sur chaque terrain). **Travail : petit.**
 
 ### Quilles
+- **REFUSÉ PAR LOUIS (27/12)** : le Poids projette déjà l'adversaire, et certaines toupies légères VEULENT être projetées (elles gagnent de la vitesse, donc plus de laser, etc.). Ne pas punir le fait d'être projeté. Ne plus proposer.
 - **Le joueur voit** : le gobelin tué s'envole et renverse ceux qui sont derrière.
 - **Règle** : un gobelin tué part dans le sens du coup, sur 15 cm au plus ; le premier gobelin touché perd X % de la vie maximale du mort. Un
   gobelin tué ainsi ne repart pas : pas de réaction en chaîne.
