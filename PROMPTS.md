@@ -3244,3 +3244,9 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 **Prompt optimisé** : monteur son. Début de « T'es au chômage ? » plus ressemblant à la référence dans le style et l'énergie, sans en copier le motif, avec de vraies percussions libres de droits jouées seules. Voix intacte : trouver et supprimer le défaut. Un ou deux essais à écouter.
 
 **Fait** : défaut trouvé, la coupe tombait dans le « T » de « Télécharge ». Nouvelle voix sans coupe dans un mot, sans accélération ni baisse. Batterie Virtuosity Drums (CC0), motif original, deux essais (avant la voix, entre les deux phrases) dans `apercus/debuts/` du dossier des shorts. En attente de l'écoute de Louis.
+
+## 2026-12-27 — Shorts « salaire » et « cadeaux de Noël » refaits (téléphone)
+
+**Prompt optimisé** : garder « T'es au chômage ? » dans sa version de 12 h 43, arrêter les essais de jingle, et finir « salaire » et « cadeaux de Noël » avec la même musique douce et le même ton de voix. Rien de publié avant l'ouverture du concours.
+
+**Fait** : les deux shorts montés (22,0 s et 22,7 s) avec les réglages de la version gardée, images et texte réécoutés par l'outil, envoyés à Louis. « Étudiant » attend les voix gratuites du 28/12.
