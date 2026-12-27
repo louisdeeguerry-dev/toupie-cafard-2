@@ -17,8 +17,8 @@ import { estLocal, CLE_SAUVEGARDE, surSauvegarde, corrigerMonnaie } from './save
 import { t, demarrerLangue } from './i18n.js';
 import { fusionSucces } from './succes.js';
 import { fusionBoitesRang } from './progression.js'; // 25/12 : boîtes de rang du classé, jamais données deux fois
-import { fusionCadeaux } from './cadeaux.js';
-import * as origines from './origines.js'; // 27/12 : journal de progression : lignée, copies écartées, envoi (compte connecté seulement) // 27/12 : cadeau du lien (?cadeau=insta), jamais donné deux fois
+import { fusionCadeaux } from './cadeaux.js'; // 27/12 : cadeau du lien (?cadeau=insta), jamais donné deux fois
+import * as origines from './origines.js'; // 27/12 : journal de progression : lignée, copies écartées, envoi (compte connecté seulement)
 
 const CLE_META = 'toupie-cafard-2-compte'; // { uid, version, enAttente } : à qui est la copie locale, et sa version en ligne
 const CLE_SANS_COMPTE = 'toupie-cafard-2-v1-sans-compte'; // progression d'avant les comptes, gardée de côté si le compte avait déjà la sienne
