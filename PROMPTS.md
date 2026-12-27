@@ -3883,3 +3883,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — Valeurs du Coup de pouce en % et ses 8 pièces (PC)
 **Prompt optimisé** : Rôle : équilibreur. Fixer la base du Coup de pouce (moyenne pour toute toupie, en % de l'élan du lancer), la force d'un point et les points des 8 pièces de l'Artiste. À points égaux : moins fort que l'Élan, utile en duel comme contre les gobelins, jamais sous 0. Remettre bots et bancs sur la nouvelle règle. Vérifier qu'une toupie très rapide ne traverse pas un gobelin. Ne pas publier.
 **Fait** : base 30 %, +5 % par point ; +20 points écrasent 2,9 gobelins sur 10 contre 3,9 pour l'Élan (étape 6) et gagnent 57 % des duels. 8 pièces ajoutées, FR et EN, anciennes pièces inchangées. Traversée : jamais à 60 images/s à vitesse normale, mais oui à 20-30 images/s et en accéléré (à corriger par le Développeur). Non publié.
+
+## 2026-12-27 — l'allure des Lames déployables (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste 3D. Louis : « des lames qui se déploient plus on tourne vite ». Remplacer les six tiges provisoires par de vraies lames courbes et plates, avec tranchant et pivot, rangées contre le bord à l'arrêt ; la pointe reste exactement à la portée du moment ; belles de 2 à 15 cm, lisibles sur PC et téléphone, légères, sans toucher à la règle.
+**Fait** : 4 sabres sur un anneau, qui pivotent puis coulissent comme un cutter (branche `lames-allure`). Vérifié sur 1 440 cas (couronnes, bases, portées, rotations) et par `tests/lames-deployables.mjs`. Non publié.
