@@ -4054,3 +4054,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : `toupieroyale.fr/?cadeau=insta` offre l'Âme de flamme une seule fois par joueur, avec ou sans compte, sans gêner le tutoriel, en français et en anglais. Branche à part, rien en ligne avant l'accord de Louis.
 
 **Fait** : confié au Développeur, branche `cadeau-instagram` depuis la version en ligne.
+
+## 2026-12-27 — Correction : cadeau Instagram au hasard (PC, transmis par la session visibilité)
+
+**Prompt optimisé** : Développeur : le lien cadeau donne une pièce tirée au hasard, avec les chances des boîtes mystère, au lieu de l'Âme de flamme. Toujours une pièce, jamais retirée une seconde fois, sans compter comme une boîte ouverte.
+
+**Fait** : consigne corrigée chez le Développeur.
