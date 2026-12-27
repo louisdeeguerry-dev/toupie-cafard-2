@@ -1,0 +1,16 @@
+// 27/12 (Louis : « tu trouves ça normal que le coup de pouce a une meilleure évolution d'élan que l'élan lui-même ? ») : docs/REGLAGES-27-12.md
+// 1) un point d'Élan donne au moins 1,25 fois l'élan d'un point de Coup de pouce ; 2) le pire assemblage (pièces, niveaux, augmentes) garde un élan positif ;
+// 3) les 4 pièces qui glissent ont leur bonus entier ; 4) les interrupteurs remettent l'ancien réglage. Usage : node tests/elan-devant-pouce.mjs
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+const mode = process.argv[2]; if (mode) for (const k of mode.split(',')) globalThis[k] = true;
+const P = await import('../src/data/pieces.js'), st = await import('../src/stats.js'), { AUGMENTES } = await import('../src/data/augmentes.js');
+let rate = 0; const ok = (c, m) => { console.log((c ? '✔ ' : '✘ ') + m); if (!c) rate++; }, base = st.elanDeBase(), pc = x => (100 * x).toFixed(1).replace('.', ',') + ' %';
+const elan = st.calculer({ elan: 1 }).vitesse / base - 1, pouce = st.calculer({ pouce: 1 }).pouce - st.calculer({}).pouce, GL = { 'pointe-crampons': ['equilibre', 'endurance'], 'base-savonnette': ['glisse', 'diametre'], 'couronne-miroir': ['endurance', 'lames'], 'engrenage-graisse': ['puissance', 'endurance'] };
+if (mode) { ok(Math.abs(elan - 0.11001) < 1e-4 && Math.abs(pouce - 0.12825) < 1e-4, `ancien réglage : Élan ${pc(elan)}, Coup de pouce ${pc(pouce)} par point`); for (const id in GL) ok(Math.abs(P.niveauxPiece(P.PIECE[id], 1).pouce + 0.193) < 1e-3 && !P.PIECE[id].niveaux[GL[id][1]], `ancienne pièce : ${P.PIECE[id].nom}`); process.exit(rate ? 1 : 0); }
+ok(elan >= 1.25 * pouce, `un point : Élan ${pc(elan)} de l'élan de base, Coup de pouce ${pc(pouce)} (rapport ${(elan / pouce).toFixed(2)})`);
+const pire = {}; for (const s of P.SLOTS) pire[s.id] = P.PIECES.filter(p => p.slot === s.id).flatMap(p => [1, 2, 3, 4, 5].map(n => [P.niveauxPiece(p, n).elan || 0, p.id, n])).sort((a, b) => a[0] - b[0])[0];
+const eq = { ...P.DEPART, ...Object.fromEntries(Object.entries(pire).map(([s, x]) => [s, x[1]])) }, niv = Object.fromEntries(Object.values(pire).map(x => [x[1], x[2]])), aug = Math.min(0, ...AUGMENTES.map(a => a.fx?.points?.elan || 0)); // une seule augmente retire de l'Élan : Escargot blindé
+const v = n => st.statsToupie(eq, n, niv).vitesse; ok(AUGMENTES.filter(a => (a.fx?.points?.elan || 0) < 0).length === 1, 'une seule augmente retire de l\'Élan'); ok(v({}) > 0.1, `pire assemblage : ${(100 * v({})).toFixed(1)} cm/s`); ok(v({ elan: aug }) > 0, `et avec l'Escargot blindé (${aug} point) : ${(100 * v({ elan: aug })).toFixed(1)} cm/s, toujours en avant`);
+for (const [id, [bonus, malus]] of Object.entries(GL)) { const n = P.niveauxPiece(P.PIECE[id], 1); ok(Math.abs(n[bonus] - 1.6) < 1e-6 && Math.abs(n.pouce + 0.19) < 0.002 && Math.abs(n[malus] + 1.41) < 0.002, `${P.PIECE[id].nom} : ${Object.entries(n).map(([k, x]) => `${k} ${x.toFixed(2)}`).join(', ')}`); }
+const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '__ELAN_AVANT_27_12,__GLISSANTES_AVANT_27_12'], { encoding: 'utf8' }); process.stdout.write(r.stdout); if (r.status) rate++;
+console.log(rate ? `✘ ${rate} échec(s)` : '✔ tout est bon'); process.exit(rate ? 1 : 0);

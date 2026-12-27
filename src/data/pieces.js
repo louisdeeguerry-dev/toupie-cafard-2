@@ -68,6 +68,8 @@ export function niveauxPiece(p, k = 1) {
 }
 
 // niveaux : ajoutés aux stats (ids de src/stats.js) ; forme : utilisée par topMesh.js pour dessiner la pièce
+// 27/12 (Louis : un point d'Élan doit donner plus d'élan qu'un point de Coup de pouce) : docs/REGLAGES-27-12.md. Ancien : globalThis.__ELAN_AVANT_27_12 = true
+const GLISSANTES_AVANT = !!globalThis.__GLISSANTES_AVANT_27_12, ELAN_AVANT = ['__ANCIEN_17_12', '__POUCE_AVANT_27_12', '__POUCE_AVANT_RENFORT', '__ELAN_AVANT_27_12'].some(k => globalThis[k]);
 export const PIECES = [
   // ---------- BASES ----------
   { id: 'base-standard', slot: 'base', nom: 'Base standard', rarete: 'commune', forme: 'standard', couleur: 0x8f99a5,
@@ -310,14 +312,20 @@ export const PIECES = [
     niveaux: { pouce: 1.75, equilibre: -0.913 }, desc: 'Un dé à coudre dont les creux calent le bout du doigt (Coup de pouce). Mais il est haut : la toupie penche plus facilement (Équilibre −).' },
   { id: 'ressort-poussoir', slot: 'ressort', nom: 'Ressort poussoir', rarete: 'commune', forme: 'poussoir', couleur: 0xe0483a,
     niveaux: { pouce: 1.75, elan: -1.93 }, desc: 'Un gros bouton creusé pour le pouce (Coup de pouce). Il prend la place du ressort, plus court : le lancer part moins fort (Élan −).' },
+  // 27/12 (chef de projet, mesuré : docs/REGLAGES-27-12.md) : les 4 pièces qui GLISSENT retrouvent un bonus entier. Leur malus de Coup de pouce est plafonné très bas (−0,19 point), donc une
+  // deuxième stat paie le reste (−1,41). Savonnette : Diamètre et pas Élan, dont les malus sont déjà au plafond commun. Ancien : globalThis.__GLISSANTES_AVANT_27_12 = true
   { id: 'pointe-crampons', slot: 'pointe', nom: 'Pointe à crampons', rarete: 'rare', forme: 'crampons', couleur: 0x3c9a5f,
-    niveaux: { equilibre: 0.913, pouce: -1.75 }, desc: 'Six crampons autour du pic mordent le plateau : la toupie tient bien droite (Équilibre), mais elle est dure à pousser (Coup de pouce −).' },
+    niveaux: GLISSANTES_AVANT ? { equilibre: 0.913, pouce: -1.75 } : { equilibre: 1.461, pouce: ELAN_AVANT ? -0.855 : -0.722, endurance: -0.122 }, desc: GLISSANTES_AVANT ? 'Six crampons autour du pic mordent le plateau : la toupie tient bien droite (Équilibre), mais elle est dure à pousser (Coup de pouce −).'
+      : 'Six crampons autour du pic mordent le plateau : la toupie tient bien droite (Équilibre). Mais ils frottent à chaque tour (Perte de vitesse +) et elle est dure à pousser (Coup de pouce −).' },
   { id: 'base-savonnette', slot: 'base', nom: 'Base savonnette', rarete: 'commune', forme: 'savonnette', couleur: 0xf2a0bd,
-    niveaux: { glisse: 4.4, pouce: -1.75 }, desc: 'Un savon mouillé et plein de mousse : la toupie glisse très bien (Glisse), mais le doigt dérape dessus (Coup de pouce −).' },
+    niveaux: GLISSANTES_AVANT ? { glisse: 4.4, pouce: -1.75 } : { glisse: 7.04, pouce: ELAN_AVANT ? -0.855 : -0.722, diametre: -3.807 }, desc: GLISSANTES_AVANT ? 'Un savon mouillé et plein de mousse : la toupie glisse très bien (Glisse), mais le doigt dérape dessus (Coup de pouce −).'
+      : 'Un savon mouillé et plein de mousse : la toupie glisse très bien (Glisse). Mais il a fondu, elle est donc plus petite (Diamètre −), et le doigt dérape dessus (Coup de pouce −).' },
   { id: 'couronne-miroir', slot: 'couronne', nom: 'Couronne miroir', rarete: 'epique', forme: 'miroir', couleur: 0xcfe2f2,
-    niveaux: { endurance: 0.0865, pouce: -1.75 }, desc: 'Une lentille basse et polie que l\'air ne freine pas : la toupie tourne plus longtemps (Perte de vitesse −), mais le doigt n\'a rien à attraper (Coup de pouce −).' },
+    niveaux: GLISSANTES_AVANT ? { endurance: 0.0865, pouce: -1.75 } : { endurance: 0.1384, pouce: ELAN_AVANT ? -0.855 : -0.722, lames: -0.942 }, desc: GLISSANTES_AVANT ? 'Une lentille basse et polie que l\'air ne freine pas : la toupie tourne plus longtemps (Perte de vitesse −), mais le doigt n\'a rien à attraper (Coup de pouce −).'
+      : 'Une lentille basse et polie que l\'air ne freine pas : la toupie tourne plus longtemps (Perte de vitesse −). Mais son bord lisse ne coupe pas (Lames −) et le doigt n\'a rien à attraper (Coup de pouce −).' },
   { id: 'engrenage-graisse', slot: 'engrenage', nom: 'Engrenage graissé', rarete: 'epique', forme: 'graisse', couleur: 0x7d8794,
-    niveaux: { puissance: 0.8, pouce: -1.75 }, desc: 'Un graisseur et cinq tubes mènent la graisse jusqu\'aux dents : le lancer tourne plus vite (Rotation), mais la toupie en sort grasse et le doigt glisse (Coup de pouce −).' },
+    niveaux: GLISSANTES_AVANT ? { puissance: 0.8, pouce: -1.75 } : { puissance: 1.28, pouce: ELAN_AVANT ? -0.855 : -0.722, endurance: -0.122 }, desc: GLISSANTES_AVANT ? 'Un graisseur et cinq tubes mènent la graisse jusqu\'aux dents : le lancer tourne plus vite (Rotation), mais la toupie en sort grasse et le doigt glisse (Coup de pouce −).'
+      : 'Un graisseur et cinq tubes mènent la graisse jusqu\'aux dents : le lancer tourne plus vite (Rotation). Mais la toupie en sort grasse : la graisse colle et la freine (Perte de vitesse +), et le doigt glisse (Coup de pouce −).' },
   // 27/12 : pièces des Lames déployables (formes : docs/notes-sessions/2026-12-27-pieces-lames.md ; points : docs/LAMES-DEPLOYABLES-VALEURS.md, partie 5).
   // Écrites en effet (points × POINT au moment du budget : deploie 0,25, poids 0,515, lames 0,668, diamètre 2,7, équilibre 0,913, endurance 0,0865,
   // inertie 0,0465, précision 1,1, glisse 4,4, élan 1,93, rebond 0,293), puis ramenées au budget comme les autres pièces. Endurance − = Perte de vitesse +.
@@ -423,6 +431,9 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ROTATION_AVANT_25_12) POINT.puis
 // moins fort que l'Élan à points égaux. Avec l'ancienne règle du geste (__POUCE_AVANT_27_12), l'ancien réglage revient.
 POINT.pouce = globalThis.__POUCE_AVANT_27_12 ? 1.3 : globalThis.__POUCE_AVANT_RENFORT ? 1.75 : 4.5;
 POINT.deploie = 0.25; // 27/12 (Lames déployables, docs/LAMES-DEPLOYABLES-VALEURS.md) : 1 point = +0,25 cm de portée après un lancer normal à fond (provisoire avant : 0,7). Réglé en vraie physique AVEC la riposte de l'adversaire gardée après un coup de lame (à corriger dans physics.js)
+// 27/12 : POINT.elan 1,93 → 2,5 (1 point = +14,3 % de l'élan de base, avant 11 %) et POINT.pouce 4,5 → 3,8 (+10,8 %, avant 12,8 %). Posé AVANT le budget, comme la Rotation : sinon le pire assemblage partirait
+// avec un élan négatif. Les malus d'Élan des pièces sont donc reconvertis : moins de points, même effet. Leurs bonus d'Élan gardent leurs points (recette × 2,5 ÷ 1,93), donc leur effet monte de 30 %.
+if (!ELAN_AVANT) { for (const p of PIECES) if (p.niveaux.elan > 0) p.niveaux = { ...p.niveaux, elan: p.niveaux.elan * 2.5 / POINT.elan }; Object.assign(POINT, { elan: 2.5, pouce: 3.8 }); }
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
@@ -451,7 +462,7 @@ export function normaliserNiveaux(niveaux) {
 // de points de bonus (elle reste exactement équilibrée).
 export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35,
   pouce: 0.05 / (globalThis.__POUCE_AVANT_27_12 ? 0.2 : 0.3) }; // 27/12 : PENTE_POUCE ÷ base du geste (stats.js) : même quatre pièces glissantes ensemble laissent un petit Coup de pouce, donc aucun malus gratuit
-const STAT_MINI = 0.01;
+const STAT_MINI = 0.01, RESERVE_AUGMENTES = ELAN_AVANT ? {} : { elan: 1 }; // 27/12 : points gardés libres pour l'augmente Escargot blindé (−1 point d'Élan) : avec elle, le pire assemblage partait déjà en marche arrière (−10 %)
 export const AMPLEUR_MINI = 0.55; // (obsolète depuis le 10/12)
 export const BUDGET_NIV5 = 0.5; // (obsolète depuis le 15/12 : remplacé par BUDGET_POINTS)
 {
@@ -466,11 +477,11 @@ export const BUDGET_NIV5 = 0.5; // (obsolète depuis le 15/12 : remplacé par BU
   // 2) rabot des malus extrêmes (en effet réel : points × POINT × a × pente)
   // 27/12 (Lames déployables : « les 111 pièces actuelles ne changent pas ») : les pièces TARDIVES passent au rabot après les autres, seules :
   // elles ne rabotent jamais une pièce plus ancienne (sinon la Glisse − de la Base à tiroirs rabotait la Pointe hélice). Le plancher de 1 % reste tenu.
-  const TARDIVES = new Set(['couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs']);
+  const TARDIVES = new Set(['couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs', ...(GLISSANTES_AVANT ? [] : ['pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse'])]);
   for (const groupe of [libres.filter(p => !TARDIVES.has(p.id)), libres.filter(p => TARDIVES.has(p.id))]) {
     const tard = groupe[0] && TARDIVES.has(groupe[0].id), vues = PIECES.filter(p => tard || !TARDIVES.has(p.id)), rabotee = new Set(groupe);
     for (const [st, a] of Object.entries(PENTES)) {
-      const autorise = (1 - STAT_MINI) / (a * PENTE_GLOBALE * (POINT[st] ?? 1)); // en points
+      const autorise = (1 - STAT_MINI) / (a * PENTE_GLOBALE * (POINT[st] ?? 1)) - (RESERVE_AUGMENTES[st] || 0); // en points
       const pire = c => SLOTS.reduce((t, sl) => t + Math.min(0, ...vues.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : Math.max(rabotee.has(p) ? -c : -Infinity, ((niv.get(p) || {})[st] || 0) * M(p)))), 0);
       if (-pire(Infinity) <= autorise) continue;
       let lo = 0, hi = 1e3;

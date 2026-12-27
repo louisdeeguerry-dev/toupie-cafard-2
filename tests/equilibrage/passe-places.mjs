@@ -44,7 +44,7 @@ export function places(mult, n) {
     let viv = melange([...S]).slice(0, 8).map(s => ({ s, argent: PARTIE.argentSansTerrain, vies: PARTIE.pv, a: 0, b: 0, da: 0, db: 0, reste: 0 })); const js = viv;
     const dose = b => b.a * (mult[b.s] || 1) * (b.s === 'nid' ? 0.5 : 1); // un achat de Nid donne un demi-point (boutique.js, MULT_NID)
     const force = b => lire(Z[b.s], dose(b)) + balZ[Math.min(399, b.b)];
-    const manche = b => { b.argent += ECONOMIE.revenuManche; for (;;) { const moi = b.da <= b.db, prix = moi ? prixAchat(b.s, b.a) : prixAchat('poids', Math.floor(b.b / 6)); if (b.argent < prix) break; b.argent -= prix; if (moi) { b.a++; b.da += prix; } else { b.b++; b.db += prix; } }
+    const manche = b => { b.argent += ECONOMIE.revenuManche; for (;;) { const moi = b.da <= b.db, prix = moi ? prixAchat(b.s, b.a) : prixAchat(EQ[b.b % 6], Math.floor(b.b / 6)) /* 27/12 : la moitié équilibrée paie le prix de CHAQUE stat (avant : 6 fois celui du Poids, donc monter le Poids appauvrissait tout le monde) */; if (b.argent < prix) break; b.argent -= prix; if (moi) { b.a++; b.da += prix; } else { b.b++; b.db += prix; } }
       const [int, r] = interetsManche(b.argent, SB, ECONOMIE.interetPour, b.reste); b.reste = r; b.argent += int; };
     for (let e = 1; e <= 60 && viv.length > 1; e++) {
       for (let k = e >= PARTIE.etapeCourte ? 2 : 3; k > 0; k--) for (const b of viv) { const g = Math.max(0, or0(e) * orS(b.s, dose(b), e) * (1 + 0.42 * gauss()) * (reussi(b) ? PARF.or : 1)); b.argent += g; A[b.s].or += g; A[b.s].l++; manche(b); }

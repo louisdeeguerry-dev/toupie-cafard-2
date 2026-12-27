@@ -121,7 +121,7 @@ const t0 = Date.now(), ref = fs.existsSync(REF) ? JSON.parse(fs.readFileSync(REF
 for (const s of L) if (!TOUTES.includes(s) && !HORS.includes(s)) throw new Error('stat inconnue : ' + s);
 const tB = DUOS.map(([a, b]) => duel(`bal ${a} ${b}`, bal(a), bal(b), 'moyen', nb(1000)));
 // +1 toupie (Multi-lancer) contre le même argent en points équilibrés
-const prixCumul = n => { let t = 0; for (let k = 0; k < n; k++) t += AMELIO.poids.prix(Math.floor(k / 6)); return t; }, coutMulti = [1, 2].map(m => Array.from({ length: m }, (_, i) => AMELIO.multi.prix(i)).reduce((a, b) => a + b, 0)), memes = coutMulti.map(c => { let n = 0; while (prixCumul(n + 1) <= c) n++; return n; });
+const prixCumul = n => { let t = 0; for (let k = 0; k < n; k++) t += AMELIO[EQ[k % 6]].prix(Math.floor(k / 6)); /* 27/12 : le prix de chaque stat, plus celui du Poids pour les six */ return t; }, coutMulti = [1, 2].map(m => Array.from({ length: m }, (_, i) => AMELIO.multi.prix(i)).reduce((a, b) => a + b, 0)), memes = coutMulti.map(c => { let n = 0; while (prixCumul(n + 1) <= c) n++; return n; });
 const tM = memes.map((n, i) => duel(`multi ${i + 1} ${n}`, { multi: i + 1 }, bal(n), 'moyen', nb(500)));
 let T; if (opt.complet) T = [...tB, ...tM, ...seules('moyen', TOUTES, { nd: nb(800), ng: nb(300) }), ...['debutant', 'fort'].flatMap(v => seules(v, TOUTES, { nd: nb(300), ng: nb(150), moments: [2, 6] }))];
 else { const vus = L.filter(s => TOUTES.includes(s)); T = [...seules('moyen', vus, { nd: 250, ng: 100 }), ...seules('moyen', TOUTES.filter(s => !vus.includes(s)), { nd: 50, ng: 50, doses: [10], moments: [6] }).filter(t => !vus.length || !t.nom.includes(' base '))]; }

@@ -1,4 +1,4 @@
-// 27/12 nuit (Louis : « renforce le coup de pouce ») : POINT.pouce 4,5, départ inchangé à 30 %, jamais de poussée sous 0, même avec les pires pièces.
+// 27/12 nuit (Louis : « renforce le coup de pouce ») : POINT.pouce 4,5 (3,8 depuis le réglage du soir, docs/REGLAGES-27-12.md), départ inchangé à 30 %, jamais de poussée sous 0, même avec les pires pièces.
 // Usage : node tests/pouce-renfort.mjs (sans navigateur ; se relance seul avec l'interrupteur __POUCE_AVANT_RENFORT)
 import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'avant') globalThis.__POUCE_AVANT_RENFORT = true;
@@ -7,7 +7,7 @@ let rate = 0; const ok = (c, m) => { console.log((c ? '✔ ' : '✘ ') + m); if 
 ok(Math.abs(part(0) - 0.3) < 1e-9, `départ : ${(100 * part(0)).toFixed(0)} % de l'élan de base`);
 if (process.argv[2] === 'avant') ok(Math.abs(part(10) - 0.79875) < 1e-6, `interrupteur : 10 points = ${(100 * part(10)).toFixed(0)} %`);
 else {
-  ok(Math.abs(part(10) - (0.3 + 0.5 * P.PENTE_GLOBALE * 4.5)) < 1e-6, `10 points = ${(100 * part(10)).toFixed(0)} % (+${(10 * (part(10) - part(0))).toFixed(1)} % par point)`);
+  ok(Math.abs(part(10) - (0.3 + 0.5 * P.PENTE_GLOBALE * P.POINT.pouce)) < 1e-6, `10 points = ${(100 * part(10)).toFixed(0)} % (+${(10 * (part(10) - part(0))).toFixed(1)} % par point)`);
   const pires = {}; for (const p of P.PIECES) for (const n of [1, 2, 3, 4, 5]) { const v = P.niveauxPiece(p, n).pouce || 0; pires[p.slot] = Math.min(pires[p.slot] ?? 0, v); }
   const total = Object.values(pires).reduce((a, b) => a + b, 0);
   ok(part(total) > 0, `les pires pièces ensemble (${total.toFixed(2)} point) : ${(100 * part(total)).toFixed(1)} %, au-dessus de 0`);

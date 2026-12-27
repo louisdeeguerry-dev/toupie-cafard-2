@@ -42,8 +42,8 @@ Options : `--vite` (4 fois moins d'essais, pour contrôler le banc), `--pages=6`
 ## Résultat sur le jeu du 27/12 (POINT.pouce 4,5), rien d'appliqué
 | stat | place | proposition | place obtenue |
 |---|---|---|---|
-| Poids | 3,1 | prix × 2,46 | 4,1 |
-| Lames | 3,5 | prix × 2,27 | 4,1 |
+| Poids | 3,1 | prix × 2,46 **(faux, voir docs/REGLAGES-27-12.md)** | 4,1 |
+| Lames | 3,5 | prix × 2,27 **(faux, voir docs/REGLAGES-27-12.md)** | 4,1 |
 | Tourbillon | 5,7 | aucune : `POINT` × 3,4 donne 5,1 mais +122 % d'argent à l'étape 6, et 12 % de duels gagnés à 30 points | |
 | Diamètre | 6,4 | aucune : plus de points l'empirent (6,8 à 3 ; 7,1 à 4), avec +117 à +146 % d'argent | |
 | Glisse | 6,9 | aucune : 0 % de duels à 30 points, plus de points l'empirent | |

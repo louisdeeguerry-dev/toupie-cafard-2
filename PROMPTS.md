@@ -3934,3 +3934,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — Banc d'équilibrage complet (PC)
 **Prompt optimisé** : Équilibreur : une commande qui mesure toutes les stats en vraie physique (duels, gobelins à 3 moments, 3 niveaux de joueur, paires, montages), à tirages fixes, comparée à une référence. Vérifier le banc sur des déséquilibres connus, puis lister les déséquilibres actuels avec la valeur proposée, sans rien appliquer ni ajouter au jeu.
 **Fait** : `tests/equilibrage/banc.mjs` (rapide 45 s, complet 28 min), référence enregistrée, docs/BANC-EQUILIBRE.md, fiche à jour. Sûr : Poids prix × 2,46, Lames prix × 2,27. Tourbillon, Diamètre et Glisse : aucune valeur ne les répare. Correction proposée pour les 4 pièces qui glissent. Aucun fichier du jeu modifié.
+
+## 2026-12-27 — Élan devant Coup de pouce, malus d'Élan, 4 pièces qui glissent (PC)
+**Prompt optimisé** : Équilibreur : un point d'Élan doit donner au moins un quart d'élan de plus qu'un point de Coup de pouce, les deux stats au milieu pour le joueur moyen. Malus d'Élan des pièces réduits en points, pire assemblage toujours en avant. Bonus entier pour les 4 pièces qui glissent. Anciens réglages derrière un interrupteur, ne pas publier.
+**Fait** : `POINT.elan` 2,5 (+14,3 %), `POINT.pouce` 3,8 (+10,8 %) ; places 4,3 et 4,5. Savonnette : malus de Diamètre, l'Élan étant impossible. Erreur de prix du banc corrigée. Détails : docs/REGLAGES-27-12.md.
