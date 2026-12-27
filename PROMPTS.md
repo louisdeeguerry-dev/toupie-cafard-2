@@ -3898,3 +3898,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-27 — Combats entre joueurs plus fluides : publiés (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Contrôler le préchargement plus poussé des combats joueur contre joueur (gel à l'ouverture mesuré avant et après, PC et téléphone), puis publier si le gain est réel.
 **Fait** : gain confirmé par une mesure rejouée, 0 erreur, publié. Le Coup de pouce attend la correction des gobelins traversés.
+
+## 2026-12-27 — Coup de pouce et ses 8 pièces : publiés (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Contrôler le Coup de pouce (geste réel PC et téléphone, gobelins, duel, en ligne, mêlée, tutoriel, gobelins traversés), puis le publier.
+**Fait** : élan ajouté mesuré à 30 % sans point et 130 % avec 20 points, un seul geste par lancer, 0 erreur ; publié.
