@@ -4114,3 +4114,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : installer sur la base des joueurs le contrôle des sauvegardes (repérage seulement), vérifier que les enregistrements passent toujours, publier le texte de confidentialité.
 
 **Fait** : Louis a dit « Oui, installe ». Migration `suivi_boites_etape_a` posée, fonctions identiques au fichier essayé, aucun accès pour les joueurs. Essai annulé sur le compte d'essai : enregistrement normal accepté en 7 ms, gros ajout repéré, aucune erreur. Paragraphe « Contrôle anti-triche » ajouté à `confidentialite.html` (`a7e9dc3`).
+
+## 2026-12-27 — Équilibrage vague 1 et Amplification publiés (PC)
+
+**Prompt optimisé** : Chef de projet : relire le nouveau prix du Second souffle, le réunir avec les valeurs linéaires, l'Élan, le Laser et Amplification, refaire tous les tests, publier, puis lancer la vague 2.
+
+**Fait** : `5613bfc` (étiquette `22d957ed`) sur gh-pages, envoyé à la session en ligne. Second souffle à prix × 3 (lot de 3 : 19 → 56 💰 ; place du joueur fort 2,3 → 4,1). 16 tests bons. Image avant/après dans `apercus/equilibrage/`. Vague 2 lancée : pièces de Feu, six stats trop fortes par leur coût, puis les stats trop faibles et la valeur d'Amplification.
