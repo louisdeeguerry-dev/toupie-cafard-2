@@ -277,7 +277,7 @@ function majLaser(dt, cb) {
     const longueur = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z) / (2 * ARENE_R) * CHOC.laserLong; // plus la ligne est longue, plus elle fait mal (une diagonale ≈ 2 coups)
     if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * pouvoirAvecLames(T.s.laser, T.s, 'laser') * longueur * 1.2 /* 10/12 : +20 % */, cb, true); continue; }
     victime = toupies.find(o => o.lancee && !o.tombe && o.camp !== T.camp && distSeg(o, s.a, s.b) < o.s.rayon * 0.7);
-    if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * T.s.laser * longueur; victime.brulure = 0.3; }
+    if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * (globalThis.__LASER_SANS_LAMES_DUEL ? T.s.laser : pouvoirAvecLames(T.s.laser, T.s, 'laser')) * longueur; victime.brulure = 0.3; } // 27/12 (Louis : « comme les gobelins ») : en duel aussi, + part fixe des Lames ; ancien : globalThis.__LASER_SANS_LAMES_DUEL = true
   }
 }
 
