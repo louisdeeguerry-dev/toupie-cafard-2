@@ -4090,3 +4090,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : chaque mur touché à la suite, sans toucher personne, ajoute une charge. 1 : petit halo jaune ; 2 : halo renforcé ; 3 : aura avec petits éclairs ; 4 : toupie surchargée, et ainsi de suite. Le coup suivant dépense tout.
 
 **Fait** : règle et animation envoyées au Développeur (dégâts additionnés : 2 murs = 2 fois le bonus). Remplace « une seule charge à la fois ».
+
+## 2026-12-27 — Suivre l'origine des boîtes : plan (PC)
+
+**Prompt optimisé** : Chef de projet : écris un plan court pour retrouver d'où vient chaque boîte ouverte (et les écrous qui l'ont payée), afin de repérer les abus. Repérage seulement, rien en ligne ni dans la base réelle avant l'accord de Louis.
+
+**Fait** : plan écrit hors du dépôt public, à valider par Louis. Rien n'est codé. Aura d'Amplification à 4 niveaux montrée à Louis (`dc8fe83`, pas en ligne).
