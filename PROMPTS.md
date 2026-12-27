@@ -3922,3 +3922,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-27 — Notifications sur téléphone : prêtes, à installer (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Vérifier si le jeu installé sur un téléphone peut envoyer des notifications et, si oui, les préparer : sobres, au choix du joueur, sans casser l'actualisation du jeu.
 **Fait** : possible sur Android et iPhone (iOS 16.4, jeu installé) ; un rappel par jour au plus, vers 18 h, si le joueur n'a pas ouvert le jeu ; défaut d'envoi trouvé à la relecture et corrigé ; essais simulés réussis. Rien d'installé : attend le oui de Louis et un essai sur un vrai téléphone.
+
+## 2026-12-27 — Marché noir : contrôle, décor et réunion avec les notifications (PC)
+
+**Prompt optimisé** : *Rôle* : chef de projet. Créer dans la boutique un marché noir : 4 pièces précises par jour, communes à tous les joueurs, vendues en euros selon leur rareté (0,70 / 1,10 / 1,60 / 2,40 €). Critères : prix et tirage décidés par le serveur, une pièce payée livrée une seule fois, fiche lisible sur PC et téléphone, boutique fluide.
+
+**Fait** : relecture du SQL, du paiement et du jeu ; corrections (pièce contestée reprise, nom anglais, bonus et malus visibles, à-coup d'entrée 474 → 65 ms sur PC simulé) ; étal 3D de l'Artiste ; réunion avec les notifications (`3b115ee`), sept essais rejoués sans échec. Rien d'installé ni publié : attend le oui de Louis. Non vérifié : vrai Supabase, vrai paiement, vrai téléphone.
