@@ -1191,6 +1191,13 @@ input[type="range"]#pEffets, input[type="range"]#pMusique { height: 36px; }
 .installer-onglets .btn { flex: 1; min-height: 40px; padding: 6px 8px; font-size: 13px; }
 .installer-onglets .btn.actif { background: #ff8a2a33; border-color: #ffb15c; color: #fff; }
 .installer-alerte .btn { margin-top: 8px; width: 100%; }
+/* 27/12 : notifications (src/notifications.js) */
+.notif-propose { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); width: min(360px, calc(100vw - 28px)); box-sizing: border-box; padding: 12px 14px; border-radius: 14px; background: #1d1230f2; border: 1px solid #ffd25a88; box-shadow: 0 6px 24px #0009; font-size: 14px; text-align: left; }
+.notif-propose p { margin: 0 0 10px; }
+@media (max-width: 720px) { .notif-propose { bottom: calc(72px + env(safe-area-inset-bottom)); } } /* au-dessus de la barre d'onglets du bas (60 px) */
+.notif-choix { display: flex; gap: 8px; }
+.notif-choix .btn { flex: 1; min-height: 42px; margin: 0; }
+#notifNote { margin-top: 6px; }
 .installer-alerte { margin: 0; padding: 8px 10px; border-radius: 10px; background: #ff8a2a22; border: 1px solid #ff8a2a88; font-size: 13px; }
 .installer-etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .installer-etapes li { display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.35; }
@@ -1477,6 +1484,7 @@ html:not(.croix-avant).ui2 #collection h2, html:not(.croix-avant).ui2 #collectio
     </div>
     <div id="profil"></div>
     <button class="btn second cache" id="succesPlaque" type="button" title="Succès"></button><!-- 25/12 : prochain succès des paliers 1 et 2 (src/succes.js) -->
+    <div id="notifPropose" class="notif-propose cache" role="dialog"></div><!-- 27/12 : proposition des notifications, une seule fois (src/notifications.js) -->
     <button class="btn second cache" id="compteInvite" type="button">👤 Garder ma progression</button><!-- 24/12 : jeu sans compte (src/comptes.js) : ouvre l'écran de compte -->
     <a class="btn second ui2-seul lien-discord" id="discordAccueil" data-discord target="_blank" rel="noopener" title="Rejoins-nous sur Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#7c88ff" d="M6.5 3.5h11a4 4 0 0 1 4 4v6.5a4 4 0 0 1-4 4h-3.6L8.6 21.6V18H6.5a4 4 0 0 1-4-4V7.5a4 4 0 0 1 4-4z"/><ellipse cx="8.7" cy="10.7" rx="1.7" ry="2.1" fill="#fff"/><ellipse cx="15.3" cy="10.7" rx="1.7" ry="2.1" fill="#fff"/></svg><span>Rejoins-nous sur Discord</span></a><!-- 26/12 : adresse dans src/config.js (DISCORD) -->
     <!-- 2/12 (Louis) : accueil allégé ; Tutoriel (doublon), Mode test, Musique et version sont dans ⚙️ Réglages -->
@@ -1576,6 +1584,8 @@ html:not(.croix-avant).ui2 #collection h2, html:not(.croix-avant).ui2 #collectio
     <button class="btn second" id="pPleinEcran">⛶ Plein écran</button>
     <button class="btn second" id="pInstaller" type="button">📲 Installer le jeu</button>
     <div id="installerPanneau" class="installer cache"></div>
+    <button class="btn second cache" id="pNotifications" type="button">🔔 Notifications</button><!-- 27/12 : rappel des missions (src/notifications.js) : caché tant que le serveur n'est pas installé -->
+    <p id="notifNote" class="installer-alerte cache"></p>
     <h3>🔊 Son</h3>
     <label>Effets <input type="range" id="pEffets" min="0" max="100"></label>
     <label>Musique <input type="range" id="pMusique" min="0" max="100"></label>
