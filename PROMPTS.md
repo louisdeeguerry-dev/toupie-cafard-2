@@ -4012,3 +4012,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : redonner le tableau avant / après de l'équilibrage, bien visible et en couleur ; dire de combien de % l'Élan monte par point ; vérifier les messages « non remis ».
 
 **Fait** : image `apercus/equilibrage-nuit/tableau.png`. Élan mesuré avec `calculer()` : +11 % de la vitesse de base au lancer par point, en ligne droite (0,95 m/s de base).
+
+## 2026-12-27 — L'Élan doit donner plus d'élan que le Coup de pouce (PC)
+
+**Prompt optimisé** : Chef de projet : Louis trouve anormal qu'un point de Coup de pouce donne plus d'élan qu'un point d'Élan. Dire si c'est justifié, sinon le faire corriger.
+
+**Fait** : pas justifié. Aujourd'hui +11 % par point pour l'Élan, +12,8 % pour le Coup de pouce, mieux placé chez les trois joueurs mesurés. Demandé à l'Équilibreur (branche `reglages-27-12`) : un point d'Élan donne nettement plus qu'un point de Coup de pouce, puis prix du Poids et des Lames. Pas encore appliqué.
