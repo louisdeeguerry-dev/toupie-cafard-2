@@ -5,8 +5,8 @@ import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } fro
 import { partParfait } from './part-parfait.mjs';
 const ICI = path.dirname(fileURLToPath(import.meta.url)), [PW, OUT] = process.argv.slice(2), N = +(process.argv[4] || 400), PAGES = process.argv[5] || '6', REG = JSON.parse(process.argv[6] || '{}');
 const { STATS } = await import('../../src/stats.js'), { PRIX_PROPRE } = await import('../../src/data/boutique.js'); fs.mkdirSync(OUT, { recursive: true });
-const stats = STATS.map(s => s.id).filter(s => !['vitalite', 'multi'].includes(s)), table = Array.from({ length: 101 }, (_, i) => +partParfait(i / 100, 0.05, 20000).toFixed(3));
-for (const [nom, prix] of Object.entries(REG)) { fs.writeFileSync(path.join(OUT, 'tache.json'), JSON.stringify([{ nom, k: 'p', n: N, stats, table, a: {} }])); const f = path.join(OUT, nom + '.json'), t0 = Date.now();
+const stats = STATS.map(s => s.id).filter(s => !['vitalite', 'multi'].includes(s)), table = Array.from({ length: 101 }, (_, i) => +partParfait(i / 100, 0.03 /* 27/12 : joueurs FORTS (30 ms), comme le banc */, 20000).toFixed(3));
+for (const [nom, prix] of Object.entries(REG)) { fs.writeFileSync(path.join(OUT, 'tache.json'), JSON.stringify([{ nom, k: 'p', n: N, stats, table, niveau: 'fort', a: {} }])); const f = path.join(OUT, nom + '.json'), t0 = Date.now();
   const P = { ...PRIX_PROPRE }; for (const [s, m] of Object.entries(prix)) P[s] = (P[s] || 1) * m;
   const src = fs.readFileSync(path.join(ICI, '../../src/data/boutique.js'), 'utf8'), ligne = src.match(/export const PRIX_PROPRE = .*;/)[0];
   const r = spawnSync(process.execPath, [path.join(ICI, 'pouce.mjs'), PW, path.join(OUT, 'tache.json'), f, '50', PAGES], { env: { ...process.env, GRAINE: '11', REMPLACER: JSON.stringify([['src/data/boutique.js', ligne, `export const PRIX_PROPRE = ${JSON.stringify(P)};`]]) }, stdio: ['ignore', 'ignore', 'inherit'] });

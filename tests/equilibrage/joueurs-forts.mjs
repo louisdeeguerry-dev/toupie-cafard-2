@@ -1,0 +1,13 @@
+// 27/12 (Louis : « il faut tout le temps équilibrer avec des joueurs forts ») : ce que sait faire un joueur fort, commun à banc.mjs et abus.mjs. HYPOTHÈSES, aucune donnée de vrais joueurs.
+import { AMELIO } from '../../src/data/boutique.js'; import * as P from '../../src/data/pieces.js'; import { STATS } from '../../src/stats.js'; import { partParfait } from './part-parfait.mjs';
+export const EQ6 = ['poids', 'lames', 'elan', 'endurance', 'equilibre', 'puissance'], SLOT_CLES = Object.keys(P.DEPART), NIV_DEPART = Object.fromEntries(Object.values(P.DEPART).map(p => [p, 1]));
+export const parSlot = Object.fromEntries(SLOT_CLES.map(k => [k, P.PIECES.filter(p => p.slot === P.PIECE[P.DEPART[k]].slot)])), nivMax = id => (Object.values(P.DEPART).includes(id) ? 1 : P.nivMaxPiece(P.PIECE[id]));
+export const niveaux = eq => Object.fromEntries(Object.values(eq).map(p => [p, nivMax(p)])), effetMax = Object.fromEntries(P.PIECES.map(p => [p.id, P.niveauxPiece(p, nivMax(p.id))]));
+export const ACHETABLES = STATS.filter(s => !s.piece && AMELIO[s.id]).map(s => s.id).filter(s => s !== 'multi');
+export const tableParfait = (ms = 30) => Array.from({ length: 101 }, (_, i) => +partParfait(i / 100, ms / 1000, 20000).toFixed(3)); // geste du joueur fort : 30 ms d'erreur
+// Points obtenus pour un budget en 💰, au vrai prix de chaque stat (lots de 3 communs, 15 % de remise) : w = part de l'argent de chaque stat
+export function points(w, budget) { const t = Object.values(w).reduce((a, b) => a + b, 0), r = {}; for (const [s, x] of Object.entries(w)) { if (!AMELIO[s]) continue; let reste = budget * x / t, n = 0; for (;;) { const p = 0.85 * AMELIO[s].prix(n); if (reste < p) { n += reste / p; break; } reste -= p; n++; } r[s] = +(n * (s === 'nid' ? 0.5 : 1)).toFixed(2); } return r; }
+export const coutEquilibre = n => { let t = 0; for (let k = 0; k < n; k++) t += 0.85 * AMELIO[EQ6[k % 6]].prix(Math.floor(k / 6)); return t; };
+// Pièces au niveau maximum qui vont avec des achats : le plus de points utiles ; un malus dans une stat qu'on n'achète pas compte peu (c'est ce que fait un joueur fort)
+export function piecesPour(w) { const t = Math.max(...Object.values(w)), note = id => Object.entries(effetMax[id]).reduce((a, [s, v]) => a + v * (w[s] ? w[s] / t : v < 0 ? (EQ6.includes(s) ? 0.5 : 0.3) : EQ6.includes(s) ? 0.3 : 0.1), 0); return Object.fromEntries(SLOT_CLES.map(k => [k, [...parSlot[k]].sort((a, b) => note(b.id) - note(a.id))[0].id])); }
+export const moitie = fav => { const w = Object.fromEntries(EQ6.map(s => [s, 1 / 12])); w[fav] = (w[fav] || 0) + 0.5; return w; }; // le joueur fort ordinaire : la moitié de son argent dans sa stat, le reste équilibré
