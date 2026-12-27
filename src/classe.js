@@ -43,6 +43,10 @@ export const pointsServeur = () => { const p = lire(clePoints()); return Number.
 // (fn renvoie les rangs dont la boîte vient d'être donnée : le bilan les montre, une fois)
 let surMeilleur = null, boitesAMontrer = [];
 export const quandMeilleur = fn => { surMeilleur = fn; };
+// 27/12 : résultat du serveur pour mes statistiques du classé (main.js : progression.js compterClassee, une fois par match)
+let surResultat = null;
+export const quandResultat = fn => { surResultat = fn; };
+const signalerResultat = d => { try { if (d?.match != null) surResultat?.(d); } catch (e) { console.error(e); } };
 function noterPoints(r) {
   if (r.mes_points != null) ecrire(clePoints(), r.mes_points);
   if (r.mon_meilleur != null) try { const n = surMeilleur?.(r.mon_meilleur); if (n?.length) { boitesAMontrer.push(...n); if (M?.fin) afficherResultat(); } } catch (e) { console.error(e); }
@@ -174,7 +178,7 @@ export async function annulerRecherche() {
 export async function partieEnCours() {
   if (!classeEnLigne() || !connecte()) return null;
   const m = lire(CLE_MATCH); if (!m || Date.now() - m.t > 50 * 60000) { ecrire(CLE_MATCH, null); return null; }
-  try { const r = await appelServeur('classe_battre'); if (r.etat === 'partie' && !dejaJouee(r)) return r; } catch { return null; }
+  try { const r = await appelServeur('classe_battre'); if (r.etat === 'partie' && !dejaJouee(r)) return r; if (r.etat === 'aucun' && r.dernier) signalerResultat(r.dernier); } catch { return null; } // 27/12 : résultat arrivé page fermée
   ecrire(CLE_MATCH, null); return null;
 }
 export const oublierMatch = () => ecrire(CLE_MATCH, null);
@@ -281,7 +285,7 @@ async function battreMatch() {
   } catch { /* réseau : au prochain battement */ }
 }
 function resultat(d) {
-  M.resultat = d; afficherResultat();
+  M.resultat = d; signalerResultat(d); afficherResultat();
   if (SALON.spectateur) fermerSalon();
   finirSuivi();
 }

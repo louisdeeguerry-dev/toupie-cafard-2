@@ -140,3 +140,6 @@ Bots : avec la règle allumée, le modèle est corrigé (3,55 × ln de l'usure d
 
 Refaire : `charges-etapes.mjs` puis `pouce.mjs` avec `CHARGES=` ; `REMPLACER=` essaie une règle sans toucher au jeu. Données : `donnees/hydre-feu-27-12.json`, `charges-etapes-27-12.json`.
 Non vérifié : trois toupies ou plus, Hydre avec augmentes en physique, partie à la main, duel en ligne avec les deux essais allumés.
+
+## Après la fusion de `achats-ouverts` (gobelins plus jamais traversés)
+Remesuré sur la version fusionnée, 500 essais par case : 38 cases contre les gobelins et 14 duels, dont l'Hydre à l'étape 6 (88 à 95 %). Tous les écarts avec les tableaux ci-dessus restent dans le hasard des mesures.

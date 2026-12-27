@@ -18,7 +18,7 @@ import { partie, tutoSobre, nouvellePartie, commencerManche, majPartie, majResea
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles, preparerImpact } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
 import { suiviActif, duelActif } from './camSuivi.js';
-import { presenterDuel } from './presentation.js';
+import { presenterDuel, prechargerPresentation } from './presentation.js';
 import { Vector3 as THREE_V } from 'three';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from './data/pieces.js';
@@ -26,6 +26,8 @@ import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquip
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
 import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
+import { quandResultat } from './classe.js'; // 27/12 : statistiques du classé
+import { compterClassee } from './progression.js';
 import { classeEnLigne, normaleEnLigne, matchNormale, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur, suiviEnCours } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
 if (globalThis.__CROIX_ACCUEIL_AVANT) document.documentElement.classList.add('croix-avant'); // 26/12 : sans la ✕ de retour à l'accueil (Missions, Réglages, Entre amis, Boutique, Collection, Classement, compte) ni Échap sur Classement et compte
@@ -87,6 +89,9 @@ quandMeilleur(meilleur => {
   return n;
 });
 document.addEventListener('click', e => { if (e.target.closest?.('[data-rangs]')) UI.panneauRangs(save); if (e.target.closest?.('[data-ladder]')) UI.panneauLadder(); });
+// 27/12 : résultat classé du serveur (fin de match, ou au retour si le serveur le redonne) : compté une fois par match dans la sauvegarde
+quandResultat(d => { if (!compterClassee(save, d)) return; sauver(save); try { atelier.rendre(); } catch { /* pas encore créé */ } });
+document.addEventListener('click', e => { if (e.target.closest?.('[data-compte-classe]')) ouvrirCompte('connexion'); });
 initClasse();
 // 24/12 : partie classée trouvée : le salon multijoueur du match (src/classe.js) ; reprise au démarrage : après rappelsSalon
 function entrerMatch(r) { activerAudio(); jouerMatch(r, { profil: profilMoi(), rappels: rappelsSalon(() => {}) }); }
@@ -468,6 +473,7 @@ function demarrer(opts = {}) {
 }
 
 brancherInterface({
+  prechargerPresentation, // 27/12 : écran VS préparé pendant la boutique (match.js)
   presentation(moi, adv, fin, reseau) { presenterDuel(moi, adv, fin, reseau, { dureeMax: partie.tuto ? 30000 : undefined }); window.__tuto?.('vs'); },
   manche() {
     UI.majHud();

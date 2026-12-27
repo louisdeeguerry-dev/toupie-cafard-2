@@ -343,6 +343,7 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false) { /
 }
 
 // cb : { touche(cafard, toupie, degats, crit), tue(cafard, toupie, crit), choc(a, b, perte, bloque), mur(toupie), chute(toupie), eclair(cafard) }
+const SANS_ANTI_TRAVERSEE_GOBELINS = !!globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS;
 export function majToupies(dt, cb) {
   // En duel, l'usure ne commence que quand les DEUX camps ont lancé : l'ordre de lancer ne décide pas du duel
   const usureActive = !duel || new Set(toupies.filter(t => t.lancee).map(t => t.camp)).size > 1;
@@ -495,7 +496,14 @@ export function majToupies(dt, cb) {
     const m = s.masse / MASSE_BASE, poids = 1, tourne = Math.max(0, t.rotation) / ROTATION_CAFARD;
     for (const c of cafards) {
       if (c.mort || c.chute > 0) continue;
-      const dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz), min = r + c.r * 0.85;
+      let dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz); const min = r + c.r * 0.85;
+      // 27/12 (Coup de pouce : toupies très rapides) : un pas où la toupie est passée À TRAVERS le gobelin sans finir sur lui compte comme
+      // un contact : on la ramène au point de contact, le long de son trajet du pas. Ancien : globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS = true
+      if (d >= min + 0.004 && t.px0 != null && !SANS_ANTI_TRAVERSEE_GOBELINS) {
+        const mx = t.x - t.px0, mz = t.z - t.pz0, L2 = mx * mx + mz * mz, px = c.x - t.px0, pz = c.z - t.pz0, B = px * mx + pz * mz, C = px * px + pz * pz - min * min, D = B * B - L2 * C;
+        if (L2 > 0 && C > 0 && B > 0 && D > 0) { const s = (B - Math.sqrt(D)) / L2;
+          if (s < 1) { const k = s + (1 - s) * 0.02; t.x = t.px0 + mx * k; t.z = t.pz0 + mz * k; dx = c.x - t.x; dz = c.z - t.z; d = Math.hypot(dx, dz); } }
+      }
       if (d >= min + 0.004) continue;
       if (c.coup <= 0) {
         c.coup = 0.12;
