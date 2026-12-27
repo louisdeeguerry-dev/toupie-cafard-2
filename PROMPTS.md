@@ -3914,3 +3914,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-27 — Lames déployables : publiées (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Faire créer, régler et contrôler la stat « Lames déployables » de Louis : une portée proportionnelle à la rotation (100 % au lancer normal, 125 % au parfait, 50 % à mi-rotation), sans dégâts ajoutés, contre les gobelins et en duel.
 **Fait** : règle, allure (sabres courbes) et force (0,25 cm par point) ; défaut de riposte trouvé et corrigé ; la pointe vue est à la vraie portée, PC et téléphone, 0 erreur ; publié.
+
+## 2026-12-27 — 7 pièces des Lames déployables : publiées (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Faire créer des pièces qui portent la stat « Lames déployables » (demande de Louis : « plein de pièces qui auront ces stats à l'intérieur »), avec une forme qui explique le bonus et le malus, sans crédit Meshy ni changement des pièces existantes.
+**Fait** : 7 pièces modélisées, branchées (boîtes, collection, atelier, français et anglais) ; portée vue = portée réelle, PC et format téléphone, 0 erreur ; 111 pièces d'avant inchangées ; publié.
