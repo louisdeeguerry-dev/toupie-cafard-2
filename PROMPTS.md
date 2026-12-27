@@ -3938,3 +3938,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — Élan devant Coup de pouce, malus d'Élan, 4 pièces qui glissent (PC)
 **Prompt optimisé** : Équilibreur : un point d'Élan doit donner au moins un quart d'élan de plus qu'un point de Coup de pouce, les deux stats au milieu pour le joueur moyen. Malus d'Élan des pièces réduits en points, pire assemblage toujours en avant. Bonus entier pour les 4 pièces qui glissent. Anciens réglages derrière un interrupteur, ne pas publier.
 **Fait** : `POINT.elan` 2,5 (+14,3 %), `POINT.pouce` 3,8 (+10,8 %) ; places 4,3 et 4,5. Savonnette : malus de Diamètre, l'Élan étant impossible. Erreur de prix du banc corrigée. Détails : docs/REGLAGES-27-12.md.
+
+## 2026-12-27 — Banc prêt pour les valeurs fixes (PC)
+**Prompt optimisé** : Équilibreur : le banc doit lire les nouvelles formules du jeu sans en recopier, avant le rééquilibrage complet. Surveiller la Rotation.
+**Fait** : argent lu dans le jeu, étape 10 comptée dans les places, Excel aux nouvelles formules. Aucun réglage changé. Branche `banc-valeurs-fixes`.

@@ -68,3 +68,11 @@ Aujourd'hui 49 à 51 % en duel et −1 à −2 % d'argent : elles ne servent plu
 | Engrenage graissé (Rotation) | Perte de vitesse | 52 % | −3 / +2 % |
 
 Données : `donnees/banc-reference.json`, `donnees/pieces-glissantes-27-12.json`.
+
+## 27/12 : prêt pour les valeurs fixes (branche `banc-valeurs-fixes`)
+- L'argent d'un gobelin est calculé par la fonction du jeu (`gainGobelin`). L'ancienne formule ne sert qu'avec `__MULTIPLICATIONS_27_12`.
+- Contrôle : 15 cases, 200 essais, ancien jeu et valeurs fixes avec `__MULTIPLICATIONS_27_12` : résultats identiques.
+- L'étape 10 compte dans les places : un gain fixe pèse de moins en moins quand les gobelins paient plus.
+- Premier aperçu allégé (4 fois moins d'essais, places à ± 0,5, à refaire en complet) :
+  Prime à 10 points +10 % d'argent aux étapes 6 et 10 (avant +34 %), Combo +7 et +8 % (avant +21 et +23 %), Trèfle doré +10 et +9 % (avant +34 et +33 %).
+  Traînée de feu 2,8 et Poids 3,0 sont les plus fortes ; Rotation 3,5.

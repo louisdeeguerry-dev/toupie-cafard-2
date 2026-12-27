@@ -30,8 +30,8 @@ if (PARF && !S.includes('precision')) S.push('precision');
 const Z = {}, OR = {}; // force de duel (écart à la toupie de départ) et argent (× toupie de départ) selon la dose
 for (const s of S) { if (PARF && s === 'precision') { Z[s] = [[0, 0], [30, 0]]; OR[s] = { 2: [[0, 1], [30, 1]], 6: [[0, 1], [30, 1]] }; continue; }
   Z[s] = [[0, 0], ...DO.map(n => [n, ARGENT.includes(s) ? 0 : inv(Math.min(0.995, Math.max(0.005, M[`d ${s} ${n}`].moy))) + bal(n)])];
-  OR[s] = Object.fromEntries([2, 6].map(e => [e, [[0, 1], ...DO.map(n => [n, M[`g${e} ${s} ${n}`].or / M[`g${e} base 0`].or])]])); }
-const base = e => CAFARDS.primeEtape(e) * 5.6 * (1 + 0.13 * (Math.min(6, e) - 1)), orS = (s, d, e) => { const a = lire(OR[s][2], d), b = lire(OR[s][6], d); return a + (b - a) * Math.min(1, Math.max(0, (e - 2) / 4)); };
+  OR[s] = Object.fromEntries([2, 6, 10].filter(e => M[`g${e} ${s} 10`]).map(e => [e, [[0, 1], ...DO.map(n => [n, M[`g${e} ${s} ${n}`].or / M[`g${e} base 0`].or])]])); }
+const base = e => CAFARDS.primeEtape(e) * 5.6 * (1 + 0.13 * (Math.min(6, e) - 1)), orS = (s, d, e) => { const a = lire(OR[s][2], d), b = lire(OR[s][6], d); if (e > 6 && OR[s][10]) return b + (lire(OR[s][10], d) - b) * Math.min(1, (e - 6) / 4); /* 27/12 : étape 10 mesurée, l'avantage d'un gain fixe change avec les étapes */ return a + (b - a) * Math.min(1, Math.max(0, (e - 2) / 4)); };
 { const c = base(2), d = base(6); base.k = [M['g2 base 0'].or / c, M['g6 base 0'].or / d]; } // calé sur les deux étapes mesurées
 const or0 = e => base(e) * (base.k[0] + (base.k[1] - base.k[0]) * Math.min(1, Math.max(0, (e - 2) / 4)));
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), melange = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
