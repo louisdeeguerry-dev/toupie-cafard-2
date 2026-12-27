@@ -3238,3 +3238,9 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 **Prompt optimisé** : monteur son. Le début de « T'es au chômage ? » ne va pas : sons superposés, instruments pas au même rythme. Proposer trois débuts originaux courts, un seul son à la fois, même tempo, aucune musique de fond avant la fin du début, voix claire, au moins un essai une octave plus haut. Ne pas reprendre le jingle de la marque. Louis choisit à l'oreille avant tout montage.
 
 **Fait** : `outils/debuts.py` (dossier des shorts) : 1 basse grave, 2 une octave plus haut, 3 batterie seule, envoyés à Louis. Montages « chômage », « salaire » et « Noël » en attente de son choix.
+
+## 2026-12-27 — Shorts : début avec une vraie batterie, voix intacte (téléphone)
+
+**Prompt optimisé** : monteur son. Début de « T'es au chômage ? » plus ressemblant à la référence dans le style et l'énergie, sans en copier le motif, avec de vraies percussions libres de droits jouées seules. Voix intacte : trouver et supprimer le défaut. Un ou deux essais à écouter.
+
+**Fait** : défaut trouvé, la coupe tombait dans le « T » de « Télécharge ». Nouvelle voix sans coupe dans un mot, sans accélération ni baisse. Batterie Virtuosity Drums (CC0), motif original, deux essais (avant la voix, entre les deux phrases) dans `apercus/debuts/` du dossier des shorts. En attente de l'écoute de Louis.
