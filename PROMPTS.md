@@ -3226,3 +3226,9 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-27 — Shorts : trois vidéos programmées par jour (téléphone)
 **Prompt optimisé** : en tant que chargé de communication, passer de deux à trois shorts par jour (12 h, 18 h 30, 21 h) sur YouTube, TikTok et Instagram, avec trois jours d'avance, sans déplacer ce qui est programmé, sans doublon, et en montrant à Louis les vidéos par lots de trois avant toute publication.
 **Fait** : routine des shorts mise à jour, état des programmations noté pour les autres projets. Le premier lot de trois est en fabrication.
+
+## 2026-12-27 — Shorts : nouveau début sonore de « T'es au chômage ? » et les trois autres dans le même thème (PC)
+
+**Prompt optimisé** : Monteur son. Dans « T'es au chômage ? » (jugée parfaite), changer uniquement la musique du tout début, dans l'esprit du son envoyé par Louis, puis reprendre la musique actuelle. Refaire ensuite salaire, cadeaux de Noël et étudiant dans le même thème (même voix, même début). Rien n'est publié avant l'ouverture du concours.
+
+**Fait** : le son envoyé est le jingle d'une marque, il n'est donc pas repris ; début original composé par calcul (option `intro: percussion` de `outils/monter.py`). Version 3 envoyée à Louis. Voix de salaire et Noël enregistrées, montage en cours ; étudiant attend le quota de voix du 28/12.
