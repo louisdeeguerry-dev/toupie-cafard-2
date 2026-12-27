@@ -4018,3 +4018,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : Louis trouve anormal qu'un point de Coup de pouce donne plus d'élan qu'un point d'Élan. Dire si c'est justifié, sinon le faire corriger.
 
 **Fait** : pas justifié. Aujourd'hui +11 % par point pour l'Élan, +12,8 % pour le Coup de pouce, mieux placé chez les trois joueurs mesurés. Demandé à l'Équilibreur (branche `reglages-27-12`) : un point d'Élan donne nettement plus qu'un point de Coup de pouce, puis prix du Poids et des Lames. Pas encore appliqué.
+
+## 2026-12-27 — Améliorations en valeurs fixes, plus aucune multiplication (PC)
+
+**Prompt optimisé** : Chef de projet : dans tout le jeu, chaque amélioration ajoute une valeur fixe (Lames +X dégâts, Prime +X 💰 par gobelin, Diamètre +X cm, Rotation +50 tr/min à 1 000 comme à 10 000), jamais un % ni une multiplication. Relever ce qui multiplie, convertir, rééquilibrer, vérifier, publier.
+
+**Fait** : relevé dans le code. Déjà fixes : Rotation, Élan, Diamètre, Poids, Lames, Coup de pouce. À convertir : argent, pertes en % de la rotation ou de la vitesse, feu, pouvoirs × Lames, critique, parfait, augmentes, Jumelle. Confié au Développeur (branche `valeurs-fixes`) ; prix du Poids et des Lames suspendus. Question posée à Louis sur la Tirelire.
