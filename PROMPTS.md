@@ -3869,3 +3869,6 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-26 — Perte de vitesse : un point retire moins (PC)
 **Prompt optimisé** : Équilibreur. Baisser ce que retire un point d'Endurance (`POINT.endurance` seulement, prix inchangé, linéaire) pour que 0 % n'arrive qu'en partie exceptionnelle ; mesurer d'abord jusqu'où montent les points en partie, puis la force de la stat face aux autres.
 **Fait** : 0,0865 → 0,043 (0 % à 408 points au lieu de 203) ; duels à 5 / 10 / 20 points : 63 / 90 / 100 → 49 / 66 / 90 %. En partie, cette stat ne descendait jamais à 0 % : la Glisse, oui (15 points). Branche `perte-vitesse`, non publiée.
+## 2026-12-26 — les 8 pièces du Coup de pouce en 3D (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste 3D. Louis : « Il faudra donc créer des nouvelles pièces qui ont des malus de coup de pouce, etc. » Dessiner sous Blender environ 8 pièces, sur tous les emplacements et de raretés variées, dont la forme explique l'effet : le doigt accroche (bonus) ou glisse (malus). Les points restent à l'Équilibreur ; aucune pièce existante ne change.
+**Fait** : 4 bonus et 4 malus (branche `pieces-pouce`, fiche dans `docs/notes-sessions/2026-12-26-pieces-pouce.md`). 1 548 poses sans traversée, 103 pièces existantes identiques, écrans vus sur PC et au format téléphone. Non publié.
