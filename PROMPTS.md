@@ -4060,3 +4060,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : le lien cadeau donne une pièce tirée au hasard, avec les chances des boîtes mystère, au lieu de l'Âme de flamme. Toujours une pièce, jamais retirée une seconde fois, sans compter comme une boîte ouverte.
 
 **Fait** : consigne corrigée chez le Développeur.
+
+## 2026-12-27 — Version finale : le cadeau Instagram est une boîte mystère (PC, transmis par la session visibilité)
+
+**Prompt optimisé** : Développeur : le lien cadeau ajoute 1 boîte mystère normale, que le joueur ouvre lui-même (Louis : « On lui offre un carton, quoi. »). Annule l'Âme de flamme et la pièce au hasard.
+
+**Fait** : consigne finale envoyée au Développeur ; même méthode que les boîtes de rang pour ne jamais perdre ni doubler la boîte.
