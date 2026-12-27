@@ -69,7 +69,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__DIAMETRE_SURFACE` | src/data/pieces.js:381, src/stats.js:179, src/stats.js:226, src/stats.js:227 | le même effet que la version « en surface » à 2 points (mesurée équilibrée contre les cafards). Essai en surface : globalThis.__DIAMETRE_SURFACE = true. |
 | `__DISCORD_ACCUEIL_AVANT` | src/main.js:43 | 26/12 : ancien placement du bouton Discord de l'accueil (sur 🏅 au téléphone, 6 px sous JOUER sur PC) |
 | `__DIVISEUR_JUMELLE` | src/config.js:39 |  |
-| `__DUEL_ANCIEN` | src/bots.js:299, src/bots.js:312 | tests seulement : comparer avec l'ancien modèle |
+| `__DUEL_ANCIEN` | src/bots.js:302, src/bots.js:315 | tests seulement : comparer avec l'ancien modèle |
 | `__DUEL_BOTS_AVANT_27_12` | src/bots.js:294 | 27/12 : Coup de pouce 0,13 (mesuré : 5 / 10 / 20 points gagnent 55 / 55 / 57 % contre la toupie de départ, docs/EQUILIBRE-COUP-DE-POUCE.md) |
 | `__DUEL_HUD_AVANT` | src/main.js:100 |  |
 | `__DUEL_PRECHARGE_AVANT` | src/topMesh.js:64 | 27/12 : true = ancien chargement du duel (shaders de l'écran VS et des toupies compilés d'un coup à l'ouverture, image figée) |
@@ -213,7 +213,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__TUTO_FUSION_AVANT` | src/comptes.js:159, src/comptes.js:472, src/main.js:81, src/main.js:548 | 25/12 : fermé après ce duel = fait |
 | `__TUTO_SANS_POUCE` | src/tutoriel.js:22 | 27/12 : tutoriel sans l'étape du Coup de pouce (ancien) : globalThis.__TUTO_SANS_POUCE = true |
 | `__TUTO_SOBRE_AVANT` | src/match.js:34, src/match.js:35, src/match.js:57, src/match.js:66 (+5) | qui n'achètent rien, terrain neutre, rien de compté). Ancien tutoriel « sobre » : globalThis.__TUTO_SOBRE_AVANT = true |
-| `__USURE_PLUSIEURS` | src/bots.js:302, src/stats.js:207, src/stats.js:208 | Engrenage double et Multi-lancer ; pas la Jumelle, qui divise déjà les stats. Mesures : docs/GRANDE-PASSE-27-12.md. Allumer : globalThis.__USURE_PLUSIEURS = tru |
+| `__USURE_PLUSIEURS` | src/bots.js:305, src/stats.js:207, src/stats.js:208 | Engrenage double et Multi-lancer ; pas la Jumelle, qui divise déjà les stats. Mesures : docs/GRANDE-PASSE-27-12.md. Allumer : globalThis.__USURE_PLUSIEURS = tru |
 | `__VIE_AVANT_19_12` | src/config.js:120, src/config.js:121 | sans palier ni hausse par lancer (la vie est la même pendant tout un round). Ancienne courbe : globalThis.__VIE_AVANT_19_12 = true |
 | `__VIE_ETAPES` | src/config.js:118 | Ancien calcul (étapes ×1,03 puis ×1,12, et ×1,03 par lancer) : globalThis.__VIE_ETAPES = true. |
 | `__VIE_HAUSSE` | src/config.js:99 | 20/12 : vie des cafards (voir CAFARDS.vieCafard) ; hausse = % par round (Louis : 8 % « beaucoup trop » → 3 % en attendant sa valeur) |

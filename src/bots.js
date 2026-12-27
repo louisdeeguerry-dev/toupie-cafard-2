@@ -137,7 +137,7 @@ export function jouerLancerBot(b, n, etape) {
   const comp = compositionAvant(etape), [rTues, rOr] = rapportMelange(etape), capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid)); // 25/12 : nouveau mélange (1 et 1 avec l'ancien)
   const attendu = Math.exp(grandeursCafards(s, n, etape, modAug(b, 'cafards')).reduce((t, x, i) => t + x * POIDS_CAFARDS[i], 0)); // augmentes Insecticide…
   const hab = (0.6 + 0.8 * b.habilete) / (0.6 + 0.8 * 0.55), vise = STRATEGIE[b.strategie]?.vise ? 1.1 : 1;
-  const tues = Math.max(0, Math.min(capacite, Math.round(attendu * gainPouce(s.pouce || 0) * rTues * hab * vise * entre(0.6, 1.4))));
+  const tues = Math.max(0, Math.min(capacite, Math.round(attendu * gainPouce(s.pouce || 0) * gainLames(s.deploie || 0) * rTues * hab * vise * entre(0.6, 1.4))));
   const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].prime, 0);
   const primeReelle = 1 - 0.05 * (Math.min(3, etape) - 1); // mesuré : les cafards tués sont un peu moins payés que la moyenne (les gros résistent)
   const bonusCombo = COMBO_CAFARDS * s.comboBonus * Math.max(0, tues - 1) * Math.min(1, s.comboFenetre);
@@ -294,13 +294,16 @@ export const POIDS_DUEL = globalThis.__ATTAQUE_AVANT_25_12 ? [1.86, 10.123, 2.80
   : globalThis.__DUEL_BOTS_AVANT_27_12 ? [0.369, 10.993, 0.452, 0.661, 2.769, 0.004, 2.986, 0.034, 0.273, 0.485, 0.094, 12.214, 0.446, 0.609, 1.242, 0.13] // 27/12 : Coup de pouce 0,13 (mesuré : 5 / 10 / 20 points gagnent 55 / 55 / 57 % contre la toupie de départ, docs/EQUILIBRE-COUP-DE-POUCE.md)
   : [0.187, 10.155, 0.459, 0.627, 2.508, 0, 2.423, 0.048, 0.222, 0.478, 0.091, 13.432, 0.904, 0.747, 1.049, 0.1]; // 27/12, grande passe : recalé avec 76 duels de spécialistes de plus (chaque stat à 5, 10, 20 et 30 points) : écart 9,5 → 6,5 points de %, stratégies complètes 6,2 → 6,0. L'ancien ne voyait pas assez le Critique, le Feu et le Blocage à forte dose
 export const SIGMA_DUEL = 0.272;
+// 27/12 : Lames déployables (s.deploie en m, portée au lancer normal à fond), calé sur la vraie physique, riposte gardée (docs/LAMES-DEPLOYABLES-VALEURS.md)
+export const LAMES_DUEL = 4.8; // force × exp(4,8 × portée). Compromis : 3,7 colle contre une toupie sans points (53 / 60 / 75 / 85 % à 5 / 10 / 20 / 30 points), mais sous-estime contre une toupie équilibrée au même nombre de points (42 / 43 / 54 / 63 %)
+export const gainLames = portee => (1 + 15 * portee) ** 0.8; // gobelins écrasés : × 1,25 / 1,40 / 1,83 / 2,12 (moyenne des étapes 2, 4 et 6)
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);
   if (globalThis.__DUEL_ANCIEN) return forceDuelAncien(s); // tests seulement : comparer avec l'ancien modèle
   // 27/12 : usure à plusieurs (essai éteint, stats.js) : en vraie physique elle pèse un tiers de moins que ce que dit la durée de rotation seule
   // (Hydre : 95 % de duels sans la règle, 62 % avec 8 %, 51 % avec 10 %)
   const usure = globalThis.__USURE_PLUSIEURS ? 3.55 * Math.log(usurePlusieurs(s.toupies - 1 - (j.niveaux?.jumelle || 0))) : 0;
-  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], usure));
+  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], usure + LAMES_DUEL * (s.deploie || 0)));
 }
 // (obsolète 15/12, gardé pour comparer) ancien modèle : hasard uniforme 0,7-1,3
 function forceDuelAncien(s) {
