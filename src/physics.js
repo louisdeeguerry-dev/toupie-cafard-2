@@ -126,6 +126,7 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
     const parfait = puissance > 1, R = referencesLancer(t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)), t.s.vitesse * (parfait ? 1 : 0.35 + 0.65 * puissance), parfait);
     Object.assign(t, { rotationMax: R.rotationLancer, rotBase: R.rotationBase, vitLancer: R.vitesseLancer, auMur: false, vx: (dx / n) * R.vitesseLancer, vz: (dz / n) * R.vitesseLancer });
   }
+  t.vPouce0 = Math.hypot(t.vx, t.vz); // 26/12 : vitesse de SON lancer (Coup de pouce : jamais plus vite que ça)
   t.rotation = t.rotationMax;
   t.mesh.racine.visible = true;
   t.mesh.racine.position.set(x, 0, z);
@@ -133,6 +134,23 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
 }
 
 export const enJeu = t => t.lancee && !t.tombe;
+// 26/12 (Louis) : Coup de pouce. Toutes les toupies DEBOUT de la liste repartent dans la direction (dx, dz), à
+// part × vitesse de leur lancer (part = s.pouce, stats.js), jamais plus vite que leur lancer, jamais plus lentement qu'avant ; la rotation ne change pas.
+// Rend le nombre de toupies relancées. Une fois par lancer : chaque toupie retient qu'elle a reçu son geste (t.pouceFait, remis à zéro par un nouveau lancer).
+export function coupDePouce(liste, dx, dz) {
+  if (globalThis.__SANS_COUP_DE_POUCE) return 0;
+  const n = Math.hypot(dx, dz);
+  if (!Number.isFinite(n) || n < 1e-6) return 0;
+  let k = 0;
+  for (const t of liste || []) {
+    if (!enJeu(t) || t.fige || t.pouceFait) continue; // un seul geste par lancer (chaque toupie le garde en mémoire)
+    t.pouceFait = true;
+    const vLancer = t.vPouce0 || t.s.vitesse, w = Math.max(Math.hypot(t.vx, t.vz), Math.min(1, t.s.pouce || 0) * vLancer);
+    t.vx = (dx / n) * w; t.vz = (dz / n) * w; k++;
+    relais('pouce', { x: +t.x.toFixed(4), z: +t.z.toFixed(4) });
+  }
+  return k;
+}
 // 19/12 (règle 3) : seuil de chute = rotation de BASE du lancer × Équilibre (le parfait ne le change pas) ; chute dès rotation ≤ seuil,
 // vérifiée aussi juste après un choc. Avant : rotation < rotation de départ (parfait compris) × Équilibre
 export const seuilDe = t => reglesCombat() ? seuilRegle(t.rotBase ?? t.rotationMax, t.s.seuilChute) : t.rotationMax * t.s.seuilChute;

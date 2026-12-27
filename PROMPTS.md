@@ -3844,3 +3844,13 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-26 — Pièges des gobelins moins forts (PC)
 **Prompt optimisé** : Rôle : équilibreur et développeur. Un piège de gobelin ralentit la toupie sans jamais l'arrêter et coûte nettement moins de rotation ; même logique de poids et d'Inertie que la toile, sans plafond caché. Ne pas publier.
 **Fait** : un seul coup de frein à chaque entrée. Toupie normale : −20 % de vitesse et −2 % de rotation, au lieu d'un arrêt complet et −12,5 %. Écrasés et argent inchangés. Interrupteur `__PIEGES_AVANT_26_12`. Non publié.
+## 2026-12-26 — Coup de pouce : nouvelle stat et geste (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/notes-sessions/2026-12-26-coup-de-pouce.md : un geste par lancer relance ses toupies debout dans la direction glissée (part × vitesse de lancer, jamais plus vite que le lancer, jamais un frein), base pour tous + stat ; gobelins, bots, duels entre amis, salon, mêlée ; interface, son, effet, FR/EN ; valeurs provisoires dans POINT ; stat en boutique ; modèle des simulations ; interrupteur __SANS_COUP_DE_POUCE. Branche coup-de-pouce depuis 8119180, poussée, non publiée.
+### Fait
+- Nouveau src/coupDePouce.js (geste, repère 👆, aide), physics.js (coupDePouce), match.js (bots, réseau hôte/invité/mêlée), stats.js + pieces.js (POINT.pouce = 1 PROVISOIRE), bots.js (POUCE_VITESSE PROVISOIRE), textes, son.
+- Tests (Supabase bloqué, profil vide) : gobelins PC + téléphone, bot, duel ?local hôte/invité 7/7, mêlée 6/6, 2 toupies, vues suivie/dessus, anglais, vieille sauvegarde : 0 erreur.
+
+## 2026-12-26 — Réglage du Coup de pouce (PC)
+**Prompt optimisé** : Rôle : équilibreur. Régler le Coup de pouce (base, pente, POINT.pouce, modèle des bots) pour que le geste gratuit rapporte moins, que les points se sentent tout en restant sous l'Élan, et que bots et joueurs en profitent pareil ; mesurer avant et après (gobelins, argent, duels, tournoi, mélanges). Ne pas publier.
+**Fait** : base 0,5 → 0,2, POINT.pouce 1 → 1,3, modèle des bots corrigé (GAIN_POUCE). Geste gratuit : +17 à +26 % de gobelins → +8 à +9 %. Pouce sous l'Élan contre les gobelins. En duel, les points font un peu perdre. 8 bots sur 8 : hasard. Détails : docs/EQUILIBRE-COUP-DE-POUCE.md. Branche `coup-de-pouce-equilibre`, non publiée.

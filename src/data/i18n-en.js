@@ -1341,4 +1341,17 @@ export default {
 "💥 Ta toupie a été éliminée pendant ton absence": "💥 Your top was knocked out while you were away",
 "La partie est terminée (plus personne ne répond).": "The game is over (nobody is answering any more).",
 "🔌 L'hôte a quitté la partie": "🔌 The host left the game",
+"Coup de pouce": "Flick",
+"👆 Coup de pouce": "👆 Flick",
+"Une fois par lancer, glisse le doigt ou la souris pendant que ta toupie tourne : elle repart dans cette direction, à une part de la vitesse de son lancer (jamais plus vite que son lancer, jamais freinée). Contre les gobelins et en duel, sur tes toupies seulement.": "Once per launch, swipe your finger or the mouse while your top spins: it sets off in that direction, at a share of its launch speed (never faster than its launch, never slowed down). Against goblins and in duels, on your own tops only.",
+"relance à {n} % de la vitesse du lancer": "relaunches at {n} % of the launch speed",
+"{n} % de la vitesse du lancer au Coup de pouce": "{n} % of the launch speed on the Flick",
+"rendus par le Coup de pouce (lancer à pleine jauge)": "given back by the Flick (full-gauge launch)",
+"au Coup de pouce": "on the Flick",
+"{n} % du lancer": "{n} % of launch",
+"Une fois par lancer, pendant que ta toupie tourne, fais glisser le doigt ou la souris sur le plateau (un trait assez long) : toutes tes toupies debout repartent dans cette direction. Leur vitesse devient une part de la vitesse de LEUR lancer (tout le monde a une petite part de base ; la stat l'agrandit), jamais plus vite que le lancer, et jamais moins vite qu'avant : le geste ne freine pas. La rotation ne change pas. Contre les gobelins et en duel (bots, amis, salon, mêlée), seulement sur tes propres toupies. Le repère 👆 « Coup de pouce » montre qu'il est encore disponible.": "Once per launch, while your top spins, swipe your finger or the mouse across the board (a long enough stroke): all your standing tops set off in that direction. Their speed becomes a share of THEIR launch speed (everyone has a small base share; the stat makes it bigger), never faster than the launch, and never slower than before: the gesture never brakes. Spin does not change. Against goblins and in duels (bots, friends, lobby, melee), on your own tops only. The 👆 \"Flick\" marker shows it is still available.",
+"👆 Coup de pouce : glisse le doigt sur le plateau": "👆 Flick: swipe across the board",
+"👆 Coup de pouce utilisé": "👆 Flick used",
+"Coup de pouce ! Une fois par lancer, glisse le doigt ou la souris sur le plateau : tes toupies repartent dans cette direction.": "Flick! Once per launch, swipe your finger or the mouse across the board: your tops set off in that direction.",
+"👆 Coup de pouce !": "👆 Flick!", // 26/12 : Coup de pouce
 };
