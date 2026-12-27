@@ -4042,3 +4042,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : en duel, les Lames renforcent le laser comme contre les gobelins. Changer la règle, la tester, mettre l'aide à jour, puis régler la force du laser avec le rééquilibrage.
 
 **Fait** : écart trouvé dans le code (les éclairs comptaient les Lames dans les deux modes, le laser seulement contre les gobelins), accord de Louis. Confié au Développeur sur `valeurs-fixes` (ancien jeu : `__LASER_SANS_LAMES_DUEL`), Équilibreur prévenu.
+
+## 2026-12-27 — Le Diamètre est une stat d'argent (PC)
+
+**Prompt optimisé** : Chef de projet : juger le Diamètre comme Prime ou les gobelins dorés (plus de portée, donc plus d'argent), et comme un moyen de faire plus de contacts en duel avec une toupie offensive. Ne plus compter ses duels perdus comme un défaut.
+
+**Fait** : règle transmise à l'Équilibreur. Mesures existantes (joueur fort, argent des gobelins à 10 / 20 / 30 points) : étape 6, Diamètre 15,4 / 26,9 / 30,2 contre Prime 16,5 / 20,6 / 24,8 ; étape 2, 11,2 / 13,5 / 15,1 contre 11,9 / 15,0 / 18,0. Contacts en duel : à mesurer.
