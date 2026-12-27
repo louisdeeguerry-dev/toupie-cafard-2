@@ -2,7 +2,7 @@
 // un niveau de jeu (habileté), une façon de dépenser son argent (style), parfois un terrain.
 // Pendant que tu joues tes lancers, eux « jouent » les leurs : leur argent dépend de leur toupie, de leur habileté
 // et de la résistance des cafards, et ils achètent vraiment dans la boutique (mêmes prix que toi).
-import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE } from './config.js';
+import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE, PARFAIT_AVANT } from './config.js';
 import { PIECES, PIECE, nivMaxPiece, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from './data/boutique.js';
@@ -257,7 +257,10 @@ export function lancerDuelBot(b, cible) {
   const avance = 0.15 + 0.35 * b.habilete;
   const tx = (cible ? cible.x + cible.vx * avance : 0) + (Math.random() - 0.5) * bruit;
   const tz = (cible ? cible.z + cible.vz * avance : 0.1) + (Math.random() - 0.5) * bruit;
-  const parfait = Math.random() < b.habilete * b.habilete * 0.8;
+  // 27/12 : sa part de parfaits suit la largeur de SA zone, comme pour un joueur (0,8 × habileté² pour une zone de 10 %, la largeur de départ d'avant) :
+  // moitié moins à 5 %, plus s'il achète de la Précision. Avant : la même part quelle que soit la zone.
+  const zone = PARFAIT_AVANT ? 0.1 : Math.max(0, statsToupie(b.equipe, b.niveaux, b.nivPieces).parfait);
+  const parfait = Math.random() < b.habilete * b.habilete * 0.8 * (zone / 0.1);
   const puiss = parfait ? 1.25 /* zone PARFAIT : +25 % */ : Math.min(1, Math.max(0.3, 0.45 + 0.5 * b.habilete + (Math.random() - 0.5) * bruit));
   return { tx, tz, puiss };
 }

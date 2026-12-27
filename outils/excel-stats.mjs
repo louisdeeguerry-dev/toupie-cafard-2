@@ -64,7 +64,7 @@ const F = [
   ['tornade', 'Rayon du tourbillon (m)', '0.1+0.012*PENTE*P', '0.000', 'tornadeRayon', ''],
   ['puissance', 'Rotation de départ (tours)', '600*(1+0.19*PENTE*L)', '0', 'tours', ''],
   ['elan', 'Vitesse de lancer', '0.95*(1+0.1*PENTE*L)', '0.000', 'vitesse', ''],
-  ['precision', 'Zone PARFAIT du lanceur', '0.1*(1+0.2*PENTE*L)', '0.000', 'parfait', ''],
+  ['precision', 'Zone PARFAIT du lanceur', '0.05+0.02*PENTE*(L-MIN(0,L)/2)', '0.000', 'parfait', '27/12 : 5 % de la jauge au départ (avant : 10 %), même gain par point ; un malus de pièce retire moitié moins. Prix en boutique × 2 (PRIX_PROPRE)'],
   ['multi', 'Toupies lancées', '1+ROUND(MAX(0,L),0)', '0', 'toupies', ''],
   ['nid', 'Cafards en plus sur le bureau', 'TRUNC(2*L+SIGN(L)*0.000001)/2', '0.0', 'nid', 'au demi-cafard près (0,5 = 1 de plus un lancer sur deux)'],
   ['prime', 'Argent par cafard (×)', '(1+0.12*PENTE*L)*(1+MAX(0,(0.025/REF_CHANCE+0.015*PENTE)*MAX(0,L_chance)-1)*(MULT_DORE-1)/MULT_DORE)', '0.000', 'prime', 'le surplus de cafards dorés au-delà de 100 % s\'ajoute ici (16/12 nuit)'],
