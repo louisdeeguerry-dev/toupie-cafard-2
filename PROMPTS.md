@@ -4096,3 +4096,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : écris un plan court pour retrouver d'où vient chaque boîte ouverte (et les écrous qui l'ont payée), afin de repérer les abus. Repérage seulement, rien en ligne ni dans la base réelle avant l'accord de Louis.
 
 **Fait** : plan écrit hors du dépôt public, à valider par Louis. Rien n'est codé. Aura d'Amplification à 4 niveaux montrée à Louis (`dc8fe83`, pas en ligne).
+
+## 2026-12-27 — Suivre l'origine des boîtes : étape A lancée (PC)
+
+**Prompt optimisé** : Développeur : prépare l'étape A du plan (le serveur compare chaque sauvegarde à la précédente et note les écarts), puis l'étape B (journal des origines). Repérage seulement ; base réelle inchangée avant un nouvel accord de Louis.
+
+**Fait** : Louis a dit « Oui, A puis B ». Étape A confiée au Développeur, hors du dépôt public. Amplification à charges cumulées (`dc8fe83`) relue, essais bons.
