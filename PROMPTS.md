@@ -3913,3 +3913,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — argent des gros gobelins baissé (PC)
 **Prompt optimisé** : Rôle : équilibreur. Baisser l'argent des gros gobelins (gros, blindé, coureur ×2 → ×1,5 ; piégeur ×3 → ×2), en garantissant que chacun paie toujours plus qu'un gobelin normal, arrondis compris, étapes 1 à 20, avec et sans Prime. Doré inchangé. Mesurer l'argent par partie et les stats d'argent, sans les corriger. Bots, textes, interrupteur. Ne rien publier.
 **Fait** : réglage appliqué, arrondi corrigé (égalités possibles aux étapes 3 et 4), bots recalés. Argent d'une partie : −31 à −37 %. Prime, Combo et Trèfle gardent leur place. Ancien : `__GROS_GOBELINS_AVANT_27_12`. Détails : docs/ARGENT-GOBELINS.md.
+
+## 2026-12-27 — Coup de pouce basé sur l'élan de base (PC)
+**Prompt optimisé** : Rôle : équilibreur. La poussée du Coup de pouce doit être une part de l'élan de base (toupie sans aucun point, calculé), jamais renforcée par l'Élan, la jauge ou le parfait ; même règle contre les gobelins, en duel, pour les bots et en ligne. Garder 30 % sans point et la valeur du point. Textes français et anglais, Excel, test relançable, interrupteur, mesures avant et après. Ne rien publier.
+**Fait** : appliqué (28,5 cm/s quel que soit l'Élan ; avant 28,5 / 59,9 / 91,2 à 0 / 10 / 20 points). Élan : −7 à −10 % de gobelins ; Coup de pouce : pas de perte, toujours sous la moyenne. Réglage proposé, non appliqué. Ancien : `__POUCE_ELAN_LANCER_27_12`. Détails : docs/EQUILIBRE-COUP-DE-POUCE.md.

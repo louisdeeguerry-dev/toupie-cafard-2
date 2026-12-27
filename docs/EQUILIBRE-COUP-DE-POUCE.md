@@ -127,3 +127,37 @@ Les points de Pouce font donc un peu PERDRE en duel (2 toupies + 8 Pouce contre 
 
 ## Non vérifié
 Visée de vrais joueurs ; une stratégie spécialisée Pouce qui achète ses points en partie ; le ressenti en jeu.
+
+## 27/12 soir : la poussée dépend de l'élan DE BASE, plus de l'élan du lancer
+Louis : « quand j'améliore l'élan, je veux pas que le coup de pouce soit amélioré aussi. » Les sections ci-dessus décrivent la règle d'avant.
+Poussée = part × élan d'une toupie sans aucun point (`elanDeBase()`, stats.js : 95 cm/s, calculé). Une seule fonction, `poussee` (physics.js), sert au geste du joueur, aux bots, au duel en ligne et aux bancs de mesure. `POUCE_MOYEN` (30 %) et `POINT.pouce` (1,75) inchangés. Ancien : `globalThis.__POUCE_ELAN_LANCER_27_12 = true`.
+
+| poussée (cm/s) | 0 point d'Élan | 10 | 20 | lancer parfait |
+|---|---|---|---|---|
+| avant | 28,5 | 59,9 | 91,2 | 35,6 |
+| après | 28,5 | 28,5 | 28,5 | 28,5 |
+
+Avec 10 points de Coup de pouce : 75,9 cm/s partout. Test : `node tests/pouce-elan-de-base.mjs <playwright-core>`.
+
+**Gobelins écrasés à argent égal** (400 lancers par case, ± 0,07)
+| | étape 2, 800 💰 | étape 2, 1 500 💰 | étape 6, 800 💰 | étape 6, 1 500 💰 |
+|---|---|---|---|---|
+| Coup de pouce seul | 4,95 → 4,92 | 5,00 → 5,23 | 2,77 → 2,81 | 2,94 → 2,97 |
+| Élan seul | 5,21 → 4,84 | 5,67 → 5,08 | 3,54 → 3,29 | 3,84 → 3,53 |
+| Élan + Coup de pouce | 5,78 → 5,22 | 5,84 → 5,63 | 3,88 → 3,46 | 4,14 → 3,73 |
+
+**Duels à argent égal** : moitié du budget dans la stat, moitié équilibrée, contre une toupie équilibrée (1 500 duels, ± 1,1 %)
+| | 300 💰 | 800 💰 | 1 500 💰 |
+|---|---|---|---|
+| Coup de pouce | 32 → 34 % | 29 → 31 % | 29 → 24 % |
+| Élan | 34 → 34 % | 36 → 32 % | 31 → 31 % |
+| Élan + Coup de pouce | 37 → 36 % | 36 → 32 % | 39 → 31 % |
+
+Tout dans une seule stat : 0,5 à 14 % de victoires, avant comme après (contre une toupie équilibrée, ces stats seules perdent toujours).
+
+**Place moyenne simulée** (`passe-places.mjs`, 4,5 = milieu, les stats vont de 3,1 à 7,1) : Coup de pouce 5,92 → **5,74** ; Élan 4,87 → **5,18**. Les autres stats ne bougent pas (moins de 0,1).
+Le Coup de pouce ne perd rien, mais il était et reste sous la moyenne : 4e en partant du bas, devant Tourbillon, Diamètre et Glisse.
+**Proposé, PAS appliqué** : `POINT.pouce` × 1,67 (2,9, soit +8,3 % par point) l'amène à 5,2, au niveau de l'Élan ; × 2,19 (3,8, +10,9 % par point) au milieu, 4,5. Lu sur la courbe mesurée, à vérifier en physique avant d'appliquer.
+
+**Bots** : `GAIN_POUCE` inchangé : sa table dépend de la part seule et a été mesurée à l'élan de base, elle est donc plus juste qu'avant.
+Non vérifié : partie en ligne à deux appareils (seulement le code commun), vraie visée des joueurs, places des autres stats remesurées en physique avec la nouvelle règle.

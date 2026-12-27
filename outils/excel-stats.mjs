@@ -64,6 +64,8 @@ const F = [
   ['tornade', 'Rayon du tourbillon (m)', '0.1+0.012*PENTE*P', '0.000', 'tornadeRayon', ''],
   ['puissance', 'Rotation de départ (tours)', '600*(1+0.19*PENTE*L)', '0', 'tours', ''],
   ['elan', 'Vitesse de lancer', '0.95*(1+0.1*PENTE*L)', '0.000', 'vitesse', ''],
+  ['pouce', 'Coup de pouce : part de l\'élan de base', 'MAX(0,0.3+0.05*PENTE*L)', '0.0%', 'pouce', '27/12 : élan de base = celui d\'une toupie sans aucun point ; l\'Élan, la jauge et le parfait n\'y changent rien'],
+  ['pouce', 'Coup de pouce : vitesse ajoutée (cm/s)', '95*MAX(0,0.3+0.05*PENTE*L)', '0.0', s => 100 * s.pouce * ST.elanDeBase(), '95 cm/s = élan de base'],
   ['precision', 'Zone PARFAIT du lanceur', '0.05+0.02*PENTE*(L-MIN(0,L)/2)', '0.000', 'parfait', '27/12 : 5 % de la jauge au départ (avant : 10 %), même gain par point ; un malus de pièce retire moitié moins. Prix en boutique × 2 (PRIX_PROPRE)'],
   ['multi', 'Toupies lancées', '1+ROUND(MAX(0,L),0)', '0', 'toupies', ''],
   ['nid', 'Cafards en plus sur le bureau', 'TRUNC(2*L+SIGN(L)*0.000001)/2', '0.0', 'nid', 'au demi-cafard près (0,5 = 1 de plus un lancer sur deux)'],
