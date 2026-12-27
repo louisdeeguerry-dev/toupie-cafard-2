@@ -4168,3 +4168,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **🎯 Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, installe aussi le suivi des boîtes. » Installer la partie serveur, ajouter le suivi au jeu, mettre à jour la page de confidentialité, publier. Aucun changement visible pour le joueur.
 
 **Fait** : serveur installé et vérifié le 28/12 (purge chaque nuit) ; jeu et page de confidentialité réunis avec le cadeau du premier achat et les notes de mise à jour ; essais en cours avant publication.
+
+## 2026-12-28 — Installer la baisse mensuelle du classement et le concours (PC)
+
+**🎯 Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, installe » (chacun garde la moitié de ses points à chaque fin de mois ; 100 € au premier du classement le 28 février 2027). Relire le travail du Développeur, installer au serveur, puis publier.
+
+**Fait** : branche `concours-100` (ef70b12) relue ; `docs/supabase/concours.sql` installé le 28/12 (migration `concours_saisons_mensuelles`), première baisse le 31/01/2027. Reste : accord de Louis sur les délais du règlement (7 et 14 jours), puis publication du bouton et du règlement.
