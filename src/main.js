@@ -6,6 +6,7 @@ import { porteComptes, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs
 import { ACTUALISATION, versionActuelle, versionEnLigne, nouvelleVersionAuto, retourDePaiement, recharger, motApresMiseAJour } from './actualisation.js';
 // 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_26_12 = true
 import { compterJoueur, compterPartie } from './compteur.js';
+import { initNotifications, proposer as proposerNotifications } from './notifications.js'; // 27/12 : rappel des missions du jour
 let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau de la partie (sinon « Lancer 1/3 » l'efface aussitôt)
 let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée : une partie n'est comptée qu'une fois
 import { pseudoAppareil, nomRecu } from './data/pseudos.js';
@@ -184,6 +185,7 @@ else {
 const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
 initControles(renderer.domElement);
 initParametres();
+initNotifications(() => save).then(() => proposerNotifications()).catch(e => console.warn('notifications', e?.message)); // 27/12 : rien tant que le serveur n'est pas installé
 // 17/12 soir (Louis : « des icônes avec de la personnalité ») : icônes maison 3D néon (Blender, outils/blender/icones) dans la barre
 // de menu, à la place des emojis. Anciens emojis : globalThis.__ICONES_MENU_EMOJI = true
 if (!globalThis.__ICONES_MENU_EMOJI) for (const [nav, n] of Object.entries({ menu: 'accueil', atelier: 'atelier', boutiqueMeta: 'boutique', collection: 'collection', ami: 'defi', parametres: 'reglages' })) {
@@ -610,6 +612,7 @@ function retourAtelier() {
   allerA('menu');
   majVitrine();
   if (actuApresPartie) actuMinuteur = setTimeout(actualiserApresPartie, 1500);
+  setTimeout(() => proposerNotifications().catch(() => {}), 900); // 27/12 : proposition des notifications (une seule fois, jeu installé)
 }
 
 // 26/12 (Louis : « un bouton pour actualiser aussi la version du jeu et une actualisation automatique à la fin de chaque partie ») : src/actualisation.js
