@@ -1,5 +1,6 @@
 // Concours des 100 € (27/12) : bouton de l'écran Classée et sa fenêtre (jours restants, 100 €, ma place, règlement), sans compte,
-// en anglais, mode normal (pas de bouton), interrupteur __SANS_CONCOURS, dates (fin, jours restants). Compte et classé factices
+// en anglais, mode normal (pas de bouton), interrupteur __SANS_CONCOURS, dates (fin, jours restants).
+// 28/12 : saisons mensuelles : date de la prochaine fin (heure d'été comprise), phrase « Nouvelle saison » une fois, points relus. Compte et classé factices
 // (localStorage), comptes-config.js servi vide, tout ce qui n'est pas localhost est coupé. Le serveur : outils/concours-pglite.mjs.
 //   node tests/concours.mjs [chemin de playwright-core] [dossier des captures]
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
@@ -15,7 +16,7 @@ const TAILLES = { pc: { viewport: { width: 1000, height: 650 }, deviceScaleFacto
 const nav = await chromium.launch({ channel: 'chrome', headless: true });
 const bloques = new Set();
 
-// o : { taille, compte (connecté), langue, mode, drapeau }
+// o : { taille, compte (connecté), langue, mode, drapeau, avant : { saison, points, cache } (saison vue la dernière fois) }
 async function ouvrir(o) {
   const ctx = await nav.newContext(TAILLES[o.taille || 'pc']);
   await ctx.route('**/*', rt => { const u = new URL(rt.request().url()); if (u.hostname !== 'localhost') { bloques.add(u.hostname); return rt.abort('blockedbyclient'); }
@@ -28,7 +29,8 @@ async function ouvrir(o) {
     localStorage.setItem('tc2-comptes-factices', '1'); localStorage.setItem('tc2-musique', '0'); localStorage.setItem('tc2-langue', o.langue || 'fr');
     if (o.compte) {
       localStorage.setItem('tc2-factice-base', JSON.stringify({ comptes: { 'essai@exemple.test': { uid: 'factice-essai', email: 'essai@exemple.test', pseudo: 'Essai', mdp: 'essai' } }, sauvegardes: {} }));
-      localStorage.setItem('tc2-factice-session', JSON.stringify('factice-essai')); localStorage.setItem('tc2-classe-points:factice-essai', '135');
+      localStorage.setItem('tc2-factice-session', JSON.stringify('factice-essai')); localStorage.setItem('tc2-classe-points:factice-essai', String(o.avant?.cache ?? 135));
+      if (o.avant) localStorage.setItem('tc2-classe-saison:factice-essai', JSON.stringify({ saison: o.avant.saison, points: o.avant.points }));
       localStorage.setItem('tc2-factice-classe', JSON.stringify({ file: {}, matchs: {}, rang: { 'factice-essai': 135, a1: 300, a2: 200 }, pseudos: { 'factice-essai': 'Essai', a1: 'Alpha', a2: 'Beta' }, parties: { 'factice-essai': 2, a1: 3, a2: 2 } }));
     }
   }, o);
@@ -56,6 +58,18 @@ const etat = p => p.evaluate(() => {
   ok(d.fin === '2027-02-28T23:00:00.000Z' && d.prix === 100, 'fin = 1er mars 0 h à Paris, prix 100 €', d);
   ok(d.j27 === 64 && d.j28matin === 1 && d.j27f === 2, 'jours restants (arrondis au-dessus) : 64 le 27/12 à midi (63,5), 2 le 27/02, 1 le 28/02', d);
   ok(d.actif2359 && !d.actifFin, 'actif jusqu\'au 28/02 23 h 59 59, fini le 1er mars à 0 h', d);
+  const S = await p.evaluate(async () => { const m = await import('/src/concours.js'); const P = s => Date.parse(s);
+    const f = s => { const t = P(s); return [new Date(m.finSaison(t)).toISOString(), m.saisonId(t), m.texteFinSaison(t)].join(' | '); };
+    return [f('2026-12-27T12:00:00+01:00'), f('2027-01-31T23:59:59+01:00'), f('2027-02-01T00:00:00+01:00'), f('2027-02-28T23:59:59+01:00'),
+      f('2027-03-31T23:59:59+02:00'), f('2027-04-01T00:00:00+02:00'), f('2027-10-31T23:59:59+01:00'), f('2027-12-15T12:00:00+01:00')]; });
+  const SA = ['2027-01-31T23:00:00.000Z | 2027-01 | Fin de saison : 31 janvier', '2027-01-31T23:00:00.000Z | 2027-01 | Fin de saison : 31 janvier',
+    '2027-02-28T23:00:00.000Z | 2027-02 | Fin de saison : 28 février', '2027-02-28T23:00:00.000Z | 2027-02 | Fin de saison : 28 février',
+    '2027-03-31T22:00:00.000Z | 2027-03 | Fin de saison : 31 mars', '2027-04-30T22:00:00.000Z | 2027-04 | Fin de saison : 30 avril',
+    '2027-10-31T23:00:00.000Z | 2027-10 | Fin de saison : 31 octobre', '2027-12-31T23:00:00.000Z | 2027-12 | Fin de saison : 31 décembre'];
+  ok(JSON.stringify(S) === JSON.stringify(SA), 'saisons : fin = dernier jour du mois 23 h 59 59 à Paris (heure d\'été), id AAAA-MM, première le 31 janvier', S);
+  const z0 = await etat(p);
+  ok(/Fin de saison : 31 janvier/.test(z0.zone) && !/Nouvelle saison/.test(z0.zone), 'zone du rang : date de la prochaine fin de saison, pas de phrase', z0.zone);
+  ok((await p.evaluate(() => JSON.parse(localStorage.getItem('tc2-classe-saison:factice-essai')))).saison === '2027-01', 'première visite : saison notée, sans phrase');
 
   // 2. Connecté, écran Classée (PC)
   let e = await etat(p);
@@ -92,6 +106,31 @@ const etat = p => p.evaluate(() => {
   if (CAPT) await p.screenshot({ path: path.join(CAPT, 'fenetre-tel.png') });
   ok(!err.length, 'aucune erreur (téléphone)', err); await ctx.close();
 }
+// 3 bis. Nouvelle saison (fin de mois passée) : ancien rang 1400 (Diamant) gardé dans le jeu, le serveur dit 135 (Bois) après la baisse
+for (const taille of ['pc', 'tel']) {
+  const { ctx, p, err } = await ouvrir({ compte: true, taille, avant: { saison: '2026-12', points: 1400, cache: 1400 } });
+  await p.waitForTimeout(1500);
+  let e = await etat(p);
+  ok(/Nouvelle saison : tu étais .*Diamant, tu repars .*Bois/.test(e.zone), taille + ' : phrase « Nouvelle saison : tu étais Diamant, tu repars Bois »', e.zone);
+  const cache = await p.evaluate(() => [localStorage.getItem('tc2-classe-points:factice-essai'), JSON.parse(localStorage.getItem('tc2-classe-saison:factice-essai'))]);
+  ok(cache[0] === '135' && cache[1]?.saison === '2027-01' && cache[1]?.points === 135, taille + ' : points du jeu remplacés par ceux du serveur (1400 ne remonte pas)', cache);
+  ok(!/1400/.test(e.zone) && /Bois/.test(e.zone), taille + ' : la zone montre le rang d\'après la baisse', e.zone);
+  const atteint = await p.evaluate(() => { const b = document.querySelector('#zoneRang [data-concours]'); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('[data-concours]') != null; });
+  ok(atteint, taille + ' : avec la phrase, le bouton des 100 € reste atteignable (défilement)', atteint);
+  if (CAPT) await p.screenshot({ path: path.join(CAPT, 'saison-' + taille + '.png') });
+  await p.reload(); await p.waitForFunction(() => window.__tc2?.save, null, { timeout: 120000 }); await p.waitForTimeout(2500);
+  e = await etat(p);
+  ok(!/Nouvelle saison/.test(e.zone), taille + ' : la phrase ne revient pas au passage suivant', e.zone);
+  ok(!err.length, 'aucune erreur (nouvelle saison, ' + taille + ')', err); await ctx.close();
+}
+// 3 ter. Fin de mois passée mais serveur pas encore fermé (mêmes points) : pas de phrase, réessayé plus tard
+{
+  const { ctx, p, err } = await ouvrir({ compte: true, avant: { saison: '2026-12', points: 135, cache: 135 } });
+  await p.waitForTimeout(1500);
+  const e = await etat(p), m = await p.evaluate(() => JSON.parse(localStorage.getItem('tc2-classe-saison:factice-essai')));
+  ok(!/Nouvelle saison/.test(e.zone) && m.saison === '2026-12', 'baisse pas encore faite au serveur : pas de phrase, saison pas marquée vue', { zone: e.zone, m });
+  ok(!err.length, 'aucune erreur (baisse pas faite)', err); await ctx.close();
+}
 // 4. Sans compte
 {
   const { ctx, p, err } = await ouvrir({ compte: false });
@@ -107,6 +146,7 @@ const etat = p => p.evaluate(() => {
   const { ctx, p, err } = await ouvrir({ compte: true, langue: 'en' });
   let e = await etat(p);
   ok(/February 28: €100 to win/.test(e.bouton?.texte), 'anglais : bouton', e.bouton);
+  ok(/Season ends: January 31/.test(e.zone), 'anglais : fin de saison', e.zone);
   await p.click('#zoneRang [data-concours]'); await p.waitForTimeout(800);
   e = await etat(p);
   ok(/Contest: €100 to win/.test(e.fenetre?.texte) && /\d+ days left/.test(e.fenetre?.texte) && /wins €100/.test(e.fenetre?.texte) && /Read the rules/.test(e.fenetre?.texte)
@@ -125,7 +165,7 @@ const etat = p => p.evaluate(() => {
 {
   const { ctx, p, err } = await ouvrir({ compte: true, drapeau: '__SANS_CONCOURS' });
   const e = await etat(p);
-  ok(!e.bouton && e.partout === 0 && /Rangs/.test(e.zone || ''), '__SANS_CONCOURS : zone du rang sans bouton', e);
+  ok(!e.bouton && e.partout === 0 && /Rangs/.test(e.zone || '') && !/Fin de saison/.test(e.zone || ''), '__SANS_CONCOURS : zone du rang sans bouton ni date', e);
   ok(!err.length, 'aucune erreur (interrupteur)', err); await ctx.close();
 }
 ok(!bloques.size || [...bloques].every(h => h !== 'localhost'), `réseau : seulement localhost (coupés : ${[...bloques].join(', ') || 'aucun'})`);

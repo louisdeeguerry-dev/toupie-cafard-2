@@ -1322,6 +1322,7 @@ html:not(.ui2) .ui2-seul { display: none !important; }
 @media (min-width: 721px) and (orientation: landscape) {
   .ui2 #menu #succesPlaque { left: 116px; top: auto; bottom: 22px; max-width: 310px; }
   .ui2 #menu .dock-accueil { left: 116px; right: auto; bottom: auto; top: 128px; width: 310px; gap: 14px; }
+  .ui2 #menu .dock-accueil:has(.zr-saison) { max-height: calc(100vh - 140px); overflow-y: auto; scrollbar-width: thin; } /* 28/12 : phrase de nouvelle saison sur écran bas : la colonne défile */
   .ui2 #menu .cartes-modes { grid-template-columns: 1fr; }
   .ui2 #menu .mode { height: 84px; grid-template-columns: 60px 1fr; justify-items: start; align-items: center; padding: 0 18px; font-size: 20px; }
   .ui2 #menu .nom-accueil { left: 70.5%; top: auto; bottom: 6%; }
@@ -1370,6 +1371,8 @@ html:not(.discord-avant).ui2 #menu:has(#boutonLadder:not(.cache)) #discordAccuei
 .zone-rang .zr-pts { color: #ffd34d; font-weight: 800; white-space: nowrap; } .zone-rang .zr-texte { font-weight: 800; line-height: 1.2; }
 .zone-rang .zr-liens { margin-left: auto; display: flex; white-space: nowrap; } .zone-rang .lien-rangs { font-size: 12px; padding: 0 4px; min-height: 40px; }
 .zone-rang .zr-concours { min-height: 40px; border: 1px solid #ffd34d99; border-radius: 10px; background: linear-gradient(#ffd34d33, #ff9a3d22); color: #ffe9a8; font: inherit; font-weight: 900; font-size: 13.5px; cursor: pointer; } /* 27/12 : concours des 100 € */
+.zone-rang .zr-fin { font-size: 12px; opacity: .8; text-align: center; } /* 28/12 : date de la prochaine fin de saison */
+.zone-rang .zr-saison { padding: 6px 9px; border-radius: 9px; background: #ffd34d26; border: 1px solid #ffd34d77; color: #ffe9a8; font-size: 13px; font-weight: 700; text-align: center; } /* 28/12 : nouvelle saison */
 .panneau.concours .cc-jours { font-size: 20px; color: #ffd34d; margin: 4px 0 8px; } .panneau.concours .cc-place { font-weight: 800; } .panneau.concours a { color: #ff9a3d; font-weight: 800; }
 .zone-rang .zr-barre { position: relative; height: 18px; border-radius: 9px; background: #0007; overflow: hidden; }
 .zone-rang .zr-barre > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px; background: linear-gradient(90deg, #ffb52e, #ff7a00); }
