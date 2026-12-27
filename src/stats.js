@@ -19,6 +19,7 @@ export const pouceSurLancer = () => avantPouce() || !!globalThis.__POUCE_ELAN_LA
 let elanBase = 0;
 export const elanDeBase = () => elanBase ||= calculer({}).vitesse; // calculé une fois, jamais recopié
 export const BASE_POUCE = avantPouce() ? 0.2 : POUCE_MOYEN, PENTE_POUCE = 0.05;
+const apresBord = () => globalThis.__AMPLI_UNE_CHARGE ? 'au prochain coup après un bord' : 'par bord touché, au prochain coup'; // 27/12 soir : Amplification (charges cumulées)
 
 export const GROUPES = [
   { id: 'toupie', nom: 'Toupie', icone: '🌀' },
@@ -106,9 +107,10 @@ export const STATS = [
   // × rotation du moment ÷ rotation d'un lancer normal à fond (physics.js, porteeLames). Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true
   { id: 'deploie', groupe: 'toupie', nom: 'Lames déployables', icone: '🗡️', special: true, desc: 'Des lames sur pivots, rangées dans la toupie : la force centrifuge les ouvre quand elle tourne vite, un ressort les referme quand elle ralentit. Elles touchent plus loin, c\'est tout : un coup de lame est un contact normal.',
     fmt: s => s.deploie ? `touchent jusqu'à ${nb(s.deploie * 100)} cm au-delà du bord (lancer normal à fond)` : '—' },
+  // 27/12 soir : charges cumulées, la valeur affichée est celle d'UNE charge (un bord) ; ancienne règle (une seule charge) : globalThis.__AMPLI_UNE_CHARGE
   // 27/12 (Louis) : Amplification (docs/IDEES-STATS.md). s.amplification = part de dégâts en plus du prochain coup après un bord. Ancien jeu sans elle : globalThis.__SANS_AMPLIFICATION = true
-  ...(globalThis.__SANS_AMPLIFICATION ? [] : [{ id: 'amplification', groupe: 'toupie', nom: 'Amplification', icone: '🔆', special: true, desc: 'Toucher un bord du terrain charge la toupie : elle s\'allume, et son prochain coup fait plus de dégâts. Une seule charge à la fois : plusieurs bords de suite ne donnent rien de plus.',
-    fmt: s => !s.amplification ? '—' : globalThis.__MULTIPLICATIONS_27_12 ? `+${nb(s.amplification * 100)} % de dégâts au prochain coup après un bord` : `+${nb(s.amplification)} ${motDegat(s.amplification)} au prochain coup après un bord (+${nb(ampliDuel(s.amplification))} en duel)` /* 27/12 : valeurs fixes */ }]),
+  ...(globalThis.__SANS_AMPLIFICATION ? [] : [{ id: 'amplification', groupe: 'toupie', nom: 'Amplification', icone: '🔆', special: true, desc: globalThis.__AMPLI_UNE_CHARGE ? 'Toucher un bord du terrain charge la toupie : elle s\'allume, et son prochain coup fait plus de dégâts. Une seule charge à la fois : plusieurs bords de suite ne donnent rien de plus.' : 'Chaque bord du terrain touché charge la toupie, et les charges s\'additionnent tant qu\'elle ne touche personne : elle brille de plus en plus fort. Son prochain coup fait plus de dégâts pour chaque charge, puis toutes les charges retombent à zéro.', // 27/12 soir : charges cumulées
+    fmt: s => !s.amplification ? '—' : globalThis.__MULTIPLICATIONS_27_12 ? `+${nb(s.amplification * 100)} % de dégâts ${apresBord()}` : `+${nb(s.amplification)} ${motDegat(s.amplification)} ${apresBord()} (+${nb(ampliDuel(s.amplification))} en duel)` /* 27/12 : valeurs fixes */ }]),
   { id: 'puissance', groupe: 'lanceur', nom: 'Rotation', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle encaisse de coups (comptés en tr/min) et plus ses coups font mal (dégâts × tr/min actuels). Elle ne change pas la durée sans choc.',
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
@@ -427,7 +429,7 @@ export function effet(id, n) {
     case 'elan': return `${sg((b.vitesse - a.vitesse) * 100)} cm/s au lancer`;
     case 'pouce': return avantPouce() ? `${sg((b.pouce - a.pouce) * 100)} % de la vitesse du lancer au Coup de pouce` : `${sg((b.pouce - a.pouce) * 100)} % de l'élan ${pouceSurLancer() ? 'du lancer' : 'de base'} au Coup de pouce`;
     case 'deploie': return `${sg((b.deploie - a.deploie) * 100)} cm de portée des lames (lancer normal à fond)`;
-    case 'amplification': { const d = b.amplification - a.amplification; return globalThis.__MULTIPLICATIONS_27_12 ? `${sg(d * 100)} % de dégâts au prochain coup après un bord` : `${sg(d)} ${motDegat(d)} au prochain coup après un bord`; } // 27/12 : valeurs fixes
+    case 'amplification': { const d = b.amplification - a.amplification; return globalThis.__MULTIPLICATIONS_27_12 ? `${sg(d * 100)} % de dégâts ${apresBord()}` : `${sg(d)} ${motDegat(d)} ${apresBord()}`; } // 27/12 : valeurs fixes
     case 'precision': return `${sg((b.parfait - a.parfait) * 100)} % de zone PARFAIT${b.parfait <= 0 ? ' (toujours aucun lancer parfait)' : a.parfait <= 0 ? ' (le lancer parfait revient !)' : ''}`;
     case 'multi': { const d = b.toupies - a.toupies; return `${sg(d)} toupie${Math.abs(d) > 1 ? 's' : ''} par lancer`; }
     case 'nid': { const d = b.nid - a.nid; // 21/12 : un demi-cafard = 1 cafard de plus un lancer sur deux (capacite, match.js)
@@ -506,8 +508,8 @@ export const CONCRET = {
   feu: globalThis.__FEU_AVANT_26_12 ? { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un gobelin dans les flammes' }
     : { v: s => s.feuDuree, f: x => `${nb(x, 1)} s`, q: 'de flammes au sol derrière elle' },
   deploie: { v: s => 100 * s.deploie, f: x => `${nb(x)} cm`, q: 'de portée des lames au-delà du bord (lancer normal à fond ; ×1,25 au parfait, moins quand elle ralentit)', qc: 'de portée des lames' },
-  amplification: globalThis.__MULTIPLICATIONS_27_12 ? { v: s => 100 * s.amplification, f: x => `+${nb(x)} %`, q: 'de dégâts au prochain coup après un bord', qc: 'au coup après un bord' }
-    : { v: s => s.amplification, f: x => `+${nb(x)} ${motDegat(x)}`, q: 'au prochain coup après un bord (contre un gobelin)', qc: 'au coup après un bord' }, // 27/12 : valeurs fixes
+  amplification: globalThis.__MULTIPLICATIONS_27_12 ? { v: s => 100 * s.amplification, f: x => `+${nb(x)} %`, q: 'de dégâts ' + apresBord(), qc: globalThis.__AMPLI_UNE_CHARGE ? 'au coup après un bord' : 'par bord, au coup suivant' }
+    : { v: s => s.amplification, f: x => `+${nb(x)} ${motDegat(x)}`, q: apresBord() + ' (contre un gobelin)', qc: globalThis.__AMPLI_UNE_CHARGE ? 'au coup après un bord' : 'par bord, au coup suivant' }, // 27/12 : valeurs fixes
   pouce: { v: s => 100 * s.pouce * (pouceSurLancer() ? s.vitesse : elanDeBase()), f: x => `${avantPouce() ? '' : '+'}${nb(x)} cm/s`, q: () => avantPouce() ? 'rendus par le Coup de pouce (lancer à pleine jauge)' : pouceSurLancer() ? 'ajoutés par le Coup de pouce (lancer à pleine jauge)' : 'ajoutés par le Coup de pouce', qc: 'au Coup de pouce' },
 };
 const quoi = c => typeof c.q === 'function' ? c.q() : c.q;

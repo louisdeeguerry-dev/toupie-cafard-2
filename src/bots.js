@@ -308,7 +308,11 @@ export const LAMES_DUEL = 4.8; // force × exp(4,8 × portée). Compromis : 3,7 
 export const AMPLI_DUEL = 0.6;
 export const gainAmpli = bonus => 1 + 0.04 * bonus;
 // 27/12 (valeurs fixes) : le jeu AJOUTE s.amplification dégâts au coup ; les bots en prennent la part du coup de leur toupie (même effet, mêmes calages)
-export const partAmpli = s => globalThis.__MULTIPLICATIONS_27_12 ? s.amplification || 0 : (s.amplification || 0) / Math.max(0.1, coupCafard(s));
+// 27/12 soir : les charges se cumulent (une par vrai rebond) ; nombre moyen de charges dépensées par coup, mesuré en vraie physique (lancers de bot, 300 par cas) :
+// gobelins 1,04 (étape 1) et 1,03 (étape 4) ; duel 1,01 (normal), 1,61 (rebondissant), 1,01 (cuve), aucune sur le collant -> 1,07 sur les quatre terrains
+export const CHARGES_GOBELINS = 1.03, CHARGES_DUEL = 1.07;
+const chargesMoy = duel => globalThis.__AMPLI_UNE_CHARGE ? 1 : duel ? CHARGES_DUEL : CHARGES_GOBELINS;
+export const partAmpli = (s, duel = false) => chargesMoy(duel) * (globalThis.__MULTIPLICATIONS_27_12 ? s.amplification || 0 : (s.amplification || 0) / Math.max(0.1, coupCafard(s)));
 export const gainLames = portee => (1 + 15 * portee) ** 0.8; // gobelins écrasés : × 1,25 / 1,40 / 1,83 / 2,12 (moyenne des étapes 2, 4 et 6)
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);
@@ -316,7 +320,7 @@ export function forceDuel(j) {
   // 27/12 : usure à plusieurs (essai éteint, stats.js) : en vraie physique elle pèse un tiers de moins que ce que dit la durée de rotation seule
   // (Hydre : 95 % de duels sans la règle, 62 % avec 8 %, 51 % avec 10 %)
   const usure = globalThis.__USURE_PLUSIEURS ? 3.55 * Math.log(usurePlusieurs(s.toupies - 1 - (j.niveaux?.jumelle || 0))) : 0;
-  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], usure + LAMES_DUEL * (s.deploie || 0) + AMPLI_DUEL * partAmpli(s)));
+  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], usure + LAMES_DUEL * (s.deploie || 0) + AMPLI_DUEL * partAmpli(s, true)));
 }
 // (obsolète 15/12, gardé pour comparer) ancien modèle : hasard uniforme 0,7-1,3
 function forceDuelAncien(s) {
