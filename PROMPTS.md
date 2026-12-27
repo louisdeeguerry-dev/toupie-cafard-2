@@ -4000,3 +4000,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : dire à quelle heure la grande passe d'équilibrage a été mise en ligne ; puis contrôler, réunir et publier les livraisons terminées.
 
 **Fait** : grande passe envoyée le 27/12 à 5 h 03. Réunis dans `a17076a` (étiquette `699eb3b7`) : Coup de pouce renforcé (1 point = +12,8 %), tutoriel à un seul combat (1,5 min au lieu de 2,7), marché noir à découvrir, boutique plus large et plus nette sur téléphone, 16 pièces refaites. Non vérifié : vrai iPhone.
+
+## 2026-12-27 — Tableau avant / après de l'équilibrage de la nuit (PC)
+
+**Prompt optimisé** : Chef de projet : tableau avant / après de tout ce que l'Équilibreur a changé dans la nuit du 26 au 27/12, avec un code couleur vert (renforcé) et rouge (affaibli).
+
+**Fait** : valeurs calculées avec `calculer()` à 10 points sur les versions `1fe8485` (26/12 23 h) et `a17076a` ; places tirées de docs/GRANDE-PASSE-27-12.md. 11 stats affaiblies, 2 renforcées, plus 2 stats réglées avant la passe (Perte de vitesse, Glisse).
