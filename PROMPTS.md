@@ -4132,3 +4132,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : (1) confirmer le lien entre la valeur des stats et leur prix ; (2) une fois les pièces corrigées, lancer une phase d'équilibrage rapide : parties très accélérées, toupies de base, 3 stats bannies par joueur, grand nombre d'essais, puis revoir le tableau. Affaiblir une stat = augmenter son prix OU baisser sa valeur, jamais baisser les deux ; (3) relever les parties des vrais joueurs : achats, argent gagné par manche, place finale.
 
 **Fait** : vitesse mesurée : 48 parties entières à 8 joueurs en 137 s (vraie physique). Phase rapide préparée par l'Équilibreur. Relevé des vraies parties : rien n'est gardé aujourd'hui sauf le nombre de parties (13 le 26/12, 8 le 27/12) ; à développer, l'installation dans la base demandera l'accord de Louis. `5613bfc` contrôlé en ligne sur toupieroyale.fr à 21 h 53.
+
+## 2026-12-27 — Notes de mise à jour dans le jeu (PC)
+
+**Prompt optimisé** : Développeur : ajouter dans le jeu un petit onglet « notes de mise à jour » qui montre ce qui a changé à la dernière mise à jour : stats et pièces renforcées, affaiblies ou modifiées, nouveautés. Lisible sur PC et téléphone, en français et en anglais.
+
+**Fait** : demande notée, à développer après le lien entre les pièces et les prix. Contenu de départ : l'équilibrage du 27/12 (`5613bfc`).
