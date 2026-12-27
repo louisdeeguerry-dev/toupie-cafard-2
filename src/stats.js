@@ -95,6 +95,10 @@ export const STATS = [
     fmt: s => s.souffle ? `+${nb(s.souffle * 100)} % de rotation au 1er gobelin ou coup, puis moitié moins à chaque fois (${nb(2 * s.souffle * 100)} % au total)` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les gobelins proches vers elle.',
     fmt: s => s.tornade ? `aspire jusqu'à ${nb((s.tornadeRayon - 0.046) * 100)} cm autour de la toupie` : '—' },
+  // 27/12 (docs/IDEES-STATS.md) : Lames déployables. Les points ne donnent QUE de la portée (s.deploie, en m, après un lancer normal à fond),
+  // × rotation du moment ÷ rotation d'un lancer normal à fond (physics.js, porteeLames). Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true
+  { id: 'deploie', groupe: 'toupie', nom: 'Lames déployables', icone: '🗡️', special: true, desc: 'Des lames sur pivots, rangées dans la toupie : la force centrifuge les ouvre quand elle tourne vite, un ressort les referme quand elle ralentit. Elles touchent plus loin, c\'est tout : un coup de lame est un contact normal.',
+    fmt: s => s.deploie ? `touchent jusqu'à ${nb(s.deploie * 100)} cm au-delà du bord (lancer normal à fond)` : '—' },
   { id: 'puissance', groupe: 'lanceur', nom: 'Rotation', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle encaisse de coups (comptés en tr/min) et plus ses coups font mal (dégâts × tr/min actuels). Elle ne change pas la durée sans choc.',
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
@@ -250,6 +254,7 @@ export function calculer(niv) {
     souffle: souffleNiv + souffleBlocage,
     tornade: pouvoir('tornade', 0.12, 0.03 * PENTE_GLOBALE, P('tornade')),
     tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * P('tornade'),
+    deploie: globalThis.__SANS_LAMES_DEPLOYABLES ? 0 : 0.01 * P('deploie'), // 27/12 : portée des Lames déployables (m) au lancer normal à fond ; jamais sous 0
     tours: 600 * plancherTours(f(0.19, L('puissance'))),
     vitesse: 0.95 * f(0.1, L('elan')),
     // 26/12 (Louis : Coup de pouce) : part de la vitesse du lancer rendue par le geste = base + pente × points (au plus 100 %).
@@ -279,7 +284,7 @@ export function calculer(niv) {
 function diviserJumelle(n, s) {
   if (!n || !jumelleDivise()) return s;
   const d = DIVISEUR_JUMELLE ** n, moins = x => x / d, pire = x => (x >= 0 ? x * d : x / d), compte = x => (x >= 0 ? x / d : x * d);
-  for (const k of ['rayon', 'masse', 'lames', 'rebond', 'tours', 'vitesse', 'parfait', 'prime', 'comboBonus', 'tauxInteret', ...(globalThis.__FEU_AVANT_26_12 ? ['feu'] : []), 'arc', 'toile', 'laser', 'souffle', 'tornade', 'crit', 'blocage', 'chanceDore', 'veine', 'pouce']) s[k] = moins(s[k]);
+  for (const k of ['rayon', 'masse', 'lames', 'rebond', 'tours', 'vitesse', 'parfait', 'prime', 'comboBonus', 'tauxInteret', ...(globalThis.__FEU_AVANT_26_12 ? ['feu'] : []), 'arc', 'toile', 'laser', 'souffle', 'tornade', 'crit', 'blocage', 'chanceDore', 'veine', 'pouce', 'deploie']) s[k] = moins(s[k]);
   for (const k of ['inertie', 'perte', 'seuilChute', 'frottement']) s[k] = pire(s[k]);
   s.perteDepl = 1 - Math.exp(-s.frottement);
   s.nid = Math.trunc(2 * compte(s.nid) + Math.sign(s.nid) * 1e-6) / 2;
@@ -370,6 +375,7 @@ export function effet(id, n) {
     case 'puissance': return `${sg(b.tours - a.tours)} tr/min`;
     case 'elan': return `${sg((b.vitesse - a.vitesse) * 100)} cm/s au lancer`;
     case 'pouce': return avantPouce() ? `${sg((b.pouce - a.pouce) * 100)} % de la vitesse du lancer au Coup de pouce` : `${sg((b.pouce - a.pouce) * 100)} % de l'élan du lancer au Coup de pouce`;
+    case 'deploie': return `${sg((b.deploie - a.deploie) * 100)} cm de portée des lames (lancer normal à fond)`;
     case 'precision': return `${sg((b.parfait - a.parfait) * 100)} % de zone PARFAIT${b.parfait <= 0 ? ' (toujours aucun lancer parfait)' : a.parfait <= 0 ? ' (le lancer parfait revient !)' : ''}`;
     case 'multi': { const d = b.toupies - a.toupies; return `${sg(d)} toupie${Math.abs(d) > 1 ? 's' : ''} par lancer`; }
     case 'nid': { const d = b.nid - a.nid; // 21/12 : un demi-cafard = 1 cafard de plus un lancer sur deux (capacite, match.js)
@@ -447,6 +453,7 @@ export const CONCRET = {
   souffle: { v: s => s.souffle * s.tours, f: x => `+${trmin(x)}`, q: 'rendus par le 1er gobelin' },
   feu: globalThis.__FEU_AVANT_26_12 ? { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un gobelin dans les flammes' }
     : { v: s => s.feuDuree, f: x => `${nb(x, 1)} s`, q: 'de flammes au sol derrière elle' },
+  deploie: { v: s => 100 * s.deploie, f: x => `${nb(x)} cm`, q: 'de portée des lames au-delà du bord (lancer normal à fond ; ×1,25 au parfait, moins quand elle ralentit)', qc: 'de portée des lames' },
   pouce: { v: s => 100 * s.pouce * s.vitesse, f: x => `${avantPouce() ? '' : '+'}${nb(x)} cm/s`, q: () => avantPouce() ? 'rendus par le Coup de pouce (lancer à pleine jauge)' : 'ajoutés par le Coup de pouce (lancer à pleine jauge)', qc: 'au Coup de pouce' },
 };
 const quoi = c => typeof c.q === 'function' ? c.q() : c.q;

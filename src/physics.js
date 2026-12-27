@@ -7,6 +7,7 @@ import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLa
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { fusionnerRigide } from './regroupement.js';
+import { mergeGeometries } from '../vendor/jsm/loaders/BufferGeometryUtils.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
 import { cafards, toiles, poserToile } from './bugs.js';
@@ -83,6 +84,7 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
     aura.rotation.x = -Math.PI / 2; aura.position.y = 0.001 / HAUTEUR_VUE; aura.userData.aura = true;
     mesh.racine.add(aura);
   }
+  creerLamesDeployees(mesh, s);
   mesh.racine.visible = false;
   mesh.racine.traverse(o => { if (!o.userData.halo && !o.userData.aura) o.renderOrder = 7; }); // toupie dessinée après les toiles
   scene.add(mesh.racine);
@@ -99,6 +101,7 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
 }
 
 export function retirerToupie(t) {
+  t.mesh.lamesDeployees?.userData.lamesDeployees.inst.forEach(m => m.dispose());
   libererToupie(t.mesh);
   const i = toupies.indexOf(t);
   if (i >= 0) toupies.splice(i, 1);
@@ -344,6 +347,16 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false) { /
 
 // cb : { touche(cafard, toupie, degats, crit), tue(cafard, toupie, crit), choc(a, b, perte, bloque), mur(toupie), chute(toupie), eclair(cafard) }
 const SANS_ANTI_TRAVERSEE_GOBELINS = !!globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS;
+// 27/12 (docs/IDEES-STATS.md) : Lames déployables. Portée au-delà du bord = points × POINT (s.deploie, m) × rotation du moment ÷ rotation
+// d'un lancer normal à fond de CETTE toupie (s.tours) : 100 % après un lancer normal à fond, 125 % après un parfait, 50 % à mi-rotation, jamais sous 0.
+export const porteeLames = t => globalThis.__SANS_LAMES_DEPLOYABLES || !(t.s.deploie > 0) ? 0 : Math.max(0, t.s.deploie * t.rotation / t.s.tours);
+// Le segment (x0, z0) → (x1, z1) passe-t-il à moins de R du point (cx, cz) ?
+function passeA(x0, z0, x1, z1, cx, cz, R) {
+  const mx = x1 - x0, mz = z1 - z0, L2 = mx * mx + mz * mz;
+  if (!(L2 > 0)) return false;
+  const u = Math.max(0, Math.min(1, ((cx - x0) * mx + (cz - z0) * mz) / L2));
+  return Math.hypot(x0 + mx * u - cx, z0 + mz * u - cz) < R;
+}
 export function majToupies(dt, cb) {
   // En duel, l'usure ne commence que quand les DEUX camps ont lancé : l'ordre de lancer ne décide pas du duel
   const usureActive = !duel || new Set(toupies.filter(t => t.lancee).map(t => t.camp)).size > 1;
@@ -494,6 +507,16 @@ export function majToupies(dt, cb) {
     // 5/12 (Louis : les dégâts suivent la vitesse de ROTATION, comme contre les toupies) : × tr/min actuels ÷ ROTATION_CAFARD
     // (400 : une toupie de base vaut ×1,5 au lancer et ×0,4 près de sa chute, environ ×0,9 en moyenne, comme avant)
     const m = s.masse / MASSE_BASE, poids = 1, tourne = Math.max(0, t.rotation) / ROTATION_CAFARD;
+    // 27/12 (docs/IDEES-STATS.md) : Lames déployables. Portée du moment au-delà du bord (porteeLames) ; un coup de lame = un coup de contact
+    // normal (même délai c.coup, même coût de rotation, mêmes dégâts), une fois par passage dans la portée, sans frein ni poussée.
+    // Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true
+    const pl = porteeLames(t);
+    const coupContact = c => {
+      c.coup = 0.12;
+        t.rotation -= CHOC.coutCafard * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
+        frapperCafard(t, c, reglesCombat() ? (degatsUniques() ? degats(COMBAT.K_CAFARD_ROTATION, vitesse, t.rotation, m, s.lames) /* 21/12 : formule unique */ : globalThis.__COUP_CAFARD_VITESSE ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) : degatsCafardRotation(COMBAT.K_CAFARD_ROTATION, t.rotation, t.rotationMax, m, s.lames)) /* 19/12 soir (Louis) : selon la ROTATION ; cadence : 1 coup par cafard toutes les 0,12 s au contact (c.coup) */ /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
+      if (pl > 0) (t.lamesDans ||= new Set()).add(c); // ce passage dans la portée a déjà son coup
+    };
     for (const c of cafards) {
       if (c.mort || c.chute > 0) continue;
       let dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz); const min = r + c.r * 0.85;
@@ -504,12 +527,14 @@ export function majToupies(dt, cb) {
         if (L2 > 0 && C > 0 && B > 0 && D > 0) { const s = (B - Math.sqrt(D)) / L2;
           if (s < 1) { const k = s + (1 - s) * 0.02; t.x = t.px0 + mx * k; t.z = t.pz0 + mz * k; dx = c.x - t.x; dz = c.z - t.z; d = Math.hypot(dx, dz); } }
       }
-      if (d >= min + 0.004) continue;
-      if (c.coup <= 0) {
-        c.coup = 0.12;
-        t.rotation -= CHOC.coutCafard * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
-        frapperCafard(t, c, reglesCombat() ? (degatsUniques() ? degats(COMBAT.K_CAFARD_ROTATION, vitesse, t.rotation, m, s.lames) /* 21/12 : formule unique */ : globalThis.__COUP_CAFARD_VITESSE ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) : degatsCafardRotation(COMBAT.K_CAFARD_ROTATION, t.rotation, t.rotationMax, m, s.lames)) /* 19/12 soir (Louis) : selon la ROTATION ; cadence : 1 coup par cafard toutes les 0,12 s au contact (c.coup) */ /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
+      if (pl > 0) { // Lames déployables : touché dans la portée (ou portée qui a croisé le gobelin pendant le pas : anti-traversée)
+        const minL = min + pl, dans = d < minL + 0.004 || (t.px0 != null && !SANS_ANTI_TRAVERSEE_GOBELINS && passeA(t.px0, t.pz0, t.x, t.z, c.x, c.z, minL));
+        if (!dans) t.lamesDans?.delete(c);
+        else if (d >= min + 0.004 && c.coup <= 0 && !t.lamesDans?.has(c)) coupContact(c);
       }
+      if (d >= min + 0.004) continue;
+      if (pl > 0) (t.lamesDans ||= new Set()).add(c); // au contact du corps : même passage, pas de coup de lame en plus en ressortant
+      if (c.coup <= 0) coupContact(c);
       if (d > 0 && d < min) { // on se sépare et on se repousse
         const nx = dx / d, nz = dz / d, chev = min - d, mc = 0.5 * c.masse;
         const fixe = c.t.fixe; // mannequin : c'est la toupie qui rebondit, entièrement
@@ -621,6 +646,7 @@ export function majToupies(dt, cb) {
         }
       }
     }
+    if (a.camp !== b.camp && d > 0) { coupDeLame(a, b, dx, dz, d, cb); coupDeLame(b, a, -dx, -dz, d, cb); } // 27/12 : Lames déployables
     if (d >= min || d === 0) continue;
     const nx = dx / d, nz = dz / d, ma = a.s.masse, mb = b.s.masse, chev = min - d;
     a.x -= nx * chev * (mb / (ma + mb)); a.z -= nz * chev * (mb / (ma + mb));
@@ -656,12 +682,14 @@ export function majToupies(dt, cb) {
     const vImpactA = fermeture * ((1 - vp) + vp * 2 * partA) + frot, vImpactB = fermeture * ((1 - vp) + vp * 2 * (1 - partA)) + frot;
     // Coup RÉCIPROQUE et simultané : chacune frappe avec ses tr/min d'AVANT le choc
     const wa = a.rotation, wb = b.rotation;
+    // 27/12 : juste après son coup de lame sur l'autre, une toupie ne refrappe pas au choc de corps (l'autre riposte normalement)
+    const la = a.age - (a.lameSur?.get(b) ?? -9) < CHOC.delai, lb = b.age - (b.lameSur?.get(a) ?? -9) < CHOC.delai;
     if (reglesCombat()) { // 19/12 (règle 4) : les deux coups sur l'état AVANT le choc (vitesses va0/vb0 ; la rotation ne compte plus), appliqués ensemble, puis la chute
-      frapperToupie(a, b, va0, wa, cb, contact); frapperToupie(b, a, vb0, wb, cb, contact);
+      if (!la) frapperToupie(a, b, va0, wa, cb, contact); if (!lb) frapperToupie(b, a, vb0, wb, cb, contact);
       verifierChute(a, cb); verifierChute(b, cb);
     } else {
-    frapperToupie(a, b, vImpactA, wa, cb, contact);
-    frapperToupie(b, a, vImpactB, wb, cb, contact);
+    if (!la) frapperToupie(a, b, vImpactA, wa, cb, contact);
+    if (!lb) frapperToupie(b, a, vImpactB, wb, cb, contact);
     }
     a.flash = b.flash = 1;
   }
@@ -690,6 +718,7 @@ export function majToupies(dt, cb) {
     if (t.famSet) { const au = t.mesh.racine.children.find(o => o.userData.aura); if (au) { au.material.opacity = 0.3 + 0.2 * Math.sin(t.age * 4); au.rotation.z += dt; } }
     const g = 1 + 0.18 * t.flash;
     t.mesh.racine.scale.set(t.echelle * g, g * HAUTEUR_VUE, t.echelle * g);
+    majLamesDeployees(t);
   }
   // Toupies figées (fin de duel) : rien ne leur retire plus de rotation (feu, laser, éclair, chocs…), elles ne bougent plus
   for (const t of toupies) if (t.fige && !t.tombe) { if (t.rotFige == null) t.rotFige = t.rotation; t.rotation = t.rotFige; t.vx = 0; t.vz = 0; }
@@ -700,7 +729,145 @@ export function majToupies(dt, cb) {
 // (s.inertie < 1 avec un bonus d'Inertie : c'est la seule défense ; le poids de la cible ne joue que sur la projection).
 // vImpact : vitesse de rapprochement sur la ligne des centres (celle qui rattrape frappe avec la différence) + frottement des rotations.
 // Ensuite : Critique (×2), Blocage (coup annulé), Multi-lancer (force partagée). Rien d'autre : aucun plafond, adoucissement ni renvoi.
-function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
+// 27/12 (docs/IDEES-STATS.md) : Lames déployables visibles, faites en code (pas de modèle). 4 sabres plats sur un anneau porte-lames, chacun
+// sur son pivot doré. Toupie arrêtée : couchés sur l'anneau, pointe au ras du bord, rien ne dépasse. En tournant, la force centrifuge les fait
+// pivoter vers l'extérieur contre leur ressort ; s'ils sont plus longs que l'anneau, leurs segments (même arc de cercle, donc ils glissent l'un
+// sous l'autre) coulissent ensuite, comme un cutter. La pointe arrive EXACTEMENT à la portée du moment (porteeLames). La toupie ne change pas.
+const NB_LAMES = 4, LAME_OUVERTE = 40 * Math.PI / 180, LAME_GLISSE = 0.8, LAME_EPAIS = 0.0009; // angle ouvert, part de segment qui sort, épaisseur (m)
+// Un segment : arc plat de rayon rho (centre du cercle à l'origine), dos épais et sombre côté creux, tranchant poli côté bombé
+function segmentLame(rho, s0, s1, w, pointe) {
+  const n = 12, pos = [], col = [], h = LAME_EPAIS / 2, SOMBRE = [0.4, 0.47, 0.6], CLAIR = [0.95, 0.98, 1];
+  const coupe = k => {
+    const v = k / n, f = pointe ? Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.45) / 0.55) ** 1.7)) : k === 0 ? 0.55 : 1; // talon arrondi
+    return [[-1.3, -h], [-1.3, h], [-0.35, h], [0.7, 0], [-0.35, -h]].map(([d, y]) => { // dos bas, dos haut, arête haute, fil, arête basse
+      const s = s0 + (s1 - s0) * v - (pointe ? 0 : (0.7 - d) * 0.4 * w * v), r = rho + d * w * f, a = s / rho; // bout coupé en biais, comme un cutter
+      return [r * Math.sin(a), y, -r * Math.cos(a)];
+    });
+  };
+  const tri = (a, b, c, k) => { pos.push(...a, ...b, ...c); for (let q = 0; q < 3; q++) col.push(...k); };
+  for (let k = 0; k < n; k++) {
+    const A = coupe(k), B = coupe(k + 1);
+    for (let q = 0; q < 5; q++) { const p = (q + 1) % 5, c = q === 2 || q === 3 ? CLAIR : SOMBRE; tri(A[q], B[p], B[q], c); tri(A[q], A[p], B[p], c); }
+  }
+  const D = coupe(0), F = coupe(n);
+  for (let q = 1; q < 4; q++) { tri(D[0], D[q + 1], D[q], SOMBRE); tri(F[0], F[q], F[q + 1], SOMBRE); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals(); // facettes franches
+  return g;
+}
+function creerLamesDeployees(mesh, s) {
+  if (globalThis.__SANS_LAMES_DEPLOYABLES || !(s.deploie > 0)) return;
+  mesh.racine.updateMatrixWorld(true);
+  const R = s.rayon, rp = 0.8 * R, T = R + 1.25 * s.deploie; // T : pointe au lancer parfait
+  const angle = k => k / NB_LAMES * Math.PI * 2;
+  // Hauteur : juste au-dessus de la couronne, dans la bande où les lames se rangent ; et le dessus de la toupie sous chaque pivot
+  const locaux = Array(NB_LAMES).fill(0), px = locaux.map((_, k) => Math.cos(angle(k)) * rp), pz = locaux.map((_, k) => -Math.sin(angle(k)) * rp), d2 = (0.54 * R) ** 2, l2 = (0.2 * R) ** 2;
+  let plan = 0.004;
+  mesh.rotor.traverse(o => { // calcul à la main : des dizaines de milliers de sommets, à chaque toupie créée
+    if (!o.isMesh) return;
+    const p = o.geometry.attributes.position, e = o.matrixWorld.elements, brut = p.isInterleavedBufferAttribute || p.normalized ? null : p.array;
+    for (let i = 0, n = p.count; i < n; i++) {
+      const a = brut ? brut[3 * i] : p.getX(i), b = brut ? brut[3 * i + 1] : p.getY(i), c = brut ? brut[3 * i + 2] : p.getZ(i);
+      const x = e[0] * a + e[4] * b + e[8] * c + e[12], z = e[2] * a + e[6] * b + e[10] * c + e[14];
+      if (x * x + z * z < d2) continue;
+      const y = e[1] * a + e[5] * b + e[9] * c + e[13];
+      if (y > plan) plan = y;
+      for (let k = 0; k < NB_LAMES; k++) if (y > locaux[k] && (x - px[k]) ** 2 + (z - pz[k]) ** 2 < l2) locaux[k] = y;
+    }
+  });
+  // Longueur ouverte L (pointe à T), arc de rayon rho, puis juste assez de segments pour que la lame fermée tienne sur l'anneau
+  const L = Math.sqrt(T * T - (rp * Math.sin(LAME_OUVERTE)) ** 2) - rp * Math.cos(LAME_OUVERTE), rho = Math.max(1.5 * R, 0.95 * L), total = 2 * Math.asin(L / 2 / rho);
+  let n = 1, s0 = total;
+  while (2 * rho * Math.sin(s0 / 2) > 1.2 * R) { n++; s0 = total / (1 + (n - 1) * LAME_GLISSE); }
+  const c0 = 2 * rho * Math.sin(s0 / 2), fermee = Math.acos((R * R - rp * rp - c0 * c0) / (2 * rp * c0)), w = Math.min(0.13 * R, 0.078 * R + 0.016 * L), y0 = plan + 0.0012;
+  const acier = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, metalness: 0.5, roughness: 0.3, emissive: 0xbfd0e6, emissiveIntensity: 0.1 });
+  const dore = new THREE.MeshStandardMaterial({ color: 0xe0a83a, metalness: 0.9, roughness: 0.3 });
+  const groupe = new THREE.Group(), inst = [];
+  for (let i = 0; i < n; i++) { // un appel de dessin par rang de segments
+    const m = new THREE.InstancedMesh(segmentLame(rho, i ? 0 : -w * 0.8, s0 * rho - (i === n - 1 ? 0 : Math.min(1.4 * w, 0.12 * s0 * rho)), w * (1 - 0.12 * i), i === n - 1), acier, NB_LAMES);
+    m.frustumCulled = false; m.castShadow = true; m.userData.y = y0 + (n - 1 - i) * LAME_EPAIS * 1.1;
+    groupe.add(m); inst.push(m);
+  }
+  const sommet = y0 + n * LAME_EPAIS * 1.1;
+  const fixes = [new THREE.RingGeometry(rp - 0.022 * R, rp + 0.022 * R, 48).rotateX(-Math.PI / 2).translate(0, plan + 0.0004, 0)]; // anneau porte-lames
+  for (let k = 0; k < NB_LAMES; k++) { // axe du pivot : de la toupie jusqu'au-dessus de la lame, puis sa tête à six pans
+    const x = Math.cos(angle(k)) * rp, z = -Math.sin(angle(k)) * rp, bas = Math.min(locaux[k] || plan, plan) - 0.001, h = sommet + 0.0008 - bas;
+    fixes.push(new THREE.CylinderGeometry(0.05 * R, 0.06 * R, h, 10).translate(x, bas + h / 2, z), new THREE.CylinderGeometry(0.075 * R, 0.085 * R, 0.0012, 6).translate(x, sommet + 0.0006, z));
+  }
+  const porte = new THREE.Mesh(mergeGeometries(fixes), dore); porte.castShadow = true; groupe.add(porte);
+  const lames = Array.from({ length: NB_LAMES }, () => { const o = new THREE.Object3D(); groupe.add(o); return o; }); // repères : (0, 1, 0) = la pointe
+  groupe.userData.lamesDeployees = { rp, rho, s0, n, fermee, T, rayon: R, inst, lames };
+  mesh.rotor.add(groupe); mesh.lamesDeployees = groupe;
+}
+const _mL = new THREE.Matrix4(), _mS = new THREE.Matrix4();
+// ratio = rotation du moment ÷ rotation d'un lancer normal à fond (l'invité d'un duel en ligne reçoit celui de l'hôte)
+export function majLamesDeployees(t, ratio = t.rotation / t.s.tours) {
+  const groupe = t.mesh?.lamesDeployees; if (!groupe) return;
+  const sc = t.mesh.racine.scale; groupe.scale.set(1 / sc.x, 1 / sc.y, 1 / sc.z); // en mètres, quelle que soit l'échelle de la toupie
+  const L = groupe.userData.lamesDeployees, cible = L.rayon + Math.max(0, t.s.deploie * ratio);
+  if (L.cible === cible) return;
+  L.cible = cible;
+  // u = ouverture : d'abord le pivot, puis les segments coulissent. On cherche u pour que la pointe soit à la portée du moment.
+  let theta, sortie, corde;
+  const poser = u => {
+    const q = L.n > 1 ? Math.min(1, u / 0.6) : u;
+    theta = L.fermee + (LAME_OUVERTE - L.fermee) * q * (2 - q); sortie = Math.max(0, (u - 0.25) / 0.75);
+    corde = 2 * L.rho * Math.sin(L.s0 * (1 + (L.n - 1) * LAME_GLISSE * sortie) / 2);
+    return Math.hypot(L.rp + corde * Math.cos(theta), corde * Math.sin(theta));
+  };
+  let a = 0, b = 1;
+  if (cible < L.T) for (let k = 0; k < 22; k++) { const m = (a + b) / 2; if (poser(m) < cible) a = m; else b = m; }
+  poser(b);
+  const k = cible > L.T ? (Math.sqrt(cible * cible - (L.rp * Math.sin(theta)) ** 2) - L.rp * Math.cos(theta)) / corde : 1; // au-delà de 125 % : la lame suit
+  const arc = L.s0 * (1 + (L.n - 1) * LAME_GLISSE * sortie);
+  for (let i = 0; i < NB_LAMES; i++) {
+    const ang = i / NB_LAMES * Math.PI * 2, px = Math.cos(ang) * L.rp, pz = -Math.sin(ang) * L.rp, dir = ang - theta;
+    for (let j = 0; j < L.n; j++) { // pivot → centre du cercle de la lame → glissement le long de ce cercle
+      _mL.makeRotationY(dir + arc / 2).setPosition(px, L.inst[j].userData.y, pz);
+      _mL.multiply(_mS.makeScale(k, 1, k)); _mL.multiply(_mS.makeTranslation(0, 0, L.rho)); _mL.multiply(_mS.makeRotationY(-j * L.s0 * LAME_GLISSE * sortie));
+      L.inst[j].setMatrixAt(i, _mL);
+    }
+    L.lames[i].position.set(px + Math.cos(dir) * corde * k, L.inst[L.n - 1].userData.y - 1, pz - Math.sin(dir) * corde * k);
+  }
+  for (const m of L.inst) m.instanceMatrix.needsUpdate = true;
+}
+
+// 27/12 (docs/IDEES-STATS.md) : coup des Lames déployables en duel. (dx, dz, d) : de att vers cible. La cible entre dans la portée des lames
+// (ou la traverse pendant l'image : même anti-traversée que le corps) → UN coup normal de att (mêmes dégâts, critique, blocage, même délai
+// CHOC.delai), sans rebond, sans poussée ni projection : rien à distance ne freine ni ne pousse. Au contact du corps, le choc normal s'en charge.
+function coupDeLame(att, cible, dx, dz, d, cb) {
+  const pl = porteeLames(att);
+  if (!(pl > 0)) return;
+  const min = att.s.rayon + cible.s.rayon, minL = min + pl;
+  let dans = d < minL;
+  if (!dans && !globalThis.__SANS_ANTI_TRAVERSEE && att.px0 != null && cible.px0 != null) {
+    const rx = (cible.x - cible.px0) - (att.x - att.px0), rz = (cible.z - cible.pz0) - (att.z - att.pz0);
+    dans = passeA(dx - rx, dz - rz, dx, dz, 0, 0, minL);
+  }
+  const vus = (att.lamesDans ||= new Set());
+  if (!dans) { vus.delete(cible); return; }
+  if (vus.has(cible)) return;
+  if (d < min) { vus.add(cible); return; } // contact du corps : coup normal ailleurs
+  if (att.age - att.dernierChoc < CHOC.delai || att.age - (att.derniereLame ?? -9) < CHOC.delai) return; // même cadence qu'un contact
+  // 27/12 (correctif) : le coup de lame ne touche pas aux délais du choc de corps (sinon il bloquait la riposte de l'adversaire) ;
+  // il est noté à part : le porteur ne refrappe pas CETTE cible au choc de corps qui suit, dans le délai
+  const dc = cible.dernierChoc; vus.add(cible); att.derniereLame = att.age; (att.lameSur ||= new Map()).set(cible, att.age);
+  const nx = dx / d, nz = dz / d;
+  let v;
+  if (reglesCombat()) v = Math.hypot(att.vx, att.vz); // comme un contact : la vitesse de l'attaquant avant le coup
+  else { // ancienne règle : part de att dans le rapprochement + frottement des rotations
+    const vrel = (cible.vx - att.vx) * nx + (cible.vz - att.vz) * nz, fermeture = vrel < 0 ? -vrel : 0, vp = CHOC.vitessePropre;
+    const aA = Math.max(0, att.vx * nx + att.vz * nz), aB = Math.max(0, -(cible.vx * nx + cible.vz * nz)), part = vrel < 0 ? aA / (aA + aB || 1) : 0.5;
+    v = fermeture * ((1 - vp) + vp * 2 * part) + CHOC.parRotation * (att.rotation + cible.rotation) / (2 * ROTATION_REF);
+  }
+  const contact = { x: att.x + nx * (att.s.rayon + pl), z: att.z + nz * (att.s.rayon + pl) };
+  frapperToupie(att, cible, v, att.rotation, cb, contact, true); cible.dernierChoc = dc; cible.derniereLameRecue = cible.age;
+  if (reglesCombat()) verifierChute(cible, cb);
+  att.flash = cible.flash = 1;
+}
+
+function frapperToupie(att, cible, vImpact, wAtt, cb, contact, sansPoussee = false) {
   let perte = reglesCombat() ? rotationPerdueCoup(cible.rotationMax, degatsUniques() ? degats(COMBAT.K_TOUPIE, vImpact, wAtt, att.s.masse / MASSE_BASE, att.s.lames) /* 21/12 : formule unique (wAtt = rotation de A avant le choc) */ : degatsCoup(COMBAT.K_TOUPIE, vImpact, att.s.masse / MASSE_BASE, att.s.lames), cible.s.inertie) // 19/12 (règle 4) : vImpact = vitesse de l'attaquant avant le choc
     : CHOC.K * vImpact * (att.s.masse / MASSE_BASE) * att.s.lames * (Math.max(0, wAtt) / ROTATION_REF) * cible.s.inertie;
   // Second souffle : chaque coup porté redonne de la rotation, ÷2 à chaque coup
@@ -713,7 +880,7 @@ function frapperToupie(att, cible, vImpact, wAtt, cb, contact) {
   // Blocage : un % des coups reçus est ANNULÉ (ni dégâts, ni projection)
   if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
   // Projection : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient
-  if (CHOC.projection && perte > 0) {
+  if (CHOC.projection && perte > 0 && !sansPoussee) { // (coup de lame : pas de poussée à distance)
     const dx = cible.x - att.x, dz = cible.z - att.z, d = Math.hypot(dx, dz) || 1;
     const dv = (CHOC.projection * perte) / (cible.s.masse / MASSE_BASE); // (vitesse ajoutée en m/s, sans plafond)
     cible.vx += (dx / d) * dv; cible.vz += (dz / d) * dv;

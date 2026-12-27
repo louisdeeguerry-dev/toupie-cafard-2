@@ -3898,3 +3898,10 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — Feu doux allumé (PC)
 **Prompt optimisé** : Rôle : équilibreur. Allumer le Feu doux par défaut sur `grande-passe`, garder l'ancien réglage derrière un interrupteur, mettre à jour les textes et STATS.xlsx, passer les contrôles. L'usure à plusieurs toupies reste éteinte. Ne pas publier.
 **Fait** : flammes de 0,16 s par point, 6 % de rotation perdue par seconde contre une toupie (avant : 0,12 s et 11 %). Duels : 49 % à 10 points, 66 % à 20. Ancien réglage : `__FEU_FORT_27_12`.
+
+## 2026-12-27 — Lames déployables : valeur, bots, lancer parfait, pièces (PC)
+**Prompt optimisé** : Rôle : équilibreur. Sur `lames-valeurs`, régler seulement la portée par point des Lames déployables (5, 10, 20, 30 points) face au Diamètre et à Lames + Rotation, duel, gobelins et argent. La compter dans le modèle des bots. Mesurer le lancer parfait et proposer un chiffre sans y toucher. Proposer 6 à 8 pièces sans les créer. Ne rien publier.
+**Fait** : 0,25 cm par point (avant : 0,7). Défaut trouvé : un coup de lame annule la riposte de l'adversaire, à corriger avant de publier. Parfait : proposition de +10 % au lieu de +25 %. 7 pièces proposées. Détails : docs/LAMES-DEPLOYABLES-VALEURS.md.
+## 2026-12-27 — l'allure des Lames déployables (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste 3D. Louis : « des lames qui se déploient plus on tourne vite ». Remplacer les six tiges provisoires par de vraies lames courbes et plates, avec tranchant et pivot, rangées contre le bord à l'arrêt ; la pointe reste exactement à la portée du moment ; belles de 2 à 15 cm, lisibles sur PC et téléphone, légères, sans toucher à la règle.
+**Fait** : 4 sabres sur un anneau, qui pivotent puis coulissent comme un cutter (branche `lames-allure`). Vérifié sur 1 440 cas (couronnes, bases, portées, rotations) et par `tests/lames-deployables.mjs`. Non publié.

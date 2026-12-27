@@ -10,7 +10,7 @@ import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, 
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
-import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx, coupDePouce } from './physics.js';
+import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx, coupDePouce, majLamesDeployees } from './physics.js';
 import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
 import { poserToile, toiles, viderToilesToupies } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
@@ -489,7 +489,7 @@ export function majPartie(dt, t) {
       for (const t of [...mes, ...ses]) if (enJeu(t)) t.rotChute = t.rotation;
       if (!tutoSobre()) { const acc = window.__tc2?.acceleration || 1; ralentir(PARTIE.ralentiChute, PARTIE.dureeRalentiChute / 1000 / acc); partie.chuteVue = { fin: performance.now() + (PARTIE.dureeRalentiChute + 300) / acc }; sfx.metal?.(0.7);
         // 14/12 : POURQUOI elle tombe : un coup reçu juste avant (« coup fatal ») ou l'usure (« à bout de souffle »)
-        const tombees = [...mes, ...ses].filter(t => t.lancee && t.tombe), parChoc = tombees.some(t => t.dernierChoc != null && t.age - t.dernierChoc < 0.6);
+        const tombees = [...mes, ...ses].filter(t => t.lancee && t.tombe), parChoc = tombees.some(t => t.dernierChoc != null && t.age - Math.max(t.dernierChoc, t.derniereLameRecue ?? -9) < 0.6); // (27/12 : coup de lame compris)
         ui.causeChute?.(parChoc ? 'choc' : 'usure', toutesTombees && saTombe ? null : toutesTombees); } // 8/12 : ralenti + gros plan sur la chute (main.js)
     }
     // Le premier camp dont toutes les toupies se sont arrêtées a perdu. ÉGALITÉ si l'autre tombe aussi moins de
@@ -790,7 +790,8 @@ function envoyerEtat() {
   const liste = [];
   for (const [camp, l] of [['joueur', partie.mesToupies], ['adverse', partie.sesToupies]]) l.forEach((t, i) => {
     if (t.lancee) liste.push([camp, i, +t.x.toFixed(4), +t.z.toFixed(4), +(t.rotation / t.rotationMax).toFixed(3), t.tombe ? 1 : 0,
-      +t.mesh.inclinaison.rotation.x.toFixed(3), +t.mesh.inclinaison.rotation.z.toFixed(3), +t.vx.toFixed(3), +t.vz.toFixed(3)]);
+      +t.mesh.inclinaison.rotation.x.toFixed(3), +t.mesh.inclinaison.rotation.z.toFixed(3), +t.vx.toFixed(3), +t.vz.toFixed(3),
+      +(t.rotation / t.s.tours).toFixed(3)]); // 27/12 : rotation ÷ lancer normal à fond, pour les Lames déployables de l'invité
   });
   // Le résultat du duel voyage aussi dans l'état (si le message « fin » se perd sur le relais, l'invité conclut quand même)
   // h : horloge de l'hôte (ms) ; j : temps de JEU de l'hôte (s) — l'invité interpole sur ces horloges, pas sur l'heure d'arrivée (gigue du réseau)
@@ -886,6 +887,7 @@ function majInvite(dt) {
     f.mesh.racine.visible = !tombe;
     f.mesh.inclinaison.rotation.set(-ix, 0, -iz);
     f.mesh.rotor.rotation.y += dt * (6 + 30 * ratio);
+    majLamesDeployees(f, v1[10] ?? ratio * f.rotationMax / f.s.tours); // 27/12 : lames ouvertes comme chez l'hôte
   }
   majPouvoirsFx(dt); majFlammesFx(dt);
   for (const [id, l] of A.lasers || []) { l.t += dt; if (l.t >= l.duree) { casserLaser(l.g, false); A.lasers.delete(id); } else pulserLaser(l.g, Math.min(1, l.duree - l.t), dt); }
@@ -1080,7 +1082,7 @@ function majMelee(dt) {
   if (now - M.tEnvoi > 100) {
     M.tEnvoi = now;
     const t = [];
-    for (const [id, ts] of Object.entries(M.parId)) ts.forEach((o, i) => { if (o.lancee) t.push([id, i, +o.x.toFixed(4), +o.z.toFixed(4), +(o.rotation / o.rotationMax).toFixed(3), o.tombe ? 1 : 0]); });
+    for (const [id, ts] of Object.entries(M.parId)) ts.forEach((o, i) => { if (o.lancee) t.push([id, i, +o.x.toFixed(4), +o.z.toFixed(4), +(o.rotation / o.rotationMax).toFixed(3), o.tombe ? 1 : 0, +(o.rotation / o.s.tours).toFixed(3)]); });
     M.envoyer('tous', { type: 'm-etat', e: M.e, t });
   }
   for (const [id, ts] of Object.entries(M.parId)) if (M.chutes[id] == null && !ts.some(enJeu)) M.chutes[id] = partie.chrono;
@@ -1105,7 +1107,7 @@ function majMeleeInvite(dt) {
   const e = M.etat;
   if (!e) return;
   const nouvelEtat = e !== M.etatVu; M.etatVu = e;
-  for (const [id, i, x, z, ratio, tombe] of e.t) {
+  for (const [id, i, x, z, ratio, tombe, ratioTours] of e.t) {
     const cle = id + '|' + i, [lx, lz] = tourner(x, z, -M.theta);
     let f = M.fantomes.get(cle);
     if (!f) {
@@ -1123,6 +1125,7 @@ function majMeleeInvite(dt) {
     f.mesh.racine.position.set(f.x, 0, f.z);
     f.mesh.racine.visible = !tombe;
     f.mesh.rotor.rotation.y += dt * (6 + 30 * ratio);
+    majLamesDeployees(f, ratioTours ?? ratio * f.rotationMax / f.s.tours); // 27/12 : Lames déployables
     if (nouvelEtat && !globalThis.__ETINCELLES_AVANT) etincellesMeleeInvite(M, f, id, ratio, tombe);
   }
 }
