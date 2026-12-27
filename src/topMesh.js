@@ -60,6 +60,7 @@ const URL_DECOR_OBJETS = globalThis.__BUREAU_BOIS_AVANT
   : 'assets/modeles/decor-objets.glb?v=1cd43cd6';
 const URL_MODELES = { 'decor-objets': URL_DECOR_OBJETS, 'base-gyro': URL_BASE_GYRO };
 export const PERF_SOLO_AVANT = !!globalThis.__PERF_SOLO_AVANT;
+export const DUEL_PRECHARGE_AVANT = !!globalThis.__DUEL_PRECHARGE_AVANT; // 27/12 : true = ancien chargement du duel (shaders de l'écran VS et des toupies compilés d'un coup à l'ouverture, image figée)
 const chargeur = new GLTFLoader(), demandes = new Map(), termines = new Set();
 const MODELES_BRUTS = new Set(['cafard', 'decor-bureau', 'decor-objets', 'socle-augmentes']);
 function chargerModele(nom) {

@@ -6,7 +6,7 @@
 // Animations : moitiés qui entrent, toupies qui tombent et rebondissent, « VS » qui claque (secousse + éclair),
 // braises côté feu, étincelles côté acier, « COMBAT ! » au départ.
 import * as THREE from 'three';
-import { creerToupie, libererToupie } from './topMesh.js';
+import { creerToupie, libererToupie, DUEL_PRECHARGE_AVANT } from './topMesh.js';
 import { creerLanceur } from './lanceurMesh.js';
 
 import { esc } from './outils.js';
@@ -34,9 +34,41 @@ function scene(j, chaud) {
 const TACTILE_VS = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 let renduVS = null;
 function renduPartage() {
-  if (!renduVS || renduVS.getContext().isContextLost()) { renduVS = new THREE.WebGLRenderer({ antialias: !TACTILE_VS, alpha: true }); renduVS.setScissorTest(true); }
+  if (!renduVS || renduVS.getContext().isContextLost()) {
+    renduVS = new THREE.WebGLRenderer({ antialias: !TACTILE_VS, alpha: true }); renduVS.setScissorTest(true);
+    if (!DUEL_PRECHARGE_AVANT) renduVS.debug.checkShaderErrors = false; // 27/12 : comme le rendu du jeu (scene.js) : la vérification synchrone figeait l'ouverture du VS
+    preparees.clear();
+  }
   renduVS.setPixelRatio(Math.min(TACTILE_VS ? 1.5 : 2, devicePixelRatio));
   return renduVS;
+}
+// 27/12 (Louis : duels plus fluides) : les deux affiches sont construites et leurs shaders compilés EN ARRIÈRE-PLAN
+// (compileAsync, un joueur à la fois) dès que l'adversaire est connu (boutique d'avant le duel) ; avant, tout se compilait
+// d'un coup à l'ouverture du VS (image figée ~1 s sur PC, ~1,6 s en téléphone simulé).
+const preparees = new Map(); // clé du joueur → affiche prête
+const cleVS = (j, chaud) => JSON.stringify([chaud, j.equipe, j.nivPieces || {}, j.skins || []]);
+const camCompile = new THREE.PerspectiveCamera(32, 1, 0.01, 5);
+function compiler(s) { s.pret = false; s.compil = renduPartage().compileAsync(s.sc, camCompile).then(() => { s.pret = true; }, () => { s.pret = true; }); return s; }
+let fileVS = Promise.resolve();
+export function prechargerPresentation(paires) {
+  if (DUEL_PRECHARGE_AVANT) return;
+  for (const [j, chaud] of paires) {
+    if (!j?.equipe) continue;
+    const k = cleVS(j, chaud);
+    if (preparees.has(k)) continue;
+    preparees.set(k, null); // réservé : construit à son tour
+    fileVS = fileVS.then(() => new Promise(requestAnimationFrame)).then(() => {
+      if (preparees.get(k) !== null) return;
+      const s = compiler(scene(j, chaud)); preparees.set(k, s); return s.compil;
+    });
+  }
+}
+function liberer(s) { if (s) libererToupie(s.t); } // comme à la fermeture du VS
+function prendre(j, chaud) {
+  if (DUEL_PRECHARGE_AVANT) return Object.assign(scene(j, chaud), { pret: true });
+  const k = cleVS(j, chaud), s = preparees.get(k);
+  preparees.delete(k);
+  return s || compiler(scene(j, chaud)); // pas préparée à temps : compilée en arrière-plan, dessinée dès qu'elle est prête
 }
 export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_MAX_PRET } = {}) {
   window.__fil?.('écran VS');
@@ -50,7 +82,7 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
   const rendu = renduPartage();
   el.prepend(rendu.domElement);
   const cam = new THREE.PerspectiveCamera(32, 1, 0.01, 5);
-  const S = [scene(moi, true), scene(adv, false)];
+  const S = [prendre(moi, true), prendre(adv, false)];
   const taille = () => rendu.setSize(innerWidth, innerHeight);
   taille(); addEventListener('resize', taille);
   const portrait = () => innerHeight > innerWidth;
@@ -79,7 +111,7 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
   }
   function fermer() {
     if (fini) return; fini = true; el.classList.add('vs-sortie'); removeEventListener('pointerup', lacher);
-    setTimeout(() => { for (const s of S) libererToupie(s.t); rendu.renderLists.dispose(); rendu.domElement.remove(); el.remove(); removeEventListener('resize', taille); }, 350);
+    setTimeout(() => { for (const s of S) libererToupie(s.t); if (!DUEL_PRECHARGE_AVANT) { for (const s of preparees.values()) liberer(s); preparees.clear(); } rendu.renderLists.dispose(); rendu.domElement.remove(); el.remove(); removeEventListener('resize', taille); }, 350);
     fin();
   }
   let dernier = t0;
@@ -102,7 +134,7 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
       s.accent.intensity = age < 0.55 ? 0 : 1.2 * Math.exp(-(age - 0.55) * 3) + 0.25 + 0.15 * Math.sin(age * 4);
       const [x, y, w, h] = por ? [0, i ? 0 : H / 2, L, H / 2] : [i * L / 2, 0, L / 2, H];
       cam.aspect = w / h; const recul = w / h < 1 ? 0.45 : 0.32; cam.position.set(0.016, recul * 0.42, recul); cam.lookAt(0.016, 0.014, 0); cam.updateProjectionMatrix();
-      rendu.setViewport(x, y, w, h); rendu.setScissor(x, y, w, h); rendu.render(s.sc, cam);
+      rendu.setViewport(x, y, w, h); rendu.setScissor(x, y, w, h); if (s.pret) rendu.render(s.sc, cam);
     });
     requestAnimationFrame(boucle);
   };

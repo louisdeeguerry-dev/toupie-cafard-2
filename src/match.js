@@ -15,7 +15,7 @@ import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx
 import { poserToile, toiles, viderToilesToupies } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
 import { lanceur, activerLanceur, lancerAutomatiquement, BONUS_PARFAIT } from './launcher.js';
-import { railAdverse, decorTerrain, appliquerBureau, majRail } from './scene.js';
+import { railAdverse, decorTerrain, appliquerBureau, majRail, compilerEnAvance } from './scene.js';
 import { BUREAUX } from './data/bureaux.js';
 import { popup, tache, viderTaches, etincelles, etincellesChoc, geler, ralentir, pieceVolante, gerbe } from './fx.js';
 import { FAMILLES, EFFETS } from './skins.js';
@@ -26,7 +26,7 @@ import { noterCafards, noterEconomie, noterRelanceGratuite } from './augmentes.j
 import { offresAugmente, choisirAugmenteBot, prendreAugmente, modAug, prixAug, apresAchat, relancesGratuites, infliger, argentDuel, sauverPhenix, finMancheAug, rangAugmente } from './augmentes.js';
 import { tirerScenario, SCENARIO, AUGMENTES } from './data/augmentes.js';
 import { creerLectureDuel, recevoirInstantane, lireInstantanes, echantillonToupie } from './lecture-duel.js';
-import { modelesEquipePrets, PERF_SOLO_AVANT } from './topMesh.js';
+import { modelesEquipePrets, PERF_SOLO_AVANT, DUEL_PRECHARGE_AVANT } from './topMesh.js';
 
 export const partie = { active: false };
 // 25/12 (Louis : « dans le tutoriel, plein de choses ne marchent pas ») : le tutoriel montre le jeu tel qu'il est (caméra de suivi,
@@ -216,17 +216,27 @@ export function commencerManche({ differee = false } = {}) {
 
 // 5/12 (Louis : du lag au début des duels) : les toupies du duel sont créées AVANT le lancer, pendant l'écran VS, et dessinées
 // sous le plateau (invisibles) : géométries, textures et shaders sont envoyés à la carte graphique avant que le combat parte.
-function prechargerDuel() {
+// 27/12 : elles restent cachées le temps que leurs shaders se compilent en arrière-plan (avant : compilés d'un coup à la
+// première image, qui se figeait), puis sont dessinées sous le plateau comme avant. Aussi pour la Mêlée (camp = id du joueur).
+function prechargerDuel(camps = [[partie.moi, 'joueur'], [partie.adversaire, 'adverse']]) {
   partie.reserve = {};
-  for (const [j, camp] of [[partie.moi, 'joueur'], [partie.adversaire, 'adverse']]) {
+  const toutes = [];
+  for (const [j, camp] of camps) {
     if (!j) continue;
     const n = statsToupie(j.equipe, j.niveaux, j.nivPieces).toupies;
     partie.reserve[camp] = Array.from({ length: n }, () => {
       const t = creerToupieJeu(j.equipe, j.niveaux, camp, j.nivPieces, { duel: true, skins: j.skins || [] });
-      t.mesh.racine.visible = true; t.mesh.racine.position.set(0, -0.25, 0); // sous le bureau : dessinée mais cachée
+      t.mesh.racine.visible = DUEL_PRECHARGE_AVANT; t.mesh.racine.position.set(0, -0.25, 0); // sous le bureau : dessinée mais cachée
+      toutes.push(t);
       return t;
     });
   }
+  if (DUEL_PRECHARGE_AVANT) return;
+  const reserve = partie.reserve;
+  compilerEnAvance(toutes.map(t => t.mesh.racine)).then(() => {
+    if (partie.reserve !== reserve) return;
+    for (const t of toutes) if (!t.lancee && t.mesh.racine.position.y < 0) t.mesh.racine.visible = true; // géométries et textures envoyées avant le lâcher
+  });
 }
 
 // On réutilise au premier lancer les vrais maillages dessinés une fois sous le plateau.
@@ -255,6 +265,7 @@ function lancerGroupe(joueur, camp, x, z, dx, dz, puiss) {
   for (let i = 0; i < n; i++) {
     let t = reserve.shift();
     if (!t || !t.mesh.racine.parent || t.lancee) t = creerToupieJeu(joueur.equipe, joueur.niveaux, camp, joueur.nivPieces, { duel: partie.type === 'duel', skins: joueur.skins || [] });
+    t.mesh.racine.visible = true; // 27/12 : une toupie de la réserve peut être encore cachée (shaders en cours de compilation)
     const a = a0 + (i - (n - 1) / 2) * 0.22;
     lancerToupie(t, x + (i - (n - 1) / 2) * 0.03, z, Math.cos(a), Math.sin(a), puiss);
     t.s.multCafards = modAug(joueur, 'cafards'); // augmentes Insecticide… (cafards seulement)
@@ -573,6 +584,8 @@ function terminerManche(bilan) {
   if (bilan.prochaine === 'duel') {
     partie.prochainAdversaire = partie.multi ? null : partie.ami ? partie.ami.joueur : choisirAdversaire(); // multijoueur : paires tirées par l'hôte
     bilan.adversaireSuivant = partie.prochainAdversaire;
+    // 27/12 : l'écran VS se prépare pendant la boutique (multijoueur : chaque adversaire possible, les paires ne sont pas encore tirées)
+    if (!partie.melee && !partie.multi?.melee) ui.prechargerPresentation?.([[partie.moi, true], ...(partie.prochainAdversaire ? [partie.prochainAdversaire] : (partie.joueurs || []).filter(j => j !== partie.moi && !j.elimine)).map(j => [j, false])]);
   }
   // Conseils : les stats qui contrent les espèces du prochain lancer
   partie.conseils = bilan.apercu ? [...new Set(bilan.apercu.especes.flatMap(t => TYPES[t].contre || []))] : [];
@@ -1008,6 +1021,7 @@ function debutMelee() {
   angleRail(Math.PI / M.N); majRail(Math.PI / M.N); // ma part du bord
   railAdverse.visible = false;
   Object.assign(M, { lancers: {}, chutes: {}, parId: {}, etat: null, fantomes: new Map(), fin: null, tEnvoi: 0 });
+  if (!DUEL_PRECHARGE_AVANT) prechargerDuel(M.ids.map(id => [joueurId(id), id === M.moiId ? 'joueur' : id])); // 27/12 : pas d'écran VS ici, compilées pendant qu'on vise
   if (M.autorite) M.ids.forEach((id, k) => { const b = joueurId(id); if (!b?.bot) return;
     const xm = Math.min(RAIL_XMAX * 0.8, railZ(0) * Math.tan(Math.PI / M.N) * 0.7), x = (Math.random() * 2 - 1) * xm, z = railZ(x) * 0.92;
     const { tx, tz, puiss } = lancerDuelBot(b, null); // repère du bot : il est « en bas » comme un joueur, il vise le centre
@@ -1084,7 +1098,8 @@ function majMeleeInvite(dt) {
     let f = M.fantomes.get(cle);
     if (!f) {
       const j = joueurId(id); if (!j) continue;
-      f = creerToupieJeu(j.equipe, j.niveaux, id === M.moiId ? 'joueur' : id, j.nivPieces, { duel: true, skins: j.skins || [] });
+      f = partie.reserve?.[id === M.moiId ? 'joueur' : id]?.shift() || creerToupieJeu(j.equipe, j.niveaux, id === M.moiId ? 'joueur' : id, j.nivPieces, { duel: true, skins: j.skins || [] });
+      f.mesh.racine.visible = true;
       lancerToupie(f, lx, lz, 0, -1, 0.5);
       M.fantomes.set(cle, f);
       partie.lachees = true; partie.botLance = true;
