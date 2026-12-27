@@ -3994,3 +3994,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : raccourcir le tutoriel, jugé trop long et démotivant : 3 manches contre les gobelins, un seul combat contre une toupie, puis un message « tu es prêt à jouer ». Garder les 3 boîtes offertes (décision du 26/12).
 
 **Fait** : consigne envoyée au Développeur (`tuto-un-combat`), à faire entre le marché noir et la boutique sur téléphone. Le pouvoir et l'augmente, montrés après le 1er combat, sortent du tutoriel.
+
+## 2026-12-27 — Heure de l'équilibrage, publication de cinq nouveautés (PC)
+
+**Prompt optimisé** : Chef de projet : dire à quelle heure la grande passe d'équilibrage a été mise en ligne ; puis contrôler, réunir et publier les livraisons terminées.
+
+**Fait** : grande passe envoyée le 27/12 à 5 h 03. Réunis dans `a17076a` (étiquette `699eb3b7`) : Coup de pouce renforcé (1 point = +12,8 %), tutoriel à un seul combat (1,5 min au lieu de 2,7), marché noir à découvrir, boutique plus large et plus nette sur téléphone, 16 pièces refaites. Non vérifié : vrai iPhone.
