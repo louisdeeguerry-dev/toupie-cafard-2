@@ -3855,6 +3855,13 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 **Prompt optimisé** : Rôle : équilibreur. Régler le Coup de pouce (base, pente, POINT.pouce, modèle des bots) pour que le geste gratuit rapporte moins, que les points se sentent tout en restant sous l'Élan, et que bots et joueurs en profitent pareil ; mesurer avant et après (gobelins, argent, duels, tournoi, mélanges). Ne pas publier.
 **Fait** : base 0,5 → 0,2, POINT.pouce 1 → 1,3, modèle des bots corrigé (GAIN_POUCE). Geste gratuit : +17 à +26 % de gobelins → +8 à +9 %. Pouce sous l'Élan contre les gobelins. En duel, les points font un peu perdre. 8 bots sur 8 : hasard. Détails : docs/EQUILIBRE-COUP-DE-POUCE.md. Branche `coup-de-pouce-equilibre`, non publiée.
 
+## 2026-12-27 — Retour en partie publié (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Contrôler puis publier la possibilité de revenir dans une partie en ligne après une coupure, un changement d'application ou une page rechargée.
+**Fait** : fusion, puis tests entre amis (relais local) : l'invité recharge et retrouve manche et argent, un seul hôte ; l'ami part et l'hôte recharge : il reprend avec les bots. Solo PC et téléphone sans erreur. Recharger pendant une manche de gobelins la recommence : laissé tel quel.
+
+## 2026-12-27 — Bouton « Actualiser le jeu » et actualisation automatique publiés (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Contrôler puis publier le bouton d'actualisation (Paramètres) et la mise à jour automatique à la fin de chaque partie.
+**Fait** : fusion ; bouton essayé sur PC et téléphone (même version, pendant une partie, nouvelle version) ; vraie fin de partie : un seul rechargement s'il y a une nouvelle version, aucun sinon, écrous gardés, 0 erreur.
 ## 2026-12-26 — Argent des gobelins gelé à l'étape 6 (PC)
 **Prompt optimisé** : Rôle : équilibreur. À partir de l'étape 6, l'argent d'un gobelin n'augmente plus (×2,55 gelé). Mesurer d'où vient l'emballement sur des parties entières et proposer un seul réglage si la règle ne suffit pas, sans l'appliquer. Ne pas publier.
 **Fait** : cinq paliers au lieu de huit, bots et textes FR et EN compris. La hausse vient surtout des paliers × espèces (×4,5 à l'étape 6), puis de Prime × dorés × Combo. Proposé : supplément des espèces divisé par deux. Interrupteur `__PALIERS_AVANT_26_12`. Non publié.

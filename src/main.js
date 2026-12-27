@@ -18,7 +18,7 @@ import { partie, tutoSobre, nouvellePartie, commencerManche, majPartie, majResea
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles, preparerImpact } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
 import { suiviActif, duelActif } from './camSuivi.js';
-import { presenterDuel } from './presentation.js';
+import { presenterDuel, prechargerPresentation } from './presentation.js';
 import { Vector3 as THREE_V } from 'three';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from './data/pieces.js';
@@ -468,6 +468,7 @@ function demarrer(opts = {}) {
 }
 
 brancherInterface({
+  prechargerPresentation, // 27/12 : écran VS préparé pendant la boutique (match.js)
   presentation(moi, adv, fin, reseau) { presenterDuel(moi, adv, fin, reseau, { dureeMax: partie.tuto ? 30000 : undefined }); window.__tuto?.('vs'); },
   manche() {
     UI.majHud();

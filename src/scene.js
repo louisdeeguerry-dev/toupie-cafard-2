@@ -92,6 +92,19 @@ function dessiner(sc, cam) {
   composeur.render();
 }
 
+// 27/12 (duels fluides) : compile en arrière-plan les matériaux de ces objets (même s'ils sont cachés), avec les lumières
+// et la cible du rendu de jeu ; la promesse se résout quand les shaders sont prêts (sans figer l'image).
+export function compilerEnAvance(racines) {
+  if (!renderer.compileAsync) return Promise.resolve();
+  const lot = new THREE.Group();
+  for (const r of racines) r.traverse(o => { if (o.material) { const c = o.clone(false); c.visible = true; lot.add(c); } });
+  const cible = renderer.getRenderTarget();
+  try {
+    renderer.setRenderTarget(graph.halo ? composeur.readBuffer : null);
+    return renderer.compileAsync(lot, camera, scene).catch(() => {});
+  } finally { renderer.setRenderTarget(cible); }
+}
+
 // Compile les matériaux réels, par petits groupes, avec les lumières et la cible du rendu de jeu.
 export async function prechaufferScene(encore, impact) {
   if (!renderer.compileAsync) return;
