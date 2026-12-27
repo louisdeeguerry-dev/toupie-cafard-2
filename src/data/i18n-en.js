@@ -458,6 +458,7 @@ export default {
 "🤖 Contre des bots": "🤖 Against bots",
 "Entraînement contre des bots, sans attente.": "Practice against bots, no waiting.",
 "Essayer ma toupie": "Try my top",
+"Nouveautés": "What's new",
 "🎯 Essayer ma toupie": "🎯 Try my top",
 "Serveur injoignable : partie contre des bots": "Server unreachable: game against bots",
 "Contre des bots : ton rang ne change pas.": "Against bots: your rank does not change.",

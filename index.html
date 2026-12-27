@@ -1398,8 +1398,24 @@ html:not(.discord-avant).ui2 #menu:has(#boutonLadder:not(.cache)) #discordAccuei
   align-items: center; justify-content: center; border-radius: 22px; border: 1px solid #8a6bb0; background: #25113af2; color: #fff; font: 900 20px/1 system-ui, sans-serif; box-shadow: 0 4px 0 #0006; cursor: pointer; }
 .ui2 .croix-accueil:hover, .ui2 .croix-accueil:focus-visible { filter: brightness(1.3); }
 .ui2 .voile > .croix-accueil { position: absolute; }
+/* 27/12 : notes de mise à jour (src/notes-maj.js) */
+.bouton-notes { position: relative; min-height: 44px; }
+.ui2 #menu #boutonNotes { position: absolute; right: max(14px, env(safe-area-inset-right)); top: calc(140px + env(safe-area-inset-top)); width: 56px; height: 56px; min-height: 0; margin: 0; padding: 0; border-radius: 50%;
+  border: 1px solid #8a6bb0; background: radial-gradient(circle at 50% 30%, #5b3580, #25113a); box-shadow: inset 0 1px #ffe2b033, 0 4px 0 #0007; font-size: 26px; display: grid; place-items: center; } /* rond de la colonne de droite, posé sous le dernier rond visible (placerNotes) */
+.ui2 #menu #boutonNotes .lib { display: none; } .ui2 #menu #boutonNotes .point-notes { top: 2px; right: 2px; }
+.point-notes { position: absolute; top: 6px; right: 8px; width: 12px; height: 12px; border-radius: 50%; background: #ff3dd8; box-shadow: 0 0 0 2px #211031, 0 0 10px #ff3dd8; }
+.notes-panneau { width: min(560px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; }
+.notes-liste { overflow: auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; text-align: left; }
+.note-maj { padding: 10px 14px; }
+.note-maj summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; min-height: 40px; cursor: pointer; font-size: 17px; }
+.note-date { opacity: .75; font-size: 14px; }
+.note-groupe h4 { margin: 10px 0 4px; font-size: 15px; }
+.note-groupe ul { margin: 0; padding-left: 20px; }
+.note-groupe li { margin: 3px 0; line-height: 1.35; }
+.notes-panneau .actions { margin-top: 12px; }
+.notes-panneau .actions .btn { min-height: 44px; }
 html:not(.croix-avant).ui2 :is(body[data-page="missions"], body[data-page="parametres"], body[data-page="ami"], body[data-page="boutiqueMeta"], body[data-page="collection"]) #croixAccueil,
-html:not(.croix-avant).ui2 #ladderVoile > .croix-accueil, html:not(.croix-avant).ui2 #compte:not(:has(#comptePlusTard.cache)) > .croix-accueil { display: flex; }
+html:not(.croix-avant).ui2 #ladderVoile > .croix-accueil, html:not(.croix-avant).ui2 #notesVoile > .croix-accueil, html:not(.croix-avant).ui2 #compte:not(:has(#comptePlusTard.cache)) > .croix-accueil { display: flex; }
 @media (min-width: 721px) { html:not(.croix-avant).ui2 body[data-page="atelier"] #croixAccueil { display: flex; } /* Atelier : la place n'y est que sur PC */
   .ui2 #croixAccueil { top: calc(74px + env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); } } /* PC : sous ⚙️ Réglages, qui reste en haut à droite */
 html:not(.croix-avant).ui2 #collection h2, html:not(.croix-avant).ui2 #collectionOutils { padding-right: 50px; } /* le total et la barre collante de la collection ne passent pas sous la croix */
@@ -1524,6 +1540,7 @@ html:not(.croix-avant).ui2 #collection h2, html:not(.croix-avant).ui2 #collectio
     <button class="btn second ui2-seul cache" id="boutonLadder" data-ladder title="Meilleurs joueurs"><span>🏅</span></button>
     </div>
     <button class="btn second" data-ecran="missions">📋 Missions <b class="badge badge-missions cache"></b></button>
+    <button class="btn second bouton-notes" id="boutonNotes" type="button" title="Nouveautés"><span>📜</span> <span class="lib">Nouveautés</span><i class="point-notes cache" id="pointNotes" aria-hidden="true"></i></button><!-- 27/12 : notes de mise à jour (src/notes-maj.js) -->
     <div class="menu-boutons deux" id="raccourcisMenu">
       <button class="btn second" data-ecran="atelier">🛠️ Atelier</button>
       <button class="btn second" data-ecran="boutiqueMeta">📦 Boutique</button>
