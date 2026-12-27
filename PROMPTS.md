@@ -3890,3 +3890,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-26 — Argent des gobelins arrêté à l'étape 6, Glisse beaucoup moins forte (PC)
 **Prompt optimisé** : *Rôle* : chef de projet puis Équilibreur. Après des parties de Louis : l'argent s'emballe encore, donc l'argent donné par les gobelins n'augmente plus à partir de l'étape 6 (quand les dégâts passent à ×2) ; la Glisse écrase tous les gobelins, donc réduire fortement ce que vaut un point. *Critères* : prix inchangés, table POINT, mesures en vraie physique, dire si la règle suffit.
 **Fait** : formule vérifiée et mesures faites (paliers ×2,55 à l'étape 6, ×2,81 à l'étape 9 ; Glisse : 0 % de perte dès 15 points) ; consigne `docs/notes-sessions/2026-12-26-argent-et-glisse.md`, prioritaire chez l'Équilibreur.
+
+## 2026-12-27 — Feu, Perte de vitesse, argent, Glisse, retour en partie, actualisation : publiés (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Contrôler chaque étape livrée et la publier sans redemander (« met en ligne quand c'est bon »).
+**Fait** : quatre fusions contrôlées et publiées. Réglage des gros gobelins proposé à Louis, non appliqué.
