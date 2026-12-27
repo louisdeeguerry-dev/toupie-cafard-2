@@ -3964,3 +3964,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : (1) vérifier que toutes les demandes du 26/12 sont faites ; comparer en centimètres 1 point de Diamètre et 1 point de Lames déployables ; confirmer que la Glisse a été réduite ; (2) faire le topo du Second souffle (règle, valeurs, avant et après la grande passe). Louis confirme des parties en ligne réussies à 3 téléphones.
 
 **Fait** : mesuré dans la version en ligne. Diamètre +0,29 cm de chaque côté par point ; Lames déployables +0,25 cm au lancer, moins quand la toupie ralentit ; Glisse deux fois moins forte (0 % de perte à 30 points au lieu de 15). Second souffle : 10 points = +1,5 % de rotation au 1er gobelin, 3 % au total (avant : 2,3 % et 4,6 %). Coup de pouce sur l'élan de base fusionné (`c1f26bd`) ; stat Amplification confiée à l'Équilibreur.
+
+## 2026-12-27 — Équilibrage : suivre l'Équilibreur, renforcer le Coup de pouce (PC)
+
+**Prompt optimisé** : Chef de projet : garder le Second souffle à sa force actuelle, puisqu'il est mesuré équilibré ; renforcer le Coup de pouce comme l'Équilibreur le conseille. À l'avenir, appliquer ses réglages mesurés sans demander à Louis.
+
+**Fait** : règle retenue ; renforcement confié à l'Équilibreur (`pouce-renforce`, à mesurer puis publier). Style des 4 premières pièces refaites validé par le chef de projet, planche montrée à Louis, 12 autres pièces lancées.
