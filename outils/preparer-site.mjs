@@ -10,9 +10,15 @@ const racine = fileURLToPath(new URL('..', import.meta.url)), sortie = join(raci
 const adresse = (process.argv[2] || '').replace(/\/*$/, '/');
 if (!/^https:\/\/[a-z0-9.-]+\/$/.test(adresse)) { console.error('Donne l\'adresse du site, par exemple : node outils/preparer-site.mjs https://toupieroyale.fr/'); process.exit(1); }
 
+// 28/12 : règlement du concours (page sans information privée, copiée telle quelle). Absente ou avec un texte encore marqué
+// class="a-remplir" : on s'arrête avant tout, et un ancien site-public/ est effacé (rien d'incomplet ne peut partir en ligne).
+const REGLEMENT = 'reglement-concours.html', cheminReglement = join(racine, REGLEMENT);
+const defaut = !existsSync(cheminReglement) ? 'page manquante' : /\bclass\s*=\s*(["'])(?:(?!\1).)*\ba-remplir\b/is.test(readFileSync(cheminReglement, 'utf8')) ? 'il reste un texte à remplir (class="a-remplir")' : '';
+if (defaut) { rmSync(sortie, { recursive: true, force: true }); console.error(`ARRÊT : ${REGLEMENT} : ${defaut}.`); process.exit(1); }
+
 if (existsSync(sortie)) rmSync(sortie, { recursive: true }); // dossier fabriqué par ce script, jamais écrit à la main
 mkdirSync(sortie);
-for (const f of ['index.html', 'manifest.webmanifest', 'sw-notifications.js', 'diag.html', 'LICENCES-TIERS.md', 'assets', 'sons', 'src', 'vendor']) cpSync(join(racine, f), join(sortie, f), { recursive: true });
+for (const f of ['index.html', 'manifest.webmanifest', 'sw-notifications.js', 'diag.html', 'LICENCES-TIERS.md', REGLEMENT, 'assets', 'sons', 'src', 'vendor']) cpSync(join(racine, f), join(sortie, f), { recursive: true });
 
 const ANCIENNE = 'https://louisdeeguerry-dev.github.io/toupie-cafard-2/';
 const index = join(sortie, 'index.html'), html = readFileSync(index, 'utf8');
