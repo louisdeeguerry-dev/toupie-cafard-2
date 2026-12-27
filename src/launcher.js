@@ -2,7 +2,7 @@
 // Tant qu'on reste appuyé, on oriente la direction (et la jauge de puissance oscille). On relâche : la toupie part.
 import * as THREE from 'three';
 import { scene, camera, renderer } from './scene.js';
-import { RAIL_XMAX, railZ } from './config.js';
+import { RAIL_XMAX, railZ, ZONE_PARFAIT } from './config.js';
 import { creerLanceur, libererLanceur, animerLanceur } from './lanceurMesh.js';
 import { fusionnerRigide } from './regroupement.js';
 
@@ -18,7 +18,7 @@ export const lanceur = {
   dir: new THREE.Vector2(0, -1),
   t: 0,
   onLancer: null,
-  zoneParfait: 0.1, // largeur de la zone PARFAIT (stat Précision)
+  zoneParfait: ZONE_PARFAIT, // largeur de la zone PARFAIT (stat Précision)
   zoneCentre: 0.5, // position de la zone PARFAIT sur la jauge : tirée au hasard à chaque lancer (30/11)
 };
 

@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise } from './config.js';
+import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE } from './config.js';
 // 26/12 (Coup de pouce) : réglé par l'Équilibreur (docs/EQUILIBRE-COUP-DE-POUCE.md ; avant : base 0,5). Tout le monde a le geste (base) ; la stat le rend plus fort.
 // Base basse exprès : le gain en gobelins plafonne vers une part de 0,5 ; en partant de 0,5, les points n'ajoutaient presque rien.
 // À points égaux, il doit rendre moins de vitesse que l'Élan (mesure : tests/pouce-vs-elan.mjs).
@@ -260,7 +260,9 @@ export function calculer(niv) {
     // 26/12 (Louis : Coup de pouce) : part de la vitesse du lancer rendue par le geste = base + pente × points (au plus 100 %).
     // La force de la stat se règle par POINT.pouce (src/data/pieces.js). Ancien jeu sans le geste : globalThis.__SANS_COUP_DE_POUCE = true
     pouce: globalThis.__SANS_COUP_DE_POUCE ? 0 : Math.max(0, Math.min(avantPouce() ? 1 : Infinity, BASE_POUCE + PENTE_POUCE * PENTE_GLOBALE * L('pouce'))),
-    parfait: 0.1 * f(0.2, L('precision')), // jamais sous 1 % de sa valeur de base (protection des pièces, pieces.js)
+    // 27/12 : zone fine (config.js). Un point élargit la zone d'autant qu'avant (2 % × PENTE × POINT) ; les malus des pièces (precisionMalus, niveauxToupie) comptent
+    // pour moitié : même le pire assemblage garde une zone. Sans ce détail (fiche d'une pièce), un total négatif est un malus.
+    parfait: PARFAIT_AVANT ? 0.1 * f(0.2, L('precision')) : ZONE_PARFAIT + 0.1 * 0.2 * PENTE_GLOBALE * (L('precision') - (1 - MALUS_ZONE) * (niv.precisionMalus ?? Math.min(0, niv.precision || 0)) * POINT.precision),
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
     nid: (n => globalThis.__NID_PLANCHER ? Math.max(-9, n) : n)(Math.trunc(2 * L('nid') + Math.sign(L('nid')) * 1e-6) / 2), // 17/12 soir (Louis) : plus de plancher à −9 (ancien : globalThis.__NID_PLANCHER = true) // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur deux ; // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
     prime: f(0.12, L('prime')) * (1 + doreSurplus * (CAFARDS.multDore - 1) / CAFARDS.multDore), // + le surplus de dorés au-delà de 100 % (avant : f(0.12, L('prime')))
@@ -306,8 +308,9 @@ export function niveauxToupie(equipe, achats = {}, nivPieces = {}) {
   const n = {};
   for (const id of Object.values(equipe)) {
     if (!PIECE[id]) continue;
-    for (const [k, v] of Object.entries(niveauxPiece(PIECE[id], nivPieces[id] || 1))) n[k] = (n[k] || 0) + v;
+    for (const [k, v] of Object.entries(niveauxPiece(PIECE[id], nivPieces[id] || 1))) { n[k] = (n[k] || 0) + v; if (k === 'precision' && !PARFAIT_AVANT) n.precisionMalus = (n.precisionMalus || 0) + Math.min(0, v); /* 27/12 : part des malus (calculer) */ }
   }
+  if (!PARFAIT_AVANT) n.precisionMalus ??= 0; // sans malus de pièce, un total négatif vient d'ailleurs : compté entier
   for (const st of STATS) if (achats[st.id]) n[st.id] = (n[st.id] || 0) + achats[st.id]; // Multi-lancer : 1 achat = 1 toupie de plus, sans dégressivité
   if (achats.jumelle) n.jumelle = achats.jumelle; // 19/12 : augmente Jumelle (stats ÷ DIVISEUR_JUMELLE dans calculer)
   return n;
@@ -339,7 +342,7 @@ export function passifToupie(equipe) { return PIECE[equipe.ame]?.passif || null;
 // Puissance globale (pour simuler les duels entre bots) : somme pondérée des niveaux
 export function puissance(equipe, achats = {}, nivPieces = {}) {
   const n = niveauxToupie(equipe, achats, nivPieces);
-  return 40 + Object.entries(n).reduce((a, [k, v]) => a + v * (STAT[k]?.special ? 1.3 : 1), 0);
+  return 40 + Object.entries(n).reduce((a, [k, v]) => k === 'precisionMalus' ? a : a + v * (STAT[k]?.special ? 1.3 : 1), 0);
 }
 
 // Effet d'un nombre de niveaux sur une stat, en unités réelles et signé (« +7 % de chance », « −5 g »)

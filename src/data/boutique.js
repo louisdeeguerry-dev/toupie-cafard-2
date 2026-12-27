@@ -2,7 +2,7 @@
 // ou dans la TOUPIE / le LANCEUR (plus fort tout de suite). Mêmes améliorations que l'atelier du jeu 1.
 // On n'y change PAS de pièces : la toupie choisie avant la partie reste la même jusqu'à la fin.
 import { STATS } from '../stats.js';
-import { RARETE_OFFRE, BOUTIQUE, tirerRarete, chanceMythique, chanceAuDela, MULT_CHANCE_AU_DELA } from '../config.js';
+import { PARFAIT_AVANT, RARETE_OFFRE, BOUTIQUE, tirerRarete, chanceMythique, chanceAuDela, MULT_CHANCE_AU_DELA } from '../config.js';
 
 // Prix et plafonds des améliorations de partie. Le BUREAU (économie) est un groupe de stats comme la toupie et le lanceur
 // (voir src/stats.js) : certaines pièces en donnent ou en retirent aussi.
@@ -45,7 +45,10 @@ export const PRIX_POINT = n => Math.max(1, Math.round(1.4 * (3 + n * 2 + (n * n)
 export const PRIX_STAT = { tornade: 1.35, prime: 1.35, nid: 0.75, chance: 0.8 };
 // 16/12 nuit, CORRIGÉ (Louis : « il faut que tout puisse être converti de l'un à l'autre ») : un point coûte le MÊME prix pour toutes les stats ;
 // on règle la valeur du point dans la table POINT (src/data/pieces.js), pas le prix. PRIX_STAT ne sert plus (essai : globalThis.__PRIX_STAT = true).
-const prixStat = id => globalThis.__PRIX_STAT ? PRIX_STAT[id] || 1 : 1;
+// 27/12 (Louis : « on n'équilibre pas en baissant la stat, on équilibre en augmentant son coût ») : la Précision coûte 2 fois le prix des autres stats, pour le joueur
+// et les bots (docs/PARFAIT-COUT.md). Ancien : globalThis.__PARFAIT_AVANT_27_12 = true
+export const PRIX_PROPRE = PARFAIT_AVANT ? {} : { precision: 2 };
+const prixStat = id => (globalThis.__PRIX_STAT ? PRIX_STAT[id] || 1 : 1) * (PRIX_PROPRE[id] || 1);
 // Toupie et lanceur : +1 achat dans une stat
 export const STAT_ACHATS = STATS.filter(s => !s.piece /* Vitalité : pièces seulement */).map(s => ({
   id: s.id, stat: true, groupe: s.groupe, nom: s.nom, icone: s.icone, desc: s.desc,
