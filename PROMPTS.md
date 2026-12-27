@@ -3930,3 +3930,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — refaire les pièces les moins belles, les 12 dernières (PC, Artiste)
 **Prompt optimisé** : *Rôle* : artiste 3D. Style des 4 premières validé : refaire les âmes avare, miel, trèfle, cyclone, cœur, meute ; les bases à pendule et gyroscope ; la couronne à ailettes ; les pointes patin et ventouse ; l'engrenage conique (dents vraiment inclinées, engrenées sur le pignon). Une matière par élément, un détail mécanique qui explique la stat, silhouette lisible de loin, lueur limitée au filet. 350 Ko au plus par pièce. Mesurer la collection et la boutique au téléphone simulé, avant et après.
 **Fait** : les 12 pièces, coffre-fort allégé (512 → 333 Ko). Non publié. Anciens modèles : `__PIECES_AVANT_27_12`.
+
+## 2026-12-27 — Banc d'équilibrage complet (PC)
+**Prompt optimisé** : Équilibreur : une commande qui mesure toutes les stats en vraie physique (duels, gobelins à 3 moments, 3 niveaux de joueur, paires, montages), à tirages fixes, comparée à une référence. Vérifier le banc sur des déséquilibres connus, puis lister les déséquilibres actuels avec la valeur proposée, sans rien appliquer ni ajouter au jeu.
+**Fait** : `tests/equilibrage/banc.mjs` (rapide 45 s, complet 28 min), référence enregistrée, docs/BANC-EQUILIBRE.md, fiche à jour. Sûr : Poids prix × 2,46, Lames prix × 2,27. Tourbillon, Diamètre et Glisse : aucune valeur ne les répare. Correction proposée pour les 4 pièces qui glissent. Aucun fichier du jeu modifié.

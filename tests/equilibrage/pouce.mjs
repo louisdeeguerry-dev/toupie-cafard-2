@@ -8,6 +8,8 @@
 // la vitesse de sa toupie, comme les bots du jeu : viserPouce, match.js) · 'hasard' (n'importe où)
 // 27/12 : nouvelle règle (l'élan du geste s'AJOUTE, part sans maximum). « moyen » et « point » (joueur) essaient d'autres valeurs de POUCE_MOYEN et POINT.pouce.
 // 27/12 : CHARGES=<fichier de charges-etapes.mjs> ; REMPLACER='[["src/physics.js","ancien texte","nouveau texte"]]' essaie une règle SANS toucher au jeu ; une charge accepte « eq2 » (pièces remplacées).
+// 27/12 (banc) : GRAINE=<nombre> : tirages FIXES : l'essai n° i est le même pour toutes les tâches et d'un passage à l'autre. LOTS=1 garde le détail par lot de 50 (écart apparié avant / après).
+// 27/12 (banc) : joueur.niveau = 'debutant' · 'moyen' (= visee 'humain') · 'fort' : HYPOTHÈSES sur le geste, la jauge et la direction du lancer.
 // 27/12 : joueur.parfait = part de lancers PARFAITS (0 à 1, 0 par défaut), joueur.bonusParfait = leur puissance (1,25).
 const REMPLACER = JSON.parse(process.env.REMPLACER || '[]');
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
@@ -16,28 +18,34 @@ const ICI = path.dirname(fileURLToPath(import.meta.url)), R = path.resolve(ICI, 
 const charges = JSON.parse(fs.readFileSync(process.env.CHARGES || path.join(ICI, 'donnees/duels-strategies-25-12.json'), 'utf8')).charges;
 const { chromium } = createRequire(path.join(PW, 'package.json'))('playwright-core');
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
+const GRAINE = process.env.GRAINE == null ? null : +process.env.GRAINE;
 const nav = await chromium.launch({ channel: 'chrome', headless: true });
 async function page() {
-  const ctx = await nav.newContext({ viewport: { width: 300, height: 200 } }); if (process.env.GLOBALES) await ctx.addInitScript(v => Object.assign(globalThis, v), JSON.parse(process.env.GLOBALES)); // ex. GLOBALES='{"__POINT":{"lames":1.8}}' : essai d'un réglage sans toucher à src/
+  const ctx = await nav.newContext({ viewport: { width: 300, height: 200 } }); await ctx.addInitScript(() => { globalThis.__alea = Math.random; }); if (process.env.GLOBALES) await ctx.addInitScript(v => Object.assign(globalThis, v), JSON.parse(process.env.GLOBALES)); // ex. GLOBALES='{"__POINT":{"lames":1.8}}' : essai d'un réglage sans toucher à src/
   await ctx.route('**/*', rt => { const u = new URL(rt.request().url()); if (u.hostname !== 'localhost') return rt.abort();
     const p = decodeURIComponent(u.pathname); if (p === '/src/comptes-config.js') return rt.fulfill({ status: 200, contentType: 'text/javascript', body: "export const SUPABASE_URL='';export const SUPABASE_CLE_PUBLIQUE='';export const comptesConfigures=()=>false;" });
     let f = path.join(R, p); if (p.endsWith('/')) f = path.join(f, 'index.html'); if (!f.startsWith(R) || !fs.existsSync(f)) return rt.fulfill({ status: 404, body: '' });
     let corps = fs.readFileSync(f); for (const [q, a, b] of REMPLACER) if (p === '/' + q) { corps = corps.toString(); if (!corps.includes(a)) throw new Error('REMPLACER introuvable : ' + a); corps = corps.replace(a, () => b); }
+    if (GRAINE != null && /^\/(vendor\/three\.module|src\/(fx|decorTerrains|ambiance3d|audio))\.js$/.test(p)) corps = corps.toString().replaceAll('Math.random()', 'globalThis.__alea()'); // les effets visuels ne consomment pas les tirages fixes
+    if (GRAINE != null && p === '/vendor/three.module.js') { corps = corps.toString(); const a = /(class AnimationMixer [\s\S]*?\n\tupdate\( deltaTime \) \{)/; if (!a.test(corps)) throw new Error('AnimationMixer introuvable'); corps = corps.replace(a, '$1 return this; '); } // pas d'animation des gobelins : 80 % du temps, aucun effet sur les résultats (vérifié à l'essai près)
     rt.fulfill({ status: 200, contentType: T[path.extname(f)] || 'application/octet-stream', body: corps }); });
   const pg = await ctx.newPage(); await pg.goto('https://localhost/', { waitUntil: 'domcontentloaded', timeout: 120000 }); await pg.waitForFunction(() => window.__tc2?.save, null, { timeout: 180000 });
+  if (GRAINE != null) await pg.evaluate(() => { window.requestAnimationFrame = () => 0; }); // le menu n'est plus dessiné : tout le calcul va à la physique
   await pg.evaluate(async charges => {
     __tc2.acceleration = 0;
     const im = JSON.parse(document.querySelector('script[type=importmap]')?.textContent || '{"imports":{}}').imports, I = p => import(new URL(im[p] || p, location.origin + '/').href);
+    const NIVEAU = { // oubli du geste, moment, erreur d'angle (écart-type, rad), jauge la plus basse, écart de direction du lancer (rad)
+      debutant: { oubli: 0.5, de: 2, a: 7, angle: 0.6, jauge: 0.5, lancer: 0.6 }, moyen: { oubli: 0.1, de: 1.5, a: 5, angle: 0.3, jauge: 0.75, lancer: 0.35 }, fort: { oubli: 0, de: 1, a: 3, angle: 0.12, jauge: 0.92, lancer: 0.15 } };
     const ph = await I('./src/physics.js'), bugs = await I('./src/bugs.js'), st = await I('./src/stats.js'), cfg = await I('./src/config.js'), CAF = await I('./src/data/cafards.js'), M = await I('./src/match.js'), P = await I('./src/data/pieces.js');
     const dt = 1 / 60, rnd = (a, c) => a + Math.random() * (c - a), g01 = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
     const EQ = { ...P.DEPART }, NIV = Object.fromEntries(Object.values(EQ).map(p => [p, 1]));
     function prep(j) {
       const c = j.charge != null ? charges[j.charge] : {}, pts = { ...(c.pts || {}), ...(j.pts || {}) }; for (const [k, v] of Object.entries(j.plus || {})) pts[k] = (pts[k] || 0) + v;
       const eq = { ...(j.eq || c.eq || EQ), ...(j.eq2 || {}) }, niv = j.niv || c.niv || (j.eq ? Object.fromEntries(Object.values(j.eq).map(p => [p, 1])) : NIV), s = st.statsToupie(eq, pts, niv);
-      if (j.moyen != null || j.point != null) { const n = (pts.pouce || 0) + Object.values(eq).reduce((a, i) => a + (P.niveauxPiece(P.PIECE[i], niv[i] || 1).pouce || 0), 0); s.pouce = Math.max(0, (j.moyen ?? st.BASE_POUCE) + st.PENTE_POUCE * P.PENTE_GLOBALE * n * (j.point ?? P.POINT.pouce)); } /* sinon : le vrai calcul du jeu, pièces comprises */ return { eq, niv, pts, s, visee: j.visee || 'robot', parfait: j.parfait || 0, bonusParfait: j.bonusParfait || 1.25 };
+      if (j.moyen != null || j.point != null) { const n = (pts.pouce || 0) + Object.values(eq).reduce((a, i) => a + (P.niveauxPiece(P.PIECE[i], niv[i] || 1).pouce || 0), 0); s.pouce = Math.max(0, (j.moyen ?? st.BASE_POUCE) + st.PENTE_POUCE * P.PENTE_GLOBALE * n * (j.point ?? P.POINT.pouce)); } /* sinon : le vrai calcul du jeu, pièces comprises */ return { eq, niv, pts, s, niveau: j.niveau, visee: j.visee || 'robot', parfait: j.parfait || 0, bonusParfait: j.bonusParfait || 1.25 };
     }
     const groupe = (j, camp, duel) => Array.from({ length: j.s.toupies }, () => { const t = ph.creerToupieJeu(j.eq, j.pts, camp, j.niv, duel ? { duel: true } : {}); t.s.multCafards = 1; t.s.pouce = j.s.pouce; return t; });
-    const lance = (g, haut, j) => { const x = rnd(-0.8, 0.8) * cfg.RAIL_XMAX, z = cfg.railZ(x, haut) * 0.92, a = Math.atan2(-z, -x) + rnd(-0.35, 0.35), p = Math.random() < j.parfait ? j.bonusParfait : rnd(0.75, 1); g.forEach((t, i) => { const o = i - (g.length - 1) / 2; ph.lancerToupie(t, x + o * 0.03, z, Math.cos(a + o * 0.22), Math.sin(a + o * 0.22), p); }); };
+    const lance = (g, haut, j) => { const x = rnd(-0.8, 0.8) * cfg.RAIL_XMAX, z = cfg.railZ(x, haut) * 0.92, a = Math.atan2(-z, -x) + rnd(-1, 1) * (NIVEAU[j.niveau] || NIVEAU.moyen).lancer, p = Math.random() < j.parfait ? j.bonusParfait : rnd((NIVEAU[j.niveau] || NIVEAU.moyen).jauge, 1); g.forEach((t, i) => { const o = i - (g.length - 1) / 2; ph.lancerToupie(t, x + o * 0.03, z, Math.cos(a + o * 0.22), Math.sin(a + o * 0.22), p); }); };
     const vider = () => { ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); };
     const viser = (t, cx, cz) => { // copie de viserPouce (match.js, non exportée)
       const a = ph.poussee(t); if (a < 1e-6) return [cx, cz];
@@ -47,11 +55,12 @@ async function page() {
       return [((ux * co - uz * si) * m - t.vx) / a, ((ux * si + uz * co) * m - t.vz) / a];
     };
     // Un geste : fonction appelée à chaque pas (g = mes toupies, cibles = () => cibles debout, T = temps depuis le lancer)
-    function geste(visee, duel) {
+    function geste(visee, niveau) {
+      const H = NIVEAU[niveau] || NIVEAU.moyen; if (niveau) visee = niveau === 'fort' ? 'habile' : 'humain';
       if (visee === 'sans') return () => {};
       const humain = visee === 'humain' || visee === 'habile';
-      if (humain && Math.random() < 0.1) return () => {};
-      const t0 = visee === 'robot' ? rnd(1, 3) : rnd(1.5, 5); let fait = false; const passe = [];
+      if (humain && Math.random() < H.oubli) return () => {};
+      const t0 = visee === 'robot' ? rnd(1, 3) : rnd(H.de, H.a); let fait = false; const passe = [];
       return (g, cibles, T) => {
         if (fait) return; const m = g.filter(ph.enJeu); if (!m.length) return;
         const cx = m.reduce((a, t) => a + t.x, 0) / m.length, cz = m.reduce((a, t) => a + t.z, 0) / m.length;
@@ -59,7 +68,7 @@ async function page() {
         if (T < t0) return;
         fait = true; const L = (humain ? passe[0] : cibles()).map(c => [Math.hypot(c.x - cx, c.z - cz), c]).sort((a, b) => a[0] - b[0]); if (!L.length) return;
         const c = L[humain ? Math.floor(Math.random() * Math.min(3, L.length)) : 0][1];
-        const a = visee === 'hasard' ? rnd(0, 2 * Math.PI) : Math.atan2(c.z - cz, c.x - cx) + (humain ? 0.3 * g01() : rnd(-0.15, 0.15));
+        const a = visee === 'hasard' ? rnd(0, 2 * Math.PI) : Math.atan2(c.z - cz, c.x - cx) + (humain ? H.angle * g01() : rnd(-0.15, 0.15));
         const u = visee === 'robot' || visee === 'habile' ? viser(m[0], Math.cos(a), Math.sin(a)) : [Math.cos(a), Math.sin(a)]; ph.coupDePouce(g, u[0], u[1]);
       };
     }
@@ -67,27 +76,30 @@ async function page() {
       vider(); ph.modeDuel(false); cfg.rayonArene(cfg.ARENE_R_BASE); const s = j.s, vieBase = cfg.CAFARDS.vieCafard(1, e); let T = 0, tues = 0, or = 0, combo = 0, der = -99;
       CAF.especesVague(Math.max(1, cfg.CAFARDS.capacite + Math.round(s.nid)), e).forEach((type, i) => bugs.ajouterCafard({ vieBase, type, dore: Math.random() < s.chanceDore, delai: i * 0.05 }));
       for (let k = 0; k < 60; k++) { bugs.majCafards(dt, T, []); T += dt; }
-      const g = groupe(j, 'joueur', false), f = geste(j.visee); lance(g, false, j); const t0 = T;
+      const g = groupe(j, 'joueur', false), f = geste(j.visee, j.niveau); lance(g, false, j); const t0 = T;
       const cb = { tue(c) { combo = T - der < s.comboFenetre ? combo + 1 : 1; der = T; tues++; or += cfg.CAFARDS.prime * cfg.CAFARDS.primeEtape(e) * (c.t?.prime || 1) * s.prime * (1 + s.comboBonus * (combo - 1)) * (c.dore ? cfg.CAFARDS.multDore : 1); const w = globalThis.__mes ||= {}; w.or1 = (w.or1 || 0) + cfg.CAFARDS.prime * cfg.CAFARDS.primeEtape(e) * s.prime * (1 + s.comboBonus * (combo - 1)) * (c.dore ? cfg.CAFARDS.multDore : 1); /* 27/12 : le même argent si chaque espèce payait comme un gobelin normal */ } };
       while (T - t0 < 90) { f(g, () => bugs.cafards.filter(c => !c.mort), T - t0); const en = g.filter(ph.enJeu); bugs.majCafards(dt, T, en); ph.majToupies(dt, cb); T += dt; if (!en.length || !bugs.cafards.some(c => !c.mort)) break; }
       return [tues, or];
     }
     function duel(p1, p2) {
       vider(); ph.modeDuel(true); cfg.rayonArene(cfg.ARENE_R_DUEL_NEUTRE || cfg.ARENE_R_BASE);
-      const a = groupe(p1, 'joueur', true), b = groupe(p2, 'adverse', true), fa = geste(p1.visee), fb = geste(p2.visee); lance(a, false, p1); lance(b, true, p2);
+      const a = groupe(p1, 'joueur', true), b = groupe(p2, 'adverse', true), fa = geste(p1.visee, p1.niveau), fb = geste(p2.visee, p2.niveau); lance(a, false, p1); lance(b, true, p2);
       let t = 0, ca = null, cb = null;
       while (t < cfg.PARTIE.dureeMaxDuel) { fa(a, () => b.filter(ph.enJeu), t); fb(b, () => a.filter(ph.enJeu), t); ph.majToupies(dt, {}); t += dt; if (ca == null && !a.some(ph.enJeu)) ca = t; if (cb == null && !b.some(ph.enJeu)) cb = t; if ((ca != null || cb != null) && t - Math.min(ca ?? 1e9, cb ?? 1e9) >= cfg.PARTIE.fenetreEgalite) break; }
       if (ca != null && cb != null) return [0.5, t]; const g = ca == null && cb == null ? M.resteCamp(a) >= M.resteCamp(b) : ca == null; return [g ? 1 : 0, t];
     }
-    window.__lot = async (q, n, lot) => { q = JSON.parse(JSON.stringify(q)); for (const j of [q.j, q.a, q.b]) if (j?.charges) j.charge = j.charges[0] + lot % (j.charges[1] - j.charges[0] + 1); // charges: [de, à] = chacune à son tour, les mêmes pour toutes les tâches
+    const vrai = Math.random, semer = (g, i) => { let a = (g * 1000003 + i * 7919 + 1) >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+    window.__lot = async (q, n, lot, graine) => { q = JSON.parse(JSON.stringify(q)); for (const j of [q.j, q.a, q.b]) if (j?.charges) j.charge = j.charges[0] + lot % (j.charges[1] - j.charges[0] + 1); // charges: [de, à] = chacune à son tour, les mêmes pour toutes les tâches
       globalThis.__mes = undefined; const r = [0, 0, 0, 0, 0]; const A = prep(q.k === 'g' ? q.j : q.a), B = q.k === 'd' && prep(q.b);
-      for (let i = 0; i < n; i++) { const [x, y] = q.k === 'g' ? gobelins(q.etape, A) : duel(A, B); r[0]++; r[1] += x; r[2] += x * x; r[3] += y; r[4] += y * y; if (i % 5 === 0) await new Promise(o => setTimeout(o)); }
+      for (let i = 0; i < n; i++) { const pair = graine != null && q.k === 'd'; if (graine != null) semer(graine, pair ? (lot * n + i) >> 1 : lot * n + i); const envers = pair && i % 2, [x0, y] = q.k === 'g' ? gobelins(q.etape, A) : envers ? duel(B, A) : duel(A, B), x = envers ? 1 - x0 : x0; /* tirages fixes : chaque duel est rejoué camps échangés, la chance du lancer s'annule */ r[0]++; r[1] += x; r[2] += x * x; r[3] += y; r[4] += y * y; Math.random = vrai; if (i % 5 === 0) await new Promise(o => setTimeout(o)); }
       return { mes: globalThis.__mes, r, part: A.s.pouce, v: A.s.vitesse, toupies: A.s.toupies }; };
   }, charges);
   return pg;
 }
-const LOT = 50, file = []; for (let k = 0; k < N; k += LOT) for (let i = 0; i < taches.length; i++) file.push([i, k / LOT]);
-const res = taches.map(() => ({ r: [0, 0, 0, 0, 0] })), t0 = Date.now();
-const ecrire = () => fs.writeFileSync(SORTIE, JSON.stringify(taches.map((q, i) => { const [n, x, x2, y, y2] = res[i].r, m = x / n; return { nom: q.nom, k: q.k, n, moy: +m.toFixed(3), err: +Math.sqrt(Math.max(0, x2 / n - m * m) / n).toFixed(3), [q.k === 'g' ? 'or' : 'duree']: +(y / n).toFixed(2), err2: +Math.sqrt(Math.max(0, y2 / n - (y / n) ** 2) / n).toFixed(2), part: +res[i].part?.toFixed(3), v: +res[i].v?.toFixed(3), toupies: res[i].toupies, ...(res[i].mes ? { mes: Object.fromEntries(Object.entries(res[i].mes).map(([k, v]) => [k, +(v / n).toFixed(4)])) } : {}) }; }), null, 0).replace(/\},/g, '},\n'));
-await Promise.all(Array.from({ length: PAGES }, async () => { const pg = await page(); while (file.length) { const [i, lot] = file.shift(), x = await pg.evaluate(a => window.__lot(...a), [taches[i], LOT, lot]); x.r.forEach((v, k) => res[i].r[k] += v); if (x.mes) { const m = res[i].mes ||= {}; for (const [k, v] of Object.entries(x.mes)) m[k] = (m[k] || 0) + v; } Object.assign(res[i], { part: x.part, v: x.v, toupies: x.toupies }); } }));
-ecrire(); await nav.close(); console.log(fs.readFileSync(SORTIE, 'utf8')); console.log(((Date.now() - t0) / 1000).toFixed(0) + ' s');
+const LOT = 50, file = []; const NM = Math.max(...taches.map(t => t.n || N)); for (let k = 0; k < NM; k += LOT) for (let i = 0; i < taches.length; i++) if (k < (taches[i].n || N)) file.push([i, k / LOT]); // tâche.n : son propre nombre d'essais
+const res = taches.map(() => ({ r: [0, 0, 0, 0, 0] })), t0 = Date.now(); let t1 = 0;
+const ecrire = () => fs.writeFileSync(SORTIE, JSON.stringify(taches.map((q, i) => { const [n, x, x2, y, y2] = res[i].r, m = x / n; return { nom: q.nom, k: q.k, n, moy: +m.toFixed(3), err: +Math.sqrt(Math.max(0, x2 / n - m * m) / n).toFixed(3), [q.k === 'g' ? 'or' : 'duree']: +(y / n).toFixed(2), err2: +Math.sqrt(Math.max(0, y2 / n - (y / n) ** 2) / n).toFixed(2), part: +res[i].part?.toFixed(3), v: +res[i].v?.toFixed(3), toupies: res[i].toupies, ...(res[i].lots ? { lots: res[i].lots } : {}), ...(res[i].mes ? { mes: Object.fromEntries(Object.entries(res[i].mes).map(([k, v]) => [k, +(v / n).toFixed(4)])) } : {}) }; }), null, 0).replace(/\},/g, '},\n'));
+let tour = Promise.resolve(); // une page se charge à la fois : 8 chargements ensemble dépassent parfois le délai sur ce PC
+const ouvrir = () => tour = tour.catch(() => {}).then(async () => { for (let k = 0; ; k++) try { return await page(); } catch (e) { if (k > 3) throw e; } });
+await Promise.all(Array.from({ length: PAGES }, async () => { const pg = await ouvrir(); if (GRAINE != null) for (let k = 0; k < 2; k++) { const pts = { arc: 10, feu: 10, laser: 10, toile: 10, souffle: 10, tornade: 10, deploie: 10, multi: 10, critique: 10, nid: 10 }, j = { visee: 'humain', pts }; for (const q of [{ k: 'g', etape: 10, j }, { k: 'd', a: j, b: j }]) await pg.evaluate(a => window.__lot(...a), [q, 3, 0, 0]); await pg.waitForTimeout(1500); } /* échauffement : les objets créés une seule fois ne décalent plus les tirages */ t1 ||= Date.now(); while (file.length) { const [i, lot] = file.shift(), x = await pg.evaluate(a => window.__lot(...a), [taches[i], LOT, lot, GRAINE]); x.r.forEach((v, k) => res[i].r[k] += v); if (process.env.LOTS) (res[i].lots ||= [])[lot] = [+(x.r[1] / LOT).toFixed(4), +(x.r[3] / LOT).toFixed(3)]; if (x.mes) { const m = res[i].mes ||= {}; for (const [k, v] of Object.entries(x.mes)) m[k] = (m[k] || 0) + v; } Object.assign(res[i], { part: x.part, v: x.v, toupies: x.toupies }); } }));
+ecrire(); await nav.close(); console.log(fs.readFileSync(SORTIE, 'utf8')); console.log(((Date.now() - t0) / 1000).toFixed(0) + ' s, dont ' + ((t1 - t0) / 1000).toFixed(0) + ' s avant le premier essai');

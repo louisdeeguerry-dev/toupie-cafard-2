@@ -4,6 +4,7 @@ Les résultats vont dans `tests/equilibrage/sorties/` (ignoré par git), ou dans
 
 | Outil | Ce qu'il mesure | Commande |
 |---|---|---|
+| **`banc.mjs`** (27/12) | **Tout d'un coup, à utiliser en premier** : stats, 3 niveaux de joueur, paires, montages, comparaison à la référence (docs/BANC-EQUILIBRE.md) | `node tests/equilibrage/banc.mjs <playwright-core> <dossier> --stats=pouce` (rapide) ou `--complet` |
 | `../monte-carlo.js` | Parties complètes à 8 joueurs | `DEG_MIN=5 PV=100 node tests/monte-carlo.js 800 8 sortie.json` |
 | ↳ options | `LANCEUR=1` : toupie standard, lanceurs aléatoires ; `PREC=0.7` : joueur précis à 70 % ; `ARC=1` : force et vitesse des tirs Tesla et toile | |
 | `places.py` | **Critère principal (Louis, 3/12)** : place en fin de partie par pièce (moyenne, % de 1res et de 8es places, écart-type). Une pièce « toujours 3e » est trop forte ; une pièce « 1re ou 8e » est un pari intéressant | `python3 tests/equilibrage/places.py sortie.json` |
