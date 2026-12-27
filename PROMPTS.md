@@ -3222,3 +3222,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-27 — Shorts : « T'es au chômage ? » refait sur le ton de l'extrait de Louis (téléphone)
 **Prompt optimisé** : en tant que monteur son et vidéo, refaire la vidéo « T'es au chômage et t'as besoin de thunes ? » avec le ton, le rythme et l'ambiance sonore de l'extrait donné par Louis, sans allusion, puis « télécharge le jeu le plus chaud du moment » et l'explication des 100 €, avec une voix de synthèse et un fond original, sans reprendre l'extrait ni copier la voix de la personne.
 **Fait** : version 2 de 18 s montrée à Louis, en attente de son avis. Rien n'est publié tant que le concours n'est pas ouvert et le règlement en ligne. L'ancienne version et les trois autres vidéos de la série sont gardées.
+
+## 2026-12-27 — Shorts : trois vidéos programmées par jour (téléphone)
+**Prompt optimisé** : en tant que chargé de communication, passer de deux à trois shorts par jour (12 h, 18 h 30, 21 h) sur YouTube, TikTok et Instagram, avec trois jours d'avance, sans déplacer ce qui est programmé, sans doublon, et en montrant à Louis les vidéos par lots de trois avant toute publication.
+**Fait** : routine des shorts mise à jour, état des programmations noté pour les autres projets. Le premier lot de trois est en fabrication.
