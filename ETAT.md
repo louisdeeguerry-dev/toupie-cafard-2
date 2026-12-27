@@ -9,6 +9,7 @@
 - **Gros gobelins + missions (27/12)** : publiés, `e93d0f6`, étiquette `e0a54a2e` : gros, blindé, coureur ×1,5, piégeur ×2, toujours au moins 1 💰 de plus qu'un normal ; l'argent d'une partie baisse d'environ un tiers (simulé). Interrupteur `__GROS_GOBELINS_AVANT_27_12`, docs/ARGENT-GOBELINS.md. Missions de lancers parfaits : 15 par semaine, 60 par mois (`__MISSIONS_PARFAIT_AVANT_27_12`).
 - **Coup de pouce sur l'élan de base (27/12)** : fusionné, `c1f26bd`, étiquette `a6a63658` : +28,5 cm/s sans point, quels que soient l'Élan, la jauge ou le parfait ; ancien calcul `__POUCE_ELAN_LANCER_27_12`. Renforcement accepté par Louis : `POINT.pouce` 1,75 → environ 2,9, en cours chez l'Équilibreur (`pouce-renforce`).
 - **Banc de mesure (27/12, demande de Louis)** : `banc-equilibre`, Équilibreur, après `pouce-renforce` et avant les mesures d'Amplification : toutes les stats, paires de stats, 3 niveaux de joueur, vrais montages ; rien d'ajouté au jeu.
+- **Marché noir à découvrir (27/12, demande de Louis)** : `marche-decouverte`, Développeur, depuis `c1f26bd` : cases grises « Découvrir », animation au clic, découverte gardée jusqu'à minuit.
 - **Règle de Louis (27/12)** : les réglages mesurés par l'Équilibreur s'appliquent sans lui demander ; Second souffle gardé tel quel.
 - **Pièces embellies** : 4 faites (`fb144f7`, style validé), 12 en cours, publication en une fois.
 - **En cours (Équilibreur, `amplification`, depuis `c1f26bd`)** : stat Amplification, sans pièces pour l'instant.

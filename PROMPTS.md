@@ -3976,3 +3976,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : chercher et mettre en place de meilleures méthodes de mesure pour l'Équilibreur, pour un jeu plus agréable. Contrainte : ne pas ajouter de lignes de calcul au jeu ; seuls les outils de mesure changent.
 
 **Fait** : points faibles relevés (combinaisons de stats, pièces, fin de partie, niveau des joueurs, effets d'un réglage sur les autres stats) ; consigne d'un banc de mesure unique envoyée à l'Équilibreur (`banc-equilibre`), à vérifier sur des déséquilibres connus.
+
+## 2026-12-27 — Marché noir : cases grisées à découvrir (PC)
+
+**Prompt optimisé** : Développeur : dans le marché noir, cacher entièrement les 4 pièces du jour (aucun nom, rareté ni prix) derrière une case grise marquée « Découvrir », lisible sans survol et attirante. Au clic, une animation dévoile la pièce ; l'achat reste une étape à part. PC et téléphone.
+
+**Fait** : consigne envoyée au Développeur (`marche-decouverte`), avec l'étal 3D à cacher aussi et la « pièce invisible » signalée par Louis à vérifier sur iPhone.
