@@ -3982,3 +3982,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : dans le marché noir, cacher entièrement les 4 pièces du jour (aucun nom, rareté ni prix) derrière une case grise marquée « Découvrir », lisible sans survol et attirante. Au clic, une animation dévoile la pièce ; l'achat reste une étape à part. PC et téléphone.
 
 **Fait** : consigne envoyée au Développeur (`marche-decouverte`), avec l'étal 3D à cacher aussi et la « pièce invisible » signalée par Louis à vérifier sur iPhone.
+
+## 2026-12-27 — Pièce invisible au marché noir, boutique sur téléphone (PC)
+
+**Prompt optimisé** : Développeur : (1) d'après la vidéo de l'iPhone de Louis, corriger les images du marché noir qui n'apparaissent qu'au toucher ; (2) sur téléphone, garder la boutique telle qu'elle est mais élargir l'angle de vue pour tout voir, et améliorer la qualité de l'image si possible, sans perdre en fluidité.
+
+**Fait** : vidéo relue image par image : les images existent, l'iPhone ne les dessine pas avant le toucher (cause précise à confirmer). Deux étapes confiées au Développeur : `marche-decouverte`, puis `boutique-telephone`.
