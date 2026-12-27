@@ -4024,3 +4024,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : dans tout le jeu, chaque amélioration ajoute une valeur fixe (Lames +X dégâts, Prime +X 💰 par gobelin, Diamètre +X cm, Rotation +50 tr/min à 1 000 comme à 10 000), jamais un % ni une multiplication. Relever ce qui multiplie, convertir, rééquilibrer, vérifier, publier.
 
 **Fait** : relevé dans le code. Déjà fixes : Rotation, Élan, Diamètre, Poids, Lames, Coup de pouce. À convertir : argent, pertes en % de la rotation ou de la vitesse, feu, pouvoirs × Lames, critique, parfait, augmentes, Jumelle. Confié au Développeur (branche `valeurs-fixes`) ; prix du Poids et des Lames suspendus. Question posée à Louis sur la Tirelire.
+
+## 2026-12-27 — Précision : c'est l'augmentation qui est fixe (PC)
+
+**Prompt optimisé** : Chef de projet : une stat peut rester en %, mais chaque achat ajoute toujours le même pas (Tirelire 5, 7, 9, 11 et jamais 5, 7, 10, 14). Tout doit être linéaire. Vérifier chaque stat achat par achat et corriger celles qui ne le sont pas.
+
+**Fait** : mesure de toutes les stats de 0 à 31 points (branche `valeurs-fixes`) : toutes droites sauf la Glisse. Consigne corrigée : Glisse en ligne droite, Endurance et Inertie additionnées, augmentes de prix et de PV remises en %. Argent, Feu, Arc, Laser et Toile restent en additions. Duel, critique ×2, lancer parfait 25 %, Jumelle et Tirelire inchangés.
