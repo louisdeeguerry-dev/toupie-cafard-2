@@ -43,7 +43,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__CHANCE_PLAFOND` | src/bots.js:10, src/bots.js:11, src/config.js:162, src/config.js:165 (+4) | prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible). |
 | `__CLASSE_AVANT` | src/classe.js:7, src/classe.js:24 | Ancien classé (partie locale contre des bots, rang dans la sauvegarde) : globalThis.__CLASSE_AVANT = true |
 | `__CLASSE_DEPART_AVANT` | src/classe.js:197, src/classeFactice.js:43, src/classeFactice.js:52, src/classeFactice.js:60 (+1) | Ancien (partis aux dernières places) : globalThis.__CLASSE_DEPART_AVANT. |
-| `__CLASSE_TRACES` | src/classe.js:309 | essais (outils/classe-partie-auto.mjs) |
+| `__CLASSE_TRACES` | src/classe.js:311 | essais (outils/classe-partie-auto.mjs) |
+| `__CLE_REPRISE` | src/multi.js:47 | __CLE_REPRISE : essais (deux joueurs dans un même navigateur) |
 | `__COLLANT_FIXE` | src/data/terrains.js:14, src/physics.js:381, src/physics.js:383 | plus vite fait REPARTIR moins vite. Ancien bord (perte fixe) : globalThis.__COLLANT_FIXE |
 | `__COLLANT_SANS_INERTIE` | src/physics.js:384 | 17/12 soir (Louis, A) : l'Inertie réduit la ROTATION perdue (pas la vitesse) ; ancien : __COLLANT_SANS_INERTIE |
 | `__COLLANT_SANS_REBOND` | src/physics.js:383 |  |
@@ -76,7 +77,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__EMOJIS_SYSTEME` | src/icones.js:5, src/icones.js:54, src/socle-augmentes.js:51 | (option) ne peuvent pas afficher d'image : elles gardent l'emoji. Ancien affichage : globalThis.__EMOJIS_SYSTEME = true. |
 | `__EMOTES_V1` | src/emotes.js:11, src/emotes.js:12, src/emotes.js:20, src/emotes.js:31 | 17/12 soir (Louis : 5 ou 6, ANIMÉES, simples) : les 6 de départ (dessins animés : outils/emotes/dessiner-emotes-animees.mjs). Ancienne liste fixe : globalThis._ |
 | `__etatMusique` | src/audio.js:275 |  |
-| `__ETINCELLES_AVANT` | src/match.js:365, src/match.js:374, src/match.js:812, src/match.js:1098 |  |
+| `__ETINCELLES_AVANT` | src/match.js:365, src/match.js:374, src/match.js:813, src/match.js:1099 |  |
 | `__FACTICE_CLASSE_SANS_VERROU` | src/classeFactice.js:14, src/classeFactice.js:162 | au même instant pouvaient perdre un envoi (partie jamais tranchée). Ancien : globalThis.__FACTICE_CLASSE_SANS_VERROU. |
 | `__FEU_AVANT_26_12` | src/bots.js:272, src/data/aide-stats.js:20, src/data/aide-stats.js:86, src/data/pieces.js:464 (+11) | qui se suivent = un passage. Ancienne règle (force × Feu × Lames, additionnée flamme par flamme) : globalThis.__FEU_AVANT_26_12 = true |
 | `__FICHE_PIECE_AVANT` | src/inspecteur.js:73, src/stats.js:339, src/stats.js:340, src/stats.js:352 (+4) | 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT |
@@ -84,7 +85,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__FLAIR` | src/physics.js:346, src/physics.js:347 | 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true |
 | `__FORMES_AVANT_EMBOITEMENT` | src/piecesUniques.js:8, src/piecesUniques.js:9, src/topMesh.js:12, src/topMesh.js:13 | 18/12 (étape 3) : formes ramenées dans leur gabarit d'emboîtement ; anciennes formes : globalThis.__FORMES_AVANT_EMBOITEMENT = true |
 | `__FUSION_RANG_SANS_BOITE` | src/progression.js:54 |  |
-| `__fxRecus` | src/match.js:890 | compteur pour les tests (effets vus par l'invité) |
+| `__fxRecus` | src/match.js:891 | compteur pour les tests (effets vus par l'invité) |
 | `__GLISSE_AVANT_18_12` | src/data/pieces.js:444, src/data/pieces.js:445, src/stats.js:170 | pièces : elles gardent leurs points (leur effet de Glisse est ÷ 3,8). Ancien (base et POINT) : globalThis.__GLISSE_AVANT_18_12 = true |
 | `__GLISSE_BASE_50` | src/data/aide-stats.js:12, src/stats.js:170 | 20/12 (Louis) : % de la vitesse ACTUELLE, ne s'arrête jamais ; chiffres de la base 50 %/s (18/12) |
 | `__GLISSE_LINEAIRE_19_12` | src/combat.js:20, src/combat.js:22, src/data/aide-stats.js:12 | Taux 10 %/s : 100 → 90 → 81. Négatif : la vitesse monte en proportion, jusqu'au plafond. Perte fixe du 19/12 : globalThis.__GLISSE_LINEAIRE_19_12 |
@@ -143,7 +144,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PIEGES_AVANT_26_12` | src/data/aide-stats.js:84, src/data/cafards.js:19, src/physics.js:151, src/physics.js:152 | Pièges des gobelins : même formule, force 1. Avant (frein continu, la toupie s'arrêtait dedans) : globalThis.__PIEGES_AVANT_26_12 = true |
 | `__PIEGEUR_ANNEAU_AVANT` | src/bugs.js:54 | 26/12 (Louis) : piège replié accroché à sa dossière ; ancien anneau ouvert : globalThis.__PIEGEUR_ANNEAU_AVANT = true |
 | `__PIEGEUR_VERT_AVANT` | src/bugs.js:62, src/bugs.js:84, src/bugs.js:116 | préparée ici : pas d'à-coup au premier piégeur |
-| `__PLACES_FIN_AVANT` | src/match.js:596 |  |
+| `__PLACES_FIN_AVANT` | src/match.js:597 |  |
 | `__PLANCHER_1PC` | src/stats.js:123 | 17/12 soir (Louis) : plus de plancher à 1 % (ancien : globalThis.__PLANCHER_1PC = true) |
 | `__PLANCHER_ROTATION` | src/stats.js:138, src/stats.js:139 | Remettre le plancher de 1 % : globalThis.__PLANCHER_ROTATION = true |
 | `__POINT` | src/data/pieces.js:387, src/data/pieces.js:464 | tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE |
@@ -167,13 +168,15 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__RONRON_V1` | src/audio.js:205, src/audio.js:1004 |  |
 | `__ROTATION_AVANT_25_12` | src/bots.js:115, src/data/pieces.js:385, src/data/pieces.js:386 | Ancien réglage (POINT, pièces et poids des tours dans le modèle de gobelins des bots) : globalThis.__ROTATION_AVANT_25_12 = true |
 | `__SANS_BOUTON_VUE` | src/main.js:798 |  |
-| `__SANS_COMPTEUR_26_12` | src/main.js:6, src/main.js:427, src/main.js:553, src/match.js:751 (+1) | 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_2 |
+| `__SANS_COMPTEUR_26_12` | src/main.js:6, src/main.js:427, src/main.js:553, src/match.js:752 (+1) | 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_2 |
 | `__SANS_GOBELINS` | src/bugs.js:276 |  |
 | `__SANS_LOTS_EUROS_26_12` | src/pass.js:25, src/pass.js:26 | UN interrupteur les masque sans toucher au pass (vente interdite dans certains pays, ou aux mineurs) : globalThis.__SANS_LOTS_EUROS_26_12 = true |
 | `__SANS_PAIEMENT_26_12` | src/paiement.js:18 |  |
 | `__SANS_PASS_26_12` | src/pass.js:33 | sans pass du tout : globalThis.__SANS_PASS_26_12 = true |
 | `__SANS_PLAQUE` | src/ui.js:416, src/ui.js:418 | style et 3 chiffres clés). Ancien : globalThis.__SANS_PLAQUE |
 | `__SANS_REGROUPEMENT` | src/regroupement.js:7, src/regroupement.js:10 | Ancien rendu : globalThis.__SANS_REGROUPEMENT = true avant le chargement. |
+| `__SANS_REPRISE_SEULE` | src/multi.js:39, src/multi.js:40 | globalThis.__SANS_REPRISE_SEULE = true : ancien comportement (« La partie est terminée (plus personne ne répond) »). |
+| `__SANS_RETOUR_PARTIE` | src/classe.js:221, src/classe.js:232, src/classe.js:319, src/main.js:1217 (+2) | 26/12 : page rechargée : je rentre d'abord dans MA partie (même hôte ou non) |
 | `__SANS_SOCLE` | src/socle-augmentes.js:5, src/socle-augmentes.js:138 | rareté avec l'icône de l'augmente (vide et gris tant qu'elle n'est pas choisie). Interrupteur : globalThis.__SANS_SOCLE. |
 | `__SANS_SOCLE_ADVERSE` | src/socle-augmentes.js:33, src/socle-augmentes.js:113 | De l'autre côté de l'arène, seulement en duel. Interrupteur : globalThis.__SANS_SOCLE_ADVERSE. |
 | `__socle` | src/socle-augmentes.js:183 | tests |

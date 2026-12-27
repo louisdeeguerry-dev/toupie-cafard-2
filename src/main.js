@@ -56,7 +56,7 @@ import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrer
 import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal, prixLocal } from './pass.js';
 import { paiementPret, payer, lireLivraisons, LIENS_LEGAUX, boitesInterditesIci } from './paiement.js'; // 26/12 : paiement Stripe en mode test, ÉTEINT (PAIEMENT_ACTIF)
 import { htmlChances } from './chances.js'; // 26/12 : chances réelles des boîtes, calculées depuis le tirage // 26/12 : pass de combat (caché : ?achats=1)
-import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS } from './multi.js';
+import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS, repriseSauvee, oublierReprise } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
 import { recompenser, RECOMPENSES_AVANT, boitesDeRang, MODES, MODE_BOTS_AVANT, modeJeu } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
@@ -1192,16 +1192,40 @@ const rappelsSalon = st => ({
     mode = 'partie';
     UI.montrer('hud');
   },
-  hoteParti() {
-    if (mode === 'partie') { UI.bandeau('🔌 L\'hôte a quitté la partie', '', 2500); setTimeout(retourAtelier, 2500); }
+  hoteParti(raison) {
+    if (mode === 'partie') { UI.bandeau(raison === 'coupure' ? '🔌 Connexion perdue' : '🔌 L\'hôte a quitté la partie', '', 2500); setTimeout(retourAtelier, 2500); }
     else { majSalon({ ouvert: false }); statut('L\'hôte a fermé le salon.'); }
   },
   parti: nom => { if (mode === 'partie') UI.bandeau(globalThis.__BOTS_VISIBLES ? `🔌 ${nom} ne répond plus : un bot le remplace` : `🔌 ${nom} ne répond plus : sa toupie continue seule`, '', 2500); },
   revenu: nom => { if (mode === 'partie') UI.bandeau(`✅ ${nom} est de retour`, '', 2000); },
+  // 26/12 : l'hôte ne répond plus et personne ne le remplace : on reste dans la partie et on réessaie
+  // 26/12 (retour en partie) : page rechargée ou fermée, on est revenu dans la partie : boutique rouverte telle quelle (sinon multi.js
+  // relance la manche) ; toupie éliminée pendant l'absence : on le dit et on rentre
+  reprise({ bilan, elimine } = {}) {
+    if (elimine) { UI.bandeau('💥 Ta toupie a été éliminée pendant ton absence', '', 3000); if (matchClasse()) finMaPartie(); setTimeout(retourAtelier, 3000); return; }
+    UI.bandeau('↩️ Te revoilà dans la partie !', '', 2200); UI.majHud();
+    if (bilan) UI.afficherBilan(bilan, () => { const int = toucherInterets(); if (int > 0) UI.bandeau(`🐷 +${int} 💰 d'intérêts`, '', 1400); commencerManche(); });
+  },
+  coupure: oui => { if (mode === 'partie') UI.bandeau(oui ? '🔌 Connexion perdue, on te reconnecte…' : '✅ Reconnecté', '', oui ? 2600 : 1800); },
   // Migration d'hôte (16/12) : l'hôte est parti, un autre joueur arbitre la partie
   nouvelHote: (nom, moi) => { if (mode === 'partie') UI.bandeau(moi ? '👑 L\'hôte est parti : tu arbitres la partie' : `👑 L'hôte est parti : ${nom} arbitre la partie`, '', 2500); },
 });
-partieEnCours().then(r => { if (r) entrerMatch(r); }); // 24/12 : partie classée en cours (page rechargée, fermée…) : on la reprend
+partieEnCours().then(r => { if (r) entrerMatch(r); else proposerReprise(); }); // 24/12 : partie classée en cours (page rechargée, fermée…) : on la reprend
+// 26/12 (retour en partie) : partie entre amis (ou normale trouvée) quittée par une page rechargée ou fermée : on propose d'y revenir
+// (le classé revient tout seul : le serveur sait si le match continue)
+function proposerReprise() {
+  const R = globalThis.__SANS_RETOUR_PARTIE ? null : repriseSauvee(); if (!R) return;
+  if (R.classe && !R.classe.normale) { oublierReprise(); return; } // classé : plus de partie au serveur
+  const c = document.createElement('div'); c.id = 'carteReprise';
+  c.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:#14324a;color:#fff;border:2px solid #f7b801;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);font-weight:600;text-align:center';
+  c.innerHTML = '<div style="flex-basis:100%">Ta partie est peut-être encore en cours.</div><button data-oui style="min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#f7b801;color:#14324a;font-weight:800">↩️ Revenir dans la partie</button><button data-non style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #fff8;background:transparent;color:#fff">Laisser tomber</button>';
+  document.body.appendChild(c);
+  c.querySelector('[data-non]').onclick = () => { oublierReprise(); c.remove(); };
+  c.querySelector('[data-oui]').onclick = () => {
+    c.remove(); activerAudio(); UI.bandeau('↩️ Retour dans la partie…', '', 2500);
+    rejoindreSalon(R.code, profilMoi(), { ...rappelsSalon(statut), erreur: t => UI.bandeau(t, '', 3500) }, R.classe || null);
+  };
+}
 $('quitterSalon').onclick = () => { essaiDefi++; fermerSalon(); majSalon({ ouvert: false }); statut(''); };
 $('salonBots').onchange = e => choisirBots(e.target.checked);
 document.querySelectorAll('[data-mode-salon]').forEach(b => { b.onclick = () => choisirMode(b.dataset.modeSalon); });
