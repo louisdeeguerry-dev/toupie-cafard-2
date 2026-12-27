@@ -60,7 +60,9 @@ const ROUES = {
   // 26/12 : rayons EXACTS pour leur nombre de dents (40 et 38 dents au pas de 6 mm). Briquet : même diamètre que le standard ; conique : un peu plus petit (Rotation −)
   briquet: { r: 40 * 0.006 / (Math.PI * 2), pas: 0.006 }, conique: { r: 38 * 0.006 / (Math.PI * 2), pas: 0.006 },
 };
-const geoRoue = (r, pas, ep, { trou = 0.003, ajours = 0, abime = false, trous = 0, fins = false } = {}) => {
+const PIECES_AVANT_27_12 = !!globalThis.__PIECES_AVANT_27_12; // 27/12 : l'ancien engrenage conique (dents droites)
+if (!PIECES_AVANT_27_12) Object.assign(ROUES.conique, { helice: 0.42, cone: 0.22, ajours: 4, larges: true, ep: 0.0045 }); // dents en hélice (24°) sur une jante conique ; le pignon a l'hélice et le cône opposés : ils restent en prise sur toute la hauteur
+const geoRoue = (r, pas, ep, { trou = 0.003, ajours = 0, abime = false, trous = 0, fins = false, helice = 0, cone = 0, larges = false } = {}) => {
   const n = Math.max(8, Math.round((Math.PI * 2 * r) / pas)), sh = new THREE.Shape();
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2, d = (Math.PI * 2) / n, h = pas * 0.36 * (abime && (i * 7919) % 9 < 2 ? 0.25 : 1); // dents ébréchées (rouille)
@@ -70,16 +72,20 @@ const geoRoue = (r, pas, ep, { trou = 0.003, ajours = 0, abime = false, trous = 
   sh.closePath();
   const t = new THREE.Path(); t.absarc(0, 0, trou, 0, Math.PI * 2, true); sh.holes.push(t);
   for (let i = 0; i < ajours; i++) { // ajours entre les rayons, pour l'allure mécanique
-    const e = fins ? 0.09 : 0.22, a0 = (i / ajours) * Math.PI * 2 + e, a1 = ((i + 1) / ajours) * Math.PI * 2 - e, r0 = r * (fins ? 0.3 : 0.36), r1 = r * (fins ? 0.84 : 0.74);
+    const e = larges ? 0.055 : fins ? 0.09 : 0.22, a0 = (i / ajours) * Math.PI * 2 + e, a1 = ((i + 1) / ajours) * Math.PI * 2 - e, r0 = r * (fins ? 0.3 : 0.36), r1 = r * (fins ? 0.84 : larges ? 0.8 : 0.74);
     const aj = new THREE.Path(); aj.absarc(0, 0, r1, a0, a1, false); aj.absarc(0, 0, r0, a1, a0, true); aj.closePath(); sh.holes.push(aj);
   }
   for (let i = 0; i < trous; i++) { const a = (i / trous) * Math.PI * 2 + 0.4, t = new THREE.Path(); t.absarc(Math.cos(a) * r * 0.56, Math.sin(a) * r * 0.56, r * 0.17, 0, Math.PI * 2, true); sh.holes.push(t); }
-  const g = new THREE.ExtrudeGeometry(sh, { depth: ep, bevelEnabled: true, bevelThickness: ep * 0.18, bevelSize: Math.min(0.0005, pas * 0.11), bevelSegments: 2, curveSegments: 10 });
+  const g = new THREE.ExtrudeGeometry(sh, { depth: ep, steps: helice ? 6 : 1, bevelEnabled: true, bevelThickness: ep * 0.18, bevelSize: Math.min(0.0005, pas * 0.11), bevelSegments: 2, curveSegments: 10 });
   g.translate(0, 0, -ep / 2); g.rotateX(-Math.PI / 2);
+  if (helice || cone) { // seule la jante est inclinée : bras et moyeu restent droits
+    const q = g.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), l = Math.hypot(x, z); if (l < r - pas * 0.5) continue; const a = Math.atan2(z, x) + (y * Math.tan(helice)) / r, l2 = l - y * cone; q.setXYZ(i, Math.cos(a) * l2, y, Math.sin(a) * l2); }
+    g.computeVertexNormals();
+  }
   return { g, n };
 };
-export function roueDentee(r, pas, mat, { ep = 0.0035, ajours = 0, moyeu = 0x2b2f36, abime, trous, fins } = {}) {
-  const grp = new THREE.Group(), { g, n } = geoRoue(r, pas, ep, { ajours, abime, trous, fins, trou: Math.min(0.004, r * 0.3) });
+export function roueDentee(r, pas, mat, { ep = 0.0035, ajours = 0, moyeu = 0x2b2f36, abime, trous, fins, helice, cone, larges } = {}) {
+  const grp = new THREE.Group(), { g, n } = geoRoue(r, pas, ep, { ajours, abime, trous, fins, helice, cone, larges, trou: Math.min(0.004, r * 0.3) });
   if (mat.map) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 12, uv.getY(i) * 12); } // texture à l'échelle de la roue
   ajouter(grp, g, mat);
   ajouter(grp, new THREE.CylinderGeometry(Math.min(0.007, r * 0.42), Math.min(0.007, r * 0.42), ep * 1.6, 24), M(moyeu, 0.6, 0.35));
@@ -124,12 +130,23 @@ function monterConique(g, principale, p) {
   const C = assembleur(g); // palier immobile, enfilé au bout de l'axe : il tient les deux axes à 90°
   C.poser(tourneMm([[4.1, -3.4], [5.8, -3.4], [5.8, S + 3.6], [4.1, S + 3.6], [4.1, -3.4]], 24), or); C.poser(new THREE.BoxGeometry(8.4, 5.6, 8.4), or, 0, S); C.finir();
 }
+// 27/12 : même mécanisme, mais ouvert : grandes fenêtres, couronne conique de laiton creuse et boulonnée, on voit le pignon à angle droit tourner au travers
+function monterConiqueOuvert(g, principale, p) {
+  const S = -12, or = M(0xd9a93c, 0.95, 0.26), noir = M(0x2b3038, 0.7, 0.4), clair = M(p.couleur, 0.85, 0.26), rouge = M(0xb8322a, 0.35, 0.4);
+  const A = assembleur(principale); A.poser(roueConique(48, 32, 8, 8, 21), or, 0, S, 0);
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; A.poser(cylMm(1.5, 1.5, 5.6, 6), or, Math.cos(a) * 29.2, 0.6, Math.sin(a) * 29.2); A.poser(cylMm(0.7, 0.7, 0.5, 6), noir, Math.cos(a) * 29.2, 3.4, Math.sin(a) * 29.2); }
+  A.poser(tourneMm([[7.2, 2.2], [10.2, 2.2], [10.2, 3], [7.2, 3], [7.2, 2.2]], 32), or); A.finir();
+  const pignon = new THREE.Group(); pignon.position.y = S / 1000; pignon.rotation.set(-Math.PI / 2, Math.PI / 12, 0); pignon.userData = { roue: true, dents: 12, rapport: -4 }; g.add(pignon);
+  const B = assembleur(pignon); B.poser(roueConique(12, 8, 32, 8), clair, 0, 0, 0); B.poser(cylMm(1.8, 1.8, 33, 14), noir, 0, 19.5); B.poser(cylMm(3.4, 4.2, 2.4, 6), or, 0, 35.4); B.poser(cylMm(3.2, 3.2, 1.6, 20), rouge, 0, 18); B.finir();
+  const C = assembleur(g); C.poser(tourneMm([[4.1, -3.9], [5.8, -3.9], [5.8, S + 3.6], [4.1, S + 3.6], [4.1, -3.9]], 24), noir); C.poser(new THREE.BoxGeometry(8.4, 5.6, 8.4), rouge, 0, S); C.finir(); // palier immobile : il tient les deux axes à 90°
+}
 function engrenage(p) {
   const R = ROUES[p.id] || ROUES[p.forme] || ROUES.standard, g = new THREE.Group();
   const mat = p.id === 'engrenage-rouille' ? matPiece(p.couleur, { metalness: 0.55, roughness: 0.85, clearcoat: 0 }, 'rouille')
     : p.id === 'engrenage-horloger' ? matPiece(p.couleur, { metalness: 0.8, roughness: 0.25 }, 'grave')
+    : R.helice ? M(p.couleur, 0.55, 0.3) // dents en hélice : un peu moins miroir, leur pente se lit
     : p.forme === 'briquet' ? M(new THREE.Color(p.couleur).lerp(new THREE.Color(0xe08a4a), 0.3), 0.92, 0.3) : M(p.couleur, 0.85, 0.28);
-  const principale = roueDentee(R.r, R.pas, mat, { ajours: R.ajours ?? (R.trous ? 0 : p.forme === 'fin' ? 6 : 5), abime: R.abime, trous: R.trous, fins: R.fins, ep: R.fins ? 0.0022 : 0.0035 });
+  const principale = roueDentee(R.r, R.pas, mat, { ajours: R.ajours ?? (R.trous ? 0 : p.forme === 'fin' ? 6 : 5), abime: R.abime, trous: R.trous, fins: R.fins, helice: R.helice, cone: R.cone, larges: R.larges, ep: R.ep || (R.fins ? 0.0022 : 0.0035) });
   principale.userData.rapport = 1;
   g.add(principale);
   if (p.id === 'engrenage-horloger') { // rubis d'horlogerie au centre et anneau de laiton
@@ -152,7 +169,7 @@ function engrenage(p) {
   }
   if (p.forme === 'graisse') { const md = modeleDetaille('engrenage-graisse', M(0xe8a92c, 0, 0.12, { emissive: 0x4a2c00, emissiveIntensity: 0.5 }), 0); if (md) principale.add(md); } // graisseur, tubes et graisse : solidaires de la roue (pieces6.py)
   if (p.forme === 'briquet') monterBriquet(g, principale);
-  if (p.forme === 'conique') monterConique(g, principale, p);
+  if (p.forme === 'conique') (PIECES_AVANT_27_12 ? monterConique : monterConiqueOuvert)(g, principale, p);
   g.userData.R = R;
   return g;
 }
@@ -253,11 +270,12 @@ export function creerLanceur(equipe) {
   }
   ajouter(corps, new THREE.CylinderGeometry(0.004, 0.004, 0.014, 16), acier, 0, HY - 0.014, LZ); // axe de la toupie
   // Pied : colonne verticale juste à côté de l'engrenage, avec le pignon central à la hauteur de l'engrenage
-  const pignon = roueDentee(0.011, R.pas, acier, { ep: 0.0045, moyeu: 0xd35400 });
+  const pignon = roueDentee(0.011, R.pas, acier, { ep: 0.0045, moyeu: 0xd35400, helice: -(R.helice || 0), cone: -(R.cone || 0) });
   const n = pignon.userData.dents;
   const rp = (n * R.pas) / (Math.PI * 2); // rayon exact du pignon pour ce pas
   pignon.position.set(0, HY - 0.012, LZ + R.r + rp);
   pignon.rotation.y = Math.PI / n; // ses dents tombent entre celles de l'engrenage
+  if (R.helice) pignon.rotation.y = (0.5 - eng.children[0].userData.dents / 4 + n / 4) * Math.PI * 2 / n; // calage exact quel que soit le nombre de dents (38 : dent contre dent avec la formule ci-dessus)
   pignon.userData.rapport = -eng.children[0].userData.dents / n;
   corps.add(pignon);
   const pz = pignon.position.z;
