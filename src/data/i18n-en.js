@@ -1475,4 +1475,12 @@ export default {
 "Aller les ouvrir ▶": "Go open them ▶",
 "La récompense (3 petits paquets) a déjà été reçue : elle n'est donnée qu'une fois.": "The reward (3 small packs) has already been received: it is only given once.",
 "Continuer ▶": "Continue ▶",
+// 27/12 : valeurs fixes (une amélioration ajoute +X, jamais +X %)
+"{n} 💰 par gobelin": "{n} 💰 per goblin",
+"{n} % de gobelins dorés ({n} 💰 chacun)": "{n} % golden goblins ({n} 💰 each)",
+"{n} % de gobelins dorés ({n} 💰 chacun ; surplus : {n} 💰 par gobelin)": "{n} % golden goblins ({n} 💰 each; surplus: {n} 💰 per goblin)",
+"{n} éclair tous les {n} tours, {n} dégâts, portée {n} cm": "{n} bolt every {n} turns, {n} damage, range {n} cm",
+"{n} dégâts par ligne traversée, lignes qui durent {n} s": "{n} damage per line crossed, lines last {n} s",
+"{n} 💰 par gobelin de la série ({n} s pour enchaîner)": "{n} 💰 per goblin in the streak ({n} s to chain)",
+"{n} 💰 par gobelin en combo": "{n} 💰 per goblin in a combo",
 };

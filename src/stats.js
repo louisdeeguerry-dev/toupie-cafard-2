@@ -92,11 +92,11 @@ export const STATS = [
   { id: 'feu', groupe: 'toupie', nom: 'Traînée de feu', icone: '🔥', special: true, desc: globalThis.__FEU_AVANT_26_12 ? 'Enflamme le plateau sur son passage : les gobelins qui marchent dans les flammes brûlent.' : globalThis.__FEU_FIXE_26_12 ? 'Enflamme le plateau sur son passage. Dégâts fixes : chaque point allonge la durée des flammes. Deux traînées au même endroit = deux fois les dégâts.' : 'Enflamme le plateau sur son passage. Les flammes brûlent plus fort si la toupie est lourde, tourne vite et a beaucoup de Lames ; chaque point allonge leur durée. Deux traînées au même endroit = deux fois les dégâts.',
     fmt: s => s.feu ? !globalThis.__FEU_AVANT_26_12 ? globalThis.__FEU_FIXE_26_12 ? `flammes pendant ${nb(s.feuDuree)} s` : `brûle un gobelin de ${nb(FEU_REF.gobelin * forceFeu(s), 1)} dégâts par seconde, flammes pendant ${nb(s.feuDuree)} s` : `brûle de ${nb(s.feu * 100)} % d'un coup par seconde, pendant ${nb(s.feuDuree)} s` : '—' },
   { id: 'arc', groupe: 'toupie', nom: 'Arc électrique', icone: '⚡', special: true, desc: `Bobine Tesla : chaque tour de la toupie charge la bobine. Un éclair tous les ${TOURS_ECLAIR} « tours » : à 600 tr/min et à vitesse moyenne (24 cm/s), un éclair toutes les 3 s ; à 1200 tr/min, toutes les 1,5 s. Plus la toupie se déplace vite, plus elle tire souvent (linéaire, sans plafond : à l'arrêt deux fois moins, à 73 cm/s deux fois plus). L\'éclair frappe l\'ennemi le plus proche à distance, avec la force d\'un coup de la toupie.`,
-    fmt: s => s.arc ? `1 éclair tous les ${TOURS_ECLAIR.toLocaleString('fr-FR')} tours, ${nb(s.arc * 100)} % des dégâts d'un coup, portée ${nb(s.arcPortee * 100)} cm` : '—' },
+    fmt: s => s.arc ? `1 éclair tous les ${TOURS_ECLAIR.toLocaleString('fr-FR')} tours, ${VALEURS_FIXES() ? `${nb(DEGATS_BASE * pouvoirAvecLames(s.arc, s, 'arc', s.masse / MASSE_BASE / 1.72, 1 / 1.72))} dégâts` /* 27/12 : valeur fixe, Lames et poids compris */ : `${nb(s.arc * 100)} % des dégâts d'un coup`}, portée ${nb(s.arcPortee * 100)} cm` : '—' },
   { id: 'toile', groupe: 'toupie', nom: 'Lance-toile', icone: '🕸️', special: true, desc: `Filière d'araignée : chaque tour de la toupie tire du fil. Une toile tous les ${TOURS_TOILE} « tours » (à 600 tr/min et vitesse moyenne : toutes les 4 s ; plus la toupie se déplace vite, plus elle en lance, linéairement), lancée vers l'ennemi le plus proche. C'est un piège au sol : ${globalThis.__TOILE_AVANT_26_12 ? 'la toupie adverse qui passe dessus est freinée et perd de la rotation' : 'la toupie adverse qui passe dessus est ralentie et perd un peu de rotation (plus selon tes Lames, moins si elle est lourde ou a de l\'Inertie)'} ; un gobelin s'y englue. Idéal pour une toupie d'endurance qui reste au centre.`,
-    fmt: s => s.toile ? `1 toile tous les ${TOURS_TOILE.toLocaleString('fr-FR')} tours : freine avec une force ×${nb(s.toile * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames))}, ${nb(s.toileR * 200)} cm de large, dure ${nb(s.toileDuree)} s` : '—' },
+    fmt: s => s.toile ? `1 toile tous les ${TOURS_TOILE.toLocaleString('fr-FR')} tours : freine avec une force ×${nb(globalThis.__TOILE_AVANT_26_12 ? s.toile : pouvoirAvecLames(s.toile, s, 'toile'))}, ${nb(s.toileR * 200)} cm de large, dure ${nb(s.toileDuree)} s` : '—' },
   { id: 'laser', groupe: 'toupie', nom: 'Laser', icone: '🔴', special: true, desc: 'Un rayon part du lanceur et suit la toupie : à chaque rebond sur un mur, une ligne de laser se tend (départ → mur, mur → mur). Le premier gobelin ou la première toupie adverse qui la traverse la casse et prend de gros dégâts.',
-    fmt: s => s.laser ? `${nb(s.laser * 100)} % des dégâts d'un coup par ligne traversée, lignes qui durent ${nb(s.laserDuree)} s` : '—' },
+    fmt: s => s.laser ? `${VALEURS_FIXES() ? `${nb(DEGATS_BASE * pouvoirAvecLames(s.laser, s, 'laser'))} dégâts` /* 27/12 */ : `${nb(s.laser * 100)} % des dégâts d'un coup`} par ligne traversée, lignes qui durent ${nb(s.laserDuree)} s` : '—' },
   { id: 'souffle', groupe: 'toupie', nom: 'Second souffle', icone: '🌬️', special: true, desc: 'Chaque gobelin écrasé redonne de la rotation, divisée par 2 à chaque fois (ex. 120 %, puis 60 %, 30 %…). Le premier gain monte sans maximum avec la stat, et la rotation peut dépasser celle du départ. En duel : pareil à chaque coup porté.',
     fmt: s => s.souffle ? `+${nb(s.souffle * 100)} % de rotation au 1er gobelin ou coup, puis moitié moins à chaque fois (${nb(2 * s.souffle * 100)} % au total)` : '—' },
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les gobelins proches vers elle.',
@@ -119,11 +119,11 @@ export const STATS = [
   { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de gobelins sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-gobelin : +0,5 = un gobelin de plus un lancer sur deux. Boutique : rare +0,5, épique +1, légendaire +1,5.',
     fmt: s => !s.nid ? '10 gobelins sur le bureau' : s.nid % 1 ? `${nb(10 + s.nid)} gobelins sur le bureau (${Math.floor(10 + s.nid)} et ${Math.ceil(10 + s.nid)}, un lancer sur deux)` : `${10 + s.nid} gobelins sur le bureau` },
   { id: 'prime', groupe: 'bureau', nom: 'Prime', icone: '💰', desc: 'Chaque gobelin écrasé rapporte plus.',
-    fmt: s => s.prime >= 1 ? `+${nb((s.prime - 1) * 100)} % d'argent par gobelin` : `−${nb((1 - s.prime) * 100)} % d'argent par gobelin` },
+    fmt: s => VALEURS_FIXES() ? `${sg(s.primePlus)} 💰 par gobelin` /* 27/12 : valeurs fixes */ : s.prime >= 1 ? `+${nb((s.prime - 1) * 100)} % d'argent par gobelin` : `−${nb((1 - s.prime) * 100)} % d'argent par gobelin` },
   { id: 'chance', groupe: 'bureau', nom: 'Trèfle doré', icone: '🍀', special: true, desc: 'Des gobelins dorés qui rapportent 4 fois plus.',
-    fmt: s => s.chanceDore ? `${nb(s.chanceDore * 100)} % de gobelins dorés${s.doreSurplus ? ` (surplus : +${nb(s.doreSurplus * (CAFARDS.multDore - 1) / CAFARDS.multDore * 100)} % de Prime)` : ''}` : '—' },
+    fmt: s => VALEURS_FIXES() ? (s.chanceDore ? (s.doreSurplus ? `${nb(s.chanceDore * 100)} % de gobelins dorés (+${nb(s.dorePlus)} 💰 chacun ; surplus : +${nb(CAFARDS.prime * ARGENT_FIXE.dore * s.doreSurplus)} 💰 par gobelin)` : `${nb(s.chanceDore * 100)} % de gobelins dorés (+${nb(s.dorePlus)} 💰 chacun)`) : '—') /* 27/12 */ : s.chanceDore ? `${nb(s.chanceDore * 100)} % de gobelins dorés${s.doreSurplus ? ` (surplus : +${nb(s.doreSurplus * (CAFARDS.multDore - 1) / CAFARDS.multDore * 100)} % de Prime)` : ''}` : '—' },
   { id: 'combo', groupe: 'bureau', nom: 'Combo', icone: '🔗', desc: 'Bonus quand on écrase plusieurs gobelins à la suite.',
-    fmt: s => `+${nb(s.comboBonus * 100)} % par gobelin de la série (${nb(s.comboFenetre)} s pour enchaîner)` },
+    fmt: s => VALEURS_FIXES() ? `+${nb(s.comboPlus)} 💰 par gobelin de la série (${nb(s.comboFenetre)} s pour enchaîner)` /* 27/12 */ : `+${nb(s.comboBonus * 100)} % par gobelin de la série (${nb(s.comboFenetre)} s pour enchaîner)` },
   { id: 'vitalite', groupe: 'lanceur', nom: 'Vitalité', icone: '❤️', piece: true, desc: `PV en plus au début de la partie (1 PV par point). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.`,
     fmt: s => s.pvBonus ? `+${s.pvBonus} PV au départ` : '—' },
   { id: 'tirelire', groupe: 'bureau', nom: 'Tirelire', icone: '🐷', desc: 'Intérêts sur l\'argent gardé entre les manches : 5 % de ce que tu gardes à chaque manche (seuls les 100 premiers 💰 comptent), et chaque niveau de Tirelire monte ce taux, sans maximum. La fraction s\'accumule de manche en manche.',
@@ -212,8 +212,25 @@ export const FEU_REF = globalThis.__FEU_FIXE_26_12 ? { gobelin: 6, toupie: 0.08 
 // 27/12 (essai, ÉTEINT : Louis décidera) : à plusieurs toupies, chaque toupie EN PLUS fait perdre la vitesse de rotation 10 % plus vite à toutes (en ligne droite).
 // Engrenage double et Multi-lancer ; pas la Jumelle, qui divise déjà les stats. Mesures : docs/GRANDE-PASSE-27-12.md. Allumer : globalThis.__USURE_PLUSIEURS = true (ou une autre part, ex. 0.08)
 export const usurePlusieurs = enPlus => { const u = globalThis.__USURE_PLUSIEURS; return u ? 1 + (u === true ? 0.1 : +u) * Math.round(Math.max(0, enPlus)) : 1; };
-export const forceFeu = (s, rotation = s.tours) => globalThis.__FEU_FIXE_26_12 ? 1 : (s.masse / MASSE_BASE) * (Math.max(0, rotation) / 600) * s.lames;
+export const forceFeu = (s, rotation = s.tours) => globalThis.__FEU_FIXE_26_12 ? 1
+  // 27/12 (valeurs fixes) : SOMME des trois parts (poids, rotation, Lames) au lieu de leur produit : chacune ajoute ce qu'elle a en plus (ou en moins)
+  // que la toupie de base ; même force pour elle (1) et même effet d'un premier point. Ancien produit : __MULTIPLICATIONS_27_12
+  : VALEURS_FIXES() ? Math.max(0, s.masse / MASSE_BASE + Math.max(0, rotation) / 600 + s.lames - 2)
+  : (s.masse / MASSE_BASE) * (Math.max(0, rotation) / 600) * s.lames;
+// 27/12 (Louis : « aucune multiplication, que des additions » ; docs/VALEURS-FIXES.md) : chaque amélioration AJOUTE une valeur fixe.
+// Ancien jeu entier (multiplications) : globalThis.__MULTIPLICATIONS_27_12 = true
+export const VALEURS_FIXES = () => !globalThis.__MULTIPLICATIONS_27_12;
+// Argent d'un gobelin = sa valeur de base (étape et espèce comprises, inchangée) + Prime (+X 💰) + doré (+X 💰) + Combo (+X 💰 par gobelin
+// déjà enchaîné dans la série). Valeurs de départ = l'effet d'avant pour un gobelin normal à l'étape 1 (CAFARDS.prime = 1,5 💰).
+export const ARGENT_FIXE = { prime: 0.12 /* × CAFARDS.prime par niveau d'effet */, dore: 0.8 /* × CAFARDS.prime : +1,2 💰 */, combo: 1 /* × CAFARDS.prime × comboBonus */ };
+export const gainGobelin = (base, s, dore, rang) => Math.max(0, base + s.primePlus + (dore ? s.dorePlus : 0) + s.comboPlus * Math.max(0, rang - 1));
 const pouvoir = (id, base, pente, v) => (globalThis.__POUVOIRS_ANCIENS ? (v ? base + pente * v : 0) : (base / REF_POUVOIR[id] + pente) * v); // (ancien : base dès > 0)
+// 27/12 (valeurs fixes) : Arc, Laser et Toile = leur valeur + la PART FIXE des Lames (et du poids pour l'Arc), au lieu de × Lames (× poids) :
+// chaque point de Lames ajoute (Lames − 1) × la valeur du pouvoir d'une pièce typique (niveau 3, REF_POUVOIR) : même effet qu'avant pour elle.
+// fe = poids ÷ poids de référence de l'Arc (physics.js, forceElectrique) ; fe0 = celui de la toupie de base (1 ÷ 1,72) : elle garde
+// v × fe0 comme avant, et chaque gramme au-dessus (ou au-dessous) ajoute (ou retire) une part fixe. Ancien (× Lames × poids) : __MULTIPLICATIONS_27_12
+export const LAMES_POUVOIR = { arc: pouvoir('arc', 0.6, 0.1 * PENTE_GLOBALE, REF_POUVOIR.arc), toile: pouvoir('toile', 0.5, 0.08 * PENTE_GLOBALE, REF_POUVOIR.toile), laser: pouvoir('laser', 0.35, 0.05 * PENTE_GLOBALE, REF_POUVOIR.laser) };
+export const pouvoirAvecLames = (v, s, id, fe = 1, fe0 = 1) => VALEURS_FIXES() ? (v > 0 ? Math.max(0, v * fe0 + LAMES_POUVOIR[id] * (s.lames - 1 + fe - fe0)) : 0) : v * s.lames * fe;
 export function calculer(niv) {
   // 15/12 (Louis : POINTS FIXES) : niv est en POINTS ; 1 point = POINT[id] niveaux d'effet des formules ci-dessous (src/data/pieces.js)
   const L = id => (niv[id] || 0) * (POINT[id] ?? 1), P = id => Math.max(0, L(id));
@@ -275,6 +292,10 @@ export function calculer(niv) {
     chanceDore: proba(doreBrut), doreSurplus, // (avant le 16/12 nuit : sans plafond, le surplus au-delà de 100 % ne servait à rien) // 16/12 : proportionnel aux points comme les pouvoirs (avant : 2,5 % offerts dès le moindre point : P ? 0,025 + 0,015 × PENTE × P : 0) ; même effet pour l'Âme pépite niveau 3
     comboFenetre: f(0.15, L('combo')),
     comboBonus: 0.06 * f(0.03 / 0.06, L('combo')), // 7/12 : pente 0,035 → 0,03 (Louis : Combo un peu fort)
+    // 27/12 (valeurs fixes) : en 💰 ajoutés à chaque gobelin. Prime : +X 💰 par point ; surplus de Chance au-delà de 100 % = autant de dorés en plus.
+    primePlus: CAFARDS.prime * (ARGENT_FIXE.prime * PENTE_GLOBALE * L('prime') + doreSurplus * ARGENT_FIXE.dore),
+    dorePlus: CAFARDS.prime * ARGENT_FIXE.dore,
+    comboPlus: CAFARDS.prime * ARGENT_FIXE.combo * 0.06 * f(0.03 / 0.06, L('combo')),
     tauxInteret: TAUX_INTERET * f(TIRELIRE_PAR_NIVEAU, L('tirelire')), // 8/12 : taux d'intérêts par manche, sans plafond
     pvBonus: Math.round(PV_PAR_VITALITE * PENTE_GLOBALE * P('vitalite')),
     veine: P('veine'),
@@ -296,6 +317,7 @@ function diviserJumelle(n, s) {
   for (const k of ['inertie', 'perte', 'seuilChute', 'frottement']) s[k] = pire(s[k]);
   s.perteDepl = 1 - Math.exp(-s.frottement);
   s.nid = Math.trunc(2 * compte(s.nid) + Math.sign(s.nid) * 1e-6) / 2;
+  s.primePlus = compte(s.primePlus); s.comboPlus = compte(s.comboPlus); // 27/12 : 💰 fixes (un malus reste un malus)
   s.pvBonus = Math.round(compte(s.pvBonus));
   return s;
 }
@@ -391,9 +413,9 @@ export function effet(id, n) {
       if (globalThis.__FICHE_PIECE_AVANT || d % 1 === 0) return `${sg(d)} gobelin${Math.abs(d) > 1 ? 's' : ''} sur le bureau`;
       const e = Math.trunc(d), u = Math.sign(d);
       return e ? `${sg(e)} gobelin${Math.abs(e) > 1 ? 's' : ''} sur le bureau, ${sg(e + u)} un lancer sur deux` : `${sg(u)} gobelin sur le bureau un lancer sur deux`; }
-    case 'prime': return `${sg((b.prime - 1) * 100)} % d'argent par gobelin`;
+    case 'prime': return VALEURS_FIXES() ? `${sg(b.primePlus)} 💰 par gobelin` /* 27/12 */ : `${sg((b.prime - 1) * 100)} % d'argent par gobelin`;
     case 'chance': return `${nb(b.chanceDore * 100)} % de gobelins dorés`;
-    case 'combo': return `${sg((b.comboBonus - a.comboBonus) * 100)} % par gobelin en combo`;
+    case 'combo': return VALEURS_FIXES() ? `${sg(b.comboPlus - a.comboPlus)} 💰 par gobelin en combo` /* 27/12 */ : `${sg((b.comboBonus - a.comboBonus) * 100)} % par gobelin en combo`;
     case 'vitalite': return `${sg(b.pvBonus - a.pvBonus)} PV au départ`;
     case 'tirelire': return `${sg((b.tauxInteret - a.tauxInteret) * 100)} % d'intérêts par manche`;
     case 'veine': return `${sg((probaMieux(b.veine) - probaMieux(a.veine)) * 100)} % d'offres rares ou mieux`;
@@ -458,7 +480,7 @@ export const CONCRET = {
   critique: { v: s => 1 + s.crit * (s.critMult - 1), f: x => `×${nb(x, 2)}`, q: 'de dégâts en moyenne' },
   blocage: { v: s => 100 * s.blocage, f: x => `${nb(x, 1)} sur 100`, q: 'coups reçus bloqués en duel' },
   chance: { v: s => 100 * s.chanceDore, f: x => `${nb(x, 1)} sur 100`, q: 'gobelins dorés' },
-  prime: { v: s => CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: globalThis.__PRIME_FIXE_17_12 ? 'par gobelin (sans doré ni combo)' : globalThis.__PRIME_EXPONENTIELLE ? 'par gobelin à l\'étape 1 (sans doré ni combo ; +10 % par étape)' : globalThis.__PRIME_LOG_20_12 ? 'par gobelin à l\'étape 1 (sans doré ni combo ; puis de plus en plus lentement, ×1,33 à l\'étape 10)' : `par gobelin à l'étape 1 (sans doré ni combo ; ×${nb(CAFARDS.primeEtape(PALIERS_PRIME.length + 1), 2)} à partir de l'étape ${PALIERS_PRIME.length + 1})` }, // 19/12 : hausse par étape
+  prime: { v: s => VALEURS_FIXES() ? CAFARDS.prime + s.primePlus /* 27/12 */ : CAFARDS.prime * s.prime, f: x => `${nb(x, 2)} 💰`, q: globalThis.__PRIME_FIXE_17_12 ? 'par gobelin (sans doré ni combo)' : globalThis.__PRIME_EXPONENTIELLE ? 'par gobelin à l\'étape 1 (sans doré ni combo ; +10 % par étape)' : globalThis.__PRIME_LOG_20_12 ? 'par gobelin à l\'étape 1 (sans doré ni combo ; puis de plus en plus lentement, ×1,33 à l\'étape 10)' : `par gobelin à l'étape 1 (sans doré ni combo ; ×${nb(CAFARDS.primeEtape(PALIERS_PRIME.length + 1), 2)} à partir de l'étape ${PALIERS_PRIME.length + 1})` }, // 19/12 : hausse par étape
   souffle: { v: s => s.souffle * s.tours, f: x => `+${trmin(x)}`, q: 'rendus par le 1er gobelin' },
   feu: globalThis.__FEU_AVANT_26_12 ? { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un gobelin dans les flammes' }
     : { v: s => s.feuDuree, f: x => `${nb(x, 1)} s`, q: 'de flammes au sol derrière elle' },
@@ -476,8 +498,8 @@ export const effetVisible = (id, v) => {
 // force de l'éclair et taille de la toile : poids moyen des tireurs (÷ CHOC.masseRef, physics.js : ×1 en moyenne).
 export const POUVOIR_CAFARDS = {
   feu: s => !globalThis.__FEU_AVANT_26_12 ? `${nb(FEU_REF.gobelin * forceFeu(s), 1)} dégâts par seconde à un gobelin dans les flammes, à chaque passage (flammes de ${nb(s.feuDuree)} s)` : `${nb(s.feu * DEGATS_BASE * s.lames, 1)} dégâts par seconde à un gobelin dans les flammes (flammes de ${nb(s.feuDuree)} s)`,
-  arc: s => `un éclair de ${nb(DEGATS_BASE * s.lames * s.arc, 1)} dégâts environ toutes les ${nb(TOURS_ECLAIR / s.tours, 1)} s, sur le gobelin le plus proche à ${nb(s.arcPortee * 100)} cm`,
-  laser: s => `jusqu'à ${nb(DEGATS_BASE * s.lames * s.laser * 2 * 1.2, 1)} dégâts au gobelin qui coupe une ligne tendue d'un bord à l'autre`, // longueur × CHOC.laserLong (2) × 1,2 (physics.js)
+  arc: s => `un éclair de ${nb(DEGATS_BASE * pouvoirAvecLames(s.arc, s, 'arc', s.masse / MASSE_BASE / 1.72 /* CHOC.masseRef */, 1 / 1.72), 1)} dégâts environ toutes les ${nb(TOURS_ECLAIR / s.tours, 1)} s, sur le gobelin le plus proche à ${nb(s.arcPortee * 100)} cm`,
+  laser: s => `jusqu'à ${nb(DEGATS_BASE * pouvoirAvecLames(s.laser, s, 'laser') * 2 * 1.2, 1)} dégâts au gobelin qui coupe une ligne tendue d'un bord à l'autre`, // longueur × CHOC.laserLong (2) × 1,2 (physics.js)
   toile: s => `une toile environ toutes les ${nb(TOURS_TOILE / s.tours, 1)} s, qui reste ${nb(s.toileDuree)} s : un gobelin pris dedans avance 4 fois moins vite`,
   tornade: s => `aspire les gobelins jusqu'à ${nb((s.tornadeRayon - 0.046) * 100)} cm autour de la toupie`,
   souffle: s => `+${trmin(s.souffle * s.tours)} rendus par le 1er gobelin écrasé`,
