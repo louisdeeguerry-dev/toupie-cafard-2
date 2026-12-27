@@ -45,9 +45,9 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__CLASSE_DEPART_AVANT` | src/classe.js:197, src/classeFactice.js:43, src/classeFactice.js:52, src/classeFactice.js:60 (+1) | Ancien (partis aux dernières places) : globalThis.__CLASSE_DEPART_AVANT. |
 | `__CLASSE_TRACES` | src/classe.js:312 | essais (outils/classe-partie-auto.mjs) |
 | `__CLE_REPRISE` | src/multi.js:47 | __CLE_REPRISE : essais (deux joueurs dans un même navigateur) |
-| `__COLLANT_FIXE` | src/data/terrains.js:14, src/physics.js:406, src/physics.js:408 | plus vite fait REPARTIR moins vite. Ancien bord (perte fixe) : globalThis.__COLLANT_FIXE |
-| `__COLLANT_SANS_INERTIE` | src/physics.js:409 | 17/12 soir (Louis, A) : l'Inertie réduit la ROTATION perdue (pas la vitesse) ; ancien : __COLLANT_SANS_INERTIE |
-| `__COLLANT_SANS_REBOND` | src/physics.js:408 |  |
+| `__COLLANT_FIXE` | src/data/terrains.js:14, src/physics.js:407, src/physics.js:409 | plus vite fait REPARTIR moins vite. Ancien bord (perte fixe) : globalThis.__COLLANT_FIXE |
+| `__COLLANT_SANS_INERTIE` | src/physics.js:410 | 17/12 soir (Louis, A) : l'Inertie réduit la ROTATION perdue (pas la vitesse) ; ancien : __COLLANT_SANS_INERTIE |
+| `__COLLANT_SANS_REBOND` | src/physics.js:409 |  |
 | `__COMBAT_AVANT_19_12` | src/combat.js:3, src/combat.js:6, src/config.js:25 | Ancien comportement (avant le 19/12) : globalThis.__COMBAT_AVANT_19_12 = true (physics.js garde l'ancien code). |
 | `__COMBO_LOG` | src/bots.js:173, src/match.js:325, src/match.js:326 | 21/12 : linéaire comme multCombo (match.js) ; ancien : __COMBO_LOG |
 | `__COMPOSITION_17_12` | src/data/cafards.js:35, src/data/cafards.js:43 | Parts multiples de 0,1 ou mélange final : 10 gobelins → 3 gros à l'étape 3 ; 2 gros, 2 blindés, 1 coureur, 1 piégeur à la 4. Ancien : globalThis.__COMPOSITION_1 |
@@ -55,7 +55,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__COMPTE_OBLIGATOIRE` | src/comptes.js:6, src/comptes.js:468 | reprend la progression locale. Ancien écran obligatoire à l'arrivée : globalThis.__COMPTE_OBLIGATOIRE = true. |
 | `__COMPTES_RELANCES_AUTO` | src/comptes.js:76, src/comptes.js:77 | 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). A |
 | `__COMPTES_SESSION_STRICTE` | src/comptes.js:52, src/comptes.js:54, src/comptes.js:332, src/comptes.js:483 | Ancien comportement (toute erreur = écran de connexion) : globalThis.__COMPTES_SESSION_STRICTE = true |
-| `__COUP_CAFARD_VITESSE` | src/config.js:31, src/physics.js:503 | au lancer le rapport vaut 1, donc K = l'ancien 1er coup de la toupie de base (2,6 × 1,45 × 1,5 = 5,66 PV). Coup selon la vitesse (K_CAFARD) : globalThis.__COUP_ |
+| `__COUP_CAFARD_VITESSE` | src/config.js:31, src/physics.js:511 | au lancer le rapport vaut 1, donc K = l'ancien 1er coup de la toupie de base (2,6 × 1,45 × 1,5 = 5,66 PV). Coup selon la vitesse (K_CAFARD) : globalThis.__COUP_ |
 | `__CRIT_MULT` | src/stats.js:235 | 17/12 soir (Louis) : un coup critique fait TOUJOURS ×2 (ancien : globalThis.__CRIT_MULT = true) |
 | `__CRIT_X2` | src/data/aide-stats.js:23, src/data/aide-stats.js:64, src/data/aide-stats.js:72, src/stats.js:167 (+3) | 18/12 (étape 4) : l'ancien texte (surplus → ×2,2) n'était plus vrai depuis le 17/12 soir |
 | `__CROIX_ACCUEIL_AVANT` | src/main.js:31 | 26/12 : sans la ✕ de retour à l'accueil (Missions, Réglages, Entre amis, Boutique, Collection, Classement, compte) ni Échap sur Classement et compte |
@@ -85,7 +85,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__FEU_FIXE_26_12` | src/data/aide-stats.js:25, src/data/aide-stats.js:92, src/data/pieces.js:491, src/physics.js:263 (+6) | que la durée ; 1 passage = 1 × les dégâts (2 passages au même endroit = 2 ×). Dégâts fixes : globalThis.__FEU_FIXE_26_12 = true |
 | `__FICHE_PIECE_AVANT` | src/inspecteur.js:73, src/stats.js:358, src/stats.js:359, src/stats.js:372 (+4) | 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT |
 | `__fil` | src/ouverture-niche.js:100 |  |
-| `__FLAIR` | src/physics.js:370, src/physics.js:371 | 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true |
+| `__FLAIR` | src/physics.js:371, src/physics.js:372 | 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true |
 | `__FORMES_AVANT_EMBOITEMENT` | src/piecesUniques.js:8, src/piecesUniques.js:9, src/topMesh.js:12, src/topMesh.js:13 | 18/12 (étape 3) : formes ramenées dans leur gabarit d'emboîtement ; anciennes formes : globalThis.__FORMES_AVANT_EMBOITEMENT = true |
 | `__FUSION_RANG_SANS_BOITE` | src/progression.js:54 |  |
 | `__fxRecus` | src/match.js:912 | compteur pour les tests (effets vus par l'invité) |
@@ -135,7 +135,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__MUSIQUE_SYNTH` | src/audio.js:564, src/audio.js:572 | Paramètres, bouton musique et baisse pendant les jingles marchent pareil. Musique synthétisée v2 : globalThis.__MUSIQUE_SYNTH = true. |
 | `__MUSIQUE_UNIQUE` | src/audio.js:263, src/audio.js:264 | globalThis.__MUSIQUE_UNIQUE = true. |
 | `__MUSIQUE_V1` | src/audio.js:283, src/audio.js:357, src/audio.js:559, src/audio.js:572 | petites variations (avant : notes tirées au hasard à chaque temps). Ancienne musique : globalThis.__MUSIQUE_V1 = true. |
-| `__nanInfo` | src/physics.js:585 |  |
+| `__nanInfo` | src/physics.js:593 |  |
 | `__NID_05_20_12` | src/data/pieces.js:477, src/data/pieces.js:478 | affichait +0 cafard). POINT.nid reste à 1. Le 0,5 revient avec globalThis.__NID_05_20_12 = true |
 | `__NID_PLANCHER` | src/stats.js:256 | 17/12 soir (Louis) : plus de plancher à −9 (ancien : globalThis.__NID_PLANCHER = true) // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur de |
 | `__ouvrirSocle` | src/socle-augmentes.js:183 | tests |
@@ -174,7 +174,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__RONRON_V1` | src/audio.js:211, src/audio.js:1010 |  |
 | `__ROTATION_AVANT_25_12` | src/bots.js:115, src/data/pieces.js:402, src/data/pieces.js:403 | Ancien réglage (POINT, pièces et poids des tours dans le modèle de gobelins des bots) : globalThis.__ROTATION_AVANT_25_12 = true |
 | `__SANS_ACTUALISATION` | src/actualisation.js:4 |  |
-| `__SANS_ANTI_TRAVERSEE` | src/physics.js:603 | 27/12 : sans l'anti-traversée (ancien) : globalThis.__SANS_ANTI_TRAVERSEE = true |
+| `__SANS_ANTI_TRAVERSEE` | src/physics.js:611 | 27/12 : sans l'anti-traversée (ancien) : globalThis.__SANS_ANTI_TRAVERSEE = true |
+| `__SANS_ANTI_TRAVERSEE_GOBELINS` | src/physics.js:346, src/physics.js:501 | un contact : on la ramène au point de contact, le long de son trajet du pas. Ancien : globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS = true |
 | `__SANS_BOUTON_VUE` | src/main.js:832 |  |
 | `__SANS_COMPTEUR_26_12` | src/main.js:7, src/main.js:429, src/main.js:557, src/match.js:768 (+1) | 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_2 |
 | `__SANS_COUP_DE_POUCE` | src/coupDePouce.js:5, src/match.js:1169, src/match.js:1172, src/match.js:1179 (+5) | 26/12 : sans le Coup de pouce (ni geste, ni stat, ni bots, ni modèle des simulations) : globalThis.__SANS_COUP_DE_POUCE = true. |
@@ -201,7 +202,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__tc2Perf` | src/boutique3d.js:119 |  |
 | `__TICTAC` | src/audio.js:1037, src/audio.js:1073 | oiseau (avant : tic-tac + oiseau) |
 | `__TOILE_AVANT_26_12` | src/bots.js:281, src/data/aide-stats.js:30, src/data/aide-stats.js:89, src/physics.js:57 (+5) | pouvoirs contre les toupies |
-| `__toileMesures` | src/physics.js:453 | (tests : vitesse pendant la charge) |
+| `__toileMesures` | src/physics.js:454 | (tests : vitesse pendant la charge) |
 | `__TORNADE_AVANT_20_12` | src/data/pieces.js:471, src/data/pieces.js:472 | elles gardent leurs points (leur effet de Tourbillon est ÷ 2,9). Ancien : globalThis.__TORNADE_AVANT_20_12 = true |
 | `__TORNADE_CAFARD_AVANT_25_12` | src/physics.js:56 |  |
 | `__TUTO_FUSION_AVANT` | src/comptes.js:159, src/comptes.js:472, src/main.js:79, src/main.js:543 | 25/12 : fermé après ce duel = fait |
