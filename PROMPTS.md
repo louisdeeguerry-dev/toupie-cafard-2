@@ -3256,3 +3256,9 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 **Prompt optimisé** : en monteur de shorts, préparer un lot de trois vidéos neuves pour passer à trois publications par jour : action dès la première image, adresse du jeu avant 8 s, invitation à jouer au milieu, bruitages réels (Openverse, Earshot, Real SFX) sous la voix ; montrer à Louis avant toute publication.
 
 **Fait** : n°17 « Trois heures » (31,5 s, 21 bruitages), n°18 « Zéro gobelin cette année » (26,9 s, 25 bruitages), n°19 « Télé-achat » (28 s, 18 bruitages). Niveau final -15,5 LUFS. En attente de l’avis de Louis, rien de publié.
+
+## 2026-12-27 — Shorts : lot suivant et appel « Commente JOUE » (téléphone)
+
+**Prompt optimisé** : préparer trois nouveaux shorts drôles pour tenir trois sorties par jour, et une version Instagram où l’on dit « Commente JOUE et reçois une boîte mystère gratuite dès ton arrivée dans le jeu », à montrer à Louis avant toute publication.
+
+**Fait** : « 47 minutes d’attente » sorti sur YouTube, TikTok et Instagram avec le lien en commentaire. Textes et images 3D de « Chaussette mouillée », « Embauché » et « Le témoin » finis. Voix à enregistrer le 28/12 après 9 h. Rien de nouveau publié ni programmé.
