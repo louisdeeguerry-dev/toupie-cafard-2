@@ -3214,3 +3214,11 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-27 — Shorts : combat toupie contre dieu-chat, abandonné pour l'instant (téléphone)
 **Prompt optimisé** : en tant qu'animateur 3D, faire un combat épique sans voix où la toupie (lames, traînée de feu, éclairs, toiles, multi-lancer) bat un dieu-chat destructeur original, avec une qualité aussi proche que possible de la vidéo de référence de Louis ; montrer d'abord un extrait.
 **Fait** : extrait de 8 s calculé dans Blender et montré. Louis : « pas mal », mais pas assez qualitatif, projet abandonné pour l'instant. Tout est gardé dans le dossier des shorts ; ne pas reprendre sans sa demande.
+
+## 2026-12-27 — Shorts : adresse du jeu plus tôt dans les vidéos (téléphone)
+**Prompt optimisé** : en tant que chargé de communication, amener plus de joueurs sur le site : rendre toupieroyale.fr lisible avant 8 s, garder l'adresse à l'écran, inviter à jouer vers le milieu, vérifier les liens en bio et en commentaire.
+**Fait** : règles ajoutées à la méthode des shorts, à appliquer aux prochaines vidéos ; bios et commentaires vérifiés (lien pas cliquable sur Instagram et TikTok, à ajouter par Louis dans l'application Instagram).
+
+## 2026-12-27 — Shorts : « T'es au chômage ? » refait sur le ton de l'extrait de Louis (téléphone)
+**Prompt optimisé** : en tant que monteur son et vidéo, refaire la vidéo « T'es au chômage et t'as besoin de thunes ? » avec le ton, le rythme et l'ambiance sonore de l'extrait donné par Louis, sans allusion, puis « télécharge le jeu le plus chaud du moment » et l'explication des 100 €, avec une voix de synthèse et un fond original, sans reprendre l'extrait ni copier la voix de la personne.
+**Fait** : version 2 de 18 s montrée à Louis, en attente de son avis. Rien n'est publié tant que le concours n'est pas ouvert et le règlement en ligne. L'ancienne version et les trois autres vidéos de la série sont gardées.
