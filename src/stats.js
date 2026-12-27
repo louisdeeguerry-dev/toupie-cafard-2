@@ -197,8 +197,8 @@ export const REF_POUVOIR = { feu: 0.97, arc: 1.12, toile: 2.25, laser: 1.2, souf
 // 26/12 soir (Louis : « des dégâts en fonction du poids de la toupie, de sa rotation et de ses lames ») : force = (poids ÷ 100 g) × (rotation ÷ 600 tr/min,
 // au moment où la flamme est posée) × Lames ; linéaire dans chacun. Réglés en vraie physique, docs/EQUILIBRE-ATTAQUE.md.
 // Règle précédente (dégâts fixes : force toujours 1) : globalThis.__FEU_FIXE_26_12 = true
-// 27/12 (essai, ÉTEINT : Louis décidera) : globalThis.__FEU_DOUX = true → 0,06 au lieu de 0,11 contre une toupie, et 1 point = 0,16 s au lieu de 0,12 (pieces.js) : le Feu sert dès 10 points et monte moins haut
-export const FEU_REF = globalThis.__FEU_FIXE_26_12 ? { gobelin: 6, toupie: 0.08 } : globalThis.__FEU_DOUX ? { gobelin: 8, toupie: 0.06 } : { gobelin: 8, toupie: 0.11 };
+// 27/12, FEU DOUX (docs/GRANDE-PASSE-27-12.md) : 0,06 contre une toupie (avant : 0,11), et 1 point = 0,16 s (0,12, pieces.js) : 49 % de duels à 10 points (38), 66 % à 20 (74). La règle ne change pas. Ancien : globalThis.__FEU_FORT_27_12 = true
+export const FEU_REF = globalThis.__FEU_FIXE_26_12 ? { gobelin: 6, toupie: 0.08 } : globalThis.__FEU_FORT_27_12 || globalThis.__PASSE_AVANT_27_12 ? { gobelin: 8, toupie: 0.11 } : { gobelin: 8, toupie: 0.06 };
 // 27/12 (essai, ÉTEINT : Louis décidera) : à plusieurs toupies, chaque toupie EN PLUS fait perdre la vitesse de rotation 10 % plus vite à toutes (en ligne droite).
 // Engrenage double et Multi-lancer ; pas la Jumelle, qui divise déjà les stats. Mesures : docs/GRANDE-PASSE-27-12.md. Allumer : globalThis.__USURE_PLUSIEURS = true (ou une autre part, ex. 0.08)
 export const usurePlusieurs = enPlus => { const u = globalThis.__USURE_PLUSIEURS; return u ? 1 + (u === true ? 0.1 : +u) * Math.round(Math.max(0, enPlus)) : 1; };

@@ -83,8 +83,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ETINCELLES_AVANT` | src/match.js:378, src/match.js:387, src/match.js:834, src/match.js:1126 |  |
 | `__FACTICE_CLASSE_SANS_VERROU` | src/classeFactice.js:14, src/classeFactice.js:162 | au même instant pouvaient perdre un envoi (partie jamais tranchée). Ancien : globalThis.__FACTICE_CLASSE_SANS_VERROU. |
 | `__FEU_AVANT_26_12` | src/bots.js:281, src/data/aide-stats.js:24, src/data/aide-stats.js:92, src/data/pieces.js:491 (+11) | qui se suivent = un passage. Ancienne règle (force × Feu × Lames, additionnée flamme par flamme) : globalThis.__FEU_AVANT_26_12 = true |
-| `__FEU_DOUX` | src/bots.js:281, src/data/pieces.js:495, src/stats.js:200, src/stats.js:201 | 27/12 (essai, ÉTEINT : Louis décidera) : globalThis.__FEU_DOUX = true → 0,06 au lieu de 0,11 contre une toupie, et 1 point = 0,16 s au lieu de 0,12 (pieces.js)  |
 | `__FEU_FIXE_26_12` | src/data/aide-stats.js:25, src/data/aide-stats.js:92, src/data/pieces.js:491, src/physics.js:263 (+6) | que la durée ; 1 passage = 1 × les dégâts (2 passages au même endroit = 2 ×). Dégâts fixes : globalThis.__FEU_FIXE_26_12 = true |
+| `__FEU_FORT_27_12` | src/data/pieces.js:495, src/stats.js:200, src/stats.js:201 | 27/12, FEU DOUX (docs/GRANDE-PASSE-27-12.md) : 0,06 contre une toupie (avant : 0,11), et 1 point = 0,16 s (0,12, pieces.js) : 49 % de duels à 10 points (38), 66 |
 | `__FICHE_PIECE_AVANT` | src/inspecteur.js:73, src/stats.js:362, src/stats.js:363, src/stats.js:376 (+4) | 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT |
 | `__fil` | src/ouverture-niche.js:100 |  |
 | `__FLAIR` | src/physics.js:371, src/physics.js:372 | 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true |
@@ -143,7 +143,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ouvrirSocle` | src/socle-augmentes.js:183 | tests |
 | `__PALIERS_AVANT_26_12` | src/config.js:101, src/config.js:103 | cinq paliers seulement, ×2,55 à partir de l'étape 6. Avant (huit paliers, ×2,81 à l'étape 9) : globalThis.__PALIERS_AVANT_26_12 = true |
 | `__PALIERS_PRIME` | src/config.js:101 |  |
-| `__PASSE_AVANT_27_12` | src/data/pieces.js:494 | et Blocage (0,662), et on baisse le Diamètre contre les gobelins (1,5). Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__PASSE_AVANT |
+| `__PASSE_AVANT_27_12` | src/data/pieces.js:494, src/stats.js:201 | et Blocage (0,662), et on baisse le Diamètre contre les gobelins (1,5). Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__PASSE_AVANT |
 | `__PATTES_CAFARDS_INSTANCIEES` | src/bugs.js:182 |  |
 | `__PENTE_GLOBALE` | src/data/pieces.js:42 | 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud) |
 | `__PERF_SOLO_AVANT` | src/fx.js:47, src/fx.js:92, src/scene.js:430, src/scene.js:431 (+2) |  |

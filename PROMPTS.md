@@ -3891,3 +3891,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — Hydre et Feu vérifiés en vraie physique (PC)
 **Prompt optimisé** : Rôle : équilibreur. Mesurer l'Hydre complète aux étapes 3, 6 et 9 contre les meilleures stratégies, ancien et nouveau réglage ; dire quand un joueur a sa deuxième toupie. Si elle domine, proposer une seule règle simple et linéaire, éteinte. Vérifier la montée du Feu entre 10 et 20 points et son origine. Fusionner `achats-ouverts` dans `grande-passe`. Ne pas publier.
 **Fait** : l'Hydre domine vraiment (86 à 99 % des duels), déjà avant la passe. Règle éteinte : chaque toupie en plus fait perdre la rotation 10 % plus vite → 51 % des duels. Feu : pente raide de 10 à 16 points, car l'adversaire arrive dans les flammes après 1 s ; essai éteint « Feu doux » 49 % à 10 points, 66 % à 20. Fusion faite, rien de publié.
+
+## 2026-12-27 — Feu doux allumé (PC)
+**Prompt optimisé** : Rôle : équilibreur. Allumer le Feu doux par défaut sur `grande-passe`, garder l'ancien réglage derrière un interrupteur, mettre à jour les textes et STATS.xlsx, passer les contrôles. L'usure à plusieurs toupies reste éteinte. Ne pas publier.
+**Fait** : flammes de 0,16 s par point, 6 % de rotation perdue par seconde contre une toupie (avant : 0,12 s et 11 %). Duels : 49 % à 10 points, 66 % à 20. Ancien réglage : `__FEU_FORT_27_12`.

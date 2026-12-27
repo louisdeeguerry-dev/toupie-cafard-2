@@ -14,7 +14,7 @@ Ancien réglage : `globalThis.__PASSE_AVANT_27_12 = true` ; ancien modèle de du
 |---|---|---|---|---|
 | **Équilibre** | 0,913 → **0,32** | 67 / 83 / 94 / 98 | 51 / 44 / 55 / 47 | 1,1 → 3,9 |
 | **Inertie** | 0,0465 → **0,0235** | 58 / 63 / 71 / 76 | 45 / 49 / 47 / 47 | 2,1 → 3,5 |
-| **Feu** | 0,19 → **0,12** | 41 / 67 / 76 / 80 | 38 / 39 / 75 / 75 | 1,8 → 4,8 |
+| **Feu** | 0,19 → **0,12** (puis 0,16, voir « Feu doux ») | 41 / 67 / 76 / 80 | 38 / 39 / 75 / 75 | 1,8 → 4,8 |
 | **Laser** | 0,18 → **0,12** | 52 / 56 / 60 / 69 | 50 / 52 / 56 / 58 | 2,4 → 3,1 |
 | **Critique** | 0,945 → **0,65** | 40 / 55 / 59 / 72 | 43 / 43 / 56 / 68 | 2,6 → 3,7 |
 | **Second souffle** | 0,0136 → **0,009** | 54 / 55 / 66 / 74 | 53 / 52 / 55 / 69 | 2,9 → 3,0 |
@@ -143,3 +143,6 @@ Non vérifié : trois toupies ou plus, Hydre avec augmentes en physique, partie 
 
 ## Après la fusion de `achats-ouverts` (gobelins plus jamais traversés)
 Remesuré sur la version fusionnée, 500 essais par case : 38 cases contre les gobelins et 14 duels, dont l'Hydre à l'étape 6 (88 à 95 %). Tous les écarts avec les tableaux ci-dessus restent dans le hasard des mesures.
+
+## Feu doux : ALLUMÉ (accord du chef de projet, 27/12)
+Par défaut : `POINT.feu` 0,16 et 6 % de rotation perdue par seconde contre une toupie. Réglage précédent (0,12 et 11 %) : `globalThis.__FEU_FORT_27_12 = true` (il remplace l'essai `__FEU_DOUX`). L'usure à plusieurs toupies reste éteinte.
