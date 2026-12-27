@@ -3915,3 +3915,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — zone PARFAIT plus fine et Précision plus chère (PC)
 **Prompt optimisé** : Rôle : équilibreur. Garder le parfait à +25 % ; affiner la zone de départ (10 %) sans la rendre injouable au doigt ; donner à la Précision un prix à elle, plus cher, pour que miser dessus gagne environ un duel sur deux à argent égal ; un point garde son effet ; éviter que les malus des pièces suppriment la zone ; bots cohérents, textes français et anglais, interrupteur, mesures avant et après, captures. Ne rien publier.
 **Fait** : zone 5 %, prix × 2, malus de pièce compté pour moitié, part de parfaits des bots selon leur zone. À argent égal (geste à 50 ms près) : 43 / 44 / 57 / 54 % de duels. Ancien : `__PARFAIT_AVANT_27_12`. Détails : docs/PARFAIT-COUT.md.
+
+## 2026-12-27 — argent des gros gobelins baissé (PC)
+**Prompt optimisé** : Rôle : équilibreur. Baisser l'argent des gros gobelins (gros, blindé, coureur ×2 → ×1,5 ; piégeur ×3 → ×2), en garantissant que chacun paie toujours plus qu'un gobelin normal, arrondis compris, étapes 1 à 20, avec et sans Prime. Doré inchangé. Mesurer l'argent par partie et les stats d'argent, sans les corriger. Bots, textes, interrupteur. Ne rien publier.
+**Fait** : réglage appliqué, arrondi corrigé (égalités possibles aux étapes 3 et 4), bots recalés. Argent d'une partie : −31 à −37 %. Prime, Combo et Trèfle gardent leur place. Ancien : `__GROS_GOBELINS_AVANT_27_12`. Détails : docs/ARGENT-GOBELINS.md.

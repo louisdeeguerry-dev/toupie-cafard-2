@@ -36,18 +36,22 @@ const FIXES = { jour: AVANT_26_12 ? [['connexion', 1, 10, 0, 0], ['top3', 1, 20,
   : [['connexion', 1, 5, 0, 0], ['top3', 1, 10, 0, 0], ['or', 1000, 10, 0, 0]] };
 export const BONUS = { jour: AVANT_26_12 ? { pieces: 1, texte: '🧩 1 pièce de toupie' } : { pieces: 0, ecrous: 15, texte: '15 🔩' },
   mois: { pieces: 5, texte: '📦 Boîte de 5 pièces de toupie' } };
+// 27/12 (Louis, barre PARFAIT plus fine) : lancers parfaits 20 → 15 par semaine, 80 → 60 par mois. Une récompense déjà prise à l'ancien objectif reste prise
+// (AVANT_PARFAIT). Ancien : globalThis.__MISSIONS_PARFAIT_AVANT_27_12 = true
+const PARFAIT_MISSIONS = globalThis.__MISSIONS_PARFAIT_AVANT_27_12 ? { semaine: 20, mois: 80 } : { semaine: 15, mois: 60 };
+const AVANT_PARFAIT = { 'semaine:parfait:15': 'semaine:parfait:20', 'mois:parfait:60': 'mois:parfait:80' };
 const POOLS = {
   jour: [
     ['partie', 2, 80, 0], ['cafards', 200, 60, 0], ['duel', 5, 70, 0], ['parfait', 4, 60, 0], ['top4', 1, 100, 0],
     ['achats', 15, 50, 0], ['dores', 10, 60, 0], ['boites', 1, 40, 0],
   ],
   semaine: [
-    ['partie', 10, 60, 0], ['cafards', 1200, 60, 0], ['duel', 25, 60, 0], ['parfait', 20, 60, 0], ['victoire', 2, 60, 0],
+    ['partie', 10, 60, 0], ['cafards', 1200, 60, 0], ['duel', 25, 60, 0], ['parfait', PARFAIT_MISSIONS.semaine, 60, 0], ['victoire', 2, 60, 0],
     ['top4', 5, 60, 0], ['ami', 3, 60, 0], ['dores', 60, 60, 0], ['boites', 5, 60, 0],
   ],
   mois: [
     ['partie', 40, 0, 0], ['cafards', 5000, 0, 0], ['duel', 100, 0, 0], ['victoire', 8, 0, 0],
-    ['parfait', 80, 0, 0], ['top4', 20, 0, 0], ['ami', 10, 0, 0],
+    ['parfait', PARFAIT_MISSIONS.mois, 0, 0], ['top4', 20, 0, 0], ['ami', 10, 0, 0],
   ],
 };
 export const PERIODES = { jour: { nom: 'Du jour', nb: 3 }, semaine: { nom: 'De la semaine', nb: 3 }, mois: { nom: 'Du mois', nb: 3 } };
@@ -109,7 +113,7 @@ export function missions(p) {
   const e = save.missions[p], x = multiplicateurPass(); // 26/12 : ×2 avec le pass de combat, au moment où l'on regarde / réclame
   return (FIXES[p] || tirer(POOLS[p], PERIODES[p].nb, p + ':' + e.cle)).map(([evt, obj, ecrous, boites, piece = 0]) => {
     const id = `${p}:${evt}:${obj}`, n = Math.min(obj, e.prog[evt] || 0);
-    return { id, p, evt, obj, n, ecrous: ecrous * x, boites: boites * x, piece: piece * x, x2: x > 1, finie: n >= obj, recue: e.recues.includes(id), texte: EVENEMENTS[evt].texte(obj), icone: EVENEMENTS[evt].icone };
+    return { id, p, evt, obj, n, ecrous: ecrous * x, boites: boites * x, piece: piece * x, x2: x > 1, finie: n >= obj, recue: e.recues.includes(id) || e.recues.includes(AVANT_PARFAIT[id]), texte: EVENEMENTS[evt].texte(obj), icone: EVENEMENTS[evt].icone };
   });
 }
 // Bonus de période : TOUTES les missions de la période finies → récompense en plus (une seule fois)
