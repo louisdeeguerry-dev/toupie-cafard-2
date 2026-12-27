@@ -18,6 +18,7 @@ import { t, demarrerLangue } from './i18n.js';
 import { fusionSucces } from './succes.js';
 import { fusionBoitesRang } from './progression.js'; // 25/12 : boîtes de rang du classé, jamais données deux fois
 import { fusionCadeaux } from './cadeaux.js'; // 27/12 : cadeau du lien (?cadeau=insta), jamais donné deux fois
+import * as origines from './origines.js'; // 27/12 : journal de progression : lignée, copies écartées, envoi (compte connecté seulement)
 
 const CLE_META = 'toupie-cafard-2-compte'; // { uid, version, enAttente } : à qui est la copie locale, et sa version en ligne
 const CLE_SANS_COMPTE = 'toupie-cafard-2-v1-sans-compte'; // progression d'avant les comptes, gardée de côté si le compte avait déjà la sienne
@@ -185,18 +186,29 @@ function fusionTuto(donnees, autres, recompenseSansCompte = false) {
 // 25/12 : une copie écartée peut avoir reçu des boîtes de rang (classé) : la gardée les note aussi (sinon le rang les redonnerait)
 const boitesDe = brutOuObjet => { try { return typeof brutOuObjet === 'string' ? JSON.parse(brutOuObjet) : brutOuObjet; } catch { return null; } };
 const rangsDe = (d, remplacees) => { let c = false; if (d) for (const r of remplacees) { const o = boitesDe(r); if (fusionBoitesRang(d, o)) c = true; if (!globalThis.__SANS_CADEAU_LIEN && fusionCadeaux(d, o)) c = true; } return c; }; // 27/12 : et les cadeaux du lien (même règle)
+// 27/12 : journal de progression : copie reprise d'en ligne = nouvelle lignée ; boîtes de la fusion notées « fusion » ; copies remplacées
+// notées « ecarte ». true si d a changé (jamais rien si le suivi est coupé).
+const suiviCopie = (d, remplacees, reprise) => {
+  if (globalThis.__SANS_SUIVI_BOITES || !d || typeof d !== 'object' || !d.collection) return false;
+  if (reprise) origines.nouvelleLignee(d);
+  origines.rapprocher(d, 'fusion'); origines.ecarter(d, remplacees);
+  return true;
+};
+const journal = () => { if (joueur && service && meta().uid === joueur.uid) origines.envoyerJournal(l => service.rpc('suivi_boites_envoyer', { p_lignes: l })); };
 const garderIci = remplacees => { // copie de l'appareil gardée : tutoriel et boîtes de rang des copies remplacées
   remplacees = remplacees.filter(Boolean);
   const f = fusionTuto(brut(CLE_SAUVEGARDE), remplacees);
   const d = boitesDe(f.donnees); const rangs = rangsDe(d, remplacees);
-  if (f.change || rangs) ecrire(CLE_SAUVEGARDE, d); // (ecrire encode : jamais deux fois)
+  const suivi = suiviCopie(d, remplacees, false);
+  if (f.change || rangs || suivi) ecrire(CLE_SAUVEGARDE, d); // (ecrire encode : jamais deux fois)
 };
 const prendre = (enLigne, uid, remplacees = [], recompenseSansCompte = false) => { // la sauvegarde en ligne devient la copie locale
   remplacees = remplacees.filter(Boolean);
   const f = fusionTuto(enLigne.donnees, remplacees, recompenseSansCompte);
   const corrigee = corrigerMonnaie(f.donnees); // 24/12 : monnaie de l'ancien mode test (save.js) ; corrigée = à renvoyer
   const d = boitesDe(f.donnees); const rangs = rangsDe(d, remplacees);
-  ecrire(CLE_SAUVEGARDE, rangs ? d : f.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: corrigee || f.change || rangs }); // fusion : renvoyée en ligne
+  const suivi = suiviCopie(d, remplacees, true);
+  ecrire(CLE_SAUVEGARDE, rangs || suivi ? d : f.donnees); ecrire(CLE_META, { uid, version: enLigne.version, enAttente: corrigee || f.change || rangs }); // fusion : renvoyée en ligne
 };
 
 // Envoi de la copie locale ; versionAttendue : la version en ligne sur laquelle elle s'appuie (null = celle de CLE_META)
@@ -222,14 +234,14 @@ function envoiBrut(versionAttendue) {
     } catch (e) { if (e.code === 'trop_gros') console.warn('Sauvegarde trop grosse pour être envoyée', e); return false; } // réseau : on réessaiera
   })();
 }
-const planifier = () => { clearTimeout(minuteur); minuteur = setTimeout(() => envoyer(), DELAI_ENVOI); };
+const planifier = () => { clearTimeout(minuteur); minuteur = setTimeout(() => envoyer().finally(journal), DELAI_ENVOI); };
 
 function demarrerSynchro() {
   surSauvegarde(() => { if (!meta().enAttente) majMeta({ enAttente: true }); planifier(); });
   addEventListener('online', () => envoyer());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') envoyer(); });
-  setInterval(() => { if (meta().enAttente) envoyer(); }, RELANCE);
-  if (meta().enAttente) planifier();
+  setInterval(() => { if (meta().enAttente) envoyer(); journal(); }, RELANCE);
+  if (meta().enAttente) planifier(); else setTimeout(journal, DELAI_ENVOI);
 }
 
 // Choix du joueur quand les deux sauvegardes ont changé chacune de leur côté (jamais d'écrasement silencieux)
@@ -284,6 +296,7 @@ async function reconcilier() {
     prendre(enLigne, uid, [local, deCote], true); if (meta().enAttente) await envoyer(); return; // 25/12 : tutoriel et récompense gagnés sans compte, gardés
   }
   // Copie locale d'un AUTRE compte (ou rien) : on ne la reprend jamais
+  origines.viderFile(); // 27/12 : lignes du journal de l'autre compte : jamais envoyées à celui-ci
   if (enLigne) prendre(enLigne, uid);
   else { ecrire(CLE_SAUVEGARDE, null); ecrire(CLE_META, { uid, version: 0, enAttente: false }); }
 }

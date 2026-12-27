@@ -10,6 +10,7 @@ import { initNotifications, proposer as proposerNotifications } from './notifica
 let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau de la partie (sinon « Lancer 1/3 » l'efface aussitôt)
 let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée : une partie n'est comptée qu'une fois
 import { pseudoAppareil, nomRecu } from './data/pseudos.js';
+import { demarrer as demarrerSuivi, gainBoites, rapprocher } from './origines.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { majCoupDePouce } from './coupDePouce.js'; // 26/12 : Coup de pouce (geste, repère 👆, aide)
@@ -80,8 +81,9 @@ import { TYPES } from './data/cafards.js';
 // 23/12 : comptes joueurs (src/comptes.js) : écran de compte et sauvegarde en ligne AVANT de lire la sauvegarde ; configuration vide = rien
 await porteComptes();
 let save = charger();
+demarrerSuivi(save); // 27/12 : journal de progression : solde actuel « avant le suivi » au premier passage (src/origines.js)
 // 25/12 (Louis : « ça va très vite saouler les joueurs ») : tutoriel fermé après la fin de son 1er duel : considéré comme fait, récompense donnée (une fois)
-if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += 3; save.tutoRecompense = true; } sauver(save); }
+if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += 3; save.tutoRecompense = true; gainBoites(save, 'tutoriel', 3); } sauver(save); }
 // 25/12 (Louis) : classé en ligne : une boîte mystère par rang atteint, une seule fois (meilleur total du serveur).
 // Au bilan, classe.js la montre ; ailleurs (accueil), un bandeau. Le tableau des rangs s'ouvre par [data-rangs].
 quandMeilleur(meilleur => {
@@ -183,7 +185,7 @@ setInterval(fenetreCadeau, 1500); setTimeout(fenetreCadeau, 1200);
 window.__fusionEnJeu = o => {
   if (globalThis.__SANS_CADEAU_LIEN) return;
   let d = o; try { if (typeof o === 'string') d = JSON.parse(o); } catch { return; }
-  if (fusionCadeaux(save, d)) { sauver(save); if (mode === 'atelier') try { atelier.rendre(); } catch { /* rien */ } fenetreCadeau(); }
+  if (fusionCadeaux(save, d)) { rapprocher(save, 'fusion'); sauver(save); if (mode === 'atelier') try { atelier.rendre(); } catch { /* rien */ } fenetreCadeau(); }
 };
 majJouer();
 // Refaire le tutoriel quand on veut (Réglages ou accueil) : il se lance tout de suite, sans rien bloquer ; la récompense n'est donnée qu'une fois
@@ -457,7 +459,7 @@ function finTutoriel() {
   retourAtelier();
   // Récompense : 3 petits paquets (Louis, 28/11) ; le tutoriel continue dans la boutique pour apprendre à les ouvrir
   const premiere = !save.tutoRecompense; // la récompense n'est valable qu'une seule fois
-  if (premiere) { save.boites += 3; save.tutoRecompense = true; }
+  if (premiere) { save.boites += 3; save.tutoRecompense = true; gainBoites(save, 'tutoriel', 3); }
   save.tutoFait = true;
   sauver(save); atelier.rendre(); majJouer();
   UI.finTutoriel(premiere, () => { allerA('boutiqueMeta'); if (save.boites > 0) tutoriel.commencerBoutique(); });
