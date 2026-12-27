@@ -1,5 +1,8 @@
 # État du projet — Toupie Cafard 2
 
+## 27/12/2026 — 7 pièces des Lames déployables (Artiste, branche pieces-lames, à voir par Louis, non publié)
+- Formes, allure des sabres et sons prêts ; données à ajouter par le Développeur : docs/notes-sessions/2026-12-27-pieces-lames.md.
+- Nouveau module src/lamesFormes.js : forme et mécanisme des lames, partagé par physics.js et topMesh.js. La portée reste décidée par `porteeLames`.
 ## 27/12/2026 — Allure des Lames déployables (Artiste, branche lames-allure, à voir par Louis, non publié)
 - src/physics.js : `creerLamesDeployees` (4 sabres, 1 à 4 segments selon la portée, un appel de dessin par rang) et `majLamesDeployees` (cherche l'ouverture qui met la pointe à `porteeLames`). Règle et chiffres inchangés.
 - Lames fermées : au plus 1,7 mm au-delà du bord ; ouvertes : pointe exacte à 0,5 mm près.

@@ -318,6 +318,23 @@ export const PIECES = [
     niveaux: { endurance: 0.0865, pouce: -1.75 }, desc: 'Une lentille basse et polie que l\'air ne freine pas : la toupie tourne plus longtemps (Perte de vitesse −), mais le doigt n\'a rien à attraper (Coup de pouce −).' },
   { id: 'engrenage-graisse', slot: 'engrenage', nom: 'Engrenage graissé', rarete: 'epique', forme: 'graisse', couleur: 0x7d8794,
     niveaux: { puissance: 0.8, pouce: -1.75 }, desc: 'Un graisseur et cinq tubes mènent la graisse jusqu\'aux dents : le lancer tourne plus vite (Rotation), mais la toupie en sort grasse et le doigt glisse (Coup de pouce −).' },
+  // 27/12 : pièces des Lames déployables (formes : docs/notes-sessions/2026-12-27-pieces-lames.md ; points : docs/LAMES-DEPLOYABLES-VALEURS.md, partie 5).
+  // Écrites en effet (points × POINT au moment du budget : deploie 0,25, poids 0,515, lames 0,668, diamètre 2,7, équilibre 0,913, endurance 0,0865,
+  // inertie 0,0465, précision 1,1, glisse 4,4, élan 1,93, rebond 0,293), puis ramenées au budget comme les autres pièces. Endurance − = Perte de vitesse +.
+  { id: 'couronne-canif', slot: 'couronne', nom: 'Couronne canif', rarete: 'rare', forme: 'canif', couleur: 0xb5160f,
+    niveaux: { deploie: 0.375, poids: -0.412, lames: -0.4676 }, desc: 'Des fentes logent des lames de canif repliées, qui s\'ouvrent en tournant (Lames déployables). L\'anneau évidé est plus léger (Poids −) et son bord interrompu mord moins (Lames −).' },
+  { id: 'couronne-eventail', slot: 'couronne', nom: 'Couronne éventail', rarete: 'epique', forme: 'eventail', couleur: 0x7d4fd0,
+    niveaux: { deploie: 0.275, diametre: 1.08, equilibre: -0.7304, endurance: -0.06055 }, desc: 'De larges lames en éventail qui s\'ouvrent (Lames déployables) et élargissent l\'anneau (Diamètre). Mais elles brassent l\'air : la toupie tangue (Équilibre −) et ralentit (Perte de vitesse +).' },
+  { id: 'couronne-faucheuse', slot: 'couronne', nom: 'Couronne faucheuse', rarete: 'legendaire', forme: 'faucheuse', couleur: 0x54427f,
+    niveaux: { deploie: 0.2125, lames: 0.4342, endurance: -0.0692, inertie: -0.03255 }, desc: 'Trois faux courbes et affûtées qui s\'ouvrent (Lames déployables) et tranchent (Lames). Mais elles fendent l\'air en freinant (Perte de vitesse +) et l\'anneau fin encaisse mal (Inertie −).' },
+  { id: 'ame-parapluie', slot: 'ame', nom: 'Âme parapluie', rarete: 'rare', forme: 'parapluie', couleur: 0x2468c8,
+    niveaux: { deploie: 0.375, equilibre: -0.913, precision: -0.55 }, desc: 'Des baleines montées en haut de l\'axe s\'ouvrent comme un parapluie (Lames déployables). Mais tout ce poids en haut la fait pencher (Équilibre −) et dévier au lancer (Précision −).' },
+  { id: 'ame-libellule', slot: 'ame', nom: 'Âme libellule', rarete: 'epique', forme: 'libellule', couleur: 0x17a398,
+    niveaux: { deploie: 0.225, glisse: 2.64, inertie: -0.0372, poids: -0.3605 }, desc: 'Quatre ailes fines qui s\'ouvrent (Lames déployables) et portent un peu la toupie (Glisse). Mais une toupie portée est plus légère (Poids −) et encaisse mal (Inertie −).' },
+  { id: 'base-masselottes', slot: 'base', nom: 'Base à masselottes', rarete: 'rare', forme: 'masselottes', couleur: 0x2f6f73,
+    niveaux: { deploie: 0.225, poids: 0.309, elan: -1.544, endurance: -0.06055 }, desc: 'Des poids coulissants (Poids) s\'écartent en tournant et poussent les lames dehors (Lames déployables). Mais ils sont lourds à lancer (Élan −) et freinent en s\'écartant (Perte de vitesse +).' },
+  { id: 'base-tiroirs', slot: 'base', nom: 'Base à tiroirs', rarete: 'epique', forme: 'tiroirs', couleur: 0xa5622f,
+    niveaux: { deploie: 0.275, inertie: 0.0186, rebond: -0.2344, glisse: -3.08 }, desc: 'Des lames plates sortent de tiroirs au ras du plateau (Lames déployables) ; la base épaisse encaisse (Inertie). Mais elle amortit les chocs (Rebond −) et frotte (Glisse −).' },
 ];
 
 // IMPACT : valeur en points d'un niveau de chaque stat (budget des pièces : bonus = malus en points). Recalée au Monte-Carlo
@@ -446,13 +463,19 @@ export const BUDGET_NIV5 = 0.5; // (obsolète depuis le 15/12 : remplacé par BU
     return [p, Object.fromEntries(Object.entries(pts).map(([st, v]) => [st, v > 0 ? v * b / gain : perte ? v * b / perte : 0]))];
   }));
   // 2) rabot des malus extrêmes (en effet réel : points × POINT × a × pente)
-  for (const [st, a] of Object.entries(PENTES)) {
-    const autorise = (1 - STAT_MINI) / (a * PENTE_GLOBALE * (POINT[st] ?? 1)); // en points
-    const pire = c => SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : Math.max(-c, ((niv.get(p) || {})[st] || 0) * M(p)))), 0);
-    if (-pire(Infinity) <= autorise) continue;
-    let lo = 0, hi = 1e3;
-    for (let i = 0; i < 50; i++) { const c = (lo + hi) / 2; -pire(c) > autorise ? (hi = c) : (lo = c); }
-    for (const p of libres) { const v = niv.get(p)[st]; if (v < 0 && v * M(p) < -lo) niv.get(p)[st] = -lo / M(p); }
+  // 27/12 (Lames déployables : « les 111 pièces actuelles ne changent pas ») : les pièces TARDIVES passent au rabot après les autres, seules :
+  // elles ne rabotent jamais une pièce plus ancienne (sinon la Glisse − de la Base à tiroirs rabotait la Pointe hélice). Le plancher de 1 % reste tenu.
+  const TARDIVES = new Set(['couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs']);
+  for (const groupe of [libres.filter(p => !TARDIVES.has(p.id)), libres.filter(p => TARDIVES.has(p.id))]) {
+    const tard = groupe[0] && TARDIVES.has(groupe[0].id), vues = PIECES.filter(p => tard || !TARDIVES.has(p.id)), rabotee = new Set(groupe);
+    for (const [st, a] of Object.entries(PENTES)) {
+      const autorise = (1 - STAT_MINI) / (a * PENTE_GLOBALE * (POINT[st] ?? 1)); // en points
+      const pire = c => SLOTS.reduce((t, sl) => t + Math.min(0, ...vues.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : Math.max(rabotee.has(p) ? -c : -Infinity, ((niv.get(p) || {})[st] || 0) * M(p)))), 0);
+      if (-pire(Infinity) <= autorise) continue;
+      let lo = 0, hi = 1e3;
+      for (let i = 0; i < 50; i++) { const c = (lo + hi) / 2; -pire(c) > autorise ? (hi = c) : (lo = c); }
+      for (const p of groupe) { const v = niv.get(p)[st]; if (v < 0 && v * M(p) < -lo) niv.get(p)[st] = -lo / M(p); }
+    }
   }
   // 3) une pièce rabotée réduit ses bonus d'autant : toujours autant de points en plus qu'en moins
   for (const p of libres) p.niveaux = normaliserNiveaux(niv.get(p));
