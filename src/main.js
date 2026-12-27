@@ -36,7 +36,7 @@ else {
   document.getElementById('compteCroix')?.addEventListener('click', () => document.getElementById('comptePlusTard')?.click()); // = « Continuer sans compte »
   addEventListener('keydown', e => { // Échap ferme le Classement, et le compte quand on peut continuer sans compte (les écrans, eux, reviennent déjà à l'accueil plus bas)
     if (e.key !== 'Escape') return;
-    const l = document.getElementById('ladderVoile'), c = document.getElementById('compte'), p = document.getElementById('comptePlusTard');
+    const l = document.getElementById('ladderVoile') || document.getElementById('concoursVoile'), c = document.getElementById('compte'), p = document.getElementById('comptePlusTard');
     if (l) l.remove(); else if (c && !c.classList.contains('cache') && p && !p.classList.contains('cache')) p.click(); else return;
     e.stopImmediatePropagation();
   }, true);
@@ -45,6 +45,7 @@ if (globalThis.__DISCORD_ACCUEIL_AVANT) document.documentElement.classList.add('
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
+import { ouvrirConcours } from './concours.js'; // 27/12 : fenêtre du concours des 100 € (bouton de l'écran Classée)
 import { traiterLien, cadeauxAAnnoncer, TEXTE_ARRIVEE, TEXTE_DEJA } from './cadeaux.js'; // 27/12 : lien cadeau …/?cadeau=insta
 import { initEmotes } from './emotes.js';
 import { initIcones } from './icones.js';
@@ -91,7 +92,7 @@ quandMeilleur(meilleur => {
   if (!document.getElementById('finClasse')?.offsetParent) UI.bandeau(`📦 Boîte du rang ${n.map(r => r.icone + ' ' + r.nom).join(', ')} reçue`, 'À ouvrir dans la boutique', 3000);
   return n;
 });
-document.addEventListener('click', e => { if (e.target.closest?.('[data-rangs]')) UI.panneauRangs(save); if (e.target.closest?.('[data-ladder]')) UI.panneauLadder(); });
+document.addEventListener('click', e => { if (e.target.closest?.('[data-rangs]')) UI.panneauRangs(save); if (e.target.closest?.('[data-ladder]')) UI.panneauLadder(); if (e.target.closest?.('[data-concours]')) ouvrirConcours(); });
 // 27/12 : résultat classé du serveur (fin de match, ou au retour si le serveur le redonne) : compté une fois par match dans la sauvegarde
 quandResultat(d => { if (!compterClassee(save, d)) return; sauver(save); try { atelier.rendre(); } catch { /* pas encore créé */ } });
 document.addEventListener('click', e => { if (e.target.closest?.('[data-compte-classe]')) ouvrirCompte('connexion'); });

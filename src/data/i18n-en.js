@@ -1526,4 +1526,16 @@ export default {
 "{n} dégâts par coup sur un gobelin ({n} en duel)": "{n} damage per hit on a goblin ({n} in duels)",
 "{n} dégâts par coup sur un gobelin": "{n} damage per hit on a goblin",
 "{n} dégâts": "{n} damage",
+// 27/12 : concours des 100 € (src/concours.js)
+"{n} février : {n} € à gagner": "February {n}: €{n} to win",
+"Concours : {n} € à gagner": "Contest: €{n} to win",
+"Plus que {n} jours": "{n} days left",
+"Dernier jour !": "Last day!",
+"Concours terminé": "Contest over",
+"Le premier du classement le {n} février à {n} h {n} (heure de Paris) gagne {n} €.": "Whoever is first in the leaderboard on February {n} at {n}:{n} (Paris time) wins €{n}.",
+"Ta place au classement : {n}": "Your place in the leaderboard: {n}",
+"Pas encore classé : termine une partie classée en ligne.": "Not ranked yet: finish a ranked game online.",
+"Connecte-toi pour avoir une place au classement.": "Log in to get a place in the leaderboard.",
+"Place indisponible pour le moment (pas de réseau ?).": "Place unavailable for now (no network?).",
+"Lire le règlement": "Read the rules",
 };
