@@ -4150,3 +4150,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : offrir 10 boîtes au premier joueur (hors Louis) qui a fait un achat dans le jeu, avec le message « Merci d’être le premier joueur à avoir fait un achat sur notre jeu. Voici 10 boîtes, rien que pour toi. » Une seule fois, sans rien changer d’autre à sa progression, et sans que quelqu’un d’autre puisse réclamer ce cadeau.
 
 **Fait** : achat vérifié sur le serveur (lecture seule) ; fenêtre de remerciement et cadeau réservé demandés au Développeur, livraison dès que la version est en ligne.
+
+## 2026-12-27 — Concours des 100 € : fonctionnement (PC)
+
+**Prompt optimisé** : Développeur : le 28 février 2027, la saison se termine : le serveur enregistre qui est premier du classement, puis le classement repart à 0. Le mieux classé gagne 100 €, il est contacté par e-mail. Dans l’écran Classée, un petit bouton annonce la date et les 100 €. Rien de plus.
+
+**Fait** : fonctionnement transmis au Développeur, à faire après les notes de mise à jour. Précision de Louis : les pièces ne rendent pas plus fort, chacun garde les siennes pendant le concours.
