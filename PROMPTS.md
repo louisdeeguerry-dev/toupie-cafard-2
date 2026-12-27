@@ -3902,3 +3902,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-27 — Coup de pouce et ses 8 pièces : publiés (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Contrôler le Coup de pouce (geste réel PC et téléphone, gobelins, duel, en ligne, mêlée, tutoriel, gobelins traversés), puis le publier.
 **Fait** : élan ajouté mesuré à 30 % sans point et 130 % avec 20 points, un seul geste par lancer, 0 erreur ; publié.
+
+## 2026-12-27 — Rang et statistiques en « Classée » : publiés (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Contrôler la zone affichée quand on choisit « Classée » (rang, points, % de victoires et de défaites, place moyenne, parties), PC et téléphone, avec et sans compte, puis publier.
+**Fait** : 8 contrôles sur 8, un résultat arrivé page fermée compté une seule fois, 0 erreur ; publié.
