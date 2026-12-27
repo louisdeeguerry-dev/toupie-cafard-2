@@ -116,8 +116,9 @@ const POIDS_TOURS_HAUT = globalThis.__ANCIEN_17_12 || globalThis.__ROTATION_AVAN
 export const COMBO_CAFARDS = 0.1284; // bonus du combo ≈ 0,128 × comboBonus × (tués − 1) × min(1, fenêtre en s), mesuré
 // 26/12 : le Coup de pouce contre les gobelins. POIDS_CAFARDS a été calé AVANT que le geste existe : sans ce facteur, seuls les vrais joueurs
 // en profitaient. Gobelins écrasés × GAIN_POUCE(part), geste de base compris : vraie physique, visée « humaine » (hypothèse), moyenne des étapes 1, 4
-// et 7 (docs/EQUILIBRE-COUP-DE-POUCE.md). 1 avec __SANS_COUP_DE_POUCE (s.pouce = 0). Rien en duel : non modélisé (en physique, 4 à 8 points y font plutôt perdre : 42 à 46 % contre une toupie sans points).
-export const GAIN_POUCE = [[0, 1], [0.2, 1.09], [0.35, 1.14], [0.5, 1.22], [0.7, 1.24], [1, 1.29]];
+// et 7 (docs/EQUILIBRE-COUP-DE-POUCE.md). 1 avec __SANS_COUP_DE_POUCE (s.pouce = 0). Rien en duel : non modélisé (en physique, 27/12 : 5 à 20 points y gagnent 54 à 57 % contre la toupie de départ).
+// 27/12 : remesuré avec la nouvelle règle (l'élan du geste s'ajoute, sans maximum), étapes 1, 4 et 7. Ancienne table avec __POUCE_AVANT_27_12.
+export const GAIN_POUCE = globalThis.__POUCE_AVANT_27_12 ? [[0, 1], [0.2, 1.09], [0.35, 1.14], [0.5, 1.22], [0.7, 1.24], [1, 1.29]] : [[0, 1], [0.15, 1.04], [0.3, 1.11], [0.5, 1.19], [0.75, 1.26], [1, 1.29], [1.5, 1.38]];
 export function gainPouce(part) {
   const i = GAIN_POUCE.findIndex(([p]) => p >= part); if (i <= 0) return i ? GAIN_POUCE.at(-1)[1] : 1;
   const [p0, g0] = GAIN_POUCE[i - 1], [p1, g1] = GAIN_POUCE[i]; return g0 + (g1 - g0) * (part - p0) / (p1 - p0);

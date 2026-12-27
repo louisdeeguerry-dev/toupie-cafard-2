@@ -2,9 +2,11 @@
 // Usage : node tests/equilibrage/pouce.mjs <dossier playwright-core> <taches.json> <sortie.json> [N = 500] [pages = 3]
 // Tâche gobelins : { nom, k: 'g', etape, j: joueur }   Tâche duel : { nom, k: 'd', a: joueur, b: joueur } (égalité = 0,5)
 // joueur = { pts, eq, niv, charge: n° de donnees/duels-strategies-25-12.json, plus: points ajoutés, base, pente (essai ; sinon ceux de stats.js), visee }
-// visee : 'sans' (pas de geste) · 'robot' (gobelin le plus proche, ± 9°, dès que la toupie a ralenti : banc du Développeur) ·
+// visee : 'sans' (pas de geste) · 'robot' (gobelin le plus proche, ± 9°, entre 1 et 3 s, comme les bots du jeu) ·
 // 'humain' (HYPOTHÈSE, pas mesurée sur de vrais joueurs : geste oublié 1 fois sur 10, entre 1,5 et 5 s, vers un des 3 gobelins les plus proches,
-// vu 0,25 s plus tôt, erreur d'angle d'écart-type 17°) · 'hasard' (n'importe où)
+// vu 0,25 s plus tôt, erreur d'angle d'écart-type 17°, trait tiré droit vers la cible) · 'habile' (le même joueur, mais son trait tient compte de
+// la vitesse de sa toupie, comme les bots du jeu : viserPouce, match.js) · 'hasard' (n'importe où)
+// 27/12 : nouvelle règle (l'élan du geste s'AJOUTE, part sans maximum). « moyen » et « point » (joueur) essaient d'autres valeurs de POUCE_MOYEN et POINT.pouce.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const [PW, FT, SORTIE] = process.argv.slice(2), N = +(process.argv[5] || 500), PAGES = +(process.argv[6] || 3);
 const ICI = path.dirname(fileURLToPath(import.meta.url)), R = path.resolve(ICI, '../..'), taches = JSON.parse(fs.readFileSync(FT, 'utf8'));
@@ -28,27 +30,33 @@ async function page() {
     function prep(j) {
       const c = j.charge != null ? charges[j.charge] : {}, pts = { ...(c.pts || {}), ...(j.pts || {}) }; for (const [k, v] of Object.entries(j.plus || {})) pts[k] = (pts[k] || 0) + v;
       const eq = j.eq || c.eq || EQ, niv = j.niv || c.niv || (j.eq ? Object.fromEntries(Object.values(j.eq).map(p => [p, 1])) : NIV), s = st.statsToupie(eq, pts, niv);
-      const base = j.base ?? st.BASE_POUCE, pente = j.pente ?? st.PENTE_POUCE;
-      s.pouce = Math.max(0, Math.min(1, base + pente * P.PENTE_GLOBALE * (pts.pouce || 0) * P.POINT.pouce)); return { eq, niv, pts, s, visee: j.visee || 'robot' };
+      if (j.moyen != null || j.point != null) { const n = (pts.pouce || 0) + Object.values(eq).reduce((a, i) => a + (P.niveauxPiece(P.PIECE[i], niv[i] || 1).pouce || 0), 0); s.pouce = Math.max(0, (j.moyen ?? st.BASE_POUCE) + st.PENTE_POUCE * P.PENTE_GLOBALE * n * (j.point ?? P.POINT.pouce)); } /* sinon : le vrai calcul du jeu, pièces comprises */ return { eq, niv, pts, s, visee: j.visee || 'robot' };
     }
     const groupe = (j, camp, duel) => Array.from({ length: j.s.toupies }, () => { const t = ph.creerToupieJeu(j.eq, j.pts, camp, j.niv, duel ? { duel: true } : {}); t.s.multCafards = 1; t.s.pouce = j.s.pouce; return t; });
     const lance = (g, haut) => { const x = rnd(-0.8, 0.8) * cfg.RAIL_XMAX, z = cfg.railZ(x, haut) * 0.92, a = Math.atan2(-z, -x) + rnd(-0.35, 0.35), p = rnd(0.75, 1); g.forEach((t, i) => { const o = i - (g.length - 1) / 2; ph.lancerToupie(t, x + o * 0.03, z, Math.cos(a + o * 0.22), Math.sin(a + o * 0.22), p); }); };
     const vider = () => { ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); };
+    const viser = (t, cx, cz) => { // copie de viserPouce (match.js, non exportée)
+      const a = t.s.pouce * (t.vPouce0 || t.s.vitesse); if (a < 1e-6) return [cx, cz];
+      const vp = t.vx * cx + t.vz * cz, qx = t.vx - vp * cx, qz = t.vz - vp * cz, q = Math.hypot(qx, qz), v = Math.hypot(t.vx, t.vz);
+      if (q < a) { const lam = vp + Math.sqrt(a * a - q * q); if (lam > 1e-9) return [(lam * cx - t.vx) / a, (lam * cz - t.vz) / a]; }
+      const ang = Math.asin(Math.min(1, a / v)), si = Math.sin(ang) * (Math.sign(t.vx * cz - t.vz * cx) || 1), co = Math.cos(ang), ux = t.vx / v, uz = t.vz / v, m = Math.sqrt(Math.max(0, v * v - a * a));
+      return [((ux * co - uz * si) * m - t.vx) / a, ((ux * si + uz * co) * m - t.vz) / a];
+    };
     // Un geste : fonction appelée à chaque pas (g = mes toupies, cibles = () => cibles debout, T = temps depuis le lancer)
     function geste(visee, duel) {
       if (visee === 'sans') return () => {};
-      if (visee === 'humain' && Math.random() < 0.1) return () => {};
+      const humain = visee === 'humain' || visee === 'habile';
+      if (humain && Math.random() < 0.1) return () => {};
       const t0 = visee === 'robot' ? rnd(1, 3) : rnd(1.5, 5); let fait = false; const passe = [];
       return (g, cibles, T) => {
         if (fait) return; const m = g.filter(ph.enJeu); if (!m.length) return;
         const cx = m.reduce((a, t) => a + t.x, 0) / m.length, cz = m.reduce((a, t) => a + t.z, 0) / m.length;
-        if (visee === 'humain' && T > t0 - 0.3) { passe.push(cibles().map(c => ({ x: c.x, z: c.z }))); if (passe.length > 15) passe.shift(); }
+        if (humain && T > t0 - 0.3) { passe.push(cibles().map(c => ({ x: c.x, z: c.z }))); if (passe.length > 15) passe.shift(); }
         if (T < t0) return;
-        if (visee === 'robot') { const r = Math.min(...m.map(t => Math.hypot(t.vx, t.vz) / Math.max(1e-6, t.vPouce0))); if (r > Math.min(1, m[0].s.pouce) * 0.9 && T < t0 + 4) return; }
-        fait = true; const L = (visee === 'humain' ? passe[0] : cibles()).map(c => [Math.hypot(c.x - cx, c.z - cz), c]).sort((a, b) => a[0] - b[0]); if (!L.length) return;
-        const c = L[visee === 'humain' ? Math.floor(Math.random() * Math.min(3, L.length)) : 0][1];
-        const a = visee === 'hasard' ? rnd(0, 2 * Math.PI) : Math.atan2(c.z - cz, c.x - cx) + (visee === 'humain' ? 0.3 * g01() : rnd(-0.15, 0.15));
-        ph.coupDePouce(g, Math.cos(a), Math.sin(a));
+        fait = true; const L = (humain ? passe[0] : cibles()).map(c => [Math.hypot(c.x - cx, c.z - cz), c]).sort((a, b) => a[0] - b[0]); if (!L.length) return;
+        const c = L[humain ? Math.floor(Math.random() * Math.min(3, L.length)) : 0][1];
+        const a = visee === 'hasard' ? rnd(0, 2 * Math.PI) : Math.atan2(c.z - cz, c.x - cx) + (humain ? 0.3 * g01() : rnd(-0.15, 0.15));
+        const u = visee === 'robot' || visee === 'habile' ? viser(m[0], Math.cos(a), Math.sin(a)) : [Math.cos(a), Math.sin(a)]; ph.coupDePouce(g, u[0], u[1]);
       };
     }
     function gobelins(e, j) {

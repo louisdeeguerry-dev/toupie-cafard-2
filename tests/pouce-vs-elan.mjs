@@ -1,6 +1,6 @@
 // 26/12 (Louis) : le Coup de pouce doit rendre MOINS que l'Élan à points égaux. Mesure en vraie physique (src/physics.js, vrais gobelins),
 // sans affichage : pour chaque cas, N lancers contre les gobelins (étape 1, équipe de départ), geste fait comme un bot du jeu (1 à 3 s,
-// quand la toupie a ralenti, vers le gobelin le plus proche). On relève les gobelins écrasés par lancer et la distance parcourue.
+// vers le gobelin le plus proche ; 27/12 : sans attendre qu'elle ralentisse, l'élan s'ajoute). On relève les gobelins écrasés par lancer et la distance parcourue.
 // Cas : sans le Coup de pouce (__SANS_COUP_DE_POUCE), geste de base, +P points de Coup de pouce, +P points d'Élan (sans geste en plus).
 // Lancer : node tests/pouce-vs-elan.mjs <dossier playwright-core> [N = 300] [P = 4]   (le jeu est servi depuis ce dossier, réseau coupé)
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
@@ -28,7 +28,7 @@ const res = await pg.evaluate(async ({ N, P }) => {
     let tues = 0, temps = 0, dist = 0, tg = 1 + Math.random() * 2, fait = !geste;
     const cb = { tue: () => tues++ };
     while (temps < 30 && ph.enJeu(t) && bugs.cafards.some(c => !c.mort)) {
-      if (!fait && temps >= tg && (Math.hypot(t.vx, t.vz) / t.vPouce0 <= Math.min(1, t.s.pouce) * 0.9 || temps >= tg + 4)) {
+      if (!fait && temps >= tg && (!globalThis.__POUCE_AVANT_27_12 || Math.hypot(t.vx, t.vz) / t.vPouce0 <= Math.min(1, t.s.pouce) * 0.9 || temps >= tg + 4)) {
         fait = true; let b = null, bd = Infinity; for (const c of bugs.cafards) if (!c.mort) { const d = Math.hypot(c.x - t.x, c.z - t.z); if (d < bd) { bd = d; b = c; } }
         if (b) { const g = Math.atan2(b.z - t.z, b.x - t.x) + 0.3 * (Math.random() - 0.5); ph.coupDePouce([t], Math.cos(g), Math.sin(g)); }
       }

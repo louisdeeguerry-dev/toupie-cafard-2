@@ -1,4 +1,76 @@
-# Équilibrage du Coup de pouce (26/12/2026)
+# Coup de pouce en % de l'élan du lancer (27/12, Équilibreur)
+
+Louis : « Le coup de pouce doit être en % de l'élan de base » ; « La toupie de base doit avoir un coup de pouce moyen ».
+
+**Retenu** : base `POUCE_MOYEN` = **30 %** de l'élan du lancer ; `POINT.pouce` 1,3 → **1,75**, soit **+5 % par point**. Jamais sous 0, sans maximum.
+Ancien réglage complet : `globalThis.__POUCE_AVANT_27_12 = true`.
+
+Mesures en vraie physique, `tests/equilibrage/pouce.mjs`, 800 à 2000 tirages par case. HYPOTHÈSE sur le joueur : geste oublié 1 fois sur 10, entre 1,5 et 5 s, erreur d'angle de 17°.
+
+## La base (gobelins écrasés sur 10)
+| | sans geste | 20 % | **30 %** | 40 % | 50 % | 70 % |
+|---|---|---|---|---|---|---|
+| étape 1 | 3,6 | 4,0 | **4,2** | 4,4 | 4,5 | 4,7 |
+| étape 6 | 2,1 | 2,3 | **2,3** | 2,4 | 2,6 | 2,7 |
+| duel contre une toupie sans geste | 50 % | 55 % | **56 %** | 56 % | 58 % | 59 % |
+
+30 % vaut 5 à 10 points d'Élan. L'argent suit les gobelins : +18 % à l'étape 1, +14 % à l'étape 6 par rapport à une partie sans geste.
+
+## Un point, comparé à l'Élan (qui augmente aussi le Coup de pouce)
+| | sans point | +5 Pouce | +5 Élan | +20 Pouce | +20 Élan |
+|---|---|---|---|---|---|
+| départ, étape 1 | 4,16 | 4,58 | 4,76 | | |
+| départ, étape 6 | 2,36 | 2,59 | 2,74 | 2,89 | 3,89 |
+| toupie forte, étape 6 | 3,77 | 3,93 | 4,22 | 4,59 | 5,01 |
+
+| Duel, 5 / 10 / 20 points | victoires |
+|---|---|
+| contre la toupie de départ | 54 / 54 / 57 % |
+| contre autant d'Élan | 50 / 48 / 47 % |
+
+Même ordre avec un joueur qui tient compte de la vitesse de sa toupie. Marge : ± 0,03 gobelin, ± 1 % en duel. À 2 et 2,7 (5,7 et 7,7 % par point), 5 points égalaient l'Élan à l'étape 6 : écarté.
+
+## Les 8 pièces (niveau 3)
+| pièce | + | − | gobelins étape 1 / 6 | duel contre la toupie de départ |
+|---|---|---|---|---|
+| (toupie de départ) | | | 4,2 / 2,4 | 50 % |
+| Couronne moletée | Coup de pouce | Perte de vitesse | 4,5 / 2,6 | 38 % |
+| Base roue libre | Coup de pouce | Inertie | 4,5 / 2,5 | 32 % |
+| Dé à coudre | Coup de pouce | Équilibre | 4,4 / 2,6 | 27 % |
+| Ressort poussoir | Coup de pouce | Élan | 4,1 / 2,4 | 47 % |
+| Pointe à crampons | Équilibre | Coup de pouce | 4,1 / 2,4 | 58 % |
+| Base savonnette | Glisse | Coup de pouce | 4,1 / 2,4 | 49 % |
+| Couronne miroir | Perte de vitesse | Coup de pouce | 4,1 / 2,3 | 55 % |
+| Engrenage graissé | Rotation | Coup de pouce | 4,1 / 2,3 | 51 % |
+| les 4 qui accrochent | | | 4,4 / 2,6 | 19 % |
+| les 4 qui glissent | | | 3,8 / 2,2 | 64 % |
+
+- Autant de points en plus qu'en moins, comme toutes les pièces : 1,6 au niveau 1. Les malus de Coup de pouce sont limités à 0,5 (`PENTES.pouce`) : quatre pièces glissantes au
+  niveau maximum laissent un petit geste, sinon une partie du malus serait gratuite. Le Ressort poussoir est limité à 0,34 par la même protection sur l'Élan.
+- Couronne moletée : la fiche de l'Artiste proposait Glisse −. Ce malus affaiblissait la Base soucoupe et la Pointe hélice (plafond commun). Remplacé par la Perte de vitesse, l'inverse de la Couronne miroir. Les 103 anciennes pièces n'ont pas changé.
+
+## Bots
+`GAIN_POUCE` (gobelins × gain, étapes 1, 4 et 7) : 1,04 à 15 %, 1,11 à 30 %, 1,19 à 50 %, 1,26 à 75 %, 1,29 à 100 %, 1,38 à 150 %. Le modèle ne compte toujours rien en duel.
+
+## Traverser un gobelin : OUI, sur un appareil lent ou en accéléré
+`tests/pouce-traverse-gobelins.mjs` : part des passages sans aucun coup, en plein milieu du gobelin / au bord (90 % de la largeur de contact).
+| vitesse | 60 images/s | 30 images/s | 20 images/s | accéléré × 8 |
+|---|---|---|---|---|
+| 1 m/s | 0 / 0 % | 0 / 0 % | 0 / 0 % | 0 / 40 % |
+| 2 m/s | 0 / 0 % | 0 / 0 % | 0 / 17 % | 42 / 70 % |
+| 3 m/s | 0 / 0 % | 0 / 18 % | 0 / 47 % | 62 / 78 % |
+| 4 m/s | 0 / 0 % | 0 / 40 % | 25 / 60 % | 72 / 85 % |
+| 5 m/s | 0 / 2 % | 8 / 52 % | 38 / 68 % | 77 / 88 % |
+
+Lancer de base 0,95 m/s ; avec 20 points d'Élan 3,0 m/s, et 4,0 avec le Coup de pouce. Le défaut existe aussi sans le Coup de pouce. L'anti-traversée du 27/12 (src/physics.js) ne protège que les
+chocs entre toupies. À corriger par le Développeur ; mes mesures sont à 60 images/s sans accéléré, donc sans ce défaut.
+
+## Non vérifié
+Vraie visée des joueurs, partie jouée à la main, duel en ligne, parties entières de bots avec ces pièces.
+
+---
+
+# Ancienne règle (26/12, remplacée le 27/12) : vitesse remplacée, plafond 100 %
 
 **Retenu** : BASE_POUCE 0,5 → **0,2** ; POINT.pouce 1 → **1,3** ; PENTE_POUCE inchangée (0,05). 1 point = +3,7 % de la vitesse du lancer (avant : +2,85 %).
 Part : 0,20 sans point, 0,35 à 4 points, 0,50 à 8 points, 1 (maximum) vers 22 points.

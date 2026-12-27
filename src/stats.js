@@ -8,9 +8,9 @@ import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChan
 // À points égaux, il doit rendre moins de vitesse que l'Élan (mesure : tests/pouce-vs-elan.mjs).
 // 27/12 (Louis : « Le coup de pouce doit être en % de l'élan de base » ; « La toupie de base doit avoir un coup de pouce moyen ») :
 // le geste AJOUTE part × élan de son lancer ; toute toupie a la part MOYENNE sans aucun point, les points la montent ou la baissent
-// en linéaire, jamais sous 0 (plus de plafond à 100 %). POUCE_MOYEN : valeur PROVISOIRE, à régler par l'Équilibreur (seule constante).
+// en linéaire, jamais sous 0 (plus de plafond à 100 %). POUCE_MOYEN : réglé en vraie physique (docs/EQUILIBRE-COUP-DE-POUCE.md).
 // Ancienne règle (base 0,2, plafond 100 %, vitesse remplacée) : globalThis.__POUCE_AVANT_27_12 = true
-export const POUCE_MOYEN = 0.3; // PROVISOIRE (27/12) : 30 % de l'élan du lancer, en attendant l'Équilibreur
+export const POUCE_MOYEN = 0.3; // 27/12 : 30 % de l'élan du lancer (le changer = changer aussi PENTES.pouce, src/data/pieces.js)
 const avantPouce = () => !!globalThis.__POUCE_AVANT_27_12;
 export const BASE_POUCE = avantPouce() ? 0.2 : POUCE_MOYEN, PENTE_POUCE = 0.05;
 
