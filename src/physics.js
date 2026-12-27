@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT } from './config.js';
 import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
-import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, elanDeBase, pouceSurLancer } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, elanDeBase, pouceSurLancer, pouvoirAvecLames } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { fusionnerRigide } from './regroupement.js';
 import { styleLames, calculerLames, ouvrirLames, geometrieLame, matiereLame } from './lamesFormes.js';
@@ -195,7 +195,7 @@ function lancerToile(t) {
   let x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
   const dc = Math.hypot(x, z), lim = ARENE_R - rayon; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
   // Jet de soie : la toile vole jusqu'au point visé (0,3 s) et ne devient un piège qu'à l'arrivée
-  jetToile(t, x, z, t.camp, 0.3, () => poserToile(x, z, rayon, s.toileDuree, t.camp, TOILE_AVANT() ? s.toile : s.toile * s.lames));
+  jetToile(t, x, z, t.camp, 0.3, () => poserToile(x, z, rayon, s.toileDuree, t.camp, TOILE_AVANT() ? s.toile : pouvoirAvecLames(s.toile, s, 'toile') /* 27/12 : + part fixe des Lames */));
   relais('j', { dx: t.x, dz: t.z, x, z, r: rayon, vie: s.toileDuree, camp: t.camp });
 }
 // Bobine Tesla et Lance-toile (Louis, 30/11) : chaque stat ne compte qu'UNE fois.
@@ -215,14 +215,14 @@ function tirerArc(t, cb) {
   for (const o of toupies) if (o.lancee && !o.tombe && o.camp !== t.camp) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
   if (cible) { // duel : comme un coup de la toupie (ses lames comptent)
     dessinerEclair(t, cible);
-    cible.rotation -= cible.rotationMax * CHOC.arcToupie * s.lames * s.arc * forceElectrique(t); cible.flash = 1;
+    cible.rotation -= cible.rotationMax * CHOC.arcToupie * pouvoirAvecLames(s.arc, s, 'arc', forceElectrique(t), 1 / CHOC.masseRef); cible.flash = 1;
     cb.eclair?.(cible); return true;
   }
   let c = null; bd = portee;
   for (const o of cafards) if (!o.mort && o.chute <= 0) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; c = o; } }
   if (!c) return false; // pas de cible à portée : la charge attend
   dessinerEclair(t, c);
-  frapperCafard(t, c, DEGATS_BASE * s.lames * s.arc * forceElectrique(t), cb, true); // un coup de la toupie, sans propagation
+  frapperCafard(t, c, DEGATS_BASE * pouvoirAvecLames(s.arc, s, 'arc', forceElectrique(t), 1 / CHOC.masseRef), cb, true); // un coup de la toupie, sans propagation
   cb.eclair?.(c);
   return true;
 }
@@ -254,9 +254,9 @@ function majLaser(dt, cb) {
     // La PREMIÈRE chose qui traverse la ligne la casse et prend les dégâts : un cafard, ou une toupie adverse
     let victime = cafards.find(c => !c.mort && c.chute <= 0 && distSeg(c, s.a, s.b) < c.r * 0.6);
     const longueur = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z) / (2 * ARENE_R) * CHOC.laserLong; // plus la ligne est longue, plus elle fait mal (une diagonale ≈ 2 coups)
-    if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * T.s.lames * T.s.laser * longueur * 1.2 /* 10/12 : +20 % */, cb, true); continue; }
+    if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * pouvoirAvecLames(T.s.laser, T.s, 'laser') * longueur * 1.2 /* 10/12 : +20 % */, cb, true); continue; }
     victime = toupies.find(o => o.lancee && !o.tombe && o.camp !== T.camp && distSeg(o, s.a, s.b) < o.s.rayon * 0.7);
-    if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * T.s.laser * longueur; victime.brulure = 0.3; }
+    if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * (globalThis.__LASER_SANS_LAMES_DUEL ? T.s.laser : pouvoirAvecLames(T.s.laser, T.s, 'laser')) * longueur; victime.brulure = 0.3; } // 27/12 (Louis : « comme les gobelins ») : en duel aussi, + part fixe des Lames ; ancien : globalThis.__LASER_SANS_LAMES_DUEL = true
   }
 }
 
@@ -318,11 +318,13 @@ function dessinerEclair(a, b) {
 // ---------------------------------------------------------------- Coups sur les cafards
 function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false) { // fixe (26/12) : dégâts du feu, qu'aucune augmente ne change
   let crit = false;
-  if (!fixe) degats *= t.s.multCafards || 1; // 15/12 : augmentes Insecticide (dégâts sur les cafards seulement)
+  const plusAugCafards = !fixe && !globalThis.__MULTIPLICATIONS_27_12 ? t.s.plusCafards || 0 : 0; // 27/12 : +X dégâts par coup (valeurs fixes)
+  if (!fixe) { if (globalThis.__MULTIPLICATIONS_27_12) degats *= t.s.multCafards || 1; else degats += plusAugCafards; } // 15/12 : augmentes Insecticide (dégâts sur les cafards seulement)
   if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) { degats *= t.s.critMult; crit = true; }
   if (c.armure) degats = (degats * degats) / (degats + c.armure); // cafard blindé : l'armure absorbe surtout les petits coups (3/12 : sans plancher)
   c.vie -= degats; c.flash = 1;
-  if (!fixe && t.s.noterCafards && (t.s.multCafards || 1) !== 1) t.s.noterCafards(degats * (1 - 1 / t.s.multCafards)); // 17/12 soir : dégâts bonus des augmentes (socle)
+  if (plusAugCafards && t.s.noterCafards) t.s.noterCafards(plusAugCafards); // 27/12 (valeurs fixes)
+  else if (!fixe && globalThis.__MULTIPLICATIONS_27_12 && t.s.noterCafards && (t.s.multCafards || 1) !== 1) t.s.noterCafards(degats * (1 - 1 / t.s.multCafards)); // 17/12 soir : dégâts bonus des augmentes (socle)
   if (c.vie <= 0 && !c.mort) {
     c.mort = 0.001;
     if (t.s.souffle) { // Second souffle

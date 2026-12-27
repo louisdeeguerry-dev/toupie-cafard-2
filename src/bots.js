@@ -9,10 +9,10 @@ import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from '
 // 18/12 (étape 4) : offre de Chance au-delà de 100 % → le bot l'évalue (et l'achète) comme la stat CIBLE tirée sur l'offre (points ×3,5,
 // prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible).
 export const offreBot = (o, achats) => (o.cible && !globalThis.__CHANCE_PLAFOND ? { id: o.cible, pq: (q => q && { ...q, idAchats: 'veine' })(paquetChance(o.cible, achats)) } /* 18/12 (Louis) : prix d'un lot commun de Chance, achats comptés pour la Chance */ : { id: o.id, pq: paquet(AMELIO[o.id], achats[o.id] || 0, o.rarete) });
-import { statsToupie, tempsRotation, pvDepart, interets, interetsManche, forceFeu, usurePlusieurs } from './stats.js';
+import { statsToupie, tempsRotation, pvDepart, interets, interetsManche, forceFeu, usurePlusieurs, VALEURS_FIXES, pouvoirAvecLames } from './stats.js';
 import { compositionAvant, compositionEtape, rapportMelange, TYPES, PRIME_CALEE, PART_SUPPLEMENT } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
-import { modAug, prixAug, apresAchat, relancesGratuites, finMancheAug, reserveMission } from './augmentes.js'; // 15/12 : augmentes (aussi pour les bots)
+import { modAug, plusAug, prixAug, apresAchat, relancesGratuites, finMancheAug, reserveMission } from './augmentes.js'; // 15/12 : augmentes (aussi pour les bots)
 // 7/12 (Louis) : la plupart des bots jouent une STRATÉGIE de build (src/strategies.js) ; les autres gardent un style au hasard
 export const PART_BOTS_STRATEGES = 0.75;
 
@@ -123,10 +123,10 @@ export function gainPouce(part) {
   const i = GAIN_POUCE.findIndex(([p]) => p >= part); if (i <= 0) return i ? GAIN_POUCE.at(-1)[1] : 1;
   const [p0, g0] = GAIN_POUCE[i - 1], [p1, g1] = GAIN_POUCE[i]; return g0 + (g1 - g0) * (part - p0) / (p1 - p0);
 }
-export function grandeursCafards(s, n, etape, multCafards = 1) {
+export function grandeursCafards(s, n, etape, multCafards = 1, plusCafards = 0) { // plusCafards (27/12, valeurs fixes) : Σ (facteur − 1) des augmentes, en coups de base
   const comp = compositionAvant(etape); // 25/12 : le mélange sur lequel POIDS_CAFARDS est calé ; celui d'aujourd'hui passe par rapportMelange (jouerLancerBot)
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
-  const coups = Math.max(1, vieMoy / (2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
+  const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? 2.6 * (s.lames + plusCafards) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : +X dégâts par coup, comme physics.js */ : 2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
   const capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid));
   return [1, Math.log(coups), Math.log(s.rayon / 0.04), Math.log(s.vitesse / 0.95), Math.log(Math.max(1, tempsRotation(s)) / 22.5), Math.sqrt(Math.max(0, s.tornade || 0) / 0.15),
     Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / MASSE_BASE), Math.min(9, etape) - 1, Math.log(Math.max(30, s.tours) / 600) * (s.tours > 600 ? POIDS_TOURS_HAUT : 1)];
@@ -135,14 +135,16 @@ export function jouerLancerBot(b, n, etape) {
   if (globalThis.__CAFARDS_ANCIEN) return jouerLancerBotAncien(b, n, etape);
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
   const comp = compositionAvant(etape), [rTues, rOr] = rapportMelange(etape), capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid)); // 25/12 : nouveau mélange (1 et 1 avec l'ancien)
-  const attendu = Math.exp(grandeursCafards(s, n, etape, modAug(b, 'cafards')).reduce((t, x, i) => t + x * POIDS_CAFARDS[i], 0)); // augmentes Insecticide…
+  const attendu = Math.exp(grandeursCafards(s, n, etape, modAug(b, 'cafards'), plusAug(b, 'cafards', 1)).reduce((t, x, i) => t + x * POIDS_CAFARDS[i], 0)); // augmentes Insecticide…
   const hab = (0.6 + 0.8 * b.habilete) / (0.6 + 0.8 * 0.55), vise = STRATEGIE[b.strategie]?.vise ? 1.1 : 1;
   const tues = Math.max(0, Math.min(capacite, Math.round(attendu * gainPouce(s.pouce || 0) * gainLames(s.deploie || 0) * rTues * hab * vise * entre(0.6, 1.4))));
   const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * PRIME_CALEE[t], 0);
   const primeReelle = 1 - 0.05 * (Math.min(3, etape) - 1); // mesuré : les cafards tués sont un peu moins payés que la moyenne (les gros résistent)
   const cale = primeMoy * primeReelle * (rOr / rTues), paieEspece = cale > 1 ? 1 + (cale - 1) * PART_SUPPLEMENT : cale; // 27/12 : 💰 par gobelin écrasé ÷ gobelin normal (gros gobelins moins payés)
   const bonusCombo = COMBO_CAFARDS * s.comboBonus * Math.max(0, tues - 1) * Math.min(1, s.comboFenetre);
-  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * paieEspece * (EQUILIBRE_17_12 && !globalThis.__ARGENT_ADDITIF ? s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1)) * (1 + bonusCombo) /* 17/12 soir (Louis) : multiplié, comme match.js */ : EQUILIBRE_17_12 ? s.prime + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo // 17/12 : additifs (comme match.js)
+  const gain = Math.round(VALEURS_FIXES() /* 27/12 : 💰 fixes, comme gainGobelin (stats.js) ; rang moyen dans la série − 1 = COMBO_CAFARDS × (tués − 1) × fenêtre */
+    ? tues * Math.max(0, CAFARDS.prime * CAFARDS.primeEtape(etape) * paieEspece + s.primePlus + s.chanceDore * s.dorePlus + s.comboPlus * COMBO_CAFARDS * Math.max(0, tues - 1) * Math.min(1, s.comboFenetre))
+    : tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * paieEspece * (EQUILIBRE_17_12 && !globalThis.__ARGENT_ADDITIF ? s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1)) * (1 + bonusCombo) /* 17/12 soir (Louis) : multiplié, comme match.js */ : EQUILIBRE_17_12 ? s.prime + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo // 17/12 : additifs (comme match.js)
     : s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo)));
   b.argent += gain; b.gainsCafards = (b.gainsCafards || 0) + gain; b.tuesTotal = (b.tuesTotal || 0) + tues; b.lancers = (b.lancers || 0) + 1;
   return tues;
@@ -152,7 +154,7 @@ function jouerLancerBotAncien(b, n, etape) {
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
   const comp = compositionEtape(etape);
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
-  const coups = Math.max(1, vieMoy / (2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * modAug(b, 'cafards'))); // augmentes Insecticide…
+  const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? 2.6 * (s.lames + plusAug(b, 'cafards', 1)) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : valeurs fixes */ : 2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * modAug(b, 'cafards'))); // augmentes Insecticide…
   const couverture = (s.rayon / 0.04) * Math.sqrt(s.vitesse / 0.95) * Math.min(1.3, Math.sqrt(tempsRotation(s) / 22.5));
   const taux = Math.min(0.6, Math.max(0.05, b.habilete * 0.75 * couverture / Math.pow(coups, 0.7) * entre(0.75, 1.25)));
   const capacite = Math.max(4, CAFARDS.capacite + s.nid);
@@ -172,7 +174,8 @@ function jouerLancerBotAncien(b, n, etape) {
   const p = 1 - Math.exp(-(tues / 10) * s.comboFenetre), serie = Math.min(Math.max(1, tues), 1 / Math.max(0.01, 1 - p));
   const rangSerie = Math.max(1, 0.8 * (serie + 1) / 2), x = 1 + s.comboBonus * (rangSerie - 1);
   const bonusCombo = Math.max(s.comboBonus, (globalThis.__COMBO_LOG ? (x <= 2 ? x : 2 * (1 + Math.log(x / 2))) : x) - 1); // 21/12 : linéaire comme multCombo (match.js) ; ancien : __COMBO_LOG
-  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo) /* doré et combo s'additionnent */);
+  const gain = Math.round(VALEURS_FIXES() ? tues * Math.max(0, CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy + s.primePlus + s.chanceDore * s.dorePlus + s.comboPlus * Math.max(1, rangSerie - 1)) /* 27/12 : valeurs fixes */
+    : tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo) /* doré et combo s'additionnent */);
   b.argent += gain; b.gainsCafards = (b.gainsCafards || 0) + gain; b.tuesTotal = (b.tuesTotal || 0) + tues; b.lancers = (b.lancers || 0) + 1;
   return tues;
 }
@@ -282,7 +285,7 @@ export const NOMS_DUEL = ['tours', 'rotation', 'lames', 'masse', 'inertie', 'vit
 const FEU_DUREE_DUEL = 3.3;
 export function grandeursDuel(s) {
   return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / MASSE_BASE), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
-    globalThis.__FEU_AVANT_26_12 ? s.feu || 0 : FEU_DUREE_DUEL * (s.feuDuree || 0) * forceFeu(s) /* 27/12 : Feu doux, force 0,06 : même poids, vérifié en physique (50 / 66 / 66 / 72 % à 10 / 14 / 20 / 30 points) */, s.arc || 0, s.laser || 0, (s.toile || 0) * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames) /* 26/12 : la force d'une toile suit aussi les Lames */, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1,
+    globalThis.__FEU_AVANT_26_12 ? s.feu || 0 : FEU_DUREE_DUEL * (s.feuDuree || 0) * forceFeu(s) /* 27/12 : Feu doux, force 0,06 : même poids, vérifié en physique (50 / 66 / 66 / 72 % à 10 / 14 / 20 / 30 points) */, s.arc || 0, globalThis.__LASER_SANS_LAMES_DUEL ? s.laser || 0 : pouvoirAvecLames(s.laser || 0, s, 'laser') /* 27/12 : comme en physique, les Lames renforcent le laser en duel */, (s.toile || 0) * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames) /* 26/12 : la force d'une toile suit aussi les Lames */, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1,
     globalThis.__POUCE_AVANT_27_12 ? 0 : Math.sqrt(Math.max(0, s.pouce || 0))]; // 27/12 : le Coup de pouce en duel, qui plafonne (racine de la part de l'élan)
 }
 // 78 mesures (33 « avec / sans points » + 45 paires de stratégies) : +2 points de Second souffle gagnent 91 % des duels, Laser 77 %, Endurance 80 %…
