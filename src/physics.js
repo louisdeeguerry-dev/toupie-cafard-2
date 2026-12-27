@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT } from './config.js';
 import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
-import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, elanDeBase, pouceSurLancer } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, elanDeBase, pouceSurLancer, pouvoirAvecLames, ampliDuel } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { fusionnerRigide } from './regroupement.js';
 import { styleLames, calculerLames, ouvrirLames, geometrieLame, matiereLame } from './lamesFormes.js';
@@ -86,6 +86,7 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
     mesh.racine.add(aura);
   }
   creerLamesDeployees(mesh, s, equipe);
+  if (s.amplification > 0) preparerAmpli({ mesh }); // 27/12 soir : sprites des charges créés d'avance (rien à créer en jeu)
   mesh.racine.visible = false;
   mesh.racine.traverse(o => { if (!o.userData.halo && !o.userData.aura) o.renderOrder = 7; }); // toupie dessinée après les toiles
   scene.add(mesh.racine);
@@ -124,7 +125,7 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
   Object.assign(t, {
     x, z, vx: (dx / n) * v, vz: (dz / n) * v,
     rotationMax: t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)) * (puissance > 1 ? puissance : 1),
-    age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, souffleN: 0, laserDe: { x, z }, laserD: 0,
+    age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, souffleN: 0, laserDe: { x, z }, laserD: 0, charge: 0, ampliBord: false,
   });
   if (reglesCombat()) { // 19/12 (règle 1) : références du lancer ; la jauge (puissance 0 à 1) est gardée, le parfait (× 1,25) ne change pas la base
     const parfait = puissance > 1, R = referencesLancer(t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)), t.s.vitesse * (parfait ? 1 : 0.35 + 0.65 * puissance), parfait);
@@ -135,6 +136,93 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
   t.mesh.racine.visible = true;
   t.mesh.racine.position.set(x, 0, z);
   t.mesh.inclinaison.rotation.set(0, 0, 0);
+}
+
+// 27/12 (Louis) : Amplification. Un bord touché charge la toupie ; son prochain coup de CONTACT (corps ou lames, gobelin ou toupie) fait
+// + s.amplification de dégâts, puis la charge est vidée. Rend le bonus du coup. Sans la stat : globalThis.__SANS_AMPLIFICATION (stats.js)
+// 27/12 soir (Louis : « premier mur, petit halo ; deuxième mur à la suite, le halo se renforce ; troisième, une aura, limite des petits éclairs ;
+// quatrième, vraiment surchargée ») : les charges se CUMULENT. t.charge = nombre de charges (0, 1, 2…) ; chaque vrai rebond sur un bord sans coup
+// entre-temps en ajoute une ; le coup suivant fait + charges × s.amplification (toujours une addition, sans maximum), puis tout retombe à 0,
+// même si le coup est bloqué. Un vrai rebond : il faut avoir quitté le bord de MARGE_AMPLI avant d'en gagner une autre (une toupie qui glisse
+// ou reste collée au bord n'empile rien). Ancienne règle (une seule charge, à chaque bord) : globalThis.__AMPLI_UNE_CHARGE = true
+export const MARGE_AMPLI = 0.005; // m
+const uneCharge = () => !!globalThis.__AMPLI_UNE_CHARGE;
+const prendreCharge = t => { const n = t.charge | 0; if (!n) return 0; t.charge = 0; return n * t.s.amplification; }; // valeurs fixes : des dégâts contre un gobelin (ancien jeu : une part du coup)
+// Affichage selon le nombre de charges (aussi appelé par l'invité en ligne, match.js, avec le nombre reçu de l'hôte) :
+// 1 : petit halo jaune discret · 2 : halo plus grand et plus vif · 3 : aura autour de la toupie + quelques petits éclairs dorés ·
+// 4 : surchargée (aura forte, plus d'éclairs, légère pulsation) · 5 et plus : un peu plus à chaque charge, jusqu'à une taille maximale.
+// Éclairs DORÉS (l'Arc électrique est bleu). À la dépense (n retombe à 0) : un éclat proportionnel au nombre de charges.
+// n = false / undefined : toupie hors jeu, tout est éteint sans éclat. Fluide sur téléphone : matériaux partagés créés une seule fois,
+// sprites de chaque toupie créés avec elle (preparerAmpli) ; à chaque image on ne fait que bouger, montrer ou cacher (aucune création).
+const N_ECLAIRS = 8, FLASH_MS = 300;
+let MA = null; // matériaux partagés
+function texture(l, h, dessin) { const c = document.createElement('canvas'); c.width = l; c.height = h; dessin(c.getContext('2d'), l, h); return new THREE.CanvasTexture(c); }
+function radial(g, n, arrets) { const d = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); for (const [o, c] of arrets) d.addColorStop(o, c); g.fillStyle = d; g.fillRect(0, 0, n, n); }
+function materiauxAmpli() {
+  if (MA) return MA;
+  const sp = (map, opacity, rotation = 0) => new THREE.SpriteMaterial({ map, opacity, rotation, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
+  const tHalo = texture(64, 64, (g, n) => radial(g, n, [[0, 'rgba(255,214,110,.3)'], [0.6, 'rgba(255,190,60,.55)'], [0.78, 'rgba(255,170,30,.35)'], [1, 'rgba(255,150,0,0)']]));
+  const tAura = texture(128, 128, (g, n) => radial(g, n, [[0, 'rgba(255,220,120,0)'], [0.36, 'rgba(255,214,90,.08)'], [0.6, 'rgba(255,196,50,.42)'], [0.72, 'rgba(255,226,120,.6)'], [0.84, 'rgba(255,170,20,.25)'], [1, 'rgba(255,150,0,0)']]));
+  const tEclat = texture(128, 128, (g, n) => radial(g, n, [[0, 'rgba(255,250,220,.75)'], [0.45, 'rgba(255,220,110,.35)'], [0.7, 'rgba(255,236,160,.9)'], [0.8, 'rgba(255,190,50,.45)'], [1, 'rgba(255,160,0,0)']]));
+  const tEclair = texture(32, 64, (g, l, h) => { // petit éclair doré, pointe vers le haut de l'image (vers l'extérieur une fois tourné)
+    const p = [[16, 62], [11, 44], [20, 36], [12, 20], [19, 12], [15, 2]];
+    g.lineJoin = g.lineCap = 'round'; g.shadowColor = 'rgba(255,190,40,1)'; g.shadowBlur = 7;
+    for (const [w, c] of [[5, 'rgba(255,196,40,.9)'], [2.2, 'rgba(255,248,200,1)']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+  });
+  MA = {
+    halo: [sp(tHalo, 1), sp(tHalo, 0.65), sp(tHalo, 0.85), sp(tHalo, 1)], // [0] : ancienne lueur (__AMPLI_UNE_CHARGE), puis niveaux 1, 2, 3 et plus
+    aura: [sp(tAura, 0.55), sp(tAura, 0.9)], // niveau 3 ; niveau 4 et plus
+    eclairs: Array.from({ length: N_ECLAIRS }, (_, k) => sp(tEclair, 1, -(k / N_ECLAIRS) * Math.PI * 2)), // un angle par éclair : il pointe vers l'extérieur
+    eclat: [1, 0.78, 0.55, 0.34, 0.15].map(o => sp(tEclat, o)), // fondu de l'éclat en 5 pas
+  };
+  return MA;
+}
+// Sprites d'une toupie, créés une fois (avec la toupie si elle a de l'Amplification, sinon au premier besoin)
+export function preparerAmpli(t) {
+  if (t.mesh.ampli) return t.mesh.ampli;
+  const M = materiauxAmpli(), r = t.mesh.racine, sprite = (m, ordre) => { const s = new THREE.Sprite(m); s.renderOrder = ordre; s.visible = false; s.position.y = 0.025; r.add(s); return s; };
+  const a = t.mesh.ampli = {
+    halo: sprite(M.halo[1], 8), aura: sprite(M.aura[0], 8), eclat: sprite(M.eclat[0], 9),
+    eclairs: M.eclairs.map(m => sprite(m, 9)), prochain: new Float64Array(N_ECLAIRS), niv: 0, flashT0: -1e9, flashN: 0,
+  };
+  t.mesh.lueurCharge = a.halo; // (nom gardé : tests, ancienne lueur)
+  return a;
+}
+const S_HALO = [0.135, 0.105, 0.14, 0.15], S_AURA_MAX = 0.25;
+export function majCharge(t, n) {
+  const a = t.mesh.ampli;
+  if (!a && !(n > 0)) return;
+  const A = a || preparerAmpli(t), M = MA, now = performance.now(), hors = n === false || n == null;
+  n = n === true ? 1 : Math.max(0, n | 0); // (ancien hôte en ligne : 1 = chargée)
+  if (hors) { if (A.niv || A.eclat.visible) { A.halo.visible = A.aura.visible = A.eclat.visible = false; for (const e of A.eclairs) e.visible = false; } A.niv = 0; A.flashT0 = -1e9; return; }
+  if (!n && A.niv > 0 && !uneCharge()) { A.flashT0 = now; A.flashN = A.niv; } // dépense : éclat
+  A.niv = n;
+  // halo
+  A.halo.visible = n > 0;
+  if (n > 0) {
+    const ancien = uneCharge(), i = ancien ? 0 : Math.min(3, n), puls = n >= 4 && !ancien ? 1 + Math.min(0.14, 0.05 + 0.015 * (n - 4)) * Math.sin(now * 0.009) : 1;
+    A.halo.material = M.halo[i]; A.halo.scale.setScalar(S_HALO[i] * puls);
+    // aura (3 et plus)
+    const aura = n >= 3 && !ancien; A.aura.visible = aura;
+    if (aura) { A.aura.material = M.aura[n >= 4 ? 1 : 0]; A.aura.scale.setScalar(Math.min(S_AURA_MAX, n === 3 ? 0.2 : 0.22 + 0.01 * (n - 4)) * puls); }
+    // éclairs : 3 au niveau 3, 5 au niveau 4, puis un de plus par charge (8 au plus) ; chacun clignote et change de place à son rythme
+    const ne = ancien || n < 3 ? 0 : Math.min(N_ECLAIRS, n === 3 ? 3 : n + 1), rAura = Math.min(S_AURA_MAX, 0.2 + 0.012 * Math.max(0, n - 3)) * 0.42;
+    for (let k = 0; k < N_ECLAIRS; k++) {
+      const e = A.eclairs[k], actif = ne > 0 && Math.floor(k * ne / N_ECLAIRS) !== Math.floor((k - 1) * ne / N_ECLAIRS); // ne éclairs répartis sur le tour
+      if (!actif) { e.visible = false; continue; }
+      if (now >= A.prochain[k]) {
+        A.prochain[k] = now + 45 + Math.random() * (n >= 4 ? 80 : 130);
+        e.visible = Math.random() < (n >= 4 ? 0.8 : 0.6);
+        const ang = (k / N_ECLAIRS) * Math.PI * 2 + (Math.random() - 0.5) * 0.35, rr = rAura * (0.85 + Math.random() * 0.3);
+        e.position.set(Math.sin(ang) * rr, 0.03, -Math.cos(ang) * rr); // repère de la racine (non tournée) ; le sprite est tourné vers l'extérieur (vue de dessus)
+        const l = (n >= 4 ? 0.032 : 0.026) * (0.8 + Math.random() * 0.4); e.scale.set(l * 0.5, l, 1);
+      }
+    }
+  } else { A.aura.visible = false; for (const e of A.eclairs) e.visible = false; }
+  // éclat de la dépense : taille selon le nombre de charges dépensées, fondu en FLASH_MS
+  const age = (now - A.flashT0) / FLASH_MS;
+  A.eclat.visible = age >= 0 && age < 1;
+  if (A.eclat.visible) { A.eclat.material = M.eclat[Math.min(4, Math.floor(age * 5))]; A.eclat.scale.setScalar((0.1 + 0.03 * Math.min(8, A.flashN)) * (0.7 + 0.6 * age)); }
 }
 
 export const enJeu = t => t.lancee && !t.tombe;
@@ -195,7 +283,7 @@ function lancerToile(t) {
   let x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
   const dc = Math.hypot(x, z), lim = ARENE_R - rayon; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
   // Jet de soie : la toile vole jusqu'au point visé (0,3 s) et ne devient un piège qu'à l'arrivée
-  jetToile(t, x, z, t.camp, 0.3, () => poserToile(x, z, rayon, s.toileDuree, t.camp, TOILE_AVANT() ? s.toile : s.toile * s.lames));
+  jetToile(t, x, z, t.camp, 0.3, () => poserToile(x, z, rayon, s.toileDuree, t.camp, TOILE_AVANT() ? s.toile : pouvoirAvecLames(s.toile, s, 'toile') /* 27/12 : + part fixe des Lames */));
   relais('j', { dx: t.x, dz: t.z, x, z, r: rayon, vie: s.toileDuree, camp: t.camp });
 }
 // Bobine Tesla et Lance-toile (Louis, 30/11) : chaque stat ne compte qu'UNE fois.
@@ -215,14 +303,14 @@ function tirerArc(t, cb) {
   for (const o of toupies) if (o.lancee && !o.tombe && o.camp !== t.camp) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
   if (cible) { // duel : comme un coup de la toupie (ses lames comptent)
     dessinerEclair(t, cible);
-    cible.rotation -= cible.rotationMax * CHOC.arcToupie * s.lames * s.arc * forceElectrique(t); cible.flash = 1;
+    cible.rotation -= cible.rotationMax * CHOC.arcToupie * pouvoirAvecLames(s.arc, s, 'arc', forceElectrique(t), 1 / CHOC.masseRef); cible.flash = 1;
     cb.eclair?.(cible); return true;
   }
   let c = null; bd = portee;
   for (const o of cafards) if (!o.mort && o.chute <= 0) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; c = o; } }
   if (!c) return false; // pas de cible à portée : la charge attend
   dessinerEclair(t, c);
-  frapperCafard(t, c, DEGATS_BASE * s.lames * s.arc * forceElectrique(t), cb, true); // un coup de la toupie, sans propagation
+  frapperCafard(t, c, DEGATS_BASE * pouvoirAvecLames(s.arc, s, 'arc', forceElectrique(t), 1 / CHOC.masseRef), cb, true); // un coup de la toupie, sans propagation
   cb.eclair?.(c);
   return true;
 }
@@ -254,9 +342,9 @@ function majLaser(dt, cb) {
     // La PREMIÈRE chose qui traverse la ligne la casse et prend les dégâts : un cafard, ou une toupie adverse
     let victime = cafards.find(c => !c.mort && c.chute <= 0 && distSeg(c, s.a, s.b) < c.r * 0.6);
     const longueur = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z) / (2 * ARENE_R) * CHOC.laserLong; // plus la ligne est longue, plus elle fait mal (une diagonale ≈ 2 coups)
-    if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * T.s.lames * T.s.laser * longueur * 1.2 /* 10/12 : +20 % */, cb, true); continue; }
+    if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * pouvoirAvecLames(T.s.laser, T.s, 'laser') * longueur * 1.2 /* 10/12 : +20 % */, cb, true); continue; }
     victime = toupies.find(o => o.lancee && !o.tombe && o.camp !== T.camp && distSeg(o, s.a, s.b) < o.s.rayon * 0.7);
-    if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * T.s.laser * longueur; victime.brulure = 0.3; }
+    if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * (globalThis.__LASER_SANS_LAMES_DUEL ? T.s.laser : pouvoirAvecLames(T.s.laser, T.s, 'laser')) * longueur; victime.brulure = 0.3; } // 27/12 (Louis : « comme les gobelins ») : en duel aussi, + part fixe des Lames ; ancien : globalThis.__LASER_SANS_LAMES_DUEL = true
   }
 }
 
@@ -316,13 +404,17 @@ function dessinerEclair(a, b) {
 }
 
 // ---------------------------------------------------------------- Coups sur les cafards
-function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false) { // fixe (26/12) : dégâts du feu, qu'aucune augmente ne change
+function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false, bonus = 0) { // bonus (27/12) : Amplification, coup de contact seulement ; fixe (26/12) : dégâts du feu, qu'aucune augmente ne change
   let crit = false;
-  if (!fixe) degats *= t.s.multCafards || 1; // 15/12 : augmentes Insecticide (dégâts sur les cafards seulement)
-  if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) { degats *= t.s.critMult; crit = true; }
+  const plusAugCafards = !fixe && !globalThis.__MULTIPLICATIONS_27_12 ? t.s.plusCafards || 0 : 0; // 27/12 : +X dégâts par coup (valeurs fixes)
+  if (!fixe) { if (globalThis.__MULTIPLICATIONS_27_12) degats *= t.s.multCafards || 1; else degats += plusAugCafards; } // 15/12 : augmentes Insecticide (dégâts sur les cafards seulement)
+  if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) crit = true;
+  if (globalThis.__MULTIPLICATIONS_27_12) { if (crit || bonus) degats *= (crit ? t.s.critMult : 1) + bonus; } // ancien : l'Amplification était un % du coup, ajouté au multiplicateur du critique
+  else { if (crit) degats *= t.s.critMult; degats += bonus; } // 27/12 (valeurs fixes) : +X dégâts, ajoutés une seule fois, jamais multipliés par le critique
   if (c.armure) degats = (degats * degats) / (degats + c.armure); // cafard blindé : l'armure absorbe surtout les petits coups (3/12 : sans plancher)
   c.vie -= degats; c.flash = 1;
-  if (!fixe && t.s.noterCafards && (t.s.multCafards || 1) !== 1) t.s.noterCafards(degats * (1 - 1 / t.s.multCafards)); // 17/12 soir : dégâts bonus des augmentes (socle)
+  if (plusAugCafards && t.s.noterCafards) t.s.noterCafards(plusAugCafards); // 27/12 (valeurs fixes)
+  else if (!fixe && globalThis.__MULTIPLICATIONS_27_12 && t.s.noterCafards && (t.s.multCafards || 1) !== 1) t.s.noterCafards(degats * (1 - 1 / t.s.multCafards)); // 17/12 soir : dégâts bonus des augmentes (socle)
   if (c.vie <= 0 && !c.mort) {
     c.mort = 0.001;
     if (t.s.souffle) { // Second souffle
@@ -431,17 +523,22 @@ export function majToupies(dt, cb) {
         t.rotation *= 1 - BORDS.neutreRotation * q;
       }
       if (s.laser) nouveauSegment(t); // laser : une ligne du point précédent (lanceur ou mur) jusqu'à ce mur
+      if (s.amplification > 0) { // 27/12 : Amplification ; 27/12 soir : les charges se cumulent, une par vrai rebond (voir MARGE_AMPLI)
+        if (uneCharge()) t.charge = 1; else if (!t.ampliBord) { t.charge = (t.charge | 0) + 1; t.ampliBord = true; }
+      }
       cb.mur?.(t);
     };
     // Terrain rebondissant : plateau CARRÉ (côtés plats face aux lanceurs, même distance au rail que le rond).
     // Dans un rond, une toupie qui va tout droit garde le même angle à chaque rebond et « orbite » sans jamais passer
     // au centre (24 % de duels sans contact en simulation) ; hexagone 7 %, losange 5 %, carré 2 %.
     let pres = false; // 19/12 (règle 5) : toupie encore contre un bord → un seul choc par contact
+    let presAmpli = false; // 27/12 soir : toupie à moins de MARGE_AMPLI d'un bord → pas de nouvelle charge d'Amplification
     if (duel && terrain === 'rebond') {
       for (let k = 0; k < 4; k++) {
         const nx = Math.round(Math.cos((k * Math.PI) / 2)), nz = Math.round(Math.sin((k * Math.PI) / 2));
         const d = t.x * nx + t.z * nz, lim = ARENE_R - r;
         if (d > lim - 0.002) pres = true;
+        if (d > lim - MARGE_AMPLI) presAmpli = true;
         if (d > lim) {
           t.x -= (d - lim) * nx; t.z -= (d - lim) * nz;
           const vn = t.vx * nx + t.vz * nz;
@@ -452,6 +549,7 @@ export function majToupies(dt, cb) {
     // Bord rond : on ramène la toupie dans le cercle et on la réfléchit sur la normale
     const dc = Math.hypot(t.x, t.z), lim = ARENE_R - r;
     if (dc > lim - 0.002 && !(duel && terrain === 'rebond')) pres = true;
+    if (dc > lim - MARGE_AMPLI && !(duel && terrain === 'rebond')) presAmpli = true;
     if (dc > lim && !(duel && terrain === 'rebond')) {
       const nx = t.x / dc, nz = t.z / dc;
       t.x = nx * lim; t.z = nz * lim;
@@ -459,6 +557,7 @@ export function majToupies(dt, cb) {
       if (vn > 0) { t.vx -= 2 * vn * nx; t.vz -= 2 * vn * nz; if (!reglesCombat() || !t.auMur) mur(); t.auMur = true; }
     }
     if (!pres) t.auMur = false;
+    if (!presAmpli) t.ampliBord = false;
 
     // Arc électrique : la bobine se charge plus vite quand la toupie tourne vite ; chargée, elle frappe l'ennemi le plus proche à portée
     if (s.toile) { // Lance-toile : 1 toile tous les TOURS_TOILE tours (comme la bobine Tesla, la rotation fait la cadence)
@@ -516,7 +615,7 @@ export function majToupies(dt, cb) {
     const coupContact = c => {
       c.coup = 0.12;
         t.rotation -= CHOC.coutCafard * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
-        frapperCafard(t, c, reglesCombat() ? (degatsUniques() ? degats(COMBAT.K_CAFARD_ROTATION, vitesse, t.rotation, m, s.lames) /* 21/12 : formule unique */ : globalThis.__COUP_CAFARD_VITESSE ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) : degatsCafardRotation(COMBAT.K_CAFARD_ROTATION, t.rotation, t.rotationMax, m, s.lames)) /* 19/12 soir (Louis) : selon la ROTATION ; cadence : 1 coup par cafard toutes les 0,12 s au contact (c.coup) */ /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb);
+        frapperCafard(t, c, reglesCombat() ? (degatsUniques() ? degats(COMBAT.K_CAFARD_ROTATION, vitesse, t.rotation, m, s.lames) /* 21/12 : formule unique */ : globalThis.__COUP_CAFARD_VITESSE ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) : degatsCafardRotation(COMBAT.K_CAFARD_ROTATION, t.rotation, t.rotationMax, m, s.lames)) /* 19/12 soir (Louis) : selon la ROTATION ; cadence : 1 coup par cafard toutes les 0,12 s au contact (c.coup) */ /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb, false, false, prendreCharge(t));
       if (pl > 0) (t.lamesDans ||= new Set()).add(c); // ce passage dans la portée a déjà son coup
     };
     for (const c of cafards) {
@@ -697,6 +796,7 @@ export function majToupies(dt, cb) {
   }
 
   // Affichage
+  for (const t of toupies) majCharge(t, enJeu(t) ? t.charge | 0 : false); // 27/12 soir : nombre de charges (0 juste après un coup : éclat)
   for (const t of toupies) {
     if (!t.lancee || t.tombe || t.fige) continue;
     const ratio = Math.max(0, t.rotation / t.rotationMax);
@@ -848,7 +948,9 @@ function frapperToupie(att, cible, vImpact, wAtt, cb, contact, sansPoussee = fal
     att.souffleN = (att.souffleN || 0) + 1; att.rotation += gain; /* 8/12 : plus de maximum (Louis) — le souffle peut dépasser la rotation de départ */ att.souffleRendu += gain;
   }
   const crit = !!(att.s.crit && Math.random() < att.s.crit); // mêmes critiques que contre les cafards
-  if (crit) perte *= att.s.critMult;
+  const bonus = prendreCharge(att); // 27/12 : Amplification (vidée même si le coup est bloqué) ; 27/12 soir : charges × s.amplification
+  if (globalThis.__MULTIPLICATIONS_27_12) { if (crit || bonus) perte *= (crit ? att.s.critMult : 1) + bonus; } // ancien : % du coup
+  else { if (crit) perte *= att.s.critMult; if (bonus) perte += rotationPerdueCoup(cible.rotationMax, ampliDuel(bonus), cible.s.inertie); } // 27/12 : +X dégâts de duel, une seule fois, hors critique
   // Blocage : un % des coups reçus est ANNULÉ (ni dégâts, ni projection)
   if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
   // Projection : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient

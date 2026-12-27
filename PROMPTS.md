@@ -3933,3 +3933,23 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — refaire les pièces les moins belles, les 12 dernières (PC, Artiste)
 **Prompt optimisé** : *Rôle* : artiste 3D. Style des 4 premières validé : refaire les âmes avare, miel, trèfle, cyclone, cœur, meute ; les bases à pendule et gyroscope ; la couronne à ailettes ; les pointes patin et ventouse ; l'engrenage conique (dents vraiment inclinées, engrenées sur le pignon). Une matière par élément, un détail mécanique qui explique la stat, silhouette lisible de loin, lueur limitée au filet. 350 Ko au plus par pièce. Mesurer la collection et la boutique au téléphone simulé, avant et après.
 **Fait** : les 12 pièces, coffre-fort allégé (512 → 333 Ko). Non publié. Anciens modèles : `__PIECES_AVANT_27_12`.
+
+## 2026-12-27 — Banc d'équilibrage complet (PC)
+**Prompt optimisé** : Équilibreur : une commande qui mesure toutes les stats en vraie physique (duels, gobelins à 3 moments, 3 niveaux de joueur, paires, montages), à tirages fixes, comparée à une référence. Vérifier le banc sur des déséquilibres connus, puis lister les déséquilibres actuels avec la valeur proposée, sans rien appliquer ni ajouter au jeu.
+**Fait** : `tests/equilibrage/banc.mjs` (rapide 45 s, complet 28 min), référence enregistrée, docs/BANC-EQUILIBRE.md, fiche à jour. Sûr : Poids prix × 2,46, Lames prix × 2,27. Tourbillon, Diamètre et Glisse : aucune valeur ne les répare. Correction proposée pour les 4 pièces qui glissent. Aucun fichier du jeu modifié.
+
+## 2026-12-27 — Élan devant Coup de pouce, malus d'Élan, 4 pièces qui glissent (PC)
+**Prompt optimisé** : Équilibreur : un point d'Élan doit donner au moins un quart d'élan de plus qu'un point de Coup de pouce, les deux stats au milieu pour le joueur moyen. Malus d'Élan des pièces réduits en points, pire assemblage toujours en avant. Bonus entier pour les 4 pièces qui glissent. Anciens réglages derrière un interrupteur, ne pas publier.
+**Fait** : `POINT.elan` 2,5 (+14,3 %), `POINT.pouce` 3,8 (+10,8 %) ; places 4,3 et 4,5. Savonnette : malus de Diamètre, l'Élan étant impossible. Erreur de prix du banc corrigée. Détails : docs/REGLAGES-27-12.md.
+
+## 2026-12-27 — Banc prêt pour les valeurs fixes (PC)
+**Prompt optimisé** : Équilibreur : le banc doit lire les nouvelles formules du jeu sans en recopier, avant le rééquilibrage complet. Surveiller la Rotation.
+**Fait** : argent lu dans le jeu, étape 10 comptée dans les places, Excel aux nouvelles formules. Aucun réglage changé. Branche `banc-valeurs-fixes`.
+
+## 2026-12-27 — Banc jugé sur les joueurs forts, recherche des abus (PC)
+**Prompt optimisé** : Équilibreur — juger tout l'équilibrage sur le joueur fort (verdicts, prix, paires, montages, pièces), ajouter une recherche automatique des pires montages à argent égal (duel, argent, stratégie d'achat), fixer et justifier un seuil d'abus, contrôler sur les déséquilibres connus de `__PASSE_AVANT_27_12`, livrer les 10 pires.
+**Fait** : `banc.mjs` sur le joueur fort, `abus.mjs` et `joueurs-forts.mjs` nouveaux, parties entières avec stratégie. Contrôle : Équilibre 1,3 et Inertie 2,9 trop forts, Diamètre 6,0 trop faible, retrouvés. Seuil : mieux que × 1,5 d'argent (place 3,29). Les 10 abus ont tous l'Engrenage double, qui gagne 60 parties sur 60 à lui seul. Règles de Louis notées (joueurs forts, Diamètre = stat d'argent). Aucune valeur du jeu changée.
+
+## 2026-12-27 — Vague 1 : Second souffle à prix × 3 (PC)
+**Prompt optimisé** : Équilibreur : livrer le Second souffle plus cher, sans toucher à son effet, contrôlé par un seul banc complet sur le joueur fort ; ajuster son prix s'il reste trop fort ; noter l'abus des trois pièces de Feu comme non corrigé.
+**Fait** : prix × 2 encore trop fort (3,4), × 3 retenu (4,1 ; avant 2,3), argent inchangé ou en baisse. Abus du Feu noté avec ses essais. Référence du banc refaite sur le joueur fort. Branche `banc-valeurs-fixes`, pas publié.

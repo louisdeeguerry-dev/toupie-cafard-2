@@ -5,9 +5,16 @@ import { AUGMENTE, AUGMENTES, NB_AUGMENTES, STATS_MUTATION } from './data/augmen
 import { PIECE, niveauxPiece, nivMaxPiece } from './data/pieces.js';
 import { inflation } from './data/boutique.js';
 import { statsToupie, PLANCHER } from './stats.js';
+import { COMBAT } from './config.js';
 
 const aug = j => (j.aug ||= { ids: [], etat: {} });
 const fx = j => aug(j).ids.map(id => AUGMENTE[id]?.fx).filter(Boolean);
+// 27/12 (Louis : « c'est l'augmentation qui est fixe ») : les augmentes contre les gobelins ajoutent +X dégâts par coup au lieu de
+// multiplier : (ancien facteur − 1) × dégâts d'un coup de la toupie de base sur un gobelin (K_CAFARD_ROTATION, toutes ses parts à 1) ≈ 5,66.
+// Les augmentes de prix et de PV gardent leurs % (un −X 💰 fixe ferait tomber un achat à 7 💰 à 1 💰).
+// globalThis.__MULTIPLICATIONS_27_12 = true // ancien jeu : améliorations en × et ÷ au lieu de valeurs fixes (+X), voir docs/VALEURS-FIXES.md
+export const AUG_REF = { coup: COMBAT.K_CAFARD_ROTATION };
+export const plusAug = (j, cle, ref = AUG_REF.coup) => fx(j).reduce((t, f) => (f[cle] != null ? t + (f[cle] - 1) * ref : t), 0);
 export const augmentesDe = j => aug(j).ids.map(id => AUGMENTE[id]).filter(Boolean);
 // 17/12 soir (Louis : « ce qu'elles nous ont apporté dans la partie, typiquement combien de dégâts bonus sur les cafards ») :
 // e.apport[id] = { argent, degatsCafards, pvGagnes, pvEvites, pvBonus, pvPerdus, economise, points: {stat: v} }
