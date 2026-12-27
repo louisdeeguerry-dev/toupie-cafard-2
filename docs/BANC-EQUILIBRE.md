@@ -6,8 +6,22 @@ Une commande mesure toutes les stats en vraie physique et sort un seul tableau (
 node tests/equilibrage/banc.mjs <playwright-core> <dossier> --complet               # tout, en arrière-plan
 node tests/equilibrage/banc.mjs <playwright-core> <dossier> --complet --reference   # et l'enregistrer comme référence
 GLOBALES='{"__POINT":{"pouce":3}}' node tests/equilibrage/banc.mjs <playwright-core> <dossier> --stats=pouce   # essai rapide d'un réglage
+node tests/equilibrage/abus.mjs <playwright-core> <dossier>                          # recherche des abus (environ 2 h), en arrière-plan
 ```
 Options : `--vite` (4 fois moins d'essais, pour contrôler le banc), `--pages=6`, `PRIX='{"arc":1.5}'`.
+
+## Règle de Louis (27/12) : on équilibre avec des joueurs FORTS
+« C'est les joueurs forts qui vont exploiter les failles du jeu, les abus. » Verdicts, prix proposés, paires, montages et pièces se jugent sur le joueur fort, qui a le plus d'essais (800 duels et 300 lancers par case, contre 300 et 150). Débutant et moyen sont affichés pour information.
+
+**Nos joueurs sont simulés : ce sont des HYPOTHÈSES.** Aucun vrai joueur n'a été mesuré. Le « fort » vise les gobelins au bon moment (0,12 radian d'erreur), relâche à 30 ms près et règle sa jauge à 92 % ou plus. Un vrai champion peut être meilleur, ou trouver un abus que la recherche n'a pas vu.
+
+## Recherche des abus (`abus.mjs`)
+1. Elle part des montages évidents et de montages au hasard (6 pièces au niveau maximum, 1 à 4 stats, part d'argent de chacune), garde les meilleurs de chaque famille (les deux stats principales), les modifie et recommence cinq fois. Duels à argent égal (100 et 500 💰) contre 4 joueurs forts ordinaires ; puis la même chose pour l'argent des gobelins.
+2. Les meilleurs jouent des parties entières à 8 avec la vraie boutique : relances, bannissement, et au besoin une première phase « argent ».
+3. Les 12 meilleurs, un par famille, sont remesurés sur des tirages neufs : sinon on choisirait la chance.
+
+**Seuil d'abus** : le montage finit mieux placé qu'un joueur fort ordinaire qui gagnerait **moitié plus d'argent** (× 1,5), marge comprise. Pourquoi : sur 240 parties, × 1 donne la place 4,7, × 1,25 donne 3,9 (le bord de la bande « juste »), × 1,5 donne 3,3, × 2 donne 2,5. À × 1,25 on est encore dans ce qu'une bonne stratégie doit rapporter ; à × 1,5 le choix du montage compte plus que le jeu. Le seuil exact est remesuré à chaque passage.
+« Ordinaire » = la moitié de l'argent dans une stat, l'autre moitié équilibrée, avec de bonnes pièces au maximum.
 
 ## Ce qui est mesuré
 1. **Duels** à 5, 10, 20 et 30 points contre autant de points équilibrés (Poids, Lames, Élan, Perte de vitesse, Équilibre, Rotation à parts égales).
@@ -39,7 +53,9 @@ Options : `--vite` (4 fois moins d'essais, pour contrôler le banc), `--pages=6`
 - Passage rapide : environ 45 s. Complet : 28 min avec 6 processus.
 - Marge d'une place : ± 0,3. Échelle des points équilibrés : jusqu'à 8 points d'écart avec la mesure.
 
-## Résultat sur le jeu du 27/12 (POINT.pouce 4,5), rien d'appliqué
+- **Avec le joueur fort** (27/12, 4 fois moins d'essais) : Équilibre 1,3 et Inertie 2,9 trop forts, Diamètre 6,0 trop faible. La recherche d'abus les voit aussi en duel à argent égal : Équilibre 1re des stats jouées seules (64 %), Inertie 3e (54 %), Diamètre 10 %.
+
+## Résultat sur le jeu du 27/12 (POINT.pouce 4,5), jugé sur le joueur MOYEN (dépassé), rien d'appliqué
 | stat | place | proposition | place obtenue |
 |---|---|---|---|
 | Poids | 3,1 | prix × 2,46 **(faux, voir docs/REGLAGES-27-12.md)** | 4,1 |

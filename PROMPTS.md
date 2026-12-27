@@ -3942,3 +3942,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — Banc prêt pour les valeurs fixes (PC)
 **Prompt optimisé** : Équilibreur : le banc doit lire les nouvelles formules du jeu sans en recopier, avant le rééquilibrage complet. Surveiller la Rotation.
 **Fait** : argent lu dans le jeu, étape 10 comptée dans les places, Excel aux nouvelles formules. Aucun réglage changé. Branche `banc-valeurs-fixes`.
+
+## 2026-12-27 — Banc jugé sur les joueurs forts, recherche des abus (PC)
+**Prompt optimisé** : Équilibreur — juger tout l'équilibrage sur le joueur fort (verdicts, prix, paires, montages, pièces), ajouter une recherche automatique des pires montages à argent égal (duel, argent, stratégie d'achat), fixer et justifier un seuil d'abus, contrôler sur les déséquilibres connus de `__PASSE_AVANT_27_12`, livrer les 10 pires.
+**Fait** : `banc.mjs` sur le joueur fort, `abus.mjs` et `joueurs-forts.mjs` nouveaux, parties entières avec stratégie. Contrôle : Équilibre 1,3 et Inertie 2,9 trop forts, Diamètre 6,0 trop faible, retrouvés. Seuil : mieux que × 1,5 d'argent (place 3,29). Les 10 abus ont tous l'Engrenage double, qui gagne 60 parties sur 60 à lui seul. Règles de Louis notées (joueurs forts, Diamètre = stat d'argent). Aucune valeur du jeu changée.
