@@ -7,6 +7,7 @@ import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLa
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { fusionnerRigide } from './regroupement.js';
+import { styleLames, calculerLames, ouvrirLames, geometrieLame, matiereLame } from './lamesFormes.js';
 import { mergeGeometries } from '../vendor/jsm/loaders/BufferGeometryUtils.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
@@ -61,7 +62,7 @@ export const CHOC = {
 
 // Les toupies sont un peu étirées en hauteur pour être lisibles vues de haut (la hauteur ne compte pas dans la physique)
 const HAUTEUR_VUE = 1.35;
-const PARTIES_MOBILES = ['gyro', 'fixe', 'balancier', 'ondule', 'bat']; // animées une à une dans majToupies : jamais fusionnées avec le reste
+const PARTIES_MOBILES = ['gyro', 'fixe', 'balancier', 'ondule', 'bat', 'lamesRangees']; // animées une à une dans majToupies : jamais fusionnées avec le reste
 export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = false, skins = [] } = {}) {
   const s = statsToupie(equipe, achats, nivPieces);
   const mesh = creerToupie(equipe, nivPieces, skins); // chaque joueur montre SES skins
@@ -84,7 +85,7 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
     aura.rotation.x = -Math.PI / 2; aura.position.y = 0.001 / HAUTEUR_VUE; aura.userData.aura = true;
     mesh.racine.add(aura);
   }
-  creerLamesDeployees(mesh, s);
+  creerLamesDeployees(mesh, s, equipe);
   mesh.racine.visible = false;
   mesh.racine.traverse(o => { if (!o.userData.halo && !o.userData.aura) o.renderOrder = 7; }); // toupie dessinée après les toiles
   scene.add(mesh.racine);
@@ -101,7 +102,7 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
 }
 
 export function retirerToupie(t) {
-  t.mesh.lamesDeployees?.userData.lamesDeployees.inst.forEach(m => m.dispose());
+  t.mesh.lamesDeployees?.userData.lamesDeployees.inst.forEach(m => m.dispose()); t.mesh.lamesDeployees?.userData.lamesDeployees.poids?.dispose();
   libererToupie(t.mesh);
   const i = toupies.indexOf(t);
   if (i >= 0) toupies.splice(i, 1);
@@ -733,39 +734,20 @@ export function majToupies(dt, cb) {
 // sur son pivot doré. Toupie arrêtée : couchés sur l'anneau, pointe au ras du bord, rien ne dépasse. En tournant, la force centrifuge les fait
 // pivoter vers l'extérieur contre leur ressort ; s'ils sont plus longs que l'anneau, leurs segments (même arc de cercle, donc ils glissent l'un
 // sous l'autre) coulissent ensuite, comme un cutter. La pointe arrive EXACTEMENT à la portée du moment (porteeLames). La toupie ne change pas.
-const NB_LAMES = 4, LAME_OUVERTE = 40 * Math.PI / 180, LAME_GLISSE = 0.8, LAME_EPAIS = 0.0009; // angle ouvert, part de segment qui sort, épaisseur (m)
-// Un segment : arc plat de rayon rho (centre du cercle à l'origine), dos épais et sombre côté creux, tranchant poli côté bombé
-function segmentLame(rho, s0, s1, w, pointe) {
-  const n = 12, pos = [], col = [], h = LAME_EPAIS / 2, SOMBRE = [0.4, 0.47, 0.6], CLAIR = [0.95, 0.98, 1];
-  const coupe = k => {
-    const v = k / n, f = pointe ? Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.45) / 0.55) ** 1.7)) : k === 0 ? 0.55 : 1; // talon arrondi
-    return [[-1.3, -h], [-1.3, h], [-0.35, h], [0.7, 0], [-0.35, -h]].map(([d, y]) => { // dos bas, dos haut, arête haute, fil, arête basse
-      const s = s0 + (s1 - s0) * v - (pointe ? 0 : (0.7 - d) * 0.4 * w * v), r = rho + d * w * f, a = s / rho; // bout coupé en biais, comme un cutter
-      return [r * Math.sin(a), y, -r * Math.cos(a)];
-    });
-  };
-  const tri = (a, b, c, k) => { pos.push(...a, ...b, ...c); for (let q = 0; q < 3; q++) col.push(...k); };
-  for (let k = 0; k < n; k++) {
-    const A = coupe(k), B = coupe(k + 1);
-    for (let q = 0; q < 5; q++) { const p = (q + 1) % 5, c = q === 2 || q === 3 ? CLAIR : SOMBRE; tri(A[q], B[p], B[q], c); tri(A[q], A[p], B[p], c); }
-  }
-  const D = coupe(0), F = coupe(n);
-  for (let q = 1; q < 4; q++) { tri(D[0], D[q + 1], D[q], SOMBRE); tri(F[0], F[q], F[q + 1], SOMBRE); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.computeVertexNormals(); // facettes franches
-  return g;
-}
-function creerLamesDeployees(mesh, s) {
+// Formes et mécanisme : src/lamesFormes.js. L'allure suit la pièce qui porte la stat (canif, éventail, faux…), jamais la portée.
+function creerLamesDeployees(mesh, s, equipe) {
   if (globalThis.__SANS_LAMES_DEPLOYABLES || !(s.deploie > 0)) return;
+  const S = styleLames(equipe), R = s.rayon, J = calculerLames(R, s.deploie, S), { rp, n } = J, N = S.n;
   mesh.racine.updateMatrixWorld(true);
-  const R = s.rayon, rp = 0.8 * R, T = R + 1.25 * s.deploie; // T : pointe au lancer parfait
-  const angle = k => k / NB_LAMES * Math.PI * 2;
+  // Les lames rangées de la pièce (et les poids de sa base) laissent la place à celles qui bougent
+  let logement = null;
+  mesh.rotor.traverse(o => { if (o.userData.lamesRangees === S.id) logement = o; });
+  logement?.traverse(o => { if (o.isMesh) o.visible = false; });
   // Hauteur : juste au-dessus de la couronne, dans la bande où les lames se rangent ; et le dessus de la toupie sous chaque pivot
-  const locaux = Array(NB_LAMES).fill(0), px = locaux.map((_, k) => Math.cos(angle(k)) * rp), pz = locaux.map((_, k) => -Math.sin(angle(k)) * rp), d2 = (0.54 * R) ** 2, l2 = (0.2 * R) ** 2;
+  const angle = k => k / N * Math.PI * 2, locaux = Array(N).fill(0), px = locaux.map((_, k) => Math.cos(angle(k)) * rp), pz = locaux.map((_, k) => -Math.sin(angle(k)) * rp), d2 = ((S.bras?.r0 || 0.54) * R) ** 2, l2 = (0.2 * R) ** 2;
   let plan = 0.004;
   mesh.rotor.traverse(o => { // calcul à la main : des dizaines de milliers de sommets, à chaque toupie créée
-    if (!o.isMesh) return;
+    if (!o.isMesh || !o.visible) return;
     const p = o.geometry.attributes.position, e = o.matrixWorld.elements, brut = p.isInterleavedBufferAttribute || p.normalized ? null : p.array;
     for (let i = 0, n = p.count; i < n; i++) {
       const a = brut ? brut[3 * i] : p.getX(i), b = brut ? brut[3 * i + 1] : p.getY(i), c = brut ? brut[3 * i + 2] : p.getZ(i);
@@ -773,34 +755,38 @@ function creerLamesDeployees(mesh, s) {
       if (x * x + z * z < d2) continue;
       const y = e[1] * a + e[5] * b + e[9] * c + e[13];
       if (y > plan) plan = y;
-      for (let k = 0; k < NB_LAMES; k++) if (y > locaux[k] && (x - px[k]) ** 2 + (z - pz[k]) ** 2 < l2) locaux[k] = y;
+      for (let k = 0; k < N; k++) if (y > locaux[k] && (x - px[k]) ** 2 + (z - pz[k]) ** 2 < l2) locaux[k] = y;
     }
   });
-  // Longueur ouverte L (pointe à T), arc de rayon rho, puis juste assez de segments pour que la lame fermée tienne sur l'anneau
-  const L = Math.sqrt(T * T - (rp * Math.sin(LAME_OUVERTE)) ** 2) - rp * Math.cos(LAME_OUVERTE), rho = Math.max(1.5 * R, 0.95 * L), total = 2 * Math.asin(L / 2 / rho);
-  let n = 1, s0 = total;
-  while (2 * rho * Math.sin(s0 / 2) > 1.2 * R) { n++; s0 = total / (1 + (n - 1) * LAME_GLISSE); }
-  const c0 = 2 * rho * Math.sin(s0 / 2), fermee = Math.acos((R * R - rp * rp - c0 * c0) / (2 * rp * c0)), w = Math.min(0.13 * R, 0.078 * R + 0.016 * L), y0 = plan + 0.0012;
-  const acier = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, metalness: 0.5, roughness: 0.3, emissive: 0xbfd0e6, emissiveIntensity: 0.1 });
-  const dore = new THREE.MeshStandardMaterial({ color: 0xe0a83a, metalness: 0.9, roughness: 0.3 });
+  const fente = S.fente && logement ? logement.getWorldPosition(new THREE.Vector3()).y : null; // couronne canif : les lames sortent de sa fente
+  const y0 = fente != null ? fente - (n - 1) / 2 * J.pas : plan + 0.0012 + (S.plis ? 0.0008 : 0), acier = matiereLame(S), dore = new THREE.MeshStandardMaterial({ color: 0xe0a83a, metalness: 0.9, roughness: 0.3 });
   const groupe = new THREE.Group(), inst = [];
   for (let i = 0; i < n; i++) { // un appel de dessin par rang de segments
-    const m = new THREE.InstancedMesh(segmentLame(rho, i ? 0 : -w * 0.8, s0 * rho - (i === n - 1 ? 0 : Math.min(1.4 * w, 0.12 * s0 * rho)), w * (1 - 0.12 * i), i === n - 1), acier, NB_LAMES);
-    m.frustumCulled = false; m.castShadow = true; m.userData.y = y0 + (n - 1 - i) * LAME_EPAIS * 1.1;
+    const m = new THREE.InstancedMesh(geometrieLame(J, i), acier, N);
+    m.frustumCulled = false; m.castShadow = true; m.userData.y = y0 + (n - 1 - i) * J.pas;
     groupe.add(m); inst.push(m);
   }
-  const sommet = y0 + n * LAME_EPAIS * 1.1;
-  const fixes = [new THREE.RingGeometry(rp - 0.022 * R, rp + 0.022 * R, 48).rotateX(-Math.PI / 2).translate(0, plan + 0.0004, 0)]; // anneau porte-lames
-  for (let k = 0; k < NB_LAMES; k++) { // axe du pivot : de la toupie jusqu'au-dessus de la lame, puis sa tête à six pans
-    const x = Math.cos(angle(k)) * rp, z = -Math.sin(angle(k)) * rp, bas = Math.min(locaux[k] || plan, plan) - 0.001, h = sommet + 0.0008 - bas;
-    fixes.push(new THREE.CylinderGeometry(0.05 * R, 0.06 * R, h, 10).translate(x, bas + h / 2, z), new THREE.CylinderGeometry(0.075 * R, 0.085 * R, 0.0012, 6).translate(x, sommet + 0.0006, z));
+  const sommet = y0 + n * J.pas, fixes = [], tete = (x, z, y) => new THREE.CylinderGeometry(0.075 * R, 0.085 * R, 0.0012, 6).translate(x, y, z);
+  if (fente == null) fixes.push(new THREE.RingGeometry(rp - 0.022 * R, rp + 0.022 * R, 48).rotateX(-Math.PI / 2).translate(0, plan + 0.0004, 0)); // anneau porte-lames
+  for (let k = 0; k < N; k++) { // axe du pivot : de la toupie jusqu'au-dessus de la lame, puis sa tête à six pans (dans la fente : l'axe seul, la vis est sur la couronne)
+    const x = px[k], z = pz[k], bas = fente != null ? fente - 0.0041 : Math.min(locaux[k] || plan, plan) - 0.001, h = (fente != null ? fente + 0.0041 : sommet + 0.0008) - bas;
+    fixes.push(new THREE.CylinderGeometry(0.05 * R, 0.06 * R, h, 10).translate(x, bas + h / 2, z)); if (fente == null) fixes.push(tete(x, z, sommet + 0.0006));
   }
   const porte = new THREE.Mesh(mergeGeometries(fixes), dore); porte.castShadow = true; groupe.add(porte);
-  const lames = Array.from({ length: NB_LAMES }, () => { const o = new THREE.Object3D(); groupe.add(o); return o; }); // repères : (0, 1, 0) = la pointe
-  groupe.userData.lamesDeployees = { rp, rho, s0, n, fermee, T, rayon: R, inst, lames };
+  let poids = null;
+  if (S.bras) { // âme ou base : un bras par lame, de la pièce qui commande jusqu'au pivot
+    const { r0, l, h, couleur } = S.bras, L = rp - r0 * R;
+    const bras = new THREE.Mesh(mergeGeometries(px.map((_, k) => new THREE.BoxGeometry(L, h, l * R * 2).translate(r0 * R + L / 2, plan + 0.0004, 0).rotateY(angle(k)))), new THREE.MeshStandardMaterial({ color: couleur, metalness: 0.6, roughness: 0.35 }));
+    bras.castShadow = true; groupe.add(bras);
+    if (S.poids) { // masselottes : elles filent le long des bras avec la rotation
+      poids = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.066 * R, 0.066 * R, 0.1 * R, 14).rotateZ(Math.PI / 2), dore, N); poids.frustumCulled = false; poids.castShadow = true; groupe.add(poids);
+    }
+  }
+  const lames = Array.from({ length: N }, () => { const o = new THREE.Object3D(); groupe.add(o); return o; }); // repères : (0, 1, 0) = la pointe
+  groupe.userData.lamesDeployees = { J, rayon: R, inst, lames, poids, plan };
   mesh.rotor.add(groupe); mesh.lamesDeployees = groupe;
 }
-const _mL = new THREE.Matrix4(), _mS = new THREE.Matrix4();
+const _mL = new THREE.Matrix4();
 // ratio = rotation du moment ÷ rotation d'un lancer normal à fond (l'invité d'un duel en ligne reçoit celui de l'hôte)
 export function majLamesDeployees(t, ratio = t.rotation / t.s.tours) {
   const groupe = t.mesh?.lamesDeployees; if (!groupe) return;
@@ -808,29 +794,13 @@ export function majLamesDeployees(t, ratio = t.rotation / t.s.tours) {
   const L = groupe.userData.lamesDeployees, cible = L.rayon + Math.max(0, t.s.deploie * ratio);
   if (L.cible === cible) return;
   L.cible = cible;
-  // u = ouverture : d'abord le pivot, puis les segments coulissent. On cherche u pour que la pointe soit à la portée du moment.
-  let theta, sortie, corde;
-  const poser = u => {
-    const q = L.n > 1 ? Math.min(1, u / 0.6) : u;
-    theta = L.fermee + (LAME_OUVERTE - L.fermee) * q * (2 - q); sortie = Math.max(0, (u - 0.25) / 0.75);
-    corde = 2 * L.rho * Math.sin(L.s0 * (1 + (L.n - 1) * LAME_GLISSE * sortie) / 2);
-    return Math.hypot(L.rp + corde * Math.cos(theta), corde * Math.sin(theta));
-  };
-  let a = 0, b = 1;
-  if (cible < L.T) for (let k = 0; k < 22; k++) { const m = (a + b) / 2; if (poser(m) < cible) a = m; else b = m; }
-  poser(b);
-  const k = cible > L.T ? (Math.sqrt(cible * cible - (L.rp * Math.sin(theta)) ** 2) - L.rp * Math.cos(theta)) / corde : 1; // au-delà de 125 % : la lame suit
-  const arc = L.s0 * (1 + (L.n - 1) * LAME_GLISSE * sortie);
-  for (let i = 0; i < NB_LAMES; i++) {
-    const ang = i / NB_LAMES * Math.PI * 2, px = Math.cos(ang) * L.rp, pz = -Math.sin(ang) * L.rp, dir = ang - theta;
-    for (let j = 0; j < L.n; j++) { // pivot → centre du cercle de la lame → glissement le long de ce cercle
-      _mL.makeRotationY(dir + arc / 2).setPosition(px, L.inst[j].userData.y, pz);
-      _mL.multiply(_mS.makeScale(k, 1, k)); _mL.multiply(_mS.makeTranslation(0, 0, L.rho)); _mL.multiply(_mS.makeRotationY(-j * L.s0 * LAME_GLISSE * sortie));
-      L.inst[j].setMatrixAt(i, _mL);
-    }
-    L.lames[i].position.set(px + Math.cos(dir) * corde * k, L.inst[L.n - 1].userData.y - 1, pz - Math.sin(dir) * corde * k);
-  }
+  ouvrirLames(L.J, cible, (j, i, m) => { m.elements[13] = L.inst[j].userData.y; L.inst[j].setMatrixAt(i, m); }, (i, x, z) => L.lames[i].position.set(x, L.inst[L.inst.length - 1].userData.y - 1, z));
   for (const m of L.inst) m.instanceMatrix.needsUpdate = true;
+  if (L.poids) {
+    const r = L.rayon * (0.47 + 0.2 * Math.max(0, Math.min(1.25, ratio)) / 1.25), N = L.J.S.n;
+    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2; L.poids.setMatrixAt(i, _mL.makeRotationY(a).setPosition(Math.cos(a) * r, L.plan + 0.0004 + 0.066 * L.rayon * 0.6, -Math.sin(a) * r)); }
+    L.poids.instanceMatrix.needsUpdate = true;
+  }
 }
 
 // 27/12 (docs/IDEES-STATS.md) : coup des Lames déployables en duel. (dx, dz, d) : de att vers cible. La cible entre dans la portée des lames
