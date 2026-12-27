@@ -3906,3 +3906,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-27 — Rang et statistiques en « Classée » : publiés (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Contrôler la zone affichée quand on choisit « Classée » (rang, points, % de victoires et de défaites, place moyenne, parties), PC et téléphone, avec et sans compte, puis publier.
 **Fait** : 8 contrôles sur 8, un résultat arrivé page fermée compté une seule fois, 0 erreur ; publié.
+
+## 2026-12-27 — Grande passe d'équilibrage : publiée (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Contrôler la grande passe demandée par Louis (stats comparées à points égaux, table `POINT` seulement, Feu ni inutile à 10 points ni trop fort à 20), puis publier.
+**Fait** : 8 duels témoins refaits avant / après (Équilibre 10 points 88 → 55 %, Rebond 23 → 49 %, Inertie 20 points 77 → 44 %, Feu 59 → 46 % à 10 et 65 → 60 % à 20), jeu PC et téléphone sans erreur, 111 pièces ; publié.
