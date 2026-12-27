@@ -3946,3 +3946,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : *Rôle* : chef de projet. *Objectifs* : (1) publier la baisse d'argent des gros gobelins, toujours mieux payés qu'un normal ; (2) missions de lancers parfaits de 20 à 15 par semaine et de 80 à 60 par mois ; (3) vérifier que le Coup de pouce est un % de l'élan de base, sans profiter des améliorations d'Élan, et corriger sinon.
 
 **Fait** : (1) et (2) relus, testés, publiés (`e93d0f6`, `e0a54a2e`) ; une récompense déjà prise ne se reprend pas. (3) Mesuré : le Coup de pouce suivait l'Élan (28 → 60 cm/s avec 10 points) ; correction confiée à l'Équilibreur (`pouce-elan-de-base`). Non vérifié : partie jouée à la main.
+
+## 2026-12-27 — Beaucoup de nouvelles pièces, revoir les moins belles (PC)
+
+**Prompt optimisé** : *Rôle* : chef de projet. *Objectif* : enrichir le jeu de nombreuses pièces, comme pour le Coup de pouce et les Lames déployables, et refaire les pièces pas assez belles. *Livrables* : état des lieux, pièces refaites, nouvelles pièces équilibrées et mécaniquement crédibles, publiées dès qu'elles sont prêtes.
+
+**Fait** : 118 pièces photographiées et jugées ; 17 à revoir confiées à l'Artiste (surtout des âmes plates). Nouvelles pièces : après la correction du Coup de pouce, chez l'Équilibreur. Nouvelles stats Ricochet et Quilles proposées à Louis.
