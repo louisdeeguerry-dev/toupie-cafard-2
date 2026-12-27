@@ -4071,4 +4071,4 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé** : Développeur : un compte ne reçoit la boîte qu'une seule fois, même sur un autre appareil ou en se connectant après coup ; « Cadeau déjà reçu » sinon. Un nouveau joueur voit un court bandeau dès l'ouverture du lien.
 
-**Fait** : précisions envoyées au Développeur. En attente chez Louis : cette boîte doit-elle toujours contenir une pièce ?
+**Fait** : précisions envoyées au Développeur. Choix de Louis (« Oui, boîte mystère ») : boîte normale, annoncée comme « une boîte mystère gratuite ».
