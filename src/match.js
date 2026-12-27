@@ -9,7 +9,7 @@ import { BOTS_VISIBLES, pseudosAdversaires } from './data/pseudos.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour, inflation } from './data/boutique.js';
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
-import { especesVague, compositionEtape, nouveauxTypes, TYPES } from './data/cafards.js';
+import { especesVague, compositionEtape, nouveauxTypes, TYPES, payer } from './data/cafards.js';
 import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx, coupDePouce, majLamesDeployees } from './physics.js';
 import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
 import { poserToile, toiles, viderToilesToupies } from './bugs.js';
@@ -340,9 +340,7 @@ const rappels = {
       : EQUILIBRE_17_12 ? CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * (st.prime + bonusDore + bonusChaine)
       : CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * st.prime * (1 + bonusDore + bonusChaine);
     // On garde les centimes : une Prime ×1,2 finit vraiment par rapporter plus
-    partie.reste = (partie.reste || 0) + brut;
-    const gain = Math.floor(partie.reste);
-    partie.reste -= gain;
+    const [gain, reste] = payer(partie.reste || 0, brut, c.t?.prime || 1); partie.reste = reste;
     partie.argent += gain; partie.gainsManche += gain; partie.tues++;
     if (c.dore && !partie.tuto) window.__missions?.('dores');
     if (gain > 0 && !partie.tuto) window.__missions?.('or', gain);

@@ -10,7 +10,7 @@ import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from '
 // prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible).
 export const offreBot = (o, achats) => (o.cible && !globalThis.__CHANCE_PLAFOND ? { id: o.cible, pq: (q => q && { ...q, idAchats: 'veine' })(paquetChance(o.cible, achats)) } /* 18/12 (Louis) : prix d'un lot commun de Chance, achats comptés pour la Chance */ : { id: o.id, pq: paquet(AMELIO[o.id], achats[o.id] || 0, o.rarete) });
 import { statsToupie, tempsRotation, pvDepart, interets, interetsManche, forceFeu, usurePlusieurs } from './stats.js';
-import { compositionAvant, compositionEtape, rapportMelange, TYPES } from './data/cafards.js';
+import { compositionAvant, compositionEtape, rapportMelange, TYPES, PRIME_CALEE, PART_SUPPLEMENT } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
 import { modAug, prixAug, apresAchat, relancesGratuites, finMancheAug, reserveMission } from './augmentes.js'; // 15/12 : augmentes (aussi pour les bots)
 // 7/12 (Louis) : la plupart des bots jouent une STRATÉGIE de build (src/strategies.js) ; les autres gardent un style au hasard
@@ -138,10 +138,11 @@ export function jouerLancerBot(b, n, etape) {
   const attendu = Math.exp(grandeursCafards(s, n, etape, modAug(b, 'cafards')).reduce((t, x, i) => t + x * POIDS_CAFARDS[i], 0)); // augmentes Insecticide…
   const hab = (0.6 + 0.8 * b.habilete) / (0.6 + 0.8 * 0.55), vise = STRATEGIE[b.strategie]?.vise ? 1.1 : 1;
   const tues = Math.max(0, Math.min(capacite, Math.round(attendu * gainPouce(s.pouce || 0) * gainLames(s.deploie || 0) * rTues * hab * vise * entre(0.6, 1.4))));
-  const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].prime, 0);
+  const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * PRIME_CALEE[t], 0);
   const primeReelle = 1 - 0.05 * (Math.min(3, etape) - 1); // mesuré : les cafards tués sont un peu moins payés que la moyenne (les gros résistent)
+  const cale = primeMoy * primeReelle * (rOr / rTues), paieEspece = cale > 1 ? 1 + (cale - 1) * PART_SUPPLEMENT : cale; // 27/12 : 💰 par gobelin écrasé ÷ gobelin normal (gros gobelins moins payés)
   const bonusCombo = COMBO_CAFARDS * s.comboBonus * Math.max(0, tues - 1) * Math.min(1, s.comboFenetre);
-  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * primeMoy * primeReelle * (rOr / rTues) * (EQUILIBRE_17_12 && !globalThis.__ARGENT_ADDITIF ? s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1)) * (1 + bonusCombo) /* 17/12 soir (Louis) : multiplié, comme match.js */ : EQUILIBRE_17_12 ? s.prime + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo // 17/12 : additifs (comme match.js)
+  const gain = Math.round(tues * CAFARDS.prime * CAFARDS.primeEtape(etape) * paieEspece * (EQUILIBRE_17_12 && !globalThis.__ARGENT_ADDITIF ? s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1)) * (1 + bonusCombo) /* 17/12 soir (Louis) : multiplié, comme match.js */ : EQUILIBRE_17_12 ? s.prime + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo // 17/12 : additifs (comme match.js)
     : s.prime * (1 + s.chanceDore * (CAFARDS.multDore - 1) + bonusCombo)));
   b.argent += gain; b.gainsCafards = (b.gainsCafards || 0) + gain; b.tuesTotal = (b.tuesTotal || 0) + tues; b.lancers = (b.lancers || 0) + 1;
   return tues;

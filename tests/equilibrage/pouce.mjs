@@ -68,7 +68,7 @@ async function page() {
       CAF.especesVague(Math.max(1, cfg.CAFARDS.capacite + Math.round(s.nid)), e).forEach((type, i) => bugs.ajouterCafard({ vieBase, type, dore: Math.random() < s.chanceDore, delai: i * 0.05 }));
       for (let k = 0; k < 60; k++) { bugs.majCafards(dt, T, []); T += dt; }
       const g = groupe(j, 'joueur', false), f = geste(j.visee); lance(g, false, j); const t0 = T;
-      const cb = { tue(c) { combo = T - der < s.comboFenetre ? combo + 1 : 1; der = T; tues++; or += cfg.CAFARDS.prime * cfg.CAFARDS.primeEtape(e) * (c.t?.prime || 1) * s.prime * (1 + s.comboBonus * (combo - 1)) * (c.dore ? cfg.CAFARDS.multDore : 1); } };
+      const cb = { tue(c) { combo = T - der < s.comboFenetre ? combo + 1 : 1; der = T; tues++; or += cfg.CAFARDS.prime * cfg.CAFARDS.primeEtape(e) * (c.t?.prime || 1) * s.prime * (1 + s.comboBonus * (combo - 1)) * (c.dore ? cfg.CAFARDS.multDore : 1); const w = globalThis.__mes ||= {}; w.or1 = (w.or1 || 0) + cfg.CAFARDS.prime * cfg.CAFARDS.primeEtape(e) * s.prime * (1 + s.comboBonus * (combo - 1)) * (c.dore ? cfg.CAFARDS.multDore : 1); /* 27/12 : le même argent si chaque espèce payait comme un gobelin normal */ } };
       while (T - t0 < 90) { f(g, () => bugs.cafards.filter(c => !c.mort), T - t0); const en = g.filter(ph.enJeu); bugs.majCafards(dt, T, en); ph.majToupies(dt, cb); T += dt; if (!en.length || !bugs.cafards.some(c => !c.mort)) break; }
       return [tues, or];
     }
