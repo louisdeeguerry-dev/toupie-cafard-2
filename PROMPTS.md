@@ -3250,3 +3250,9 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 **Prompt optimisé** : garder « T'es au chômage ? » dans sa version de 12 h 43, arrêter les essais de jingle, et finir « salaire » et « cadeaux de Noël » avec la même musique douce et le même ton de voix. Rien de publié avant l'ouverture du concours.
 
 **Fait** : les deux shorts montés (22,0 s et 22,7 s) avec les réglages de la version gardée, images et texte réécoutés par l'outil, envoyés à Louis. « Étudiant » attend les voix gratuites du 28/12.
+
+## 2026-12-27 — shorts, premier lot de trois avec bruitages (PC)
+
+**Prompt optimisé** : en monteur de shorts, préparer un lot de trois vidéos neuves pour passer à trois publications par jour : action dès la première image, adresse du jeu avant 8 s, invitation à jouer au milieu, bruitages réels (Openverse, Earshot, Real SFX) sous la voix ; montrer à Louis avant toute publication.
+
+**Fait** : n°17 « Trois heures » (31,5 s, 21 bruitages), n°18 « Zéro gobelin cette année » (26,9 s, 25 bruitages), n°19 « Télé-achat » (28 s, 18 bruitages). Niveau final -15,5 LUFS. En attente de l’avis de Louis, rien de publié.
