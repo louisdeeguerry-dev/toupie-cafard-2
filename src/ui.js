@@ -14,11 +14,12 @@ import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE, MULT_CHANCE_AU_DELA } 
 import { PIECE as PIECES_PAR_ID } from './data/pieces.js';
 import { TYPES } from './data/cafards.js';
 import { PRODUITS } from './magasin3d.js';
-import { MODES, MONNAIE, PRIX_BOITE, rangDe, RANGS, xpPourNiveau, acheterBoite } from './progression.js';
+import { MODES, MONNAIE, PRIX_BOITE, rangDe, RANGS, xpPourNiveau, acheterBoite, statsClassee } from './progression.js';
 import { son, sfx } from './audio.js';
 import { inspecter } from './inspecteur.js';
 import { rendreBanque } from './emotes.js';
 const UI2 = document.documentElement.classList.contains('ui2'); // 24/12 : nouvelle interface (index.html)
+import { connecte } from './comptes.js'; // 27/12 : zone du rang à l'accueil (connecté ou non)
 import { classeEnLigne, pointsServeur, lireLadder } from './classe.js'; // 24/12 : rang du classé gardé par le serveur
 
 import { $, esc } from './outils.js';
@@ -378,7 +379,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     $('profil').innerHTML = `
       <div class="ligne"><span>⭐ Niveau <b>${save.niveau}</b></span><span>${MONNAIE.icone} <b>${save.ecrous}</b> ${MONNAIE.nom}</span></div>
       <div class="barre xp" title="${save.xp}/${xpMax} XP — chaque niveau offre une boîte mystère"><i style="width:${(save.xp / xpMax) * 100}%"></i></div>
-      ${save.mode === 'classee' && classeEnLigne() ? ligneRangServeur(save) : save.mode === 'classee' ? `<div class="ligne petit"><span>${rang.icone} Rang <b>${rang.nom}</b> · ${save.rangPoints} pts</span><span>${suivant ? `prochain rang : ${suivant.icone} ${suivant.nom} (${suivant.min} pts)` : 'rang maximum'}</span></div>` : ''}`;
+      ${save.mode === 'classee' && classeEnLigne() ? (RANG_ACCUEIL ? '' : ligneRangServeur(save)) : save.mode === 'classee' ? `<div class="ligne petit"><span>${rang.icone} Rang <b>${rang.nom}</b> · ${save.rangPoints} pts</span><span>${suivant ? `prochain rang : ${suivant.icone} ${suivant.nom} (${suivant.min} pts)` : 'rang maximum'}</span></div>` : ''}`;
     const navB = document.querySelector('[data-nav="boutiqueMeta"]');
     if (navB) { let b = navB.querySelector('.badge'); if (!b) { b = document.createElement('b'); b.className = 'badge'; navB.appendChild(b); } b.textContent = save.boites ? String(save.boites) : ''; b.classList.toggle('cache', !save.boites); }
     const navA = document.querySelector('[data-nav="atelier"]'); // 13/12 : point rouge tant qu'une pièce obtenue n'a pas été vue
@@ -387,7 +388,8 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
       `<button class="mode ${save.mode === id ? 'choisi' : ''}" data-mode="${id}" title="${esc(m.desc)}">${UI2 ? `<i>${m.icone}</i><span>${m.nom.replace(/^Partie (.)/, (_, c) => c.toUpperCase())}</span>` : `${m.icone} ${m.nom}`}</button>`).join('');
     // 24/12 : accueil « la vitrine » : plaque du présentoir (build équipé ; le rang en partie classée)
     $('boutonLadder')?.classList.toggle('cache', !(save.mode === 'classee' && classeEnLigne())); // 25/12 : classement du classé
-    if (UI2 && $('accueilBuild')) { $('accueilBuild').textContent = save.builds?.[save.buildActif]?.nom || ''; $('accueilRang').textContent = save.mode === 'classee' && classeEnLigne() ? texteRangServeur() : save.mode === 'classee' ? `${rang.icone} ${rang.nom} · ${save.rangPoints} pts` : ''; }
+    majZoneRang(save); // 27/12 : rang et statistiques du classé
+    if (UI2 && $('accueilBuild')) { $('accueilBuild').textContent = save.builds?.[save.buildActif]?.nom || ''; $('accueilRang').textContent = save.mode === 'classee' && classeEnLigne() ? (RANG_ACCUEIL ? '' : texteRangServeur()) : save.mode === 'classee' ? `${rang.icone} ${rang.nom} · ${save.rangPoints} pts` : ''; }
     $('terrains').innerHTML = TERRAINS.map(t => {
       const verrou = t.rarete && !save.terrains.includes(t.id), r = t.rarete && RARETES[t.rarete];
       return `<button class="terrain ${save.terrain === t.id ? 'choisi' : ''}" data-terrain="${t.id}" ${verrou ? 'disabled' : ''} title="${esc(t.desc)}">
@@ -1018,6 +1020,35 @@ export function afficherBilan(bilan, onPret) {
 // ---------------------------------------------------------------- Fin
 // 24/12 : classé en ligne : rang du serveur (dernier chiffre reçu) ; l'ancien rang local devient le « meilleur rang solo »
 function texteRangServeur() { const p = pointsServeur(); if (p == null) return 'Rang : à gagner en ligne'; const g = rangDe(p); return `${g.icone} ${g.nom} · ${p} pts`; }
+// 27/12 (Louis : « le rang et les statistiques quand on clique sur Classée ») : zone visible sans rien ouvrir, en partie classée
+// seulement : rang + points + barre vers le rang suivant, % victoires / défaites, place moyenne, parties comptées (save.classeStats,
+// progression.js compterClassee), boutons Rangs et Classement ; sans compte : le dire et proposer de se connecter.
+// Remplace la ligne du rang (ancienne interface) et le rang sous le nom du build (vitrine). Ancien affichage : globalThis.__RANG_ACCUEIL_AVANT
+const RANG_ACCUEIL = !globalThis.__RANG_ACCUEIL_AVANT;
+function zoneRangHtml(save) {
+  const liens = `<span class="zr-liens"><button class="lien-rangs" data-rangs>Rangs ▸</button><button class="lien-rangs" data-ladder>Classement ▸</button></span>`;
+  if (!connecte()) return `<div class="zr-haut"><span class="zr-texte">Connecte-toi pour avoir un rang classé</span>${liens}</div><button class="btn second zr-connexion" data-compte-classe>Se connecter</button>`;
+  const p = pointsServeur(), g = p != null ? rangDe(p) : null, i = g ? RANGS.indexOf(g) : -1, suite = i >= 0 ? RANGS[i + 1] : null;
+  const haut = g ? `<span class="zr-rang"><i>${g.icone}</i><b>${g.nom}</b></span><span class="zr-pts">${p} pts</span>` : `<span class="zr-texte">Rang : à gagner en ligne</span>`;
+  const barre = !g ? '' : suite
+    ? `<div class="zr-barre"><i style="width:${Math.max(0, Math.min(100, ((p - g.min) / (suite.min - g.min)) * 100))}%"></i><span><span>encore ${suite.min - p} pts pour</span> <b>${suite.icone} <span>${suite.nom}</span></b></span></div>`
+    : `<div class="zr-barre"><i style="width:100%"></i><span>Rang maximum</span></div>`;
+  const s = statsClassee(save);
+  const stats = s ? `<div class="zr-stats"><span><b>${s.victoires} %</b><small>victoires</small></span><span><b>${s.defaites} %</b><small>défaites</small></span><span><b>${String(s.place).replace('.', ',')} sur 8</b><small>place moyenne</small></span><span><b>${s.parties}</b><small>${s.parties > 1 ? 'parties' : 'partie'}</small></span></div>`
+    : `<div class="zr-stats zr-vide"><span>Joue ta première partie classée</span></div>`;
+  return `<div class="zr-haut">${haut}${liens}</div>${barre}${stats}`;
+}
+function majZoneRang(save) {
+  const menu = $('menu'); if (!menu) return;
+  let z = $('zoneRang');
+  const voir = RANG_ACCUEIL && save.mode === 'classee' && classeEnLigne();
+  if (!voir) { z?.classList.add('cache'); return; }
+  if (!z) { z = document.createElement('div'); z.id = 'zoneRang'; z.className = 'zone-rang'; (menu.querySelector('.dock-accueil') || $('profil')?.parentElement || menu).prepend(z); }
+  z.innerHTML = zoneRangHtml(save); z.classList.remove('cache');
+  const dock = menu.querySelector('.dock-accueil'); // hauteur du dock pour placer le nom du build et Discord au-dessus (téléphone)
+  if (dock && !dock.__suivi && window.ResizeObserver) { dock.__suivi = new ResizeObserver(() => menu.style.setProperty('--haut-dock', dock.offsetHeight + 'px')); dock.__suivi.observe(dock); }
+  if (dock) menu.style.setProperty('--haut-dock', dock.offsetHeight + 'px');
+}
 function ligneRangServeur(save) {
   const solo = rangDe(save.meilleurRang || save.rangPoints || 0);
   return `<div class="ligne petit"><span>${texteRangServeur()} <button class="lien-rangs" data-rangs>Rangs ▸</button> <button class="lien-rangs" data-ladder>Classement ▸</button></span><span>Meilleur rang solo : ${solo.icone} ${solo.nom}</span></div>`;
