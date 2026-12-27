@@ -40,7 +40,7 @@ async function page() {
     const lance = (g, haut, j) => { const x = rnd(-0.8, 0.8) * cfg.RAIL_XMAX, z = cfg.railZ(x, haut) * 0.92, a = Math.atan2(-z, -x) + rnd(-0.35, 0.35), p = Math.random() < j.parfait ? j.bonusParfait : rnd(0.75, 1); g.forEach((t, i) => { const o = i - (g.length - 1) / 2; ph.lancerToupie(t, x + o * 0.03, z, Math.cos(a + o * 0.22), Math.sin(a + o * 0.22), p); }); };
     const vider = () => { ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); };
     const viser = (t, cx, cz) => { // copie de viserPouce (match.js, non exportée)
-      const a = t.s.pouce * (t.vPouce0 || t.s.vitesse); if (a < 1e-6) return [cx, cz];
+      const a = ph.poussee(t); if (a < 1e-6) return [cx, cz];
       const vp = t.vx * cx + t.vz * cz, qx = t.vx - vp * cx, qz = t.vz - vp * cz, q = Math.hypot(qx, qz), v = Math.hypot(t.vx, t.vz);
       if (q < a) { const lam = vp + Math.sqrt(a * a - q * q); if (lam > 1e-9) return [(lam * cx - t.vx) / a, (lam * cz - t.vz) / a]; }
       const ang = Math.asin(Math.min(1, a / v)), si = Math.sin(ang) * (Math.sign(t.vx * cz - t.vz * cx) || 1), co = Math.cos(ang), ux = t.vx / v, uz = t.vz / v, m = Math.sqrt(Math.max(0, v * v - a * a));

@@ -51,7 +51,7 @@ async function jouer(b, n, graine) {
       ph.coupDePouce(g, ...viserPouce(m[0], Math.cos(ang), Math.sin(ang)));
     }
     function viserPouce(t, cx, cz) { // copie de match.js (non exportée) : le geste qui amène la vitesse vers la cible
-      const a = Math.max(0, t.s.pouce || 0) * (t.vPouce0 || t.s.vitesse); if (a < 1e-6) return [cx, cz];
+      const a = ph.poussee(t); if (a < 1e-6) return [cx, cz];
       const vp = t.vx * cx + t.vz * cz, qx = t.vx - vp * cx, qz = t.vz - vp * cz, q = Math.hypot(qx, qz), v = Math.hypot(t.vx, t.vz);
       if (q < a) { const lam = vp + Math.sqrt(a * a - q * q); if (lam > 1e-9) return [(lam * cx - t.vx) / a, (lam * cz - t.vz) / a]; }
       const an = Math.asin(Math.min(1, a / v)), si = Math.sin(an) * (Math.sign(t.vx * cz - t.vz * cx) || 1), co = Math.cos(an), ux = t.vx / v, uz = t.vz / v, r = Math.sqrt(Math.max(0, v * v - a * a));
