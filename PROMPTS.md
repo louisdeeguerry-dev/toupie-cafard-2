@@ -3970,3 +3970,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : garder le Second souffle à sa force actuelle, puisqu'il est mesuré équilibré ; renforcer le Coup de pouce comme l'Équilibreur le conseille. À l'avenir, appliquer ses réglages mesurés sans demander à Louis.
 
 **Fait** : règle retenue ; renforcement confié à l'Équilibreur (`pouce-renforce`, à mesurer puis publier). Style des 4 premières pièces refaites validé par le chef de projet, planche montrée à Louis, 12 autres pièces lancées.
+
+## 2026-12-27 — Rendre l'Équilibreur plus juste et plus puissant (PC)
+
+**Prompt optimisé** : Chef de projet : chercher et mettre en place de meilleures méthodes de mesure pour l'Équilibreur, pour un jeu plus agréable. Contrainte : ne pas ajouter de lignes de calcul au jeu ; seuls les outils de mesure changent.
+
+**Fait** : points faibles relevés (combinaisons de stats, pièces, fin de partie, niveau des joueurs, effets d'un réglage sur les autres stats) ; consigne d'un banc de mesure unique envoyée à l'Équilibreur (`banc-equilibre`), à vérifier sur des déséquilibres connus.
