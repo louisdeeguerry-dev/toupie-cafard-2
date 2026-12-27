@@ -2,7 +2,7 @@
 // (stats.js, physics.js). Repère : la ROTATION d'une toupie est sa « vie » : elle tombe quand sa rotation passe sous son seuil.
 import { PALIERS_PRIME, COMBAT, PARFAIT_AVANT } from '../config.js';
 import { POINT, PENTE_GLOBALE } from './pieces.js';
-import { COEF, VALEURS_FIXES, PERTE_DEPL_BASE, PAS_GLISSE } from '../stats.js';
+import { COEF, VALEURS_FIXES, PERTE_DEPL_BASE, PAS_GLISSE, LAMES_POUVOIR } from '../stats.js';
 const DA = () => globalThis.__DEGATS_AVANT_21_12; // 21/12 : textes de la formule unique des dégâts ; anciens textes : __DEGATS_AVANT_21_12
 // 20/12 : texte des paliers d'argent, CALCULÉ depuis PALIERS_PRIME (config.js) : un facteur après chaque duel contre un joueur, cumulés
 const virgule = x => String(+x.toFixed(2)).replace('.', ',');
@@ -89,7 +89,7 @@ ${bloc('⚡ Pouvoirs', `
 · <b>Éclair</b> : la cible perd ${pc(C.arcToupie)} × Lames × Arc × (poids ÷ ${n(MB * C.masseRef, 1)} g) de sa rotation (Arc = ${pv('arc', 0.6, 0.1)} × points ; portée 22 cm + ${q(1.5, 'arc')} cm/point) ; ignore la défense et le Blocage<br>
 · <b>Toile</b> : rayon 3,5 cm + ${q(0.3, 'toile')} cm/point, × √(poids ÷ ${n(MB * C.masseRef, 1)} g) (entre ×0,5 et ×2) ; dure 6 s + ${q(1, 'toile')} s/point ; ${globalThis.__TOILE_AVANT_26_12 ? `une toupie ennemie qui passe dessus : vitesse × (1 − ${n(C.toileFrein)} × force ÷ (force + poids ÷ ${n(MB)} g)), rotation −${pc(C.toileRotation)} × force (force = ${pv('toile', 0.5, 0.08)} × points)` : `une toupie ennemie qui passe dessus : vitesse ÷ (1 + ${n(C.toileFrein)} × force), rotation −${pc(C.toileRotation)} × force ; force = ${pv('toile', 0.5, 0.08)} × points de Toile × Lames du lanceur ÷ (poids ÷ ${n(MB)} g) × part des dégâts reçue (Inertie)`}. Tes toiles (bleues) ne te gênent pas<br>
 ${globalThis.__PIEGES_AVANT_26_12 ? '' : `· <b>Pièges des gobelins</b> : à chaque entrée dedans, vitesse ÷ (1 + ${n(C.piegeFrein)} × f) et rotation −${pc(C.piegeRotation)} × f ; f = part des dégâts reçue (Inertie) ÷ (poids ÷ ${n(MB)} g)<br>
-`}· <b>Laser</b> : chaque rebond tend une ligne ; la 1re chose qui la traverse perd ${pc(C.laserToupie)} × Laser × longueur (en diamètres d'arène × ${n(C.laserLong)}) de sa rotation (Laser = ${pv('laser', 0.35, 0.05)} × points)<br>
+`}· <b>Laser</b> : chaque rebond tend une ligne ; la 1re chose qui la traverse perd ${pc(C.laserToupie)} × Laser × longueur (en diamètres d'arène × ${n(C.laserLong)}) de sa rotation (Laser = ${pv('laser', 0.35, 0.05)} × points${globalThis.__LASER_SANS_LAMES_DUEL ? '' : VALEURS_FIXES() ? ` + ${n(LAMES_POUVOIR.laser, 3)} × (Lames − 1), comme contre les gobelins` : ', × Lames, comme contre les gobelins'})<br>
 · <b>Feu</b> : ${globalThis.__FEU_AVANT_26_12 ? `les flammes brûlent ${pc(C.feuToupie)} × force de la rotation par seconde aux toupies ennemies` : `par seconde et par passage, ${n(C.feuRefGobelin)} dégâts à un gobelin et ${pc(C.feuRefToupie)} de sa rotation de départ à une toupie ennemie${globalThis.__FEU_FIXE_26_12 ? '' : `, × (poids ÷ ${n(MB)} g) × (rotation à la pose ÷ 600 tr/min) × Lames`} ; durée des flammes = ${n(K.POINT?.feu ?? 1)} s × points`}<br>
 · <b>Tornade</b> : attire les toupies ennemies (${n(C.tornadeToupie)} × Tornade × poids relatif) · <b>Second souffle</b> en duel : chaque coup porté rend le gain d'un gobelin, ÷2 à chaque coup`)}
 ${bloc('🧱 Bords', `Bord normal : vitesse gardée = Rebond ; rotation −${pc(B.neutreRotation)} × q² (q = (100 % − Rebond) ÷ 40 % ; un malus de Rebond compte en q, pas en q²).
