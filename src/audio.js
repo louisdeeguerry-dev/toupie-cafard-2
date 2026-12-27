@@ -719,6 +719,9 @@ const MATIERES = {
   verre: { f: 2600, p: [[1, 0.8, 0.55], [2.7, 0.4, 0.35], [5.4, 0.2, 0.2]], b: [10000, 7000, 0.5] }, // prisme : « gling » de verre
   or: { f: 1760, p: [[1, 1, 0.6], [2.4, 0.4, 0.35], [1.5, 0.5, 0.45]], b: [7000, 4000, 0.4] }, // pièces d'or qui sonnent
   cuivre: { f: 610, p: [[1, 0.8, 0.3], [2.2, 0.35, 0.18]], b: [5000, 2000, 0.6], extra: 'gresil' }, // bobine : + grésillement
+  canif: { f: 1650, p: [[1, 0.7, 0.1], [2.3, 0.4, 0.07]], b: [5200, 3000, 1], extra: 'maillons' }, // ressort de canif : clac net, puis petit cliquetis
+  eventail: { f: 420, p: [[1, 0.35, 0.05], [2.4, 0.15, 0.03]], b: [2600, 5200, 1.3], extra: 'maillons' }, // papier et brins de bois : froissement sec, presque pas de note
+  faux: { f: 880, p: [[1, 0.8, 0.9], [2.76, 0.45, 0.6], [5.4, 0.15, 0.4]], b: [5000, 9500, 0.6] }, // longue lame : « shing » plus grave et plus long que la couronne à lames
   masselottes: { f: 340, p: [[1, 0.9, 0.2], [2.4, 0.4, 0.11]], b: [3600, 1400, 0.7], extra: 'maillons' }, // poids de laiton sur ressorts : choc mat, puis petit cliquetis
   soie: { f: 200, p: [[1, 0.5, 0.08]], b: [900, 400, 1.2], onde: 'triangle' }, // fils : choc étouffé
   ceramique: { f: 1300, p: [[1, 0.8, 0.22], [2.9, 0.4, 0.12]], b: [7000, 3500, 0.9] }, // tirelire : « tink » de céramique
@@ -730,6 +733,7 @@ export const MATIERE_COURONNE = {
   'couronne-rempart': 'blinde', 'couronne-cerceau': 'alu', 'couronne-epines': 'bois', 'couronne-crocs': 'os', 'couronne-chaine': 'chaine',
   'couronne-prisme': 'verre', 'couronne-or': 'or', 'couronne-bobinee': 'cuivre', 'couronne-ailettes': 'alu', 'couronne-tisseuse': 'soie', 'couronne-tirelire': 'ceramique',
   'couronne-masselottes': 'masselottes',
+  'couronne-canif': 'canif', 'couronne-eventail': 'eventail', 'couronne-faucheuse': 'faux', // 27/12 : couronnes à lames
 };
 function frappe(mat, force, t, o, vol = 1) {
   const m = MATIERES[mat] || MATIERES.acier, v = Math.min(0.5, 0.1 + force * 0.33) * vol, f = m.f * (0.94 + Math.random() * 0.12) * (1 - force * 0.18);
@@ -984,6 +988,8 @@ sfx.ame = (forme) => {
       case 'gland': case 'pot': souffle(t, 0.05, v * 1.5, 1200, 900, o, 3); ton(520, t, 0.1, v * 0.6, 'triangle', o); break; // petit « pop »
       case 'boussole': for (let i = 0; i < 4; i++) ton(2400, t + i * 0.08, 0.02, v * 0.6, 'square', o); break; // tic de l'aiguille
       case 'carapace': case 'enclume': frappe(forme === 'enclume' ? 'fonte' : 'blinde', 0.4, t, o, 0.6); break;
+      case 'parapluie': souffle(t, 0.14, v * 3, 500, 1800, o, 1); ton(170, t + 0.1, 0.08, v * 1.4, 'triangle', o, 120); break; // la toile claque en s'ouvrant : « flop »
+      case 'libellule': for (let i = 0; i < 7; i++) souffle(t + i * 0.045, 0.03, v * 5, 2600, 3400, o, 2); break; // battement d'ailes sec et léger
       case 'patte': ton(180, t, 0.3, v, 'sawtooth', o, 120); break; // grognement de loup
       default: break;
     }

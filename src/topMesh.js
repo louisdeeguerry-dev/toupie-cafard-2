@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { PIECE } from './data/pieces.js';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
+import { lamesRangees } from './lamesFormes.js';
 import { mergeGeometries } from '../vendor/jsm/loaders/BufferGeometryUtils.js';
 import { habillerSkin, familleSkin } from './skins.js';
 import { fabriquesUniques } from './piecesUniques.js';
@@ -25,6 +26,7 @@ export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille',
   .concat(['lanceur-pied', 'lanceur-manche', 'cafard', 'decor-bureau', 'decor-objets' /* 17/12 : objets du bureau séparés, animés au clic (outils/blender/decor2.py) */, 'terrain-rebond', 'terrain-collant', 'terrain-cuve', 'boite-ferrures'])
   // 10/12 : pièces spécialisées (une seule stat) et ressort spirale, modélisés dans outils/blender/pieces5.py (un modèle par id)
   .concat(['pointe-pivot', 'pointe-rubis', 'pointe-chercheuse', 'couronne-amulettes', 'couronne-rempart', 'couronne-cerceau', 'ame-pepite', 'ame-enclume', 'ame-araignee', 'ressort-spirale'])
+  .concat(['couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs']) // 27/12 : pièces des Lames déployables (outils/blender/pieces7.py)
   .concat(['couronne-moletee', 'base-roue-libre', 'ame-de', 'ressort-poussoir', 'pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse']) // 26/12 : pièces du Coup de pouce (outils/blender/pieces6.py)
   .concat(['socle-augmentes'])
   .concat(['couronne-flasque', 'ame-socle-code', 'pointe-platine']); // 18/12 (étape 3) : pièces de montage des pièces du code (outils/blender, Artiste) ; voir montage() // 18/12 : socle des augmentes v2, bras à cardan (outils/blender/socle.py)
@@ -864,7 +866,7 @@ const SIG = (() => {
 function signature(p, g, d) { const f = p && SIG[p.id]; if (f) f(g, p, d); }
 // 6/12 : pièces à silhouette propre (src/piecesUniques.js) — elles remplacent la forme partagée ET la signature
 let UNIQUE = null;
-const unique = p => p && (UNIQUE ||= { ...fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }), ...fabriquesDecembre(), ...fabriquesPouce() })[p.id];
+const unique = p => p && (UNIQUE ||= { ...fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }), ...fabriquesDecembre(), ...fabriquesPouce(), ...fabriquesLames() })[p.id];
 function pointe(p, k = 1) { if (unique(p)) return unique(p)(p, k); const r = pointeBrut(p, k); signature(p, r.g, { h: r.h }); return r; }
 function base(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = baseBrut(p, y, k); signature(p, r.g, { y0: y, y1: r.top, r: p?.forme === 'lourde' ? 0.029 : 0.026 }); return r; }
 function couronne(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034, modelee: r.modelee }); return r; }
@@ -1045,4 +1047,35 @@ export function creerPieceToupie(id, k = 1, skin = mesSkins.get(id)) { // skin :
   g.add(part);
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;
+}
+
+// 27/12 (Louis : pièces qui portent les Lames déployables) : modèles Blender (outils/blender/pieces7.py) ; les lames viennent de lamesFormes.js.
+function fabriquesLames() {
+  // Une partie du modèle à part (matière à elle, ou cachée en jeu) : les objets dont le nom commence par « debut »
+  const separer = (nom, debut) => { const parts = MODELES[nom]; if (!parts || FUSION[nom + '#' + debut]) return; FUSION[nom + '#' + debut] = fusionner(parts.filter(q => q.nom.startsWith(debut))); FUSION[nom] = fusionner(parts.filter(q => !q.nom.startsWith(debut))); };
+  const couronneL = (matiere, haut, { flasque = true, rivets = [0.0285, 0.002] } = {}) => (p, y, k) => {
+    const g = new THREE.Group(), m = finition(matiere(p), p), md = modele(p.id, m, y);
+    if (md) g.add(md); else { const t = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0045, 12, 48), m); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); }
+    if (flasque) { const f = montage('couronne-flasque', mat(0x2b2f36, { metalness: 0.3 }, 'tourne'), y); if (f) g.add(f); }
+    g.add(lamesRangees(p.id, y + haut)); rivetsNiveau(g, k, rivets[0], y + rivets[1]); return { g };
+  };
+  const socleL = (p, y, k, m, secours) => { const g = new THREE.Group(), md = modele(p.id, m, y); if (md) g.add(md); else { const c = new THREE.Mesh(secours, m); c.position.y = y + 0.007; g.add(c); } return g; };
+  return {
+    'couronne-canif': couronneL(p => mat(p.couleur, { metalness: 0, roughness: 0.45, clearcoat: 0.45, clearcoatRoughness: 0.2 }), 0, { flasque: false, rivets: [0.0312, 0.0056] }), // plaquettes laquées
+    'couronne-eventail': couronneL(p => mat(p.couleur, { metalness: 0.05, roughness: 0.6, clearcoat: 0.2 }), 0.0036), // papier plissé
+    'couronne-faucheuse': couronneL(p => mat(p.couleur, { metalness: 0.7, roughness: 0.3, emissive: p.couleur, emissiveIntensity: 0.12 }), 0.0036),
+    'ame-parapluie': (p, y, k) => ({ g: socleL(p, y, k, mat(p.couleur, { metalness: 0, roughness: 0.6, clearcoat: 0.15, side: THREE.DoubleSide, emissive: p.couleur, emissiveIntensity: 0.05 + 0.04 * k }), new THREE.ConeGeometry(0.011, 0.01, 8)) }),
+    'ame-libellule': (p, y, k) => {
+      separer(p.id, 'aile');
+      const g = socleL(p, y, k, finition(mat(p.couleur, { metalness: 0.85, roughness: 0.25, emissive: p.couleur, emissiveIntensity: 0.1 + 0.05 * k }), p), new THREE.SphereGeometry(0.004, 16, 10));
+      const a = modele(p.id + '#aile', mat(0xd6fff8, { metalness: 0, roughness: 0.15, transparent: true, opacity: 0.6, side: THREE.DoubleSide, iridescence: 0.6, iridescenceIOR: 1.4, emissive: 0x4fd8c8, emissiveIntensity: 0.3 + 0.08 * k }), y); if (a) g.add(a);
+      return { g };
+    },
+    'base-masselottes': (p, y, k) => { // les poids laissent la place, en jeu, à ceux qui filent le long des bras (physics.js)
+      separer(p.id, 'poids');
+      const g = socleL(p, y, k, finition(mat(p.couleur, { metalness: 0.6, roughness: 0.35 }, 'tourne'), p), new THREE.CylinderGeometry(0.025, 0.02, 0.014, 40)), b = new THREE.Group(), q = modele(p.id + '#poids', mat(0xe0a83a, { metalness: 0.9 }), 0);
+      if (q) b.add(q); b.position.y = y; b.userData.lamesRangees = p.id; g.add(b); rivetsNiveau(g, k, 0.0222, y + 0.0064); return { g, top: y + 0.014 };
+    },
+    'base-tiroirs': (p, y, k) => { const g = socleL(p, y, k, finition(mat(p.couleur, { metalness: 0, roughness: 0.5, clearcoat: 0.7 }, 'bois'), p), new THREE.CylinderGeometry(0.025, 0.025, 0.014, 40)); rivetsNiveau(g, k, 0.0205, y + 0.0143); return { g, top: y + 0.014 }; },
+  };
 }

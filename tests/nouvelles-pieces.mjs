@@ -1,4 +1,4 @@
-// 26/12 (Équilibreur) : les 8 pièces de docs/IDEES-PIECES.md et les 8 du Coup de pouce (27/12) marchent avec le reste du jeu : boîtes, bots, sauvegardes (ancienne et avec
+// 26/12 (Équilibreur) : les 8 pièces de docs/IDEES-PIECES.md , les 8 du Coup de pouce et les 7 des Lames déployables (27/12) marchent avec le reste du jeu : boîtes, bots, sauvegardes (ancienne et avec
 // les nouvelles pièces), succès, missions, recherche, budget bonus = malus. Usage : node tests/nouvelles-pieces.mjs
 import assert from 'node:assert/strict';
 const memoire = new Map();
@@ -6,8 +6,9 @@ globalThis.localStorage = { getItem: k => memoire.get(k) ?? null, setItem: (k, v
 globalThis.window = globalThis; globalThis.location = { hostname: 'toupieroyale.fr' };
 const P = await import('../src/data/pieces.js'), { charger, sauver } = await import('../src/save.js'), B = await import('../src/bots.js'), ST = await import('../src/stats.js');
 const NEUVES = ['engrenage-briquet', 'engrenage-conique', 'ressort-dynamo', 'base-soucoupe', 'base-compte-tours', 'couronne-masselottes', 'pointe-helice', 'pointe-retournable',
-  'couronne-moletee', 'base-roue-libre', 'ame-de', 'ressort-poussoir', 'pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse'], CLE = 'toupie-cafard-2-v1';
-assert.equal(P.PIECES.length, 111); assert.equal(new Set(P.PIECES.map(p => p.id)).size, 111);
+  'couronne-moletee', 'base-roue-libre', 'ame-de', 'ressort-poussoir', 'pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse',
+  'couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs'], CLE = 'toupie-cafard-2-v1';
+assert.equal(P.PIECES.length, 118); assert.equal(new Set(P.PIECES.map(p => p.id)).size, 118);
 // 1. budget : bonus = malus, comme les autres pièces de la même rareté
 const totaux = p => Object.values(P.niveauxPiece(p, 1)).reduce((t, v) => (t[v > 0 ? 0 : 1] += Math.abs(v), t), [0, 0]);
 for (const id of NEUVES) { const p = P.PIECE[id], [b, m] = totaux(p); console.log(id.padEnd(22), 'bonus', b.toFixed(2), 'malus', m.toFixed(2)); for (const s of Object.keys(p.niveaux)) assert.ok(ST.STATS.some(x => x.id === s), s); for (const st of Object.values(ST.statsToupie({ ...P.DEPART, [p.slot]: id }, {}, { [id]: 5 }))) assert.ok(typeof st !== 'number' || Number.isFinite(st), id); }
