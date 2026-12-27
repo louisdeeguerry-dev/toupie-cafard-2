@@ -50,7 +50,7 @@ const F = [
   ['critique', 'Chance de coup critique', 'MIN(1,0.06*PENTE*P)', '0.0%', 'crit', 'au-delà de 100 % : toujours'],
   ['critique', 'Dégâts d\'un critique (×)', 'MAX(2,1+0.06*PENTE*P)', '0.00', 'critMult', ''],
   ['blocage', 'Coups bloqués', 'MIN(1,0.03*PENTE*P)', '0.0%', 'blocage', 'au-delà de 100 % : le surplus devient de l\'Endurance (16/12 nuit ; avant : Second souffle)'],
-  ['feu', 'Feu (1 = la toupie laisse des flammes)', 'SIGN(P)', '0', 'feu', '26/12 : par seconde et par passage, 8 PV à un gobelin, 11 % de sa rotation de départ à une toupie, × (poids ÷ 100 g) × (rotation à la pose ÷ 600) × Lames'],
+  ['feu', 'Feu (1 = la toupie laisse des flammes)', 'SIGN(P)', '0', 'feu', '26/12 : par seconde et par passage, 8 PV à un gobelin, 6 % de sa rotation de départ à une toupie (27/12 ; avant : 11 %), × (poids ÷ 100 g) × (rotation à la pose ÷ 600) × Lames'],
   ['feu', 'Durée des flammes (s)', 'P', '0.00', 'feuDuree', '26/12 : les points n\'allongent que la durée'],
   ['arc', 'Arc électrique (force)', '(0.6/REF_ARC+0.1*PENTE)*P', '0.000', 'arc', ''],
   ['arc', 'Portée de l\'arc (m)', '0.22+0.015*PENTE*P', '0.000', 'arcPortee', ''],

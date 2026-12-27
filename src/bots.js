@@ -9,7 +9,7 @@ import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from '
 // 18/12 (étape 4) : offre de Chance au-delà de 100 % → le bot l'évalue (et l'achète) comme la stat CIBLE tirée sur l'offre (points ×3,5,
 // prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible).
 export const offreBot = (o, achats) => (o.cible && !globalThis.__CHANCE_PLAFOND ? { id: o.cible, pq: (q => q && { ...q, idAchats: 'veine' })(paquetChance(o.cible, achats)) } /* 18/12 (Louis) : prix d'un lot commun de Chance, achats comptés pour la Chance */ : { id: o.id, pq: paquet(AMELIO[o.id], achats[o.id] || 0, o.rarete) });
-import { statsToupie, tempsRotation, pvDepart, interets, interetsManche, forceFeu } from './stats.js';
+import { statsToupie, tempsRotation, pvDepart, interets, interetsManche, forceFeu, usurePlusieurs } from './stats.js';
 import { compositionAvant, compositionEtape, rapportMelange, TYPES } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
 import { modAug, prixAug, apresAchat, relancesGratuites, finMancheAug, reserveMission } from './augmentes.js'; // 15/12 : augmentes (aussi pour les bots)
@@ -272,13 +272,14 @@ export const DUEL_MULTI = 2.1;
 // 15/12 (grande phase d'équilibrage) : RECALÉ SUR LA VRAIE PHYSIQUE (tests/equilibrage/caler-duel.mjs). L'ancien modèle ignorait les
 // pouvoirs spéciaux et sous-estimait tout ce qui fait TENIR la toupie (+2 points d'Endurance : 80 % de victoires en vrai, 53 % dans l'ancien).
 // Grandeurs du duel (ln des grandeurs physiques + pouvoirs spéciaux) et leurs poids, calés par tests/equilibrage/caler-duel.mjs
-export const NOMS_DUEL = ['tours', 'rotation', 'lames', 'masse', 'inertie', 'vitesse', 'rebond', 'feu', 'arc', 'laser', 'toile', 'souffle', 'blocage', 'critique', 'toupies'];
+export const NOMS_DUEL = ['tours', 'rotation', 'lames', 'masse', 'inertie', 'vitesse', 'rebond', 'feu', 'arc', 'laser', 'toile', 'souffle', 'blocage', 'critique', 'toupies', 'pouce'];
 // 26/12 : le feu a des dégâts fixes, sa force en duel suit la DURÉE des flammes. Calé sur la physique (donnees/feu-fixe-26-12.json : +0,22 à 2 s, +0,47 à 4 s,
 // divisé par le poids du feu, 0,034) ; les poids de POIDS_DUEL ne changent pas.
 const FEU_DUREE_DUEL = 3.3;
 export function grandeursDuel(s) {
   return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / MASSE_BASE), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
-    globalThis.__FEU_AVANT_26_12 ? s.feu || 0 : FEU_DUREE_DUEL * (s.feuDuree || 0) * forceFeu(s), s.arc || 0, s.laser || 0, (s.toile || 0) * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames) /* 26/12 : la force d'une toile suit aussi les Lames */, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1];
+    globalThis.__FEU_AVANT_26_12 ? s.feu || 0 : FEU_DUREE_DUEL * (s.feuDuree || 0) * forceFeu(s) /* 27/12 : Feu doux, force 0,06 : même poids, vérifié en physique (50 / 66 / 66 / 72 % à 10 / 14 / 20 / 30 points) */, s.arc || 0, s.laser || 0, (s.toile || 0) * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames) /* 26/12 : la force d'une toile suit aussi les Lames */, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1,
+    globalThis.__POUCE_AVANT_27_12 ? 0 : Math.sqrt(Math.max(0, s.pouce || 0))]; // 27/12 : le Coup de pouce en duel, qui plafonne (racine de la part de l'élan)
 }
 // 78 mesures (33 « avec / sans points » + 45 paires de stratégies) : +2 points de Second souffle gagnent 91 % des duels, Laser 77 %, Endurance 80 %…
 // 16/12 (arène de duel 40 → 35 cm) : recalé sur 33 mesures +points (1 600 duels) et 45 paires (5 800 duels) en vraie physique à 35 cm
@@ -289,13 +290,17 @@ export function grandeursDuel(s) {
 // 25/12 : TOUS les poids recalés sur la physique d'aujourd'hui (docs/EQUILIBRE-ATTAQUE.md) : 720 duels entre stratégies complètes × 2 850 essais + stats
 // seules contre un panel. Écart moyen avec la physique : 6 points de % (ancien : 48 ; il donnait 3 % de victoires à l'Hydre, la physique 87 à 93 %).
 // Refaire : tests/equilibrage/recaler-duel-bots.mjs. Ancien (16/12) : globalThis.__ATTAQUE_AVANT_25_12 = true
-export const POIDS_DUEL = globalThis.__ATTAQUE_AVANT_25_12 ? [1.86, 10.123, 2.808, 1.191, 5.609, 0.5, 7.408, 0.453, 0.129, 2.291, 0.122, 22.344, 4.565, 1.52, 2.13]
-  : [0.369, 10.993, 0.452, 0.661, 2.769, 0.004, 2.986, 0.034, 0.273, 0.485, 0.094, 12.214, 0.446, 0.609, 1.242];
+export const POIDS_DUEL = globalThis.__ATTAQUE_AVANT_25_12 ? [1.86, 10.123, 2.808, 1.191, 5.609, 0.5, 7.408, 0.453, 0.129, 2.291, 0.122, 22.344, 4.565, 1.52, 2.13, 0]
+  : globalThis.__DUEL_BOTS_AVANT_27_12 ? [0.369, 10.993, 0.452, 0.661, 2.769, 0.004, 2.986, 0.034, 0.273, 0.485, 0.094, 12.214, 0.446, 0.609, 1.242, 0.13] // 27/12 : Coup de pouce 0,13 (mesuré : 5 / 10 / 20 points gagnent 55 / 55 / 57 % contre la toupie de départ, docs/EQUILIBRE-COUP-DE-POUCE.md)
+  : [0.187, 10.155, 0.459, 0.627, 2.508, 0, 2.423, 0.048, 0.222, 0.478, 0.091, 13.432, 0.904, 0.747, 1.049, 0.1]; // 27/12, grande passe : recalé avec 76 duels de spécialistes de plus (chaque stat à 5, 10, 20 et 30 points) : écart 9,5 → 6,5 points de %, stratégies complètes 6,2 → 6,0. L'ancien ne voyait pas assez le Critique, le Feu et le Blocage à forte dose
 export const SIGMA_DUEL = 0.272;
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);
   if (globalThis.__DUEL_ANCIEN) return forceDuelAncien(s); // tests seulement : comparer avec l'ancien modèle
-  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], 0));
+  // 27/12 : usure à plusieurs (essai éteint, stats.js) : en vraie physique elle pèse un tiers de moins que ce que dit la durée de rotation seule
+  // (Hydre : 95 % de duels sans la règle, 62 % avec 8 %, 51 % avec 10 %)
+  const usure = globalThis.__USURE_PLUSIEURS ? 3.55 * Math.log(usurePlusieurs(s.toupies - 1 - (j.niveaux?.jumelle || 0))) : 0;
+  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], usure));
 }
 // (obsolète 15/12, gardé pour comparer) ancien modèle : hasard uniforme 0,7-1,3
 function forceDuelAncien(s) {

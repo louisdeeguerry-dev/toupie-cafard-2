@@ -489,6 +489,11 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ENDURANCE_AVANT_26_12) POINT.end
 // devenu faux depuis les règles de combat du 19/12. Posé après le budget : les pièces gardent leurs points. Rotation : réglée à part, plus haut (avant le budget). Tourbillon : non touché (voir le
 // document). Ancien réglage (POINT et modèle des bots) : globalThis.__ATTAQUE_AVANT_25_12 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__ATTAQUE_AVANT_25_12) Object.assign(POINT, { laser: 0.18, lames: 2.1, feu: globalThis.__FEU_AVANT_26_12 ? 1.1 : globalThis.__FEU_FIXE_26_12 ? 0.2 : 0.19 /* 26/12 (Louis) : 1 point = 0,19 s de flammes en plus (0,2 avec les dégâts fixes) */, arc: 0.18 /* 0,16 avant le nouveau mélange des gobelins */, toile: 0.9 }, globalThis.__POINT);
+// 27/12, GRANDE PASSE (Louis : « Refaire une grande passe d'équilibrage ») : toutes les stats comparées à points égaux en vraie physique (docs/GRANDE-PASSE-27-12.md).
+// On baisse ce qui dépassait en duel (Équilibre 0,913, Inertie 0,0465, Second souffle 0,0136, Laser 0,18, Feu 0,19, Critique 0,945, Lames 2,1, Toile 0,9, Éclairs 0,18), on monte Rebond (0,293)
+// et Blocage (0,662), et on baisse le Diamètre contre les gobelins (1,5). Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__PASSE_AVANT_27_12 = true
+if (!['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { equilibre: 0.32, inertie: 0.0235, souffle: 0.009, laser: 0.12, feu: globalThis.__FEU_FORT_27_12 ? 0.12 : 0.16, arc: 0.15,
+  critique: 0.65, lames: 1.9, toile: 0.75, rebond: 0.4, blocage: 0.9, diametre: 1.2 }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT

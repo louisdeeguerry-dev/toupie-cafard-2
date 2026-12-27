@@ -3886,3 +3886,15 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — Valeurs du Coup de pouce en % et ses 8 pièces (PC)
 **Prompt optimisé** : Rôle : équilibreur. Fixer la base du Coup de pouce (moyenne pour toute toupie, en % de l'élan du lancer), la force d'un point et les points des 8 pièces de l'Artiste. À points égaux : moins fort que l'Élan, utile en duel comme contre les gobelins, jamais sous 0. Remettre bots et bancs sur la nouvelle règle. Vérifier qu'une toupie très rapide ne traverse pas un gobelin. Ne pas publier.
 **Fait** : base 30 %, +5 % par point ; +20 points écrasent 2,9 gobelins sur 10 contre 3,9 pour l'Élan (étape 6) et gagnent 57 % des duels. 8 pièces ajoutées, FR et EN, anciennes pièces inchangées. Traversée : jamais à 60 images/s à vitesse normale, mais oui à 20-30 images/s et en accéléré (à corriger par le Développeur). Non publié.
+
+## 2026-12-27 — Grande passe d'équilibrage (PC)
+**Prompt optimisé** : Rôle : équilibreur. D'abord les outils (Coup de pouce des bots en duel, monte-carlo.js), puis la table POINT seulement : comparer toutes les stats à 5, 10, 20 et 30 points en duel, contre les gobelins et en argent, en montant et en baissant. Ne pas toucher aux décisions de Louis. Donner l'argent avec et sans le réglage des gros gobelins. Ne pas publier.
+**Fait** : 10 stats baissées (surtout Équilibre, Inertie, Feu), Rebond et Blocage montés. Places des stats de duel : 1,1 à 5,5 avant, 2,6 à 5,0 après. Restent trop forts avec Poids + Lames + Rotation : Éclairs, Feu, Toile (leurs règles multiplient). Le geste de base rapporte +46 % d'argent sur une partie entière. Non publié.
+
+## 2026-12-27 — Hydre et Feu vérifiés en vraie physique (PC)
+**Prompt optimisé** : Rôle : équilibreur. Mesurer l'Hydre complète aux étapes 3, 6 et 9 contre les meilleures stratégies, ancien et nouveau réglage ; dire quand un joueur a sa deuxième toupie. Si elle domine, proposer une seule règle simple et linéaire, éteinte. Vérifier la montée du Feu entre 10 et 20 points et son origine. Fusionner `achats-ouverts` dans `grande-passe`. Ne pas publier.
+**Fait** : l'Hydre domine vraiment (86 à 99 % des duels), déjà avant la passe. Règle éteinte : chaque toupie en plus fait perdre la rotation 10 % plus vite → 51 % des duels. Feu : pente raide de 10 à 16 points, car l'adversaire arrive dans les flammes après 1 s ; essai éteint « Feu doux » 49 % à 10 points, 66 % à 20. Fusion faite, rien de publié.
+
+## 2026-12-27 — Feu doux allumé (PC)
+**Prompt optimisé** : Rôle : équilibreur. Allumer le Feu doux par défaut sur `grande-passe`, garder l'ancien réglage derrière un interrupteur, mettre à jour les textes et STATS.xlsx, passer les contrôles. L'usure à plusieurs toupies reste éteinte. Ne pas publier.
+**Fait** : flammes de 0,16 s par point, 6 % de rotation perdue par seconde contre une toupie (avant : 0,12 s et 11 %). Duels : 49 % à 10 points, 66 % à 20. Ancien réglage : `__FEU_FORT_27_12`.

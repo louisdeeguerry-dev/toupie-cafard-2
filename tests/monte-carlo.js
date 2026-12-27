@@ -5,7 +5,8 @@
 // STRATEGIES=1 (7/12) : chaque joueur joue une stratégie de src/data/strategies.js (pièces + achats) ; sortie : strat par joueur.
 // THESAURISE=1 [SEUIL=1000] [PART=0.5] (7/12) : le joueur 0 = meilleures pièces Tirelire, n'achète rien avant SEUIL 💰 puis dépense PART de son argent.
 // SANS_POUCE=1 (26/12) : sans le Coup de pouce (ni geste ni stat), pour comparer avec et sans. Par défaut, chaque joueur fait son geste
-// une fois par lancer, comme un bot du jeu (match.js, pouceBots) : après 1 à 3 s, quand sa toupie a ralenti, vers la cible la plus proche.
+// une fois par lancer, comme un bot du jeu (match.js, pouceBots) : après 1 à 3 s, vers la cible la plus proche, en tenant compte de sa vitesse.
+// 27/12 : sans attendre que la toupie ralentisse (l'élan du geste s'ajoute, plus de vitesse remplacée).
 // Lancer d'abord : python3 -m http.server 8123   puis : node tests/monte-carlo.js [parties = 100] [pages en parallèle = 4] [sortie.json]
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -42,14 +43,19 @@ async function jouer(b, n, graine) {
       const a = g[0]; if (a.__pt == null) a.__pt = 1 + Math.random() * 2;
       if (a.__pfin || temps < a.__pt) return;
       const m = g.filter(t => ph.enJeu(t) && !t.pouceFait); if (!m.length) { a.__pfin = true; return; }
-      const ratio = Math.min(...m.map(t => Math.hypot(t.vx, t.vz) / Math.max(1e-6, t.vPouce0 || t.s.vitesse)));
-      if (ratio > Math.min(1, m[0].s.pouce || 0) * 0.9 && temps < a.__pt + 4) return;
       a.__pfin = true;
       const cx = m.reduce((s, t) => s + t.x, 0) / m.length, cz = m.reduce((s, t) => s + t.z, 0) / m.length;
       let best = null, bd = Infinity; for (const c of cibles()) { const d = Math.hypot(c.x - cx, c.z - cz); if (d < bd) { bd = d; best = c; } }
       if (!best) return;
       const ang = Math.atan2(best.z - cz, best.x - cx) + 0.3 * (Math.random() - 0.5);
-      ph.coupDePouce(g, Math.cos(ang), Math.sin(ang));
+      ph.coupDePouce(g, ...viserPouce(m[0], Math.cos(ang), Math.sin(ang)));
+    }
+    function viserPouce(t, cx, cz) { // copie de match.js (non exportée) : le geste qui amène la vitesse vers la cible
+      const a = Math.max(0, t.s.pouce || 0) * (t.vPouce0 || t.s.vitesse); if (a < 1e-6) return [cx, cz];
+      const vp = t.vx * cx + t.vz * cz, qx = t.vx - vp * cx, qz = t.vz - vp * cz, q = Math.hypot(qx, qz), v = Math.hypot(t.vx, t.vz);
+      if (q < a) { const lam = vp + Math.sqrt(a * a - q * q); if (lam > 1e-9) return [(lam * cx - t.vx) / a, (lam * cz - t.vz) / a]; }
+      const an = Math.asin(Math.min(1, a / v)), si = Math.sin(an) * (Math.sign(t.vx * cz - t.vz * cx) || 1), co = Math.cos(an), ux = t.vx / v, uz = t.vz / v, r = Math.sqrt(Math.max(0, v * v - a * a));
+      return [((ux * co - uz * si) * r - t.vx) / a, ((ux * si + uz * co) * r - t.vz) / a];
     }
     function lancerG(g, haut = false, viserCafards = false) { // même point de départ, en éventail (0,22 rad), comme le jeu
       const a = g[0]; lancer(a, haut, viserCafards);
