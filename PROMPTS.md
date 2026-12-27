@@ -3920,3 +3920,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — Coup de pouce basé sur l'élan de base (PC)
 **Prompt optimisé** : Rôle : équilibreur. La poussée du Coup de pouce doit être une part de l'élan de base (toupie sans aucun point, calculé), jamais renforcée par l'Élan, la jauge ou le parfait ; même règle contre les gobelins, en duel, pour les bots et en ligne. Garder 30 % sans point et la valeur du point. Textes français et anglais, Excel, test relançable, interrupteur, mesures avant et après. Ne rien publier.
 **Fait** : appliqué (28,5 cm/s quel que soit l'Élan ; avant 28,5 / 59,9 / 91,2 à 0 / 10 / 20 points). Élan : −7 à −10 % de gobelins ; Coup de pouce : pas de perte, toujours sous la moyenne. Réglage proposé, non appliqué. Ancien : `__POUCE_ELAN_LANCER_27_12`. Détails : docs/EQUILIBRE-COUP-DE-POUCE.md.
+
+## 2026-12-27 — Coup de pouce renforcé (PC)
+**Prompt optimisé** : Rôle : équilibreur. Amener la stat Coup de pouce au niveau des autres stats par la seule table POINT, en mesurant vraiment (gobelins étapes 2 et 6, duels, place moyenne, mélange avec l'Élan). Garder les 30 % de départ, vérifier les 8 pièces et leurs malus, jamais de poussée sous 0. Interrupteur, test, Excel. Ne rien publier.
+**Fait** : `POINT.pouce` 1,75 → 4,5 (+12,8 % par point), place 5,74 → 4,65 (milieu 4,5). Les 4 pièces à malus deviennent presque neutres. Ancien : `__POUCE_AVANT_RENFORT`. Détails : docs/EQUILIBRE-COUP-DE-POUCE.md.

@@ -418,9 +418,10 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON) Object.assign(P
 // Rotation des pièces seraient × 4 et le pire assemblage partirait avec une rotation négative. Les recettes des pièces sont donc reconverties en points.
 // Ancien réglage (POINT, pièces et poids des tours dans le modèle de gobelins des bots) : globalThis.__ROTATION_AVANT_25_12 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__ROTATION_AVANT_25_12) POINT.puissance = 0.8;
+// 27/12 nuit (Louis : renforcer le Coup de pouce) : 1,75 → 4,5, 1 point = +12,8 % de l'élan de base (docs/EQUILIBRE-COUP-DE-POUCE.md) : place moyenne au milieu des stats. Ancien : globalThis.__POUCE_AVANT_RENFORT = true
 // 27/12 (Louis : le Coup de pouce en % de l'élan de base) : réglé en vraie physique (docs/EQUILIBRE-COUP-DE-POUCE.md), 1,3 → 1,75 : 1 point = +5 % de l'élan de base (27/12 soir ; avant : de l'élan du lancer),
 // moins fort que l'Élan à points égaux. Avec l'ancienne règle du geste (__POUCE_AVANT_27_12), l'ancien réglage revient.
-POINT.pouce = globalThis.__POUCE_AVANT_27_12 ? 1.3 : 1.75;
+POINT.pouce = globalThis.__POUCE_AVANT_27_12 ? 1.3 : globalThis.__POUCE_AVANT_RENFORT ? 1.75 : 4.5;
 POINT.deploie = 0.25; // 27/12 (Lames déployables, docs/LAMES-DEPLOYABLES-VALEURS.md) : 1 point = +0,25 cm de portée après un lancer normal à fond (provisoire avant : 0,7). Réglé en vraie physique AVEC la riposte de l'adversaire gardée après un coup de lame (à corriger dans physics.js)
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
