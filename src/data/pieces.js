@@ -444,7 +444,9 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON && !globalThis._
 // 18/12 (Louis + Testeur, docs/notes-sessions/2026-12-18-glisse.md) : Glisse de base très faible (perte 50 %/s, COEF.frottement, stats.js) et 0 % de perte
 // en 5 lots communs = 15 points : 1 / (COEF.glisse 0,1 × PENTE_GLOBALE 0,57 × 15) = 1,17 (avant 4,4 : 0 % à 3,99 points). Placé APRÈS le budget des
 // pièces : elles gardent leurs points (leur effet de Glisse est ÷ 3,8). Ancien (base et POINT) : globalThis.__GLISSE_AVANT_18_12 = true
-if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT && !globalThis.__GLISSE_AVANT_18_12) POINT.glisse = 1 / (0.1 * PENTE_GLOBALE * 15);
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT && !globalThis.__GLISSE_AVANT_18_12) POINT.glisse = 1 / (0.1 * PENTE_GLOBALE * (globalThis.__GLISSE_AVANT_26_12 ? 15 : 30));
+// 26/12 (Louis : « beaucoup nerfé l'évolution de la glisse […] dès qu'on prend un petit peu de glisse, on écrase tous les cafards ») : 1,17 → 0,585, soit
+// 0 % de perte à 30 points au lieu de 15. Base (33 %/s) et prix inchangés. Mesure : docs/EQUILIBRE-GLISSE.md. Ancien : globalThis.__GLISSE_AVANT_26_12 = true
 // 20/12 (Louis : « oui, rééquilibrer » la Ferme à cafards, 1re en parties longues depuis les paliers d'argent) : comparaison PAR STAT (+3 points, parties longues) :
 // Tourbillon +1,28 place contre 0,93 pour la Puissance et 0,18 à 0,45 pour les stats d'argent → 0,2 → 0,07 (+0,86 place). Placé APRÈS le budget des pièces :
 // elles gardent leurs points (leur effet de Tourbillon est ÷ 2,9). Ancien : globalThis.__TORNADE_AVANT_20_12 = true
@@ -458,12 +460,16 @@ if (!globalThis.__ANCIEN_17_12 && globalThis.__NID_05_20_12) POINT.nid = 0.5;
 // 21/12 (Louis, option B, docs/notes-sessions/2026-12-21-diametre.md) : rayon de base ×1,15 (stats.js) et évolution −10 % en cm par point : 2,7 → 2,11.
 // Placé APRÈS le budget des pièces : elles gardent leurs points. Ancien : globalThis.__DIAMETRE_AVANT_21_12 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__DIAMETRE_AVANT_21_12) POINT.diametre = globalThis.__DIAMETRE_211_21_12 ? 2.11 : 1.5; // 21/12 (Louis, « moyenne », arène 0,55 m) : 2,11 → 1,5 (+0,7 cm par point) ; ancien : __DIAMETRE_211_21_12
+// 26/12 (Louis : « diminuer la diminution de perte de vitesse […] ne pas changer le coût en boutique mais changer le rapport de réduction ») : un point
+// d'Endurance retire 2 fois moins de perte de vitesse (3,33 %/s : 3,25 à 10 points, 2,92 à 50 ; 0 % à 408 points au lieu de 203). Posé après le budget :
+// les pièces gardent leurs points. docs/EQUILIBRE-ENDURANCE.md. Avant (0,0865) : globalThis.__ENDURANCE_AVANT_26_12 = true
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__ENDURANCE_AVANT_26_12) POINT.endurance = 0.043;
 // 25/12 (Louis : « il faut qu'il [le Laser] soit aussi puissant que les autres stats d'attaque. Je veux vraiment que tout soit équilibré ») : stats
 // d'ATTAQUE réglées en vraie physique (docs/EQUILIBRE-ATTAQUE.md) : des joueurs spécialisés, une stat chacun, finissent à la même place. Référence :
 // Critique (0,945, inchangée). Avant : laser 0,0685, lames 0,668, feu 0,27, arc 0,618, toile 1,59, réglés le 16/12 avec un modèle de duel des bots
 // devenu faux depuis les règles de combat du 19/12. Posé après le budget : les pièces gardent leurs points. Rotation : réglée à part, plus haut (avant le budget). Tourbillon : non touché (voir le
 // document). Ancien réglage (POINT et modèle des bots) : globalThis.__ATTAQUE_AVANT_25_12 = true
-if (!globalThis.__ANCIEN_17_12 && !globalThis.__ATTAQUE_AVANT_25_12) Object.assign(POINT, { laser: 0.18, lames: 2.1, feu: globalThis.__FEU_AVANT_26_12 ? 1.1 : 0.2 /* 26/12 (Louis) : dégâts fixes, 1 point = 0,2 s de flammes en plus */, arc: 0.18 /* 0,16 avant le nouveau mélange des gobelins */, toile: 0.9 }, globalThis.__POINT);
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__ATTAQUE_AVANT_25_12) Object.assign(POINT, { laser: 0.18, lames: 2.1, feu: globalThis.__FEU_AVANT_26_12 ? 1.1 : globalThis.__FEU_FIXE_26_12 ? 0.2 : 0.19 /* 26/12 (Louis) : 1 point = 0,19 s de flammes en plus (0,2 avec les dégâts fixes) */, arc: 0.18 /* 0,16 avant le nouveau mélange des gobelins */, toile: 0.9 }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT

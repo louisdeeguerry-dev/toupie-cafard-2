@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT } from './config.js';
 import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
-import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_FIXE } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { fusionnerRigide } from './regroupement.js';
 import { familleTrainee, familleSet, EFFETS } from './skins.js';
@@ -54,7 +54,7 @@ export const CHOC = {
   poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
   // 25/12 (Louis : « un tout petit peu plus fort, mais pas plus loin ») : force du Tourbillon sur les GOBELINS seulement ; portée et duel inchangés.
   tornadeCafard: globalThis.__TORNADE_CAFARD_AVANT_25_12 ? 1 : 1.2,
-  tornadeToupie: 0.4, feuToupie: 0.009 /* avant le 26/12 (× force) */, feuFixeGobelin: FEU_FIXE.gobelin, feuFixeToupie: FEU_FIXE.toupie /* 26/12 (Louis) : dégâts FIXES par seconde et par passage : points de vie d'un gobelin, part de la rotation de départ d'une toupie */, toileFrein: globalThis.__TOILE_AVANT_26_12 ? 0.28 : 0.03, toileRotation: 0.013, piegeFrein: 0.25, piegeRotation: 0.02 /* 26/12 : piège de gobelin, à chaque ENTRÉE dedans (voir freiner) */, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
+  tornadeToupie: 0.4, feuToupie: 0.009 /* avant le 26/12 (× force) */, feuRefGobelin: FEU_REF.gobelin, feuRefToupie: FEU_REF.toupie /* 26/12 (Louis) : par seconde et par passage, pour une force de 1 (forceFeu) : points de vie d'un gobelin, part de la rotation de départ d'une toupie */, toileFrein: globalThis.__TOILE_AVANT_26_12 ? 0.28 : 0.03, toileRotation: 0.013, piegeFrein: 0.25, piegeRotation: 0.02 /* 26/12 : piège de gobelin, à chaque ENTRÉE dedans (voir freiner) */, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
   masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ poids de base) des tireurs et vitesse moyenne pendant la charge (mesurés)
 };
 
@@ -259,16 +259,17 @@ function majLaser(dt, cb) {
 const flammes = [];
 const flammeGeo = new THREE.CircleGeometry(1, 12);
 const reserveFlammes = [];
-// 26/12 (Louis) : dégâts FIXES, les points de Feu n'allongent que la durée, et 1 passage = 1 × les dégâts (2 passages au même endroit = 2 ×).
+// 26/12 (Louis) : dégâts selon le poids, la rotation (à la pose) et les Lames de la toupie qui pose le feu (forceFeu, stats.js) ; les points de Feu n'allongent
+// que la durée ; 1 passage = 1 × les dégâts (2 passages au même endroit = 2 ×). Dégâts fixes : globalThis.__FEU_FIXE_26_12 = true
 // Une flamme tous les 3 cm : plusieurs flammes d'un MÊME passage touchent la cible. Elles sont numérotées (toupie.flammeNo) : une suite de numéros
 // qui se suivent = un passage. Ancienne règle (force × Feu × Lames, additionnée flamme par flamme) : globalThis.__FEU_AVANT_26_12 = true
 const FEU_AVANT = () => !!globalThis.__FEU_AVANT_26_12;
 let numeroCible = 0, poseur = null; // poseur : la dernière toupie dont une flamme touche la cible (c'est elle qui écrase le gobelin)
-function passagesDeFeu(x, z, marge, camp) { // nombre de passages de feu sur la cible (camp : celui de la cible, ses propres flammes ne comptent pas)
+function passagesDeFeu(x, z, marge, camp) { // somme des forces des passages de feu sur la cible (chaque passage compte la force de SES flammes, voir forceFeu ; camp : celui de la cible, ses propres flammes ne comptent pas)
   let n = 0; numeroCible++; poseur = null;
   for (const f of flammes) { // dans l'ordre de pose
     const p = f.toupie; if (!p || (camp !== undefined && p.camp === camp) || Math.hypot(x - f.x, z - f.z) > f.r + marge) continue;
-    if (p.feuCible !== numeroCible || p.feuVu !== f.no - 1) n++;
+    if (p.feuCible !== numeroCible || p.feuVu !== f.no - 1) n += f.force;
     p.feuCible = numeroCible; p.feuVu = f.no; poseur = p;
   }
   return n;
@@ -458,7 +459,7 @@ export function majToupies(dt, cb) {
     // Traînée de feu : une flamme tous les 3 cm parcourus
     if (s.feu) {
       t.flammeT += Math.hypot(t.vx, t.vz) * dt;
-      if (t.flammeT > 0.03) { t.flammeT = 0; nouvelleFlamme(t.x, t.z, r * 0.9, s.feuDuree, s.feu * DEGATS_BASE * s.lames, t); } // flammes plus larges (28/11) : les cafards lents y entrent
+      if (t.flammeT > 0.03) { t.flammeT = 0; nouvelleFlamme(t.x, t.z, r * 0.9, s.feuDuree, FEU_AVANT() ? s.feu * DEGATS_BASE * s.lames : forceFeu(s, t.rotation), t); } // flammes plus larges (28/11) : les cafards lents y entrent
     }
 
     // Tourbillon : portée mesurée depuis le BORD de la toupie (une toupie large attire aussi) ; la marge au-delà du bord
@@ -567,13 +568,13 @@ export function majToupies(dt, cb) {
     for (const c of cafards) {
       if (c.mort || c.chute > 0) continue;
       const n = passagesDeFeu(c.x, c.z, c.r * 0.5); if (!n) continue;
-      c.brule = (c.brule || 0) + n * CHOC.feuFixeGobelin * dt;
+      c.brule = (c.brule || 0) + n * CHOC.feuRefGobelin * dt;
       if (c.brule > 0.5) { const b = c.brule; c.brule = 0; frapperCafard(poseur, c, b, cb, true, true); }
     }
     for (const t of toupies) {
       if (!t.lancee || t.tombe) continue;
       const n = passagesDeFeu(t.x, t.z, t.s.rayon * 0.6, t.camp); if (!n) continue;
-      t.rotation -= t.rotationMax * CHOC.feuFixeToupie * n * dt;
+      t.rotation -= t.rotationMax * CHOC.feuRefToupie * n * dt;
       t.brulure = 0.3; // repère visuel (lueur orange)
     }
   }

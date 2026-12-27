@@ -193,3 +193,28 @@ Lancer fort, vitesse / rotation (points de %) après 1,2 s, avant → après :
 
 Avec un lancer mou (40 %), les pertes d'après sont les mêmes. Contre 10 gobelins (1 000 lancers par case), rien ne bouge au-delà du hasard : toupie sans points à l'étape 5, 2,14 → 2,10 écrasés et 5,3 → 5,2 d'argent ; avec 10 Poids, 2,12 → 2,22.
 Le modèle des bots contre les gobelins reste donc inchangé. Refaire : `tests/equilibrage/feu.mjs … pieges`. Ancienne règle : `globalThis.__PIEGES_AVANT_26_12 = true`.
+
+## 26/12 : Traînée de feu proportionnelle (Louis, branche `feu-proportionnel`)
+Règle : dégâts d'une flamme = référence × (poids ÷ 100 g) × (rotation au moment de la pose ÷ 600 tr/min) × Lames, linéaire dans chacun, pour la toupie qui POSE.
+Un passage compte la force de ses flammes ; deux passages = la somme. Les points de Feu n'allongent que la durée. Une flamme tous les 3 cm (inchangé).
+Réglage : référence 8 PV/s et 11 %/s (`FEU_REF`, stats.js), `POINT.feu` 0,2 → 0,19. En jeu, la toupie de départ pose des flammes à 0,94 de force en moyenne.
+Vraie physique, 900 essais par mesure (toupie de départ) :
+
+| Points de Feu | Duels gagnés avant → après | Gobelins écrasés étape 1 / 3 / 5, avant → après |
+|---|---|---|
+| 5 | 36 → 37 % | 3,72 / 2,95 / 2,17 → 3,72 / 2,96 / 2,16 |
+| 10 | 53 → 52 % | 4,04 / 3,10 / 2,53 → 3,98 / 3,29 / 2,53 |
+| 20 | 76 → 75 % | 4,55 / 3,71 / 3,36 → 4,48 / 3,81 / 3,27 |
+
+Duels gagnés à 5 / 10 / 20 points (300 essais ; ligne « moyenne » : 900 pour Feu et Critique, 300 pour Laser) :
+
+| Toupie | Feu | Critique | Laser |
+|---|---|---|---|
+| légère (Poids −5) | 26 / 45 / 72 | 31 / 44 / 59 | 29 / 51 / 63 |
+| moyenne | 37 / 52 / 75 | 41 / 51 / 66 | 41 / 58 / 66 |
+| lourde (Poids +10) | 72 / 80 / 94 | 66 / 68 / 73 | 76 / 86 / 88 |
+| Poids, Lames et Rotation +10 (10 points de la stat) | 87 | 75 | 95 |
+
+Place moyenne du spécialiste : Feu 3,93, Critique 4,03, Laser 4,02 (avant : Feu 3,50, Critique 4,04). Très sensible : 0,17 s par point donne 5,40 (à 12 %/s).
+Terrain en 5 s : Élan −5 = 28 flammes, 0 = 51, +10 = 83, +20 = 102. Dégâts fixes : `globalThis.__FEU_FIXE_26_12 = true`.
+Refaire : `node tests/equilibrage/feu.mjs <playwright-core> preuves | terrain | mesures …`. Données : `donnees/feu-proportionnel-26-12.json`.
