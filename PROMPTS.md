@@ -4174,3 +4174,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **🎯 Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, installe » (chacun garde la moitié de ses points à chaque fin de mois ; 100 € au premier du classement le 28 février 2027). Relire le travail du Développeur, installer au serveur, puis publier.
 
 **Fait** : branche `concours-100` (ef70b12) relue ; `docs/supabase/concours.sql` installé le 28/12 (migration `concours_saisons_mensuelles`), première baisse le 31/01/2027. Reste : accord de Louis sur les délais du règlement (7 et 14 jours), puis publication du bouton et du règlement.
+
+## 2026-12-28 — Délais du règlement du concours (PC)
+
+**🎯 Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, ces délais » (7 jours pour prévenir le gagnant, 14 jours pour qu'il réponde). Compléter le règlement et publier le concours avec le reste.
+
+**Fait** : règlement daté du 28/12/2026, concours réuni au suivi des boîtes, au cadeau et aux nouveautés (`achats-ouverts` 001f75f, version 46da8aaa) ; essais en cours, puis publication.
