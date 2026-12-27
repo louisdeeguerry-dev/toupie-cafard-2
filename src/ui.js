@@ -7,7 +7,7 @@ import { SKINS, FAMILLES, NB_SKINS, nomSkin } from './skins.js';
 import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { CHOC, BORDS } from './physics.js';
-import { CONCRET, STYLES, styleToupie, FEU_REF, forceFeu } from './stats.js';
+import { CONCRET, STYLES, styleToupie, FEU_REF, forceFeu, plusCoupLames } from './stats.js';
 import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, effetVisible, BORNES, nb, auDela100, concretAvantApres, statsRecherche, piecesRecherche } from './stats.js';
 import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, apercuInterets, niveauxAchat, mesStats as mesStatsUI } from './match.js';
 import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE, MULT_CHANCE_AU_DELA } from './config.js';
@@ -220,7 +220,7 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
 const pcC = x => `${nb(x * 100)} %`, sgPc = x => `${x >= 0 ? '+' : '−'}${nb(Math.abs(x) * 100)} %`;
 const COURT = {
   endurance: s => `perd ${nb(s.perte * 100)} %/s`, puissance: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min`, glisse: s => s.perteDepl < 0 ? `−${pcC(-s.perteDepl)}/s : accélère` : `perd ${pcC(s.perteDepl)}/s`,
-  lames: s => `${sgPc(s.lames - 1)} dégâts`, inertie: s => s.inertie <= 1 ? `−${pcC(1 - s.inertie)} reçus` : `+${pcC(s.inertie - 1)} reçus`, // 9/12 : % de réduction des dégâts reçus equilibre: s => `chute à ${pcC(s.seuilChute)}`,
+  lames: s => !globalThis.__MULTIPLICATIONS_27_12 ? `${s.lames >= 1 ? '+' : '−'}${nb(Math.abs(plusCoupLames(s).gobelin), 2)} dégâts` /* 27/12 : par coup sur un gobelin */ : `${sgPc(s.lames - 1)} dégâts`, inertie: s => s.inertie <= 1 ? `−${pcC(1 - s.inertie)} reçus` : `+${pcC(s.inertie - 1)} reçus`, // 9/12 : % de réduction des dégâts reçus equilibre: s => `chute à ${pcC(s.seuilChute)}`,
   deploie: s => s.deploie ? `+${nb(s.deploie * 100)} cm` : '—', // 27/12 : portée des Lames déployables (lancer normal à fond)
   pouce: s => s.pouce > 0 ? (globalThis.__POUCE_AVANT_27_12 ? `${pcC(s.pouce)} du lancer` : globalThis.__POUCE_ELAN_LANCER_27_12 ? `${pcC(s.pouce)} de l'élan` : `+${nb(CONCRET.pouce.v(s))} cm/s`) : '—', // 26/12 ; 27/12 : « 30 % de l'élan de base » est coupé dans le panneau 📊 : la vitesse ajoutée, le % est dans l'infobulle
   rebond: s => `garde ${pcC(s.vitesseBord)}`, precision: s => `zone ${pcC(Math.max(0, s.parfait))}`, // 8/12 : vitesse gardée sur un bord normal

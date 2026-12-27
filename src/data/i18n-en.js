@@ -1483,4 +1483,8 @@ export default {
 "{n} dégâts par ligne traversée, lignes qui durent {n} s": "{n} damage per line crossed, lines last {n} s",
 "{n} 💰 par gobelin de la série ({n} s pour enchaîner)": "{n} 💰 per goblin in the streak ({n} s to chain)",
 "{n} 💰 par gobelin en combo": "{n} 💰 per goblin in a combo",
+"Plus de dégâts par contact ({n} dégâts par coup et par point sur un gobelin, {n} en duel, toujours).": "More damage per contact ({n} damage per hit and per point on a goblin, {n} in duels, always).",
+"{n} dégâts par coup sur un gobelin ({n} en duel)": "{n} damage per hit on a goblin ({n} in duels)",
+"{n} dégâts par coup sur un gobelin": "{n} damage per hit on a goblin",
+"{n} dégâts": "{n} damage",
 };

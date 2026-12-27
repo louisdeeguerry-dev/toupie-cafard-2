@@ -4,11 +4,17 @@
 import { AUGMENTE, AUGMENTES, NB_AUGMENTES, STATS_MUTATION } from './data/augmentes.js';
 import { PIECE, niveauxPiece, nivMaxPiece } from './data/pieces.js';
 import { inflation } from './data/boutique.js';
-import { statsToupie, PLANCHER, VALEURS_FIXES } from './stats.js';
+import { statsToupie, PLANCHER } from './stats.js';
 import { COMBAT } from './config.js';
 
 const aug = j => (j.aug ||= { ids: [], etat: {} });
 const fx = j => aug(j).ids.map(id => AUGMENTE[id]?.fx).filter(Boolean);
+// 27/12 (Louis : « c'est l'augmentation qui est fixe ») : les augmentes contre les gobelins ajoutent +X dégâts par coup au lieu de
+// multiplier : (ancien facteur − 1) × dégâts d'un coup de la toupie de base sur un gobelin (K_CAFARD_ROTATION, toutes ses parts à 1) ≈ 5,66.
+// Les augmentes de prix et de PV gardent leurs % (un −X 💰 fixe ferait tomber un achat à 7 💰 à 1 💰).
+// globalThis.__MULTIPLICATIONS_27_12 = true // ancien jeu : améliorations en × et ÷ au lieu de valeurs fixes (+X), voir docs/VALEURS-FIXES.md
+export const AUG_REF = { coup: COMBAT.K_CAFARD_ROTATION };
+export const plusAug = (j, cle, ref = AUG_REF.coup) => fx(j).reduce((t, f) => (f[cle] != null ? t + (f[cle] - 1) * ref : t), 0);
 export const augmentesDe = j => aug(j).ids.map(id => AUGMENTE[id]).filter(Boolean);
 // 17/12 soir (Louis : « ce qu'elles nous ont apporté dans la partie, typiquement combien de dégâts bonus sur les cafards ») :
 // e.apport[id] = { argent, degatsCafards, pvGagnes, pvEvites, pvBonus, pvPerdus, economise, points: {stat: v} }
@@ -37,14 +43,6 @@ export const noterRelanceGratuite = (j, prix) => partagerSomme(j, 'relances', pr
 
 // Modificateurs cumulés : produits pour les ×, sommes pour le reste
 const PRODUITS = new Set(['cafards', 'prix', 'pvInfliges', 'pvRecus']);
-// 27/12 (Louis : « aucune multiplication, que des additions ») : les augmentes en % deviennent des valeurs fixes qui s'ADDITIONNENT,
-// chacune vaut (son ancien facteur − 1) × une référence : la valeur d'aujourd'hui pour une toupie moyenne (valeurs : Équilibreur).
-//   coup : dégâts d'un coup de la toupie de base sur un gobelin (K_CAFARD_ROTATION, toutes ses parts à 1) ≈ 5,66 ;
-//   prix : prix médian d'un achat de boutique (paquets 0 à 5 de chaque stat, mesuré le 27/12) = 52 💰 ;
-//   pv : PV d'un duel typique (non mesuré : à régler par l'Équilibreur).
-// globalThis.__MULTIPLICATIONS_27_12 = true // ancien jeu : améliorations en × et ÷ au lieu de valeurs fixes (+X), voir docs/VALEURS-FIXES.md
-export const AUG_REF = { coup: COMBAT.K_CAFARD_ROTATION, prix: 52, pv: 10 };
-export const plusAug = (j, cle, ref = AUG_REF[cle === 'cafards' ? 'coup' : cle === 'prix' ? 'prix' : 'pv']) => fx(j).reduce((t, f) => (f[cle] != null ? t + (f[cle] - 1) * ref : t), 0);
 export function modAug(j, cle) {
   let v = PRODUITS.has(cle) ? 1 : 0;
   for (const f of fx(j)) if (f[cle] != null) v = PRODUITS.has(cle) ? v * f[cle] : v + f[cle];
@@ -110,7 +108,7 @@ export function prendreAugmente(j, id, rand = Math.random) {
 }
 
 // Prix en boutique : réductions, achats gratuits
-export const prixAug = (j, prix) => (prix == null ? prix : aug(j).etat.gratuits > 0 ? 0 : VALEURS_FIXES() ? Math.max(1, Math.round(prix * inflation(j.achats) + plusAug(j, 'prix'))) /* 27/12 : −X 💰 par achat (jamais moins de 1) */ : Math.round(prix * modAug(j, 'prix') * inflation(j.achats))); // 17/12 : × inflation (boutique.js)
+export const prixAug = (j, prix) => (prix == null ? prix : aug(j).etat.gratuits > 0 ? 0 : Math.round(prix * modAug(j, 'prix') * inflation(j.achats))); // 17/12 : × inflation (boutique.js)
 export function apresAchat(j) { const e = aug(j).etat; if (e.gratuits > 0) e.gratuits--; e.achats = (e.achats || 0) + 1; }
 export const relancesGratuites = j => modAug(j, 'relances');
 
@@ -121,17 +119,9 @@ export function infliger(g, p, base) {
   if (g) eg.revanche = false;
   const mg = g ? modAug(g, 'pvInfliges') : 1, mp = modAug(p, 'pvRecus');
   let d = Math.round(base * mg * rev * mp);
-  if (VALEURS_FIXES()) { // 27/12 : +X PV (Tout ou rien, Revanche…) et +X PV reçus (Parieur…) qui s'additionnent ; jamais moins de 0
-    const pg = g ? plusAug(g, 'pvInfliges') : 0, pr = g && rev > 1 ? (rev - 1) * AUG_REF.pv : 0, pp = plusAug(p, 'pvRecus');
-    d = Math.max(0, Math.round(base + pg + pr + pp));
-    if (g && pg) partager(g, 'pvInfliges', Math.abs(pg), 'pvBonus');
-    if (g && pr) partager(g, 'revanche', pr, 'pvBonus');
-    if (pp > 0) partager(p, 'pvRecus', pp, 'pvPerdus');
-  } else {
   if (g && mg !== 1) partager(g, 'pvInfliges', base * mp * rev * (1 - 1 / mg) * (mg > 1 ? 1 : -1), 'pvBonus'); // 17/12 soir : apport des augmentes
   if (g && rev > 1) partager(g, 'revanche', base * mp * mg * (1 - 1 / rev), 'pvBonus');
   if (mp > 1) partager(p, 'pvRecus', base * mg * rev * (1 - 1 / mp), 'pvPerdus');
-  }
   const e = aug(p).etat, notes = rev > 1 ? ['revanche'] : [];
   if (g && e.mise) { d += e.mise.perte || 0; noter(p, aug(p).ids.find(id => AUGMENTE[id]?.fx?.mise), 'pvPerdus', e.mise.perte || 0); e.mise = null; notes.push('mise-perdue'); } // Mise perdue : PV en plus
   const idEsq = aug(p).ids.find(id => AUGMENTE[id]?.fx?.esquive);

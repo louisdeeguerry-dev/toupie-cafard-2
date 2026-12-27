@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE } from './config.js';
+import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT } from './config.js';
 // 26/12 (Coup de pouce) : réglé par l'Équilibreur (docs/EQUILIBRE-COUP-DE-POUCE.md ; avant : base 0,5). Tout le monde a le geste (base) ; la stat le rend plus fort.
 // Base basse exprès : le gain en gobelins plafonne vers une part de 0,5 ; en partant de 0,5, les points n'ajoutaient presque rien.
 // À points égaux, il doit rendre moins de vitesse que l'Élan (mesure : tests/pouce-vs-elan.mjs).
@@ -74,8 +74,9 @@ export const STATS = [
   { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Part de la vitesse de DÉPLACEMENT perdue chaque seconde (frottement de la pointe sur le plateau). Une toupie qui glisse mal perd vite son élan ; une toupie qui glisse très bien le garde (sans jamais atteindre 0 % de perte). Les chocs, les bords trampoline et l\'Élan peuvent lui redonner de la vitesse.',
     fmt: s => s.perteDepl < 0 ? `perd −${nb(-s.perteDepl * 100)} % de sa vitesse de déplacement par seconde : la toupie ACCÉLÈRE en glissant (+${nb(-s.perteDepl * 100)} %/s, jusqu'à ${nb(VITESSE_MAX_GLISSE * 100)} cm/s)`
       : `perd ${nb(s.perteDepl * 100)} % de sa vitesse de déplacement par seconde` },
-  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: `Plus de dégâts par contact (+${String(Math.round(5 * PENTE_GLOBALE * POINT.lames * 10) / 10).replace('.', ',')} % par point, toujours), sur les gobelins comme sur les toupies.`,
-    fmt: s => s.lames >= 1 ? `+${nb((s.lames - 1) * 100)} % de dégâts` : `−${nb((1 - s.lames) * 100)} % de dégâts` },
+  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: !globalThis.__MULTIPLICATIONS_27_12 ? `Plus de dégâts par contact (+${String(Math.round(COMBAT.K_CAFARD_ROTATION * 0.05 * PENTE_GLOBALE * POINT.lames / 4 * 100) / 100).replace('.', ',')} dégâts par coup et par point sur un gobelin, +${String(Math.round(COMBAT.K_TOUPIE * 0.05 * PENTE_GLOBALE * POINT.lames / 4 * 100) / 100).replace('.', ',')} en duel, toujours).` /* 27/12 : vrai gain d'un coup (somme) */
+    : `Plus de dégâts par contact (+${String(Math.round(5 * PENTE_GLOBALE * POINT.lames * 10) / 10).replace('.', ',')} % par point, toujours), sur les gobelins comme sur les toupies.`,
+    fmt: s => VALEURS_FIXES() ? `${sg(plusCoupLames(s).gobelin)} dégâts par coup sur un gobelin (${sg(plusCoupLames(s).duel)} en duel)` /* 27/12 */ : s.lames >= 1 ? `+${nb((s.lames - 1) * 100)} % de dégâts` : `−${nb((1 - s.lames) * 100)} % de dégâts` },
   { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (gobelins et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'aucune réduction des dégâts reçus' : s.inertie < 1 ? `réduit de ${nb((1 - s.inertie) * 100)} % les dégâts reçus de la toupie adverse (et sa perte de vitesse)` : `augmente de ${nb((s.inertie - 1) * 100)} % les dégâts reçus` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Seuil de chute : la toupie tombe quand sa vitesse passe sous ce % de sa vitesse de départ. Plus il est bas, plus elle tient longtemps.',
@@ -220,6 +221,11 @@ export const forceFeu = (s, rotation = s.tours) => globalThis.__FEU_FIXE_26_12 ?
 // 27/12 (Louis : « aucune multiplication, que des additions » ; docs/VALEURS-FIXES.md) : chaque amélioration AJOUTE une valeur fixe.
 // Ancien jeu entier (multiplications) : globalThis.__MULTIPLICATIONS_27_12 = true
 export const VALEURS_FIXES = () => !globalThis.__MULTIPLICATIONS_27_12;
+// 27/12 : un coup est une SOMME (combat.js, degats : K × (vitesse + rotation + poids + lames) ÷ 4) : les Lames y ajoutent K × (lames − 1) ÷ 4
+export const plusCoupLames = s => ({ gobelin: COMBAT.K_CAFARD_ROTATION * (s.lames - 1) / 4, duel: COMBAT.K_TOUPIE * (s.lames - 1) / 4 });
+// 27/12 : Glisse en ligne droite. Base 33 %/s ; pas = la baisse que donnait le 1er point de l'ancienne formule (≈ 0,90 point de % par point)
+export const PERTE_DEPL_BASE = () => 1 - Math.exp(-COEF.frottement);
+export const PAS_GLISSE = () => (Math.exp(-COEF.frottement * (1 - COEF.glisse * PENTE_GLOBALE * POINT.glisse)) - Math.exp(-COEF.frottement)) / POINT.glisse;
 // Argent d'un gobelin = sa valeur de base (étape et espèce comprises, inchangée) + Prime (+X 💰) + doré (+X 💰) + Combo (+X 💰 par gobelin
 // déjà enchaîné dans la série). Valeurs de départ = l'effet d'avant pour un gobelin normal à l'étape 1 (CAFARDS.prime = 1,5 💰).
 export const ARGENT_FIXE = { prime: 0.12 /* × CAFARDS.prime par niveau d'effet */, dore: 0.8 /* × CAFARDS.prime : +1,2 💰 */, combo: 1 /* × CAFARDS.prime × comboBonus */ };
@@ -238,6 +244,13 @@ export function calculer(niv) {
   // 16/12 nuit (Louis : « au-delà de 100 % de Blocage, que ça diminue la perte de vitesse ») : le surplus devient de l'ENDURANCE, point pour
   // point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true).
   const enduranceBlocage = globalThis.__BLOCAGE_SOUFFLE ? 0 : (blocageSurplus / (0.03 * PENTE_GLOBALE)) * (POINT.endurance / POINT.blocage); // en niveaux d'effet d'Endurance
+  // 27/12 (Louis : « tout doit être linéaire ») : la perte de déplacement baisse du MÊME pas à chaque point de Glisse (33 %, 32,1 %,
+  // 31,2 %…), au lieu de 1 − e^(−k × (1 − c L)) qui accélérait (−0,90 au 1er point, −1,34 au 30e). Le frottement de la physique en découle.
+  const glisseFixe = VALEURS_FIXES() && EQUILIBRE_17_12 && !globalThis.__BAISSE_MULT;
+  const perteDeplFixe = glisseFixe ? Math.min(0.99, (glisseNeg() ? x => x : x => Math.max(0, x))(PERTE_DEPL_BASE() - PAS_GLISSE() * L('glisse'))) : null;
+  // 27/12 : Endurance et Inertie s'ADDITIONNENT dans la perte de vitesse (avant : leurs baisses se multipliaient entre elles)
+  const baissePerte = glisseFixe ? Math.max(0, 1 - COEF.endurance * PENTE_GLOBALE * (L('endurance') + enduranceBlocage) - 0.12 * PENTE_GLOBALE * L('inertie'))
+    : baisse(COEF.endurance, L('endurance') + enduranceBlocage) * baisse(0.12, L('inertie'));
   // 16/12 nuit (Louis : « on est trop rapidement à 100 % ; au-delà, que ça ajoute de la Prime ») : au-delà de 100 % de dorés, le surplus
   // devient de la Prime (même argent qu'un doré de plus : chaque % au-dessus de 100 vaut +(multDore − 1)/multDore % de Prime).
   const doreBrut = pouvoir('chance', 0.025, 0.015 * PENTE_GLOBALE, P('chance')), doreSurplus = PROBA_EXP ? 0 : Math.max(0, doreBrut - 1);
@@ -250,10 +263,10 @@ export function calculer(niv) {
     rayon: (globalThis.__DIAMETRE_AVANT_21_12 ? 0.046 : 0.0529 /* 21/12 (Louis, option B) : rayon de base ×1,15 ; ancien 0,046 : __DIAMETRE_AVANT_21_12 */) * (EQUILIBRE_17_12 && globalThis.__DIAMETRE_SURFACE ? Math.sqrt(f(0.08, L('diametre'))) : f(0.08, L('diametre'))),
     masse: MASSE_BASE * f(0.15, L('poids')),
     inertie: baisse(0.12, L('inertie')), // (avant le 17/12 : 1 / f(0.12, L('inertie')))
-    perte: usurePlusieurs(L('multi') - (niv.jumelle || 0)) * COEF.perte * baisse(COEF.endurance, L('endurance') + enduranceBlocage) * baisse(0.12, L('inertie')), // + surplus de Blocage (16/12 nuit) ; avant le 17/12 : ÷ f(…)
-    frottement: COEF.frottement * baisseGlisse(L('glisse')), // 18/12 (étape 5) : peut être négatif (ancien plancher 0 : __GLISSE_PLANCHER_0)
+    perte: usurePlusieurs(L('multi') - (niv.jumelle || 0)) * COEF.perte * baissePerte, // 27/12 : somme (ancien produit : __MULTIPLICATIONS_27_12) ; + surplus de Blocage (16/12 nuit) ; avant le 17/12 : ÷ f(…)
+    frottement: glisseFixe ? -Math.log(1 - perteDeplFixe) : COEF.frottement * baisseGlisse(L('glisse')), // 27/12 : tiré de perteDepl (en ligne droite) ; 18/12 (étape 5) : peut être négatif (ancien plancher 0 : __GLISSE_PLANCHER_0)
     derive: 0.14 * f(COEF.deriveGlisse, L('glisse')),
-    perteDepl: 1 - Math.exp(-COEF.frottement * baisseGlisse(L('glisse'))), // négatif = vitesse gagnée par seconde
+    perteDepl: glisseFixe ? perteDeplFixe : 1 - Math.exp(-COEF.frottement * baisseGlisse(L('glisse'))), // 27/12 : 33 % − pas × points ; négatif = vitesse gagnée par seconde
     lames: f(0.05, L('lames')),
     seuilChute: 0.25 * baisse(COEF.equilibre, L('equilibre')),
     rebond: REBOND_BASE * f(0.04, L('rebond')), // protège la ROTATION au bord (q dans physics.js) ; sans maximum (8/12)
@@ -392,7 +405,7 @@ export function effet(id, n) {
     case 'diametre': return `${sg((b.rayon - a.rayon) * 200)} cm de diamètre`;
     case 'poids': return `${sg(b.masse - a.masse)} g`;
     case 'glisse': return `perd ${nb(Math.abs(b.perteDepl - a.perteDepl) * 100)} % ${b.perteDepl <= a.perteDepl ? 'de moins' : 'de plus'} de vitesse de déplacement par seconde`;
-    case 'lames': return `${sg((b.lames / a.lames - 1) * 100)} % de dégâts`;
+    case 'lames': return VALEURS_FIXES() ? `${sg(plusCoupLames(b).gobelin - plusCoupLames(a).gobelin)} dégâts par coup sur un gobelin` /* 27/12 */ : `${sg((b.lames / a.lames - 1) * 100)} % de dégâts`;
     case 'inertie': return b.inertie <= a.inertie ? `−${nb((a.inertie - b.inertie) * 100)} % de dégâts reçus` : `+${nb((b.inertie - a.inertie) * 100)} % de dégâts reçus`;
     case 'equilibre': { // 21/12 : assez de décimales pour que l'écart se voie (plus de « 25,0 % (au lieu de 25,0 %) ») ; écart nul : ligne masquée (null)
       let d = 1; while (!globalThis.__FICHE_PIECE_AVANT && d < 4 && (b.seuilChute * 100).toFixed(d) === (a.seuilChute * 100).toFixed(d)) d++;
@@ -466,7 +479,7 @@ export const auDela100 = (id, s) => AU_BOUT[id]?.(s) ? AU_DELA_100[id]() : null;
 // PV, cafards, 💰) ou sans traduction honnête (Précision : dépend du joueur ; Arc et Laser : de la vitesse et de la longueur ; Combo : déjà en s).
 // Ancien affichage (sans ces lignes) : globalThis.__AIDE_STATS_AVANT = true
 const sec = x => x >= 9999 ? 'sans fin' : `${nb(x, 1)} s`, trmin = x => `${nb(Math.round(x))} tr/min`;
-export const coupCafard = s => DEGATS_BASE * s.lames * elanCoup(s.vitesse, s.masse) * s.tours / ROTATION_CAFARD; // 1er coup (vitesse et rotation du lancer), sans critique ni hasard (×0,9 à ×1,1)
+export const coupCafard = s => VALEURS_FIXES() && !globalThis.__DEGATS_AVANT_21_12 ? COMBAT.K_CAFARD_ROTATION * (Math.max(0, s.vitesse / COMBAT.V_REF) + Math.max(0, s.tours / COMBAT.ROT_REF) + s.masse / MASSE_BASE + s.lames) / 4 /* 27/12 : le vrai coup (combat.js, degats), une somme */ : DEGATS_BASE * s.lames * elanCoup(s.vitesse, s.masse) * s.tours / ROTATION_CAFARD; // 1er coup (vitesse et rotation du lancer), sans critique ni hasard (×0,9 à ×1,1)
 export const CONCRET = {
   endurance: { v: s => tempsRotation(s), f: sec, q: 'de rotation sans choc' },
   equilibre: { v: s => tempsRotation(s), f: sec, q: 'de rotation sans choc' },
