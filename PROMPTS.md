@@ -4036,3 +4036,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : juger tout l'équilibrage avec des joueurs forts, car ce sont eux qui exploitent les failles. Changer la règle de l'Équilibreur, ajouter à l'outil un joueur fort qui cherche les abus, refaire les réglages avec ce critère.
 
 **Fait** : l'outil jugeait avec un joueur moyen ; consigne changée (référence = joueur fort, recherche automatique des 10 pires abus). `valeurs-fixes` `bc78534` contrôlée : 7 tests bons. `reglages-27-12` partira avec le rééquilibrage complet, pas avant.
+
+## 2026-12-27 — Laser : les Lames comptent aussi en duel (PC)
+
+**Prompt optimisé** : Chef de projet : en duel, les Lames renforcent le laser comme contre les gobelins. Changer la règle, la tester, mettre l'aide à jour, puis régler la force du laser avec le rééquilibrage.
+
+**Fait** : écart trouvé dans le code (les éclairs comptaient les Lames dans les deux modes, le laser seulement contre les gobelins), accord de Louis. Confié au Développeur sur `valeurs-fixes` (ancien jeu : `__LASER_SANS_LAMES_DUEL`), Équilibreur prévenu.
