@@ -434,6 +434,7 @@ POINT.deploie = 0.25; // 27/12 (Lames déployables, docs/LAMES-DEPLOYABLES-VALEU
 // 27/12 : POINT.elan 1,93 → 2,5 (1 point = +14,3 % de l'élan de base, avant 11 %) et POINT.pouce 4,5 → 3,8 (+10,8 %, avant 12,8 %). Posé AVANT le budget, comme la Rotation : sinon le pire assemblage partirait
 // avec un élan négatif. Les malus d'Élan des pièces sont donc reconvertis : moins de points, même effet. Leurs bonus d'Élan gardent leurs points (recette × 2,5 ÷ 1,93), donc leur effet monte de 30 %.
 if (!ELAN_AVANT) { for (const p of PIECES) if (p.niveaux.elan > 0) p.niveaux = { ...p.niveaux, elan: p.niveaux.elan * 2.5 / POINT.elan }; Object.assign(POINT, { elan: 2.5, pouce: 3.8 }); }
+POINT.amplification = 0.226; // 27/12 (valeurs fixes) : 1 point = +0,226 dégât contre un gobelin au coup de contact qui suit un bord (= les anciens 4 % du coup d'une toupie de base, 5,655) ; en duel, la même part du coup (ampliDuel, stats.js). Ancien : 1 point = +4 % (globalThis.__MULTIPLICATIONS_27_12). Trop forte pour son prix normal → prix × 2 (PRIX_PROPRE, boutique.js)
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
