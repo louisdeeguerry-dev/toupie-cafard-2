@@ -155,27 +155,29 @@ vp.addRow([]); vp.addRow([`Visée : environ ${MES.vise} place pour +2 points (m�
 [11, 16, 12, 18, 14, 18, 14, 70].forEach((w, i) => (vp.getColumn(i + 1).width = w)); police(vp);
 
 // Pièces : points au niveau 1, budget, valeur estimée (somme des points × valeur d'un point) et valeur mesurée
-const pc = wb.addWorksheet('Pièces', { views: [{ state: 'frozen', ySplit: 3, xSplit: 1 }] });
+const pc = wb.addWorksheet('Pièces', { views: [{ state: 'frozen', ySplit: 4, xSplit: 1 }] });
 const SID = ST.STATS.map(s => s.id), col = k => pc.getColumn(k).letter, d = col(4), fz = col(3 + SID.length);
 const MP = fs.existsSync(path.join(RACINE, 'tests/equilibrage/donnees/valeur-pieces-16-12.json')) ? JSON.parse(fs.readFileSync(path.join(RACINE, 'tests/equilibrage/donnees/valeur-pieces-16-12.json'), 'utf8')).val : {};
-pc.addRow(['Pièce', 'Emplacement', 'Rareté', ...SID.map(s => NOM[s] || s), 'Total bonus (points)', 'Total malus (points)', 'Valeur estimée niveau 1 (places)', 'Valeur estimée niveau 3', 'Valeur MESURÉE niveau 3 (places, en parties)']); entete(pc, 1);
+pc.addRow(['Pièce', 'Emplacement', 'Rareté', ...SID.map(s => NOM[s] || s), 'Total bonus (valeur = points × prix)', 'Total malus (valeur = points × prix)', 'Valeur estimée niveau 1 (places)', 'Valeur estimée niveau 3', 'Valeur MESURÉE niveau 3 (places, en parties)']); entete(pc, 1);
 pc.addRow(['(id de la stat)', '', '', ...SID]); pc.getRow(2).eachCell(c => (c.font = { ...POLICE, color: { argb: 'FF888888' }, size: 8 }));
 const vals = Object.fromEntries(Object.entries(MES.stats).map(([id, o]) => [id, (o.maintenant ?? 0) / 2]));
 pc.addRow(['Valeur d\'1 point (onglet Valeur des points)', '', '', ...SID.map((s, k) => ({ formula: `IFERROR(INDEX('Valeur des points'!$G:$G,MATCH(${col(4 + k)}$2,'Valeur des points'!$A:$A,0)),0)`, result: vals[s] ?? 0 }))]);
 pc.getRow(3).eachCell((c, k) => { c.font = VERT; if (k > 3) c.numFmt = '0.000'; });
+// 27/12 : prix propre d'un point (PRIX_PROPRE, src/data/pieces.js) : une pièce donne autant de bonus que de malus EN VALEUR (points × prix)
+pc.addRow(['Prix d\'1 point (PRIX_PROPRE, pieces.js)', '', '', ...SID.map(s => PI.valeurStat(s, 1))]); pc.getRow(4).eachCell((c, k) => { c.font = BLEU; if (k > 3) c.numFmt = '0.0'; });
 const NSLOT = Object.fromEntries(SLOTS.map(s => [s.id, s.nom])), M3 = PI.multiplicateurNiveau(3);
 PIECES.forEach((p, i) => {
-  const r = i + 4, n = niveauxPiece(p, 1);
-  const pos = SID.reduce((a, s) => a + Math.max(0, n[s] || 0), 0), neg = SID.reduce((a, s) => a + Math.min(0, n[s] || 0), 0), est = SID.reduce((a, s) => a + (n[s] || 0) * (vals[s] ?? 0), 0);
+  const r = i + 5, n = niveauxPiece(p, 1);
+  const pos = SID.reduce((a, s) => a + Math.max(0, PI.valeurStat(s, n[s] || 0)), 0), neg = SID.reduce((a, s) => a + Math.min(0, PI.valeurStat(s, n[s] || 0)), 0), est = SID.reduce((a, s) => a + (n[s] || 0) * (vals[s] ?? 0), 0);
   const cE = col(4 + SID.length + 2), cF = col(4 + SID.length + 3);
   pc.addRow([p.nom, NSLOT[p.slot] || p.slot, RARETES[p.rarete]?.nom || p.rarete, ...SID.map(s => (n[s] ? +n[s].toFixed(4) : null)),
-    { formula: `SUMIF(${d}${r}:${fz}${r},">0")`, result: pos }, { formula: `SUMIF(${d}${r}:${fz}${r},"<0")`, result: neg },
+    { formula: `SUMPRODUCT((${d}${r}:${fz}${r}>0)*${d}${r}:${fz}${r}*${d}$4:${fz}$4)`, result: pos }, { formula: `SUMPRODUCT((${d}${r}:${fz}${r}<0)*${d}${r}:${fz}${r}*${d}$4:${fz}$4)`, result: neg },
     { formula: `SUMPRODUCT(${d}${r}:${fz}${r},${d}$3:${fz}$3)`, result: est }, { formula: `${cE}${r}*${M3}`, result: est * M3 }, MP[p.id] ?? null]);
   for (const c of [cE, cF, col(4 + SID.length + 4)]) pc.getCell(`${c}${r}`).numFmt = '+0.00;-0.00;0';
 });
 pc.getColumn(1).width = 26; pc.getColumn(2).width = 12; pc.getColumn(3).width = 11; for (let k = 4; k <= 3 + SID.length + 5; k++) pc.getColumn(k).width = 9;
 for (let k = 4 + SID.length + 2; k <= 4 + SID.length + 4; k++) pc.getColumn(k).width = 14;
-pc.addRow([]); pc.addRow([`Points au niveau 1 (budget ${BUDGET_POINTS} de bonus et ${BUDGET_POINTS} de malus). Niveau k : × ${[1, 2, 3, 4, 5].map(k => PI.multiplicateurNiveau(k)).join(' / ')} (niveaux 1 à 5).`]);
+pc.addRow([]); pc.addRow([`Points au niveau 1 (budget : ${BUDGET_POINTS} de bonus et ${BUDGET_POINTS} de malus EN VALEUR, points × prix de la ligne 4). Niveau k : × ${[1, 2, 3, 4, 5].map(k => PI.multiplicateurNiveau(k)).join(' / ')} (niveaux 1 à 5).`]);
 pc.addRow(['Valeur estimée = somme des points × valeur d\'1 point (formule) : 0 = équilibrée. Valeur mesurée = places gagnées par un joueur qui porte la pièce (niveau 3) au lieu de celle de sa stratégie.']);
 police(pc);
 

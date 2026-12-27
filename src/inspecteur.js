@@ -2,7 +2,7 @@
 // On la fait pivoter (glisser) et on zoome (molette / pincement). Un panneau montre ses effets, niveau par niveau.
 // Clic sur le fond ou « ← » : la pièce rapetisse et on revient où on était.
 import * as THREE from 'three';
-import { PIECE, RARETES, SLOTS, NIVEAU_PIECE_MAX, nivMaxPiece, niveauxPiece, estDepart } from './data/pieces.js';
+import { PIECE, RARETES, SLOTS, NIVEAU_PIECE_MAX, nivMaxPiece, niveauxPiece, estDepart, valeurStat } from './data/pieces.js';
 import { STAT, effet, effetVisible, calculer, concretAvantApres, pouvoirCafards, POUVOIR_CAFARDS, nb } from './stats.js';
 import { POINTS_ACHAT } from './data/boutique.js';
 import { CAFARDS } from './config.js';
@@ -90,7 +90,8 @@ function panneau() {
 // 21/12 (Louis : « bien mettre les informations dans le jeu ») : sous les effets, la valeur de la pièce en achats de boutique, ce qu'elle
 // change en jeu (toupie de base + cette pièce), l'effet de ses pouvoirs sur les cafards et l'aperçu des niveaux suivant et max.
 // Valeur = points de bonus de la pièce ÷ POINTS_ACHAT (un achat de boutique) : BUDGET_POINTS × multiplicateur du niveau. Ancien : __FICHE_PIECE_AVANT
-export const achatsPiece = (p, k) => Object.entries(niveauxPiece(p, k)).reduce((g, [s, v]) => s !== 'multi' && v > 0 ? g + v : g, 0) / POINTS_ACHAT;
+// 27/12 : en VALEUR (points × prix propre de la stat, valeurStat) : 1 point de Second souffle vaut 3 achats normaux d'un point. Ancien : __PIECES_SANS_PRIX_27_12
+export const achatsPiece = (p, k) => Object.entries(niveauxPiece(p, k)).reduce((g, [s, v]) => s !== 'multi' && v > 0 ? g + valeurStat(s, v) : g, 0) / POINTS_ACHAT;
 const achats = x => `${nb(x, 1)} achat${x >= 2 ? 's' : ''}`;
 function fichePlus(p, k) { // chaque morceau de texte dans son propre élément (traduction i18n morceau par morceau ; icônes à part)
   const max = nivMaxPiece(p), niv = niveauxPiece(p, k), base = calculer({}), avec = calculer(niv);

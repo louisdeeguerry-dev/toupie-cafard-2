@@ -32,7 +32,7 @@ export const PRIME_LOG_A = globalThis.__PRIME_LOG_A ?? 0.1 / Math.LN2;
 // - V_REF, ROT_REF (21/12, formule unique de Louis) : vitesse de lancer (0,95 m/s) et rotation de lancer (600 tr/min) d'une toupie de BASE lancée à fond
 // 27/12 (Louis : « lancer parfait, tu le laisses à 25 %. Par contre, […] il faut que la barre soit plus fine. Et […] que son coût en argent dans la boutique coûte
 // plus cher ») : zone PARFAIT de départ = 5 % de la jauge (avant : 10 %). 1 point acheté l'élargit toujours de 1,25 % de la jauge ; un malus de PIÈCE en retire
-// moitié moins (MALUS_ZONE), sinon 1 toupie de bot de haut niveau sur 5 n'avait plus de zone. Prix : PRIX_PROPRE (data/boutique.js). Docs : docs/PARFAIT-COUT.md
+// moitié moins (MALUS_ZONE), sinon 1 toupie de bot de haut niveau sur 5 n'avait plus de zone. Prix : PRIX_PROPRE (data/pieces.js, à côté de la table POINT). Docs : docs/PARFAIT-COUT.md
 // Ancien (10 %, malus entiers, prix commun, bots) : globalThis.__PARFAIT_AVANT_27_12 = true
 export const PARFAIT_AVANT = !!globalThis.__PARFAIT_AVANT_27_12;
 export const ZONE_PARFAIT = PARFAIT_AVANT ? 0.1 : 0.05, MALUS_ZONE = PARFAIT_AVANT ? 1 : 0.5;

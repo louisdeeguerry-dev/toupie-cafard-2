@@ -1,4 +1,5 @@
 import { TERRAINS } from './terrains.js';
+import { PARFAIT_AVANT } from '../config.js';
 // Le catalogue des pièces. Toupie = 4 emplacements (base, couronne, pointe, âme) ; lanceur = 2 (engrenage, ressort).
 // Chaque pièce donne des NIVEAUX dans les stats du jeu 1 (voir src/stats.js).
 //
@@ -434,14 +435,25 @@ POINT.deploie = 0.25; // 27/12 (Lames déployables, docs/LAMES-DEPLOYABLES-VALEU
 // 27/12 : POINT.elan 1,93 → 2,5 (1 point = +14,3 % de l'élan de base, avant 11 %) et POINT.pouce 4,5 → 3,8 (+10,8 %, avant 12,8 %). Posé AVANT le budget, comme la Rotation : sinon le pire assemblage partirait
 // avec un élan négatif. Les malus d'Élan des pièces sont donc reconvertis : moins de points, même effet. Leurs bonus d'Élan gardent leurs points (recette × 2,5 ÷ 1,93), donc leur effet monte de 30 %.
 if (!ELAN_AVANT) { for (const p of PIECES) if (p.niveaux.elan > 0) p.niveaux = { ...p.niveaux, elan: p.niveaux.elan * 2.5 / POINT.elan }; Object.assign(POINT, { elan: 2.5, pouce: 3.8 }); }
-POINT.amplification = 0.226; // 27/12 (valeurs fixes) : 1 point = +0,226 dégât contre un gobelin au coup de contact qui suit un bord (= les anciens 4 % du coup d'une toupie de base, 5,655) ; en duel, la même part du coup (ampliDuel, stats.js). Ancien : 1 point = +4 % (globalThis.__MULTIPLICATIONS_27_12). Trop forte pour son prix normal → prix × 2 (PRIX_PROPRE, boutique.js)
+POINT.amplification = 0.226; // 27/12 (valeurs fixes) : 1 point = +0,226 dégât contre un gobelin au coup de contact qui suit un bord (= les anciens 4 % du coup d'une toupie de base, 5,655) ; en duel, la même part du coup (ampliDuel, stats.js). Ancien : 1 point = +4 % (globalThis.__MULTIPLICATIONS_27_12). Trop forte pour son prix normal → prix × 2 (PRIX_PROPRE, ci-dessous)
+// PRIX PROPRE de chaque stat (27/12), à côté de POINT : POINT dit ce que DONNE 1 point, PRIX_PROPRE ce que COÛTE 1 point (en prix d'un point normal ; 1 si absente).
+// UNE seule source : la boutique (boutique.js, qui la réexporte) ET l'équilibre des pièces (valeurStat) la lisent. Changer un prix rééquilibre toutes les pièces.
+// 27/12 (Louis : « on n'équilibre pas en baissant la stat, on équilibre en augmentant son coût ») : Précision × 2 (docs/PARFAIT-COUT.md ; ancien : __PARFAIT_AVANT_27_12),
+// Amplification × 2 (docs/AMPLIFICATION.md), Second souffle × 3 (vague 1, joueurs forts : place 2,3 → 4,1 au banc ; × 2 : 3,4, encore trop fort ; ancien : __SOUFFLE_PRIX_AVANT_27_12).
+// Les outils d'équilibrage remplacent cette ligne par du texte (tests/equilibrage/abus.mjs, parties.mjs) : la garder sur UNE ligne.
+export const PRIX_PROPRE = { ...(PARFAIT_AVANT ? {} : { precision: 2 }), amplification: 2, ...(globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) };
+export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
 export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : 1.6); // 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire)
 // (historique) valeurs mesurées au 11/12 en places par niveau : ont servi à remplir POINT, ne servent plus au budget
 export const VALEUR_STATS = { agressivite: 0.068, arc: 0.244, blocage: 0.096, chance: 0.068, combo: 0.068, critique: 0.177, diametre: 0.081, elan: 0.105, endurance: 0.768, equilibre: 0.128, feu: 0.239, glisse: 0.068, inertie: 0.935, lames: 0.158, laser: 0.279, nid: 0.193, poids: 0.373, precision: 0.202, prime: 0.220, puissance: 0.724, rebond: 0.177, souffle: 0.804, tirelire: 0.204, toile: 0.119, tornade: 0.324, veine: 0.068, vitalite: 0.3 /* 11/12 : corrigé à la main (mesure 0,086 : Base cœur +13 niveaux, Increvable 50 % de victoires) */ }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT) ; 8/12 : rebond, tirelire ESTIMÉS après la levée des plafonds (sans simulation, voir ETAT.md)
-export const valeurStat = (s, L) => L; // 15/12 : un point vaut un point (linéaire, même valeur pour toutes les stats)
+// 27/12 (Louis : « il faut lier la valeur des stats avec leurs prix ! ») : la valeur d'un point = son prix propre (PRIX_PROPRE). Une pièce donne autant de
+// bonus que de malus EN PRIX : 1 point de Second souffle (× 3) vaut 3 points normaux. Budget (BUDGET_POINTS), rabot, Nid et normaliserNiveaux comptent tous en valeur.
+// Ancien (15/12 : un point vaut un point pour toutes les stats) : globalThis.__PIECES_SANS_PRIX_27_12 = true
+const PIECES_SANS_PRIX = !!globalThis.__PIECES_SANS_PRIX_27_12;
+export const valeurStat = (s, L) => PIECES_SANS_PRIX ? L : L * prixPropre(s);
 export function bilanValeur(niv) { // points → { gain, perte }
   let gain = 0, perte = 0;
   for (const [s, v] of Object.entries(niv)) { const x = valeurStat(s, v); x > 0 ? (gain += x) : (perte -= x); }
