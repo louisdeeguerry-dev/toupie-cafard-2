@@ -43,7 +43,7 @@ Limites :
 3. Vérifier qu'elle répond : un appel `{ "action": "cle" }` doit rendre une clé (c'est ce premier appel qui crée la paire de clés).
 4. **SQL Editor** : coller la **partie 5** (active les extensions `pg_cron` et `pg_net`, planifie l'envoi chaque heure pile).
 5. Fusionner la branche et publier le jeu (`versionner`, gh-pages, Cloudflare) : le bouton apparaît alors tout seul.
-6. Ajouter à `confidentialite.html` le paragraphe ci-dessous.
+6. `confidentialite.html` est déjà modifiée dans la branche (paragraphe ci-dessous) : elle part avec la publication de l'étape 5.
 
 ## Ce que Louis devra faire lui-même
 - Dire oui à l'installation. Les étapes 1 à 4 peuvent être faites par une session Claude si Louis lui ouvre l'accès à Supabase, sinon par Louis (copier-coller dans le SQL Editor et une commande). Rien à copier d'autre : ni clé, ni secret.
@@ -53,6 +53,11 @@ Limites :
 - **Offre gratuite** : 500 000 appels de fonctions par mois, base de 500 Mo ; projet mis en pause après 1 semaine sans activité ; 2 projets actifs au plus.
 - **Pro** : à partir de 25 $ par mois, 2 millions d'appels inclus puis 2 $ le million, 8 Go de disque puis 0,125 $ le Go.
 - Estimation (calcul, pas une mesure) : la planification fait 24 appels par jour, soit environ 720 par mois ; chaque joueur abonné ajoute au plus 1 appel « joue » par jour où il ouvre le jeu. 1 000 joueurs qui jouent tous les jours ≈ 30 700 appels par mois, loin des 500 000. Les notifications elles-mêmes sont des requêtes sortantes vers Google / Apple, gratuites chez eux. Une ligne d'abonnement fait quelques centaines d'octets.
+
+## Envoi par groupes (27/12, après relecture)
+- La fonction lit la liste par groupes de 500 (`GROUPE`, Supabase coupe une réponse à 1 000 lignes), triés par adresse, chaque groupe reprenant après la dernière adresse du précédent : jamais deux fois le même, jamais de boucle sur un échec. Dans un groupe, 20 envois à la fois (`PARALLELE`).
+- Une erreur sur un joueur (service d'envoi ou base) compte comme un échec et n'arrête pas les autres. Si la liste ne se lit plus au milieu, ce qui est parti est gardé et la réponse dit `coupe: true`.
+- Toutes les fonctions `notif_` renvoient une valeur (texte, booléen ou liste) : PostgREST répond 204 sans corps pour une fonction `void`, que `base().rpc` ne sait pas lire. L'essai de la fonction passe par le vrai `base()` avec un faux PostgREST (204 pour `void`, 1 000 lignes au plus).
 
 ## Essais faits en local (aucune vraie base, aucun vrai service d'envoi)
 - `node outils/notifications-pglite.mjs <dossier de pglite>` (sur le PC : `D:/Outils/pglite/node_modules/@electric-sql/pglite`) : SQL dans PGlite (Postgres) — droits, limites, 18 h, un par jour, silences, purge, effacements.
@@ -64,9 +69,9 @@ Limites :
 - L'arrivée réelle d'une notification envoyée par le serveur, son apparence sur l'écran verrouillé, le vrai toucher.
 - iPhone : la demande de permission dans le jeu installé, les exigences d'Apple sur la signature (champ `sub` = `https://toupieroyale.fr/`, durée de vie 6 h, urgence normale) — la page d'Apple n'a pas pu être lue.
 - Que Supabase transmette bien l'adresse IP du joueur à la fonction (en-tête `x-forwarded-for`) ; sans elle, la limite par IP devient une limite commune plus large (200 par heure).
-- La durée maximale d'un appel de fonction si des milliers de rappels partent à la même heure.
+- La durée maximale d'un appel de fonction si des milliers de rappels partent à la même heure (en local, 2 500 abonnés avec un faux service qui répond en 1 ms : 3,2 s ; un vrai service répond plus lentement).
 
-## Paragraphe à ajouter à `confidentialite.html` (liste « Ce qu'on garde »)
+## Paragraphe ajouté à `confidentialite.html` (section « Sans compte », 27/12 : les notifications marchent avec ou sans compte)
 ```html
 <li><b>Notifications</b> (seulement si tu les actives) : l'adresse d'abonnement donnée par ton navigateur, la langue du jeu, ton fuseau horaire et le dernier jour où tu as joué, pour t'envoyer au plus un rappel par jour quand tes missions du jour sont prêtes. Ni nom, ni e-mail. Effacé dès que tu les coupes (⚙️ Paramètres), quand ton navigateur annule l'abonnement, à la suppression de ton compte, ou après 30 jours sans jouer. Le message passe par le service de notifications de ton navigateur ou de ton téléphone (Google, Apple, Mozilla ou Microsoft).</li>
 ```

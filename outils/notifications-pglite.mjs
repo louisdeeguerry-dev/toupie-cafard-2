@@ -77,10 +77,18 @@ const liste = () => q('select endpoint, langue, jour from public.notif_a_envoyer
 await refus('mauvais secret refusé', "select * from public.notif_a_envoyer('pas-le-bon')");
 await refus('secret vide refusé', 'select * from public.notif_a_envoyer(null)');
 let l = await liste(); verif('pas joué aujourd\'hui, 18 h chez lui : reçoit', l.length === 1 && l[0].endpoint === E(1), JSON.stringify(l));
-await q('select public.notif_envoye($1, $2)', [E(1), l[0].jour]);
+verif('notif_envoye renvoie un booléen (vrai : trouvé)', (await q('select public.notif_envoye($1, $2) r', [E(1), l[0].jour]))[0].r === true);
+verif('notif_envoye : faux pour une adresse inconnue', (await q('select public.notif_envoye($1, $2) r', [E(999), l[0].jour]))[0].r === false);
 verif('au plus une par jour', (await liste()).length === 0);
 await abonner(2, 'ip2', pasDixHuit);
 verif('pas 18 h chez lui : rien', !(await liste()).some(x => x.endpoint === E(2)));
+// par groupes : triés par adresse, p_limite au plus (1 000 au plus), après p_apres
+await abonner(4, 'ip4', fz, hier); await abonner(5, 'ip5', fz, hier); await abonner(6, 'ip6', fz, hier);
+const g1 = await q('select endpoint from public.notif_a_envoyer($1, 18, 3, 2, null)', [secret]);
+const g2 = await q('select endpoint from public.notif_a_envoyer($1, 18, 3, 2, $2)', [secret, g1[g1.length - 1]?.endpoint]);
+verif('par groupes : 2 puis 1, triés, sans doublon', g1.length === 2 && g2.length === 1 && g1[0].endpoint < g1[1].endpoint && g1[1].endpoint < g2[0].endpoint, JSON.stringify([g1, g2]));
+verif('par groupes : jamais plus de 1 000', (await q("select pg_get_functiondef('public.notif_a_envoyer(text, int, int, int, text)'::regprocedure) d"))[0].d.includes('least(greatest(coalesce(p_limite, 500), 1), 1000)'));
+await q('delete from public.notif_abonnements where endpoint in ($1, $2, $3)', [E(4), E(5), E(6)]);
 await abonner(3, 'ip3', fz, `(now() at time zone '${fz}')::date`);
 verif('a joué aujourd\'hui : rien', !(await liste()).some(x => x.endpoint === E(3)));
 // trois silences : on se tait ; il revient : on reprend

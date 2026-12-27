@@ -21,6 +21,7 @@ export const TEXTES = {
 };
 export const TYPES_ACTIFS = ['missions'];
 export const HEURE_ENVOI = 18, MAX_SILENCES = 3;
+export const GROUPE = 500, PARALLELE = 20; // envoi : 500 abonnés par appel à la base (≤ 1 000, limite de Supabase), 20 envois à la fois
 
 // Services de notifications acceptés (adresses d'abonnement des navigateurs connus). Toute autre adresse est refusée :
 // on n'enverra jamais de requête vers un serveur choisi par un inconnu.
@@ -135,20 +136,35 @@ async function traiter(req, { env, db, f, maintenant }) {
   if (c?.action === 'envoyer') {
     // Seule la planification connaît ce secret (tiré au hasard dans la base à l'installation) ; la base refuse tout autre appel.
     const secret = req.headers.get('x-envoi') || '';
-    let liste; try { liste = await db.rpc('notif_a_envoyer', { p_secret: secret, p_heure: HEURE_ENVOI, p_max_silences: MAX_SILENCES }); }
+    // Par groupes de GROUPE (Supabase coupe une réponse à 1 000 lignes) : chaque groupe reprend après la dernière adresse du
+    // précédent (la base les trie), donc jamais deux fois le même et jamais de boucle sur ceux en échec. Dans un groupe, PARALLELE
+    // envois à la fois. Une erreur sur un joueur (base ou service d'envoi) est comptée en échec et n'arrête jamais les autres.
+    const groupe = apres => db.rpc('notif_a_envoyer', { p_secret: secret, p_heure: HEURE_ENVOI, p_max_silences: MAX_SILENCES, p_limite: GROUPE, p_apres: apres });
+    let liste; try { liste = await groupe(null); }
     catch (e) { if (/secret_invalide/.test(e?.message || '')) return json({ erreur: 'interdit' }, 403); throw e; }
     const vapid = await clesVapid(db), maintenantS = Math.floor(maintenant() / 1000);
     const sub = env('NOTIF_SUB') || 'https://toupieroyale.fr/';
-    let partis = 0, morts = 0, echecs = 0;
-    for (const a of liste) {
-      const type = 'missions'; if (!TYPES_ACTIFS.includes(type)) continue;
+    let partis = 0, morts = 0, echecs = 0, groupes = 0, coupe = false;
+    const vus = new Set();
+    const un = async a => {
+      if (vus.has(a.endpoint)) return; vus.add(a.endpoint);
+      const type = 'missions'; if (!TYPES_ACTIFS.includes(type)) return;
       const t = TEXTES[type][a.langue === 'en' ? 'en' : 'fr'];
       let s; try { s = await pousser(a, { type, titre: t.titre, corps: t.corps, langue: a.langue }, vapid, { f, maintenantS, sub }); } catch { s = 0; }
-      if (s === 404 || s === 410) { await db.rpc('notif_effacer', { p_endpoint: a.endpoint }); morts++; }
-      else if (s >= 200 && s < 300) { await db.rpc('notif_envoye', { p_endpoint: a.endpoint, p_jour: a.jour }); partis++; }
-      else echecs++; // 429, 5xx… : pas de nouvel essai aujourd'hui (il ne sera plus 18 h chez lui) ; demain, normalement
+      try {
+        if (s === 404 || s === 410) { await db.rpc('notif_effacer', { p_endpoint: a.endpoint }); morts++; }
+        else if (s >= 200 && s < 300) { await db.rpc('notif_envoye', { p_endpoint: a.endpoint, p_jour: a.jour }); partis++; }
+        else echecs++; // 429, 5xx… : pas de nouvel essai aujourd'hui (il ne sera plus 18 h chez lui) ; demain, normalement
+      } catch { echecs++; } // parti mais non noté (base en panne) : compté en échec, les autres continuent
+    };
+    while (Array.isArray(liste) && liste.length) {
+      groupes++;
+      for (let i = 0; i < liste.length; i += PARALLELE) await Promise.all(liste.slice(i, i + PARALLELE).map(un));
+      if (liste.length < GROUPE) break;
+      const dernier = liste[liste.length - 1].endpoint;
+      try { liste = await groupe(dernier); } catch { coupe = true; break; } // base en panne : on garde ce qui est fait
     }
-    return json({ partis, morts, echecs });
+    return json({ partis, morts, echecs, groupes, ...(coupe ? { coupe: true } : {}) });
   }
   return json({ erreur: 'action' }, 400);
 }

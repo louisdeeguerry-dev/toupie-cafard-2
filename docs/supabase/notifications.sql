@@ -106,34 +106,47 @@ $$;
 -- À qui écrire MAINTENANT (appelée chaque heure par la planification, à travers la fonction serveur) :
 -- il est 18 h chez le joueur, il n'a pas ouvert le jeu aujourd'hui (son jour), on ne lui a pas déjà écrit aujourd'hui,
 -- et moins de 3 notifications sont restées sans retour (ensuite on se tait jusqu'à son retour).
--- Au passage : effacés les abonnements sans retour depuis 30 jours (le minimum de données). Mauvais secret : erreur.
-create or replace function public.notif_a_envoyer(p_secret text, p_heure int default 18, p_max_silences int default 3)
+-- Au passage (premier groupe) : effacés les abonnements sans retour depuis 30 jours (le minimum de données). Mauvais secret : erreur.
+-- Par groupes (Supabase coupe une réponse à 1 000 lignes) : triés par adresse, p_limite au plus (500 par défaut, 1 000 au plus),
+-- et seulement après p_apres (dernière adresse du groupe précédent). On avance toujours : jamais deux fois le même, jamais de
+-- boucle sur un abonnement en échec.
+drop function if exists public.notif_a_envoyer(text, int, int, int, text);
+create or replace function public.notif_a_envoyer(p_secret text, p_heure int default 18, p_max_silences int default 3,
+  p_limite int default 500, p_apres text default null)
 returns table (endpoint text, p256dh text, auth text, langue text, jour date)
 language plpgsql security definer set search_path = public as $$
 begin
   if p_secret is null or p_secret is distinct from (select valeur from notif_reglages where cle = 'envoi') then
     raise exception 'secret_invalide';
   end if;
-  delete from notif_abonnements a where a.dernier_jour < (now() at time zone a.fuseau)::date - 30;
+  if p_apres is null then
+    delete from notif_abonnements a where a.dernier_jour < (now() at time zone a.fuseau)::date - 30;
+  end if;
   return query select a.endpoint, a.p256dh, a.auth, a.langue, (now() at time zone a.fuseau)::date
     from notif_abonnements a
     where extract(hour from now() at time zone a.fuseau) = p_heure
       and a.dernier_jour < (now() at time zone a.fuseau)::date
       and (a.dernier_envoi is null or a.dernier_envoi < (now() at time zone a.fuseau)::date)
-      and a.silences < p_max_silences;
+      and a.silences < p_max_silences
+      and (p_apres is null or a.endpoint > p_apres)
+    order by a.endpoint
+    limit least(greatest(coalesce(p_limite, 500), 1), 1000);
 end $$;
 
--- Notification partie : noter le jour (au plus une par jour) et un silence de plus.
+-- Notification partie : noter le jour (au plus une par jour) et un silence de plus. Renvoie un booléen (trouvé ou non) :
+-- PostgREST répond 204 sans corps pour une fonction « void », que la fonction serveur ne saurait pas lire.
+drop function if exists public.notif_envoye(text, date);
 create or replace function public.notif_envoye(p_endpoint text, p_jour date)
-returns void language sql security definer set search_path = public as $$
-  update notif_abonnements set dernier_envoi = p_jour, silences = silences + 1 where endpoint = p_endpoint;
+returns boolean language sql security definer set search_path = public as $$
+  with m as (update notif_abonnements set dernier_envoi = p_jour, silences = silences + 1 where endpoint = p_endpoint returning 1)
+  select exists (select 1 from m);
 $$;
 
 revoke all on function public.notif_cles(text, text), public.notif_abonner(text, text, text, text, text, date, uuid, text, int, int),
-  public.notif_joue(text, date, text), public.notif_effacer(text), public.notif_a_envoyer(text, int, int),
+  public.notif_joue(text, date, text), public.notif_effacer(text), public.notif_a_envoyer(text, int, int, int, text),
   public.notif_envoye(text, date), public.notif_sel() from public, anon, authenticated;
 grant execute on function public.notif_cles(text, text), public.notif_abonner(text, text, text, text, text, date, uuid, text, int, int),
-  public.notif_joue(text, date, text), public.notif_effacer(text), public.notif_a_envoyer(text, int, int),
+  public.notif_joue(text, date, text), public.notif_effacer(text), public.notif_a_envoyer(text, int, int, int, text),
   public.notif_envoye(text, date), public.notif_sel() to service_role;
 
 -- ------------------------------------------------------------------ 4. Suppression du compte

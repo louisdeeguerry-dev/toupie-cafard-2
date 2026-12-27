@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { chiffrer, b64u, deB64u, notifications, TEXTES, serviceConnu } from '../supabase/functions/_partage/notifications.js';
+import { chiffrer, b64u, deB64u, notifications, TEXTES, serviceConnu, GROUPE, PARALLELE } from '../supabase/functions/_partage/notifications.js';
+import { base } from '../supabase/functions/_partage/achats.js';
 
 let ok = 0, ko = 0;
 const verif = (nom, cond, detail = '') => { if (cond) ok++; else { ko++; console.log('ÉCHEC', nom, detail); } };
@@ -73,19 +74,32 @@ const sql = readFileSync(join(ici, 'notifications.sql'), 'utf8');
 await pg.exec(sql.slice(0, sql.indexOf('-- ------------------------------------------------------------------ 5.')));
 await pg.exec(`insert into auth.users (id, raw_user_meta_data) values ('22222222-2222-2222-2222-222222222222', '{"pseudo":"Essai"}')`);
 await pg.exec('set role service_role');
-// Comme PostgREST /rest/v1/rpc : arguments nommés ; une fonction « returns table » rend une liste, les autres une valeur.
-const TABLES = ['notif_cles', 'notif_sel', 'notif_a_envoyer'];
-const db = {
-  appels: [],
-  async rpc(nom, args) {
-    this.appels.push(nom);
-    const noms = Object.keys(args), vals = noms.map(n => args[n]);
-    const liste = noms.map((n, i) => `${n} => $${i + 1}`).join(', ');
-    const rows = (await pg.query(TABLES.includes(nom) ? `select * from public.${nom}(${liste})` : `select public.${nom}(${liste}) as r`, vals)).rows;
-    return TABLES.includes(nom) ? rows.map(x => ({ ...x, jour: x.jour instanceof Date ? x.jour.toISOString().slice(0, 10) : x.jour })) : rows[0].r;
-  },
-  async joueur(jeton) { return jeton === 'eyJ-bon' ? '22222222-2222-2222-2222-222222222222' : null; },
-};
+// Faux PostgREST (/rest/v1/rpc), branché sur le VRAI base() de la fonction (achats.js) par un faux fetch, avec les vraies règles :
+// arguments nommés ; « returns table » → liste JSON, coupée à 1 000 lignes (réglage max-rows de Supabase) ; autre type → valeur JSON ;
+// « returns void » → 204 sans corps ; erreur SQL → 400 et { message }. Le jeton de connexion est vérifié par un faux /auth/v1/user.
+const MAX_LIGNES = 1000, URL_BASE = 'https://base.test';
+const rpcAppels = [];
+let panne = null; // (nom, args) => true : la base répond 500 pour cet appel (essai « une erreur ne bloque pas les autres »)
+async function fauxPostgrest(url, o = {}) {
+  const u = new URL(url);
+  if (u.pathname === '/auth/v1/user') return o.headers?.authorization === 'Bearer eyJ-bon'
+    ? Response.json({ id: '22222222-2222-2222-2222-222222222222' }) : new Response('{}', { status: 401 });
+  const nom = u.pathname.replace('/rest/v1/rpc/', ''), args = JSON.parse(o.body || '{}');
+  rpcAppels.push(nom);
+  if (panne?.(nom, args)) return new Response('{"message":"panne simulée"}', { status: 500 });
+  const [{ retour, ensemble } = {}] = (await pg.query("select prorettype::regtype::text retour, proretset ensemble from pg_proc where proname = $1 and pronamespace = 'public'::regnamespace", [nom])).rows;
+  if (!retour) return new Response('{"message":"fonction inconnue"}', { status: 404 });
+  const noms = Object.keys(args), vals = noms.map(n => args[n]), liste = noms.map((n, i) => `${n} => $${i + 1}`).join(', ');
+  try {
+    if (ensemble) {
+      const rows = (await pg.query(`select * from public.${nom}(${liste})`, vals)).rows.slice(0, MAX_LIGNES);
+      return Response.json(rows.map(x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v instanceof Date ? v.toISOString().slice(0, 10) : v]))));
+    }
+    const v = (await pg.query(`select public.${nom}(${liste}) as r`, vals)).rows[0].r;
+    return retour === 'void' ? new Response(null, { status: 204 }) : Response.json(v);
+  } catch (e) { return new Response(JSON.stringify({ message: e.message }), { status: 400 }); }
+}
+const db = base(n => ({ SUPABASE_URL: URL_BASE, SUPABASE_SERVICE_ROLE_KEY: 'cle-de-service-factice' })[n] || '', fauxPostgrest);
 const env = n => ({ NOTIF_ORIGINE: 'https://toupieroyale.fr' })[n] || '';
 const appel = async (corps, entetes = {}, f) => {
   const r = await notifications(new Request('https://x/functions/v1/notifications', { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.7', ...entetes },
@@ -164,6 +178,52 @@ verif('même jour, second passage : seulement celui qui avait échoué', r.j.par
 verif('joue', (await appel({ action: 'joue', endpoint: a1.abonnement.endpoint, jour: hierLocal, langue: 'fr' })).j.ok === true);
 verif('desabonner efface', (await appel({ action: 'desabonner', endpoint: a1.abonnement.endpoint })).j.ok === true
   && (await pg.query("select count(*)::int n from public.notif_abonnements where endpoint like '%/alice'")).rows[0].n === 0);
+
+// Forme réelle des réponses de PostgREST, lue par la fonction à travers le vrai base() : texte, booléen, liste (jamais de « void »).
+const retours = (await pg.query("select proname, prorettype::regtype::text r, proretset s from pg_proc where proname like 'notif\\_%' and pronamespace = 'public'::regnamespace order by 1")).rows;
+verif('aucune fonction notif_ ne renvoie void (PostgREST : 204 sans corps)', retours.length >= 7 && retours.every(x => x.r !== 'void'), JSON.stringify(retours));
+
+// ------------------------------------------------------------------ 3. Envoi à 2 500 abonnés, par groupes, avec pannes
+await pg.query('delete from public.notif_abonnements');
+const modele = telephones[a1.abonnement.endpoint];
+await pg.query(`insert into public.notif_abonnements (endpoint, p256dh, auth, langue, fuseau, dernier_jour)
+  select 'https://fcm.googleapis.com/fcm/send/n' || lpad(i::text, 4, '0'), $1, $2, case when i % 2 = 0 then 'fr' else 'en' end, $3, $4::date
+  from generate_series(1, 2500) i`, [b64u(modele.pub), b64u(modele.auth), fz, hierLocal]);
+const num = url => +url.slice(-4);
+const sortVoulu = n => n === 42 ? 'jette' : n % 250 === 3 ? 410 : n % 100 === 7 ? 503 : 201;
+const recus = new Map(); let enVol = 0, maxEnVol = 0;
+const fMasse = async url => {
+  const n = num(url); recus.set(n, (recus.get(n) || 0) + 1);
+  enVol++; maxEnVol = Math.max(maxEnVol, enVol); await new Promise(r => setTimeout(r, 1)); enVol--;
+  const s = sortVoulu(n); if (s === 'jette') throw new Error('réseau coupé'); return new Response(null, { status: s });
+};
+panne = (nom, args) => nom === 'notif_envoye' && args.p_endpoint.endsWith('/n0100'); // la base tombe sur un joueur
+rpcAppels.length = 0;
+const t0 = Date.now();
+r = await appel({ action: 'envoyer' }, { 'x-envoi': secret }, fMasse);
+const duree = Date.now() - t0;
+const attendu = { partis: 0, morts: 0, echecs: 0 };
+for (let n = 1; n <= 2500; n++) { const s = sortVoulu(n); if (s === 410) attendu.morts++; else if (s === 201 && n !== 100) attendu.partis++; else attendu.echecs++; }
+verif('2 500 : chacun prévenu une fois, aucun deux fois', recus.size === 2500 && [...recus.values()].every(v => v === 1), recus.size);
+verif('2 500 : comptes exacts (pannes du service et de la base comptées en échec, les autres continuent)',
+  r.s === 200 && r.j.partis === attendu.partis && r.j.morts === attendu.morts && r.j.echecs === attendu.echecs && !r.j.coupe, JSON.stringify(r.j) + JSON.stringify(attendu));
+verif(`2 500 : par groupes de ${GROUPE} (5 groupes, 6 lectures de la liste)`, r.j.groupes === 5 && rpcAppels.filter(x => x === 'notif_a_envoyer').length === 6, rpcAppels.filter(x => x === 'notif_a_envoyer').length);
+verif(`2 500 : au plus ${PARALLELE} envois à la fois, et plus d'un`, maxEnVol <= PARALLELE && maxEnVol > 1, maxEnVol);
+const notes = (await pg.query('select count(*)::int n from public.notif_abonnements where dernier_envoi is not null')).rows[0].n;
+verif('2 500 : la base a noté exactement ceux partis', notes === attendu.partis, notes);
+verif('2 500 : abonnements morts effacés', (await pg.query('select count(*)::int n from public.notif_abonnements')).rows[0].n === 2500 - attendu.morts);
+console.log(`(2 500 abonnés : ${duree} ms, ${maxEnVol} envois à la fois au plus)`);
+// Second passage dans la même heure : seulement ceux en échec, une fois chacun ; plus de panne
+panne = null; recus.clear();
+r = await appel({ action: 'envoyer' }, { 'x-envoi': secret }, async url => { const n = num(url); recus.set(n, (recus.get(n) || 0) + 1); return new Response(null, { status: 201 }); });
+verif('second passage : seulement les échecs du premier, une fois chacun', r.j.partis === attendu.echecs && recus.size === attendu.echecs && [...recus.values()].every(v => v === 1), JSON.stringify(r.j));
+verif('troisième passage : plus personne', (await appel({ action: 'envoyer' }, { 'x-envoi': secret }, async () => new Response(null, { status: 201 }))).j.partis === 0);
+// La liste ne se lit plus au milieu (base en panne) : ce qui est fait est gardé, la réponse le dit
+await pg.query('update public.notif_abonnements set dernier_envoi = null, silences = 0');
+panne = (nom, args) => nom === 'notif_a_envoyer' && args.p_apres;
+r = await appel({ action: 'envoyer' }, { 'x-envoi': secret }, async () => new Response(null, { status: 201 }));
+verif('liste coupée au 2e groupe : premier groupe parti, « coupe » signalé', r.s === 200 && r.j.partis === GROUPE && r.j.coupe === true, JSON.stringify(r.j));
+panne = null;
 
 console.log(`${ok} contrôles réussis, ${ko} échecs`);
 await pg.close();
