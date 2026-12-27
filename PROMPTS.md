@@ -3847,3 +3847,7 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-26 — Pièges des gobelins moins forts (PC)
 **Prompt optimisé** : Rôle : équilibreur et développeur. Un piège de gobelin ralentit la toupie sans jamais l'arrêter et coûte nettement moins de rotation ; même logique de poids et d'Inertie que la toile, sans plafond caché. Ne pas publier.
 **Fait** : un seul coup de frein à chaque entrée. Toupie normale : −20 % de vitesse et −2 % de rotation, au lieu d'un arrêt complet et −12,5 %. Écrasés et argent inchangés. Interrupteur `__PIEGES_AVANT_26_12`. Non publié.
+
+## 2026-12-27 — Retour en partie publié (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Contrôler puis publier la possibilité de revenir dans une partie en ligne après une coupure, un changement d'application ou une page rechargée.
+**Fait** : fusion, puis tests entre amis (relais local) : l'invité recharge et retrouve manche et argent, un seul hôte ; l'ami part et l'hôte recharge : il reprend avec les bots. Solo PC et téléphone sans erreur. Recharger pendant une manche de gobelins la recommence : laissé tel quel.
