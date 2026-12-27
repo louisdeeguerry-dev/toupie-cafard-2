@@ -1,6 +1,7 @@
 // Sauvegarde de la progression hors partie : collection de pièces, toupie équipée, boîtes à ouvrir.
 // localStorage peut être indisponible (navigation privée…) : le jeu fonctionne quand même, sans mémoire.
 import { DEPART, PIECE, nivMaxPiece } from './data/pieces.js';
+import { rapprocher } from './origines.js'; // 27/12 : journal de progression (ce qu'il n'explique pas devient une ligne « ecart »)
 
 const KEY = 'toupie-cafard-2-v1';
 export const CLE_SAUVEGARDE = KEY; // 23/12 : lue aussi par src/comptes.js (copie locale de la sauvegarde en ligne)
@@ -180,7 +181,7 @@ function chargerBuild(s, i) {
 }
 
 export function sauver(s) {
-  if (s?.equipe) noterBuild(s);
+  if (s?.equipe) { noterBuild(s); rapprocher(s); }
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* stockage bloqué : tant pis */ }
   prevenir();
 }

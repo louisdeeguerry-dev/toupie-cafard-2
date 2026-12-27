@@ -3,6 +3,7 @@
 
 // 26/12 (Louis, étape 5) : un 3e mode à part « Contre des bots » (la partie d'avant, sans file ni réseau) ; normale et classée = de vrais joueurs.
 // Récompenses, missions et succès : ceux de la partie normale ; jamais de points de rang. Ancien accueil : globalThis.__MODE_BOTS_AVANT.
+import * as origines from './origines.js'; // 27/12 : journal de progression (origine des écrous et des boîtes)
 export const MODE_BOTS_AVANT = !!globalThis.__MODE_BOTS_AVANT;
 export const MODES = {
   normale: { nom: 'Partie normale', icone: '🎮', desc: 'En ligne, pour le plaisir : pas de rang en jeu.' }, // 26/12 : de vrais joueurs (étape 4)
@@ -63,7 +64,7 @@ export function boitesDeRang(save, meilleur) {
   if (!BOITES_RANG || !Number.isFinite(meilleur)) return [];
   if (!Array.isArray(save.boitesRang)) save.boitesRang = [];
   const nouveaux = RANGS.filter((r, i) => i > 0 && meilleur >= r.min && !save.boitesRang.includes(r.nom));
-  for (const r of nouveaux) { save.boitesRang.push(r.nom); save.boites++; }
+  for (const r of nouveaux) { save.boitesRang.push(r.nom); save.boites++; origines.gainBoites(save, 'rang', 1, { rang: r.nom }); }
   return nouveaux;
 }
 // 25/12 soir : la copie GARDÉE reçoit la boîte d'un rang qu'elle n'avait pas (sinon, en gardant l'autre appareil, le rang est noté mais la boîte perdue).
@@ -90,6 +91,8 @@ export function recompenser(save, place, mode) {
     r.boites++;
   }
   save.boites += r.boites;
+  origines.gainEcrous(save, 'partie', r.ecrous, { place, mode: mode || 'normale' });
+  if (r.boites) origines.gainBoites(save, 'niveau', r.boites, { niveau: save.niveau });
   if (mode === 'classee') {
     r.points = POINTS_RANG[i];
     save.rangPoints = Math.max(0, save.rangPoints + r.points);
@@ -107,11 +110,13 @@ export function acheterProduit(save, { pieces, prix }) {
   if (save.ecrous < prix) return false;
   save.ecrous -= prix;
   save.boites += pieces;
+  origines.achat(save, 'boutique', prix, pieces);
   return true;
 }
 export function acheterBoite(save) {
   if (save.ecrous < PRIX_BOITE) return false;
   save.ecrous -= PRIX_BOITE;
   save.boites++;
+  origines.achat(save, 'boutique', PRIX_BOITE, 1);
   return true;
 }

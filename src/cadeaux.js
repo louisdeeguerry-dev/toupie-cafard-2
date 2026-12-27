@@ -2,6 +2,7 @@
 // save.cadeaux : codes déjà reçus (écrit en même temps que la boîte) ; save.cadeauxAAnnoncer : message pas encore montré (il attend la fin du tutoriel).
 // Passage sans compte → compte : fusionCadeaux, comme fusionBoitesRang (progression.js), appelée aux mêmes endroits de comptes.js.
 // Ancien comportement (lien ignoré) : globalThis.__SANS_CADEAU_LIEN = true
+import * as origines from './origines.js'; // 27/12 : journal de progression
 export const CADEAUX = {
   insta: { boites: 1, texte: '🎁 Cadeau Instagram : 1 boîte mystère !' }, // anglais : src/data/i18n-en.js
 };
@@ -21,7 +22,7 @@ export function recevoirCadeau(save, code) {
   if (!c || !save || globalThis.__SANS_CADEAU_LIEN) return null;
   save.cadeaux = liste(save.cadeaux);
   if (save.cadeaux.includes(code)) return null;
-  save.cadeaux.push(code); save.boites = (save.boites || 0) + c.boites;
+  save.cadeaux.push(code); save.boites = (save.boites || 0) + c.boites; origines.gainBoites(save, 'cadeau', c.boites, { cadeau: code });
   save.cadeauxAAnnoncer = [...liste(save.cadeauxAAnnoncer), code];
   return c;
 }

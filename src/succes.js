@@ -5,6 +5,7 @@
 // Les compteurs avancent avec les événements des missions (src/missions.js appelle compter) : une action compte pour les deux.
 // Ancien jeu (aucun succès) : globalThis.__SUCCES_AVANT = true.
 import { SUCCES, PALIERS } from './data/succes.js';
+import * as origines from './origines.js'; // 27/12 : journal de progression
 import { PIECES, DEPART, estDepart } from './data/pieces.js';
 
 export const SUCCES_AVANT = !!globalThis.__SUCCES_AVANT;
@@ -78,6 +79,7 @@ export function reclamerSucces(id) {
   const d = SUCCES.find(x => x.id === id), g = save.succes;
   if (!d || !g.atteints.includes(id) || g.recus.includes(id)) return null;
   g.recus.push(id); save.boites = (save.boites || 0) + (d.boites || 0); save.ecrous = (save.ecrous || 0) + (d.ecrous || 0); // 26/12 : des écrous
+  origines.gainBoites(save, 'succes', d.boites || 0, { succes: id }); origines.gainEcrous(save, 'succes', d.ecrous || 0, { succes: id });
   surChange.forEach(f => f());
   return d;
 }

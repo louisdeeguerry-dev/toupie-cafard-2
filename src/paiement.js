@@ -8,7 +8,8 @@
 // puis lire au retour ce que le serveur a livré (fin du pass, total des boîtes payées et non remboursées). Le serveur décide de tout.
 import { achatsVisibles, fixerFinServeur } from './pass.js';
 import { achatsDuServeur, pageDePaiement } from './comptes.js';
-import { appliquerMarche } from './marcheLivraison.js'; // 27/12 : pièces du marché noir payées
+import { appliquerMarche } from './marcheLivraison.js';
+import { gainBoites } from './origines.js'; // 27/12 : journal de progression (boîtes payées) // 27/12 : pièces du marché noir payées
 
 export const VENTE_OUVERTE = true;
 export const SITES_DE_VENTE = ['toupieroyale.fr', 'www.toupieroyale.fr'];
@@ -82,7 +83,7 @@ export async function lireLivraisons(save, sauver, { essais = new URLSearchParam
       // Changement = différence avec ce que la sauvegarde a déjà vu (boîtes ET fin du pass) : si le webhook est passé avant le
       // retour du joueur, la première lecture suffit ; sinon on relit jusqu'à ce qu'il arrive.
       const ecart = r.boites - (save.boitesPayees || 0), passChange = r.fin !== (save.passVu || 0);
-      if (ecart) { save.boites = Math.max(0, (save.boites || 0) + ecart); save.boitesPayees = r.boites; }
+      if (ecart) { const avant = save.boites || 0; save.boites = Math.max(0, avant + ecart); save.boitesPayees = r.boites; gainBoites(save, 'payee', save.boites - avant, { total: r.boites }); }
       if (passChange) save.passVu = r.fin;
       const m = appliquerMarche(save, r.marche); // 27/12 : même principe pour les pièces du marché noir (save.marcheVu)
       if (ecart || passChange || m.change) sauver(save);
