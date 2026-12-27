@@ -4138,3 +4138,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : ajouter dans le jeu un petit onglet « notes de mise à jour » qui montre ce qui a changé à la dernière mise à jour : stats et pièces renforcées, affaiblies ou modifiées, nouveautés. Lisible sur PC et téléphone, en français et en anglais.
 
 **Fait** : demande notée, à développer après le lien entre les pièces et les prix. Contenu de départ : l'équilibrage du 27/12 (`5613bfc`).
+
+## 2026-12-27 — Pièces liées au prix des stats : publication (PC)
+
+**Prompt optimisé** : Développeur puis chef de projet : lier la valeur de chaque stat à son prix dans le tableau, pour que toutes les pièces restent à l’équilibre dès qu’un prix change ; corriger les pièces touchées, tester, publier.
+
+**Fait** : 32 pièces corrigées et justes au vrai prix, publiées sur le lien d’essai (`1063e6c`). Mesure : les pièces à Second souffle deviennent faibles en duel (Âme sangsue 39 %), à régler dans l’équilibrage rapide. Journal d’origine des boîtes (étape B) relu et testé, en attente de l’accord de Louis.
