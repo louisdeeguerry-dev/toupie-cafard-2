@@ -3928,3 +3928,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : *Rôle* : chef de projet. Créer dans la boutique un marché noir : 4 pièces précises par jour, communes à tous les joueurs, vendues en euros selon leur rareté (0,70 / 1,10 / 1,60 / 2,40 €). Critères : prix et tirage décidés par le serveur, une pièce payée livrée une seule fois, fiche lisible sur PC et téléphone, boutique fluide.
 
 **Fait** : relecture du SQL, du paiement et du jeu ; corrections (pièce contestée reprise, nom anglais, bonus et malus visibles, à-coup d'entrée 474 → 65 ms sur PC simulé) ; étal 3D de l'Artiste ; réunion avec les notifications (`3b115ee`), sept essais rejoués sans échec. Rien d'installé ni publié : attend le oui de Louis. Non vérifié : vrai Supabase, vrai paiement, vrai téléphone.
+
+## 2026-12-27 — Installation du marché noir et des notifications, réponses sur l'équilibrage (PC)
+
+**Prompt optimisé** : *Rôle* : chef de projet. Installer sur le serveur puis publier les notifications et le marché noir. Équilibrage : garder le lancer parfait à +25 % mais avec une zone verte plus fine et une Précision plus chère (on équilibre par le coût, pas en baissant l'effet) ; baisser l'argent des gros gobelins, qui doivent toujours donner plus que les normaux ; ne pas toucher à l'Engrenage double ni au Multi-lancer. Critères : achats existants intacts, droits du serveur fermés, jeu contrôlé sur PC et téléphone.
+
+**Fait** : SQL, fonctions et envoi horaire installés, code déployé comparé au dépôt ; achat simulé puis annulé ; jeu publié (`677d8fd`, `fc85532e`). Engrenage double et Multi-lancer inchangés. Lancer parfait en cours chez l'Équilibreur, gros gobelins ensuite. Non vérifié : vrai achat d'une pièce, notification sur un vrai téléphone.
