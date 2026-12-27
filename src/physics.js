@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT } from './config.js';
 import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
-import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, elanDeBase, pouceSurLancer } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { fusionnerRigide } from './regroupement.js';
 import { styleLames, calculerLames, ouvrirLames, geometrieLame, matiereLame } from './lamesFormes.js';
@@ -141,8 +141,10 @@ export const enJeu = t => t.lancee && !t.tombe;
 // 26/12 (Louis) : Coup de pouce. Toutes les toupies DEBOUT de la liste repartent dans la direction (dx, dz), à
 // part × vitesse de leur lancer (part = s.pouce, stats.js), jamais plus vite que leur lancer, jamais plus lentement qu'avant ; la rotation ne change pas.
 // 27/12 (Louis : « ça ne va pas annuler l'élan de base… tout droit 100 + horizontal 100 : 45 degrés ») : les élans s'ADDITIONNENT :
-// vitesse après = vitesse du moment + part × élan de son lancer, dans la direction du geste (plus de plafond). Ancienne règle : __POUCE_AVANT_27_12.
+// vitesse après = vitesse du moment + part × élan de base, dans la direction du geste (plus de plafond). Ancienne règle : __POUCE_AVANT_27_12.
 // Rend le nombre de toupies relancées. Une fois par lancer : chaque toupie retient qu'elle a reçu son geste (t.pouceFait, remis à zéro par un nouveau lancer).
+// 27/12 soir (Louis) : part × élan DE BASE (stats.js, elanDeBase) : l'Élan, la jauge et le parfait n'y changent rien. Avant : __POUCE_ELAN_LANCER_27_12
+export const poussee = t => Math.max(0, t.s.pouce || 0) * (pouceSurLancer() ? t.vPouce0 || t.s.vitesse : elanDeBase()); // m/s ajoutés par le geste (aussi : visée des bots, match.js)
 export function coupDePouce(liste, dx, dz) {
   if (globalThis.__SANS_COUP_DE_POUCE) return 0;
   const n = Math.hypot(dx, dz);
@@ -151,9 +153,8 @@ export function coupDePouce(liste, dx, dz) {
   for (const t of liste || []) {
     if (!enJeu(t) || t.fige || t.pouceFait) continue; // un seul geste par lancer (chaque toupie le garde en mémoire)
     t.pouceFait = true;
-    const vLancer = t.vPouce0 || t.s.vitesse;
-    if (globalThis.__POUCE_AVANT_27_12) { const w = Math.max(Math.hypot(t.vx, t.vz), Math.min(1, t.s.pouce || 0) * vLancer); t.vx = (dx / n) * w; t.vz = (dz / n) * w; }
-    else { const a = Math.max(0, t.s.pouce || 0) * vLancer; t.vx += (dx / n) * a; t.vz += (dz / n) * a; }
+    if (globalThis.__POUCE_AVANT_27_12) { const vLancer = t.vPouce0 || t.s.vitesse, w = Math.max(Math.hypot(t.vx, t.vz), Math.min(1, t.s.pouce || 0) * vLancer); t.vx = (dx / n) * w; t.vz = (dz / n) * w; }
+    else { const a = poussee(t); t.vx += (dx / n) * a; t.vz += (dz / n) * a; }
     k++;
     relais('pouce', { x: +t.x.toFixed(4), z: +t.z.toFixed(4) });
   }

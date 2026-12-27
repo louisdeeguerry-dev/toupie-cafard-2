@@ -10,7 +10,7 @@ import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, 
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES, payer } from './data/cafards.js';
-import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx, coupDePouce, majLamesDeployees } from './physics.js';
+import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx, coupDePouce, poussee, majLamesDeployees } from './physics.js';
 import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
 import { poserToile, toiles, viderToilesToupies } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
@@ -1211,7 +1211,7 @@ function prevoirPouceBot(b, ts, cibles) {
 // il annule d'abord sa vitesse de côté, puis met le reste vers la cible. Si l'élan ne suffit pas (toupie trop rapide dans une
 // autre direction), il tourne sa toupie au plus près de la cible (tangente : le plus grand virage possible avec cet élan).
 function viserPouce(t, cx, cz) {
-  const a = Math.max(0, t.s.pouce || 0) * (t.vPouce0 || t.s.vitesse); if (a < 1e-6) return [cx, cz];
+  const a = poussee(t); if (a < 1e-6) return [cx, cz];
   const vp = t.vx * cx + t.vz * cz, qx = t.vx - vp * cx, qz = t.vz - vp * cz, q = Math.hypot(qx, qz), v = Math.hypot(t.vx, t.vz);
   if (q < a) { const lam = vp + Math.sqrt(a * a - q * q); if (lam > 1e-9) return [(lam * cx - t.vx) / a, (lam * cz - t.vz) / a]; } // vitesse après = lam × cible
   const ang = Math.asin(Math.min(1, a / v)), si = Math.sin(ang) * (Math.sign(t.vx * cz - t.vz * cx) || 1), co = Math.cos(ang);

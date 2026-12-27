@@ -7,11 +7,17 @@ import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChan
 // Base basse exprès : le gain en gobelins plafonne vers une part de 0,5 ; en partant de 0,5, les points n'ajoutaient presque rien.
 // À points égaux, il doit rendre moins de vitesse que l'Élan (mesure : tests/pouce-vs-elan.mjs).
 // 27/12 (Louis : « Le coup de pouce doit être en % de l'élan de base » ; « La toupie de base doit avoir un coup de pouce moyen ») :
-// le geste AJOUTE part × élan de son lancer ; toute toupie a la part MOYENNE sans aucun point, les points la montent ou la baissent
+// le geste AJOUTE part × élan de base (plus bas) ; toute toupie a la part MOYENNE sans aucun point, les points la montent ou la baissent
 // en linéaire, jamais sous 0 (plus de plafond à 100 %). POUCE_MOYEN : réglé en vraie physique (docs/EQUILIBRE-COUP-DE-POUCE.md).
 // Ancienne règle (base 0,2, plafond 100 %, vitesse remplacée) : globalThis.__POUCE_AVANT_27_12 = true
-export const POUCE_MOYEN = 0.3; // 27/12 : 30 % de l'élan du lancer (le changer = changer aussi PENTES.pouce, src/data/pieces.js)
+export const POUCE_MOYEN = 0.3; // 27/12 : 30 % de l'élan de base (le changer = changer aussi PENTES.pouce, src/data/pieces.js)
 const avantPouce = () => !!globalThis.__POUCE_AVANT_27_12;
+// 27/12 soir (Louis : « quand j'améliore l'élan, je veux pas que le coup de pouce soit amélioré aussi ») : la poussée = part × ÉLAN DE BASE,
+// celui d'une toupie sans aucun point : ni l'Élan, ni la jauge, ni le parfait ne la changent.
+// Coup de pouce calculé sur l'élan du LANCER, donc renforcé par l'Élan et le parfait (avant le 27/12 au soir) : globalThis.__POUCE_ELAN_LANCER_27_12 = true
+export const pouceSurLancer = () => avantPouce() || !!globalThis.__POUCE_ELAN_LANCER_27_12;
+let elanBase = 0;
+export const elanDeBase = () => elanBase ||= calculer({}).vitesse; // calculé une fois, jamais recopié
 export const BASE_POUCE = avantPouce() ? 0.2 : POUCE_MOYEN, PENTE_POUCE = 0.05;
 
 export const GROUPES = [
@@ -103,8 +109,8 @@ export const STATS = [
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
     fmt: s => `${nb(s.vitesse * 100)} cm/s` },
-  { id: 'pouce', groupe: 'lanceur', nom: 'Coup de pouce', icone: '👆', desc: avantPouce() ? 'Une fois par lancer, glisse le doigt ou la souris pendant que ta toupie tourne : elle repart dans cette direction, à une part de la vitesse de son lancer (jamais plus vite que son lancer, jamais freinée). Contre les gobelins et en duel, sur tes toupies seulement.' : 'Une fois par lancer, trace un trait du doigt ou de la souris pendant que ta toupie tourne : au relâchement, elle reçoit un élan dans ce sens, qui s\'ajoute au sien. Sa force est un pourcentage de l\'élan de son lancer. Contre les gobelins et en duel, sur tes toupies seulement.',
-    fmt: s => s.pouce > 0 ? (avantPouce() ? `relance à ${nb(s.pouce * 100)} % de la vitesse du lancer` : `${nb(s.pouce * 100)} % de l'élan du lancer`) : '—' },
+  { id: 'pouce', groupe: 'lanceur', nom: 'Coup de pouce', icone: '👆', desc: avantPouce() ? 'Une fois par lancer, glisse le doigt ou la souris pendant que ta toupie tourne : elle repart dans cette direction, à une part de la vitesse de son lancer (jamais plus vite que son lancer, jamais freinée). Contre les gobelins et en duel, sur tes toupies seulement.' : 'Une fois par lancer, trace un trait du doigt ou de la souris pendant que ta toupie tourne : au relâchement, elle reçoit un élan dans ce sens, qui s\'ajoute au sien. Sa force est un pourcentage de l\'élan ' + (pouceSurLancer() ? 'de son lancer' : 'de base : ton Élan ne la change pas') + '. Contre les gobelins et en duel, sur tes toupies seulement.',
+    fmt: s => s.pouce > 0 ? (avantPouce() ? `relance à ${nb(s.pouce * 100)} % de la vitesse du lancer` : `${nb(s.pouce * 100)} % de l'élan ${pouceSurLancer() ? 'du lancer' : 'de base'}`) : '—' },
   { id: 'precision', groupe: 'lanceur', nom: 'Précision', icone: '🎯', desc: 'Zone « PARFAIT » de la jauge plus large (lancer PARFAIT : +25 % de Rotation et d\'Élan).',
     fmt: s => s.parfait > 0 ? `zone de ${nb(s.parfait * 100)} %` : `aucun lancer PARFAIT (${nb(s.parfait * 100)} % : rachète de la Précision pour la retrouver)` },
   { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat de l\'offre mythique aussi (sans limite, prix 400 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
@@ -377,7 +383,7 @@ export function effet(id, n) {
     case 'critique': return `${sg(b.crit * 100)} % de chance de critique`;
     case 'puissance': return `${sg(b.tours - a.tours)} tr/min`;
     case 'elan': return `${sg((b.vitesse - a.vitesse) * 100)} cm/s au lancer`;
-    case 'pouce': return avantPouce() ? `${sg((b.pouce - a.pouce) * 100)} % de la vitesse du lancer au Coup de pouce` : `${sg((b.pouce - a.pouce) * 100)} % de l'élan du lancer au Coup de pouce`;
+    case 'pouce': return avantPouce() ? `${sg((b.pouce - a.pouce) * 100)} % de la vitesse du lancer au Coup de pouce` : `${sg((b.pouce - a.pouce) * 100)} % de l'élan ${pouceSurLancer() ? 'du lancer' : 'de base'} au Coup de pouce`;
     case 'deploie': return `${sg((b.deploie - a.deploie) * 100)} cm de portée des lames (lancer normal à fond)`;
     case 'precision': return `${sg((b.parfait - a.parfait) * 100)} % de zone PARFAIT${b.parfait <= 0 ? ' (toujours aucun lancer parfait)' : a.parfait <= 0 ? ' (le lancer parfait revient !)' : ''}`;
     case 'multi': { const d = b.toupies - a.toupies; return `${sg(d)} toupie${Math.abs(d) > 1 ? 's' : ''} par lancer`; }
@@ -457,7 +463,7 @@ export const CONCRET = {
   feu: globalThis.__FEU_AVANT_26_12 ? { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un gobelin dans les flammes' }
     : { v: s => s.feuDuree, f: x => `${nb(x, 1)} s`, q: 'de flammes au sol derrière elle' },
   deploie: { v: s => 100 * s.deploie, f: x => `${nb(x)} cm`, q: 'de portée des lames au-delà du bord (lancer normal à fond ; ×1,25 au parfait, moins quand elle ralentit)', qc: 'de portée des lames' },
-  pouce: { v: s => 100 * s.pouce * s.vitesse, f: x => `${avantPouce() ? '' : '+'}${nb(x)} cm/s`, q: () => avantPouce() ? 'rendus par le Coup de pouce (lancer à pleine jauge)' : 'ajoutés par le Coup de pouce (lancer à pleine jauge)', qc: 'au Coup de pouce' },
+  pouce: { v: s => 100 * s.pouce * (pouceSurLancer() ? s.vitesse : elanDeBase()), f: x => `${avantPouce() ? '' : '+'}${nb(x)} cm/s`, q: () => avantPouce() ? 'rendus par le Coup de pouce (lancer à pleine jauge)' : pouceSurLancer() ? 'ajoutés par le Coup de pouce (lancer à pleine jauge)' : 'ajoutés par le Coup de pouce', qc: 'au Coup de pouce' },
 };
 const quoi = c => typeof c.q === 'function' ? c.q() : c.q;
 // 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT
