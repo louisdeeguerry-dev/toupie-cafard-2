@@ -8,18 +8,21 @@
 // PRIX='{"precision":1.5}' : prix × celui du jeu. Docs : docs/PARFAIT-COUT.md
 // Usage : node passe-places.mjs <mesures.json> [parties = 20000] ; MULT='{"feu":0.8}' = force du point × 0,8 (lu sur la courbe : effet = points × POINT)
 import fs from 'node:fs';
-import { PARTIE, CAFARDS, ECONOMIE } from '../../src/config.js';
-import { interetsManche, statsToupie } from '../../src/stats.js';
-import { AMELIO } from '../../src/data/boutique.js';
-import { DEPART } from '../../src/data/pieces.js';
-import { grandeursDuel, POIDS_DUEL, SIGMA_DUEL } from '../../src/bots.js';
+Object.assign(globalThis, JSON.parse(process.env.GLOBALES || '{}')); // avant de lire le jeu : mêmes essais de réglage que pouce.mjs
+const { PARTIE, CAFARDS, ECONOMIE } = await import('../../src/config.js');
+const { interetsManche, statsToupie } = await import('../../src/stats.js');
+const { AMELIO } = await import('../../src/data/boutique.js');
+const { DEPART } = await import('../../src/data/pieces.js');
+const { grandeursDuel, POIDS_DUEL, SIGMA_DUEL } = await import('../../src/bots.js');
+if (process.env.GRAINE) { let a = +process.env.GRAINE; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; } // 27/12 (banc) : tirages fixes
 const M = Object.fromEntries(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).map(x => [x.nom, x])), N = +(process.argv[3] || 20000), MULT = JSON.parse(process.env.MULT || '{}');
 const ARGENT = ['nid', 'prime', 'chance', 'combo'], S = [...new Set(Object.keys(M).map(k => k.split(' ')[1]))].filter(s => s !== 'base'), DO = [5, 10, 20, 30];
 import { partParfait } from './part-parfait.mjs';
 const PARF = process.env.PARFAIT ? { delta: 2.6, or: 1.25, ...JSON.parse(process.env.PARFAIT) } : null, PRIX = JSON.parse(process.env.PRIX || '{}');
 const prixAchat = (s, n) => (AMELIO[s] || AMELIO.poids).prix(n) * (PRIX[s] || 1);
 const NIV = Object.fromEntries(Object.values(DEPART).map(p => [p, 1])), EQ = ['poids', 'lames', 'elan', 'endurance', 'equilibre', 'puissance'];
-const zg = pts => grandeursDuel(statsToupie(DEPART, pts, NIV)).reduce((a, x, i) => a + x * POIDS_DUEL[i], 0) / (SIGMA_DUEL * Math.SQRT2), z0 = zg({}), bal = n => zg(Object.fromEntries(EQ.map(k => [k, n / 6]))) - z0;
+const zg = pts => grandeursDuel(statsToupie(DEPART, pts, NIV)).reduce((a, x, i) => a + x * POIDS_DUEL[i], 0) / (SIGMA_DUEL * Math.SQRT2), z0 = zg({}), ECH = process.env.BAL && JSON.parse(process.env.BAL); // BAL='[[0,0],[10,1.1],…]' : force des points équilibrés MESURÉE (banc.mjs) au lieu du modèle des bots
+const bal = n => { if (!ECH) return zg(Object.fromEntries(EQ.map(k => [k, n / 6]))) - z0; let i = ECH.findIndex(([x]) => x >= n); if (i < 1) i = i ? ECH.length - 1 : 1; const [a, x] = ECH[i - 1], [b, y] = ECH[i]; return x + (y - x) * (n - a) / (b - a); };
 const inv = p => { let a = -5, b = 5; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; Phi(m) < p ? a = m : b = m; } return a; };
 function Phi(x) { const t = 1 / (1 + 0.2316419 * Math.abs(x)), p = 0.3989423 * Math.exp(-x * x / 2) * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; }
 const lire = (t, d) => { for (let i = 1; i < t.length; i++) if (d <= t[i][0]) { const [a, x] = t[i - 1], [b, y] = t[i]; return x + (y - x) * (d - a) / (b - a); } return t.at(-1)[1]; };
@@ -41,7 +44,7 @@ export function places(mult, n) {
     let viv = melange([...S]).slice(0, 8).map(s => ({ s, argent: PARTIE.argentSansTerrain, vies: PARTIE.pv, a: 0, b: 0, da: 0, db: 0, reste: 0 })); const js = viv;
     const dose = b => b.a * (mult[b.s] || 1) * (b.s === 'nid' ? 0.5 : 1); // un achat de Nid donne un demi-point (boutique.js, MULT_NID)
     const force = b => lire(Z[b.s], dose(b)) + balZ[Math.min(399, b.b)];
-    const manche = b => { b.argent += ECONOMIE.revenuManche; for (;;) { const moi = b.da <= b.db, prix = moi ? prixAchat(b.s, b.a) : prixAchat('poids', Math.floor(b.b / 6)); if (b.argent < prix) break; b.argent -= prix; if (moi) { b.a++; b.da += prix; } else { b.b++; b.db += prix; } }
+    const manche = b => { b.argent += ECONOMIE.revenuManche; for (;;) { const moi = b.da <= b.db, prix = moi ? prixAchat(b.s, b.a) : prixAchat(EQ[b.b % 6], Math.floor(b.b / 6)) /* 27/12 : la moitié équilibrée paie le prix de CHAQUE stat (avant : 6 fois celui du Poids, donc monter le Poids appauvrissait tout le monde) */; if (b.argent < prix) break; b.argent -= prix; if (moi) { b.a++; b.da += prix; } else { b.b++; b.db += prix; } }
       const [int, r] = interetsManche(b.argent, SB, ECONOMIE.interetPour, b.reste); b.reste = r; b.argent += int; };
     for (let e = 1; e <= 60 && viv.length > 1; e++) {
       for (let k = e >= PARTIE.etapeCourte ? 2 : 3; k > 0; k--) for (const b of viv) { const g = Math.max(0, or0(e) * orS(b.s, dose(b), e) * (1 + 0.42 * gauss()) * (reussi(b) ? PARF.or : 1)); b.argent += g; A[b.s].or += g; A[b.s].l++; manche(b); }
