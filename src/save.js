@@ -52,6 +52,7 @@ function neuf() {
     xp: 0,
     niveau: 1,
     rangPoints: 0, // parties classées
+    classeStats: { parties: 0, victoires: 0, sommePlaces: 0, matchs: [] }, // 27/12 : classé en ligne (progression.js compterClassee)
     meilleurRang: 0,
     mode: 'normale',
     niveauxPieces: {}, // niveau choisi pour chaque pièce (doublons)
