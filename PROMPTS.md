@@ -3232,3 +3232,9 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 **Prompt optimisé** : Monteur son. Dans « T'es au chômage ? » (jugée parfaite), changer uniquement la musique du tout début, dans l'esprit du son envoyé par Louis, puis reprendre la musique actuelle. Refaire ensuite salaire, cadeaux de Noël et étudiant dans le même thème (même voix, même début). Rien n'est publié avant l'ouverture du concours.
 
 **Fait** : le son envoyé est le jingle d'une marque, il n'est donc pas repris ; début original composé par calcul (option `intro: percussion` de `outils/monter.py`). Version 3 envoyée à Louis. Voix de salaire et Noël enregistrées, montage en cours ; étudiant attend le quota de voix du 28/12.
+
+## 2026-12-27 — Shorts : trois débuts sonores au choix (téléphone)
+
+**Prompt optimisé** : monteur son. Le début de « T'es au chômage ? » ne va pas : sons superposés, instruments pas au même rythme. Proposer trois débuts originaux courts, un seul son à la fois, même tempo, aucune musique de fond avant la fin du début, voix claire, au moins un essai une octave plus haut. Ne pas reprendre le jingle de la marque. Louis choisit à l'oreille avant tout montage.
+
+**Fait** : `outils/debuts.py` (dossier des shorts) : 1 basse grave, 2 une octave plus haut, 3 batterie seule, envoyés à Louis. Montages « chômage », « salaire » et « Noël » en attente de son choix.
