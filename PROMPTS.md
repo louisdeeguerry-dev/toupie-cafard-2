@@ -4066,3 +4066,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : le lien cadeau ajoute 1 boîte mystère normale, que le joueur ouvre lui-même (Louis : « On lui offre un carton, quoi. »). Annule l'Âme de flamme et la pièce au hasard.
 
 **Fait** : consigne finale envoyée au Développeur ; même méthode que les boîtes de rang pour ne jamais perdre ni doubler la boîte.
+
+## 2026-12-27 — Cadeau Instagram : usage unique et annonce dès l'arrivée (PC, transmis par la session visibilité)
+
+**Prompt optimisé** : Développeur : un compte ne reçoit la boîte qu'une seule fois, même sur un autre appareil ou en se connectant après coup ; « Cadeau déjà reçu » sinon. Un nouveau joueur voit un court bandeau dès l'ouverture du lien.
+
+**Fait** : précisions envoyées au Développeur. En attente chez Louis : cette boîte doit-elle toujours contenir une pièce ?
