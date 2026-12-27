@@ -22,3 +22,6 @@ Le code est prêt mais **désactivé** : `src/comptes-config.js` est vide, donc 
 
 ## Tests en local (sans Supabase)
 Sur `http://localhost:8123` seulement : `localStorage.setItem('tc2-comptes-factices', '1')` puis recharger. Un service factice remplace Supabase (base simulée dans `tc2-factice-base`). `localStorage.setItem('tc2-factice-hors-ligne', '1')` simule une panne réseau. Ces deux réglages n'ont aucun effet en ligne.
+
+## Notifications sur téléphone (27/12, pas installé)
+`notifications.sql` et la fonction `supabase/functions/notifications` : ordre d'installation, coût et limites dans `docs/NOTIFICATIONS.md`.

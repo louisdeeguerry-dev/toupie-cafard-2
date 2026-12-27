@@ -6,6 +6,7 @@ import { porteComptes, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs
 import { ACTUALISATION, versionActuelle, versionEnLigne, nouvelleVersionAuto, retourDePaiement, recharger, motApresMiseAJour } from './actualisation.js';
 // 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_26_12 = true
 import { compterJoueur, compterPartie } from './compteur.js';
+import { initNotifications, proposer as proposerNotifications } from './notifications.js'; // 27/12 : rappel des missions du jour
 let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau de la partie (sinon « Lancer 1/3 » l'efface aussitôt)
 let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée : une partie n'est comptée qu'une fois
 import { pseudoAppareil, nomRecu } from './data/pseudos.js';
@@ -49,7 +50,7 @@ import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
 import { initParametres, surveillerPerf, cameraSuit, cameraDuelSuit, vueSuivie, basculerVue } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces, definirEclat, definirFin, definirPasser, accelerer, etatOuverture } from './ouverture-niche.js'; // 26/12 : nouvelle ouverture (niche du magasin 3D) ; ./ouverture3d.js sert de secours
-import { preparerBoutique3d, boutique3d, boutique3dActive, majBoutique3d, pointer as pointer3d, survoler as survoler3d, appuyer as appuyer3d, relacher as relacher3d, choisir as choisir3d, mouvement as mouvement3d, COUCHE as COUCHE3D } from './boutique3d.js';
+import { preparerBoutique3d, boutique3d, boutique3dActive, majBoutique3d, pointer as pointer3d, survoler as survoler3d, appuyer as appuyer3d, relacher as relacher3d, choisir as choisir3d, mouvement as mouvement3d, brancherEtal, versCarteMarche, COUCHE as COUCHE3D } from './boutique3d.js';
 // 26/12 : boutique 3D, ouverture dans la niche. globalThis.__BOUTIQUE_AVANT_26_12 = true : ancienne boutique et ancienne ouverture
 const BOUTIQUE_AVANT = !!globalThis.__BOUTIQUE_AVANT_26_12; let boutique3dPanne = false; // panne : chargement raté ou erreur → l'ancienne boutique revient seule
 if (BOUTIQUE_AVANT) document.body.classList.add('boutique-avant'); // (index.html : la bulle du tutoriel garde son ancienne place)
@@ -59,6 +60,7 @@ import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debu
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
 import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal, prixLocal } from './pass.js';
 import { paiementPret, payer, lireLivraisons, LIENS_LEGAUX, boitesInterditesIci } from './paiement.js'; // 26/12 : paiement Stripe en mode test, ÉTEINT (PAIEMENT_ACTIF)
+import { demarrerMarche, majMarche, etatMarche } from './marcheNoir.js'; // 27/12 : marché noir de la boutique (caché tant que le serveur n'est pas prêt)
 import { htmlChances } from './chances.js'; // 26/12 : chances réelles des boîtes, calculées depuis le tirage // 26/12 : pass de combat (caché : ?achats=1)
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS, repriseSauvee, oublierReprise } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
@@ -184,6 +186,7 @@ else {
 const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
 initControles(renderer.domElement);
 initParametres();
+initNotifications(() => save).then(() => proposerNotifications()).catch(e => console.warn('notifications', e?.message)); // 27/12 : rien tant que le serveur n'est pas installé
 // 17/12 soir (Louis : « des icônes avec de la personnalité ») : icônes maison 3D néon (Blender, outils/blender/icones) dans la barre
 // de menu, à la place des emojis. Anciens emojis : globalThis.__ICONES_MENU_EMOJI = true
 if (!globalThis.__ICONES_MENU_EMOJI) for (const [nav, n] of Object.entries({ menu: 'accueil', atelier: 'atelier', boutiqueMeta: 'boutique', collection: 'collection', ami: 'defi', parametres: 'reglages' })) {
@@ -610,6 +613,7 @@ function retourAtelier() {
   allerA('menu');
   majVitrine();
   if (actuApresPartie) actuMinuteur = setTimeout(actualiserApresPartie, 1500);
+  setTimeout(() => proposerNotifications().catch(() => {}), 900); // 27/12 : proposition des notifications (une seule fois, jeu installé)
 }
 
 // 26/12 (Louis : « un bouton pour actualiser aussi la version du jeu et une actualisation automatique à la fin de chaque partie ») : src/actualisation.js
@@ -1397,8 +1401,9 @@ renderer.domElement.addEventListener('pointermove', e => {
 renderer.domElement.addEventListener('click', e => {
   if (!enBoutique()) return;
   const id = boutique3dActive() ? appui3d : produitSous(ndc(e), vitrineCam); appui3d = null;
-  if (id) proposerAchat(id);
+  if (id === 'marche') versCarteMarche(); else if (id) proposerAchat(id); // 27/12 : l'étal du marché noir mène à sa carte
 });
+brancherEtal(etatMarche); // 27/12 : l'étal 3D suit les pièces de src/marcheNoir.js
 // Les mêmes paquets en boutons dans le panneau (plus simple au doigt et au clavier)
 // 26/12 : carte du pass de combat (cachée sans ?achats=1 ; achat inactif ; activation d'essai en local seulement)
 function majCartePass() {
@@ -1419,7 +1424,9 @@ document.getElementById('passEssai')?.addEventListener('click', () => { if (acti
 majCartePass();
 // 26/12 : liens des pages légales (encore à trous) montrés dans Paramètres seulement quand les achats se voient
 for (const id of ['titreLiensLegaux', 'liensLegauxParametres']) document.getElementById(id)?.classList.toggle('cache', !achatsVisibles());
-lireLivraisons(save, sauver).then(r => { if (r) { majCartePass(); majMissions(); atelier.rendre(); } }); // rien tant que PAIEMENT_ACTIF = false
+lireLivraisons(save, sauver).then(r => { if (r) { majCartePass(); majMissions(); atelier.rendre(); majMarche(); // rien tant que PAIEMENT_ACTIF = false
+  if (r.recus?.length) UI.bandeau(`🕶️ Reçu du marché noir : ${r.recus.map(x => x.piece.nom).join(', ')}`, 'Ta pièce est dans ta collection', 3000); } }); // 27/12 : pièces payées reçues
+demarrerMarche({ get save() { return save; } }); // 27/12 : marché noir (src/marcheNoir.js)
 // 26/12 : prix en euros à côté du prix en écrous, et accès aux chances réelles (cachés sans ?achats=1 ou avec __SANS_LOTS_EUROS_26_12)
 function majLotsEuros() {
   const v = lotsEurosVisibles();
