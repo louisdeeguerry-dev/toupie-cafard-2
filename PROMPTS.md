@@ -4120,3 +4120,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : relire le nouveau prix du Second souffle, le réunir avec les valeurs linéaires, l'Élan, le Laser et Amplification, refaire tous les tests, publier, puis lancer la vague 2.
 
 **Fait** : `5613bfc` (étiquette `22d957ed`) sur gh-pages, envoyé à la session en ligne. Second souffle à prix × 3 (lot de 3 : 19 → 56 💰 ; place du joueur fort 2,3 → 4,1). 16 tests bons. Image avant/après dans `apercus/equilibrage/`. Vague 2 lancée : pièces de Feu, six stats trop fortes par leur coût, puis les stats trop faibles et la valeur d'Amplification.
+
+## 2026-12-27 — Pièces liées au prix des stats (PC)
+
+**Prompt optimisé** : Chef de projet : les pièces doivent toujours être à l'équilibre et liées au tableau des stats. Depuis que le Second souffle coûte 3 fois plus cher, ses pièces ne le sont plus : trouver toutes les pièces concernées et faire suivre le prix automatiquement. Dire aussi combien d'argent vaut 1 point.
+
+**Fait** : mesuré sur `5613bfc` : 32 pièces ne sont plus justes au vrai prix (10 trop fortes, 22 trop faibles), à cause du Second souffle (× 3) et de la Précision (× 2). Prix des points : 4, 7, 11, 16, 21, 27 💰 (Second souffle : 12, 21, 33, 48, 63, 81). Correction confiée au Développeur (branche `pieces-prix`), Équilibreur prévenu. Pas encore corrigé dans le jeu.
