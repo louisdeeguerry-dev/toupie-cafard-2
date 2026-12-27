@@ -4156,3 +4156,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : le 28 février 2027, la saison se termine : le serveur enregistre qui est premier du classement, puis le classement repart à 0. Le mieux classé gagne 100 €, il est contacté par e-mail. Dans l’écran Classée, un petit bouton annonce la date et les 100 €. Rien de plus.
 
 **Fait** : fonctionnement transmis au Développeur, à faire après les notes de mise à jour. Précision de Louis : les pièces ne rendent pas plus fort, chacun garde les siennes pendant le concours.
+
+## 2026-12-28 — Classement : baisse de moitié à chaque fin de mois (PC)
+
+**🎯 Prompt optimisé** — Rôle : chef de projet. À chaque fin de mois, le classement redescend sans retomber à 0 : chaque joueur redescend au prorata de ses points (le premier revient au moins Or ou Platine, un petit rang redevient Carton). Les 100 € restent pour le premier au 28 février.
+
+**Fait** : écart signalé (la branche `concours-100` remettait tout à 0, une seule fois) ; règle proposée : chacun garde la moitié de ses points, première fois le 31 janvier 2027 ; consigne donnée au Développeur. Rien d'installé sur la base.
