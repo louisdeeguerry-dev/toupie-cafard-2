@@ -3210,3 +3210,7 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 ## 2026-12-26 — Shorts : « Réunion de crise » programmée (téléphone)
 **Prompt optimisé** : en tant que chargé de publication, programmer partout, le 30/12 à 12 h, la nouvelle version de « Réunion de crise » dont Louis a validé les voix.
 **Fait** : programmée sur YouTube et TikTok le 30/12 à 12 h ; Instagram à publier à la main à la même heure (rappel posé).
+
+## 2026-12-27 — Shorts : combat toupie contre dieu-chat, abandonné pour l'instant (téléphone)
+**Prompt optimisé** : en tant qu'animateur 3D, faire un combat épique sans voix où la toupie (lames, traînée de feu, éclairs, toiles, multi-lancer) bat un dieu-chat destructeur original, avec une qualité aussi proche que possible de la vidéo de référence de Louis ; montrer d'abord un extrait.
+**Fait** : extrait de 8 s calculé dans Blender et montré. Louis : « pas mal », mais pas assez qualitatif, projet abandonné pour l'instant. Tout est gardé dans le dossier des shorts ; ne pas reprendre sans sa demande.
