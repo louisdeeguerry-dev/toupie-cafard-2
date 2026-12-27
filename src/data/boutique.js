@@ -47,7 +47,8 @@ export const PRIX_STAT = { tornade: 1.35, prime: 1.35, nid: 0.75, chance: 0.8 };
 // on règle la valeur du point dans la table POINT (src/data/pieces.js), pas le prix. PRIX_STAT ne sert plus (essai : globalThis.__PRIX_STAT = true).
 // 27/12 (Louis : « on n'équilibre pas en baissant la stat, on équilibre en augmentant son coût ») : la Précision coûte 2 fois le prix des autres stats, pour le joueur
 // et les bots (docs/PARFAIT-COUT.md). Ancien : globalThis.__PARFAIT_AVANT_27_12 = true
-export const PRIX_PROPRE = PARFAIT_AVANT ? {} : { precision: 2 };
+// 27/12, vague 1 (équilibrer avec des joueurs forts) : le Second souffle coûte 3 fois le prix (place 2,3 → 4,1 au banc, à effet égal ; × 2 : 3,4, encore trop fort). Avant : globalThis.__SOUFFLE_PRIX_AVANT_27_12 = true
+export const PRIX_PROPRE = { ...(PARFAIT_AVANT ? {} : { precision: 2 }), ...(globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) };
 const prixStat = id => (globalThis.__PRIX_STAT ? PRIX_STAT[id] || 1 : 1) * (PRIX_PROPRE[id] || 1);
 // Toupie et lanceur : +1 achat dans une stat
 export const STAT_ACHATS = STATS.filter(s => !s.piece /* Vitalité : pièces seulement */).map(s => ({

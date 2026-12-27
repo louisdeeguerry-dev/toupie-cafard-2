@@ -63,7 +63,7 @@ const F = [
   ['toile', 'Durée de la toile (s)', '6+PENTE*P', '0.0', 'toileDuree', ''],
   ['laser', 'Laser (force)', '(0.35/REF_LASER+0.05*PENTE)*P', '0.000', 'laser', ''],
   ['laser', 'Durée du laser (s)', '12+PENTE*P', '0.0', 'laserDuree', ''],
-  ['souffle', 'Second souffle (rotation rendue au 1er cafard)', '(0.06/REF_SOUFFLE+0.025*PENTE)*P', '0.0%', 'souffle', 'divisé par 2 à chaque cafard suivant'],
+  ['souffle', 'Second souffle (rotation rendue au 1er cafard)', '(0.06/REF_SOUFFLE+0.025*PENTE)*P', '0.0%', 'souffle', 'divisé par 2 à chaque cafard suivant. 27/12 : prix en boutique × 3 (PRIX_PROPRE)'],
   ['deploie', 'Lames déployables : portée au-delà du bord (m, lancer normal à fond)', '0.01*P', '0.0000', 'deploie', '27/12 : × rotation du moment ÷ rotation d\'un lancer normal à fond ; aucun dégât en plus'],
   ['tornade', 'Tourbillon (force d\'aspiration)', '(0.12/REF_TORNADE+0.03*PENTE)*P', '0.000', 'tornade', 'très fort contre les cafards (mesuré 16/12)'],
   ['tornade', 'Rayon du tourbillon (m)', '0.1+0.012*PENTE*P', '0.000', 'tornadeRayon', ''],
