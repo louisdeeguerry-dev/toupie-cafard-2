@@ -221,6 +221,7 @@ const pcC = x => `${nb(x * 100)} %`, sgPc = x => `${x >= 0 ? '+' : '−'}${nb(Ma
 const COURT = {
   endurance: s => `perd ${nb(s.perte * 100)} %/s`, puissance: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min`, glisse: s => s.perteDepl < 0 ? `−${pcC(-s.perteDepl)}/s : accélère` : `perd ${pcC(s.perteDepl)}/s`,
   lames: s => `${sgPc(s.lames - 1)} dégâts`, inertie: s => s.inertie <= 1 ? `−${pcC(1 - s.inertie)} reçus` : `+${pcC(s.inertie - 1)} reçus`, // 9/12 : % de réduction des dégâts reçus equilibre: s => `chute à ${pcC(s.seuilChute)}`,
+  deploie: s => s.deploie ? `+${nb(s.deploie * 100)} cm` : '—', // 27/12 : portée des Lames déployables (lancer normal à fond)
   pouce: s => s.pouce > 0 ? (globalThis.__POUCE_AVANT_27_12 ? `${pcC(s.pouce)} du lancer` : `${pcC(s.pouce)} de l'élan`) : '—', // 26/12 ; 27/12 : en % de l'élan du lancer
   rebond: s => `garde ${pcC(s.vitesseBord)}`, precision: s => `zone ${pcC(Math.max(0, s.parfait))}`, // 8/12 : vitesse gardée sur un bord normal
   critique: s => s.crit ? (s.critMult > 2 ? `crit ×${nb(s.critMult, 2)}` /* 18/12 : au-delà de 100 % */ : `${pcC(s.crit)} chance`) : '—', blocage: s => s.blocage ? `${s.blocage < 1 ? nb(Math.min(99.9, s.blocage * 100)) + ' %' : '100 %'} bloqués` : '—', // 16/12 nuit : jamais « 100 % » affiché tant qu'un coup peut passer (99,96 % s'arrondissait à 100)

@@ -1,5 +1,8 @@
 # État du projet — Toupie Cafard 2
 
+## 27/12/2026 — Allure des Lames déployables (Artiste, branche lames-allure, à voir par Louis, non publié)
+- src/physics.js : `creerLamesDeployees` (4 sabres, 1 à 4 segments selon la portée, un appel de dessin par rang) et `majLamesDeployees` (cherche l'ouverture qui met la pointe à `porteeLames`). Règle et chiffres inchangés.
+- Lames fermées : au plus 1,7 mm au-delà du bord ; ouvertes : pointe exacte à 0,5 mm près.
 ## 26/12/2026 — Musique de l'accueil plus douce (Artiste, branche musique-accueil, à écouter par Louis, non publié)
 - `sons/musique/calme-accueil-doux.mp3`, fabriqué par `node outils/musique/composer.mjs accueil-doux` ; mesures : `node outils/musique/mesurer.mjs fichier.mp3`. Ancien : `globalThis.__MUSIQUE_ACCUEIL_AVANT = true`.
 - Joué sur tous les écrans du menu. Constat (déjà avant) : l'écran Atelier du menu joue aussi ce morceau, car `choisirMusique()` (src/main.js) n'est appelée que pendant une partie.

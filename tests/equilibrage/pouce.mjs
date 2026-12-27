@@ -8,6 +8,7 @@
 // la vitesse de sa toupie, comme les bots du jeu : viserPouce, match.js) · 'hasard' (n'importe où)
 // 27/12 : nouvelle règle (l'élan du geste s'AJOUTE, part sans maximum). « moyen » et « point » (joueur) essaient d'autres valeurs de POUCE_MOYEN et POINT.pouce.
 // 27/12 : CHARGES=<fichier de charges-etapes.mjs> ; REMPLACER='[["src/physics.js","ancien texte","nouveau texte"]]' essaie une règle SANS toucher au jeu ; une charge accepte « eq2 » (pièces remplacées).
+// 27/12 : joueur.parfait = part de lancers PARFAITS (0 à 1, 0 par défaut), joueur.bonusParfait = leur puissance (1,25).
 const REMPLACER = JSON.parse(process.env.REMPLACER || '[]');
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const [PW, FT, SORTIE] = process.argv.slice(2), N = +(process.argv[5] || 500), PAGES = +(process.argv[6] || 3);
@@ -33,10 +34,10 @@ async function page() {
     function prep(j) {
       const c = j.charge != null ? charges[j.charge] : {}, pts = { ...(c.pts || {}), ...(j.pts || {}) }; for (const [k, v] of Object.entries(j.plus || {})) pts[k] = (pts[k] || 0) + v;
       const eq = { ...(j.eq || c.eq || EQ), ...(j.eq2 || {}) }, niv = j.niv || c.niv || (j.eq ? Object.fromEntries(Object.values(j.eq).map(p => [p, 1])) : NIV), s = st.statsToupie(eq, pts, niv);
-      if (j.moyen != null || j.point != null) { const n = (pts.pouce || 0) + Object.values(eq).reduce((a, i) => a + (P.niveauxPiece(P.PIECE[i], niv[i] || 1).pouce || 0), 0); s.pouce = Math.max(0, (j.moyen ?? st.BASE_POUCE) + st.PENTE_POUCE * P.PENTE_GLOBALE * n * (j.point ?? P.POINT.pouce)); } /* sinon : le vrai calcul du jeu, pièces comprises */ return { eq, niv, pts, s, visee: j.visee || 'robot' };
+      if (j.moyen != null || j.point != null) { const n = (pts.pouce || 0) + Object.values(eq).reduce((a, i) => a + (P.niveauxPiece(P.PIECE[i], niv[i] || 1).pouce || 0), 0); s.pouce = Math.max(0, (j.moyen ?? st.BASE_POUCE) + st.PENTE_POUCE * P.PENTE_GLOBALE * n * (j.point ?? P.POINT.pouce)); } /* sinon : le vrai calcul du jeu, pièces comprises */ return { eq, niv, pts, s, visee: j.visee || 'robot', parfait: j.parfait || 0, bonusParfait: j.bonusParfait || 1.25 };
     }
     const groupe = (j, camp, duel) => Array.from({ length: j.s.toupies }, () => { const t = ph.creerToupieJeu(j.eq, j.pts, camp, j.niv, duel ? { duel: true } : {}); t.s.multCafards = 1; t.s.pouce = j.s.pouce; return t; });
-    const lance = (g, haut) => { const x = rnd(-0.8, 0.8) * cfg.RAIL_XMAX, z = cfg.railZ(x, haut) * 0.92, a = Math.atan2(-z, -x) + rnd(-0.35, 0.35), p = rnd(0.75, 1); g.forEach((t, i) => { const o = i - (g.length - 1) / 2; ph.lancerToupie(t, x + o * 0.03, z, Math.cos(a + o * 0.22), Math.sin(a + o * 0.22), p); }); };
+    const lance = (g, haut, j) => { const x = rnd(-0.8, 0.8) * cfg.RAIL_XMAX, z = cfg.railZ(x, haut) * 0.92, a = Math.atan2(-z, -x) + rnd(-0.35, 0.35), p = Math.random() < j.parfait ? j.bonusParfait : rnd(0.75, 1); g.forEach((t, i) => { const o = i - (g.length - 1) / 2; ph.lancerToupie(t, x + o * 0.03, z, Math.cos(a + o * 0.22), Math.sin(a + o * 0.22), p); }); };
     const vider = () => { ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); };
     const viser = (t, cx, cz) => { // copie de viserPouce (match.js, non exportée)
       const a = t.s.pouce * (t.vPouce0 || t.s.vitesse); if (a < 1e-6) return [cx, cz];
@@ -66,14 +67,14 @@ async function page() {
       vider(); ph.modeDuel(false); cfg.rayonArene(cfg.ARENE_R_BASE); const s = j.s, vieBase = cfg.CAFARDS.vieCafard(1, e); let T = 0, tues = 0, or = 0, combo = 0, der = -99;
       CAF.especesVague(Math.max(1, cfg.CAFARDS.capacite + Math.round(s.nid)), e).forEach((type, i) => bugs.ajouterCafard({ vieBase, type, dore: Math.random() < s.chanceDore, delai: i * 0.05 }));
       for (let k = 0; k < 60; k++) { bugs.majCafards(dt, T, []); T += dt; }
-      const g = groupe(j, 'joueur', false), f = geste(j.visee); lance(g, false); const t0 = T;
+      const g = groupe(j, 'joueur', false), f = geste(j.visee); lance(g, false, j); const t0 = T;
       const cb = { tue(c) { combo = T - der < s.comboFenetre ? combo + 1 : 1; der = T; tues++; or += cfg.CAFARDS.prime * cfg.CAFARDS.primeEtape(e) * (c.t?.prime || 1) * s.prime * (1 + s.comboBonus * (combo - 1)) * (c.dore ? cfg.CAFARDS.multDore : 1); } };
       while (T - t0 < 90) { f(g, () => bugs.cafards.filter(c => !c.mort), T - t0); const en = g.filter(ph.enJeu); bugs.majCafards(dt, T, en); ph.majToupies(dt, cb); T += dt; if (!en.length || !bugs.cafards.some(c => !c.mort)) break; }
       return [tues, or];
     }
     function duel(p1, p2) {
       vider(); ph.modeDuel(true); cfg.rayonArene(cfg.ARENE_R_DUEL_NEUTRE || cfg.ARENE_R_BASE);
-      const a = groupe(p1, 'joueur', true), b = groupe(p2, 'adverse', true), fa = geste(p1.visee), fb = geste(p2.visee); lance(a, false); lance(b, true);
+      const a = groupe(p1, 'joueur', true), b = groupe(p2, 'adverse', true), fa = geste(p1.visee), fb = geste(p2.visee); lance(a, false, p1); lance(b, true, p2);
       let t = 0, ca = null, cb = null;
       while (t < cfg.PARTIE.dureeMaxDuel) { fa(a, () => b.filter(ph.enJeu), t); fb(b, () => a.filter(ph.enJeu), t); ph.majToupies(dt, {}); t += dt; if (ca == null && !a.some(ph.enJeu)) ca = t; if (cb == null && !b.some(ph.enJeu)) cb = t; if ((ca != null || cb != null) && t - Math.min(ca ?? 1e9, cb ?? 1e9) >= cfg.PARTIE.fenetreEgalite) break; }
       if (ca != null && cb != null) return [0.5, t]; const g = ca == null && cb == null ? M.resteCamp(a) >= M.resteCamp(b) : ca == null; return [g ? 1 : 0, t];
