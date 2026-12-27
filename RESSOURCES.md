@@ -217,3 +217,4 @@ et [jwagner/simplex-noise.js](https://github.com/jwagner/simplex-noise.js) (brui
 - Générer automatiquement captures et vidéos verticales des stores avec Playwright + FFmpeg.
 – [KhronosGroup/glTF-Validator](https://github.com/KhronosGroup/glTF-Validator) (Apache-2.0) — vérifier hors jeu les modèles GLB exportés par Blender avant publication.
 - [Wikimedia Commons](https://commons.wikimedia.org/) — quatre interprétations de Bach sous CC0 vérifiées pour le jeu, références dans LICENCES-TIERS.md.
+- [sfzinstruments/virtuosity_drums](https://github.com/sfzinstruments/virtuosity_drums) — vraie batterie enregistrée, CC0 1.0 ; 48 sons gardés dans D:\Outils\Sons\bibliotheque\batterie pour les bruitages des shorts.
