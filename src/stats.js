@@ -197,7 +197,11 @@ export const REF_POUVOIR = { feu: 0.97, arc: 1.12, toile: 2.25, laser: 1.2, souf
 // 26/12 soir (Louis : « des dégâts en fonction du poids de la toupie, de sa rotation et de ses lames ») : force = (poids ÷ 100 g) × (rotation ÷ 600 tr/min,
 // au moment où la flamme est posée) × Lames ; linéaire dans chacun. Réglés en vraie physique, docs/EQUILIBRE-ATTAQUE.md.
 // Règle précédente (dégâts fixes : force toujours 1) : globalThis.__FEU_FIXE_26_12 = true
-export const FEU_REF = globalThis.__FEU_FIXE_26_12 ? { gobelin: 6, toupie: 0.08 } : { gobelin: 8, toupie: 0.11 };
+// 27/12 (essai, ÉTEINT : Louis décidera) : globalThis.__FEU_DOUX = true → 0,06 au lieu de 0,11 contre une toupie, et 1 point = 0,16 s au lieu de 0,12 (pieces.js) : le Feu sert dès 10 points et monte moins haut
+export const FEU_REF = globalThis.__FEU_FIXE_26_12 ? { gobelin: 6, toupie: 0.08 } : globalThis.__FEU_DOUX ? { gobelin: 8, toupie: 0.06 } : { gobelin: 8, toupie: 0.11 };
+// 27/12 (essai, ÉTEINT : Louis décidera) : à plusieurs toupies, chaque toupie EN PLUS fait perdre la vitesse de rotation 10 % plus vite à toutes (en ligne droite).
+// Engrenage double et Multi-lancer ; pas la Jumelle, qui divise déjà les stats. Mesures : docs/GRANDE-PASSE-27-12.md. Allumer : globalThis.__USURE_PLUSIEURS = true (ou une autre part, ex. 0.08)
+export const usurePlusieurs = enPlus => { const u = globalThis.__USURE_PLUSIEURS; return u ? 1 + (u === true ? 0.1 : +u) * Math.round(Math.max(0, enPlus)) : 1; };
 export const forceFeu = (s, rotation = s.tours) => globalThis.__FEU_FIXE_26_12 ? 1 : (s.masse / MASSE_BASE) * (Math.max(0, rotation) / 600) * s.lames;
 const pouvoir = (id, base, pente, v) => (globalThis.__POUVOIRS_ANCIENS ? (v ? base + pente * v : 0) : (base / REF_POUVOIR[id] + pente) * v); // (ancien : base dès > 0)
 export function calculer(niv) {
@@ -219,7 +223,7 @@ export function calculer(niv) {
     rayon: (globalThis.__DIAMETRE_AVANT_21_12 ? 0.046 : 0.0529 /* 21/12 (Louis, option B) : rayon de base ×1,15 ; ancien 0,046 : __DIAMETRE_AVANT_21_12 */) * (EQUILIBRE_17_12 && globalThis.__DIAMETRE_SURFACE ? Math.sqrt(f(0.08, L('diametre'))) : f(0.08, L('diametre'))),
     masse: MASSE_BASE * f(0.15, L('poids')),
     inertie: baisse(0.12, L('inertie')), // (avant le 17/12 : 1 / f(0.12, L('inertie')))
-    perte: COEF.perte * baisse(COEF.endurance, L('endurance') + enduranceBlocage) * baisse(0.12, L('inertie')), // + surplus de Blocage (16/12 nuit) ; avant le 17/12 : ÷ f(…)
+    perte: usurePlusieurs(L('multi') - (niv.jumelle || 0)) * COEF.perte * baisse(COEF.endurance, L('endurance') + enduranceBlocage) * baisse(0.12, L('inertie')), // + surplus de Blocage (16/12 nuit) ; avant le 17/12 : ÷ f(…)
     frottement: COEF.frottement * baisseGlisse(L('glisse')), // 18/12 (étape 5) : peut être négatif (ancien plancher 0 : __GLISSE_PLANCHER_0)
     derive: 0.14 * f(COEF.deriveGlisse, L('glisse')),
     perteDepl: 1 - Math.exp(-COEF.frottement * baisseGlisse(L('glisse'))), // négatif = vitesse gagnée par seconde

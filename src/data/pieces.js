@@ -492,7 +492,7 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ATTAQUE_AVANT_25_12) Object.assi
 // 27/12, GRANDE PASSE (Louis : « Refaire une grande passe d'équilibrage ») : toutes les stats comparées à points égaux en vraie physique (docs/GRANDE-PASSE-27-12.md).
 // On baisse ce qui dépassait en duel (Équilibre 0,913, Inertie 0,0465, Second souffle 0,0136, Laser 0,18, Feu 0,19, Critique 0,945, Lames 2,1, Toile 0,9, Éclairs 0,18), on monte Rebond (0,293)
 // et Blocage (0,662), et on baisse le Diamètre contre les gobelins (1,5). Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__PASSE_AVANT_27_12 = true
-if (!['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { equilibre: 0.32, inertie: 0.0235, souffle: 0.009, laser: 0.12, feu: 0.12, arc: 0.15,
+if (!['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { equilibre: 0.32, inertie: 0.0235, souffle: 0.009, laser: 0.12, feu: globalThis.__FEU_DOUX ? 0.16 : 0.12, arc: 0.15,
   critique: 0.65, lames: 1.9, toile: 0.75, rebond: 0.4, blocage: 0.9, diametre: 1.2 }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));

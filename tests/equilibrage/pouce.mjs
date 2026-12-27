@@ -7,10 +7,12 @@
 // vu 0,25 s plus tôt, erreur d'angle d'écart-type 17°, trait tiré droit vers la cible) · 'habile' (le même joueur, mais son trait tient compte de
 // la vitesse de sa toupie, comme les bots du jeu : viserPouce, match.js) · 'hasard' (n'importe où)
 // 27/12 : nouvelle règle (l'élan du geste s'AJOUTE, part sans maximum). « moyen » et « point » (joueur) essaient d'autres valeurs de POUCE_MOYEN et POINT.pouce.
+// 27/12 : CHARGES=<fichier de charges-etapes.mjs> ; REMPLACER='[["src/physics.js","ancien texte","nouveau texte"]]' essaie une règle SANS toucher au jeu ; une charge accepte « eq2 » (pièces remplacées).
+const REMPLACER = JSON.parse(process.env.REMPLACER || '[]');
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const [PW, FT, SORTIE] = process.argv.slice(2), N = +(process.argv[5] || 500), PAGES = +(process.argv[6] || 3);
 const ICI = path.dirname(fileURLToPath(import.meta.url)), R = path.resolve(ICI, '../..'), taches = JSON.parse(fs.readFileSync(FT, 'utf8'));
-const charges = JSON.parse(fs.readFileSync(path.join(ICI, 'donnees/duels-strategies-25-12.json'), 'utf8')).charges;
+const charges = JSON.parse(fs.readFileSync(process.env.CHARGES || path.join(ICI, 'donnees/duels-strategies-25-12.json'), 'utf8')).charges;
 const { chromium } = createRequire(path.join(PW, 'package.json'))('playwright-core');
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const nav = await chromium.launch({ channel: 'chrome', headless: true });
@@ -19,7 +21,8 @@ async function page() {
   await ctx.route('**/*', rt => { const u = new URL(rt.request().url()); if (u.hostname !== 'localhost') return rt.abort();
     const p = decodeURIComponent(u.pathname); if (p === '/src/comptes-config.js') return rt.fulfill({ status: 200, contentType: 'text/javascript', body: "export const SUPABASE_URL='';export const SUPABASE_CLE_PUBLIQUE='';export const comptesConfigures=()=>false;" });
     let f = path.join(R, p); if (p.endsWith('/')) f = path.join(f, 'index.html'); if (!f.startsWith(R) || !fs.existsSync(f)) return rt.fulfill({ status: 404, body: '' });
-    rt.fulfill({ status: 200, contentType: T[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }); });
+    let corps = fs.readFileSync(f); for (const [q, a, b] of REMPLACER) if (p === '/' + q) { corps = corps.toString(); if (!corps.includes(a)) throw new Error('REMPLACER introuvable : ' + a); corps = corps.replace(a, () => b); }
+    rt.fulfill({ status: 200, contentType: T[path.extname(f)] || 'application/octet-stream', body: corps }); });
   const pg = await ctx.newPage(); await pg.goto('https://localhost/', { waitUntil: 'domcontentloaded', timeout: 120000 }); await pg.waitForFunction(() => window.__tc2?.save, null, { timeout: 180000 });
   await pg.evaluate(async charges => {
     __tc2.acceleration = 0;
@@ -29,7 +32,7 @@ async function page() {
     const EQ = { ...P.DEPART }, NIV = Object.fromEntries(Object.values(EQ).map(p => [p, 1]));
     function prep(j) {
       const c = j.charge != null ? charges[j.charge] : {}, pts = { ...(c.pts || {}), ...(j.pts || {}) }; for (const [k, v] of Object.entries(j.plus || {})) pts[k] = (pts[k] || 0) + v;
-      const eq = j.eq || c.eq || EQ, niv = j.niv || c.niv || (j.eq ? Object.fromEntries(Object.values(j.eq).map(p => [p, 1])) : NIV), s = st.statsToupie(eq, pts, niv);
+      const eq = { ...(j.eq || c.eq || EQ), ...(j.eq2 || {}) }, niv = j.niv || c.niv || (j.eq ? Object.fromEntries(Object.values(j.eq).map(p => [p, 1])) : NIV), s = st.statsToupie(eq, pts, niv);
       if (j.moyen != null || j.point != null) { const n = (pts.pouce || 0) + Object.values(eq).reduce((a, i) => a + (P.niveauxPiece(P.PIECE[i], niv[i] || 1).pouce || 0), 0); s.pouce = Math.max(0, (j.moyen ?? st.BASE_POUCE) + st.PENTE_POUCE * P.PENTE_GLOBALE * n * (j.point ?? P.POINT.pouce)); } /* sinon : le vrai calcul du jeu, pièces comprises */ return { eq, niv, pts, s, visee: j.visee || 'robot' };
     }
     const groupe = (j, camp, duel) => Array.from({ length: j.s.toupies }, () => { const t = ph.creerToupieJeu(j.eq, j.pts, camp, j.niv, duel ? { duel: true } : {}); t.s.multCafards = 1; t.s.pouce = j.s.pouce; return t; });
@@ -76,14 +79,14 @@ async function page() {
       if (ca != null && cb != null) return [0.5, t]; const g = ca == null && cb == null ? M.resteCamp(a) >= M.resteCamp(b) : ca == null; return [g ? 1 : 0, t];
     }
     window.__lot = async (q, n, lot) => { q = JSON.parse(JSON.stringify(q)); for (const j of [q.j, q.a, q.b]) if (j?.charges) j.charge = j.charges[0] + lot % (j.charges[1] - j.charges[0] + 1); // charges: [de, à] = chacune à son tour, les mêmes pour toutes les tâches
-      const r = [0, 0, 0, 0, 0]; const A = prep(q.k === 'g' ? q.j : q.a), B = q.k === 'd' && prep(q.b);
+      globalThis.__mes = undefined; const r = [0, 0, 0, 0, 0]; const A = prep(q.k === 'g' ? q.j : q.a), B = q.k === 'd' && prep(q.b);
       for (let i = 0; i < n; i++) { const [x, y] = q.k === 'g' ? gobelins(q.etape, A) : duel(A, B); r[0]++; r[1] += x; r[2] += x * x; r[3] += y; r[4] += y * y; if (i % 5 === 0) await new Promise(o => setTimeout(o)); }
-      return { r, part: A.s.pouce, v: A.s.vitesse, toupies: A.s.toupies }; };
+      return { mes: globalThis.__mes, r, part: A.s.pouce, v: A.s.vitesse, toupies: A.s.toupies }; };
   }, charges);
   return pg;
 }
 const LOT = 50, file = []; for (let k = 0; k < N; k += LOT) for (let i = 0; i < taches.length; i++) file.push([i, k / LOT]);
 const res = taches.map(() => ({ r: [0, 0, 0, 0, 0] })), t0 = Date.now();
-const ecrire = () => fs.writeFileSync(SORTIE, JSON.stringify(taches.map((q, i) => { const [n, x, x2, y, y2] = res[i].r, m = x / n; return { nom: q.nom, k: q.k, n, moy: +m.toFixed(3), err: +Math.sqrt(Math.max(0, x2 / n - m * m) / n).toFixed(3), [q.k === 'g' ? 'or' : 'duree']: +(y / n).toFixed(2), err2: +Math.sqrt(Math.max(0, y2 / n - (y / n) ** 2) / n).toFixed(2), part: +res[i].part?.toFixed(3), v: +res[i].v?.toFixed(3), toupies: res[i].toupies }; }), null, 0).replace(/\},/g, '},\n'));
-await Promise.all(Array.from({ length: PAGES }, async () => { const pg = await page(); while (file.length) { const [i, lot] = file.shift(), x = await pg.evaluate(a => window.__lot(...a), [taches[i], LOT, lot]); x.r.forEach((v, k) => res[i].r[k] += v); Object.assign(res[i], { part: x.part, v: x.v, toupies: x.toupies }); } }));
+const ecrire = () => fs.writeFileSync(SORTIE, JSON.stringify(taches.map((q, i) => { const [n, x, x2, y, y2] = res[i].r, m = x / n; return { nom: q.nom, k: q.k, n, moy: +m.toFixed(3), err: +Math.sqrt(Math.max(0, x2 / n - m * m) / n).toFixed(3), [q.k === 'g' ? 'or' : 'duree']: +(y / n).toFixed(2), err2: +Math.sqrt(Math.max(0, y2 / n - (y / n) ** 2) / n).toFixed(2), part: +res[i].part?.toFixed(3), v: +res[i].v?.toFixed(3), toupies: res[i].toupies, ...(res[i].mes ? { mes: Object.fromEntries(Object.entries(res[i].mes).map(([k, v]) => [k, +(v / n).toFixed(4)])) } : {}) }; }), null, 0).replace(/\},/g, '},\n'));
+await Promise.all(Array.from({ length: PAGES }, async () => { const pg = await page(); while (file.length) { const [i, lot] = file.shift(), x = await pg.evaluate(a => window.__lot(...a), [taches[i], LOT, lot]); x.r.forEach((v, k) => res[i].r[k] += v); if (x.mes) { const m = res[i].mes ||= {}; for (const [k, v] of Object.entries(x.mes)) m[k] = (m[k] || 0) + v; } Object.assign(res[i], { part: x.part, v: x.v, toupies: x.toupies }); } }));
 ecrire(); await nav.close(); console.log(fs.readFileSync(SORTIE, 'utf8')); console.log(((Date.now() - t0) / 1000).toFixed(0) + ' s');

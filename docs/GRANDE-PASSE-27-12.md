@@ -84,3 +84,59 @@ Sans l'Hydre, l'écart passe de 2,3-7,2 à 3,6-6,8. **L'Hydre (deux toupies) dom
 ## Non vérifié
 Partie jouée à la main, duel en ligne, `monte-carlo.js` relancé en entier, stratégies complètes des bots rejouées en physique, augmentes, Précision, Multi-lancer, Tirelire et Chance de la boutique.
 Le modèle des bots contre les gobelins ne compte toujours pas Feu, Laser et Éclairs.
+
+# Suite du 27/12 : l'Hydre et le Feu
+
+## L'Hydre domine vraiment (vraie physique, 400 duels par case, ± 2)
+Toupies complètes des bots (pièces niveau 3 + achats, sans augmente) juste avant le duel. % de duels gagnés par l'Hydre, avant → après la passe :
+| Contre | étape 3 | étape 6 | étape 9 |
+|---|---|---|---|
+| Artilleur | 93 → 96 | 86 → 95 | 78 → 93 |
+| Forteresse | 91 → 97 | 76 → 88 | 79 → 88 |
+| Marathonien | 97 → 96 | 86 → 94 | 85 → 94 |
+| Increvable | 95 → 96 | 86 → 90 | 87 → 86 |
+| Ferme à gobelins | 100 → 99 | 98 → 98 | 95 → 97 |
+
+- Mêmes achats avec UNE toupie : 12 à 35 %. C'est donc la deuxième toupie qui gagne. Une toupie tombée ne suffit pas : l'adversaire doit faire tomber les deux.
+- Le modèle des bots a raison : écart moyen avec ces duels 2,9 points (réglage actuel), 5,0 (ancien).
+- Gobelins à l'étape 6 : 3,85 écrasés par lancer, contre 2,6 à 2,8 pour les stratégies de combat et 4,6 pour la Ferme.
+
+## Quand un vrai joueur a sa deuxième toupie
+| Façon | Quand | Coût | Chance |
+|---|---|---|---|
+| Engrenage double (seule pièce mythique) | dès l'étape 1, à chaque partie | 0 💰, mais rotation et élan très baissés | 1 boîte sur 500 |
+| Multi-lancer en boutique | vers l'étape 6 ou 7 en gardant tout son argent | 400 💰, puis 1 000 | 0,5 % par offre sans Chance, soit environ 2 % par boutique de 4 offres |
+| Jumelle (augmente) | duels 1 à 3 | 0 💰, toutes les stats divisées par 1,07 | proposée dans 6 % des parties |
+
+Argent gagné en tout (joueur simulé qui vise) : 331 à l'étape 6 et 441 à l'étape 7 avec des achats équilibrés ; 337 à l'étape 5 et 486 à l'étape 6 en misant sur l'argent.
+Contre la même toupie de départ : Engrenage double 99 %, Multi-lancer 99 %, Jumelle 63 %. La Jumelle est la seule déjà équilibrée.
+
+## Règle proposée, ÉTEINTE : `globalThis.__USURE_PLUSIEURS = true`
+**« À plusieurs toupies, chaque toupie en plus fait perdre la vitesse de rotation 10 % plus vite à toutes. »** En ligne droite : 2 toupies +10 %, 3 toupies +20 %. Vaut pour l'Engrenage double et le Multi-lancer, pas pour la Jumelle.
+| | sans | +8 % | **+10 %** | +12 % | +20 % |
+|---|---|---|---|---|---|
+| Hydre contre les 4 stratégies de combat, étapes 3 / 6 / 9 | 96 / 92 / 90 % | 63 / 59 / 63 % | **51 / 49 / 53 %** | 40 / 41 / 45 % | 10 / 15 / 18 % |
+| Engrenage double seul contre toupie de départ | 99 % | 65 % | **52 %** | 40 % | 9 % |
+| Multi-lancer seul contre toupie de départ | 99 % | 89 % | **82 %** | 73 % | 46 % |
+| Gobelins écrasés par l'Hydre, étape 6 | 3,85 | 3,74 | **3,66** | 3,63 | 3,62 |
+| Place de l'Hydre (600 parties de bots) | 1,1 | 3,2 | **4,5** | | |
+
+Autre règle essayée : diviser toutes les stats, comme la Jumelle. Par 1,05 : 44 à 50 % de duels ; par 1,07 : 26 à 33 %. Même effet, mais moins lisible pour l'Engrenage double, qui a déjà ses malus.
+Le réglage est sensible : 2 points d'usure de plus ou de moins déplacent l'Hydre d'environ 10 points de %.
+Bots : avec la règle allumée, le modèle est corrigé (3,55 × ln de l'usure dans `forceDuel`) ; écart moyen avec la physique 7,8 points à +10 %, plutôt en défaveur de l'Hydre.
+
+## Le Feu : pas une marche, mais une pente raide entre 10 et 16 points
+| Points | 5 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 30 |
+|---|---|---|---|---|---|---|---|---|---|
+| Réglage actuel (0,12) | 38 | 39 | 38 | 53 | 64 | 69 | 72 | 74 | 75 |
+| **Feu doux (essai éteint)** | 39 | 45 | **49** | 59 | 64 | 66 | 67 | **66** | 71 |
+
+(1 000 duels par case, ± 1,6.)
+- **D'où vient la pente** : la toupie s'éloigne de ses flammes, et l'adversaire n'y arrive qu'après un moment. Sur les flammes qui brûlent l'adversaire, 1 % ont moins de 0,5 s, 14 % moins de 1 s, 42 % moins de 1,5 s. À 10 points elles durent 1,2 s et s'éteignent trop tôt (0,14 s de brûlure par duel) ; à 14 points, 1,7 s (0,50 s de brûlure). Ensuite l'effet plafonne.
+- **`POINT.feu` seul ne suffit pas** : 0,14 donne 46 % à 10 points et 73 % à 20 ; 0,16 donne 57 et 76. On relève le début, jamais on ne baisse la fin. Je garde donc 0,12.
+- **Mieux, mais ce n'est plus la table seule** : `globalThis.__FEU_DOUX = true` = 0,16 s par point, et 0,06 de rotation perdue par seconde au lieu de 0,11 contre une toupie. Le Feu sert dès 10 points et monte moins haut à 20.
+- Gobelins à l'étape 6, à 10 / 20 / 30 points : 2,5 / 3,2 / 3,7 écrasés aujourd'hui, 2,7 / 3,5 / 4,3 avec l'essai. Argent : 16 / 21 / 25 → 17 / 23 / 30 💰 par lancer. Contrepartie à accepter ou à compenser.
+- Avec 10 Poids + 10 Lames + 10 Rotation, l'essai ne règle rien : 91 → 95 % à 20 points de Feu.
+
+Refaire : `charges-etapes.mjs` puis `pouce.mjs` avec `CHARGES=` ; `REMPLACER=` essaie une règle sans toucher au jeu. Données : `donnees/hydre-feu-27-12.json`, `charges-etapes-27-12.json`.
+Non vérifié : trois toupies ou plus, Hydre avec augmentes en physique, partie à la main, duel en ligne avec les deux essais allumés.

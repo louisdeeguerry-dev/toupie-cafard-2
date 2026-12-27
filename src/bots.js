@@ -9,7 +9,7 @@ import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from '
 // 18/12 (étape 4) : offre de Chance au-delà de 100 % → le bot l'évalue (et l'achète) comme la stat CIBLE tirée sur l'offre (points ×3,5,
 // prix ×2,5 de cette stat), comme le joueur (match.js acheter). Ancien comportement : globalThis.__CHANCE_PLAFOND = true (l'offre n'a pas de cible).
 export const offreBot = (o, achats) => (o.cible && !globalThis.__CHANCE_PLAFOND ? { id: o.cible, pq: (q => q && { ...q, idAchats: 'veine' })(paquetChance(o.cible, achats)) } /* 18/12 (Louis) : prix d'un lot commun de Chance, achats comptés pour la Chance */ : { id: o.id, pq: paquet(AMELIO[o.id], achats[o.id] || 0, o.rarete) });
-import { statsToupie, tempsRotation, pvDepart, interets, interetsManche, forceFeu } from './stats.js';
+import { statsToupie, tempsRotation, pvDepart, interets, interetsManche, forceFeu, FEU_REF, usurePlusieurs } from './stats.js';
 import { compositionAvant, compositionEtape, rapportMelange, TYPES } from './data/cafards.js';
 import { STRATEGIES, STRATEGIE, phaseDe, budgetDe, choisirAchat, piecesDe } from './strategies.js';
 import { modAug, prixAug, apresAchat, relancesGratuites, finMancheAug, reserveMission } from './augmentes.js'; // 15/12 : augmentes (aussi pour les bots)
@@ -278,7 +278,7 @@ export const NOMS_DUEL = ['tours', 'rotation', 'lames', 'masse', 'inertie', 'vit
 const FEU_DUREE_DUEL = 3.3;
 export function grandeursDuel(s) {
   return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / MASSE_BASE), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
-    globalThis.__FEU_AVANT_26_12 ? s.feu || 0 : FEU_DUREE_DUEL * (s.feuDuree || 0) * forceFeu(s), s.arc || 0, s.laser || 0, (s.toile || 0) * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames) /* 26/12 : la force d'une toile suit aussi les Lames */, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1,
+    globalThis.__FEU_AVANT_26_12 ? s.feu || 0 : FEU_DUREE_DUEL * (s.feuDuree || 0) * forceFeu(s) * (globalThis.__FEU_DOUX ? FEU_REF.toupie / 0.11 : 1), s.arc || 0, s.laser || 0, (s.toile || 0) * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames) /* 26/12 : la force d'une toile suit aussi les Lames */, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1,
     globalThis.__POUCE_AVANT_27_12 ? 0 : Math.sqrt(Math.max(0, s.pouce || 0))]; // 27/12 : le Coup de pouce en duel, qui plafonne (racine de la part de l'élan)
 }
 // 78 mesures (33 « avec / sans points » + 45 paires de stratégies) : +2 points de Second souffle gagnent 91 % des duels, Laser 77 %, Endurance 80 %…
@@ -297,7 +297,10 @@ export const SIGMA_DUEL = 0.272;
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);
   if (globalThis.__DUEL_ANCIEN) return forceDuelAncien(s); // tests seulement : comparer avec l'ancien modèle
-  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], 0));
+  // 27/12 : usure à plusieurs (essai éteint, stats.js) : en vraie physique elle pèse un tiers de moins que ce que dit la durée de rotation seule
+  // (Hydre : 95 % de duels sans la règle, 62 % avec 8 %, 51 % avec 10 %)
+  const usure = globalThis.__USURE_PLUSIEURS ? 3.55 * Math.log(usurePlusieurs(s.toupies - 1 - (j.niveaux?.jumelle || 0))) : 0;
+  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], usure));
 }
 // (obsolète 15/12, gardé pour comparer) ancien modèle : hasard uniforme 0,7-1,3
 function forceDuelAncien(s) {
