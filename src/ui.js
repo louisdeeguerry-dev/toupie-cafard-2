@@ -547,11 +547,11 @@ function rendreSkins(save, eq) {
   $('zoneSkins').innerHTML = `<p class="petit">Un skin se gagne avec un <b>doublon d'une pièce déjà au niveau 5</b> (5 exemplaires) dans une boîte mystère : un skin aléatoire de cette pièce, parmi ${n} familles. Purement visuel ; 4 pièces de toupie de la même famille = set (aura et feu d'artifice).</p>`
     + SLOTS.map(s => {
       const p = PIECE[eq[s.id]], a = save.skins?.[p.id] || [], porte = save.skinsChoisis?.[p.id], ex = save.collection[p.id] || 0;
-      const nm = nivMaxPiece(p), chips = ex < nm ? `<span class="petit">🔒 Pièce au niveau ${nm} requise (${Math.min(ex, nm)}/${nm} exemplaires)</span>`
+      const nm = nivMaxPiece(p), chips = !SKINS[p.id] ? `<span class="petit">Cette pièce n'a pas de skin</span>` /* 27/12 : 7 pièces des Lames déployables, sans skin */ : ex < nm ? `<span class="petit">🔒 Pièce au niveau ${nm} requise (${Math.min(ex, nm)}/${nm} exemplaires)</span>`
         : `<button class="chip-skin ${a.includes(porte) ? '' : 'on'}" data-skin-piece="${p.id}" data-fam="">Aucun</button>` + Object.entries(FAMILLES).map(([f, F]) => a.includes(f)
           ? `<button class="chip-skin ${porte === f ? 'on' : ''}" data-skin-piece="${p.id}" data-fam="${f}" title="${esc(nomSkin(p.id, f))}">${F.icone} ${esc(nomSkin(p.id, f))}</button>`
           : `<span class="chip-skin verrou" title="${F.nom} : pas encore gagné">🔒 ${F.icone}</span>`).join('');
-      return `<div class="ligne-skin g-${s.groupe}"><div class="lib">${s.icone} ${s.nom} · <b>${esc(p.nom)}</b> <span class="petit">${a.length}/${n}</span></div><div class="chips-skin">${chips}</div></div>`;
+      return `<div class="ligne-skin g-${s.groupe}"><div class="lib">${s.icone} ${s.nom} · <b>${esc(p.nom)}</b> ${SKINS[p.id] ? `<span class="petit">${a.length}/${n}</span>` : ''}</div><div class="chips-skin">${chips}</div></div>`;
     }).join('');
 }
 export function rendreCollection(save) {
