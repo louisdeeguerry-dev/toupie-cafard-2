@@ -4162,3 +4162,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **🎯 Prompt optimisé** — Rôle : chef de projet. À chaque fin de mois, le classement redescend sans retomber à 0 : chaque joueur redescend au prorata de ses points (le premier revient au moins Or ou Platine, un petit rang redevient Carton). Les 100 € restent pour le premier au 28 février.
 
 **Fait** : écart signalé (la branche `concours-100` remettait tout à 0, une seule fois) ; règle proposée : chacun garde la moitié de ses points, première fois le 31 janvier 2027 ; consigne donnée au Développeur. Rien d'installé sur la base.
+
+## 2026-12-28 — Installer le suivi de l'origine des boîtes, étape B (PC)
+
+**🎯 Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, installe aussi le suivi des boîtes. » Installer la partie serveur, ajouter le suivi au jeu, mettre à jour la page de confidentialité, publier. Aucun changement visible pour le joueur.
+
+**Fait** : serveur installé et vérifié le 28/12 (purge chaque nuit) ; jeu et page de confidentialité réunis avec le cadeau du premier achat et les notes de mise à jour ; essais en cours avant publication.
