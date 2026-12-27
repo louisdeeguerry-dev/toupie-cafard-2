@@ -1,6 +1,7 @@
 # État du projet — Toupie Cafard 2
 
 ## 25/12/2026 — File d'attente (chef de projet)
+**Actualisation du jeu (27/12)** : bouton dans Paramètres et mise à jour automatique en fin de partie, `5aac2f2`, étiquette `19382efe`, `src/actualisation.js`, interrupteur `__SANS_ACTUALISATION`.
 **Retour en partie (27/12)** : publié sur la version d’essai depuis `achats-ouverts`, étiquette `0f830d90` ; interrupteurs `__SANS_RETOUR_PARTIE`, `__SANS_REPRISE_SEULE`. Reste connu : recharger pendant une manche de gobelins la recommence.
 **PRIORITÉ (Louis, 26/12 soir)** : argent des gobelins gelé à l'étape 6 et Glisse beaucoup moins forte, consigne `docs/notes-sessions/2026-12-26-argent-et-glisse.md`, chez l'Équilibreur avant la fin de la Traînée de feu.
 **Musique d'accueil douce (validée par Louis) + toile et pièges moins forts** : `1fe8485` (`achats-ouverts` = gh-pages), balise `355e4078`, et sur toupieroyale.fr le même soir (vérifié). Un piège : −20 % de vitesse au lieu d'un arrêt ; une toile à 10 points : −7 % au lieu de −20 %. À revoir dans la grande passe : Toile et Lames se multiplient (40 + 30 points : −45 % de vitesse et −35 points de rotation par toile, plus fort qu'avant).
