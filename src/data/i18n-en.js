@@ -1464,4 +1464,12 @@ export default {
 "Crée un compte (ou connecte-toi) pour acheter : la pièce est livrée sur ton compte, sur tous tes appareils.": "Create an account (or log in) to buy: the part is delivered to your account, on all your devices.",
 "🕶️ Reçu du marché noir": "🕶️ Received from the black market",
 "Ta pièce est dans ta collection": "Your part is in your collection",
+// 27/12 : écran de fin du tutoriel à un seul duel
+"🎓 Tu es prêt à jouer !": "🎓 You're ready to play!",
+"Tu sais lancer ta toupie, lui donner un coup de pouce, acheter des améliorations et te battre en duel. Les vraies parties sont débloquées.": "You know how to launch your top, give it a nudge, buy upgrades and fight a duel. Real games are unlocked.",
+"Tu sais lancer ta toupie, acheter des améliorations et te battre en duel. Les vraies parties sont débloquées.": "You know how to launch your top, buy upgrades and fight a duel. Real games are unlocked.",
+"Ta récompense": "Your reward",
+"Aller les ouvrir ▶": "Go open them ▶",
+"La récompense (3 petits paquets) a déjà été reçue : elle n'est donnée qu'une fois.": "The reward (3 small packs) has already been received: it is only given once.",
+"Continuer ▶": "Continue ▶",
 };

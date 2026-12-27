@@ -549,6 +549,9 @@ brancherInterface({
     UI.aide(''); UI.minuteur('');
     window.__tuto?.(b.type === 'duel' ? 'bilanDuel' : 'bilan');
     if (partie.tuto && b.type === 'duel' && !save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoDuel1 = true; sauver(save); } // 25/12 : fermé après ce duel = fait
+    // 27/12 (Louis : tutoriel un peu long, peur de démotiver) : UN seul duel ; gagné, perdu ou nul, son résultat mène droit à l'écran
+    // de fin (pas de boutique d'après-duel, pas de manche de plus). Ancien déroulé à deux duels : globalThis.__TUTO_DEUX_COMBATS = true
+    if (partie.tuto && b.type === 'duel' && !globalThis.__TUTO_DEUX_COMBATS) { setTimeout(() => { if (partie.tuto && tutoriel.actif) finTutoriel(); }, 700); return; }
     // Tutoriel : il s'arrête après son 2e duel (récompense) ; sinon on enchaîne la manche suivante
     const suite = () => {
       // 17/12 (Louis) : la Tirelire verse ses intérêts au Prêt, sur l'argent gardé après les achats
