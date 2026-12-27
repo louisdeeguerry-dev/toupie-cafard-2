@@ -122,6 +122,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__LANCEUR_ORIENTATION_AVANT` | src/launcher.js:12 |  |
 | `__LASER_AVANT` | src/physics.js:285, src/pouvoirsFx.js:51 |  |
 | `__LOT_RARE_ACHATS` | src/data/boutique.js:101, src/data/boutique.js:102 | (avant, depuis le matin : ×1,5 / ×2 / ×3 achats). Ancien : globalThis.__LOT_RARE_ACHATS = true. |
+| `__MARCHE_SANS_DECOUVERTE` | src/marcheNoir.js:25, src/marcheNoir.js:34 | Une pièce déjà achetée aujourd'hui est découverte d'office. globalThis.__MARCHE_SANS_DECOUVERTE : tout est découvert (comme avant). |
 | `__MASSE_20` | src/config.js:9, src/config.js:10 | toupie de base. Tous les calculs utilisent poids ÷ MASSE_BASE : l'équilibrage ne change pas. Ancien : globalThis.__MASSE_20 = true (20 g). |
 | `__MATHS_17_12_NON` | src/data/pieces.js:410, src/data/pieces.js:411 | Chance de la boutique 4,62 → 2 (100 % de Chance = 15 points au lieu de 6,5 : très improbable). Ancien : globalThis.__MATHS_17_12_NON = true |
 | `__MDP_SANS_VOIR` | src/comptes.js:313, src/comptes.js:324 | (le navigateur ne propose d'enregistrer qu'un champ de type password). Ancien : globalThis.__MDP_SANS_VOIR = true. |
@@ -191,7 +192,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SANS_GOBELINS` | src/bugs.js:276 |  |
 | `__SANS_LAMES_DEPLOYABLES` | src/physics.js:354, src/physics.js:514, src/physics.js:740, src/stats.js:105 (+1) | Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true |
 | `__SANS_LOTS_EUROS_26_12` | src/pass.js:25, src/pass.js:26 | UN interrupteur les masque sans toucher au pass (vente interdite dans certains pays, ou aux mineurs) : globalThis.__SANS_LOTS_EUROS_26_12 = true |
-| `__SANS_MARCHE_NOIR` | src/marcheNoir.js:4, src/marcheNoir.js:19 | Caché tant que le serveur ne répond pas, que le paiement n'est pas prêt (src/paiement.js) ou avec globalThis.__SANS_MARCHE_NOIR. |
+| `__SANS_MARCHE_NOIR` | src/marcheNoir.js:4, src/marcheNoir.js:20 | Caché tant que le serveur ne répond pas, que le paiement n'est pas prêt (src/paiement.js) ou avec globalThis.__SANS_MARCHE_NOIR. |
 | `__SANS_NOTIFICATIONS` | src/notifications.js:8, src/notifications.js:14 | Interrupteur : globalThis.__SANS_NOTIFICATIONS = true → aucun bouton, aucun appel, aucun service worker. |
 | `__SANS_PAIEMENT_26_12` | src/paiement.js:19 |  |
 | `__SANS_PASS_26_12` | src/pass.js:33 | sans pass du tout : globalThis.__SANS_PASS_26_12 = true |

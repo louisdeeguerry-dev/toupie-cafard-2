@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { PIECE, RARETES, SLOTS, nivMaxPiece, niveauxPiece } from './data/pieces.js';
 import { STAT, effetVisible } from './stats.js';
-import { creerPieceToupie } from './topMesh.js';
+import { creerPieceToupie, chargerModeles, modelesEquipe } from './topMesh.js';
+import { son, sfx } from './audio.js';
 import { creerPieceLanceur } from './lanceurMesh.js';
 import { inspecter } from './inspecteur.js';
 import { marcheDuJour, achatsDuServeur, connecte, ouvrirCompte } from './comptes.js';
@@ -17,7 +18,34 @@ import { $, esc } from './outils.js';
 import { t, langue } from './i18n.js';
 
 const visible = () => !globalThis.__SANS_MARCHE_NOIR && paiementPret();
-const st = { etal: null, deja: [], images: {}, cles: {}, dessin: null, encore: null, chargement: null, minuteur: null, ctx: null };
+const st = { etal: null, deja: [], images: {}, cles: {}, dessin: null, encore: null, chargement: null, minuteur: null, ctx: null, vus: [], anime: {} };
+
+// ---- 27/12 (Louis) : les pièces du jour sont cachées ; un clic (gratuit) en découvre une, un 2e clic ouvre sa fiche d'achat.
+// Ce qui est découvert est gardé sur l'appareil pour l'étal du jour (clé = jour + fin + pièces) : un nouvel étal repart caché.
+// Une pièce déjà achetée aujourd'hui est découverte d'office. globalThis.__MARCHE_SANS_DECOUVERTE : tout est découvert (comme avant).
+const MEMOIRE = 'tc2-marche-decouvert', DUREE = 1000;
+const piecesEtal = () => st.etal ? st.etal.pieces.filter(x => PIECE[x.piece]) : [];
+// la clé : le jour de l'étal (Paris) et ses pièces ; à minuit le serveur donne un autre jour, et tout redevient caché
+const cleEtal = () => (st.etal ? `${st.etal.jour}|${piecesEtal().map(x => x.piece).join(',')}` : '');
+function relireVus() {
+  try { const o = JSON.parse(localStorage.getItem(MEMOIRE) || 'null'); st.vus = o && o.cle === cleEtal() && Array.isArray(o.ids) ? o.ids : []; } catch { st.vus = []; }
+}
+function retenirVus() { try { localStorage.setItem(MEMOIRE, JSON.stringify({ cle: cleEtal(), ids: st.vus })); } catch { /* stockage bloqué : gardé jusqu'au rechargement */ } }
+const decouverte = id => !!globalThis.__MARCHE_SANS_DECOUVERTE || st.deja.includes(id) || st.vus.includes(id);
+const RANGS = Object.keys(RARETES);
+// i : la place sur l'étal (0 à 3), la même sur la carte et dans le tiroir 3D. Renvoie true si une pièce vient d'être découverte.
+export function decouvrir(i) {
+  const x = piecesEtal()[i]; if (!x || decouverte(x.piece)) return false;
+  st.vus.push(x.piece); retenirVus();
+  const rang = Math.max(0, RANGS.indexOf(x.rarete || PIECE[x.piece].rarete)), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  st.anime[x.piece] = performance.now();
+  son('papier', { volume: 0.9, hauteur: 0.85 }); // le voile se déchire
+  if (rang >= 2) setTimeout(() => sfx.legendaire(), calme ? 0 : 380); else son('piece', { volume: 0.7, delai: calme ? 0 : 0.38 });
+  dessiner();
+  setTimeout(() => { delete st.anime[x.piece]; dessiner(); }, (calme ? 300 : DUREE) + 60);
+  const b = $('marchePieces')?.querySelector(`[data-case="${i}"]`); b?.focus({ preventScroll: true });
+  return true;
+}
 
 // « 2,40 € » (français) ; prixLocal le met à la langue
 const euros = c => prixLocal(`${Math.floor(c / 100)},${String(c % 100).padStart(2, '0')} €`, true);
@@ -27,7 +55,8 @@ function resteTexte() {
 }
 
 // 27/12 : lecture seule pour l'étal 3D de la boutique (src/etalNoir.js). null = marché fermé ; sinon les pièces du jour, dans l'ordre de la carte.
-export const etatMarche = () => (visible() && st.etal && st.ctx ? st.etal.pieces.filter(x => PIECE[x.piece]).map(x => ({ id: x.piece, rarete: x.rarete,
+// 27/12 : une pièce encore cachée n'est que { cache: true } (rien d'autre ne sort d'ici, le tiroir ne peut rien dévoiler).
+export const etatMarche = () => (visible() && st.etal && st.ctx ? piecesEtal().map(x => (!decouverte(x.piece) ? { cache: true } : { id: x.piece, rarete: x.rarete,
   niveau: niveauApres(PIECE[x.piece]), etat: st.deja.includes(x.piece) ? 'deja' : auMax(PIECE[x.piece]) ? 'max' : null })) : null);
 
 // ---- Vignettes 3D : un seul rendu hors écran pour les 4 pièces, puis le contexte est rendu (pas de 2e WebGL qui reste ouvert)
@@ -40,19 +69,31 @@ function vignettes(ids) {
   st.dessin = dessinerVignettes(ids).finally(() => { st.dessin = null; const i = st.encore; st.encore = null; if (i) vignettes(i); });
   return st.dessin;
 }
+// 27/12 (« pièce invisible » sur iPhone) : avant, aucune carte d'environnement (les métaux sortaient presque noirs sur la carte noire),
+// pas d'attente des modèles (forme de secours gardée), et une image vide (contexte WebGL raté) était gardée. Maintenant : lumières plus
+// fortes, métal de la vignette adouci (sans carte de reflets, un métal reste sombre ; une carte PMREM figeait le téléphone ~1,2 s),
+// modèles attendus (4 s au plus), liseré clair autour de la pièce, et une image presque vide n'est pas gardée (icône, nouvel essai).
+const attendre = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]);
+const liseret = (toile, rendu) => { // la pièce sur fond transparent, cernée d'une lueur claire : une pièce sombre ressort sur la carte noire
+  const g = toile.getContext('2d'), n = toile.width; g.clearRect(0, 0, n, n);
+  g.shadowColor = 'rgba(255,236,200,.85)'; g.shadowBlur = 7; g.drawImage(rendu, 0, 0, n, n); g.shadowBlur = 3; g.drawImage(rendu, 0, 0, n, n); g.shadowColor = 'transparent';
+  const d = g.getImageData(0, 0, n, n).data; let plein = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 40) plein++;
+  return plein / (d.length / 16); // part de l'image couverte
+};
 async function dessinerVignettes(ids) {
   const manque = ids.filter(id => PIECE[id] && st.cles[id] !== cleImage(id));
   if (!manque.length) return;
-  let r;
+  let r; const copies = [];
   try {
+    await attendre(chargerModeles(manque.flatMap(id => modelesEquipe({ [PIECE[id].slot]: id }))), 4000).catch(() => {});
     await imageSuivante();
     const toile = document.createElement('canvas'); toile.width = toile.height = 256;
+    const sortie = document.createElement('canvas'); sortie.width = sortie.height = 256;
     r = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, preserveDrawingBuffer: true });
-    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, 0.01, 20);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x403020, 1.3));
-    const cle = new THREE.DirectionalLight(0xfff0d8, 2.4); cle.position.set(1, 2, 2); scene.add(cle);
-    const contre = new THREE.DirectionalLight(0x8fc4ff, 1.6); contre.position.set(-2, 1, -2); scene.add(contre);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x605040, 2.2));
+    for (const [c, i, x, y, z] of [[0xfff0d8, 2.8, 1, 2, 2], [0x8fc4ff, 1.8, -2, 1, -2], [0xffffff, 1.2, -1.5, 0.5, 2]]) { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); scene.add(l); }
     cam.position.set(0, 0.55, 1.9); cam.lookAt(0, 0, 0);
     for (const id of manque) {
       await imageSuivante();
@@ -60,12 +101,15 @@ async function dessinerVignettes(ids) {
       const cle = cleImage(id), p = PIECE[id], m = p.slot === 'engrenage' || p.slot === 'ressort' ? creerPieceLanceur(id) : creerPieceToupie(id, niveauApres(p));
       const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3()), d = b.getSize(new THREE.Vector3());
       m.position.sub(c);
+      m.traverse(o => { if (o.material?.metalness > 0.4) { o.material = o.material.clone(); o.material.metalness = 0.4; o.material.roughness = Math.max(o.material.roughness, 0.4); copies.push(o.material); } });
       const g = new THREE.Group(); g.add(m); g.scale.setScalar(1 / Math.max(d.x, d.y, d.z, 0.001)); g.rotation.set(0.35, 0.6, 0);
-      scene.add(g); r.render(scene, cam); st.images[id] = toile.toDataURL('image/png'); st.cles[id] = cle; scene.remove(g);
+      scene.add(g); r.render(scene, cam); scene.remove(g);
+      if (liseret(sortie, toile) < 0.01) continue; // image vide (contexte raté) : on garde l'icône et on réessaiera à la prochaine ouverture
+      st.images[id] = sortie.toDataURL('image/png'); st.cles[id] = cle;
       dessiner();
     }
   } catch { /* pas de WebGL : les cartes gardent l'icône de l'emplacement */ }
-  finally { r?.dispose(); r?.forceContextLoss?.(); }
+  finally { copies.forEach(x => x.dispose()); r?.dispose(); r?.forceContextLoss?.(); }
 }
 
 const niveauDe = p => Math.min(nivMaxPiece(p), st.ctx?.save.collection?.[p.id] || 0);
@@ -78,14 +122,23 @@ function dessiner() {
   const ok = visible() && st.etal;
   c.classList.toggle('cache', !ok); if (!ok) return;
   $('marcheReste').textContent = resteTexte();
-  $('marchePieces').innerHTML = st.etal.pieces.filter(x => PIECE[x.piece]).map(x => {
+  const garde = document.activeElement?.closest?.('#marchePieces [data-case]')?.dataset.case; // le clavier reste sur la même case
+  $('marchePieces').innerHTML = piecesEtal().map((x, i) => {
+    // Case cachée : AUCUNE information (ni nom, rareté, couleur, image, prix, type, état), pas même dans le texte lu par un lecteur d'écran
+    if (!decouverte(x.piece)) return `<button class="mn-piece mn-cache" data-case="${i}" aria-label="Découvrir la pièce ${i + 1}">
+      <span class="mn-sceau" aria-hidden="true">?</span><b class="mn-decouvrir">Découvrir</b></button>`;
     const p = PIECE[x.piece], r = RARETES[x.rarete] || RARETES[p.rarete], sl = SLOTS.find(s => s.id === p.slot), img = st.images[p.id];
     const etat = st.deja.includes(p.id) ? '<span class="mn-etat">✅ Achetée</span>' : auMax(p) ? '<span class="mn-etat">Niveau max</span>' : '';
-    return `<button class="mn-piece" data-piece="${esc(p.id)}" style="--rar:${r.couleur}">
+    const t0 = st.anime[p.id], rang = Math.max(0, RANGS.indexOf(x.rarete || p.rarete));
+    // Pendant la découverte : le voile gris se déchire en deux, un éclat de la couleur de la rareté (plus fort, avec des rayons, dès l'épique)
+    const voile = t0 == null ? '' : `<span class="mn-anim" aria-hidden="true"><span class="mn-eclat"></span>
+      ${rang >= 2 ? '<span class="mn-rayons"><i></i><i></i><i></i><i></i></span>' : ''}<span class="mn-pan g"></span><span class="mn-pan d"></span></span>`;
+    return `<button class="mn-piece${t0 == null ? '' : ` mn-ouvre r${rang}`}" data-case="${i}" data-piece="${esc(p.id)}" style="--rar:${r.couleur}${t0 == null ? '' : `;--t:-${Math.round(performance.now() - t0)}ms`}">
       ${img ? `<img class="mn-image" src="${img}" alt="">` : `<span class="mn-image mn-icone">${sl?.icone || '⚙️'}</span>`}
       <span class="mn-rar">${esc(r.nom)}</span><b class="mn-nom">${esc(p.nom)}</b>
-      ${etat || `<span class="cp-prix mn-prix">${euros(x.centimes)}</span>`}</button>`;
+      ${etat || `<span class="cp-prix mn-prix">${euros(x.centimes)}</span>`}${voile}</button>`;
   }).join('');
+  if (garde != null) $('marchePieces').querySelector(`[data-case="${garde}"]`)?.focus({ preventScroll: true });
 }
 
 export async function majMarche() {
@@ -94,6 +147,7 @@ export async function majMarche() {
   st.chargement = (async () => {
     const etal = await marcheDuJour();
     st.etal = etal && etal.pieces.length ? etal : null;
+    relireVus(); // découvertes de cet étal sur cet appareil (un nouvel étal repart caché)
     if (st.etal && connecte()) { try { st.deja = (await achatsDuServeur())?.marcheJour || []; } catch { st.deja = []; } }
     if (st.etal) vignettes(st.etal.pieces.map(x => x.piece));
     dessiner();
@@ -174,7 +228,10 @@ function fiche(id) {
 // ctx : { save } (la sauvegarde du joueur, pour son niveau actuel). Appelé une fois au démarrage par main.js.
 export function demarrerMarche(ctx) {
   st.ctx = ctx;
-  $('marchePieces')?.addEventListener('click', e => { const b = e.target.closest('[data-piece]'); if (b) fiche(b.dataset.piece); });
+  // 1er clic sur une case cachée : elle se découvre (gratuit) ; clic sur une pièce découverte (animation finie) : sa fiche d'achat
+  $('marchePieces')?.addEventListener('click', e => { const b = e.target.closest('[data-case]'); if (!b) return;
+    const id = b.dataset.piece; if (!id) { decouvrir(+b.dataset.case); return; } if (st.anime[id] == null) fiche(id); });
+  document.addEventListener('marche-decouvrir', e => decouvrir(e.detail)); // le tiroir 3D (src/etalNoir.js)
   // À chaque ouverture de la boutique : l'étal et les niveaux sont relus (un achat livré, une boîte ouverte entre-temps)
   const bm = $('boutiqueMeta');
   if (bm) new MutationObserver(() => { if (!bm.classList.contains('cache')) majMarche(); }).observe(bm, { attributes: true, attributeFilter: ['class'] });

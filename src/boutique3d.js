@@ -33,7 +33,7 @@ export const NICHE = { x: 0, y: -0.024, z: -0.725 }, CLAIR = 1.5;
 
 let P = null, actif = false, chargement = null, survol = null, appui = null, choix = null, scene = null, avance = 0, age = 0, tRate = 5;
 // 27/12 : étal du marché noir (src/etalNoir.js), chargé seulement marché ouvert et boutique ouverte. main.js donne la lecture de l'étal du jour.
-let lireEtal = null, etal = null, etalDemande = false, tEtal = 0; export const brancherEtal = f => { lireEtal = f; }; export const versCarteMarche = () => etal?.versCarte();
+let lireEtal = null, etal = null, etalDemande = false, tEtal = 0; export const brancherEtal = f => { lireEtal = f; }; export const versCarteMarche = () => etal?.versCarte(pointEtal); document.addEventListener('marche-decouvrir', () => setTimeout(() => { tEtal = 0; })); let pointEtal = null; // 27/12 : là où l'étal a été touché (la case visée se découvre)
 function suivreEtal(dt) {
   if ((tEtal -= dt) > 0) return; tEtal = 0.5; const e = lireEtal?.() || null;
   if (e && !etal && !etalDemande) { etalDemande = true; import('./etalNoir.js').then(m => { etal = m; tEtal = 0; m.entrer(); }).catch(x => console.warn('étal du marché noir indisponible', x)); }
@@ -182,7 +182,7 @@ function surRail(s) { // résultat dans pt : aucun tableau créé
 const LONGUEUR = 2 * (2 * RAIL.l + Math.PI * RAIL.r);
 
 const ray = new THREE.Raycaster(); ray.layers.set(COUCHE);
-function viser() { souris.bouge = false; touches.length = 0; ray.setFromCamera(ndc.set(souris.x, souris.y), vitrineCam); ray.intersectObjects(P.produits, false, touches); const z = etal?.zone(); if (z) ray.intersectObject(z, false, touches); survol = touches[0]?.object.userData.produit || null; }
+function viser() { souris.bouge = false; touches.length = 0; ray.setFromCamera(ndc.set(souris.x, souris.y), vitrineCam); ray.intersectObjects(P.produits, false, touches); const z = etal?.zone(); if (z) ray.intersectObject(z, false, touches); survol = touches[0]?.object.userData.produit || null; pointEtal = survol === 'marche' ? touches.find(h => h.object === z)?.point.clone() || null : null; }
 
 export function majBoutique3d(dt, t) {
   if (!boutique3dActive()) return;

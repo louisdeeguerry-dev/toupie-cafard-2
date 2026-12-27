@@ -1444,6 +1444,8 @@ export default {
 "{n} min": "{n} min",
 "✅ Achetée": "✅ Bought",
 "Niveau max": "Max level",
+"Découvrir": "Reveal",
+"Découvrir la pièce {n}": "Reveal part {n}",
 "🔍 Voir en 3D": "🔍 View in 3D",
 "Déjà au niveau {n}, le maximum : un exemplaire de plus ne lui servirait à rien, elle n'est donc pas à vendre pour toi.": "Already at level {n}, the maximum: one more copy would do nothing, so it is not for sale for you.",
 "Tu l'as déjà au niveau {n} : elle passe au niveau {n}.": "You already have it at level {n}: it goes up to level {n}.",
