@@ -7,7 +7,7 @@ import { PIECE } from './data/pieces.js';
 import { compterJoueur } from './compteur.js'; // 26/12 : compteur anonyme (défi entre amis)
 import { BOTS_VISIBLES, pseudosAdversaires } from './data/pseudos.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour, inflation } from './data/boutique.js';
-import { statsToupie, pvDepart, interets as interetsDe, interetsManche } from './stats.js';
+import { statsToupie, pvDepart, interets as interetsDe, interetsManche, VALEURS_FIXES, gainGobelin } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES, payer } from './data/cafards.js';
 import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx, coupDePouce, poussee, majLamesDeployees } from './physics.js';
@@ -23,7 +23,7 @@ import { secouer } from './scene.js';
 import { son, sfx, baisserMusique } from './audio.js';
 // 15/12 (Louis) : AUGMENTES, comme dans TFT : avant les duels 1, 2 et 3, choix d'1 augmente sur 3 (même rareté pour tous : scénario)
 import { noterCafards, noterEconomie, noterRelanceGratuite } from './augmentes.js'; // 17/12 soir
-import { offresAugmente, choisirAugmenteBot, prendreAugmente, modAug, prixAug, apresAchat, relancesGratuites, infliger, argentDuel, sauverPhenix, finMancheAug, rangAugmente } from './augmentes.js';
+import { offresAugmente, choisirAugmenteBot, prendreAugmente, modAug, plusAug, prixAug, apresAchat, relancesGratuites, infliger, argentDuel, sauverPhenix, finMancheAug, rangAugmente } from './augmentes.js';
 import { tirerScenario, SCENARIO, AUGMENTES } from './data/augmentes.js';
 import { creerLectureDuel, recevoirInstantane, lireInstantanes, echantillonToupie } from './lecture-duel.js';
 import { modelesEquipePrets, PERF_SOLO_AVANT, DUEL_PRECHARGE_AVANT } from './topMesh.js';
@@ -269,6 +269,7 @@ function lancerGroupe(joueur, camp, x, z, dx, dz, puiss) {
     const a = a0 + (i - (n - 1) / 2) * 0.22;
     lancerToupie(t, x + (i - (n - 1) / 2) * 0.03, z, Math.cos(a), Math.sin(a), puiss);
     t.s.multCafards = modAug(joueur, 'cafards'); // augmentes Insecticide… (cafards seulement)
+    t.s.plusCafards = plusAug(joueur, 'cafards'); // 27/12 : la même chose en dégâts fixes par coup (valeurs fixes)
     t.s.noterCafards = x => noterCafards(joueur, x); // 17/12 soir : ce que les augmentes ont apporté (socle)
     liste.push(t);
   }
@@ -336,7 +337,9 @@ const rappels = {
     const bonusDore = c.dore ? CAFARDS.multDore - 1 : 0, bonusChaine = multCombo(1 + bonusCombo * (partie.combo - 1)) - 1;
     // 17/12 (Louis : « bonus additifs, linéaires par rapport à la base ») : Prime, doré et Combo S'ADDITIONNENT (avant : Prime × (1 + doré + combo))
     // 17/12 soir (Louis) : « cafard × prime × doré × combo » : tout se MULTIPLIE (l'addition du 17/12 matin : globalThis.__ARGENT_ADDITIF = true)
-    const brut = EQUILIBRE_17_12 && !globalThis.__ARGENT_ADDITIF ? CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * st.prime * (1 + bonusDore) * (1 + bonusChaine)
+    // 27/12 (Louis : valeurs fixes) : base du gobelin + 💰 fixes de Prime, doré et Combo (stats.js, gainGobelin) ; ancien : __MULTIPLICATIONS_27_12
+    const brut = VALEURS_FIXES() ? gainGobelin(CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1), st, c.dore, partie.combo)
+      : EQUILIBRE_17_12 && !globalThis.__ARGENT_ADDITIF ? CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * st.prime * (1 + bonusDore) * (1 + bonusChaine)
       : EQUILIBRE_17_12 ? CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * (st.prime + bonusDore + bonusChaine)
       : CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * st.prime * (1 + bonusDore + bonusChaine);
     // On garde les centimes : une Prime ×1,2 finit vraiment par rapporter plus
