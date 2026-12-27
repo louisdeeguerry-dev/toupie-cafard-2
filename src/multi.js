@@ -281,7 +281,7 @@ function recevoir(de, d) {
     if (d.type === 'parti' && d.id === S.id && avecRetour()) return envoyer(S.hoteId, { type: 'ping' }); // 26/12 : on m'a cru parti (gel) : je suis là, l'hôte me rend ma toupie
     if (d.type === 'parti') { (S.partisVus ||= {})[d.id] = true; S.rappels.parti?.(d.nom); if (MIGRATION_HOTE) adversaireParti(d.id); else if (partie.ami?.joueur?.id === d.id && partie.phase === 'jeu') finDuel(true); return; }
   }
-  if (d.type === 'm-lancer' || d.type === 'm-etat' || d.type === 'm-fin') return messageMelee(de, d); // Mêlée
+  if (d.type === 'm-lancer' || d.type === 'm-etat' || d.type === 'm-fin' || d.type === 'm-pouce') return messageMelee(de, d); // Mêlée (26/12 : + Coup de pouce)
   // Duel entre deux humains : les messages du code « défi à 2 » (lancer, état, chocs, fin)
   if (partie.ami && partie.ami.joueur?.id === de) messageAmi(d);
 }

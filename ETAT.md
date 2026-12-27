@@ -3,6 +3,10 @@
 ## 26/12/2026 — Musique de l'accueil plus douce (Artiste, branche musique-accueil, à écouter par Louis, non publié)
 - `sons/musique/calme-accueil-doux.mp3`, fabriqué par `node outils/musique/composer.mjs accueil-doux` ; mesures : `node outils/musique/mesurer.mjs fichier.mp3`. Ancien : `globalThis.__MUSIQUE_ACCUEIL_AVANT = true`.
 - Joué sur tous les écrans du menu. Constat (déjà avant) : l'écran Atelier du menu joue aussi ce morceau, car `choisirMusique()` (src/main.js) n'est appelée que pendant une partie.
+## 26/12/2026 — Pièces du Coup de pouce en 3D (Artiste, branche pieces-pouce, à voir par Louis, non publié)
+- Modèles : `outils/blender/pieces6.py` → `assets/modeles/<id>.glb` ; matières et bague mobile : `fabriquesPouce()` (src/topMesh.js) ; engrenage et ressort : src/lanceurMesh.js.
+- Sans les lignes de l'Équilibreur dans `src/data/pieces.js`, elles n'apparaissent pas. Fiche : `docs/notes-sessions/2026-12-26-pieces-pouce.md`.
+- `modelesEquipe()` attend maintenant aussi l'engrenage et le ressort (avant : forme de secours au premier affichage, Ressort spirale compris).
 ## 26/12/2026 — Les 8 nouvelles pièces en 3D (Artiste, branche nouvelles-pieces-3d, à voir par Louis, non publié)
 - Formes de toupie : `fabriquesDecembre()` dans `src/topMesh.js` ; lanceur : `monterBriquet`, `monterConique` et le cas `dynamo` dans `src/lanceurMesh.js`. Outil commun : `assembleur()` (cotes en mm, une seule forme par matière).
 - Sans les données de l'Équilibreur (branche `nouvelles-pieces`), rien n'apparaît dans le jeu : il faut fusionner les deux branches.

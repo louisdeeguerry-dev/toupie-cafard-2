@@ -301,6 +301,23 @@ export const PIECES = [
     niveaux: { tornade: 0.12, equilibre: 0.913, glisse: -3.52, endurance: -0.0692 }, desc: 'Des rainures en spirale brassent l\'air au ras du plateau : cet air qui tourne la tient droite (Équilibre) et aspire les gobelins (Tourbillon), mais il la freine (Perte de vitesse +, Glisse −).' },
   { id: 'pointe-retournable', slot: 'pointe', nom: 'Pointe retournable', rarete: 'legendaire', forme: 'retournable', couleur: 0xb5651d,
     niveaux: { vitalite: 12.32, rebond: 0.1465, equilibre: -0.913, endurance: -0.0519 }, desc: 'Une boule en bas, une tige en haut : si l\'une casse, on tourne sur l\'autre (Vitalité), et la boule rebondit bien (Rebond). Mais elle penche facilement (Équilibre −) et frotte pour se retourner (Perte de vitesse +).' },
+  // 27/12 (Louis : pièces liées au Coup de pouce) : formes de l'Artiste (docs/notes-sessions/2026-12-26-pieces-pouce.md). Une stat en plus, une en moins, autant de points : docs/EQUILIBRE-COUP-DE-POUCE.md
+  { id: 'couronne-moletee', slot: 'couronne', nom: 'Couronne moletée', rarete: 'rare', forme: 'moletee', couleur: 0xe67e22,
+    niveaux: { pouce: 1.75, endurance: -0.0865 }, desc: 'Une bande à pointes de diamant, comme une molette d\'outil : le doigt accroche (Coup de pouce), mais ces pointes accrochent aussi l\'air, qui la freine (Perte de vitesse +).' },
+  { id: 'base-roue-libre', slot: 'base', nom: 'Base roue libre', rarete: 'legendaire', forme: 'roue-libre', couleur: 0x1f9e8f,
+    niveaux: { pouce: 1.75, inertie: -0.0465 }, desc: 'Une bague crantée montée sur billes, presque immobile pendant que la toupie tourne : on la pousse du doigt sans se faire repousser (Coup de pouce). Mais cette bague libre n\'alourdit plus la rotation : elle encaisse mal les chocs (Inertie −).' },
+  { id: 'ame-de', slot: 'ame', nom: 'Dé à coudre', rarete: 'rare', forme: 'de', couleur: 0x9db8d6,
+    niveaux: { pouce: 1.75, equilibre: -0.913 }, desc: 'Un dé à coudre dont les creux calent le bout du doigt (Coup de pouce). Mais il est haut : la toupie penche plus facilement (Équilibre −).' },
+  { id: 'ressort-poussoir', slot: 'ressort', nom: 'Ressort poussoir', rarete: 'commune', forme: 'poussoir', couleur: 0xe0483a,
+    niveaux: { pouce: 1.75, elan: -1.93 }, desc: 'Un gros bouton creusé pour le pouce (Coup de pouce). Il prend la place du ressort, plus court : le lancer part moins fort (Élan −).' },
+  { id: 'pointe-crampons', slot: 'pointe', nom: 'Pointe à crampons', rarete: 'rare', forme: 'crampons', couleur: 0x3c9a5f,
+    niveaux: { equilibre: 0.913, pouce: -1.75 }, desc: 'Six crampons autour du pic mordent le plateau : la toupie tient bien droite (Équilibre), mais elle est dure à pousser (Coup de pouce −).' },
+  { id: 'base-savonnette', slot: 'base', nom: 'Base savonnette', rarete: 'commune', forme: 'savonnette', couleur: 0xf2a0bd,
+    niveaux: { glisse: 4.4, pouce: -1.75 }, desc: 'Un savon mouillé et plein de mousse : la toupie glisse très bien (Glisse), mais le doigt dérape dessus (Coup de pouce −).' },
+  { id: 'couronne-miroir', slot: 'couronne', nom: 'Couronne miroir', rarete: 'epique', forme: 'miroir', couleur: 0xcfe2f2,
+    niveaux: { endurance: 0.0865, pouce: -1.75 }, desc: 'Une lentille basse et polie que l\'air ne freine pas : la toupie tourne plus longtemps (Perte de vitesse −), mais le doigt n\'a rien à attraper (Coup de pouce −).' },
+  { id: 'engrenage-graisse', slot: 'engrenage', nom: 'Engrenage graissé', rarete: 'epique', forme: 'graisse', couleur: 0x7d8794,
+    niveaux: { puissance: 0.8, pouce: -1.75 }, desc: 'Un graisseur et cinq tubes mènent la graisse jusqu\'aux dents : le lancer tourne plus vite (Rotation), mais la toupie en sort grasse et le doigt glisse (Coup de pouce −).' },
 ];
 
 // IMPACT : valeur en points d'un niveau de chaque stat (budget des pièces : bonus = malus en points). Recalée au Monte-Carlo
@@ -384,6 +401,9 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON) Object.assign(P
 // Rotation des pièces seraient × 4 et le pire assemblage partirait avec une rotation négative. Les recettes des pièces sont donc reconverties en points.
 // Ancien réglage (POINT, pièces et poids des tours dans le modèle de gobelins des bots) : globalThis.__ROTATION_AVANT_25_12 = true
 if (!globalThis.__ANCIEN_17_12 && !globalThis.__ROTATION_AVANT_25_12) POINT.puissance = 0.8;
+// 27/12 (Louis : le Coup de pouce en % de l'élan de base) : réglé en vraie physique (docs/EQUILIBRE-COUP-DE-POUCE.md), 1,3 → 1,75 : 1 point = +5 % de l'élan du lancer,
+// moins fort que l'Élan à points égaux. Avec l'ancienne règle du geste (__POUCE_AVANT_27_12), l'ancien réglage revient.
+POINT.pouce = globalThis.__POUCE_AVANT_27_12 ? 1.3 : 1.75;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
@@ -410,7 +430,8 @@ export function normaliserNiveaux(niveaux) {
 // Protection (8/12, Louis : minimum 1 %) : les MALUS les plus extrêmes sont rabotés (plafond commun à tous les emplacements) pour que
 // même le PIRE assortiment (une pièce par emplacement, niveau max) garde au moins 1 % de la stat ; la pièce rabotée perd alors autant
 // de points de bonus (elle reste exactement équilibrée).
-export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35 };
+export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.15, inertie: 0.12, endurance: 0.1, glisse: 0.1, lames: 0.05, equilibre: 0.03, puissance: 0.19, elan: 0.1, prime: 0.12, combo: 0.583, tirelire: 0.35,
+  pouce: 0.05 / (globalThis.__POUCE_AVANT_27_12 ? 0.2 : 0.3) }; // 27/12 : PENTE_POUCE ÷ base du geste (stats.js) : même quatre pièces glissantes ensemble laissent un petit Coup de pouce, donc aucun malus gratuit
 const STAT_MINI = 0.01;
 export const AMPLEUR_MINI = 0.55; // (obsolète depuis le 10/12)
 export const BUDGET_NIV5 = 0.5; // (obsolète depuis le 15/12 : remplacé par BUDGET_POINTS)

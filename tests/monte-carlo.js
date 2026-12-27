@@ -4,6 +4,8 @@
 // vrais prix (boutique.js), sans affichage. On relève : pièces, achats, place finale, durée des duels.
 // STRATEGIES=1 (7/12) : chaque joueur joue une stratégie de src/data/strategies.js (pièces + achats) ; sortie : strat par joueur.
 // THESAURISE=1 [SEUIL=1000] [PART=0.5] (7/12) : le joueur 0 = meilleures pièces Tirelire, n'achète rien avant SEUIL 💰 puis dépense PART de son argent.
+// SANS_POUCE=1 (26/12) : sans le Coup de pouce (ni geste ni stat), pour comparer avec et sans. Par défaut, chaque joueur fait son geste
+// une fois par lancer, comme un bot du jeu (match.js, pouceBots) : après 1 à 3 s, quand sa toupie a ralenti, vers la cible la plus proche.
 // Lancer d'abord : python3 -m http.server 8123   puis : node tests/monte-carlo.js [parties = 100] [pages en parallèle = 4] [sortie.json]
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -13,9 +15,10 @@ const PARTIES = +(process.argv[2] || 100), PAGES = +(process.argv[3] || 4), SORT
 async function jouer(b, n, graine) {
   const p = await b.newPage({ viewport: { width: 200, height: 150 } });
   await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ({ ARENE, n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES, DOUBLE, PARFAIT, THES, STRATS }) => {
+  const res = await p.evaluate(async ({ SANS_POUCE, ARENE, n, CHOC, PV, DEG_MIN, MULT_ETAPE, ARC, PREC, LANCEUR, VISER, UNE, GRILLE, VARIANTES, DOUBLE, PARFAIT, THES, STRATS }) => {
     if (ARC) { globalThis.__arcMesures = []; globalThis.__toileMesures = []; } // ARC=1 : mesure de la force électrique de la Bobine Tesla à chaque tir
     __tc2.acceleration = 0;
+    globalThis.__SANS_COUP_DE_POUCE = !!SANS_POUCE; // 26/12 : avec ou sans le Coup de pouce
     const ph = await import('./src/physics.js'), bugs = await import('./src/bugs.js'), st = await import('./src/stats.js');
     const { PIECES, SLOTS, DEPART, PIECE, multiplicateurNiveau, FORCE_PIECES, normaliserNiveaux } = await import('./src/data/pieces.js'), bt = await import('./src/data/boutique.js');
     const cfg = await import('./src/config.js'), cd = await import('./src/data/cafards.js');
@@ -33,6 +36,21 @@ async function jouer(b, n, graine) {
       return Array.from({ length: nb }, () => { const t = ph.creerToupieJeu(j.equipe, j.niveaux, camp, j.nivPieces, { duel }); return t; });
     }
     const enJeuG = g => g.some(ph.enJeu);
+    // 26/12 : le Coup de pouce du joueur simulé (même logique que les bots du jeu, habileté moyenne 0,5) ; à appeler à chaque pas
+    function pouceG(g, cibles, temps) {
+      if (SANS_POUCE) return;
+      const a = g[0]; if (a.__pt == null) a.__pt = 1 + Math.random() * 2;
+      if (a.__pfin || temps < a.__pt) return;
+      const m = g.filter(t => ph.enJeu(t) && !t.pouceFait); if (!m.length) { a.__pfin = true; return; }
+      const ratio = Math.min(...m.map(t => Math.hypot(t.vx, t.vz) / Math.max(1e-6, t.vPouce0 || t.s.vitesse)));
+      if (ratio > Math.min(1, m[0].s.pouce || 0) * 0.9 && temps < a.__pt + 4) return;
+      a.__pfin = true;
+      const cx = m.reduce((s, t) => s + t.x, 0) / m.length, cz = m.reduce((s, t) => s + t.z, 0) / m.length;
+      let best = null, bd = Infinity; for (const c of cibles()) { const d = Math.hypot(c.x - cx, c.z - cz); if (d < bd) { bd = d; best = c; } }
+      if (!best) return;
+      const ang = Math.atan2(best.z - cz, best.x - cx) + 0.3 * (Math.random() - 0.5);
+      ph.coupDePouce(g, Math.cos(ang), Math.sin(ang));
+    }
     function lancerG(g, haut = false, viserCafards = false) { // même point de départ, en éventail (0,22 rad), comme le jeu
       const a = g[0]; lancer(a, haut, viserCafards);
       const ang = Math.atan2(a.vz, a.vx);
@@ -64,7 +82,7 @@ async function jouer(b, n, graine) {
       const cb = { tue: (c) => { tues++; argent += CAFARDS.prime * CAFARDS.primeEtape(e) * (c.t?.prime || 1) * s.prime * (c.dore ? CAFARDS.multDore : 1); } };
       for (let k = 0; k < 30; k++) bugs.majCafards(dt, k * dt, []); // les cafards se posent avant le lancer (comme en jeu)
       lancerG(g, false, VISER);
-      while (temps < 30 && enJeuG(g) && bugs.cafards.some(c => !c.mort)) { ph.majToupies(dt, cb); bugs.majCafards(dt, temps, g); temps += dt; }
+      while (temps < 30 && enJeuG(g) && bugs.cafards.some(c => !c.mort)) { pouceG(g, () => bugs.cafards.filter(c => !c.mort), temps); ph.majToupies(dt, cb); bugs.majCafards(dt, temps, g); temps += dt; }
       return { argent, tues };
     }
     // Un duel : la première toupie arrêtée perd ; à moins de 0,3 s d'écart = égalité ; au chrono, la plus forte rotation relative
@@ -75,6 +93,7 @@ async function jouer(b, n, graine) {
       let temps = 0, chuteA = null, chuteC = null, contacts = 0, premier = null;
       const cbD = { choc: (a, b, p) => { if (a.camp === 'joueur') { contacts++; if (premier == null) premier = temps; } } }; // (un choc compté une fois)
       while (temps < PARTIE.dureeMaxDuel) {
+        pouceG(ga, () => gc.filter(ph.enJeu), temps); pouceG(gc, () => ga.filter(ph.enJeu), temps); // 26/12 : Coup de pouce des deux joueurs
         ph.majToupies(dt, cbD); temps += dt;
         if (chuteA == null && !enJeuG(ga)) chuteA = temps;
         if (chuteC == null && !enJeuG(gc)) chuteC = temps;
@@ -189,7 +208,7 @@ async function jouer(b, n, graine) {
       parties.push({ durees, restes, contacts: contactsL, premiers, etapes: e - 1, joueurs: joueurs.map(j => ({ place: j.place, change: j.change, equipe: j.equipe, niveaux: j.niveaux, depense: j.depense, tues: j.tues, lancers: j.lancers, duelsG: j.duelsG, duelsP: j.duelsP, duelsE: j.duelsE, thes: j.thes, strat: j.strat, interets: j.interets, argentMax: j.argentMax })) });
     }
     return parties;
-  }, { STRATS: !!process.env.STRATEGIES, THES: process.env.THESAURISE ? { seuil: +(process.env.SEUIL || 1000), part: +(process.env.PART || 0.5) } : null, ARENE: +(process.env.ARENE || 0), n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, DOUBLE: +(process.env.DOUBLE || 0), PARFAIT: +(process.env.PARFAIT || 0), VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
+  }, { SANS_POUCE: !!process.env.SANS_POUCE, STRATS: !!process.env.STRATEGIES, THES: process.env.THESAURISE ? { seuil: +(process.env.SEUIL || 1000), part: +(process.env.PART || 0.5) } : null, ARENE: +(process.env.ARENE || 0), n, CHOC: JSON.parse(process.env.CHOC || '{}'), PV: +(process.env.PV || 0), DEG_MIN: +(process.env.DEG_MIN || 10), MULT_ETAPE: !!process.env.MULT_ETAPE, ARC: !!process.env.ARC, PREC: +(process.env.PREC || 0), LANCEUR: !!process.env.LANCEUR, DOUBLE: +(process.env.DOUBLE || 0), PARFAIT: +(process.env.PARFAIT || 0), VISER: !!process.env.VISER, UNE: !!process.env.UNE, GRILLE: process.env.GRILLE ? JSON.parse(process.env.GRILLE) : null, VARIANTES: process.env.VARIANTES ? JSON.parse(process.env.VARIANTES) : null });
   if (process.env.ARC) { ARCS.push(...await p.evaluate(() => globalThis.__arcMesures || [])); TOILES.push(...await p.evaluate(() => globalThis.__toileMesures || [])); }
   await p.close();
   return res;

@@ -208,3 +208,4 @@ Mettre à jour cette fiche : « État actuel », nouveaux interrupteurs, nouveau
 - 26/12 soir Achats prêts (branche achats-prets) : VENTE_OUVERTE (src/paiement.js) est le seul interrupteur, PAIEMENT_ACTIF n'est vrai que sur toupieroyale.fr / www ;
   pages remplies par outils/pages-legales.mjs dans un dossier hors dépôt (fichier privé jamais lu ni affiché ; essais avec un faux fichier du scratchpad) ;
   simuler le vrai site : Playwright sur https://toupieroyale.fr avec ctx.route qui sert les fichiers locaux (scratchpad/verif-achats.mjs).
+- 26/12 : Coup de pouce (geste + stat) sur la branche coup-de-pouce ; l'hôte / l'arbitre applique les gestes reçus ; valeurs PROVISOIRES pour l'Équilibreur.

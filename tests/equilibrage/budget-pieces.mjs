@@ -43,7 +43,7 @@ for (const [s, min] of Object.entries(PLANCHERS)) {
   else console.log(`✔ ${s} : pires malus cumulés ${pire.toFixed(2)} ≥ plancher ${min}`);
 }
 // 3 bis (8/12, Louis : minimum 1 %) : même avec le PIRE assortiment, aucune stat ne tombe sous 1 % (× (1 + a·L) ≥ 0,01), jamais négative
-{ const champ = { diametre: 'rayon', poids: 'masse', lames: 'lames', puissance: 'tours', elan: 'vitesse', prime: 'prime' }, base = calculer({});
+{ const champ = { diametre: 'rayon', poids: 'masse', lames: 'lames', puissance: 'tours', elan: 'vitesse', prime: 'prime', pouce: 'pouce' }, base = calculer({});
   // 17/12 (essai __DIAMETRE_SURFACE) : le diamètre grandit en SURFACE (rayon × √(1 + a·L)) : on compare le carré du rapport des rayons
   const carre = st => st === 'diametre' && !globalThis.__ANCIEN_17_12 && globalThis.__DIAMETRE_SURFACE ? 2 : 1;
   for (const [st, c] of Object.entries(champ)) if (Math.abs((calculer({ [st]: 1 / (POINT[st] ?? 1) })[c] / base[c]) ** carre(st) - 1 - PENTES[st] * PENTE_GLOBALE) > 1e-9) ko(`PENTES.${st} (${PENTES[st]}) ≠ pente réelle de stats.js`);
