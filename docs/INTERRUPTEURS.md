@@ -32,7 +32,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__BOUTIQUE_AVANT_26_12` | src/main.js:54, src/main.js:55 | 26/12 : boutique 3D, ouverture dans la niche. globalThis.__BOUTIQUE_AVANT_26_12 = true : ancienne boutique et ancienne ouverture |
 | `__BRUITS_CAFARDS` | src/audio.js:762, src/audio.js:877 | Anciens bruits de cafards : globalThis.__BRUITS_CAFARDS = true (et toujours quand les cafards sont dessinés : ?gobelins=0). |
 | `__BUDGET_POINTS` | src/data/pieces.js:428 | 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire) |
-| `__BUREAU_BOIS_AVANT` | src/ambiance3d.js:17, src/topMesh.js:61 |  |
+| `__BUREAU_BOIS_AVANT` | src/ambiance3d.js:17, src/topMesh.js:63 |  |
 | `__BUREAU2` | src/bureau2.js:1, src/bureau2.js:7, src/bureau2.js:8 | Bureau en bois, version 2 (24/12, Louis : « quelque chose de plus esthétique pour le bureau »). Choisi par Louis le 24/12 : bureau normal. Ancien : ?bureau2=0 o |
 | `__CAFARDS_ANCIEN` | src/bots.js:109, src/bots.js:135 | (jouerLancerBotAncien, comparaison : globalThis.__CAFARDS_ANCIEN = true). |
 | `__CAFARDS_DESSIN` | src/audio.js:877, src/bugs.js:20, src/bugs.js:23 | interrupteur : globalThis.__CAFARDS_DESSIN = true. Ancien réglage d'essai (éteint par défaut) : globalThis.__GOBELINS_ESSAI = true |
@@ -72,7 +72,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__DUEL_ANCIEN` | src/bots.js:306, src/bots.js:319 | tests seulement : comparer avec l'ancien modèle |
 | `__DUEL_BOTS_AVANT_27_12` | src/bots.js:298 | 27/12 : Coup de pouce 0,13 (mesuré : 5 / 10 / 20 points gagnent 55 / 55 / 57 % contre la toupie de départ, docs/EQUILIBRE-COUP-DE-POUCE.md) |
 | `__DUEL_HUD_AVANT` | src/main.js:102 |  |
-| `__DUEL_PRECHARGE_AVANT` | src/topMesh.js:66 | 27/12 : true = ancien chargement du duel (shaders de l'écran VS et des toupies compilés d'un coup à l'ouverture, image figée) |
+| `__DUEL_PRECHARGE_AVANT` | src/topMesh.js:69 | 27/12 : true = ancien chargement du duel (shaders de l'écran VS et des toupies compilés d'un coup à l'ouverture, image figée) |
 | `__DUEL_RESEAU_AVANT` | src/match.js:36 |  |
 | `__ECART_RANG` | src/bots.js:68, src/bots.js:75 | essai : globalThis.__ECART_RANG (0 = bots tous au niveau du rang) |
 | `__EGALITE_03` | src/config.js:93 | s : deux toupies qui tombent à moins de 0,1 s d'écart = égalité (les deux joueurs perdent leurs vies). 18/12, décision de Louis : 0,3 → 0,1 (nul presque impossi |
@@ -130,7 +130,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__MIX_BUREAUX_AVANT` | src/audio.js:753, src/audio.js:1042 |  |
 | `__MODE_BOTS_AVANT` | src/progression.js:5, src/progression.js:6 | Récompenses, missions et succès : ceux de la partie normale ; jamais de points de rang. Ancien accueil : globalThis.__MODE_BOTS_AVANT. |
 | `__MONNAIE_SANS_CORRECTION` | src/save.js:24, src/save.js:25 | Retour en arrière : globalThis.__MONNAIE_SANS_CORRECTION = true (plus de correction, l'ancien montant est rendu, marqueur retiré). |
-| `__MONTAGE_7_AVANT` | src/topMesh.js:57 |  |
+| `__MONTAGE_7_AVANT` | src/topMesh.js:59 |  |
 | `__MOT_DEV_AVANT` | src/comptes.js:503, src/comptes.js:526 | essais (service factice). Ancien comportement (pas de bouton) : globalThis.__MOT_DEV_AVANT = true. |
 | `__MUSIQUE_ACCUEIL_AVANT` | src/audio.js:609, src/audio.js:610 | 26/12 (Louis : « refaire un peu la musique de l'accueil […] un peu plus agréable, un peu plus douce ») : nouveau morceau d'accueil. Ancien : globalThis.__MUSIQU |
 | `__MUSIQUE_AVANT` | src/audio.js:598 |  |
@@ -152,6 +152,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PENTE_GLOBALE` | src/data/pieces.js:42 | 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud) |
 | `__PERF_SOLO_AVANT` | src/fx.js:47, src/fx.js:92, src/scene.js:430, src/scene.js:431 (+2) |  |
 | `__PIECES_AVANT_21_12` | src/data/pieces.js:428 | 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire) |
+| `__PIECES_AVANT_27_12` | src/topMesh.js:22 | 27/12 : true = anciens dessins des pièces embellies (outils/blender/pieces8.py), archive-2026-12-27 |
 | `__PIEGE_ANCIEN` | src/bugs.js:384, src/bugs.js:385 | Anciennes valeurs et ancien dessin (toile grise, posée tout de suite) : globalThis.__PIEGE_ANCIEN = true |
 | `__PIEGES_AVANT_26_12` | src/data/aide-stats.js:91, src/data/cafards.js:24, src/physics.js:177, src/physics.js:178 | Pièges des gobelins : même formule, force 1. Avant (frein continu, la toupie s'arrêtait dedans) : globalThis.__PIEGES_AVANT_26_12 = true |
 | `__PIEGEUR_ANNEAU_AVANT` | src/bugs.js:54 | 26/12 (Louis) : piège replié accroché à sa dossière ; ancien anneau ouvert : globalThis.__PIEGEUR_ANNEAU_AVANT = true |

@@ -3916,3 +3916,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — argent des gros gobelins baissé (PC)
 **Prompt optimisé** : Rôle : équilibreur. Baisser l'argent des gros gobelins (gros, blindé, coureur ×2 → ×1,5 ; piégeur ×3 → ×2), en garantissant que chacun paie toujours plus qu'un gobelin normal, arrondis compris, étapes 1 à 20, avec et sans Prime. Doré inchangé. Mesurer l'argent par partie et les stats d'argent, sans les corriger. Bots, textes, interrupteur. Ne rien publier.
 **Fait** : réglage appliqué, arrondi corrigé (égalités possibles aux étapes 3 et 4), bots recalés. Argent d'une partie : −31 à −37 %. Prime, Combo et Trèfle gardent leur place. Ancien : `__GROS_GOBELINS_AVANT_27_12`. Détails : docs/ARGENT-GOBELINS.md.
+
+## 2026-12-27 — refaire les pièces les moins belles, lot 1, 4 premières (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste 3D. Louis : « revoir aussi les pièces que tu trouves pas assez belles ». Refaire au plus 16 anciennes pièces au niveau de l'Âme dragon ou du Dé à coudre, sans rien changer au jeu (id, nom, points, encombrement), niveaux et skins corrects, lisibles en petit, anciens modèles gardés. Blender seulement. Commencer par 4 et faire valider le style.
+**Fait** : Âme de flamme, Âme sangsue, Base coffre-fort, Base cœur de réserve. Non publié, style à valider. Ancien : `__PIECES_AVANT_27_12`. Script : outils/blender/pieces8.py.

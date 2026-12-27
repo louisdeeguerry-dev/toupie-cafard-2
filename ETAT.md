@@ -1,5 +1,8 @@
 # État du projet — Toupie Cafard 2
 
+## 27/12/2026 — Pièces embellies, lot 1 (Artiste, branche pieces-embellies, style à valider, non publié)
+Faites : flamme, sangsue, coffre-fort, cœur de réserve (`outils/blender/pieces8.py`, `fabriquesEmbellies` dans `topMesh.js`). Restent : avare, miel, trèfle, cyclone, cœur, meute, bases à pendule et gyroscope, couronne à ailettes, pointes patin et ventouse, engrenage conique. Ancien : `__PIECES_AVANT_27_12`.
+
 ## 27/12/2026 — Décor du marché noir (Artiste, branche marche-noir-decor, à voir par Louis, non publié)
 - Étal 3D sous le comptoir de la boutique (src/etalNoir.js, outils/blender/etal.py) : les 4 pièces du jour lues dans src/marcheNoir.js (`etatMarche`), chargé seulement boutique ouverte et marché ouvert. Le toucher mène à la carte.
 - Fusion, publication et un à-coup à corriger par le Développeur : docs/notes-sessions/2026-12-27-marche-noir-decor.md.

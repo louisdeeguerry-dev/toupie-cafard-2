@@ -19,6 +19,7 @@ export function definirMesSkins(skins) { mesSkins.clear(); for (const [id, f] of
 // Chaque objet du modèle a un RÔLE (corps / acier / sombre) : on lui applique les matériaux du jeu (couleur de la pièce…).
 // 6/12 : pointe-piece, couronne-tirelire et base-plume (outils/blender/pieces4.py) ; une pièce dont l'id a son propre modèle
 // (base-plume) le prend à la place du modèle de sa forme (voir nomModele)
+export const PIECES_AVANT_27_12 = !!globalThis.__PIECES_AVANT_27_12; // 27/12 : true = anciens dessins des pièces embellies (outils/blender/pieces8.py), archive-2026-12-27
 export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille', 'ventouse', 'piece'].map(f => 'pointe-' + f)
   .concat(['standard', 'lourde', 'legere', 'gyro', 'noyau', 'tresor', 'tirelire', 'plume'].map(f => 'base-' + f))
   .concat(['standard', 'large', 'dents', 'bouclier', 'lames', 'inertie', 'tirelire'].map(f => 'couronne-' + f), ['lanceur-boitier'])
@@ -28,6 +29,7 @@ export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille',
   .concat(['pointe-pivot', 'pointe-rubis', 'pointe-chercheuse', 'couronne-amulettes', 'couronne-rempart', 'couronne-cerceau', 'ame-pepite', 'ame-enclume', 'ame-araignee', 'ressort-spirale'])
   .concat(['couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs']) // 27/12 : pièces des Lames déployables (outils/blender/pieces7.py)
   .concat(['couronne-moletee', 'base-roue-libre', 'ame-de', 'ressort-poussoir', 'pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse']) // 26/12 : pièces du Coup de pouce (outils/blender/pieces6.py)
+  .concat(PIECES_AVANT_27_12 ? [] : ['base-coffre', 'base-coeur']) // 27/12 : pièces embellies (les autres gardent le nom de leur ancien modèle)
   .concat(['socle-augmentes'])
   .concat(['couronne-flasque', 'ame-socle-code', 'pointe-platine']); // 18/12 (étape 3) : pièces de montage des pièces du code (outils/blender, Artiste) ; voir montage() // 18/12 : socle des augmentes v2, bras à cardan (outils/blender/socle.py)
 const SCENES = {};
@@ -44,7 +46,7 @@ function fusionner(parts) {
   const parRole = {};
   for (const p of parts) {
     let g = p.geo.clone().applyMatrix4(p.matrice);
-    for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a);
+    for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a) && !(a === 'color' && p.role === 'peint')) g.deleteAttribute(a);
     if (g.index) g = g.toNonIndexed();
     (parRole[p.role] ||= []).push(g);
   }
@@ -62,6 +64,7 @@ const URL_DECOR_OBJETS = globalThis.__BUREAU_BOIS_AVANT
   ? 'assets/modeles/archive-2026-12-19/decor-objets.glb?v=47c844f5'
   : 'assets/modeles/decor-objets.glb?v=1cd43cd6';
 const URL_MODELES = { 'decor-objets': URL_DECOR_OBJETS, 'base-gyro': URL_BASE_GYRO };
+if (PIECES_AVANT_27_12) for (const nom of ['ame-flamme', 'ame-sangsue']) URL_MODELES[nom] = `assets/modeles/archive-2026-12-27/${nom}.glb`;
 export const PERF_SOLO_AVANT = !!globalThis.__PERF_SOLO_AVANT;
 export const DUEL_PRECHARGE_AVANT = !!globalThis.__DUEL_PRECHARGE_AVANT; // 27/12 : true = ancien chargement du duel (shaders de l'écran VS et des toupies compilés d'un coup à l'ouverture, image figée)
 const chargeur = new GLTFLoader(), demandes = new Map(), termines = new Set();
@@ -110,7 +113,7 @@ function detailler(m, motif) {
   return Object.assign(m, { bumpMap: t.relief, bumpScale: RELIEF[motif] * 0.7, roughnessMap: t.relief, roughness: Math.min(1, m.roughness * 1.3) });
 }
 const PIERRES_ROLES = ['rubis', 'saphir', 'emeraude', 'perle'];
-const ROLES = ['acier', 'sombre', 'or', 'blanc', 'oeil', 'rubis', 'saphir', 'emeraude', 'perle'];
+const ROLES = ['peint', 'acier', 'sombre', 'or', 'blanc', 'oeil', 'rubis', 'saphir', 'emeraude', 'perle'];
 // Le rôle est le SUFFIXE du nom (« vis0_acier ») : chercher le mot n'importe où trouvait « or » dans « c-or-ps » (tout devenait doré)
 const RE_ROLE = new RegExp(`_(${ROLES.join('|')})(?:[._]\\d+)*$`);
 // Pierres et perles (base au trésor) : matériaux partagés, brillants
@@ -134,7 +137,7 @@ export const modeleDetaille = (nom, matCorps, y = 0) => modele(nom, matCorps, y)
 const montage = (nom, matCorps, y) => EMBOITE() ? modele(nom, matCorps, y) : null;
 // Modèle d'une pièce : le sien s'il existe (ex. base-plume), sinon celui de sa forme (ex. base-legere)
 const nomModele = (slot, p) => MODELES_DISPO.includes(p.id) ? p.id : slot + '-' + p.forme;
-function modele(nom, matCorps, y) {
+function modele(nom, matCorps, y, matPeint = null) { // matPeint : matière des parties peintes par sommet (rôle « peint », 27/12)
   const parts = FUSION[nom] || MODELES[nom];
   if (!parts) return null;
   matAcierM ||= detailler(new THREE.MeshStandardMaterial({ color: 0xc9d0d8, metalness: 0.95, roughness: 0.22 }), 'brosse');
@@ -145,10 +148,10 @@ function modele(nom, matCorps, y) {
   const g = new THREE.Group();
   g.position.y = y;
   for (const p of parts) {
-    const m = new THREE.Mesh(p.geo, p.role === 'acier' ? matAcierM : p.role === 'sombre' ? matSombreM : p.role === 'or' ? matOrM : p.role === 'blanc' ? matBlancM : p.role === 'oeil' ? matOeilM : PIERRES_ROLES.includes(p.role) ? pierre(p.role) : matCorps);
+    const m = new THREE.Mesh(p.geo, p.role === 'acier' ? matAcierM : p.role === 'sombre' ? matSombreM : p.role === 'or' ? matOrM : p.role === 'blanc' ? matBlancM : p.role === 'oeil' ? matOeilM : PIERRES_ROLES.includes(p.role) ? pierre(p.role) : p.role === 'peint' ? matPeint || matCorps : matCorps);
     p.matrice.decompose(m.position, m.quaternion, m.scale);
     m.userData.geoPartagee = true; // géométrie partagée entre toutes les toupies : ne pas la détruire
-    m.userData.matPartage = p.role !== 'corps';
+    m.userData.matPartage = p.role !== 'corps' && p.role !== 'peint';
     g.add(m);
   }
   return g;
@@ -866,7 +869,7 @@ const SIG = (() => {
 function signature(p, g, d) { const f = p && SIG[p.id]; if (f) f(g, p, d); }
 // 6/12 : pièces à silhouette propre (src/piecesUniques.js) — elles remplacent la forme partagée ET la signature
 let UNIQUE = null;
-const unique = p => p && (UNIQUE ||= { ...fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }), ...fabriquesDecembre(), ...fabriquesPouce(), ...fabriquesLames() })[p.id];
+const unique = p => p && (UNIQUE ||= { ...fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }), ...fabriquesDecembre(), ...fabriquesPouce(), ...fabriquesLames(), ...(PIECES_AVANT_27_12 ? {} : fabriquesEmbellies()) })[p.id];
 function pointe(p, k = 1) { if (unique(p)) return unique(p)(p, k); const r = pointeBrut(p, k); signature(p, r.g, { h: r.h }); return r; }
 function base(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = baseBrut(p, y, k); signature(p, r.g, { y0: y, y1: r.top, r: p?.forme === 'lourde' ? 0.029 : 0.026 }); return r; }
 function couronne(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034, modelee: r.modelee }); return r; }
@@ -1079,3 +1082,46 @@ function fabriquesLames() {
     'base-tiroirs': (p, y, k) => { const g = socleL(p, y, k, finition(mat(p.couleur, { metalness: 0, roughness: 0.5, clearcoat: 0.7 }, 'bois'), p), new THREE.CylinderGeometry(0.025, 0.025, 0.014, 40)); rivetsNiveau(g, k, 0.0205, y + 0.0143); return { g, top: y + 0.014 }; },
   };
 }
+
+// 27/12 (Louis : « revoir les pièces que tu trouves pas assez belles ») : modèles Blender (outils/blender/pieces8.py), mêmes hauteurs et mêmes rayons au plus.
+// Une âme ne brille plus tout entière (la lueur effaçait son relief) : le filet du socle garde la lueur de niveau, le reste montre sa matière.
+let rampeFeu = null; // dégradé d'une langue de feu, du cœur jaune à la pointe rouge
+function feu() {
+  if (rampeFeu) return rampeFeu;
+  const c = document.createElement('canvas'); c.width = 4; c.height = 128; const x = c.getContext('2d'), d = x.createLinearGradient(0, 0, 0, 128);
+  for (const [t, q] of [[0, '#ffe98a'], [0.2, '#ffc02e'], [0.45, '#ff7d12'], [0.72, '#e2360a'], [1, '#8e1206']]) d.addColorStop(t, q);
+  x.fillStyle = d; x.fillRect(0, 0, 4, 128);
+  rampeFeu = new THREE.CanvasTexture(c); rampeFeu.flipY = false; rampeFeu.repeat.y = -1; rampeFeu.offset.y = 1; rampeFeu.wrapS = THREE.RepeatWrapping; rampeFeu.colorSpace = THREE.SRGBColorSpace; return rampeFeu; // glTF range v à l'envers
+}
+function fabriquesEmbellies() {
+  const peinte = (o = {}) => mat(0xffffff, { metalness: 0.05, roughness: 0.4, vertexColors: true, ...o }), filet = (p, k) => mat(p.couleur, { emissive: p.couleur, emissiveIntensity: 0.6 + 0.3 * k });
+  const secours = (p, y, k) => p.slot === 'ame' ? ameBrut(p, y, k) : (UNIQUES_AVANT ||= fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }))[p.id]?.(p, y, k) || (r => { signature(p, r.g, { y0: y, y1: r.top, r: 0.026 }); return r; })(baseBrut(p, y, k));
+  const partie = (nom, prefixe) => { // sépare d'un modèle les objets dont le nom commence par prefixe (partie mobile ou autre matière)
+    if (MODELES[nom] && !FUSION[nom + '#' + prefixe]) { FUSION[nom + '#' + prefixe] = fusionner(MODELES[nom].filter(q => q.nom.startsWith(prefixe))); FUSION[nom] = fusionner(MODELES[nom].filter(q => !q.nom.startsWith(prefixe))); }
+  };
+  return {
+    'ame-flamme': (p, y, k) => {
+      const nom = p.id; if (!modeleCharge(nom)) return secours(p, y, k); partie(nom, 'filet');
+      const g = new THREE.Group(), t = feu(), feuM = finition(mat(0xffffff, { map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.42 + 0.06 * k, metalness: 0, roughness: 0.35, clearcoat: 0.5 }), p);
+      feuM.userData.pulse = { base: 0.62 + 0.06 * k, vit: 7 }; // le feu vacille en jeu
+      g.add(modele(nom, feuM, y, peinte({ roughness: 0.9, clearcoat: 0 })), modele(nom + '#filet', filet(p, k), y)); return { g };
+    },
+    'ame-sangsue': (p, y, k) => {
+      if (!modeleCharge(p.id)) return secours(p, y, k);
+      const g = new THREE.Group(); g.add(modele(p.id, filet(p, k), y, finition(peinte({ metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08, emissive: p.couleur, emissiveIntensity: 0.02 * k }), p))); return { g }; // peau mouillée
+    },
+    'base-coffre': (p, y, k) => {
+      if (!modeleCharge(p.id)) return secours(p, y, k);
+      const g = new THREE.Group(); g.add(modele(p.id, finition(mat(p.couleur, { metalness: 0.75, roughness: 0.38, clearcoat: 0.5 }, 'martele'), p), y));
+      rivetsNiveau(g, k, 0.0232, y + 0.0164); return { g, top: y + 0.017 };
+    },
+    'base-coeur': (p, y, k) => {
+      const nom = p.id; if (!modeleCharge(nom)) return secours(p, y, k); partie(nom, 'battant');
+      const g = new THREE.Group(); g.add(modele(nom, finition(mat(p.couleur, { metalness: 0.35, roughness: 0.3, clearcoat: 1 }), p), y));
+      const vif = mat(0xe8233f, { metalness: 0.05, roughness: 0.2, clearcoat: 1, emissive: 0xc00a24, emissiveIntensity: 0.35 + 0.08 * k }), b = modele(nom + '#battant', vif, 0), bat = new THREE.Group();
+      vif.userData.pulse = { base: 0.5 + 0.1 * k, vit: 4 }; b.position.y = -0.0093; bat.position.y = y + 0.0093; bat.add(b); bat.userData.bat = true; g.add(bat); // il bat autour de son milieu
+      rivetsNiveau(g, k, 0.0232, y + 0.0172); return { g, top: y + 0.017 };
+    },
+  };
+}
+let UNIQUES_AVANT = null;
