@@ -209,3 +209,6 @@ Pas d'emballement : le mélange ne dépasse nettement aucune des deux stats seul
 **Bots** : `GAIN_POUCE` prolongée jusqu'à 420 % (étapes 2 et 6) ; elle s'arrêtait à 150 %. En duel, leur modèle sous-estime les gros Coups de pouce : 27 % au lieu de 36 % à 20 points, 17 au lieu de 36 % à 30. Pas corrigé.
 **Traverser un gobelin** : 0 % jusqu'à 8 m/s, même en accéléré × 8.
 Non vérifié : vraie visée des joueurs, partie en ligne à deux appareils. Données : `donnees/pouce-renfort-27-12.json` ; test : `node tests/pouce-renfort.mjs`.
+
+## 27/12 soir : POINT.pouce 4,5 → 3,8, POINT.elan 1,93 → 2,5
+Un point d'Élan donne plus d'élan (+14,3 %) qu'un point de Coup de pouce (+10,8 %). Mesures : docs/REGLAGES-27-12.md.

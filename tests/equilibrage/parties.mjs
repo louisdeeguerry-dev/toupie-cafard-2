@@ -1,0 +1,18 @@
+// 27/12 (chef de projet : « joue des parties entières avec les deux prix ensemble ») : parties ENTIÈRES à 8 joueurs en vraie physique et vraie boutique, une par réglage de prix, mêmes tirages.
+// Usage : node tests/equilibrage/parties.mjs <playwright-core> <dossier> [parties = 400] [pages = 6] '<réglages>'   réglages = {"nom":{"poids":1.5,"lames":1.5},…} : prix × celui d'aujourd'hui
+// Sans réglages : relit le dossier. Règles d'achat et hypothèses : « PARTIE ENTIÈRE » dans pouce.mjs. Place : 1 = premier, 4,5 = milieu.
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+import { partParfait } from './part-parfait.mjs';
+const ICI = path.dirname(fileURLToPath(import.meta.url)), [PW, OUT] = process.argv.slice(2), N = +(process.argv[4] || 400), PAGES = process.argv[5] || '6', REG = JSON.parse(process.argv[6] || '{}');
+const { STATS } = await import('../../src/stats.js'), { PRIX_PROPRE } = await import('../../src/data/boutique.js'); fs.mkdirSync(OUT, { recursive: true });
+const stats = STATS.map(s => s.id).filter(s => !['vitalite', 'multi'].includes(s)), table = Array.from({ length: 101 }, (_, i) => +partParfait(i / 100, 0.05, 20000).toFixed(3));
+for (const [nom, prix] of Object.entries(REG)) { fs.writeFileSync(path.join(OUT, 'tache.json'), JSON.stringify([{ nom, k: 'p', n: N, stats, table, a: {} }])); const f = path.join(OUT, nom + '.json'), t0 = Date.now();
+  const P = { ...PRIX_PROPRE }; for (const [s, m] of Object.entries(prix)) P[s] = (P[s] || 1) * m;
+  const src = fs.readFileSync(path.join(ICI, '../../src/data/boutique.js'), 'utf8'), ligne = src.match(/export const PRIX_PROPRE = .*;/)[0];
+  const r = spawnSync(process.execPath, [path.join(ICI, 'pouce.mjs'), PW, path.join(OUT, 'tache.json'), f, '50', PAGES], { env: { ...process.env, GRAINE: '11', REMPLACER: JSON.stringify([['src/data/boutique.js', ligne, `export const PRIX_PROPRE = ${JSON.stringify(P)};`]]) }, stdio: ['ignore', 'ignore', 'inherit'] });
+  if (r.status) throw new Error(nom); console.log(`${nom} : ${N} parties, ${((Date.now() - t0) / 1000).toFixed(0)} s`); }
+const L = fs.readdirSync(OUT).filter(f => f.endsWith('.json') && f !== 'tache.json').map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(OUT, f)))[0].parties]), moy = a => a.reduce((x, y) => x + y, 0) / a.length, R = {};
+for (const [nom, P] of L) { const J = P.flat(), r = R[nom] = { or: moy(J.map(j => j.or)), etapes: moy(P.map(p => p[0].e)), pts: {}, part: {}, s: {} }; const tot = J.reduce((a, j) => a + Object.values(j.dep).reduce((x, y) => x + y, 0), 0);
+  for (const s of stats) { const l = J.filter(j => j.s === s), p = l.map(j => j.place), m = moy(p); r.s[s] = [m, 1.96 * Math.sqrt(moy(p.map(x => (x - m) ** 2)) / p.length), moy(l.map(j => j.or)), moy(l.map(j => j.pts[s] || 0)), p.length]; r.pts[s] = moy(J.map(j => j.pts[s] || 0)); r.part[s] = J.reduce((a, j) => a + (j.dep[s] || 0), 0) / tot; } }
+console.log('\n| stat | ' + L.map(([n]) => n).join(' | ') + ' |\n|' + '---|'.repeat(L.length + 1)); for (const s of [...stats].sort((a, b) => R[L[0][0]].s[a][0] - R[L[0][0]].s[b][0])) console.log(`| ${s} | ` + L.map(([n]) => { const [m, e, , k] = R[n].s[s]; return `${m.toFixed(2)} ± ${e.toFixed(2)} (${k.toFixed(0)} pts)`; }).join(' | ') + ' |');
+for (const [n] of L) { const r = R[n]; console.log(`${n} : argent des gobelins par joueur ${r.or.toFixed(0)}, ${r.etapes.toFixed(1)} étapes ; points de Poids ${r.pts.poids.toFixed(1)}, Lames ${r.pts.lames.toFixed(1)}, Rotation ${r.pts.puissance.toFixed(1)} par joueur ; part de l'argent : Poids ${(100 * r.part.poids).toFixed(0)} %, Lames ${(100 * r.part.lames).toFixed(0)} %`); }

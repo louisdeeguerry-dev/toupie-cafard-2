@@ -22,7 +22,9 @@
     const cap = Math.max(1, CAFARDS.capacite + Math.round(s.nid)), vieBase = CAFARDS.vieCafard(n, etape);
     CAF.especesVague(cap, etape).forEach((type, i) => bugs.ajouterCafard({ vieBase, type, dore: Math.random() < s.chanceDore, delai: i * 0.05 }));
     let temps = 0, combo = 0, dernier = -99, gain = 0, tues = 0, g0 = 0;
-    const cb = { tue(c, t) { if (t.camp !== 'joueur') return; combo = temps - dernier < s.comboFenetre ? combo + 1 : 1; dernier = temps; tues++; g0 += CAFARDS.prime * CAFARDS.primeEtape(etape) * (c.t?.prime || 1) * s.prime * (1 + (c.dore ? CAFARDS.multDore - 1 : 0)); // g0 : sans le combo
+    const cb = { tue(c, t) { if (t.camp !== 'joueur') return; combo = temps - dernier < s.comboFenetre ? combo + 1 : 1; dernier = temps; tues++; const base = CAFARDS.prime * CAFARDS.primeEtape(etape) * (c.t?.prime || 1);
+      if (st.VALEURS_FIXES()) { g0 += st.gainGobelin(base, s, c.dore, 1); gain += st.gainGobelin(base, s, c.dore, combo); return; } // 27/12 : même formule que le jeu (match.js), des additions
+      g0 += CAFARDS.prime * CAFARDS.primeEtape(etape) * (c.t?.prime || 1) * s.prime * (1 + (c.dore ? CAFARDS.multDore - 1 : 0)); // g0 : sans le combo
       gain += CAFARDS.prime * CAFARDS.primeEtape(etape) * (c.t?.prime || 1) * s.prime * (1 + (c.dore ? CAFARDS.multDore - 1 : 0) + multCombo(1 + s.comboBonus * (combo - 1)) - 1); } };
     // on laisse tomber les cafards (délai d'apparition) avant de lancer, comme le joueur qui vise
     for (let k = 0; k < 60; k++) { bugs.majCafards(dt, temps, []); temps += dt; }

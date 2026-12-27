@@ -27,12 +27,17 @@ Tout le reste (physique, interface, boutique, formules de `calculer()`) : **sign
    Argent : Prime, Combo et Trèfle doré doivent chacun **suffire seul**.
 3. On **monte ET on baisse** : jamais « tout augmenter », jamais une seule stat seule (erreur à ne pas refaire : Prime 1,8 → 3,7).
 4. Peur n° 1 de Louis : l'argent qui s'emballe. Garde-fous : pas trop d'argent, parties exceptionnelles possibles.
-5. Jamais de correctif caché (multiplicateur dans une pièce, cas particulier dans le code). Ne JAMAIS changer le prix d'une seule stat (`PRIX_STAT` essayé puis retiré le 16/12).
+5. Jamais de correctif caché (multiplicateur dans une pièce, cas particulier dans le code). **Prix (Louis, 27/12, remplace l'interdiction du 16/12)** : une stat trop forte mais plaisante coûte plus cher (`PRIX_PROPRE`), on ne l'affaiblit pas. Trop faible : on monte son `POINT`.
 6. Seulement **une fois les stats stabilisées**, si le jeu n'est pas agréable : changer vie / valeur des cafards, ou monter toutes les stats ensemble.
 7. Augmentes : de PETITS bonus (multiplicateurs de dégâts ≤ 1,6) ; ne jamais laisser l'auto-réglage gonfler un effet.
    Tout doit pouvoir se convertir : effet ↔ point ↔ 💰.
 
-## État actuel (18/12)
+## État actuel (27/12)
+- **Mesurer = `tests/equilibrage/banc.mjs`** (docs/BANC-EQUILIBRE.md) : toutes les stats, 3 niveaux de joueur, paires, montages, comparaison à la référence. Le passage rapide suffit pour un réglage.
+- Réglé le 27/12 : Précision au prix × 2, parfait gardé à +25 %, `POINT.pouce` 4,5 sur l'élan de base. Valeurs en vigueur : lire `POINT` et `PRIX_PROPRE` dans `src/data/pieces.js`, jamais cette fiche.
+- Le chef de projet applique les valeurs mesurées sans consulter Louis ; Louis décide des **nouvelles règles** de jeu.
+
+### Historique (18/12)
 - Points fixes (15/12) : chaque stat = points × `POINT` × 0,57 ; tout linéaire (hausse `1 + a·L`, baisse `1 − a·L` jusqu'à 0) ; pas de min ni de max.
 - Toupie de base 9,2 cm et **100 g** (`MASSE_BASE`) ; arène de duel **35 cm** ; argent ÷ 2 (17/12) ; `INFLATION` = 0 ; Lames +1,9 % par point (Louis n'y a pas touché).
 - Stats d'argent égalisées le 17/12 : prime 1,0 · combo 5,11 · chance 6,41 · tirelire 1,24 (≈ ×2,2 d'argent à 20 points dans une seule stat).
@@ -119,3 +124,5 @@ Une ligne datée par changement, pas de roman. Puis le dire au chef de projet.
 - 27/12, gros gobelins (branche `gros-gobelins-argent`, docs/ARGENT-GOBELINS.md) : supplément des espèces ÷ 2, arrondi garanti par `payer` (test : `tests/paie-gobelins.mjs`). −20 % à toupie égale mais −31 à −37 % sur une partie (moins d'achats → moins d'écrasés). Bots : `PRIME_CALEE` = primes du calage, ne pas y toucher ; seul `PART_SUPPLEMENT` suit. Outil : `mes.or1` de pouce.mjs = argent sans supplément, donc avant et après dans la même mesure.
 - 27/12 soir, Coup de pouce (branche `pouce-elan-de-base`, docs/EQUILIBRE-COUP-DE-POUCE.md) : poussée = part × `elanDeBase()`, une seule fonction `poussee` (physics.js) partout, bancs compris. Place 5,92 → 5,74, Élan 4,87 → 5,18. `POINT.pouce` × 1,67 proposé, attend Louis. PIÈGE : une stat seule contre une toupie équilibrée au même argent donne 0 à 14 % de duels, illisible : mettre moitié stat, moitié équilibrée.
 - 27/12 nuit, Coup de pouce renforcé (branche `pouce-renforce`) : `POINT.pouce` 4,5, place 4,65. PIÈGE : monter un POINT dont le malus est borné à 0 rétrécit d'autant le BONUS des pièces qui ont ce malus. `tests/nouvelles-pieces.mjs` demande `three` : le lancer avec un crochet qui lit l'importmap.
+- 27/12 nuit, banc de mesure (branche `banc-equilibre`, docs/BANC-EQUILIBRE.md) : `banc.mjs` mesure tout. PIÈGES : (1) l'échelle des points équilibrés du modèle des bots est fausse (77 % mesurés, 68 % prévus), elle change le verdict des stats d'argent ; (2) un `POINT` lu sur la courbe des doses doit être confirmé en physique (Tourbillon : 4,9 prévu, 5,5 obtenu) ; (3) proposer une stat à la fois vers 4,5 donne des prix absurdes : viser le bord de la bande, toutes ensemble ; (4) le joueur « robot » fait un geste parfait : mesurer avec `niveau`.
+- 27/12 soir, Élan et Coup de pouce (branche `reglages-27-12`, docs/REGLAGES-27-12.md) : `POINT.elan` 2,5, `POINT.pouce` 3,8, 4 pièces qui glissent refaites. PIÈGES : (1) monter un POINT dont les malus de pièces sont au plafond rend le pire assemblage négatif s'il est changé APRÈS le budget ; le poser avant ; (2) les malus de l'engrenage double sont écrits en effet et se convertissent seuls ; (3) compter les augmentes dans le pire assemblage ; (4) le banc faisait payer à la moitié équilibrée les prix du Poids (corrigé)
