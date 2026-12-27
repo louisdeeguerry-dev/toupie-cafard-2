@@ -12,6 +12,14 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-28', date: '2026-12-28',
+    titre: { fr: 'Classement par mois et concours', en: 'Monthly leaderboard and contest' },
+    lignes: [
+      { groupe: 'nouveau', fr: 'Classée : à la fin de chaque mois, chacun garde la moitié de ses points. Première fois le 31 janvier', en: 'Ranked: at the end of each month, everyone keeps half of their points. First time on January 31' },
+      { groupe: 'nouveau', fr: 'Concours : le premier du classement le 28 février gagne 100 € (règlement dans l\'écran Classée)', en: 'Contest: whoever is first in the leaderboard on February 28 wins €100 (rules on the Ranked screen)' },
+    ],
+  },
+  {
     id: '2026-12-27', date: '2026-12-27',
     titre: { fr: 'Équilibrage du 27 décembre', en: 'December 27 balance update' },
     lignes: [

@@ -39,6 +39,8 @@ const clePoints = () => CLE_POINTS + ':' + (joueurConnecte()?.uid || '');
 // 25/12 (Louis : « ajoute un ladder aussi dans l'onglet classé ») : les 100 meilleurs + ma place (docs/supabase/classe.sql, classe_ladder)
 export const lireLadder = () => appelServeur('classe_ladder');
 export const pointsServeur = () => { const p = lire(clePoints()); return Number.isFinite(p) ? p : null; };
+// 28/12 : points relus au serveur (classe_ladder) après une fin de saison : le cache local ne garde pas les anciens points
+export const notePointsServeur = p => { if (Number.isFinite(p)) ecrire(clePoints(), p); };
 // 25/12 : meilleur total du serveur (boîtes de rang) : main.js donne les boîtes des rangs atteints (progression.js boitesDeRang)
 // (fn renvoie les rangs dont la boîte vient d'être donnée : le bilan les montre, une fois)
 let surMeilleur = null, boitesAMontrer = [];
