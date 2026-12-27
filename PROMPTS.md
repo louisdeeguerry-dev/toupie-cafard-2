@@ -4072,3 +4072,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : un compte ne reçoit la boîte qu'une seule fois, même sur un autre appareil ou en se connectant après coup ; « Cadeau déjà reçu » sinon. Un nouveau joueur voit un court bandeau dès l'ouverture du lien.
 
 **Fait** : précisions envoyées au Développeur. Choix de Louis (« Oui, boîte mystère ») : boîte normale, annoncée comme « une boîte mystère gratuite ».
+
+## 2026-12-27 — Mettre en ligne le cadeau Instagram (PC)
+
+**Prompt optimisé** : Chef de projet : vérifie le lien `?cadeau=insta` (une boîte mystère, une seule fois par compte), puis publie-le sur le site d'essai et sur toupieroyale.fr sans attendre l'équilibrage (Louis : « Oui, en ligne »).
+
+**Fait** : essais rejoués (cadeau 46/46, comptes 7/7, rangs 4/4, tutoriel complet 62/62), commit `38f19a5` fusionné dans `gh-pages`. Équilibrage raccourci : d'abord ce qui est trop fort, le reste ensuite.
