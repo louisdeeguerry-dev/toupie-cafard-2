@@ -3910,3 +3910,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-27 — Grande passe d'équilibrage : publiée (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Contrôler la grande passe demandée par Louis (stats comparées à points égaux, table `POINT` seulement, Feu ni inutile à 10 points ni trop fort à 20), puis publier.
 **Fait** : 8 duels témoins refaits avant / après (Équilibre 10 points 88 → 55 %, Rebond 23 → 49 %, Inertie 20 points 77 → 44 %, Feu 59 → 46 % à 10 et 65 → 60 % à 20), jeu PC et téléphone sans erreur, 111 pièces ; publié.
+
+## 2026-12-27 — Lames déployables : publiées (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Faire créer, régler et contrôler la stat « Lames déployables » de Louis : une portée proportionnelle à la rotation (100 % au lancer normal, 125 % au parfait, 50 % à mi-rotation), sans dégâts ajoutés, contre les gobelins et en duel.
+**Fait** : règle, allure (sabres courbes) et force (0,25 cm par point) ; défaut de riposte trouvé et corrigé ; la pointe vue est à la vraie portée, PC et téléphone, 0 erreur ; publié.
