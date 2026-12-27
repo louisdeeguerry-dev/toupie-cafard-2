@@ -3940,3 +3940,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : *Rôle* : chef de projet. *Objectif* : garder le lancer parfait à +25 %, affiner la zone verte et augmenter le prix de la Précision, sans affaiblir la stat. *Réussite* : à argent égal, miser sur la Précision gagne environ un duel sur deux ; tutoriel jouable ; publié sur les deux adresses.
 
 **Fait** : zone 5 %, prix ×2, malus de pièces à moitié, bots alignés (Équilibreur, `022fcd6`). Relu, fusionné, testé (tutoriel complet PC 12/12 et téléphone 14/14, pièces, règles, aide), publié `9b4b8ae` / `d8ad35cf`. Non vérifié : partie jouée à la main, vraie adresse des joueurs. Gros gobelins en cours.
+
+## 2026-12-27 — Gros gobelins moins payés, missions de parfaits, question sur le Coup de pouce (PC)
+
+**Prompt optimisé** : *Rôle* : chef de projet. *Objectifs* : (1) publier la baisse d'argent des gros gobelins, toujours mieux payés qu'un normal ; (2) missions de lancers parfaits de 20 à 15 par semaine et de 80 à 60 par mois ; (3) vérifier que le Coup de pouce est un % de l'élan de base, sans profiter des améliorations d'Élan, et corriger sinon.
+
+**Fait** : (1) et (2) relus, testés, publiés (`e93d0f6`, `e0a54a2e`) ; une récompense déjà prise ne se reprend pas. (3) Mesuré : le Coup de pouce suivait l'Élan (28 → 60 cm/s avec 10 points) ; correction confiée à l'Équilibreur (`pouce-elan-de-base`). Non vérifié : partie jouée à la main.
