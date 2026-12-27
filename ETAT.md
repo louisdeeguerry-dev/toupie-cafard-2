@@ -10,6 +10,7 @@
 - **Coup de pouce sur l'élan de base (27/12)** : publié sur les deux sites (contrôlé à 11 h), `c1f26bd`, étiquette `a6a63658` : +28,5 cm/s sans point, quels que soient l'Élan, la jauge ou le parfait ; ancien calcul `__POUCE_ELAN_LANCER_27_12`. Renforcement accepté par Louis : `POINT.pouce` 1,75 → environ 2,9, en cours chez l'Équilibreur (`pouce-renforce`).
 - **Banc de mesure (27/12, demande de Louis)** : `banc-equilibre`, Équilibreur, après `pouce-renforce` et avant les mesures d'Amplification : toutes les stats, paires de stats, 3 niveaux de joueur, vrais montages ; rien d'ajouté au jeu.
 - **Marché noir à découvrir (27/12, demande de Louis)** : `marche-decouverte`, Développeur, depuis `c1f26bd` : cases grises « Découvrir », animation au clic, découverte gardée jusqu'à minuit.
+- **Tutoriel à un seul combat (27/12, demande de Louis)** : `tuto-un-combat`, Développeur, entre `marche-decouverte` et `boutique-telephone` ; 3 manches de gobelins, 1 duel, « prêt à jouer », 3 boîtes gardées.
 - **Boutique sur téléphone (27/12, demande de Louis)** : `boutique-telephone`, Développeur, après `marche-decouverte` : vue plus large et image plus nette ; images du marché noir invisibles sur iPhone à corriger dans `marche-decouverte`.
 - **Règle de Louis (27/12)** : les réglages mesurés par l'Équilibreur s'appliquent sans lui demander ; Second souffle gardé tel quel.
 - **Pièces embellies** : 4 faites (`fb144f7`, style validé), 12 en cours, publication en une fois.

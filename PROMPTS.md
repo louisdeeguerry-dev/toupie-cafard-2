@@ -3988,3 +3988,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur : (1) d'après la vidéo de l'iPhone de Louis, corriger les images du marché noir qui n'apparaissent qu'au toucher ; (2) sur téléphone, garder la boutique telle qu'elle est mais élargir l'angle de vue pour tout voir, et améliorer la qualité de l'image si possible, sans perdre en fluidité.
 
 **Fait** : vidéo relue image par image : les images existent, l'iPhone ne les dessine pas avant le toucher (cause précise à confirmer). Deux étapes confiées au Développeur : `marche-decouverte`, puis `boutique-telephone`.
+
+## 2026-12-27 — Tutoriel réduit à un seul combat (PC)
+
+**Prompt optimisé** : Développeur : raccourcir le tutoriel, jugé trop long et démotivant : 3 manches contre les gobelins, un seul combat contre une toupie, puis un message « tu es prêt à jouer ». Garder les 3 boîtes offertes (décision du 26/12).
+
+**Fait** : consigne envoyée au Développeur (`tuto-un-combat`), à faire entre le marché noir et la boutique sur téléphone. Le pouvoir et l'augmente, montrés après le 1er combat, sortent du tutoriel.
