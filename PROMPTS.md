@@ -3847,6 +3847,16 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-26 — Pièges des gobelins moins forts (PC)
 **Prompt optimisé** : Rôle : équilibreur et développeur. Un piège de gobelin ralentit la toupie sans jamais l'arrêter et coûte nettement moins de rotation ; même logique de poids et d'Inertie que la toile, sans plafond caché. Ne pas publier.
 **Fait** : un seul coup de frein à chaque entrée. Toupie normale : −20 % de vitesse et −2 % de rotation, au lieu d'un arrêt complet et −12,5 %. Écrasés et argent inchangés. Interrupteur `__PIEGES_AVANT_26_12`. Non publié.
+## 2026-12-26 — Coup de pouce : nouvelle stat et geste (PC, Développeur)
+### 🎯 Prompt optimisé
+Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/notes-sessions/2026-12-26-coup-de-pouce.md : un geste par lancer relance ses toupies debout dans la direction glissée (part × vitesse de lancer, jamais plus vite que le lancer, jamais un frein), base pour tous + stat ; gobelins, bots, duels entre amis, salon, mêlée ; interface, son, effet, FR/EN ; valeurs provisoires dans POINT ; stat en boutique ; modèle des simulations ; interrupteur __SANS_COUP_DE_POUCE. Branche coup-de-pouce depuis 8119180, poussée, non publiée.
+### Fait
+- Nouveau src/coupDePouce.js (geste, repère 👆, aide), physics.js (coupDePouce), match.js (bots, réseau hôte/invité/mêlée), stats.js + pieces.js (POINT.pouce = 1 PROVISOIRE), bots.js (POUCE_VITESSE PROVISOIRE), textes, son.
+- Tests (Supabase bloqué, profil vide) : gobelins PC + téléphone, bot, duel ?local hôte/invité 7/7, mêlée 6/6, 2 toupies, vues suivie/dessus, anglais, vieille sauvegarde : 0 erreur.
+
+## 2026-12-26 — Réglage du Coup de pouce (PC)
+**Prompt optimisé** : Rôle : équilibreur. Régler le Coup de pouce (base, pente, POINT.pouce, modèle des bots) pour que le geste gratuit rapporte moins, que les points se sentent tout en restant sous l'Élan, et que bots et joueurs en profitent pareil ; mesurer avant et après (gobelins, argent, duels, tournoi, mélanges). Ne pas publier.
+**Fait** : base 0,5 → 0,2, POINT.pouce 1 → 1,3, modèle des bots corrigé (GAIN_POUCE). Geste gratuit : +17 à +26 % de gobelins → +8 à +9 %. Pouce sous l'Élan contre les gobelins. En duel, les points font un peu perdre. 8 bots sur 8 : hasard. Détails : docs/EQUILIBRE-COUP-DE-POUCE.md. Branche `coup-de-pouce-equilibre`, non publiée.
 
 ## 2026-12-27 — Retour en partie publié (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Contrôler puis publier la possibilité de revenir dans une partie en ligne après une coupure, un changement d'application ou une page rechargée.
@@ -3869,3 +3879,10 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-26 — Perte de vitesse : un point retire moins (PC)
 **Prompt optimisé** : Équilibreur. Baisser ce que retire un point d'Endurance (`POINT.endurance` seulement, prix inchangé, linéaire) pour que 0 % n'arrive qu'en partie exceptionnelle ; mesurer d'abord jusqu'où montent les points en partie, puis la force de la stat face aux autres.
 **Fait** : 0,0865 → 0,043 (0 % à 408 points au lieu de 203) ; duels à 5 / 10 / 20 points : 63 / 90 / 100 → 49 / 66 / 90 %. En partie, cette stat ne descendait jamais à 0 % : la Glisse, oui (15 points). Branche `perte-vitesse`, non publiée.
+## 2026-12-26 — les 8 pièces du Coup de pouce en 3D (PC, Artiste)
+**Prompt optimisé** : *Rôle* : artiste 3D. Louis : « Il faudra donc créer des nouvelles pièces qui ont des malus de coup de pouce, etc. » Dessiner sous Blender environ 8 pièces, sur tous les emplacements et de raretés variées, dont la forme explique l'effet : le doigt accroche (bonus) ou glisse (malus). Les points restent à l'Équilibreur ; aucune pièce existante ne change.
+**Fait** : 4 bonus et 4 malus (branche `pieces-pouce`, fiche dans `docs/notes-sessions/2026-12-26-pieces-pouce.md`). 1 548 poses sans traversée, 103 pièces existantes identiques, écrans vus sur PC et au format téléphone. Non publié.
+
+## 2026-12-27 — Valeurs du Coup de pouce en % et ses 8 pièces (PC)
+**Prompt optimisé** : Rôle : équilibreur. Fixer la base du Coup de pouce (moyenne pour toute toupie, en % de l'élan du lancer), la force d'un point et les points des 8 pièces de l'Artiste. À points égaux : moins fort que l'Élan, utile en duel comme contre les gobelins, jamais sous 0. Remettre bots et bancs sur la nouvelle règle. Vérifier qu'une toupie très rapide ne traverse pas un gobelin. Ne pas publier.
+**Fait** : base 30 %, +5 % par point ; +20 points écrasent 2,9 gobelins sur 10 contre 3,9 pour l'Élan (étape 6) et gagnent 57 % des duels. 8 pièces ajoutées, FR et EN, anciennes pièces inchangées. Traversée : jamais à 60 images/s à vitesse normale, mais oui à 20-30 images/s et en accéléré (à corriger par le Développeur). Non publié.

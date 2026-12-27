@@ -126,6 +126,7 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
     const parfait = puissance > 1, R = referencesLancer(t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)), t.s.vitesse * (parfait ? 1 : 0.35 + 0.65 * puissance), parfait);
     Object.assign(t, { rotationMax: R.rotationLancer, rotBase: R.rotationBase, vitLancer: R.vitesseLancer, auMur: false, vx: (dx / n) * R.vitesseLancer, vz: (dz / n) * R.vitesseLancer });
   }
+  t.vPouce0 = Math.hypot(t.vx, t.vz); // 26/12 : vitesse de SON lancer (Coup de pouce : jamais plus vite que ça)
   t.rotation = t.rotationMax;
   t.mesh.racine.visible = true;
   t.mesh.racine.position.set(x, 0, z);
@@ -133,6 +134,27 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
 }
 
 export const enJeu = t => t.lancee && !t.tombe;
+// 26/12 (Louis) : Coup de pouce. Toutes les toupies DEBOUT de la liste repartent dans la direction (dx, dz), à
+// part × vitesse de leur lancer (part = s.pouce, stats.js), jamais plus vite que leur lancer, jamais plus lentement qu'avant ; la rotation ne change pas.
+// 27/12 (Louis : « ça ne va pas annuler l'élan de base… tout droit 100 + horizontal 100 : 45 degrés ») : les élans s'ADDITIONNENT :
+// vitesse après = vitesse du moment + part × élan de son lancer, dans la direction du geste (plus de plafond). Ancienne règle : __POUCE_AVANT_27_12.
+// Rend le nombre de toupies relancées. Une fois par lancer : chaque toupie retient qu'elle a reçu son geste (t.pouceFait, remis à zéro par un nouveau lancer).
+export function coupDePouce(liste, dx, dz) {
+  if (globalThis.__SANS_COUP_DE_POUCE) return 0;
+  const n = Math.hypot(dx, dz);
+  if (!Number.isFinite(n) || n < 1e-6) return 0;
+  let k = 0;
+  for (const t of liste || []) {
+    if (!enJeu(t) || t.fige || t.pouceFait) continue; // un seul geste par lancer (chaque toupie le garde en mémoire)
+    t.pouceFait = true;
+    const vLancer = t.vPouce0 || t.s.vitesse;
+    if (globalThis.__POUCE_AVANT_27_12) { const w = Math.max(Math.hypot(t.vx, t.vz), Math.min(1, t.s.pouce || 0) * vLancer); t.vx = (dx / n) * w; t.vz = (dz / n) * w; }
+    else { const a = Math.max(0, t.s.pouce || 0) * vLancer; t.vx += (dx / n) * a; t.vz += (dz / n) * a; }
+    k++;
+    relais('pouce', { x: +t.x.toFixed(4), z: +t.z.toFixed(4) });
+  }
+  return k;
+}
 // 19/12 (règle 3) : seuil de chute = rotation de BASE du lancer × Équilibre (le parfait ne le change pas) ; chute dès rotation ≤ seuil,
 // vérifiée aussi juste après un choc. Avant : rotation < rotation de départ (parfait compris) × Équilibre
 export const seuilDe = t => reglesCombat() ? seuilRegle(t.rotBase ?? t.rotationMax, t.s.seuilChute) : t.rotationMax * t.s.seuilChute;
@@ -321,10 +343,12 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false) { /
 }
 
 // cb : { touche(cafard, toupie, degats, crit), tue(cafard, toupie, crit), choc(a, b, perte, bloque), mur(toupie), chute(toupie), eclair(cafard) }
+const SANS_ANTI_TRAVERSEE_GOBELINS = !!globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS;
 export function majToupies(dt, cb) {
   // En duel, l'usure ne commence que quand les DEUX camps ont lancé : l'ordre de lancer ne décide pas du duel
   const usureActive = !duel || new Set(toupies.filter(t => t.lancee).map(t => t.camp)).size > 1;
   for (const t of toupies) {
+    t.px0 = null; // (anti-traversée : remis à chaque image, pour qu'une toupie non déplacée ne garde pas un vieux point de départ)
     if (!t.lancee) continue;
     if (t.tombe) { animerChute(t, dt); continue; }
     if (t.fige) continue; // fin de duel : image figée (Louis, 30/11) ; seule la perdante finit sa chute
@@ -364,6 +388,7 @@ export function majToupies(dt, cb) {
       const v = Math.hypot(t.vx, t.vz), k = v > 0 ? Math.min(fr, Math.max(1, VITESSE_MAX_GLISSE / v)) : 1;
       t.vx *= k; t.vz *= k;
     } else { t.vx *= fr; t.vz *= fr; }
+    t.px0 = t.x; t.pz0 = t.z; // 27/12 : position au début de l'image (anti-traversée)
     t.x += t.vx * dt; t.z += t.vz * dt;
 
     // Rebonds sur les bords (Rebond ; en duel, le terrain peut changer les bords)
@@ -471,7 +496,14 @@ export function majToupies(dt, cb) {
     const m = s.masse / MASSE_BASE, poids = 1, tourne = Math.max(0, t.rotation) / ROTATION_CAFARD;
     for (const c of cafards) {
       if (c.mort || c.chute > 0) continue;
-      const dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz), min = r + c.r * 0.85;
+      let dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz); const min = r + c.r * 0.85;
+      // 27/12 (Coup de pouce : toupies très rapides) : un pas où la toupie est passée À TRAVERS le gobelin sans finir sur lui compte comme
+      // un contact : on la ramène au point de contact, le long de son trajet du pas. Ancien : globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS = true
+      if (d >= min + 0.004 && t.px0 != null && !SANS_ANTI_TRAVERSEE_GOBELINS) {
+        const mx = t.x - t.px0, mz = t.z - t.pz0, L2 = mx * mx + mz * mz, px = c.x - t.px0, pz = c.z - t.pz0, B = px * mx + pz * mz, C = px * px + pz * pz - min * min, D = B * B - L2 * C;
+        if (L2 > 0 && C > 0 && B > 0 && D > 0) { const s = (B - Math.sqrt(D)) / L2;
+          if (s < 1) { const k = s + (1 - s) * 0.02; t.x = t.px0 + mx * k; t.z = t.pz0 + mz * k; dx = c.x - t.x; dz = c.z - t.z; d = Math.hypot(dx, dz); } }
+      }
       if (d >= min + 0.004) continue;
       if (c.coup <= 0) {
         c.coup = 0.12;
@@ -572,7 +604,23 @@ export function majToupies(dt, cb) {
   for (let i = 0; i < toupies.length; i++) for (let j = i + 1; j < toupies.length; j++) {
     const a = toupies[i], b = toupies[j];
     if (!enJeu(a) || !enJeu(b) || a.fige || b.fige) continue;
-    const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), min = a.s.rayon + b.s.rayon;
+    let dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); const min = a.s.rayon + b.s.rayon;
+    // 27/12 (Coup de pouce : les élans s'additionnent) : une image où les deux toupies se sont croisées sans se toucher
+    // (pas relatif plus grand que leurs deux rayons) compte comme un choc : on les ramène au point de contact, le long de leur vrai
+    // trajet de l'image (rebond sur le bord compris). Ancien : __SANS_ANTI_TRAVERSEE
+    if (d >= min && !globalThis.__SANS_ANTI_TRAVERSEE && a.px0 != null && b.px0 != null) { // 27/12 : sans l'anti-traversée (ancien) : globalThis.__SANS_ANTI_TRAVERSEE = true
+      const ax = a.x - a.px0, az = a.z - a.pz0, bx = b.x - b.px0, bz = b.z - b.pz0;
+      const rx = bx - ax, rz = bz - az, L2 = rx * rx + rz * rz;
+      if (L2 > min * min) {
+        const px = dx - rx, pz = dz - rz, B = px * rx + pz * rz, C = px * px + pz * pz - min * min, D = B * B - L2 * C;
+        const s = C > 0 && B < 0 && D > 0 ? (-B - Math.sqrt(D)) / L2 : 2;
+        if (s < 1) {
+          const k = (1 - s) * 0.98; // juste après le contact, donc un léger chevauchement
+          a.x -= ax * k; a.z -= az * k; b.x -= bx * k; b.z -= bz * k;
+          dx = b.x - a.x; dz = b.z - a.z; d = Math.hypot(dx, dz);
+        }
+      }
+    }
     if (d >= min || d === 0) continue;
     const nx = dx / d, nz = dz / d, ma = a.s.masse, mb = b.s.masse, chev = min - d;
     a.x -= nx * chev * (mb / (ma + mb)); a.z -= nz * chev * (mb / (ma + mb));

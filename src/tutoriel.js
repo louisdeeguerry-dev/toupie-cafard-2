@@ -7,6 +7,9 @@
 // cible : sélecteur de l'élément à montrer ; 'plateau' = le bas du plateau de jeu (là où l'on vise)
 // Lancer en 2 temps (5/12, Louis) : 1) placer le lanceur ; 2) toucher le plateau pour diriger, garder appuyé (jauge), relâcher.
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
+const ETAPE_POUCE = { attend: 'pouce', saute: ['bilan', 'vs', 'offreAug'], cible: 'geste', texte: TACTILE
+  ? '👆 <b>Ta toupie tourne : glisse le doigt pour lui donner un coup de pouce !</b> Trace un trait sur le plateau, puis lève le doigt. Quand tu veux, une fois par lancer : cet élan s\'ajoute à celui de ta toupie.'
+  : '👆 <b>Ta toupie tourne : clique et trace un trait pour lui donner un coup de pouce !</b> Relâche à la fin du trait. Quand tu veux, une fois par lancer : cet élan s\'ajoute à celui de ta toupie.' };
 const PARTIE_TUTO = [
   { attend: 'place', saute: ['lance'], cible: 'lanceur', texte: TACTILE
     ? '🎓 <b>1re étape : place ton lanceur.</b> Touche le lanceur en bas du plateau et fais-le glisser à gauche ou à droite, puis lève le doigt.'
@@ -14,6 +17,9 @@ const PARTIE_TUTO = [
   { attend: 'lance', cible: 'plateau', texte: TACTILE
     ? '🎯 <b>2e étape : lance !</b> Touche le plateau là où tu veux envoyer ta toupie et <b>garde le doigt appuyé</b> : la jauge de puissance monte et descend. <b>Lève le doigt</b> pour lancer (dans la zone verte = PARFAIT).'
     : '🎯 <b>2e étape : lance !</b> Clique sur le plateau là où tu veux envoyer ta toupie et <b>garde appuyé</b> : la jauge de puissance monte et descend. <b>Relâche</b> pour lancer (dans la zone verte = PARFAIT).' },
+  // 27/12 (Louis : apprendre le Coup de pouce en le FAISANT) : juste après le 1er lancer, tant que la toupie tourne. Si elle s'arrête
+  // avant (fin de manche), rien ne bloque : l'étape revient au lancer suivant d'une manche de gobelins (evenement). Ancien : __TUTO_SANS_POUCE
+  ...(globalThis.__TUTO_SANS_POUCE || globalThis.__SANS_COUP_DE_POUCE ? [] : [ETAPE_POUCE]), // 27/12 : tutoriel sans l'étape du Coup de pouce (ancien) : globalThis.__TUTO_SANS_POUCE = true
   // 25/12 : le bouton ⏩ est visible pendant cette étape (avant : caché dans le tutoriel, __TUTO_SOBRE_AVANT)
   { attend: 'bilan', texte: globalThis.__TUTO_SOBRE_AVANT ? 'Ta toupie écrase les gobelins : chacun rapporte des 💰.' : 'Ta toupie écrase les gobelins : chacun rapporte des 💰. <b>⏩</b> accélère la manche.' },
   { attend: 'achat', cible: '#bilanContenu .offre:not([disabled])', texte: '🛒 <b>Achète une amélioration</b> : clique une offre.' },
@@ -34,7 +40,8 @@ if (!globalThis.__TUTO_SOBRE_AVANT) PARTIE_TUTO.splice(PARTIE_TUTO.length - 2, 1
   { attend: 'offreAug', texte: null }, // (les manches de gobelins se jouent sans bulle)
   { attend: 'augmente', cible: '.aug-carte[data-aug="jumelle"]', texte: '💎 <b>Augmente</b> : un bonus pour toute la partie, posé sur ton socle. Choisis-en une ! (👯 Jumelle : 2 toupies à chaque lancer.)' });
 // Pour le contrôle des traductions (tests/tuto-anglais.mjs)
-export const _textes = () => [...PARTIE_TUTO, ...BOUTIQUE_TUTO].map(e => e.texte).filter(Boolean);
+export const _textes = () => [...PARTIE_TUTO, ETAPE_POUCE, ...BOUTIQUE_TUTO, { texte: BRAVO_POUCE }].map(e => e.texte).filter(Boolean);
+const BRAVO_POUCE = '👍 <b>Bien joué !</b> Ta toupie repart.';
 const BOUTIQUE_TUTO = [
   { attend: 'ouverture', cible: '#ouvrirBoite', texte: '📦 Tu as gagné <b>3 petits paquets</b> ! Clique sur <b>« Ouvrir »</b>.' },
   { attend: 'boiteOuverte', cible: 'centre', texte: '👆 <b>Clique sur les boîtes</b> pour les ouvrir.' },
@@ -43,11 +50,22 @@ const BOUTIQUE_TUTO = [
 ];
 
 const etat = { actif: false, i: 0, duels: 0, etapes: PARTIE_TUTO };
-let bulle = null, doigt = null, minuteur = null;
+let bulle = null, doigt = null, minuteur = null, bravo = null;
+// Coup de pouce (27/12) : le doigt trace un trait au milieu du plateau ; la bulle ne se montre que pendant que le geste est possible
+const stylePouce = globalThis.document?.createElement('style');
+if (stylePouce) { stylePouce.textContent = '#guideDoigt.trace .main { animation: doigtTrace 1.4s ease-in-out infinite; } #guideDoigt.trace .halo { display: none; }'
+  + ' @keyframes doigtTrace { 0% { transform: translate(-60px, 20px); opacity: 0; } 15% { opacity: 1; } 75% { transform: translate(60px, -30px); opacity: 1; } 100% { transform: translate(60px, -30px); opacity: 0; } }'
+  + ' #guideBravo { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); z-index: 162; padding: 10px 18px; border-radius: 14px; background: rgba(20, 24, 40, .92); color: #fff; font-size: 18px; pointer-events: none; }';
+  document.head.appendChild(stylePouce); }
+const pouceOuvert = () => window.__pouceEtat?.() === 'dispo';
+function montrerBravo() {
+  bravo?.remove(); bravo = document.createElement('div'); bravo.id = 'guideBravo'; bravo.innerHTML = BRAVO_POUCE; document.body.appendChild(bravo);
+  const b = bravo; setTimeout(() => { b.remove(); if (bravo === b) bravo = null; }, 1800);
+}
 function afficher() {
   if (!bulle) {
     bulle = document.createElement('div'); bulle.id = 'guide'; document.body.appendChild(bulle);
-    bulle.addEventListener('click', e => { if (!e.target.closest('#guidePasser')) bulle.classList.add('cache'); }); // toucher : la bulle disparaît (le doigt 👆 reste ; l'étape suivante rouvre une bulle)
+    bulle.addEventListener('click', e => { if (!e.target.closest('#guidePasser')) { bulle.classList.add('cache'); bulle.dataset.ferme = '1'; } }); // toucher : la bulle disparaît (le doigt 👆 reste ; l'étape suivante rouvre une bulle)
     doigt = document.createElement('div'); doigt.id = 'guideDoigt'; doigt.innerHTML = '<span class="halo"></span><span class="main">👆</span>'; document.body.appendChild(doigt);
   }
   const e = etat.etapes[etat.i];
@@ -62,6 +80,11 @@ function afficher() {
   // 25/12 : « Relancer » sans assez d'argent : l'étape passe toute seule (vérifié aussi toutes les 250 ms, bulle fermée comprise)
   const passeSeule = () => { if (!globalThis.__TUTO_SOBRE_AVANT && e.attend === 'relance' && window.__relanceImpossible?.()) { clearInterval(minuteur); suivante(); return true; } };
   if (passeSeule()) return;
+  if (e.attend === 'pouce') { // visible seulement pendant que la toupie tourne (le geste est possible)
+    const voir = () => { const o = pouceOuvert(); bulle.classList.toggle('cache', !o || bulle.dataset.ferme === '1'); doigt.classList.toggle('cache', !o); if (o) placerDoigt('plateau'); };
+    delete bulle.dataset.ferme; doigt.classList.add('trace'); voir(); minuteur = setInterval(voir, 250); return;
+  }
+  doigt.classList.remove('trace');
   if (e.cible) { placerDoigt(e.cible); minuteur = setInterval(() => passeSeule() || placerDoigt(e.cible), 250); } // l'élément peut bouger ou apparaître
 }
 // Le doigt se pose sur l'élément visé (le premier visible) ; caché s'il n'est pas à l'écran
@@ -95,8 +118,9 @@ function suivante() {
 
 export const tutoriel = {
   get actif() { return etat.actif; },
+  get pouceAppris() { return !!etat.pouceFait; },
   get duels() { return etat.duels; },
-  commencer() { Object.assign(etat, { actif: true, i: 0, duels: 0, etapes: PARTIE_TUTO }); afficher(); },
+  commencer() { Object.assign(etat, { actif: true, i: 0, duels: 0, etapes: [...PARTIE_TUTO], pouceRate: false, pouceFait: false }); afficher(); },
   // 2e partie : la boutique (les 3 paquets gagnés)
   commencerBoutique() { Object.assign(etat, { actif: true, i: 0, etapes: BOUTIQUE_TUTO }); afficher(); },
   arreter() { etat.actif = false; afficher(); },
@@ -104,6 +128,13 @@ export const tutoriel = {
   evenement(nom) {
     if (!etat.actif) return;
     if (nom === 'bilanDuel') etat.duels++;
+    // Coup de pouce (27/12) : fait → « Bien joué ! » ; pas fait avant la fin de la manche → l'étape revient au prochain lancer de gobelins
+    const ici = etat.etapes[etat.i];
+    if (nom === 'pouce') { if (etat.pouceFait) return; etat.pouceFait = true; try { localStorage.setItem('tc2-aide-pouce-27-12', '1'); } catch {} montrerBravo(); if (ici?.attend === 'pouce') suivante(); return; }
+    if (ici?.attend === 'pouce' && ici.saute.includes(nom)) etat.pouceRate = true;
+    else if (nom === 'lance' && etat.pouceRate && !etat.pouceFait && (ici?.attend === 'vs' || ici?.attend === 'offreAug')) {
+      etat.pouceRate = false; etat.etapes = [...etat.etapes]; etat.etapes.splice(etat.i, 0, ETAPE_POUCE); afficher(); return;
+    }
     if (!globalThis.__TUTO_SOBRE_AVANT) {
       // étapes facultatives (« Passer ») : l'événement d'une étape plus loin (ex. « Prêt » alors que la bulle était fermée) les saute toutes
       let j = etat.i; while (etat.etapes[j]?.passer && etat.etapes[j].attend !== nom) j++;
@@ -116,3 +147,4 @@ export const tutoriel = {
   },
 };
 window.__tuto = nom => tutoriel.evenement(nom);
+window.__tutoActif = () => etat.actif; // 27/12 : l'aide courte du Coup de pouce se tait pendant le tutoriel (coupDePouce.js)

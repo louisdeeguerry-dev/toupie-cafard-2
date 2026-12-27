@@ -114,6 +114,15 @@ export const POIDS_CAFARDS = [1.2241, -0.0635, 0.4661, 0.0902, 0.156, 0.4236, 0.
 // complètes + Rotation seule) : le poids 1,2665 des tours y devient 0,34. Erreur du modèle : 1,29 → 0,28 gobelin par lancer. Ancien : __ROTATION_AVANT_25_12.
 const POIDS_TOURS_HAUT = globalThis.__ANCIEN_17_12 || globalThis.__ROTATION_AVANT_25_12 ? 1 : 0.34 / 1.2665;
 export const COMBO_CAFARDS = 0.1284; // bonus du combo ≈ 0,128 × comboBonus × (tués − 1) × min(1, fenêtre en s), mesuré
+// 26/12 : le Coup de pouce contre les gobelins. POIDS_CAFARDS a été calé AVANT que le geste existe : sans ce facteur, seuls les vrais joueurs
+// en profitaient. Gobelins écrasés × GAIN_POUCE(part), geste de base compris : vraie physique, visée « humaine » (hypothèse), moyenne des étapes 1, 4
+// et 7 (docs/EQUILIBRE-COUP-DE-POUCE.md). 1 avec __SANS_COUP_DE_POUCE (s.pouce = 0). Rien en duel : non modélisé (en physique, 27/12 : 5 à 20 points y gagnent 54 à 57 % contre la toupie de départ).
+// 27/12 : remesuré avec la nouvelle règle (l'élan du geste s'ajoute, sans maximum), étapes 1, 4 et 7. Ancienne table avec __POUCE_AVANT_27_12.
+export const GAIN_POUCE = globalThis.__POUCE_AVANT_27_12 ? [[0, 1], [0.2, 1.09], [0.35, 1.14], [0.5, 1.22], [0.7, 1.24], [1, 1.29]] : [[0, 1], [0.15, 1.04], [0.3, 1.11], [0.5, 1.19], [0.75, 1.26], [1, 1.29], [1.5, 1.38]];
+export function gainPouce(part) {
+  const i = GAIN_POUCE.findIndex(([p]) => p >= part); if (i <= 0) return i ? GAIN_POUCE.at(-1)[1] : 1;
+  const [p0, g0] = GAIN_POUCE[i - 1], [p1, g1] = GAIN_POUCE[i]; return g0 + (g1 - g0) * (part - p0) / (p1 - p0);
+}
 export function grandeursCafards(s, n, etape, multCafards = 1) {
   const comp = compositionAvant(etape); // 25/12 : le mélange sur lequel POIDS_CAFARDS est calé ; celui d'aujourd'hui passe par rapportMelange (jouerLancerBot)
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
@@ -128,7 +137,7 @@ export function jouerLancerBot(b, n, etape) {
   const comp = compositionAvant(etape), [rTues, rOr] = rapportMelange(etape), capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid)); // 25/12 : nouveau mélange (1 et 1 avec l'ancien)
   const attendu = Math.exp(grandeursCafards(s, n, etape, modAug(b, 'cafards')).reduce((t, x, i) => t + x * POIDS_CAFARDS[i], 0)); // augmentes Insecticide…
   const hab = (0.6 + 0.8 * b.habilete) / (0.6 + 0.8 * 0.55), vise = STRATEGIE[b.strategie]?.vise ? 1.1 : 1;
-  const tues = Math.max(0, Math.min(capacite, Math.round(attendu * rTues * hab * vise * entre(0.6, 1.4))));
+  const tues = Math.max(0, Math.min(capacite, Math.round(attendu * gainPouce(s.pouce || 0) * rTues * hab * vise * entre(0.6, 1.4))));
   const primeMoy = Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].prime, 0);
   const primeReelle = 1 - 0.05 * (Math.min(3, etape) - 1); // mesuré : les cafards tués sont un peu moins payés que la moyenne (les gros résistent)
   const bonusCombo = COMBO_CAFARDS * s.comboBonus * Math.max(0, tues - 1) * Math.min(1, s.comboFenetre);
