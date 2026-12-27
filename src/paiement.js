@@ -8,6 +8,7 @@
 // puis lire au retour ce que le serveur a livré (fin du pass, total des boîtes payées et non remboursées). Le serveur décide de tout.
 import { achatsVisibles, fixerFinServeur } from './pass.js';
 import { achatsDuServeur, pageDePaiement } from './comptes.js';
+import { appliquerMarche } from './marcheLivraison.js'; // 27/12 : pièces du marché noir payées
 
 export const VENTE_OUVERTE = true;
 export const SITES_DE_VENTE = ['toupieroyale.fr', 'www.toupieroyale.fr'];
@@ -59,11 +60,12 @@ export function demanderAccord({ nom, prix, chances = '' }) {
 
 // produit : 'pass', 'petite' ou 'grosse' ; infos : { nom, prix } pour la fenêtre d'accord. Sans accord : rien ne part (false).
 // Avec : envoie le joueur sur la page de paiement Stripe (le retour se fait avec ?achats=1&paiement=…).
-export async function payer(produit, infos) {
+// 27/12 : produit 'marche' + piece (id de la pièce de l'étal du jour) pour le marché noir (src/marcheNoir.js)
+export async function payer(produit, infos, piece) {
   if (!paiementPret()) return false;
   const accord = await demanderAccord(infos);
   if (!accord) return false;
-  location.href = await pageDePaiement(produit, accord, langueJeu() === 'en' ? 'en' : 'fr');
+  location.href = await pageDePaiement(produit, accord, langueJeu() === 'en' ? 'en' : 'fr', piece);
   return true;
 }
 
@@ -82,8 +84,9 @@ export async function lireLivraisons(save, sauver, { essais = new URLSearchParam
       const ecart = r.boites - (save.boitesPayees || 0), passChange = r.fin !== (save.passVu || 0);
       if (ecart) { save.boites = Math.max(0, (save.boites || 0) + ecart); save.boitesPayees = r.boites; }
       if (passChange) save.passVu = r.fin;
-      if (ecart || passChange) sauver(save);
-      if (ecart || passChange || i === essais - 1) return { ...r, ecart };
+      const m = appliquerMarche(save, r.marche); // 27/12 : même principe pour les pièces du marché noir (save.marcheVu)
+      if (ecart || passChange || m.change) sauver(save);
+      if (ecart || passChange || m.change || i === essais - 1) return { ...r, ecart, recus: m.recus };
     }
     await new Promise(ok => setTimeout(ok, 2000));
   }

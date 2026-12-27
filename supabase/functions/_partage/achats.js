@@ -4,6 +4,7 @@
 // seulement des noms de variables d'environnement (voir docs/ACHATS-INTEGRES.md, partie « Paiement en mode test »).
 
 // Les trois produits validés par Louis (26/12). Montants en centimes d'euro.
+const RARETE_NOM = { commune: 'commune', rare: 'rare', epique: 'épique', legendaire: 'légendaire' };
 export const PRODUITS = {
   pass:   { nom: 'Pass de combat (30 jours)', centimes: 499, jours: 30, boites: 0 },
   petite: { nom: 'Petite boîte (1 pièce)',    centimes: 100, jours: 0,  boites: 1 },
@@ -91,11 +92,21 @@ export function stripe(env, f = fetch) {
       if (!r.ok) throw new Error(`stripe : ${r.status} ${d?.error?.message || ''}`);
       return d;
     },
+    // Marché noir : ferme une page restée ouverte (https://docs.stripe.com/api/checkout/sessions/expire). Stripe ne l'accepte que
+    // pour une page « open » : erreur si elle est déjà payée ou déjà expirée.
+    async expirerSession(id) {
+      const r = await f(`${api}/v1/checkout/sessions/${encodeURIComponent(id)}/expire`, { method: 'POST', body: '',
+        headers: { authorization: `Bearer ${env('STRIPE_SECRET_KEY')}`, 'content-type': 'application/x-www-form-urlencoded', 'stripe-version': STRIPE_VERSION } });
+      const d = await r.json();
+      if (!r.ok) throw new Error(`stripe : ${r.status} ${d?.error?.message || ''}`);
+      return d;
+    },
   };
 }
 
 // ------------------------------------------------------------------ Fonction 1 : paiement-creer
 // Le jeu (joueur connecté) envoie { produit: 'pass' | 'petite' | 'grosse', accord: { immediat, renonce, version }, langue: 'fr' | 'en' }.
+// Marché noir (27/12) : { produit: 'marche', piece: '<id>' } ; la pièce, son prix et le jour viennent de l'étal du SERVEUR.
 // Sans accord valide : 400 accord_manquant, aucune page Stripe. La date de l'accord est celle du serveur.
 // Réponse : { url } de la page de paiement Stripe (Checkout), sur laquelle le jeu envoie le joueur.
 export async function creerPaiement(req, { env, db, st, maintenant = () => Date.now() }) {
@@ -105,17 +116,35 @@ export async function creerPaiement(req, { env, db, st, maintenant = () => Date.
   const jeton = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   const joueur = await db.joueur(jeton);
   if (!joueur) return avecCors(json(401, { erreur: 'non_connecte' }));
-  let produit, accord, langue, fuseau;
-  try { ({ produit, accord, langue, fuseau } = (await req.json()) || {}); } catch { /* corps illisible */ }
-  const p = Object.hasOwn(PRODUITS, produit) ? PRODUITS[produit] : null;
-  if (!p) return avecCors(json(400, { erreur: 'produit_inconnu' }));
-  if (p.boites > 0 && boitesInterdites(req, fuseau, env)) return avecCors(json(403, { erreur: 'pays_interdit' })); // Belgique
+  let produit, accord, langue, fuseau, piece;
+  try { ({ produit, accord, langue, fuseau, piece } = (await req.json()) || {}); } catch { /* corps illisible */ }
+  const marche = produit === 'marche';
+  let p = Object.hasOwn(PRODUITS, produit) ? PRODUITS[produit] : null;
+  if (!p && !marche) return avecCors(json(400, { erreur: 'produit_inconnu' }));
+  if (marche && (typeof piece !== 'string' || !/^[a-z0-9-]{1,60}$/.test(piece))) return avecCors(json(400, { erreur: 'marche_absente' }));
+  // Belgique : le marché noir garde pour l'instant les mêmes limites que les boîtes (pièce de jeu payée en euros).
+  if ((marche || p.boites > 0) && boitesInterdites(req, fuseau, env)) return avecCors(json(403, { erreur: 'pays_interdit' }));
   if (!accordValide(accord)) return avecCors(json(400, { erreur: 'accord_manquant' }));
   const L = langue === 'en' ? 'en' : 'fr', T = ACCORD[L], accordLe = new Date(maintenant()).toISOString();
   if (!modeReelPermis(env) && !cleDeTest(env('STRIPE_SECRET_KEY'))) return avecCors(json(500, { erreur: 'mode_reel_interdit' }));
   const retour = env('PAIEMENT_RETOUR_URL'); // adresse du jeu fixée côté serveur (jamais celle envoyée par le jeu)
   if (!retour) return avecCors(json(500, { erreur: 'serveur_non_configure' }));
   const sep = retour.includes('?') ? '&' : '?';
+  let jour = null;
+  if (marche) { // l'étal du jour, d'après l'heure du serveur ; rien de ce que le jeu envoie, sauf l'identifiant de la pièce
+    let etal;
+    try { etal = await db.rpc('marche_etal_a', { p_moment: new Date(maintenant()).toISOString() }); }
+    catch { return avecCors(json(503, { erreur: 'marche_ferme' })); } // marché pas installé, ou retiré
+    jour = etal?.jour;
+    const v = await db.rpc('marche_verifier', { p_joueur: joueur, p_piece: piece, p_jour: jour });
+    if (v?.etat !== 'ok') return avecCors(json(409, { erreur: 'marche_' + (v?.etat || 'absente') }));
+    if (v.attente) { // une page déjà ouverte pour cette pièce aujourd'hui (onglet fermé, autre appareil) : on la ferme d'abord
+      try { await st.expirerSession(v.attente); }
+      catch { return avecCors(json(409, { erreur: 'marche_en_cours' })); } // déjà payée (livraison en route) ou déjà expirée
+      await db.rpc('achat_abandonner', { p_session: v.attente });
+    }
+    p = { nom: `Marché noir : ${v.nom || piece} (${RARETE_NOM[v.rarete] || v.rarete})`, centimes: v.centimes, jours: 0, boites: 0 };
+  }
   const session = await st.creerSession({
     mode: 'payment',
     // 26/12 : carte seulement. Apple Pay et Google Pay passent par la carte (docs Stripe) ; ni Klarna, ni Bancontact, ni WeChat…
@@ -128,6 +157,8 @@ export async function creerPaiement(req, { env, db, st, maintenant = () => Date.
     client_reference_id: joueur,
     'metadata[joueur]': joueur, 'metadata[produit]': produit,
     'payment_intent_data[metadata][joueur]': joueur, 'payment_intent_data[metadata][produit]': produit,
+    ...(marche ? { 'metadata[piece]': piece, 'metadata[jour]': jour,
+      'payment_intent_data[metadata][piece]': piece, 'payment_intent_data[metadata][jour]': jour } : {}),
     'metadata[accord_version]': ACCORD_VERSION, 'metadata[accord_le]': accordLe,
     'payment_intent_data[metadata][accord_version]': ACCORD_VERSION, 'payment_intent_data[metadata][accord_le]': accordLe,
     'payment_intent_data[description]': `${p.nom}. ${T.rappel}`,
@@ -140,6 +171,16 @@ export async function creerPaiement(req, { env, db, st, maintenant = () => Date.
     expires_at: String(Math.floor(maintenant() / 1000) + DUREE_PAGE_S),
   });
   // Le paiement est noté « en attente » AVANT d'envoyer le joueur sur Stripe : le webhook ne livrera que ce qui est noté ici.
+  if (marche) {
+    let r; try { r = await db.rpc('marche_noter', { p_session: session.id, p_joueur: joueur, p_piece: piece, p_jour: jour,
+      p_accord_version: ACCORD_VERSION, p_accord_le: accordLe }); } catch (e) { r = e; }
+    if (r !== 'note') { // refusée au dernier moment (deux demandes en même temps…) : la page Stripe n'est jamais donnée au joueur
+      try { await st.expirerSession(session.id); } catch { /* elle expirera seule dans l'heure, et le webhook l'abandonnera */ }
+      if (r instanceof Error) throw r;
+      return avecCors(json(409, { erreur: 'marche_' + r }));
+    }
+    return avecCors(json(200, { url: session.url }));
+  }
   await db.rpc('achat_noter', { p_session: session.id, p_joueur: joueur, p_produit: produit, p_centimes: p.centimes,
     p_jours: p.jours, p_boites: p.boites, p_accord_version: ACCORD_VERSION, p_accord_le: accordLe });
   return avecCors(json(200, { url: session.url }));
@@ -193,6 +234,15 @@ export async function webhook(req, { env, db, maintenant = () => Date.now() }) {
         if (o.payment_status !== 'paid') { resultat = 'attente'; break; }
         resultat = await livrer(db, o);
         if (resultat === 'inconnu' && estANous(o)) { // notre paiement, mais pas noté chez nous (panne entre Stripe et la base) :
+          if (o.metadata.produit === 'marche') {      // marché noir : la pièce et le jour de la commande, au prix de CET étal
+            const r = await db.rpc('marche_noter', { p_session: o.id, p_joueur: o.metadata.joueur, p_piece: o.metadata.piece,
+              p_jour: o.metadata.jour, p_accord_version: o.metadata.accord_version || null, p_accord_le: o.metadata.accord_le || null,
+              p_controle: false }); // payée : on livre même si le niveau 5 a été atteint entre-temps (l'exemplaire en trop devient un skin)
+            if (r !== 'note') { resultat = 'a_traiter_marche_' + r; break; } // payée mais impossible à noter : trace, à traiter à la main
+            resultat = await livrer(db, o);
+            if (resultat === 'inconnu') throw new Error('paiement introuvable après reconstruction');
+            break;
+          }
           const p = PRODUITS[o.metadata.produit];      // on le note d'après ses metadata, avec NOS prix, puis on livre
           await db.rpc('achat_noter', { p_session: o.id, p_joueur: o.metadata.joueur, p_produit: o.metadata.produit,
             p_centimes: p.centimes, p_jours: p.jours, p_boites: p.boites,
@@ -227,5 +277,6 @@ export async function webhook(req, { env, db, maintenant = () => Date.now() }) {
 
 const livrer = (db, o) => db.rpc('achat_livrer', { p_session: o.id, p_intent: o.payment_intent || null,
   p_centimes: o.amount_total ?? -1, p_devise: o.currency || '' });
-// Paiement créé par paiement-creer : ses metadata portent un de NOS produits et un joueur.
-const estANous = o => !!o.metadata?.joueur && Object.hasOwn(PRODUITS, o.metadata?.produit);
+// Paiement créé par paiement-creer : ses metadata portent un de NOS produits et un joueur (marché noir : avec sa pièce et son jour).
+const estANous = o => !!o.metadata?.joueur && (Object.hasOwn(PRODUITS, o.metadata?.produit)
+  || (o.metadata?.produit === 'marche' && !!o.metadata.piece && !!o.metadata.jour));

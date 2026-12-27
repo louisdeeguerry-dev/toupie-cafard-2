@@ -58,7 +58,8 @@ import { creerDefi, rejoindreDefi } from './enligne.js';
 import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debutFini, prochain as prochainSucces, aAnnoncer as succesAAnnoncer, retroAAnnoncer, verifier as verifierSucces, PALIERS, SUCCES_AVANT } from './succes.js';
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
 import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal, prixLocal } from './pass.js';
-import { paiementPret, payer, lireLivraisons, LIENS_LEGAUX, boitesInterditesIci } from './paiement.js'; // 26/12 : paiement Stripe en mode test, ÉTEINT (PAIEMENT_ACTIF)
+import { paiementPret, payer, lireLivraisons, LIENS_LEGAUX, boitesInterditesIci } from './paiement.js';
+import { demarrerMarche, majMarche } from './marcheNoir.js'; // 27/12 : marché noir de la boutique (caché tant que le serveur n'est pas prêt) // 26/12 : paiement Stripe en mode test, ÉTEINT (PAIEMENT_ACTIF)
 import { htmlChances } from './chances.js'; // 26/12 : chances réelles des boîtes, calculées depuis le tirage // 26/12 : pass de combat (caché : ?achats=1)
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS, repriseSauvee, oublierReprise } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
@@ -1419,7 +1420,9 @@ document.getElementById('passEssai')?.addEventListener('click', () => { if (acti
 majCartePass();
 // 26/12 : liens des pages légales (encore à trous) montrés dans Paramètres seulement quand les achats se voient
 for (const id of ['titreLiensLegaux', 'liensLegauxParametres']) document.getElementById(id)?.classList.toggle('cache', !achatsVisibles());
-lireLivraisons(save, sauver).then(r => { if (r) { majCartePass(); majMissions(); atelier.rendre(); } }); // rien tant que PAIEMENT_ACTIF = false
+lireLivraisons(save, sauver).then(r => { if (r) { majCartePass(); majMissions(); atelier.rendre(); majMarche(); // rien tant que PAIEMENT_ACTIF = false
+  if (r.recus?.length) UI.bandeau(`🕶️ Reçu du marché noir : ${r.recus.map(x => x.piece.nom).join(', ')}`, 'Ta pièce est dans ta collection', 3000); } }); // 27/12 : pièces payées reçues
+demarrerMarche({ get save() { return save; } }); // 27/12 : marché noir (src/marcheNoir.js)
 // 26/12 : prix en euros à côté du prix en écrous, et accès aux chances réelles (cachés sans ?achats=1 ou avec __SANS_LOTS_EUROS_26_12)
 function majLotsEuros() {
   const v = lotsEurosVisibles();
