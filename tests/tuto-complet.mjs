@@ -34,7 +34,10 @@ async function jouer(cas) {
   if (sobre) await p.addInitScript(() => { globalThis.__TUTO_SOBRE_AVANT = true; });
   if (deux) await p.addInitScript(() => { globalThis.__TUTO_DEUX_COMBATS = true; });
   await p.addInitScript(en => { if (sessionStorage.getItem('essai')) return; sessionStorage.setItem('essai', '1'); localStorage.clear(); localStorage.setItem('tc2-comptes-factices', '1'); if (en) localStorage.setItem('tc2-langue', 'en'); }, en);
-  await p.goto(URL); await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 90000 }); await attendre(2500);
+  const cadeau = cas.includes('cadeau'); // 27/12 : [-cadeau] : page ouverte par le lien cadeau (?cadeau=insta) : le tutoriel doit se dérouler pareil, la boîte en plus
+  if (cadeau) await p.addInitScript(() => { addEventListener('DOMContentLoaded', () => { window.__bandeaux = []; let avant = false; const txt = e => [...e.childNodes].map(n => n.nodeType === 3 ? n.data : n.nodeName === 'IMG' ? n.alt : txt(n)).join(''); new MutationObserver(() => { const b = document.getElementById('succesAnnonce'); if (!b) return; const texte = txt(b), c = /Cadeau Instagram|Instagram gift/.test(texte); if (c && !avant) window.__bandeaux.push({ texte, tutoFait: !!window.__tc2?.save?.()?.tutoFait }); else if (c) window.__bandeaux[window.__bandeaux.length - 1].texte = texte; avant = c; }).observe(document.body, { childList: true, subtree: true, characterData: true }); }); });
+  await p.goto(URL + (cadeau ? '?cadeau=insta' : '')); await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 90000 }); await attendre(2500);
+  const cadeauDebut = cadeau ? await p.evaluate(() => ({ boites: window.__tc2.save().boites, cadeaux: window.__tc2.save().cadeaux, adresse: location.search })) : null;
   const cdp = tel ? await ctx.newCDPSession(p) : null;
   const toucher = async (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
   const visible = sel => p.evaluate(s => { const e = [...document.querySelectorAll(s)].find(n => (n.offsetParent !== null || getComputedStyle(n).position === 'fixed') && !n.closest('.cache')); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; }, sel);
@@ -143,6 +146,11 @@ async function jouer(cas) {
   ok(fini && fin.tutoFait && !fin.guide, `${cas} tutoriel joué en entier (${vu.lancers} lancers, ${vu.duels} appuis sur PRÊT, ${passes} « Passer », ${minutes} min)`, { etapes: [...vu.etapes].slice(-3), dernier });
   if (!deux) ok(!fin.partieOuverte && fin.reprise == null, `${cas} partie du tutoriel fermée : rien à reprendre`, { partieOuverte: fin.partieOuverte, tuto: fin.tutoPartie, reprise: fin.reprise });
   if (refait) ok(fin.boites === 0 && /déjà été reçue|already been received/.test(vu.finTexte || ''), `${cas} tutoriel refait : récompense pas redonnée`, { boites: fin.boites, texte: vu.finTexte });
+  if (cadeau) { await attendre(3000); const c = await p.evaluate(() => ({ bandeaux: window.__bandeaux || [], cadeaux: window.__tc2.save().cadeaux, attente: window.__tc2.save().cadeauxAAnnoncer, boites: window.__tc2.save().boites }));
+    const msg = c.bandeaux.filter(b => /Cadeau Instagram|Instagram gift/.test(b.texte));
+    ok(cadeauDebut.boites === 2 && cadeauDebut.cadeaux?.join() === 'insta' && cadeauDebut.adresse === '', `${cas} lien cadeau : boîte enregistrée dès l'arrivée (1 + 1), adresse nettoyée`, cadeauDebut);
+    ok(msg.length >= 1 && msg.every(b => b.tutoFait) && msg.length === 1 && msg[0].texte.startsWith('🎁') && !c.attente && c.cadeaux?.join() === 'insta', `${cas} message du cadeau seulement après le tutoriel, une fois`, { messages: msg, attente: c.attente });
+    ok(fin.boites === c.boites, `${cas} boîtes restantes après le tutoriel (il ouvre celles qu'il montre) : ${fin.boites}, sauvegarde à jour`, { fin: fin.boites }); }
   if (recharge) ok(vu.avantRecharge?.tutoDuel1 && vu.recharge1?.tutoFait && vu.recharge1.boites === vu.avantRecharge.boites && vu.recharge2?.boites === vu.avantRecharge.boites && !vu.recharge1.guide && !vu.recharge1.tuto,
     `${cas} page rechargée sur l'écran de fin : tutoriel fait, 3 paquets une seule fois`, { avant: vu.avantRecharge, recharge1: vu.recharge1, recharge2: vu.recharge2 });
   ok(vu.suivi > 5 && vu.suiviMax > 0.9, `${cas} caméra de suivi contre les gobelins`, { relevesSuivi: vu.suivi, max: Math.round(vu.suiviMax * 100) / 100 });
