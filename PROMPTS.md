@@ -4144,3 +4144,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Développeur puis chef de projet : lier la valeur de chaque stat à son prix dans le tableau, pour que toutes les pièces restent à l’équilibre dès qu’un prix change ; corriger les pièces touchées, tester, publier.
 
 **Fait** : 32 pièces corrigées et justes au vrai prix, publiées sur le lien d’essai (`1063e6c`). Mesure : les pièces à Second souffle deviennent faibles en duel (Âme sangsue 39 %), à régler dans l’équilibrage rapide. Journal d’origine des boîtes (étape B) relu et testé, en attente de l’accord de Louis.
+
+## 2026-12-27 — Cadeau au premier acheteur (PC)
+
+**Prompt optimisé** : Chef de projet : offrir 10 boîtes au premier joueur (hors Louis) qui a fait un achat dans le jeu, avec le message « Merci d’être le premier joueur à avoir fait un achat sur notre jeu. Voici 10 boîtes, rien que pour toi. » Une seule fois, sans rien changer d’autre à sa progression, et sans que quelqu’un d’autre puisse réclamer ce cadeau.
+
+**Fait** : achat vérifié sur le serveur (lecture seule) ; fenêtre de remerciement et cadeau réservé demandés au Développeur, livraison dès que la version est en ligne.
