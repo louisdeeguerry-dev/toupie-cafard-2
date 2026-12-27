@@ -1,4 +1,4 @@
--- Recherche de joueurs (étape 4, 26/12/2026) : migration À PART, à installer APRÈS classe.sql (rejouable). NON INSTALLÉE.
+-- Recherche de joueurs (étape 4, 26/12/2026) : migration À PART, à installer APRÈS classe.sql (rejouable). INSTALLÉE le 26/12/2026.
 -- Brief : docs/notes-sessions/2026-12-26-recherche-joueurs.md. Contrôles : docs/supabase/recherche-tests.sql (outils/recherche-pglite.mjs).
 --
 -- 1. Classée : même règle d'attente que la normale. Départ TOUT DE SUITE à 8 vrais joueurs, sinon 30 s après l'arrivée du plus

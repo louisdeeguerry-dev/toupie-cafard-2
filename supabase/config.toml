@@ -6,3 +6,8 @@ verify_jwt = true
 
 [functions.paiement-webhook]
 verify_jwt = false
+
+# 27/12/2026 : notifications (installée le 27/12/2026). Appelée par le jeu, même sans compte, et par la planification :
+# pas de jeton Supabase exigé ; protections dans functions/_partage/notifications.js et docs/supabase/notifications.sql.
+[functions.notifications]
+verify_jwt = false

@@ -3,7 +3,9 @@
 // Contrôle supabase/functions/_partage/achats.js (la logique des deux fonctions serveur). La fausse base reproduit les règles de
 // docs/supabase/achats.sql, mais ce n'est PAS le SQL lui-même (le SQL est testé par outils/achats-pglite.mjs).
 import * as A from '../supabase/functions/_partage/achats.js';
-import { ACCORD_VERSION as VERSION_JEU } from '../src/paiement.js';
+import { readFileSync } from 'node:fs';
+// version de l'accord du jeu lue dans le texte de src/paiement.js : le module importe la livraison du marché noir, qui tire Three.js
+const VERSION_JEU = readFileSync(new URL('../src/paiement.js', import.meta.url), 'utf8').match(/export const ACCORD_VERSION = '([^']+)'/)[1];
 
 const SECRET = 'whsec_essai_local_pas_une_vraie_cle', JOUR = 86400000;
 let horloge = Date.parse('2027-01-10T12:00:00Z');

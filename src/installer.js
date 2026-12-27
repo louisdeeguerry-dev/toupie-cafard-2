@@ -1,6 +1,7 @@
 // 24/12 : le jeu comme une application. Tutoriel « 📲 Installer le jeu » (Réglages) et bouton plein écran qui suit la réalité.
-// Le manifest (manifest.webmanifest) et les balises Apple sont dans index.html. Pas de service worker : il n'est pas exigé pour
-// installer, et il garderait d'anciens fichiers (le jeu doit se mettre à jour dès la publication).
+// Le manifest (manifest.webmanifest) et les balises Apple sont dans index.html. Pas de service worker pour installer : il n'est pas
+// exigé, et il garderait d'anciens fichiers (le jeu doit se mettre à jour dès la publication). 27/12 : le seul service worker,
+// sw-notifications.js, sert aux notifications (aucun fetch, aucun cache) et n'est inscrit que si le joueur les active.
 // Ancien comportement (bouton plein écran simple, pas de tutoriel) : globalThis.__INSTALLER_AVANT
 import { langue } from './i18n.js';
 import { comptesActifs, ouvrirCompte } from './comptes.js';

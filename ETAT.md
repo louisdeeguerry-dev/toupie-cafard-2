@@ -1,5 +1,8 @@
 # État du projet — Toupie Cafard 2
 
+## 27/12/2026 — Décor du marché noir (Artiste, branche marche-noir-decor, à voir par Louis, non publié)
+- Étal 3D sous le comptoir de la boutique (src/etalNoir.js, outils/blender/etal.py) : les 4 pièces du jour lues dans src/marcheNoir.js (`etatMarche`), chargé seulement boutique ouverte et marché ouvert. Le toucher mène à la carte.
+- Fusion, publication et un à-coup à corriger par le Développeur : docs/notes-sessions/2026-12-27-marche-noir-decor.md.
 ## 27/12/2026 — 7 pièces des Lames déployables (Artiste, branche pieces-lames, à voir par Louis, non publié)
 - Formes, allure des sabres et sons prêts ; données à ajouter par le Développeur : docs/notes-sessions/2026-12-27-pieces-lames.md.
 - Nouveau module src/lamesFormes.js : forme et mécanisme des lames, partagé par physics.js et topMesh.js. La portée reste décidée par `porteeLames`.

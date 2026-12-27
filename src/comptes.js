@@ -73,6 +73,7 @@ async function serviceSupabase() {
     },
     async connecter(email, mdp) { return qui(verifier(await sb.auth.signInWithPassword({ email, password: mdp })).user); },
     async deconnecter() { await sb.auth.signOut({ scope: 'local' }); },
+    async jeton() { return (await sb.auth.getSession()).data?.session?.access_token || null; }, // 27/12 : notifications liées au compte (effacées avec lui)
     // 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). Ancien : globalThis.__COMPTES_RELANCES_AUTO = true
     async lireSauvegarde() { const q = sb.from('sauvegarde').select('donnees, version').maybeSingle(); const d = verifier(await (globalThis.__COMPTES_RELANCES_AUTO ? q : q.retry(false))); return d && { donnees: d.donnees, version: d.version }; },
     async ecrireSauvegarde(donnees, versionAttendue) { return verifier(await sb.rpc('enregistrer_sauvegarde', { p_donnees: donnees, p_version_attendue: versionAttendue })); },
@@ -82,10 +83,10 @@ async function serviceSupabase() {
     // 26/12 : paiements (docs/supabase/achats.sql, supabase/functions/) : fin du pass (ms, 0 = aucun), boîtes payées / remboursées
     async finDePass() { const d = verifier(await sb.rpc('ma_fin_de_pass')); return d ? Date.parse(d) || 0 : 0; },
     async mesAchats() { return verifier(await sb.rpc('mes_achats')); }, // { fin, boites } : total cumulé, rien n'est remis à zéro
-    async creerPaiement(produit, accord, langue) { // le jeu n'envoie que le produit et l'accord « pas de remboursement » : le prix est fixé par le serveur
+    async creerPaiement(produit, accord, langue, piece) { // le jeu n'envoie que le produit et l'accord « pas de remboursement » : le prix est fixé par le serveur
       let fuseau = ''; try { fuseau = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* rien */ } // 26/12 : indice de pays (Belgique)
-      const { data, error } = await sb.functions.invoke('paiement-creer', { body: { produit, accord, langue, fuseau } });
-      if (error?.context?.json) { let d = null; try { d = await error.context.clone().json(); } catch { /* corps illisible */ } if (d?.erreur === 'pays_interdit') throw erreur('pays_interdit'); }
+      const { data, error } = await sb.functions.invoke('paiement-creer', { body: piece ? { produit, piece, accord, langue, fuseau } : { produit, accord, langue, fuseau } });
+      if (error?.context?.json) { let d = null; try { d = await error.context.clone().json(); } catch { /* corps illisible */ } if (d?.erreur === 'pays_interdit' || /^marche_[a-z_]+$/.test(d?.erreur || '')) throw erreur(d.erreur); } // 27/12 : refus du marché noir (marche_deja, marche_en_cours…)
       if (error || !data?.url) throw erreur('paiement', error?.message || 'sans adresse'); return data.url;
     },
     async rpc(nom, args = {}) { return verifier(await sb.rpc(nom, args)); }, // 24/12 : parties classées (src/classe.js)
@@ -102,7 +103,7 @@ function serviceFactice() {
   // 24/12 : un 2e compte factice dans un autre onglet (tests du classé à plusieurs) : sessionStorage 'tc2-factice-session' prime sur localStorage
   const sess = () => { try { const v = sessionStorage.getItem(SESSION); if (v) return JSON.parse(v); } catch { /* rien */ } return lire(SESSION); };
   return {
-    async finDePass() { return 0; }, async mesAchats() { return { fin: null, boites: 0 }; }, // pas de paiement en factice
+    async finDePass() { return 0; }, async mesAchats() { return { fin: null, boites: 0, marche: {} }; }, // pas de paiement en factice
     async creerPaiement() { throw erreur('paiement', 'factice'); },
     async session() { const uid = sess(); return uid ? qui(uid) || null : null; },
     async rpc(nom, args = {}) { await reseau(); const uid = sess(); return (await import('./classeFactice.js')).appeler(nom, args, uid && qui(uid)); }, // faux serveur du classé
@@ -419,6 +420,8 @@ export async function sauvegardeEnvoyee() {
   if (!enAttente()) return true; clearTimeout(minuteur); const r = await envoyer(); return r === true && !enAttente();
 }
 export const connecte = () => !!(joueur && service); // 26/12 : compteur anonyme (src/compteur.js) : avec ou sans compte, rien d'autre
+// 27/12 : jeton de connexion du joueur connecté (src/notifications.js : abonnement lié au compte, effacé avec lui) ; sinon null
+export async function jetonCompte() { if (!joueur || !service?.jeton) return null; try { return await service.jeton(); } catch { return null; } }
 export async function ouvrirCompte(onglet = null, raison = '') { // onglet (25/12) : 'connexion' pour « Déjà joué ? Se connecter » ; raison (24/12) : pourquoi on demande un compte (ex. partie classée), affichée en haut de l'écran
   if (!comptesActifs() || joueur || ouverture) return;
   ouverture = true;
@@ -502,9 +505,20 @@ export async function porteComptes() {
 export async function achatsDuServeur() {
   if (!service || !joueur) return null;
   const r = await service.mesAchats();
-  return { fin: r?.fin ? Date.parse(r.fin) || 0 : 0, boites: Math.max(0, Math.floor(+r?.boites || 0)) };
+  // 27/12 : marche = { pièce: total acheté au marché noir, livré et non remboursé } (absent avant docs/supabase/marche-noir.sql)
+  // marche = null si le serveur ne la donne pas (ancien serveur) : la livraison ne reprend alors rien
+  const marche = r?.marche && typeof r.marche === 'object' ? {} : null; for (const [id, n] of Object.entries(marche ? r.marche : {})) if (/^[a-z0-9-]{1,60}$/.test(id)) marche[id] = Math.max(0, Math.floor(+n || 0));
+  return { fin: r?.fin ? Date.parse(r.fin) || 0 : 0, boites: Math.max(0, Math.floor(+r?.boites || 0)), marche,
+    marcheJour: Array.isArray(r?.marche_jour) ? r.marche_jour.filter(id => typeof id === 'string') : [] }; // pièces déjà achetées aujourd'hui
 }
-export async function pageDePaiement(produit, accord, langue) { if (!service || !joueur) throw erreur('non_connecte'); return service.creerPaiement(produit, accord, langue); }
+// 27/12 : piece = id d'une pièce du marché noir (produit 'marche') ; le serveur fixe le prix d'après l'étal du jour
+export async function pageDePaiement(produit, accord, langue, piece) { if (!service || !joueur) throw erreur('non_connecte'); return service.creerPaiement(produit, accord, langue, piece); }
+// 27/12 : étal du marché noir, le même pour tous ({ jour, fin, pieces: [{ piece, rarete, centimes }] }), lu sans compte.
+// Rend null si le serveur n'a pas (encore) le marché noir ou ne répond pas : le jeu ne montre alors rien.
+export async function marcheDuJour() {
+  if (factice() || !comptesConfigures()) return null;
+  try { const d = await appelPublic('marche_du_jour'); return d && Array.isArray(d.pieces) && d.fin ? d : null; } catch { return null; }
+}
 
 export const MOT_DEV_ACTIF = true;
 // La base ne connaît pas (ou plus) envoyer_message : PostgREST PGRST202, Postgres 42883 (« function does not exist »)
