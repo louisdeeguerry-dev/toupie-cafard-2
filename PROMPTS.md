@@ -4078,3 +4078,15 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : vérifie le lien `?cadeau=insta` (une boîte mystère, une seule fois par compte), puis publie-le sur le site d'essai et sur toupieroyale.fr sans attendre l'équilibrage (Louis : « Oui, en ligne »).
 
 **Fait** : essais rejoués (cadeau 46/46, comptes 7/7, rangs 4/4, tutoriel complet 62/62), commit `38f19a5` fusionné dans `gh-pages`. Équilibrage raccourci : d'abord ce qui est trop fort, le reste ensuite.
+
+## 2026-12-27 — Engrenage double : les chiffres avant de décider (PC)
+
+**Prompt optimisé** : Chef de projet : montre avec des chiffres si l'Engrenage double est vraiment trop fort, gobelins compris (Louis pense qu'on a vite du mal à les tuer). Ne change rien avant sa réponse ; au plus, un tout petit peu plus de malus.
+
+**Fait** : mesuré sur le jeu en ligne, à points égaux, joueurs forts simulés : 93 à 100 % des duels gagnés, place 1,1 contre 4,6 ; gobelins tués par lancer 4,2 → 5,7 à l'étape 1 et 3,2 → 4,7 à l'étape 12. Malus plus forts en cours d'essai, rien d'appliqué.
+
+## 2026-12-27 — Amplification : une aura qui grandit avec les charges (PC)
+
+**Prompt optimisé** : Développeur : chaque mur touché à la suite, sans toucher personne, ajoute une charge. 1 : petit halo jaune ; 2 : halo renforcé ; 3 : aura avec petits éclairs ; 4 : toupie surchargée, et ainsi de suite. Le coup suivant dépense tout.
+
+**Fait** : règle et animation envoyées au Développeur (dégâts additionnés : 2 murs = 2 fois le bonus). Remplace « une seule charge à la fois ».
