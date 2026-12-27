@@ -107,11 +107,12 @@ function fiche(id) {
   voile.className = 'achat-voile marche-voile'; voile.id = 'marcheVoile';
   voile.innerHTML = `<div class="panneau achat-paquet marche-fiche" role="dialog" aria-modal="true" aria-labelledby="mnTitre" style="--rar:${r.couleur}">
     <button class="fermer" id="mnFermer" aria-label="Fermer">✕</button>
-    <div class="mn-corps">
+    <div class="mn-gauche">
     ${st.images[id] ? `<img class="mn-grande" src="${st.images[id]}" alt="">` : `<div class="mn-grande mn-icone">${sl?.icone || '⚙️'}</div>`}
     <button class="lien-chances" id="mnVoir3d">🔍 Voir en 3D</button>
     <div class="mn-rar">${esc(r.nom)} · ${sl?.icone || ''} ${esc(sl?.nom || '')}</div>
-    <div class="grand" id="mnTitre">${esc(p.nom)}</div><div class="petit">${esc(p.desc || '')}</div>
+    <div class="grand" id="mnTitre">${esc(p.nom)}</div><div class="petit mn-desc">${esc(p.desc || '')}</div></div>
+    <div class="mn-droite"><div class="mn-corps">
     <div class="mn-niveau ${plein ? 'plein' : ''}">${niveau}</div>
     ${plein ? '' : `<div class="petit mn-sous">Effets au niveau ${apres} :</div><div class="effets">${effets}</div>`}
     <div class="petit">Cette pièce se trouve aussi dans les boîtes mystère : ici, tu choisis seulement laquelle tu reçois, sans hasard.</div>
@@ -119,7 +120,7 @@ function fiche(id) {
     <div class="mn-pied"><!-- prix et bouton toujours visibles, la fiche défile au-dessus -->
     <div class="ap-lignes"><div><span>Prix</span><b>${euros(x.centimes)}</b></div><div><span>L'étal change dans</span><b id="mnReste">${resteTexte()}</b></div></div>
     ${bas}
-    <div class="petit mn-erreur" id="mnErreur" role="status"></div></div></div>`;
+    <div class="petit mn-erreur" id="mnErreur" role="status"></div></div></div></div>`;
   const fermerFiche = () => { removeEventListener('keydown', touche); voile.remove(); };
   function touche(e) { if (e.key === 'Escape' && !voile.classList.contains('cache') && !$('accordVoile')) fermerFiche(); }
   voile.onclick = e => { if (e.target === voile) fermerFiche(); };
