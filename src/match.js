@@ -1191,6 +1191,17 @@ function prevoirPouceBot(b, ts, cibles) {
   if (Math.random() > 0.35 + 0.6 * h) return; // il n'y pense pas à chaque lancer
   (partie.pouceBots ||= []).push({ b, ts, cibles, t: 1 + Math.random() * 2, h, attente: 0 });
 }
+// 27/12 : les élans s'additionnent. Pour aller vers (cx, cz) (unitaire), le bot choisit le geste u tel que vitesse + élan × u pointe vers la cible :
+// il annule d'abord sa vitesse de côté, puis met le reste vers la cible. Si l'élan ne suffit pas (toupie trop rapide dans une
+// autre direction), il tourne sa toupie au plus près de la cible (tangente : le plus grand virage possible avec cet élan).
+function viserPouce(t, cx, cz) {
+  const a = Math.max(0, t.s.pouce || 0) * (t.vPouce0 || t.s.vitesse); if (a < 1e-6) return [cx, cz];
+  const vp = t.vx * cx + t.vz * cz, qx = t.vx - vp * cx, qz = t.vz - vp * cz, q = Math.hypot(qx, qz), v = Math.hypot(t.vx, t.vz);
+  if (q < a) { const lam = vp + Math.sqrt(a * a - q * q); if (lam > 1e-9) return [(lam * cx - t.vx) / a, (lam * cz - t.vz) / a]; } // vitesse après = lam × cible
+  const ang = Math.asin(Math.min(1, a / v)), si = Math.sin(ang) * (Math.sign(t.vx * cz - t.vz * cx) || 1), co = Math.cos(ang);
+  const ux = t.vx / v, uz = t.vz / v, m = Math.sqrt(Math.max(0, v * v - a * a));
+  return [((ux * co - uz * si) * m - t.vx) / a, ((ux * si + uz * co) * m - t.vz) / a];
+}
 function pouceBots(dt) {
   const L = partie.pouceBots; if (!L?.length || partie.resultat) return;
   for (let i = L.length - 1; i >= 0; i--) {
@@ -1199,13 +1210,14 @@ function pouceBots(dt) {
     if (!miennes.length) { L.splice(i, 1); continue; }
     const ratio = Math.min(...miennes.map(t => Math.hypot(t.vx, t.vz) / Math.max(1e-6, t.vPouce0 || t.s.vitesse)));
     p.attente += dt;
-    if (ratio > Math.min(1, miennes[0].s.pouce || 0) * 0.9 && p.attente < 4) continue; // il attend que ça vaille le coup (4 s au plus)
+    if (globalThis.__POUCE_AVANT_27_12 && ratio > Math.min(1, miennes[0].s.pouce || 0) * 0.9 && p.attente < 4) continue; // il attend que ça vaille le coup (4 s au plus) ; 27/12 : plus besoin (les élans s'additionnent)
     const cx = miennes.reduce((a, t) => a + t.x, 0) / miennes.length, cz = miennes.reduce((a, t) => a + t.z, 0) / miennes.length;
     let best = null, bd = Infinity; for (const c of p.cibles() || []) if (enJeu(c)) { const d = Math.hypot(c.x - cx, c.z - cz); if (d < bd) { bd = d; best = c; } }
     L.splice(i, 1);
     if (!best) continue;
     const err = (1 - p.h) * 0.6 * (Math.random() - 0.5); // erreur d'angle (radians)
     const a = Math.atan2(best.z - cz, best.x - cx) + err;
-    if (coupDePouce(p.ts, Math.cos(a), Math.sin(a))) effetPouce(p.ts);
+    const [ux, uz] = globalThis.__POUCE_AVANT_27_12 ? [Math.cos(a), Math.sin(a)] : viserPouce(miennes[0], Math.cos(a), Math.sin(a));
+    if (coupDePouce(p.ts, ux, uz)) effetPouce(p.ts);
   }
 }

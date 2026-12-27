@@ -8,7 +8,10 @@ import { lanceur, versBureau } from './launcher.js';
 import { pouceEtat, utiliserPouce } from './match.js';
 
 const SEUIL_PX = 28; // longueur du trait avant que le geste parte (un simple appui ne fait rien)
-const CLE_AIDE = 'tc2-aide-pouce';
+// 27/12 : nouvelle règle (élan ajouté, au relâchement) : l'aide courte revient une fois, même pour qui avait vu l'ancienne ;
+// pas pendant le tutoriel, qui l'apprend en le faisant (tutoriel.js)
+const CLE_AIDE = globalThis.__POUCE_AVANT_27_12 ? 'tc2-aide-pouce' : 'tc2-aide-pouce-27-12';
+window.__pouceEtat = pouceEtat; // pour la bulle du tutoriel
 const canvas = renderer.domElement;
 let geste = null;
 
@@ -31,9 +34,11 @@ repere.textContent = '👆 Coup de pouce';
 document.body.appendChild(repere);
 let aide = null, aideFin = 0;
 function montrerAide() {
+  if (!globalThis.__POUCE_AVANT_27_12 && window.__tutoActif?.()) return;
   try { if (localStorage.getItem(CLE_AIDE)) return; localStorage.setItem(CLE_AIDE, '1'); } catch { return; }
   aide = document.createElement('div'); aide.id = 'pouceAide';
-  aide.textContent = 'Coup de pouce ! Une fois par lancer, glisse le doigt ou la souris sur le plateau : tes toupies repartent dans cette direction.';
+  aide.textContent = globalThis.__POUCE_AVANT_27_12 ? 'Coup de pouce ! Une fois par lancer, glisse le doigt ou la souris sur le plateau : tes toupies repartent dans cette direction.'
+    : 'Coup de pouce ! Quand tu veux, une fois par lancer : trace un trait sur le plateau et relâche. Cet élan s\'ajoute à celui de tes toupies.';
   document.body.appendChild(aide); aideFin = performance.now() + 6000;
 }
 
@@ -42,14 +47,28 @@ canvas.addEventListener('pointerdown', e => {
   const p = versBureau(e);
   geste = p ? { id: e.pointerId, cx: e.clientX, cy: e.clientY, x: p.x, z: p.z } : null;
 });
+// 27/12 (Louis : « tout ce qui compte, c'est le premier point et le dernier point ») : le geste part au RELÂCHEMENT, dans la direction
+// premier point → dernier point (le dessin entre les deux ne compte pas). Trait trop court ou geste annulé : rien ne part, il reste disponible.
+// Ancienne règle (départ dès les premiers pixels) : globalThis.__POUCE_AVANT_27_12 = true
+const auRelache = () => !globalThis.__POUCE_AVANT_27_12;
 canvas.addEventListener('pointermove', e => {
   if (!geste || e.pointerId !== geste.id) return;
   if (lanceur.actif || pouceEtat() !== 'dispo') { geste = null; return; }
+  if (auRelache()) return;
   if (Math.hypot(e.clientX - geste.cx, e.clientY - geste.cy) < SEUIL_PX) return;
   const p = versBureau(e), g = geste; geste = null;
-  if (p) utiliserPouce(p.x - g.x, p.z - g.z);
+  if (p && utiliserPouce(p.x - g.x, p.z - g.z)) window.__tuto?.('pouce');
 });
-for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (geste && e.pointerId === geste.id) geste = null; });
+// Relâché n'importe où (même hors du plateau) : écouté sur la fenêtre
+addEventListener('pointerup', e => {
+  if (!geste || e.pointerId !== geste.id) return;
+  const g = geste; geste = null;
+  if (!auRelache() || lanceur.actif || pouceEtat() !== 'dispo' || Math.hypot(e.clientX - g.cx, e.clientY - g.cy) < SEUIL_PX) return;
+  // les deux points avec la caméra du moment (elle peut avoir bougé pendant le trait : seul le dessin à l'écran compte)
+  const a = versBureau({ clientX: g.cx, clientY: g.cy }); if (!a) return; const ax = a.x, az = a.z, b = versBureau(e);
+  if (b && utiliserPouce(b.x - ax, b.z - az)) window.__tuto?.('pouce');
+});
+addEventListener('pointercancel', e => { if (geste && e.pointerId === geste.id) geste = null; });
 
 // Appelé à chaque image (main.js) : repère 👆 et aide
 export function majCoupDePouce(enPartie) {
