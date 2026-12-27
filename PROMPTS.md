@@ -3894,3 +3894,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-27 — Feu, Perte de vitesse, argent, Glisse, retour en partie, actualisation : publiés (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Contrôler chaque étape livrée et la publier sans redemander (« met en ligne quand c'est bon »).
 **Fait** : quatre fusions contrôlées et publiées. Réglage des gros gobelins proposé à Louis, non appliqué.
+
+## 2026-12-27 — Combats entre joueurs plus fluides : publiés (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Contrôler le préchargement plus poussé des combats joueur contre joueur (gel à l'ouverture mesuré avant et après, PC et téléphone), puis publier si le gain est réel.
+**Fait** : gain confirmé par une mesure rejouée, 0 erreur, publié. Le Coup de pouce attend la correction des gobelins traversés.
