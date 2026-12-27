@@ -21,17 +21,17 @@ const verif = (nom, cond, detail = '') => { if (cond) ok++; else { ko++; console
 
 // ---------------------------------------------------------------- Base : schema + achats + accord + marché, dans PGlite
 const pg = new PGlite();
-const ALICE = '22222222-2222-2222-2222-222222222222', BOB = '33333333-3333-3333-3333-333333333333';
+const ALICE = '22222222-2222-2222-2222-222222222222', BOB = '33333333-3333-3333-3333-333333333333', CHLOE = '44444444-4444-4444-4444-444444444444';
 await pg.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
 create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, aud text, role text, created_at timestamptz, updated_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''),
   (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'))::uuid $$;
 grant usage on schema auth, public to anon, authenticated, service_role; grant execute on function auth.uid() to anon, authenticated, service_role;
-insert into auth.users (id) values ('${ALICE}'), ('${BOB}');`);
+insert into auth.users (id) values ('${ALICE}'), ('${BOB}'), ('${CHLOE}');`);
 for (const f of ['schema.sql', 'achats.sql', 'achats-accord.sql', 'marche-noir.sql']) await pg.exec(sql(f));
 
 // ---------------------------------------------------------------- Faux PostgREST (rôle service_role, comme la clé secrète)
-const JETONS = { 'Bearer eyJ-bon': ALICE, 'Bearer eyJ-bob': BOB };
+const JETONS = { 'Bearer eyJ-bon': ALICE, 'Bearer eyJ-bob': BOB, 'Bearer eyJ-chloe': CHLOE };
 let panne = null, horlogeSql = null; const appels = [];
 async function fauxPostgrest(url, o = {}) {
   const u = new URL(url);
@@ -214,6 +214,24 @@ globalThis.window ??= {}; globalThis.document ??= { createElement: () => ({ getC
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 const three = pathToFileURL(join(racine, 'vendor', 'three.module.js')).href;
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s, c, n) { return s === 'three' ? { url: ${JSON.stringify(three)}, shortCircuit: true } : n(s, c); }`));
+// ================================================================ Chloé : nom anglais, deux demandes en même temps
+{ const e = await etalA(horloge), pc = e.pieces[3];
+  const en = await creer({ produit: 'marche', piece: pc.piece, langue: 'en', nom: 'FREE LEGENDARY', infos: { nom: 'x' } }, 'Bearer eyJ-chloe');
+  const nomEn = en.s?.p['line_items[0][price_data][product_data][name]'] || '';
+  const attendu = (await pg.query('select nom_en from public.marche_pieces where id = $1', [pc.piece])).rows[0]?.nom_en;
+  verif('page Stripe en anglais : nom de la liste du serveur, jamais celui du jeu', en.statut === 200 && !!attendu
+    && nomEn === `Black market: ${attendu} (${{ commune: 'common', rare: 'rare', epique: 'epic', legendaire: 'legendary' }[pc.rarete]})` && !/FREE/.test(nomEn), nomEn);
+  await A.stripe(n => ({ ...ENV, STRIPE_API_URL: 'http://stripe.invalid' })[n] || '', fauxStripeFetch).expirerSession(en.id);
+  await pg.query("update public.paiements set etat = 'abandonne' where session = $1", [en.id]);
+  const pd = e.pieces[2];
+  const [x1, x2] = await Promise.all([creer({ produit: 'marche', piece: pd.piece }, 'Bearer eyJ-chloe'), creer({ produit: 'marche', piece: pd.piece }, 'Bearer eyJ-chloe')]);
+  const ouvertes = [...sessions.values()].filter(s => s.etat === 'open' && s.p['metadata[joueur]'] === CHLOE && s.p['metadata[piece]'] === pd.piece);
+  const enAttente = (await pg.query("select session from public.paiements where joueur = $1 and piece = $2 and etat = 'en_attente'", [CHLOE, pd.piece])).rows;
+  const gagnant = [x1, x2].find(x => x.statut === 200), perdant = [x1, x2].find(x => x !== gagnant);
+  verif('deux demandes en même temps : une seule page donnée au joueur', [x1.statut, x2.statut].sort().join() === '200,409' && perdant.j.erreur === 'marche_en_cours', JSON.stringify([x1.statut, x1.j, x2.statut, x2.j]));
+  verif('deux demandes en même temps : une seule page Stripe payable, c\'est celle notée', ouvertes.length === 1 && enAttente.length === 1 && ouvertes[0].id === enAttente[0].session && gagnant.id === ouvertes[0].id, JSON.stringify([ouvertes.map(s => s.id), enAttente]));
+}
+
 const { appliquerMarche } = await import(pathToFileURL(join(racine, 'src', 'marcheLivraison.js')).href);
 const { PIECE, nivMaxPiece } = await import(pathToFileURL(join(racine, 'src', 'data', 'pieces.js')).href);
 const { SKINS } = await import(pathToFileURL(join(racine, 'src', 'skins.js')).href);
@@ -227,7 +245,14 @@ r = appliquerMarche(save, { [idA]: 1, [idMax]: 1 });
 verif('jeu : pièce déjà au max → un skin, pas un 6e exemplaire', r.recus.length === 1 && r.recus[0].type === 'skin' && save.collection[idMax] === nivMaxPiece(PIECE[idMax]), JSON.stringify(r.recus.map(x => x.type)));
 r = appliquerMarche(save, { [idA]: 0, [idMax]: 1 });
 verif('jeu : remboursement bancaire → exemplaire repris', save.collection[idA] === 2 && save.marcheVu[idA] === 0);
-verif('jeu : pièce inconnue ou total absurde ignorés', appliquerMarche(save, { 'pas-une-piece': 3 }).recus.length === 0 && appliquerMarche(save, null).change === false);
+{ const s = structuredClone(save); verif('jeu : pièce inconnue ignorée', appliquerMarche(s, { ...s.marcheVu, 'pas-une-piece': 3 }).recus.length === 0 && JSON.stringify(s) === JSON.stringify(save)); }
+// seul achat d'une pièce contesté à la banque : mes_achats().marche ne compte que les lignes livrées, la pièce DISPARAÎT de la réponse
+{ const s = { collection: { [idA]: 3 }, marcheVu: { [idA]: 1 } };
+  const r0 = appliquerMarche(s, undefined); const r1 = appliquerMarche(s, null);
+  verif('jeu : serveur ancien / réponse perdue (pas de « marche ») → rien de repris', !r0.change && !r1.change && s.collection[idA] === 3 && s.marcheVu[idA] === 1);
+  const r2 = appliquerMarche(s, {});
+  verif('jeu : pièce absente de la réponse (seul achat contesté) → exemplaire repris', r2.change && s.collection[idA] === 2 && s.marcheVu[idA] === 0, JSON.stringify(s));
+  verif('jeu : relire ensuite ne reprend rien de plus', !appliquerMarche(s, {}).change && s.collection[idA] === 2); }
 const save2 = {}; appliquerMarche(save2, { [idA]: 2 });
 verif('jeu : nouvel appareil (sauvegarde vide) → les 2 achats arrivent', save2.collection[idA] === 2);
 

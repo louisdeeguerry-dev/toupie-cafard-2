@@ -4,7 +4,9 @@
 // seulement des noms de variables d'environnement (voir docs/ACHATS-INTEGRES.md, partie « Paiement en mode test »).
 
 // Les trois produits validés par Louis (26/12). Montants en centimes d'euro.
-const RARETE_NOM = { commune: 'commune', rare: 'rare', epique: 'épique', legendaire: 'légendaire' };
+const RARETE_NOM = { fr: { commune: 'commune', rare: 'rare', epique: 'épique', legendaire: 'légendaire' },
+  en: { commune: 'common', rare: 'rare', epique: 'epic', legendaire: 'legendary' } };
+const MARCHE_NOM = { fr: 'Marché noir', en: 'Black market' };
 export const PRODUITS = {
   pass:   { nom: 'Pass de combat (30 jours)', centimes: 499, jours: 30, boites: 0 },
   petite: { nom: 'Petite boîte (1 pièce)',    centimes: 100, jours: 0,  boites: 1 },
@@ -143,7 +145,9 @@ export async function creerPaiement(req, { env, db, st, maintenant = () => Date.
       catch { return avecCors(json(409, { erreur: 'marche_en_cours' })); } // déjà payée (livraison en route) ou déjà expirée
       await db.rpc('achat_abandonner', { p_session: v.attente });
     }
-    p = { nom: `Marché noir : ${v.nom || piece} (${RARETE_NOM[v.rarete] || v.rarete})`, centimes: v.centimes, jours: 0, boites: 0 };
+    // nom de la pièce pris dans la liste du SERVEUR (jamais celui du jeu), en anglais pour un joueur anglais
+    const nomPiece = (L === 'en' ? v.nom_en : null) || v.nom || piece;
+    p = { nom: `${MARCHE_NOM[L]}${L === 'en' ? ':' : ' :'} ${nomPiece} (${RARETE_NOM[L][v.rarete] || v.rarete})`, centimes: v.centimes, jours: 0, boites: 0 };
   }
   const session = await st.creerSession({
     mode: 'payment',

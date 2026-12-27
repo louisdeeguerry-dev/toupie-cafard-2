@@ -14,8 +14,10 @@ export function appliquerMarche(save, marche) {
   if (!marche || typeof marche !== 'object') return { recus, change: false };
   const vu = (save.marcheVu ||= {});
   let change = false;
-  for (const [id, total] of Object.entries(marche)) {
-    const p = PIECE[id], n = Math.max(0, Math.floor(+total || 0)), ecart = n - (vu[id] || 0);
+  // Les pièces déjà vues sont parcourues aussi : le serveur ne compte que les achats livrés, si le seul achat d'une pièce est
+  // contesté, elle disparaît de sa réponse (total 0). Seulement si la réponse contient bien « marche » (sinon : rien de repris).
+  for (const id of new Set([...Object.keys(marche), ...Object.keys(vu)])) {
+    const p = PIECE[id], n = Math.max(0, Math.floor(+marche[id] || 0)), ecart = n - (vu[id] || 0);
     if (!p || !ecart) continue;
     vu[id] = n; change = true;
     for (let i = 0; i < ecart; i++) recus.push(donner(save, p));

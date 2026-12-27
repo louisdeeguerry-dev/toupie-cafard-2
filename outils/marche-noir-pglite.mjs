@@ -125,7 +125,7 @@ insert into auth.users (id) values ('${A}'), ('${B}');`);
   const l1 = (await db.query("select produit, centimes, jours, boites, piece, marche_jour::text j, accord_version from public.paiements where session='cs_m1'")).rows[0];
   verif('prix noté = prix de l\'étal (rien du jeu)', l1.centimes === p0.centimes && l1.produit === 'marche' && l1.jours === 0 && l1.boites === 0 && l1.j === J && l1.accord_version === ACC);
   verif('page en attente visible pour la remplacer', (await verifier(A, p0.piece, J)).attente === 'cs_m1');
-  verif('2e page pour la même pièce le même jour : refusée', await noter('cs_m2', A, p0.piece, J) === 'deja');
+  verif('2e page pour la même pièce le même jour : refusée (en_cours)', await noter('cs_m2', A, p0.piece, J) === 'en_cours');
   verif('mais B peut l\'acheter (un achat par joueur)', await noter('cs_mb', B, p0.piece, J) === 'note');
   verif('noter deux fois la même page : rien en double', await noter('cs_m1', A, p0.piece, J) === 'note' && (await db.query("select count(*)::int n from public.paiements where session='cs_m1'")).rows[0].n === 1);
   await serveur("select public.achat_abandonner('cs_m1')");

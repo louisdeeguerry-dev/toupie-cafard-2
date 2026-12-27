@@ -503,7 +503,8 @@ export async function achatsDuServeur() {
   if (!service || !joueur) return null;
   const r = await service.mesAchats();
   // 27/12 : marche = { pièce: total acheté au marché noir, livré et non remboursé } (absent avant docs/supabase/marche-noir.sql)
-  const marche = {}; for (const [id, n] of Object.entries(r?.marche && typeof r.marche === 'object' ? r.marche : {})) if (/^[a-z0-9-]{1,60}$/.test(id)) marche[id] = Math.max(0, Math.floor(+n || 0));
+  // marche = null si le serveur ne la donne pas (ancien serveur) : la livraison ne reprend alors rien
+  const marche = r?.marche && typeof r.marche === 'object' ? {} : null; for (const [id, n] of Object.entries(marche ? r.marche : {})) if (/^[a-z0-9-]{1,60}$/.test(id)) marche[id] = Math.max(0, Math.floor(+n || 0));
   return { fin: r?.fin ? Date.parse(r.fin) || 0 : 0, boites: Math.max(0, Math.floor(+r?.boites || 0)), marche,
     marcheJour: Array.isArray(r?.marche_jour) ? r.marche_jour.filter(id => typeof id === 'string') : [] }; // pièces déjà achetées aujourd'hui
 }

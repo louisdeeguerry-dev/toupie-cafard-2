@@ -14,6 +14,7 @@ import { marcheDuJour, achatsDuServeur, connecte, ouvrirCompte } from './comptes
 import { paiementPret, payer, boitesInterditesIci, LIENS_LEGAUX } from './paiement.js';
 import { prixLocal } from './pass.js';
 import { $, esc } from './outils.js';
+import { t, langue } from './i18n.js';
 
 const visible = () => !globalThis.__SANS_MARCHE_NOIR && paiementPret();
 const st = { etal: null, deja: [], images: {}, chargement: null, minuteur: null, ctx: null };
@@ -106,16 +107,19 @@ function fiche(id) {
   voile.className = 'achat-voile marche-voile'; voile.id = 'marcheVoile';
   voile.innerHTML = `<div class="panneau achat-paquet marche-fiche" role="dialog" aria-modal="true" aria-labelledby="mnTitre" style="--rar:${r.couleur}">
     <button class="fermer" id="mnFermer" aria-label="Fermer">✕</button>
+    <div class="mn-corps">
     ${st.images[id] ? `<img class="mn-grande" src="${st.images[id]}" alt="">` : `<div class="mn-grande mn-icone">${sl?.icone || '⚙️'}</div>`}
     <button class="lien-chances" id="mnVoir3d">🔍 Voir en 3D</button>
     <div class="mn-rar">${esc(r.nom)} · ${sl?.icone || ''} ${esc(sl?.nom || '')}</div>
     <div class="grand" id="mnTitre">${esc(p.nom)}</div><div class="petit">${esc(p.desc || '')}</div>
     <div class="mn-niveau ${plein ? 'plein' : ''}">${niveau}</div>
     ${plein ? '' : `<div class="petit mn-sous">Effets au niveau ${apres} :</div><div class="effets">${effets}</div>`}
+    <div class="petit">Cette pièce se trouve aussi dans les boîtes mystère : ici, tu choisis seulement laquelle tu reçois, sans hasard.</div>
+    ${LIENS_LEGAUX}</div>
+    <div class="mn-pied"><!-- prix et bouton toujours visibles, la fiche défile au-dessus -->
     <div class="ap-lignes"><div><span>Prix</span><b>${euros(x.centimes)}</b></div><div><span>L'étal change dans</span><b id="mnReste">${resteTexte()}</b></div></div>
     ${bas}
-    <div class="petit">Cette pièce se trouve aussi dans les boîtes mystère : ici, tu choisis seulement laquelle tu reçois, sans hasard.</div>
-    <div class="petit mn-erreur" id="mnErreur" role="status"></div>${LIENS_LEGAUX}</div>`;
+    <div class="petit mn-erreur" id="mnErreur" role="status"></div></div></div>`;
   const fermerFiche = () => { removeEventListener('keydown', touche); voile.remove(); };
   function touche(e) { if (e.key === 'Escape' && !voile.classList.contains('cache') && !$('accordVoile')) fermerFiche(); }
   voile.onclick = e => { if (e.target === voile) fermerFiche(); };
@@ -134,7 +138,7 @@ function fiche(id) {
     if (!connecte()) { fermerFiche(); ouvrirCompte(null, 'Crée un compte (ou connecte-toi) pour acheter : la pièce est livrée sur ton compte, sur tous tes appareils.'); return; }
     b.disabled = true;
     try {
-      const parti = await payer('marche', { nom: `Marché noir : ${p.nom} (${r.nom.toLowerCase()})`, prix: euros(x.centimes) }, id);
+      const parti = await payer('marche', { nom: `${t('Marché noir')}${langue === 'en' ? ':' : ' :'} ${t(p.nom)} (${t(r.nom).toLowerCase()})`, prix: euros(x.centimes) }, id);
       if (!parti) b.disabled = false;
     } catch (e) {
       const M = { marche_deja: 'Déjà achetée aujourd\'hui : une seule fois par pièce et par jour.', marche_niveau_max: 'Cette pièce est déjà au niveau maximum sur ton compte.',
