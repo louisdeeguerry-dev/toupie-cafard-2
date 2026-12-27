@@ -45,7 +45,7 @@ if (globalThis.__DISCORD_ACCUEIL_AVANT) document.documentElement.classList.add('
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
-import { traiterLien, cadeauxAAnnoncer, TEXTE_ARRIVEE, TEXTE_DEJA } from './cadeaux.js'; // 27/12 : lien cadeau …/?cadeau=insta
+import { traiterLien, cadeauxAAnnoncer, TEXTE_ARRIVEE, TEXTE_DEJA, CADEAUX, fenetreAAnnoncer, fenetreVue, fusionCadeaux } from './cadeaux.js'; // 27/12 : lien cadeau …/?cadeau=insta
 import { initEmotes } from './emotes.js';
 import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
@@ -159,6 +159,30 @@ if (save.tutoFait === undefined && save.parties > 0) { save.tutoFait = true; sau
   if (r === 'donne' && !save.tutoFait) bandeauCadeau(TEXTE_ARRIVEE, '🎁'); else if (r === 'deja') bandeauCadeau(TEXTE_DEJA); }
 const annoncerCadeaux = () => { const l = save.tutoFait ? cadeauxAAnnoncer(save) : []; if (!l.length) return; sauver(save); l.forEach((x, i) => setTimeout(() => annonceSucces(x, 'À ouvrir dans la boutique', 4000), 1500 + 4200 * i)); }; // (annonce visible hors partie, comme les succès)
 annoncerCadeaux(); window.__tutoFini = annoncerCadeaux; // fin du tutoriel de la boutique (tutoriel.js)
+// 27/12 (Louis) : cadeau « fenetre » (premier achat, ajouté à la main dans la sauvegarde en ligne) : vraie fenêtre jusqu'au clic,
+// à l'accueil seulement (jamais en partie, pendant le tutoriel ni par-dessus une autre fenêtre) ; retirée de la sauvegarde au clic.
+const autreFenetre = () => [...document.querySelectorAll('.voile, .achat-voile, [aria-modal="true"]')].some(e => e.id !== 'cadeauFenetre' && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+function fenetreCadeau() {
+  const code = globalThis.__SANS_CADEAU_LIEN ? null : fenetreAAnnoncer(save);
+  if (!code || document.getElementById('cadeauFenetre')) return;
+  if (!save.tutoFait || mode !== 'atelier' || ecranActuel !== 'menu' || ouverture || autreFenetre()) return; // réessayé plus bas
+  const v = document.createElement('div'); v.id = 'cadeauFenetre'; v.className = 'voile'; v.style.zIndex = 45;
+  v.innerHTML = `<div class="panneau cadeau-fenetre" role="dialog" aria-modal="true" aria-labelledby="cadeauFenetreTexte" style="width:min(420px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px">
+    <img src="assets/icones-maison/ui/128/1f381.png" alt="" width="112" height="112" style="width:112px;height:112px">
+    <p id="cadeauFenetreTexte" style="margin:0;font-size:1.1em;line-height:1.4"></p>
+    <button class="btn large" id="cadeauFenetreMerci" type="button" style="min-height:44px;min-width:160px">Merci !</button></div>`;
+  v.querySelector('#cadeauFenetreTexte').textContent = CADEAUX[code].texte; // anglais : src/data/i18n-en.js (traduit par i18n.js)
+  document.body.appendChild(v);
+  v.querySelector('#cadeauFenetreMerci').onclick = () => { if (fenetreVue(save, code)) sauver(save); v.remove(); UI.son?.('piece'); setTimeout(fenetreCadeau, 600); };
+}
+setInterval(fenetreCadeau, 1500); setTimeout(fenetreCadeau, 1200);
+// Jeu ouvert, conflit réglé en gardant « cet appareil » (comptes.js) : les cadeaux de la copie en ligne rejoignent la partie en mémoire
+// (sinon la prochaine sauvegarde du jeu les effacerait).
+window.__fusionEnJeu = o => {
+  if (globalThis.__SANS_CADEAU_LIEN) return;
+  let d = o; try { if (typeof o === 'string') d = JSON.parse(o); } catch { return; }
+  if (fusionCadeaux(save, d)) { sauver(save); if (mode === 'atelier') try { atelier.rendre(); } catch { /* rien */ } fenetreCadeau(); }
+};
 majJouer();
 // Refaire le tutoriel quand on veut (Réglages ou accueil) : il se lance tout de suite, sans rien bloquer ; la récompense n'est donnée qu'une fois
 for (const id of ['refaireTuto', 'refaireTutoMenu']) document.getElementById(id)?.addEventListener('click', () => { if (mode === 'atelier') demarrer({ tuto: true }); });

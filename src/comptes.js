@@ -256,7 +256,7 @@ async function conflit(pendantLeJeu = true) {
   if (!enLigne) return;
   const choix = await choisirConflit(brut(CLE_SAUVEGARDE), enLigne);
   if (choix === 'enLigne') { prendre(enLigne, joueur.uid, [brut(CLE_SAUVEGARDE)]); if (meta().enAttente) await envoyer(); if (pendantLeJeu) location.reload(); }
-  else { garderIci([enLigne.donnees]); majMeta({ enAttente: true }); await envoyer(enLigne.version); }
+  else { garderIci([enLigne.donnees]); if (pendantLeJeu) globalThis.__fusionEnJeu?.(enLigne.donnees); majMeta({ enAttente: true }); await envoyer(enLigne.version); } // 27/12 : cadeaux gardés aussi dans le jeu ouvert (main.js)
 }
 
 // À la connexion : quelle sauvegarde garder ? (avant que le jeu lise la sauvegarde)
