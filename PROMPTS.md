@@ -3934,3 +3934,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : *Rôle* : chef de projet. Installer sur le serveur puis publier les notifications et le marché noir. Équilibrage : garder le lancer parfait à +25 % mais avec une zone verte plus fine et une Précision plus chère (on équilibre par le coût, pas en baissant l'effet) ; baisser l'argent des gros gobelins, qui doivent toujours donner plus que les normaux ; ne pas toucher à l'Engrenage double ni au Multi-lancer. Critères : achats existants intacts, droits du serveur fermés, jeu contrôlé sur PC et téléphone.
 
 **Fait** : SQL, fonctions et envoi horaire installés, code déployé comparé au dépôt ; achat simulé puis annulé ; jeu publié (`677d8fd`, `fc85532e`). Engrenage double et Multi-lancer inchangés. Lancer parfait en cours chez l'Équilibreur, gros gobelins ensuite. Non vérifié : vrai achat d'une pièce, notification sur un vrai téléphone.
+
+## 2026-12-27 — Lancer parfait : barre plus fine, Précision plus chère (PC)
+
+**Prompt optimisé** : *Rôle* : chef de projet. *Objectif* : garder le lancer parfait à +25 %, affiner la zone verte et augmenter le prix de la Précision, sans affaiblir la stat. *Réussite* : à argent égal, miser sur la Précision gagne environ un duel sur deux ; tutoriel jouable ; publié sur les deux adresses.
+
+**Fait** : zone 5 %, prix ×2, malus de pièces à moitié, bots alignés (Équilibreur, `022fcd6`). Relu, fusionné, testé (tutoriel complet PC 12/12 et téléphone 14/14, pièces, règles, aide), publié `9b4b8ae` / `d8ad35cf`. Non vérifié : partie jouée à la main, vraie adresse des joueurs. Gros gobelins en cours.
