@@ -15,7 +15,7 @@ const { chromium } = createRequire(path.join(PW, 'package.json'))('playwright-co
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const nav = await chromium.launch({ channel: 'chrome', headless: true });
 async function page() {
-  const ctx = await nav.newContext({ viewport: { width: 300, height: 200 } });
+  const ctx = await nav.newContext({ viewport: { width: 300, height: 200 } }); if (process.env.GLOBALES) await ctx.addInitScript(v => Object.assign(globalThis, v), JSON.parse(process.env.GLOBALES)); // ex. GLOBALES='{"__POINT":{"lames":1.8}}' : essai d'un réglage sans toucher à src/
   await ctx.route('**/*', rt => { const u = new URL(rt.request().url()); if (u.hostname !== 'localhost') return rt.abort();
     const p = decodeURIComponent(u.pathname); if (p === '/src/comptes-config.js') return rt.fulfill({ status: 200, contentType: 'text/javascript', body: "export const SUPABASE_URL='';export const SUPABASE_CLE_PUBLIQUE='';export const comptesConfigures=()=>false;" });
     let f = path.join(R, p); if (p.endsWith('/')) f = path.join(f, 'index.html'); if (!f.startsWith(R) || !fs.existsSync(f)) return rt.fulfill({ status: 404, body: '' });

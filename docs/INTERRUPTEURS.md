@@ -18,7 +18,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ARGENT_EGAL_NON` | src/data/pieces.js:397, src/data/pieces.js:398, src/data/pieces.js:462 | Mesure : modèle des bots, 1 500 parties de 8 étapes. Anciennes valeurs (prime 3,7, combo 8, chance 1,6, tirelire 1,1) : globalThis.__ARGENT_EGAL_NON |
 | `__ARRET_300S` | src/config.js:79, src/match.js:465 | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
 | `__ATELIER_AVANT` | src/ui.js:263, src/ui.js:264 | stats plus compactes. Ancien atelier : globalThis.__ATELIER_AVANT |
-| `__ATTAQUE_AVANT_25_12` | src/bots.js:291, src/bots.js:292, src/data/pieces.js:490, src/data/pieces.js:491 | Refaire : tests/equilibrage/recaler-duel-bots.mjs. Ancien (16/12) : globalThis.__ATTAQUE_AVANT_25_12 = true |
+| `__ATTAQUE_AVANT_25_12` | src/bots.js:292, src/bots.js:293, src/data/pieces.js:490, src/data/pieces.js:491 | Refaire : tests/equilibrage/recaler-duel-bots.mjs. Ancien (16/12) : globalThis.__ATTAQUE_AVANT_25_12 = true |
 | `__AUG_FX` | src/data/augmentes.js:104 | tests seulement (réglage automatique), comme __POINT |
 | `__AVANT_K2` | src/config.js:97, src/config.js:98, src/data/boutique.js:81, src/data/boutique.js:82 (+2) | (vie é1 4,1 → 2,8 · é3 3,8 → 3,0 · é10 11,4 → 8,3). Ancien : globalThis.__AVANT_K2 = true |
 | `__BADGE_X2_AVANT_26_12` | src/main.js:1059, src/main.js:1060 | 26/12 (chef de projet) : badge « 🎟️ Pass » au lieu de « ×2 » (les montants sont déjà doublés). Ancien badge : globalThis.__BADGE_X2_AVANT_26_12 = true |
@@ -69,7 +69,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__DIAMETRE_SURFACE` | src/data/pieces.js:381, src/stats.js:175, src/stats.js:218, src/stats.js:219 | le même effet que la version « en surface » à 2 points (mesurée équilibrée contre les cafards). Essai en surface : globalThis.__DIAMETRE_SURFACE = true. |
 | `__DISCORD_ACCUEIL_AVANT` | src/main.js:41 | 26/12 : ancien placement du bouton Discord de l'accueil (sur 🏅 au téléphone, 6 px sous JOUER sur PC) |
 | `__DIVISEUR_JUMELLE` | src/config.js:39 |  |
-| `__DUEL_ANCIEN` | src/bots.js:297, src/bots.js:307 | tests seulement : comparer avec l'ancien modèle |
+| `__DUEL_ANCIEN` | src/bots.js:299, src/bots.js:309 | tests seulement : comparer avec l'ancien modèle |
+| `__DUEL_BOTS_AVANT_27_12` | src/bots.js:294 | 27/12 : Coup de pouce 0,13 (mesuré : 5 / 10 / 20 points gagnent 55 / 55 / 57 % contre la toupie de départ, docs/EQUILIBRE-COUP-DE-POUCE.md) |
 | `__DUEL_HUD_AVANT` | src/main.js:95 |  |
 | `__DUEL_RESEAU_AVANT` | src/match.js:36 |  |
 | `__ECART_RANG` | src/bots.js:68, src/bots.js:75 | essai : globalThis.__ECART_RANG (0 = bots tous au niveau du rang) |
@@ -140,6 +141,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ouvrirSocle` | src/socle-augmentes.js:183 | tests |
 | `__PALIERS_AVANT_26_12` | src/config.js:101, src/config.js:103 | cinq paliers seulement, ×2,55 à partir de l'étape 6. Avant (huit paliers, ×2,81 à l'étape 9) : globalThis.__PALIERS_AVANT_26_12 = true |
 | `__PALIERS_PRIME` | src/config.js:101 |  |
+| `__PASSE_AVANT_27_12` | src/data/pieces.js:494 | et Blocage (0,662), et on baisse le Diamètre contre les gobelins (1,5). Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__PASSE_AVANT |
 | `__PATTES_CAFARDS_INSTANCIEES` | src/bugs.js:182 |  |
 | `__PENTE_GLOBALE` | src/data/pieces.js:42 | 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud) |
 | `__PERF_SOLO_AVANT` | src/fx.js:47, src/fx.js:92, src/scene.js:417, src/scene.js:418 (+2) |  |
@@ -151,8 +153,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PLACES_FIN_AVANT` | src/match.js:600 |  |
 | `__PLANCHER_1PC` | src/stats.js:135 | 17/12 soir (Louis) : plus de plancher à 1 % (ancien : globalThis.__PLANCHER_1PC = true) |
 | `__PLANCHER_ROTATION` | src/stats.js:150, src/stats.js:151 | Remettre le plancher de 1 % : globalThis.__PLANCHER_ROTATION = true |
-| `__POINT` | src/data/pieces.js:407, src/data/pieces.js:491 | tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE |
-| `__POUCE_AVANT_27_12` | src/bots.js:121, src/coupDePouce.js:13, src/coupDePouce.js:37, src/coupDePouce.js:40 (+12) | Ancienne règle (départ dès les premiers pixels) : globalThis.__POUCE_AVANT_27_12 = true |
+| `__POINT` | src/data/pieces.js:407, src/data/pieces.js:491, src/data/pieces.js:496 | tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE |
+| `__POUCE_AVANT_27_12` | src/bots.js:121, src/bots.js:282, src/coupDePouce.js:13, src/coupDePouce.js:37 (+13) | 27/12 : le Coup de pouce en duel, qui plafonne (racine de la part de l'élan) |
 | `__POUVOIRS_ANCIENS` | src/stats.js:202 | (ancien : base dès > 0) |
 | `__PRIME_ETAPE` | src/config.js:124, src/config.js:129 | 17/12 soir (Louis) : « un cafard de base qui donne 1 gold en donne 1 à la vague 30 » : plus de hausse de l'argent par étape (l'argent monte avec les espèces plu |
 | `__PRIME_EXPONENTIELLE` | src/config.js:28, src/config.js:129, src/data/aide-stats.js:39, src/stats.js:442 (+1) | ×1,1 cumulé : globalThis.__PRIME_EXPONENTIELLE = true ; 1 partout : globalThis.__PRIME_FIXE_17_12 = true |
