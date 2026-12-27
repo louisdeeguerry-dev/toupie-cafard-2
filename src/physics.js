@@ -791,7 +791,8 @@ const _mL = new THREE.Matrix4();
 export function majLamesDeployees(t, ratio = t.rotation / t.s.tours) {
   const groupe = t.mesh?.lamesDeployees; if (!groupe) return;
   const sc = t.mesh.racine.scale; groupe.scale.set(1 / sc.x, 1 / sc.y, 1 / sc.z); // en mètres, quelle que soit l'échelle de la toupie
-  const L = groupe.userData.lamesDeployees, cible = L.rayon + Math.max(0, t.s.deploie * ratio);
+  // 27/12 (fluidité) : dessin arrondi au 0,1 mm, redessiné seulement quand il bouge (sinon 27 fois par image à 8 toupies) ; la portée en jeu reste porteeLames()
+  const L = groupe.userData.lamesDeployees, cible = L.rayon + Math.round(Math.max(0, t.s.deploie * ratio) * 1e4) / 1e4;
   if (L.cible === cible) return;
   L.cible = cible;
   ouvrirLames(L.J, cible, (j, i, m) => { m.elements[13] = L.inst[j].userData.y; L.inst[j].setMatrixAt(i, m); }, (i, x, z) => L.lames[i].position.set(x, L.inst[L.inst.length - 1].userData.y - 1, z));
