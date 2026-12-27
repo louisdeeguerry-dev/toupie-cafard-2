@@ -442,7 +442,9 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ARGENT_EGAL_NON && !globalThis._
 // 18/12 (Louis + Testeur, docs/notes-sessions/2026-12-18-glisse.md) : Glisse de base très faible (perte 50 %/s, COEF.frottement, stats.js) et 0 % de perte
 // en 5 lots communs = 15 points : 1 / (COEF.glisse 0,1 × PENTE_GLOBALE 0,57 × 15) = 1,17 (avant 4,4 : 0 % à 3,99 points). Placé APRÈS le budget des
 // pièces : elles gardent leurs points (leur effet de Glisse est ÷ 3,8). Ancien (base et POINT) : globalThis.__GLISSE_AVANT_18_12 = true
-if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT && !globalThis.__GLISSE_AVANT_18_12) POINT.glisse = 1 / (0.1 * PENTE_GLOBALE * 15);
+if (!globalThis.__ANCIEN_17_12 && !globalThis.__BAISSE_MULT && !globalThis.__GLISSE_AVANT_18_12) POINT.glisse = 1 / (0.1 * PENTE_GLOBALE * (globalThis.__GLISSE_AVANT_26_12 ? 15 : 30));
+// 26/12 (Louis : « beaucoup nerfé l'évolution de la glisse […] dès qu'on prend un petit peu de glisse, on écrase tous les cafards ») : 1,17 → 0,585, soit
+// 0 % de perte à 30 points au lieu de 15. Base (33 %/s) et prix inchangés. Mesure : docs/EQUILIBRE-GLISSE.md. Ancien : globalThis.__GLISSE_AVANT_26_12 = true
 // 20/12 (Louis : « oui, rééquilibrer » la Ferme à cafards, 1re en parties longues depuis les paliers d'argent) : comparaison PAR STAT (+3 points, parties longues) :
 // Tourbillon +1,28 place contre 0,93 pour la Puissance et 0,18 à 0,45 pour les stats d'argent → 0,2 → 0,07 (+0,86 place). Placé APRÈS le budget des pièces :
 // elles gardent leurs points (leur effet de Tourbillon est ÷ 2,9). Ancien : globalThis.__TORNADE_AVANT_20_12 = true
