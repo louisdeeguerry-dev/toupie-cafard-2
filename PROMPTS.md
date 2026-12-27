@@ -4030,3 +4030,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : Chef de projet : une stat peut rester en %, mais chaque achat ajoute toujours le même pas (Tirelire 5, 7, 9, 11 et jamais 5, 7, 10, 14). Tout doit être linéaire. Vérifier chaque stat achat par achat et corriger celles qui ne le sont pas.
 
 **Fait** : mesure de toutes les stats de 0 à 31 points (branche `valeurs-fixes`) : toutes droites sauf la Glisse. Consigne corrigée : Glisse en ligne droite, Endurance et Inertie additionnées, augmentes de prix et de PV remises en %. Argent, Feu, Arc, Laser et Toile restent en additions. Duel, critique ×2, lancer parfait 25 %, Jumelle et Tirelire inchangés.
+
+## 2026-12-27 — Équilibrer avec des joueurs forts (PC)
+
+**Prompt optimisé** : Chef de projet : juger tout l'équilibrage avec des joueurs forts, car ce sont eux qui exploitent les failles. Changer la règle de l'Équilibreur, ajouter à l'outil un joueur fort qui cherche les abus, refaire les réglages avec ce critère.
+
+**Fait** : l'outil jugeait avec un joueur moyen ; consigne changée (référence = joueur fort, recherche automatique des 10 pires abus). `valeurs-fixes` `bc78534` contrôlée : 7 tests bons. `reglages-27-12` partira avec le rééquilibrage complet, pas avant.
