@@ -1401,4 +1401,16 @@ export default {
 "{n} sur {n}": "{n} of {n}",
 "Joue ta première partie classée": "Play your first ranked game",
 "Coup de pouce ! Quand tu veux, une fois par lancer : trace un trait sur le plateau et relâche. Cet élan s'ajoute à celui de tes toupies.": "Flick! Whenever you like, once per launch: draw a line on the board and release. This push adds to your tops' own momentum.",
+// 27/12 : Lames déployables
+"Lames déployables": "Folding blades",
+"🗡️ Lames déployables": "🗡️ Folding blades",
+"Des lames sur pivots, rangées dans la toupie : la force centrifuge les ouvre quand elle tourne vite, un ressort les referme quand elle ralentit. Elles touchent plus loin, c'est tout : un coup de lame est un contact normal.": "Blades on pivots, tucked inside the top: centrifugal force opens them when it spins fast, a spring closes them when it slows down. They reach further, that's all: a blade hit is a normal contact.",
+"touchent jusqu'à {n} cm au-delà du bord (lancer normal à fond)": "reach up to {n} cm beyond the rim (normal full launch)",
+"{n} cm de portée des lames (lancer normal à fond)": "{n} cm of blade reach (normal full launch)",
+"{n} cm de portée des lames au-delà du bord (lancer normal à fond ; ×{n} au parfait, moins quand elle ralentit)": "{n} cm of blade reach beyond the rim (normal full launch; ×{n} on a perfect launch, less as it slows down)",
+"de portée des lames au-delà du bord (lancer normal à fond ; ×{n} au parfait, moins quand elle ralentit)": "of blade reach beyond the rim (normal full launch; ×{n} on a perfect launch, less as it slows down)",
+"{n} cm de portée des lames": "{n} cm of blade reach",
+"de portée des lames": "of blade reach",
+"{n} cm": "{n} cm",
+"Lames déployables : des lames sur pivots, rangées dans la toupie. La force centrifuge les ouvre, un ressort les referme : leur portée suit la rotation du moment (100 % après un lancer normal à fond, 125 % après un lancer parfait, la moitié quand la toupie tourne deux fois moins vite). Un coup de lame est un contact normal (Lames, critique…), une fois par passage, sans frein ni poussée. La toupie ne grossit pas.": "Folding blades: blades on pivots, tucked inside the top. Centrifugal force opens them, a spring closes them: their reach follows the current spin (100 % after a normal full launch, 125 % after a perfect launch, half when the top spins half as fast). A blade hit is a normal contact (Blades, critical…), once per pass, with no braking and no push. The top does not get bigger.",
 };
