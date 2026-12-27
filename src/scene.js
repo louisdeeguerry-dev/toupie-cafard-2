@@ -55,6 +55,14 @@ composeur.addPass(passeRendu); composeur.addPass(halo); composeur.addPass(new Ou
 // Réglages graphiques (Paramètres) : qualité d'image (résolution), ombres, halo lumineux
 const graph = { halo: true };
 const tailleRendu = { w: 0, h: 0, ratio: 0 };
+// 27/12 (boutique sur téléphone, Louis : « image de meilleure qualité ») : la boutique, scène fixe et légère, peut se dessiner plus finement
+// que le reste du jeu (resolutionBoutique) ; normal = la résolution du réglage graphique, rendue en sortant. Les parties ne changent pas.
+const ratioGraph = { normal: 1, boutique: 0 };
+export const ratioNormal = () => ratioGraph.normal;
+export function resolutionBoutique(r) {
+  ratioGraph.boutique = r || 0; const cible = ratioGraph.boutique || ratioGraph.normal;
+  if (!RENDU_AVANT_FLUIDITE && renderer.getPixelRatio() !== cible) redimensionner(conteneur.clientWidth || innerWidth, conteneur.clientHeight || innerHeight, cible);
+}
 let decorBois = null, bureauActuel = 'bois', mtOrigine = null;
 export function reglerGraphismes({ qualite = 'haute', ombres = true, halo = true } = {}) {
   if (MODE_SUR) { ombres = false; halo = false; if (qualite === 'haute') qualite = 'moyenne'; } // mode sûr : jamais d'ombres ni de halo
@@ -63,7 +71,8 @@ export function reglerGraphismes({ qualite = 'haute', ombres = true, halo = true
   const taille = qualite === 'haute' ? 2048 : qualite === 'moyenne' ? 1024 : 512;
   const changerOmbres = renderer.shadowMap.enabled !== ombres;
   const changerTaille = lampe.shadow.mapSize.x !== taille;
-  const changerRatio = renderer.getPixelRatio() !== ratio;
+  ratioGraph.normal = ratio; const ratioVoulu = ratioGraph.boutique || ratio; // boutique ouverte : elle garde sa résolution jusqu'à la sortie
+  const changerRatio = renderer.getPixelRatio() !== ratioVoulu;
   if (!RENDU_AVANT_FLUIDITE && !changerOmbres && !changerTaille && !changerRatio && graph.halo === halo) return;
   if (RENDU_AVANT_FLUIDITE) renderer.setPixelRatio(ratio);
   renderer.shadowMap.enabled = ombres;
@@ -73,7 +82,7 @@ export function reglerGraphismes({ qualite = 'haute', ombres = true, halo = true
   if (RENDU_AVANT_FLUIDITE) scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
   graph.halo = halo;
   if (RENDU_AVANT_FLUIDITE) cadrer();
-  else if (changerRatio) redimensionner(conteneur.clientWidth || innerWidth, conteneur.clientHeight || innerHeight, ratio);
+  else if (changerRatio) redimensionner(conteneur.clientWidth || innerWidth, conteneur.clientHeight || innerHeight, ratioVoulu);
 }
 export function rendre(sc, cam) {
   if (sc !== scene) return dessiner(sc, cam);

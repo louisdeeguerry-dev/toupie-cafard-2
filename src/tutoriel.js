@@ -1,5 +1,5 @@
 // Tutoriel guidé (obligatoire avant les vraies parties). 1re partie : une vraie partie contre des bots faciles, raccourcie
-// (6 lancers contre les cafards, 2 duels). 2e partie : la boutique (récompense = 3 petits paquets à ouvrir).
+// (3 manches de gobelins, 1 duel ; avant le 27/12 : 2 duels, __TUTO_DEUX_COMBATS). 2e partie : la boutique (récompense = 3 petits paquets à ouvrir).
 // Une bulle COURTE explique chaque étape, et un doigt 👆 avec un halo montre OÙ cliquer (il suit l'élément visé).
 // Les autres modules signalent les actions par window.__tuto?.(evenement) : 'lance', 'bilan', 'achat', 'relance', 'bannir',
 // 'pret', 'duel', 'bilanDuel', puis 'ouverture', 'boiteOuverte', 'finOuverture', 'atelier'.
@@ -29,13 +29,14 @@ const PARTIE_TUTO = [
   { attend: 'vs', saute: ['duel'], texte: 'Encore 2 lancers. Vise les <b>groupes</b> de gobelins !' },
   { attend: 'duel', cible: '.vs-pret', texte: '🔥 <b>Préparation du combat !</b> Voici ton adversaire et sa toupie. Appuie sur <b>« PRÊT ! »</b> quand tu es prêt : le duel commence quand les deux joueurs sont prêts.' },
   { attend: 'bilanDuel', texte: '⚔️ <b>DUEL !</b> Lance ta toupie, puis regarde : la première qui s\'arrête perd des points de vie (le % de rotation qui reste à l\'autre).' }, // pas de doigt : une fois lancée, cliquer ne sert à rien
-  { attend: 'pret', cible: '#pret', texte: 'Les gobelins deviennent plus forts : achète, puis <b>« Prêt ▶ »</b>.' },
-  { attend: 'bilanDuel', texte: null }, // dernier duel : la récompense s'affiche ensuite
+  ...(globalThis.__TUTO_DEUX_COMBATS ? [ // 27/12 : le tutoriel s'arrête au 1er duel ; ancien déroulé à deux duels derrière l'interrupteur
+    { attend: 'pret', cible: '#pret', texte: 'Les gobelins deviennent plus forts : achète, puis <b>« Prêt ▶ »</b>.' },
+    { attend: 'bilanDuel', texte: null }] : []), // dernier duel : la récompense s'affiche ensuite
 ];
 // 25/12 (Louis) : la boutique d'après le 1er duel propose toujours un pouvoir visible (match.js, tirerOffres) : la bulle le montre ;
 // avant le 2e duel, UN choix d'augmente (Jumelle parmi les 3), qui se pose sur le socle. Ancien tutoriel : __TUTO_SOBRE_AVANT
 const OFFRE_POUVOIR = '#bilanContenu .offre[data-tuto="pouvoir"]:not([disabled])';
-if (!globalThis.__TUTO_SOBRE_AVANT) PARTIE_TUTO.splice(PARTIE_TUTO.length - 2, 1,
+if (!globalThis.__TUTO_SOBRE_AVANT && globalThis.__TUTO_DEUX_COMBATS) PARTIE_TUTO.splice(PARTIE_TUTO.length - 2, 1, // 27/12 : ces étapes venaient après le 1er duel
   { attend: 'pret', cible: OFFRE_POUVOIR, texte: '✨ Un <b>pouvoir</b> est en vente : achète-le, tu le verras en action. Puis <b>« Prêt ▶ »</b>.' },
   { attend: 'offreAug', texte: null }, // (les manches de gobelins se jouent sans bulle)
   { attend: 'augmente', cible: '.aug-carte[data-aug="jumelle"]', texte: '💎 <b>Augmente</b> : un bonus pour toute la partie, posé sur ton socle. Choisis-en une ! (👯 Jumelle : 2 toupies à chaque lancer.)' });

@@ -16,24 +16,30 @@
 //   jouerScene(scene ou null)               prête le magasin à une scène (l'ouverture des boîtes : src/ouverture-niche.js)
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
-import { renderer, vitrine, vitrineCam, cadrer } from './scene.js';
+import { renderer, vitrine, vitrineCam, cadrer, resolutionBoutique, ratioNormal } from './scene.js';
 import { PRODUITS, POSITION_BOUTIQUE } from './magasin3d.js';
 import { creerCoffret, dessinerImage, PRIX_CUITS } from './boites3d.js';
 
 export const COUCHE = 6; const PREPA = 7, reglages = globalThis.__BOUTIQUE_3D || {};
 export const LEGER = reglages.leger ?? matchMedia('(pointer: coarse)').matches; // téléphone : images de 1024, comptoir sans reflets, pas de poussière
 export const calme = matchMedia('(prefers-reduced-motion: reduce)');
+// 27/12 (boutique sur téléphone, Louis : « un angle de vue plus large pour voir vraiment tout », image de meilleure qualité) :
+// vue élargie jusqu'à l'enseigne, panneau en tiroir plus bas qu'on remonte du doigt, image à la résolution de l'écran et grandes images
+// du magasin sur les téléphones assez puissants, avec repli automatique si l'image ralentit. __BOUTIQUE_TEL_AVANT : tout comme avant.
+export const TEL_AVANT = !!globalThis.__BOUTIQUE_TEL_AVANT; // 27/12 : boutique sur téléphone. globalThis.__BOUTIQUE_TEL_AVANT = true : ancien cadrage, ancien panneau, ancienne résolution
+const DPR = window.devicePixelRatio || 1, NETTE = !TEL_AVANT && matchMedia('(pointer: coarse)').matches && DPR > 1, PETIT = (navigator.deviceMemory || 8) <= 4; // petit : 4 Go de mémoire ou moins
 const V = new URL(import.meta.url).searchParams.get('v') || '26-12';
 // Cotes communes avec boutique.py (vue de dessus : x à droite, y vers le fond ; en 3D z = −y)
 const LIGNE = -0.015, PAQUET = { x: -0.155, n: 34 }, CARTON = { x: 0.15, n: 50 }, PIGNON = { x: -0.0225, n: 19, r: 0.030 };
 const MANIVELLE = { x: -0.0225, y: 0.085, r: 0.020 }, BIELLE = 0.1;
 const RAIL = { l: 0.4477, r: 0.10, y: 0.30, z: 0.50, maillons: 77, boites: 7 };
-const VUE = { fov: 30, elev: 0.215, demiL: 0.345, demiLTel: 0.325, bas: -0.085, haut: 0.665, hautTel: 0.33, basEtal: -0.215, hautEtal: 0.655, basTelEtal: -0.225, hautTelEtal: 0.29 }; // …Etal : marché noir ouvert, le tiroir sort sous le comptoir
+const VUE = { fov: 30, elev: 0.215, demiL: 0.345, demiLTel: 0.325, bas: -0.085, haut: 0.665, hautTel: 0.33, basEtal: -0.215, hautEtal: 0.655, basTelEtal: -0.225, hautTelEtal: 0.29 };
+if (!TEL_AVANT) Object.assign(VUE, { demiLTel: 0.30, hautTel: 0.70, hautTelEtal: 0.70 }); // téléphone (27/12) : de l'étal à l'enseigne // …Etal : marché noir ouvert, le tiroir sort sous le comptoir
 export const NICHE = { x: 0, y: -0.024, z: -0.725 }, CLAIR = 1.5;
 
 let P = null, actif = false, chargement = null, survol = null, appui = null, choix = null, scene = null, avance = 0, age = 0, tRate = 5;
 // 27/12 : étal du marché noir (src/etalNoir.js), chargé seulement marché ouvert et boutique ouverte. main.js donne la lecture de l'étal du jour.
-let lireEtal = null, etal = null, etalDemande = false, tEtal = 0; export const brancherEtal = f => { lireEtal = f; }; export const versCarteMarche = () => etal?.versCarte();
+let lireEtal = null, etal = null, etalDemande = false, tEtal = 0; export const brancherEtal = f => { lireEtal = f; }; export const versCarteMarche = () => etal?.versCarte(pointEtal); document.addEventListener('marche-decouvrir', () => setTimeout(() => { tEtal = 0; })); let pointEtal = null; // 27/12 : là où l'étal a été touché (la case visée se découvre)
 function suivreEtal(dt) {
   if ((tEtal -= dt) > 0) return; tEtal = 0.5; const e = lireEtal?.() || null;
   if (e && !etal && !etalDemande) { etalDemande = true; import('./etalNoir.js').then(m => { etal = m; tEtal = 0; m.entrer(); }).catch(x => console.warn('étal du marché noir indisponible', x)); }
@@ -138,15 +144,44 @@ export async function envoyer(hote, racine, parBloc = false) {
 }
 
 export const preparerBoutique3d = () => (chargement ||= construire().then(p => { P = p; if (actif && !retenu) entrer(); return p; }).catch(e => { chargement = null; throw e; }));
+// ---------------------------------------------------------------- netteté sur téléphone (27/12)
+// Entrée : résolution de l'écran (plafond 3, ou 2 si 4 Go de mémoire ou moins) au lieu de celle du réglage graphique (1 en « moyenne »).
+// Une fois l'image stable et fluide : grandes images du magasin (2048 au lieu de 1024), chargées après coup, sans bloquer l'entrée.
+// Si l'image ralentit (moyenne au-dessus de 22 ms) : on rend d'abord les grandes images, puis la résolution baisse par paliers jusqu'au
+// réglage normal ; le plafond atteint reste retenu pour les prochaines entrées.
+const net = { r: 0, plafond: Math.min(DPR, PETIT ? 2 : 3), n: 0, somme: 0, avant: 0, grandes: null, essai: false, lent: false };
+export const boutiqueNette = () => net.r > 0;
+export const netteteBoutique = () => ({ r: net.r, plafond: net.plafond, grandes: !!net.grandes, essai: net.essai });
+function netEntrer() { if (!NETTE) return; net.n = net.somme = net.avant = 0; net.r = net.plafond > ratioNormal() + 0.05 ? net.plafond : 0; resolutionBoutique(net.r); }
+function netSortir() { if (!net.r) return; net.r = 0; resolutionBoutique(0); }
+function netSuivre() {
+  if (!net.r) return; const m = performance.now(), ecart = m - net.avant; net.avant = m;
+  if (age < 1.2 || ecart > 250) { net.n = net.somme = 0; return; } // entrée de la caméra, onglet caché
+  net.somme += ecart; if (++net.n < 45) return; const moy = net.somme / net.n; net.n = net.somme = 0;
+  if (moy > 22) {
+    if (net.grandes) return petitesImages();
+    net.plafond = Math.round(net.r * 0.75 * 100) / 100; net.r = net.plafond > ratioNormal() + 0.05 ? net.plafond : 0; resolutionBoutique(net.r); return;
+  }
+  if (moy < 18 && !net.essai && !PETIT && age > 2.5) grandesImages();
+}
+const cartesMagasin = () => [[P.mMat, 'map'], [P.mVernis, P.mVernis.map ? 'map' : 'emissiveMap']];
+async function grandesImages() {
+  net.essai = true; const tl = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const ims = await Promise.all(['magasin-mat', 'magasin-vernis'].map(n => tl.loadAsync(`assets/boutique/${n}.webp?v=${V}`))).catch(() => null);
+  if (!ims || !net.r || !P) return ims?.forEach(i => i.close?.());
+  net.grandes = cartesMagasin().map(([m, k], i) => { const a = m[k], t = new THREE.Texture(ims[i]); t.colorSpace = a.colorSpace; t.flipY = false; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; m[k] = t; renderer.initTexture(t); a.dispose(); return a; }); // a : la petite, gardée pour un repli
+}
+function petitesImages() { if (!net.grandes) return; cartesMagasin().forEach(([m, k], i) => { const g = m[k]; m[k] = net.grandes[i]; g.dispose(); g.image.close?.(); }); net.grandes = null; }
+
 function entrer() {
-  tEtal = 0; suivreEtal(0); etal?.entrer(); vitrine.add(P.g); age = 0; mesurer(); choix = scene = survol = appui = null; jour.poser(0); const b = butCamera(); // les lampes s'allument pendant que la caméra entre
+  netEntrer(); deplierTiroir(false); tEtal = 0; suivreEtal(0); etal?.entrer(); vitrine.add(P.g); age = 0; mesurer(); choix = scene = survol = appui = null; jour.poser(0); const b = butCamera(); // les lampes s'allument pendant que la caméra entre
   viserCentre(); cam.ox.poser(centre.x); cam.oy.poser(centre.y); cam.x.poser(b.x); cam.y.poser(b.y + 0.02); cam.z.poser(b.z); cam.d.poser(b.d * (calme.matches ? 1 : 1.32)); cam.az.poser(calme.matches ? 0 : -0.24); cam.el.poser(b.el + (calme.matches ? 0 : 0.12));
   for (const m of P.produits) m.visible = m.userData.ombre.visible = true;
 }
 export function boutique3d(oui) {
   if (!!oui === actif) return; actif = !!oui;
   if (actif) { preparerBoutique3d(); if (P && !retenu) entrer(); return; }
-  P?.g.removeFromParent(); scene?.quitter?.(); scene = null; survol = appui = choix = null;
+  P?.g.removeFromParent(); scene?.quitter?.(); scene = null; survol = appui = choix = null; netSortir(); deplierTiroir(false);
   if (vitrineCam.layers.mask === 1 << COUCHE) vitrineCam.layers.set(0); // l'accueil a déjà pu prendre la caméra pour sa propre vitrine
   cadrer();
 }
@@ -182,11 +217,11 @@ function surRail(s) { // résultat dans pt : aucun tableau créé
 const LONGUEUR = 2 * (2 * RAIL.l + Math.PI * RAIL.r);
 
 const ray = new THREE.Raycaster(); ray.layers.set(COUCHE);
-function viser() { souris.bouge = false; touches.length = 0; ray.setFromCamera(ndc.set(souris.x, souris.y), vitrineCam); ray.intersectObjects(P.produits, false, touches); const z = etal?.zone(); if (z) ray.intersectObject(z, false, touches); survol = touches[0]?.object.userData.produit || null; }
+function viser() { souris.bouge = false; touches.length = 0; ray.setFromCamera(ndc.set(souris.x, souris.y), vitrineCam); ray.intersectObjects(P.produits, false, touches); const z = etal?.zone(); if (z) ray.intersectObject(z, false, touches); survol = touches[0]?.object.userData.produit || null; pointEtal = survol === 'marche' ? touches.find(h => h.object === z)?.point.clone() || null : null; }
 
 export function majBoutique3d(dt, t) {
   if (!boutique3dActive()) return;
-  vitrineCam.layers.set(COUCHE); dt = Math.min(Math.max(dt, 0), 0.05); age += dt;
+  netSuivre(); vitrineCam.layers.set(COUCHE); dt = Math.min(Math.max(dt, 0), 0.05); age += dt;
   // 1. Manivelle → bielle → pignon → plateaux (angles exacts : quadrilatère articulé, puis rapports de dents)
   const a = t * 0.75, qx = MANIVELLE.x + MANIVELLE.r * Math.cos(a), qy = MANIVELLE.y + MANIVELLE.r * Math.sin(a), dx = qx - PIGNON.x, dy = qy - LIGNE, d = Math.hypot(dx, dy);
   const b = Math.atan2(dy, dx) - Math.acos(THREE.MathUtils.clamp((d * d + PIGNON.r ** 2 - BIELLE ** 2) / (2 * d * PIGNON.r), -1, 1)), ax = PIGNON.x + PIGNON.r * Math.cos(b), ay = LIGNE + PIGNON.r * Math.sin(b);
@@ -227,8 +262,25 @@ export function majBoutique3d(dt, t) {
 const place = { W: 1, H: 1, fx: 0, fy: 0, x0: 0, x1: 1, y0: 0, y1: 1, pc: true };
 function mesurer() {
   const W = innerWidth, H = innerHeight, pc = W > 720, r = document.querySelector('#boutiqueMeta .panneau')?.getBoundingClientRect(), ok = r && r.width;
-  Object.assign(place, { W, H, pc, x0: pc && ok ? r.right + 12 : 0, x1: W, y0: pc ? 72 : 6, y1: !pc && ok ? Math.min(H, r.top + 10) : H - 6 });
+  // téléphone (27/12) : la 3D va de l'encoche au haut du tiroir REPLIÉ (le déplier couvre le comptoir sans bouger la caméra)
+  const haut = !pc && tiroir.sondes ? tiroir.sondes.encoche.offsetHeight + 8 : 6, bord = !pc && ok ? (tiroir.sondes ? r.bottom - tiroir.sondes.replie.offsetHeight : r.top) : 0;
+  Object.assign(place, { W, H, pc, x0: pc && ok ? r.right + 12 : 0, x1: W, y0: pc ? 72 : haut, y1: !pc && ok ? Math.min(H, bord + 10) : H - 6 });
 }
+// Le tiroir du téléphone : replié, il montre l'en-tête et les deux boîtes avec leurs prix ; on le remonte du doigt (poignée, ou en
+// faisant défiler son contenu) ; on le redescend par la poignée ou en tirant vers le bas quand il est tout en haut. Sans effet sur PC (CSS).
+const tiroir = { sondes: null, el: null, y: 0, haut: false };
+export function deplierTiroir(oui) { const e = tiroir.el; if (!e || e.classList.contains('bt-deplie') === !!oui) return; e.classList.toggle('bt-deplie', !!oui); e.querySelector('.bt-poignee')?.setAttribute('aria-expanded', String(!!oui)); if (!oui) e.scrollTop = 0; }
+{ const e = document.querySelector('#boutiqueMeta .panneau'), ecran = document.getElementById('boutiqueMeta');
+  if (e && ecran && !TEL_AVANT) {
+    tiroir.el = e; e.classList.add('bt-tiroir'); ecran.classList.add('bt-vue');
+    const p = document.createElement('button'); p.type = 'button'; p.className = 'bt-poignee'; p.setAttribute('aria-label', 'Agrandir ou réduire le panneau'); p.setAttribute('aria-expanded', 'false'); e.prepend(p);
+    tiroir.sondes = {}; for (const k of ['replie', 'encoche']) { const d = document.createElement('div'); d.className = 'bt-sonde-' + k; d.setAttribute('aria-hidden', 'true'); ecran.append(d); tiroir.sondes[k] = d; }
+    p.addEventListener('pointerdown', ev => { tiroir.y = ev.clientY; });
+    p.addEventListener('pointerup', ev => { const dy = ev.clientY - tiroir.y; deplierTiroir(Math.abs(dy) < 12 ? !e.classList.contains('bt-deplie') : dy < 0); });
+    e.addEventListener('scroll', () => { if (e.scrollTop > 24) deplierTiroir(true); }, { passive: true });
+    e.addEventListener('touchstart', ev => { tiroir.y = ev.touches[0].clientY; tiroir.haut = e.scrollTop <= 0; }, { passive: true });
+    e.addEventListener('touchmove', ev => { if (tiroir.haut && ev.touches[0].clientY - tiroir.y > 50 && e.scrollTop <= 0) deplierTiroir(false); }, { passive: true });
+  } }
 addEventListener('resize', () => { if (boutique3dActive()) mesurer(); });
 { const e = document.querySelector('#boutiqueMeta .panneau'); if (e && globalThis.ResizeObserver) new ResizeObserver(() => { if (boutique3dActive()) mesurer(); }).observe(e); }
 const but = { x: 0, y: 0, z: 0, d: 1, el: 0 };

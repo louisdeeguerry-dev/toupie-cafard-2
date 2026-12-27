@@ -161,3 +161,51 @@ Le Coup de pouce ne perd rien, mais il était et reste sous la moyenne : 4e en p
 
 **Bots** : `GAIN_POUCE` inchangé : sa table dépend de la part seule et a été mesurée à l'élan de base, elle est donc plus juste qu'avant.
 Non vérifié : partie en ligne à deux appareils (seulement le code commun), vraie visée des joueurs, places des autres stats remesurées en physique avec la nouvelle règle.
+
+## 27/12 nuit : le Coup de pouce renforcé, POINT.pouce 1,75 → 4,5
+Louis : « si l'équilibreur te dit renforce le coup de pouce, renforce-le ». 1 point = **+12,8 %** de l'élan de base (avant +5 %). Les 30 % de départ restent. Ancien : `globalThis.__POUCE_AVANT_RENFORT = true`.
+
+**Pourquoi 4,5 et pas 2,9** : 2,9 l'amenait au niveau de l'Élan, lui-même sous le milieu. La cible est le milieu des stats (place 4,5).
+| POINT.pouce | 1,75 | 2,9 | **4,5** | 4,8 |
+|---|---|---|---|---|
+| place moyenne simulée (Élan : 5,2) | 5,74 | 5,38 | **4,65** | 4,30 |
+
+**Mesuré à 4,5** (1 000 essais par case : ± 1,6 % en duel, environ ± 0,05 gobelin)
+| points | 0 | 5 | 10 | 20 | 30 |
+|---|---|---|---|---|---|
+| gobelins étape 2 | 4,20 | 4,76 | 5,09 | 5,56 | 5,71 |
+| gobelins étape 6 | 2,45 | 2,79 | 2,95 | 3,58 | 3,92 |
+| duel contre une toupie équilibrée | | 42 % | 39 % | 36 % | 36 % |
+
+Il gagne sa place contre les gobelins ; en duel il reste faible.
+
+**Élan + Coup de pouce** (mesuré à 4,8, donc un peu au-dessus du réglage retenu)
+| 20 points | étape 2 | étape 6 | duel |
+|---|---|---|---|
+| Élan seul | 5,07 | 3,53 | 23 % |
+| Coup de pouce seul | 5,57 | 3,64 | 38 % |
+| moitié-moitié | 5,77 | 3,54 | 29 % |
+
+Pas d'emballement : le mélange ne dépasse nettement aucune des deux stats seules.
+
+**Les 8 pièces, niveau 3** (1 200 essais, avant → après)
+| pièce | duel contre la toupie de départ | étape 2 | étape 6 |
+|---|---|---|---|
+| (toupie de départ) | 49 → 49 % | 4,21 → 4,16 | 2,40 → 2,44 |
+| Couronne moletée | 40 → 45 % | 4,49 → 4,72 | 2,61 → 2,70 |
+| Base roue libre | 45 → 50 % | 4,52 → 4,56 | 2,53 → 2,72 |
+| Dé à coudre | 38 → 46 % | 4,56 → 4,51 | 2,63 → 2,66 |
+| Ressort poussoir | 49 → 50 % | 4,16 → 4,37 | 2,44 → 2,45 |
+| Pointe à crampons | 54 → 51 % | 4,10 → 3,92 | 2,40 → 2,34 |
+| Base savonnette | 51 → 51 % | 4,17 → 4,10 | 2,36 → 2,42 |
+| Couronne miroir | 52 → 53 % | 4,19 → 4,06 | 2,41 → 2,39 |
+| Engrenage graissé | 52 → 51 % | 4,11 → 4,16 | 2,37 → 2,42 |
+| les 4 qui accrochent | 33 → 48 % | 4,62 → 5,12 | 2,71 → 3,00 |
+| les 4 qui glissent | 54 → 50 % | 3,87 → 3,83 | 2,21 → 2,19 |
+
+- **Malus** : un point pèse 2,6 fois plus, et la poussée ne peut pas descendre sous 0. La protection automatique (`PENTES.pouce`) réduit donc le malus ET le bonus des 4 pièces qui glissent, de 0,50 à 0,19 point au niveau 1. Le malus en cm/s ne change pas, mais leur bonus est 2,6 fois plus petit : elles deviennent presque neutres. Les 4 ensemble au niveau maximum gardent 0,3 % de poussée, jamais négatif.
+- Les autres pièces ne changent pas (même empreinte avant et après).
+
+**Bots** : `GAIN_POUCE` prolongée jusqu'à 420 % (étapes 2 et 6) ; elle s'arrêtait à 150 %. En duel, leur modèle sous-estime les gros Coups de pouce : 27 % au lieu de 36 % à 20 points, 17 au lieu de 36 % à 30. Pas corrigé.
+**Traverser un gobelin** : 0 % jusqu'à 8 m/s, même en accéléré × 8.
+Non vérifié : vraie visée des joueurs, partie en ligne à deux appareils. Données : `donnees/pouce-renfort-27-12.json` ; test : `node tests/pouce-renfort.mjs`.

@@ -2,11 +2,11 @@
 // et en anglais, et vérifie ce qu'il montre : caméra de suivi contre les gobelins, bouton ⏩, socle, ralenti de chute ou coup
 // fatal en duel, terrain neutre ; et que chaque doigt 👆 désigne bien son élément, caméra comprise.
 // Service de comptes FACTICE (src/comptes-config.js servi vide : sinon, sur localhost, le jeu parle à la VRAIE base).
-//   node tests/tuto-complet.mjs [chemin de playwright-core] [port] [cas : pc-fr,pc-en,tel-fr,tel-en,pc-fr-sobre] [dossier des captures]
+//   node tests/tuto-complet.mjs [chemin de playwright-core] [port] [cas : pc-fr,pc-en,tel-fr,tel-en,pc-fr-sobre,pc-fr-deux] [dossier des captures]
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const PW = process.argv[2] || 'D:/Projets/power clash/Sources/node_modules/playwright-core';
 const PORT = +(process.argv[3] || 8133);
-const CAS = (process.argv[4] || 'pc-fr,pc-en,tel-fr,tel-en,pc-fr-sobre').split(',');
+const CAS = (process.argv[4] || 'pc-fr,pc-en,tel-fr,tel-en,pc-fr-sobre,pc-fr-deux').split(',');
 const CAPT = process.argv[5] || null;
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium, devices } = createRequire(path.join(PW, 'package.json'))('playwright-core');
@@ -25,12 +25,14 @@ const ok = (c, nom, d) => { res.push(c); console.log(`${c ? 'ok   ' : 'ÉCHEC'} 
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 
 async function jouer(cas) {
-  // cas : pc|tel - fr|en [-sobre : ancien tutoriel __TUTO_SOBRE_AVANT] ; étape « Relancer » : pc-en sans argent (mis à 0), tel-fr bulle fermée
+  // cas : pc|tel - fr|en [-sobre : ancien tutoriel __TUTO_SOBRE_AVANT] [-deux : ancien déroulé à 2 duels, __TUTO_DEUX_COMBATS (avant le 27/12)] [-perdu | -nul : duel forcé perdu ou nul]
+  // [-refait : tutoriel déjà fait et récompense reçue, refait depuis les Réglages] [-recharge : page rechargée sur l'écran de fin (tutoDuel1 posé)] ; étape « Relancer » : pc-en sans argent (mis à 0), tel-fr bulle fermée
   // d'un toucher puis « Prêt » (argent assez), tel-en bulle fermée d'un toucher ET sans argent
-  const tel = cas.startsWith('tel'), en = cas.includes('-en'), sobre = cas.includes('sobre'), pauvre = cas === 'pc-en' || cas === 'tel-en', ferme = cas === 'tel-fr' || cas === 'tel-en';
+  const tel = cas.startsWith('tel'), en = cas.includes('-en'), sobre = cas.includes('sobre'), deux = cas.includes('deux'), perdu = cas.includes('perdu'), nul = cas.includes('nul'), refait = cas.includes('refait'), recharge = cas.includes('recharge'), pauvre = cas === 'pc-en' || cas === 'tel-en', ferme = cas === 'tel-fr' || cas === 'tel-en';
   const ctx = await nav.newContext(tel ? { ...devices['Pixel 7'] } : { viewport: { width: 1000, height: 650 }, deviceScaleFactor: 1 });
   const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
   if (sobre) await p.addInitScript(() => { globalThis.__TUTO_SOBRE_AVANT = true; });
+  if (deux) await p.addInitScript(() => { globalThis.__TUTO_DEUX_COMBATS = true; });
   await p.addInitScript(en => { if (sessionStorage.getItem('essai')) return; sessionStorage.setItem('essai', '1'); localStorage.clear(); localStorage.setItem('tc2-comptes-factices', '1'); if (en) localStorage.setItem('tc2-langue', 'en'); }, en);
   await p.goto(URL); await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 90000 }); await attendre(2500);
   const cdp = tel ? await ctx.newCDPSession(p) : null;
@@ -38,7 +40,7 @@ async function jouer(cas) {
   const visible = sel => p.evaluate(s => { const e = [...document.querySelectorAll(s)].find(n => (n.offsetParent !== null || getComputedStyle(n).position === 'fixed') && !n.closest('.cache')); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; }, sel);
   const clic = async sel => { const c = await visible(sel); if (!c) return false; if (tel) { await toucher('touchStart', c.x, c.y); await attendre(60); await toucher('touchEnd'); } else await p.mouse.click(c.x, c.y); return true; };
   const toile = () => p.evaluate(() => { const r = document.querySelector('canvas').getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; });
-  const vu = { seg: 0, segApres: 0, duelToupies: 0, offresPouvoir: null, augChoisie: null, botsAug: null, relanceSeule: null, bulleFermee: false, suivi: 0, suiviMax: 0, accel: false, accelClic: false, chuteVue: 0, coupFatal: 0, terrains: [], doigts: [], etapes: new Set(), lancers: 0, duels: 0, socle: null, bulleTexte: [] };
+  const vu = { lancersGob: 0, manches: new Set(), nbDuelsMax: 0, finTexte: null, finDuel: null, seg: 0, segApres: 0, duelToupies: 0, offresPouvoir: null, augChoisie: null, botsAug: null, relanceSeule: null, bulleFermee: false, suivi: 0, suiviMax: 0, accel: false, accelClic: false, chuteVue: 0, coupFatal: 0, terrains: [], doigts: [], etapes: new Set(), lancers: 0, duels: 0, socle: null, bulleTexte: [] };
   const suivi = await p.evaluate(async () => { const m = await import('./src/camSuivi.js'); window.__essaiSuivi = m.etatSuivi; return true; });
   // Relevé toutes les 150 ms : état de la caméra, bouton ⏩, doigt 👆 et ce qu'il y a sous lui
   const releve = setInterval(async () => {
@@ -51,7 +53,7 @@ async function jouer(cas) {
         // lignes de laser posées (t.laserDe change à chaque ligne, physics.js) et toupies lancées en duel (Jumelle)
         const mt = P.mesToupies || []; window.__essaiLaser ||= new WeakMap(); out.seg = 0;
         for (const t of mt) { const v = window.__essaiLaser.get(t); if (v && v !== t.laserDe) out.seg++; window.__essaiLaser.set(t, t.laserDe); }
-        out.nbDuels = P.nbDuels || 0; out.duelToupies = P.type === 'duel' ? mt.filter(t => t.lancee).length : 0;
+        out.nbDuels = P.nbDuels || 0; out.manche = P.manche; out.res = P.type === 'duel' && P.resultat ? String(P.resultat.gagne) : null; out.duelToupies = P.type === 'duel' ? mt.filter(t => t.lancee).length : 0;
         if (d && !d.classList.contains('cache') && !out.vise) {
           const x = parseFloat(d.style.left), y = parseFloat(d.style.top), sous = document.elementsFromPoint(x, y).find(n => !n.closest('#guideDoigt, #guide'));
           const l = window.__lanceurEcran?.();
@@ -60,6 +62,7 @@ async function jouer(cas) {
         }
         return out;
       });
+      if (r.type === 'cafards') vu.manches.add(r.manche); if (r.res) vu.resultat = r.res; vu.nbDuelsMax = Math.max(vu.nbDuelsMax, r.nbDuels);
       vu.seg += r.seg; if (r.type === 'duel' && r.nbDuels === 2) vu.segDuel2 = (vu.segDuel2 || 0) + r.seg; if (r.nbDuels >= 1 && !(r.type === 'duel' && r.nbDuels === 1)) vu.segApres += r.seg; if (r.nbDuels === 2) vu.duelToupies = Math.max(vu.duelToupies, r.duelToupies);
       vu.suiviMax = Math.max(vu.suiviMax, r.b); if (r.b > 0.5 && r.type === 'cafards') vu.suivi++;
       if (r.accel && r.type === 'cafards') vu.accel = true; if (r.chuteVue) vu.chuteVue++; if (r.coupFatal) vu.coupFatal++;
@@ -80,10 +83,11 @@ async function jouer(cas) {
       await p.mouse.move(l.x, l.y); for (let i = 1; i <= 10; i++) { await p.mouse.move(l.x + (i % 2 ? 60 : -60), l.y); await attendre(40); } await p.mouse.move(vx, l.y); await attendre(250);
       await p.mouse.move(vx, vy); await p.mouse.down(); await attendre(800); await p.mouse.up();
     }
-    vu.lancers++; await attendre(700); return true;
+    vu.lancers++; if (await p.evaluate(() => window.__tc2.partie.type) === 'cafards') vu.lancersGob++; await attendre(700); return true;
   }
   const debut = Date.now(); let fini = false, achete = 0, banni = 0, relances = 0, passes = 0, dernier = '', boitesClics = 0, captureDuel = false, captureGob = false;
-  await clic('#jouer');
+  if (refait) { await p.evaluate(() => { const s = window.__tc2.save(); Object.assign(s, { tutoFait: true, tutoDuel1: true, tutoRecompense: true, boites: 0 }); document.getElementById('refaireTuto').click(); }); await attendre(1500); }
+  else await clic('#jouer');
   while (Date.now() - debut < 9 * 60000) {
     const e = await p.evaluate(() => {
       const P = window.__tc2.partie, v = s => { const x = [...document.querySelectorAll(s)].find(n => (n.offsetParent !== null || getComputedStyle(n).position === 'fixed') && !n.closest('.cache')); return !!x; };
@@ -96,7 +100,13 @@ async function jouer(cas) {
     if (e.accel && !vu.accelClic) { vu.accelClic = await clic('#accelerer'); }
     if (e.type === 'cafards' && e.phase === 'jeu' && !captureGob && vu.suivi > 3 && CAPT) { captureGob = true; await p.screenshot({ path: path.join(CAPT, `tuto-${cas}-gobelins.png`), scale: 'css' }); }
     if (e.type === 'duel' && e.phase === 'jeu' && !captureDuel && CAPT && vu.lancers > 0) { captureDuel = true; await attendre(900); await p.screenshot({ path: path.join(CAPT, `tuto-${cas}-duel.png`), scale: 'css' }); }
-    if (e.tutoOk) { await clic('#tutoOk'); await attendre(1200); continue; }
+    if (e.tutoOk) { if (vu.finTexte == null) { await attendre(500); vu.finTexte = await p.evaluate(() => document.getElementById('tutoFin')?.innerText || ''); vu.finDuel = vu.nbDuelsMax;
+        vu.finApres = Math.round((Date.now() - debut) / 1000); if (CAPT) await p.screenshot({ path: path.join(CAPT, `tuto-${cas}-fin.png`), scale: 'css' }); }
+      if (recharge) { vu.avantRecharge = await p.evaluate(() => { const s = window.__tc2.save(); return { tutoDuel1: s.tutoDuel1, tutoFait: s.tutoFait, boites: s.boites }; });
+        const lire = () => p.evaluate(() => { const s = window.__tc2.save(); return { tutoFait: s.tutoFait, recompense: s.tutoRecompense, boites: s.boites, guide: !!document.querySelector('#guide:not(.cache)'), tuto: !!window.__tc2.partie.tuto && window.__tc2.partie.active }; });
+        await p.reload(); await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 90000 }); await attendre(2000); vu.recharge1 = await lire();
+        await p.reload(); await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 90000 }); await attendre(2000); vu.recharge2 = await lire(); fini = true; break; }
+      await clic('#tutoOk'); if (refait) { await attendre(1500); fini = true; break; } await attendre(1200); continue; }
     if (e.aug) { vu.augOffres = await p.evaluate(() => window.__tc2.partie.offreAug?.offres); await clic('.aug-carte[data-aug="jumelle"]'); await attendre(800);
       vu.augChoisie = await p.evaluate(() => ({ moi: window.__tc2.partie.moi.aug.ids, bots: window.__tc2.partie.joueurs.filter(j => j.bot).map(j => j.aug.ids.length) })); continue; }
     if (e.pret && /pouvoir|power/i.test(e.texte)) { vu.offresPouvoir = { offres: e.pouvoirEnVente, argent: e.argent };
@@ -108,6 +118,9 @@ async function jouer(cas) {
     if (ferme && !pauvre && e.offre && /amélioration|upgrade/i.test(e.texte)) await p.evaluate(() => { window.__tc2.partie.argent += 40; });
     if (pauvre && vu.relanceSeule === null && /Relancer|Reroll/i.test(e.texte)) { await p.evaluate(() => { window.__tc2.partie.argent = 0; }); await attendre(900);
       const t = await p.evaluate(() => ({ t: document.querySelector('#guide .guide-texte')?.textContent || '', imp: window.__relanceImpossible?.(), a: window.__tc2.partie.argent })); vu.relanceInfo = t; vu.relanceSeule = !/Relancer|Reroll/i.test(t.t); continue; }
+    // duel forcé perdu (ma toupie s'arrête) ou nul (les deux en même temps), une fois les deux toupies lancées
+    if ((perdu || nul) && !vu.force && e.type === 'duel' && e.phase === 'jeu') vu.force = await p.evaluate(nul => { const P = window.__tc2.partie; if (P.resultat || !P.mesToupies?.some(t => t.lancee) || !P.sesToupies?.some(t => t.lancee)) return false;
+      for (const t of [...P.mesToupies, ...(nul ? P.sesToupies : [])]) t.rotation = 0; return true; }, nul);
     if (e.vsPret) { await clic('.vs-pret'); vu.duels++; await attendre(800); continue; }
     if (e.lanceur && e.phase !== 'boutique') { await lancerGeste(); continue; }
     if (e.offre && /amélioration|upgrade/i.test(e.texte) && achete === 0) { await clic('#bilanContenu .offre:not([disabled])'); achete++; await attendre(600); continue; }
@@ -124,10 +137,14 @@ async function jouer(cas) {
     await attendre(300);
   }
   clearInterval(releve); await attendre(300);
-  const fin = await p.evaluate(() => ({ tutoFait: window.__tc2.save().tutoFait, guide: !!document.getElementById('guide') && !document.getElementById('guide').classList.contains('cache') }));
+  const fin = await p.evaluate(() => ({ boites: window.__tc2.save().boites, partieOuverte: !!window.__tc2.partie.active, tutoPartie: !!window.__tc2.partie.tuto, reprise: localStorage.getItem('tc2-reprise'), tutoFait: window.__tc2.save().tutoFait, guide: !!document.getElementById('guide') && !document.getElementById('guide').classList.contains('cache') }));
   const minutes = Math.round((Date.now() - debut) / 6000) / 10;
   // Contrôles
   ok(fini && fin.tutoFait && !fin.guide, `${cas} tutoriel joué en entier (${vu.lancers} lancers, ${vu.duels} appuis sur PRÊT, ${passes} « Passer », ${minutes} min)`, { etapes: [...vu.etapes].slice(-3), dernier });
+  if (!deux) ok(!fin.partieOuverte && fin.reprise == null, `${cas} partie du tutoriel fermée : rien à reprendre`, { partieOuverte: fin.partieOuverte, tuto: fin.tutoPartie, reprise: fin.reprise });
+  if (refait) ok(fin.boites === 0 && /déjà été reçue|already been received/.test(vu.finTexte || ''), `${cas} tutoriel refait : récompense pas redonnée`, { boites: fin.boites, texte: vu.finTexte });
+  if (recharge) ok(vu.avantRecharge?.tutoDuel1 && vu.recharge1?.tutoFait && vu.recharge1.boites === vu.avantRecharge.boites && vu.recharge2?.boites === vu.avantRecharge.boites && !vu.recharge1.guide && !vu.recharge1.tuto,
+    `${cas} page rechargée sur l'écran de fin : tutoriel fait, 3 paquets une seule fois`, { avant: vu.avantRecharge, recharge1: vu.recharge1, recharge2: vu.recharge2 });
   ok(vu.suivi > 5 && vu.suiviMax > 0.9, `${cas} caméra de suivi contre les gobelins`, { relevesSuivi: vu.suivi, max: Math.round(vu.suiviMax * 100) / 100 });
   if (sobre) ok(!vu.accel && !vu.chuteVue && !vu.coupFatal, `${cas} ancien tutoriel : ni ⏩, ni ralenti de chute, ni coup fatal`, { chuteVue: vu.chuteVue, coupFatal: vu.coupFatal });
   else {
@@ -135,7 +152,16 @@ async function jouer(cas) {
   ok(vu.chuteVue > 0 || vu.coupFatal > 0, `${cas} ralenti de chute ou coup fatal en duel`, { chuteVue: vu.chuteVue, coupFatal: vu.coupFatal });
   ok(vu.terrains.every(t => t === null), `${cas} terrain neutre dans les duels`, vu.terrains);
   }
-  if (!sobre) {
+  // 27/12 (Louis) : UN seul duel, puis l'écran de fin « Tu es prêt à jouer ! » ; ni boutique d'après-duel, ni pouvoir, ni augmente
+  if (!deux) {
+    ok(vu.nbDuelsMax === 1 && vu.finDuel === 1, `${cas} un seul duel, puis directement l'écran de fin`, { appuisPret: vu.duels, duelsJoues: vu.nbDuelsMax, duelsAvantFin: vu.finDuel, manchesGobelins: [...vu.manches] });
+    ok(vu.offresPouvoir === null && vu.augOffres === undefined, `${cas} plus d'étape du pouvoir ni de la Jumelle`, { pouvoir: vu.offresPouvoir, aug: vu.augOffres });
+    if (perdu || nul) ok(vu.force && vu.resultat === (nul ? 'null' : 'false') && vu.finDuel === 1, `${cas} duel ${nul ? 'nul' : 'perdu'} : écran de fin quand même`, { force: vu.force, resultat: vu.resultat });
+    ok(vu.lancersGob === 3, `${cas} 3 lancers contre les gobelins avant le duel`, { lancersGobelins: vu.lancersGob, lancers: vu.lancers });
+    const attendu = en ? /You're ready to play!/ : /Tu es prêt à jouer !/;
+    ok(attendu.test(vu.finTexte || '') && (!en || !/\b(Tu|tu|les|des|paquets|récompense|Aller)\b/.test(vu.finTexte)), `${cas} écran de fin « ${en ? "You're ready to play!" : 'Tu es prêt à jouer !'} »${en ? ' tout en anglais' : ''}`, vu.finTexte);
+  }
+  if (!sobre && deux) {
     ok(vu.offresPouvoir?.offres.some(o => o.payable) && vu.pouvoirAchete, `${cas} boutique d'après le 1er duel : un pouvoir en vente, payable, acheté`, vu.offresPouvoir);
     ok(vu.pouvoirAchete === "laser" && (vu.segDuel2 || 0) > 0, `${cas} un seul achat de Laser suffit : lignes de laser dans le duel qui suit`, { pouvoir: vu.pouvoirAchete, lignesApresAchat: vu.segApres, dans2eDuel: vu.segDuel2 || 0, lignesEnTout: vu.seg });
     ok(vu.augChoisie?.moi.includes('jumelle') && vu.augChoisie.bots.every(n => n === 0) && vu.augOffres?.length === 3, `${cas} un choix d'augmente (Jumelle parmi 3), aucune pour les bots`, { offres: vu.augOffres, ...vu.augChoisie });

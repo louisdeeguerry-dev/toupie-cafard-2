@@ -1118,7 +1118,8 @@ export function finTutoriel(premiere, suite) {
   const v = document.createElement('div');
   v.className = 'voile'; v.id = 'tutoFin'; v.style.zIndex = 28;
   v.innerHTML = `<div class="panneau" style="width:min(560px,100%);text-align:center">
-    <h2>🎓 Tutoriel terminé !</h2><p>Tu sais lancer, acheter, relancer, bannir et te battre en duel. Les vraies parties sont débloquées.</p>
+    ${globalThis.__TUTO_DEUX_COMBATS ? '<h2>🎓 Tutoriel terminé !</h2><p>Tu sais lancer, acheter, relancer, bannir et te battre en duel. Les vraies parties sont débloquées.</p>'
+      : `<h2>🎓 Tu es prêt à jouer !</h2><p>Tu sais lancer ta toupie${globalThis.__TUTO_SANS_POUCE || globalThis.__SANS_COUP_DE_POUCE ? '' : ', lui donner un coup de pouce'}, acheter des améliorations et te battre en duel. Les vraies parties sont débloquées.</p>`}
     ${premiere ? '<p><b>Ta récompense : 3 petits paquets</b></p><div style="font-size:54px">📦📦📦</div>'
       : '<p class="petit">La récompense (3 petits paquets) a déjà été reçue : elle n\'est donnée qu\'une fois.</p>'}
     <div class="actions" style="margin-top:14px"><button class="btn" id="tutoOk">${premiere ? 'Aller les ouvrir ▶' : 'Continuer ▶'}</button></div></div>`;
