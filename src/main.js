@@ -228,6 +228,7 @@ if (!globalThis.__ICONES_MENU_EMOJI) for (const [nav, n] of Object.entries({ men
 initEmotes(() => save); initSocle(scene, camera); // 17/12 soir : socle des augmentes sur le bureau // 17/12 soir : émoticônes en partie (banque du joueur)
 initIcones(); // 17/12 soir : icônes dessinées à la place des emojis
 demarrerLangue(); brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages)
+brancherNotes(); // 27/12 : 📜 Nouveautés (src/notes-maj.js)
 let ecranActuel = 'menu';
 let ouverture = null; // ouverture de boîtes en cours (déclarée avant allerA, qui la ferme si besoin)
 function allerA(ecran) {
@@ -272,6 +273,7 @@ fenetreAide.addEventListener('click', e => { if (e.target === fenetreAide) fenet
 // Un clic sur une ligne équipe ce build (la toupie et le lanceur changent à droite) ; « Ouvrir » (ou double-clic) passe
 // à l'édition : toupie à gauche, colonne des emplacements à droite.
 import { $, esc } from './outils.js';
+import { brancherNotes } from './notes-maj.js';
 let renomme = -1, enListeBuilds = false, dernierClic = { i: -1, t: 0 };
 function pageBuilds(ouvrir) {
   enListeBuilds = ouvrir;
