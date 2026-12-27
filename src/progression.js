@@ -34,6 +34,27 @@ export const RANGS = [
   { nom: 'Maître de la Toupie', icone: '👑', min: 1900 },
 ];
 export const rangDe = points => [...RANGS].reverse().find(r => points >= r.min);
+// 27/12 (Louis : rang et statistiques quand on choisit « Classée ») : chaque résultat classé du serveur compté UNE fois par match
+// (save.classeStats : parties, victoires = 1re place comme recompenser(), somme des places, derniers matchs comptés).
+// Match annulé, contesté ou non compté : rien. Le serveur ne garde ni victoires ni places passées : le comptage part de zéro.
+export function compterClassee(save, d) {
+  const place = Math.round(Number(d?.rang));
+  if (!d || d.etat !== 'fini' || d.compte === false || d.match == null || !(place >= 1 && place <= 8)) return false;
+  const c = save.classeStats = { parties: 0, victoires: 0, sommePlaces: 0, ...(save.classeStats && typeof save.classeStats === 'object' ? save.classeStats : {}) };
+  if (!Array.isArray(c.matchs)) c.matchs = [];
+  const id = String(d.match); if (c.matchs.includes(id)) return false;
+  c.matchs = [...c.matchs, id].slice(-50);
+  c.parties = (+c.parties || 0) + 1; c.victoires = (+c.victoires || 0) + (place === 1 ? 1 : 0); c.sommePlaces = (+c.sommePlaces || 0) + place;
+  return true;
+}
+// pourcentages arrondis (victoires + défaites = 100) et place moyenne à 0,1 près ; null tant qu'aucune partie n'est comptée (jamais « 0 % »)
+const pct = (a, n) => Math.round((100 * a) / n);
+export function statsClassee(save) {
+  const c = save?.classeStats || {}, n = Math.max(0, Math.floor(+c.parties || 0));
+  if (!n) return null;
+  const v = Math.min(n, Math.max(0, +c.victoires || 0));
+  return { parties: n, victoires: pct(v, n), defaites: 100 - pct(v, n), place: Math.round((10 * (+c.sommePlaces || 0)) / n) / 10 };
+}
 // 25/12 (Louis) : classé en ligne : une boîte mystère par rang atteint (Bois à Maître : 7 au plus), une seule fois par rang,
 // d'après le meilleur total du serveur (classe_rang.meilleur, qui ne redescend jamais). save.boitesRang = noms des rangs déjà
 // récompensés ; deux sauvegardes se fusionnent (union) : jamais deux fois la même boîte. Interrupteur : __BOITES_RANG_AVANT.
