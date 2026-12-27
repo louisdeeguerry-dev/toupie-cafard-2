@@ -8,8 +8,8 @@ const { STATS } = await import('../../src/stats.js'), { PRIX_PROPRE } = await im
 const stats = STATS.map(s => s.id).filter(s => !['vitalite', 'multi'].includes(s)), table = Array.from({ length: 101 }, (_, i) => +partParfait(i / 100, 0.03 /* 27/12 : joueurs FORTS (30 ms), comme le banc */, 20000).toFixed(3));
 for (const [nom, prix] of Object.entries(REG)) { fs.writeFileSync(path.join(OUT, 'tache.json'), JSON.stringify([{ nom, k: 'p', n: N, stats, table, niveau: 'fort', a: {} }])); const f = path.join(OUT, nom + '.json'), t0 = Date.now();
   const P = { ...PRIX_PROPRE }; for (const [s, m] of Object.entries(prix)) P[s] = (P[s] || 1) * m;
-  const src = fs.readFileSync(path.join(ICI, '../../src/data/boutique.js'), 'utf8'), ligne = src.match(/export const PRIX_PROPRE = .*;/)[0];
-  const r = spawnSync(process.execPath, [path.join(ICI, 'pouce.mjs'), PW, path.join(OUT, 'tache.json'), f, '50', PAGES], { env: { ...process.env, GRAINE: '11', REMPLACER: JSON.stringify([['src/data/boutique.js', ligne, `export const PRIX_PROPRE = ${JSON.stringify(P)};`]]) }, stdio: ['ignore', 'ignore', 'inherit'] });
+  const src = fs.readFileSync(path.join(ICI, '../../src/data/pieces.js'), 'utf8'), ligne = src.match(/export const PRIX_PROPRE = .*;/)[0];
+  const r = spawnSync(process.execPath, [path.join(ICI, 'pouce.mjs'), PW, path.join(OUT, 'tache.json'), f, '50', PAGES], { env: { ...process.env, GRAINE: '11', REMPLACER: JSON.stringify([['src/data/pieces.js', ligne, `export const PRIX_PROPRE = ${JSON.stringify(P)};`]]) }, stdio: ['ignore', 'ignore', 'inherit'] });
   if (r.status) throw new Error(nom); console.log(`${nom} : ${N} parties, ${((Date.now() - t0) / 1000).toFixed(0)} s`); }
 const L = fs.readdirSync(OUT).filter(f => f.endsWith('.json') && f !== 'tache.json').map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(OUT, f)))[0].parties]), moy = a => a.reduce((x, y) => x + y, 0) / a.length, R = {};
 for (const [nom, P] of L) { const J = P.flat(), r = R[nom] = { or: moy(J.map(j => j.or)), etapes: moy(P.map(p => p[0].e)), pts: {}, part: {}, s: {} }; const tot = J.reduce((a, j) => a + Object.values(j.dep).reduce((x, y) => x + y, 0), 0);
