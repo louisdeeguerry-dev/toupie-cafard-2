@@ -1005,16 +1005,18 @@ if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2')
 .ch-ligne.ch-sous { padding-left: 16px; opacity: .85; font-size: 12px; } .ch-note { opacity: .85; }
 .chances .ch-ligne, .chances .ch-note { color: #fff; opacity: 1; } .chances .ch-sous, .chances .ch-note { color: #f3ecff; } /* 26/12 : notes lisibles, comme la carte du pass */
 /* 27/12 : marché noir (src/marcheNoir.js). #marcheDecor : emplacement vide réservé au décor de l'Artiste (derrière le contenu) */
-.carte-marche { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding: 12px 10px; border-radius: 14px; color: #fff; background: linear-gradient(160deg, #15101c, #2a1730 60%, #3d1d1d); box-shadow: 0 4px 0 #0b070f, 0 8px 18px rgba(0,0,0,.45); border: 1px solid rgba(255,210,63,.25); }
+.carte-marche { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding: 18px 14px 12px; border-radius: 14px; color: #fff; background: #0c211b; box-shadow: 0 4px 0 #0b070f, 0 8px 18px rgba(0,0,0,.45); border: 1px solid rgba(233,185,73,.45); }
 @media (min-width: 721px) { .boutique-meta { max-height: calc(100dvh - 86px); overflow-y: auto; } .boutique-meta > * { flex-shrink: 0; } }
 .carte-marche { flex-shrink: 0; }
 .carte-marche.cache { display: none; } .carte-marche > :not(.mn-decor) { position: relative; z-index: 1; }
-.mn-decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.mn-tete { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .mn-tete b { font-size: 16px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.mn-decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; /* 27/12 (Artiste) : le même monde que l'étal 3D (src/etalNoir.js) : tapis sombre, lueur de lanterne, rideaux. Images (outils/boutique-carte-marche.mjs), pas de dégradés CSS : ils bloquaient l'entrée 310 ms */
+  background: url(assets/boutique/carte-feston.webp) 0 0 / 24px 13px repeat-x, url(assets/boutique/carte-rideau.webp) left / 8px 8px repeat-y, url(assets/boutique/carte-rideau.webp) right / 8px 8px repeat-y, url(assets/boutique/carte-fond.webp) 0 0 / 100% 100% no-repeat; }
+.carte-marche.mn-appel { animation: mn-appel 1.5s ease-out; } @keyframes mn-appel { 0%, 55% { outline: 3px solid #ffc861; outline-offset: -3px; } 100% { outline: 3px solid transparent; outline-offset: -3px; } } /* on vient de toucher l'étal 3D */
+.mn-tete { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .mn-tete b { font-size: 16px; color: #ffe3a6; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
 .mn-reste { font-size: 12px; font-weight: 800; background: rgba(0,0,0,.4); padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
 .carte-marche .petit { color: #fff; opacity: .9; }
 .mn-pieces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.mn-piece { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 40px; padding: 8px 6px; border-radius: 12px; background: rgba(255,255,255,.06); border: 2px solid var(--rar); color: #fff; text-align: center; cursor: pointer; }
+.mn-piece { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 40px; padding: 8px 6px; border-radius: 12px; background: rgba(6,10,12,.5); border: 2px solid var(--rar); color: #fff; text-align: center; cursor: pointer; }
 .mn-piece:hover, .mn-piece:focus-visible { background: rgba(255,255,255,.12); }
 .mn-image { width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); } .mn-icone { display: flex; align-items: center; justify-content: center; font-size: 40px; }
 .mn-rar { color: var(--rar); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; }

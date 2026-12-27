@@ -28,10 +28,17 @@ const V = new URL(import.meta.url).searchParams.get('v') || '26-12';
 const LIGNE = -0.015, PAQUET = { x: -0.155, n: 34 }, CARTON = { x: 0.15, n: 50 }, PIGNON = { x: -0.0225, n: 19, r: 0.030 };
 const MANIVELLE = { x: -0.0225, y: 0.085, r: 0.020 }, BIELLE = 0.1;
 const RAIL = { l: 0.4477, r: 0.10, y: 0.30, z: 0.50, maillons: 77, boites: 7 };
-const VUE = { fov: 30, elev: 0.215, demiL: 0.345, demiLTel: 0.325, bas: -0.085, haut: 0.665, hautTel: 0.33 };
+const VUE = { fov: 30, elev: 0.215, demiL: 0.345, demiLTel: 0.325, bas: -0.085, haut: 0.665, hautTel: 0.33, basEtal: -0.215, hautEtal: 0.655, basTelEtal: -0.225, hautTelEtal: 0.29 }; // …Etal : marché noir ouvert, le tiroir sort sous le comptoir
 export const NICHE = { x: 0, y: -0.024, z: -0.725 }, CLAIR = 1.5;
 
 let P = null, actif = false, chargement = null, survol = null, appui = null, choix = null, scene = null, avance = 0, age = 0, tRate = 5;
+// 27/12 : étal du marché noir (src/etalNoir.js), chargé seulement marché ouvert et boutique ouverte. main.js donne la lecture de l'étal du jour.
+let lireEtal = null, etal = null, etalDemande = false, tEtal = 0; export const brancherEtal = f => { lireEtal = f; }; export const versCarteMarche = () => etal?.versCarte();
+function suivreEtal(dt) {
+  if ((tEtal -= dt) > 0) return; tEtal = 0.5; const e = lireEtal?.() || null;
+  if (e && !etal && !etalDemande) { etalDemande = true; import('./etalNoir.js').then(m => { etal = m; tEtal = 0; m.entrer(); }).catch(x => console.warn('étal du marché noir indisponible', x)); }
+  etal?.regler(P, e);
+}
 const aPreparer = []; export const ajouterAPreparer = f => aPreparer.push(f); // f(P) : ajoute ses objets à P.g avant la préparation
 const souris = { x: 9, y: 9, bouge: false };
 // Ressort exact et stable ; z = 1 : aucun rebond, z < 1 : léger rebond. Position et vitesse restent continues quand le but change.
@@ -132,7 +139,7 @@ export async function envoyer(hote, racine, parBloc = false) {
 
 export const preparerBoutique3d = () => (chargement ||= construire().then(p => { P = p; if (actif && !retenu) entrer(); return p; }).catch(e => { chargement = null; throw e; }));
 function entrer() {
-  vitrine.add(P.g); age = 0; mesurer(); choix = scene = survol = appui = null; jour.poser(0); const b = butCamera(); // les lampes s'allument pendant que la caméra entre
+  tEtal = 0; suivreEtal(0); etal?.entrer(); vitrine.add(P.g); age = 0; mesurer(); choix = scene = survol = appui = null; jour.poser(0); const b = butCamera(); // les lampes s'allument pendant que la caméra entre
   viserCentre(); cam.ox.poser(centre.x); cam.oy.poser(centre.y); cam.x.poser(b.x); cam.y.poser(b.y + 0.02); cam.z.poser(b.z); cam.d.poser(b.d * (calme.matches ? 1 : 1.32)); cam.az.poser(calme.matches ? 0 : -0.24); cam.el.poser(b.el + (calme.matches ? 0 : 0.12));
   for (const m of P.produits) m.visible = m.userData.ombre.visible = true;
 }
@@ -175,7 +182,7 @@ function surRail(s) { // résultat dans pt : aucun tableau créé
 const LONGUEUR = 2 * (2 * RAIL.l + Math.PI * RAIL.r);
 
 const ray = new THREE.Raycaster(); ray.layers.set(COUCHE);
-function viser() { souris.bouge = false; touches.length = 0; ray.setFromCamera(ndc.set(souris.x, souris.y), vitrineCam); ray.intersectObjects(P.produits, false, touches); survol = touches[0]?.object.userData.produit || null; }
+function viser() { souris.bouge = false; touches.length = 0; ray.setFromCamera(ndc.set(souris.x, souris.y), vitrineCam); ray.intersectObjects(P.produits, false, touches); const z = etal?.zone(); if (z) ray.intersectObject(z, false, touches); survol = touches[0]?.object.userData.produit || null; }
 
 export function majBoutique3d(dt, t) {
   if (!boutique3dActive()) return;
@@ -204,13 +211,14 @@ export function majBoutique3d(dt, t) {
   // 5. Toupies : rotation propre et précession ; celle de la niche s'efface devant la boîte
   for (let i = 0; i < 3; i++) { const x = P.demos[i], pr = x.sens * t * 1.1 + x.ph; x.axe.rotation.set(Math.cos(pr) * 0.07, 0, Math.sin(pr) * 0.07); x.o.rotation.y += x.sens * 13 * dt; if (i === 2) { const s = x.ech * Math.max(0, 1 - e * 2.5); x.axe.visible = s > 0.01; if (x.axe.visible) x.axe.scale.setScalar(s); } }
   // 6. Voleur : se cache vite, ressort lentement
-  if (P.voleur) { const q = P.voleur, c = (t % 13) / 13, cache = survol || choix || S; q.h.w = cache ? 15 : 4.5; const h = q.h.vers(cache ? -0.05 : c > .25 && c < .75 ? 0.125 : c > .16 && c <= .25 ? 0.035 : -0.05, dt); q.s.visible = h > -0.045; if (q.s.visible) { q.s.position.y = h; q.s.rotation.y = 0.35 + Math.sin(t * 1.3) * 0.25; q.mx.update(dt); } }
+  if (P.voleur) { const q = P.voleur, c = (t % 13) / 13, etalVu = survol === 'marche' && !choix && !S, cache = !etalVu && (survol || choix || S); q.h.w = cache ? 15 : etalVu ? 9 : 4.5; const h = q.h.vers(cache ? -0.05 : etalVu ? 0.125 : c > .25 && c < .75 ? 0.125 : c > .16 && c <= .25 ? 0.035 : -0.05, dt); q.s.visible = h > -0.045; if (q.s.visible) { q.s.position.y = h; q.s.rotation.y = 0.35 + Math.sin(t * 1.3) * 0.25; q.mx.update(dt); } }
   // 7. Lumières : le magasin s'allume en entrant (lampes, tubes, puis enseigne), et baisse pendant le trajet vers la niche
   const j = Math.max(0, jour.vers(S ? S.jour : 1, dt)), lj = S ? S.lampe : j; P.mMat.color.setScalar(CLAIR * j); if (LEGER) P.mVernis.color.setScalar(CLAIR * j); else P.mVernis.emissiveIntensity = CLAIR * j;
   for (let i = 0; i < 4; i++) P.lampes[i].l.intensity = P.lampes[i].i * lj; P.metal.envMapIntensity = 1.25 * j; P.laque.envMapIntensity = 1.2 * lj; P.jouet.envMapIntensity = 1.1 * j;
   P.tubes.color.setScalar(calme.matches || age > 0.42 ? (S ? S.tube : Math.max(j, 0.35)) : age < 0.16 ? 0.05 : age < 0.22 ? 0.8 : age < 0.28 ? 0.1 : 0.7);
   tRate -= dt; if (tRate < -0.5) tRate = 6 + Math.random() * 7; const rate = !calme.matches && (age < 0.45 || (age < 0.75 && Math.sin(age * 60) > 0) || (tRate < 0 && Math.sin(tRate * 70) > 0.2)); P.enseigne.color.copy(P.enseigne.userData.c).multiplyScalar(rate ? 0.2 : Math.max(j, 0.35));
   if (P.poussiere) { const q = P.poussiere.geometry.attributes.position, A = q.array; for (let i = 0; i < A.length; i += 3) { A[i] += Math.sin(t * .4 + i) * dt * .006; A[i + 1] += dt * 0.006; if (A[i + 1] > .5) A[i + 1] = 0; } q.needsUpdate = true; }
+  suivreEtal(dt); etal?.maj(dt, t, S ? S.tube : j, survol === 'marche', appui === 'marche'); // 27/12 : marché noir
   P.g.updateMatrixWorld(true); camera(dt, t); if (souris.bouge && !S?.maitre) viser(); // après la caméra : l’atelier la bouge aussi
 }
 
@@ -225,10 +233,10 @@ addEventListener('resize', () => { if (boutique3dActive()) mesurer(); });
 { const e = document.querySelector('#boutiqueMeta .panneau'); if (e && globalThis.ResizeObserver) new ResizeObserver(() => { if (boutique3dActive()) mesurer(); }).observe(e); }
 const but = { x: 0, y: 0, z: 0, d: 1, el: 0 };
 function butCamera() {
-  const { W, H, pc } = place, fx = (place.x1 - place.x0) / W, fy = Math.max(.15, (place.y1 - place.y0) / H), demi = Math.tan(THREE.MathUtils.degToRad(VUE.fov / 2)), haut = pc ? VUE.haut : VUE.hautTel;
-  but.d = Math.max((pc ? VUE.demiL : VUE.demiLTel) / (demi * (W / H) * fx), (haut - VUE.bas) / 2 / (demi * fy)) + 0.13; but.x = but.z = 0; but.y = (haut + VUE.bas) / 2 - 0.02; but.el = VUE.elev;
+  const { W, H, pc } = place, fx = (place.x1 - place.x0) / W, fy = Math.max(.15, (place.y1 - place.y0) / H), demi = Math.tan(THREE.MathUtils.degToRad(VUE.fov / 2)), e = etal?.place() || 0, bas = e ? (pc ? VUE.basEtal : VUE.basTelEtal) : VUE.bas, haut = pc ? (e ? VUE.hautEtal : VUE.haut) : e ? VUE.hautTelEtal : VUE.hautTel;
+  but.d = Math.max((pc ? VUE.demiL : VUE.demiLTel) / (demi * (W / H) * fx), (haut - bas) / 2 / (demi * fy)) + 0.13; but.x = but.z = 0; but.y = (haut + bas) / 2 - 0.02; but.el = VUE.elev;
   if (scene?.maitre) scene.camera(but, place, demi);
-  else { const id = choix || survol, f = choix ? 1 : survol ? 0.10 : 0; if (id) { const c = id === 'carton'; but.x += ((c ? CARTON.x : PAQUET.x) - but.x) * f; but.y += ((c ? 0.12 : 0.09) - but.y) * f; but.d *= 1 - f * 0.30; } }
+  else { const id = choix || (survol === 'marche' ? null : survol), f = choix ? 1 : survol ? 0.10 : 0; if (id) { const c = id === 'carton'; but.x += ((c ? CARTON.x : PAQUET.x) - but.x) * f; but.y += ((c ? 0.12 : 0.09) - but.y) * f; but.d *= 1 - f * 0.30; } }
   return but;
 }
 const centre = { x: 0, y: 0 }; // point de l'écran où se place le sujet

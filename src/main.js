@@ -49,7 +49,7 @@ import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
 import { initParametres, surveillerPerf, cameraSuit, cameraDuelSuit, vueSuivie, basculerVue } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces, definirEclat, definirFin, definirPasser, accelerer, etatOuverture } from './ouverture-niche.js'; // 26/12 : nouvelle ouverture (niche du magasin 3D) ; ./ouverture3d.js sert de secours
-import { preparerBoutique3d, boutique3d, boutique3dActive, majBoutique3d, pointer as pointer3d, survoler as survoler3d, appuyer as appuyer3d, relacher as relacher3d, choisir as choisir3d, mouvement as mouvement3d, COUCHE as COUCHE3D } from './boutique3d.js';
+import { preparerBoutique3d, boutique3d, boutique3dActive, majBoutique3d, pointer as pointer3d, survoler as survoler3d, appuyer as appuyer3d, relacher as relacher3d, choisir as choisir3d, mouvement as mouvement3d, brancherEtal, versCarteMarche, COUCHE as COUCHE3D } from './boutique3d.js';
 // 26/12 : boutique 3D, ouverture dans la niche. globalThis.__BOUTIQUE_AVANT_26_12 = true : ancienne boutique et ancienne ouverture
 const BOUTIQUE_AVANT = !!globalThis.__BOUTIQUE_AVANT_26_12; let boutique3dPanne = false; // panne : chargement raté ou erreur → l'ancienne boutique revient seule
 if (BOUTIQUE_AVANT) document.body.classList.add('boutique-avant'); // (index.html : la bulle du tutoriel garde son ancienne place)
@@ -59,7 +59,7 @@ import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debu
 import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
 import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal, prixLocal } from './pass.js';
 import { paiementPret, payer, lireLivraisons, LIENS_LEGAUX, boitesInterditesIci } from './paiement.js';
-import { demarrerMarche, majMarche } from './marcheNoir.js'; // 27/12 : marché noir de la boutique (caché tant que le serveur n'est pas prêt) // 26/12 : paiement Stripe en mode test, ÉTEINT (PAIEMENT_ACTIF)
+import { demarrerMarche, majMarche, etatMarche } from './marcheNoir.js'; // 27/12 : marché noir de la boutique (caché tant que le serveur n'est pas prêt) // 26/12 : paiement Stripe en mode test, ÉTEINT (PAIEMENT_ACTIF)
 import { htmlChances } from './chances.js'; // 26/12 : chances réelles des boîtes, calculées depuis le tirage // 26/12 : pass de combat (caché : ?achats=1)
 import { creerSalon, rejoindreSalon, fermerSalon, quitterPartie, lancerPartie as lancerMulti, choisirBots, choisirMode, compo, salon as SALON, MAX_JOUEURS, repriseSauvee, oublierReprise } from './multi.js';
 import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './match.js';
@@ -1398,8 +1398,9 @@ renderer.domElement.addEventListener('pointermove', e => {
 renderer.domElement.addEventListener('click', e => {
   if (!enBoutique()) return;
   const id = boutique3dActive() ? appui3d : produitSous(ndc(e), vitrineCam); appui3d = null;
-  if (id) proposerAchat(id);
+  if (id === 'marche') versCarteMarche(); else if (id) proposerAchat(id); // 27/12 : l'étal du marché noir mène à sa carte
 });
+brancherEtal(etatMarche); // 27/12 : l'étal 3D suit les pièces de src/marcheNoir.js
 // Les mêmes paquets en boutons dans le panneau (plus simple au doigt et au clavier)
 // 26/12 : carte du pass de combat (cachée sans ?achats=1 ; achat inactif ; activation d'essai en local seulement)
 function majCartePass() {
