@@ -3918,3 +3918,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-27 — 7 pièces des Lames déployables : publiées (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Faire créer des pièces qui portent la stat « Lames déployables » (demande de Louis : « plein de pièces qui auront ces stats à l'intérieur »), avec une forme qui explique le bonus et le malus, sans crédit Meshy ni changement des pièces existantes.
 **Fait** : 7 pièces modélisées, branchées (boîtes, collection, atelier, français et anglais) ; portée vue = portée réelle, PC et format téléphone, 0 erreur ; 111 pièces d'avant inchangées ; publié.
+
+## 2026-12-27 — Notifications sur téléphone : prêtes, à installer (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Vérifier si le jeu installé sur un téléphone peut envoyer des notifications et, si oui, les préparer : sobres, au choix du joueur, sans casser l'actualisation du jeu.
+**Fait** : possible sur Android et iPhone (iOS 16.4, jeu installé) ; un rappel par jour au plus, vers 18 h, si le joueur n'a pas ouvert le jeu ; défaut d'envoi trouvé à la relecture et corrigé ; essais simulés réussis. Rien d'installé : attend le oui de Louis et un essai sur un vrai téléphone.

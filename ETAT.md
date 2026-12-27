@@ -3,6 +3,8 @@
 ## 25/12/2026 — File d'attente (chef de projet)
 **Actualisation du jeu (27/12)** : bouton dans Paramètres et mise à jour automatique en fin de partie, `5aac2f2`, étiquette `19382efe`, `src/actualisation.js`, interrupteur `__SANS_ACTUALISATION`.
 **Retour en partie (27/12)** : publié sur la version d’essai depuis `achats-ouverts`, étiquette `0f830d90` ; interrupteurs `__SANS_RETOUR_PARTIE`, `__SANS_REPRISE_SEULE`. Reste connu : recharger pendant une manche de gobelins la recommence.
+**Notifications (27/12)** : prêtes et contrôlées, branche `notifications` (`533f05d`), PAS installées ni publiées : attendent le oui de Louis. SQL `docs/supabase/notifications.sql` sha256 `ff58e744…4e31`. Mode d'emploi : `docs/NOTIFICATIONS.md` de la branche. **Marché noir** : en préparation, branche `marche-noir` (4 pièces par jour, 0,70 / 1,10 / 1,60 / 2,40 €).
+
 **7 pièces des Lames déployables (27/12)** : publiées, `edf85ca`, étiquette `0983743f`. 118 pièces, les 111 d'avant inchangées. Couronnes canif, éventail, faucheuse ; âmes parapluie, libellule ; bases à masselottes, à tiroirs. Allure des lames : `src/lamesFormes.js`. Malus rabotés au niveau 1 : masselottes 1,09 point de bonus au lieu de 1,60. Aucun bot ne les vise. Ne plus revenir à une version plus ancienne (efface ces pièces chez les joueurs).
 
 **Lames déployables (27/12)** : publiées, `23687d7`, étiquette `5d2afd0d`. Stat `deploie`, 0,25 cm de portée par point × rotation du moment, coup de contact normal, riposte de l'adversaire gardée ; achetable en boutique, 4 sabres faits en code. Valeurs : `docs/LAMES-DEPLOYABLES-VALEURS.md`. Sans elles : `__SANS_LAMES_DEPLOYABLES`. Ensuite : 7 pièces qui les portent (points dans ce document), sans Meshy.
