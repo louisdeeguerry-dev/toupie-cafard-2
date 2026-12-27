@@ -30,6 +30,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__BOUTIQUE_3D` | src/boutique3d.js:23 |  |
 | `__BOUTIQUE_APRES_QUITTER` | src/main.js:611, src/ui.js:852 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
 | `__BOUTIQUE_AVANT_26_12` | src/main.js:54, src/main.js:55 | 26/12 : boutique 3D, ouverture dans la niche. globalThis.__BOUTIQUE_AVANT_26_12 = true : ancienne boutique et ancienne ouverture |
+| `__BOUTIQUE_TEL_AVANT` | src/boutique3d.js:29 | 27/12 : boutique sur téléphone. globalThis.__BOUTIQUE_TEL_AVANT = true : ancien cadrage, ancien panneau, ancienne résolution |
 | `__BRUITS_CAFARDS` | src/audio.js:762, src/audio.js:877 | Anciens bruits de cafards : globalThis.__BRUITS_CAFARDS = true (et toujours quand les cafards sont dessinés : ?gobelins=0). |
 | `__BUDGET_POINTS` | src/data/pieces.js:428 | 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire) |
 | `__BUREAU_BOIS_AVANT` | src/ambiance3d.js:17, src/topMesh.js:61 |  |
@@ -62,7 +63,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__CUVE2` | src/cuve2.js:1, src/cuve2.js:9, src/cuve2.js:10 | La Cuve, version 2 (24/12, Louis : « rendre plus visuel le terrain en forme de bol »). Choisie par Louis le 24/12 : Cuve normale. Ancienne : ?cuve2=0 ou globalT |
 | `__DECOR_FLOTTANT` | src/ambiance3d.js:16 |  |
 | `__DECOR_TERRAINS_V1` | src/decorTerrains.js:6, src/decorTerrains.js:19, src/decorTerrains.js:311, src/decorTerrains.js:312 | Ancien décor (formes simples de scene.js DECORS et ambiance3d.js BUREAUX) : en place, masqué ; globalThis.__DECOR_TERRAINS_V1 = true |
-| `__DECOR_V1` | src/scene.js:341, src/scene.js:342, src/scene.js:682 | 17/12 : avec les objets Blender v2, le décor v1 (bois) et les formes de l'établi sont masqués |
+| `__DECOR_V1` | src/scene.js:350, src/scene.js:351, src/scene.js:691 | 17/12 : avec les objets Blender v2, le décor v1 (bois) et les formes de l'établi sont masqués |
 | `__DEGATS_AVANT_21_12` | src/combat.js:41, src/combat.js:42, src/data/aide-stats.js:6 | masse = masse ÷ MASSE_BASE, lames = lames du jeu (1 + bonus). Anciennes règles (degatsCoup, degatsCafardRotation) : globalThis.__DEGATS_AVANT_21_12 = true |
 | `__DIAMETRE_211_21_12` | src/data/pieces.js:505 | 21/12 (Louis, « moyenne », arène 0,55 m) : 2,11 → 1,5 (+0,7 cm par point) ; ancien : __DIAMETRE_211_21_12 |
 | `__DIAMETRE_AVANT_21_12` | src/data/pieces.js:504, src/data/pieces.js:505, src/stats.js:233 | Placé APRÈS le budget des pièces : elles gardent leurs points. Ancien : globalThis.__DIAMETRE_AVANT_21_12 = true |
@@ -151,7 +152,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PASSE_AVANT_27_12` | src/data/pieces.js:518, src/stats.js:211 | et Blocage (0,662), et on baisse le Diamètre contre les gobelins (1,5). Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__PASSE_AVANT |
 | `__PATTES_CAFARDS_INSTANCIEES` | src/bugs.js:182 |  |
 | `__PENTE_GLOBALE` | src/data/pieces.js:42 | 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud) |
-| `__PERF_SOLO_AVANT` | src/fx.js:47, src/fx.js:92, src/scene.js:430, src/scene.js:431 (+2) |  |
+| `__PERF_SOLO_AVANT` | src/fx.js:47, src/fx.js:92, src/scene.js:439, src/scene.js:440 (+2) |  |
 | `__PIECES_AVANT_21_12` | src/data/pieces.js:428 | 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire) |
 | `__PIEGE_ANCIEN` | src/bugs.js:384, src/bugs.js:385 | Anciennes valeurs et ancien dessin (toile grise, posée tout de suite) : globalThis.__PIEGE_ANCIEN = true |
 | `__PIEGES_AVANT_26_12` | src/data/aide-stats.js:91, src/data/cafards.js:24, src/physics.js:178, src/physics.js:179 | Pièges des gobelins : même formule, force 1. Avant (frein continu, la toupie s'arrêtait dedans) : globalThis.__PIEGES_AVANT_26_12 = true |
@@ -212,7 +213,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SUCCES_AVANT` | src/succes.js:6, src/succes.js:10 | Ancien jeu (aucun succès) : globalThis.__SUCCES_AVANT = true. |
 | `__SUCCES_BARRE_AVANT` | src/main.js:1039 |  |
 | `__tc2Etincelles` | src/fx.js:212, src/fx.js:250 | (pour les tests) |
-| `__tc2Perf` | src/boutique3d.js:126 |  |
+| `__tc2Perf` | src/boutique3d.js:132 |  |
 | `__TICTAC` | src/audio.js:1043, src/audio.js:1079 | oiseau (avant : tic-tac + oiseau) |
 | `__TOILE_AVANT_26_12` | src/bots.js:285, src/data/aide-stats.js:31, src/data/aide-stats.js:90, src/physics.js:59 (+5) | pouvoirs contre les toupies |
 | `__toileMesures` | src/physics.js:469 | (tests : vitesse pendant la charge) |

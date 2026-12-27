@@ -1248,6 +1248,7 @@ export default {
 "Voir les chances réelles": "See the real odds",
 "🎲 Chances réelles des boîtes": "🎲 Real odds of the boxes",
 "Chances réelles des boîtes": "Real odds of the boxes",
+"Agrandir ou réduire le panneau": "Expand or shrink the panel",
 "🎲 Chances à chaque pièce tirée (le Gros carton en tire {n})": "🎲 Odds for each part drawn (the Big crate draws {n})",
 "Chances à chaque pièce tirée (le Gros carton en tire {n})": "Odds for each part drawn (the Big crate draws {n})",
 "Dont lot légendaire : terrain de duel": "Of which legendary prize: duel arena",

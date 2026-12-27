@@ -50,7 +50,7 @@ import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
 import { initParametres, surveillerPerf, cameraSuit, cameraDuelSuit, vueSuivie, basculerVue } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces, definirEclat, definirFin, definirPasser, accelerer, etatOuverture } from './ouverture-niche.js'; // 26/12 : nouvelle ouverture (niche du magasin 3D) ; ./ouverture3d.js sert de secours
-import { preparerBoutique3d, boutique3d, boutique3dActive, majBoutique3d, pointer as pointer3d, survoler as survoler3d, appuyer as appuyer3d, relacher as relacher3d, choisir as choisir3d, mouvement as mouvement3d, brancherEtal, versCarteMarche, COUCHE as COUCHE3D } from './boutique3d.js';
+import { preparerBoutique3d, boutique3d, boutique3dActive, majBoutique3d, pointer as pointer3d, survoler as survoler3d, appuyer as appuyer3d, relacher as relacher3d, choisir as choisir3d, mouvement as mouvement3d, boutiqueNette, brancherEtal, versCarteMarche, COUCHE as COUCHE3D } from './boutique3d.js';
 // 26/12 : boutique 3D, ouverture dans la niche. globalThis.__BOUTIQUE_AVANT_26_12 = true : ancienne boutique et ancienne ouverture
 const BOUTIQUE_AVANT = !!globalThis.__BOUTIQUE_AVANT_26_12; let boutique3dPanne = false; // panne : chargement raté ou erreur → l'ancienne boutique revient seule
 if (BOUTIQUE_AVANT) document.body.classList.add('boutique-avant'); // (index.html : la bulle du tutoriel garde son ancienne place)
@@ -767,7 +767,7 @@ function gobelinsSuivis() {
 }
 let avant = performance.now(), t = 0;
 function boucle(maintenant) {
-  surveillerPerf(maintenant - avant);
+  if (!boutiqueNette()) surveillerPerf(maintenant - avant); // boutique plus fine sur téléphone (27/12) : elle a son propre repli, le réglage du jeu n'en pâtit pas
   const dtReel = Math.min(0.05, (maintenant - avant) / 1000);
   // acceleration : tests auto ; facteurTemps : arrêt sur image et ralenti des gros chocs
   const dt = dtReel * (window.__tc2?.acceleration ?? 1) * facteurTemps(dtReel) * (mode === 'partie' && partie.phase === 'jeu' ? partie.acceleration || 1 : 1);
