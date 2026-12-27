@@ -197,6 +197,7 @@ const ATTENTE_JOUEURS = 20000, BATTEMENT_PARTIE = 10000;
 const DEPART_LISTE = !globalThis.__CLASSE_DEPART_AVANT;
 let M = null; // match en cours : { r, places, pmDe, envoi, fin, minuteur, resultat, rappels, normale }
 export const matchClasse = () => (M?.normale ? null : M);
+export const suiviEnCours = () => !!(M || R); // 26/12 (actualisation du jeu) : recherche ouverte, ou match encore suivi (résultat de la Classée pas encore reçu)
 export const matchNormale = () => (M?.normale ? M : null); // 26/12 : partie normale trouvée par la recherche (aucun suivi au serveur)
 const codeSalon = (code, normale) => (normale ? 'N' : 'C') + String(code).slice(0, 15).toUpperCase(); // code du relais tiré du code secret du match
 

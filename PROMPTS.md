@@ -3851,3 +3851,14 @@ Rôle : développeur web. Préparer l'ouverture des achats sans l'ouvrir (consig
 ## 2026-12-27 — Retour en partie publié (PC)
 **Prompt optimisé** : *Rôle* : chef de projet. Contrôler puis publier la possibilité de revenir dans une partie en ligne après une coupure, un changement d'application ou une page rechargée.
 **Fait** : fusion, puis tests entre amis (relais local) : l'invité recharge et retrouve manche et argent, un seul hôte ; l'ami part et l'hôte recharge : il reprend avec les bots. Solo PC et téléphone sans erreur. Recharger pendant une manche de gobelins la recommence : laissé tel quel.
+
+## 2026-12-27 — Bouton « Actualiser le jeu » et actualisation automatique publiés (PC)
+**Prompt optimisé** : *Rôle* : chef de projet. Contrôler puis publier le bouton d'actualisation (Paramètres) et la mise à jour automatique à la fin de chaque partie.
+**Fait** : fusion ; bouton essayé sur PC et téléphone (même version, pendant une partie, nouvelle version) ; vraie fin de partie : un seul rechargement s'il y a une nouvelle version, aucun sinon, écrous gardés, 0 erreur.
+## 2026-12-26 — Argent des gobelins gelé à l'étape 6 (PC)
+**Prompt optimisé** : Rôle : équilibreur. À partir de l'étape 6, l'argent d'un gobelin n'augmente plus (×2,55 gelé). Mesurer d'où vient l'emballement sur des parties entières et proposer un seul réglage si la règle ne suffit pas, sans l'appliquer. Ne pas publier.
+**Fait** : cinq paliers au lieu de huit, bots et textes FR et EN compris. La hausse vient surtout des paliers × espèces (×4,5 à l'étape 6), puis de Prime × dorés × Combo. Proposé : supplément des espèces divisé par deux. Interrupteur `__PALIERS_AVANT_26_12`. Non publié.
+
+## 2026-12-26 — Glisse beaucoup moins forte (PC)
+**Prompt optimisé** : Rôle : équilibreur. Baisser fortement la Glisse par la table POINT seulement ; prix et base de 33 %/s inchangés. À points égaux, elle ne doit plus dépasser les autres stats de mouvement, seule ou sur une toupie forte. Vérifier les pièces qui ont un malus de Glisse. Ne pas publier.
+**Fait** : force divisée par deux (0 % de perte à 30 points au lieu de 15). À l'étape 6, 20 points écrasent 2,4 gobelins sur 10 au lieu de 3,8 (Élan : 3,2). Pièces inchangées. Aide FR et EN calculée depuis le réglage. Interrupteur `__GLISSE_AVANT_26_12`. Non publié.
