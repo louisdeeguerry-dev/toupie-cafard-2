@@ -4005,4 +4005,4 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé** : Chef de projet : tableau avant / après de tout ce que l'Équilibreur a changé dans la nuit du 26 au 27/12, avec un code couleur vert (renforcé) et rouge (affaibli).
 
-**Fait** : valeurs calculées avec `calculer()` à 10 points sur les versions `1fe8485` (26/12 23 h) et `a17076a` ; places tirées de docs/GRANDE-PASSE-27-12.md. 11 stats affaiblies, 2 renforcées, plus 2 stats réglées avant la passe (Perte de vitesse, Glisse).
+**Fait** : valeurs calculées avec `calculer()` à 10 points sur les versions `1fe8485` (26/12 23 h) et `a17076a` ; places tirées de docs/GRANDE-PASSE-27-12.md. 10 stats affaiblies, 2 renforcées, plus 2 stats affaiblies avant la passe (Perte de vitesse, Glisse).
