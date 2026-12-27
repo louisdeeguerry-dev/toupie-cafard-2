@@ -2,7 +2,7 @@
 import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene, supportVitrine } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue, t as traduire } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
-import { porteComptes, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs, sauvegardeEnvoyee } from './comptes.js';
+import { porteComptes, cadeauPermis, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs, sauvegardeEnvoyee } from './comptes.js';
 import { ACTUALISATION, versionActuelle, versionEnLigne, nouvelleVersionAuto, retourDePaiement, recharger, motApresMiseAJour } from './actualisation.js';
 // 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_26_12 = true
 import { compterJoueur, compterPartie } from './compteur.js';
@@ -45,6 +45,7 @@ if (globalThis.__DISCORD_ACCUEIL_AVANT) document.documentElement.classList.add('
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
+import { traiterLien, cadeauxAAnnoncer, TEXTE_ARRIVEE, TEXTE_DEJA } from './cadeaux.js'; // 27/12 : lien cadeau …/?cadeau=insta
 import { initEmotes } from './emotes.js';
 import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
@@ -153,6 +154,11 @@ const atelier = UI.creerAtelier(save, {
   onAller() { if (enListeBuilds) pageBuilds(false); }, // 26/12 : panneau Montage depuis la page des builds
 });
 if (save.tutoFait === undefined && save.parties > 0) { save.tutoFait = true; sauver(save); }
+// 27/12 (Louis) : lien cadeau (src/cadeaux.js) : la boîte est enregistrée tout de suite ; le message attend la fin du tutoriel (même après un rechargement)
+{ const r = traiterLien(save, cadeauPermis()); if (r === 'donne') sauver(save); // un compte = un cadeau (compte connecté : après la 1re synchronisation)
+  if (r === 'donne' && !save.tutoFait) bandeauCadeau(TEXTE_ARRIVEE, '🎁'); else if (r === 'deja') bandeauCadeau(TEXTE_DEJA); }
+const annoncerCadeaux = () => { const l = save.tutoFait ? cadeauxAAnnoncer(save) : []; if (!l.length) return; sauver(save); l.forEach((x, i) => setTimeout(() => annonceSucces(x, 'À ouvrir dans la boutique', 4000), 1500 + 4200 * i)); }; // (annonce visible hors partie, comme les succès)
+annoncerCadeaux(); window.__tutoFini = annoncerCadeaux; // fin du tutoriel de la boutique (tutoriel.js)
 majJouer();
 // Refaire le tutoriel quand on veut (Réglages ou accueil) : il se lance tout de suite, sans rien bloquer ; la récompense n'est donnée qu'une fois
 for (const id of ['refaireTuto', 'refaireTutoMenu']) document.getElementById(id)?.addEventListener('click', () => { if (mode === 'atelier') demarrer({ tuto: true }); });
@@ -432,6 +438,7 @@ function finTutoriel() {
 function majJouer() { for (const id of ['jouer', 'navJouer']) { const b = document.getElementById(id); if (b) b.textContent = save.tutoFait ? 'JOUER ▶' : '🎓 TUTORIEL ▶'; } }
 document.getElementById('navJouer')?.addEventListener('click', () => document.getElementById('jouer').click());
 function demarrer(opts = {}) {
+  document.getElementById('cadeauArrivee')?.remove(); // 27/12 : bandeau du lien cadeau
   activerAudio();
   const tuto = !save.tutoFait || opts.tuto === true; // tant que le tutoriel n'est pas fait, « Jouer » lance le tutoriel guidé ; on peut aussi le refaire
   if (!globalThis.__SANS_COMPTEUR_26_12) compterJoueur(); // une fois par jour et par appareil, tutoriel compris
@@ -1031,6 +1038,13 @@ function htmlSucces() {
     ${d.recu ? (ouvrables.has(d.id) && d.boites > 0 && save.boites > 0 ? '<button class="btn" data-ouvrir-boite disabled>📦 Ouvrir</button>' : '<span class="petit">✔ Reçu</span>') : d.atteint ? `<button class="btn" data-succes="${d.id}">Réclamer</button>` : ''}</div></div>`).join(''); }).join('');
 }
 // Petite notification des succès (le bandeau du jeu n'est visible qu'en partie) : une à la fois, quelques secondes
+// 27/12 : bandeau court du lien cadeau : sans clic, retiré tout seul, ou dès qu'une partie ou le tutoriel démarre (aucune bulle cachée)
+function bandeauCadeau(texte, emoji = '', duree = 4500) { // (émoji à part : icones.js le change en image, la phrase reste traduisible)
+  document.getElementById('cadeauArrivee')?.remove();
+  const b = document.createElement('div'); b.id = 'cadeauArrivee'; b.setAttribute('role', 'status'); document.body.appendChild(b);
+  if (emoji) b.append(emoji + ' '); const s = document.createElement('span'); s.textContent = texte; b.append(s);
+  requestAnimationFrame(() => b.classList.add('visible')); setTimeout(() => b.classList.remove('visible'), duree - 300); setTimeout(() => b.remove(), duree);
+}
 function annonceSucces(titre, sous = '', duree = 2600) {
   let t = document.getElementById('succesAnnonce');
   if (!t) { t = document.createElement('div'); t.id = 'succesAnnonce'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
