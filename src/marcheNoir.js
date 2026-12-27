@@ -26,6 +26,10 @@ function resteTexte() {
   return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min` : `${min} min`;
 }
 
+// 27/12 : lecture seule pour l'étal 3D de la boutique (src/etalNoir.js). null = marché fermé ; sinon les pièces du jour, dans l'ordre de la carte.
+export const etatMarche = () => (visible() && st.etal && st.ctx ? st.etal.pieces.filter(x => PIECE[x.piece]).map(x => ({ id: x.piece, rarete: x.rarete,
+  niveau: niveauApres(PIECE[x.piece]), etat: st.deja.includes(x.piece) ? 'deja' : auMax(PIECE[x.piece]) ? 'max' : null })) : null);
+
 // ---- Vignettes 3D : un seul rendu hors écran pour les 4 pièces, puis le contexte est rendu (pas de 2e WebGL qui reste ouvert)
 function vignettes(ids) {
   const manque = ids.filter(id => !st.images[id] && PIECE[id]);
