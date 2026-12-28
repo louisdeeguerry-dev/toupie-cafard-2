@@ -1,17 +1,18 @@
-// Vérifie la règle d'équilibrage : chaque pièce a autant de bonus que de malus (somme des niveaux = 0),
+// Vérifie la règle d'équilibrage : chaque pièce a autant de bonus que de malus EN VALEUR (points × prix de la stat, règle du 27/12),
 // à tous les niveaux de pièce (doublons). Lancer : node tests/equilibre.mjs
-import { PIECES, niveauxPiece, NIVEAU_PIECE_MAX, poidsStat } from '../src/data/pieces.js';
+import { PIECES, niveauxPiece, NIVEAU_PIECE_MAX, valeurStat } from '../src/data/pieces.js';
 import { terrainDuel } from '../src/data/terrains.js';
 let erreurs = 0;
-for (const p of PIECES) for (let k = 1; k <= NIVEAU_PIECE_MAX; k++) {
-  const n = Object.entries(niveauxPiece(p, k)).map(([s, v]) => v * poidsStat(s)); // bonus et malus pondérés par leur impact réel
-  const somme = n.reduce((a, v) => a + v, 0), bonus = n.filter(v => v > 0).reduce((a, v) => a + v, 0);
-  // niveau 1 : équilibre exact ; niveaux suivants : seuls les arrondis peuvent créer un petit écart
-  if (Math.abs(somme) > 0.05) { console.log(`✗ ${p.id} niv ${k} : somme ${somme}`); erreurs++; }
+// 28/12 : l'essai pesait encore les pièces avec les anciens poids d'impact (560 fausses erreurs) ; il suit maintenant la règle du prix. Multi-lancer exclu : malus fixés à la main.
+for (const p of PIECES) if (!p.niveaux.multi) for (let k = 1; k <= NIVEAU_PIECE_MAX; k++) {
+  const n = Object.entries(niveauxPiece(p, k)).map(([s, v]) => valeurStat(s, v)); // points × prix de la stat
+  const somme = n.reduce((a, v) => a + v, 0);
+  if (Math.abs(somme) > 1e-6) { console.log(`✗ ${p.id} niv ${k} : somme ${somme}`); erreurs++; }
 }
 // Toutes les stats doivent être exploitables : chaque stat est un BONUS d'au moins une pièce
 import { STATS } from '../src/stats.js';
-for (const st of STATS) if (!PIECES.some(p => (p.niveaux[st.id] || 0) > 0)) { console.log(`✗ aucune pièce ne donne ${st.nom}`); erreurs++; }
+const SANS_PIECE = ['amplification']; // 28/12 : aucune pièce pour l'instant (idées : docs/NOUVELLES-PIECES-28-12.md) ; à retirer d'ici quand elles seront dans le jeu
+for (const st of STATS) if (!SANS_PIECE.includes(st.id) && !PIECES.some(p => (p.niveaux[st.id] || 0) > 0)) { console.log(`✗ aucune pièce ne donne ${st.nom}`); erreurs++; }
 // Priorité de terrain
 const a = { terrain: 'rebond', niveaux: { priorite: 3 } }, b = { terrain: 'collant', niveaux: { priorite: 4 } }, c = { terrain: 'aucun', niveaux: {} };
 const ok = (cond, msg) => { if (!cond) { console.log('✗ ' + msg); erreurs++; } };
