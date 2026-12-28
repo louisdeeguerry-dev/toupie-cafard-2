@@ -3978,3 +3978,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — 24 nouvelles pièces en 3D, lot 2 : les 19 restantes (PC)
 **Prompt optimisé** : Artiste 3D. Remonter Tambour et Bouée (le bord ne touche pas le sol avant l'inclinaison de chute), puis dessiner d'une traite 5 couronnes, 4 pointes, 5 âmes, 3 engrenages et 2 ressorts de docs/NOUVELLES-PIECES-28-12.md. La forme montre bonus et malus, denture exacte et multiple de 4, léger pour le téléphone, sans Meshy. Points inchangés, pièces invisibles des joueurs. Emboîtement contrôlé aux niveaux 1 et 5, une image par famille, un seul rapport.
 **Fait** : `outils/blender/pieces9.py`, `src/pieces24.js`, `src/lanceur24.js`, `src/data/pieces24.js`. 0 chevauchement aux niveaux 1 et 5 (rivets de 4 bases déplacés), engrènement mesuré, aucune nouvelle pièce listée ni téléchargée par le jeu. Images : apercus/pieces-24/.
+
+## 2026-12-28 — Le Critique réglé pour les critiques partout (PC)
+**Prompt optimisé** : Équilibreur. Avant la mise en ligne de `critique-partout` (28f1347), mesurer avec des joueurs forts le Critique seul, avec chaque pouvoir et avec l'Amplification, avant et après. Régler par le prix OU la valeur, pièces comprises, sans rendre faible une toupie à Critique sans pouvoir.
+**Fait** : prix du Critique × 1,5 (`PRIX_PROPRE`), valeur inchangée ; tableaux dans docs/CRITIQUE-REGLAGE.md. Pas en ligne.

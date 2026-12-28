@@ -447,7 +447,10 @@ POINT.amplification = 0.226 * RAPPORT_COUP; // 28/12 : 0,226 → 0,2664, le mêm
 // 28/12 (docs/ABUS-28-12.md) : Laser × 3, contre l'abus Prisme miroir + Pointe de cristal (place 1,15 → 2,94). Ancien prix : globalThis.__LASER_PRIX_AVANT_28_12 = true
 // 28/12 soir : Coup de pouce au même % par achat que l'Élan (POINT.pouce, plus bas). Les réglages plus anciens du Coup de pouce (ELAN_AVANT) ne sont pas touchés.
 export const POUCE_AVANT_ELAN = !!globalThis.__POUCE_AVANT_ELAN_28_12 || ELAN_AVANT;
-export const PRIX_PROPRE = { ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: 2, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }) };
+// 28/12 (Louis : les pouvoirs et l'Amplification font aussi des critiques) : prix du Critique × 1 → × 1,5, valeur inchangée, pièces suivies par le budget (docs/CRITIQUE-REGLAGE.md).
+// Ancien prix : globalThis.__CRITIQUE_PRIX_AVANT_28_12 (ou l'ancienne règle, __CRIT_CONTACT_SEUL_28_12)
+const CRITIQUE_PRIX_AVANT = !!globalThis.__CRITIQUE_PRIX_AVANT_28_12 || !!globalThis.__CRIT_CONTACT_SEUL_28_12;
+export const PRIX_PROPRE = { ...(CRITIQUE_PRIX_AVANT ? {} : { critique: 1.5 }), ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: 2, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }) };
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
