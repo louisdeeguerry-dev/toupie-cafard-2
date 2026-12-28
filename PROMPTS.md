@@ -3958,3 +3958,11 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Recherche d'abus sur l'équilibrage du 28 décembre (PC)
 **Prompt optimisé** : Équilibreur. Chercher les abus du réglage en ligne avec des joueurs forts, sans dépasser la moitié des cœurs : Coup de pouce d'abord, puis pièces au niveau maximum et mélanges, puis argent. Ne rien changer dans le jeu ; une seule correction (prix ou valeur) et seulement pour un abus confirmé sur des tirages neufs.
 **Fait** : un abus confirmé (Prisme miroir + Pointe de cristal, place 1,15), correction mesurée : prix du Laser × 3. Coup de pouce : pas trop fort. Argent : aucun emballement. Mesures : docs/ABUS-28-12.md.
+
+## 2026-12-28 — Laser : prix × 3 (PC)
+**Prompt optimisé** : Équilibreur. Poser le prix du Laser × 3, valeur inchangée, sur une branche partant du jeu en ligne : pièces rééquilibrées par le prix, interrupteur, textes chiffrés, STATS.xlsx, note du 28 décembre complétée en français et en anglais et redevenue « non lue ». Ne rien publier, ne pas toucher au serveur.
+**Fait** : prix 4, 7, 11 → 12, 21, 33 💰 ; Prisme miroir et Pointe de cristal : trois fois moins de points de Laser. Interrupteur `__LASER_PRIX_AVANT_28_12`. Corrigé en plus : l'aide de l'Amplification annonçait encore le double au lieu du triple.
+
+## 2026-12-28 — Même force de coup en duel et contre les gobelins (PC)
+**Prompt optimisé** : Équilibreur. Un seul coefficient de coup (40/6) pour les duels et les gobelins ; monter du même rapport la vie des gobelins et tout ce qui les blesse, sans toucher aux duels ni à la difficulté. Preuve par source à graines égales, interrupteur unique, textes et note en français et en anglais. Ne rien publier.
+**Fait** : vie 3 → 3,54 PV, coup 5,66 → 6,67, Arc, Laser, Feu, Amplification et augmentes du même rapport. Parties identiques avant et après. Interrupteur `__COUP_DIFFERENT_AVANT_28_12`. Mesures : docs/MEME-COUP-28-12.md.

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ICI = path.dirname(fileURLToPath(import.meta.url));
-const { CAFARDS } = await import('../../src/config.js');
+const { CAFARDS, DEGATS_BASE } = await import('../../src/config.js');
 const { compositionEtape, TYPES } = await import('../../src/data/cafards.js');
 const D = JSON.parse(fs.readFileSync(process.argv[2] || path.join(ICI, 'donnees', 'cafards-physique-16-12.json'), 'utf8'));
 
@@ -17,7 +17,7 @@ export const NOMS_CAF = ['1', 'coups', 'rayon', 'vitesse', 'rotation', 'tornade'
 export function grandeursCafards(s, n, etape) {
   const comp = compositionEtape(etape);
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
-  const coups = Math.max(1, vieMoy / (2.6 * s.lames * (1 + s.crit * (s.critMult - 1))));
+  const coups = Math.max(1, vieMoy / (DEGATS_BASE * s.lames * (1 + s.crit * (s.critMult - 1))));
   const capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid));
   return [1, Math.log(coups), Math.log(s.rayon / 0.04), Math.log(s.vitesse / 0.95), Math.log(Math.max(1, s.rot) / 22.5), Math.sqrt((s.tornade || 0) / 0.15),
     Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / 20), etape - 1, Math.log(s.tours / 600)];

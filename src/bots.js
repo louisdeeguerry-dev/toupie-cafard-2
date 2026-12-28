@@ -2,7 +2,7 @@
 // un niveau de jeu (habileté), une façon de dépenser son argent (style), parfois un terrain.
 // Pendant que tu joues tes lancers, eux « jouent » les leurs : leur argent dépend de leur toupie, de leur habileté
 // et de la résistance des cafards, et ils achètent vraiment dans la boutique (mêmes prix que toi).
-import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE, PARFAIT_AVANT } from './config.js';
+import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE, PARFAIT_AVANT, DEGATS_BASE } from './config.js';
 import { PIECES, PIECE, nivMaxPiece, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from './data/boutique.js';
@@ -126,7 +126,7 @@ export function gainPouce(part) {
 export function grandeursCafards(s, n, etape, multCafards = 1, plusCafards = 0) { // plusCafards (27/12, valeurs fixes) : Σ (facteur − 1) des augmentes, en coups de base
   const comp = compositionAvant(etape); // 25/12 : le mélange sur lequel POIDS_CAFARDS est calé ; celui d'aujourd'hui passe par rapportMelange (jouerLancerBot)
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
-  const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? 2.6 * (s.lames + plusCafards) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : +X dégâts par coup, comme physics.js */ : 2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
+  const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? DEGATS_BASE * (s.lames + plusCafards) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : +X dégâts par coup, comme physics.js */ : DEGATS_BASE * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
   const capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid));
   return [1, Math.log(coups), Math.log(s.rayon / 0.04), Math.log(s.vitesse / 0.95), Math.log(Math.max(1, tempsRotation(s)) / 22.5), Math.sqrt(Math.max(0, s.tornade || 0) / 0.15),
     Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / MASSE_BASE), Math.min(9, etape) - 1, Math.log(Math.max(30, s.tours) / 600) * (s.tours > 600 ? POIDS_TOURS_HAUT : 1)];
@@ -154,7 +154,7 @@ function jouerLancerBotAncien(b, n, etape) {
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
   const comp = compositionEtape(etape);
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
-  const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? 2.6 * (s.lames + plusAug(b, 'cafards', 1)) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : valeurs fixes */ : 2.6 * s.lames * (1 + s.crit * (s.critMult - 1)) * modAug(b, 'cafards'))); // augmentes Insecticide…
+  const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? DEGATS_BASE * (s.lames + plusAug(b, 'cafards', 1)) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : valeurs fixes */ : DEGATS_BASE * s.lames * (1 + s.crit * (s.critMult - 1)) * modAug(b, 'cafards'))); // augmentes Insecticide…
   const couverture = (s.rayon / 0.04) * Math.sqrt(s.vitesse / 0.95) * Math.min(1.3, Math.sqrt(tempsRotation(s) / 22.5));
   const taux = Math.min(0.6, Math.max(0.05, b.habilete * 0.75 * couverture / Math.pow(coups, 0.7) * entre(0.75, 1.25)));
   const capacite = Math.max(4, CAFARDS.capacite + s.nid);
