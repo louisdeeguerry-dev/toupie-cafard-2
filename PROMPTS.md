@@ -4345,3 +4345,13 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-28 — « envoie le cadeau » (PC)
 **Prompt optimisé** : chef de projet ; vérifier que les 20 pièces offertes sont arrivées, sinon trouver pourquoi et les renvoyer sans risque de perte.
 **Fait** : 1er envoi perdu (jeu ouvert chez le joueur, code cadeau inconnu du jeu). Code `cadeau-20` ajouté au jeu (bba12a8, fenêtre « Un cadeau pour toi »), tests 32/32, publié sur les deux sites, 20 boîtes renvoyées à 22 h 17.
+
+## 2026-12-28 — « Oui, installe » : amis par pseudo (téléphone)
+
+**Prompt optimisé :** publier le jeu avec les amis par pseudo, puis installer `docs/supabase/amis.sql` dans la base (accord de Louis) et la phrase de confidentialité ; vérifier.
+**Fait :** voir l'entrée de publication qui suit.
+
+## 2026-12-28 — Pièces sous 0, pièces plus fortes, enjeu des duels du début (téléphone)
+
+**Prompt optimisé :** (1) le total des points des pièces peut passer sous 0 dans une stat (plus de malus bloqué) ; (2) augmenter un peu les dégâts des toupies pour que les duels du début de partie aient un enjeu ; (3) augmenter encore la valeur des pièces, bonus et malus.
+**Lancé :** (1) Développeur, branche `pieces-sous-zero` ; (2) mesures de l'Équilibreur sur deux pistes (vie perdue, force des coups), choix de Louis demandé ; (3) mesuré à +25 % et +50 % après (1).
