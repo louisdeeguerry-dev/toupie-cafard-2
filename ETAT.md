@@ -1,7 +1,8 @@
 # État du projet — Toupie Cafard 2
 
-## 28/12/2026 — 24 nouvelles pièces en 3D, lot 1 : 5 bases (Artiste, branche pieces-24, à voir par Louis, non publié)
-- Tambour, contrecoup, mercure, bouée, turbine : modèles `outils/blender/pieces9.py`, dessin `src/pieces24.js`, fiches `src/data/pieces24.js`. Invisibles et non téléchargées tant que leur id n'est pas dans PIECES ; l'y ajouter (avec les points, même id, forme et couleur) suffit à charger le modèle.
+## 28/12/2026 — 24 nouvelles pièces en 3D, les 24 dessinées (Artiste, branche pieces-24, à voir par Louis, non publié)
+- 5 bases, 5 couronnes, 4 pointes, 5 âmes : modèles `outils/blender/pieces9.py`, dessin `src/pieces24.js` ; 3 engrenages et 2 ressorts : `src/lanceur24.js` (appelé par lanceurMesh.js), fiches `src/data/pieces24.js`. Invisibles et non téléchargées tant que leur id n'est pas dans PIECES ; l'y ajouter (avec les points, même id, forme et couleur) suffit à charger le modèle.
+- Contrôlé : 0 chevauchement aux niveaux 1 et 5 ; tambour et bouée touchent le sol à 17° (13,6° et 14,3° sur la pointe champignon) pour 10,3° d'inclinaison de chute. Pas encore de skins (`src/skins.js`) pour ces 24 pièces. Non vérifié : vraie partie, téléphone.
 - Restent 19 pièces : couronnes, pointes, âmes, engrenages et ressorts. Skins mythiques des nouvelles pièces : à ajouter dans `src/skins.js`.
 
 ## 27/12/2026 — Pièces embellies, 16 pièces (Artiste, branche pieces-embellies, à voir par Louis, non publié)
