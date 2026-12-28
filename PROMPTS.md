@@ -3262,3 +3262,9 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 **Prompt optimisé** : préparer trois nouveaux shorts drôles pour tenir trois sorties par jour, et une version Instagram où l’on dit « Commente JOUE et reçois une boîte mystère gratuite dès ton arrivée dans le jeu », à montrer à Louis avant toute publication.
 
 **Fait** : « 47 minutes d’attente » sorti sur YouTube, TikTok et Instagram avec le lien en commentaire. Textes et images 3D de « Chaussette mouillée », « Embauché » et « Le témoin » finis. Voix à enregistrer le 28/12 après 9 h. Rien de nouveau publié ni programmé.
+
+## 2026-12-28 — Shorts du concours 100 € programmés (téléphone)
+
+**Prompt optimisé** : le concours étant ouvert, vérifier le règlement en ligne puis programmer les trois vidéos acceptées par Louis (« T’es au chômage », « T’as payé les cadeaux », « T’as eu ton salaire ») sur TikTok, YouTube et Instagram, sans déplacer les sorties déjà prévues.
+
+**Fait** : règlement et vidéos concordent. TikTok et YouTube programmés à 21 h les 28, 29 et 30/12, usage de l’IA déclaré, compte gratuit obligatoire précisé dans la légende. Instagram se publie à la main à la même heure.
