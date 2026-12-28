@@ -1,6 +1,8 @@
 // 26/12 (Équilibreur) : les 8 pièces de docs/IDEES-PIECES.md , les 8 du Coup de pouce et les 7 des Lames déployables (27/12) marchent avec le reste du jeu : boîtes, bots, sauvegardes (ancienne et avec
 // les nouvelles pièces), succès, missions, recherche, budget bonus = malus. Usage : node tests/nouvelles-pieces.mjs
-import assert from 'node:assert/strict';
+import assert from 'node:assert/strict'; import { register } from 'node:module';
+// 28/12 : skins.js importe « three » (importmap de la page) ; hors navigateur, même fichier : vendor/three.module.js
+register('data:text/javascript,' + encodeURIComponent(`export const resolve = (s, c, n) => s === 'three' ? { url: ${JSON.stringify(new URL('../vendor/three.module.js', import.meta.url).href)}, shortCircuit: true } : n(s, c);`));
 const memoire = new Map();
 globalThis.localStorage = { getItem: k => memoire.get(k) ?? null, setItem: (k, v) => memoire.set(k, String(v)), removeItem: k => memoire.delete(k) };
 globalThis.window = globalThis; globalThis.location = { hostname: 'toupieroyale.fr' };

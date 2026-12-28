@@ -2,7 +2,7 @@
 // puis le jeu : bouton 📜 Nouveautés, point non lu, page (dernière note ouverte, date), croix, rechargement, anglais, interrupteur.
 // Aucune connexion : comptes-config.js servi vide, tout ce qui n'est pas localhost est coupé.
 //   node tests/notes-maj.mjs [chemin de playwright-core] [port] [dossier des captures]
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const PW = process.argv[2] || 'D:/Projets/power clash/Sources/node_modules/playwright-core';
 const PORT = +(process.argv[3] || 8168);
 const CAPT = process.argv[4] || null;
@@ -32,7 +32,9 @@ ok(lignes.every(x => !x.piece || PIECE[x.piece]), 'pièces existantes', lignes.f
 ok(!lignes.some(x => /bot|triche|cheat|ordinateur|computer/i.test(x.fr + ' ' + x.en)), 'rien sur les bots ni la triche');
 // Valeurs « après » de la note du 27/12 : le jeu actuel (un point, effet() de src/stats.js)
 const n27 = NOTES.find(n => n.id === '2026-12-27'), L27 = s => n27.lignes.filter(x => x.stat === s).map(x => x.fr).join(' | ');
-const eff = (id, n = 1) => st.effet(id, n);
+// 28/12 : ces valeurs sont celles d'AVANT l'équilibrage du 28/12, relues dans un autre node avec l'interrupteur ; la note du 28/12 est comparée au jeu actuel plus bas.
+const AV = JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `globalThis.__EQUILIBRAGE_AVANT_28_12 = true; const s = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/stats.js')).href)}), b = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/data/boutique.js')).href)}); const ids = s.STATS.map(x => x.id); console.log(JSON.stringify({ eff: Object.fromEntries(ids.map(i => [i, s.effet(i, 1)])), prix: Object.fromEntries(ids.filter(i => b.AMELIO[i]).map(i => [i, [0, 1, 2].map(n => b.AMELIO[i].prix(n))])) }))`], { encoding: 'utf8' }).stdout);
+const eff = id => AV.eff[id];
 const contient = (id, mot, val) => ok(L27(id).includes(val) && eff(id).includes(mot), `27/12 ${id} : « ${val} » = le jeu (${eff(id)})`, { note: L27(id), jeu: eff(id) });
 contient('elan', '+13,5 cm/s', '+13,5 cm/s');
 contient('pouce', '+10,8 %', '+10,8 %');
@@ -42,12 +44,19 @@ contient('lames', '+0,077 dégâts', '+0,077 dégât');
 contient('arc', '0,13 dégâts', '0,13 dégât');
 contient('laser', '0,1 dégâts', '0,1 dégât');
 contient('amplification', '+0,23 dégât', '+0,23 dégât');
-const prixS = [0, 1, 2].map(n => AMELIO.souffle.prix(n));
+const prixS = AV.prix.souffle;
 ok(prixS.join() === '12,21,33' && /4 → 12 💰.*7 → 21 💰.*11 → 33 💰/.test(L27('souffle')), `27/12 Second souffle : prix ${prixS.join(', ')}`, { prixS, note: L27('souffle') });
 const dore = st.calculer({}).dorePlus;
 ok(Math.abs(dore - 1.2) < 1e-9 && L27('chance').includes('+1,2 💰'), `27/12 gobelin doré : +${dore} 💰`);
 const g30 = st.calculer({ glisse: 30 }).perteDepl;
 ok(Math.round(g30 * 100) === 6 && L27('glisse').includes('6 %'), `27/12 Glisse à 30 points : ${Math.round(g30 * 1000) / 10} %`);
+
+// Note « Équilibrage du 28 décembre » : avant = l'interrupteur, après = le jeu actuel
+const n28 = NOTES.find(n => n.id === '2026-12-28-equilibrage'), L28 = s => n28.lignes.filter(x => x.stat === s).map(x => x.fr).join(' | ');
+for (const s of ['puissance', 'feu', 'amplification', 'precision', 'souffle']) { const a = AV.prix[s], b = [0, 1, 2].map(n => AMELIO[s].prix(n)), t = L28(s);
+  ok([0, 1, 2].every(i => t.includes(`${a[i]} → ${b[i]} 💰`)), `28/12 ${s} : prix ${a.join(', ')} → ${b.join(', ')}`, t); if (s !== 'souffle') ok(AV.eff[s] === st.effet(s, 1), `28/12 ${s} : effet inchangé`, [AV.eff[s], st.effet(s, 1)]); }
+for (const [s, a, b] of [['poids', '4,4', '2,9'], ['lames', '0,077', '0,044'], ['critique', '2,2', '1,4'], ['arc', '0,13', '0,12'], ['blocage', '1,5', '1,4'], ['souffle', '0,15', '0,091']])
+  ok(AV.eff[s].includes(a) && st.effet(s, 1).includes(b) && L28(s).includes(a) && L28(s).includes(b), `28/12 ${s} : ${a} → ${b}`, [AV.eff[s], st.effet(s, 1), L28(s)]);
 
 // ---------- 2. Le jeu ----------
 const { chromium } = createRequire(path.join(PW, 'package.json'))('playwright-core');
