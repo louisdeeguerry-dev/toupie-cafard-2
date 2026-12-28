@@ -4234,3 +4234,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** — Chef de projet : ajouter les nouvelles pièces au marché noir ; les sortir toutes sans mesurer avant, puis faire une seule vérification d'équilibrage. Calculer aussi la toupie la plus lourde possible et le poids ajouté par un achat commun en boutique.
 
 **Fait** : calcul avec le code en ligne : départ 100 g ; pièces les plus lourdes (Base au trésor, Couronne à chaîne, Âme enclume) 109,2 g au niveau 1 et 127,6 g au niveau 5 ; achat commun (lot de 3 points) +8,7 g, soit 2,9 g par point. **En cours** : dessin des 19 pièces et ajout au jeu.
+
+## 2026-12-28 — Pièces un peu plus fortes, bonus et malus (PC)
+
+**Prompt optimisé** — Développeur : augmenter un peu les bonus et, d'autant, les malus de toutes les pièces, sans autre changement ni rééquilibrage, parce que trois pièces au maximum ne valent qu'environ 3 achats communs.
+
+**En cours** : `BUDGET_POINTS` 1,6 → 2,0 (+25 %). Calcul avec le code du jeu : toupie la plus lourde 127,6 → 134,3 g (9,5 → 11,8 points, environ 4 achats communs) ; aucune pièce déséquilibrée, 20 000 montages tirés au hasard sans valeur impossible. Sortie avec les 24 pièces.
