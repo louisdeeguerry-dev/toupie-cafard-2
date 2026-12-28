@@ -31,7 +31,10 @@ En duel, rien ne bouge : l'Amplification y valait déjà 0,266.
   contre la copie du jeu d'avant. Mêmes coups, mêmes morts, même argent, mêmes duels ; écart sur la part de vie enlevée < 3e-15 (arrondi de calcul).
   L'interrupteur rend l'ancien jeu à 0 près. Quatre oublis volontaires (brûlure, Amplification, augmentes, base Arc/Laser) sont tous détectés.
 - 800 parties entre bots (deux graines) : sorties identiques au caractère près.
-@@PARTIES@@
+- 400 parties entières à 8 joueurs (vraie physique, vraie boutique, 13 réglages de joueurs) et une bibliothèque de 224 parties : résultats identiques au bit près
+  (places, argent, achats, durée).
+- Les premiers passages donnaient 3 parties différentes sur 400. Cause : le banc. Les éclairs lumineux de l'Amplification (physics.js, `A.prochain`) suivent l'horloge
+  réelle et prenaient 5 tirages chacun dans la suite fixe ; le même jeu, rejoué, différait de lui-même. Effet visuel, antérieur à ce changement : jeu non modifié.
 
 ## Partie en ligne
 
