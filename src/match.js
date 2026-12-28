@@ -1,7 +1,7 @@
 // Le déroulement d'une partie : salon de 8 joueurs (toi + bots), étapes de 3 LANCERS contre les cafards + 1 duel,
 // économie entre les manches, vies, éliminations, classement final.
 // La toupie choisie avant la partie est VERROUILLÉE jusqu'à la fin : en partie, on n'achète que des niveaux.
-import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE, EQUILIBRE_17_12 } from './config.js';
+import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE, EQUILIBRE_17_12, RAPPORT_COUP } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { PIECE } from './data/pieces.js';
 import { compterJoueur } from './compteur.js'; // 26/12 : compteur anonyme (défi entre amis)
@@ -364,7 +364,7 @@ const rappels = {
     if (E) { // entraînement : chaque coup affiche ses dégâts
       E.lancer += degats; E.coups++; E.meilleur = Math.max(E.meilleur, degats);
       popup(`${crit ? '💥 ' : ''}${degats.toFixed(1)}`, c.x, c.z, crit ? 'crit' : 'argent');
-      sfx.choc(Math.min(1, degats / 4), c.x / ARENE_R, partie.mesToupies[0]?.equipe?.couronne, 'cafard'); ui.entrainement?.(E);
+      sfx.choc(Math.min(1, degats / (4 * RAPPORT_COUP)), c.x / ARENE_R, partie.mesToupies[0]?.equipe?.couronne, 'cafard'); ui.entrainement?.(E);
       return;
     }
     if (crit) popup('💥 CRITIQUE', c.x, c.z, 'crit'); son('toc', { volume: 0.35, hauteur: 1.3 });

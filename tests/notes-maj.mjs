@@ -33,7 +33,7 @@ ok(!lignes.some(x => /bot|triche|cheat|ordinateur|computer/i.test(x.fr + ' ' + x
 // Valeurs « après » de la note du 27/12 : le jeu actuel (un point, effet() de src/stats.js)
 const n27 = NOTES.find(n => n.id === '2026-12-27'), L27 = s => n27.lignes.filter(x => x.stat === s).map(x => x.fr).join(' | ');
 // 28/12 : ces valeurs sont celles d'AVANT l'équilibrage du 28/12, relues dans un autre node avec l'interrupteur ; la note du 28/12 est comparée au jeu actuel plus bas.
-const AV = JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `globalThis.__EQUILIBRAGE_AVANT_28_12 = true; const s = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/stats.js')).href)}), b = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/data/boutique.js')).href)}); const ids = s.STATS.map(x => x.id); console.log(JSON.stringify({ eff: Object.fromEntries(ids.map(i => [i, s.effet(i, 1)])), prix: Object.fromEntries(ids.filter(i => b.AMELIO[i]).map(i => [i, [0, 1, 2].map(n => b.AMELIO[i].prix(n))])) }))`], { encoding: 'utf8' }).stdout);
+const AV = JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `globalThis.__EQUILIBRAGE_AVANT_28_12 = true; globalThis.__COUP_DIFFERENT_AVANT_28_12 = true; const s = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/stats.js')).href)}), b = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/data/boutique.js')).href)}); const ids = s.STATS.map(x => x.id); console.log(JSON.stringify({ eff: Object.fromEntries(ids.map(i => [i, s.effet(i, 1)])), prix: Object.fromEntries(ids.filter(i => b.AMELIO[i]).map(i => [i, [0, 1, 2].map(n => b.AMELIO[i].prix(n))])) }))`], { encoding: 'utf8' }).stdout);
 const eff = id => AV.eff[id];
 const contient = (id, mot, val) => ok(L27(id).includes(val) && eff(id).includes(mot), `27/12 ${id} : « ${val} » = le jeu (${eff(id)})`, { note: L27(id), jeu: eff(id) });
 contient('elan', '+13,5 cm/s', '+13,5 cm/s');
@@ -52,11 +52,19 @@ const g30 = st.calculer({ glisse: 30 }).perteDepl;
 ok(Math.round(g30 * 100) === 6 && L27('glisse').includes('6 %'), `27/12 Glisse à 30 points : ${Math.round(g30 * 1000) / 10} %`);
 
 // Note « Équilibrage du 28 décembre » : avant = l'interrupteur, après = le jeu actuel
-const n28 = NOTES.find(n => n.id === '2026-12-28-equilibrage-2'), L28 = s => n28.lignes.filter(x => x.stat === s).map(x => x.fr).join(' | ');
+const n28 = NOTES.find(n => n.id === '2026-12-28-equilibrage-3'), L28 = s => n28.lignes.filter(x => x.stat === s).map(x => x.fr).join(' | ');
 for (const s of ['puissance', 'feu', 'laser', 'amplification', 'precision', 'souffle']) { const a = AV.prix[s], b = [0, 1, 2].map(n => AMELIO[s].prix(n)), t = L28(s);
-  ok([0, 1, 2].every(i => t.includes(`${a[i]} → ${b[i]} 💰`)), `28/12 ${s} : prix ${a.join(', ')} → ${b.join(', ')}`, t); if (s !== 'souffle') ok(AV.eff[s] === st.effet(s, 1), `28/12 ${s} : effet inchangé`, [AV.eff[s], st.effet(s, 1)]); }
-for (const [s, a, b] of [['poids', '4,4', '2,9'], ['lames', '0,077', '0,044'], ['critique', '2,2', '1,4'], ['arc', '0,13', '0,12'], ['blocage', '1,5', '1,4'], ['souffle', '0,15', '0,091']])
+  ok([0, 1, 2].every(i => t.includes(`${a[i]} → ${b[i]} 💰`)), `28/12 ${s} : prix ${a.join(', ')} → ${b.join(', ')}`, t); if (!['souffle', 'feu', 'laser', 'amplification'].includes(s)) ok(AV.eff[s] === st.effet(s, 1), `28/12 ${s} : effet inchangé`, [AV.eff[s], st.effet(s, 1)]); }
+for (const [s, a, b] of [['poids', '4,4', '2,9'], ['critique', '2,2', '1,4'], ['blocage', '1,5', '1,4'], ['souffle', '0,15', '0,091']])
   ok(AV.eff[s].includes(a) && st.effet(s, 1).includes(b) && L28(s).includes(a) && L28(s).includes(b), `28/12 ${s} : ${a} → ${b}`, [AV.eff[s], st.effet(s, 1), L28(s)]);
+
+// 28/12 soir : même coup partout. Lames en dégâts de duel ; Arc, Feu, Laser et Amplification comparés À LA VIE d'un gobelin (l'unité a changé)
+const releve = pre => JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `${pre}; const s = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/stats.js')).href)}), c = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/config.js')).href)}); const p = (i, n = 1) => s.calculer({ [i]: n }), v = c.CAFARDS.vieCafard(1, 1); console.log(JSON.stringify({ v, k: c.COMBAT.K_CAFARD_ROTATION, lames: s.plusCoupLames(p('lames')).duel, arc: c.DEGATS_BASE * p('arc').arc / v, laser: c.DEGATS_BASE * p('laser').laser / v, feu: s.FEU_REF.gobelin / v, amplification: p('amplification').amplification / v }))`], { encoding: 'utf8' }).stdout);
+const RA = releve('globalThis.__EQUILIBRAGE_AVANT_28_12 = true; globalThis.__COUP_DIFFERENT_AVANT_28_12 = true'), RN = releve('');
+ok(Math.abs(RA.lames - 0.09) < 0.001 && Math.abs(RN.lames - 0.052) < 0.001 && L28('lames').includes('+0,09 → +0,052'), '28/12 lames : 0,09 → 0,052 en duel', [RA.lames, RN.lames]);
+ok(Math.abs(RN.arc / RA.arc - 0.9) < 0.001 && L28('arc').includes('−10 %'), '28/12 arc : −10 % par rapport à la vie des gobelins', RN.arc / RA.arc);
+for (const s of ['feu', 'laser', 'amplification']) ok(Math.abs(RN[s] / RA[s] - 1) < 1e-9, `28/12 ${s} : effet inchangé par rapport à la vie des gobelins`, RN[s] / RA[s]);
+ok(Math.round((RN.k / RA.k - 1) * 100) === 18 && Math.abs(RN.v / RA.v - RN.k / RA.k) < 1e-9 && RA.v === 3 && Math.round(RN.v * 10) === 35 && n28.lignes.some(x => x.groupe === 'modifie' && /18 %/.test(x.fr) && /3 → 3,5 PV/.test(x.fr)), '28/12 même coup : +18 %, vie 3 → 3,5 PV', [RA, RN]);
 
 // ---------- 2. Le jeu ----------
 const { chromium } = createRequire(path.join(PW, 'package.json'))('playwright-core');
