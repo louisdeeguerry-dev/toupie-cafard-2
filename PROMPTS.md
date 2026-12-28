@@ -3993,3 +3993,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Le geste des bots en duel corrigé (PC)
 **Prompt optimisé** : Équilibreur. Avant de toucher au prix du Coup de pouce (5,66 en ligue), vérifier que les acheteurs s'en servent vraiment, en duel et contre les gobelins.
 **Fait** : le geste était fait, mais trop tôt en duel ; `src/decisionPouce.js` attend maintenant le dernier moment (docs/DECISION-POUCE.md). Prix et force inchangés. Pas en ligne.
+
+## 2026-12-28 — Prix du Feu (PC)
+**Prompt optimisé** : Équilibreur. Comparer le Feu aux autres meilleurs montages, avec des joueurs forts et leurs meilleures pièces, puis proposer un seul réglage, par le prix ou par la valeur.
+**Fait** : prix du Feu × 2 → × 2,6, valeur inchangée (docs/FEU-PRIX.md). Pas en ligne.

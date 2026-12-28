@@ -450,7 +450,8 @@ export const POUCE_AVANT_ELAN = !!globalThis.__POUCE_AVANT_ELAN_28_12 || ELAN_AV
 // 28/12 (Louis : les pouvoirs et l'Amplification font aussi des critiques) : prix du Critique × 1 → × 1,5, valeur inchangée, pièces suivies par le budget (docs/CRITIQUE-REGLAGE.md).
 // Ancien prix : globalThis.__CRITIQUE_PRIX_AVANT_28_12 (ou l'ancienne règle, __CRIT_CONTACT_SEUL_28_12)
 const CRITIQUE_PRIX_AVANT = !!globalThis.__CRITIQUE_PRIX_AVANT_28_12 || !!globalThis.__CRIT_CONTACT_SEUL_28_12;
-export const PRIX_PROPRE = { ...(CRITIQUE_PRIX_AVANT ? {} : { critique: 1.5 }), ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: 2, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }) };
+// 28/12 : prix du Feu × 2 → × 2,6, valeur inchangée : à pièces égales il battait toutes les autres stats (docs/FEU-PRIX.md). Ancien prix : globalThis.__FEU_PRIX_AVANT_28_12
+export const PRIX_PROPRE = { ...(CRITIQUE_PRIX_AVANT ? {} : { critique: 1.5 }), ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: globalThis.__FEU_PRIX_AVANT_28_12 ? 2 : 2.6, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }) };
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
