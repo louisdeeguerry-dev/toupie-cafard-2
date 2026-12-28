@@ -3,7 +3,8 @@
 ## 25/12/2026 — File d'attente (chef de projet)
 **PRÊT, PAS EN LIGNE (28/12, 21 h 35)** : `regles-soir` = Lames déployables à 0 % à la chute, prix du Feu × 2,6, esquive des bots (attend la nouvelle mesure des lames) ; `tuto-pause` en cours ; `compteur-debuts` attend le oui de Louis pour son SQL. Ensuite : `amis-pseudo` (amis par pseudo, invitation dans le salon), à coder, SQL à faire approuver.
 
-**EN LIGNE (28/12, 19 h 28), les deux sites** : `187e142`, étiquette `70ebe2ad` : correction des bots, qui poussaient trop tôt en duel (`__GESTE_DUEL_AVANT_28_12` ; retour `2b06694`). Publier pendant une mesure : baisser d’abord la priorité du banc, sinon les essais manquent de temps.
+**EN LIGNE (28/12, 22 h 17), les deux sites** : `bba12a8`, étiquette `3f900052` : = 187e142 + cadeau à la main `cadeau-20` (src/cadeaux.js). Offrir des boîtes à un joueur : TOUJOURS un code connu du jeu en ligne dans `cadeaux` ET `cadeauxAAnnoncer` ; un code inconnu se perd si le jeu est ouvert (arrivé le 28/12).
+**Avant (28/12, 19 h 28)** : `187e142`, étiquette `70ebe2ad` : correction des bots, qui poussaient trop tôt en duel (`__GESTE_DUEL_AVANT_28_12` ; retour `2b06694`). Publier pendant une mesure : baisser d’abord la priorité du banc, sinon les essais manquent de temps.
 
 Avant, à 18 h 38 : `2b06694`, étiquette `d969e2c4` : critiques des éclairs, du laser, du feu, de la toile (duel) et de l’Amplification (`__CRIT_CONTACT_SEUL_28_12`), prix du Critique × 1,5 (`__CRITIQUE_PRIX_AVANT_28_12`, docs/CRITIQUE-REGLAGE.md), Coup de pouce des bots : forcer ou éviter (`src/decisionPouce.js`, `__DECISION_POUCE_AVANT_28_12`). Retour : `4155067`. **En cours** : grande vérification d’équilibrage sur b6cd0f5 (Coup de pouce, Lames déployables et Feu d’abord). **Dernier** : pièce mythique à 2 Coups de pouce. Publication : si publier.mjs s’arrête sur « index.html différent » juste après l’envoi, recomparer une minute plus tard (copie ancienne servie quelques secondes).
 

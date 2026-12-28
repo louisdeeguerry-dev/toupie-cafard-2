@@ -4341,3 +4341,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-28 — 20 pièces offertes à un joueur (PC)
 **Prompt optimisé** : chef de projet ; offrir rapidement 20 pièces de toupie (pas d'argent) au compte désigné par Louis, sans abîmer sa progression.
 **Fait** : 20 boîtes mystère (1 pièce au hasard chacune) ajoutées à sa sauvegarde en ligne, code cadeau noté au registre. Pas de message affiché dans le jeu.
+
+## 2026-12-28 — « envoie le cadeau » (PC)
+**Prompt optimisé** : chef de projet ; vérifier que les 20 pièces offertes sont arrivées, sinon trouver pourquoi et les renvoyer sans risque de perte.
+**Fait** : 1er envoi perdu (jeu ouvert chez le joueur, code cadeau inconnu du jeu). Code `cadeau-20` ajouté au jeu (bba12a8, fenêtre « Un cadeau pour toi »), tests 32/32, publié sur les deux sites, 20 boîtes renvoyées à 22 h 17.
