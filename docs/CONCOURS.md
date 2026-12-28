@@ -6,7 +6,7 @@ Conditions validées par Louis le 25/12 : 18 ans et plus, France, égalité = pr
 
 Saisons (Louis, 28/12) : **chaque fin de mois** (dernier jour, 23 h 59, heure de Paris ; première le 31 janvier 2027), le classement est enregistré, puis chacun garde **la moitié** de ses points (`floor(points / 2)` : 1900 → 950, 1400 → 700, 250 → 125, 100 → 50). Les 100 € : seulement à la fin du **28 février 2027**, donc après la baisse du 31 janvier.
 
-**Non validés par Louis** : les délais de 7 jours (prévenir le gagnant, réponse d'un tricheur) et de 14 jours (réponse du gagnant) du règlement.
+**Validés par Louis** : les délais de 7 jours (prévenir le gagnant, réponse d'un tricheur) et de 14 jours (réponse du gagnant) du règlement.
 
 ## Dans le jeu
 - `src/concours.js` : date de la prochaine fin de saison dans la zone du rang (« Fin de saison : 31 janvier », heure d'été comprise) ; au premier passage dans Classée après une fin de mois, « Nouvelle saison : tu étais Diamant, tu repars Or » (une fois), et les points gardés dans le jeu sont remplacés par ceux du serveur (`classe_ladder`), pour que les anciens ne remontent pas.
