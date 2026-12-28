@@ -4455,3 +4455,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** en tant que développeur et équilibreur, créer un lien qui lance directement une partie d'essai : Louis a une toupie forte dès le début, qui rapporte très peu ; en face, 8 toupies faibles qui génèrent beaucoup d'argent. Jouer ce test, donner un avis, et rappeler le lien à Louis dans le topo du matin. Le nouvel équilibrage part sur le site officiel après ses retours.
 **Fait :** confié au Développeur (lien) et à l'Équilibreur (valeurs, mesure) ; rappel du matin programmé.
+
+## 2026-12-29 — Mise en ligne du parfait à +10 % (PC)
+
+**Prompt optimisé :** publier le lancer parfait à +10 % sur les deux sites, sans retirer de contrôle.
+**Fait :** en ligne à 0 h 50, 93 contrôles bons. Quatre envois avaient échoué à cause du PC chargé : deux essais corrigés, publication rendue résistante aux délais.

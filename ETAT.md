@@ -7,6 +7,8 @@
 
 **EN COURS (28/12, 23 h 25)** : dégâts par achat d'Élan et de Rotation un peu sous le Poids en moyenne (environ −10 %), Lames un peu plus (Équilibreur, règle de Louis de 23 h 35) ; chocs élastiques entre toupies (`chocs-elastiques`, Développeur) ; pièces sous 0 (Développeur, `pieces-sous-zero`), coups plus forts (Équilibreur, choix de Louis : « La force des coups »), puis pièces encore plus fortes (+25 % ou +50 %, à mesurer), fin de la vérification, pièce mythique. `compteur-debuts` attend le oui de Louis pour son SQL.
 
+**EN LIGNE (29/12, 0 h 50), les deux sites** : jeu de `a8342ce`, étiquette `db389737` : lancer parfait +25 % → +10 % (`__PARFAIT_25_AVANT_29_12`). Retour : `433bd59`. Publication : `outils/publier.mjs` rejoue seul un contrôle coupé par un délai (PC chargé).
+
 **EN LIGNE (28/12, 23 h 13), les deux sites** : `433bd59`, étiquette `27bf314c` : amis par pseudo, pause du tutoriel, Lames déployables à 0 % à la chute, prix du Feu × 2,6, esquive des bots, cadeau à la main `lot-<1 à 50>-<repère>`. SQL des amis INSTALLÉ (migration `amis_par_pseudo`, oui de Louis ; 19 fonctions identiques au fichier, sans compte tout est refusé ; retrait : `amis-retrait.sql`). Pas essayé avec deux vrais comptes. Retour : `bba12a8` (`3f900052`). Cadeau à la main : seulement si le navigateur du joueur a rechargé la version en ligne.
 
 **EN LIGNE (28/12, 22 h 17), les deux sites** : `bba12a8`, étiquette `3f900052` : = 187e142 + cadeau à la main `cadeau-20` (src/cadeaux.js). Offrir des boîtes à un joueur : TOUJOURS un code connu du jeu en ligne dans `cadeaux` ET `cadeauxAAnnoncer` ; un code inconnu se perd si le jeu est ouvert (arrivé le 28/12).
