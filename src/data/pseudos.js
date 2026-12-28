@@ -58,6 +58,17 @@ export function pseudoAppareil() {
   try { localStorage.setItem(CLE_NOM_APPAREIL, n); } catch { /* rien */ }
   return n;
 }
+// 28/12 : « Joueur » + chiffres est réservé aux joueurs sans compte (inscription refusée ici et dans docs/supabase/amis.sql)
+export const pseudoReserve = p => /^joueur\d*$/i.test(String(p ?? '').trim());
+// 28/12 : deux joueurs du même nom dans une partie : le premier garde son nom, les suivants « Nom (2) », « Nom (3) »…
+export function nomsDistincts(noms) {
+  if (globalThis.__SANS_AMIS_28_12) return noms;
+  const pris = new Set(noms.map(n => n.toLowerCase())), vus = new Set();
+  return noms.map(n => {
+    let r = n; if (vus.has(n.toLowerCase())) for (let k = 2; pris.has(r.toLowerCase()) || vus.has(r.toLowerCase()); k++) r = `${n} (${k})`;
+    vus.add(r.toLowerCase()); return r;
+  });
+}
 // Nom reçu d'un autre joueur : donnée non fiable (texte, 20 caractères au plus ; l'affichage l'échappe)
 export const nomRecu = (p, defaut = 'Joueur') => (typeof p === 'string' && p.trim() ? p.trim().slice(0, 20) : defaut);
 export function pseudoAcceptable(p) {

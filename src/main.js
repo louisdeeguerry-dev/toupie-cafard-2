@@ -11,7 +11,8 @@ import { envoyerReleve } from './releve.js'; // 28/12 : relevé anonyme des vrai
 import { initNotifications, proposer as proposerNotifications } from './notifications.js'; // 27/12 : rappel des missions du jour
 let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau de la partie (sinon « Lancer 1/3 » l'efface aussitôt)
 let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée : une partie n'est comptée qu'une fois
-import { pseudoAppareil, nomRecu } from './data/pseudos.js';
+import { pseudoAppareil, nomRecu, nomsDistincts } from './data/pseudos.js';
+import { brancherAmis, ouvrirAmis, majAmis, salonFerme } from './amis.js'; // 28/12 : amis par pseudo
 import { demarrer as demarrerSuivi, gainBoites, rapprocher } from './origines.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
@@ -278,7 +279,7 @@ function allerA(ecran) {
   if (ouverture && !BOUTIQUE_AVANT) { finirOuverture(); ouverture = null; UI.montrer('ouverture', false); } // 26/12 : un autre chemin quitte la boutique en pleine ouverture (les pièces sont déjà dans la sauvegarde)
   ecranActuel = ecran;
   if (!SUCCES_AVANT) try { majMissions(); } catch { /* démarrage : fait plus bas */ } // 25/12 : succès « état » (pièces équipées, collection), plaque et pastille
-  if (ecran === 'ami') try { majNomDefi(); } catch { /* démarrage : fait plus bas */ } // 25/12 : nom affiché à jour (compte)
+  if (ecran === 'ami') try { majNomDefi(); ouvrirAmis(); } catch { /* démarrage : fait plus bas */ } // 25/12 : nom affiché à jour (compte) ; 28/12 : amis relus
   window.__fil?.('écran ' + ecran);
   for (const e of ECRANS) UI.montrer(e, e === ecran);
   document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === ecran));
@@ -1287,12 +1288,13 @@ const profilMoi = () => ({ pseudo: monNom(), equipe: { ...save.equipe }, nivPiec
 function majSalon({ ouvert = true } = {}) {
   $('ami').classList.toggle('en-salon', ouvert);
   $('salonAmi').classList.toggle('cache', !ouvert);
+  if (ouvert) queueMicrotask(majAmis); else { salonFerme(); majAmis(); } // 28/12 : « Inviter » à côté des amis
   if (!ouvert) return;
   $('salonCode').textContent = SALON.code;
-  const L = SALON.joueurs, c = compo();
+  const L = SALON.joueurs, c = compo(), noms = nomsDistincts(L.map(j => j.profil?.pseudo || 'Joueur')); // 28/12 : deux « Joueur1234 » → « Joueur1234 (2) »
   const ligne = (ic, txt, att = false) => `<div class="salon-joueur ${att ? 'attente' : ''}">${ic} ${txt}</div>`;
   $('salonJoueurs').innerHTML = !L.length ? ligne('⏳', 'Connexion au salon…', true)
-    : L.map(j => ligne(j.id === 'h' ? '👑' : '👤', esc(j.profil?.pseudo || 'Joueur') + ` <span class="petit">${j.id === SALON.id ? '(toi)' : ''}${j.id === 'h' ? ' (hôte)' : ''}</span>`)).join('')
+    : L.map((j, k) => ligne(j.id === 'h' ? '👑' : '👤', esc(noms[k]) + ` <span class="petit">${j.id === SALON.id ? '(toi)' : ''}${j.id === 'h' ? ' (hôte)' : ''}</span>`)).join('')
       + (L.length < MAX_JOUEURS ? ligne('⏳', SALON.hote ? 'En attente de joueurs… donne-leur le code' : 'D\'autres joueurs peuvent encore arriver', true) : '');
   // 24/12 (Louis) : le mot « bot » n'est plus affiché ; l'hôte règle toujours les places remplies (ancien : __BOTS_VISIBLES)
   const BV = !!globalThis.__BOTS_VISIBLES, plur = n => n > 1 ? 's' : '';
@@ -1444,6 +1446,12 @@ async function rejoindre(code) {
   catch (e) { st('Impossible de rejoindre : ' + e.message); majSalon({ ouvert: false }); }
 }
 $('rejoindreDefi').onclick = () => { const c = $('codeAmi').value.trim(); if (c.length >= 4) rejoindre(c); else statut('Entre le code de ton ami.'); };
+// 28/12 : amis par pseudo (src/amis.js). Accueil visible, hors partie et hors recherche : le seul endroit où le jeu demande des nouvelles
+brancherAmis({
+  accueil: () => mode !== 'partie' && ecranActuel === 'menu' && !$('menu').classList.contains('cache') && !suiviEnCours(),
+  salon: () => ($('ami').classList.contains('en-salon') && SALON.code && SALON.joueurs.length ? { code: SALON.code, joueurs: SALON.joueurs.map(j => j.profil?.pseudo || 'Joueur'), max: MAX_JOUEURS } : null),
+  aller: () => allerA('ami'), rejoindre,
+});
 // Lien reçu d'un ami : …/?ami=CODE
 const codeLien = new URLSearchParams(location.search).get('ami');
 if (codeLien) { allerA('ami'); $('codeAmi').value = codeLien.toUpperCase(); rejoindre(codeLien); }

@@ -131,7 +131,7 @@ function groupeDe(file, id) {
 }
 // 26/12 (étape 4) : partie NORMALE sans compte, comme normale_rejoindre / normale_battre / normale_quitter (recherche.sql) : file à part,
 // joueur reconnu par son jeton, aucun rang ; 8 tout de suite, sinon 30 s ; matchs oubliés après 10 min.
-function normale(nom, args, b, t) {
+function normale(nom, args, b, t, joueur = null) {
   const n = (b.normale ||= { file: {}, matchs: {} }), jeton = args?.p_jeton;
   if (typeof jeton !== 'string' || !/^[a-z0-9]{24,64}$/.test(jeton)) throw refus('jeton_invalide');
   const fin = r => { ecrire(b); return r; };
@@ -140,7 +140,9 @@ function normale(nom, args, b, t) {
   if (nom === 'normale_quitter') { delete n.file[jeton]; return fin({ etat: 'aucun' }); }
   if (nom === 'normale_rejoindre') {
     if (!n.file[jeton] && Object.keys(n.file).length >= 200) throw refus('file_pleine');
-    const pseudo = String(args.p_pseudo ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) || 'Joueur';
+    let pseudo = String(args.p_pseudo ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) || 'Joueur';
+    let comptes = {}; try { comptes = JSON.parse(localStorage.getItem('tc2-factice-base'))?.comptes || {}; } catch { /* vide */ } // 28/12 : comme amis.sql : le pseudo d'un compte n'est qu'à ce compte
+    if (/[^A-Za-z0-9_À-ÖØ-öø-ÿ -]/.test(pseudo) || Object.values(comptes).some(c => c.pseudo.toLowerCase() === pseudo.replace(/ /g, '').toLowerCase() && c.uid !== joueur?.uid)) pseudo = 'Joueur';
     if (n.file[jeton]) Object.assign(n.file[jeton], { vu: t, pseudo }); else n.file[jeton] = { entre: t, vu: t, pseudo };
   } else if (nom === 'normale_battre') { if (n.file[jeton]) n.file[jeton].vu = t; }
   else throw refus('fonction_inconnue');
@@ -159,6 +161,7 @@ function normale(nom, args, b, t) {
 }
 
 export async function appeler(nom, args, joueur) {
+  if (/^ami_/.test(nom)) return (await import('./amisFactice.js')).appelerAmis(nom, args, joueur); // 28/12 : amis
   if (globalThis.__FACTICE_CLASSE_SANS_VERROU || !globalThis.navigator?.locks || !globalThis.indexedDB) return appelerSeul(nom, args, joueur, base());
   return navigator.locks.request(CLE, async () => {
     const b = (await lireIDB()) || base(); aEcrire = null;
@@ -167,7 +170,7 @@ export async function appeler(nom, args, joueur) {
   });
 }
 function appelerSeul(nom, args, joueur, b) {
-  if (/^normale_/.test(nom)) return normale(nom, args, b, Date.now()); // sans compte
+  if (/^normale_/.test(nom)) return normale(nom, args, b, Date.now(), joueur); // sans compte (28/12 : joueur = pour garder son pseudo)
   if (!joueur) throw refus('non_connecte');
   const t = Date.now(), uid = joueur.uid;
   b.pseudos[uid] = joueur.pseudo;
