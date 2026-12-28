@@ -47,7 +47,7 @@ function bilan(R, prix, nom) {
 // 1) au vrai prix
 const R = releve({});
 verifier(R.meme, 'la boutique et les pièces lisent la MÊME table PRIX_PROPRE (src/data/pieces.js)');
-verifier(R.prix.souffle === 3 && R.prix.precision === 2 && R.prix.amplification === 2, `prix propres actuels : ${JSON.stringify(R.prix)}`);
+verifier(JSON.stringify(R.prix) === JSON.stringify({ precision: 2.5, amplification: 3, puissance: 3, feu: 2 }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
 bilan(R, R.prix, 'vrai prix');
 const multi = Object.entries(R.pieces).filter(([, p]) => p.multi).map(([id]) => id);
 console.log(`     exceptions voulues (Multi-lancer, effet fixe) : ${multi.join(', ')}`);
@@ -61,12 +61,12 @@ const bouge = Object.keys(R.pieces).filter(id => JSON.stringify(R.pieces[id].niv
 verifier(bouge > 0, `${bouge} pièces ont changé de points avec les nouveaux prix`);
 
 // 3) l'interrupteur : anciennes valeurs exactes
-const R0 = releve({ NODE_OPTIONS: '--import data:text/javascript,globalThis.__PIECES_SANS_PRIX_27_12=true' });
+const R0 = releve({ NODE_OPTIONS: '--import data:text/javascript,globalThis.__PIECES_SANS_PRIX_27_12=globalThis.__EQUILIBRAGE_AVANT_28_12=true' }); // 28/12 : avec l'ancien réglage (les trois pièces de Feu ont changé de malus)
 const REF = JSON.parse(readFileSync(ICI + 'donnees/pieces-avant-prix-27-12.json', 'utf8'));
 const diff = Object.keys(REF).filter(id => Object.entries(REF[id]).some(([s, v]) => Math.abs((R0.pieces[id]?.niv[0][s] ?? NaN) - v) > 1e-9 * Math.max(1, Math.abs(v))) || Object.keys(R0.pieces[id].niv[0]).length !== Object.keys(REF[id]).length);
 verifier(!diff.length && Object.keys(REF).length === Object.keys(R0.pieces).length, `__PIECES_SANS_PRIX_27_12 : les ${Object.keys(REF).length} pièces retrouvent leurs points du 27/12 avant le changement${diff.length ? ' — différentes : ' + diff.slice(0, 5).join(', ') : ''}`);
 bilan(R0, {}, 'interrupteur (ancienne règle : 1 point = 1 point)');
-const nonJustes = Object.keys(REF).filter(id => { if (R.pieces[id].multi) return false; const { g, p } = valeur(REF[id], R.prix); return Math.abs(g - p) > 0.005; });
+const nonJustes = Object.keys(REF).filter(id => { if (R.pieces[id].multi) return false; const { g, p } = valeur(REF[id], { precision: 2, amplification: 2, souffle: 3 }); return Math.abs(g - p) > 0.005; });
 console.log(`     avant le changement, ${nonJustes.length} pièces n'étaient pas justes au vrai prix (docs/PIECES-PRIX-27-12.md)`);
 
 console.log(ko ? `\n${ko} échec(s)` : `\nTous les essais passent (${ok}).`);

@@ -12,7 +12,7 @@ else {
   const total = Object.values(pires).reduce((a, b) => a + b, 0);
   ok(part(total) > 0, `les pires pièces ensemble (${total.toFixed(2)} point) : ${(100 * part(total)).toFixed(1)} %, au-dessus de 0`);
   ok(part(-50) === 0, 'très loin sous 0 point : 0, jamais négatif');
-  for (const p of P.PIECES.filter(p => p.niveaux.pouce)) { const v = Object.values(P.niveauxPiece(p, 3)), s = v.reduce((a, b) => a + b, 0); if (Math.abs(s) > 1e-6) ok(false, `${p.nom} : ${s} point de différence entre bonus et malus`); }
+  for (const p of P.PIECES.filter(p => p.niveaux.pouce)) { const s = Object.entries(P.niveauxPiece(p, 3)).reduce((a, [k, L]) => a + P.valeurStat(k, L), 0); /* 28/12 : points comptés au prix de leur stat */ if (Math.abs(s) > 1e-6) ok(false, `${p.nom} : ${s} point de différence entre bonus et malus`); }
   ok(true, 'les 8 pièces : autant de points en plus qu\'en moins');
   let croit = true; for (let x = 0; x < 5; x += 0.1) if (B.gainPouce(x + 0.1) < B.gainPouce(x)) croit = false; ok(croit, 'bots : le gain contre les gobelins monte toujours avec le Coup de pouce');
   const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'avant'], { encoding: 'utf8' }); process.stdout.write(r.stdout); if (r.status) rate++;
