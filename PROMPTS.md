@@ -3989,3 +3989,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Le Critique réglé pour les critiques partout (PC)
 **Prompt optimisé** : Équilibreur. Avant la mise en ligne de `critique-partout` (28f1347), mesurer avec des joueurs forts le Critique seul, avec chaque pouvoir et avec l'Amplification, avant et après. Régler par le prix OU la valeur, pièces comprises, sans rendre faible une toupie à Critique sans pouvoir.
 **Fait** : prix du Critique × 1,5 (`PRIX_PROPRE`), valeur inchangée ; tableaux dans docs/CRITIQUE-REGLAGE.md. Pas en ligne.
+
+## 2026-12-28 — Le geste des bots en duel corrigé (PC)
+**Prompt optimisé** : Équilibreur. Avant de toucher au prix du Coup de pouce (5,66 en ligue), vérifier que les acheteurs s'en servent vraiment, en duel et contre les gobelins.
+**Fait** : le geste était fait, mais trop tôt en duel ; `src/decisionPouce.js` attend maintenant le dernier moment (docs/DECISION-POUCE.md). Prix et force inchangés. Pas en ligne.

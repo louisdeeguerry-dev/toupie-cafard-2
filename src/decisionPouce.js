@@ -11,7 +11,7 @@ import { ARENE_R, COMBAT, MASSE_BASE } from './config.js';
 import { degats, rotationPerdueCoup, vitesseApresGlisse } from './combat.js';
 import { ampliDuel, elanDeBase } from './stats.js';
 
-export const REGLAGE_POUCE = { pas: 1 / 30, pasGobelins: 1 / 15, horizon: 1.6, directions: 24, contactProche: 0.7, attenteChoc: 1, limiteGobelins: 6, gainGobelins: 4, suite: 2, vitesseEvite: 1, delaiSuite: 3, avance: 0, surprise: 0.35, ...(globalThis.__REGLAGE_POUCE || {}) };
+export const REGLAGE_POUCE = { pas: 1 / 30, pasGobelins: 1 / 15, horizon: 1.6, directions: 24, contactProche: 0.7, attenteChoc: 1, limiteGobelins: 6, gainGobelins: 4, suite: 2, vitesseEvite: 1, delaiSuite: 3, avance: 0, ...(globalThis.__GESTE_DUEL_AVANT_28_12 ? { surprise: 0.35, patience: 0, avantage: 1e9 } : { surprise: 0.12, patience: 4, avantage: 1.8 }), ...(globalThis.__REGLAGE_POUCE || {}) };
 
 // Niveau : habilete de 0 (débutant) à 1 (fort). Oubli : la même chance qu'avant dans match.js (0,65 − 0,6 × habileté).
 export function planPouce(habilete, hasard) {
@@ -66,6 +66,7 @@ const geste = ([x, z], but, plan) => { const c = Math.cos(plan.angle || 0), s = 
 
 // ---- En duel. intention : 'forcer' ou 'eviter' impose le choix (mesures du banc)
 export function decisionDuel(mes, cibles, temps, plan, intention) {
+  const R = plan.reglage ? { ...REGLAGE_POUCE, ...plan.reglage } : REGLAGE_POUCE; // plan.reglage : essais du banc, un camp à la fois
   if (!mes.length || !cibles.length) return null;
   const a = Math.min(...mes.map(pousseeDe)); if (a < 1e-6) return null;
   const venir = prevoirContact(mes, cibles), moi = venir.moi || mes[0], lui = venir.lui || cibles.reduce((p, c) => Math.hypot(c.x - moi.x, c.z - moi.z) < Math.hypot(p.x - moi.x, p.z - moi.z) ? c : p);
@@ -76,10 +77,15 @@ export function decisionDuel(mes, cibles, temps, plan, intention) {
   // Coup fatal possible : inutile de risquer un choc si l'autre tombera avant moi de toute façon.
   let forcer = pousse >= 100 ? tempsRestant(moi) < tempsRestant(lui) + REGLAGE_POUCE.avance : pousse + REGLAGE_POUCE.suite * interetDuChoc(moi, lui, vitessePlusTard(moi), vitessePlusTard(lui)) > 0; if (plan.seTrompe) forcer = !forcer; if (intention) forcer = intention === 'forcer';
   if (forcer) {
-    // Tant que l'adversaire a encore son geste, forcer de loin lui laisse le temps de répondre (mesuré : le second à pousser gagne) : il ne pousse que
-    // de près, choc dans moins de 0,35 s (surprise), même si le choc venait tout seul. Sinon : si le choc vient tout seul, il garde son geste pour le suivant.
-    const repond = cibles.some(t => !t.pouceFait && pousseeDe(t) > 1e-6), delai = repond ? REGLAGE_POUCE.surprise : REGLAGE_POUCE.contactProche;
-    if (!repond && venir.tc < REGLAGE_POUCE.attenteChoc) return null;
+    // Le second à pousser gagne (mesuré : 94 % contre un adversaire sans geste, 24 % contre un adversaire qui répond, à 9 points contre 0). Donc :
+    // - tant que l'autre a son geste, pousser au dernier moment (surprise : choc dans moins de 0,12 s, trop tard pour qu'il réponde), et pas avant
+    //   patience secondes : il attend que l'autre se découvre ;
+    // - poussée au moins avantage fois plus forte que la sienne : inutile d'attendre, et il l'ajoute même à un choc qui vient tout seul ;
+    // - sinon, si l'autre a déjà poussé et que le choc vient tout seul, il garde son geste pour le suivant.
+    // Avant (surprise 0,35 s, sans patience) : globalThis.__GESTE_DUEL_AVANT_28_12. Mesures : docs/DECISION-POUCE.md.
+    const repond = cibles.some(t => !t.pouceFait && pousseeDe(t) > 1e-6), plusFort = a > R.avantage * Math.max(...cibles.map(pousseeDe)), delai = repond ? R.surprise : R.contactProche;
+    if (repond && !plusFort && temps < R.patience) return null;
+    if (!repond && !plusFort && venir.tc < R.attenteChoc) return null;
     let best = null; for (const u of directions()) { const c = prevoirContact(mes, cibles, u[0] * a, u[1] * a, delai); if (c.tc === Infinity) continue; const n = interetDuChoc(c.moi, c.lui, c.vMoi, c.vLui) - 0.5 * c.tc; if (!best || n > best.n) best = { n, u }; }
     return best && geste(best.u, 'forcer', plan);
   }

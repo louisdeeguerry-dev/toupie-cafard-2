@@ -44,3 +44,18 @@ Contre un adversaire sans geste (500 duels par case) : 50,0 / 59,6 / 65,9 / 49,7
 
 ## Limites
 Pas pris en compte : portée des Lames déployables, Feu, Laser, Éclairs, Toile, Tourbillon ; rebonds du terrain carré approchés. Pas mesuré : la mêlée. Réglages d'essai : `globalThis.__REGLAGE_POUCE` ; banc : `__POUCE_HASARD` rend l'ancien geste.
+
+## Correction du geste en duel (28/12 au soir)
+
+Défaut mesuré dans 2b06694 : le bot forçait le choc trop tôt (0,35 s avant), l'adversaire répondait et gagnait. Plus il avait de Coup de pouce, plus il perdait.
+
+Règle : tant que l'autre a son geste, attendre 4 s, puis ne pousser que si le choc est à moins de 0,12 s ; avec une poussée au moins 1,8 fois plus forte, ne pas attendre et l'ajouter même à un choc qui vient seul. Ancienne règle : `__GESTE_DUEL_AVANT_28_12` (identique à 2b06694 au duel près).
+
+| Points de Coup de pouce | duels gagnés avant | après |
+|---|---|---|
+| 3 contre 0 | 37,6 % | 53,5 % |
+| 9 contre 0 | 24,3 % | 67,0 % |
+| 18 contre 0 | 36,7 % | 79,1 % |
+| 11 points d'Élan contre 0 (même argent que 18 de Coup de pouce) | 49,0 % | 53,2 % |
+
+1 200 duels par case, joueurs forts, même règle des deux côtés, marge ± 1,4 à 2,7. À égalité, les bots gardent plus souvent leur geste : environ un duel sur quatre par bot (presque toujours avant).
