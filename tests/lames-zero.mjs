@@ -31,7 +31,7 @@ const r = await pg.evaluate(async () => {
   const neuve = (seuil, puiss, equipe = {}) => { ph.viderToupies(); const t = ph.creerToupieJeu({ ...DEPART, ...equipe }, { deploie: 20 }, 'joueur', {}); if (seuil != null) t.s.seuilChute = seuil; ph.lancerToupie(t, 0, 0, 1, 0, puiss); return t; };
   for (const [nom, seuil, puiss, rot, att] of [['base, à fond', .25, 1, 1, 1], ['base, 62,5 %', .25, 1, .625, .5], ['base, 40 %', .25, 1, .4, .2], ['base, au seuil', .25, 1, .25, 0], ['base, sous le seuil', .25, 1, .1, 0], ['base, parfait', .25, 1.1, 1.1, .85 / .75],
     ['parfait, même seuil de chute', .25, 1.1, .25, 0], ['seuil bas 10 %, mi-course', .1, 1, .55, .5], ['seuil haut 60 %, mi-course', .6, 1, .8, .5], ['seuil haut 60 %, parfait', .6, 1.1, 1.1, 1.25], ['seuil 0', 0, 1, .3, .3], ['seuil négatif = 0', -.2, 1, .3, .3], ['seuil négatif, arrêtée', -.2, 1, 0, 0],
-    ['lancer faible (rotation 80 %), départ', .25, .5, .8, .8], ['lancer faible, à son seuil', .25, .5, .2, 0]]) {
+    ['lancer faible (rotation 80 %), départ', .25, .45 / .65 /* 29/12 : rotation = 0,35 + 0,65 × puissance */, .8, .8], ['lancer faible, à son seuil', .25, .45 / .65, .2, 0]]) {
     const t = neuve(seuil, puiss); const depart = t.rotation / t.s.tours; t.rotation = rot * t.s.tours; const o = ph.ouvertureLames(t);
     out.cas.push({ nom, o, att, portee: ph.porteeLames(t), deploie: t.s.deploie, vu: vu(t), depart, puiss, seuil: ph.seuilDe(t) / t.s.tours });
   }

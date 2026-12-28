@@ -130,16 +130,20 @@ export function viderToupies() {
   viderPouvoirsFx();
 }
 
+// 29/12 (Louis : « le joueur perd autant de rotation que de vitesse, plus il est loin du parfait ») : part de la vitesse ET de la rotation données par la jauge
+// (puissance 0 à 1 ; parfait = tout, son facteur est à part). Ancienne rotation (0,6 + 0,4 × puissance) : globalThis.__ROTATION_JAUGE_AVANT_29_12 = true
+export const partJauge = puissance => 0.35 + 0.65 * Math.min(1, puissance);
+const partRotation = puissance => globalThis.__ROTATION_JAUGE_AVANT_29_12 ? 0.6 + 0.4 * Math.min(1, puissance) : partJauge(puissance);
 export function lancerToupie(t, x, z, dx, dz, puissance) {
   const n = Math.hypot(dx, dz) || 1;
-  const v = t.s.vitesse * (puissance > 1 ? puissance : 0.35 + 0.65 * puissance); // lancer PARFAIT : COMBAT.FACTEUR_PARFAIT (Élan)
+  const v = t.s.vitesse * (puissance > 1 ? puissance : partJauge(puissance)); // lancer PARFAIT : COMBAT.FACTEUR_PARFAIT (Élan)
   Object.assign(t, {
     x, z, vx: (dx / n) * v, vz: (dz / n) * v,
-    rotationMax: t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)) * (puissance > 1 ? puissance : 1),
+    rotationMax: t.s.tours * partRotation(puissance) * (puissance > 1 ? puissance : 1),
     age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, souffleN: 0, laserDe: { x, z }, laserD: 0, charge: 0, ampliBord: false,
   });
   if (reglesCombat()) { // 19/12 (règle 1) : références du lancer ; la jauge (puissance 0 à 1) est gardée, le parfait (× COMBAT.FACTEUR_PARFAIT) ne change pas la base
-    const parfait = puissance > 1, R = referencesLancer(t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)), t.s.vitesse * (parfait ? 1 : 0.35 + 0.65 * puissance), parfait);
+    const parfait = puissance > 1, R = referencesLancer(t.s.tours * partRotation(puissance), t.s.vitesse * partJauge(puissance), parfait);
     Object.assign(t, { rotationMax: R.rotationLancer, rotBase: R.rotationBase, vitLancer: R.vitesseLancer, auMur: false, vx: (dx / n) * R.vitesseLancer, vz: (dz / n) * R.vitesseLancer });
   }
   t.vPouce0 = Math.hypot(t.vx, t.vz); // 26/12 : vitesse de SON lancer (Coup de pouce : jamais plus vite que ça)

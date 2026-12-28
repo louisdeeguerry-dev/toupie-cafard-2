@@ -688,6 +688,7 @@ if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2')
   #jauge.visible { opacity: 1; }
   #jauge .remplie { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #ff9d3d, #ffd36b); }
   #jauge .zone { position: absolute; z-index: 2; top: 0; bottom: 0; left: 45%; width: 10%; background: rgba(63,207,110,.55); box-shadow: 0 0 6px rgba(63,207,110,.9); border-left: 2px solid var(--vert); border-right: 2px solid var(--vert); }
+  #jauge .zone.trait { width: 4px; transform: translateX(-50%); border: 0; background: #5fe0ff; box-shadow: 0 0 0 2px #0b2230; } /* 29/12 : aucune zone PARFAIT, on vise le trait */
   #jauge.parfait { border-color: var(--vert); box-shadow: 0 0 16px rgba(63,207,110,.7); }
 
   #barres { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }

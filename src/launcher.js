@@ -205,4 +205,6 @@ export function majLanceur(dt) {
   jauge.classList.toggle('parfait', dansZone());
   const zl = largeurZone();
   zoneEl.style.left = ((lanceur.zoneCentre - zl / 2) * 100).toFixed(1) + '%'; zoneEl.style.width = (zl * 100).toFixed(1) + '%';
+  // 29/12 (Louis) : zone nulle (Précision trop basse) → un trait bleu à zoneCentre, pour savoir où viser (lâcher dessus = 100 %, sans le bonus) ; collé au bord, il reste entier
+  zoneEl.classList.toggle('trait', zl <= 0); if (zl <= 0) { zoneEl.style.left = `clamp(4px, ${(lanceur.zoneCentre * 100).toFixed(1)}%, 100% - 4px)`; zoneEl.style.width = ''; }
 }

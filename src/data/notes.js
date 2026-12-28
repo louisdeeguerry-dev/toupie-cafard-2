@@ -12,6 +12,14 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-jauge', date: '2026-12-29', // 29/12 (Louis) : src/physics.js, partJauge ; src/launcher.js, trait ; globalThis.__ROTATION_JAUGE_AVANT_29_12 = ancienne rotation
+    titre: { fr: 'Jauge de lancer', en: 'Launch gauge' },
+    lignes: [
+      { groupe: 'affaibli', stat: 'puissance', fr: 'Lancer loin du parfait : la toupie perd maintenant autant de rotation que de vitesse. Au plus loin : 74 % → 58 % de sa rotation', en: 'Launching far from perfect: the top now loses as much spin as speed. At the furthest: 74% → 58% of its spin' },
+      { groupe: 'nouveau', stat: 'precision', fr: 'Sans zone parfaite (Précision trop basse), un trait bleu montre où viser : lâche dessus pour un lancer à 100 %, sans le bonus', en: 'With no perfect zone (Precision too low), a blue line shows where to aim: release on it for a 100% launch, without the bonus' },
+    ],
+  },
+  {
     id: '2026-12-29-parfait', date: '2026-12-28', // 29/12 (Louis) : COMBAT.FACTEUR_PARFAIT 1,25 → 1,1 ; globalThis.__PARFAIT_25_AVANT_29_12 = ancien jeu
     titre: { fr: 'Lancer parfait', en: 'Perfect launch' },
     lignes: [
