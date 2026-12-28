@@ -451,7 +451,9 @@ if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seule
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
 // 28/12 (Louis : « peut-être ajouter un peu de bonus et un peu de malus sur chaque pièce ») : 1,6 → 2 (+25 % de bonus et de malus, toutes les pièces). Ancien : globalThis.__PIECES_FORCE_AVANT_28_12 = true
-export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : globalThis.__PIECES_FORCE_AVANT_28_12 ? 1.6 : 2); // 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire)
+// 28/12 soir (Louis : « 53,267 % ») : 2 → 1,6 × 1,53267 = 2,452272, sans qu'aucune pièce ne baisse (rabot ci-dessous). Ancien (1,6 et rabot d'avant) : __PIECES_FORCE_AVANT_28_12
+export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : globalThis.__PIECES_FORCE_AVANT_28_12 ? 1.6 : 1.6 * 1.53267);
+export const RABOT_28_12 = { impossibles: [], bloquees: [] }; // (rempli par le rabot : stats dont le plancher ne tenait pas déjà au budget 1,6 ; pièces restées sous le budget) // 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire)
 // (historique) valeurs mesurées au 11/12 en places par niveau : ont servi à remplir POINT, ne servent plus au budget
 export const VALEUR_STATS = { agressivite: 0.068, arc: 0.244, blocage: 0.096, chance: 0.068, combo: 0.068, critique: 0.177, diametre: 0.081, elan: 0.105, endurance: 0.768, equilibre: 0.128, feu: 0.239, glisse: 0.068, inertie: 0.935, lames: 0.158, laser: 0.279, nid: 0.193, poids: 0.373, precision: 0.202, prime: 0.220, puissance: 0.724, rebond: 0.177, souffle: 0.804, tirelire: 0.204, toile: 0.119, tornade: 0.324, veine: 0.068, vitalite: 0.3 /* 11/12 : corrigé à la main (mesure 0,086 : Base cœur +13 niveaux, Increvable 50 % de victoires) */ }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT) ; 8/12 : rebond, tirelire ESTIMÉS après la levée des plafonds (sans simulation, voir ETAT.md)
 // 27/12 (Louis : « il faut lier la valeur des stats avec leurs prix ! ») : la valeur d'un point = son prix propre (PRIX_PROPRE). Une pièce donne autant de
@@ -520,10 +522,10 @@ for (const [id, nom, rarete, couleur, pts, desc, hors] of PIECES_28_12) PIECES.p
 {
   const libres = PIECES.filter(p => !p.niveaux.multi && Object.keys(p.niveaux).length);
   const M = p => multiplicateurNiveau(nivMaxPiece(p)) * FORCE_PIECES;
-  // 1) la recette de chaque pièce (ses proportions, écrites en niveaux d'effet) passe en POINTS, puis bonus = malus = BUDGET_POINTS au niveau 1
-  const niv = new Map(libres.map(p => {
+  // 1) la recette de chaque pièce (ses proportions, écrites en niveaux d'effet) passe en POINTS, puis bonus = malus = budget au niveau 1
+  const etape1 = budget => new Map(libres.map(p => {
     const pts = Object.fromEntries(Object.entries(p.niveaux).map(([st, v]) => [st, v / (POINT[st] ?? 1)]));
-    const { gain, perte } = bilanValeur(pts), b = BUDGET_POINTS / FORCE_PIECES;
+    const { gain, perte } = bilanValeur(pts), b = budget / FORCE_PIECES;
     return [p, Object.fromEntries(Object.entries(pts).map(([st, v]) => [st, v > 0 ? v * b / gain : perte ? v * b / perte : 0]))];
   }));
   // 2) rabot des malus extrêmes (en effet réel : points × POINT × a × pente)
@@ -532,16 +534,71 @@ for (const [id, nom, rarete, couleur, pts, desc, hors] of PIECES_28_12) PIECES.p
   const TARDIVES = new Set([...IDS_28_12, 'couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs', ...(GLISSANTES_AVANT ? [] : ['pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse'])]);
   // 28/12 : les 24 nouvelles pièces passent en TROISIÈME, seules : elles ne rabotent ni les anciennes ni les tardives (même avec les anciennes règles)
   const passes = [libres.filter(p => !TARDIVES.has(p.id)), libres.filter(p => TARDIVES.has(p.id) && p.lot !== '28-12'), libres.filter(p => p.lot === '28-12')];
-  for (const [i, groupe] of passes.entries()) {
-    const tard = i > 0, vues = PIECES.filter(p => i === 2 || (p.lot !== '28-12' && (tard || !TARDIVES.has(p.id)))), rabotee = new Set(groupe);
-    for (const [st, a] of Object.entries(PENTES)) {
-      const autorise = (1 - STAT_MINI) / (a * PENTE_GLOBALE * (POINT[st] ?? 1)) - (RESERVE_AUGMENTES[st] || 0); // en points
-      const pire = c => SLOTS.reduce((t, sl) => t + Math.min(0, ...vues.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : Math.max(rabotee.has(p) ? -c : -Infinity, ((niv.get(p) || {})[st] || 0) * M(p)))), 0);
-      if (-pire(Infinity) <= autorise) continue;
-      let lo = 0, hi = 1e3;
-      for (let i = 0; i < 50; i++) { const c = (lo + hi) / 2; -pire(c) > autorise ? (hi = c) : (lo = c); }
-      for (const p of groupe) { const v = niv.get(p)[st]; if (v < 0 && v * M(p) < -lo) niv.get(p)[st] = -lo / M(p); }
+  const vuesDe = i => PIECES.filter(p => i === 2 || (p.lot !== '28-12' && (i > 0 || !TARDIVES.has(p.id))));
+  const autoriseDe = st => (1 - STAT_MINI) / (PENTES[st] * PENTE_GLOBALE * (POINT[st] ?? 1)) - (RESERVE_AUGMENTES[st] || 0); // en points
+  const pireDe = (vues, st, valeur) => SLOTS.reduce((t, sl) => t + Math.min(0, ...vues.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : valeur(p))), 0);
+  const rabotAncien = niv => { // le rabot d'avant le 28/12 soir : un plafond commun par stat (la pièce rabotée peut perdre du bonus)
+    for (const [i, groupe] of passes.entries()) {
+      const vues = vuesDe(i), rabotee = new Set(groupe);
+      for (const st of Object.keys(PENTES)) {
+        const autorise = autoriseDe(st), pire = c => pireDe(vues, st, p => Math.max(rabotee.has(p) ? -c : -Infinity, ((niv.get(p) || {})[st] || 0) * M(p)));
+        if (-pire(Infinity) <= autorise) continue;
+        let lo = 0, hi = 1e3;
+        for (let k = 0; k < 50; k++) { const c = (lo + hi) / 2; -pire(c) > autorise ? (hi = c) : (lo = c); }
+        for (const p of groupe) { const v = niv.get(p)[st]; if (v < 0 && v * M(p) < -lo) niv.get(p)[st] = -lo / M(p); }
+      }
     }
+    return niv;
+  };
+  // 28/12 soir (Louis : « 53,267 % … avec toutes les pièces au max, on booste de 1,5 les stats de base » ; aucune pièce ne doit baisser) :
+  // au-dessus du budget 1,6, chaque malus part de sa valeur au budget 1,6 (rabot d'avant) et va vers sa valeur au nouveau budget :
+  // v = v(1,6) + t × (v(nouveau) − v(1,6)), un seul t par stat et par passe, le plus grand qui tient le plancher de 1 %. Le malus qui n'a pas pu
+  // grossir est reporté sur les AUTRES malus de la même pièce (dans leurs proportions), tant que leur plancher tient ; puis bonus = malus (étape 3).
+  // Une pièce dont tous les malus sont bloqués garde au moins sa force au budget 1,6 (RABOT_28_12.bloquees). Ancien : __PIECES_FORCE_AVANT_28_12
+  let niv;
+  if (BUDGET_POINTS <= 1.6 + 1e-12) niv = rabotAncien(etape1(BUDGET_POINTS));
+  else {
+    const n16 = rabotAncien(etape1(1.6)), b = BUDGET_POINTS / FORCE_PIECES;
+    niv = etape1(BUDGET_POINTS);
+    // « valeur au nouveau budget » d'un malus = sa valeur au budget 1,6 × 1,53267 (même chose que la recette au nouveau budget, sauf pour une pièce déjà
+    // rabotée au budget 1,6 : elle grossit d'autant, sans rattraper le budget plein, sinon certaines pièces prenaient jusqu'à +134 % au lieu de +53 %)
+    const kB = BUDGET_POINTS / 1.6, perteDe = n => bilanValeur(Object.fromEntries(Object.entries(n).filter(([, v]) => v < 0))).perte;
+    const cible = new Map(libres.map(p => [p, Object.fromEntries(Object.entries(n16.get(p)).map(([st, v]) => [st, v < 0 ? v * kB : v]))]));
+    const visee = new Map(libres.map(p => [p, perteDe(n16.get(p)) * kB]));
+    // les pièces des passes SUIVANTES comptent pour le plancher à leur valeur au budget 1,6 (elles ne descendront jamais en dessous) :
+    // sans cela, les anciennes pièces grossissaient sans les voir et le plancher ne tenait plus pour elles, même à t = 0 (Poids, Précision)
+    const faites = new Set();
+    for (const [i, groupe] of passes.entries()) {
+      const vues = PIECES, dans = new Set(groupe);
+      for (let tour = 0; tour < 60; tour++) {
+        const bloquees = new Set();
+        for (const st of Object.keys(PENTES)) {
+          const v16 = p => n16.get(p)[st] || 0, vise = p => Math.min(v16(p), cible.get(p)[st] || 0);
+          const a = t => p => !niv.has(p) ? 0 : (dans.has(p) ? v16(p) + t * (vise(p) - v16(p)) : faites.has(p) ? niv.get(p)[st] || 0 : v16(p)) * M(p);
+          const tient = t => -pireDe(vues, st, a(t)) <= autoriseDe(st) + 1e-9;
+          let t = 1;
+          if (!tient(1)) {
+            if (!tient(0)) RABOT_28_12.impossibles.push(`${st} (passe ${i + 1})`);
+            let lo = 0, hi = 1;
+            for (let k = 0; k < 60; k++) { const c = (lo + hi) / 2; tient(c) ? (lo = c) : (hi = c); }
+            t = lo; bloquees.add(st);
+          }
+          for (const p of groupe) if (vise(p) < 0) niv.get(p)[st] = v16(p) + t * (vise(p) - v16(p));
+        }
+        let encore = false;
+        for (const p of groupe) {
+          const n = niv.get(p), manque = visee.get(p) - perteDe(n);
+          if (manque < 1e-9) continue;
+          const libresP = Object.keys(n).filter(st => n[st] < 0 && !bloquees.has(st)), base = perteDe(Object.fromEntries(libresP.map(st => [st, n[st]])));
+          if (!base) continue;
+          for (const st of libresP) cible.get(p)[st] = n[st] * (1 + manque / base);
+          encore = true;
+        }
+        if (!encore) break;
+      }
+      for (const p of groupe) faites.add(p);
+    }
+    for (const p of libres) if (visee.get(p) - perteDe(niv.get(p)) > 1e-6) RABOT_28_12.bloquees.push(p.id);
   }
   // 3) une pièce rabotée réduit ses bonus d'autant : toujours autant de points en plus qu'en moins
   for (const p of libres) p.niveaux = normaliserNiveaux(niv.get(p));

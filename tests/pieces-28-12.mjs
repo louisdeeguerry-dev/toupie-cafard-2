@@ -1,5 +1,5 @@
 // 28/12 : les 24 nouvelles pièces (docs/NOUVELLES-PIECES-28-12.md) dans le jeu, sans navigateur. Usage : node tests/pieces-28-12.mjs
-// Contrôle : liste et raretés, 118 pièces d'avant inchangées, bonus = malus (malus de Lames déployables hors budget), stats jamais sous 0,
+// Contrôle : liste et raretés, 118 pièces d'avant comme sans les 24 (quelques-unes à peine freinées), aucune en baisse face au budget 1,6, bonus = malus (malus de Lames déployables hors budget), stats jamais sous 0,
 // textes anglais, sauvegarde avec une pièce inconnue (version plus récente) gardée, interrupteur __SANS_PIECES_28_12 (relancé à part :
 // plus de tirage, ni boîtes, ni bots, ni comptage ; celles déjà possédées restent), et, quand la branche de l'Artiste est fusionnée,
 // id, nom, rareté, forme et couleur identiques à src/data/pieces24.js.
@@ -45,7 +45,15 @@ assert.ok(NEUVES.every(id => !P.PIECE[id].horsTirage && P.PIECE[id].desc && P.PI
 register('data:text/javascript,' + encodeURIComponent(`export async function load(u, c, s) { const r = await s(u, c); if (!u.endsWith('/src/data/pieces.js?sans24')) return r;
   const a = 'of PIECES_28_12) PIECES.push(', t = String(r.source); if (t.split(a).length !== 2) throw new Error('repère perdu'); return { ...r, source: t.replace(a, 'of []) PIECES.push(') }; }`));
 const V = await import('../src/data/pieces.js?sans24'); assert.equal(V.PIECES.length, 118);
-for (const p of V.PIECES) for (const k of [1, 3, 5]) assert.deepEqual(P.niveauxPiece(P.PIECE[p.id], k), V.niveauxPiece(p, k), p.id + ' niveau ' + k);
+// 28/12 soir (budget 1,6 → 2,452272, personne ne baisse) : pour tenir le plancher, une passe compte les pièces des passes suivantes à leur valeur
+// au budget 1,6 ; les 24 freinent donc un peu la hausse de quelques anciennes pièces (jamais sous leur valeur au budget 1,6). Au budget 1,6 : identiques.
+const freinees = [];
+for (const p of V.PIECES) for (const k of [1, 3, 5]) { const a = P.niveauxPiece(P.PIECE[p.id], k), b = V.niveauxPiece(p, k); if (JSON.stringify(a) === JSON.stringify(b)) continue;
+  const ga = P.bilanValeur(a).gain, gb = V.bilanValeur(b).gain; assert.ok(P.BUDGET_POINTS > 1.6 && ga < gb + 1e-9 && ga > gb * 0.98, p.id + ' niveau ' + k); if (k === 1 && ga < gb - 1e-9) freinees.push(p.id); /* les autres : même force, malus répartis un peu autrement */ }
+assert.ok(freinees.length <= 10, 'trop de pièces freinées par les 24 : ' + freinees.join(' '));
+if (P.BUDGET_POINTS > 1.6) { globalThis.__PIECES_FORCE_AVANT_28_12 = true; const A = await import('../src/data/pieces.js?avant'); delete globalThis.__PIECES_FORCE_AVANT_28_12;
+  for (const p of A.PIECES) for (const k of [1, 5]) { const ga = P.bilanValeur(P.niveauxPiece(P.PIECE[p.id], k)).gain, g16 = A.bilanValeur(A.niveauxPiece(p, k)).gain; assert.ok(ga >= g16 - 1e-9 && (p.niveaux.nid || ga <= g16 * P.BUDGET_POINTS / 1.6 + 1e-9), 'baisse ou dépasse +53 % : ' + p.id + ' ' + k); } // Nid : arrondi au demi-cafard par niveau (niveauxPiece)
+  assert.deepEqual(P.RABOT_28_12.impossibles, [], 'plancher impossible'); }
 // 3. bonus = malus en valeur (prix des stats) à tous les niveaux, malus de Lames déployables à part ; stats jamais sous 0 au pire niveau
 for (const id of NEUVES) for (let k = 1; k <= 5; k++) { const { gain, perte } = P.bilanValeur(P.niveauxPiece(P.PIECE[id], k)); assert.ok(Math.abs(gain - perte) < 1e-9 && gain <= P.BUDGET_POINTS * P.multiplicateurNiveau(k) + 1e-9, id + ' ' + k); }
 for (const id of ['base-bouee', 'couronne-cerclee', 'ame-filet']) { assert.ok(Math.abs(n1(id).deploie + 0.5 * P.BUDGET_POINTS / 1.6) < 1e-12, id); /* 28/12 soir : suit le budget (−0,5 à 1,6, −0,625 à 2) */ const s = ST.statsToupie({ ...P.DEPART, [P.PIECE[id].slot]: id }, {}, { [id]: 5 }); assert.equal(s.deploie, 0, id + ' portée'); }
@@ -68,4 +76,4 @@ if (existsSync(fiches)) { const { FICHES_24 } = await import('../src/data/pieces
 else console.log('(src/data/pieces24.js absent : fiches de l\'Artiste non comparées, à refaire après la fusion)');
 // 8. l'interrupteur, dans un node à part (il se lit au chargement des modules)
 process.stdout.write(execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--sans']).toString());
-console.log('OK : 24 pièces neuves, 118 pièces d\'avant inchangées, budget, anglais, boîtes, sauvegarde, interrupteur');
+console.log(`OK : 24 pièces neuves, 118 pièces d'avant comme sans les 24 (${freinees.length} à peine freinées), aucune en baisse face au budget 1,6, budget, anglais, boîtes, sauvegarde, interrupteur`);
