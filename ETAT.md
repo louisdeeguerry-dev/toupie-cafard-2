@@ -1,7 +1,7 @@
 # État du projet — Toupie Cafard 2
 
 ## 25/12/2026 — File d'attente (chef de projet)
-**PRÊT, PAS EN LIGNE (28/12, 21 h 35)** : `regles-soir` = Lames déployables à 0 % à la chute, prix du Feu × 2,6, esquive des bots (attend la nouvelle mesure des lames) ; `tuto-pause` en cours ; `compteur-debuts` attend le oui de Louis pour son SQL.
+**PRÊT, PAS EN LIGNE (28/12, 21 h 35)** : `regles-soir` = Lames déployables à 0 % à la chute, prix du Feu × 2,6, esquive des bots (attend la nouvelle mesure des lames) ; `tuto-pause` en cours ; `compteur-debuts` attend le oui de Louis pour son SQL. Ensuite : `amis-pseudo` (amis par pseudo, invitation dans le salon), à coder, SQL à faire approuver.
 
 **EN LIGNE (28/12, 19 h 28), les deux sites** : `187e142`, étiquette `70ebe2ad` : correction des bots, qui poussaient trop tôt en duel (`__GESTE_DUEL_AVANT_28_12` ; retour `2b06694`). Publier pendant une mesure : baisser d’abord la priorité du banc, sinon les essais manquent de temps.
 

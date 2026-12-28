@@ -4333,3 +4333,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé (lames)** : développeur gameplay ; l'ouverture des Lames déployables doit être de 0 % au seuil de chute (Équilibre) et de 100 % au lancer normal à fond, linéaire entre les deux ; puis remesurer leur force.
 **Prompt optimisé (tutoriel)** : développeur d'interface ; au premier lancer du tutoriel, figer vraiment la partie et montrer par un dessin animé (main, trait, déplacement de la toupie) comment marche le Coup de pouce ; la partie repart quand le joueur fait son trait.
 **Fait** : règle des lames codée et testée, réunie avec le prix du Feu × 2,6 et l'esquive des bots (branche `regles-soir`), pas encore en ligne. Tutoriel en cours (branche `tuto-pause`). Trois chiffres du compteur anonyme prêts (`compteur-debuts`), rien d'installé : attend le oui de Louis.
+
+## 2026-12-28 — pseudos uniques et amis par pseudo (PC)
+**Prompt optimisé** : développeur jeu et base de données ; garantir qu'un pseudo n'appartient qu'à un seul joueur, et permettre d'ajouter un joueur en ami en tapant son pseudo (demande, accord, liste, invitation dans le salon), sans montrer d'e-mail ni d'identifiant.
+**Fait** : vérifié que la base refuse déjà deux comptes au même pseudo (majuscules comprises, 0 doublon). Reste à protéger les noms des joueurs sans compte et à créer les amis : confié au Développeur après la pause du tutoriel (branche `amis-pseudo`). Rien d'installé : le SQL attendra le oui de Louis.
