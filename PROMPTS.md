@@ -4415,3 +4415,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** en baissant les dégâts apportés par l'Élan et la Rotation, vérifier que les gobelins ne deviennent pas plus difficiles à tuer.
 **Calculé :** avec 10 achats, au milieu du lancer, un coup passerait d'environ 8,7 à 6,5 (Élan) et de 7,8 à 6,5 (Rotation). **Fait :** l'Équilibreur mesure les gobelins tués avant/après et règle en même temps la force générale des coups ; la baisse ne sortira jamais seule.
+
+## 2026-12-29 — Question : quand l'argent des gobelins arrête de monter (téléphone)
+
+**Prompt optimisé :** dire à partir de quelle étape l'argent rapporté par un gobelin n'augmente plus, et de combien il monte à chaque étape.
+**Vérifié dans le code :** hausses de 35, 30, 20, 12 puis 8 % ; le gobelin normal passe de 1,50 à 3,82 💰 à l'étape 6, puis plus rien. Rien changé.
