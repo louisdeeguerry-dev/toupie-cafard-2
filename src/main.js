@@ -192,7 +192,7 @@ window.__fusionEnJeu = o => {
   if (fusionCadeaux(save, d)) { rapprocher(save, 'fusion'); sauver(save); if (mode === 'atelier') try { atelier.rendre(); } catch { /* rien */ } fenetreCadeau(); }
 };
 // 29/12 (Louis, 27/12) : récompenses de fin de mois selon le rang classé (src/recompensesRang.js). Compte connecté et synchronisé
-// seulement ; vérifié au lancement, toutes les 30 s à l'accueil et avant chaque recherche classée ; jeu ouvert à minuit : points
+// seulement ; vérifié au lancement, toutes les 5 min à l'accueil et avant chaque recherche classée ; jeu ouvert à minuit : points
 // notés à l'instant de la fin du mois. Message : vraie fenêtre à l'accueil (jamais en partie, pendant le tutoriel ni sur une autre fenêtre).
 const lireRemise = { ladder: () => lireLadder(), mois: id => appelServeur('recompense_rang_mois', { p_mois: id }) };
 let remiseAMontrer = null;
@@ -212,7 +212,7 @@ function montrerRemise() {
 // La recherche classée attend la vérification (au plus 6 s) : les points du mois écoulé sont lus avant de pouvoir en rejouer une
 const avantClassee = () => recompensesActives() ? Promise.race([verifierRemise().catch(() => null), new Promise(r => setTimeout(r, 6000))]).then(() => remiseEnCours()) .catch(() => null) : Promise.resolve();
 if (recompensesActives()) {
-  setTimeout(verifierRemise, 2500); setInterval(() => { if (mode === 'atelier') verifierRemise(); montrerRemise(); }, 30000); setInterval(montrerRemise, 1500);
+  setTimeout(verifierRemise, 2500); setInterval(() => { if (mode === 'atelier') verifierRemise(); }, 300000); // toutes les 5 min (janvier sans fonction SQL : pas de rafale d'appels) setInterval(montrerRemise, 1500);
   programmerFin(m => { // onglet ouvert à la fin du mois : points connus à cet instant (partie en cours : son résultat arrive après, il ne compte pas)
     const uid = joueurConnecte()?.uid; if (!uid) return;
     const p = pointsServeur();
