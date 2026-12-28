@@ -91,6 +91,8 @@ let VRAIE;
 { const { ctx, p } = await contexte(); await aller(p); VRAIE = await p.evaluate(() => JSON.parse(JSON.stringify(window.__tc2.save()))); await ctx.close(); }
 const SAVE = { 'toupie-cafard-2-v1': { ...VRAIE, tutoFait: true, tutoRecompense: true, parties: 5 } };
 const n0 = NOTES[0];
+// 28/12 : groupes et première ligne attendus d'après la dernière note (elle n'a pas toujours les quatre groupes)
+const groupes0 = GROUPES_NOTES.filter(g => n0.lignes.some(x => x.groupe === g.id)), attendus = l => groupes0.map(g => g.icone + ' ' + g[l]).join('|');
 
 // a. Français, PC : point, rien ne s'ouvre seul, ouverture, dernière note ouverte, date, croix, lu, rechargement
 {
@@ -104,7 +106,7 @@ const n0 = NOTES[0];
   e = await etat(p);
   ok(e.voile?.titre === '📜 Nouveautés' && e.voile.notes[0]?.open && e.voile.notes.slice(1).every(x => !x.open), 'PC : page ouverte, dernière note dépliée, les autres repliées', e.voile);
   ok(e.voile?.notes[0]?.date === '27 décembre 2026' || n0.date !== '2026-12-27', 'PC : date en français', e.voile?.notes[0]);
-  ok(e.voile?.groupes.join('|') === '🟢 Renforcé|🔴 Affaibli|🔵 Modifié|✨ Nouveau' && e.voile.lignes === n0.lignes.length, 'PC : quatre groupes, toutes les lignes', e.voile);
+  ok(e.voile?.groupes.join('|') === attendus('fr') && e.voile.lignes === n0.lignes.length, 'PC : les groupes de la note, toutes les lignes', e.voile);
   ok(e.voile?.croix?.vu && e.voile.croix.h >= 40 && e.voile.fermer?.h >= 40, 'PC : croix et Fermer ≥ 40 px', e.voile);
   ok(e.point === false && e.lue === n0.id, 'PC : lue, point éteint', e);
   if (CAPT) await p.screenshot({ path: path.join(CAPT, 'notes-pc.png') });
@@ -131,9 +133,9 @@ const n0 = NOTES[0];
   if (CAPT) await p.screenshot({ path: path.join(CAPT, 'accueil-telephone-en.png') });
   await p.click('#boutonNotes'); await p.waitForTimeout(500);
   e = await etat(p);
-  ok(e.voile?.titre === "📜 What's new" && e.voile.notes[0]?.titre === n0.titre.en && e.voile.premiere === n0.lignes.find(x => x.groupe === 'renforce')?.en, 'téléphone EN : page en anglais', e.voile);
+  ok(e.voile?.titre === "📜 What's new" && e.voile.notes[0]?.titre === n0.titre.en && e.voile.premiere === n0.lignes.find(x => x.groupe === groupes0[0].id)?.en, 'téléphone EN : page en anglais', e.voile);
   ok(e.voile?.notes[0]?.date === '27 December 2026' || n0.date !== '2026-12-27', 'téléphone EN : date en anglais', e.voile?.notes[0]);
-  ok(e.voile?.groupes.join('|') === '🟢 Buffed|🔴 Nerfed|🔵 Changed|✨ New', 'téléphone EN : groupes en anglais', e.voile?.groupes);
+  ok(e.voile?.groupes.join('|') === attendus('en'), 'téléphone EN : groupes en anglais', e.voile?.groupes);
   ok(e.voile?.croix?.h >= 40 && e.voile.fermer?.h >= 40, 'téléphone : croix et Close ≥ 40 px', e.voile);
   const deborde = await p.evaluate(() => { const x = document.querySelector('.notes-panneau').getBoundingClientRect(); return x.left < 0 || x.right > innerWidth + 1; });
   ok(!deborde, 'téléphone : la page tient dans la largeur');
