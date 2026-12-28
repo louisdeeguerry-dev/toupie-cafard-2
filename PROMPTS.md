@@ -4180,3 +4180,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **🎯 Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, ces délais » (7 jours pour prévenir le gagnant, 14 jours pour qu'il réponde). Compléter le règlement et publier le concours avec le reste.
 
 **Fait** : règlement daté du 28/12/2026, concours réuni au suivi des boîtes, au cadeau et aux nouveautés (`achats-ouverts` 001f75f, version 46da8aaa) ; essais en cours, puis publication.
+
+## 2026-12-28 — Relevé des vraies parties (PC)
+
+**🎯 Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, installe », puis « le relevé des vraies parties doit pas être visible par les joueurs ». Installer le relevé (place, achats, argent par manche, pièces, sans pseudo ni compte), vérifier qu'aucun joueur ne peut le lire, le réunir au jeu.
+
+**Fait** : migration `releve_parties` installée et vérifiée (lecture, comptage et effacement refusés avec la clé publique du jeu) ; rien ne s'affiche dans le jeu ; un paragraphe dans la page de confidentialité ; `achats-ouverts` ede21e6, publication prévue avec l'équilibrage.
