@@ -12,6 +12,14 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-pieces-24', date: '2026-12-28', // 28/12 : docs/NOUVELLES-PIECES-28-12.md (PIECES_28_12, src/data/pieces.js)
+    titre: { fr: '24 nouvelles pièces', en: '24 new parts' },
+    lignes: [
+      { groupe: 'nouveau', fr: '24 nouvelles pièces dans les boîtes mystère : 5 bases, 5 couronnes, 4 pointes, 5 âmes, 3 engrenages et 2 ressorts', en: '24 new parts in mystery boxes: 5 bases, 5 crowns, 4 tips, 5 souls, 3 gears and 2 springs' },
+      { groupe: 'nouveau', fr: 'Les premières pièces avec de l\'Amplification (6 pièces). Comme toutes les pièces, chacune a autant de malus que de bonus : elle change ta façon de jouer', en: 'The first parts with Amplification (6 parts). Like every part, each one has as many drawbacks as bonuses: it changes how you play' },
+    ],
+  },
+  {
     id: '2026-12-29-recompenses-rang', date: '2026-12-28', // src/recompensesRang.js (montants : RECOMPENSES)
     titre: { fr: 'Récompenses de fin de mois', en: 'End-of-month rewards' },
     lignes: [
