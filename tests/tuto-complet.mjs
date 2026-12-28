@@ -100,6 +100,14 @@ async function jouer(cas) {
         aug: v('.aug-carte'), pouvoirEnVente: [...document.querySelectorAll('#bilanContenu .offre')].filter(o => ['laser', 'feu', 'arc', 'toile', 'tornade'].includes(o.dataset.a)).map(o => ({ id: o.dataset.a, r: o.dataset.r, payable: !o.disabled })), argent: P.argent,
         accel: v('#accelerer'), page: document.body.dataset.page || '', tutoFait: window.__tc2.save().tutoFait, boites: window.__tc2.save().boites, enBoutiqueMeta: v('#bmStock') };
     });
+    // 28/12 : pause du Coup de pouce au 1er lancer : vrai geste (sauf tel-en : « Continuer », après 8 s)
+    if (await p.evaluate(() => !!document.getElementById('pausePouce'))) {
+      if (cas === 'tel-en') { if (await clic('#pausePouce button')) vu.pause = 'continuer'; }
+      else { const c = await toile(), x = c.l + c.w * 0.4, y = c.t + c.h * 0.6; await attendre(1200);
+        if (tel) { await toucher('touchStart', x, y); for (let i = 1; i <= 6; i++) { await toucher('touchMove', x + i * 14, y - i * 6); await attendre(25); } await toucher('touchEnd'); }
+        else { await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 90, y - 40, { steps: 6 }); await p.mouse.up(); }
+        await attendre(300); if (!await p.evaluate(() => !!document.getElementById('pausePouce'))) vu.pause = 'geste'; }
+      vu.pauses = (vu.pauses || 0) + (vu.pause ? 1 : 0); await attendre(300); continue; }
     if (e.accel && !vu.accelClic) { vu.accelClic = await clic('#accelerer'); }
     if (e.type === 'cafards' && e.phase === 'jeu' && !captureGob && vu.suivi > 3 && CAPT) { captureGob = true; await p.screenshot({ path: path.join(CAPT, `tuto-${cas}-gobelins.png`), scale: 'css' }); }
     if (e.type === 'duel' && e.phase === 'jeu' && !captureDuel && CAPT && vu.lancers > 0) { captureDuel = true; await attendre(900); await p.screenshot({ path: path.join(CAPT, `tuto-${cas}-duel.png`), scale: 'css' }); }
@@ -146,6 +154,7 @@ async function jouer(cas) {
   ok(fini && fin.tutoFait && !fin.guide, `${cas} tutoriel joué en entier (${vu.lancers} lancers, ${vu.duels} appuis sur PRÊT, ${passes} « Passer », ${minutes} min)`, { etapes: [...vu.etapes].slice(-3), dernier });
   if (!deux) ok(!fin.partieOuverte && fin.reprise == null, `${cas} partie du tutoriel fermée : rien à reprendre`, { partieOuverte: fin.partieOuverte, tuto: fin.tutoPartie, reprise: fin.reprise });
   if (refait) ok(fin.boites === 0 && /déjà été reçue|already been received/.test(vu.finTexte || ''), `${cas} tutoriel refait : récompense pas redonnée`, { boites: fin.boites, texte: vu.finTexte });
+  ok(vu.pauses === 1, `${cas} pause du Coup de pouce : une seule fois, finie par « ${vu.pause} »`, vu.pauses);
   if (cadeau) { await attendre(3000); const c = await p.evaluate(() => ({ bandeaux: window.__bandeaux || [], cadeaux: window.__tc2.save().cadeaux, attente: window.__tc2.save().cadeauxAAnnoncer, boites: window.__tc2.save().boites }));
     const msg = c.bandeaux.filter(b => /Cadeau Instagram|Instagram gift/.test(b.texte));
     ok(cadeauDebut.boites === 2 && cadeauDebut.cadeaux?.join() === 'insta' && cadeauDebut.adresse === '', `${cas} lien cadeau : boîte enregistrée dès l'arrivée (1 + 1), adresse nettoyée`, cadeauDebut);

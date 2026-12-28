@@ -40,8 +40,11 @@ if (!globalThis.__TUTO_SOBRE_AVANT && globalThis.__TUTO_DEUX_COMBATS) PARTIE_TUT
   { attend: 'pret', cible: OFFRE_POUVOIR, texte: '✨ Un <b>pouvoir</b> est en vente : achète-le, tu le verras en action. Puis <b>« Prêt ▶ »</b>.' },
   { attend: 'offreAug', texte: null }, // (les manches de gobelins se jouent sans bulle)
   { attend: 'augmente', cible: '.aug-carte[data-aug="jumelle"]', texte: '💎 <b>Augmente</b> : un bonus pour toute la partie, posé sur ton socle. Choisis-en une ! (👯 Jumelle : 2 toupies à chaque lancer.)' });
+// 28/12 : pause du 1er lancer (tutoPouce.js) : phrase, rappel, bouton
+export const TEXTES_PAUSE_POUCE = ['Coup de pouce : trace un trait, ta toupie part par là.', '1 fois par lancer', 'Continuer'];
+const avecPause = () => !(globalThis.__TUTO_POUCE_SANS_PAUSE || globalThis.__POUCE_AVANT_27_12); // tutoriel sans la pause du Coup de pouce (ancien) : globalThis.__TUTO_POUCE_SANS_PAUSE = true
 // Pour le contrôle des traductions (tests/tuto-anglais.mjs)
-export const _textes = () => [...PARTIE_TUTO, ETAPE_POUCE, ...BOUTIQUE_TUTO, { texte: BRAVO_POUCE }].map(e => e.texte).filter(Boolean);
+export const _textes = () => [...[...PARTIE_TUTO, ETAPE_POUCE, ...BOUTIQUE_TUTO, { texte: BRAVO_POUCE }].map(e => e.texte).filter(Boolean), ...TEXTES_PAUSE_POUCE];
 const BRAVO_POUCE = '👍 <b>Bien joué !</b> Ta toupie repart.';
 const BOUTIQUE_TUTO = [
   { attend: 'ouverture', cible: '#ouvrirBoite', texte: '📦 Tu as gagné <b>3 petits paquets</b> ! Clique sur <b>« Ouvrir »</b>.' },
@@ -82,7 +85,8 @@ function afficher() {
   const passeSeule = () => { if (!globalThis.__TUTO_SOBRE_AVANT && e.attend === 'relance' && window.__relanceImpossible?.()) { clearInterval(minuteur); suivante(); return true; } };
   if (passeSeule()) return;
   if (e.attend === 'pouce') { // visible seulement pendant que la toupie tourne (le geste est possible)
-    const voir = () => { const o = pouceOuvert(); bulle.classList.toggle('cache', !o || bulle.dataset.ferme === '1'); doigt.classList.toggle('cache', !o); if (o) placerDoigt('plateau'); };
+    const voir = () => { const o = pouceOuvert() && !tutoriel.attendPausePouce; // 28/12 : le dessin de la pause remplace la bulle ; elle revient après « Continuer »
+      bulle.classList.toggle('cache', !o || bulle.dataset.ferme === '1'); doigt.classList.toggle('cache', !o); if (o) placerDoigt('plateau'); };
     delete bulle.dataset.ferme; doigt.classList.add('trace'); voir(); minuteur = setInterval(voir, 250); return;
   }
   doigt.classList.remove('trace');
@@ -120,8 +124,10 @@ function suivante() {
 export const tutoriel = {
   get actif() { return etat.actif; },
   get pouceAppris() { return !!etat.pouceFait; },
+  get attendPausePouce() { return etat.actif && avecPause() && !etat.pauseVue && !etat.pouceFait && etat.etapes[etat.i]?.attend === 'pouce'; }, // 28/12 (tutoPouce.js)
+  finPausePouce() { etat.pauseVue = true; afficher(); }, // « Continuer » : le geste reste possible, la pause ne revient pas
   get duels() { return etat.duels; },
-  commencer() { Object.assign(etat, { actif: true, i: 0, duels: 0, etapes: [...PARTIE_TUTO], pouceRate: false, pouceFait: false }); afficher(); },
+  commencer() { Object.assign(etat, { actif: true, i: 0, duels: 0, etapes: [...PARTIE_TUTO], pouceRate: false, pouceFait: false, pauseVue: false }); afficher(); },
   // 2e partie : la boutique (les 3 paquets gagnés)
   commencerBoutique() { Object.assign(etat, { actif: true, i: 0, etapes: BOUTIQUE_TUTO }); afficher(); },
   arreter() { etat.actif = false; afficher(); },

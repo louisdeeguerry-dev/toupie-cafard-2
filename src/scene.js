@@ -445,7 +445,7 @@ export function majCamera(dt, suivi, viseeDuel = false, gobelins = null, duel = 
   majSuiviDuel(dt, duel, camera, posVue, cibleVue, tailleRendu.w || conteneur.clientWidth, tailleRendu.h || conteneur.clientHeight, cam.decale ? cam.decal : { x: 0, y: 0 }, ARENE_R, grosDuel);
   fondDuel();
   camera.position.copy(posVue);
-  if (cam.secousse > 0) {
+  if (cam.secousse > 0 && dt > 0) { // (dt = 0 : jeu figé, pause du tutoriel ; sinon la secousse ne s'éteindrait jamais)
     const force = cam.secousse * (etatDuel.b > 0 ? Math.min(1, etatDuel.d / 2) : 1); // de près, la même secousse se verrait trois fois plus
     camera.position.x += (Math.random() - 0.5) * force;
     camera.position.y += (Math.random() - 0.5) * force;
