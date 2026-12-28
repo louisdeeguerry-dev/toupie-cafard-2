@@ -4246,3 +4246,27 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** — Développeur : porter la hausse des bonus et des malus des pièces à 53,267 %, pour que toutes les pièces au maximum multiplient par environ 1,5 les stats de base de la toupie.
 
 **En cours** : calcul avec le code du jeu : toupie la plus lourde 152,6 g au lieu de 100 (nouvelle Pointe en tungstène comprise), 905 tours au lieu de 600. Le plancher de 1 % des malus aurait fait baisser 7 pièces : correction demandée au Développeur avant la mise en ligne. Dessins des 24 pièces terminés.
+
+## 2026-12-28 — Même amélioration pour toutes les stats, 25 % par achat (PC)
+
+**Prompt optimisé** — Équilibreur : chaque achat commun ajoute une part fixe de la stat de la toupie de base, la même pour toutes (25 % proposé), et c'est le prix qui équilibre. Le Coup de pouce doit évoluer du même pourcentage que l'Élan, sans jamais dépendre de l'Élan de la toupie.
+
+**En cours** : mesuré avec le code du jeu, un achat commun donne aujourd'hui +108 % de Coup de pouce, +43 % d'Élan, +26 % de Rotation, +8,7 % de Poids, +0,7 % de Perte de vitesse. Tableau avant et après, prix compris, à montrer à Louis avant toute mise en ligne.
+
+## 2026-12-28 — La Perte de vitesse et les dégâts (PC)
+
+**Prompt optimisé** — Chef de projet : dire de combien de secondes change la durée de rotation avec la pire Perte de vitesse, et si cette stat entre dans le calcul des dégâts. Dire aussi si des coups plus forts raccourciraient les combats.
+
+**Fait** : base 22,5 s, pire assemblage 20,7 s, un achat commun +0,2 s. Elle n'est pas dans la formule des dégâts ; elle est forte parce que le dernier qui tourne gagne le duel (poids de la durée 10,155 contre 0,459 pour les Lames dans les duels entre bots). Coups deux fois plus forts : environ 16,5 s par duel au lieu de 19,5 (estimation, non mesurée). Rien n'est changé ; l'Équilibreur chiffre l'idée, Louis décidera.
+
+## 2026-12-28 — Mise en ligne des 24 pièces et marché noir (PC)
+
+**Prompt optimisé** — Chef de projet : publier les 24 nouvelles pièces et les bonus et malus à +53,267 %, contrôler les deux sites, puis ajouter ces pièces à la liste du marché noir.
+
+**Fait** : 9689702 (étiquette `3784648f`) en ligne sur toupieroyale.fr et sur le lien d'essai, 13 essais à l'écran sur 13, fichiers en ligne identiques. Marché noir : 24 lignes ajoutées, 135 pièces en vente (20 communes, 58 rares, 44 épiques, 13 légendaires) ; elles peuvent sortir au prochain étal. Une seule vérification d'équilibrage suivra.
+
+## 2026-12-28 — Des coups plus forts sans tuer en un coup (PC)
+
+**Prompt optimisé** — Chef de projet : si les coups deviennent plus forts, vérifier qu'une toupie ne peut pas tomber en un seul coup.
+
+**Fait** : calcul avec le code du jeu, sans Amplification, sur 75 points à perdre : coup de base 6,7 ; plus gros coup calculé (parfait et critique, meilleures pièces de coup et 40 points) 39,9 aujourd'hui, 79,8 si on double, environ 60 à ×1,5. Doubler est donc écarté, l'Équilibreur part de ×1,5. Rien n'est appliqué.
