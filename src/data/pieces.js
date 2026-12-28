@@ -457,7 +457,7 @@ export const VALEUR_STATS = { agressivite: 0.068, arc: 0.244, blocage: 0.096, ch
 // bonus que de malus EN PRIX : 1 point de Second souffle (× 3) vaut 3 points normaux. Budget (BUDGET_POINTS), rabot, Nid et normaliserNiveaux comptent tous en valeur.
 // Ancien (15/12 : un point vaut un point pour toutes les stats) : globalThis.__PIECES_SANS_PRIX_27_12 = true
 const PIECES_SANS_PRIX = !!globalThis.__PIECES_SANS_PRIX_27_12;
-export const valeurStat = (s, L) => PIECES_SANS_PRIX ? L : L * prixPropre(s);
+export const valeurStat = (s, L) => s === 'deploie' && L < 0 ? 0 : PIECES_SANS_PRIX ? L : L * prixPropre(s); // 28/12 : un malus de Lames déployables ne compte pas (la stat part de 0 et n'y descend jamais : il ne coûte rien), docs/NOUVELLES-PIECES-28-12.md
 export function bilanValeur(niv) { // points → { gain, perte }
   let gain = 0, perte = 0;
   for (const [s, v] of Object.entries(niv)) { const x = valeurStat(s, v); x > 0 ? (gain += x) : (perte -= x); }
@@ -482,6 +482,40 @@ export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.1
 const STAT_MINI = 0.01, RESERVE_AUGMENTES = ELAN_AVANT ? {} : { elan: 1 }; // 27/12 : points gardés libres pour l'augmente Escargot blindé (−1 point d'Élan) : avec elle, le pire assemblage partait déjà en marche arrière (−10 %)
 export const AMPLEUR_MINI = 0.55; // (obsolète depuis le 10/12)
 export const BUDGET_NIV5 = 0.5; // (obsolète depuis le 15/12 : remplacé par BUDGET_POINTS)
+// 28/12 : 24 nouvelles pièces (docs/NOUVELLES-PIECES-28-12.md ; id, forme et couleur : src/data/pieces24.js de l'Artiste). Écrites en POINTS au niveau 1, converties ici
+// en effet (points × POINT au moment du budget), puis ramenées au budget comme les autres. Elles passent au rabot avec les TARDIVES : les 118 pièces d'avant gardent
+// exactement leurs valeurs (tests/equilibrage/idees-pieces.mjs les calculait de la même façon). hors : malus de Lames déployables EN PLUS, hors budget (valeurStat).
+// Les retirer du tirage (boîtes, bots, collection à trouver) sans toucher à celles déjà possédées : globalThis.__SANS_PIECES_28_12 = true
+export const SANS_PIECES_28_12 = !!globalThis.__SANS_PIECES_28_12;
+const PIECES_28_12 = [ // [id, nom, rareté, couleur, points au niveau 1, description, malus hors budget]
+  ['base-tambour', 'Base tambour', 'commune', 0xb3242b, { amplification: .3, diametre: .7, poids: -1.6 }, 'Une peau tendue sur une large caisse vide : le bord touché la fait vibrer, le coup suivant reçoit l\'élan. Une caisse vide ne pèse presque rien.'],
+  ['base-contrecoup', 'Base à contrecoup', 'rare', 0xd9981c, { amplification: .3, poids: .7, endurance: -.8, rebond: -.8 }, 'Une masse de plomb coulisse sur un rail : le bord la recule, le coup suivant la reçoit en plein. Elle avale une partie du rebond et frotte sur son rail.'],
+  ['base-mercure', 'Base à mercure', 'epique', 0x24465f, { equilibre: .9, poids: .7, pouce: -.19, endurance: -.7, rebond: -.71 }, 'Un anneau creux où un métal liquide lourd se répartit seul et redresse l\'axe. Le liquide traîne derrière la rotation, amortit les bords et la poussée du doigt.'],
+  ['base-bouee', 'Base bouée', 'rare', 0x2a3550, { rebond: 1.1, diametre: .5, poids: -1, lames: -.6 }, 'Un boudin de caoutchouc gonflé, large et élastique. Plein d\'air, il est léger, son bord mou ne coupe pas, et il couvre la sortie des lames.', { deploie: -.5 }],
+  ['base-turbine', 'Base turbine', 'legendaire', 0x2ba3ad, { tornade: .7, endurance: .9, poids: -.9, equilibre: -.7 }, 'Des pales courbes sous la base aspirent l\'air et les gobelins, et cet air porte la toupie : moins de frottement. Les pales sont fines, donc légères, et l\'air la fait tanguer.'],
+  ['couronne-cloche', 'Couronne cloche', 'rare', 0xb08d57, { amplification: .534, lames: -.9, endurance: -.7 }, 'Un anneau de bronze creux : chaque bord touché le fait sonner, et la vibration part dans le coup suivant. Le bronze est mou, il coupe mal, et vibrer use la rotation.'],
+  ['couronne-percuteurs', 'Couronne à percuteurs', 'legendaire', 0x6e7780, { amplification: .334, critique: .6, inertie: -.9, precision: -.28 }, 'De petits marteaux sur ressort, armés quand l\'anneau cogne un bord et lâchés au contact. L\'anneau évidé pour les loger encaisse mal, et leur jeu fait dévier le lancer.'],
+  ['couronne-emaillee', 'Couronne émaillée', 'commune', 0xe8e4d8, { blocage: 1.1, glisse: .5, pouce: -.19, lames: -.71, rebond: -.7 }, 'Une couche d\'émail dur et lisse : les coups ripent et le plateau glisse dessous. Le bord arrondi coupe peu, l\'émail rigide renvoie mal les chocs, et le doigt n\'accroche pas.'],
+  ['couronne-cerclee', 'Couronne cerclée', 'commune', 0x5c6670, { inertie: .9, rebond: .7, lames: -.9, endurance: -.7 }, 'Un cercle d\'acier fermé, comme sur un tonneau : il encaisse et rebondit d\'un bloc. Il couvre les tranchants, frotte l\'air, et empêche les lames de sortir.', { deploie: -.5 }],
+  ['couronne-rateau', 'Couronne râteau', 'rare', 0x7a5a3a, { prime: .9, diametre: .7, endurance: -.9, inertie: -.7 }, 'De longues dents recourbées ramassent les pièces des gobelins et balaient plus large. Elles brassent l\'air et plient sous les chocs.'],
+  ['pointe-givre', 'Pointe de givre', 'rare', 0xbfe6f5, { glisse: .9, endurance: .7, pouce: -.19, equilibre: -.7, inertie: -.71 }, 'Un cône glacé : une fine couche d\'eau supprime presque le frottement. La toupie part de côté au moindre choc, et la poussée du doigt dérape.'],
+  ['pointe-champignon', 'Pointe champignon', 'commune', 0x8a8f96, { poids: .9, equilibre: .7, pouce: -.19, glisse: -.6, lames: -.81 }, 'Un gros pied d\'acier bombé, lourd et bas : il tient droit. Il a plus de surface au sol, donc il glisse mal et résiste au doigt ; la toupie, posée bas, touche moins avec ses tranchants.'],
+  ['pointe-brosse', 'Pointe brosse', 'rare', 0x6b4a2b, { combo: 1, tornade: .6, glisse: -.5, equilibre: -1.1 }, 'Une couronne de poils raides balaie les gobelins vers la toupie et les prend à la suite. Les poils frottent et plient : elle glisse moins et penche.'],
+  ['pointe-tungstene', 'Pointe en tungstène', 'epique', 0x50555c, { poids: .8, critique: .8, glisse: -.4, endurance: -1.2 }, 'Un métal très lourd taillé fin : tout le poids tombe sur un petit point, qui perce. Il creuse le plateau, donc il freine et glisse mal.'],
+  ['ame-diapason', 'Âme diapason', 'epique', 0xc9ced4, { amplification: .35, rebond: .55, equilibre: -.9, inertie: -.7 }, 'Une fourche d\'acier en haut de l\'axe : le bord la fait vibrer, elle rend l\'énergie au rebond et au coup suivant. Placée haut, elle fait pencher et transmet les chocs à l\'axe.'],
+  ['ame-barillet', 'Âme barillet', 'epique', 0xb8962e, { amplification: .3, elan: .7, endurance: -.9, precision: -.28 }, 'Un ressort de montre : le lancer s\'appuie dessus, chaque bord le remonte d\'un cran, le coup suivant le détend. Le cliquet frotte et donne des à-coups au lancer.'],
+  ['ame-filet', 'Âme filet', 'rare', 0xd8c9a3, { toile: .9, inertie: .7, endurance: -.9, lames: -.7 }, 'Un filet enroulé serré autour de l\'axe : ses fils se déroulent sur les gobelins et amortissent les chocs. Il freine, émousse le bord et retient les lames pliées.', { deploie: -.5 }],
+  ['ame-soufflet', 'Âme soufflet', 'epique', 0x8b5a2b, { souffle: .9, glisse: .7, poids: -.8, inertie: -.8 }, 'Chaque gobelin écrasé presse un soufflet de cuir : l\'air relance la rotation et soulève un peu la toupie. Un sac de cuir vide est léger et mou.'],
+  ['ame-echappement', 'Âme à échappement', 'legendaire', 0xc8a24a, { endurance: .8, precision: .32, lames: -.9, equilibre: -.7 }, 'Une roue d\'horloge lâche l\'énergie cran par cran : la rotation dure et le lancer est régulier. Tout est fin et placé haut : elle frappe peu et penche.'],
+  ['engrenage-helicoidal', 'Engrenage hélicoïdal', 'rare', 0x9aa3ad, { precision: .4, puissance: .2, pouce: -.19, equilibre: -1.41 }, 'Des dents en biais, toujours plusieurs en prise : rotation régulière et sans à-coups. Mais ces dents poussent aussi l\'axe de côté : la toupie part penchée et plaquée au sol, dure à pousser.'],
+  ['engrenage-planetaire', 'Engrenage planétaire', 'epique', 0x7d8792, { puissance: .2, equilibre: 1, precision: -.56, elan: -.19 }, 'Trois petites roues tournent autour du pignon et poussent de trois côtés : l\'axe reste droit. Le train est lourd à lancer, et le jeu de toutes ces dents trouble la jauge.'],
+  ['engrenage-bois', 'Engrenage en bois', 'commune', 0xa0703c, { elan: .8, rebond: .8, puissance: -.37, inertie: -.49 }, 'Des dents de bois, légères et souples : le lancer part vite et la toupie sort avec du ressort. Le bois plie, donc moins de tours, et la toupie moins lancée en rotation encaisse moins.'],
+  ['ressort-lamelles', 'Ressort à lamelles', 'rare', 0x5f6770, { equilibre: .9, elan: .5, puissance: -.37, precision: -.12 }, 'Des lames d\'acier empilées, comme sous un camion : elles poussent bien droit et fort. Elles prennent la place de l\'engrenage et leur frottement varie d\'un lancer à l\'autre.'],
+  ['ressort-air', 'Ressort à air', 'epique', 0x8fa7b8, { elan: .8, glisse: .8, puissance: -.37, equilibre: -.49 }, 'Un piston comprime de l\'air : le départ est fort, et le reste d\'air fait coussin sous la toupie. Le piston prend la place de l\'engrenage, et une toupie soulevée tient moins droit.'],
+];
+export const IDS_28_12 = PIECES_28_12.map(p => p[0]);
+for (const [id, nom, rarete, couleur, pts, desc, hors] of PIECES_28_12) PIECES.push({ id, slot: id.split('-')[0], nom, rarete, forme: id.slice(id.indexOf('-') + 1), couleur, desc, lot: '28-12',
+  ...(SANS_PIECES_28_12 ? { horsTirage: true } : {}), ...(hors ? { hors } : {}), niveaux: Object.fromEntries(Object.entries(pts).map(([s, v]) => [s, v * (POINT[s] ?? 1)])) });
 {
   const libres = PIECES.filter(p => !p.niveaux.multi && Object.keys(p.niveaux).length);
   const M = p => multiplicateurNiveau(nivMaxPiece(p)) * FORCE_PIECES;
@@ -494,7 +528,7 @@ export const BUDGET_NIV5 = 0.5; // (obsolète depuis le 15/12 : remplacé par BU
   // 2) rabot des malus extrêmes (en effet réel : points × POINT × a × pente)
   // 27/12 (Lames déployables : « les 111 pièces actuelles ne changent pas ») : les pièces TARDIVES passent au rabot après les autres, seules :
   // elles ne rabotent jamais une pièce plus ancienne (sinon la Glisse − de la Base à tiroirs rabotait la Pointe hélice). Le plancher de 1 % reste tenu.
-  const TARDIVES = new Set(['couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs', ...(GLISSANTES_AVANT ? [] : ['pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse'])]);
+  const TARDIVES = new Set([...IDS_28_12, 'couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs', ...(GLISSANTES_AVANT ? [] : ['pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse'])]);
   for (const groupe of [libres.filter(p => !TARDIVES.has(p.id)), libres.filter(p => TARDIVES.has(p.id))]) {
     const tard = groupe[0] && TARDIVES.has(groupe[0].id), vues = PIECES.filter(p => tard || !TARDIVES.has(p.id)), rabotee = new Set(groupe);
     for (const [st, a] of Object.entries(PENTES)) {
@@ -508,6 +542,7 @@ export const BUDGET_NIV5 = 0.5; // (obsolète depuis le 15/12 : remplacé par BU
   }
   // 3) une pièce rabotée réduit ses bonus d'autant : toujours autant de points en plus qu'en moins
   for (const p of libres) p.niveaux = normaliserNiveaux(niv.get(p));
+  for (const p of libres) if (p.hors) for (const [st, v] of Object.entries(p.hors)) p.niveaux[st] = v / FORCE_PIECES; // 28/12 : malus en plus (v points au niveau 1), hors budget
 }
 for (const p of PIECES) p.niveauxBudget = { ...p.niveaux }; // (outils d'équilibrage)
 // 18/12 (Louis, étape 1 bis) : un achat donne 1 point au lieu de 0,5 (POINTS_ACHAT, boutique.js) → les stats d'argent ÷ 2 : un achat d'argent rapporte autant qu'avant,
