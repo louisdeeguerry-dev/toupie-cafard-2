@@ -3,7 +3,7 @@ import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene, support
 import { demarrerLangue, brancherSelecteurLangue, t as traduire } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { porteComptes, cadeauPermis, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs, sauvegardeEnvoyee, joueurConnecte, appelServeur } from './comptes.js';
-import { verifierRecompense, enCours as remiseEnCours, programmerFin, noterInstant, fenetreRemise, ouvrirRecompenses, fusionRecompensesMois, recompensesActives } from './recompensesRang.js'; // 29/12 : récompenses de fin de mois (rang classé)
+import { verifierRecompense, noterAvantPartie, programmerFin, noterInstant, fenetreRemise, ouvrirRecompenses, fusionRecompensesMois, recompensesActives } from './recompensesRang.js'; // 29/12 : récompenses de fin de mois (rang classé)
 import { ACTUALISATION, versionActuelle, versionEnLigne, nouvelleVersionAuto, retourDePaiement, recharger, motApresMiseAJour } from './actualisation.js';
 // 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_26_12 = true
 import { compterJoueur, compterPartie } from './compteur.js';
@@ -210,9 +210,14 @@ function montrerRemise() {
   fenetreRemise(r.donne, r.mois, () => { UI.son?.('piece'); try { atelier.rendre(); } catch { /* rien */ } });
 }
 // La recherche classée attend la vérification (au plus 6 s) : les points du mois écoulé sont lus avant de pouvoir en rejouer une
-const avantClassee = () => recompensesActives() ? Promise.race([verifierRemise().catch(() => null), new Promise(r => setTimeout(r, 6000))]).then(() => remiseEnCours()) .catch(() => null) : Promise.resolve();
+// Limite réelle : au bout de 6 s (serveur muet, rien ne coupe service.rpc), les points connus avant cette partie sont notés pour le mois
+// à réclamer (noterAvantPartie, sans écraser ceux de minuit), puis la recherche part ; la récompense arrivera ensuite avec ces points.
+const avantClassee = () => !recompensesActives() ? Promise.resolve()
+  : Promise.race([verifierRemise().catch(() => null), new Promise(r => setTimeout(r, 6000))])
+    .then(() => { noterAvantPartie(save, joueurConnecte()?.uid, pointsServeur()); }).catch(() => null);
 if (recompensesActives()) {
-  setTimeout(verifierRemise, 2500); setInterval(() => { if (mode === 'atelier') verifierRemise(); }, 300000); // toutes les 5 min (janvier sans fonction SQL : pas de rafale d'appels) setInterval(montrerRemise, 1500);
+  setTimeout(verifierRemise, 2500); setInterval(() => { if (mode === 'atelier') verifierRemise(); }, 300000); // toutes les 5 min (janvier sans fonction SQL : pas de rafale d'appels)
+  setInterval(montrerRemise, 1500); // message gardé tant qu'une fenêtre, une partie ou une autre page est ouverte
   programmerFin(m => { // onglet ouvert à la fin du mois : points connus à cet instant (partie en cours : son résultat arrive après, il ne compte pas)
     const uid = joueurConnecte()?.uid; if (!uid) return;
     const p = pointsServeur();

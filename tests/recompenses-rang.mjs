@@ -75,6 +75,19 @@ r = await RR.verifierRecompense({ save: s, uid: 'u8', lire: lireAvec({ points: 2
 ok(r === null && !s.recompensesMois && RR.boutonRecompensesHtml(D.fin - 1) === '', '__SANS_RECOMPENSES_RANG : ni remise ni bouton');
 delete globalThis.__SANS_RECOMPENSES_RANG;
 
+// Serveur muet : la vérification se termine quand même (délai), rien n'est noté ; points d'avant la partie notés, récompense ensuite
+globalThis.__DELAI_RECOMPENSE_RANG = 60; s = neuf();
+const muet = { ladder: () => new Promise(() => {}) };
+const t0 = Date.now(); r = await RR.verifierRecompense({ save: s, uid: 'm1', lire: muet, sauver, maintenant: D.fin + 1 });
+ok(r === null && !s.recompensesMois && RR.enCours() === null && Date.now() - t0 < 2000, 'serveur muet : vérification terminée par le délai, rien noté, une autre pourra partir');
+ok(RR.noterAvantPartie(s, 'm1', 1390, D.fin + 1) && RR.lireInstant('m1', '2026-12') === 1390, 'avant la partie : points connus (1390) notés pour décembre');
+r = await RR.verifierRecompense({ save: s, uid: 'm1', lire: lireAvec({ points: 1440 }), sauver, maintenant: D.fin + 99999 });
+ok(r?.donne?.rang === 'Platine', 'serveur revenu, partie gagnée entre-temps (1440) : récompense avec les points d\'avant (Platine)', r);
+ok(!RR.noterAvantPartie(s, 'm1', 1500, D.fin + 1), 'mois déjà traité : rien noté');
+ok(!RR.noterAvantPartie(neuf(), 'm2', 1500, D.fin - 1) && !RR.noterAvantPartie(neuf(), 'm2', 1500, J.fin + 1), 'avant minuit ou en janvier (le serveur fait foi) : rien noté');
+ok(RR.noterInstant('m3', '2026-12', 1000) && !RR.noterAvantPartie(neuf(), 'm3', 1500, D.fin + 1) && RR.lireInstant('m3', '2026-12') === 1000, 'les points de minuit ne sont jamais remplacés');
+delete globalThis.__DELAI_RECOMPENSE_RANG;
+
 // ---------- 4. Janvier : rang lu au serveur (classement enregistré AVANT la baisse de moitié) ----------
 s = neuf(); s.recompensesMois = { '2026-12': 'Or' };
 r = await RR.verifierRecompense({ save: s, uid: 'u1', lire: lireAvec({ points: 950 }), sauver, maintenant: J.fin + 1 });

@@ -30,11 +30,12 @@ async function ouvrir(o) {
   if (o.drapeau) await p.addInitScript(d => { globalThis[d] = true; }, o.drapeau);
   await p.addInitScript(o => { if (sessionStorage.getItem('fait')) return; sessionStorage.setItem('fait', '1'); localStorage.clear();
     localStorage.setItem('tc2-comptes-factices', '1'); localStorage.setItem('tc2-musique', '0'); localStorage.setItem('tc2-langue', o.langue || 'fr');
+    if (o.muet) localStorage.setItem('tc2-factice-muet', o.muet);
     if (o.compte) {
       const parties = o.parties ?? 3;
       localStorage.setItem('tc2-factice-base', JSON.stringify({ comptes: { 'essai@exemple.test': { uid: 'factice-essai', email: 'essai@exemple.test', pseudo: 'Essai', mdp: 'essai' } }, sauvegardes: {} }));
       localStorage.setItem('tc2-factice-session', JSON.stringify('factice-essai'));
-      if (parties) localStorage.setItem('tc2-classe-points:factice-essai', String(o.points ?? 0));
+      if (parties) localStorage.setItem('tc2-classe-points:factice-essai', String(o.cache ?? o.points ?? 0));
       localStorage.setItem('tc2-factice-classe', JSON.stringify({ file: {}, matchs: {}, rang: { 'factice-essai': o.points ?? 0, a1: 300 }, pseudos: { 'factice-essai': 'Essai', a1: 'Alpha' }, parties: { 'factice-essai': parties, a1: 3 } }));
     }
   }, o);
@@ -175,6 +176,41 @@ for (const taille of ['pc', 'tel']) {
   ok(/"points":1390/.test(inst || '') && /2026-12/.test(inst || ''), 'minuit : points notés à l\'instant de la fin (1390)', inst);
   ok(e.remise && /Platine/.test(e.remise.texte) && e.boites === 3 && e.mois?.['2026-12'] === 'Platine', 'onglet ouvert à minuit : Platine (rang de minuit), 3 boîtes', e);
   ok(!err.length, 'aucune erreur (minuit)', err); await ctx.close();
+}
+// 6 bis. Remise pendant qu'une autre fenêtre est ouverte : gain donné, message gardé puis montré une fois à la fermeture
+{
+  const { ctx, p, err } = await ouvrir({ compte: true, points: 1450, heure: P('2026-12-31T23:59:45+01:00') });
+  await p.click('#zoneRang [data-concours]'); await p.waitForTimeout(300);
+  await p.clock.runFor(20000); await p.waitForTimeout(2500);
+  let e = await etat(p);
+  ok(e.ecrous === 1450 && !e.remise && await p.evaluate(() => !!document.getElementById('concoursVoile')), 'remise pendant la fenêtre du concours : 450 écrous donnés, message gardé', e);
+  await p.click('#concoursOk'); await p.waitForTimeout(2500);
+  e = await etat(p);
+  ok(e.remise && /Diamant/.test(e.remise.texte), 'fenêtre fermée : le message apparaît', e.remise);
+  await p.click('#remiseRangOk'); await p.waitForTimeout(4000);
+  e = await etat(p);
+  ok(!e.remise && e.ecrous === 1450, 'message montré une seule fois, gain une seule fois', e);
+  ok(!err.length, 'aucune erreur (autre fenêtre)', err); await ctx.close();
+}
+// 6 ter. Serveur muet : la recherche classée part quand même (au bout de 6 s), points d'avant la partie notés ; récompense ensuite avec eux
+{
+  const { ctx, p, err } = await ouvrir({ compte: true, points: 1440, cache: 1390, heure: APRES, muet: 'classe_ladder' });
+  let e = await etat(p);
+  ok(!e.remise && !e.mois, 'serveur muet : pas de remise pour l\'instant', e);
+  await p.click('#jouer'); await p.waitForTimeout(1500);
+  const avant = await p.evaluate(() => !document.getElementById('rechercheClasse')?.classList.contains('cache'));
+  await p.waitForTimeout(6500);
+  const apres = await p.evaluate(() => ({ recherche: !document.getElementById('rechercheClasse')?.classList.contains('cache'), inst: localStorage.getItem('tc2-recompense-instant:factice-essai') }));
+  ok(!avant && apres.recherche, 'recherche classée : attend la vérification, puis part au bout de 6 s malgré le serveur muet', { avant, apres });
+  ok(/"points":1390/.test(apres.inst || ''), 'points connus avant la partie notés pour décembre (1390)', apres.inst);
+  if (CAPT) await p.screenshot({ path: path.join(CAPT, 'muet-recherche.png') });
+  await p.evaluate(() => localStorage.removeItem('tc2-factice-muet'));
+  await p.reload(); await p.waitForFunction(() => window.__tc2?.save, null, { timeout: 120000 }); await p.waitForTimeout(5000);
+  e = await etat(p);
+  // (les boîtes de rang atteint, autre récompense, arrivent aussi au rechargement : on compte celles du mois au journal)
+  const j = await p.evaluate(() => ({ rangMois: (JSON.stringify(__tc2.save().origines || {}).match(/rang_mois/g) || []).length, boitesRang: __tc2.save().boitesRang }));
+  ok(e.mois?.['2026-12'] === 'Platine' && e.remise && /Platine/.test(e.remise.texte) && /3 boîtes mystère/.test(e.remise.texte) && j.rangMois === 1 && e.boites === 3 + (j.boitesRang?.length || 0), 'serveur revenu (1440) : récompense avec les points d\'avant la partie (Platine, 3 boîtes, une seule ligne au journal)', { e, j });
+  ok(!err.length, 'aucune erreur (serveur muet)', err); await ctx.close();
 }
 // 7. Premier lancement (aucune sauvegarde), après minuit : aucune fenêtre de remise, aucune erreur
 {

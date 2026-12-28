@@ -109,16 +109,26 @@ export function programmerFin(quoi, maintenant = Date.now) {
 // ---------------------------------------------------------------- Points de fin de mois
 // Rend { points } (classé), { points: null } (pas classé : aucune partie classée), ou null (pas encore possible : réessayer).
 // lire : { ladder() → classe_ladder, mois(id) → recompense_rang_mois (janvier) }
+// Rien ne coupe un appel au serveur qui ne répond pas : limite ici, pour que la vérification se termine toujours (réessayée plus tard)
+export const DELAI_SERVEUR = 15000;
+const avecDelai = (p, ms = globalThis.__DELAI_RECOMPENSE_RANG || DELAI_SERVEUR) => { let t; return Promise.race([p, new Promise((_, ko) => { t = setTimeout(() => ko(Object.assign(new Error('delai'), { code: 'delai' })), ms); })]).finally(() => clearTimeout(t)); };
+// Avant une partie classée, si la vérification n'a pas abouti : points connus à cet instant notés pour le mois à réclamer (jamais
+// par-dessus ceux de minuit, ni pour un mois déjà traité ; janvier : le serveur fait foi, rien à noter)
+export function noterAvantPartie(save, uid, points, maintenant = Date.now()) {
+  const m = recompensesActives() && moisAReclamer(maintenant);
+  if (!m || m.source !== 'instant' || dejaTraite(save, m.id)) return false;
+  return noterInstant(uid, m.id, points);
+}
 export async function pointsFinDeMois(m, uid, lire) {
   if (m.source === 'instant') {
-    const r = await lire.ladder(); // erreur réseau : levée, réessayé plus tard
+    const r = await avecDelai(lire.ladder()); // erreur réseau : levée, réessayé plus tard
     const moi = r?.moi || (Array.isArray(r?.top) ? r.top.find(x => x.moi) : null);
     if (!moi || !Number.isFinite(moi.points)) return { points: null }; // aucune partie classée (classe_ladder : parties > 0)
     const inst = lireInstant(uid, m.id);
     return { points: inst ?? moi.points };
   }
   let r;
-  try { r = await lire.mois(m.id); } catch (e) { if (/recompense_rang_mois|PGRST202|404|not find|does not exist|fonction_inconnue/i.test(`${e?.code || ''} ${e?.message || ''} ${e?.detail || ''}`)) return null; throw e; } // fonction pas encore installée : on attend
+  try { r = await avecDelai(lire.mois(m.id)); } catch (e) { if (/recompense_rang_mois|PGRST202|404|not find|does not exist|fonction_inconnue/i.test(`${e?.code || ''} ${e?.message || ''} ${e?.detail || ''}`)) return null; throw e; } // fonction pas encore installée : on attend
   if (!r || r.clos !== true) return null; // fin pas encore fermée au serveur
   return { points: Number.isFinite(r.points) ? r.points : null };
 }

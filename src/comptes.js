@@ -109,7 +109,7 @@ function serviceFactice() {
     async finDePass() { return 0; }, async mesAchats() { return { fin: null, boites: 0, marche: {} }; }, // pas de paiement en factice
     async creerPaiement() { throw erreur('paiement', 'factice'); },
     async session() { const uid = sess(); return uid ? qui(uid) || null : null; },
-    async rpc(nom, args = {}) { await reseau(); const uid = sess(); return (await import('./classeFactice.js')).appeler(nom, args, uid && qui(uid)); }, // faux serveur du classé
+    async rpc(nom, args = {}) { await reseau(); if (brut('tc2-factice-muet') === nom) await new Promise(() => {}); /* essais : serveur muet pour cet appel */ const uid = sess(); return (await import('./classeFactice.js')).appeler(nom, args, uid && qui(uid)); }, // faux serveur du classé
     async inscrire(pseudo, email, mdp) {
       await reseau(); const b = base();
       if (Object.values(b.comptes).some(c => c.pseudo.toLowerCase() === pseudo.toLowerCase())) throw erreur('pseudo_pris');
