@@ -4337,3 +4337,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-28 — pseudos uniques et amis par pseudo (PC)
 **Prompt optimisé** : développeur jeu et base de données ; garantir qu'un pseudo n'appartient qu'à un seul joueur, et permettre d'ajouter un joueur en ami en tapant son pseudo (demande, accord, liste, invitation dans le salon), sans montrer d'e-mail ni d'identifiant.
 **Fait** : vérifié que la base refuse déjà deux comptes au même pseudo (majuscules comprises, 0 doublon). Reste à protéger les noms des joueurs sans compte et à créer les amis : confié au Développeur après la pause du tutoriel (branche `amis-pseudo`). Rien d'installé : le SQL attendra le oui de Louis.
+
+## 2026-12-28 — 20 pièces offertes à un joueur (PC)
+**Prompt optimisé** : chef de projet ; offrir rapidement 20 pièces de toupie (pas d'argent) au compte désigné par Louis, sans abîmer sa progression.
+**Fait** : 20 boîtes mystère (1 pièce au hasard chacune) ajoutées à sa sauvegarde en ligne, code cadeau noté au registre. Pas de message affiché dans le jeu.
