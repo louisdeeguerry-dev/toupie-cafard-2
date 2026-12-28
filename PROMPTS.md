@@ -4395,3 +4395,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** passer le bonus du lancer parfait de +25 % à +10 % (vitesse et rotation), pour les joueurs et les bots, textes et notes de mise à jour compris.
 **Fait :** codé sur `regles-soir` (`COMBAT.FACTEUR_PARFAIT` = 1,1 ; ancien jeu : `__PARFAIT_25_AVANT_29_12`), essais en cours avant publication. Prix de la Précision à remesurer par l'Équilibreur.
+
+## 2026-12-28 — La jauge de lancer : seule la distance à la zone verte compte (téléphone)
+
+**Prompt optimisé :** vérifier que la puissance perdue dépend seulement de la distance entre le lâcher et la zone verte, pareil à gauche et à droite, où que soit la zone (schéma de Louis) ; Précision négative acceptée.
+**Vérifié dans le code :** c'est déjà le cas (src/launcher.js, `puissanceJauge`). À 10 % de la barre du bord vert : 91,5 % de la vitesse, 94,8 % de la rotation ; plus de perte au-delà de la moitié de la barre (57,7 % et 74 %). Rien changé ; question posée : même perte pour la rotation que pour la vitesse ?
