@@ -2,7 +2,7 @@
 // Le jeu montre une vraie fenêtre à l'accueil (jusqu'au clic « Merci ! ») ; le lien ?cadeau=cadeau-20 ne donne jamais rien (dépôt public).
 // Reprise au lancement, conflit (deux choix), jeu déjà ouvert, lien (sans compte, connecté, hors ligne, gardé d'avant), partie, autre fenêtre, anglais.
 // Comptes FACTICES seulement (src/comptes-config.js servi vide) ; tout ce qui n'est pas localhost est coupé.
-//   node tests/cadeau-20.mjs [chemin de playwright-core] [port] [dossier des captures]
+//   node tests/cadeau-20.mjs [chemin de playwright-core] [port] [dossier des captures] [code, ex. lot-20-a]
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const PW = process.argv[2] || 'D:/Projets/power clash/Sources/node_modules/playwright-core';
 const PORT = +(process.argv[3] || 8167);
@@ -38,6 +38,7 @@ async function contexte(o = {}) {
 const pret = async p => { await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 90000 }); };
 const aller = async (p, q = '') => { await p.goto(URL + q); await pret(p); await p.waitForTimeout(5000); };
 const recharger = async p => { await p.reload(); await pret(p); await p.waitForTimeout(5000); };
+const CODE = process.argv[5] || 'cadeau-20'; // ou un lot fait à la main : lot-20-a
 const FR = "Un cadeau pour toi : 20 boîtes mystère !";
 const EN = 'A gift for you: 20 mystery boxes!';
 const etat = p => p.evaluate(() => { const s = window.__tc2.save(); let b = null, local = null, attente = null;
@@ -56,16 +57,16 @@ let VRAIE;
 { const { ctx, p } = await contexte(); await aller(p); VRAIE = await p.evaluate(() => JSON.parse(JSON.stringify(window.__tc2.save()))); await ctx.close(); }
 const sv = o => ({ ...VRAIE, tutoFait: true, tutoRecompense: true, tutoDuel1: false, boitesRang: [], cadeaux: [], ...o });
 const L = sv({ boites: 1, parties: 3 }); // copie de l'appareil
-const DON = o => sv({ boites: 21, parties: 3, cadeaux: ['cadeau-20'], cadeauxAAnnoncer: ['cadeau-20'], ...o }); // ce que le chef de projet écrit en ligne
+const DON = o => sv({ boites: 21, parties: 3, cadeaux: [CODE], cadeauxAAnnoncer: [CODE], ...o }); // ce que le chef de projet écrit en ligne
 const base = enLigne => ({ comptes: { 'a@example.com': { uid: 'u-a', email: 'a@example.com', pseudo: 'Aaa', mdp: 'essai-local-1' } }, sauvegardes: enLigne ? { 'u-a': enLigne } : {} });
 const connexion = (enLigne, local, meta) => ({ 'tc2-factice-base': base(enLigne), 'tc2-factice-session': '"u-a"', ...(meta ? { 'toupie-cafard-2-compte': meta } : {}), ...(local ? { 'toupie-cafard-2-v1': local } : {}) });
-const bon = (s, n = 21) => ['jeu', 'local', 'enLigne'].every(k => s[k] && s[k].boites === n && s[k].cadeaux === 'cadeau-20');
+const bon = (s, n = 21) => ['jeu', 'local', 'enLigne'].every(k => s[k] && s[k].boites === n && s[k].cadeaux === CODE);
 // Fin commune : fenêtre vue une fois, gardée tant qu'on n'a pas cliqué (rechargement), retirée au clic, jamais revue ; 21 boîtes partout
 async function suite(nom, p, err, n = 21) {
   const a = await etat(p);
   ok(a.fenetre?.texte === FR && a.fenetre.bouton === 'Merci !' && a.fenetre.img && a.fenetre.h >= 40 && a.jeu.boites === n && a.annonces === 0, `${nom} : 20 boîtes, fenêtre avec image et « Merci ! » (bouton ${a.fenetre?.w}×${a.fenetre?.h}), pas d'annonce de 4 s`, a);
   await recharger(p); const b = await etat(p);
-  ok(b.fenetre && b.jeu.boites === n && b.jeu.attente === 'cadeau-20', `${nom} : rechargé avant le clic, la fenêtre revient (rien de perdu)`, b);
+  ok(b.fenetre && b.jeu.boites === n && b.jeu.attente === CODE, `${nom} : rechargé avant le clic, la fenêtre revient (rien de perdu)`, b);
   await merci(p); const c = await etat(p);
   ok(!c.fenetre && c.jeu.attente === '' && c.local.attente === '' && c.jeu.boites === n, `${nom} : « Merci ! » ferme la fenêtre et la retire de la sauvegarde`, c);
   await p.waitForTimeout(6000); await recharger(p); await p.waitForTimeout(2000); const d = await etat(p);
@@ -99,7 +100,7 @@ for (const choix of ['compte', 'ici']) {
   await attendreFenetre(p); await p.waitForTimeout(1500); const a = await etat(p);
   ok(!avant.fenetre && avant.jeu.boites === 1 && a.jeu.boites === 21 && a.local.boites === 21, `3 jeu ouvert, garder ${choix === 'ici' ? 'cet appareil' : 'le compte'} : 21 boîtes dans le jeu ouvert et sur l'appareil`, { avant, a });
   if (choix === 'ici') { /* le clic sauvegarde la partie en mémoire : c'est « la sauvegarde suivante » */ await p.click('#cadeauFenetreMerci').catch(() => {}); await p.waitForTimeout(7000); const b = await etat(p);
-    ok(b.enLigne?.boites === 21 && b.enLigne.cadeaux === 'cadeau-20' && b.jeu.parties === 7, '3 garder cet appareil : la copie envoyée garde les 20 boîtes (la sauvegarde suivante du jeu ne les efface pas)', b);
+    ok(b.enLigne?.boites === 21 && b.enLigne.cadeaux === CODE && b.jeu.parties === 7, '3 garder cet appareil : la copie envoyée garde les 20 boîtes (la sauvegarde suivante du jeu ne les efface pas)', b);
     await recharger(p); await p.waitForTimeout(2000); const c = await etat(p);
     ok(bon(c) && !c.fenetre && c.fois === 0 && !err.length, '3 garder cet appareil : rechargé, 21 boîtes partout, fenêtre vue une seule fois', { c, err: err.slice(0, 2) }); }
   else await suite('3 jeu ouvert (compte)', p, err);
@@ -107,19 +108,19 @@ for (const choix of ['compte', 'ici']) {
 
 // 4. Le lien ?cadeau=cadeau-20 ne donne rien : sans compte, connecté, hors ligne (lien en attente), lien gardé d'avant
 const rien = (a, n) => a.jeu.boites === n && !a.jeu.cadeaux && !a.jeu.attente && !a.fenetre && !a.lienAttente && a.adresse === '';
-{ const { ctx, p, err } = await contexte({ stockage: { 'toupie-cafard-2-v1': L } }); await aller(p, '?cadeau=cadeau-20'); const a = await etat(p); await recharger(p); const b = await etat(p);
+{ const { ctx, p, err } = await contexte({ stockage: { 'toupie-cafard-2-v1': L } }); await aller(p, '?cadeau=' + CODE); const a = await etat(p); await recharger(p); const b = await etat(p);
   ok(rien(a, 1) && rien(b, 1) && !err.length, '4 lien sans compte : rien (code inconnu), adresse nettoyée', { a, b }); await ctx.close(); }
 { const { ctx, p, err } = await contexte({ stockage: connexion({ version: 4, donnees: L }, L, { uid: 'u-a', version: 4, enAttente: false }) }); await aller(p, '?cadeau=PREMIER-ACHAT'); await p.waitForTimeout(5000); const a = await etat(p);
   ok(rien(a, 1) && a.enLigne.boites === 1 && !a.enLigne.cadeaux && !err.length, '4 lien connecté (majuscules) : rien, ni ici ni en ligne', a); await ctx.close(); }
-{ const { ctx, p, err } = await contexte({ stockage: { ...connexion({ version: 4, donnees: L }, L, { uid: 'u-a', version: 4, enAttente: false }), 'tc2-factice-hors-ligne': '1' } }); await aller(p, '?cadeau=cadeau-20'); const a = await etat(p);
+{ const { ctx, p, err } = await contexte({ stockage: { ...connexion({ version: 4, donnees: L }, L, { uid: 'u-a', version: 4, enAttente: false }), 'tc2-factice-hors-ligne': '1' } }); await aller(p, '?cadeau=' + CODE); const a = await etat(p);
   await p.evaluate(() => localStorage.removeItem('tc2-factice-hors-ligne')); await recharger(p); await p.waitForTimeout(3000); const b = await etat(p);
   ok(rien(a, 1) && rien(b, 1) && !b.enLigne.cadeaux && !err.length, '4 lien hors ligne : pas gardé en attente, rien au retour du réseau', { a, b }); await ctx.close(); }
-{ const { ctx, p, err } = await contexte({ stockage: { ...connexion({ version: 4, donnees: L }, L, { uid: 'u-a', version: 4, enAttente: false }), 'tc2-cadeau-lien-attente': 'cadeau-20' } }); await aller(p); await p.waitForTimeout(3000); const a = await etat(p);
+{ const { ctx, p, err } = await contexte({ stockage: { ...connexion({ version: 4, donnees: L }, L, { uid: 'u-a', version: 4, enAttente: false }), 'tc2-cadeau-lien-attente': CODE } }); await aller(p); await p.waitForTimeout(3000); const a = await etat(p);
   ok(a.jeu.boites === 1 && !a.jeu.cadeaux && !a.fenetre && a.enLigne.boites === 1 && !err.length, '4 lien gardé en attente d\'avant : rien', a); await ctx.close(); }
 
 // 5. Jamais pendant une partie ni par-dessus une autre fenêtre ; anglais ; captures PC et téléphone
 { const { ctx, p, err } = await contexte({ stockage: { 'toupie-cafard-2-v1': L } }); await aller(p);
-  const ajouter = () => p.evaluate(() => { const s = window.__tc2.save(); s.boites += 20; s.cadeaux = ['cadeau-20']; s.cadeauxAAnnoncer = ['cadeau-20']; localStorage.setItem('toupie-cafard-2-v1', JSON.stringify(s)); });
+  const ajouter = () => p.evaluate(() => { const s = window.__tc2.save(); s.boites += 20; s.cadeaux = [CODE]; s.cadeauxAAnnoncer = [CODE]; localStorage.setItem('toupie-cafard-2-v1', JSON.stringify(s)); });
   await p.evaluate(() => window.__tc2.demarrerTest(1)); await ajouter(); await p.waitForTimeout(4500); const a = await etat(p);
   ok(!a.fenetre && a.fois === 0, '5 pendant une partie : pas de fenêtre', a);
   await recharger(p); await attendreFenetre(p); const b = await etat(p); ok(!!b.fenetre, '5 retour à l\'accueil (rechargé) : la fenêtre s\'ouvre', b); await merci(p);

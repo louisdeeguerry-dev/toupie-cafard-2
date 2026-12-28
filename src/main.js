@@ -51,7 +51,7 @@ import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelins
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
 import { ouvrirConcours } from './concours.js'; // 27/12 : fenêtre du concours des 100 € (bouton de l'écran Classée)
-import { traiterLien, cadeauxAAnnoncer, TEXTE_ARRIVEE, TEXTE_DEJA, CADEAUX, fenetreAAnnoncer, fenetreVue, fusionCadeaux } from './cadeaux.js'; // 27/12 : lien cadeau …/?cadeau=insta
+import { traiterLien, cadeauxAAnnoncer, TEXTE_ARRIVEE, TEXTE_DEJA, cadeau, fenetreAAnnoncer, fenetreVue, fusionCadeaux } from './cadeaux.js'; // 27/12 : lien cadeau …/?cadeau=insta
 import { initEmotes } from './emotes.js';
 import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
@@ -180,7 +180,7 @@ function fenetreCadeau() {
     <img src="assets/icones-maison/ui/128/1f381.png" alt="" width="112" height="112" style="width:112px;height:112px">
     <p id="cadeauFenetreTexte" style="margin:0;font-size:1.1em;line-height:1.4"></p>
     <button class="btn large" id="cadeauFenetreMerci" type="button" style="min-height:44px;min-width:160px">Merci !</button></div>`;
-  v.querySelector('#cadeauFenetreTexte').textContent = CADEAUX[code].texte; // anglais : src/data/i18n-en.js (traduit par i18n.js)
+  v.querySelector('#cadeauFenetreTexte').textContent = cadeau(code).texte; // anglais : src/data/i18n-en.js (traduit par i18n.js)
   document.body.appendChild(v);
   v.querySelector('#cadeauFenetreMerci').onclick = () => { if (fenetreVue(save, code)) sauver(save); v.remove(); UI.son?.('piece'); setTimeout(fenetreCadeau, 600); };
 }

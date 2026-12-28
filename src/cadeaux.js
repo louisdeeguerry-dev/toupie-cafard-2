@@ -12,8 +12,17 @@ export const CADEAUX = {
   // 28/12 (Louis) : 20 pièces offertes à la main à un joueur (1 pièce par boîte) ; reserve : aucun lien ne le donne.
   'cadeau-20': { boites: 20, reserve: true, fenetre: true, texte: 'Un cadeau pour toi : 20 boîtes mystère !' },
 };
-const connu = c => Object.prototype.hasOwnProperty.call(CADEAUX, c);
-const parLien = c => connu(c) && !CADEAUX[c].reserve; // seuls ces codes s'obtiennent par ?cadeau= (fusion et annonces connaissent aussi les réservés)
+// 28/12 : cadeau fait à la main, pour n'importe quel nombre de boîtes (1 à 50) sans republier le jeu : code « lot-<nombre>-<repère> » (lot-20-a…).
+// Toujours réservé (aucun lien) et en fenêtre. Un code inconnu du jeu ouvert chez le joueur serait noté reçu avec 0 boîte (vécu deux fois le 28/12).
+const LOT = /^lot-([1-9]|[1-4][0-9]|50)-[a-z0-9]{1,12}$/;
+export function cadeau(c) {
+  if (typeof c !== 'string') return null;
+  if (Object.prototype.hasOwnProperty.call(CADEAUX, c)) return CADEAUX[c];
+  const m = LOT.exec(c), n = m ? +m[1] : 0;
+  return m ? { boites: n, reserve: true, fenetre: true, texte: n > 1 ? `Un cadeau pour toi : ${n} boîtes mystère !` : 'Un cadeau pour toi : 1 boîte mystère !' } : null;
+}
+const connu = c => !!cadeau(c);
+const parLien = c => connu(c) && !cadeau(c).reserve; // seuls ces codes s'obtiennent par ?cadeau= (fusion et annonces connaissent aussi les réservés)
 const liste = v => (Array.isArray(v) ? v.filter(c => typeof c === 'string') : []);
 // Lit ?cadeau= dans l'adresse ; seul ce paramètre est retiré (les autres, ?ami= compris, restent). Rend le code lu (connu ou non) ou null.
 export function codeDuLien(loc = location, hist = history) {
@@ -52,12 +61,12 @@ export function traiterLien(save, permis = true, code = codeDuLien()) {
 // Messages en attente (rend leurs textes et les retire) ; à n'appeler qu'une fois le tutoriel fini.
 // Les cadeaux « fenetre » restent en attente : fenetreAAnnoncer / fenetreVue (retirés seulement au clic du joueur).
 export function cadeauxAAnnoncer(save) {
-  const l = liste(save?.cadeauxAAnnoncer).filter(connu), garde = l.filter(c => CADEAUX[c].fenetre);
+  const l = liste(save?.cadeauxAAnnoncer).filter(connu), garde = l.filter(c => cadeau(c).fenetre);
   if (save && save.cadeauxAAnnoncer) { if (garde.length) save.cadeauxAAnnoncer = garde; else delete save.cadeauxAAnnoncer; }
-  return l.filter(c => !CADEAUX[c].fenetre).map(c => CADEAUX[c].texte);
+  return l.filter(c => !cadeau(c).fenetre).map(c => cadeau(c).texte);
 }
 // Premier cadeau « fenetre » pas encore vu (code), sinon null ; rien n'est retiré.
-export const fenetreAAnnoncer = save => liste(save?.cadeauxAAnnoncer).find(c => connu(c) && CADEAUX[c].fenetre) || null;
+export const fenetreAAnnoncer = save => liste(save?.cadeauxAAnnoncer).find(c => connu(c) && cadeau(c).fenetre) || null;
 // Le joueur a cliqué « Merci ! » : ce message est retiré (true si save a changé).
 export function fenetreVue(save, code) {
   const l = liste(save?.cadeauxAAnnoncer); if (!l.includes(code)) return false;
@@ -71,7 +80,7 @@ export function fusionCadeaux(d, o) {
   d.cadeaux = liste(d.cadeaux);
   let change = false;
   for (const code of recus) if (!d.cadeaux.includes(code)) {
-    d.cadeaux.push(code); d.boites = (d.boites || 0) + (connu(code) ? CADEAUX[code].boites : 0); change = true;
+    d.cadeaux.push(code); d.boites = (d.boites || 0) + (cadeau(code)?.boites || 0); change = true;
     if (liste(o.cadeauxAAnnoncer).includes(code)) d.cadeauxAAnnoncer = [...liste(d.cadeauxAAnnoncer), code]; // message pas encore vu : il suit
   }
   return change;

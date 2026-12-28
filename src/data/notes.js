@@ -12,6 +12,14 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-amis', date: '2026-12-28', // 28/12 (Louis) : src/amis.js et src/tutoPouce.js
+    titre: { fr: 'Amis par pseudo', en: 'Friends by username' },
+    lignes: [
+      { groupe: 'nouveau', fr: 'Entre amis : avec un compte, ajoute un ami en tapant son pseudo, puis invite-le dans ton salon (il rejoint sans taper de code)', en: 'With friends: with an account, add a friend by typing their username, then invite them to your lobby (they join without typing a code)' },
+      { groupe: 'nouveau', fr: 'Tutoriel : au premier lancer, le jeu fait une pause et montre le geste du Coup de pouce', en: 'Tutorial: on the first launch, the game pauses and shows the Flick gesture' },
+    ],
+  },
+  {
     id: '2026-12-29-feu-prix', date: '2026-12-28', // 28/12 : PRIX_PROPRE.feu 2 → 2,6 (docs/FEU-PRIX.md), valeur du point inchangée ; globalThis.__FEU_PRIX_AVANT_28_12 = ancien prix
     titre: { fr: 'Traînée de feu', en: 'Fire trail' },
     lignes: [
