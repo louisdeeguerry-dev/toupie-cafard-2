@@ -4425,3 +4425,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** calculer ce que rapporterait un gobelin normal à l'étape 20 si son argent montait de 2 % par étape après l'étape 6.
 **Calculé :** 3,82 💰 à l'étape 6 → 4,89 💰 à l'étape 20 en linéaire (5,04 en cumulé). Rien changé ; question posée à Louis.
+
+## 2026-12-29 — Argent des gobelins : +1 % par étape après l'étape 6 (téléphone)
+
+**Prompt optimisé :** après l'étape 6, l'argent rapporté par un gobelin monte encore de 1 % par étape (pas 2 %), en ligne droite.
+**Fait :** codé dans `reunion-29-12` (interrupteur `__ARGENT_FIXE_ETAPE_6`), aide, boutique, anglais et note de mise à jour ; gobelin normal 3,82 💰 à l'étape 6, 4,36 💰 à l'étape 20. Pas encore en ligne.
