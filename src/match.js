@@ -5,6 +5,7 @@ import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARE
 import { terrainDuel } from './data/terrains.js';
 import { PIECE } from './data/pieces.js';
 import { compterJoueur } from './compteur.js'; // 26/12 : compteur anonyme (défi entre amis)
+import { noterArgent, noterAchat } from './releve.js'; // 28/12 : relevé anonyme des vraies parties
 import { BOTS_VISIBLES, pseudosAdversaires } from './data/pseudos.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour, inflation } from './data/boutique.js';
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche, VALEURS_FIXES, gainGobelin } from './stats.js';
@@ -57,7 +58,7 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
   if (tuto && !globalThis.__TUTO_SOBRE_AVANT) for (const j of joueurs) if (j.bot) { j.terrain = 'aucun'; j.argent = PARTIE.argentSansTerrain; }
   const avecTerrain = terrain && terrain !== 'aucun';
   Object.assign(partie, {
-    active: true, mode, joueurs, moi: joueurs[0], manche: 0, lancerCafards: 0, ami: null, multi: null, melee: null, entrainement: null,
+    active: true, mode, joueurs, moi: joueurs[0], manche: 0, releve: null, lancerCafards: 0, ami: null, multi: null, melee: null, entrainement: null,
     argent: avecTerrain ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain, resteInterets: 0,
     phase: 'attente', type: null, lancers: 0, tues: 0,
     adversaire: null, mesToupies: [], sesToupies: [], attenteRelance: 0, resultat: null, chrono: 0, gainsManche: 0,
@@ -344,7 +345,7 @@ const rappels = {
       : CAFARDS.prime * CAFARDS.primeEtape(etape()) * (c.t?.prime || 1) * st.prime * (1 + bonusDore + bonusChaine);
     // On garde les centimes : une Prime ×1,2 finit vraiment par rapporter plus
     const [gain, reste] = payer(partie.reste || 0, brut, c.t?.prime || 1); partie.reste = reste;
-    partie.argent += gain; partie.gainsManche += gain; partie.tues++;
+    partie.argent += gain; partie.gainsManche += gain; partie.tues++; noterArgent(partie, 'cafards', gain);
     if (c.dore && !partie.tuto) window.__missions?.('dores');
     if (gain > 0 && !partie.tuto) window.__missions?.('or', gain);
     if (gain > 0) pieceVolante(c.x, c.z, gain > 3 ? 3 : 1);
@@ -533,7 +534,7 @@ function finDuel() {
   // augmentes (Tout ou rien, Bouée, Sursis, Vampire…) : PV réellement retirés
   const rA = gagne !== false ? infliger(gagne === true ? partie.moi : null, adv, deg) : null; // victoire ou égalité : l'adversaire perd ses vies
   const rM = gagne !== true ? infliger(gagne === false ? adv : null, partie.moi, deg) : null; // défaite ou égalité : toi aussi
-  partie.argent += argentDuel(partie.moi, gagne); adv.argent = (adv.argent || 0) + argentDuel(adv, gagne == null ? null : !gagne);
+  { const x = argentDuel(partie.moi, gagne); partie.argent += x; noterArgent(partie, 'duel', x); } adv.argent = (adv.argent || 0) + argentDuel(adv, gagne == null ? null : !gagne);
   terminerManche({ type: 'duel', gagne, adversaire: adv.nom, degats: gagne === true ? rA.degats : rM ? rM.degats : deg, notesAug: [...(rA?.notes || []).filter(n => n === 'vampire'), ...(rM?.notes || [])], tempsEcoule: !!partie.resultat.tempsEcoule,
     contacts: partie.contacts, duree: partie.chrono });
 }
@@ -554,10 +555,10 @@ function terminerManche(bilan) {
   // Revenus de fin de manche + intérêts
   const [interets, reste] = ECONOMIE.interetsAuPret ? [0, partie.resteInterets] // 17/12 : touchés au bouton Prêt (toucherInterets)
     : calculVersementInterets(); partie.resteInterets = reste; // fraction reportée (8/12)
-  partie.argent += ECONOMIE.revenuManche + interets;
+  partie.argent += ECONOMIE.revenuManche + interets; noterArgent(partie, 'revenu', ECONOMIE.revenuManche); noterArgent(partie, 'interets', interets);
   partie.interetsAToucher = !!ECONOMIE.interetsAuPret;
   if (!partie.tuto) window.__missions?.('or', ECONOMIE.revenuManche + interets);
-  const fa = partie.moi.aug ? finMancheAug(partie.moi, partie.argent) : { argent: 0, faites: [] }; partie.argent += fa.argent; // augmentes : Pluie d'or, placements, missions
+  const fa = partie.moi.aug ? finMancheAug(partie.moi, partie.argent) : { argent: 0, faites: [] }; partie.argent += fa.argent; noterArgent(partie, 'augmentes', fa.argent); // augmentes : Pluie d'or, placements, missions
   Object.assign(bilan, { revenu: ECONOMIE.revenuManche, interets, gains: partie.gainsManche, argentAug: fa.argent, missionsAug: fa.faites });
   const phenix = vivants().filter(j => j.vies <= 0 && sauverPhenix(j)); // augmente Phénix : revient avant d'être éliminé
   if (phenix.length) bilan.phenix = phenix.map(j => j.nom);
@@ -640,7 +641,7 @@ function preparerAugmente(bilan) {
 export function choisirAugmente(id) {
   const o = partie.offreAug; if (!o) return false;
   if (!o.offres.includes(id)) id = o.offres[0];
-  partie.argent += prendreAugmente(partie.moi, id);
+  { const x = prendreAugmente(partie.moi, id); partie.argent += x; noterArgent(partie, 'augmentes', x); }
   partie.offreAug = null;
   sfx.achat?.(); window.__tuto?.('augmente');
   return id;
@@ -711,7 +712,7 @@ export function toucherInterets() {
   if (!partie.interetsAToucher) return 0;
   partie.interetsAToucher = false;
   const [x, reste] = calculVersementInterets(); partie.resteInterets = reste;
-  partie.argent += x;
+  partie.argent += x; noterArgent(partie, 'interets', x);
   if (x && !partie.tuto) window.__missions?.('or', x);
   return x;
 }
@@ -734,7 +735,7 @@ export function acheter(id, rarete = 'commune', cible = null) {
   const pq = cible ? paquetChance(cible, partie.moi.achats) : paquet(AMELIO[id], ach(id), rarete);
   const idAchats = cible ? 'veine' : id; // 18/12 (Louis) : l'achat de Chance au-delà de 100 % est compté pour la Chance, pas pour la stat tirée
   if (id !== 'priorite') noterEconomie(partie.moi, Math.round(pq.prix * inflation(partie.moi.achats)), prix); // 17/12 soir : apport des Soldes…
-  partie.argent -= prix;
+  partie.argent -= prix; noterAchat(partie, idAchats === 'veine' && cible ? 'veine>' + id : id, pq.niveaux, prix);
   partie.moi.niveaux[id] = niv(id) + pq.niveaux;
   partie.moi.achats = { ...(partie.moi.achats || {}), [idAchats]: ach(idAchats) + pq.achats };
   if (id !== 'priorite') apresAchat(partie.moi);
@@ -941,7 +942,7 @@ function attendreDuelMulti() {
   partie.multi.pret();
 }
 export function afficherAttente(texte) { if (partie.phase === 'attente') ui.minuteur?.(texte, false); }
-export function conclureDuelMulti(bilan) { partie.phase = 'bilan'; lanceur.actif = false; partie.argent += argentDuel(partie.moi, bilan.gagne); terminerManche(bilan); }
+export function conclureDuelMulti(bilan) { partie.phase = 'bilan'; lanceur.actif = false; const x = argentDuel(partie.moi, bilan.gagne); partie.argent += x; noterArgent(partie, 'duel', x); terminerManche(bilan); }
 function attendreDuelAmi() {
   const A = partie.ami;
   partie.phase = 'attente'; lanceur.actif = false;
@@ -975,7 +976,7 @@ function finDuelAmi(gagne) {
   // augmentes : chacun connaît celles de l'autre (envoyées avec « pret-duel » / « go-duel ») et fait le même calcul
   const rA = gagne !== false ? infliger(gagne === true ? partie.moi : null, A.joueur, deg) : null; // null = égalité : les deux perdent
   const rM = gagne !== true ? infliger(gagne === false ? A.joueur : null, partie.moi, deg) : null;
-  partie.argent += argentDuel(partie.moi, gagne);
+  { const x = argentDuel(partie.moi, gagne); partie.argent += x; noterArgent(partie, 'duel', x); }
   terminerManche({ type: 'duel', gagne, adversaire: A.joueur.nom, degats: gagne === true ? rA.degats : rM ? rM.degats : deg, notesAug: rM?.notes || [], contacts: partie.contacts, duree: partie.chrono });
 }
 

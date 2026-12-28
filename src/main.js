@@ -6,6 +6,7 @@ import { porteComptes, cadeauPermis, proposerCompte, pseudoCompte, ouvrirCompte,
 import { ACTUALISATION, versionActuelle, versionEnLigne, nouvelleVersionAuto, retourDePaiement, recharger, motApresMiseAJour } from './actualisation.js';
 // 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_26_12 = true
 import { compterJoueur, compterPartie } from './compteur.js';
+import { envoyerReleve } from './releve.js'; // 28/12 : relevé anonyme des vraies parties
 import { initNotifications, proposer as proposerNotifications } from './notifications.js'; // 27/12 : rappel des missions du jour
 let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau de la partie (sinon « Lancer 1/3 » l'efface aussitôt)
 let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée : une partie n'est comptée qu'une fois
@@ -573,7 +574,7 @@ brancherInterface({
     if (!partie.tuto) { // missions
       enregistrerMission('partie'); if (r.place <= 4) enregistrerMission('top4'); if (r.place <= 3) enregistrerMission('top3'); if (r.place === 1) enregistrerMission('victoire');
       if ((partie.multi || partie.ami || partie.mode === 'ami') && !matchClasse() && !matchNormale()) enregistrerMission('ami'); // (26/12 : la normale trouvée n'est pas une partie entre amis)
-      if (!globalThis.__SANS_COMPTEUR_26_12 && partieComptee !== partie.moi) { partieComptee = partie.moi; compterPartie(); } // partie finie (solo, défi, multi)
+      if (!globalThis.__SANS_COMPTEUR_26_12 && partieComptee !== partie.moi) { partieComptee = partie.moi; compterPartie(); envoyerReleve(partie, { place: r.place, mode: matchClasse() ? 'classee' : matchNormale() ? 'en_ligne' : (partie.ami || partie.mode === 'ami') ? 'ami' : partie.multi ? 'multi' : partie.mode, version: versionActuelle() }); } // partie finie (solo, défi, multi)
       sauver(save);
     }
     if (partie.ami) { // défi entre amis : pas de récompense, juste le résultat
