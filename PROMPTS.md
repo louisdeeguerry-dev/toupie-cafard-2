@@ -4312,3 +4312,14 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** — Développeur : les éclairs, la toile, la traînée de feu et le laser peuvent faire des coups critiques ; un critique double aussi l'Amplification (coup + charges, puis × 2), contre les gobelins et en duel.
 
 **En cours** : jusqu'ici seul le coup de contact pouvait être critique. Branche `critique-partout` (Développeur), interrupteur `__CRIT_CONTACT_SEUL_28_12`. Le critique devient plus fort : mesure et abus dans la grande vérification (Équilibreur).
+
+## 2026-12-28 — Missions, installation sur PC, Amplification, pièce mythique (PC)
+
+**Prompt optimisé** — Chef de projet, étapes menées en parallèle, le plus vite possible (Louis : tout le PC est disponible) :
+1. Prix du Coup de pouce : revoir à l'équilibrage si le baisser était nécessaire (Équilibreur).
+2. Missions du mois : enlever le « 1 » qui reste après une mission réussie.
+3. Animation de l'Amplification : des éclairs qui touchent la toupie, bougent et changent de forme, plus détaillés (Artiste, branche `ampli-animation`).
+4. Pouvoir installer le jeu sur ordinateur.
+5. SEULEMENT quand tout le reste est fini : une pièce de toupie de rang mythique, sur le principe du Lanceur double, qui permet 2 Coups de pouce par lancer. Très forte, donc d'énormes malus.
+
+**Fait** (2 et 4, `3a19701`) : la pastille ne compte plus que ce qu'on peut réclamer ; bouton « Installer le jeu » à l'accueil sur ordinateur (demande de Chrome ou Edge, sinon les étapes). Critique : son réglage est mesuré AVANT la mise en ligne de `critique-partout` (Louis : il devient beaucoup plus fort avec les pouvoirs).
