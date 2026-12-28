@@ -3268,3 +3268,9 @@ Résultat — En-tête ambre et acier, terrain et propriété temporairement aff
 **Prompt optimisé** : le concours étant ouvert, vérifier le règlement en ligne puis programmer les trois vidéos acceptées par Louis (« T’es au chômage », « T’as payé les cadeaux », « T’as eu ton salaire ») sur TikTok, YouTube et Instagram, sans déplacer les sorties déjà prévues.
 
 **Fait** : règlement et vidéos concordent. TikTok et YouTube programmés à 21 h les 28, 29 et 30/12, usage de l’IA déclaré, compte gratuit obligatoire précisé dans la légende. Instagram se publie à la main à la même heure.
+
+## 2026-12-28 — Shorts : lot suivant et version « Commente JOUE » (téléphone)
+
+**Prompt optimisé** : en monteur de vidéos courtes, préparer le lot suivant (« Chaussette mouillée », « Embauché », « Le témoin »), une version Instagram de « Chaussette mouillée » avec la phrase « Commente JOUE » validée par Louis, et la version finale de « T’es étudiant ? ». Voix gratuites, bruitages libres, aucune publication sans le oui de Louis.
+
+**Fait** : cinq vidéos montées, réécoutées et bruitées, envoyées à Louis. Rien de publié. Légendes prêtes dans le dossier des shorts (`scripts/legendes-17-22.md`).
