@@ -1,7 +1,7 @@
 // Les stats de la toupie : TOUTES celles de Toupie contre Cafards (jeu 1), avec les mêmes noms et la même
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
-import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
+import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT, RAPPORT_25 } from './data/pieces.js';
 import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT, RAPPORT_COUP, MEME_COUP } from './config.js';
 // 26/12 (Coup de pouce) : réglé par l'Équilibreur (docs/EQUILIBRE-COUP-DE-POUCE.md ; avant : base 0,5). Tout le monde a le geste (base) ; la stat le rend plus fort.
 // Base basse exprès : le gain en gobelins plafonne vers une part de 0,5 ; en partant de 0,5, les points n'ajoutaient presque rien.
@@ -252,7 +252,7 @@ export function calculer(niv) {
   const blocageBrut = 0.03 * PENTE_GLOBALE * P('blocage'), blocageSurplus = PROBA_EXP ? 0 : Math.max(0, blocageBrut - 1), souffleBlocage = globalThis.__BLOCAGE_SOUFFLE ? blocageSurplus * CONVERSION_BLOCAGE_SOUFFLE() : 0;
   // 16/12 nuit (Louis : « au-delà de 100 % de Blocage, que ça diminue la perte de vitesse ») : le surplus devient de l'ENDURANCE, point pour
   // point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true).
-  const enduranceBlocage = globalThis.__BLOCAGE_SOUFFLE ? 0 : (blocageSurplus / (0.03 * PENTE_GLOBALE)) * (POINT.endurance / POINT.blocage); // en niveaux d'effet d'Endurance
+  const enduranceBlocage = globalThis.__BLOCAGE_SOUFFLE ? 0 : (blocageSurplus / (0.03 * PENTE_GLOBALE)) * (POINT.endurance / (RAPPORT_25.endurance || 1) /* essai __REGLAGE_25 : même effet qu'avant */ / POINT.blocage); // en niveaux d'effet d'Endurance
   // 27/12 (Louis : « tout doit être linéaire ») : la perte de déplacement baisse du MÊME pas à chaque point de Glisse (33 %, 32,1 %,
   // 31,2 %…), au lieu de 1 − e^(−k × (1 − c L)) qui accélérait (−0,90 au 1er point, −1,34 au 30e). Le frottement de la physique en découle.
   const glisseFixe = VALEURS_FIXES() && EQUILIBRE_17_12 && !globalThis.__BAISSE_MULT;

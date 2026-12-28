@@ -519,6 +519,19 @@ const PIECES_28_12 = [ // [id, nom, rareté, couleur, points au niveau 1, descri
 export const IDS_28_12 = PIECES_28_12.map(p => p[0]);
 for (const [id, nom, rarete, couleur, pts, desc, hors] of PIECES_28_12) PIECES.push({ id, slot: id.split('-')[0], nom, rarete, forme: id.slice(id.indexOf('-') + 1), couleur, desc, lot: '28-12',
   ...(SANS_PIECES_28_12 ? { horsTirage: true } : {}), ...(hors ? { hors } : {}), niveaux: Object.fromEntries(Object.entries(pts).map(([s, v]) => [s, v * (POINT[s] ?? 1)])) });
+// 28/12, ESSAI ÉTEINT (docs/REGLAGE-25.md) : un achat commun (3 points) = le même % de la toupie de base pour toutes les stats, le prix suit. Rien ne change sans l'interrupteur.
+// globalThis.__REGLAGE_25 = true : 25 % partout, prix de départ (même valeur par 💰 au même nombre d'achats) ; 'proche' : le % le plus proche de 25 qui garde un premier lot
+// entre 8 et 60 💰 à dépense égale (180 💰) ; ou un objet { stat: [%, prix propre] }. Les recettes des pièces et les augmentes gardent leur EFFET (points ÷ rapport).
+const REGLAGES_25 = {
+  true: { elan: [25, 0.58], pouce: [25, 0.23], precision: [25, 0.83], puissance: [25, 2.88], tirelire: [25, 0.94], diametre: [25, 1.52], prime: [25, 2.44], lames: [25, 2.66], poids: [25, 2.87], glisse: [25, 3.05], rebond: [25, 9.12], equilibre: [25, 15.24], endurance: [25, 34], inertie: [25, 51.9] },
+  proche: { elan: [30, 0.43], pouce: [30, 0.28], precision: [35, 0.43], puissance: [25, 2.82], tirelire: [25, 0.85], diametre: [25, 2.51], prime: [18, 3.1], lames: [16, 2.9], poids: [15, 2.95], glisse: [14, 2.9], rebond: [5, 3.2], equilibre: [3, 3.2], endurance: [1.4, 3.2], inertie: [0.9, 3.2] },
+};
+const R25 = globalThis.__REGLAGE_25 ? (typeof globalThis.__REGLAGE_25 === 'object' ? globalThis.__REGLAGE_25 : REGLAGES_25[globalThis.__REGLAGE_25]) : null;
+// gain d'un achat commun aujourd'hui, en % de la toupie de base (calculer(), tests/equilibrage/reglage-25.mjs le revérifie)
+const GAIN_28_12 = { elan: 42.75, pouce: 108.3, precision: 75.24, puissance: 25.992, tirelire: 26.505, diametre: 16.416, prime: 10.26, lames: 9.405, poids: 8.721, glisse: 8.1734, rebond: 2.736, equilibre: 1.6416, endurance: 0.7353, inertie: 0.48222 };
+export const RAPPORT_25 = Object.fromEntries(Object.entries(R25 || {}).map(([s, [pct]]) => [s, pct / GAIN_28_12[s]])); // points d'aujourd'hui que vaut 1 point de l'essai
+if (R25) for (const [s, [, prix]] of Object.entries(R25)) { POINT[s] *= RAPPORT_25[s]; PRIX_PROPRE[s] = prix; if (RESERVE_AUGMENTES[s]) RESERVE_AUGMENTES[s] /= RAPPORT_25[s]; }
+for (const p of PIECES) if (R25 && p.hors) p.hors = Object.fromEntries(Object.entries(p.hors).map(([s, v]) => [s, v / (RAPPORT_25[s] || 1)]));
 {
   const libres = PIECES.filter(p => !p.niveaux.multi && Object.keys(p.niveaux).length);
   const M = p => multiplicateurNiveau(nivMaxPiece(p)) * FORCE_PIECES;
@@ -645,6 +658,12 @@ if (!['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIX
 // 28/12 (parties entières, 3 stats bannies par joueur, joueurs forts : docs/EQUILIBRAGE-28-12.md) : ces six stats finissaient trop haut (ou, pour le Second souffle, coûtaient × 3).
 // Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__EQUILIBRAGE_AVANT_28_12 = true
 if (!EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { poids: 0.34, lames: 1.1, critique: 0.42, souffle: 0.0054, arc: 0.135, blocage: 0.83 }, globalThis.__POINT);
+// 28/12, essai éteint (__REGLAGE_25, plus haut) : les valeurs définitives du point, une fois les pièces au budget
+if (R25) for (const s of Object.keys(R25)) {
+  const finale = { elan: 2.5, pouce: 3.8, precision: 1.1, puissance: 0.8, tirelire: 0.62, diametre: 1.2, prime: 0.5, lames: 1.1, poids: 0.34, rebond: 0.4, equilibre: 0.32, endurance: 0.043, inertie: 0.0235 }[s];
+  // Glisse : l'effet d'un point n'est pas proportionnel à POINT (stats.js, PAS_GLISSE) : valeur qui donne exactement le % demandé
+  POINT[s] = finale ? finale * RAPPORT_25[s] : (1 + Math.log(0.67 + 0.33 * R25[s][0] / 300) / -Math.log(0.67) * 1) / (0.1 * PENTE_GLOBALE);
+}
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const pieceVisible = (p, save) => !p.horsTirage || !!save?.collection?.[p.id]; // 28/12 : pièce retirée du tirage (__SANS_PIECES_28_12) : montrée seulement à qui l'a déjà

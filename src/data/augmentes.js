@@ -13,6 +13,7 @@
 //   phenix n (1 fois : revient à n PV) · poids (chance d'être proposée par rapport aux autres de sa rareté, 1 par défaut)
 //   mission {quoi: argent|tues|victoires|serie, seuil, argent, points, pv} · placement {manches, argent}
 //   polissage f (malus des pièces × (1 − f), 15/12 : remplace « forge », inutile avec les points fixes : elle montait aussi les malus) · gratuits n (achats) · double (une toupie de plus, comme l'Engrenage double) · hasard n (points au hasard)
+import { RAPPORT_25 } from './pieces.js';
 import { DIVISEUR_JUMELLE, jumelleDivise } from '../config.js'; // 19/12 : Jumelle
 export const TIERS = [
   { id: 'argent', nom: 'Argent', rarete: 'commune', couleur: '#c9d2dc', icone: '🥈', poids: 0.5 },
@@ -104,6 +105,8 @@ export const AUGMENTES = [
 if (globalThis.__AUG_FX) for (const a of AUGMENTES) if (globalThis.__AUG_FX[a.id]) a.fx = globalThis.__AUG_FX[a.id]; // tests seulement (réglage automatique), comme __POINT
 export const AUGMENTE = Object.fromEntries(AUGMENTES.map(a => [a.id, a]));
 // Stats tirées par « Mutation » (stats de toupie, pas d'argent)
+// 28/12, essai éteint (__REGLAGE_25, docs/REGLAGE-25.md) : les augmentes gardent leur effet, donc leurs points suivent (les textes « +1 point » ne sont PAS encore adaptés)
+for (const a of AUGMENTES) for (const o of [a.fx, a.fx.mission]) if (o?.points) o.points = Object.fromEntries(Object.entries(o.points).map(([s, v]) => [s, v / (RAPPORT_25[s] || 1)]));
 export const STATS_MUTATION = ['endurance', 'diametre', 'poids', 'lames', 'inertie', 'equilibre', 'rebond', 'puissance', 'elan', 'critique', 'blocage'];
 
 // SCÉNARIOS : toutes les suites de 3 raretés (3 × 3 × 3 = 27), chacune avec sa probabilité (raretés tirées une à une :

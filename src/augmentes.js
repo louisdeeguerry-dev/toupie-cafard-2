@@ -2,6 +2,7 @@
 // Un joueur j porte j.aug = { ids: [...], etat: {...} }. L'argent est rendu en « delta » (le joueur garde son argent dans
 // partie.argent, les bots dans b.argent) : chaque fonction qui rapporte de l'argent RENVOIE la somme, l'appelant l'ajoute.
 import { AUGMENTE, AUGMENTES, NB_AUGMENTES, STATS_MUTATION } from './data/augmentes.js';
+import { RAPPORT_25 } from './data/pieces.js'; // 28/12 : essai éteint (docs/REGLAGE-25.md)
 import { PIECE, niveauxPiece, nivMaxPiece } from './data/pieces.js';
 import { inflation } from './data/boutique.js';
 import { statsToupie, PLANCHER } from './stats.js';
@@ -87,7 +88,7 @@ export function prendreAugmente(j, id, rand = Math.random) {
   const A = aug(j); A.ids.push(id);
   const f = a.fx, e = A.etat;
   const pts = { ...(f.points || {}) };
-  if (f.hasard) { const s = STATS_MUTATION[Math.floor(rand() * STATS_MUTATION.length)]; pts[s] = (pts[s] || 0) + f.hasard; e.mutation = s; }
+  if (f.hasard) { const s = STATS_MUTATION[Math.floor(rand() * STATS_MUTATION.length)]; pts[s] = (pts[s] || 0) + f.hasard / (RAPPORT_25[s] || 1); e.mutation = s; }
   if (f.double != null) for (const [s, v] of Object.entries(niveauxPiece(PIECE['engrenage-double'], 1))) pts[s] = (pts[s] || 0) + (s === 'multi' ? v : v * f.double); // f.double = part des malus de l'Engrenage double (19/12 : Jumelle 0 = +1 toupie sans malus ; avant : `if (f.double)`)
   if (f.jumelle) pts.jumelle = (pts.jumelle || 0) + f.jumelle; // 19/12 : nombre de Jumelles (stats ÷ DIVISEUR_JUMELLE, stats.js)
   if (Object.keys(pts).length) { j.niveaux = { ...(j.niveaux || {}) }; for (const [s, v] of Object.entries(pts)) j.niveaux[s] = (j.niveaux[s] || 0) + v; noterPoints(j, id, pts); }
