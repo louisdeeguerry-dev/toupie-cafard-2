@@ -12,6 +12,13 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-argent-etape-6', date: '2026-12-29', // 29/12 (Louis) : HAUSSE_APRES_PALIERS (src/config.js) ; globalThis.__ARGENT_FIXE_ETAPE_6 = ancien jeu
+    titre: { fr: 'Argent des gobelins', en: 'Goblin money' },
+    lignes: [
+      { groupe: 'renforce', fr: 'Après l\'étape 6, l\'argent des gobelins monte encore de 1 % par étape (avant : plus de hausse)', en: 'After stage 6, goblin money still goes up by 1% per stage (before: no further rise)' },
+    ],
+  },
+  {
     id: '2026-12-29-chocs-pieces', date: '2026-12-29', // 29/12 (Louis) : __CHOCS_AVANT_29_12 (src/physics.js) et __PIECES_PLANCHER_AVANT_29_12 (src/data/pieces.js) = ancien jeu
     titre: { fr: 'Chocs et pièces', en: 'Clashes and parts' },
     lignes: [

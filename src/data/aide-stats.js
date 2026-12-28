@@ -1,12 +1,12 @@
 // Explications DÉTAILLÉES de chaque stat (Réglages → « Comment marche chaque stat »), écrites d'après ce que fait le code
 // (stats.js, physics.js). Repère : la ROTATION d'une toupie est sa « vie » : elle tombe quand sa rotation passe sous son seuil.
-import { PALIERS_PRIME, COMBAT, MEME_COUP, PARFAIT_AVANT } from '../config.js';
+import { PALIERS_PRIME, HAUSSE_APRES_PALIERS, COMBAT, MEME_COUP, PARFAIT_AVANT } from '../config.js';
 import { POINT, PENTE_GLOBALE } from './pieces.js';
 import { COEF, VALEURS_FIXES, PERTE_DEPL_BASE, PAS_GLISSE, LAMES_POUVOIR } from '../stats.js';
 const DA = () => globalThis.__DEGATS_AVANT_21_12; // 21/12 : textes de la formule unique des dégâts ; anciens textes : __DEGATS_AVANT_21_12
 // 20/12 : texte des paliers d'argent, CALCULÉ depuis PALIERS_PRIME (config.js) : un facteur après chaque duel contre un joueur, cumulés
 const virgule = x => String(+x.toFixed(2)).replace('.', ',');
-export const textePaliersPrime = () => `L'argent des gobelins monte après chaque duel contre un joueur : ${PALIERS_PRIME.map((a, i) => (i === 1 ? 'puis ' : '') + '×' + virgule(a)).join(', ')} (cumulé : ×${virgule(PALIERS_PRIME.reduce((m, a) => m * a, 1))} à partir de l'étape ${PALIERS_PRIME.length + 1}).`;
+export const textePaliersPrime = () => `L'argent des gobelins monte après chaque duel contre un joueur : ${PALIERS_PRIME.map((a, i) => (i === 1 ? 'puis ' : '') + '×' + virgule(a)).join(', ')} (cumulé : ×${virgule(PALIERS_PRIME.reduce((m, a) => m * a, 1))} ${HAUSSE_APRES_PALIERS ? `à l'étape ${PALIERS_PRIME.length + 1}), puis +${virgule(100 * HAUSSE_APRES_PALIERS)} % à chaque étape.` : `à partir de l'étape ${PALIERS_PRIME.length + 1}).`}`;
 // 26/12 : chiffres de l'aide de la Glisse, CALCULÉS depuis POINT.glisse (part du frottement retirée par point)
 const pasGlisse = () => COEF.glisse * PENTE_GLOBALE * POINT.glisse, pctGlisse = n => (100 * (VALEURS_FIXES() ? PERTE_DEPL_BASE() - PAS_GLISSE() * POINT.glisse * n /* 27/12 : en ligne droite */ : 1 - Math.exp(-COEF.frottement * (1 - pasGlisse() * n)))).toFixed(1).replace('.', ',');
 const PART_DUEL = MEME_COUP ? 'autant contre un gobelin que contre une toupie' : 'contre une toupie, la même part du coup'; // 28/12 : même force de coup partout
