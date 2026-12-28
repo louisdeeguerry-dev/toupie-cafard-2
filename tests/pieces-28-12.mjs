@@ -47,8 +47,8 @@ register('data:text/javascript,' + encodeURIComponent(`export async function loa
 const V = await import('../src/data/pieces.js?sans24'); assert.equal(V.PIECES.length, 118);
 for (const p of V.PIECES) for (const k of [1, 3, 5]) assert.deepEqual(P.niveauxPiece(P.PIECE[p.id], k), V.niveauxPiece(p, k), p.id + ' niveau ' + k);
 // 3. bonus = malus en valeur (prix des stats) à tous les niveaux, malus de Lames déployables à part ; stats jamais sous 0 au pire niveau
-for (const id of NEUVES) for (let k = 1; k <= 5; k++) { const { gain, perte } = P.bilanValeur(P.niveauxPiece(P.PIECE[id], k)); assert.ok(Math.abs(gain - perte) < 1e-9 && gain <= 1.6 * P.multiplicateurNiveau(k) + 1e-9, id + ' ' + k); }
-for (const id of ['base-bouee', 'couronne-cerclee', 'ame-filet']) { assert.ok(Math.abs(n1(id).deploie + 0.5) < 1e-12, id); const s = ST.statsToupie({ ...P.DEPART, [P.PIECE[id].slot]: id }, {}, { [id]: 5 }); assert.equal(s.deploie, 0, id + ' portée'); }
+for (const id of NEUVES) for (let k = 1; k <= 5; k++) { const { gain, perte } = P.bilanValeur(P.niveauxPiece(P.PIECE[id], k)); assert.ok(Math.abs(gain - perte) < 1e-9 && gain <= P.BUDGET_POINTS * P.multiplicateurNiveau(k) + 1e-9, id + ' ' + k); }
+for (const id of ['base-bouee', 'couronne-cerclee', 'ame-filet']) { assert.ok(Math.abs(n1(id).deploie + 0.5 * P.BUDGET_POINTS / 1.6) < 1e-12, id); /* 28/12 soir : suit le budget (−0,5 à 1,6, −0,625 à 2) */ const s = ST.statsToupie({ ...P.DEPART, [P.PIECE[id].slot]: id }, {}, { [id]: 5 }); assert.equal(s.deploie, 0, id + ' portée'); }
 for (const id of NEUVES) { const s = ST.statsToupie({ ...P.DEPART, [P.PIECE[id].slot]: id }, {}, { [id]: 5 }); for (const [k, v] of Object.entries(s)) if (typeof v === 'number') assert.ok(Number.isFinite(v), id + ' ' + k); assert.ok(s.pouce >= 0, id + ' pouce'); }
 // 4. textes anglais : nom et description
 const EN = (await import('../src/data/i18n-en.js')).default;

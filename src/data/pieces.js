@@ -450,7 +450,8 @@ export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
-export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : 1.6); // 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire)
+// 28/12 (Louis : « peut-être ajouter un peu de bonus et un peu de malus sur chaque pièce ») : 1,6 → 2 (+25 % de bonus et de malus, toutes les pièces). Ancien : globalThis.__PIECES_FORCE_AVANT_28_12 = true
+export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : globalThis.__PIECES_FORCE_AVANT_28_12 ? 1.6 : 2); // 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire)
 // (historique) valeurs mesurées au 11/12 en places par niveau : ont servi à remplir POINT, ne servent plus au budget
 export const VALEUR_STATS = { agressivite: 0.068, arc: 0.244, blocage: 0.096, chance: 0.068, combo: 0.068, critique: 0.177, diametre: 0.081, elan: 0.105, endurance: 0.768, equilibre: 0.128, feu: 0.239, glisse: 0.068, inertie: 0.935, lames: 0.158, laser: 0.279, nid: 0.193, poids: 0.373, precision: 0.202, prime: 0.220, puissance: 0.724, rebond: 0.177, souffle: 0.804, tirelire: 0.204, toile: 0.119, tornade: 0.324, veine: 0.068, vitalite: 0.3 /* 11/12 : corrigé à la main (mesure 0,086 : Base cœur +13 niveaux, Increvable 50 % de victoires) */ }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT) ; 8/12 : rebond, tirelire ESTIMÉS après la levée des plafonds (sans simulation, voir ETAT.md)
 // 27/12 (Louis : « il faut lier la valeur des stats avec leurs prix ! ») : la valeur d'un point = son prix propre (PRIX_PROPRE). Une pièce donne autant de
@@ -544,7 +545,7 @@ for (const [id, nom, rarete, couleur, pts, desc, hors] of PIECES_28_12) PIECES.p
   }
   // 3) une pièce rabotée réduit ses bonus d'autant : toujours autant de points en plus qu'en moins
   for (const p of libres) p.niveaux = normaliserNiveaux(niv.get(p));
-  for (const p of libres) if (p.hors) for (const [st, v] of Object.entries(p.hors)) p.niveaux[st] = v / FORCE_PIECES; // 28/12 : malus en plus (v points au niveau 1), hors budget
+  for (const p of libres) if (p.hors) for (const [st, v] of Object.entries(p.hors)) p.niveaux[st] = v * (BUDGET_POINTS / 1.6) / FORCE_PIECES; // 28/12 : malus en plus (v points au niveau 1 pour un budget de 1,6), hors budget ; suit le budget comme les autres malus
 }
 for (const p of PIECES) p.niveauxBudget = { ...p.niveaux }; // (outils d'équilibrage)
 // 18/12 (Louis, étape 1 bis) : un achat donne 1 point au lieu de 0,5 (POINTS_ACHAT, boutique.js) → les stats d'argent ÷ 2 : un achat d'argent rapporte autant qu'avant,
