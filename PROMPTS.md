@@ -4328,3 +4328,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : chef de projet ; Louis veut que les éclairs, la toile, la traînée de feu, le laser et l’Amplification fassent des critiques, que le Coup de pouce des bots ait un sens, et que ce soit en ligne au plus vite.
 **Fait** : fusion de critique-partout, decision-branchee et critique-reglage (prix du Critique × 1,5) ; 14 essais complets et 5 contrôles à l’écran bons ; en ligne sur les deux sites à 18 h 38 (2b06694). Grande vérification d’équilibrage lancée (ramenée de 3 h 45 à 1 h 30 environ).
 **Suite (19 h 28)** : la vérification a trouvé que les bots poussaient trop tôt en duel ; corrigé et en ligne sur les deux sites (187e142). Louis : la pièce mythique attend la fin de la vérification.
+
+## 2026-12-28 — Lames déployables à 0 % à la chute, pause du tutoriel (PC)
+**Prompt optimisé (lames)** : développeur gameplay ; l'ouverture des Lames déployables doit être de 0 % au seuil de chute (Équilibre) et de 100 % au lancer normal à fond, linéaire entre les deux ; puis remesurer leur force.
+**Prompt optimisé (tutoriel)** : développeur d'interface ; au premier lancer du tutoriel, figer vraiment la partie et montrer par un dessin animé (main, trait, déplacement de la toupie) comment marche le Coup de pouce ; la partie repart quand le joueur fait son trait.
+**Fait** : règle des lames codée et testée, réunie avec le prix du Feu × 2,6 et l'esquive des bots (branche `regles-soir`), pas encore en ligne. Tutoriel en cours (branche `tuto-pause`). Trois chiffres du compteur anonyme prêts (`compteur-debuts`), rien d'installé : attend le oui de Louis.
