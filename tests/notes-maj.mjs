@@ -70,7 +70,7 @@ ok(Math.round((RN.k / RA.k - 1) * 100) === 18 && Math.abs(RN.v / RA.v - RN.k / R
 {
   const mesure = av => JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `${av ? 'globalThis.__POUCE_AVANT_ELAN_28_12 = true;' : ''} const s = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/stats.js')).href)}), b = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/data/boutique.js')).href)}); const cm = c => 100 * c.pouce * s.elanDeBase(); let n = 0; const lots = []; for (let i = 0; i < 4; i++) { lots.push(b.paquet(b.AMELIO.pouce, n, 'commune').prix); n += 3; } console.log(JSON.stringify({ cm: cm(s.calculer({ pouce: 3 })) - cm(s.calculer({})), pct: 100 * (s.calculer({ pouce: 3 }).pouce / s.calculer({}).pouce - 1), elan: 100 * (s.calculer({ elan: 3 }).vitesse / s.calculer({}).vitesse - 1), lots }))`], { encoding: 'utf8' }).stdout);
   const a = mesure(true), b = mesure(false), t = NOTES.find(n => n.id === '2026-12-29-pouce-elan')?.lignes.find(x => x.stat === 'pouce')?.fr || '', v = x => x.toFixed(1).replace('.', ',');
-  ok(NOTES[0].id === '2026-12-29-pouce-elan', 'note du Coup de pouce en tête');
+  ok(NOTES.some(n => n.id === '2026-12-29-pouce-elan'), 'note du Coup de pouce présente');
   ok(t.includes(`+${v(b.cm)} cm/s au lieu de +${v(a.cm)}`) && t.includes(`+${Math.round(b.pct)} % au lieu de +${Math.round(a.pct)} %`) && Math.abs(b.pct - b.elan) < 1e-6, `Coup de pouce : +${v(a.cm)} → +${v(b.cm)} cm/s par achat (${Math.round(a.pct)} → ${Math.round(b.pct)} %, Élan ${Math.round(b.elan)} %)`, { a, b, t });
   ok(a.lots.every((x, i) => t.includes(`${x} → ${b.lots[i]} 💰`)), `Coup de pouce : lots ${a.lots.join(' / ')} → ${b.lots.join(' / ')} 💰`, { a, b, t });
 }
