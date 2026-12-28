@@ -46,7 +46,7 @@ for (const mobile of [false, true]) {
       await p.evaluate(async () => { const im = JSON.parse(document.querySelector('script[type=importmap]').textContent).imports; const ph = await import(new URL(im['./src/physics.js'] || './src/physics.js', location.origin + '/').href);
         const f0 = ph.critPouvoirFx.f; ph.critPouvoirFx.f = (...a) => { window.__crit.sources[a[2]] = (window.__crit.sources[a[2]] || 0) + 1; return f0(...a); }; window.__ph = ph; });
       let lances = 0;
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 60; i++) { // le duel ne part que 7 à 8 s après, le premier éclair 3 s plus tard
         await p.evaluate(() => { for (const t of window.__ph.toupies) if (t.camp === 'joueur') { t.s.crit = 1; t.s.critMult = 2; t.s.arc = 3; t.s.arcPortee = 0.6; t.s.lames = 0.01; } });
         lances += await p.evaluate(() => { try { window.__tc2.lancerDirect(0, 0, -1, 1); return 1; } catch { return 0; } });
         await p.waitForTimeout(500);
