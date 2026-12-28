@@ -4327,3 +4327,4 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-28 — critiques des pouvoirs et décision des bots en ligne (PC)
 **Prompt optimisé** : chef de projet ; Louis veut que les éclairs, la toile, la traînée de feu, le laser et l’Amplification fassent des critiques, que le Coup de pouce des bots ait un sens, et que ce soit en ligne au plus vite.
 **Fait** : fusion de critique-partout, decision-branchee et critique-reglage (prix du Critique × 1,5) ; 14 essais complets et 5 contrôles à l’écran bons ; en ligne sur les deux sites à 18 h 38 (2b06694). Grande vérification d’équilibrage lancée (ramenée de 3 h 45 à 1 h 30 environ).
+**Suite (19 h 28)** : la vérification a trouvé que les bots poussaient trop tôt en duel ; corrigé et en ligne sur les deux sites (187e142). Louis : la pièce mythique attend la fin de la vérification.
