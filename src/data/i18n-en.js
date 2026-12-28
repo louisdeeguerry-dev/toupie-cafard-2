@@ -1410,6 +1410,7 @@ export default {
 "Ta boîte mystère est enregistrée : à ouvrir après le tutoriel": "Your mystery box is saved: open it after the tutorial",
 "Cadeau déjà reçu": "Gift already received",
 "Merci d'être le premier joueur à avoir fait un achat sur notre jeu. Voici {n} boîtes, rien que pour toi.": "Thank you for being the first player to make a purchase in our game. Here are {n} boxes, just for you.", // 27/12 : cadeau du premier achat
+"Un cadeau pour toi : {n} boîtes mystère !": "A gift for you: {n} mystery boxes!", // 28/12 : cadeau à la main
 "Merci !": "Thanks!",
 "📦 Boîte du rang": "📦 Rank box",
 "reçue : à ouvrir dans la boutique": "received: open it in the shop",
