@@ -5,6 +5,7 @@
 // Lots de 48 parties, un fichier par lot : arrêté, il reprend au lot suivant. --prix : × le prix d'aujourd'hui ; --point : nouvelle valeur du point (table POINT).
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { createHash } from 'node:crypto';
 import { ACHETABLES, tableParfait } from './joueurs-forts.mjs'; import { PRIX_PROPRE } from '../../src/data/boutique.js';
+try { (await import('node:os')).setPriority(0, 10); } catch { /* tant pis */ } // 28/12 : priorité basse (10 = BELOW_NORMAL), le reste du PC passe devant
 const ICI = path.dirname(fileURLToPath(import.meta.url)), [PW, OUT, N] = process.argv.slice(2), opt = Object.fromEntries(process.argv.slice(5).map(a => { const i = a.indexOf('='); return [a.slice(2, i), a.slice(i + 1)]; }));
 const LOT = 48, PAGES = String(Math.min(6, +(opt.pages || 4))), G = +(opt.graine || 1), PRIX = JSON.parse(opt.prix || '{}'), POINT = JSON.parse(opt.point || '{}'), stats = ACHETABLES; fs.mkdirSync(OUT, { recursive: true });
 const P = { ...PRIX_PROPRE }; for (const [s, m] of Object.entries(PRIX)) P[s] = (P[s] || 1) * m;
