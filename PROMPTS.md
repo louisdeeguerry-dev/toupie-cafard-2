@@ -4210,3 +4210,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **🎯 Prompt optimisé** — Rôle : Équilibreur. Expliquer à Louis pourquoi 1 point de Lames donne +0,044 contre un gobelin et +0,052 en duel.
 
 **Fait** : même formule, deux coefficients (5,655 gobelin, 6,667 duel, config.js) posés le 19/12 pour garder la force des coups d'avant ; tout le coup est 18 % plus fort en duel, pas seulement les Lames. Rien changé.
+
+## 2026-12-28 — Même force de coup en duel et contre les gobelins (PC)
+
+**🎯 Prompt optimisé** — Rôle : Équilibreur. Supprimer l'écart de 18 % entre un coup en duel et un coup sur un gobelin, et augmenter d'autant la vie des gobelins, sans changer la difficulté : toutes les sources de dégâts suivent, parties identiques avant et après.
+
+**En cours** : branche `meme-coup-28-12` confiée à l'Équilibreur.
