@@ -11,7 +11,7 @@ import { partie, nouvellePartie, commencerManche, decoupe, typeManche, messageAm
 import { creerBot, jouerLancerBot, finMancheBot, duelSimule } from './bots.js';
 import { PARTIE } from './config.js';
 import { NOMS_BOTS } from './data/boutique.js';
-import { BOTS_VISIBLES, pseudosAdversaires, nomRecu } from './data/pseudos.js';
+import { BOTS_VISIBLES, pseudosAdversaires, nomRecu, nomsDistincts } from './data/pseudos.js';
 import { BUREAUX } from './data/bureaux.js';
 
 export const MAX_JOUEURS = 8;
@@ -299,10 +299,13 @@ export function lancerPartie() {
     const b = creerBot(noms[k] || (BOTS_VISIBLES ? 'Bot ' : 'Pivot') + (k + 1));
     liste.push({ ...b, id: 'b' + k, bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: [] });
   }
+  distinguer(liste);
   const scenario = tirerScenario().lettre; // augmentes : l'hôte tire les raretés, les mêmes pour tous
   triple('tous', { type: 'depart', liste, mode: S.mode, scenario });
   demarrer(liste, scenario);
 }
+// 28/12 : noms identiques distingués par l'hôte, avant l'envoi de la liste : les mêmes noms chez tout le monde
+function distinguer(liste) { const n = nomsDistincts(liste.map(j => j.nom)); liste.forEach((j, k) => { j.nom = n[k]; }); }
 // 24/12 : partie classée : la liste suit les 8 places du match (champ pm) ; un joueur du match absent du salon et les places sans
 // joueur sont tenus par des bots (creerBot(nom, points de rang)) ; pseudos des places sans joueur tirés avec la graine du match
 // (identifiant) : la même liste chez tout le monde, même après une migration d'hôte
@@ -313,10 +316,11 @@ function lancerClasse() {
   let k = 0;
   const liste = C.places.map(p => {
     const h = presents.get(p.place);
-    if (h) return { id: h.id, ...h.profil, nom: h.profil.pseudo || 'Joueur', pm: p.place };
+    if (h) return { id: h.id, ...h.profil, nom: (!globalThis.__SANS_AMIS_28_12 && p.pseudo) || h.profil.pseudo || 'Joueur', pm: p.place }; // 28/12 : le nom vérifié par le serveur, pas celui annoncé par le joueur
     const b = creerBot(p.bot ? noms[k++] : (p.pseudo || 'Joueur'), p.points ?? null);
     return { ...b, id: 'b' + p.place, pm: p.place, bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: [] };
   });
+  distinguer(liste);
   const scenario = tirerScenario().lettre;
   triple('tous', { type: 'depart', liste, mode: 'duels', scenario });
   demarrer(liste, scenario);

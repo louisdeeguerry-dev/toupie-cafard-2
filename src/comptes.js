@@ -13,6 +13,7 @@
 // 'tc2-factice-hors-ligne' = '1' → panne réseau simulée (cas joués le 23/12 : création, retour connecté, reprise, conflit, changement
 // de compte, panne réseau, suppression ; voir PROMPTS.md).
 import { comptesConfigures, SUPABASE_URL, SUPABASE_CLE_PUBLIQUE } from './comptes-config.js';
+import { pseudoReserve } from './data/pseudos.js'; // 28/12 : « Joueur » + chiffres, réservé aux joueurs sans compte
 import { estLocal, CLE_SAUVEGARDE, surSauvegarde, corrigerMonnaie } from './save.js';
 import { t, demarrerLangue } from './i18n.js';
 import { fusionSucces } from './succes.js';
@@ -112,6 +113,7 @@ function serviceFactice() {
     async rpc(nom, args = {}) { await reseau(); if (brut('tc2-factice-muet') === nom) await new Promise(() => {}); /* essais : serveur muet pour cet appel */ const uid = sess(); return (await import('./classeFactice.js')).appeler(nom, args, uid && qui(uid)); }, // faux serveur du classé
     async inscrire(pseudo, email, mdp) {
       await reseau(); const b = base();
+      if (pseudoReserve(pseudo)) throw erreur('pseudo_reserve');
       if (Object.values(b.comptes).some(c => c.pseudo.toLowerCase() === pseudo.toLowerCase())) throw erreur('pseudo_pris');
       if (b.comptes[email]) throw erreur('user_already_exists');
       const uid = 'factice-' + Math.random().toString(36).slice(2, 10);
@@ -313,8 +315,9 @@ function message(texte, bouton) {
 }
 
 const PSEUDO = /^[A-Za-z0-9_À-ÖØ-öø-ÿ-]{3,20}$/;
+const PSEUDO_RESERVE = 'Ce pseudo est réservé aux joueurs sans compte : choisis-en un autre.'; // 28/12 : « Joueur » + chiffres
 const MESSAGES = {
-  pseudo_pris: 'Ce pseudo est déjà pris.',
+  pseudo_pris: 'Ce pseudo est déjà pris.', pseudo_reserve: PSEUDO_RESERVE,
   user_already_exists: 'Un compte existe déjà avec cet e-mail : connecte-toi.', email_exists: 'Un compte existe déjà avec cet e-mail : connecte-toi.',
   invalid_credentials: 'E-mail ou mot de passe incorrect.',
   weak_password: 'Mot de passe trop faible : 8 caractères au moins.',
@@ -368,6 +371,7 @@ function ecranCompte(plusTard = false, ongletVoulu = null) { // plusTard : on pe
       e.preventDefault();
       const pseudo = $('comptePseudo').value.trim(), email = $('compteEmail').value.trim(), mdp = $('compteMdp').value;
       if (onglet === 'inscription' && !PSEUDO.test(pseudo)) { err.textContent = 'Pseudo : 3 à 20 lettres, chiffres, - ou _.'; return; }
+      if (onglet === 'inscription' && pseudoReserve(pseudo)) { err.textContent = PSEUDO_RESERVE; return; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'Cette adresse e-mail n\'est pas valable.'; return; }
       if (mdp.length < 8) { err.textContent = 'Mot de passe trop faible : 8 caractères au moins.'; return; }
       valider.disabled = true; err.textContent = '';
@@ -460,15 +464,20 @@ export async function ouvrirCompte(onglet = null, raison = '') { // onglet (25/1
 export const joueurConnecte = () => joueur;
 // 26/12 (étape 4) : appel SANS compte (file de la partie normale, docs/supabase/recherche.sql) : clé publique seule, comme compteur.js.
 // En local : 'tc2-test-hors-ligne' = '1' → panne simulée ; en factice, le faux serveur (classeFactice.js) sans joueur.
-export async function appelPublic(nom, args = {}) {
+// 28/12 : avecCompte = joint le jeton du joueur connecté, s'il y en a un (la base ne laisse le pseudo d'un compte qu'à ce compte) ;
+// jeton introuvable en 2 s ou refusé (expiré) : appel sans compte, comme avant.
+export async function appelPublic(nom, args = {}, avecCompte = false) {
   if (factice()) {
     await new Promise(r => setTimeout(r, 120));
     if (brut('tc2-factice-hors-ligne') === '1') throw erreur('reseau', 'Failed to fetch (factice)');
-    return (await import('./classeFactice.js')).appeler(nom, args, null);
+    return (await import('./classeFactice.js')).appeler(nom, args, avecCompte ? joueur : null);
   }
   if (!comptesConfigures()) throw erreur('non_configure');
   if (estLocal() && brut('tc2-test-hors-ligne') === '1') throw erreur('reseau', 'Failed to fetch (panne simulée)');
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nom}`, { method: 'POST', headers: { apikey: SUPABASE_CLE_PUBLIQUE, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const jeton = avecCompte ? await Promise.race([jetonCompte(), new Promise(ok => setTimeout(() => ok(null), 2000))]) : null;
+  const demander = j => fetch(`${SUPABASE_URL}/rest/v1/rpc/${nom}`, { method: 'POST', headers: { apikey: SUPABASE_CLE_PUBLIQUE, 'Content-Type': 'application/json', ...(j ? { Authorization: 'Bearer ' + j } : {}) }, body: JSON.stringify(args) });
+  let r = await demander(jeton);
+  if (jeton && (r.status === 401 || r.status === 403)) r = await demander(null);
   const d = await r.json().catch(() => null);
   if (!r.ok) throw erreur(d?.code || 'http_' + r.status, d?.message || 'http_' + r.status);
   return d;

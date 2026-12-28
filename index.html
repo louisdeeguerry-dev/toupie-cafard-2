@@ -314,6 +314,19 @@ if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2')
   .salon-joueur { display: flex; align-items: center; gap: 8px; background: #2a1d14; border-radius: 10px; padding: 8px 10px; min-height: 40px; }
   .salon-mode { display: flex; gap: 8px; justify-content: center; } .salon-mode button:disabled { cursor: default; opacity: .85; }
   .salon-joueur.attente { opacity: .55; font-style: italic; }
+  /* 28/12 : amis par pseudo (src/amis.js) */
+  .amis { background: #241a13; border: 1px solid var(--bord); border-radius: 12px; padding: 12px; display: grid; gap: 8px; text-align: left; } .amis.cache { display: none; }
+  .ui2 .amis { background: #1a0c2899; border-color: #8a6bb066; }
+  .amis h3 { margin: 0; display: flex; align-items: center; justify-content: space-between; } .amis p { margin: 0; }
+  .amis .btn, #amiInvitation .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; width: auto; } .amis .ami-relire { min-width: 40px; padding: 4px; }
+  .ami-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; background: #2a1d14; border-radius: 10px; padding: 6px 10px; min-height: 40px; } .ui2 .ami-ligne { background: #3d2257; }
+  .ami-nom { flex: 1 1 130px; min-width: 0; overflow-wrap: anywhere; } .ami-boutons { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ami-ajout { display: flex; gap: 8px; } .ami-ajout input { flex: 1; min-width: 0; min-height: 44px; } .ami-avis:empty { display: none; }
+  .amis summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; } .amis details > .ami-ligne { margin-top: 6px; }
+  .carte-ami { position: relative; } .carte-ami .badge-amis { position: absolute; top: 6px; right: 8px; margin: 0; font-size: 14px; min-width: 22px; line-height: 22px; border-radius: 11px; text-align: center; }
+  .amis-liste { display: grid; gap: 8px; } #ami.en-salon .amis-liste { max-height: 172px; overflow-y: auto; } /* salon : la liste défile, le salon reste visible */
+  #amiInvitation { position: fixed; left: 50%; top: calc(70px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 58; width: max-content; max-width: calc(100vw - 24px); display: grid; gap: 8px; justify-items: center; text-align: center;
+    background: linear-gradient(#43265f, #211031); color: #fff; border: 2px solid #22e4ff; border-radius: 14px; padding: 12px 16px; box-shadow: 0 8px 24px #000a; }
   #ami.en-salon .defi-colonnes, #ami.en-salon .defi-etapes { display: none; }
   #ami .defi { max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }
   @media (max-width: 720px) { #ami .defi { max-height: calc(100dvh - 100px - env(safe-area-inset-bottom)); } }
@@ -1542,7 +1555,7 @@ html:not(.croix-avant).ui2 #collection h2, html:not(.croix-avant).ui2 #collectio
 <div id="menu" class="ecran menus">
   <div class="menu-centre panneau">
     <h1>TOUPIE ROYALE</h1>
-    <div class="dock-accueil"><div class="cartes-modes"><div class="modes" id="modes"></div><button class="mode carte-ami ui2-seul" data-ecran="ami" title="Défier un ami"><i>🤝</i><span>Entre amis</span></button></div>
+    <div class="dock-accueil"><div class="cartes-modes"><div class="modes" id="modes"></div><button class="mode carte-ami ui2-seul" data-ecran="ami" title="Défier un ami"><i>🤝</i><span>Entre amis</span><b class="badge badge-amis cache"></b></button></div>
     <button class="btn gros" id="jouer">JOUER ▶</button></div>
     <button class="plaque nom-accueil ui2-seul" data-ecran="atelier" title="Atelier"><b id="accueilBuild"></b><span id="accueilRang"></span></button>
     <div class="menu-boutons deux">
@@ -1617,6 +1630,7 @@ html:not(.croix-avant).ui2 #collection h2, html:not(.croix-avant).ui2 #collectio
         <div class="rejoindre"><input id="codeAmi" maxlength="5" placeholder="CODE" autocomplete="off"><button class="btn second" id="rejoindreDefi">Rejoindre</button></div>
       </section>
     </div>
+    <div id="amisZone" class="amis cache"></div><!-- 28/12 : amis par pseudo (src/amis.js) ; caché si la base n'a pas docs/supabase/amis.sql -->
     <!-- Salon d'attente : s'ouvre quand on crée ou rejoint une partie ; l'hôte la lance quand il veut -->
     <div id="salonAmi" class="salon cache">
       <h3>🏠 Salon de la partie <span class="code-salon" id="salonCode"></span></h3>

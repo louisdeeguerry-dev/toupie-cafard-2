@@ -98,7 +98,7 @@ function injoignable() {
 // Appels de la recherche : classe_* (compte) ou normale_* (sans compte, jeton + pseudo)
 function appelRecherche(quoi) {
   if (R?.mode !== 'normale') return appelServeur('classe_' + quoi);
-  return appelPublic('normale_' + quoi, quoi === 'rejoindre' ? { p_jeton: jetonNormale(), p_pseudo: R.pseudo || 'Joueur' } : { p_jeton: jetonNormale() });
+  return appelPublic('normale_' + quoi, quoi === 'rejoindre' ? { p_jeton: jetonNormale(), p_pseudo: R.pseudo || 'Joueur' } : { p_jeton: jetonNormale() }, quoi === 'rejoindre' && !globalThis.__SANS_AMIS_28_12); // 28/12 : avec mon compte, pour garder mon pseudo
 }
 function etat(texte) { $('rechercheEtat').textContent = texte; }
 function montrer(oui) { $('rechercheClasse').classList.toggle('cache', !oui); }
