@@ -27,7 +27,8 @@ export const tempsRestant = t => Math.max(0, t.rotation - seuil(t)) / usure(t);
 // Un coup moyen de a sur b, en tr/min (critique, Blocage et charges d'Amplification en moyenne ; v = vitesse de a au contact)
 export function coupMoyen(a, b, v) {
   const s = a.s, f = d => rotationPerdueCoup(b.rotationMax, d, b.s.inertie ?? 1);
-  return (f(degats(COMBAT.K_TOUPIE, v, a.rotation, s.masse / MASSE_BASE, s.lames)) * (1 + Math.min(1, s.crit || 0) * ((s.critMult || 2) - 1)) + (a.charge && s.amplification ? f(ampliDuel(a.charge * s.amplification)) : 0)) * (1 - Math.min(1, b.s.blocage || 0));
+  const coup = f(degats(COMBAT.K_TOUPIE, v, a.rotation, s.masse / MASSE_BASE, s.lames)), charges = a.charge && s.amplification ? f(ampliDuel(a.charge * s.amplification)) : 0, crit = 1 + Math.min(1, s.crit || 0) * ((s.critMult || 2) - 1);
+  return (globalThis.__CRIT_CONTACT_SEUL_28_12 ? coup * crit + charges : (coup + charges) * crit) * (1 - Math.min(1, b.s.blocage || 0)); // 28/12 : le critique double aussi l'Amplification
 }
 // Ce que le choc change à l'écart de temps restant (secondes ; plus de 0 = le choc m'avantage). Faire tomber l'adversaire vaut tout ; tomber aussi annule.
 export function interetDuChoc(moi, lui, vMoi = Math.hypot(moi.vx, moi.vz), vLui = Math.hypot(lui.vx, lui.vz)) {
