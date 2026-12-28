@@ -96,9 +96,10 @@ function segmentForme(S, rho, s0, s1, w, dernier, i) {
   return geo(pos, col);
 }
 
-// Dimensions d'un jeu de lames pour une toupie de rayon R et une portée « deploie » (m) au lancer normal à fond
-export function calculerLames(R, deploie, S) {
-  const rp = 0.8 * R, T = R + 1.25 * deploie, sabre = S === SABRE; // T : pointe au lancer parfait
+// Dimensions d'un jeu de lames pour une toupie de rayon R et une portée « deploie » (m) au lancer normal à fond ; max = ouverture au lancer parfait
+// (28/12 : dépend du seuil de chute, physics.js, ouvertureParfait ; 1,25 pour les lames rangées de l'atelier)
+export function calculerLames(R, deploie, S, max0 = 1.25) {
+  const rp = 0.8 * R, T = R + max0 * deploie, sabre = S === SABRE; // T : pointe au lancer parfait
   // Longueur ouverte (pointe à T), arc de rayon rho, puis juste assez de segments pour que la lame fermée tienne sur l'anneau
   const L = Math.max(Math.sqrt(T * T - (rp * Math.sin(OUVERTE)) ** 2) - rp * Math.cos(OUVERTE), (S.min || 0) * R);
   const rho = sabre ? Math.max(1.5 * R, 0.95 * L) : S.rho(R, L), total = 2 * Math.asin(L / 2 / rho), max = (S.max || 1.2) * R;
@@ -133,7 +134,7 @@ export function ouvrirLames(J, cible, poser, pointe) {
   const essai = u => { const q = J.n > 1 ? Math.min(1, u / 0.6) : u; theta = J.fermee + (OUVERTE - J.fermee) * q * (2 - q); sortie = Math.max(0, (u - 0.25) / 0.75); return loin(J, theta, sortie); };
   let a = 0, b = 1;
   if (cible < J.loinMax) for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (essai(m) < cible) a = m; else b = m; }
-  if (essai(b) < cible - 1e-7 && b === 1) { a = 1; b = 4; for (let i = 0; i < 22; i++) { k = (a + b) / 2; if (loin(J, theta, sortie, k) < cible) a = k; else b = k; } } // au-delà de 125 % : la lame suit
+  if (essai(b) < cible - 1e-7 && b === 1) { a = 1; b = 4; for (let i = 0; i < 22; i++) { k = (a + b) / 2; if (loin(J, theta, sortie, k) < cible) a = k; else b = k; } } // au-delà du lancer parfait (Second souffle) : la lame suit
   loin(J, theta, sortie, k); const lx = _loin[0], lz = _loin[1];
   const arc = J.s0 * (1 + (J.n - 1) * LAME_GLISSE * sortie), N = J.S.n;
   for (let i = 0; i < N; i++) {

@@ -1,5 +1,5 @@
 // 27/12 (Développeur) : test de la règle des Lames déployables (docs/IDEES-STATS.md), en VRAIE physique (src/physics.js), Chrome sans réseau.
-// 1. portée = points × POINT × rotation ÷ rotation d'un lancer normal à fond : 125 / 100 / 50 / 0 % ; points négatifs → 0 ; la toupie ne grossit pas ;
+// 1. portée = points × POINT × ouverture (28/12 : 0 % au seuil de chute, 100 % au lancer normal à fond ; ici 133 / 100 / 33 / 0 %) ; points négatifs → 0 ; la toupie ne grossit pas ;
 //    la pointe des lames vues est à la vraie portée ;
 // 2. un seul coup par passage (gobelin immobile dans la portée ; toupie qui passe, à 60 images/s et en accéléré × 8) ;
 // 3. coup de lame = coup de contact normal (mêmes dégâts, même coût de rotation), sans poussée ; même chose en duel ;
@@ -26,11 +26,11 @@ const res = await pg.evaluate(async () => {
   const reset = () => { ph.viderToupies(); bugs.viderCafards(); ph.choisirTerrain(null); ph.modeDuel(false); };
   // 1. portée
   reset();
-  for (const [nom, p] of [['lancer parfait (125 %)', 1.25], ['lancer normal à fond (100 %)', 1], ['moitié de rotation (50 %)', null], ['rotation nulle (0 %)', 0]]) {
+  for (const [nom, p] of [['lancer parfait (rotation 125 %)', 1.25], ['lancer normal à fond (100 %)', 1], ['moitié de rotation (50 %)', null], ['rotation nulle (0 %)', 0]]) {
     reset(); const t = neuve(PTS); ph.lancerToupie(t, 0, 0, 1, 0, p ?? 1); if (p == null) t.rotation = t.s.tours / 2; if (p === 0) t.rotation = 0;
     t.mesh.racine.visible = true; ph.majLamesDeployees(t); t.mesh.racine.updateMatrixWorld(true);
     const L = t.mesh.lamesDeployees.userData.lamesDeployees, v = new THREE.Vector3(), pointes = L.lames.map(l => { l.updateMatrixWorld(true); v.set(0, 1, 0).applyMatrix4(l.matrixWorld); return Math.hypot(v.x - t.mesh.racine.position.x, v.z - t.mesh.racine.position.z); });
-    out.portee.push({ cas: nom, 'rotation / tours': +(t.rotation / t.s.tours).toFixed(3), 'portée (cm)': +(100 * ph.porteeLames(t)).toFixed(2), 'attendu (cm)': +(100 * t.s.deploie * (p ?? 0.5)).toFixed(2), 'pointe vue - bord (cm)': +(100 * (Math.max(...pointes) - t.s.rayon)).toFixed(2), 'rayon (cm)': +(100 * t.s.rayon).toFixed(2) });
+    out.portee.push({ cas: nom, 'rotation / tours': +(t.rotation / t.s.tours).toFixed(3), 'portée (cm)': +(100 * ph.porteeLames(t)).toFixed(2), 'attendu (cm)': +(100 * t.s.deploie * Math.max(0, ((p ?? 0.5) - 0.25) / 0.75)).toFixed(2) /* 28/12 : 0 au seuil de chute (25 %), tests/lames-zero.mjs */, 'pointe vue - bord (cm)': +(100 * (Math.max(...pointes) - t.s.rayon)).toFixed(2), 'rayon (cm)': +(100 * t.s.rayon).toFixed(2) });
   }
   out.divers['rayon sans lames (cm)'] = +(100 * S.calculer({}).rayon).toFixed(2);
   out.divers['portée à −5 points (cm)'] = 100 * S.calculer({ deploie: -5 }).deploie;

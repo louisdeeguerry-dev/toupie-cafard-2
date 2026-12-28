@@ -104,7 +104,7 @@ export const STATS = [
   { id: 'tornade', groupe: 'toupie', nom: 'Tourbillon', icone: '🌪️', special: true, desc: 'La toupie aspire les gobelins proches vers elle.',
     fmt: s => s.tornade ? `aspire jusqu'à ${nb((s.tornadeRayon - 0.046) * 100)} cm autour de la toupie` : '—' },
   // 27/12 (docs/IDEES-STATS.md) : Lames déployables. Les points ne donnent QUE de la portée (s.deploie, en m, après un lancer normal à fond),
-  // × rotation du moment ÷ rotation d'un lancer normal à fond (physics.js, porteeLames). Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true
+  // × ouverture du moment : 100 % au lancer normal à fond, 0 % quand elle tombe (physics.js, ouvertureLames). Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true
   { id: 'deploie', groupe: 'toupie', nom: 'Lames déployables', icone: '🗡️', special: true, desc: 'Des lames sur pivots, rangées dans la toupie : la force centrifuge les ouvre quand elle tourne vite, un ressort les referme quand elle ralentit. Elles touchent plus loin, c\'est tout : un coup de lame est un contact normal.',
     fmt: s => s.deploie ? `touchent jusqu'à ${nb(s.deploie * 100)} cm au-delà du bord (lancer normal à fond)` : '—' },
   // 27/12 soir : charges cumulées, la valeur affichée est celle d'UNE charge (un bord) ; ancienne règle (une seule charge) : globalThis.__AMPLI_UNE_CHARGE
@@ -512,7 +512,7 @@ export const CONCRET = {
   souffle: { v: s => s.souffle * s.tours, f: x => `+${trmin(x)}`, q: 'rendus par le 1er gobelin' },
   feu: globalThis.__FEU_AVANT_26_12 ? { v: s => s.feu * DEGATS_BASE * s.lames, f: x => `${nb(x, 1)} dégâts/s`, q: 'à un gobelin dans les flammes' }
     : { v: s => s.feuDuree, f: x => `${nb(x, 1)} s`, q: 'de flammes au sol derrière elle' },
-  deploie: { v: s => 100 * s.deploie, f: x => `${nb(x)} cm`, q: 'de portée des lames au-delà du bord (lancer normal à fond ; ×1,25 au parfait, moins quand elle ralentit)', qc: 'de portée des lames' },
+  deploie: { v: s => 100 * s.deploie, f: x => `${nb(x)} cm`, q: globalThis.__LAMES_ZERO_AVANT_28_12 ? 'de portée des lames au-delà du bord (lancer normal à fond ; ×1,25 au parfait, moins quand elle ralentit)' : 'de portée des lames au-delà du bord (lancer normal à fond ; plus au parfait, 0 quand elle tombe)', qc: 'de portée des lames' },
   amplification: globalThis.__MULTIPLICATIONS_27_12 ? { v: s => 100 * s.amplification, f: x => `+${nb(x)} %`, q: 'de dégâts ' + apresBord(), qc: globalThis.__AMPLI_UNE_CHARGE ? 'au coup après un bord' : 'par bord, au coup suivant' }
     : { v: s => s.amplification, f: x => `+${nb(x)} ${motDegat(x)}`, q: apresBord() + (MEME_COUP ? '' : ' (contre un gobelin)'), qc: globalThis.__AMPLI_UNE_CHARGE ? 'au coup après un bord' : 'par bord, au coup suivant' }, // 27/12 : valeurs fixes
   pouce: { v: s => 100 * s.pouce * (pouceSurLancer() ? s.vitesse : elanDeBase()), f: x => `${avantPouce() ? '' : '+'}${nb(x)} cm/s`, q: () => avantPouce() ? 'rendus par le Coup de pouce (lancer à pleine jauge)' : pouceSurLancer() ? 'ajoutés par le Coup de pouce (lancer à pleine jauge)' : 'ajoutés par le Coup de pouce', qc: 'au Coup de pouce' },

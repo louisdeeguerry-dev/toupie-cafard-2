@@ -462,9 +462,18 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false, bon
 
 // cb : { touche(cafard, toupie, degats, crit), tue(cafard, toupie, crit), choc(a, b, perte, bloque), mur(toupie), chute(toupie), eclair(cafard) }
 const SANS_ANTI_TRAVERSEE_GOBELINS = !!globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS;
-// 27/12 (docs/IDEES-STATS.md) : Lames déployables. Portée au-delà du bord = points × POINT (s.deploie, m) × rotation du moment ÷ rotation
-// d'un lancer normal à fond de CETTE toupie (s.tours) : 100 % après un lancer normal à fond, 125 % après un parfait, 50 % à mi-rotation, jamais sous 0.
-export const porteeLames = t => globalThis.__SANS_LAMES_DEPLOYABLES || !(t.s.deploie > 0) ? 0 : Math.max(0, t.s.deploie * t.rotation / t.s.tours);
+// 27/12 (docs/IDEES-STATS.md) : Lames déployables. Portée au-delà du bord = points × POINT (s.deploie, m) × ouverture du moment.
+// 28/12 (Louis : « le 0 % des lames, c'est le pourcentage de l'Équilibre ») : ouverture = (rotation − seuil de chute) ÷ (rotation d'un lancer normal
+// à fond de CETTE toupie − son seuil de chute), jamais sous 0 : 100 % après un lancer normal à fond, 0 % pile quand elle tombe, linéaire entre les deux.
+// Seuil 25 % : environ 133 % après un parfait, 50 % à 62,5 % de rotation. Seuil négatif compté comme 0. La même ouverture pour toucher, dessiner et envoyer à l'invité.
+const LAMES_ZERO_AVANT = () => !!globalThis.__LAMES_ZERO_AVANT_28_12; // Ancien jeu (portée = rotation ÷ lancer normal à fond, encore un quart ouvertes à la chute) : globalThis.__LAMES_ZERO_AVANT_28_12 = true
+export function ouvertureLames(t) {
+  if (LAMES_ZERO_AVANT()) return Math.max(0, t.rotation / t.s.tours);
+  const part = Math.max(0, t.s.seuilChute || 0); if (part >= 1) return 0; // seuil au-dessus du lancer : elle tombe aussitôt
+  return Math.max(0, (t.rotation - Math.max(0, seuilDe(t))) / (t.s.tours * (1 - part)));
+}
+const ouvertureParfait = s => { const part = Math.min(0.9, Math.max(0, s.seuilChute || 0)); return LAMES_ZERO_AVANT() ? COMBAT.FACTEUR_PARFAIT : (COMBAT.FACTEUR_PARFAIT - part) / (1 - part); }; // longueur des lames dessinées
+export const porteeLames = t => globalThis.__SANS_LAMES_DEPLOYABLES || !(t.s.deploie > 0) ? 0 : LAMES_ZERO_AVANT() ? Math.max(0, t.s.deploie * t.rotation / t.s.tours) : t.s.deploie * ouvertureLames(t);
 // Le segment (x0, z0) → (x1, z1) passe-t-il à moins de R du point (cx, cz) ?
 function passeA(x0, z0, x1, z1, cx, cz, R) {
   const mx = x1 - x0, mz = z1 - z0, L2 = mx * mx + mz * mz;
@@ -864,7 +873,7 @@ export function majToupies(dt, cb) {
 // Formes et mécanisme : src/lamesFormes.js. L'allure suit la pièce qui porte la stat (canif, éventail, faux…), jamais la portée.
 function creerLamesDeployees(mesh, s, equipe) {
   if (globalThis.__SANS_LAMES_DEPLOYABLES || !(s.deploie > 0)) return;
-  const S = styleLames(equipe), R = s.rayon, J = calculerLames(R, s.deploie, S), { rp, n } = J, N = S.n;
+  const S = styleLames(equipe), R = s.rayon, max = ouvertureParfait(s), J = calculerLames(R, s.deploie, S, max), { rp, n } = J, N = S.n;
   mesh.racine.updateMatrixWorld(true);
   // Les lames rangées de la pièce (et les poids de sa base) laissent la place à celles qui bougent
   let logement = null;
@@ -910,22 +919,22 @@ function creerLamesDeployees(mesh, s, equipe) {
     }
   }
   const lames = Array.from({ length: N }, () => { const o = new THREE.Object3D(); groupe.add(o); return o; }); // repères : (0, 1, 0) = la pointe
-  groupe.userData.lamesDeployees = { J, rayon: R, inst, lames, poids, plan };
+  groupe.userData.lamesDeployees = { J, max, rayon: R, inst, lames, poids, plan };
   mesh.rotor.add(groupe); mesh.lamesDeployees = groupe;
 }
 const _mL = new THREE.Matrix4();
-// ratio = rotation du moment ÷ rotation d'un lancer normal à fond (l'invité d'un duel en ligne reçoit celui de l'hôte)
-export function majLamesDeployees(t, ratio = t.rotation / t.s.tours) {
+// ouverture : ouvertureLames (l'invité d'un duel en ligne reçoit celle de l'hôte)
+export function majLamesDeployees(t, ouverture = ouvertureLames(t)) {
   const groupe = t.mesh?.lamesDeployees; if (!groupe) return;
   const sc = t.mesh.racine.scale; groupe.scale.set(1 / sc.x, 1 / sc.y, 1 / sc.z); // en mètres, quelle que soit l'échelle de la toupie
   // 27/12 (fluidité) : dessin arrondi au 0,1 mm, redessiné seulement quand il bouge (sinon 27 fois par image à 8 toupies) ; la portée en jeu reste porteeLames()
-  const L = groupe.userData.lamesDeployees, cible = L.rayon + Math.round(Math.max(0, t.s.deploie * ratio) * 1e4) / 1e4;
+  const L = groupe.userData.lamesDeployees, cible = L.rayon + Math.round(Math.max(0, t.s.deploie * ouverture) * 1e4) / 1e4;
   if (L.cible === cible) return;
   L.cible = cible;
   ouvrirLames(L.J, cible, (j, i, m) => { m.elements[13] = L.inst[j].userData.y; L.inst[j].setMatrixAt(i, m); }, (i, x, z) => L.lames[i].position.set(x, L.inst[L.inst.length - 1].userData.y - 1, z));
   for (const m of L.inst) m.instanceMatrix.needsUpdate = true;
   if (L.poids) {
-    const r = L.rayon * (0.47 + 0.2 * Math.max(0, Math.min(1.25, ratio)) / 1.25), N = L.J.S.n;
+    const r = L.rayon * (0.47 + 0.2 * Math.max(0, Math.min(L.max, ouverture)) / L.max), N = L.J.S.n;
     for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2; L.poids.setMatrixAt(i, _mL.makeRotationY(a).setPosition(Math.cos(a) * r, L.plan + 0.0004 + 0.066 * L.rayon * 0.6, -Math.sin(a) * r)); }
     L.poids.instanceMatrix.needsUpdate = true;
   }

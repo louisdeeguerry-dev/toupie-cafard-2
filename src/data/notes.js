@@ -12,6 +12,13 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-lames-zero', date: '2026-12-28', // 28/12 (Louis) : src/physics.js, ouvertureLames ; globalThis.__LAMES_ZERO_AVANT_28_12 = ancien jeu
+    titre: { fr: 'Lames déployables', en: 'Folding blades' },
+    lignes: [
+      { groupe: 'modifie', stat: 'deploie', fr: 'Lames déployables : elles se referment complètement au moment où la toupie tombe (avant, elles restaient ouvertes d\'un quart). Même portée au lancer normal à fond, un peu plus au lancer parfait, moins quand la toupie ralentit. Plus d\'Équilibre les garde ouvertes plus longtemps', en: 'Folding blades: they now close completely at the moment the top falls (before, they stayed a quarter open). Same reach on a normal full launch, a little more on a perfect launch, less as the top slows down. More Balance keeps them open longer' },
+    ],
+  },
+  {
     id: '2026-12-29-critique-partout', date: '2026-12-28', // 28/12 (Louis) : src/physics.js, globalThis.__CRIT_CONTACT_SEUL_28_12 = ancien jeu ; prix propre × 1,5, valeur du point inchangée
     titre: { fr: 'Coup critique', en: 'Critical hit' },
     lignes: [
