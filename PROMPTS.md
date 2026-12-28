@@ -3223,3 +3223,9 @@ Rôle : développeur. Louis : « il faut enlever la monnaie illimitée que les p
 ### 🎯 Prompt optimisé
 Rôle : chargé de communication. Louis : une fois le site prêt, lire ce qu'a fait la tâche « point du matin », puis écrire aux gens et aux youtubeurs qui ont joué à Toupie contre Cafards que la suite est sortie, avec le lien, un pitch (deck builder un peu battle royale) et le concours (100 € à la personne première du classement le 28 février 2027). Dire que le jeu est mis à jour très souvent. Rien d'envoyé avant que le site soit prêt et que Louis ait validé.
 **Fait** : liste des destinataires et textes dans un document privé (aucune adresse dans ce dépôt), pitch vérifié dans le code. Rien n'est envoyé. Bloquant : pas de classement en ligne commun dans main. Le connecteur Gmail remplace les liens par une redirection Google : envoyer depuis Gmail dans le navigateur.
+
+## 2026-12-28 — Annonce de Toupie Royale aux anciens joueurs (téléphone)
+
+**Prompt optimisé** : En tant que chargé de com, réécrire les messages aux personnes qui ont joué au premier jeu (plus courts, sans « réponds stop »), les envoyer depuis la boîte personnelle de Louis, puis décider seul de la suite sans demander oui ou non à chaque envoi.
+
+**Fait** : cinq mails envoyés dans leur fil d'origine et une réponse publiée sous une vidéo YouTube. Liste des créateurs déjà contactés préparée sans adresses pour la prospection. Reste un message par Tipeee (connexion à faire).
