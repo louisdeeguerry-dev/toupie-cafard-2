@@ -63,3 +63,21 @@ Repères, pièces actuelles au niveau 3 (duel) : Âme de flamme 38 %, Œil de ly
 
 ## Non vérifié
 Partie à la main, duel en ligne, plusieurs toupies avec lames, pièces proposées en jeu (mesurées comme des points, pas comme de vraies pièces), part réelle de lancers parfaits.
+
+## 28/12 : ouverture à 0 % à la chute, valeur gardée, bots recalés
+
+- Prix et `POINT.deploie` inchangés : meilleurs montages 1,63 à 2,01 (Blocage + Amplification 1,79), moitié Lames déployables 3,28 (± 0,2 à 0,4, 96 parties).
+- Malus d'Équilibre : les six pires pièces donnent un seuil de chute de 30 % et 136 % au parfait (133 % normalement).
+- Peu de points font PERDRE des duels : le coup de lame remplace le choc du corps mais ne repousse pas l'adversaire. Contre une toupie sans points, sans geste : 38 / 36 / 39 / 58 % à 2 / 5 / 10 / 20 points ; avec la poussée (essai) 66 / 78 / 92 % à 2 / 5 / 10. La stat vaut surtout contre les gobelins.
+- Bots : `effetLamesDuel` et `gainLames`. Ancien calage : `__CALAGE_LAMES_AVANT_28_12`.
+
+| Duels gagnés | physique | bots avant | bots après |
+|---|---|---|---|
+| 5 / 10 / 20 / 30 points contre rien | 34 / 42 / 51 / 71 | 56 / 62 / 73 / 83 | 30 / 39 / 57 / 74 |
+| 5 / 10 / 20 / 30 contre autant de points mélangés | 21 / 23 / 30 / 35 | 48 / 47 / 44 / 42 | 24 / 25 / 28 / 31 |
+| 15 contre rien (hors calage) | 46 | 68 | 48 |
+| 10 + 10 Poids contre 20 mélangés (hors calage) | 25 | 48 | 26 |
+| 15 contre 9 Lames (hors calage) | 30 | 57 | 36 |
+| 25 contre 25 mélangés (hors calage) | 31 | 43 | 30 |
+
+Gobelins écrasés (étapes 2, 4, 6) à 5 / 10 / 20 / 30 points : mesuré × 1,17 / 1,28 / 1,46 / 1,72 ; bots × 1,13 / 1,26 / 1,51 / 1,75.

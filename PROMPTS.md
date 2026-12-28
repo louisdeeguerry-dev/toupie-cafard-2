@@ -4001,3 +4001,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Esquive des bots en duel (PC)
 **Prompt optimisé** : Équilibreur. Pendant la vérification, comprendre pourquoi 5 achats de Perte de vitesse gagnent moins que 3, sans changer de prix ni de valeur.
 **Fait** : la stat n'y est pour rien, les bots esquivaient trop tôt. Ils n'esquivent plus qu'une fois le geste de l'autre joué (docs/DECISION-POUCE.md). Pas en ligne.
+
+## 2026-12-28 — Lames déployables : valeur et calage des bots (PC)
+**Prompt optimisé** : Équilibreur. Avec l'ouverture à 0 % à la chute, mesurer les Lames déployables (ligue, meilleurs montages, malus d'Équilibre), régler un seul levier si besoin, puis caler les bots.
+**Fait** : prix et valeur gardés ; bots recalés en duel et contre les gobelins (docs/LAMES-DEPLOYABLES-VALEURS.md). Pas en ligne.

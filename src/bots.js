@@ -305,6 +305,10 @@ export const POIDS_DUEL = globalThis.__ATTAQUE_AVANT_25_12 ? [1.86, 10.123, 2.80
   : [0.187, 10.155, 0.459, 0.627, 2.508, 0, 2.423, 0.048, 0.222, 0.478, 0.091, 13.432, 0.904, 0.747, 1.049, 0.1]; // 27/12, grande passe : recalé avec 76 duels de spécialistes de plus (chaque stat à 5, 10, 20 et 30 points) : écart 9,5 → 6,5 points de %, stratégies complètes 6,2 → 6,0. L'ancien ne voyait pas assez le Critique, le Feu et le Blocage à forte dose
 export const SIGMA_DUEL = 0.272;
 // 27/12 : Lames déployables (s.deploie en m, portée au lancer normal à fond), calé sur la vraie physique, riposte gardée (docs/LAMES-DEPLOYABLES-VALEURS.md)
+// 28/12 : recalé sur la physique du jour (0 % à la chute, esquive). Un coup de lame remplace le choc du corps mais ne repousse pas l'adversaire : quelques points
+// font PERDRE des duels. Force × exp(7,2 × portée − 0,29), le retrait venant peu à peu jusqu'à 1 cm de portée (docs/LAMES-DEPLOYABLES-VALEURS.md). Ancien calage : globalThis.__CALAGE_LAMES_AVANT_28_12 = true
+const CALAGE_LAMES_AVANT = () => !!globalThis.__CALAGE_LAMES_AVANT_28_12;
+export const effetLamesDuel = portee => CALAGE_LAMES_AVANT() ? LAMES_DUEL * portee : portee > 0 ? 7.2 * portee - 0.29 * Math.min(1, portee / 0.01) : 0;
 export const LAMES_DUEL = 4.8; // force × exp(4,8 × portée). Compromis : 3,7 colle contre une toupie sans points (53 / 60 / 75 / 85 % à 5 / 10 / 20 / 30 points), mais sous-estime contre une toupie équilibrée au même nombre de points (42 / 43 / 54 / 63 %)
 // 27/12 : Amplification (s.amplification = part de dégâts en plus du coup qui suit un bord), calé sur la vraie physique (docs/AMPLIFICATION.md) :
 // duel : force × exp(0,6 × bonus) (mesuré 0,51 à 0,77 de 15 % à 150 %) ; gobelins : presque rien (+10 % à l'étape 6 avec 30 points, 0 à l'étape 2)
@@ -316,14 +320,14 @@ export const gainAmpli = bonus => 1 + 0.04 * bonus;
 export const CHARGES_GOBELINS = 1.03, CHARGES_DUEL = 1.07;
 const chargesMoy = duel => globalThis.__AMPLI_UNE_CHARGE ? 1 : duel ? CHARGES_DUEL : CHARGES_GOBELINS;
 export const partAmpli = (s, duel = false) => chargesMoy(duel) * (globalThis.__MULTIPLICATIONS_27_12 ? s.amplification || 0 : (s.amplification || 0) / Math.max(0.1, coupCafard(s))); // 28/12 : (coup + charges) × critique garde cette part ; le critique du coup est déjà compté ailleurs
-export const gainLames = portee => (1 + 15 * portee) ** 0.8; // gobelins écrasés : × 1,25 / 1,40 / 1,83 / 2,12 (moyenne des étapes 2, 4 et 6)
+export const gainLames = portee => (1 + (CALAGE_LAMES_AVANT() ? 15 : 13.5) * portee) ** 0.8; // 28/12 : 13,5 (mesuré × 1,17 / 1,28 / 1,46 / 1,72 à 5 / 10 / 20 / 30 points) ; avant, 15 : // gobelins écrasés : × 1,25 / 1,40 / 1,83 / 2,12 (moyenne des étapes 2, 4 et 6)
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);
   if (globalThis.__DUEL_ANCIEN) return forceDuelAncien(s); // tests seulement : comparer avec l'ancien modèle
   // 27/12 : usure à plusieurs (essai éteint, stats.js) : en vraie physique elle pèse un tiers de moins que ce que dit la durée de rotation seule
   // (Hydre : 95 % de duels sans la règle, 62 % avec 8 %, 51 % avec 10 %)
   const usure = globalThis.__USURE_PLUSIEURS ? 3.55 * Math.log(usurePlusieurs(s.toupies - 1 - (j.niveaux?.jumelle || 0))) : 0;
-  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], usure + LAMES_DUEL * (s.deploie || 0) + AMPLI_DUEL * partAmpli(s, true)));
+  return Math.exp(grandeursDuel(s).reduce((t, x, i) => t + x * POIDS_DUEL[i], usure + effetLamesDuel(s.deploie || 0) + AMPLI_DUEL * partAmpli(s, true)));
 }
 // (obsolète 15/12, gardé pour comparer) ancien modèle : hasard uniforme 0,7-1,3
 function forceDuelAncien(s) {
