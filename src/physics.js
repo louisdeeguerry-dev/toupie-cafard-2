@@ -2,7 +2,7 @@
 // et les pouvoirs repris du jeu 1 (critique, feu, second souffle, éclairs, tourbillon, agressivité).
 import * as THREE from 'three';
 import { scene } from './scene.js';
-import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT } from './config.js';
+import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT, RAPPORT_COUP } from './config.js';
 import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, elanDeBase, pouceSurLancer, pouvoirAvecLames, ampliDuel } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
@@ -56,7 +56,7 @@ export const CHOC = {
   poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
   // 25/12 (Louis : « un tout petit peu plus fort, mais pas plus loin ») : force du Tourbillon sur les GOBELINS seulement ; portée et duel inchangés.
   tornadeCafard: globalThis.__TORNADE_CAFARD_AVANT_25_12 ? 1 : 1.2,
-  tornadeToupie: 0.4, feuToupie: 0.009 /* avant le 26/12 (× force) */, feuRefGobelin: FEU_REF.gobelin, feuRefToupie: FEU_REF.toupie /* 26/12 (Louis) : par seconde et par passage, pour une force de 1 (forceFeu) : points de vie d'un gobelin, part de la rotation de départ d'une toupie */, toileFrein: globalThis.__TOILE_AVANT_26_12 ? 0.28 : 0.03, toileRotation: 0.013, piegeFrein: 0.25, piegeRotation: 0.02 /* 26/12 : piège de gobelin, à chaque ENTRÉE dedans (voir freiner) */, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
+  tornadeToupie: 0.4, feuToupie: 0.009 / RAPPORT_COUP /* 28/12 : f.force contient DEGATS_BASE ; duel inchangé */ /* avant le 26/12 (× force) */, feuRefGobelin: FEU_REF.gobelin, feuRefToupie: FEU_REF.toupie /* 26/12 (Louis) : par seconde et par passage, pour une force de 1 (forceFeu) : points de vie d'un gobelin, part de la rotation de départ d'une toupie */, toileFrein: globalThis.__TOILE_AVANT_26_12 ? 0.28 : 0.03, toileRotation: 0.013, piegeFrein: 0.25, piegeRotation: 0.02 /* 26/12 : piège de gobelin, à chaque ENTRÉE dedans (voir freiner) */, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
   masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ poids de base) des tireurs et vitesse moyenne pendant la charge (mesurés)
 };
 
@@ -357,6 +357,7 @@ const reserveFlammes = [];
 // Une flamme tous les 3 cm : plusieurs flammes d'un MÊME passage touchent la cible. Elles sont numérotées (toupie.flammeNo) : une suite de numéros
 // qui se suivent = un passage. Ancienne règle (force × Feu × Lames, additionnée flamme par flamme) : globalThis.__FEU_AVANT_26_12 = true
 const FEU_AVANT = () => !!globalThis.__FEU_AVANT_26_12;
+const PAQUET_FEU = 0.5 * RAPPORT_COUP; // la brûlure s'applique par paquets de 0,59 PV (28/12 : 0,5 avant, même coup partout)
 let numeroCible = 0, poseur = null; // poseur : la dernière toupie dont une flamme touche la cible (c'est elle qui écrase le gobelin)
 function passagesDeFeu(x, z, marge, camp) { // somme des forces des passages de feu sur la cible (chaque passage compte la force de SES flammes, voir forceFeu ; camp : celui de la cible, ses propres flammes ne comptent pas)
   let n = 0; numeroCible++; poseur = null;
@@ -688,7 +689,7 @@ export function majToupies(dt, cb) {
     for (const c of cafards) {
       if (c.mort || c.chute > 0 || Math.hypot(c.x - f.x, c.z - f.z) > f.r + c.r * 0.5) continue;
       c.brule = (c.brule || 0) + f.force * dt;
-      if (c.brule > 0.5) { const b = c.brule; c.brule = 0; frapperCafard(f.toupie, c, b, cb, true); }
+      if (c.brule > PAQUET_FEU) { const b = c.brule; c.brule = 0; frapperCafard(f.toupie, c, b, cb, true); }
     }
     // …et les toupies ADVERSES qui passent dedans (duel) : elles perdent de la rotation tant qu'elles y sont.
     // Ses propres flammes ne brûlent jamais une toupie.
@@ -703,7 +704,7 @@ export function majToupies(dt, cb) {
       if (c.mort || c.chute > 0) continue;
       const n = passagesDeFeu(c.x, c.z, c.r * 0.5); if (!n) continue;
       c.brule = (c.brule || 0) + n * CHOC.feuRefGobelin * dt;
-      if (c.brule > 0.5) { const b = c.brule; c.brule = 0; frapperCafard(poseur, c, b, cb, true, true); }
+      if (c.brule > PAQUET_FEU) { const b = c.brule; c.brule = 0; frapperCafard(poseur, c, b, cb, true, true); }
     }
     for (const t of toupies) {
       if (!t.lancee || t.tombe) continue;

@@ -2,7 +2,7 @@
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
-import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT } from './config.js';
+import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT, RAPPORT_COUP, MEME_COUP } from './config.js';
 // 26/12 (Coup de pouce) : réglé par l'Équilibreur (docs/EQUILIBRE-COUP-DE-POUCE.md ; avant : base 0,5). Tout le monde a le geste (base) ; la stat le rend plus fort.
 // Base basse exprès : le gain en gobelins plafonne vers une part de 0,5 ; en partant de 0,5, les points n'ajoutaient presque rien.
 // À points égaux, il doit rendre moins de vitesse que l'Élan (mesure : tests/pouce-vs-elan.mjs).
@@ -75,9 +75,9 @@ export const STATS = [
   { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Part de la vitesse de DÉPLACEMENT perdue chaque seconde (frottement de la pointe sur le plateau). Une toupie qui glisse mal perd vite son élan ; une toupie qui glisse très bien le garde (sans jamais atteindre 0 % de perte). Les chocs, les bords trampoline et l\'Élan peuvent lui redonner de la vitesse.',
     fmt: s => s.perteDepl < 0 ? `perd −${nb(-s.perteDepl * 100)} % de sa vitesse de déplacement par seconde : la toupie ACCÉLÈRE en glissant (+${nb(-s.perteDepl * 100)} %/s, jusqu'à ${nb(VITESSE_MAX_GLISSE * 100)} cm/s)`
       : `perd ${nb(s.perteDepl * 100)} % de sa vitesse de déplacement par seconde` },
-  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: !globalThis.__MULTIPLICATIONS_27_12 ? `Plus de dégâts par contact (+${String(Math.round(COMBAT.K_CAFARD_ROTATION * 0.05 * PENTE_GLOBALE * POINT.lames / 4 * 100) / 100).replace('.', ',')} dégâts par coup et par point sur un gobelin, +${String(Math.round(COMBAT.K_TOUPIE * 0.05 * PENTE_GLOBALE * POINT.lames / 4 * 100) / 100).replace('.', ',')} en duel, toujours).` /* 27/12 : vrai gain d'un coup (somme) */
+  { id: 'lames', groupe: 'toupie', nom: 'Lames', icone: '⚔️', desc: !globalThis.__MULTIPLICATIONS_27_12 ? MEME_COUP ? `Plus de dégâts par contact (+${String(Math.round(COMBAT.K_TOUPIE * 0.05 * PENTE_GLOBALE * POINT.lames / 4 * 100) / 100).replace('.', ',')} dégâts par coup et par point, contre un gobelin comme en duel, toujours).` /* 28/12 : un seul nombre */ : `Plus de dégâts par contact (+${String(Math.round(COMBAT.K_CAFARD_ROTATION * 0.05 * PENTE_GLOBALE * POINT.lames / 4 * 100) / 100).replace('.', ',')} dégâts par coup et par point sur un gobelin, +${String(Math.round(COMBAT.K_TOUPIE * 0.05 * PENTE_GLOBALE * POINT.lames / 4 * 100) / 100).replace('.', ',')} en duel, toujours).` /* 27/12 : vrai gain d'un coup (somme) */
     : `Plus de dégâts par contact (+${String(Math.round(5 * PENTE_GLOBALE * POINT.lames * 10) / 10).replace('.', ',')} % par point, toujours), sur les gobelins comme sur les toupies.`,
-    fmt: s => VALEURS_FIXES() ? `${sg(plusCoupLames(s).gobelin)} dégâts par coup sur un gobelin (${sg(plusCoupLames(s).duel)} en duel)` /* 27/12 */ : s.lames >= 1 ? `+${nb((s.lames - 1) * 100)} % de dégâts` : `−${nb((1 - s.lames) * 100)} % de dégâts` },
+    fmt: s => VALEURS_FIXES() ? MEME_COUP ? `${sg(plusCoupLames(s).duel)} dégâts par coup` : `${sg(plusCoupLames(s).gobelin)} dégâts par coup sur un gobelin (${sg(plusCoupLames(s).duel)} en duel)` /* 27/12 */ : s.lames >= 1 ? `+${nb((s.lames - 1) * 100)} % de dégâts` : `−${nb((1 - s.lames) * 100)} % de dégâts` },
   { id: 'inertie', groupe: 'toupie', nom: 'Inertie', icone: '🛞', desc: 'Perd moins de tr/min dans les chocs (gobelins et toupies adverses) : la seule défense contre les coups. Baisse aussi le % de perte de vitesse par seconde.',
     fmt: s => Math.abs(s.inertie - 1) < 0.005 ? 'aucune réduction des dégâts reçus' : s.inertie < 1 ? `réduit de ${nb((1 - s.inertie) * 100)} % les dégâts reçus de la toupie adverse (et sa perte de vitesse)` : `augmente de ${nb((s.inertie - 1) * 100)} % les dégâts reçus` },
   { id: 'equilibre', groupe: 'toupie', nom: 'Équilibre', icone: '⚖️', desc: 'Seuil de chute : la toupie tombe quand sa vitesse passe sous ce % de sa vitesse de départ. Plus il est bas, plus elle tient longtemps.',
@@ -110,7 +110,7 @@ export const STATS = [
   // 27/12 soir : charges cumulées, la valeur affichée est celle d'UNE charge (un bord) ; ancienne règle (une seule charge) : globalThis.__AMPLI_UNE_CHARGE
   // 27/12 (Louis) : Amplification (docs/IDEES-STATS.md). s.amplification = part de dégâts en plus du prochain coup après un bord. Ancien jeu sans elle : globalThis.__SANS_AMPLIFICATION = true
   ...(globalThis.__SANS_AMPLIFICATION ? [] : [{ id: 'amplification', groupe: 'toupie', nom: 'Amplification', icone: '🔆', special: true, desc: globalThis.__AMPLI_UNE_CHARGE ? 'Toucher un bord du terrain charge la toupie : elle s\'allume, et son prochain coup fait plus de dégâts. Une seule charge à la fois : plusieurs bords de suite ne donnent rien de plus.' : 'Chaque bord du terrain touché charge la toupie, et les charges s\'additionnent tant qu\'elle ne touche personne : elle brille de plus en plus fort. Son prochain coup fait plus de dégâts pour chaque charge, puis toutes les charges retombent à zéro.', // 27/12 soir : charges cumulées
-    fmt: s => !s.amplification ? '—' : globalThis.__MULTIPLICATIONS_27_12 ? `+${nb(s.amplification * 100)} % de dégâts ${apresBord()}` : `+${nb(s.amplification)} ${motDegat(s.amplification)} ${apresBord()} (+${nb(ampliDuel(s.amplification))} en duel)` /* 27/12 : valeurs fixes */ }]),
+    fmt: s => !s.amplification ? '—' : globalThis.__MULTIPLICATIONS_27_12 ? `+${nb(s.amplification * 100)} % de dégâts ${apresBord()}` : `+${nb(s.amplification)} ${motDegat(s.amplification)} ${apresBord()}${MEME_COUP ? '' : ` (+${nb(ampliDuel(s.amplification))} en duel)`}` /* 27/12 : valeurs fixes */ }]),
   { id: 'puissance', groupe: 'lanceur', nom: 'Rotation', icone: '🚀', desc: 'Vitesse de départ (tr/min) : c\'est la vie de la toupie. Plus elle tourne vite, plus elle encaisse de coups (comptés en tr/min) et plus ses coups font mal (dégâts × tr/min actuels). Elle ne change pas la durée sans choc.',
     fmt: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min` },
   { id: 'elan', groupe: 'lanceur', nom: 'Élan', icone: '💨', desc: 'La toupie part plus vite et plus loin. En duel, elle s\'use aussi un peu moins.',
@@ -214,7 +214,8 @@ export const REF_POUVOIR = { feu: 0.97, arc: 1.12, toile: 2.25, laser: 1.2, souf
 // au moment où la flamme est posée) × Lames ; linéaire dans chacun. Réglés en vraie physique, docs/EQUILIBRE-ATTAQUE.md.
 // Règle précédente (dégâts fixes : force toujours 1) : globalThis.__FEU_FIXE_26_12 = true
 // 27/12, FEU DOUX (docs/GRANDE-PASSE-27-12.md) : 0,06 contre une toupie (avant : 0,11), et 1 point = 0,16 s (0,12, pieces.js) : 49 % de duels à 10 points (38), 66 % à 20 (74). La règle ne change pas. Ancien : globalThis.__FEU_FORT_27_12 = true
-export const FEU_REF = globalThis.__FEU_FIXE_26_12 ? { gobelin: 6, toupie: 0.08 } : globalThis.__FEU_FORT_27_12 || globalThis.__PASSE_AVANT_27_12 ? { gobelin: 8, toupie: 0.11 } : { gobelin: 8, toupie: 0.06 };
+// 28/12 : gobelin 8 → 9,43 (même coup partout, config.js) ; toupie inchangé
+export const FEU_REF = globalThis.__FEU_FIXE_26_12 ? { gobelin: 6 * RAPPORT_COUP, toupie: 0.08 } : globalThis.__FEU_FORT_27_12 || globalThis.__PASSE_AVANT_27_12 ? { gobelin: 8 * RAPPORT_COUP, toupie: 0.11 } : { gobelin: 8 * RAPPORT_COUP, toupie: 0.06 };
 // 27/12 (essai, ÉTEINT : Louis décidera) : à plusieurs toupies, chaque toupie EN PLUS fait perdre la vitesse de rotation 10 % plus vite à toutes (en ligne droite).
 // Engrenage double et Multi-lancer ; pas la Jumelle, qui divise déjà les stats. Mesures : docs/GRANDE-PASSE-27-12.md. Allumer : globalThis.__USURE_PLUSIEURS = true (ou une autre part, ex. 0.08)
 export const usurePlusieurs = enPlus => { const u = globalThis.__USURE_PLUSIEURS; return u ? 1 + (u === true ? 0.1 : +u) * Math.round(Math.max(0, enPlus)) : 1; };
@@ -227,7 +228,7 @@ export const forceFeu = (s, rotation = s.tours) => globalThis.__FEU_FIXE_26_12 ?
 // Ancien jeu entier (multiplications) : globalThis.__MULTIPLICATIONS_27_12 = true
 export const VALEURS_FIXES = () => !globalThis.__MULTIPLICATIONS_27_12;
 // 27/12 : un coup est une SOMME (combat.js, degats : K × (vitesse + rotation + poids + lames) ÷ 4) : les Lames y ajoutent K × (lames − 1) ÷ 4
-// 27/12 : Amplification en dégâts fixes. s.amplification est compté contre un gobelin ; en duel, même part du coup (rapport des deux coefficients, comme les Lames)
+// 27/12 : Amplification en dégâts fixes. s.amplification est compté contre un gobelin ; en duel, même part du coup (rapport des deux coefficients, comme les Lames) ; 28/12 : rapport = 1, le même nombre partout
 export const ampliDuel = x => x * COMBAT.K_TOUPIE / COMBAT.K_CAFARD_ROTATION;
 const motDegat = x => Math.abs(x) >= 2 ? 'dégâts' : 'dégât';
 export const plusCoupLames = s => ({ gobelin: COMBAT.K_CAFARD_ROTATION * (s.lames - 1) / 4, duel: COMBAT.K_TOUPIE * (s.lames - 1) / 4 });
@@ -414,7 +415,7 @@ export function effet(id, n) {
     case 'diametre': return `${sg((b.rayon - a.rayon) * 200)} cm de diamètre`;
     case 'poids': return `${sg(b.masse - a.masse)} g`;
     case 'glisse': return `perd ${nb(Math.abs(b.perteDepl - a.perteDepl) * 100)} % ${b.perteDepl <= a.perteDepl ? 'de moins' : 'de plus'} de vitesse de déplacement par seconde`;
-    case 'lames': return VALEURS_FIXES() ? `${sg(plusCoupLames(b).gobelin - plusCoupLames(a).gobelin)} dégâts par coup sur un gobelin` /* 27/12 */ : `${sg((b.lames / a.lames - 1) * 100)} % de dégâts`;
+    case 'lames': return VALEURS_FIXES() ? `${sg(plusCoupLames(b).gobelin - plusCoupLames(a).gobelin)} dégâts par coup${MEME_COUP ? '' : ' sur un gobelin'}` /* 27/12 */ : `${sg((b.lames / a.lames - 1) * 100)} % de dégâts`;
     case 'inertie': return b.inertie <= a.inertie ? `−${nb((a.inertie - b.inertie) * 100)} % de dégâts reçus` : `+${nb((b.inertie - a.inertie) * 100)} % de dégâts reçus`;
     case 'equilibre': { // 21/12 : assez de décimales pour que l'écart se voie (plus de « 25,0 % (au lieu de 25,0 %) ») ; écart nul : ligne masquée (null)
       let d = 1; while (!globalThis.__FICHE_PIECE_AVANT && d < 4 && (b.seuilChute * 100).toFixed(d) === (a.seuilChute * 100).toFixed(d)) d++;
@@ -509,7 +510,7 @@ export const CONCRET = {
     : { v: s => s.feuDuree, f: x => `${nb(x, 1)} s`, q: 'de flammes au sol derrière elle' },
   deploie: { v: s => 100 * s.deploie, f: x => `${nb(x)} cm`, q: 'de portée des lames au-delà du bord (lancer normal à fond ; ×1,25 au parfait, moins quand elle ralentit)', qc: 'de portée des lames' },
   amplification: globalThis.__MULTIPLICATIONS_27_12 ? { v: s => 100 * s.amplification, f: x => `+${nb(x)} %`, q: 'de dégâts ' + apresBord(), qc: globalThis.__AMPLI_UNE_CHARGE ? 'au coup après un bord' : 'par bord, au coup suivant' }
-    : { v: s => s.amplification, f: x => `+${nb(x)} ${motDegat(x)}`, q: apresBord() + ' (contre un gobelin)', qc: globalThis.__AMPLI_UNE_CHARGE ? 'au coup après un bord' : 'par bord, au coup suivant' }, // 27/12 : valeurs fixes
+    : { v: s => s.amplification, f: x => `+${nb(x)} ${motDegat(x)}`, q: apresBord() + (MEME_COUP ? '' : ' (contre un gobelin)'), qc: globalThis.__AMPLI_UNE_CHARGE ? 'au coup après un bord' : 'par bord, au coup suivant' }, // 27/12 : valeurs fixes
   pouce: { v: s => 100 * s.pouce * (pouceSurLancer() ? s.vitesse : elanDeBase()), f: x => `${avantPouce() ? '' : '+'}${nb(x)} cm/s`, q: () => avantPouce() ? 'rendus par le Coup de pouce (lancer à pleine jauge)' : pouceSurLancer() ? 'ajoutés par le Coup de pouce (lancer à pleine jauge)' : 'ajoutés par le Coup de pouce', qc: 'au Coup de pouce' },
 };
 const quoi = c => typeof c.q === 'function' ? c.q() : c.q;
