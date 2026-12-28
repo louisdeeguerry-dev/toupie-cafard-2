@@ -4380,3 +4380,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** donner en chiffres les dégâts ajoutés par un achat commun de Poids, Lames, Élan et Puissance.
 **Répondu (calculé avec le jeu en ligne) :** au lancer +0,15 / +0,16 / +0,71 / +0,43 pour un coup de base de 6,67 ; en milieu de combat (moitié de la vitesse, 60 % de la rotation) +0,15 / +0,16 / +0,36 / +0,26. Rien changé.
+
+## 2026-12-28 — Élan et Rotation au niveau de dégâts du Poids (téléphone)
+
+**Prompt optimisé :** régler la table POINT pour qu'un achat commun d'Élan et un de Rotation ajoutent en moyenne autant de dégâts par coup qu'un achat de Poids ; les Lames un peu plus que le Poids, et un peu plus qu'aujourd'hui.
+**Lancé :** Équilibreur : moyenne mesurée sur de vrais contacts, puis POINT (Poids = référence), puis prix. Rien changé en ligne.
