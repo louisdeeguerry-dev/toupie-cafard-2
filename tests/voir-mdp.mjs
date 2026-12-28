@@ -29,7 +29,7 @@ async function cas(nom, ctxOpt, langue) {
   await p.addInitScript(l => { if (sessionStorage.getItem('essai')) return; sessionStorage.setItem('essai', '1'); localStorage.setItem('tc2-comptes-factices', '1'); if (l) localStorage.setItem('tc2-langue', l); }, langue);
   await p.goto(URL); await p.waitForFunction(() => window.__tc2?.save);
   // envois du formulaire : type du champ au moment de l'envoi (le navigateur n'enregistre qu'un champ password)
-  await p.evaluate(() => { window.__envois = []; document.getElementById('compteForm').addEventListener('submit', () => window.__envois.push(document.getElementById('compteMdp').type), true); });
+  await p.evaluate(() => { document.getElementById('compteForm').addEventListener('submit', () => sessionStorage.setItem('envois', JSON.stringify([...JSON.parse(sessionStorage.getItem('envois') || '[]'), document.getElementById('compteMdp').type])), true); });
   const ouvrir = async () => { await p.evaluate(() => document.getElementById('compteInvite').click()); await p.waitForSelector('#compteMdp', { state: 'visible' }); };
   const appuyer = ctxOpt.hasTouch ? () => p.tap('#compteVoirMdp') : () => p.click('#compteVoirMdp');
   await ouvrir();
@@ -37,7 +37,7 @@ async function cas(nom, ctxOpt, langue) {
   ok(`${nom} : masqué à l'ouverture, cible ${e0.w}×${e0.h}, dans le champ, type button`, e0.type === 'password' && e0.w >= 44 && e0.h >= 44 && e0.dedans && e0.bType === 'button' && e0.pressed === 'false', e0);
   await p.click('#compteMdp'); await p.keyboard.type('abcdef12'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft');
   await appuyer(); const e1 = await etat(p);
-  ok(`${nom} : affiché, curseur gardé (6), formulaire non envoyé`, e1.type === 'text' && e1.focus && e1.sel[0] === 6 && e1.pressed === 'true' && e1.ouvert && !e1.err && (await p.evaluate(() => window.__envois.length)) === 0, e1);
+  ok(`${nom} : affiché, curseur gardé (6), formulaire non envoyé`, e1.type === 'text' && e1.focus && e1.sel[0] === 6 && e1.pressed === 'true' && e1.ouvert && !e1.err && (await p.evaluate(() => JSON.parse(sessionStorage.getItem('envois') || '[]').length)) === 0, e1);
   ok(`${nom} : étiquette lecteur d'écran`, langue === 'en' ? e0.label === 'Show password' && e1.label === 'Hide password' : e0.label === 'Afficher le mot de passe' && e1.label === 'Masquer le mot de passe', [e0.label, e1.label]);
   if (CAP) await p.screenshot({ path: `${CAP}-${nom.replace(/\W+/g, '-')}.png` });
   await p.keyboard.type('X'); const v = await p.inputValue('#compteMdp');
@@ -52,7 +52,7 @@ async function cas(nom, ctxOpt, langue) {
   await p.fill('#comptePseudo', 'Essai' + (langue || 'fr')); await p.fill('#compteEmail', `voir-${nom.replace(/\W/g, '')}@example.com`); await p.fill('#compteMdp', 'essai-local-1');
   await appuyer(); ok(`${nom} : affiché avant envoi`, (await etat(p)).type === 'text');
   await p.click('#compteValider'); await p.waitForFunction(() => document.getElementById('compte').classList.contains('cache'), null, { timeout: 15000 }).catch(() => {});
-  const e4 = await etat(p), envois = await p.evaluate(() => window.__envois);
+  const e4 = await etat(p), envois = await p.evaluate(() => JSON.parse(sessionStorage.getItem('envois') || '[]')) /* 29/12 : gardé en session, la page se recharge après l'inscription */;
   ok(`${nom} : inscription faite, envoi réel avec un champ password, puis masqué`, !e4.ouvert && envois.at(-1) === 'password' && e4.type === 'password', { e4, envois });
   ok(`${nom} : aucune erreur JS`, !err.length, err);
   await ctx.close();
