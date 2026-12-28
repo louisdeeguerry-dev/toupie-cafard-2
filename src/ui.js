@@ -8,7 +8,7 @@ import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
 import { CHOC, BORDS } from './physics.js';
 import { CONCRET, STYLES, styleToupie, FEU_REF, forceFeu, plusCoupLames } from './stats.js';
-import { STATS, STAT, GROUPES, niveauxToupie, calculer as calcul, tempsRotation, effet, effetVisible, BORNES, nb, auDela100, concretAvantApres, statsRecherche, piecesRecherche } from './stats.js';
+import { STATS, STAT, GROUPES, niveauxToupie, calculer, bornerPhysique, detteStat, tempsRotation, effet, effetVisible, BORNES, nb, auDela100, concretAvantApres, statsRecherche, piecesRecherche } from './stats.js';
 import { partie, etape, decoupe, lancersDansEtape, prixAmelio, acheter, prioriteDispo, lancerDansEtape, relancerOffres, prixRelance, bannir, peutBannir, interetsPrevus, apercuInterets, niveauxAchat, mesStats as mesStatsUI } from './match.js';
 import { ECONOMIE, RARETE_OFFRE, PARTIE as REGLES_PARTIE, MULT_CHANCE_AU_DELA } from './config.js';
 import { PIECE as PIECES_PAR_ID } from './data/pieces.js';
@@ -178,6 +178,7 @@ function carteHtml(p, k = 1) {
 // (calculés sur toutes les combinaisons, voir BORNES). Les pouvoirs (stats spéciales) sont vides tant qu'on ne les a pas.
 // 8/12 (Louis : « aucune stat ne doit avoir de max ») : AU-DELÀ du meilleur assortiment (achats en partie), la barre n'est plus
 // bloquée : l'échelle s'agrandit (la barre reste entière), un trait marque l'ancien maximum et la barre brille (classe « deborde »).
+const calcul = niv => bornerPhysique(calculer(niv)); // 29/12 : la valeur que la physique lit vraiment (points négatifs compris)
 const pctStat = (st, n) => {
   const { min, max } = BORNES[st.id];
   if (st.special) return max > 0 ? Math.max(0, n / max) : 0;
@@ -211,8 +212,8 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
   return alerte + rpm + GROUPES.map(g => `<div class="groupe g-${g.id}"><h3>${g.icone} ${g.nom}</h3>` + STATS.filter(st => st.groupe === g.id).map(st => {
     const a = niv[st.id] || 0, b = nivApres ? nivApres[st.id] || 0 : a;
     const pa0 = pctStat(st, a) * 100, pb0 = pctStat(st, b) * 100, S = echelle(pa0, pb0), pa = pa0 * 100 / S, pb = pb0 * 100 / S, lo = Math.min(pa, pb), hi = Math.max(pa, pb);
-    const titre = `${st.nom} : ${st.fmt(w || v)} (niveau ${b > 0 ? '+' : ''}${b})\n${st.desc}`;
-    const neg = st.id === 'precision' && (w || v).parfait <= 0; // 8/12 : Précision négative = aucun lancer parfait
+    const dette = detteStat(st.id, nivApres || niv), titre = `${st.nom} : ${st.fmt(w || v)} (total : ${b > 0 ? '+' : ''}${nb(b)} points)\n${dette ? `Au minimum : encore ${nb(dette, 1)} points pour remonter.\n` : ''}${st.desc}`; // 29/12 : vrai total, même négatif
+    const neg = dette > 0 || (st.id === 'precision' && (w || v).parfait <= 0); // 8/12 : Précision négative = aucun lancer parfait
     return `<div class="sb ${st.special && !a && !b ? 'vide' : ''} ${neg ? 'negatif' : ''}" data-stat="${st.id}" data-info="${esc(titre)}">
       <span class="ic">${iconeStat(st)}</span><span class="n">${st.nom}</span>
       <span class="barre-stat ${S > 100 ? 'deborde' : ''}"><i style="width:${lo}%"></i>${repere(S)}${hi > lo ? `<b class="${pb > pa ? 'plus' : 'moins'}" style="left:${lo}%;width:${hi - lo}%"></b>` : ''}</span>${valeurs ? `<span class="val">${esc(valCourte(st, w || v))}</span>` : ''}</div>`;
@@ -231,8 +232,8 @@ const COURT = {
   rebond: s => `garde ${pcC(s.vitesseBord)}`, precision: s => `zone ${pcC(Math.max(0, s.parfait))}`, // 8/12 : vitesse gardée sur un bord normal
   critique: s => s.crit ? (s.critMult > 2 ? `crit ×${nb(s.critMult, 2)}` /* 18/12 : au-delà de 100 % */ : `${pcC(s.crit)} chance`) : '—', blocage: s => s.blocage ? `${s.blocage < 1 ? nb(Math.min(99.9, s.blocage * 100)) + ' %' : '100 %'} bloqués` : '—', // 16/12 nuit : jamais « 100 % » affiché tant qu'un coup peut passer (99,96 % s'arrondissait à 100)
   feu: s => s.feu ? globalThis.__FEU_AVANT_26_12 ? `brûle ${pcC(s.feu)}` : globalThis.__FEU_FIXE_26_12 ? `${nb(s.feuDuree)} s` : `${nb(FEU_REF.gobelin * forceFeu(s), 1)} dégâts/s, ${nb(s.feuDuree)} s` : '—', arc: s => s.arc ? `${pcC(s.arc)} dégâts` : '—', laser: s => s.laser ? `${pcC(s.laser)} dégâts` : '—',
-  toile: s => s.toile ? `force ×${nb(s.toile * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames))}` : '—', souffle: s => s.souffle ? `+${pcC(s.souffle)}` : '—', tornade: s => s.tornade ? `${nb((s.tornadeRayon - 0.046) * 100)} cm` : '—',
-  multi: s => `${s.toupies} toupie${s.toupies > 1 ? 's' : ''}`, nid: s => `${nb(10 + (s.nid || 0))} gobelins`, prime: s => !globalThis.__MULTIPLICATIONS_27_12 ? `+${nb(s.primePlus, 2)} 💰` /* 27/12 : valeurs fixes */ : `${sgPc(s.prime - 1)} 💰`,
+  toile: s => s.toile ? `force ×${nb(s.toile * (globalThis.__TOILE_AVANT_26_12 ? 1 : Math.max(0, s.lames)))}` : '—', souffle: s => s.souffle ? `+${pcC(s.souffle)}` : '—', tornade: s => s.tornade ? `${nb((s.tornadeRayon - 0.046) * 100)} cm` : '—',
+  multi: s => `${s.toupies} toupie${s.toupies > 1 ? 's' : ''}`, nid: s => `${nb(10 + (s.nid || 0))} gobelin${10 + (s.nid || 0) >= 2 ? 's' : ''}`, prime: s => !globalThis.__MULTIPLICATIONS_27_12 ? `${s.primePlus < 0 ? '−' : '+'}${nb(Math.abs(s.primePlus), 2)} 💰` /* 27/12 : valeurs fixes ; 29/12 : jamais « +−0,74 » */ : `${sgPc(s.prime - 1)} 💰`,
   combo: s => !globalThis.__MULTIPLICATIONS_27_12 ? `+${nb(s.comboPlus, 2)} 💰/cafard` /* 27/12 */ : `+${pcC(s.comboBonus)}/cafard`, tirelire: s => `${pcC(s.tauxInteret)}/manche`,
   chance: s => s.chanceDore ? `${pcC(s.chanceDore)} dorés` : '—', veine: s => `${valCourteBrute('veine', s)} rares`,
 };
@@ -892,6 +893,8 @@ export function afficherBilan(bilan, onPret) {
     // 7/12 (Louis : « trop d'informations ») : valeurs courtes (comme les barres de stats) ; la phrase complète en infobulle
     const vAv = calcul(niv), vAp = calcul({ ...niv, [id]: (niv[id] || 0) + k });
     const court = (texte, q) => texte === 'pas encore' ? texte : valCourte(STAT[id], q === 'avant' ? vAv : vAp);
+    // 29/12 : total négatif et stat au minimum avant ET après l'achat : on montre la dette qui se rembourse, pas « 6 tr/min → 6 tr/min »
+    const total = niv[id] || 0, reste = detteStat(id, niv), endette = reste > k ? { a: nb(total, 1), b: nb(total + k, 1), reste: nb(reste - k, 1) } : null;
     const manque = prix != null && prix > partie.argent ? prix - partie.argent : 0;
     const conseil = (partie.conseils || []).includes(idOffre);
     const fmtK = String(k).replace('.', ',');
@@ -903,7 +906,7 @@ export function afficherBilan(bilan, onPret) {
       ${cible ? `<span class="badge-rarete">${R.nom} ×${xC}</span>` /* 18/12 : Chance au-delà de 100 % */ : rarete === 'commune' ? '' : `<span class="badge-rarete">${R.nom}${R.mult > 1 ? ` ×${String(R.mult).replace('.', ',')}` : ''}</span>`}
       ${conseil ? '<span class="badge-conseil">conseillé</span>' : ''}
       <span class="ic">${a.icone}</span><b>${esc(a.nom)}</b>
-      <span class="effet" title="${esc(avant)} → ${esc(apres)}">${esc(court(avant, 'avant'))} → <span class="plus">${esc(court(apres, 'apres'))}</span></span>${(c => c ? `<span class="concret" title="En jeu, avec ta toupie : ${esc(concretAvantApres(id, vAv, vAp))}">🎮 ${esc(c)}</span>` : '')(concretAvantApres(id, vAv, vAp, true)) /* 18/12 (étape 4 bis) : ce que ça change en jeu */}${ligneFin}
+      <span class="effet" title="${endette ? `${endette.a} → ${endette.b}` : `${esc(avant)} → ${esc(apres)}`}">${endette ? endette.a : esc(court(avant, 'avant'))} → <span class="plus">${endette ? `${endette.b} points` : esc(court(apres, 'apres'))}</span></span>${endette ? `<span class="concret">🎮 au minimum : encore ${endette.reste} points pour remonter</span>` : (c => c ? `<span class="concret" title="En jeu, avec ta toupie : ${esc(concretAvantApres(id, vAv, vAp))}">🎮 ${esc(c)}</span>` : '')(concretAvantApres(id, vAv, vAp, true)) /* 18/12 (étape 4 bis) : ce que ça change en jeu */}${ligneFin}
       <span class="px">${prix == null ? 'MAX' : prix + ' 💰'}</span></button>${peutBannir() && partie.offres ? `<span class="bannir" data-bannir="${idOffre}" role="button" title="Bannir ${esc(a.nom)} : cette amélioration ne sortira plus de toute la partie (1 seul bannissement par partie)">🚫</span>` : ''}</div>`;
   };
 

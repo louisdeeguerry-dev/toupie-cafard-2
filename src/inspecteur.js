@@ -3,7 +3,7 @@
 // Clic sur le fond ou « ← » : la pièce rapetisse et on revient où on était.
 import * as THREE from 'three';
 import { PIECE, RARETES, SLOTS, NIVEAU_PIECE_MAX, nivMaxPiece, niveauxPiece, estDepart, valeurStat } from './data/pieces.js';
-import { STAT, effet, effetVisible, calculer, concretAvantApres, pouvoirCafards, POUVOIR_CAFARDS, nb } from './stats.js';
+import { STAT, effet, effetVisible, calculer, bornerPhysique, concretAvantApres, pouvoirCafards, POUVOIR_CAFARDS, nb } from './stats.js';
 import { POINTS_ACHAT } from './data/boutique.js';
 import { CAFARDS } from './config.js';
 import { creerPieceToupie } from './topMesh.js';
@@ -94,7 +94,7 @@ function panneau() {
 export const achatsPiece = (p, k) => Object.entries(niveauxPiece(p, k)).reduce((g, [s, v]) => s !== 'multi' && v > 0 ? g + valeurStat(s, v) : g, 0) / POINTS_ACHAT;
 const achats = x => `${nb(x, 1)} achat${x >= 2 ? 's' : ''}`;
 function fichePlus(p, k) { // chaque morceau de texte dans son propre élément (traduction i18n morceau par morceau ; icônes à part)
-  const max = nivMaxPiece(p), niv = niveauxPiece(p, k), base = calculer({}), avec = calculer(niv);
+  const max = nivMaxPiece(p), niv = niveauxPiece(p, k), base = calculer({}), avec = bornerPhysique(calculer(niv));
   const bout = (t, ic = '') => `<span class="fx">${ic ? `<i>${ic}</i> ` : ''}<span>${esc(t)}</span></span>`, liste = l => l.join(' <i>·</i> ');
   const valeur = liste([...new Set([k, Math.min(max, k + 1), max])].map(n => bout(`${achats(achatsPiece(p, n))} de boutique (niv ${n})`)));
   const enJeu = [...new Set(Object.keys(niv).filter(s => !POUVOIR_CAFARDS[s]).map(s => concretAvantApres(s, base, avec)).filter(Boolean))].map(t => bout(t));

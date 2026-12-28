@@ -1,7 +1,7 @@
 // Les stats de la toupie : TOUTES celles de Toupie contre Cafards (jeu 1), avec les mêmes noms et la même
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
-import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT } from './data/pieces.js';
+import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT, PIECES_PLANCHER } from './data/pieces.js';
 import { probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT, RAPPORT_COUP, MEME_COUP } from './config.js';
 // 26/12 (Coup de pouce) : réglé par l'Équilibreur (docs/EQUILIBRE-COUP-DE-POUCE.md ; avant : base 0,5). Tout le monde a le geste (base) ; la stat le rend plus fort.
 // Base basse exprès : le gain en gobelins plafonne vers une part de 0,5 ; en partant de 0,5, les points n'ajoutaient presque rien.
@@ -123,7 +123,7 @@ export const STATS = [
     fmt: s => s.toupies > 1 ? `${s.toupies} toupies par lancer, chacune à pleine vitesse` : '1 toupie par lancer' },
   // Bureau (économie, repris de l'atelier du jeu 1) : améliorables en partie, et donnés ou retirés par certaines pièces
   { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de gobelins sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-gobelin : +0,5 = un gobelin de plus un lancer sur deux. Boutique : rare +0,5, épique +1, légendaire +1,5.',
-    fmt: s => !s.nid ? '10 gobelins sur le bureau' : s.nid % 1 ? `${nb(10 + s.nid)} gobelins sur le bureau (${Math.floor(10 + s.nid)} et ${Math.ceil(10 + s.nid)}, un lancer sur deux)` : `${10 + s.nid} gobelins sur le bureau` },
+    fmt: s => !s.nid ? '10 gobelins sur le bureau' : s.nid === -9 ? '1 gobelin sur le bureau' : s.nid % 1 ? `${nb(10 + s.nid)} gobelins sur le bureau (${Math.floor(10 + s.nid)} et ${Math.ceil(10 + s.nid)}, un lancer sur deux)` : `${10 + s.nid} gobelins sur le bureau` },
   { id: 'prime', groupe: 'bureau', nom: 'Prime', icone: '💰', desc: 'Chaque gobelin écrasé rapporte plus.',
     fmt: s => VALEURS_FIXES() ? `${sg(s.primePlus)} 💰 par gobelin` /* 27/12 : valeurs fixes */ : s.prime >= 1 ? `+${nb((s.prime - 1) * 100)} % d'argent par gobelin` : `−${nb((1 - s.prime) * 100)} % d'argent par gobelin` },
   { id: 'chance', groupe: 'bureau', nom: 'Trèfle doré', icone: '🍀', special: true, desc: 'Des gobelins dorés qui rapportent 4 fois plus.',
@@ -223,10 +223,11 @@ export const FEU_REF = globalThis.__FEU_FIXE_26_12 ? { gobelin: 6 * RAPPORT_COUP
 // 27/12 (essai, ÉTEINT : Louis décidera) : à plusieurs toupies, chaque toupie EN PLUS fait perdre la vitesse de rotation 10 % plus vite à toutes (en ligne droite).
 // Engrenage double et Multi-lancer ; pas la Jumelle, qui divise déjà les stats. Mesures : docs/GRANDE-PASSE-27-12.md. Allumer : globalThis.__USURE_PLUSIEURS = true (ou une autre part, ex. 0.08)
 export const usurePlusieurs = enPlus => { const u = globalThis.__USURE_PLUSIEURS; return u ? 1 + (u === true ? 0.1 : +u) * Math.round(Math.max(0, enPlus)) : 1; };
+export const poidsCoup = s => (s.masseCoup ?? s.masse) / MASSE_BASE; // 29/12 : la part du Poids dans un coup, sans la borne physique : sous 0, elle retire des dégâts
 export const forceFeu = (s, rotation = s.tours) => globalThis.__FEU_FIXE_26_12 ? 1
   // 27/12 (valeurs fixes) : SOMME des trois parts (poids, rotation, Lames) au lieu de leur produit : chacune ajoute ce qu'elle a en plus (ou en moins)
   // que la toupie de base ; même force pour elle (1) et même effet d'un premier point. Ancien produit : __MULTIPLICATIONS_27_12
-  : VALEURS_FIXES() ? Math.max(0, s.masse / MASSE_BASE + Math.max(0, rotation) / 600 + s.lames - 2)
+  : VALEURS_FIXES() ? Math.max(0, poidsCoup(s) + Math.max(0, rotation) / 600 + s.lames - 2)
   : (s.masse / MASSE_BASE) * (Math.max(0, rotation) / 600) * s.lames;
 // 27/12 (Louis : « aucune multiplication, que des additions » ; docs/VALEURS-FIXES.md) : chaque amélioration AJOUTE une valeur fixe.
 // Ancien jeu entier (multiplications) : globalThis.__MULTIPLICATIONS_27_12 = true
@@ -390,7 +391,34 @@ export const BORNES = (() => {
   return b;
 })();
 
-export function statsToupie(equipe, achats = {}, nivPieces = {}) { return calculer(niveauxToupie(equipe, achats, nivPieces)); }
+// 29/12 (Louis : le cumul des pièces peut descendre sous 0) : calculer() reste en ligne droite, même sous 0 (les points sont une dette que les achats remboursent) ;
+// la toupie, elle, garde un corps possible. Bornes posées ICI seulement : statsToupie est ce que lisent la physique, les bots, la jauge et l'argent ; l'atelier et la
+// boutique affichent la même valeur. Pas de borne aux Lames : négatives, elles retirent des dégâts (combat.js), comme le Poids sous 0 (masseCoup, le poids sans borne).
+// Avec le rabot d'avant (globalThis.__PIECES_PLANCHER_AVANT_29_12), aucune borne : rien ne change.
+export const BORNES_PHYSIQUES = {
+  rayon: [0.02, Infinity], // 4 cm de diamètre
+  masse: [0.2 * MASSE_BASE, Infinity], // 20 g : plus légère, un choc la projetterait à plusieurs mètres par seconde (÷ masse)
+  tours: [600 * PLANCHER, Infinity], vitesse: [0.95 * PLANCHER, Infinity], // 1 % de la base, le minimum que le rabot garantissait
+  parfait: [0, Infinity], seuilChute: [0, 0.9], rebond: [0.05, Infinity], vitesseBord: [0.05, Infinity], // un bord ne renvoie jamais la toupie à travers lui
+  nid: [-9, Infinity], comboFenetre: [0.1, Infinity], comboPlus: [0, Infinity], comboBonus: [0, Infinity], tauxInteret: [0, Infinity],
+};
+export function bornerPhysique(s) {
+  s.masseCoup = s.masse;
+  if (!PIECES_PLANCHER) for (const [k, [lo, hi]] of Object.entries(BORNES_PHYSIQUES)) s[k] = Math.min(hi, Math.max(lo, s[k]));
+  return s;
+}
+export function statsToupie(equipe, achats = {}, nivPieces = {}) { return bornerPhysique(calculer(niveauxToupie(equipe, achats, nivPieces))); }
+// Points qui manquent pour que la stat remonte, quand elle est au minimum et que son total est négatif (0 sinon) ; niv : points de la toupie entière
+const CHAMP_DETTE = { diametre: 'rayon', poids: 'masse', puissance: 'tours', elan: 'vitesse', precision: 'parfait', critique: 'crit', chance: 'chanceDore', feu: 'feuDuree' }; // (les autres stats bornées portent leur propre nom)
+export function detteStat(id, niv) {
+  const n = niv[id] || 0, c = CHAMP_DETTE[id] || id;
+  if (!(n < 0)) return 0;
+  const v = x => bornerPhysique(calculer({ ...niv, [id]: x }))[c], v0 = v(n);
+  if (v0 === undefined || v(n - 0.5) !== v0) return 0; // pas au minimum : un point de moins baisserait encore la stat
+  let lo = n, hi = 1; // (à +1 point, toute stat a bougé)
+  for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; v(m) === v0 ? (lo = m) : (hi = m); }
+  return hi - n;
+}
 
 export function passifToupie(equipe) { return PIECE[equipe.ame]?.passif || null; }
 
@@ -494,7 +522,7 @@ export const auDela100 = (id, s) => AU_BOUT[id]?.(s) ? AU_DELA_100[id]() : null;
 // PV, cafards, 💰) ou sans traduction honnête (Précision : dépend du joueur ; Arc et Laser : de la vitesse et de la longueur ; Combo : déjà en s).
 // Ancien affichage (sans ces lignes) : globalThis.__AIDE_STATS_AVANT = true
 const sec = x => x >= 9999 ? 'sans fin' : `${nb(x, 1)} s`, trmin = x => `${nb(Math.round(x))} tr/min`;
-export const coupCafard = s => VALEURS_FIXES() && !globalThis.__DEGATS_AVANT_21_12 ? COMBAT.K_CAFARD_ROTATION * (Math.max(0, s.vitesse / COMBAT.V_REF) + Math.max(0, s.tours / COMBAT.ROT_REF) + s.masse / MASSE_BASE + s.lames) / 4 /* 27/12 : le vrai coup (combat.js, degats), une somme */ : DEGATS_BASE * s.lames * elanCoup(s.vitesse, s.masse) * s.tours / ROTATION_CAFARD; // 1er coup (vitesse et rotation du lancer), sans critique ni hasard (×0,9 à ×1,1)
+export const coupCafard = s => VALEURS_FIXES() && !globalThis.__DEGATS_AVANT_21_12 ? COMBAT.K_CAFARD_ROTATION * Math.max(0, Math.max(0, s.vitesse / COMBAT.V_REF) + Math.max(0, s.tours / COMBAT.ROT_REF) + poidsCoup(s) + s.lames) / 4 /* 27/12 : le vrai coup (combat.js, degats), une somme */ : DEGATS_BASE * s.lames * elanCoup(s.vitesse, s.masse) * s.tours / ROTATION_CAFARD; // 1er coup (vitesse et rotation du lancer), sans critique ni hasard (×0,9 à ×1,1)
 export const CONCRET = {
   endurance: { v: s => tempsRotation(s), f: sec, q: 'de rotation sans choc' },
   equilibre: { v: s => tempsRotation(s), f: sec, q: 'de rotation sans choc' },

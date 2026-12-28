@@ -401,6 +401,8 @@ export default {
 "pas encore →": "not yet →",
 "perd {n} %/s": "loses {n} %/s",
 "{n} %/manche": "{n} %/round",
+"🎮 au minimum : encore {n} points pour remonter": "🎮 at the minimum: {n} more points to go back up",
+"Au minimum : encore {n} points pour remonter.": "At the minimum: {n} more points to go back up.",
 "{n} tr/min →": "{n} rpm →",
 "{n} % dégâts": "{n} % damage",
 "🏆 VICTOIRE !": "🏆 VICTORY!",
