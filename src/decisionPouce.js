@@ -11,7 +11,7 @@ import { ARENE_R, COMBAT, MASSE_BASE } from './config.js';
 import { degats, rotationPerdueCoup, vitesseApresGlisse } from './combat.js';
 import { ampliDuel, elanDeBase } from './stats.js';
 
-export const REGLAGE_POUCE = { pas: 1 / 30, pasGobelins: 1 / 15, horizon: 1.6, directions: 24, contactProche: 0.7, attenteChoc: 1, limiteGobelins: 6, gainGobelins: 4, suite: 2, vitesseEvite: 1, delaiSuite: 3, avance: 0, ...(globalThis.__GESTE_DUEL_AVANT_28_12 ? { surprise: 0.35, patience: 0, avantage: 1e9 } : { surprise: 0.12, patience: 4, avantage: 1.8 }), ...(globalThis.__REGLAGE_POUCE || {}) };
+export const REGLAGE_POUCE = { pas: 1 / 30, pasGobelins: 1 / 15, horizon: 1.6, directions: 24, contactProche: 0.7, attenteChoc: 1, limiteGobelins: 6, gainGobelins: 4, suite: 2, vitesseEvite: 1, delaiSuite: 3, avance: 0, ...(globalThis.__GESTE_DUEL_AVANT_28_12 ? { surprise: 0.35, patience: 0, avantage: 1e9 } : { surprise: 0.12, patience: 4, avantage: 1.8 }), esquiveApres: !globalThis.__ESQUIVE_AVANT_28_12 && !globalThis.__GESTE_DUEL_AVANT_28_12, ...(globalThis.__REGLAGE_POUCE || {}) };
 
 // Niveau : habilete de 0 (débutant) à 1 (fort). Oubli : la même chance qu'avant dans match.js (0,65 − 0,6 × habileté).
 export function planPouce(habilete, hasard) {
@@ -91,6 +91,8 @@ export function decisionDuel(mes, cibles, temps, plan, intention) {
   }
   if (!intention && !plan.seTrompe && subi > 0) return null;
   if (venir.tc > plan.vue) return null; // rien ne vient : il garde son geste
+  // Le second à jouer gagne aussi en esquivant : tant que l'autre a son geste, il garde le sien (sinon il se retrouve sans réponse). Avant : globalThis.__ESQUIVE_AVANT_28_12. Mesures : docs/DECISION-POUCE.md.
+  if (REGLAGE_POUCE.esquiveApres && !intention && !plan.seTrompe && cibles.some(t => !t.pouceFait && pousseeDe(t) > 1e-6)) return null;
   let best = null; for (const u of directions()) { const c = prevoirContact(mes, cibles, u[0] * a, u[1] * a), n = (c.tc === Infinity ? 10 + Math.min(0.3, c.ecart) : c.tc) - 0.05 * c.murs - REGLAGE_POUCE.vitesseEvite * Math.hypot(moi.vx + u[0] * a, moi.vz + u[1] * a); if (!best || n > best.n) best = { n, u, tc: c.tc }; }
   return best.tc > venir.tc + 0.3 && best.n > venir.tc - REGLAGE_POUCE.vitesseEvite * Math.hypot(moi.vx, moi.vz) ? geste(best.u, 'eviter', plan) : null; // inévitable : il ne gâche pas son geste
 }
