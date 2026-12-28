@@ -12,7 +12,7 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
-    id: '2026-12-29-recompenses-rang', date: '2026-12-29', // src/recompensesRang.js (montants : RECOMPENSES)
+    id: '2026-12-29-recompenses-rang', date: '2026-12-28', // src/recompensesRang.js (montants : RECOMPENSES)
     titre: { fr: 'Récompenses de fin de mois', en: 'End-of-month rewards' },
     lignes: [
       { groupe: 'nouveau', fr: 'Classée : à la fin de décembre et de janvier, ton rang final te rapporte une récompense : Carton 30 🔩, Bois 50 🔩, Bronze 70 🔩, Argent 1 boîte, Or 2 boîtes, Platine 3 boîtes, Diamant 450 🔩, Maître de la Toupie 600 🔩', en: 'Ranked: at the end of December and January, your final rank earns a reward: Cardboard 30 🔩, Wood 50 🔩, Bronze 70 🔩, Silver 1 box, Gold 2 boxes, Platinum 3 boxes, Diamond 450 🔩, Top Master 600 🔩' },
