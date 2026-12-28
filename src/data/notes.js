@@ -12,6 +12,13 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-pouce-elan', date: '2026-12-28', // 28/12 soir : POINT.pouce 3,8 → 1,5 et prix propre × 0,39 (POUCE_AVANT_ELAN, src/data/pieces.js) ; les pièces gardent leur effet
+    titre: { fr: 'Coup de pouce', en: 'Flick' },
+    lignes: [
+      { groupe: 'modifie', stat: 'pouce', fr: 'Coup de pouce : un achat donne +12,2 cm/s au lieu de +30,9 (+43 % au lieu de +108 %, comme l\'Élan), et coûte moins cher : 19 → 8 💰, 54 → 21 💰, 105 → 41 💰, 172 → 67 💰', en: 'Flick: one purchase gives +12.2 cm/s instead of +30.9 (+43% instead of +108%, like Momentum), and costs less: 19 → 8 💰, 54 → 21 💰, 105 → 41 💰, 172 → 67 💰' },
+    ],
+  },
+  {
     id: '2026-12-29-pieces-24', date: '2026-12-28', // 28/12 : docs/NOUVELLES-PIECES-28-12.md (PIECES_28_12, src/data/pieces.js)
     titre: { fr: '24 nouvelles pièces', en: '24 new parts' },
     lignes: [

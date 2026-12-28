@@ -33,7 +33,7 @@ ok(!lignes.some(x => /bot|triche|cheat|ordinateur|computer/i.test(x.fr + ' ' + x
 // Valeurs « après » de la note du 27/12 : le jeu actuel (un point, effet() de src/stats.js)
 const n27 = NOTES.find(n => n.id === '2026-12-27'), L27 = s => n27.lignes.filter(x => x.stat === s).map(x => x.fr).join(' | ');
 // 28/12 : ces valeurs sont celles d'AVANT l'équilibrage du 28/12, relues dans un autre node avec l'interrupteur ; la note du 28/12 est comparée au jeu actuel plus bas.
-const AV = JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `globalThis.__EQUILIBRAGE_AVANT_28_12 = true; globalThis.__COUP_DIFFERENT_AVANT_28_12 = true; const s = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/stats.js')).href)}), b = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/data/boutique.js')).href)}); const ids = s.STATS.map(x => x.id); console.log(JSON.stringify({ eff: Object.fromEntries(ids.map(i => [i, s.effet(i, 1)])), prix: Object.fromEntries(ids.filter(i => b.AMELIO[i]).map(i => [i, [0, 1, 2].map(n => b.AMELIO[i].prix(n))])) }))`], { encoding: 'utf8' }).stdout);
+const AV = JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `globalThis.__EQUILIBRAGE_AVANT_28_12 = true; globalThis.__COUP_DIFFERENT_AVANT_28_12 = true; globalThis.__POUCE_AVANT_ELAN_28_12 = true; const s = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/stats.js')).href)}), b = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/data/boutique.js')).href)}); const ids = s.STATS.map(x => x.id); console.log(JSON.stringify({ eff: Object.fromEntries(ids.map(i => [i, s.effet(i, 1)])), prix: Object.fromEntries(ids.filter(i => b.AMELIO[i]).map(i => [i, [0, 1, 2].map(n => b.AMELIO[i].prix(n))])) }))`], { encoding: 'utf8' }).stdout);
 const eff = id => AV.eff[id];
 const contient = (id, mot, val) => ok(L27(id).includes(val) && eff(id).includes(mot), `27/12 ${id} : « ${val} » = le jeu (${eff(id)})`, { note: L27(id), jeu: eff(id) });
 contient('elan', '+13,5 cm/s', '+13,5 cm/s');
@@ -65,6 +65,15 @@ ok(Math.abs(RA.lames - 0.09) < 0.001 && Math.abs(RN.lames - 0.052) < 0.001 && L2
 ok(Math.abs(RN.arc / RA.arc - 0.9) < 0.001 && L28('arc').includes('−10 %'), '28/12 arc : −10 % par rapport à la vie des gobelins', RN.arc / RA.arc);
 for (const s of ['feu', 'laser', 'amplification']) ok(Math.abs(RN[s] / RA[s] - 1) < 1e-9, `28/12 ${s} : effet inchangé par rapport à la vie des gobelins`, RN[s] / RA[s]);
 ok(Math.round((RN.k / RA.k - 1) * 100) === 18 && Math.abs(RN.v / RA.v - RN.k / RA.k) < 1e-9 && RA.v === 3 && Math.round(RN.v * 10) === 35 && n28.lignes.some(x => x.groupe === 'modifie' && /18 %/.test(x.fr) && /3 → 3,5 PV/.test(x.fr)), '28/12 même coup : +18 %, vie 3 → 3,5 PV', [RA, RN]);
+
+// Note « Coup de pouce » (28/12 soir) : un achat commun (3 points) en cm/s et prix des 4 premiers lots, avant (interrupteur) → après (le jeu)
+{
+  const mesure = av => JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `${av ? 'globalThis.__POUCE_AVANT_ELAN_28_12 = true;' : ''} const s = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/stats.js')).href)}), b = await import(${JSON.stringify(pathToFileURL(path.join(R, 'src/data/boutique.js')).href)}); const cm = c => 100 * c.pouce * s.elanDeBase(); let n = 0; const lots = []; for (let i = 0; i < 4; i++) { lots.push(b.paquet(b.AMELIO.pouce, n, 'commune').prix); n += 3; } console.log(JSON.stringify({ cm: cm(s.calculer({ pouce: 3 })) - cm(s.calculer({})), pct: 100 * (s.calculer({ pouce: 3 }).pouce / s.calculer({}).pouce - 1), elan: 100 * (s.calculer({ elan: 3 }).vitesse / s.calculer({}).vitesse - 1), lots }))`], { encoding: 'utf8' }).stdout);
+  const a = mesure(true), b = mesure(false), t = NOTES.find(n => n.id === '2026-12-29-pouce-elan')?.lignes.find(x => x.stat === 'pouce')?.fr || '', v = x => x.toFixed(1).replace('.', ',');
+  ok(NOTES[0].id === '2026-12-29-pouce-elan', 'note du Coup de pouce en tête');
+  ok(t.includes(`+${v(b.cm)} cm/s au lieu de +${v(a.cm)}`) && t.includes(`+${Math.round(b.pct)} % au lieu de +${Math.round(a.pct)} %`) && Math.abs(b.pct - b.elan) < 1e-6, `Coup de pouce : +${v(a.cm)} → +${v(b.cm)} cm/s par achat (${Math.round(a.pct)} → ${Math.round(b.pct)} %, Élan ${Math.round(b.elan)} %)`, { a, b, t });
+  ok(a.lots.every((x, i) => t.includes(`${x} → ${b.lots[i]} 💰`)), `Coup de pouce : lots ${a.lots.join(' / ')} → ${b.lots.join(' / ')} 💰`, { a, b, t });
+}
 
 // ---------- 2. Le jeu ----------
 const { chromium } = createRequire(path.join(PW, 'package.json'))('playwright-core');

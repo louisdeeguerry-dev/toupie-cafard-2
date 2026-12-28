@@ -47,7 +47,7 @@ function bilan(R, prix, nom) {
 // 1) au vrai prix
 const R = releve({});
 verifier(R.meme, 'la boutique et les pièces lisent la MÊME table PRIX_PROPRE (src/data/pieces.js)');
-verifier(JSON.stringify(R.prix) === JSON.stringify({ precision: 2.5, amplification: 3, puissance: 3, feu: 2, laser: 3 }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
+verifier(JSON.stringify(R.prix) === JSON.stringify({ pouce: 0.39 /* 28/12 soir : Coup de pouce comme l'Élan */, precision: 2.5, amplification: 3, puissance: 3, feu: 2, laser: 3 }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
 bilan(R, R.prix, 'vrai prix');
 const multi = Object.entries(R.pieces).filter(([, p]) => p.multi).map(([id]) => id);
 console.log(`     exceptions voulues (Multi-lancer, effet fixe) : ${multi.join(', ')}`);
@@ -61,7 +61,7 @@ const bouge = Object.keys(R.pieces).filter(id => JSON.stringify(R.pieces[id].niv
 verifier(bouge > 0, `${bouge} pièces ont changé de points avec les nouveaux prix`);
 
 // 3) l'interrupteur : anciennes valeurs exactes
-const R0 = releve({ NODE_OPTIONS: '--import data:text/javascript,globalThis.__PIECES_SANS_PRIX_27_12=globalThis.__EQUILIBRAGE_AVANT_28_12=globalThis.__PIECES_FORCE_AVANT_28_12=true' }); // 28/12 : avec l'ancien réglage (les trois pièces de Feu ont changé de malus ; budget 2 → 1,6)
+const R0 = releve({ NODE_OPTIONS: '--import data:text/javascript,globalThis.__PIECES_SANS_PRIX_27_12=globalThis.__EQUILIBRAGE_AVANT_28_12=globalThis.__PIECES_FORCE_AVANT_28_12=globalThis.__POUCE_AVANT_ELAN_28_12=true' }); // 28/12 : avec l'ancien réglage (les trois pièces de Feu ont changé de malus ; budget 2 → 1,6 ; Coup de pouce d'avant)
 const REF = JSON.parse(readFileSync(ICI + 'donnees/pieces-avant-prix-27-12.json', 'utf8'));
 const diff = Object.keys(REF).filter(id => Object.entries(REF[id]).some(([s, v]) => Math.abs((R0.pieces[id]?.niv[0][s] ?? NaN) - v) > 1e-9 * Math.max(1, Math.abs(v))) || Object.keys(R0.pieces[id].niv[0]).length !== Object.keys(REF[id]).length);
 const NEUVES_28_12 = Object.keys(R0.pieces).filter(id => !REF[id]).length; // 28/12 : les 24 nouvelles pièces n'ont pas de valeurs « d'avant »
