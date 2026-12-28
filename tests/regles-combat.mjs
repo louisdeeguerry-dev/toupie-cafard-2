@@ -9,20 +9,20 @@ const ok = (nom, obtenu, attendu, tol = 1e-6) => {
   console.log(`${bon ? 'OK ' : 'ÉCHEC'} ${nom} : ${+obtenu.toFixed(4)} (attendu ${attendu})`);
 };
 
-// 1. Base 1 000, perte 2 %/s, équilibre 10 % : seuil à 100 ; chute à 45 s (normal) et 46 s (parfait), sans choc
+// 1. Base 1 000, perte 2 %/s, équilibre 10 % : seuil à 100 ; chute à 45 s (normal) et 45,45 s (parfait, +10 % depuis le 29/12), sans choc
 for (const parfait of [false, true]) {
   const R = C.referencesLancer(1000, 100, parfait), seuil = C.seuilChute(R.rotationBase, 0.10), dt = 0.001;
   let w = R.rotationLancer, t = 0;
   while (!C.tombe(w, seuil) && t < 100) { w = C.rotationApresUsure(w, R.rotationLancer, 0.02, dt); t += dt; }
   ok(`seuil (${parfait ? 'parfait' : 'normal'})`, seuil, 100);
-  ok(`chute à (${parfait ? 'parfait' : 'normal'}), s`, t, parfait ? 46 : 45, 2 * dt);
+  ok(`chute à (${parfait ? 'parfait' : 'normal'}), s`, t, parfait ? 1000 / 22 : 45, 2 * dt);
 }
 
-// 2. Élan 100, glisse 10 %/s. Depuis le 20/12 (Louis) : % de la vitesse ACTUELLE → 100 → 90 → 81 (parfait 125 → 112,5 → 101,25).
-//    Texte d'origine (perte fixe, globalThis.__GLISSE_LINEAIRE_19_12) : 100 → 90 → 80 et 125 → 112,5 → 100, vérifié aussi.
+// 2. Élan 100, glisse 10 %/s. Depuis le 20/12 (Louis) : % de la vitesse ACTUELLE → 100 → 90 → 81 (parfait 110 → 99 → 89,1).
+//    Texte d'origine (perte fixe, globalThis.__GLISSE_LINEAIRE_19_12) : 100 → 90 → 80 et 110 → 99 → 88, vérifié aussi.
 for (const [lineaire, parfait] of [[false, false], [false, true], [true, false], [true, true]]) {
   globalThis.__GLISSE_LINEAIRE_19_12 = lineaire;
-  const R = C.referencesLancer(1000, 100, parfait), dt = 0.001, attendus = lineaire ? (parfait ? [125, 112.5, 100] : [100, 90, 80]) : (parfait ? [125, 112.5, 101.25] : [100, 90, 81]);
+  const R = C.referencesLancer(1000, 100, parfait), dt = 0.001, attendus = lineaire ? (parfait ? [110, 99, 88] : [100, 90, 80]) : (parfait ? [110, 99, 89.1] : [100, 90, 81]);
   let v = R.vitesseLancer;
   ok(`vitesse à 0 s (${parfait ? 'parfait' : 'normal'})`, v, attendus[0]);
   for (let s = 1; s <= 2; s++) {

@@ -2,7 +2,7 @@
 // Tant qu'on reste appuyé, on oriente la direction (et la jauge de puissance oscille). On relâche : la toupie part.
 import * as THREE from 'three';
 import { scene, camera, renderer } from './scene.js';
-import { RAIL_XMAX, railZ, ZONE_PARFAIT } from './config.js';
+import { RAIL_XMAX, railZ, ZONE_PARFAIT, COMBAT } from './config.js';
 import { creerLanceur, libererLanceur, animerLanceur } from './lanceurMesh.js';
 import { fusionnerRigide } from './regroupement.js';
 
@@ -160,9 +160,9 @@ function annulerGeste(e) {
 canvas.addEventListener('pointercancel', annulerGeste);
 canvas.addEventListener('lostpointercapture', annulerGeste);
 
-// Zone PARFAIT (Louis, 30/11) : placée au hasard sur la jauge à chaque lancer. Dedans : +25 % de Puissance et d'Élan.
+// Zone PARFAIT (Louis, 30/11) : placée au hasard sur la jauge à chaque lancer. Dedans : +10 % de Puissance et d'Élan (29/12 ; avant : +25 %).
 // Dehors : plus on en est loin, moins le lancer est puissant (de 100 % au bord de la zone à 35 % au plus loin).
-export const BONUS_PARFAIT = 1.25;
+export const BONUS_PARFAIT = COMBAT.FACTEUR_PARFAIT;
 // 8/12 (Louis) : Précision NÉGATIVE = aucune zone PARFAIT tant que le joueur n'a pas racheté assez de Précision ;
 // plus de largeur maximale à 90 % : une zone plus large que la jauge = tous les lancers sont parfaits.
 const largeurZone = () => Math.max(0, Math.min(1, lanceur.zoneParfait));

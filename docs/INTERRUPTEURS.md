@@ -97,7 +97,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__FEU_AVANT_26_12` | src/bots.js:291, src/data/aide-stats.js:27, src/data/aide-stats.js:100, src/data/pieces.js:652 (+11) | qui se suivent = un passage. Ancienne règle (force × Feu × Lames, additionnée flamme par flamme) : globalThis.__FEU_AVANT_26_12 = true |
 | `__FEU_FIXE_26_12` | src/data/aide-stats.js:28, src/data/aide-stats.js:100, src/data/pieces.js:652, src/physics.js:372 (+6) | que la durée ; 1 passage = 1 × les dégâts (2 passages au même endroit = 2 ×). Dégâts fixes : globalThis.__FEU_FIXE_26_12 = true |
 | `__FEU_FORT_27_12` | src/data/pieces.js:656, src/stats.js:220, src/stats.js:222 | 27/12, FEU DOUX (docs/GRANDE-PASSE-27-12.md) : 0,06 contre une toupie (avant : 0,11), et 1 point = 0,16 s (0,12, pieces.js) : 49 % de duels à 10 points (38), 66 |
-| `__FEU_PRIX_AVANT_28_12` | src/data/notes.js:15, src/data/pieces.js:453, src/data/pieces.js:454 | 28/12 : PRIX_PROPRE.feu 2 → 2,6 (docs/FEU-PRIX.md), valeur du point inchangée ; globalThis.__FEU_PRIX_AVANT_28_12 = ancien prix |
+| `__FEU_PRIX_AVANT_28_12` | src/data/notes.js:30, src/data/pieces.js:453, src/data/pieces.js:454 | 28/12 : PRIX_PROPRE.feu 2 → 2,6 (docs/FEU-PRIX.md), valeur du point inchangée ; globalThis.__FEU_PRIX_AVANT_28_12 = ancien prix |
 | `__FICHE_PIECE_AVANT` | src/inspecteur.js:73, src/stats.js:425, src/stats.js:426, src/stats.js:441 (+4) | 21/12 (Louis : « bien mettre les informations dans le jeu ») : fiche d'une pièce (inspection). Ancien affichage : globalThis.__FICHE_PIECE_AVANT |
 | `__fil` | src/ouverture-niche.js:100 |  |
 | `__FLAIR` | src/physics.js:508, src/physics.js:509 | 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true |
@@ -135,7 +135,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__JUMELLE_MALUS` | src/config.js:52, src/data/augmentes.js:80 | 19/12 (Louis) : + toutes les stats ÷ DIVISEUR_JUMELLE (config.js) ; sans diviseur : globalThis.__JUMELLE_SANS_DIVISEUR // 19/12 (Louis : « retire le malus de la |
 | `__JUMELLE_SANS_DIVISEUR` | src/config.js:47, src/config.js:52, src/data/augmentes.js:80 | Comportement d'avant (Jumelle sans aucun malus) : globalThis.__JUMELLE_SANS_DIVISEUR = true |
 | `__LAMES_57` | src/data/pieces.js:412, src/data/pieces.js:413 | 17/12 soir (Louis : « je ne t'ai pas parlé des Lames, remets-les à 1,9 % ») : ANNULÉ, Lames revient à 0,668 (+1,9 % par point). L'essai à 2,0 : globalThis.__LAM |
-| `__LAMES_ZERO_AVANT_28_12` | src/data/aide-stats.js:31, src/data/notes.js:22, src/physics.js:469, src/stats.js:515 (+1) | 28/12 (Louis) : src/physics.js, ouvertureLames ; globalThis.__LAMES_ZERO_AVANT_28_12 = ancien jeu |
+| `__LAMES_ZERO_AVANT_28_12` | src/data/aide-stats.js:31, src/data/notes.js:37, src/physics.js:469, src/stats.js:515 (+1) | 28/12 (Louis) : src/physics.js, ouvertureLames ; globalThis.__LAMES_ZERO_AVANT_28_12 = ancien jeu |
 | `__LANCEUR_ORIENTATION_AVANT` | src/launcher.js:12 |  |
 | `__LASER_AVANT` | src/physics.js:390, src/pouvoirsFx.js:51 |  |
 | `__LASER_PRIX_AVANT_28_12` | src/data/pieces.js:447, src/data/pieces.js:454 | 28/12 (docs/ABUS-28-12.md) : Laser × 3, contre l'abus Prisme miroir + Pointe de cristal (place 1,15 → 2,94). Ancien prix : globalThis.__LASER_PRIX_AVANT_28_12 = |
@@ -167,6 +167,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ouvrirSocle` | src/socle-augmentes.js:183 | tests |
 | `__PALIERS_AVANT_26_12` | src/config.js:113, src/config.js:115 | cinq paliers seulement, ×2,55 à partir de l'étape 6. Avant (huit paliers, ×2,81 à l'étape 9) : globalThis.__PALIERS_AVANT_26_12 = true |
 | `__PALIERS_PRIME` | src/config.js:113 |  |
+| `__PARFAIT_25_AVANT_29_12` | src/config.js:45, src/data/aide-stats.js:32, src/data/aide-stats.js:43, src/data/notes.js:15 (+2) | 29/12 (Louis) : COMBAT.FACTEUR_PARFAIT 1,25 → 1,1 ; globalThis.__PARFAIT_25_AVANT_29_12 = ancien jeu |
 | `__PARFAIT_AVANT_27_12` | src/config.js:42, src/config.js:43, src/data/boutique.js:49 | Ancien (10 %, malus entiers, prix commun, bots) : globalThis.__PARFAIT_AVANT_27_12 = true |
 | `__PASSE_AVANT_27_12` | src/data/pieces.js:655, src/stats.js:222 | et Blocage (0,662), et on baisse le Diamètre contre les gobelins (1,5). Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__PASSE_AVANT |
 | `__PASTILLE_MISSIONS_AVANT_28_12` | src/missions.js:136, src/missions.js:137 | prendre elle-même (elle compte pour la boîte du mois) : pas de pastille. Ancien compte : globalThis.__PASTILLE_MISSIONS_AVANT_28_12 = true |
@@ -216,7 +217,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SANS_ANTI_TRAVERSEE` | src/physics.js:772, src/physics.js:951 | 27/12 : sans l'anti-traversée (ancien) : globalThis.__SANS_ANTI_TRAVERSEE = true |
 | `__SANS_ANTI_TRAVERSEE_GOBELINS` | src/physics.js:464, src/physics.js:655 | un contact : on la ramène au point de contact, le long de son trajet du pas. Ancien : globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS = true |
 | `__SANS_BOUTON_VUE` | src/main.js:924 |  |
-| `__SANS_CADEAU_LIEN` | src/cadeaux.js:4, src/cadeaux.js:29, src/cadeaux.js:43, src/comptes.js:191 (+2) | Ancien comportement (lien ignoré) : globalThis.__SANS_CADEAU_LIEN = true |
+| `__SANS_CADEAU_LIEN` | src/cadeaux.js:4, src/cadeaux.js:38, src/cadeaux.js:52, src/comptes.js:191 (+2) | Ancien comportement (lien ignoré) : globalThis.__SANS_CADEAU_LIEN = true |
 | `__SANS_COMPTEUR_26_12` | src/main.js:8, src/main.js:516, src/main.js:647, src/match.js:771 (+1) | 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_2 |
 | `__SANS_CONCOURS` | src/concours.js:8, src/concours.js:18, src/concours.js:38, src/concours.js:49 | Sans le bouton, la fenêtre, la date ni la phrase : globalThis.__SANS_CONCOURS |
 | `__SANS_COUP_DE_POUCE` | src/coupDePouce.js:5, src/match.js:1187, src/match.js:1190, src/match.js:1197 (+6) | 26/12 : sans le Coup de pouce (ni geste, ni stat, ni bots, ni modèle des simulations) : globalThis.__SANS_COUP_DE_POUCE = true. |

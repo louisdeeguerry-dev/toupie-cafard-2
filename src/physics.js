@@ -132,13 +132,13 @@ export function viderToupies() {
 
 export function lancerToupie(t, x, z, dx, dz, puissance) {
   const n = Math.hypot(dx, dz) || 1;
-  const v = t.s.vitesse * (puissance > 1 ? puissance : 0.35 + 0.65 * puissance); // lancer PARFAIT : +25 % de vitesse (Élan)
+  const v = t.s.vitesse * (puissance > 1 ? puissance : 0.35 + 0.65 * puissance); // lancer PARFAIT : COMBAT.FACTEUR_PARFAIT (Élan)
   Object.assign(t, {
     x, z, vx: (dx / n) * v, vz: (dz / n) * v,
     rotationMax: t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)) * (puissance > 1 ? puissance : 1),
     age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, souffleN: 0, laserDe: { x, z }, laserD: 0, charge: 0, ampliBord: false,
   });
-  if (reglesCombat()) { // 19/12 (règle 1) : références du lancer ; la jauge (puissance 0 à 1) est gardée, le parfait (× 1,25) ne change pas la base
+  if (reglesCombat()) { // 19/12 (règle 1) : références du lancer ; la jauge (puissance 0 à 1) est gardée, le parfait (× COMBAT.FACTEUR_PARFAIT) ne change pas la base
     const parfait = puissance > 1, R = referencesLancer(t.s.tours * (0.6 + 0.4 * Math.min(1, puissance)), t.s.vitesse * (parfait ? 1 : 0.35 + 0.65 * puissance), parfait);
     Object.assign(t, { rotationMax: R.rotationLancer, rotBase: R.rotationBase, vitLancer: R.vitesseLancer, auMur: false, vx: (dx / n) * R.vitesseLancer, vz: (dz / n) * R.vitesseLancer });
   }
@@ -465,7 +465,7 @@ const SANS_ANTI_TRAVERSEE_GOBELINS = !!globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS
 // 27/12 (docs/IDEES-STATS.md) : Lames déployables. Portée au-delà du bord = points × POINT (s.deploie, m) × ouverture du moment.
 // 28/12 (Louis : « le 0 % des lames, c'est le pourcentage de l'Équilibre ») : ouverture = (rotation − seuil de chute) ÷ (rotation d'un lancer normal
 // à fond de CETTE toupie − son seuil de chute), jamais sous 0 : 100 % après un lancer normal à fond, 0 % pile quand elle tombe, linéaire entre les deux.
-// Seuil 25 % : environ 133 % après un parfait, 50 % à 62,5 % de rotation. Seuil négatif compté comme 0. La même ouverture pour toucher, dessiner et envoyer à l'invité.
+// Seuil 25 % : environ 113 % après un parfait, 50 % à 62,5 % de rotation. Seuil négatif compté comme 0. La même ouverture pour toucher, dessiner et envoyer à l'invité.
 const LAMES_ZERO_AVANT = () => !!globalThis.__LAMES_ZERO_AVANT_28_12; // Ancien jeu (portée = rotation ÷ lancer normal à fond, encore un quart ouvertes à la chute) : globalThis.__LAMES_ZERO_AVANT_28_12 = true
 export function ouvertureLames(t) {
   if (LAMES_ZERO_AVANT()) return Math.max(0, t.rotation / t.s.tours);

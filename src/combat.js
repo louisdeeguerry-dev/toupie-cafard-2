@@ -5,7 +5,7 @@ import { COMBAT, VITESSE_MAX_GLISSE } from './config.js';
 
 export const reglesCombat = () => !globalThis.__COMBAT_AVANT_19_12;
 
-// 1. LANCER : facteur 1,25 si parfait ; rotation et vitesse du lancer = références jusqu'à la fin du lancer.
+// 1. LANCER : facteur COMBAT.FACTEUR_PARFAIT si parfait ; rotation et vitesse du lancer = références jusqu'à la fin du lancer.
 // base = rotation (ou vitesse) donnée par le lancer SANS le facteur parfait (la jauge du lanceur, que les règles ne citent pas, est gardée).
 export const facteurLancer = parfait => (parfait ? COMBAT.FACTEUR_PARFAIT : 1);
 export const referencesLancer = (rotationBase, vitesseBase, parfait) =>

@@ -42,7 +42,7 @@ export const PRIME_LOG_A = globalThis.__PRIME_LOG_A ?? 0.1 / Math.LN2;
 // Ancien (10 %, malus entiers, prix commun, bots) : globalThis.__PARFAIT_AVANT_27_12 = true
 export const PARFAIT_AVANT = !!globalThis.__PARFAIT_AVANT_27_12;
 export const ZONE_PARFAIT = PARFAIT_AVANT ? 0.1 : 0.05, MALUS_ZONE = PARFAIT_AVANT ? 1 : 0.5;
-export const COMBAT = { FACTEUR_PARFAIT: 1.25, K_CAFARD: 5.95 * RAPPORT_COUP, K_TOUPIE: COUP, TAUX_MUR: 0.02, K_CAFARD_ROTATION: MEME_COUP ? COUP : COUP_GOBELIN_AVANT /* 28/12 : le même coup que K_TOUPIE */, V_REF: 0.95, ROT_REF: 600 };
+export const COMBAT = { FACTEUR_PARFAIT: globalThis.__PARFAIT_25_AVANT_29_12 ? 1.25 : 1.1 /* 29/12 (Louis : « On va le passer à 10 % en plus ») */, K_CAFARD: 5.95 * RAPPORT_COUP, K_TOUPIE: COUP, TAUX_MUR: 0.02, K_CAFARD_ROTATION: MEME_COUP ? COUP : COUP_GOBELIN_AVANT /* 28/12 : le même coup que K_TOUPIE */, V_REF: 0.95, ROT_REF: 600 };
 // 19/12 (Louis : « on a 2 toupies, mais toutes les stats sont divisées par 1,2 ») : diviseur de l'augmente Jumelle (stats.js, diviserJumelle).
 // Comportement d'avant (Jumelle sans aucun malus) : globalThis.__JUMELLE_SANS_DIVISEUR = true
 // 19/12 (Louis : « calcule le diviseur qui équilibre au mieux », arrondi à 0,05) : tournoi 3 000 parties, place de ceux qui prennent la Jumelle

@@ -12,6 +12,13 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-parfait', date: '2026-12-28', // 29/12 (Louis) : COMBAT.FACTEUR_PARFAIT 1,25 → 1,1 ; globalThis.__PARFAIT_25_AVANT_29_12 = ancien jeu
+    titre: { fr: 'Lancer parfait', en: 'Perfect launch' },
+    lignes: [
+      { groupe: 'affaibli', stat: 'precision', fr: 'Lancer parfait : bonus de vitesse et de rotation +25 % → +10 %', en: 'Perfect launch: speed and spin bonus +25% → +10%' },
+    ],
+  },
+  {
     id: '2026-12-29-amis', date: '2026-12-28', // 28/12 (Louis) : src/amis.js et src/tutoPouce.js
     titre: { fr: 'Amis par pseudo', en: 'Friends by username' },
     lignes: [
