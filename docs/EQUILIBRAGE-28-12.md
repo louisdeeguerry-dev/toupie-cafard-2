@@ -59,3 +59,7 @@ Le maximum dépend du nombre de parties : les deux ne se comparent qu'à peu pr�
 ## Pas fait
 
 Banc complet final et recherche d'abus de 2 h avec ce réglage.
+
+## Ajout du même jour : Laser
+
+Prix du Laser 1 → 3, valeur inchangée (docs/ABUS-28-12.md). 48 pièces changent en tout : les 46 ci-dessus, plus Prisme miroir et Pointe de cristal. `__EQUILIBRAGE_AVANT_28_12` rend aussi l'ancien prix du Laser ; `__LASER_PRIX_AVANT_28_12` le rend seul.
