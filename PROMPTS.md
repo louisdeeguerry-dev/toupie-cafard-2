@@ -4198,3 +4198,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **🎯 Prompt optimisé** — Rôle : chef de projet et Équilibreur. Chercher les montages trop forts du réglage du 28/12 avec des joueurs forts, corriger un abus confirmé d'une seule façon (prix ou valeur), pièces à l'équilibre, note « Nouveautés ».
 
 **Fait** : Laser prix × 3 (4, 7, 11 → 12, 21, 33 💰), Prisme miroir et Pointe de cristal ajustées ; texte de l'Amplification corrigé (prix triple, pas double) ; publié (f43d1cb, version 4abbc019).
+
+## 2026-12-28 — Amplification et Lames : dégâts par point (question)
+
+**🎯 Prompt optimisé** — Rôle : Équilibreur. Donner à Louis les dégâts ajoutés par 1 point d'Amplification et par 1 point de Lames, contre un gobelin et en duel, mesurés dans le jeu publié. Ne rien changer.
+
+**Fait** (`calculer()`, version 4abbc019) : Lames +0,044 (gobelin) et +0,052 (duel) à chaque coup ; Amplification +0,226 et +0,266 par bord touché, au coup suivant seulement. Rapport 5,1 par point ; Amplification coûte 3 fois plus cher.
