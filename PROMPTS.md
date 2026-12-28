@@ -4435,3 +4435,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** en tant qu'équilibreur, faire que l'écart de stats entre deux toupies se ressente plus dans les chocs. Constat de Louis : on peut tout mettre dans l'argent ou les gobelins en début de partie et s'en sortir en duel ; il veut que ce soit punitif. Le but n'est pas que deux toupies sans attaque se fassent plus de dégâts (ça lui est égal).
 **Fait :** critère transmis à l'Équilibreur, qui mesure « tout argent » contre « investi dans la toupie » en début de partie. Rien de changé dans le jeu.
+
+## 2026-12-29 — Proposer les notifications à tous après le tutoriel (téléphone)
+
+**Prompt optimisé :** en tant que développeur, faire que les notifications soient actives de base si c'est permis ; sinon, demander à la fin du tutoriel (ou de la première partie) si le joueur les accepte, et les activer dès qu'il touche « Oui ».
+**Constat :** les navigateurs imposent l'accord du joueur, impossible de les activer sans demander. Aujourd'hui, le jeu ne le demande qu'aux joueurs qui l'ont installé. Confié au Développeur (branche `notifs-tuto`).
