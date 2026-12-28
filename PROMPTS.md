@@ -4186,3 +4186,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **🎯 Prompt optimisé** — Rôle : chef de projet. Louis : « Oui, installe », puis « le relevé des vraies parties doit pas être visible par les joueurs ». Installer le relevé (place, achats, argent par manche, pièces, sans pseudo ni compte), vérifier qu'aucun joueur ne peut le lire, le réunir au jeu.
 
 **Fait** : migration `releve_parties` installée et vérifiée (lecture, comptage et effacement refusés avec la clé publique du jeu) ; rien ne s'affiche dans le jeu ; un paragraphe dans la page de confidentialité ; `achats-ouverts` ede21e6, publication prévue avec l'équilibrage.
+
+## 2026-12-28 — Équilibrage rapide appliqué (PC)
+
+**🎯 Prompt optimisé** — Rôle : chef de projet et Équilibreur. Demande de Louis du 27/12 : parties entières accélérées, 3 stats bannies par joueur, joueurs forts ; affaiblir par le prix OU par la valeur, jamais les deux ; pièces toujours à l'équilibre ; note dans « Nouveautés » ; tableau avant/après.
+
+**Fait** : dix stats réglées et 46 pièces ajustées (1 200 parties de vérification, argent moyen 669 → 679 💰) ; tableau `apercus/equilibrage-28-12/avant-apres.png` ; publié avec le relevé des vraies parties (abfe2f5, version 9cf6377f).
