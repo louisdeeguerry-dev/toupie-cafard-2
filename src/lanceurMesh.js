@@ -7,6 +7,7 @@ import { habillerSkin } from './skins.js';
 import { mesSkins } from './topMesh.js';
 import { modeleDetaille, matPiece, assembleur, tourneMm, heliceMm } from './topMesh.js';
 import { PIECE } from './data/pieces.js';
+import { ROUES_24, monterHelicoidal, monterPlanetaire, monterBois, ressortLamelles, ressortAir } from './lanceur24.js'; // 28/12 : engrenages et ressorts nouveaux
 
 const HY = 0.05; // hauteur du boîtier
 const LZ = -0.03; // axe du boîtier (d'où part la toupie)
@@ -62,6 +63,7 @@ const ROUES = {
 };
 const PIECES_AVANT_27_12 = !!globalThis.__PIECES_AVANT_27_12; // 27/12 : l'ancien engrenage conique (dents droites)
 if (!PIECES_AVANT_27_12) Object.assign(ROUES.conique, { helice: 0.42, cone: 0.22, ajours: 4, larges: true, ep: 0.0045 }); // dents en hélice (24°) sur une jante conique ; le pignon a l'hélice et le cône opposés : ils restent en prise sur toute la hauteur
+Object.assign(ROUES, ROUES_24);
 const geoRoue = (r, pas, ep, { trou = 0.003, ajours = 0, abime = false, trous = 0, fins = false, helice = 0, cone = 0, larges = false } = {}) => {
   const n = Math.max(8, Math.round((Math.PI * 2 * r) / pas)), sh = new THREE.Shape();
   for (let i = 0; i < n; i++) {
@@ -146,7 +148,8 @@ function engrenage(p) {
     : p.id === 'engrenage-horloger' ? matPiece(p.couleur, { metalness: 0.8, roughness: 0.25 }, 'grave')
     : R.helice ? M(p.couleur, 0.55, 0.3) // dents en hélice : un peu moins miroir, leur pente se lit
     : p.forme === 'briquet' ? M(new THREE.Color(p.couleur).lerp(new THREE.Color(0xe08a4a), 0.3), 0.92, 0.3) : M(p.couleur, 0.85, 0.28);
-  const principale = roueDentee(R.r, R.pas, mat, { ajours: R.ajours ?? (R.trous ? 0 : p.forme === 'fin' ? 6 : 5), abime: R.abime, trous: R.trous, fins: R.fins, helice: R.helice, cone: R.cone, larges: R.larges, ep: R.ep || (R.fins ? 0.0022 : 0.0035) });
+  if (p.forme === 'planetaire') { monterPlanetaire(g, R, p, M); g.userData.R = R; return g; } // couronne dentée dehors ET dedans : pas de moyeu plein
+  const principale = roueDentee(R.r, R.pas, p.forme === 'bois' ? matPiece(p.couleur, { metalness: 0, roughness: 0.55, clearcoat: 0.3 }, 'bois') : mat, { ajours: R.ajours ?? (R.trous ? 0 : p.forme === 'fin' ? 6 : 5), abime: R.abime, trous: R.trous, fins: R.fins, helice: R.helice, cone: R.cone, larges: R.larges, ep: R.ep || (R.fins ? 0.0022 : 0.0035) });
   principale.userData.rapport = 1;
   g.add(principale);
   if (p.id === 'engrenage-horloger') { // rubis d'horlogerie au centre et anneau de laiton
@@ -170,6 +173,8 @@ function engrenage(p) {
   if (p.forme === 'graisse') { const md = modeleDetaille('engrenage-graisse', M(0xe8a92c, 0, 0.12, { emissive: 0x4a2c00, emissiveIntensity: 0.5 }), 0); if (md) principale.add(md); } // graisseur, tubes et graisse : solidaires de la roue (pieces6.py)
   if (p.forme === 'briquet') monterBriquet(g, principale);
   if (p.forme === 'conique') (PIECES_AVANT_27_12 ? monterConique : monterConiqueOuvert)(g, principale, p);
+  if (p.forme === 'helicoidal') monterHelicoidal(g, principale, M);
+  if (p.forme === 'bois') monterBois(principale, M);
   g.userData.R = R;
   return g;
 }
@@ -231,6 +236,8 @@ function ressort(p) {
       A.finir();
       break;
     }
+    case 'lamelles': ressortLamelles(g, p, HY, M); break;
+    case 'air': ressortAir(g, p, HY, M); break;
     case 'souple': helice(6, 0.0095, 0.0009); break;
     case 'renforce': helice(15, 0.0095, 0.0016); break;
     case 'catapulte': {
