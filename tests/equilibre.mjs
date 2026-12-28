@@ -11,7 +11,7 @@ for (const p of PIECES) if (!p.niveaux.multi) for (let k = 1; k <= NIVEAU_PIECE_
 }
 // Toutes les stats doivent être exploitables : chaque stat est un BONUS d'au moins une pièce
 import { STATS } from '../src/stats.js';
-const SANS_PIECE = ['amplification']; // 28/12 : aucune pièce pour l'instant (idées : docs/NOUVELLES-PIECES-28-12.md) ; à retirer d'ici quand elles seront dans le jeu
+const SANS_PIECE = []; // 28/12 : amplification retirée, 6 des 24 nouvelles pièces en donnent (docs/NOUVELLES-PIECES-28-12.md)
 for (const st of STATS) if (!SANS_PIECE.includes(st.id) && !PIECES.some(p => (p.niveaux[st.id] || 0) > 0)) { console.log(`✗ aucune pièce ne donne ${st.nom}`); erreurs++; }
 // Priorité de terrain
 const a = { terrain: 'rebond', niveaux: { priorite: 3 } }, b = { terrain: 'collant', niveaux: { priorite: 4 } }, c = { terrain: 'aucun', niveaux: {} };
