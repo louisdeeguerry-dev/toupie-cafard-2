@@ -22,7 +22,16 @@ if (restes) stop('des changements ne sont pas enregistrés dans git (ou les empr
 
 // 2. Tests rapides (ports à part : une autre session peut lancer les mêmes tests au même moment)
 const PORTS = { 'comptes-tutoriel': '8181', 'voir-mdp': '8182', 'mot-dev': '8183', succes: '8184', 'succes-barre': '8185', 'recherche-anglais': '8186', 'aide-stats': '8187' };
-for (const t of ['regles-combat', 'recherche-atelier', 'lecture-duel', 'sauvegarde-ancienne', 'comptes-tutoriel', 'voir-mdp', 'mot-dev', 'tuto-anglais', 'succes-barre', 'recherche-anglais', 'aide-stats', 'succes']) { try { node(`tests/${t}.mjs`, ...(PORTS[t] ? ['', PORTS[t]] : [])); } catch (e) { stop(`test ${t} raté\n${e.stdout || ''}${e.stderr || ''}`); } }
+// 29/12 : deux à la fois ; un essai coupé par un délai (PC chargé) est rejoué, 3 fois au plus. Un vrai ÉCHEC arrête tout de suite la publication.
+const { spawn } = await import('node:child_process');
+const lancerEssai = t => new Promise(fini => { const p = spawn(process.execPath, [`tests/${t}.mjs`, ...(PORTS[t] ? ['', PORTS[t]] : [])], { cwd: racine }); let s = ''; p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { s += d; }); p.on('error', e => fini({ code: 1, s: String(e) })); p.on('close', code => fini({ code, s })); });
+const file = ['regles-combat', 'recherche-atelier', 'lecture-duel', 'sauvegarde-ancienne', 'comptes-tutoriel', 'voir-mdp', 'mot-dev', 'tuto-anglais', 'succes-barre', 'recherche-anglais', 'aide-stats', 'succes'];
+await Promise.all([0, 1].map(async () => { for (let t; (t = file.shift());) for (let n = 1; ; n++) {
+  const { code, s } = await lancerEssai(t); if (code === 0) { console.log(`essai ${t} : bon${n > 1 ? ` (tentative ${n})` : ''}`); break; }
+  const delai = /Timeout|Target (page|crashed)|has been closed/.test(s) && !/^ *(ÉCHEC|ECHEC|KO|✗)/m.test(s);
+  if (!delai || n >= 3) stop(`test ${t} raté\n${s}`);
+  console.log(`essai ${t} : délai dépassé, rejoué`);
+} }));
 
 // 3. Progression des joueurs : la clé de sauvegarde et l'« époque » (remise à zéro générale) doivent être celles du site en ligne
 const reperes = s => [/const KEY = '([^']+)'/, /EPOQUE = '([^']+)'/].map(r => s.match(r)?.[1]);
