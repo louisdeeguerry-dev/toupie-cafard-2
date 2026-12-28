@@ -4445,3 +4445,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** en tant qu'équilibreur, creuser l'écart entre toupies en début de partie : moins d'égalités et de duels finis à 0 ou 1 %, des parties qui ne durent plus jusqu'à la vague 20, une méta qui ne soit pas seulement l'argent. Garde-fou : une seule lame d'avance ne doit pas écraser l'adversaire. Rendre aussi les pièces plus puissantes que les +53 % actuels.
 **Fait :** transmis à l'Équilibreur avec les mesures à fournir ; pièces à +25 % et +50 % de plus à comparer. Rien de changé dans le jeu.
+
+## 2026-12-29 — L'Équilibreur choisit sa stratégie ; à essayer demain (téléphone)
+
+**Prompt optimisé :** laisser l'Équilibreur choisir sa méthode pour atteindre les buts fixés, et livrer un premier réglage complet que Louis puisse essayer dans la journée du 29/12.
+**Fait :** transmis ; un premier réglage jouable passe avant la vérification longue.
