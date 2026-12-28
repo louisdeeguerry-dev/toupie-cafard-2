@@ -4270,3 +4270,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** — Chef de projet : si les coups deviennent plus forts, vérifier qu'une toupie ne peut pas tomber en un seul coup.
 
 **Fait** : calcul avec le code du jeu, sans Amplification, sur 75 points à perdre : coup de base 6,7 ; plus gros coup calculé (parfait et critique, meilleures pièces de coup et 40 points) 39,9 aujourd'hui, 79,8 si on double, environ 60 à ×1,5. Doubler est donc écarté, l'Équilibreur part de ×1,5. Rien n'est appliqué.
+
+## 2026-12-28 — On garde les coups de base (PC)
+
+**Prompt optimisé** — Chef de projet : ne rien changer à la force des coups ; tant que l'équilibrage est juste, continuer comme aujourd'hui.
+
+**Fait** : option des coups plus forts abandonnée (force du coup, usure et vie des gobelins inchangées). Reste à préparer : le Coup de pouce au même pourcentage par achat que l'Élan. Passage de toutes les stats à 25 % : en pause, question posée à Louis.
