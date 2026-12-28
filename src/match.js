@@ -12,6 +12,7 @@ import { statsToupie, pvDepart, interets as interetsDe, interetsManche, VALEURS_
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES, payer } from './data/cafards.js';
 import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, critPouvoirFx, flammeFx, majFlammesFx, coupDePouce, poussee, majLamesDeployees, majCharge } from './physics.js';
+import { planPouce, decisionPouce } from './decisionPouce.js';
 import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
 import { poserToile, toiles, viderToilesToupies } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
@@ -1217,9 +1218,19 @@ function effetPouceEn(x, z) { etincelles(x, z, 12, 0x9fe8ff, 1.2); popup('👆',
 function effetPouce(liste) { for (const t of liste || []) if (enJeu(t)) effetPouceEn(t.x, t.z); }
 // Bots : un geste crédible, ni parfait ni instantané. Au bout de 1 à 3 s, s'il y gagne (sa toupie a ralenti), il relance vers
 // la toupie ennemie la plus proche, avec une erreur de visée qui dépend de son habileté. Les moins habiles l'oublient parfois.
+// 28/12 (Louis) : le geste a un sens, selon les stats des deux toupies : forcer le choc s'il l'avantage, l'éviter sinon (src/decisionPouce.js, docs/DECISION-POUCE.md).
+// Un plan par lancer (oubli, erreur, réaction), puis une décision toutes les 0,1 s de jeu tant que le geste n'est pas fait. Duel et mêlée seulement :
+// contre les gobelins, les bots n'ont pas de vraie toupie (jouerLancerBot, bots.js).
+const DECISION_POUCE_AVANT = () => !!(globalThis.__DECISION_POUCE_AVANT_28_12 || globalThis.__POUCE_AVANT_27_12); // Ancien geste (vers la toupie la plus proche, au bout de 1 à 3 s) : globalThis.__DECISION_POUCE_AVANT_28_12 = true
+const PAS_DECISION_POUCE = 0.1;
 function prevoirPouceBot(b, ts, cibles) {
   if (globalThis.__SANS_COUP_DE_POUCE || !b || !ts?.length) return;
   const h = Math.min(1, Math.max(0, b.habilete ?? 0.5));
+  if (!DECISION_POUCE_AVANT()) {
+    const plan = planPouce(h, Math.random), L = partie.pouceBots ||= [];
+    if (!plan.oublie) L.push({ b, ts, cibles, plan, temps: 0, dans: PAS_DECISION_POUCE * (1 + (L.length % 6) / 6) }); // décalés : en mêlée, les bots ne calculent pas tous sur la même image
+    return;
+  }
   if (Math.random() > 0.35 + 0.6 * h) return; // il n'y pense pas à chaque lancer
   (partie.pouceBots ||= []).push({ b, ts, cibles, t: 1 + Math.random() * 2, h, attente: 0 });
 }
@@ -1237,7 +1248,19 @@ function viserPouce(t, cx, cz) {
 function pouceBots(dt) {
   const L = partie.pouceBots; if (!L?.length || partie.resultat) return;
   for (let i = L.length - 1; i >= 0; i--) {
-    const p = L[i]; p.t -= dt; if (p.t > 0) continue;
+    const p = L[i];
+    if (p.plan) {
+      p.temps += dt; p.dans -= dt; if (p.dans > 0) continue;
+      p.dans = Math.max(0, p.dans + PAS_DECISION_POUCE);
+      const mes = p.ts.filter(t => enJeu(t) && !t.fige && !t.pouceFait);
+      if (!mes.length) { L.splice(i, 1); continue; } // tombée, ou geste déjà fait
+      const d = decisionPouce({ mes, cibles: (p.cibles() || []).filter(t => enJeu(t) && !t.fige), duel: true, temps: p.temps, plan: p.plan });
+      if (!d) continue; // il garde son geste
+      L.splice(i, 1);
+      if (coupDePouce(p.ts, d.dx, d.dz)) effetPouce(p.ts);
+      continue;
+    }
+    p.t -= dt; if (p.t > 0) continue;
     const miennes = p.ts.filter(t => enJeu(t) && !t.fige && !t.pouceFait);
     if (!miennes.length) { L.splice(i, 1); continue; }
     const ratio = Math.min(...miennes.map(t => Math.hypot(t.vx, t.vz) / Math.max(1e-6, t.vPouce0 || t.s.vitesse)));
