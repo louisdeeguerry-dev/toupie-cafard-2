@@ -4400,3 +4400,13 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** vérifier que la puissance perdue dépend seulement de la distance entre le lâcher et la zone verte, pareil à gauche et à droite, où que soit la zone (schéma de Louis) ; Précision négative acceptée.
 **Vérifié dans le code :** c'est déjà le cas (src/launcher.js, `puissanceJauge`). À 10 % de la barre du bord vert : 91,5 % de la vitesse, 94,8 % de la rotation ; plus de perte au-delà de la moitié de la barre (57,7 % et 74 %). Rien changé ; question posée : même perte pour la rotation que pour la vitesse ?
+
+## 2026-12-29 — Jauge : la rotation baisse comme la vitesse, trait quand le parfait est négatif (téléphone)
+
+**Prompt optimisé :** un lancer hors de la zone verte perd autant de rotation que de vitesse, selon la distance ; quand la zone est à 0 (Précision négative), montrer par un trait où est le point de parfait, pour que le joueur sache où viser.
+**Fait :** confié au Développeur (branche `jauge-rotation`, interrupteur `__ROTATION_JAUGE_AVANT_29_12`) ; l'Équilibreur compte la nouvelle rotation dans le prix de la Précision. Pas encore en ligne.
+
+## 2026-12-29 — Les 20 boîtes créditées directement sur le compte (téléphone)
+
+**Prompt optimisé :** mettre les 20 boîtes directement sur le compte du joueur, avec un petit message ; tant pis si le message n'est pas lu, les boîtes doivent être créditées.
+**Fait :** 20 boîtes et message enregistrés dans sa sauvegarde en ligne (vérifié dans la base : 20 boîtes). Elles s'affichent quand il rouvre le jeu.
