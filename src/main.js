@@ -15,6 +15,7 @@ import { pseudoAppareil, nomRecu } from './data/pseudos.js';
 import { demarrer as demarrerSuivi, gainBoites, rapprocher } from './origines.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
+import { pausePouce, recadrePause } from './tutoPouce.js'; // 28/12 : pause et dessin du Coup de pouce au 1er lancer du tutoriel
 import { majCoupDePouce } from './coupDePouce.js'; // 26/12 : Coup de pouce (geste, repère 👆, aide)
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets, resteCamp, diviseurCamp } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
@@ -850,7 +851,8 @@ function boucle(maintenant) {
   if (!boutiqueNette()) surveillerPerf(maintenant - avant); // boutique plus fine sur téléphone (27/12) : elle a son propre repli, le réglage du jeu n'en pâtit pas
   const dtReel = Math.min(0.05, (maintenant - avant) / 1000);
   // acceleration : tests auto ; facteurTemps : arrêt sur image et ralenti des gros chocs
-  const dt = dtReel * (window.__tc2?.acceleration ?? 1) * facteurTemps(dtReel) * (mode === 'partie' && partie.phase === 'jeu' ? partie.acceleration || 1 : 1);
+  const fige = pausePouce(dtReel, mode === 'partie'); // 28/12 (tutoriel) : tout s'arrête ici (toupies, usure, gobelins, minuteurs, caméra) ; l'image et le dessin continuent
+  const dt = fige ? 0 : dtReel * (window.__tc2?.acceleration ?? 1) * facteurTemps(dtReel) * (mode === 'partie' && partie.phase === 'jeu' ? partie.acceleration || 1 : 1);
   avant = maintenant;
   majCoupDePouce(mode === 'partie');
   t += dt;
@@ -901,7 +903,7 @@ function boucle(maintenant) {
     const voirD = mode === 'partie' && partie.type === 'duel' && !partie.melee && ['jeu', 'bilan'].includes(partie.phase) && partie.lachees !== undefined && partie.adversaire;
     if (!DUEL_HUD_AVANT) UI.placerInterfaceDuel(!!voirD);
     const grosDuel = !!suivi?.zoom && duelActif() && cameraDuelSuit(); // fin de duel : la chute puis la gagnante, sans quitter la caméra basse
-    majCamera(dtReel, suivi, !DUEL_HUD_AVANT && !!voirD && partie.phase === 'jeu' && lanceur.actif, gobelinsSuivis(),
+    majCamera(fige && !recadrePause() ? 0 : dtReel, suivi, !DUEL_HUD_AVANT && !!voirD && partie.phase === 'jeu' && lanceur.actif, gobelinsSuivis(),
       mode === 'partie' && duelEnCours && partie.lachees && !suivi?.zoom && cameraDuelSuit() ? enJeuT : grosDuel ? (tombees.length ? tombees : gagnantes) : null, grosDuel); // 25/12 : duel, toujours toutes les toupies à l'image
     if (suitGob) majFx(dt);
     if (!PERF_SOLO_AVANT) majBarres(_interne.cafards, _interne.toupies);
