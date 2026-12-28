@@ -4370,3 +4370,13 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** donner le calcul du recul selon le poids, d'après le code, avec un exemple chiffré.
 **Répondu :** choc = 1,5 × rapprochement × poids adverse ÷ somme des poids, plus 0,8 cm/s par tour perdu × 100 g ÷ son poids ; exemple de 50 à 200 g. Rien changé.
+
+## 2026-12-28 — Chocs entre toupies comme dans la vidéo des blocs (téléphone)
+
+**Prompt optimisé :** au contact de deux toupies adverses, utiliser le choc parfaitement élastique de la vidéo (vitesses et poids, sans perte), en gardant la perte de vitesse entre les contacts.
+**Lancé :** Développeur, branche `chocs-elastiques` (après `pieces-sous-zero`) : rebond 0,5 → 1, plus de projection par les dégâts ; mesuré par l'Équilibreur avec les coups plus forts.
+
+## 2026-12-28 — Dégâts ajoutés par un achat commun (téléphone)
+
+**Prompt optimisé :** donner en chiffres les dégâts ajoutés par un achat commun de Poids, Lames, Élan et Puissance.
+**Répondu (calculé avec le jeu en ligne) :** au lancer +0,15 / +0,16 / +0,71 / +0,43 pour un coup de base de 6,67 ; en milieu de combat (moitié de la vitesse, 60 % de la rotation) +0,15 / +0,16 / +0,36 / +0,26. Rien changé.
