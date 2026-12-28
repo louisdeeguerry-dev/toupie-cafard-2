@@ -70,6 +70,8 @@ export function niveauxPiece(p, k = 1) {
 
 // niveaux : ajoutés aux stats (ids de src/stats.js) ; forme : utilisée par topMesh.js pour dessiner la pièce
 // 27/12 (Louis : un point d'Élan doit donner plus d'élan qu'un point de Coup de pouce) : docs/REGLAGES-27-12.md. Ancien : globalThis.__ELAN_AVANT_27_12 = true
+// 28/12 (docs/EQUILIBRAGE-28-12.md) : prix, valeurs des points et malus des trois pièces de Feu. Ancien réglage complet : globalThis.__EQUILIBRAGE_AVANT_28_12 = true
+const EQUILIBRAGE_AVANT = !!globalThis.__EQUILIBRAGE_AVANT_28_12;
 const GLISSANTES_AVANT = !!globalThis.__GLISSANTES_AVANT_27_12, ELAN_AVANT = ['__ANCIEN_17_12', '__POUCE_AVANT_27_12', '__POUCE_AVANT_RENFORT', '__ELAN_AVANT_27_12'].some(k => globalThis[k]);
 export const PIECES = [
   // ---------- BASES ----------
@@ -144,7 +146,7 @@ export const PIECES = [
   { id: 'ame-ressort', slot: 'ame', nom: 'Âme ressort', rarete: 'rare', forme: 'ressort', couleur: 0x3498db,
     niveaux: { rebond: 8, precision: -4, lames: -2 }, desc: 'Un ressort dans l\'axe : il renvoie la toupie sur les bords en gardant sa vitesse ; mais il oscille au lancer (Précision −) et amortit un peu ses propres coups (Lames −).' }, // 5/12 : ancien malus Inertie/Poids (6,2e de moyenne : une toupie légère ET molle était broyée)
   { id: 'ame-flamme', slot: 'ame', nom: 'Âme de flamme', rarete: 'epique', forme: 'flamme', couleur: 0xff6b1a,
-    niveaux: { feu: 6, endurance: -3, equilibre: -3 }, desc: 'Laisse une traînée de feu qui brûle les gobelins… et se consume.' },
+    niveaux: EQUILIBRAGE_AVANT ? { feu: 6, endurance: -3, equilibre: -3 } : { feu: 6, poids: -3 }, desc: EQUILIBRAGE_AVANT ? 'Laisse une traînée de feu qui brûle les gobelins… et se consume.' : 'Un réservoir creux au cœur de la toupie : il laisse une traînée de feu qui brûle les gobelins (Feu), mais il pèse moins qu\'une âme pleine (Poids −).' },
   { id: 'ame-sangsue', slot: 'ame', nom: 'Âme sangsue', rarete: 'epique', forme: 'sangsue', couleur: 0x2ecc71,
     niveaux: { souffle: 6, lames: -3, rebond: -2 }, desc: 'Chaque gobelin écrasé lui rend de la rotation ; molle, elle ne coupe pas (Lames −) et s\'écrase sur les bords (Rebond −).' },
   { id: 'ame-cyclone', slot: 'ame', nom: 'Âme cyclone', rarete: 'epique', forme: 'cyclone', couleur: 0xb2bec3,
@@ -252,7 +254,7 @@ export const PIECES = [
     niveaux: { elan: 7, puissance: -4, precision: -3 }, desc: 'Raide et nerveux : la toupie part comme une flèche, mais ce gros ressort prend la place de l\'engrenage et la détente est brutale (jauge moins précise).' },
   // ---------- 3/12 (Louis : « ajoute plein de pièces », chaque stat montée ou baissée par plusieurs pièces) ----------
   { id: 'base-braise', slot: 'base', nom: 'Base à braises', rarete: 'rare', forme: 'standard', couleur: 0xb33a1a,
-    niveaux: { feu: 3, poids: 1, glisse: -3, rebond: -2 }, desc: 'Un foyer de braises serti dans la base : la toupie laisse des flammes (Feu) ; la grille qui les tient accroche le plateau (Glisse −) et amortit les rebonds (Rebond −).' },
+    niveaux: EQUILIBRAGE_AVANT ? { feu: 3, poids: 1, glisse: -3, rebond: -2 } : { feu: 3, poids: -3 }, desc: EQUILIBRAGE_AVANT ? 'Un foyer de braises serti dans la base : la toupie laisse des flammes (Feu) ; la grille qui les tient accroche le plateau (Glisse −) et amortit les rebonds (Rebond −).' : 'Un foyer de braises creusé dans la base : la toupie laisse des flammes (Feu), mais la base évidée est plus légère (Poids −).' },
   { id: 'base-cotte', slot: 'base', nom: 'Base cotte de mailles', rarete: 'rare', forme: 'lourde', couleur: 0x8a939e,
     niveaux: { blocage: 3, vitalite: 2, glisse: -1, diametre: -1, elan: -0.6 }, desc: 'Une cotte de mailles serrée autour de la base : les coups glissent dessus (Blocage) et elle protège le cœur (Vitalité), mais les mailles accrochent le plateau (Glisse −), resserrent la toupie (Diamètre −) et l\'alourdissent au lancer (Élan −).' }, // 16/12 (mesure des pièces : +0,60 place, la plus forte) : glisse −2 → −1, + élan −0,6 (avant : { blocage: 3, vitalite: 2, glisse: -2, diametre: -1 })
   { id: 'base-pendule', slot: 'base', nom: 'Base à pendule', rarete: 'epique', forme: 'gyro', couleur: 0x6c5ce7,
@@ -266,7 +268,7 @@ export const PIECES = [
   { id: 'couronne-tisseuse', slot: 'couronne', nom: 'Couronne tisseuse', rarete: 'rare', forme: 'standard', couleur: 0xe8f4ff,
     niveaux: { toile: 4, combo: 2, lames: -3, rebond: -2 }, desc: 'Un anneau de filières qui tisse en continu (Lance-toile) et enchaîne les prises (Combo) ; le fil collant émousse le tranchant (Lames −) et colle aux bords (Rebond −).' },
   { id: 'pointe-silex', slot: 'pointe', nom: 'Pointe en silex', rarete: 'rare', forme: 'diamant', couleur: 0x4b4b4b,
-    niveaux: { feu: 3, critique: 2, endurance: -2, glisse: -2 }, desc: 'Un silex qui frotte le plateau et fait des étincelles : il met le feu (Traînée de feu) et ses arêtes sont vives (Critique), mais il frotte fort (Perte de vitesse +, Glisse −).' },
+    niveaux: EQUILIBRAGE_AVANT ? { feu: 3, critique: 2, endurance: -2, glisse: -2 } : { feu: 3, critique: 2, poids: -3 }, desc: EQUILIBRAGE_AVANT ? 'Un silex qui frotte le plateau et fait des étincelles : il met le feu (Traînée de feu) et ses arêtes sont vives (Critique), mais il frotte fort (Perte de vitesse +, Glisse −).' : 'Un silex qui frotte le plateau et fait des étincelles : il met le feu (Traînée de feu) et ses arêtes sont vives (Critique), mais la pierre pèse moins que l\'acier (Poids −).' },
   { id: 'pointe-ressort', slot: 'pointe', nom: 'Pointe à ressort', rarete: 'rare', forme: 'bille', couleur: 0x0abde3,
     niveaux: { rebond: 5, elan: 2, equilibre: -3, precision: -2 }, desc: 'Une pointe montée sur ressort : elle rebondit sur tout (Rebond) et repart plus vite (Élan), mais elle tangue (Équilibre −) et rend le lancer imprévisible (Précision −).' },
   { id: 'pointe-cristal', slot: 'pointe', nom: 'Pointe de cristal', rarete: 'epique', forme: 'diamant', couleur: 0xff7675,
@@ -441,7 +443,8 @@ POINT.amplification = 0.226; // 27/12 (valeurs fixes) : 1 point = +0,226 dégât
 // 27/12 (Louis : « on n'équilibre pas en baissant la stat, on équilibre en augmentant son coût ») : Précision × 2 (docs/PARFAIT-COUT.md ; ancien : __PARFAIT_AVANT_27_12),
 // Amplification × 2 (docs/AMPLIFICATION.md), Second souffle × 3 (vague 1, joueurs forts : place 2,3 → 4,1 au banc ; × 2 : 3,4, encore trop fort ; ancien : __SOUFFLE_PRIX_AVANT_27_12).
 // Les outils d'équilibrage remplacent cette ligne par du texte (tests/equilibrage/abus.mjs, parties.mjs) : la garder sur UNE ligne.
-export const PRIX_PROPRE = { ...(PARFAIT_AVANT ? {} : { precision: 2 }), amplification: 2, ...(globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) };
+// 28/12 : Rotation × 3, Feu × 2, Amplification 2 → 3, Précision 2 → 2,5 ; le Second souffle revient au prix normal, c'est sa valeur qui baisse (POINT, plus bas).
+export const PRIX_PROPRE = { ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: 2 }) };
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
@@ -543,6 +546,9 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ATTAQUE_AVANT_25_12) Object.assi
 // et Blocage (0,662), et on baisse le Diamètre contre les gobelins (1,5). Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__PASSE_AVANT_27_12 = true
 if (!['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { equilibre: 0.32, inertie: 0.0235, souffle: 0.009, laser: 0.12, feu: globalThis.__FEU_FORT_27_12 ? 0.12 : 0.16, arc: 0.15,
   critique: 0.65, lames: 1.9, toile: 0.75, rebond: 0.4, blocage: 0.9, diametre: 1.2 }, globalThis.__POINT);
+// 28/12 (parties entières, 3 stats bannies par joueur, joueurs forts : docs/EQUILIBRAGE-28-12.md) : ces six stats finissaient trop haut (ou, pour le Second souffle, coûtaient × 3).
+// Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__EQUILIBRAGE_AVANT_28_12 = true
+if (!EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { poids: 0.34, lames: 1.1, critique: 0.42, souffle: 0.0054, arc: 0.135, blocage: 0.83 }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT

@@ -3950,3 +3950,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-27 — Vague 1 : Second souffle à prix × 3 (PC)
 **Prompt optimisé** : Équilibreur : livrer le Second souffle plus cher, sans toucher à son effet, contrôlé par un seul banc complet sur le joueur fort ; ajuster son prix s'il reste trop fort ; noter l'abus des trois pièces de Feu comme non corrigé.
 **Fait** : prix × 2 encore trop fort (3,4), × 3 retenu (4,1 ; avant 2,3), argent inchangé ou en baisse. Abus du Feu noté avec ses essais. Référence du banc refaite sur le joueur fort. Branche `banc-valeurs-fixes`, pas publié.
+
+## 2026-12-28 — Équilibrage du 28 décembre : prix, valeurs et pièces de Feu (PC)
+**Prompt optimisé** : Équilibreur. Poser le réglage vérifié sur 1 200 parties (3 stats bannies par joueur) sur une branche neuve partant de `achats-ouverts`, avec un interrupteur qui rend l'ancien : table POINT, PRIX_PROPRE, pièces, textes chiffrés, STATS.xlsx, note de mise à jour en français et en anglais. Ne rien publier.
+**Fait** : 10 stats réglées (4 par un prix en hausse, 5 par une valeur en baisse, Second souffle au prix normal avec 0,6 de son effet), malus de Poids sur les trois pièces de Feu, 46 pièces rééquilibrées. Interrupteur `__EQUILIBRAGE_AVANT_28_12`. Mesures : docs/EQUILIBRAGE-28-12.md. Marché noir : rien à changer sur le serveur.

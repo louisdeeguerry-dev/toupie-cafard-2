@@ -35,7 +35,7 @@ const mesurer = () => (async () => {
   else { v('bonus = points × POINT (dégâts)', proche(bonus, PTS * P.POINT.amplification), `${PTS} points = +${bonus.toFixed(3)} dégâts`);
     const base = S.coupCafard(S.calculer({})); v('pas de départ = 4 % du coup de base', proche(P.POINT.amplification, 0.04 * base, 0.01), `${P.POINT.amplification} pour un coup de ${base.toFixed(3)}`); }
   v('linéaire, jamais sous 0', proche(S.calculer({ amplification: 30 }).amplification, 3 * bonus) && S.calculer({ amplification: -5 }).amplification === 0 && S.calculer({}).amplification === 0);
-  v('prix × 2', B.AMELIO.amplification.prix(3) === Math.round(2 * B.PRIX_POINT(3)) && B.AMELIO.lames.prix(3) === B.PRIX_POINT(3), `${B.AMELIO.amplification.prix(0)} contre ${B.AMELIO.lames.prix(0)}`);
+  v('prix × 3 (28/12)', B.AMELIO.amplification.prix(3) === Math.round(3 * B.PRIX_POINT(3)) && B.AMELIO.lames.prix(3) === B.PRIX_POINT(3), `${B.AMELIO.amplification.prix(0)} contre ${B.AMELIO.lames.prix(0)}`);
   // bords
   for (const te of [null, 'rebond', 'collant', 'cuve']) {
     reset(true); ph.choisirTerrain(te); const t = T(PTS), n = T(0, 'adverse'); let m = 0, avant = t.charge; t.x = cfg.ARENE_R - t.s.rayon - 0.001; t.z = 0; t.vx = 1; t.vz = 0; n.x = -t.x; n.z = 0; n.vx = -1; n.vz = 0;
