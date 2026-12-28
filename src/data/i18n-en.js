@@ -426,6 +426,8 @@ export default {
 "De la semaine": "Weekly",
 "⛶ Plein écran": "⛶ Fullscreen",
 "📲 Installer le jeu": "📲 Install the game",
+"💻 Installer le jeu": "💻 Install the game",
+"Installer le jeu sur ton ordinateur": "Install the game on your computer",
 "Rejoins-nous sur Discord": "Join us on Discord",
 "PIÈCE MYSTÈRE": "MYSTERY PART",
 "{n} % bloqués": "{n} % blocked",

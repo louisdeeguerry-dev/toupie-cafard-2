@@ -62,7 +62,7 @@ if (BOUTIQUE_AVANT) document.body.classList.add('boutique-avant'); // (index.htm
 import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
 import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debutFini, prochain as prochainSucces, aAnnoncer as succesAAnnoncer, retroAAnnoncer, verifier as verifierSucces, PALIERS, SUCCES_AVANT } from './succes.js';
-import { initMissions, missions, aReclamer, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
+import { initMissions, missions, aReclamer, aReclamerPeriode, reclamer, enregistrer as enregistrerMission, PERIODES, finPeriode, bonus as bonusMissions, reclamerBonus } from './missions.js';
 import { PASS, achatsVisibles, passActif, multiplicateurPass, joursRestants, activerPassEssai, lotsEurosVisibles, enLocal, prixLocal } from './pass.js';
 import { paiementPret, payer, lireLivraisons, LIENS_LEGAUX, boitesInterditesIci } from './paiement.js'; // 26/12 : paiement Stripe en mode test, ÉTEINT (PAIEMENT_ACTIF)
 import { demarrerMarche, majMarche, etatMarche } from './marcheNoir.js'; // 27/12 : marché noir de la boutique (caché tant que le serveur n'est pas prêt)
@@ -1171,7 +1171,7 @@ function majMissions() {
   }
   if (premiereVueMissions) { premiereVueMissions = false; if (!SUCCES_AVANT && !debutFini()) periodeMissions = 'succes'; }
   const ongletSucces = SUCCES_AVANT ? '' : (k => `<button class="chip-skin ${periodeMissions === 'succes' ? 'on' : ''}" data-periode="succes">🏆 Succès${k ? ` <b class="badge">${k}</b>` : ''}</button>`)(aReclamerSucces());
-  $m('missionsOnglets').innerHTML = (debutFini() ? '' : ongletSucces) + Object.entries(PERIODES).map(([p, P]) => { const k = missions(p).filter(m => m.finie && !m.recue).length + (bonusMissions(p)?.dispo ? 1 : 0);
+  $m('missionsOnglets').innerHTML = (debutFini() ? '' : ongletSucces) + Object.entries(PERIODES).map(([p, P]) => { const k = aReclamerPeriode(p);
     return `<button class="chip-skin ${p === periodeMissions ? 'on' : ''}" data-periode="${p}">${P.nom}${k ? ` <b class="badge">${k}</b>` : ''}</button>`; }).join('') + (debutFini() ? ongletSucces : '');
   // 26/12 : aide écrite ici (un seul nœud de texte, traduit en entier ; ancien texte avec l'interrupteur) ; avec le pass, bonus du jour ×2 (30 🔩)
   if (aide && !RECOMPENSES_AVANT) { const x = multiplicateurPass(), j = (bonusMissions('jour')?.ecrous) || 15 * x;

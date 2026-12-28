@@ -161,6 +161,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PALIERS_PRIME` | src/config.js:113 |  |
 | `__PARFAIT_AVANT_27_12` | src/config.js:42, src/config.js:43, src/data/boutique.js:49 | Ancien (10 %, malus entiers, prix commun, bots) : globalThis.__PARFAIT_AVANT_27_12 = true |
 | `__PASSE_AVANT_27_12` | src/data/pieces.js:651, src/stats.js:218 | et Blocage (0,662), et on baisse le Diamètre contre les gobelins (1,5). Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__PASSE_AVANT |
+| `__PASTILLE_MISSIONS_AVANT_28_12` | src/missions.js:136, src/missions.js:137 | prendre elle-même (elle compte pour la boîte du mois) : pas de pastille. Ancien compte : globalThis.__PASTILLE_MISSIONS_AVANT_28_12 = true |
 | `__PATTES_CAFARDS_INSTANCIEES` | src/bugs.js:182 |  |
 | `__PENTE_GLOBALE` | src/data/pieces.js:43 | 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud) |
 | `__PERF_SOLO_AVANT` | src/fx.js:47, src/fx.js:92, src/scene.js:439, src/scene.js:440 (+2) |  |
@@ -210,6 +211,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SANS_CONCOURS` | src/concours.js:8, src/concours.js:18, src/concours.js:38, src/concours.js:49 | Sans le bouton, la fenêtre, la date ni la phrase : globalThis.__SANS_CONCOURS |
 | `__SANS_COUP_DE_POUCE` | src/coupDePouce.js:5, src/match.js:1176, src/match.js:1179, src/match.js:1186 (+6) | 26/12 : sans le Coup de pouce (ni geste, ni stat, ni bots, ni modèle des simulations) : globalThis.__SANS_COUP_DE_POUCE = true. |
 | `__SANS_GOBELINS` | src/bugs.js:276 |  |
+| `__SANS_INSTALLER_ACCUEIL` | src/installer.js:126, src/installer.js:128 | Un clic ouvre la demande d'installation de Chrome / Edge ; sinon les étapes, dans les Paramètres. Sans lui : globalThis.__SANS_INSTALLER_ACCUEIL = true |
 | `__SANS_LAMES_DEPLOYABLES` | src/physics.js:447, src/physics.js:614, src/physics.js:841, src/stats.js:107 (+1) | Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true |
 | `__SANS_LOTS_EUROS_26_12` | src/pass.js:25, src/pass.js:26 | UN interrupteur les masque sans toucher au pass (vente interdite dans certains pays, ou aux mineurs) : globalThis.__SANS_LOTS_EUROS_26_12 = true |
 | `__SANS_MARCHE_NOIR` | src/marcheNoir.js:4, src/marcheNoir.js:20 | Caché tant que le serveur ne répond pas, que le paiement n'est pas prêt (src/paiement.js) ou avec globalThis.__SANS_MARCHE_NOIR. |

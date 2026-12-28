@@ -132,7 +132,11 @@ export function reclamerBonus(p) {
   surChange.forEach(f => f());
   return gagnees;
 }
-export const aReclamer = () => Object.keys(PERIODES).reduce((t, p) => t + missions(p).filter(m => m.finie && !m.recue).length + (bonus(p)?.dispo ? 1 : 0), 0);
+// 28/12 (Louis : « il y a toujours le 1, on ne peut pas l'enlever ») : la pastille ne compte que ce qu'on peut RÉCLAMER. Une mission du mois réussie n'a rien à
+// prendre elle-même (elle compte pour la boîte du mois) : pas de pastille. Ancien compte : globalThis.__PASTILLE_MISSIONS_AVANT_28_12 = true
+const aPrendre = m => m.finie && !m.recue && (!!globalThis.__PASTILLE_MISSIONS_AVANT_28_12 || !!(m.ecrous || m.boites || m.piece));
+export const aReclamerPeriode = p => missions(p).filter(aPrendre).length + (bonus(p)?.dispo ? 1 : 0);
+export const aReclamer = () => Object.keys(PERIODES).reduce((t, p) => t + aReclamerPeriode(p), 0);
 export function enregistrer(evt, n = 1) {
   if (!save || !EVENEMENTS[evt] || !(n > 0)) return;
   majPeriodes();

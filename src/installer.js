@@ -26,7 +26,8 @@ let invite = null; // proposition d'installation de Chrome / Edge (beforeinstall
 const abonnes = new Set();
 const prevenir = () => abonnes.forEach(f => f());
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; prevenir(); });
-addEventListener('appinstalled', () => { invite = null; prevenir(); });
+let installe = false; // installé pendant cette visite
+addEventListener('appinstalled', () => { invite = null; installe = true; prevenir(); });
 
 // ---------- Plein écran ----------
 const racine = document.documentElement;
@@ -121,6 +122,18 @@ export function initInstaller() {
     btnPlein.classList.toggle('cache', matchMedia('(display-mode: fullscreen)').matches && !enPleinEcran());
   }
   btnInst.onclick = () => (panneau.classList.contains('cache') ? ouvrir() : panneau.classList.add('cache'));
+  // 28/12 (Louis : « mettre la possibilité d'installer le jeu sur ordinateur ») : bouton à l'accueil, sur ordinateur seulement, tant que le jeu n'est pas installé.
+  // Un clic ouvre la demande d'installation de Chrome / Edge ; sinon les étapes, dans les Paramètres. Sans lui : globalThis.__SANS_INSTALLER_ACCUEIL = true
+  const accueil = $('installerAccueil');
+  if (accueil && appareil === 'pc' && !navigateurIntegre && !globalThis.__SANS_INSTALLER_ACCUEIL) {
+    const majAccueil = () => accueil.classList.toggle('cache', installe || estInstalle());
+    accueil.onclick = async () => {
+      if (invite) { const p = invite; invite = null; await p.prompt(); try { await p.userChoice; } catch { /* rien */ } maj(); return; }
+      document.querySelector('[data-ecran="parametres"]')?.click(); vu = 'pc'; setTimeout(ouvrir, 60);
+    };
+    matchMedia('(display-mode: standalone)').addEventListener?.('change', majAccueil);
+    abonnes.add(majAccueil); majAccueil();
+  }
   // Plein écran impossible (iPhone, navigateur intégré) : on explique comment installer le jeu, seule façon d'enlever la barre
   btnPlein.onclick = async () => { if (!pleinEcranPossible() || !(await basculerPleinEcran())) { if (!estInstalle()) ouvrir(); } maj(); };
   for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, maj);

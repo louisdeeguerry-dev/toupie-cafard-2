@@ -12,6 +12,14 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-installer-pc', date: '2026-12-28', // 28/12 soir : src/installer.js (accueil) et src/missions.js (pastille)
+    titre: { fr: 'Le jeu sur ton ordinateur', en: 'The game on your computer' },
+    lignes: [
+      { groupe: 'nouveau', fr: 'Sur ordinateur, un bouton « Installer le jeu » à l\'accueil : le jeu a son icône et sa propre fenêtre', en: 'On computers, an “Install the game” button on the home screen: the game gets its own icon and window' },
+      { groupe: 'modifie', fr: 'Missions du mois : une mission réussie ne laisse plus un « 1 » impossible à enlever', en: 'Monthly missions: a completed mission no longer leaves a “1” you can\'t clear' },
+    ],
+  },
+  {
     id: '2026-12-29-pouce-elan', date: '2026-12-28', // 28/12 soir : POINT.pouce 3,8 → 1,5 et prix propre × 0,39 (POUCE_AVANT_ELAN, src/data/pieces.js) ; les pièces gardent leur effet
     titre: { fr: 'Coup de pouce', en: 'Flick' },
     lignes: [
