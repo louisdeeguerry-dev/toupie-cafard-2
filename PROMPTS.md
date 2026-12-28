@@ -4360,3 +4360,13 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** Équilibreur : pour que les duels aient un enjeu dès l'étape 1, augmenter un peu la force des coups (gobelins et duels ensemble), sans duel fini en un seul coup et sans que l'argent s'emballe.
 **Lancé :** mesure de ×1,15, ×1,3 et ×1,5 ; rien de réglé pour l'instant.
+
+## 2026-12-28 — Publication de 23 h 13 et amis dans la base (téléphone)
+
+**Prompt optimisé :** publier la version testée sur les deux sites, installer le SQL des amis, vérifier.
+**Fait :** `433bd59` (étiquette `27bf314c`) en ligne sur les deux sites ; SQL installé et comparé au fichier ; accès sans compte refusé. Pas essayé avec deux vrais comptes.
+
+## 2026-12-28 — À quel point le poids change le recul dans un contact (téléphone)
+
+**Prompt optimisé :** donner le calcul du recul selon le poids, d'après le code, avec un exemple chiffré.
+**Répondu :** choc = 1,5 × rapprochement × poids adverse ÷ somme des poids, plus 0,8 cm/s par tour perdu × 100 g ÷ son poids ; exemple de 50 à 200 g. Rien changé.
