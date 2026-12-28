@@ -9,7 +9,13 @@ export const VERSION = '0.1.0-proto';
 // toupie de base. Tous les calculs utilisent poids ÷ MASSE_BASE : l'équilibrage ne change pas. Ancien : globalThis.__MASSE_20 = true (20 g).
 export const MASSE_BASE = globalThis.__MASSE_20 ? 20 : 100;
 // 18/12 (étape 4 bis) : formule d'un coup sur un cafard, partagée par physics.js (le jeu) et stats.js (l'affichage « en jeu ») — valeurs inchangées
-export const DEGATS_BASE = 2.6; // dégâts d'un coup avec des lames ×1
+// 28/12 (Louis) : MÊME FORCE DE COUP partout. Une toupie frappait un gobelin avec 5,655 et une toupie avec 40/6 = 6,667 (18 % de plus). Un seul coefficient,
+// 40/6 ; tout ce qui blesse un gobelin ET la vie des gobelins montent du même rapport (× 1,1789) : autant de coups pour en battre un qu'avant, duels inchangés.
+// Preuve : tests/meme-coup.mjs ; docs/MEME-COUP-28-12.md. Ancien jeu exact : globalThis.__COUP_DIFFERENT_AVANT_28_12 = true
+const COUP_GOBELIN_AVANT = 2.6 * 1.45 * 1.5, COUP = 40 / 6;
+export const MEME_COUP = !globalThis.__COUP_DIFFERENT_AVANT_28_12;
+export const RAPPORT_COUP = MEME_COUP ? COUP / COUP_GOBELIN_AVANT : 1;
+export const DEGATS_BASE = 2.6 * RAPPORT_COUP; // 3,065 : base de l'Arc et du Laser contre un gobelin (2,6 avant le 28/12)
 export const ROTATION_CAFARD = 400; // tr/min pour lesquels un coup sur un cafard vaut ×1 (5/12)
 // 18/12 (Louis, étape 5 : « la Glisse peut être inférieure à 0 % : plus la toupie se déplace, plus elle gagne de la vitesse ») : un frottement
 // NÉGATIF accélère la toupie ; garde-fou : sa vitesse de déplacement ne dépasse pas VITESSE_MAX_GLISSE (m/s, ≈ 1,6 × la vitesse de lancer de
@@ -36,7 +42,7 @@ export const PRIME_LOG_A = globalThis.__PRIME_LOG_A ?? 0.1 / Math.LN2;
 // Ancien (10 %, malus entiers, prix commun, bots) : globalThis.__PARFAIT_AVANT_27_12 = true
 export const PARFAIT_AVANT = !!globalThis.__PARFAIT_AVANT_27_12;
 export const ZONE_PARFAIT = PARFAIT_AVANT ? 0.1 : 0.05, MALUS_ZONE = PARFAIT_AVANT ? 1 : 0.5;
-export const COMBAT = { FACTEUR_PARFAIT: 1.25, K_CAFARD: 5.95, K_TOUPIE: 40 / 6, TAUX_MUR: 0.02, K_CAFARD_ROTATION: 2.6 * 1.45 * 1.5, V_REF: 0.95, ROT_REF: 600 };
+export const COMBAT = { FACTEUR_PARFAIT: 1.25, K_CAFARD: 5.95 * RAPPORT_COUP, K_TOUPIE: COUP, TAUX_MUR: 0.02, K_CAFARD_ROTATION: MEME_COUP ? COUP : COUP_GOBELIN_AVANT /* 28/12 : le même coup que K_TOUPIE */, V_REF: 0.95, ROT_REF: 600 };
 // 19/12 (Louis : « on a 2 toupies, mais toutes les stats sont divisées par 1,2 ») : diviseur de l'augmente Jumelle (stats.js, diviserJumelle).
 // Comportement d'avant (Jumelle sans aucun malus) : globalThis.__JUMELLE_SANS_DIVISEUR = true
 // 19/12 (Louis : « calcule le diviseur qui équilibre au mieux », arrondi à 0,05) : tournoi 3 000 parties, place de ceux qui prennent la Jumelle
@@ -102,7 +108,7 @@ export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
 // 18/12 (Louis : « baisser un peu la progression de la vie des cafards, surtout au début ») : renfort du début 0,45 → 0,2 et ×1,03 → ×1,025 par lancer
 // (vie é1 4,1 → 2,8 · é3 3,8 → 3,0 · é10 11,4 → 8,3). Ancien : globalThis.__AVANT_K2 = true
 export const VIE_K2 = globalThis.__AVANT_K2 ? { renfort: 0.45, lancer: 1.03 } : { renfort: 0.2, lancer: 1.025 };
-export const VIE_20_12 = { depart: 3, hausse: +(globalThis.__VIE_HAUSSE ?? 0.03) }; // 20/12 : vie des cafards (voir CAFARDS.vieCafard) ; hausse = % par round (Louis : 8 % « beaucoup trop » → 3 % en attendant sa valeur)
+export const VIE_20_12 = { depart: 3 * RAPPORT_COUP /* 28/12 : 3 → 3,537 (même coup partout) */, hausse: +(globalThis.__VIE_HAUSSE ?? 0.03) }; // 20/12 : vie des cafards (voir CAFARDS.vieCafard) ; hausse = % par round (Louis : 8 % « beaucoup trop » → 3 % en attendant sa valeur)
 // 20/12 : argent des cafards par paliers, un facteur après chaque duel contre un joueur (voir CAFARDS.primeEtape) ; produit ×2,81 après 8 duels (étape 9), puis plus rien
 export const PALIERS_PRIME = globalThis.__PALIERS_PRIME ?? (globalThis.__PALIERS_AVANT_26_12 ? [1.35, 1.3, 1.2, 1.12, 1.08, 1.05, 1.03, 1.02] : [1.35, 1.3, 1.2, 1.12, 1.08]);
 // 26/12 (Louis : « à partir du moment où on est à l'étape 6, donc que les dégâts x2 sont lancés, les cafards ne gagnent plus de pourcent d'argent ») :
@@ -124,8 +130,8 @@ export const CAFARDS = {
   // Ancien calcul (étapes ×1,03 puis ×1,12, et ×1,03 par lancer) : globalThis.__VIE_ETAPES = true.
   // 20/12 (Louis) : vie = VIE_20_12.depart × (1 + VIE_20_12.hausse)^(étape − 1) : 3 PV au round 1, puis le même petit % à chaque round,
   // sans palier ni hausse par lancer (la vie est la même pendant tout un round). Ancienne courbe : globalThis.__VIE_AVANT_19_12 = true
-  vieCafard: (n, etape) => EQUILIBRE_17_12 && !globalThis.__VIE_AVANT_19_12 && !globalThis.__VIE_LINEAIRE ? VIE_20_12.depart * Math.pow(1 + VIE_20_12.hausse, etape - 1) : EQUILIBRE_17_12 && globalThis.__VIE_LINEAIRE /* essai du 17/12 (vie linéaire par manche), annulé le soir */ ? REGLAGE_17_12.vieDepart * (1 + REGLAGE_17_12.vieManche * (n - 1)) : EQUILIBRE_17_12 ? 1.7 * (etape < 3 ? (1 + VIE_K2.renfort * (4 - etape)) * Math.pow(1.12, etape - 1) : (1 + VIE_K2.renfort) * 1.12 * 1.12 * Math.pow(REGLAGE_17_12.vieEtape, etape - 3)) * Math.pow(VIE_K2.lancer, n - 1) :
-    1.7 * (etape < 4 ? 1 + 0.45 * (4 - etape) : 1) * Math.pow(1.03, n - 1) * Math.pow(1.12, Math.min(etape, 3) - 1) * Math.pow(EQUILIBRE_17_12 ? REGLAGE_17_12.vieEtape : 1.06, Math.max(0, etape - 3)),
+  vieCafard: (n, etape) => EQUILIBRE_17_12 && !globalThis.__VIE_AVANT_19_12 && !globalThis.__VIE_LINEAIRE ? VIE_20_12.depart * Math.pow(1 + VIE_20_12.hausse, etape - 1) : EQUILIBRE_17_12 && globalThis.__VIE_LINEAIRE /* essai du 17/12 (vie linéaire par manche), annulé le soir */ ? RAPPORT_COUP * REGLAGE_17_12.vieDepart * (1 + REGLAGE_17_12.vieManche * (n - 1)) : EQUILIBRE_17_12 ? RAPPORT_COUP * 1.7 * (etape < 3 ? (1 + VIE_K2.renfort * (4 - etape)) * Math.pow(1.12, etape - 1) : (1 + VIE_K2.renfort) * 1.12 * 1.12 * Math.pow(REGLAGE_17_12.vieEtape, etape - 3)) * Math.pow(VIE_K2.lancer, n - 1) :
+    RAPPORT_COUP * 1.7 * (etape < 4 ? 1 + 0.45 * (4 - etape) : 1) * Math.pow(1.03, n - 1) * Math.pow(1.12, Math.min(etape, 3) - 1) * Math.pow(EQUILIBRE_17_12 ? REGLAGE_17_12.vieEtape : 1.06, Math.max(0, etape - 3)),
   prime: 1.5, // 4/12 : revenu à 1,5 (bonus dégressifs : 3,2 cafards par lancer, comme avant) ; 3/12 : 1,5 → 1,2 (les toupies tournent plus longtemps : 3,2 → 4,0 cafards par lancer, même argent qu'avant) — 💰 par cafard normal (les autres espèces rapportent plus ; les centimes sont gardés)
   // 17/12 soir (Louis) : « un cafard de base qui donne 1 gold en donne 1 à la vague 30 » : plus de hausse de l'argent par étape (l'argent monte avec les espèces plus grosses). Ancien : globalThis.__PRIME_ETAPE = true
   // 19/12 (Louis : « augmenter l'argent que rapportent les cafards de 10 % à chaque round ») : × HAUSSE_PRIME_ROUND^(étape − 1), cumulé

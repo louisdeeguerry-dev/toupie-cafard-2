@@ -1,5 +1,5 @@
 import { TERRAINS } from './terrains.js';
-import { PARFAIT_AVANT } from '../config.js';
+import { PARFAIT_AVANT, RAPPORT_COUP } from '../config.js';
 // Le catalogue des pièces. Toupie = 4 emplacements (base, couronne, pointe, âme) ; lanceur = 2 (engrenage, ressort).
 // Chaque pièce donne des NIVEAUX dans les stats du jeu 1 (voir src/stats.js).
 //
@@ -437,7 +437,7 @@ POINT.deploie = 0.25; // 27/12 (Lames déployables, docs/LAMES-DEPLOYABLES-VALEU
 // 27/12 : POINT.elan 1,93 → 2,5 (1 point = +14,3 % de l'élan de base, avant 11 %) et POINT.pouce 4,5 → 3,8 (+10,8 %, avant 12,8 %). Posé AVANT le budget, comme la Rotation : sinon le pire assemblage partirait
 // avec un élan négatif. Les malus d'Élan des pièces sont donc reconvertis : moins de points, même effet. Leurs bonus d'Élan gardent leurs points (recette × 2,5 ÷ 1,93), donc leur effet monte de 30 %.
 if (!ELAN_AVANT) { for (const p of PIECES) if (p.niveaux.elan > 0) p.niveaux = { ...p.niveaux, elan: p.niveaux.elan * 2.5 / POINT.elan }; Object.assign(POINT, { elan: 2.5, pouce: 3.8 }); }
-POINT.amplification = 0.226; // 27/12 (valeurs fixes) : 1 point = +0,226 dégât contre un gobelin au coup de contact qui suit un bord (= les anciens 4 % du coup d'une toupie de base, 5,655) ; en duel, la même part du coup (ampliDuel, stats.js). Ancien : 1 point = +4 % (globalThis.__MULTIPLICATIONS_27_12). Trop forte pour son prix normal → prix × 2 (PRIX_PROPRE, ci-dessous)
+POINT.amplification = 0.226 * RAPPORT_COUP; // 28/12 : 0,226 → 0,2664, le même nombre contre un gobelin et en duel (duel inchangé). // 27/12 (valeurs fixes) : 1 point = +0,226 dégât contre un gobelin au coup de contact qui suit un bord (= les anciens 4 % du coup d'une toupie de base, 5,655) ; en duel, la même part du coup (ampliDuel, stats.js). Ancien : 1 point = +4 % (globalThis.__MULTIPLICATIONS_27_12). Trop forte pour son prix normal → prix × 2 (PRIX_PROPRE, ci-dessous)
 // PRIX PROPRE de chaque stat (27/12), à côté de POINT : POINT dit ce que DONNE 1 point, PRIX_PROPRE ce que COÛTE 1 point (en prix d'un point normal ; 1 si absente).
 // UNE seule source : la boutique (boutique.js, qui la réexporte) ET l'équilibre des pièces (valeurStat) la lisent. Changer un prix rééquilibre toutes les pièces.
 // 27/12 (Louis : « on n'équilibre pas en baissant la stat, on équilibre en augmentant son coût ») : Précision × 2 (docs/PARFAIT-COUT.md ; ancien : __PARFAIT_AVANT_27_12),
