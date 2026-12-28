@@ -1,4 +1,6 @@
 # Essai : un achat commun = le même pourcentage pour toutes les stats (28/12, branche `reglage-25`)
+
+> **ABANDONNÉ PAR LOUIS LE 28/12** (« Oui, abandonne ») pour toutes les stats : gardé comme trace, ne plus y travailler. Seul le Coup de pouce change (POINT 1,5, prix × 0,39, branche `pouce-elan`).
 Calcul seulement : aucune partie jouée. Éteint par défaut : sans `globalThis.__REGLAGE_25`, le jeu ne change pas. Base : `9689702` (142 pièces, budget 2,452272).
 Refaire : `node tests/equilibrage/reglage-25.mjs [true | proche]`. `true` = 25 % partout, prix de départ ; `proche` = le pourcentage le plus proche qui tient.
 
