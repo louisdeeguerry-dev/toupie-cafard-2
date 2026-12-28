@@ -529,8 +529,10 @@ for (const [id, nom, rarete, couleur, pts, desc, hors] of PIECES_28_12) PIECES.p
   // 27/12 (Lames déployables : « les 111 pièces actuelles ne changent pas ») : les pièces TARDIVES passent au rabot après les autres, seules :
   // elles ne rabotent jamais une pièce plus ancienne (sinon la Glisse − de la Base à tiroirs rabotait la Pointe hélice). Le plancher de 1 % reste tenu.
   const TARDIVES = new Set([...IDS_28_12, 'couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs', ...(GLISSANTES_AVANT ? [] : ['pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse'])]);
-  for (const groupe of [libres.filter(p => !TARDIVES.has(p.id)), libres.filter(p => TARDIVES.has(p.id))]) {
-    const tard = groupe[0] && TARDIVES.has(groupe[0].id), vues = PIECES.filter(p => tard || !TARDIVES.has(p.id)), rabotee = new Set(groupe);
+  // 28/12 : les 24 nouvelles pièces passent en TROISIÈME, seules : elles ne rabotent ni les anciennes ni les tardives (même avec les anciennes règles)
+  const passes = [libres.filter(p => !TARDIVES.has(p.id)), libres.filter(p => TARDIVES.has(p.id) && p.lot !== '28-12'), libres.filter(p => p.lot === '28-12')];
+  for (const [i, groupe] of passes.entries()) {
+    const tard = i > 0, vues = PIECES.filter(p => i === 2 || (p.lot !== '28-12' && (tard || !TARDIVES.has(p.id)))), rabotee = new Set(groupe);
     for (const [st, a] of Object.entries(PENTES)) {
       const autorise = (1 - STAT_MINI) / (a * PENTE_GLOBALE * (POINT[st] ?? 1)) - (RESERVE_AUGMENTES[st] || 0); // en points
       const pire = c => SLOTS.reduce((t, sl) => t + Math.min(0, ...vues.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : Math.max(rabotee.has(p) ? -c : -Infinity, ((niv.get(p) || {})[st] || 0) * M(p)))), 0);
@@ -587,6 +589,7 @@ if (!['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIX
 if (!EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { poids: 0.34, lames: 1.1, critique: 0.42, souffle: 0.0054, arc: 0.135, blocage: 0.83 }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
+export const pieceVisible = (p, save) => !p.horsTirage || !!save?.collection?.[p.id]; // 28/12 : pièce retirée du tirage (__SANS_PIECES_28_12) : montrée seulement à qui l'a déjà
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT
 if (!globalThis.__RECHERCHE_AVANT) for (const [id, a, b] of [["ame-pepite","(Chance, et seulement elle)","(Trèfle doré, et seulement lui)"],["couronne-amulettes","(Veine, et seulement elle)","(Chance, et seulement elle)"],["ame-boussole","(Veine : offres rares)","(Chance : offres rares)"]]) PIECE[id].desc = PIECE[id].desc.replace(a, b);
 export const DEPART = {
@@ -616,7 +619,7 @@ export function tirerBoite(terrainsPossedes = [], { garantie = false } = {}, ran
     let x = rand() * total;
     for (const [id, r] of Object.entries(RARETES)) { if ((x -= r.chance) < 0) { rarete = id; break; } }
   }
-  const pieces = PIECES.filter(p => p.rarete === rarete && !Object.values(DEPART).includes(p.id)).map(piece => ({ type: 'piece', piece, rarete }));
+  const pieces = PIECES.filter(p => p.rarete === rarete && !p.horsTirage && !Object.values(DEPART).includes(p.id)).map(piece => ({ type: 'piece', piece, rarete }));
   if (rarete !== 'legendaire') return pieces[Math.floor(rand() * pieces.length)];
   const terrains = TERRAINS.filter(t => t.rarete && !terrainsPossedes.includes(t.id));
   if (terrains.length && rand() < PART_TERRAINS) return { type: 'terrain', terrain: terrains[Math.floor(rand() * terrains.length)], rarete };

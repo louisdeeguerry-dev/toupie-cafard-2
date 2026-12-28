@@ -28,7 +28,7 @@ let ok = 0, ko = 0;
 const verifier = (c, t) => { c ? ok++ : ko++; console.log(`${c ? 'OK  ' : 'ÉCHEC'} ${t}`); };
 const releve = env => { const x = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'enfant'], { env: { ...process.env, ...env }, encoding: 'utf8' });
   if (x.status) { console.log(x.stderr); throw new Error('relevé impossible'); } return JSON.parse(x.stdout); };
-const valeur = (n, prix) => { let g = 0, p = 0; for (const [s, v] of Object.entries(n)) { if (s === 'multi') continue; const x = v * (prix[s] || 1); x > 0 ? g += x : p -= x; } return { g, p }; };
+const valeur = (n, prix) => { let g = 0, p = 0; for (const [s, v] of Object.entries(n)) { if (s === 'multi' || (s === 'deploie' && v < 0)) continue; /* 28/12 : malus de Lames déployables hors budget (valeurStat) */ const x = v * (prix[s] || 1); x > 0 ? g += x : p -= x; } return { g, p }; };
 // Pièces qui ne sont pas à l'équilibre par construction : Multi-lancer (1 toupie de plus, malus fixés dans leur définition)
 function bilan(R, prix, nom) {
   let pires = 0, nb = 0, sousBudget = 0, auBudget = 0; const faux = [];
@@ -64,7 +64,8 @@ verifier(bouge > 0, `${bouge} pièces ont changé de points avec les nouveaux pr
 const R0 = releve({ NODE_OPTIONS: '--import data:text/javascript,globalThis.__PIECES_SANS_PRIX_27_12=globalThis.__EQUILIBRAGE_AVANT_28_12=true' }); // 28/12 : avec l'ancien réglage (les trois pièces de Feu ont changé de malus)
 const REF = JSON.parse(readFileSync(ICI + 'donnees/pieces-avant-prix-27-12.json', 'utf8'));
 const diff = Object.keys(REF).filter(id => Object.entries(REF[id]).some(([s, v]) => Math.abs((R0.pieces[id]?.niv[0][s] ?? NaN) - v) > 1e-9 * Math.max(1, Math.abs(v))) || Object.keys(R0.pieces[id].niv[0]).length !== Object.keys(REF[id]).length);
-verifier(!diff.length && Object.keys(REF).length === Object.keys(R0.pieces).length, `__PIECES_SANS_PRIX_27_12 : les ${Object.keys(REF).length} pièces retrouvent leurs points du 27/12 avant le changement${diff.length ? ' — différentes : ' + diff.slice(0, 5).join(', ') : ''}`);
+const NEUVES_28_12 = Object.keys(R0.pieces).filter(id => !REF[id]).length; // 28/12 : les 24 nouvelles pièces n'ont pas de valeurs « d'avant »
+verifier(!diff.length && Object.keys(REF).length + NEUVES_28_12 === Object.keys(R0.pieces).length && NEUVES_28_12 === 24, `__PIECES_SANS_PRIX_27_12 : les ${Object.keys(REF).length} pièces retrouvent leurs points du 27/12 avant le changement${diff.length ? ' — différentes : ' + diff.slice(0, 5).join(', ') : ''}`);
 bilan(R0, {}, 'interrupteur (ancienne règle : 1 point = 1 point)');
 const nonJustes = Object.keys(REF).filter(id => { if (R.pieces[id].multi) return false; const { g, p } = valeur(REF[id], { precision: 2, amplification: 2, souffle: 3 }); return Math.abs(g - p) > 0.005; });
 console.log(`     avant le changement, ${nonJustes.length} pièces n'étaient pas justes au vrai prix (docs/PIECES-PRIX-27-12.md)`);

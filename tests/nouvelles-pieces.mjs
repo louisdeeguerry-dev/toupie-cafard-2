@@ -9,8 +9,8 @@ globalThis.window = globalThis; globalThis.location = { hostname: 'toupieroyale.
 const P = await import('../src/data/pieces.js'), { charger, sauver } = await import('../src/save.js'), B = await import('../src/bots.js'), ST = await import('../src/stats.js');
 const NEUVES = ['engrenage-briquet', 'engrenage-conique', 'ressort-dynamo', 'base-soucoupe', 'base-compte-tours', 'couronne-masselottes', 'pointe-helice', 'pointe-retournable',
   'couronne-moletee', 'base-roue-libre', 'ame-de', 'ressort-poussoir', 'pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse',
-  'couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs'], CLE = 'toupie-cafard-2-v1';
-assert.equal(P.PIECES.length, 118); assert.equal(new Set(P.PIECES.map(p => p.id)).size, 118);
+  'couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs', ...P.IDS_28_12], CLE = 'toupie-cafard-2-v1'; // 28/12 : + les 24 nouvelles
+assert.equal(P.PIECES.length, 142); assert.equal(new Set(P.PIECES.map(p => p.id)).size, 142);
 // 1. budget : bonus = malus, comme les autres pièces de la même rareté
 const totaux = p => Object.values(P.niveauxPiece(p, 1)).reduce((t, v) => (t[v > 0 ? 0 : 1] += Math.abs(v), t), [0, 0]);
 for (const id of NEUVES) { const p = P.PIECE[id], [b, m] = totaux(p); console.log(id.padEnd(22), 'bonus', b.toFixed(2), 'malus', m.toFixed(2)); for (const s of Object.keys(p.niveaux)) assert.ok(ST.STATS.some(x => x.id === s), s); for (const st of Object.values(ST.statsToupie({ ...P.DEPART, [p.slot]: id }, {}, { [id]: 5 }))) assert.ok(typeof st !== 'number' || Number.isFinite(st), id); }
