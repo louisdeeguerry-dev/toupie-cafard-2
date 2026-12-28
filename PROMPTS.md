@@ -4282,3 +4282,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** — Chef de projet : abandonner l'idée d'une même hausse de 25 % par achat pour toutes les stats ; changer seulement le Coup de pouce, au même pourcentage que l'Élan.
 
 **En cours** : Coup de pouce +12,2 cm/s par achat commun (avant +30,9), premier lot 8 💰 (avant 19), version définitive chez le Développeur (branche `pouce-elan`). Les autres stats ne bougent pas. Ensuite une seule vérification d'équilibrage.
+
+## 2026-12-28 — Un Coup de pouce qui a un sens pour les bots (PC)
+
+**Prompt optimisé** — Équilibreur : les bots doivent utiliser leur Coup de pouce avec un but. Contre les gobelins, aller vers d'autres gobelins ; en duel, comparer leurs stats à celles de l'adversaire, puis forcer le contact ou l'éviter, surtout s'ils sont en train de perdre.
+
+**En cours** : aujourd'hui, en duel, les bots du jeu et les joueurs simulés poussent toujours vers l'adversaire (lu dans `match.js` et `pouce.mjs`). Une fonction de décision commune est demandée à l'Équilibreur, le Développeur la branchera dans le jeu. La grande vérification attend cette étape.
