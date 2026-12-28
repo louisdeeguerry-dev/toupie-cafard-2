@@ -4385,3 +4385,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** régler la table POINT pour qu'un achat commun d'Élan et un de Rotation ajoutent en moyenne autant de dégâts par coup qu'un achat de Poids ; les Lames un peu plus que le Poids, et un peu plus qu'aujourd'hui.
 **Lancé :** Équilibreur : moyenne mesurée sur de vrais contacts, puis POINT (Poids = référence), puis prix. Rien changé en ligne.
+
+## 2026-12-28 — Élan et Rotation un peu sous le Poids (téléphone)
+
+**Prompt optimisé :** viser pour Élan et Rotation une moyenne de dégâts légèrement inférieure au Poids, car Glisse, Perte de vitesse et Second souffle les prolongent.
+**Lancé :** Équilibreur : environ 10 % sous le Poids, contrôlé avec ces trois stats. Rien changé en ligne.
