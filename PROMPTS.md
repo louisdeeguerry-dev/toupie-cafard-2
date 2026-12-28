@@ -4355,3 +4355,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** (1) le total des points des pièces peut passer sous 0 dans une stat (plus de malus bloqué) ; (2) augmenter un peu les dégâts des toupies pour que les duels du début de partie aient un enjeu ; (3) augmenter encore la valeur des pièces, bonus et malus.
 **Lancé :** (1) Développeur, branche `pieces-sous-zero` ; (2) mesures de l'Équilibreur sur deux pistes (vie perdue, force des coups), choix de Louis demandé ; (3) mesuré à +25 % et +50 % après (1).
+
+## 2026-12-28 — Enjeu des premiers duels : « La force des coups » (téléphone)
+
+**Prompt optimisé :** Équilibreur : pour que les duels aient un enjeu dès l'étape 1, augmenter un peu la force des coups (gobelins et duels ensemble), sans duel fini en un seul coup et sans que l'argent s'emballe.
+**Lancé :** mesure de ×1,15, ×1,3 et ×1,5 ; rien de réglé pour l'instant.
