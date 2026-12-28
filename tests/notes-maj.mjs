@@ -53,7 +53,8 @@ ok(Math.round(g30 * 100) === 6 && L27('glisse').includes('6 %'), `27/12 Glisse �
 
 // Note « Équilibrage du 28 décembre » : avant = l'interrupteur, après = le jeu actuel
 const n28 = NOTES.find(n => n.id === '2026-12-28-equilibrage-3'), L28 = s => n28.lignes.filter(x => x.stat === s).map(x => x.fr).join(' | ');
-for (const s of ['puissance', 'feu', 'laser', 'amplification', 'precision', 'souffle']) { const a = AV.prix[s], b = [0, 1, 2].map(n => AMELIO[s].prix(n)), t = L28(s);
+{ const { PRIX_PROPRE } = await import(pathToFileURL(path.join(R, 'src/data/pieces.js')).href), n = NOTES.find(x => x.id === '2026-12-29-feu-prix'); ok(n && Math.round((PRIX_PROPRE.feu / 2 - 1) * 100) === 30 && /30 %/.test(n.lignes[0].fr) && /30%/.test(n.lignes[0].en), '28/12 soir feu : prix + 30 %'); }
+for (const s of ['puissance', 'feu', 'laser', 'amplification', 'precision', 'souffle']) { const a = AV.prix[s], b = s === 'feu' ? a.map(x => x * 2) : [0, 1, 2].map(n => AMELIO[s].prix(n)), t = L28(s); // feu : × 2 le matin du 28/12, × 2,6 le soir (note à part)
   ok([0, 1, 2].every(i => t.includes(`${a[i]} → ${b[i]} 💰`)), `28/12 ${s} : prix ${a.join(', ')} → ${b.join(', ')}`, t); if (!['souffle', 'feu', 'laser', 'amplification'].includes(s)) ok(AV.eff[s] === st.effet(s, 1), `28/12 ${s} : effet inchangé`, [AV.eff[s], st.effet(s, 1)]); }
 for (const [s, a, b] of [['poids', '4,4', '2,9'], ['critique', '2,2', '1,4'], ['blocage', '1,5', '1,4'], ['souffle', '0,15', '0,091']])
   ok(AV.eff[s].includes(a) && st.effet(s, 1).includes(b) && L28(s).includes(a) && L28(s).includes(b), `28/12 ${s} : ${a} → ${b}`, [AV.eff[s], st.effet(s, 1), L28(s)]);
