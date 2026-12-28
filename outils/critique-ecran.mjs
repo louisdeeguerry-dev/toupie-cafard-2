@@ -47,7 +47,7 @@ for (const mobile of [false, true]) {
         const f0 = ph.critPouvoirFx.f; ph.critPouvoirFx.f = (...a) => { window.__crit.sources[a[2]] = (window.__crit.sources[a[2]] || 0) + 1; return f0(...a); }; window.__ph = ph; });
       let lances = 0;
       for (let i = 0; i < 60; i++) { // le duel ne part que 7 à 8 s après, le premier éclair 3 s plus tard
-        await p.evaluate(() => { for (const t of window.__ph.toupies) if (t.camp === 'joueur') { t.s.crit = 1; t.s.critMult = 2; t.s.arc = 3; t.s.arcPortee = 0.6; t.s.lames = 0.01; } });
+        await p.evaluate(() => { for (const t of window.__ph.toupies) if (t.camp === 'joueur') { t.s.crit = 1; t.s.critMult = 2; t.s.arc = 3; t.s.arcPortee = 3; /* plus grand que l’arène : deux toupies arrêtées aux bords opposés (terrain collant) restaient hors de portée */ t.s.lames = 0.01; } });
         lances += await p.evaluate(() => { try { window.__tc2.lancerDirect(0, 0, -1, 1); return 1; } catch { return 0; } });
         await p.waitForTimeout(500);
         const c = await p.evaluate(() => window.__crit); if (c.pops >= 3 && (nom === 'gobelins' || c.sources.arc)) break;
