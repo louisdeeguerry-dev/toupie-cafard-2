@@ -120,7 +120,7 @@ const rien = (a, n) => a.jeu.boites === n && !a.jeu.cadeaux && !a.jeu.attente &&
 
 // 5. Jamais pendant une partie ni par-dessus une autre fenêtre ; anglais ; captures PC et téléphone
 { const { ctx, p, err } = await contexte({ stockage: { 'toupie-cafard-2-v1': L } }); await aller(p);
-  const ajouter = () => p.evaluate(() => { const s = window.__tc2.save(); s.boites += 20; s.cadeaux = [CODE]; s.cadeauxAAnnoncer = [CODE]; localStorage.setItem('toupie-cafard-2-v1', JSON.stringify(s)); });
+  const ajouter = () => p.evaluate(CODE => { const s = window.__tc2.save(); s.boites += 20; s.cadeaux = [CODE]; s.cadeauxAAnnoncer = [CODE]; localStorage.setItem('toupie-cafard-2-v1', JSON.stringify(s)); }, CODE);
   await p.evaluate(() => window.__tc2.demarrerTest(1)); await ajouter(); await p.waitForTimeout(4500); const a = await etat(p);
   ok(!a.fenetre && a.fois === 0, '5 pendant une partie : pas de fenêtre', a);
   await recharger(p); await attendreFenetre(p); const b = await etat(p); ok(!!b.fenetre, '5 retour à l\'accueil (rechargé) : la fenêtre s\'ouvre', b); await merci(p);
