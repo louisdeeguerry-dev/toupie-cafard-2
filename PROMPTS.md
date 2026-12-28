@@ -4192,3 +4192,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **🎯 Prompt optimisé** — Rôle : chef de projet et Équilibreur. Demande de Louis du 27/12 : parties entières accélérées, 3 stats bannies par joueur, joueurs forts ; affaiblir par le prix OU par la valeur, jamais les deux ; pièces toujours à l'équilibre ; note dans « Nouveautés » ; tableau avant/après.
 
 **Fait** : dix stats réglées et 46 pièces ajustées (1 200 parties de vérification, argent moyen 669 → 679 💰) ; tableau `apercus/equilibrage-28-12/avant-apres.png` ; publié avec le relevé des vraies parties (abfe2f5, version 9cf6377f).
+
+## 2026-12-28 — Laser trois fois plus cher, contre un montage abusif (PC)
+
+**🎯 Prompt optimisé** — Rôle : chef de projet et Équilibreur. Chercher les montages trop forts du réglage du 28/12 avec des joueurs forts, corriger un abus confirmé d'une seule façon (prix ou valeur), pièces à l'équilibre, note « Nouveautés ».
+
+**Fait** : Laser prix × 3 (4, 7, 11 → 12, 21, 33 💰), Prisme miroir et Pointe de cristal ajustées ; texte de l'Amplification corrigé (prix triple, pas double) ; publié (f43d1cb, version 4abbc019).
