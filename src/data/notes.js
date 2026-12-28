@@ -12,6 +12,14 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-critique-partout', date: '2026-12-28', // 28/12 (Louis) : src/physics.js, globalThis.__CRIT_CONTACT_SEUL_28_12 = ancien jeu ; aucune valeur de POINT ni prix changé
+    titre: { fr: 'Coup critique', en: 'Critical hit' },
+    lignes: [
+      { groupe: 'renforce', stat: 'critique', fr: 'Coup critique : les éclairs, le laser, la traînée de feu et, en duel, la toile peuvent aussi faire des critiques, avec la même chance que tes coups (une toile critique freine plus fort)', en: 'Critical hit: lightning, laser, the fire trail and, in duels, webs can now land critical hits too, with the same chance as your hits (a critical web slows harder)' },
+      { groupe: 'renforce', stat: 'amplification', fr: 'Amplification : un coup critique double aussi les dégâts en plus (à 100 % de critique, coup et bonus sont doublés)', en: 'Amplification: a critical hit now doubles the extra damage too (at 100% critical, the hit and the bonus are doubled)' },
+    ],
+  },
+  {
     id: '2026-12-29-pouce-elan', date: '2026-12-28', // 28/12 soir : POINT.pouce 3,8 → 1,5 et prix propre × 0,39 (POUCE_AVANT_ELAN, src/data/pieces.js) ; les pièces gardent leur effet
     titre: { fr: 'Coup de pouce', en: 'Flick' },
     lignes: [

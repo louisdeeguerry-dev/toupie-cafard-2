@@ -18,6 +18,16 @@ import { creerLaser, pulserLaser, casserLaser, eclairFx, jetToile, majPouvoirsFx
 export const toupies = [];
 // Relais des effets visuels vers l'invité d'un duel entre humains (1/12) : match.js y branche l'envoi réseau
 export const relaisFx = { f: null };
+// 28/12 (Louis : « il faut bien que les éclairs, la toile, la traînée de feu et le laser puissent faire des coups critiques. Et si on est à 100 % de
+// critique et qu'on a de l'amplification, les dégâts sont doublés avec l'amplification ») : même chance (s.crit) et même ×critMult que le coup, contre
+// les gobelins et en duel. Un tirage par éclair, par ligne de laser qui touche, par toile lancée (sa FORCE × critMult) et par paquet de brûlure (feu :
+// jamais par image, donc rien ne dépend du nombre d'images par seconde). L'Amplification est ajoutée au coup AVANT le critique.
+// Avant (le critique sur le seul coup de contact, Amplification ajoutée après) : globalThis.__CRIT_CONTACT_SEUL_28_12 = true
+const CRIT_SEUL = () => !!globalThis.__CRIT_CONTACT_SEUL_28_12;
+const tirerCrit = t => !!(t?.s?.crit && Math.random() < t.s.crit);
+// Critique d'un pouvoir en duel (ou d'une toile) : rien ne se calcule ici, la partie affiche le 💥 (et le relaie à l'invité). (x, z, source, camp touché)
+export const critPouvoirFx = { f: null };
+const PAQUET_FEU_DUEL = 0.01; // feu en duel : un tirage de critique par 1 % de la rotation de départ brûlé (mêmes tirages à 30 ou 60 images/s)
 const relais = (k, d) => relaisFx.f?.(k, d);
 let idLaser = 0;
 // DEGATS_BASE (2,6) et ROTATION_CAFARD (400) : src/config.js depuis le 18/12 (l'affichage des stats calcule le même coup)
@@ -283,7 +293,9 @@ function lancerToile(t) {
   let x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
   const dc = Math.hypot(x, z), lim = ARENE_R - rayon; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
   // Jet de soie : la toile vole jusqu'au point visé (0,3 s) et ne devient un piège qu'à l'arrivée
-  jetToile(t, x, z, t.camp, 0.3, () => poserToile(x, z, rayon, s.toileDuree, t.camp, TOILE_AVANT() ? s.toile : pouvoirAvecLames(s.toile, s, 'toile') /* 27/12 : + part fixe des Lames */));
+  const crit = !CRIT_SEUL() && tirerCrit(t); // 28/12 : une toile critique a sa FORCE × critMult (freinage et rotation perdue des toupies). Les gobelins, eux, sont
+  // ralentis d'un ×0,25 fixe qui ne lit pas la force (bugs.js) : chez eux le critique de la toile ne change rien, donc pas de 💥 hors duel
+  jetToile(t, x, z, t.camp, 0.3, () => { poserToile(x, z, rayon, s.toileDuree, t.camp, (TOILE_AVANT() ? s.toile : pouvoirAvecLames(s.toile, s, 'toile') /* 27/12 : + part fixe des Lames */) * (crit ? s.critMult : 1)); if (crit && duel) critPouvoirFx.f?.(x, z, 'toile', null); });
   relais('j', { dx: t.x, dz: t.z, x, z, r: rayon, vie: s.toileDuree, camp: t.camp });
 }
 // Bobine Tesla et Lance-toile (Louis, 30/11) : chaque stat ne compte qu'UNE fois.
@@ -303,14 +315,16 @@ function tirerArc(t, cb) {
   for (const o of toupies) if (o.lancee && !o.tombe && o.camp !== t.camp) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; cible = o; } }
   if (cible) { // duel : comme un coup de la toupie (ses lames comptent)
     dessinerEclair(t, cible);
-    cible.rotation -= cible.rotationMax * CHOC.arcToupie * pouvoirAvecLames(s.arc, s, 'arc', forceElectrique(t), 1 / CHOC.masseRef); cible.flash = 1;
+    const crit = !CRIT_SEUL() && tirerCrit(t); // 28/12 : un tirage par éclair
+    cible.rotation -= cible.rotationMax * CHOC.arcToupie * pouvoirAvecLames(s.arc, s, 'arc', forceElectrique(t), 1 / CHOC.masseRef) * (crit ? s.critMult : 1); cible.flash = 1;
+    if (crit) critPouvoirFx.f?.(cible.x, cible.z, 'arc', cible.camp);
     cb.eclair?.(cible); return true;
   }
   let c = null; bd = portee;
   for (const o of cafards) if (!o.mort && o.chute <= 0) { const d = Math.hypot(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; c = o; } }
   if (!c) return false; // pas de cible à portée : la charge attend
   dessinerEclair(t, c);
-  frapperCafard(t, c, DEGATS_BASE * pouvoirAvecLames(s.arc, s, 'arc', forceElectrique(t), 1 / CHOC.masseRef), cb, true); // un coup de la toupie, sans propagation
+  frapperCafard(t, c, DEGATS_BASE * pouvoirAvecLames(s.arc, s, 'arc', forceElectrique(t), 1 / CHOC.masseRef), cb, true, false, 0, !CRIT_SEUL(), 'arc'); // un coup de la toupie, sans propagation (28/12 : avec son critique)
   cb.eclair?.(c);
   return true;
 }
@@ -342,9 +356,9 @@ function majLaser(dt, cb) {
     // La PREMIÈRE chose qui traverse la ligne la casse et prend les dégâts : un cafard, ou une toupie adverse
     let victime = cafards.find(c => !c.mort && c.chute <= 0 && distSeg(c, s.a, s.b) < c.r * 0.6);
     const longueur = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z) / (2 * ARENE_R) * CHOC.laserLong; // plus la ligne est longue, plus elle fait mal (une diagonale ≈ 2 coups)
-    if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * pouvoirAvecLames(T.s.laser, T.s, 'laser') * longueur * 1.2 /* 10/12 : +20 % */, cb, true); continue; }
+    if (victime) { retirerSegment(s); frapperCafard(T, victime, DEGATS_BASE * pouvoirAvecLames(T.s.laser, T.s, 'laser') * longueur * 1.2 /* 10/12 : +20 % */, cb, true, false, 0, !CRIT_SEUL(), 'laser'); continue; } // 28/12 : un tirage quand la ligne touche
     victime = toupies.find(o => o.lancee && !o.tombe && o.camp !== T.camp && distSeg(o, s.a, s.b) < o.s.rayon * 0.7);
-    if (victime) { retirerSegment(s); victime.rotation -= victime.rotationMax * CHOC.laserToupie * (globalThis.__LASER_SANS_LAMES_DUEL ? T.s.laser : pouvoirAvecLames(T.s.laser, T.s, 'laser')) * longueur; victime.brulure = 0.3; } // 27/12 (Louis : « comme les gobelins ») : en duel aussi, + part fixe des Lames ; ancien : globalThis.__LASER_SANS_LAMES_DUEL = true
+    if (victime) { retirerSegment(s); const crit = !CRIT_SEUL() && tirerCrit(T); victime.rotation -= victime.rotationMax * CHOC.laserToupie * (globalThis.__LASER_SANS_LAMES_DUEL ? T.s.laser : pouvoirAvecLames(T.s.laser, T.s, 'laser')) * longueur * (crit ? T.s.critMult : 1); victime.brulure = 0.3; if (crit) critPouvoirFx.f?.(victime.x, victime.z, 'laser', victime.camp); } // 27/12 (Louis : « comme les gobelins ») : en duel aussi, + part fixe des Lames ; ancien : globalThis.__LASER_SANS_LAMES_DUEL = true
   }
 }
 
@@ -405,14 +419,18 @@ function dessinerEclair(a, b) {
 }
 
 // ---------------------------------------------------------------- Coups sur les cafards
-function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false, bonus = 0) { // bonus (27/12) : Amplification, coup de contact seulement ; fixe (26/12) : dégâts du feu, qu'aucune augmente ne change
+function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false, bonus = 0, peutCrit = !depuisEclair, source = null) { // 28/12 : peutCrit (« peut faire un critique ») est séparé de depuisEclair (« ne se propage pas ») ; source : 'eclair', 'arc', 'laser', 'feu' (affichage) // bonus (27/12) : Amplification, coup de contact seulement ; fixe (26/12) : dégâts du feu, qu'aucune augmente ne change
   let crit = false;
   const plusAugCafards = !fixe && !globalThis.__MULTIPLICATIONS_27_12 ? t.s.plusCafards || 0 : 0; // 27/12 : +X dégâts par coup (valeurs fixes)
   if (!fixe) { if (globalThis.__MULTIPLICATIONS_27_12) degats *= t.s.multCafards || 1; else degats += plusAugCafards; } // 15/12 : augmentes Insecticide (dégâts sur les cafards seulement)
-  if (!depuisEclair && t.s.crit && Math.random() < t.s.crit) crit = true;
+  if (CRIT_SEUL()) peutCrit = !depuisEclair;
+  if (peutCrit && t.s.crit && Math.random() < t.s.crit) crit = true;
+  const armure = d => c.armure ? (d * d) / (d + c.armure) : d; // cafard blindé : l'armure absorbe surtout les petits coups (3/12 : sans plancher)
+  let sansCrit = null; // 28/12 : base des éclairs en chaîne (chacun tire son propre critique)
   if (globalThis.__MULTIPLICATIONS_27_12) { if (crit || bonus) degats *= (crit ? t.s.critMult : 1) + bonus; } // ancien : l'Amplification était un % du coup, ajouté au multiplicateur du critique
-  else { if (crit) degats *= t.s.critMult; degats += bonus; } // 27/12 (valeurs fixes) : +X dégâts, ajoutés une seule fois, jamais multipliés par le critique
-  if (c.armure) degats = (degats * degats) / (degats + c.armure); // cafard blindé : l'armure absorbe surtout les petits coups (3/12 : sans plancher)
+  else if (CRIT_SEUL()) { if (crit) degats *= t.s.critMult; degats += bonus; } // 27/12 (valeurs fixes) : +X dégâts, ajoutés une seule fois, jamais multipliés par le critique
+  else { degats += bonus; sansCrit = armure(degats); if (crit) degats *= t.s.critMult; } // 28/12 : (coup + charges) × critique
+  degats = armure(degats);
   c.vie -= degats; c.flash = 1;
   if (plusAugCafards && t.s.noterCafards) t.s.noterCafards(plusAugCafards); // 27/12 (valeurs fixes)
   else if (!fixe && globalThis.__MULTIPLICATIONS_27_12 && t.s.noterCafards && (t.s.multCafards || 1) !== 1) t.s.noterCafards(degats * (1 - 1 / t.s.multCafards)); // 17/12 soir : dégâts bonus des augmentes (socle)
@@ -422,8 +440,8 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false, bon
       const gain = t.s.souffle * t.rotationMax * 0.5 ** (t.souffleN || 0); // ÷2 à chaque cafard (Louis, 8/12 : sinon la toupie tourne à l'infini) ; le 1er gain, lui, n'a pas de maximum
       t.souffleN = (t.souffleN || 0) + 1; t.rotation += gain; /* 8/12 : plus de maximum (Louis) — le souffle peut dépasser la rotation de départ */ t.souffleRendu += gain;
     }
-    cb.tue?.(c, t, crit);
-  } else if (c.vie > 0) cb.touche?.(c, t, degats, crit);
+    cb.tue?.(c, t, crit, source);
+  } else if (c.vie > 0) cb.touche?.(c, t, degats, crit, source);
   // Éclairs en chaîne
   if (!depuisEclair && t.s.eclair && Math.random() < t.s.eclair) {
     let de = c, deja = new Set([c]);
@@ -433,7 +451,7 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false, bon
       if (!best) break;
       dessinerEclair(de, best);
       deja.add(best);
-      frapperCafard(t, best, degats * t.s.eclairDegats, cb, true);
+      frapperCafard(t, best, (sansCrit ?? degats) * t.s.eclairDegats, cb, true, false, 0, !CRIT_SEUL(), 'eclair'); // 28/12 : un tirage de critique par éclair, sans nouvelle propagation
       de = best;
     }
     cb.eclair?.(c);
@@ -704,13 +722,18 @@ export function majToupies(dt, cb) {
       if (c.mort || c.chute > 0) continue;
       const n = passagesDeFeu(c.x, c.z, c.r * 0.5); if (!n) continue;
       c.brule = (c.brule || 0) + n * CHOC.feuRefGobelin * dt;
-      if (c.brule > PAQUET_FEU) { const b = c.brule; c.brule = 0; frapperCafard(poseur, c, b, cb, true, true); }
+      if (c.brule > PAQUET_FEU) { const b = c.brule; c.brule = 0; frapperCafard(poseur, c, b, cb, true, true, 0, !CRIT_SEUL(), 'feu'); } // 28/12 : un tirage de critique par paquet
     }
     for (const t of toupies) {
       if (!t.lancee || t.tombe) continue;
       const n = passagesDeFeu(t.x, t.z, t.s.rayon * 0.6, t.camp); if (!n) continue;
-      t.rotation -= t.rotationMax * CHOC.feuRefToupie * n * dt;
+      const perteFeu = t.rotationMax * CHOC.feuRefToupie * n * dt;
+      t.rotation -= perteFeu;
       t.brulure = 0.3; // repère visuel (lueur orange)
+      if (!CRIT_SEUL()) { // 28/12 : critique par paquet de 1 % de la rotation de départ (jamais par image) ; en moyenne × (1 + crit × (critMult − 1))
+        t.feuCrit = (t.feuCrit || 0) + perteFeu; const paquet = PAQUET_FEU_DUEL * t.rotationMax;
+        while (t.feuCrit >= paquet) { t.feuCrit -= paquet; if (tirerCrit(poseur)) { t.rotation -= paquet * (poseur.s.critMult - 1); critPouvoirFx.f?.(t.x, t.z, 'feu', t.camp); } }
+      }
     }
   }
   majLaser(dt, cb);
@@ -951,7 +974,8 @@ function frapperToupie(att, cible, vImpact, wAtt, cb, contact, sansPoussee = fal
   const crit = !!(att.s.crit && Math.random() < att.s.crit); // mêmes critiques que contre les cafards
   const bonus = prendreCharge(att); // 27/12 : Amplification (vidée même si le coup est bloqué) ; 27/12 soir : charges × s.amplification
   if (globalThis.__MULTIPLICATIONS_27_12) { if (crit || bonus) perte *= (crit ? att.s.critMult : 1) + bonus; } // ancien : % du coup
-  else { if (crit) perte *= att.s.critMult; if (bonus) perte += rotationPerdueCoup(cible.rotationMax, ampliDuel(bonus), cible.s.inertie); } // 27/12 : +X dégâts de duel, une seule fois, hors critique
+  else if (CRIT_SEUL()) { if (crit) perte *= att.s.critMult; if (bonus) perte += rotationPerdueCoup(cible.rotationMax, ampliDuel(bonus), cible.s.inertie); } // 27/12 : +X dégâts de duel, une seule fois, hors critique
+  else { if (bonus) perte += rotationPerdueCoup(cible.rotationMax, ampliDuel(bonus), cible.s.inertie); if (crit) perte *= att.s.critMult; } // 28/12 : (coup + charges) × critique
   // Blocage : un % des coups reçus est ANNULÉ (ni dégâts, ni projection)
   if (cible.s.blocage && Math.random() < cible.s.blocage) { cb.choc?.(att, cible, 0, true, false, contact); return; }
   // Projection : plus le coup fait de dégâts, plus la cible est projetée ; son poids la retient
@@ -974,3 +998,6 @@ function animerChute(t, dt) {
   t.mesh.racine.position.y = k * 0.01;
   t.vx *= 0.9; t.vz *= 0.9;
 }
+
+// 28/12 : accès des essais aux pouvoirs (tests/critique-partout.mjs) ; le jeu ne s'en sert pas
+export const essaiCrit = { frapperCafard, tirerArc, lancerToile, frapperToupie, nouveauSegment, majLaser, nouvelleFlamme, lasers, flammes };

@@ -181,6 +181,10 @@ if (EQUILIBRE_17_12) {
   STAT.chance.desc = PROBA_EXP ? 'Des gobelins dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). La part de dorés s\'approche de 100 % sans jamais l\'atteindre.'
     : 'Des gobelins dorés qui rapportent plus (+80 % de la prime de base, qui s\'ajoute à la Prime et au Combo). Chaque point ajoute le même % de dorés ; au-delà de 100 %, le surplus devient de la Prime.';
   if (!PROBA_EXP && globalThis.__CRIT_X2) STAT.critique.desc = 'Chance d\'infliger un coup ×2, contre les gobelins comme contre les toupies. Un critique fait toujours ×2 : à 100 %, tous les coups sont critiques et un point de plus n\'a plus d\'effet.'; // 18/12 (étape 4) : l'ancien texte (surplus → ×2,2) n'était plus vrai depuis le 17/12 soir
+  if (!globalThis.__CRIT_CONTACT_SEUL_28_12) { // 28/12 (Louis) : les pouvoirs font aussi des critiques ; l'Amplification est comptée avant le critique
+    STAT.critique.desc += ' Les éclairs, le laser, la traînée de feu et, en duel, la toile (plus forte) peuvent aussi faire des critiques, avec la même chance.';
+    if (STAT.amplification) STAT.amplification.desc += ' Un coup critique double aussi ces dégâts en plus.';
+  }
   STAT.tirelire.desc = 'Intérêts touchés en appuyant sur Prêt, sur l\'argent qu\'il te reste APRÈS tes achats : 5 % par manche, et chaque niveau de Tirelire monte ce taux, sans maximum. Sans plafond non plus sur l\'argent gardé, mais chaque 💰 gardé rapporte un peu moins que le précédent (100 💰 gardés comptent pour 69, 1 000 pour 240). La fraction s\'accumule de manche en manche.';
   STAT.endurance.desc += ' Chaque point retire la même quantité : avec énormément de points (une partie exceptionnelle), une toupie peut ne plus rien perdre.';
   STAT.tirelire.fmt = s => `${nb(s.tauxInteret * 100)} % d'intérêts par manche (100 💰 gardés → ${nb(interets(100, s))} 💰, 1 000 → ${nb(interets(1000, s))} 💰)`;

@@ -283,9 +283,12 @@ export const NOMS_DUEL = ['tours', 'rotation', 'lames', 'masse', 'inertie', 'vit
 // 26/12 : le feu a des dégâts fixes, sa force en duel suit la DURÉE des flammes. Calé sur la physique (donnees/feu-fixe-26-12.json : +0,22 à 2 s, +0,47 à 4 s,
 // divisé par le poids du feu, 0,034) ; les poids de POIDS_DUEL ne changent pas.
 const FEU_DUREE_DUEL = 3.3;
+// 28/12 : les pouvoirs et l'Amplification font aussi des critiques (physics.js) : en moyenne × (1 + crit × (critMult − 1)). Avant : __CRIT_CONTACT_SEUL_28_12
+const critPouvoirs = s => globalThis.__CRIT_CONTACT_SEUL_28_12 ? 1 : 1 + (s.crit || 0) * ((s.critMult || 2) - 1); // Ancien (version en ligne fe42d98, critique sur le seul coup de contact) : globalThis.__CRIT_CONTACT_SEUL_28_12 = true
 export function grandeursDuel(s) {
+  const kc = critPouvoirs(s);
   return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / MASSE_BASE), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
-    globalThis.__FEU_AVANT_26_12 ? s.feu || 0 : FEU_DUREE_DUEL * (s.feuDuree || 0) * forceFeu(s) /* 27/12 : Feu doux, force 0,06 : même poids, vérifié en physique (50 / 66 / 66 / 72 % à 10 / 14 / 20 / 30 points) */, s.arc || 0, globalThis.__LASER_SANS_LAMES_DUEL ? s.laser || 0 : pouvoirAvecLames(s.laser || 0, s, 'laser') /* 27/12 : comme en physique, les Lames renforcent le laser en duel */, (s.toile || 0) * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames) /* 26/12 : la force d'une toile suit aussi les Lames */, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1,
+    (globalThis.__FEU_AVANT_26_12 ? s.feu || 0 : FEU_DUREE_DUEL * (s.feuDuree || 0) * forceFeu(s) * kc) /* 27/12 : Feu doux, force 0,06 : même poids, vérifié en physique (50 / 66 / 66 / 72 % à 10 / 14 / 20 / 30 points) ; 28/12 : × critique (pas l'ancien feu) */, (s.arc || 0) * kc, (globalThis.__LASER_SANS_LAMES_DUEL ? s.laser || 0 : pouvoirAvecLames(s.laser || 0, s, 'laser')) * kc /* 27/12 : comme en physique, les Lames renforcent le laser en duel */, (s.toile || 0) * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames) * kc /* 26/12 : la force d'une toile suit aussi les Lames */, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1,
     globalThis.__POUCE_AVANT_27_12 ? 0 : Math.sqrt(Math.max(0, s.pouce || 0))]; // 27/12 : le Coup de pouce en duel, qui plafonne (racine de la part de l'élan)
 }
 // 78 mesures (33 « avec / sans points » + 45 paires de stratégies) : +2 points de Second souffle gagnent 91 % des duels, Laser 77 %, Endurance 80 %…
@@ -312,7 +315,7 @@ export const gainAmpli = bonus => 1 + 0.04 * bonus;
 // gobelins 1,04 (étape 1) et 1,03 (étape 4) ; duel 1,01 (normal), 1,61 (rebondissant), 1,01 (cuve), aucune sur le collant -> 1,07 sur les quatre terrains
 export const CHARGES_GOBELINS = 1.03, CHARGES_DUEL = 1.07;
 const chargesMoy = duel => globalThis.__AMPLI_UNE_CHARGE ? 1 : duel ? CHARGES_DUEL : CHARGES_GOBELINS;
-export const partAmpli = (s, duel = false) => chargesMoy(duel) * (globalThis.__MULTIPLICATIONS_27_12 ? s.amplification || 0 : (s.amplification || 0) / Math.max(0.1, coupCafard(s)));
+export const partAmpli = (s, duel = false) => chargesMoy(duel) * (globalThis.__MULTIPLICATIONS_27_12 ? s.amplification || 0 : (s.amplification || 0) / Math.max(0.1, coupCafard(s))); // 28/12 : (coup + charges) × critique garde cette part ; le critique du coup est déjà compté ailleurs
 export const gainLames = portee => (1 + 15 * portee) ** 0.8; // gobelins écrasés : × 1,25 / 1,40 / 1,83 / 2,12 (moyenne des étapes 2, 4 et 6)
 export function forceDuel(j) {
   const s = statsToupie(j.equipe, j.niveaux, j.nivPieces);

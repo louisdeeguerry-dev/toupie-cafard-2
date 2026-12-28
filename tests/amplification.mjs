@@ -1,7 +1,7 @@
 // 27/12 (Équilibreur) : règle de l'Amplification (docs/AMPLIFICATION.md), en VRAIE physique (src/physics.js), Chrome sans réseau.
 // Un bord touché (4 terrains) charge la toupie ; 27/12 soir : les charges se CUMULENT (une par vrai rebond, rien en restant collée ou en glissant au bord) ;
 // le prochain coup de contact fait + charges × s.amplification, puis charges à 0 ; gobelins et duels ; ancienne règle (une charge) : __AMPLI_UNE_CHARGE ;
-// 27/12 (valeurs fixes) : s.amplification = dégâts AJOUTÉS (contre un gobelin ; en duel ampliDuel), une seule fois, jamais multipliés par le critique ;
+// 27/12 (valeurs fixes) : s.amplification = dégâts AJOUTÉS (contre un gobelin ; en duel ampliDuel), une seule fois, multipliés eux aussi par le critique depuis le 28/12 (avant : __CRIT_CONTACT_SEUL_28_12) ;
 // ancien jeu en % (globalThis.__MULTIPLICATIONS_27_12) : critique et bonus s'ajoutent ; coup bloqué : charge vidée ; feu et laser : ni bonus ni charge vidée ; nouveau lancer : charge vide ; lueur ; invité en ligne ;
 // prix ; anglais ; interrupteur __SANS_AMPLIFICATION.
 // Lancer : node tests/amplification.mjs <dossier playwright-core>
@@ -30,7 +30,7 @@ const mesurer = () => (async () => {
     v('interrupteur : aucun bonus', bonus === 0); v('interrupteur : la stat n\'existe plus', !S.STATS.some(s => s.id === 'amplification') && !B.AMELIO.amplification);
     reset(); const t = T(PTS); t.x = cfg.ARENE_R - t.s.rayon - 0.001; t.vx = 1; ph.majToupies(1 / 60, {}); v('interrupteur : un bord ne charge plus', !t.charge && !t.mesh.lueurCharge); return r;
   }
-  const une = !!globalThis.__AMPLI_UNE_CHARGE, anc = !!globalThis.__MULTIPLICATIONS_27_12, plus = (a, b) => anc ? a / b - 1 : a - b; // ancien : part du coup ; valeurs fixes : dégâts ajoutés
+  const une = !!globalThis.__AMPLI_UNE_CHARGE, anc = !!globalThis.__MULTIPLICATIONS_27_12, kc = globalThis.__CRIT_CONTACT_SEUL_28_12 ? 1 : 2 /* 28/12 : le critique (×2 ici) multiplie aussi les charges */, plus = (a, b) => anc ? a / b - 1 : a - b; // ancien : part du coup ; valeurs fixes : dégâts ajoutés
   if (anc) v('ancien : bonus = 4 % par point', proche(bonus, PTS * 0.04), `${PTS} points = +${(100 * bonus).toFixed(0)} %`);
   else { v('bonus = points × POINT (dégâts)', proche(bonus, PTS * P.POINT.amplification), `${PTS} points = +${bonus.toFixed(3)} dégâts`);
     const base = S.coupCafard(S.calculer({})); v('pas de départ = 4 % du coup de base', proche(P.POINT.amplification, 0.04 * base, 0.01), `${P.POINT.amplification} pour un coup de ${base.toFixed(3)}`); }
@@ -45,8 +45,8 @@ const mesurer = () => (async () => {
   const coup = (charge, crit) => { reset(); const t = T(PTS); if (crit) { t.s.crit = 1; t.s.critMult = 2; } t.vx = 0; t.vz = 1; t.x = t.z = 0; t.charge = charge; const c = bugs.ajouterCafard({ vieBase: 1e9, type: 'cafard' }) || bugs.cafards.at(-1); c.chute = 0; c.coup = 0; c.x = t.s.rayon + c.r * 0.85 - 0.001; c.z = 0; const v0 = c.vie; ph.majToupies(1 / 60, {}); return [v0 - c.vie, t]; };
   const [d0] = coup(0), [d1, t1] = coup(1), [d2] = coup(0, true), [d3] = coup(1, true), [d4, t4] = coup(3), [d5c] = coup(3, true);
   v('gobelin : coup chargé + bonus, puis charge vide et lueur éteinte', proche(plus(d1, d0), bonus) && t1.charge === 0 && !t1.mesh.lueurCharge?.visible, `+${plus(d1, d0).toFixed(3)}`);
-  v('gobelin : 3 charges = + 3 × bonus (addition), puis 0 ; avec critique : + 3 × bonus une fois', proche(plus(d4, d0), 3 * bonus) && t4.charge === 0 && (anc ? proche(d5c / d0, 2 + 3 * bonus) : proche(d5c - d2, 3 * bonus)), `+${plus(d4, d0).toFixed(3)} pour ${(3 * bonus).toFixed(3)}`);
-  v(anc ? 'critique : les bonus s\'ajoutent' : 'critique : bonus ajouté une fois, pas multiplié', proche(d2 / d0, 2) && (anc ? proche(d3 / d0, 2 + bonus) : proche(d3 - d2, bonus)), `${(d3 / d0).toFixed(3)} × le coup`);
+  v('gobelin : 3 charges = + 3 × bonus (addition), puis 0 ; avec critique : × 2 aussi (28/12)', proche(plus(d4, d0), 3 * bonus) && t4.charge === 0 && (anc ? proche(d5c / d0, 2 + 3 * bonus) : proche(d5c - d2, kc * 3 * bonus)), `+${plus(d4, d0).toFixed(3)} pour ${(3 * bonus).toFixed(3)}`);
+  v(anc ? 'critique : les bonus s\'ajoutent' : 'critique : coup et bonus doublés (28/12)', proche(d2 / d0, 2) && (anc ? proche(d3 / d0, 2 + bonus) : proche(d3 - d2, kc * bonus)), `${(d3 / d0).toFixed(3)} × le coup`);
   { reset(); const t = T(PTS); let n = 0; for (let k = 0; k < 5; k++) { t.x = cfg.ARENE_R - t.s.rayon - 0.001; t.z = 0; t.vx = 1; t.vz = 0; t.auMur = false; ph.majToupies(1 / 60, { mur() { n++; } }); } const [d5] = coup(t.charge); v('collée au bord : 5 contacts sans le quitter = 1 charge', n === 5 && proche(plus(d5, d0), bonus), `${n} contacts`);
     reset(); const g = T(PTS); let ng = 0; for (let k = 0; k < 90; k++) { const dc = Math.hypot(g.x, g.z) || 1, ux = g.x / dc, uz = g.z / dc; if (k === 0) { g.x = (cfg.ARENE_R - g.s.rayon - 0.001); g.z = 0; } else { g.vx = -0.6 * uz + 0.05 * ux; g.vz = 0.6 * ux + 0.05 * uz; } ph.majToupies(1 / 60, { mur() { ng++; } }); }
     v('glisse le long du bord (90 images) = 1 charge', g.charge === 1, `${g.charge} charge(s), ${ng} contact(s)`);
@@ -59,7 +59,7 @@ const mesurer = () => (async () => {
   const attendu = anc ? bonus : b1.rotationMax * S.ampliDuel(bonus) / 100 * b1.s.inertie; // valeurs fixes : rotation perdue des dégâts ajoutés (combat.js, rotationPerdueCoup)
   v('duel : coup chargé + bonus, puis charge vide', proche(plus(p1, p0), attendu) && a1.charge === 0, `+${plus(p1, p0).toFixed(4)} (attendu ${attendu.toFixed(4)})`);
   v('duel : 3 charges = + 3 × bonus, puis 0', proche(plus(p4, p0), 3 * attendu) && a4.charge === 0, `+${plus(p4, p0).toFixed(4)} (attendu ${(3 * attendu).toFixed(4)})`);
-  v(anc ? 'duel, critique : les bonus s\'ajoutent' : 'duel, critique : bonus ajouté une fois, pas multiplié', proche(p2 / p0, 2) && (anc ? proche(p3 / p0, 2 + bonus) : proche(p3 - p2, attendu)));
+  v(anc ? 'duel, critique : les bonus s\'ajoutent' : 'duel, critique : coup et bonus doublés (28/12)', proche(p2 / p0, 2) && (anc ? proche(p3 / p0, 2 + bonus) : proche(p3 - p2, kc * attendu)));
   v('coup bloqué (4 charges) : aucun dégât, charges vidées', pb === 0 && ab.charge === 0);
   // feu : ni bonus ni charge vidée
   { const feu = charge => { reset(); const t = ph.creerToupieJeu({ ...P.DEPART }, { amplification: PTS, feu: 10 }, 'joueur', {}); ph.lancerToupie(t, -0.2, 0, 1, 0, 1); t.charge = charge; for (let k = 0; k < 12; k++) ph.majToupies(1 / 60, {}); t.x = -0.3; t.z = 0.2; t.vx = t.vz = 0; const c = bugs.ajouterCafard({ vieBase: 1e9, type: 'cafard' }) || bugs.cafards.at(-1); c.chute = 0; c.x = -0.15; c.z = 0; const v0 = c.vie; for (let k = 0; k < 90; k++) { t.x = -0.3; t.z = 0.2; t.vx = t.vz = 0; c.x = -0.15; c.z = 0; t.rotation = t.rotationMax; ph.majToupies(1 / 60, {}); ph.majFeu?.(1 / 60, {}); } return [v0 - c.vie, t.charge]; };
