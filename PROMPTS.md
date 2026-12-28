@@ -4410,3 +4410,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** mettre les 20 boîtes directement sur le compte du joueur, avec un petit message ; tant pis si le message n'est pas lu, les boîtes doivent être créditées.
 **Fait :** 20 boîtes et message enregistrés dans sa sauvegarde en ligne (vérifié dans la base : 20 boîtes). Elles s'affichent quand il rouvre le jeu.
+
+## 2026-12-29 — Garde-fou : les gobelins ne doivent pas devenir plus durs à tuer (téléphone)
+
+**Prompt optimisé :** en baissant les dégâts apportés par l'Élan et la Rotation, vérifier que les gobelins ne deviennent pas plus difficiles à tuer.
+**Calculé :** avec 10 achats, au milieu du lancer, un coup passerait d'environ 8,7 à 6,5 (Élan) et de 7,8 à 6,5 (Rotation). **Fait :** l'Équilibreur mesure les gobelins tués avant/après et règle en même temps la force générale des coups ; la baisse ne sortira jamais seule.
