@@ -444,7 +444,8 @@ POINT.amplification = 0.226; // 27/12 (valeurs fixes) : 1 point = +0,226 dégât
 // Amplification × 2 (docs/AMPLIFICATION.md), Second souffle × 3 (vague 1, joueurs forts : place 2,3 → 4,1 au banc ; × 2 : 3,4, encore trop fort ; ancien : __SOUFFLE_PRIX_AVANT_27_12).
 // Les outils d'équilibrage remplacent cette ligne par du texte (tests/equilibrage/abus.mjs, parties.mjs) : la garder sur UNE ligne.
 // 28/12 : Rotation × 3, Feu × 2, Amplification 2 → 3, Précision 2 → 2,5 ; le Second souffle revient au prix normal, c'est sa valeur qui baisse (POINT, plus bas).
-export const PRIX_PROPRE = { ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: 2 }) };
+// 28/12 (docs/ABUS-28-12.md) : Laser × 3, contre l'abus Prisme miroir + Pointe de cristal (place 1,15 → 2,94). Ancien prix : globalThis.__LASER_PRIX_AVANT_28_12 = true
+export const PRIX_PROPRE = { ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: 2, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }) };
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
