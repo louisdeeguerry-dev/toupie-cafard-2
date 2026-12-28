@@ -95,7 +95,7 @@ insert into auth.users (id) values ('${A}'), ('${B}');`);
   const sansLeg = await etal('2027-02-01T12:00:00Z');
   verif('pièce retirée : plus jamais tirée ensuite', sansLeg.pieces.length === 4 && sansLeg.pieces.every(p => p.rarete !== 'legendaire'));
   await db.exec(lire('marche-noir.sql')); // réinstallation = la liste revient d'après le jeu
-  verif('réinstallation : pièces retirées remises', (await db.query("select count(*)::int n from public.marche_pieces where actif and rarete='legendaire'")).rows[0].n === 10);
+  verif('réinstallation : pièces retirées remises', (await db.query("select count(*)::int n from public.marche_pieces where actif and rarete='legendaire'")).rows[0].n === piecesDuJeu().filter(p => p.rarete === 'legendaire').length); // 28/12 : compté d'après le jeu (10 → 13 légendaires)
 
   // ---- Tirage sur 400 jours d'affilée
   const comptes = { commune: 0, rare: 0, epique: 0, legendaire: 0 }; let precedent = null, malTires = 0, prixFaux = 0, jours = 0;
