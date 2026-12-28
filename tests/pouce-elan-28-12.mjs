@@ -6,7 +6,7 @@ import { spawnSync, execSync } from 'node:child_process'; import fs from 'node:f
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let rate = 0; const ok = (c, m, d) => { console.log((c ? '✔ ' : '✘ ') + m + (c || d === undefined ? '' : '\n    ' + JSON.stringify(d).slice(0, 400))); if (!c) rate++; };
 // Relevé d'un dossier src/ : tables, pièces à chaque niveau, prix des lots, effets, augmentes, bots
-const releve = (src, av) => JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `globalThis.__CRITIQUE_PRIX_AVANT_28_12 = true; ${av ? 'globalThis.__POUCE_AVANT_ELAN_28_12 = true;' : ''}
+const releve = (src, av) => JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `globalThis.__CRITIQUE_PRIX_AVANT_28_12 = globalThis.__FEU_PRIX_AVANT_28_12 = true; ${av ? 'globalThis.__POUCE_AVANT_ELAN_28_12 = true;' : ''}
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const u = f => ${JSON.stringify(pathToFileURL(src).href)} + '/' + f;
 const P = await import(u('data/pieces.js')), S = await import(u('stats.js')), B = await import(u('data/boutique.js')), A = await import(u('data/augmentes.js')), BO = await import(u('bots.js'));
