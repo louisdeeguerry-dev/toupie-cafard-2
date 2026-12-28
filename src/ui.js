@@ -21,6 +21,7 @@ import { rendreBanque } from './emotes.js';
 const UI2 = document.documentElement.classList.contains('ui2'); // 24/12 : nouvelle interface (index.html)
 import { connecte } from './comptes.js'; // 27/12 : zone du rang à l'accueil (connecté ou non)
 import { classeEnLigne, pointsServeur, lireLadder } from './classe.js';
+import { boutonRecompensesHtml } from './recompensesRang.js'; // 29/12 : récompenses de fin de mois (bouton de la zone du rang)
 import { boutonConcoursHtml, finSaisonHtml, phraseSaisonHtml, verifierSaison } from './concours.js'; // 27/12 : concours des 100 € (bouton de la zone du rang) // 24/12 : rang du classé gardé par le serveur
 
 import { $, esc } from './outils.js';
@@ -1030,7 +1031,7 @@ function texteRangServeur() { const p = pointsServeur(); if (p == null) return '
 const RANG_ACCUEIL = !globalThis.__RANG_ACCUEIL_AVANT;
 function zoneRangHtml(save) {
   const liens = `<span class="zr-liens"><button class="lien-rangs" data-rangs>Rangs ▸</button><button class="lien-rangs" data-ladder>Classement ▸</button></span>`;
-  if (!connecte()) return `<div class="zr-haut"><span class="zr-texte">Connecte-toi pour avoir un rang classé</span>${liens}</div><button class="btn second zr-connexion" data-compte-classe>Se connecter</button>${finSaisonHtml()}${boutonConcoursHtml()}`;
+  if (!connecte()) return `<div class="zr-haut"><span class="zr-texte">Connecte-toi pour avoir un rang classé</span>${liens}</div><button class="btn second zr-connexion" data-compte-classe>Se connecter</button>${finSaisonHtml()}${boutonRecompensesHtml()}${boutonConcoursHtml()}`;
   const p = pointsServeur(), g = p != null ? rangDe(p) : null, i = g ? RANGS.indexOf(g) : -1, suite = i >= 0 ? RANGS[i + 1] : null;
   const haut = g ? `<span class="zr-rang"><i>${g.icone}</i><b>${g.nom}</b></span><span class="zr-pts">${p} pts</span>` : `<span class="zr-texte">Rang : à gagner en ligne</span>`;
   const barre = !g ? '' : suite
@@ -1039,7 +1040,7 @@ function zoneRangHtml(save) {
   const s = statsClassee(save);
   const stats = s ? `<div class="zr-stats"><span><b>${s.victoires} %</b><small>victoires</small></span><span><b>${s.defaites} %</b><small>défaites</small></span><span><b>${String(s.place).replace('.', ',')} sur 8</b><small>place moyenne</small></span><span><b>${s.parties}</b><small>${s.parties > 1 ? 'parties' : 'partie'}</small></span></div>`
     : `<div class="zr-stats zr-vide"><span>Joue ta première partie classée</span></div>`;
-  return `${phraseSaisonHtml()}<div class="zr-haut">${haut}${liens}</div>${barre}${stats}${finSaisonHtml()}${boutonConcoursHtml()}`;
+  return `${phraseSaisonHtml()}<div class="zr-haut">${haut}${liens}</div>${barre}${stats}${finSaisonHtml()}${boutonRecompensesHtml()}${boutonConcoursHtml()}`;
 }
 function majZoneRang(save) {
   const menu = $('menu'); if (!menu) return;

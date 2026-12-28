@@ -2,7 +2,8 @@
 import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene, supportVitrine } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue, t as traduire } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
-import { porteComptes, cadeauPermis, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs, sauvegardeEnvoyee } from './comptes.js';
+import { porteComptes, cadeauPermis, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs, sauvegardeEnvoyee, joueurConnecte, appelServeur } from './comptes.js';
+import { verifierRecompense, enCours as remiseEnCours, programmerFin, noterInstant, fenetreRemise, ouvrirRecompenses, fusionRecompensesMois, recompensesActives } from './recompensesRang.js'; // 29/12 : récompenses de fin de mois (rang classé)
 import { ACTUALISATION, versionActuelle, versionEnLigne, nouvelleVersionAuto, retourDePaiement, recharger, motApresMiseAJour } from './actualisation.js';
 // 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_26_12 = true
 import { compterJoueur, compterPartie } from './compteur.js';
@@ -29,7 +30,7 @@ import { creerToupie, libererToupie, chargerModeles, modelesEquipe, modelesEquip
 import { majSkins, SKINS, NB_SKINS, FAMILLES, nomSkin } from './skins.js';
 import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant } from './scene.js';
 import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
-import { quandResultat } from './classe.js'; // 27/12 : statistiques du classé
+import { quandResultat, pointsServeur, lireLadder } from './classe.js'; // 27/12 : statistiques du classé (29/12 : points pour les récompenses de fin de mois)
 import { compterClassee } from './progression.js';
 import { classeEnLigne, normaleEnLigne, matchNormale, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur, suiviEnCours } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
@@ -38,7 +39,7 @@ else {
   document.getElementById('compteCroix')?.addEventListener('click', () => document.getElementById('comptePlusTard')?.click()); // = « Continuer sans compte »
   addEventListener('keydown', e => { // Échap ferme le Classement, et le compte quand on peut continuer sans compte (les écrans, eux, reviennent déjà à l'accueil plus bas)
     if (e.key !== 'Escape') return;
-    const l = document.getElementById('ladderVoile') || document.getElementById('concoursVoile'), c = document.getElementById('compte'), p = document.getElementById('comptePlusTard');
+    const l = document.getElementById('ladderVoile') || document.getElementById('concoursVoile') || document.getElementById('recompensesVoile'), c = document.getElementById('compte'), p = document.getElementById('comptePlusTard');
     if (l) l.remove(); else if (c && !c.classList.contains('cache') && p && !p.classList.contains('cache')) p.click(); else return;
     e.stopImmediatePropagation();
   }, true);
@@ -95,7 +96,7 @@ quandMeilleur(meilleur => {
   if (!document.getElementById('finClasse')?.offsetParent) UI.bandeau(`📦 Boîte du rang ${n.map(r => r.icone + ' ' + r.nom).join(', ')} reçue`, 'À ouvrir dans la boutique', 3000);
   return n;
 });
-document.addEventListener('click', e => { if (e.target.closest?.('[data-rangs]')) UI.panneauRangs(save); if (e.target.closest?.('[data-ladder]')) UI.panneauLadder(); if (e.target.closest?.('[data-concours]')) ouvrirConcours(); });
+document.addEventListener('click', e => { if (e.target.closest?.('[data-rangs]')) UI.panneauRangs(save); if (e.target.closest?.('[data-ladder]')) UI.panneauLadder(); if (e.target.closest?.('[data-concours]')) ouvrirConcours(); if (e.target.closest?.('[data-recompenses]')) ouvrirRecompenses({ points: pointsServeur(), save }); });
 // 27/12 : résultat classé du serveur (fin de match, ou au retour si le serveur le redonne) : compté une fois par match dans la sauvegarde
 quandResultat(d => { if (!compterClassee(save, d)) return; sauver(save); try { atelier.rendre(); } catch { /* pas encore créé */ } });
 document.addEventListener('click', e => { if (e.target.closest?.('[data-compte-classe]')) ouvrirCompte('connexion'); });
@@ -149,7 +150,7 @@ const atelier = UI.creerAtelier(save, {
   onEquipe(slot) { majVitrine(slot); },
   onSelection(onglet, slot) { selectionAtelier(onglet, slot); },
   onJouer: () => (save.tutoFait && save.mode === 'bots' && MODES.bots ? demarrer({ direct: true }) // 26/12 : contre des bots, tout de suite, sans file ni réseau
-    : save.tutoFait && save.mode === 'classee' && classeEnLigne() ? rechercher({ mode: 'classee', trouve: entrerMatch })
+    : save.tutoFait && save.mode === 'classee' && classeEnLigne() ? avantClassee().then(() => rechercher({ mode: 'classee', trouve: entrerMatch })) // 29/12 : récompense du mois d'abord (points lus avant de rejouer)
     // 26/12 (étape 4) : vraie recherche de joueurs en normale aussi (sans compte) ; serveur injoignable : partie contre des bots après l'attente
     : save.tutoFait && save.mode !== 'classee' && normaleEnLigne() ? rechercher({ mode: 'normale', pseudo: monNom(), trouve: entrerMatch, horsLigne: () => { if (!MODE_BOTS_AVANT) avisDepart = 'Serveur injoignable : partie contre des bots'; demarrer({ direct: true }); } })
     : demarrer()),
@@ -187,8 +188,40 @@ setInterval(fenetreCadeau, 1500); setTimeout(fenetreCadeau, 1200);
 window.__fusionEnJeu = o => {
   if (globalThis.__SANS_CADEAU_LIEN) return;
   let d = o; try { if (typeof o === 'string') d = JSON.parse(o); } catch { return; }
+  if (fusionRecompensesMois(save, d)) { rapprocher(save, 'fusion'); sauver(save); } // 29/12 : mois déjà récompensé sur l'autre copie
   if (fusionCadeaux(save, d)) { rapprocher(save, 'fusion'); sauver(save); if (mode === 'atelier') try { atelier.rendre(); } catch { /* rien */ } fenetreCadeau(); }
 };
+// 29/12 (Louis, 27/12) : récompenses de fin de mois selon le rang classé (src/recompensesRang.js). Compte connecté et synchronisé
+// seulement ; vérifié au lancement, toutes les 30 s à l'accueil et avant chaque recherche classée ; jeu ouvert à minuit : points
+// notés à l'instant de la fin du mois. Message : vraie fenêtre à l'accueil (jamais en partie, pendant le tutoriel ni sur une autre fenêtre).
+const lireRemise = { ladder: () => lireLadder(), mois: id => appelServeur('recompense_rang_mois', { p_mois: id }) };
+let remiseAMontrer = null;
+function verifierRemise() {
+  const uid = joueurConnecte()?.uid;
+  return verifierRecompense({ save, uid, permis: cadeauPermis() && classeEnLigne(), lire: lireRemise, sauver }).then(r => {
+    if (r?.donne) { remiseAMontrer = r; try { atelier.rendre(); } catch { /* pas encore créé */ } montrerRemise(); }
+    return r;
+  });
+}
+function montrerRemise() {
+  if (!remiseAMontrer || document.getElementById('remiseRangVoile')) return;
+  if (!save.tutoFait || mode !== 'atelier' || ecranActuel !== 'menu' || ouverture || autreFenetre()) return; // réessayé plus bas
+  const r = remiseAMontrer; remiseAMontrer = null;
+  fenetreRemise(r.donne, r.mois, () => { UI.son?.('piece'); try { atelier.rendre(); } catch { /* rien */ } });
+}
+// La recherche classée attend la vérification (au plus 6 s) : les points du mois écoulé sont lus avant de pouvoir en rejouer une
+const avantClassee = () => recompensesActives() ? Promise.race([verifierRemise().catch(() => null), new Promise(r => setTimeout(r, 6000))]).then(() => remiseEnCours()) .catch(() => null) : Promise.resolve();
+if (recompensesActives()) {
+  setTimeout(verifierRemise, 2500); setInterval(() => { if (mode === 'atelier') verifierRemise(); montrerRemise(); }, 30000); setInterval(montrerRemise, 1500);
+  programmerFin(m => { // onglet ouvert à la fin du mois : points connus à cet instant (partie en cours : son résultat arrive après, il ne compte pas)
+    const uid = joueurConnecte()?.uid; if (!uid) return;
+    const p = pointsServeur();
+    if (suiviEnCours()) { if (p != null) noterInstant(uid, m.id, p); return; }
+    lireLadder().then(r => { const n = r?.moi?.points; if (Number.isFinite(n)) noterInstant(uid, m.id, n); else if (p != null) noterInstant(uid, m.id, p); })
+      .catch(() => { if (p != null) noterInstant(uid, m.id, p); })
+      .finally(() => setTimeout(verifierRemise, 1000));
+  });
+}
 majJouer();
 // Refaire le tutoriel quand on veut (Réglages ou accueil) : il se lance tout de suite, sans rien bloquer ; la récompense n'est donnée qu'une fois
 for (const id of ['refaireTuto', 'refaireTutoMenu']) document.getElementById(id)?.addEventListener('click', () => { if (mode === 'atelier') demarrer({ tuto: true }); });
