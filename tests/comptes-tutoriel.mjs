@@ -33,11 +33,11 @@ const sv = o => ({ ...VRAIE, tutoDuel1: false, ...o });
 // Ouvre le jeu avec un stockage préparé (une seule fois) ; suite : 'connexion' (bouton de l'accueil puis formulaire) ou rien
 async function ouvrir(stockage) {
   const ctx = await nav.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
-  await p.addInitScript(s => { if (localStorage.getItem('essai')) return; localStorage.setItem('essai', '1'); localStorage.setItem('tc2-comptes-factices', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }, stockage);
+  await p.addInitScript(s => { window.__tc2Patience = Date.now() + 60000; /* 29/12 : PC chargé, le jeu peut mettre plus de 12 s à démarrer : pas d'écran de panne (comme les autres essais) */ if (localStorage.getItem('essai')) return; localStorage.setItem('essai', '1'); localStorage.setItem('tc2-comptes-factices', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }, stockage);
   await p.goto(URL); return { ctx, p, err };
 }
 const pret = async p => { await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 60000 }); await p.waitForTimeout(1500); };
-const choisir = async (p, choix) => { const s = choix === 'ici' ? '#conflitGarderIci' : '#conflitGarderAilleurs'; await p.waitForSelector(s, { state: 'visible', timeout: 15000 }); await p.click(s); };
+const choisir = async (p, choix) => { const s = choix === 'ici' ? '#conflitGarderIci' : '#conflitGarderAilleurs'; await p.waitForSelector(s, { state: 'visible', timeout: 45000 }); await p.click(s); };
 const lire = p => p.evaluate(() => {
   const f = s => s && typeof s === 'object' ? { fait: !!s.tutoFait, d1: !!s.tutoDuel1, rec: !!s.tutoRecompense, boites: s.boites, parties: s.parties, objet: !!(s.collection && s.equipe) } : { illisible: typeof s };
   const b = JSON.parse(localStorage.getItem('tc2-factice-base')).sauvegardes['u-a'];
