@@ -3957,3 +3957,11 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Équilibrage du 28 décembre : prix, valeurs et pièces de Feu (PC)
 **Prompt optimisé** : Équilibreur. Poser le réglage vérifié sur 1 200 parties (3 stats bannies par joueur) sur une branche neuve partant de `achats-ouverts`, avec un interrupteur qui rend l'ancien : table POINT, PRIX_PROPRE, pièces, textes chiffrés, STATS.xlsx, note de mise à jour en français et en anglais. Ne rien publier.
 **Fait** : 10 stats réglées (4 par un prix en hausse, 5 par une valeur en baisse, Second souffle au prix normal avec 0,6 de son effet), malus de Poids sur les trois pièces de Feu, 46 pièces rééquilibrées. Interrupteur `__EQUILIBRAGE_AVANT_28_12`. Mesures : docs/EQUILIBRAGE-28-12.md. Marché noir : rien à changer sur le serveur.
+
+## 2026-12-28 — Recherche d'abus sur l'équilibrage du 28 décembre (PC)
+**Prompt optimisé** : Équilibreur. Chercher les abus du réglage en ligne avec des joueurs forts, sans dépasser la moitié des cœurs : Coup de pouce d'abord, puis pièces au niveau maximum et mélanges, puis argent. Ne rien changer dans le jeu ; une seule correction (prix ou valeur) et seulement pour un abus confirmé sur des tirages neufs.
+**Fait** : un abus confirmé (Prisme miroir + Pointe de cristal, place 1,15), correction mesurée : prix du Laser × 3. Coup de pouce : pas trop fort. Argent : aucun emballement. Mesures : docs/ABUS-28-12.md.
+
+## 2026-12-28 — Laser : prix × 3 (PC)
+**Prompt optimisé** : Équilibreur. Poser le prix du Laser × 3, valeur inchangée, sur une branche partant du jeu en ligne : pièces rééquilibrées par le prix, interrupteur, textes chiffrés, STATS.xlsx, note du 28 décembre complétée en français et en anglais et redevenue « non lue ». Ne rien publier, ne pas toucher au serveur.
+**Fait** : prix 4, 7, 11 → 12, 21, 33 💰 ; Prisme miroir et Pointe de cristal : trois fois moins de points de Laser. Interrupteur `__LASER_PRIX_AVANT_28_12`. Corrigé en plus : l'aide de l'Amplification annonçait encore le double au lieu du triple.

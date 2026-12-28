@@ -13,11 +13,12 @@ export const GROUPES_NOTES = [
 export const NOTES = [
   {
     // Valeurs vérifiées avec effet() et AMELIO[...].prix : tests/notes-maj.mjs. Mesures : docs/EQUILIBRAGE-28-12.md
-    id: '2026-12-28-equilibrage', date: '2026-12-28',
+    id: '2026-12-28-equilibrage-2', /* « -2 » : Laser ajouté, la note redevient non lue */ date: '2026-12-28',
     titre: { fr: 'Équilibrage du 28 décembre', en: 'December 28 balance update' },
     lignes: [
       { groupe: 'renforce', stat: 'souffle', fr: "Second souffle : prix ÷ 3 (1er achat 12 → 4 💰, 2e 21 → 7 💰, 3e 33 → 11 💰) ; effet par point +0,15 % → +0,091 % de rotation au 1er gobelin. À argent égal, il rend plus qu'avant", en: "Second wind: price ÷ 3 (1st purchase 12 → 4 💰, 2nd 21 → 7 💰, 3rd 33 → 11 💰); effect per point +0.15% → +0.091% spin on the 1st goblin. For the same money, it gives more than before" },
       { groupe: 'affaibli', stat: 'puissance', fr: "Rotation : prix × 3 (1er achat 4 → 12 💰, 2e 7 → 21 💰, 3e 11 → 33 💰), effet inchangé", en: "Spin: price × 3 (1st purchase 4 → 12 💰, 2nd 7 → 21 💰, 3rd 11 → 33 💰), same effect" },
+      { groupe: 'affaibli', stat: 'laser', fr: "Laser : prix × 3 (1er achat 4 → 12 💰, 2e 7 → 21 💰, 3e 11 → 33 💰), effet inchangé", en: "Laser: price × 3 (1st purchase 4 → 12 💰, 2nd 7 → 21 💰, 3rd 11 → 33 💰), same effect" },
       { groupe: 'affaibli', stat: 'feu', fr: "Traînée de feu : prix × 2 (1er achat 4 → 8 💰, 2e 7 → 14 💰, 3e 11 → 22 💰), effet inchangé", en: "Fire trail: price × 2 (1st purchase 4 → 8 💰, 2nd 7 → 14 💰, 3rd 11 → 22 💰), same effect" },
       { groupe: 'affaibli', stat: 'amplification', fr: "Amplification : prix × 1,5 (1er achat 8 → 12 💰, 2e 14 → 21 💰, 3e 22 → 33 💰), effet inchangé", en: "Amplification: price × 1.5 (1st purchase 8 → 12 💰, 2nd 14 → 21 💰, 3rd 22 → 33 💰), same effect" },
       { groupe: 'affaibli', stat: 'precision', fr: "Précision : prix × 1,25 (1er achat 8 → 10 💰, 2e 14 → 18 💰, 3e 22 → 28 💰), effet inchangé", en: "Precision: price × 1.25 (1st purchase 8 → 10 💰, 2nd 14 → 18 💰, 3rd 22 → 28 💰), same effect" },
@@ -27,7 +28,7 @@ export const NOTES = [
       { groupe: 'affaibli', stat: 'arc', fr: "Arc électrique : 0,13 → 0,12 dégât par éclair, par point", en: "Electric arc: 0.13 → 0.12 damage per bolt, per point" },
       { groupe: 'affaibli', stat: 'blocage', fr: "Blocage : +1,5 % → +1,4 % de coups bloqués par point", en: "Block: +1.5% → +1.4% of hits blocked per point" },
       { groupe: 'modifie', fr: "Âme de flamme, Base à braises et Pointe en silex : leur seul malus est maintenant le Poids, elles rendent la toupie plus légère", en: "Flame soul, Ember base and Flint tip: their only penalty is now Weight, they make the top lighter" },
-      { groupe: 'modifie', fr: "Pièces : 43 autres pièces ajustées aux nouveaux prix, pour que leurs bonus et leurs malus se valent toujours", en: "Parts: 43 other parts adjusted to the new prices, so their bonuses and penalties are still worth the same" },
+      { groupe: 'modifie', fr: "Pièces : 45 autres pièces ajustées aux nouveaux prix, pour que leurs bonus et leurs malus se valent toujours", en: "Parts: 45 other parts adjusted to the new prices, so their bonuses and penalties are still worth the same" },
     ],
   },
   {
