@@ -118,7 +118,7 @@ export async function pointsFinDeMois(m, uid, lire) {
     return { points: inst ?? moi.points };
   }
   let r;
-  try { r = await lire.mois(m.id); } catch (e) { if (/recompense_rang_mois|PGRST202|404|not find|does not exist/i.test(String(e?.message || e?.code || e))) return null; throw e; }
+  try { r = await lire.mois(m.id); } catch (e) { if (/recompense_rang_mois|PGRST202|404|not find|does not exist|fonction_inconnue/i.test(`${e?.code || ''} ${e?.message || ''} ${e?.detail || ''}`)) return null; throw e; } // fonction pas encore installée : on attend
   if (!r || r.clos !== true) return null; // fin pas encore fermée au serveur
   return { points: Number.isFinite(r.points) ? r.points : null };
 }
