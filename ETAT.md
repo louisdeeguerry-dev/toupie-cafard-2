@@ -1,6 +1,10 @@
 # État du projet — Toupie Cafard 2
 
 ## 25/12/2026 — File d'attente (chef de projet)
+**TOPO DU MATIN (29/12)** : donner à Louis le lien de sa partie d'essai `?essai=forte-argent` (toupie forte tôt, peu d'argent, contre 8 toupies « argent »), l'avis de l'équipe et les chiffres. **Le nouvel équilibrage (Précision, dégâts par achat, force des coups, pièces plus fortes) va sur le lien d'essai seulement ; toupieroyale.fr après ses retours.**
+
+**EN COURS (29/12, 0 h 40)** : branche `reunion-29-12` (worktree `D:/Projets/tc2-reunion`) = parfait +10 %, pièces sous 0, chocs élastiques, jauge (rotation comme la vitesse, trait bleu), +1 % d'argent par étape après la 6 : à tester ensemble puis publier. Développeur : `notifs-tuto` puis `essai-forte-argent`. Équilibreur : premier réglage complet, méthode libre ; buts : plus d'écart en début de partie, moins de duels à 0-1 % et d'égalités, parties plus courtes, sans qu'une lame d'avance écrase.
+
 **EN COURS (28/12, 23 h 25)** : dégâts par achat d'Élan et de Rotation un peu sous le Poids en moyenne (environ −10 %), Lames un peu plus (Équilibreur, règle de Louis de 23 h 35) ; chocs élastiques entre toupies (`chocs-elastiques`, Développeur) ; pièces sous 0 (Développeur, `pieces-sous-zero`), coups plus forts (Équilibreur, choix de Louis : « La force des coups »), puis pièces encore plus fortes (+25 % ou +50 %, à mesurer), fin de la vérification, pièce mythique. `compteur-debuts` attend le oui de Louis pour son SQL.
 
 **EN LIGNE (28/12, 23 h 13), les deux sites** : `433bd59`, étiquette `27bf314c` : amis par pseudo, pause du tutoriel, Lames déployables à 0 % à la chute, prix du Feu × 2,6, esquive des bots, cadeau à la main `lot-<1 à 50>-<repère>`. SQL des amis INSTALLÉ (migration `amis_par_pseudo`, oui de Louis ; 19 fonctions identiques au fichier, sans compte tout est refusé ; retrait : `amis-retrait.sql`). Pas essayé avec deux vrais comptes. Retour : `bba12a8` (`3f900052`). Cadeau à la main : seulement si le navigateur du joueur a rechargé la version en ligne.
