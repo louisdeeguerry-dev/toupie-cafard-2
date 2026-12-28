@@ -18,24 +18,32 @@
 <main>
 <nav><a href="./">← Retour au jeu</a><a href="conditions-de-vente.html">Conditions de vente</a><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></nav>
 <h1>Confidentialité</h1>
-<p class="date">Version du 27 décembre 2026.</p>
+<p class="date">Version du 28 décembre 2026.</p>
 
 <p>Responsable des données : <span class="a-completer">[À COMPLÉTER : nom et prénom de l'entrepreneur, suivis de « EI »]</span>, <a href="mailto:contact@toupieroyale.fr">contact@toupieroyale.fr</a>.</p>
 
 <h2>Sans compte</h2>
 <p>Ta partie est enregistrée seulement dans ton navigateur (stockage local de l'appareil). Le jeu compte chaque jour, sans savoir qui tu es, le nombre de joueurs et de parties (un simple total par jour). Pas de publicité, pas de mesure d'audience par une autre entreprise.</p>
 <p>Partie en ligne (recherche de joueurs) : ton pseudo et un numéro tiré au hasard par le jeu sont envoyés à la base, pour te placer dans une partie avec d'autres joueurs et leur montrer ton pseudo. Ils sont effacés au bout d'une dizaine de minutes.</p>
+<p><b>Statistiques des parties</b> (avec ou sans compte) : à la fin de chaque partie jouée sur toupieroyale.fr, le jeu envoie une courte fiche qui sert seulement à équilibrer le jeu (voir si une stat, un prix ou une pièce est trop fort ou trop faible). Elle contient : la version et le mode de jeu ; le nombre de joueurs, le nombre de vrais joueurs et si la partie se jouait contre des bots ; ta place finale et la manche où la partie s'est arrêtée ; l'argent gagné à chaque manche, par source (gobelins, duels, revenu, intérêts, augmentes) ; tes achats (stat, points, prix, manche) ; les stats bannies de la partie ; les pièces de ta toupie et leur niveau. Elle ne contient ni ton pseudo, ni ton compte, ni un numéro de joueur ou d'appareil, ni l'heure : seul le jour est gardé, et ton adresse IP n'est pas enregistrée dans ces fiches. Elles ne contiennent donc rien qui te désigne, et nous ne cherchons pas à les relier à toi. Elles sont stockées chez notre hébergeur de base de données (Supabase), lisibles par nous seuls, et nous n'en publions que des moyennes. Effacées au bout de 12 mois. Rien n'est envoyé pendant le tutoriel ; si l'envoi échoue, le jeu continue normalement.</p>
 <p><b>Notifications</b> (seulement si tu les actives, avec ou sans compte) : l'adresse d'abonnement donnée par ton navigateur, la langue du jeu, ton fuseau horaire et le dernier jour où tu as joué, pour t'envoyer au plus un rappel par jour quand tes missions du jour sont prêtes. Ni nom, ni e-mail. Effacé dès que tu les coupes (⚙️ Paramètres), quand ton navigateur annule l'abonnement, à la suppression de ton compte, ou après 30 jours sans jouer. Le message passe par le service de notifications de ton navigateur ou de ton téléphone (Google, Apple, Mozilla ou Microsoft).</p>
 
 <h2>Avec un compte</h2>
 <ul>
   <li><b>Compte</b> : adresse e-mail et pseudo, pour te connecter et retrouver ta partie sur un autre appareil.</li>
   <li><b>Sauvegarde</b> : ta progression dans le jeu.</li>
-  <li><b>Parties classées</b> : ton rang et tes matchs, pour le classement.</li>
+  <li><b>Parties classées</b> : ton rang et tes matchs, pour le classement. À la fin de chaque mois, le classement (place, pseudo, points) est enregistré ; si tu supprimes ton compte, ton pseudo en est effacé. Les matchs du mois d'un concours sont gardés jusqu'à la vérification du gagnant (<a href="reglement-concours.html">règlement</a>).</li>
   <li><b>Mot aux développeurs</b> : les messages que tu choisis d'envoyer (texte, version du jeu, langue, date).</li>
   <li><b>Achats</b> : produit, montant, date, accord « achat définitif » et numéro de la commande chez Stripe, pour te livrer et garder la preuve de l'achat. Le paiement lui-même (carte, nom, e-mail du reçu) est traité par Stripe ; le jeu ne voit jamais les numéros de carte.</li>
 </ul>
-<p><b>Contrôle anti-triche.</b> Quand ta progression est enregistrée sur nos serveurs, nous comparons automatiquement quelques compteurs (écrous, boîtes, pièces, parties, niveau, rangs et cadeaux reçus) avec la version précédente et avec nos registres d'achats et de parties classées, pour repérer les sauvegardes modifiées à la main. Ce contrôle ne bloque ni ne modifie jamais ta sauvegarde ; il sert seulement à signaler des écarts que nous examinons nous-mêmes. Le détail est gardé 90 jours, puis effacé à l'enregistrement suivant ; tout est supprimé avec ton compte. Base : notre intérêt légitime à garder un jeu équitable et à protéger les achats.</p>
+<p><b>Contrôle anti-triche.</b> Pour garder un jeu équitable et protéger les achats, nous vérifions la progression des joueurs qui ont un compte.</p>
+<ul>
+  <li><b>Le journal de progression.</b> Le jeu note chaque gain et chaque dépense d'écrous et de boîtes, avec leur origine (partie, mission, succès, cadeau, rang, achat…), ainsi que le contenu de chaque boîte ouverte. Ces lignes sont envoyées à nos serveurs avec l'heure, un numéro d'ordre et un identifiant d'appareil tiré au hasard (il ne contient rien sur ton appareil ni sur toi). Sans compte, rien n'est envoyé ; ce qui a été noté avant part quand tu te connectes à un compte.</li>
+  <li><b>Les comparaisons.</b> Quand ta progression est enregistrée, nous comparons automatiquement quelques compteurs (écrous, boîtes, pièces, parties, niveau, rangs et cadeaux reçus) à la version précédente, au journal et à nos registres d'achats et de parties classées, pour repérer les sauvegardes modifiées à la main.</li>
+  <li><b>Ce que ça change pour toi : rien.</b> Ce contrôle ne bloque, ne retire et ne modifie jamais rien dans ta partie ; il sert seulement à signaler des écarts que nous examinons nous-mêmes.</li>
+  <li><b>Durée.</b> Le détail est conservé 90 jours, puis seuls des totaux par mois et par origine sont gardés. Tout est supprimé avec ton compte.</li>
+  <li><b>Base légale :</b> notre intérêt légitime à garder un jeu équitable et à protéger les achats.</li>
+</ul>
 <p>Base : l'exécution du service que tu demandes (le jeu, ton compte, tes achats) ; pour les achats, aussi les obligations comptables du vendeur.</p>
 <p>Durée : tant que le compte existe. La preuve des achats est gardée même après la suppression du compte : 10 ans, durée légale de conservation des pièces comptables.</p>
 
