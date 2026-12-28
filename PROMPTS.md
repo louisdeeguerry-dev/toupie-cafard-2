@@ -4216,3 +4216,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **🎯 Prompt optimisé** — Rôle : Équilibreur. Supprimer l'écart de 18 % entre un coup en duel et un coup sur un gobelin, et augmenter d'autant la vie des gobelins, sans changer la difficulté : toutes les sources de dégâts suivent, parties identiques avant et après.
 
 **Fait** : un seul coup de 6,667 partout, vie des gobelins × 1,179 (3 → 3,54), laser, arc, feu, Amplification et augmentes suivent ; 135 cas et 800 parties identiques ; les 3 écarts sur 400 viennent du banc (éclairs de l'Amplification réglés sur l'horloge). Publié (74a7674, version 1f60e870).
+
+## 2026-12-28 — Contrôle après le plantage et 24 nouvelles pièces (PC)
+
+**Prompt optimisé** — Chef de projet : après l'écran bleu, vérifier que le travail de toute l'équipe est intact, puis poursuivre les étapes en cours sans surcharger le PC.
+
+**Fait** : aucun fichier abîmé trouvé, 84 fichiers en ligne identiques ; seule la grande mesure est à refaire. Liste de 24 pièces relue et recalculée (948a7f2), confiée à l'Artiste. Tout est en pause pour le redémarrage du PC.
