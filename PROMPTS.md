@@ -4450,3 +4450,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** laisser l'Équilibreur choisir sa méthode pour atteindre les buts fixés, et livrer un premier réglage complet que Louis puisse essayer dans la journée du 29/12.
 **Fait :** transmis ; un premier réglage jouable passe avant la vérification longue.
+
+## 2026-12-29 — Partie d'essai : toupie forte contre 8 toupies « argent » (téléphone)
+
+**Prompt optimisé :** en tant que développeur et équilibreur, créer un lien qui lance directement une partie d'essai : Louis a une toupie forte dès le début, qui rapporte très peu ; en face, 8 toupies faibles qui génèrent beaucoup d'argent. Jouer ce test, donner un avis, et rappeler le lien à Louis dans le topo du matin. Le nouvel équilibrage part sur le site officiel après ses retours.
+**Fait :** confié au Développeur (lien) et à l'Équilibreur (valeurs, mesure) ; rappel du matin programmé.
