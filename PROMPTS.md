@@ -4430,3 +4430,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** après l'étape 6, l'argent rapporté par un gobelin monte encore de 1 % par étape (pas 2 %), en ligne droite.
 **Fait :** codé dans `reunion-29-12` (interrupteur `__ARGENT_FIXE_ETAPE_6`), aide, boutique, anglais et note de mise à jour ; gobelin normal 3,82 💰 à l'étape 6, 4,36 💰 à l'étape 20. Pas encore en ligne.
+
+## 2026-12-29 — Force des coups : que la différence de stats se ressente (téléphone)
+
+**Prompt optimisé :** en tant qu'équilibreur, faire que l'écart de stats entre deux toupies se ressente plus dans les chocs. Constat de Louis : on peut tout mettre dans l'argent ou les gobelins en début de partie et s'en sortir en duel ; il veut que ce soit punitif. Le but n'est pas que deux toupies sans attaque se fassent plus de dégâts (ça lui est égal).
+**Fait :** critère transmis à l'Équilibreur, qui mesure « tout argent » contre « investi dans la toupie » en début de partie. Rien de changé dans le jeu.
