@@ -1577,6 +1577,7 @@ export default {
 ", tu repars": ", you restart at",
 // 29/12 : récompenses de fin de mois selon le rang (src/recompensesRang.js)
 "Récompenses du {n} décembre": "Rewards on December {n}",
+"Récompenses": "Rewards",
 "Récompenses du {n} janvier": "Rewards on January {n}",
 "🎁 Récompenses de fin de mois": "🎁 End-of-month rewards",
 "Mois terminé": "Month over",

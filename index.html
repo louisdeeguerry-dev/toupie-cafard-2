@@ -1371,6 +1371,7 @@ html:not(.discord-avant).ui2 #menu:has(#boutonLadder:not(.cache)) #discordAccuei
 .zone-rang .zr-pts { color: #ffd34d; font-weight: 800; white-space: nowrap; } .zone-rang .zr-texte { font-weight: 800; line-height: 1.2; }
 .zone-rang .zr-liens { margin-left: auto; display: flex; white-space: nowrap; } .zone-rang .lien-rangs { font-size: 12px; padding: 0 4px; min-height: 40px; }
 .zone-rang .zr-concours { min-height: 40px; border: 1px solid #ffd34d99; border-radius: 10px; background: linear-gradient(#ffd34d33, #ff9a3d22); color: #ffe9a8; font: inherit; font-weight: 900; font-size: 13.5px; cursor: pointer; } /* 27/12 : concours des 100 € */
+.zone-rang .zr-boutons { display: grid; grid-template-columns: auto 1fr; gap: 5px; } .zone-rang .zr-boutons > button { padding: 2px 8px; line-height: 1.15; }
 .zone-rang .zr-recompenses { min-height: 40px; border: 1px solid #8fd0ff99; border-radius: 10px; background: linear-gradient(#5fb8ff33, #6b4dff22); color: #e3f2ff; font: inherit; font-weight: 900; font-size: 13.5px; cursor: pointer; } /* 29/12 : récompenses de fin de mois */
 .panneau.recompenses-rang .rr-date { margin: 2px 0 8px; color: #ffd34d; } .panneau.recompenses-rang .rr-toi { color: #ffd34d; font-weight: 900; white-space: nowrap; } .panneau.recompenses-rang .rr-etat { margin-top: 8px; font-weight: 800; }
 .zone-rang .zr-fin { font-size: 12px; opacity: .8; text-align: center; } /* 28/12 : date de la prochaine fin de saison */
@@ -1422,7 +1423,7 @@ html:not(.discord-avant).ui2 #menu:has(#boutonLadder:not(.cache)) #discordAccuei
 .notes-panneau .actions { margin-top: 12px; }
 .notes-panneau .actions .btn { min-height: 44px; }
 html:not(.croix-avant).ui2 :is(body[data-page="missions"], body[data-page="parametres"], body[data-page="ami"], body[data-page="boutiqueMeta"], body[data-page="collection"]) #croixAccueil,
-html:not(.croix-avant).ui2 #ladderVoile > .croix-accueil, html:not(.croix-avant).ui2 #notesVoile > .croix-accueil, html:not(.croix-avant).ui2 #concoursVoile > .croix-accueil, html:not(.croix-avant).ui2 #compte:not(:has(#comptePlusTard.cache)) > .croix-accueil { display: flex; }
+html:not(.croix-avant).ui2 #ladderVoile > .croix-accueil, html:not(.croix-avant).ui2 #notesVoile > .croix-accueil, html:not(.croix-avant).ui2 #concoursVoile > .croix-accueil, html:not(.croix-avant).ui2 #recompensesVoile > .croix-accueil, html:not(.croix-avant).ui2 #compte:not(:has(#comptePlusTard.cache)) > .croix-accueil { display: flex; }
 @media (min-width: 721px) { html:not(.croix-avant).ui2 body[data-page="atelier"] #croixAccueil { display: flex; } /* Atelier : la place n'y est que sur PC */
   .ui2 #croixAccueil { top: calc(74px + env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); } } /* PC : sous ⚙️ Réglages, qui reste en haut à droite */
 html:not(.croix-avant).ui2 #collection h2, html:not(.croix-avant).ui2 #collectionOutils { padding-right: 50px; } /* le total et la barre collante de la collection ne passent pas sous la croix */

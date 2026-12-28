@@ -151,7 +151,7 @@ const MOIS_EN_COURS = (maintenant = Date.now()) => prochainMois(maintenant) || m
 // Bouton de la zone du rang : « 🎁 Récompenses du 31 décembre ▸ » ; rien après le dernier mois récompensé
 export function boutonRecompensesHtml(maintenant = Date.now()) {
   const m = recompensesActives() && MOIS_EN_COURS(maintenant); if (!m) return '';
-  return `<button class="zr-recompenses" type="button" data-recompenses><span>🎁</span> <span>Récompenses du ${m.jour} ${m.nom}</span> <span>▸</span></button>`;
+  return `<button class="zr-recompenses" type="button" data-recompenses><span>🎁</span> <span>Récompenses</span> <span>▸</span></button>`;
 }
 // Fenêtre : les 8 rangs et leur récompense, le rang du joueur mis en avant, la date de fin du mois
 export function ouvrirRecompenses({ points = null, save = null, maintenant = Date.now() } = {}) {

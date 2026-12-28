@@ -32,7 +32,7 @@ ok(RR.moisAReclamer(D.fin - 1) === null && RR.prochainMois(D.fin - 1) === D, '31
 ok(RR.moisAReclamer(D.fin) === D, '1/01 à 0 h pile : décembre à réclamer');
 ok(RR.moisAReclamer(J.fin - 1) === D && RR.moisAReclamer(J.fin) === J, 'décembre réclamable jusqu\'au 31/01 23 h 59, puis janvier');
 ok(RR.moisAReclamer(J.jusqua) === null && RR.prochainMois(J.jusqua) === null, 'après février : plus rien (pas de rattrapage)');
-ok(RR.boutonRecompensesHtml(D.fin - 1).includes('31 décembre') && RR.boutonRecompensesHtml(D.fin).includes('31 janvier') && RR.boutonRecompensesHtml(J.jusqua) === '', 'bouton : 31 décembre, puis 31 janvier, puis plus de bouton');
+ok(RR.boutonRecompensesHtml(D.fin - 1).includes('data-recompenses') && RR.boutonRecompensesHtml(J.fin - 1).includes('data-recompenses') && RR.boutonRecompensesHtml(J.jusqua) === '', 'bouton jusqu\'à la fin de février, puis plus de bouton');
 
 // ---------- 3. Remise de décembre (sans serveur nouveau : classe_ladder lu avant de rejouer) ----------
 const neuf = () => ({ ecrous: 100, boites: 0 });
