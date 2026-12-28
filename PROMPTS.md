@@ -4323,3 +4323,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 5. SEULEMENT quand tout le reste est fini : une pièce de toupie de rang mythique, sur le principe du Lanceur double, qui permet 2 Coups de pouce par lancer. Très forte, donc d'énormes malus.
 
 **Fait** (2 et 4, `3a19701`) : la pastille ne compte plus que ce qu'on peut réclamer ; bouton « Installer le jeu » à l'accueil sur ordinateur (demande de Chrome ou Edge, sinon les étapes). Critique : son réglage est mesuré AVANT la mise en ligne de `critique-partout` (Louis : il devient beaucoup plus fort avec les pouvoirs).
+
+## 2026-12-28 — critiques des pouvoirs et décision des bots en ligne (PC)
+**Prompt optimisé** : chef de projet ; Louis veut que les éclairs, la toile, la traînée de feu, le laser et l’Amplification fassent des critiques, que le Coup de pouce des bots ait un sens, et que ce soit en ligne au plus vite.
+**Fait** : fusion de critique-partout, decision-branchee et critique-reglage (prix du Critique × 1,5) ; 14 essais complets et 5 contrôles à l’écran bons ; en ligne sur les deux sites à 18 h 38 (2b06694). Grande vérification d’équilibrage lancée (ramenée de 3 h 45 à 1 h 30 environ).
