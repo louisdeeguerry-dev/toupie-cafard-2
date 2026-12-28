@@ -24,3 +24,32 @@ export function compterJoueur() {
 }
 // À la fin d'une partie (hors tutoriel)
 export function compterPartie() { if (actif()) envoyer('partie'); }
+
+// 28/12 (Louis) : trois débuts, comptés une seule fois par appareil (docs/supabase/compteur-debuts.sql) : 'nouveau' = le jeu s'ouvre ici pour la
+// première fois, 'tutoriel' = premier tutoriel fini, 'premiere' = première vraie partie commencée. L'appareil garde chez lui ce qui est fait :
+// tc2-debuts, une lettre par début (n, t, p). Rien d'autre n'est envoyé que le nom du début et « avec ou sans compte ».
+const DEBUTS = 'tc2-debuts', LETTRE = { nouveau: 'n', tutoriel: 't', premiere: 'p' }, SAUVEGARDE = 'toupie-cafard-2-v1';
+const debutsActifs = () => actif() && !globalThis.__SANS_COMPTEUR_26_12;
+const sauvegarde = () => JSON.parse(localStorage.getItem(SAUVEGARDE));
+function compterDebut(quoi, dejaFait = () => false) {
+  if (!debutsActifs()) return;
+  try {
+    const faits = localStorage.getItem(DEBUTS); if (faits == null || faits.includes(LETTRE[quoi])) return;
+    const deja = dejaFait(); localStorage.setItem(DEBUTS, faits + LETTRE[quoi]); // noté AVANT l'envoi : jamais compté deux fois
+    if (!deja) envoyer(quoi);
+  } catch { /* stockage bloqué ou illisible : on ne compte pas */ }
+}
+export const compterTutoriel = () => compterDebut('tutoriel');
+export const compterPremierePartie = () => compterDebut('premiere', () => sauvegarde()?.parties > 0); // compte déjà joué ailleurs, retrouvé sur cet appareil : pas une première
+// Au chargement de ce module, donc avant que main.js ne lise ou n'écrive la sauvegarde. Appareil déjà venu : jamais nouveau, et ce qui est (ou peut
+// être) déjà fait ne compte plus ; s'il n'a pas fini le tutoriel, sa fin de tutoriel et sa première partie compteront.
+if (debutsActifs()) try {
+  if (localStorage.getItem(DEBUTS) == null) {
+    const venu = [CLE, SAUVEGARDE, SAUVEGARDE + '-sans-compte'].some(k => localStorage.getItem(k) != null);
+    if (!venu) { localStorage.setItem(DEBUTS, ''); compterDebut('nouveau'); }
+    else {
+      let s = null; try { s = sauvegarde(); } catch { /* illisible */ }
+      localStorage.setItem(DEBUTS, !s || s.tutoFait || s.tutoDuel1 || s.tutoRecompense || s.parties > 0 ? 'ntp' : 'n');
+    }
+  }
+} catch { /* stockage bloqué : on ne compte pas */ }

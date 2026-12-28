@@ -6,7 +6,7 @@ import { porteComptes, cadeauPermis, proposerCompte, pseudoCompte, ouvrirCompte,
 import { verifierRecompense, noterAvantPartie, programmerFin, noterInstant, fenetreRemise, ouvrirRecompenses, fusionRecompensesMois, recompensesActives } from './recompensesRang.js'; // 29/12 : récompenses de fin de mois (rang classé)
 import { ACTUALISATION, versionActuelle, versionEnLigne, nouvelleVersionAuto, retourDePaiement, recharger, motApresMiseAJour } from './actualisation.js';
 // 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_26_12 = true
-import { compterJoueur, compterPartie } from './compteur.js';
+import { compterJoueur, compterPartie, compterTutoriel, compterPremierePartie } from './compteur.js';
 import { envoyerReleve } from './releve.js'; // 28/12 : relevé anonyme des vraies parties, interrupteur à lui seul : globalThis.__SANS_RELEVE_PARTIES
 import { initNotifications, proposer as proposerNotifications } from './notifications.js'; // 27/12 : rappel des missions du jour
 let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau de la partie (sinon « Lancer 1/3 » l'efface aussitôt)
@@ -86,7 +86,7 @@ await porteComptes();
 let save = charger();
 demarrerSuivi(save); // 27/12 : journal de progression : solde actuel « avant le suivi » au premier passage (src/origines.js)
 // 25/12 (Louis : « ça va très vite saouler les joueurs ») : tutoriel fermé après la fin de son 1er duel : considéré comme fait, récompense donnée (une fois)
-if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += 3; save.tutoRecompense = true; gainBoites(save, 'tutoriel', 3); } sauver(save); }
+if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { compterTutoriel(); save.tutoFait = true; if (!save.tutoRecompense) { save.boites += 3; save.tutoRecompense = true; gainBoites(save, 'tutoriel', 3); } sauver(save); }
 // 25/12 (Louis) : classé en ligne : une boîte mystère par rang atteint, une seule fois (meilleur total du serveur).
 // Au bilan, classe.js la montre ; ailleurs (accueil), un bandeau. Le tableau des rangs s'ouvre par [data-rangs].
 quandMeilleur(meilleur => {
@@ -500,6 +500,7 @@ function finTutoriel() {
   // Récompense : 3 petits paquets (Louis, 28/11) ; le tutoriel continue dans la boutique pour apprendre à les ouvrir
   const premiere = !save.tutoRecompense; // la récompense n'est valable qu'une seule fois
   if (premiere) { save.boites += 3; save.tutoRecompense = true; gainBoites(save, 'tutoriel', 3); }
+  if (!save.tutoFait) compterTutoriel(); // tutoriel refait plus tard : pas compté
   save.tutoFait = true;
   sauver(save); atelier.rendre(); majJouer();
   UI.finTutoriel(premiere, () => { allerA('boutiqueMeta'); if (save.boites > 0) tutoriel.commencerBoutique(); });
@@ -512,6 +513,7 @@ function demarrer(opts = {}) {
   activerAudio();
   const tuto = !save.tutoFait || opts.tuto === true; // tant que le tutoriel n'est pas fait, « Jouer » lance le tutoriel guidé ; on peut aussi le refaire
   if (!globalThis.__SANS_COMPTEUR_26_12) compterJoueur(); // une fois par jour et par appareil, tutoriel compris
+  if (!tuto) compterPremierePartie();
   nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : modeJeu(save.mode), nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto, bureau: save.bureau || 'bois', skins: skinsPortes() });
   if (PERF_SOLO_AVANT) {
     modeleLanceur(save.equipe);
