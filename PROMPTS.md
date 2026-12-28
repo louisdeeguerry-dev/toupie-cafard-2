@@ -4227,4 +4227,4 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé** — Développeur : à la fin de décembre et de janvier, chaque joueur classé reçoit une récompense selon son rang final (Carton 30 écrous, Bois 50, Bronze 70, Argent 1 boîte, Or 2, Platine 3, Diamant 450 écrous, Maître 600), avec un onglet « Récompenses » à côté du rang.
 
-**En cours** : demandé par Louis le 27/12, reçu par le chef de projet le 28/12 ; branche `recompenses-rang`, à mettre en ligne avant le 31/12 au soir. Le chef de projet reprend aussi la publication de toupieroyale.fr : outils réunis (ca0263f), site refait à l'identique.
+**En cours** : demandé par Louis le 27/12, reçu par le chef de projet le 28/12 ; codé, relu (2 défauts corrigés : message jamais affiché, recherche bloquée si le serveur ne répond pas), 58/58 essais à l'écran, version de65410 (`42e3f624`). Il faut au moins une partie classée. Janvier demandera une petite fonction dans la base. Le chef de projet reprend aussi la publication de toupieroyale.fr : outils réunis (ca0263f), site refait à l'identique.
