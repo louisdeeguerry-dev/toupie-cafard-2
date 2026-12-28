@@ -3982,3 +3982,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Équilibreur : même pourcentage par achat, étude sur le papier (PC)
 **Prompt optimisé** : Équilibreur. Calculer, sans banc ni Chrome, un réglage où un achat commun ajoute environ 25 % de la toupie de base pour chaque stat, le prix faisant l'équilibre ; Coup de pouce au même pourcentage que l'Élan ; dire ce que deviennent les pièces et pourquoi la Perte de vitesse est bien placée malgré 0,7 %.
 **Fait** : docs/REGLAGE-25.md, essai éteint `__REGLAGE_25` (branche `reglage-25`). 25 % tient pour la Rotation, la Tirelire et le Diamètre ; absurde pour Rebond, Équilibre, Perte de vitesse et Inertie. L'effet des pièces ne change pas (Élan × 4,2) : × 1,5 demande une règle de plus. Rien n'est mesuré en parties.
+
+## 2026-12-28 — Équilibreur : Coup de pouce au même pourcentage que l'Élan (PC)
+**Prompt optimisé** : Équilibreur. Arrêter l'option des coups plus forts (refusée), laisser le 25 % en pause, préparer seulement le Coup de pouce : même pourcentage par achat que l'Élan, calculé sur la base, prix ajusté, pièces équilibrées ; donner avant et après.
+**Fait** : POINT 3,8 → 1,5, premier lot 19 → 8 💰, + 12,2 cm/s par achat ; pièces inchangées à 1,2 % près ; place estimée 4,25 à 4,4 (3,95 avant). Éteint, branche `reglage-25`, rien de mesuré en parties.

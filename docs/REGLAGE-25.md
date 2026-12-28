@@ -83,3 +83,19 @@ Avec `proche`, l'effet des pièces bouge, car prix et POINT ne varient plus du m
 ## Reste à faire si Louis valide
 - Une vraie mesure (banc, 22 montages, nouvelles pièces) : aucun de ces prix n'est mesuré.
 - Les augmentes gardent leur effet dans l'essai (vérifié sur Escargot blindé et Kamikaze), mais leurs textes « +1 point » ne sont pas adaptés, ni les textes d'aide, ni STATS.xlsx.
+
+## 28/12, suite : décisions de Louis
+- **Coups plus forts (× 1,5 ou × 2) avec une usure plus lente : refusé**, « on reste sur les coups de base ». Risque : faire tomber une toupie en un seul coup. Aucun duel mesuré.
+- **25 % pour toutes les stats : en pause.** Rien de plus n'est fait.
+- **Coup de pouce seul** : préparé, éteint (`globalThis.__REGLAGE_25 = 'pouce'`).
+
+| Coup de pouce | avant | après |
+|---|---|---|
+| POINT | 3,8 | 1,5 |
+| un achat commun | + 30,9 cm/s (+ 108 %) | + 12,2 cm/s (+ 42,8 %, comme l'Élan) |
+| lots 1 / 2 / 3 / 4 | 19 / 54 / 105 / 172 💰 | 8 / 21 / 41 / 67 💰 |
+| gain pour 180 💰 | + 93 cm/s | + 54 cm/s |
+| place | 3,95 (mesurée, 1 872 parties) | 4,25 à 4,4 (ESTIMÉE) |
+
+Estimation : ses acheteurs y mettent 26 % de leur argent, environ 177 💰. Il garde 58 % de son gain en cm/s, 66 % dans le modèle des duels, 72 % contre les gobelins ; la place est ramenée d'autant vers 5,06, celle de la Récolte dorée, qui sert de repère d'une stat presque inutile au combat (hypothèse). Élan : 4,31 dans les mêmes parties.
+Pièces : même effet à 1,2 % près, bonus et malus toujours égaux en valeur (13 pièces) ; les effets des autres stats bougent de 0,2 % au plus.

@@ -523,6 +523,7 @@ for (const [id, nom, rarete, couleur, pts, desc, hors] of PIECES_28_12) PIECES.p
 // globalThis.__REGLAGE_25 = true : 25 % partout, prix de départ (même valeur par 💰 au même nombre d'achats) ; 'proche' : le % le plus proche de 25 qui garde un premier lot
 // entre 8 et 60 💰 à dépense égale (180 💰) ; ou un objet { stat: [%, prix propre] }. Les recettes des pièces et les augmentes gardent leur EFFET (points ÷ rapport).
 const REGLAGES_25 = {
+  pouce: { pouce: [42.75, 0.39] }, // 28/12 (Louis : le Coup de pouce monte du même % que l'Élan, « juste une redirection ») : lui seul, POINT 3,8 → 1,5, premier lot 19 → 8 💰 ; place estimée, pas mesurée
   true: { elan: [25, 0.58], pouce: [25, 0.23], precision: [25, 0.83], puissance: [25, 2.88], tirelire: [25, 0.94], diametre: [25, 1.52], prime: [25, 2.44], lames: [25, 2.66], poids: [25, 2.87], glisse: [25, 3.05], rebond: [25, 9.12], equilibre: [25, 15.24], endurance: [25, 34], inertie: [25, 51.9] },
   proche: { elan: [30, 0.43], pouce: [30, 0.28], precision: [35, 0.43], puissance: [25, 2.82], tirelire: [25, 0.85], diametre: [25, 2.51], prime: [18, 3.1], lames: [16, 2.9], poids: [15, 2.95], glisse: [14, 2.9], rebond: [5, 3.2], equilibre: [3, 3.2], endurance: [1.4, 3.2], inertie: [0.9, 3.2] },
 };
