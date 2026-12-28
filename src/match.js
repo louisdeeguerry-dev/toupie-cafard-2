@@ -11,7 +11,7 @@ import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, 
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche, VALEURS_FIXES, gainGobelin } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES, payer } from './data/cafards.js';
-import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, flammeFx, majFlammesFx, coupDePouce, poussee, majLamesDeployees, majCharge } from './physics.js';
+import { creerToupieJeu, viderToupies, retirerToupie, lancerToupie, majToupies, enJeu, toupies, choisirTerrain, modeDuel, relaisFx, critPouvoirFx, flammeFx, majFlammesFx, coupDePouce, poussee, majLamesDeployees, majCharge } from './physics.js';
 import { eclairFx, jetToile, creerLaser, pulserLaser, casserLaser, majPouvoirsFx } from './pouvoirsFx.js';
 import { poserToile, toiles, viderToilesToupies } from './bugs.js';
 import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } from './bots.js';
@@ -359,7 +359,7 @@ const rappels = {
     son(c.dore ? 'piece' : c.t.vie >= 2 ? 'gros' : 'ecrase', { volume: 0.7, hauteur: 1 + Math.min(0.5, partie.combo * 0.04), pan: c.x / ARENE_R });
     ui.hud?.();
   },
-  touche(c, t, degats, crit) {
+  touche(c, t, degats, crit, source) {
     const E = partie.entrainement;
     if (E) { // entraînement : chaque coup affiche ses dégâts
       E.lancer += degats; E.coups++; E.meilleur = Math.max(E.meilleur, degats);
@@ -367,7 +367,7 @@ const rappels = {
       sfx.choc(Math.min(1, degats / (4 * RAPPORT_COUP)), c.x / ARENE_R, partie.mesToupies[0]?.equipe?.couronne, 'cafard'); ui.entrainement?.(E);
       return;
     }
-    if (crit) popup('💥 CRITIQUE', c.x, c.z, 'crit'); son('toc', { volume: 0.35, hauteur: 1.3 });
+    if (crit && (source !== 'feu' || critFeuAffiche(c))) popup('💥 CRITIQUE', c.x, c.z, 'crit'); son('toc', { volume: 0.35, hauteur: 1.3 }); // 28/12 : feu, au plus un 💥 par gobelin toutes les 0,6 s
   },
   eclair() { son('critique', { volume: 0.35, hauteur: 1.6 }); },
   choc(a, b, perte, bloque, crit, contact) {
@@ -898,6 +898,15 @@ function majInvite(dt) {
 
 // Hôte d'un duel entre humains : chaque effet (éclair, laser, toile) est aussi envoyé à l'invité
 relaisFx.f = (k, d) => { if (partie.ami?.hote && partie.type === 'duel' && partie.phase === 'jeu') partie.ami.envoyer({ type: 'fx', k, d }); };
+// 28/12 : critique d'un pouvoir en duel (éclair, laser, feu) ou d'une toile : le même 💥 que les coups critiques, relayé à l'invité (l'hôte calcule tout).
+// Le feu tire souvent : au plus un 💥 par cible toutes les 0,6 s (temps réel), rien de nouveau n'est créé (popup existant).
+const dernierCritFeu = new Map(), critFeuAffiche = cle => { // cle : un gobelin (noté sur lui) ou le camp de la toupie brûlée
+  const t = performance.now() / 1000, avant = typeof cle === 'object' ? cle.critFeuVu : dernierCritFeu.get(cle);
+  if (t - (avant ?? -9) < 0.6) return false; if (typeof cle === 'object') cle.critFeuVu = t; else dernierCritFeu.set(cle, t); return true; };
+critPouvoirFx.f = (x, z, source, camp) => {
+  if (source === 'feu' && !critFeuAffiche(camp ?? 'toupie')) return;
+  popup('💥 CRITIQUE', x, z, 'crit'); relaisFx.f?.('crit', { x, z });
+};
 // Invité : toupies « fantômes » créées AVANT le lancer (créer les maillages en plein duel faisait un à-coup)
 function creerFantome(A, camp) {
   const j = camp === 'joueur' ? partie.moi : A.joueur;
@@ -918,6 +927,7 @@ function effetRecu(A, m) {
   if (m.k === 'e') eclairFx({ x: -d.ax, z: -d.az }, { x: -d.bx, z: -d.bz });
   else if (m.k === 'j') jetToile({ x: -d.dx, z: -d.dz }, -d.x, -d.z, campInverse(d.camp), 0.3, () => poserToile(-d.x, -d.z, d.r, d.vie, campInverse(d.camp), 0));
   else if (m.k === 'l') (A.lasers ||= new Map()).set(d.id, { g: creerLaser({ x: -d.a.x, z: -d.a.z }, { x: -d.b.x, z: -d.b.z }), t: 0, duree: d.duree }); // (6/12 : en multijoueur, la liste n'existait pas → aucun laser)
+  else if (m.k === 'crit') popup('💥 CRITIQUE', -d.x, -d.z, 'crit'); // 28/12 : critique d'un pouvoir, calculé par l'hôte
   else if (m.k === 'pouce') effetPouceEn(-d.x, -d.z); // 26/12 : Coup de pouce (le sien ou le mien, calculé par l'hôte)
   else if (m.k === 'lc') { const l = A.lasers?.get(d.id); if (l) { casserLaser(l.g, d.eclate); A.lasers.delete(d.id); } }
   else if (m.k === 'p') { let w = null, bd = 0.05; for (const o of toiles) { const q = Math.hypot(o.x + d.x, o.z + d.z); if (q < bd && !o.prise) { bd = q; w = o; } } if (w) { w.prise = { x: -d.tx, z: -d.tz }; w.used = true; } }
