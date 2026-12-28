@@ -3982,3 +3982,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Nouvelle animation de l'Amplification (PC)
 **Prompt optimisé** : Artiste 3D temps réel. Refaire les éclairs de l'Amplification : ils partent du corps de la toupie, bougent sans arrêt et suivent sa taille ; montée nette 1, 2, 3, 4, 8 charges, l'énergie passe du bord à la toupie au gain, décharge selon les charges au coup. Aura gardée, doré, fluide sur téléphone, rien créé pendant la partie, code dans un fichier à part.
 **Fait** : `src/amplificationFx.js` (un seul dessin par toupie, tracé par la carte graphique), appels courts dans `physics.js`, centre du halo éclairci. tests/amplification.mjs : tout est bon. Pas de ralentissement mesuré avec 4 toupies à 8 charges. Images : apercus/amplification-28-12/.
+
+## 2026-12-28 — Le Coup de pouce des bots a un sens (PC)
+**Prompt optimisé** : Équilibreur. Écrire une fonction pure qui décide du Coup de pouce des bots et des joueurs simulés : en duel, forcer ou éviter le contact selon les stats des deux toupies ; contre les gobelins, passer sur le plus de gobelins. Le niveau joue. Comparer forcer, éviter, décider et ne rien faire. Ne pas toucher match.js, pieces.js ni bots.js.
+**Fait** : `src/decisionPouce.js`, branchée dans le banc, contrôle `tests/decision-pouce.mjs`, tableaux dans docs/DECISION-POUCE.md. Joueurs forts qui décident tous les deux : 51,5 % de duels gagnés en décidant, 44,9 % avec l'ancien geste, 33,2 % sans geste ; gobelins 3,81 → 4,34 par lancer. À brancher dans match.js (Développeur).
