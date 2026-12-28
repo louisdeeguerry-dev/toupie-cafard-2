@@ -4276,3 +4276,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** — Chef de projet : ne rien changer à la force des coups ; tant que l'équilibrage est juste, continuer comme aujourd'hui.
 
 **Fait** : option des coups plus forts abandonnée (force du coup, usure et vie des gobelins inchangées). Reste à préparer : le Coup de pouce au même pourcentage par achat que l'Élan. Passage de toutes les stats à 25 % : en pause, question posée à Louis.
+
+## 2026-12-28 — Abandon des 25 % par achat, Coup de pouce comme l'Élan (PC)
+
+**Prompt optimisé** — Chef de projet : abandonner l'idée d'une même hausse de 25 % par achat pour toutes les stats ; changer seulement le Coup de pouce, au même pourcentage que l'Élan.
+
+**En cours** : Coup de pouce +12,2 cm/s par achat commun (avant +30,9), premier lot 8 💰 (avant 19), version définitive chez le Développeur (branche `pouce-elan`). Les autres stats ne bougent pas. Ensuite une seule vérification d'équilibrage.
