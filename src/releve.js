@@ -8,6 +8,10 @@ export const SOURCES = ['cafards', 'duel', 'revenu', 'interets', 'augmentes'];
 const MAX_ACHATS = 200, MAX_MANCHES = 100; // le jeu n'a pas de dernière manche : une partie d'essai a duré 60 manches
 const actif = () => !globalThis.__SANS_RELEVE_PARTIES;
 const envoiPermis = () => ['toupieroyale.fr', 'www.toupieroyale.fr'].includes(globalThis.location?.hostname); // ni aperçu, ni local, ni tests
+// Le serveur refuse une fiche de plus de 16 Ko, mesurée après sa réécriture par PostgreSQL (une espace après chaque « , » et « : »).
+// Une partie de 60 manches en fait environ 4 ; au-delà, la fiche est abandonnée sans erreur.
+export const TAILLE_MAX = 16384;
+export function tailleServeur(ligne) { const t = JSON.stringify(ligne); return new TextEncoder().encode(t).length + (t.match(/[,:]/g) || []).length; }
 const entier = x => Math.max(0, Math.round(Number(x) || 0));
 
 // Noté au fil de la partie, dans partie.releve (copié avec la partie : un retour en partie le garde)
@@ -42,6 +46,7 @@ export function ligneReleve(partie, { place, mode, version }) {
 export function envoyerReleve(partie, infos) {
   if (!actif() || partie?.tuto) return false;
   let ligne; try { ligne = ligneReleve(partie, infos); } catch { return false; }
+  if (tailleServeur(ligne) > TAILLE_MAX) return false; // trop grosse : abandonnée, le jeu continue
   if (!envoiPermis()) return false;
   try {
     fetch(`${SUPABASE_URL}/rest/v1/rpc/releve_ajouter`, {

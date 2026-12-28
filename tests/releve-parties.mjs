@@ -1,7 +1,7 @@
 // Relevé anonyme des parties (28/12) : la ligne envoyée (contenu exact, aucun identifiant ni pseudo), l'interrupteur
 // __SANS_RELEVE_PARTIES, le tutoriel ignoré, et aucun envoi hors de toupieroyale.fr (fetch remplacé : rien ne part).
 //   node tests/releve-parties.mjs
-import { noterArgent, noterAchat, ligneReleve, envoyerReleve } from '../src/releve.js';
+import { noterArgent, noterAchat, ligneReleve, envoyerReleve, tailleServeur, TAILLE_MAX } from '../src/releve.js';
 const res = []; const ok = (c, nom, d) => { res.push(!!c); console.log(`${c ? 'ok   ' : 'ÉCHEC'} ${nom}${c ? '' : '\n      ' + JSON.stringify(d)}`); };
 const envois = []; globalThis.fetch = (url, o) => { envois.push({ url, o }); return Promise.resolve({ ok: true }); };
 const partie = () => ({ active: true, manche: 0, pseudo: 'Toto', id: 'u-123', moi: { nom: 'Toto', id: 'u-123', place: 2, equipe: { base: 'base-standard', pointe: 'pointe-clou' }, nivPieces: { 'pointe-clou': 3 } },
@@ -39,5 +39,15 @@ const inactive = { ...partie(), active: false }; noterArgent(inactive, 'cafards'
 globalThis.__SANS_RELEVE_PARTIES = true; const c = partie(); noterArgent(c, 'cafards', 10); noterAchat(c, 'prime', 1, 1);
 ok(!c.releve && envoyerReleve(c, { place: 1 }) === false && envois.length === 1, '__SANS_RELEVE_PARTIES : rien noté, rien envoyé');
 delete globalThis.__SANS_RELEVE_PARTIES;
+// taille : au-delà de 16 Ko (mesure du serveur), la fiche est abandonnée sans erreur
+ok(TAILLE_MAX === 16384 && tailleServeur({ a: 1, b: [1, 2] }) === '{"a": 1, "b": [1, 2]}'.length, 'taille mesurée comme le serveur (une espace après , et :)');
+const g = partie(); for (let m = 0; m < 100; m++) { g.manche = m; for (const s of ['cafards', 'duel', 'revenu', 'interets', 'augmentes']) noterArgent(g, s, 12345678); }
+for (let i = 0; i < 200; i++) noterAchat(g, 'veine>endurance', -123.45, 12345678);
+const n0 = envois.length; let jette2 = false; try { ok(tailleServeur(ligneReleve(g, { place: 1 })) > TAILLE_MAX && envoyerReleve(g, { place: 1 }) === false && envois.length === n0, 'fiche de plus de 16 Ko : abandonnée, rien envoyé'); } catch { jette2 = true; }
+ok(!jette2, 'fiche trop grosse : aucune erreur');
+// interrupteurs séparés : __SANS_COMPTEUR_26_12 ne coupe plus le relevé (main.js)
+const fsm = await import('node:fs'); const main = fsm.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+const lf = main.split('\n').find(x => x.includes('envoyerReleve(partie'));
+ok(lf && /if \(!globalThis\.__SANS_COMPTEUR_26_12\) compterPartie\(\); envoyerReleve\(/.test(lf) && !/__SANS_COMPTEUR_26_12 &&/.test(lf), 'le relevé a son interrupteur à lui seul', lf);
 if (process.env.RELEVE_LIGNE) { const fs = await import('node:fs'); fs.writeFileSync(process.env.RELEVE_LIGNE, JSON.stringify(l)); }
 console.log(res.every(Boolean) ? `tout est bon (${res.length})` : `${res.filter(x => !x).length} ÉCHEC(S) sur ${res.length}`); process.exit(res.every(Boolean) ? 0 : 1);
