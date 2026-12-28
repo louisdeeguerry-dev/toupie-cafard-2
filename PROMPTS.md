@@ -4228,3 +4228,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** — Développeur : à la fin de décembre et de janvier, chaque joueur classé reçoit une récompense selon son rang final (Carton 30 écrous, Bois 50, Bronze 70, Argent 1 boîte, Or 2, Platine 3, Diamant 450 écrous, Maître 600), avec un onglet « Récompenses » à côté du rang.
 
 **En cours** : demandé par Louis le 27/12, reçu par le chef de projet le 28/12 ; codé, relu (2 défauts corrigés : message jamais affiché, recherche bloquée si le serveur ne répond pas), 58/58 essais à l'écran, version de65410 (`42e3f624`), en ligne sur les deux sites à 13 h 43 le 28/12, fichiers contrôlés un par un. Il faut au moins une partie classée. Janvier demandera une petite fonction dans la base. Le chef de projet reprend aussi la publication de toupieroyale.fr : outils réunis (ca0263f), site refait à l'identique.
+
+## 2026-12-28 — Sortir les 24 pièces, marché noir, toupie la plus lourde (PC)
+
+**Prompt optimisé** — Chef de projet : ajouter les nouvelles pièces au marché noir ; les sortir toutes sans mesurer avant, puis faire une seule vérification d'équilibrage. Calculer aussi la toupie la plus lourde possible et le poids ajouté par un achat commun en boutique.
+
+**Fait** : calcul avec le code en ligne : départ 100 g ; pièces les plus lourdes (Base au trésor, Couronne à chaîne, Âme enclume) 109,2 g au niveau 1 et 127,6 g au niveau 5 ; achat commun (lot de 3 points) +8,7 g, soit 2,9 g par point. **En cours** : dessin des 19 pièces et ajout au jeu.
