@@ -40,7 +40,7 @@ export const degatsCafardRotation = (K, rotation, rotationLancer, masse, lames) 
 // dégâts = K × (v ÷ V_REF + rotation ÷ ROT_REF + masse + lames) ÷ 4 (toupie de base lancée : (1 + 1 + 1 + 1) ÷ 4 = 1 → K).
 // masse = masse ÷ MASSE_BASE, lames = lames du jeu (1 + bonus). Anciennes règles (degatsCoup, degatsCafardRotation) : globalThis.__DEGATS_AVANT_21_12 = true
 export const degatsUniques = () => !globalThis.__DEGATS_AVANT_21_12;
-export const degats = (K, v, rotation, masse, lames) => K * (Math.max(0, v / COMBAT.V_REF) + Math.max(0, rotation / COMBAT.ROT_REF) + masse + lames) / 4;
+export const degats = (K, v, rotation, masse, lames) => K * Math.max(0, Math.max(0, v / COMBAT.V_REF) + Math.max(0, rotation / COMBAT.ROT_REF) + masse + lames) / 4; // 29/12 : poids et lames négatifs retirent des dégâts (somme), mais un coup n'en rend jamais (total ≥ 0)
 export const rotationPerdueCoup = (rotationLancerCible, degats, partRecue) => rotationLancerCible * (degats / 100) * partRecue;
 
 // 5. MUR : rotation perdue fixe = rotation de lancer × taux fixe × (1 − inertie) ; vitesse × taux de rebond ; un seul choc par contact.

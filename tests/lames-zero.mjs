@@ -12,7 +12,7 @@ async function page({ base = false, G = {}, langue = 'fr' } = {}) {
   const ctx = await nav.newContext({ viewport: { width: 300, height: 200 } });
   await ctx.route('**/*', rt => { const u = new URL(rt.request().url()); if (u.hostname !== 'localhost') return rt.abort();
     const p = decodeURIComponent(u.pathname); if (p === '/src/comptes-config.js') return rt.fulfill({ status: 200, contentType: 'text/javascript', body: "export const SUPABASE_URL='';export const SUPABASE_CLE_PUBLIQUE='';export const STRIPE_LIENS={};export const comptesConfigures=()=>false;" });
-    if (base && AVANT.includes(p)) return rt.fulfill({ status: 200, contentType: 'text/javascript', body: execSync(`git show 187e142:${p.slice(1)}`, { cwd: R, maxBuffer: 1e8 }) });
+    if (base && AVANT.includes(p)) return rt.fulfill({ status: 200, contentType: 'text/javascript', body: execSync(`git show 187e142:${p.slice(1)}`, { cwd: R, maxBuffer: 1e8 }) + (p.endsWith('/stats.js') ? '\nexport const bornerPhysique = s => s, detteStat = () => 0, poidsCoup = s => s.masse / MASSE_BASE;' : '') /* 29/12 : fonctions que les autres fichiers, eux d’aujourd’hui, attendent */ });
     let f = path.join(R, p); if (p.endsWith('/')) f = path.join(f, 'index.html'); if (!f.startsWith(R) || !fs.existsSync(f)) return rt.fulfill({ status: 404, body: '' });
     rt.fulfill({ status: 200, contentType: T[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }); });
   const pg = await ctx.newPage(); pg.err = []; pg.on('pageerror', e => pg.err.push(e.message));

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { scene } from './scene.js';
 import { ARENE_R, MASSE_BASE, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT, RAPPORT_COUP } from './config.js';
 import { reglesCombat, degatsUniques, degats, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
-import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, elanDeBase, pouceSurLancer, pouvoirAvecLames, ampliDuel } from './stats.js';
+import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, poidsCoup, elanDeBase, pouceSurLancer, pouvoirAvecLames, ampliDuel } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { fusionnerRigide } from './regroupement.js';
 import { styleLames, calculerLames, ouvrirLames, geometrieLame, matiereLame } from './lamesFormes.js';
@@ -307,7 +307,7 @@ function lancerToile(t) {
 // 4/12 (Louis) : la cadence des éclairs et des toiles croît LINÉAIREMENT avec la vitesse de déplacement, sans plafond
 const frottement = t => 0.5 + 0.5 * Math.hypot(t.vx, t.vz) / CHOC.vRefPouvoir; // ×0,5 à l'arrêt, ×1 à 24 cm/s, ×1,5 à 49 cm/s, ×2 à 73 cm/s…
 function forceElectrique(t) {
-  const m = t.s.masse / MASSE_BASE;
+  const m = poidsCoup(t.s);
   if (globalThis.__arcMesures) globalThis.__arcMesures.push(m);
   return m / CHOC.masseRef;
 }
@@ -637,7 +637,7 @@ export function majToupies(dt, cb) {
     // (30/11) la vitesse de ROTATION ne change pas les dégâts : seule la force d impact (vitesse × poids) compte
     // 5/12 (Louis : les dégâts suivent la vitesse de ROTATION, comme contre les toupies) : × tr/min actuels ÷ ROTATION_CAFARD
     // (400 : une toupie de base vaut ×1,5 au lancer et ×0,4 près de sa chute, environ ×0,9 en moyenne, comme avant)
-    const m = s.masse / MASSE_BASE, poids = 1, tourne = Math.max(0, t.rotation) / ROTATION_CAFARD;
+    const m = poidsCoup(s), poids = 1, tourne = Math.max(0, t.rotation) / ROTATION_CAFARD;
     // 27/12 (docs/IDEES-STATS.md) : Lames déployables. Portée du moment au-delà du bord (porteeLames) ; un coup de lame = un coup de contact
     // normal (même délai c.coup, même coût de rotation, mêmes dégâts), une fois par passage dans la portée, sans frein ni poussée.
     // Ancien jeu sans elles : globalThis.__SANS_LAMES_DEPLOYABLES = true
@@ -975,7 +975,7 @@ function coupDeLame(att, cible, dx, dz, d, cb) {
 }
 
 function frapperToupie(att, cible, vImpact, wAtt, cb, contact, sansPoussee = false) {
-  let perte = reglesCombat() ? rotationPerdueCoup(cible.rotationMax, degatsUniques() ? degats(COMBAT.K_TOUPIE, vImpact, wAtt, att.s.masse / MASSE_BASE, att.s.lames) /* 21/12 : formule unique (wAtt = rotation de A avant le choc) */ : degatsCoup(COMBAT.K_TOUPIE, vImpact, att.s.masse / MASSE_BASE, att.s.lames), cible.s.inertie) // 19/12 (règle 4) : vImpact = vitesse de l'attaquant avant le choc
+  let perte = reglesCombat() ? rotationPerdueCoup(cible.rotationMax, degatsUniques() ? degats(COMBAT.K_TOUPIE, vImpact, wAtt, poidsCoup(att.s), att.s.lames) /* 21/12 : formule unique (wAtt = rotation de A avant le choc) */ : degatsCoup(COMBAT.K_TOUPIE, vImpact, att.s.masse / MASSE_BASE, att.s.lames), cible.s.inertie) // 19/12 (règle 4) : vImpact = vitesse de l'attaquant avant le choc
     : CHOC.K * vImpact * (att.s.masse / MASSE_BASE) * att.s.lames * (Math.max(0, wAtt) / ROTATION_REF) * cible.s.inertie;
   // Second souffle : chaque coup porté redonne de la rotation, ÷2 à chaque coup
   if (att.s.souffle) {

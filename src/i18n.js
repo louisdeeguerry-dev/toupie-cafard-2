@@ -15,6 +15,8 @@ let DICO = null;
 const cache = new Map();
 // Phrases qui contiennent un nom propre (bot, joueur, stat) : traduites par motif
 const PATRONS = [
+  [/^(.+) \(total : ([−+]?[\d\s,]+) points\)$/, m => `${tr(m[1])} (total: ${m[2]} points)`], // 29/12 : infobulle des stats
+  [/^Au minimum : encore ([\d\s,]+) points pour remonter\. (.+)$/, m => `At the minimum: ${m[1]} more points to go back up. ${tr(m[2])}`],
   [/^⚔️ DUEL contre (.+)$/, m => `⚔️ DUEL against ${m[1]}`],
   [/^⚔️ Duel contre (.+)$/, m => `⚔️ Duel against ${m[1]}`],
   [/^✕ Duel contre (.+)$/, m => `✕ Duel against ${m[1]}`],

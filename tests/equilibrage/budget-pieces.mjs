@@ -11,7 +11,7 @@
 //  4. TOUTES les combinaisons de l'atelier (1 pièce par emplacement) au niveau 1, puis 200 000 combinaisons à niveaux au hasard :
 //     bilan en points = 0, et aucune ne domine la toupie de base (toutes les stats ≥ base et au moins une au-dessus).
 // Usage : node tests/equilibrage/budget-pieces.mjs
-import { PIECES, SLOTS, niveauxPiece, nivMaxPiece, PENTES, PENTE_GLOBALE, POINT } from '../../src/data/pieces.js';
+import { PIECES, SLOTS, niveauxPiece, nivMaxPiece, PENTES, PENTE_GLOBALE, POINT, PIECES_PLANCHER } from '../../src/data/pieces.js';
 // 15/12 (Louis : POINTS FIXES) : tout est en points, un point vaut un point. Seule exception : l'Engrenage double (+1 toupie, malus
 // FIXÉS, 5/12) : son point de Multi-lancer vaut exactement ses malus.
 // 4/12 : avec les COURBES de valeur mesurées (VALEUR_STATS), l'égalité gain = perte se vérifie au niveau 5 (niveau de jeu),
@@ -47,11 +47,12 @@ for (const [s, min] of Object.entries(PLANCHERS)) {
   // 17/12 (essai __DIAMETRE_SURFACE) : le diamètre grandit en SURFACE (rayon × √(1 + a·L)) : on compare le carré du rapport des rayons
   const carre = st => st === 'diametre' && !globalThis.__ANCIEN_17_12 && globalThis.__DIAMETRE_SURFACE ? 2 : 1;
   for (const [st, c] of Object.entries(champ)) if (Math.abs((calculer({ [st]: 1 / (POINT[st] ?? 1) })[c] / base[c]) ** carre(st) - 1 - PENTES[st] * PENTE_GLOBALE) > 1e-9) ko(`PENTES.${st} (${PENTES[st]}) ≠ pente réelle de stats.js`);
-  for (const [st, a] of Object.entries(PENTES)) {
+  if (!PIECES_PLANCHER) console.log('✔ 29/12 : le cumul des pièces peut passer sous 0 (bornes de la physique : tests/pieces-sous-zero.mjs)');
+  else for (const [st, a] of Object.entries(PENTES)) {
     const pire = SLOTS.reduce((t, sl) => t + Math.min(0, ...PIECES.filter(p => p.slot === sl.id).map(p => niveauxPiece(p, nivMaxPiece(p))[st] || 0)), 0);
     const x = 1 + a * PENTE_GLOBALE * (POINT[st] ?? 1) * pire; if (x < 0.01 - 1e-9) ko(`${st} : le pire assortiment donne × ${x.toFixed(3)} (sous 1 %)`);
   }
-  console.log('✔ aucune stat ne tombe sous 1 % avec le pire assortiment (jamais négative)'); }
+  if (PIECES_PLANCHER) console.log('✔ aucune stat ne tombe sous 1 % avec le pire assortiment (jamais négative)'); }
 // 4
 const parSlot = SLOTS.map(sl => PIECES.filter(p => p.slot === sl.id));
 const stats = [...new Set(PIECES.flatMap(p => Object.keys(p.niveaux)))];

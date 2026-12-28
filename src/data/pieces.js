@@ -459,6 +459,10 @@ if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seule
 // 28/12 (Louis : « peut-être ajouter un peu de bonus et un peu de malus sur chaque pièce ») : 1,6 → 2 (+25 % de bonus et de malus, toutes les pièces). Ancien : globalThis.__PIECES_FORCE_AVANT_28_12 = true
 // 28/12 soir (Louis : « 53,267 % ») : 2 → 1,6 × 1,53267 = 2,452272, sans qu'aucune pièce ne baisse (rabot ci-dessous). Ancien (1,6 et rabot d'avant) : __PIECES_FORCE_AVANT_28_12
 export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : globalThis.__PIECES_FORCE_AVANT_28_12 ? 1.6 : 1.6 * 1.53267);
+// 29/12 (Louis : « valeur du cumul pièces pouvant descendre sous 0 […] augmenter la valeur des pièces encore ») : plus de rabot. Chaque pièce prend tout son budget
+// (bonus = malus en valeur) et la SOMME des points d'une stat peut passer sous 0 : c'est une dette, les achats la remboursent d'abord. La physique lit des valeurs
+// bornées (bornerPhysique, src/stats.js), jamais les points. Rabot d'avant (le pire assemblage garde 1 % de chaque stat) : globalThis.__PIECES_PLANCHER_AVANT_29_12 = true
+export const PIECES_PLANCHER = !!globalThis.__PIECES_PLANCHER_AVANT_29_12;
 export const RABOT_28_12 = { impossibles: [], bloquees: [] }; // (rempli par le rabot : stats dont le plancher ne tenait pas déjà au budget 1,6 ; pièces restées sous le budget) // 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire)
 // (historique) valeurs mesurées au 11/12 en places par niveau : ont servi à remplir POINT, ne servent plus au budget
 export const VALEUR_STATS = { agressivite: 0.068, arc: 0.244, blocage: 0.096, chance: 0.068, combo: 0.068, critique: 0.177, diametre: 0.081, elan: 0.105, endurance: 0.768, equilibre: 0.128, feu: 0.239, glisse: 0.068, inertie: 0.935, lames: 0.158, laser: 0.279, nid: 0.193, poids: 0.373, precision: 0.202, prime: 0.220, puissance: 0.724, rebond: 0.177, souffle: 0.804, tirelire: 0.204, toile: 0.119, tornade: 0.324, veine: 0.068, vitalite: 0.3 /* 11/12 : corrigé à la main (mesure 0,086 : Base cœur +13 niveaux, Increvable 50 % de victoires) */ }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT) ; 8/12 : rebond, tirelire ESTIMÉS après la levée des plafonds (sans simulation, voir ETAT.md)
@@ -569,7 +573,8 @@ if (!POUCE_AVANT_ELAN) POINT.pouce *= 42.75 / 108.3;
   // grossir est reporté sur les AUTRES malus de la même pièce (dans leurs proportions), tant que leur plancher tient ; puis bonus = malus (étape 3).
   // Une pièce dont tous les malus sont bloqués garde au moins sa force au budget 1,6 (RABOT_28_12.bloquees). Ancien : __PIECES_FORCE_AVANT_28_12
   let niv;
-  if (BUDGET_POINTS <= 1.6 + 1e-12) niv = rabotAncien(etape1(BUDGET_POINTS));
+  if (!PIECES_PLANCHER) niv = etape1(BUDGET_POINTS); // 29/12 : budget entier, sans rabot
+  else if (BUDGET_POINTS <= 1.6 + 1e-12) niv = rabotAncien(etape1(BUDGET_POINTS));
   else {
     const n16 = rabotAncien(etape1(1.6)), b = BUDGET_POINTS / FORCE_PIECES;
     niv = etape1(BUDGET_POINTS);

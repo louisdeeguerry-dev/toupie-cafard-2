@@ -126,7 +126,7 @@ export function gainPouce(part) {
 export function grandeursCafards(s, n, etape, multCafards = 1, plusCafards = 0) { // plusCafards (27/12, valeurs fixes) : Σ (facteur − 1) des augmentes, en coups de base
   const comp = compositionAvant(etape); // 25/12 : le mélange sur lequel POIDS_CAFARDS est calé ; celui d'aujourd'hui passe par rapportMelange (jouerLancerBot)
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
-  const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? DEGATS_BASE * (s.lames + plusCafards) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : +X dégâts par coup, comme physics.js */ : DEGATS_BASE * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
+  const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? DEGATS_BASE * Math.max(0.05, s.lames + plusCafards) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : +X dégâts par coup, comme physics.js */ : DEGATS_BASE * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
   const capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid));
   return [1, Math.log(coups), Math.log(s.rayon / 0.04), Math.log(s.vitesse / 0.95), Math.log(Math.max(1, tempsRotation(s)) / 22.5), Math.sqrt(Math.max(0, s.tornade || 0) / 0.15),
     Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / MASSE_BASE), Math.min(9, etape) - 1, Math.log(Math.max(30, s.tours) / 600) * (s.tours > 600 ? POIDS_TOURS_HAUT : 1)];
@@ -154,7 +154,7 @@ function jouerLancerBotAncien(b, n, etape) {
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
   const comp = compositionEtape(etape);
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
-  const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? DEGATS_BASE * (s.lames + plusAug(b, 'cafards', 1)) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : valeurs fixes */ : DEGATS_BASE * s.lames * (1 + s.crit * (s.critMult - 1)) * modAug(b, 'cafards'))); // augmentes Insecticide…
+  const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? DEGATS_BASE * Math.max(0.05, s.lames + plusAug(b, 'cafards', 1)) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : valeurs fixes */ : DEGATS_BASE * s.lames * (1 + s.crit * (s.critMult - 1)) * modAug(b, 'cafards'))); // augmentes Insecticide…
   const couverture = (s.rayon / 0.04) * Math.sqrt(s.vitesse / 0.95) * Math.min(1.3, Math.sqrt(tempsRotation(s) / 22.5));
   const taux = Math.min(0.6, Math.max(0.05, b.habilete * 0.75 * couverture / Math.pow(coups, 0.7) * entre(0.75, 1.25)));
   const capacite = Math.max(4, CAFARDS.capacite + s.nid);
@@ -287,7 +287,7 @@ const FEU_DUREE_DUEL = 3.3;
 const critPouvoirs = s => globalThis.__CRIT_CONTACT_SEUL_28_12 ? 1 : 1 + (s.crit || 0) * ((s.critMult || 2) - 1); // Ancien (version en ligne fe42d98, critique sur le seul coup de contact) : globalThis.__CRIT_CONTACT_SEUL_28_12 = true
 export function grandeursDuel(s) {
   const kc = critPouvoirs(s);
-  return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(s.lames), Math.log(s.masse / MASSE_BASE), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
+  return [Math.log(s.tours / 600), Math.log(tempsRotation(s) / 22.5), Math.log(Math.max(0.05, s.lames)) /* 29/12 : Lames parfois négatives */, Math.log(s.masse / MASSE_BASE), -Math.log(s.inertie), Math.log(s.vitesse), Math.log(s.rebond),
     (globalThis.__FEU_AVANT_26_12 ? s.feu || 0 : FEU_DUREE_DUEL * (s.feuDuree || 0) * forceFeu(s) * kc) /* 27/12 : Feu doux, force 0,06 : même poids, vérifié en physique (50 / 66 / 66 / 72 % à 10 / 14 / 20 / 30 points) ; 28/12 : × critique (pas l'ancien feu) */, (s.arc || 0) * kc, (globalThis.__LASER_SANS_LAMES_DUEL ? s.laser || 0 : pouvoirAvecLames(s.laser || 0, s, 'laser')) * kc /* 27/12 : comme en physique, les Lames renforcent le laser en duel */, (s.toile || 0) * (globalThis.__TOILE_AVANT_26_12 ? 1 : s.lames) * kc /* 26/12 : la force d'une toile suit aussi les Lames */, s.souffle || 0, s.blocage || 0, s.crit || 0, (s.toupies || 1) - 1,
     globalThis.__POUCE_AVANT_27_12 ? 0 : Math.sqrt(Math.max(0, s.pouce || 0))]; // 27/12 : le Coup de pouce en duel, qui plafonne (racine de la part de l'élan)
 }
@@ -327,7 +327,7 @@ export function forceDuel(j) {
 }
 // (obsolète 15/12, gardé pour comparer) ancien modèle : hasard uniforme 0,7-1,3
 function forceDuelAncien(s) {
-  return (s.tours / 600) * Math.sqrt(tempsRotation(s) / 22.5) * Math.sqrt(s.lames) * Math.pow(s.masse / MASSE_BASE, 0.3) / Math.sqrt(s.inertie)
+  return (s.tours / 600) * Math.sqrt(tempsRotation(s) / 22.5) * Math.sqrt(Math.max(0.05, s.lames)) * Math.pow(s.masse / MASSE_BASE, 0.3) / Math.sqrt(s.inertie)
     * Math.pow(DUEL_MULTI, s.toupies - 1);
 }
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
