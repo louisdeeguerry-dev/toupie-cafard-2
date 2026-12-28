@@ -43,7 +43,8 @@ const parcourir = d => { for (const f of readdirSync(d)) { const p = join(d, f);
 parcourir(site);
 const pareil = async (url, p) => { for (let n = 0; n < 6; n++) { try { const x = await fetch(url, { cache: 'no-store' }); if (x.ok && h(Buffer.from(await x.arrayBuffer())) === h(readFileSync(p))) return true; } catch { /* on réessaie */ } await new Promise(f => setTimeout(f, 3000)); } return false; };
 const rates = []; if (!await pareil(TECHNIQUE, join(site, 'index.html'))) rates.push('index.html');
+if (!await pareil(TECHNIQUE + 'reglement-concours', join(site, 'reglement-concours.html'))) rates.push('reglement-concours.html'); // 28/12 : règlement du concours (adresse sans .html : Cloudflare y renvoie)
 let i = 0; await Promise.all(Array.from({ length: 12 }, async () => { while (i < liste.length) { const p = liste[i++], u = relative(site, p).split(sep).map(encodeURIComponent).join('/'); if (!await pareil(TECHNIQUE + u, p)) rates.push(u); } }));
 if (rates.length) stop('fichiers différents en ligne : ' + rates.slice(0, 10).join(', '));
 const version = readFileSync(join(site, 'index.html'), 'utf8').match(/main\.js\?v=([0-9a-f]+)/)?.[1];
-console.log(`En ligne et vérifié : version ${version}, ${liste.length + 1} fichiers identiques.`);
+console.log(`En ligne et vérifié : version ${version}, ${liste.length + 2} fichiers identiques.`);
