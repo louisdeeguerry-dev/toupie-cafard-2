@@ -10,6 +10,7 @@ import { initNotifications, proposer as proposerNotifications } from './notifica
 let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau de la partie (sinon « Lancer 1/3 » l'efface aussitôt)
 let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée : une partie n'est comptée qu'une fois
 import { pseudoAppareil, nomRecu } from './data/pseudos.js';
+import { demarrer as demarrerSuivi, gainBoites, rapprocher } from './origines.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
 import { majCoupDePouce } from './coupDePouce.js'; // 26/12 : Coup de pouce (geste, repère 👆, aide)
@@ -36,7 +37,7 @@ else {
   document.getElementById('compteCroix')?.addEventListener('click', () => document.getElementById('comptePlusTard')?.click()); // = « Continuer sans compte »
   addEventListener('keydown', e => { // Échap ferme le Classement, et le compte quand on peut continuer sans compte (les écrans, eux, reviennent déjà à l'accueil plus bas)
     if (e.key !== 'Escape') return;
-    const l = document.getElementById('ladderVoile'), c = document.getElementById('compte'), p = document.getElementById('comptePlusTard');
+    const l = document.getElementById('ladderVoile') || document.getElementById('concoursVoile'), c = document.getElementById('compte'), p = document.getElementById('comptePlusTard');
     if (l) l.remove(); else if (c && !c.classList.contains('cache') && p && !p.classList.contains('cache')) p.click(); else return;
     e.stopImmediatePropagation();
   }, true);
@@ -45,7 +46,8 @@ if (globalThis.__DISCORD_ACCUEIL_AVANT) document.documentElement.classList.add('
 import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
-import { traiterLien, cadeauxAAnnoncer, TEXTE_ARRIVEE, TEXTE_DEJA } from './cadeaux.js'; // 27/12 : lien cadeau …/?cadeau=insta
+import { ouvrirConcours } from './concours.js'; // 27/12 : fenêtre du concours des 100 € (bouton de l'écran Classée)
+import { traiterLien, cadeauxAAnnoncer, TEXTE_ARRIVEE, TEXTE_DEJA, CADEAUX, fenetreAAnnoncer, fenetreVue, fusionCadeaux } from './cadeaux.js'; // 27/12 : lien cadeau …/?cadeau=insta
 import { initEmotes } from './emotes.js';
 import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
@@ -80,8 +82,9 @@ import { TYPES } from './data/cafards.js';
 // 23/12 : comptes joueurs (src/comptes.js) : écran de compte et sauvegarde en ligne AVANT de lire la sauvegarde ; configuration vide = rien
 await porteComptes();
 let save = charger();
+demarrerSuivi(save); // 27/12 : journal de progression : solde actuel « avant le suivi » au premier passage (src/origines.js)
 // 25/12 (Louis : « ça va très vite saouler les joueurs ») : tutoriel fermé après la fin de son 1er duel : considéré comme fait, récompense donnée (une fois)
-if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += 3; save.tutoRecompense = true; } sauver(save); }
+if (!save.tutoFait && save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoFait = true; if (!save.tutoRecompense) { save.boites += 3; save.tutoRecompense = true; gainBoites(save, 'tutoriel', 3); } sauver(save); }
 // 25/12 (Louis) : classé en ligne : une boîte mystère par rang atteint, une seule fois (meilleur total du serveur).
 // Au bilan, classe.js la montre ; ailleurs (accueil), un bandeau. Le tableau des rangs s'ouvre par [data-rangs].
 quandMeilleur(meilleur => {
@@ -91,7 +94,7 @@ quandMeilleur(meilleur => {
   if (!document.getElementById('finClasse')?.offsetParent) UI.bandeau(`📦 Boîte du rang ${n.map(r => r.icone + ' ' + r.nom).join(', ')} reçue`, 'À ouvrir dans la boutique', 3000);
   return n;
 });
-document.addEventListener('click', e => { if (e.target.closest?.('[data-rangs]')) UI.panneauRangs(save); if (e.target.closest?.('[data-ladder]')) UI.panneauLadder(); });
+document.addEventListener('click', e => { if (e.target.closest?.('[data-rangs]')) UI.panneauRangs(save); if (e.target.closest?.('[data-ladder]')) UI.panneauLadder(); if (e.target.closest?.('[data-concours]')) ouvrirConcours(); });
 // 27/12 : résultat classé du serveur (fin de match, ou au retour si le serveur le redonne) : compté une fois par match dans la sauvegarde
 quandResultat(d => { if (!compterClassee(save, d)) return; sauver(save); try { atelier.rendre(); } catch { /* pas encore créé */ } });
 document.addEventListener('click', e => { if (e.target.closest?.('[data-compte-classe]')) ouvrirCompte('connexion'); });
@@ -156,9 +159,35 @@ const atelier = UI.creerAtelier(save, {
 if (save.tutoFait === undefined && save.parties > 0) { save.tutoFait = true; sauver(save); }
 // 27/12 (Louis) : lien cadeau (src/cadeaux.js) : la boîte est enregistrée tout de suite ; le message attend la fin du tutoriel (même après un rechargement)
 { const r = traiterLien(save, cadeauPermis()); if (r === 'donne') sauver(save); // un compte = un cadeau (compte connecté : après la 1re synchronisation)
-  if (r === 'donne' && !save.tutoFait) bandeauCadeau(TEXTE_ARRIVEE, '🎁'); else if (r === 'deja') bandeauCadeau(TEXTE_DEJA); }
-const annoncerCadeaux = () => { const l = save.tutoFait ? cadeauxAAnnoncer(save) : []; if (!l.length) return; sauver(save); l.forEach((x, i) => setTimeout(() => annonceSucces(x, 'À ouvrir dans la boutique', 4000), 1500 + 4200 * i)); }; // (annonce visible hors partie, comme les succès)
+  // (après la langue : sinon le bandeau s'affiche un instant en français avant d'être traduit ; pas s'il y a déjà une partie lancée)
+  const avecLangue = f => demarrerLangue().catch(() => {}).then(() => { if (mode === 'atelier') f(); });
+  if (r === 'donne' && !save.tutoFait) avecLangue(() => bandeauCadeau(TEXTE_ARRIVEE, '🎁')); else if (r === 'deja') avecLangue(() => bandeauCadeau(TEXTE_DEJA)); }
+const annoncerCadeaux = () => { const l = save.tutoFait ? cadeauxAAnnoncer(save) : []; if (!l.length) return; sauver(save); demarrerLangue().catch(() => {}).then(() => l.forEach((x, i) => setTimeout(() => annonceSucces(x, 'À ouvrir dans la boutique', 4000), 1500 + 4200 * i))); }; // (après la langue, voir plus haut) // (annonce visible hors partie, comme les succès)
 annoncerCadeaux(); window.__tutoFini = annoncerCadeaux; // fin du tutoriel de la boutique (tutoriel.js)
+// 27/12 (Louis) : cadeau « fenetre » (premier achat, ajouté à la main dans la sauvegarde en ligne) : vraie fenêtre jusqu'au clic,
+// à l'accueil seulement (jamais en partie, pendant le tutoriel ni par-dessus une autre fenêtre) ; retirée de la sauvegarde au clic.
+const autreFenetre = () => [...document.querySelectorAll('.voile, .achat-voile, [aria-modal="true"]')].some(e => e.id !== 'cadeauFenetre' && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+function fenetreCadeau() {
+  const code = globalThis.__SANS_CADEAU_LIEN ? null : fenetreAAnnoncer(save);
+  if (!code || document.getElementById('cadeauFenetre')) return;
+  if (!save.tutoFait || mode !== 'atelier' || ecranActuel !== 'menu' || ouverture || autreFenetre()) return; // réessayé plus bas
+  const v = document.createElement('div'); v.id = 'cadeauFenetre'; v.className = 'voile'; v.style.zIndex = 45;
+  v.innerHTML = `<div class="panneau cadeau-fenetre" role="dialog" aria-modal="true" aria-labelledby="cadeauFenetreTexte" style="width:min(420px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px">
+    <img src="assets/icones-maison/ui/128/1f381.png" alt="" width="112" height="112" style="width:112px;height:112px">
+    <p id="cadeauFenetreTexte" style="margin:0;font-size:1.1em;line-height:1.4"></p>
+    <button class="btn large" id="cadeauFenetreMerci" type="button" style="min-height:44px;min-width:160px">Merci !</button></div>`;
+  v.querySelector('#cadeauFenetreTexte').textContent = CADEAUX[code].texte; // anglais : src/data/i18n-en.js (traduit par i18n.js)
+  document.body.appendChild(v);
+  v.querySelector('#cadeauFenetreMerci').onclick = () => { if (fenetreVue(save, code)) sauver(save); v.remove(); UI.son?.('piece'); setTimeout(fenetreCadeau, 600); };
+}
+setInterval(fenetreCadeau, 1500); setTimeout(fenetreCadeau, 1200);
+// Jeu ouvert, conflit réglé en gardant « cet appareil » (comptes.js) : les cadeaux de la copie en ligne rejoignent la partie en mémoire
+// (sinon la prochaine sauvegarde du jeu les effacerait).
+window.__fusionEnJeu = o => {
+  if (globalThis.__SANS_CADEAU_LIEN) return;
+  let d = o; try { if (typeof o === 'string') d = JSON.parse(o); } catch { return; }
+  if (fusionCadeaux(save, d)) { rapprocher(save, 'fusion'); sauver(save); if (mode === 'atelier') try { atelier.rendre(); } catch { /* rien */ } fenetreCadeau(); }
+};
 majJouer();
 // Refaire le tutoriel quand on veut (Réglages ou accueil) : il se lance tout de suite, sans rien bloquer ; la récompense n'est donnée qu'une fois
 for (const id of ['refaireTuto', 'refaireTutoMenu']) document.getElementById(id)?.addEventListener('click', () => { if (mode === 'atelier') demarrer({ tuto: true }); });
@@ -202,6 +231,7 @@ if (!globalThis.__ICONES_MENU_EMOJI) for (const [nav, n] of Object.entries({ men
 initEmotes(() => save); initSocle(scene, camera); // 17/12 soir : socle des augmentes sur le bureau // 17/12 soir : émoticônes en partie (banque du joueur)
 initIcones(); // 17/12 soir : icônes dessinées à la place des emojis
 demarrerLangue(); brancherSelecteurLangue(); // 13/12 : langue du jeu (Réglages)
+brancherNotes(); // 27/12 : 📜 Nouveautés (src/notes-maj.js)
 let ecranActuel = 'menu';
 let ouverture = null; // ouverture de boîtes en cours (déclarée avant allerA, qui la ferme si besoin)
 function allerA(ecran) {
@@ -246,6 +276,7 @@ fenetreAide.addEventListener('click', e => { if (e.target === fenetreAide) fenet
 // Un clic sur une ligne équipe ce build (la toupie et le lanceur changent à droite) ; « Ouvrir » (ou double-clic) passe
 // à l'édition : toupie à gauche, colonne des emplacements à droite.
 import { $, esc } from './outils.js';
+import { brancherNotes } from './notes-maj.js';
 let renomme = -1, enListeBuilds = false, dernierClic = { i: -1, t: 0 };
 function pageBuilds(ouvrir) {
   enListeBuilds = ouvrir;
@@ -429,7 +460,7 @@ function finTutoriel() {
   retourAtelier();
   // Récompense : 3 petits paquets (Louis, 28/11) ; le tutoriel continue dans la boutique pour apprendre à les ouvrir
   const premiere = !save.tutoRecompense; // la récompense n'est valable qu'une seule fois
-  if (premiere) { save.boites += 3; save.tutoRecompense = true; }
+  if (premiere) { save.boites += 3; save.tutoRecompense = true; gainBoites(save, 'tutoriel', 3); }
   save.tutoFait = true;
   sauver(save); atelier.rendre(); majJouer();
   UI.finTutoriel(premiere, () => { allerA('boutiqueMeta'); if (save.boites > 0) tutoriel.commencerBoutique(); });

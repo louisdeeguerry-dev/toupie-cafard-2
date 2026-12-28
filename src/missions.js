@@ -1,4 +1,5 @@
 import { marquerNouveau } from './save.js';
+import * as origines from './origines.js'; // 27/12 : journal de progression
 import { tirerBoite } from './data/pieces.js';
 import { compter as compterSucces } from './succes.js';
 import { multiplicateurPass } from './pass.js'; // 26/12 : pass de combat (récompenses ×2, date de la réclamation)
@@ -90,10 +91,11 @@ export function initMissions(s, rappel) {
   if (!save.missions.jour.prog.connexion) enregistrer('connexion'); // mission « se connecter »
 }
 // Récompense « une pièce de toupie » : tirée comme dans une boîte, parmi les pièces de toupie (base, couronne, pointe, âme)
+let sourcePiece = 'mission';
 function pieceDeToupie() {
   for (let k = 0; k < 200; k++) {
     const lot = tirerBoite(save.terrains || []);
-    if (lot.type === 'piece' && ['base', 'couronne', 'pointe', 'ame'].includes(lot.piece.slot)) { save.collection[lot.piece.id] = (save.collection[lot.piece.id] || 0) + 1; marquerNouveau(save, lot.piece.id); return lot.piece; }
+    if (lot.type === 'piece' && ['base', 'couronne', 'pointe', 'ame'].includes(lot.piece.slot)) { save.collection[lot.piece.id] = (save.collection[lot.piece.id] || 0) + 1; marquerNouveau(save, lot.piece.id); origines.piece(save, sourcePiece, lot.piece.id); return lot.piece; }
   }
   return null;
 }
@@ -125,8 +127,8 @@ export function bonus(p) {
 export function reclamerBonus(p) {
   const b = bonus(p); if (!b?.dispo) return null;
   save.missions[p].bonusRecu = true;
-  const gagnees = []; for (let i = 0; i < b.pieces; i++) { const x = pieceDeToupie(); if (x) gagnees.push(x); }
-  if (b.ecrous) { save.ecrous += b.ecrous; gagnees.ecrous = b.ecrous; } // 26/12 : bonus du jour en écrous
+  sourcePiece = 'bonus'; const gagnees = []; for (let i = 0; i < b.pieces; i++) { const x = pieceDeToupie(); if (x) gagnees.push(x); } sourcePiece = 'mission';
+  if (b.ecrous) { save.ecrous += b.ecrous; gagnees.ecrous = b.ecrous; origines.gainEcrous(save, 'bonus', b.ecrous, { periode: p }); } // 26/12 : bonus du jour en écrous
   surChange.forEach(f => f());
   return gagnees;
 }
@@ -143,6 +145,7 @@ export function reclamer(id) {
   if (!m || !m.finie || m.recue) return null;
   save.missions[p].recues.push(id);
   save.ecrous += m.ecrous; save.boites += m.boites;
+  origines.gainEcrous(save, 'mission', m.ecrous, { mission: id }); origines.gainBoites(save, 'mission', m.boites, { mission: id });
   if (m.piece) m.pieceGagnee = pieceDeToupie();
   surChange.forEach(f => f());
   return m;

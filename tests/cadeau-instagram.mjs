@@ -4,11 +4,32 @@
 // sans compte → nouveau compte / compte existant (avec et sans cadeau), boîte déjà ouverte, plusieurs connexions,
 // lien ouvert avec un compte connecté quand la copie en ligne est plus récente (avec et sans conflit).
 // Comptes FACTICES seulement (src/comptes-config.js servi vide) ; tout ce qui n'est pas localhost est coupé.
-//   node tests/cadeau-instagram.mjs [chemin de playwright-core] [port] [dossier des captures]
+//   node tests/cadeau-instagram.mjs [chemin de playwright-core] [port] [dossier des captures]   (CADEAU_GROUPE : voir plus bas)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const PW = process.argv[2] || 'D:/Projets/power clash/Sources/node_modules/playwright-core';
 const PORT = +(process.argv[3] || 8162);
 const CAPT = process.argv[4] || null;
+// 27/12 : les 10 groupes de cas tournent en 4 lots parallèles (un Chrome et un port chacun : PORT à PORT + 3) ; aucun cas retiré.
+// Un seul groupe : CADEAU_GROUPE=3 (ou 1,5) ; tout à la suite dans un seul Chrome, comme avant : CADEAU_GROUPE=tous
+const GROUPE = process.env.CADEAU_GROUPE || null, G = n => GROUPE === 'tous' || GROUPE.split(',').map(Number).includes(n);
+if (!GROUPE) {
+  const { spawn } = await import('node:child_process'); const t0 = Date.now();
+  const LOTS = [[5, 1], [9, 3, 4], [10, 2], [6, 7, 8]]; // équilibrés au nombre de chargements de page (environ 17 chacun)
+  const lancer = (g, port) => new Promise(fin => { const d0 = Date.now();
+    const e = spawn(process.execPath, [fileURLToPath(import.meta.url), PW, String(port), CAPT || ''], { env: { ...process.env, CADEAU_GROUPE: g.join(',') } });
+    let t = ''; e.stdout.on('data', d => t += d); e.stderr.on('data', d => t += d); e.on('close', code => fin({ g, code, t, s: (Date.now() - d0) / 1000 }));
+  });
+  const lots = await Promise.all(LOTS.map((g, i) => lancer(g, PORT + i)));
+  // PC chargé (4 Chrome à la fois) : un lot qui échoue est refait SEUL, une fois ; les deux sorties sont affichées
+  for (const [i, l] of lots.entries()) if (l.code !== 0) { const r = await lancer(l.g, PORT); r.avant = l; lots[i] = r; }
+  let bons = 0, tous = 0;
+  for (const l of lots) { if (l.avant) { console.log(`--- groupes ${l.g.join(', ')} en parallèle (${l.avant.s.toFixed(0)} s, code ${l.avant.code}) :`); process.stdout.write(l.avant.t.split('\n').filter(x => !x.startsWith('ok   ')).join('\n')); console.log(`--- groupes ${l.g.join(', ')} refaits seuls (échec sous charge) :`); }
+    else console.log(`--- groupes ${l.g.join(', ')} (${l.s.toFixed(0)} s, code ${l.code})`);
+    process.stdout.write(l.t); bons += (l.t.match(/^ok   /gm) || []).length; tous += (l.t.match(/^(ok   |ÉCHEC)/gm) || []).length; }
+  const refaits = lots.filter(l => l.avant).map(l => l.g.join(','));
+  console.log(`${bons} / ${tous} ok (4 lots en parallèle, ${((Date.now() - t0) / 1000).toFixed(0)} s${refaits.length ? ` ; refaits seuls : ${refaits.join(' / ')}` : ''})`);
+  process.exit(lots.every(l => l.code === 0) && bons === tous ? 0 : 1);
+}
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = createRequire(path.join(PW, 'package.json'))('playwright-core');
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.png': 'image/png', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.woff2': 'font/woff2', '.ktx2': 'image/ktx2' };
@@ -53,7 +74,7 @@ const sv = o => ({ ...VRAIE, tutoDuel1: false, boitesRang: [], cadeaux: [], ...o
 const neuf = { tutoFait: false, tutoRecompense: false, parties: 0 }, fait = { tutoFait: true, tutoRecompense: true };
 
 // 1. Nouveau joueur, lien avec ?ami= : boîte tout de suite, message après le tutoriel ; lien rouvert et rechargé : rien de plus
-{ const { ctx, p, err } = await contexte(); await aller(p, '?cadeau=insta&ami=ABCD'); const a = await etat(p);
+if (G(1)) { const { ctx, p, err } = await contexte(); await aller(p, '?cadeau=insta&ami=ABCD'); const a = await etat(p);
   ok(a.jeu.boites === VRAIE.boites + 1 && a.jeu.cadeaux === 'insta' && a.local?.cadeaux === 'insta' && a.local.boites === a.jeu.boites, '1 nouveau joueur : la boîte est enregistrée tout de suite', a);
   ok(a.adresse === '?ami=ABCD', '1 seul « cadeau » est retiré de l\'adresse (?ami= gardé)', a.adresse);
   ok(!a.messages.length && a.jeu.attente === 'insta', '1 tutoriel pas fini : pas de message, il attend', a);
@@ -66,24 +87,25 @@ const neuf = { tutoFait: false, tutoRecompense: false, parties: 0 }, fait = { tu
   ok(!err.length, '1 aucune erreur', err.slice(0, 2)); await ctx.close(); }
 
 // 2. Joueur existant : message tout de suite (captures PC et téléphone), lien rouvert : rien ; anglais
-for (const [nom, vp, en] of [['pc', { width: 1280, height: 800 }], ['telephone', { width: 375, height: 812 }], ['pc-en', { width: 1280, height: 800 }, true]]) {
+if (G(2)) for (const [nom, vp, en] of [['pc', { width: 1280, height: 800 }], ['telephone', { width: 375, height: 812 }], ['pc-en', { width: 1280, height: 800 }, true]]) {
   const { ctx, p, err } = await contexte({ viewport: vp, stockage: { 'toupie-cafard-2-v1': sv({ ...fait, boites: 0, parties: 5 }), ...(en ? { 'tc2-langue': 'en' } : {}) } });
   await p.goto(URL + '?cadeau=insta'); await pret(p); await p.waitForFunction(() => document.getElementById('succesAnnonce')?.classList.contains('visible'), null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(500);
   const vu = await p.evaluate(() => { const b = document.getElementById('succesAnnonce') || document.createElement('div'); const txt = e => [...e.childNodes].map(n => n.nodeType === 3 ? n.data : n.nodeName === 'IMG' ? n.alt : txt(n)).join(''); return { visible: b.classList.contains('visible'), texte: txt(b) }; });
   if (CAPT && !en) { fs.mkdirSync(CAPT, { recursive: true }); await p.screenshot({ path: path.join(CAPT, `cadeau-${nom}.png`) }); }
   await p.waitForTimeout(4000); const a = await etat(p);
-  ok(vu.visible && (en ? vu.texte.startsWith('🎁 Instagram gift: 1 mystery box!') : vu.texte.startsWith('🎁 Cadeau Instagram : 1 boîte mystère !')) && a.jeu.boites === 1 && a.jeu.cadeaux === 'insta' && !a.jeu.attente, `2 ${nom} joueur existant : 1 boîte, message « ${vu.texte} »`, { vu, a });
+  const m = vu.visible ? vu.texte : a.messages[0] || ''; // (sous charge, le message peut être déjà reparti : la liste des messages arrivés le garde)
+  ok(a.messages.length === 1 && (en ? m.startsWith('🎁 Instagram gift: 1 mystery box!') : m.startsWith('🎁 Cadeau Instagram : 1 boîte mystère !')) && a.jeu.boites === 1 && a.jeu.cadeaux === 'insta' && !a.jeu.attente, `2 ${nom} joueur existant : 1 boîte, message « ${vu.texte} »`, { vu, a });
   await aller(p, '?cadeau=insta'); const b = await etat(p);
   ok(b.jeu.boites === 1 && !b.messages.length && !err.length, `2 ${nom} lien rouvert : ni boîte ni message de plus, aucune erreur`, { b, err: err.slice(0, 2) });
   await ctx.close();
 }
 
 // 3. Code inconnu : ignoré, sans erreur ; les autres paramètres restent
-{ const { ctx, p, err } = await contexte({ stockage: { 'toupie-cafard-2-v1': sv({ ...fait, boites: 2, parties: 5 }) } }); await aller(p, '?x=1&cadeau=zzz'); const a = await etat(p);
+if (G(3)) { const { ctx, p, err } = await contexte({ stockage: { 'toupie-cafard-2-v1': sv({ ...fait, boites: 2, parties: 5 }) } }); await aller(p, '?x=1&cadeau=zzz'); const a = await etat(p);
   ok(a.jeu.boites === 2 && !a.jeu.cadeaux && !a.messages.length && a.adresse === '?x=1' && !err.length, '3 code inconnu : rien donné, aucune erreur, ?x=1 gardé', { a, err }); await ctx.close(); }
 
 // 4. Agent utilisateur d'Instagram, stockage local refusé : la boîte en mémoire, aucune erreur (la vraie application n'est PAS testée)
-{ const { ctx, p, err } = await contexte({ ua: UA_INSTA, refuse: true, viewport: { width: 375, height: 812 } }); await aller(p, '?cadeau=insta');
+if (G(4)) { const { ctx, p, err } = await contexte({ ua: UA_INSTA, refuse: true, viewport: { width: 375, height: 812 } }); await aller(p, '?cadeau=insta');
   const a = await p.evaluate(() => ({ boites: window.__tc2.save().boites, cadeaux: (window.__tc2.save().cadeaux || []).join(), adresse: location.search, ua: navigator.userAgent.includes('Instagram') }));
   ok(a.ua && a.boites === VRAIE.boites + 1 && a.cadeaux === 'insta' && a.adresse === '' && !err.length, '4 Instagram, stockage refusé : boîte donnée en mémoire, aucune erreur', { a, err: err.slice(0, 2) }); await ctx.close(); }
 
@@ -101,24 +123,24 @@ async function cas(nom, stockage, attendu, { q = '', choix = null } = {}) {
   ok(bon(a) && bon(b) && bon(c) && !err.length, `${nom} → ${attendu.boites} boîtes, cadeau noté partout, après rechargement et lien rouvert`, { a, b, c, err: err.slice(0, 2) });
   await ctx.close(); return { a, b, c };
 }
-await cas('5a sans compte → nouveau compte', connexion(null, avecCadeau({ ...neuf, boites: 2 })), { boites: 2 });
-{ const r = await cas('5b sans compte → compte existant SANS cadeau (+1)', connexion({ version: 3, donnees: sv({ ...fait, boites: 3, parties: 5 }) }, avecCadeau({ ...neuf, boites: 2, cadeauxAAnnoncer: ['insta'] })), { boites: 4 });
+if (G(5)) await cas('5a sans compte → nouveau compte', connexion(null, avecCadeau({ ...neuf, boites: 2 })), { boites: 2 });
+if (G(5)) { const r = await cas('5b sans compte → compte existant SANS cadeau (+1)', connexion({ version: 3, donnees: sv({ ...fait, boites: 3, parties: 5 }) }, avecCadeau({ ...neuf, boites: 2, cadeauxAAnnoncer: ['insta'] })), { boites: 4 });
   ok(r.a.messages.length === 1 && !r.b.messages.length, '5b le message pas encore vu suit le compte (tutoriel fait) : une fois', r.a.messages); }
-await cas('5c sans compte → compte existant AVEC cadeau (rien de plus)', connexion({ version: 3, donnees: avecCadeau({ ...fait, boites: 3, parties: 5 }) }, avecCadeau({ ...neuf, boites: 2 })), { boites: 3 });
-await cas('5d boîte déjà ouverte sans compte → compte existant (+1)', connexion({ version: 3, donnees: sv({ ...fait, boites: 3, parties: 5 }) }, avecCadeau({ ...fait, boites: 0, parties: 0 })), { boites: 4 });
+if (G(5)) await cas('5c sans compte → compte existant AVEC cadeau (rien de plus)', connexion({ version: 3, donnees: avecCadeau({ ...fait, boites: 3, parties: 5 }) }, avecCadeau({ ...neuf, boites: 2 })), { boites: 3 });
+if (G(5)) await cas('5d boîte déjà ouverte sans compte → compte existant (+1)', connexion({ version: 3, donnees: sv({ ...fait, boites: 3, parties: 5 }) }, avecCadeau({ ...fait, boites: 0, parties: 0 })), { boites: 4 });
 // 6. Lien ouvert avec un compte connecté, l'autre appareil plus récent (rien en attente ici) : la copie en ligne est prise, PUIS le cadeau
-await cas('6a compte connecté, copie en ligne plus récente, lien', connexion({ version: 6, donnees: sv({ ...fait, boites: 2, parties: 8 }) }, sv({ ...fait, boites: 1, parties: 3 }), { uid: 'u-a', version: 4, enAttente: false }), { boites: 3 }, { q: '?cadeau=insta' });
+if (G(6)) await cas('6a compte connecté, copie en ligne plus récente, lien', connexion({ version: 6, donnees: sv({ ...fait, boites: 2, parties: 8 }) }, sv({ ...fait, boites: 1, parties: 3 }), { uid: 'u-a', version: 4, enAttente: false }), { boites: 3 }, { q: '?cadeau=insta' });
 // 6b/6c : cadeau reçu ici mais pas encore envoyé, et l'autre appareil a joué : « déjà reçu » gardé, dans les deux choix
 const conflit = () => connexion({ version: 6, donnees: sv({ ...fait, boites: 2, parties: 8 }) }, avecCadeau({ ...fait, boites: 1, parties: 3 }), { uid: 'u-a', version: 4, enAttente: true });
-await cas('6b conflit, « garder l\'autre appareil » : le cadeau d\'ici le suit (+1)', conflit(), { boites: 3 }, { choix: 'compte' });
-await cas('6c conflit, « garder cet appareil »', conflit(), { boites: 1 }, { choix: 'ici' });
+if (G(6)) await cas('6b conflit, « garder l\'autre appareil » : le cadeau d\'ici le suit (+1)', conflit(), { boites: 3 }, { choix: 'compte' });
+if (G(6)) await cas('6c conflit, « garder cet appareil »', conflit(), { boites: 1 }, { choix: 'ici' });
 
 // 7. Bandeau d'arrivée (nouveau joueur, boîte enregistrée) : court, sans clic, ne cache aucun bouton ; retiré dès que le tutoriel démarre
 const bandeau = p => p.evaluate(() => { const b = document.getElementById('cadeauArrivee'); if (!b) return null; const r = b.getBoundingClientRect();
   const sous = [...document.querySelectorAll('button, a, [role=button], .bulle, #tutoBulle, [class*=bulle]')].filter(e => { const q = e.getBoundingClientRect(); return e.checkVisibility?.() !== false && q.width && q.height && getComputedStyle(e).visibility !== 'hidden' && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; }).map(e => e.id || e.className || e.tagName);
   const txt = e => [...e.childNodes].map(n => n.nodeType === 3 ? n.data : n.nodeName === 'IMG' ? n.alt : txt(n)).join('');
   return { texte: txt(b), visible: b.classList.contains('visible'), clic: getComputedStyle(b).pointerEvents, sous }; });
-for (const [nom, vp, en] of [['pc', { width: 1280, height: 800 }], ['telephone', { width: 375, height: 812 }], ['pc-en', { width: 1280, height: 800 }, true]]) {
+if (G(7)) for (const [nom, vp, en] of [['pc', { width: 1280, height: 800 }], ['telephone', { width: 375, height: 812 }], ['pc-en', { width: 1280, height: 800 }, true]]) {
   const { ctx, p, err } = await contexte({ viewport: vp, stockage: en ? { 'tc2-langue': 'en' } : {} });
   await p.goto(URL + '?cadeau=insta'); await pret(p); await p.waitForFunction(() => document.getElementById('cadeauArrivee')?.classList.contains('visible'), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400);
   const a = await bandeau(p); if (CAPT && !en) await p.screenshot({ path: path.join(CAPT, `arrivee-${nom}.png`) });
@@ -126,21 +148,21 @@ for (const [nom, vp, en] of [['pc', { width: 1280, height: 800 }], ['telephone',
   ok(a && a.visible && a.texte === (en ? '🎁 Your mystery box is saved: open it after the tutorial' : '🎁 Ta boîte mystère est enregistrée : à ouvrir après le tutoriel') && a.clic === 'none' && !a.sous.length && !b && !err.length, `7 ${nom} nouveau joueur : bandeau « ${a?.texte} », sans clic, rien dessous, parti tout seul`, { a, b, err: err.slice(0, 2) });
   await ctx.close();
 }
-{ const { ctx, p } = await contexte(); await p.goto(URL + '?cadeau=insta'); await pret(p); await p.waitForFunction(() => document.getElementById('cadeauArrivee'), null, { timeout: 15000 }).catch(() => {});
+if (G(7)) { const { ctx, p } = await contexte(); await p.goto(URL + '?cadeau=insta'); await pret(p); await p.waitForFunction(() => document.getElementById('cadeauArrivee'), null, { timeout: 15000 }).catch(() => {});
   await p.click('#jouer'); await p.waitForTimeout(800); const a = await bandeau(p); ok(!a, '7 le tutoriel démarre : bandeau retiré tout de suite (aucune bulle cachée)', a); await ctx.close(); }
-for (const [nom, o] of [['joueur existant (message complet à la place)', { stockage: { 'toupie-cafard-2-v1': sv({ ...fait, boites: 0, parties: 5 }) } }], ['code inconnu', { q: '?cadeau=zzz' }], ['lien coupé (__SANS_CADEAU_LIEN)', { coupe: true }]]) {
+if (G(7)) for (const [nom, o] of [['joueur existant (message complet à la place)', { stockage: { 'toupie-cafard-2-v1': sv({ ...fait, boites: 0, parties: 5 }) } }], ['code inconnu', { q: '?cadeau=zzz' }], ['lien coupé (__SANS_CADEAU_LIEN)', { coupe: true }]]) {
   const { ctx, p } = await contexte(o); if (o.coupe) await ctx.addInitScript(() => { globalThis.__SANS_CADEAU_LIEN = true; });
   await aller(p, o.q || '?cadeau=insta'); const a = await etat(p); ok(!a.arrivees.length, `7 ${nom} : pas de bandeau d'arrivée`, a); await ctx.close(); }
 
 // 8. Cadeau déjà reçu (même appareil, lien rouvert) : petit message, sans boîte ni blocage ; anglais
-for (const en of [false, true]) {
+if (G(8)) for (const en of [false, true]) {
   const { ctx, p, err } = await contexte({ stockage: { 'toupie-cafard-2-v1': avecCadeau({ ...fait, boites: 2, parties: 5 }), ...(en ? { 'tc2-langue': 'en' } : {}) } }); await aller(p, '?cadeau=insta'); const a = await etat(p);
   ok(a.jeu.boites === 2 && a.arrivees.length === 1 && a.arrivees[0] === (en ? 'Gift already received' : 'Cadeau déjà reçu') && !a.messages.length && !err.length, `8 déjà reçu (${en ? 'en' : 'fr'}) : « ${a.arrivees[0]} », aucune boîte`, a);
   await p.click('#jouer'); await p.waitForTimeout(1500); ok(!err.length && !(await bandeau(p)), '8 le jeu reste utilisable : Jouer marche, bandeau retiré, aucune erreur', err.slice(0, 2)); await ctx.close(); }
 
 // 9. Même compte sur un autre appareil ou navigateur, et hors ligne : un compte = un cadeau
-await cas('9a autre appareil (copie locale en retard, sans cadeau) ; le compte l\'a déjà', connexion({ version: 6, donnees: avecCadeau({ ...fait, boites: 2, parties: 8 }) }, sv({ ...fait, boites: 1, parties: 3 }), { uid: 'u-a', version: 4, enAttente: false }), { boites: 2 }, { q: '?cadeau=insta' });
-await cas('9b navigateur vierge, compte connecté qui l\'a déjà', connexion({ version: 6, donnees: avecCadeau({ ...fait, boites: 2, parties: 8 }) }, null), { boites: 2 }, { q: '?cadeau=insta' });
+if (G(9)) await cas('9a autre appareil (copie locale en retard, sans cadeau) ; le compte l\'a déjà', connexion({ version: 6, donnees: avecCadeau({ ...fait, boites: 2, parties: 8 }) }, sv({ ...fait, boites: 1, parties: 3 }), { uid: 'u-a', version: 4, enAttente: false }), { boites: 2 }, { q: '?cadeau=insta' });
+if (G(9)) await cas('9b navigateur vierge, compte connecté qui l\'a déjà', connexion({ version: 6, donnees: avecCadeau({ ...fait, boites: 2, parties: 8 }) }, null), { boites: 2 }, { q: '?cadeau=insta' });
 async function horsLigne(nom, enLigne, attendu) {
   const { ctx, p, err } = await contexte({ stockage: { ...connexion({ version: 6, donnees: enLigne }, sv({ ...fait, boites: 1, parties: 3 }), { uid: 'u-a', version: 4, enAttente: false }), 'tc2-factice-hors-ligne': '1' } });
   await aller(p, '?cadeau=insta'); const a = await etat(p);
@@ -148,13 +170,13 @@ async function horsLigne(nom, enLigne, attendu) {
   await p.reload(); await pret(p); await p.waitForTimeout(4000); const c = await etat(p);
   ok(a.jeu.boites === 1 && !a.jeu.cadeaux && !a.arrivees.length && b.jeu.boites === attendu && c.jeu.boites === attendu && c.enLigne?.boites === attendu && c.jeu.cadeaux === 'insta' && !err.length, `${nom} : hors ligne rien, au retour du réseau ${attendu} boîtes, une seule fois`, { a, b, c, err: err.slice(0, 2) });
   await ctx.close(); return b; }
-{ const b = await horsLigne('9c hors ligne, le compte l\'a déjà', avecCadeau({ ...fait, boites: 2, parties: 8 }), 2); ok(b.arrivees[0] === 'Cadeau déjà reçu', '9c au retour : « Cadeau déjà reçu »', b.arrivees); }
-await horsLigne('9d hors ligne, le compte ne l\'a pas', sv({ ...fait, boites: 2, parties: 8 }), 3);
+if (G(9)) { const b = await horsLigne('9c hors ligne, le compte l\'a déjà', avecCadeau({ ...fait, boites: 2, parties: 8 }), 2); ok(b.arrivees[0] === 'Cadeau déjà reçu', '9c au retour : « Cadeau déjà reçu »', b.arrivees); }
+if (G(9)) await horsLigne('9d hors ligne, le compte ne l\'a pas', sv({ ...fait, boites: 2, parties: 8 }), 3);
 
 // 10. Lien ouvert sans compte ici (boîte fermée ou déjà ouverte), puis connexion à un compte qui l'a DÉJÀ : les deux choix
 // (marque : parties 7 = progression de l'appareil, 5 = celle du compte ; la boîte ouverte est représentée par boites 0)
 const dejaCompte = local => connexion({ version: 3, donnees: avecCadeau({ ...fait, boites: 3, parties: 5 }) }, avecCadeau({ ...fait, parties: 7, ...local }));
-for (const [ouverte, boitesIci] of [[false, 1], [true, 0]]) {
+if (G(10)) for (const [ouverte, boitesIci] of [[false, 1], [true, 0]]) {
   const tag = ouverte ? 'boîte déjà ouverte' : 'boîte fermée';
   const r1 = await cas(`10 ${tag}, « garder mon compte »`, dejaCompte({ boites: boitesIci }), { boites: 3 }, { choix: 'compte' });
   ok(r1.a.jeu.parties === 5 && r1.c.jeu.parties === 5, `10 ${tag}, « garder mon compte » : la progression de l'appareil (et le contenu de sa boîte) ne passe pas`, r1.a.jeu);

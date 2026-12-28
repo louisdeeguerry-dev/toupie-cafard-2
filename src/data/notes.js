@@ -1,0 +1,41 @@
+// 27/12 : notes de mise à jour (bouton « 📜 Nouveautés » de l'accueil, src/notes-maj.js).
+// La plus récente en PREMIER. date : AAAA-MM-JJ. Groupes : renforce 🟢, affaibli 🔴, modifie 🔵, nouveau ✨.
+// Une ligne par changement, « avant → après » dans les unités que le joueur voit en jeu (valeur d'UN point, sauf mention).
+// Valeurs de la note du 27/12 vérifiées avec effet() / calculer() (src/stats.js) et AMELIO.souffle.prix (src/data/boutique.js),
+// sur a7e9dc3 (avant) et 5613bfc (après), et toujours vraies sur 1063e6c. Test : tests/notes-maj.mjs.
+export const GROUPES_NOTES = [
+  { id: 'renforce', icone: '🟢', fr: 'Renforcé', en: 'Buffed' },
+  { id: 'affaibli', icone: '🔴', fr: 'Affaibli', en: 'Nerfed' },
+  { id: 'modifie', icone: '🔵', fr: 'Modifié', en: 'Changed' },
+  { id: 'nouveau', icone: '✨', fr: 'Nouveau', en: 'New' },
+];
+
+export const NOTES = [
+  {
+    id: '2026-12-28', date: '2026-12-28',
+    titre: { fr: 'Classement par mois et concours', en: 'Monthly leaderboard and contest' },
+    lignes: [
+      { groupe: 'nouveau', fr: 'Classée : à la fin de chaque mois, chacun garde la moitié de ses points. Première fois le 31 janvier', en: 'Ranked: at the end of each month, everyone keeps half of their points. First time on January 31' },
+      { groupe: 'nouveau', fr: 'Concours : le premier du classement le 28 février gagne 100 € (règlement dans l\'écran Classée)', en: 'Contest: whoever is first in the leaderboard on February 28 wins €100 (rules on the Ranked screen)' },
+    ],
+  },
+  {
+    id: '2026-12-27', date: '2026-12-27',
+    titre: { fr: 'Équilibrage du 27 décembre', en: 'December 27 balance update' },
+    lignes: [
+      { groupe: 'renforce', stat: 'elan', fr: 'Élan : +10,5 → +13,5 cm/s au lancer par point', en: 'Momentum: +10.5 → +13.5 cm/s at launch per point' },
+      { groupe: 'renforce', stat: 'laser', fr: 'Laser en duel : les Lames le renforcent maintenant, comme contre les gobelins', en: 'Laser in duels: Blades now boost it, as against goblins' },
+      { groupe: 'affaibli', stat: 'pouce', fr: 'Coup de pouce : +12,8 % → +10,8 % de l\'élan de base par point', en: 'Flick: +12.8% → +10.8% of base momentum per point' },
+      { groupe: 'affaibli', stat: 'souffle', fr: 'Second souffle : prix × 3 (1er achat 4 → 12 💰, 2e 7 → 21 💰, 3e 11 → 33 💰), effet inchangé', en: 'Second wind: price × 3 (1st purchase 4 → 12 💰, 2nd 7 → 21 💰, 3rd 11 → 33 💰), same effect' },
+      { groupe: 'modifie', stat: 'prime', fr: 'Prime : +3,4 % d\'argent → +0,051 💰 par gobelin et par point', en: 'Bounty: +3.4% money → +0.051 💰 per goblin per point' },
+      { groupe: 'modifie', stat: 'combo', fr: 'Combo : +4,4 % → +0,066 💰 par gobelin enchaîné et par point', en: 'Combo: +4.4% → +0.066 💰 per chained goblin per point' },
+      { groupe: 'modifie', stat: 'chance', fr: 'Gobelin doré : +80 % d\'argent → +1,2 💰', en: 'Golden goblin: +80% money → +1.2 💰' },
+      { groupe: 'modifie', stat: 'lames', fr: 'Lames : +5,4 % de dégâts → +0,077 dégât par coup sur un gobelin, par point', en: 'Blades: +5.4% damage → +0.077 damage per hit on a goblin, per point' },
+      { groupe: 'modifie', stat: 'arc', fr: 'Arc électrique : 8,9 % des dégâts d\'un coup → 0,13 dégât par éclair, par point', en: 'Electric arc: 8.9% of a hit\'s damage → 0.13 damage per bolt, per point' },
+      { groupe: 'modifie', stat: 'laser', fr: 'Laser : 3,8 % des dégâts d\'un coup → 0,1 dégât par ligne traversée, par point', en: 'Laser: 3.8% of a hit\'s damage → 0.1 damage per line crossed, per point' },
+      { groupe: 'modifie', stat: 'glisse', fr: 'Glisse : même gain à chaque point ; à 30 points, 0 % → 6 % de vitesse de déplacement perdue par seconde', en: 'Glide: same gain for every point; at 30 points, 0% → 6% movement speed lost per second' },
+      { groupe: 'modifie', fr: 'Pièces : 32 pièces corrigées pour que leurs bonus et leurs malus se valent au prix de la boutique ; malus d\'Élan plus petits ; 4 pièces qui glissent revues', en: 'Parts: 32 parts adjusted so their bonuses and penalties are worth the same at shop prices; smaller launch speed penalties; 4 slippery parts reworked' },
+      { groupe: 'nouveau', stat: 'amplification', fr: 'Amplification 🔆 : chaque bord touché charge la toupie, +0,23 dégât par charge au coup suivant (par point)', en: 'Amplification 🔆: each wall hit charges the top, +0.23 damage per charge on the next hit (per point)' },
+    ],
+  },
+];

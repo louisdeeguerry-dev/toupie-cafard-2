@@ -6,6 +6,7 @@
 // juste avant d'atteindre le niveau 5 sur un autre appareil) : un skin de la pièce, comme un doublon de boîte.
 // Remboursement ou contestation (jamais proposés, mais possibles par la banque) : l'exemplaire est repris.
 import { marquerNouveau } from './save.js';
+import * as origines from './origines.js'; // 27/12 : journal de progression (pièce reçue sans boîte)
 import { SKINS, FAMILLES } from './skins.js';
 import { PIECE, DEPART, nivMaxPiece } from './data/pieces.js';
 
@@ -20,7 +21,7 @@ export function appliquerMarche(save, marche) {
     const p = PIECE[id], n = Math.max(0, Math.floor(+marche[id] || 0)), ecart = n - (vu[id] || 0);
     if (!p || !ecart) continue;
     vu[id] = n; change = true;
-    for (let i = 0; i < ecart; i++) recus.push(donner(save, p));
+    for (let i = 0; i < ecart; i++) { recus.push(donner(save, p)); origines.piece(save, 'marche', id); }
     for (let i = 0; i > ecart; i--) reprendre(save, p);
   }
   return { recus, change };
