@@ -4440,3 +4440,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** en tant que développeur, faire que les notifications soient actives de base si c'est permis ; sinon, demander à la fin du tutoriel (ou de la première partie) si le joueur les accepte, et les activer dès qu'il touche « Oui ».
 **Constat :** les navigateurs imposent l'accord du joueur, impossible de les activer sans demander. Aujourd'hui, le jeu ne le demande qu'aux joueurs qui l'ont installé. Confié au Développeur (branche `notifs-tuto`).
+
+## 2026-12-29 — Plus d'écart en début de partie, sans abus ; pièces encore plus puissantes (téléphone)
+
+**Prompt optimisé :** en tant qu'équilibreur, creuser l'écart entre toupies en début de partie : moins d'égalités et de duels finis à 0 ou 1 %, des parties qui ne durent plus jusqu'à la vague 20, une méta qui ne soit pas seulement l'argent. Garde-fou : une seule lame d'avance ne doit pas écraser l'adversaire. Rendre aussi les pièces plus puissantes que les +53 % actuels.
+**Fait :** transmis à l'Équilibreur avec les mesures à fournir ; pièces à +25 % et +50 % de plus à comparer. Rien de changé dans le jeu.
