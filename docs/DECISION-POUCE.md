@@ -59,3 +59,23 @@ Règle : tant que l'autre a son geste, attendre 4 s, puis ne pousser que si le c
 | 11 points d'Élan contre 0 (même argent que 18 de Coup de pouce) | 49,0 % | 53,2 % |
 
 1 200 duels par case, joueurs forts, même règle des deux côtés, marge ± 1,4 à 2,7. À égalité, les bots gardent plus souvent leur geste : environ un duel sur quatre par bot (presque toujours avant).
+
+## Esquiver après l'autre (28/12)
+
+Tant que l'autre a son geste, le bot n'esquive plus : il garde le sien. Ancienne règle : `__ESQUIVE_AVANT_28_12`.
+Pourquoi : en esquivant le premier, il restait sans réponse, et les toupies qui durent longtemps esquivaient le plus. 15 points de Perte de vitesse gagnaient donc moins souvent que 9.
+
+% de duels gagnés contre un bot à l'ancienne règle (1 200 duels par case, ± 0,8 à 2,7). Adversaire sans points pour les lignes 1, 2, 3 et 9 ; 12 Poids pour le mélange ; 3 Lames + 3 Poids + 3 Élan pour les autres.
+
+| Points | avant | après |
+|---|---|---|
+| aucun | 50 | 51 |
+| 9 Perte de vitesse | 76 | 90 |
+| 15 Perte de vitesse | 66 | 97 |
+| mélange (12) | 56 | 67 |
+| 9 Équilibre | 30 | 39 |
+| 9 Élan | 37 | 44 |
+| 9 Poids | 45 | 46 |
+| 9 Lames | 41 | 41 |
+| 9 Coup de pouce | 67 | 67 |
+| 9 Souffle | 43 | 44 |

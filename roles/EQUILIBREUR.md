@@ -141,3 +141,4 @@ Une ligne datée par changement, pas de roman. Puis le dire au chef de projet.
 - 28/12, Critique partout (docs/CRITIQUE-REGLAGE.md) : les duels à points égaux ne montraient presque rien ; ce sont les parties entières qui montrent l'effet (− 0,3 place avec un pouvoir). Une stat dont le prix change : les pièces suivent seules (`valeurStat`).
 - 28/12 : avant de juger une stat, comparer « avec » et « sans » son geste, et contre un adversaire qui RÉPOND et joue la même règle (un tableau croisé). Les « meilleures pièces » automatiques (`piecesPour`) changent avec les prix : imposer les pièces pour comparer deux versions.
 - 28/12 : pour savoir si une stat est trop forte, rejouer les MÊMES pièces avec une autre stat à sa place (Feu : 1,36 contre 1,88 à 3,07).
+- 28/12 : si plus de points d'une stat gagnent moins, rejouer SANS geste avant de toucher à la stat (Perte de vitesse 15 points : 66 % avec geste, 97 % sans).

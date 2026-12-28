@@ -3997,3 +3997,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Prix du Feu (PC)
 **Prompt optimisé** : Équilibreur. Comparer le Feu aux autres meilleurs montages, avec des joueurs forts et leurs meilleures pièces, puis proposer un seul réglage, par le prix ou par la valeur.
 **Fait** : prix du Feu × 2 → × 2,6, valeur inchangée (docs/FEU-PRIX.md). Pas en ligne.
+
+## 2026-12-28 — Esquive des bots en duel (PC)
+**Prompt optimisé** : Équilibreur. Pendant la vérification, comprendre pourquoi 5 achats de Perte de vitesse gagnent moins que 3, sans changer de prix ni de valeur.
+**Fait** : la stat n'y est pour rien, les bots esquivaient trop tôt. Ils n'esquivent plus qu'une fois le geste de l'autre joué (docs/DECISION-POUCE.md). Pas en ligne.

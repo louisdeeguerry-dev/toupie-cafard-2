@@ -8,7 +8,8 @@ const plan = { h: 1, oublie: false, seTrompe: false, angle: 0, debut: 0, vue: 0.
 const LOURD = { poids: 20, lames: 10 }, ENDURANT = { endurance: 20, equilibre: 10 };
 // le lourd force contre l'endurant : il pousse vers lui ; l'endurant évite le lourd qui arrive : il ne pousse pas vers lui
 let d = dec([top(LOURD, -0.08, 0, 0, 0.1)], [top(ENDURANT, 0.08, 0, 0, 0.1, { pouceFait: true })]); assert.equal(d?.but, 'forcer'); assert.ok(d.dx > 0.5);
-d = dec([top(ENDURANT, 0.1, 0, 0, 0)], [top(LOURD, -0.25, 0, 0.6, 0)]); assert.equal(d?.but, 'eviter');
+assert.equal(dec([top(ENDURANT, 0.1, 0, 0, 0)], [top(LOURD, -0.25, 0, 0.6, 0)]), null); // 28/12 : l'autre a encore son geste, il garde le sien
+d = dec([top(ENDURANT, 0.1, 0, 0, 0)], [top(LOURD, -0.25, 0, 0.6, 0, { pouceFait: true })]); assert.equal(d?.but, 'eviter');
 assert.ok(D.prevoirContact([top(ENDURANT, 0.1, 0, 0, 0)], [top(LOURD, -0.25, 0, 0.6, 0)], d.dx * 0.3, d.dz * 0.3).tc > D.prevoirContact([top(ENDURANT, 0.1, 0, 0, 0)], [top(LOURD, -0.25, 0, 0.6, 0)]).tc);
 assert.equal(dec([top(ENDURANT, 0.4, 0, 0, 0)], [top(LOURD, -0.4, 0, 0, 0)]), null); // rien ne vient : il garde son geste
 assert.equal(dec([top(LOURD, -0.2, 0, 0, 0, { pouceFait: true })], [top(ENDURANT, 0.1, 0, 0, 0)]), null); // un seul geste par lancer

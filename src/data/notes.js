@@ -12,6 +12,13 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-feu-prix', date: '2026-12-28', // 28/12 : PRIX_PROPRE.feu 2 → 2,6 (docs/FEU-PRIX.md), valeur du point inchangée ; globalThis.__FEU_PRIX_AVANT_28_12 = ancien prix
+    titre: { fr: 'Traînée de feu', en: 'Fire trail' },
+    lignes: [
+      { groupe: 'affaibli', stat: 'feu', fr: 'Traînée de feu : elle coûte 30 % plus cher en boutique ; ce que donne chaque achat ne change pas', en: 'Fire trail: costs 30% more in the shop; what each purchase gives is unchanged' },
+    ],
+  },
+  {
     id: '2026-12-29-lames-zero', date: '2026-12-28', // 28/12 (Louis) : src/physics.js, ouvertureLames ; globalThis.__LAMES_ZERO_AVANT_28_12 = ancien jeu
     titre: { fr: 'Lames déployables', en: 'Folding blades' },
     lignes: [
