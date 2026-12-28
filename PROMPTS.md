@@ -3986,3 +3986,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Équilibreur : Coup de pouce au même pourcentage que l'Élan (PC)
 **Prompt optimisé** : Équilibreur. Arrêter l'option des coups plus forts (refusée), laisser le 25 % en pause, préparer seulement le Coup de pouce : même pourcentage par achat que l'Élan, calculé sur la base, prix ajusté, pièces équilibrées ; donner avant et après.
 **Fait** : POINT 3,8 → 1,5, premier lot 19 → 8 💰, + 12,2 cm/s par achat ; pièces inchangées à 1,2 % près ; place estimée 4,25 à 4,4 (3,95 avant). Éteint, branche `reglage-25`, rien de mesuré en parties.
+
+## 2026-12-28 — Équilibreur : vérification unique préparée (PC)
+**Prompt optimisé** : Équilibreur. Marquer le 25 % abandonné ; préparer sans la lancer une seule vérification du jeu à publier : place du Coup de pouce, pièces d'Élan et 24 nouvelles pièces, 22 montages, et l'effet réel de 1, 3 et 5 achats de Perte de vitesse en duel ; donner la durée.
+**Fait** : dossier d'essai, 4 listes (38 montages, les 24 nouvelles pièces y sont toutes), scripts avec arrêt automatique ; rien de mesuré, en attente du commit publié.

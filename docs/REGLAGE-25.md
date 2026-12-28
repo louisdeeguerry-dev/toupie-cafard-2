@@ -88,7 +88,7 @@ Avec `proche`, l'effet des pièces bouge, car prix et POINT ne varient plus du m
 
 ## 28/12, suite : décisions de Louis
 - **Coups plus forts (× 1,5 ou × 2) avec une usure plus lente : refusé**, « on reste sur les coups de base ». Risque : faire tomber une toupie en un seul coup. Aucun duel mesuré.
-- **25 % pour toutes les stats : en pause.** Rien de plus n'est fait.
+- **25 % pour toutes les stats : abandonné.**
 - **Coup de pouce seul** : préparé, éteint (`globalThis.__REGLAGE_25 = 'pouce'`).
 
 | Coup de pouce | avant | après |
