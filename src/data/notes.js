@@ -12,6 +12,14 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-chocs-pieces', date: '2026-12-29', // 29/12 (Louis) : __CHOCS_AVANT_29_12 (src/physics.js) et __PIECES_PLANCHER_AVANT_29_12 (src/data/pieces.js) = ancien jeu
+    titre: { fr: 'Chocs et pièces', en: 'Clashes and parts' },
+    lignes: [
+      { groupe: 'modifie', stat: 'poids', fr: 'Chocs entre toupies adverses : elles se renvoient comme deux boules de billard. De face, la plus légère repart plus vite, la plus lourde moins vite', en: 'Clashes between opposing tops: they bounce off like two billiard balls. Head-on, the lighter one leaves faster, the heavier one slower' },
+      { groupe: 'modifie', fr: 'Pièces : le total d\'une stat peut descendre sous 0. Tes achats remboursent d\'abord ce manque', en: 'Parts: a stat\'s total can drop below 0. Your purchases make up that shortfall first' },
+    ],
+  },
+  {
     id: '2026-12-29-parfait', date: '2026-12-28', // 29/12 (Louis) : COMBAT.FACTEUR_PARFAIT 1,25 → 1,1 ; globalThis.__PARFAIT_25_AVANT_29_12 = ancien jeu
     titre: { fr: 'Lancer parfait', en: 'Perfect launch' },
     lignes: [
