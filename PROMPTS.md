@@ -4204,3 +4204,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **🎯 Prompt optimisé** — Rôle : Équilibreur. Donner à Louis les dégâts ajoutés par 1 point d'Amplification et par 1 point de Lames, contre un gobelin et en duel, mesurés dans le jeu publié. Ne rien changer.
 
 **Fait** (`calculer()`, version 4abbc019) : Lames +0,044 (gobelin) et +0,052 (duel) à chaque coup ; Amplification +0,226 et +0,266 par bord touché, au coup suivant seulement. Rapport 5,1 par point ; Amplification coûte 3 fois plus cher.
+
+## 2026-12-28 — Pourquoi les Lames font plus en duel (question)
+
+**🎯 Prompt optimisé** — Rôle : Équilibreur. Expliquer à Louis pourquoi 1 point de Lames donne +0,044 contre un gobelin et +0,052 en duel.
+
+**Fait** : même formule, deux coefficients (5,655 gobelin, 6,667 duel, config.js) posés le 19/12 pour garder la force des coups d'avant ; tout le coup est 18 % plus fort en duel, pas seulement les Lames. Rien changé.
