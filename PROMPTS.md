@@ -3970,3 +3970,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Liste de 24 nouvelles pièces, essai equilibre.mjs réparé (PC)
 **Prompt optimisé** : Équilibreur. Préparer environ 24 pièces (nom, emplacement, rareté, bonus et malus aux prix actuels, forme expliquée par la mécanique), dont plusieurs avec Amplification et plusieurs avec un malus de Coup de pouce ou de Lames déployables, sans rien mettre dans le jeu. Dire si les 560 erreurs de `equilibre.mjs` sont un vrai défaut. Banc complet final suspendu après un écran bleu.
 **Fait** : docs/NOUVELLES-PIECES-28-12.md, contrôlée par `tests/equilibrage/idees-pieces.mjs` (équilibre, copies, pièces actuelles inchangées). `equilibre.mjs` était périmé (anciens poids au lieu des prix) : corrigé, 0 erreur. Banc : 1 lot de 48 parties sur 25.
+
+## 2026-12-28 — 24 nouvelles pièces en 3D, lot 1 : les 5 bases (PC)
+**Prompt optimisé** : Artiste 3D. Dessiner les bases tambour, contrecoup, mercure, bouée et turbine de docs/NOUVELLES-PIECES-28-12.md : la forme montre ce qui donne le bonus et ce que coûte le malus, montage réel, léger pour le téléphone, sans Meshy. Points inchangés, pièces invisibles des joueurs. Un seul programme lourd à la fois ; s'arrêter après ce lot.
+**Fait** : `outils/blender/pieces9.py`, `src/pieces24.js`, `src/data/pieces24.js`. 0 chevauchement sur 75 montages par base (témoin faux bien détecté), 164 à 235 Ko chacune, aucune n'est listée ni téléchargée par le jeu. Images : apercus/pieces-24/.

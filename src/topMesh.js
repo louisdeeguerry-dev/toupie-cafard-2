@@ -6,6 +6,8 @@ import { lamesRangees } from './lamesFormes.js';
 import { mergeGeometries } from '../vendor/jsm/loaders/BufferGeometryUtils.js';
 import { habillerSkin, familleSkin } from './skins.js';
 import { fabriquesUniques } from './piecesUniques.js';
+import { MODELES_24 } from './data/pieces24.js';
+import { fabriques24 } from './pieces24.js'; // 28/12 : les 24 nouvelles pièces
 import { sansVernis } from './compat.js'; // mode sûr : pas de vernis ni d'irisation (pilotes PowerVR)
 // Skins mythiques portés par le joueur (ids de pièces) : défaut des toupies créées sans liste explicite
 export const mesSkins = new Map(); // skins portés par le joueur : id de pièce → famille
@@ -30,6 +32,7 @@ export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille',
   .concat(['couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs']) // 27/12 : pièces des Lames déployables (outils/blender/pieces7.py)
   .concat(['couronne-moletee', 'base-roue-libre', 'ame-de', 'ressort-poussoir', 'pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse']) // 26/12 : pièces du Coup de pouce (outils/blender/pieces6.py)
   .concat(PIECES_AVANT_27_12 ? [] : ['base-coffre', 'base-coeur', 'ame-avare', 'ame-miel', 'ame-trefle', 'ame-coeur', 'ame-meute', 'base-pendule', 'couronne-ailettes', 'pointe-patin']) // 27/12 : pièces embellies (les autres gardent le nom de leur ancien modèle)
+  .concat(MODELES_24.filter(id => PIECE[id])) // 28/12 : un modèle ne se télécharge que si sa pièce est dans le jeu
   .concat(['socle-augmentes'])
   .concat(['couronne-flasque', 'ame-socle-code', 'pointe-platine']); // 18/12 (étape 3) : pièces de montage des pièces du code (outils/blender, Artiste) ; voir montage() // 18/12 : socle des augmentes v2, bras à cardan (outils/blender/socle.py)
 const SCENES = {};
@@ -869,7 +872,7 @@ const SIG = (() => {
 function signature(p, g, d) { const f = p && SIG[p.id]; if (f) f(g, p, d); }
 // 6/12 : pièces à silhouette propre (src/piecesUniques.js) — elles remplacent la forme partagée ET la signature
 let UNIQUE = null;
-const unique = p => p && (UNIQUE ||= { ...fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }), ...fabriquesDecembre(), ...fabriquesPouce(), ...fabriquesLames(), ...(PIECES_AVANT_27_12 || MONTAGE_7_AVANT ? {} : fabriquesEmbellies()) })[p.id];
+const unique = p => p && (UNIQUE ||= { ...fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }), ...fabriquesDecembre(), ...fabriquesPouce(), ...fabriquesLames(), ...fabriques24({ mat, finition, rivetsNiveau, modele, montage, modeleCharge, partie }), ...(PIECES_AVANT_27_12 || MONTAGE_7_AVANT ? {} : fabriquesEmbellies()) })[p.id];
 function pointe(p, k = 1) { if (unique(p)) return unique(p)(p, k); const r = pointeBrut(p, k); signature(p, r.g, { h: r.h }); return r; }
 function base(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = baseBrut(p, y, k); signature(p, r.g, { y0: y, y1: r.top, r: p?.forme === 'lourde' ? 0.029 : 0.026 }); return r; }
 function couronne(p, y, k = 1) { if (unique(p)) return unique(p)(p, y, k); const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034, modelee: r.modelee }); return r; }
@@ -1093,13 +1096,13 @@ function feu() {
   x.fillStyle = d; x.fillRect(0, 0, 4, 128);
   rampeFeu = new THREE.CanvasTexture(c); rampeFeu.flipY = false; rampeFeu.repeat.y = -1; rampeFeu.offset.y = 1; rampeFeu.wrapS = THREE.RepeatWrapping; rampeFeu.colorSpace = THREE.SRGBColorSpace; return rampeFeu; // glTF range v à l'envers
 }
+const partie = (nom, prefixe) => { // sépare d'un modèle les objets dont le nom commence par prefixe (partie mobile ou autre matière)
+  if (MODELES[nom] && !FUSION[nom + '#' + prefixe]) { FUSION[nom + '#' + prefixe] = fusionner(MODELES[nom].filter(q => q.nom.startsWith(prefixe))); FUSION[nom] = fusionner(MODELES[nom].filter(q => !Object.keys(FUSION).some(c => c.startsWith(nom + '#') && q.nom.startsWith(c.slice(nom.length + 1))))); }
+};
 function fabriquesEmbellies() {
   const peinte = (o = {}) => mat(0xffffff, { metalness: 0.05, roughness: 0.4, vertexColors: true, ...o }), filet = (p, k) => mat(p.couleur, { emissive: p.couleur, emissiveIntensity: 0.6 + 0.3 * k });
   const anciennes = () => (UNIQUES_AVANT ||= fabriquesUniques({ mat, finition, rivetsNiveau, geoCoeur, montage }));
   const secours = (p, y, k) => p.slot === 'ame' ? ameBrut(p, y, k) : anciennes()[p.id]?.(p, y, k) || (r => { signature(p, r.g, { y0: y, y1: r.top, r: 0.026 }); return r; })(baseBrut(p, y, k));
-  const partie = (nom, prefixe) => { // sépare d'un modèle les objets dont le nom commence par prefixe (partie mobile ou autre matière)
-    if (MODELES[nom] && !FUSION[nom + '#' + prefixe]) { FUSION[nom + '#' + prefixe] = fusionner(MODELES[nom].filter(q => q.nom.startsWith(prefixe))); FUSION[nom] = fusionner(MODELES[nom].filter(q => !Object.keys(FUSION).some(c => c.startsWith(nom + '#') && q.nom.startsWith(c.slice(nom.length + 1))))); }
-  };
   const secoursCouronne = (p, y, k) => { const r = couronneBrut(p, y, k); signature(p, r.g, { y, R: 0.034, modelee: r.modelee }); return r; };
   const pointeP = (corps, peau) => (p, k) => { // pointes de 18 mm
     if (!modeleCharge(p.id)) { const u = anciennes()[p.id]; if (u) return u(p, k); const r = pointeBrut(p, k); return r; }

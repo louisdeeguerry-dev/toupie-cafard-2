@@ -1,5 +1,9 @@
 # État du projet — Toupie Cafard 2
 
+## 28/12/2026 — 24 nouvelles pièces en 3D, lot 1 : 5 bases (Artiste, branche pieces-24, à voir par Louis, non publié)
+- Tambour, contrecoup, mercure, bouée, turbine : modèles `outils/blender/pieces9.py`, dessin `src/pieces24.js`, fiches `src/data/pieces24.js`. Invisibles et non téléchargées tant que leur id n'est pas dans PIECES ; l'y ajouter (avec les points, même id, forme et couleur) suffit à charger le modèle.
+- Restent 19 pièces : couronnes, pointes, âmes, engrenages et ressorts. Skins mythiques des nouvelles pièces : à ajouter dans `src/skins.js`.
+
 ## 27/12/2026 — Pièces embellies, 16 pièces (Artiste, branche pieces-embellies, à voir par Louis, non publié)
 16 pièces refaites (`outils/blender/pieces8.py`, `fabriquesEmbellies` dans `topMesh.js`) : âmes flamme, sangsue, avare, miel, trèfle, cyclone, cœur, meute ; bases coffre-fort, cœur de réserve, pendule, gyroscope ; couronne à ailettes ; pointes patin et ventouse ; engrenage conique (`lanceurMesh.js`, dents en hélice). 350 Ko au plus. Âmes trèfle, cœur et meute plus hautes qu'avant. Ancien : `__PIECES_AVANT_27_12`. À voir : le calage du pignon (dent contre dent) des engrenages dont le nombre de dents n'est pas un multiple de 4.
 
