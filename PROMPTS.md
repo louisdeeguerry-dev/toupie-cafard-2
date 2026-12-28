@@ -4390,3 +4390,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** viser pour Élan et Rotation une moyenne de dégâts légèrement inférieure au Poids, car Glisse, Perte de vitesse et Second souffle les prolongent.
 **Lancé :** Équilibreur : environ 10 % sous le Poids, contrôlé avec ces trois stats. Rien changé en ligne.
+
+## 2026-12-28 — Lancer parfait à +10 % (téléphone)
+
+**Prompt optimisé :** passer le bonus du lancer parfait de +25 % à +10 % (vitesse et rotation), pour les joueurs et les bots, textes et notes de mise à jour compris.
+**Fait :** codé sur `regles-soir` (`COMBAT.FACTEUR_PARFAIT` = 1,1 ; ancien jeu : `__PARFAIT_25_AVANT_29_12`), essais en cours avant publication. Prix de la Précision à remesurer par l'Équilibreur.
