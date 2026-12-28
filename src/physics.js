@@ -14,6 +14,7 @@ import { trainee } from './fx.js';
 import { cafards, toiles, poserToile } from './bugs.js';
 import { suivreRelief } from './cuve2.js';
 import { creerLaser, pulserLaser, casserLaser, eclairFx, jetToile, majPouvoirsFx, viderPouvoirsFx } from './pouvoirsFx.js';
+import { ampliFxActif, creerAmpliFx, majAmpliFx } from './amplificationFx.js'; // 28/12 : éclairs de l'Amplification
 
 export const toupies = [];
 // Relais des effets visuels vers l'invité d'un duel entre humains (1/12) : match.js y branche l'envoi réseau
@@ -161,7 +162,7 @@ function radial(g, n, arrets) { const d = g.createRadialGradient(n / 2, n / 2, 0
 function materiauxAmpli() {
   if (MA) return MA;
   const sp = (map, opacity, rotation = 0) => new THREE.SpriteMaterial({ map, opacity, rotation, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
-  const tHalo = texture(64, 64, (g, n) => radial(g, n, [[0, 'rgba(255,214,110,.3)'], [0.6, 'rgba(255,190,60,.55)'], [0.78, 'rgba(255,170,30,.35)'], [1, 'rgba(255,150,0,0)']]));
+  const tHalo = texture(64, 64, (g, n) => radial(g, n, [...(ampliFxActif() ? [[0, 'rgba(255,214,110,.05)'], [0.42, 'rgba(255,205,90,.14)']] : [[0, 'rgba(255,214,110,.3)']]) /* 28/12 : centre plus clair, on voit la toupie */, [0.6, 'rgba(255,190,60,.55)'], [0.78, 'rgba(255,170,30,.35)'], [1, 'rgba(255,150,0,0)']]));
   const tAura = texture(128, 128, (g, n) => radial(g, n, [[0, 'rgba(255,220,120,0)'], [0.36, 'rgba(255,214,90,.08)'], [0.6, 'rgba(255,196,50,.42)'], [0.72, 'rgba(255,226,120,.6)'], [0.84, 'rgba(255,170,20,.25)'], [1, 'rgba(255,150,0,0)']]));
   const tEclat = texture(128, 128, (g, n) => radial(g, n, [[0, 'rgba(255,250,220,.75)'], [0.45, 'rgba(255,220,110,.35)'], [0.7, 'rgba(255,236,160,.9)'], [0.8, 'rgba(255,190,50,.45)'], [1, 'rgba(255,160,0,0)']]));
   const tEclair = texture(32, 64, (g, l, h) => { // petit éclair doré, pointe vers le haut de l'image (vers l'extérieur une fois tourné)
@@ -183,7 +184,7 @@ export function preparerAmpli(t) {
   const M = materiauxAmpli(), r = t.mesh.racine, sprite = (m, ordre) => { const s = new THREE.Sprite(m); s.renderOrder = ordre; s.visible = false; s.position.y = 0.025; r.add(s); return s; };
   const a = t.mesh.ampli = {
     halo: sprite(M.halo[1], 8), aura: sprite(M.aura[0], 8), eclat: sprite(M.eclat[0], 9),
-    eclairs: M.eclairs.map(m => sprite(m, 9)), prochain: new Float64Array(N_ECLAIRS), niv: 0, flashT0: -1e9, flashN: 0,
+    eclairs: ampliFxActif() ? [] : M.eclairs.map(m => sprite(m, 9)), fx: ampliFxActif() ? creerAmpliFx(t.mesh) : null /* 28/12 : vrais éclairs, src/amplificationFx.js */, prochain: new Float64Array(N_ECLAIRS), niv: 0, flashT0: -1e9, flashN: 0,
   };
   t.mesh.lueurCharge = a.halo; // (nom gardé : tests, ancienne lueur)
   return a;
@@ -194,6 +195,7 @@ export function majCharge(t, n) {
   if (!a && !(n > 0)) return;
   const A = a || preparerAmpli(t), M = MA, now = performance.now(), hors = n === false || n == null;
   n = n === true ? 1 : Math.max(0, n | 0); // (ancien hôte en ligne : 1 = chargée)
+  if (A.fx) majAmpliFx(t, A.fx, hors ? false : n, now);
   if (hors) { if (A.niv || A.eclat.visible) { A.halo.visible = A.aura.visible = A.eclat.visible = false; for (const e of A.eclairs) e.visible = false; } A.niv = 0; A.flashT0 = -1e9; return; }
   if (!n && A.niv > 0 && !uneCharge()) { A.flashT0 = now; A.flashN = A.niv; } // dépense : éclat
   A.niv = n;
@@ -207,7 +209,7 @@ export function majCharge(t, n) {
     if (aura) { A.aura.material = M.aura[n >= 4 ? 1 : 0]; A.aura.scale.setScalar(Math.min(S_AURA_MAX, n === 3 ? 0.2 : 0.22 + 0.01 * (n - 4)) * puls); }
     // éclairs : 3 au niveau 3, 5 au niveau 4, puis un de plus par charge (8 au plus) ; chacun clignote et change de place à son rythme
     const ne = ancien || n < 3 ? 0 : Math.min(N_ECLAIRS, n === 3 ? 3 : n + 1), rAura = Math.min(S_AURA_MAX, 0.2 + 0.012 * Math.max(0, n - 3)) * 0.42;
-    for (let k = 0; k < N_ECLAIRS; k++) {
+    for (let k = 0; k < A.eclairs.length; k++) {
       const e = A.eclairs[k], actif = ne > 0 && Math.floor(k * ne / N_ECLAIRS) !== Math.floor((k - 1) * ne / N_ECLAIRS); // ne éclairs répartis sur le tour
       if (!actif) { e.visible = false; continue; }
       if (now >= A.prochain[k]) {

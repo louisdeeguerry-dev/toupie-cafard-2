@@ -15,6 +15,7 @@ export const NOTES = [
     id: '2026-12-29-installer-pc', date: '2026-12-28', // 28/12 soir : src/installer.js (accueil) et src/missions.js (pastille)
     titre: { fr: 'Le jeu sur ton PC', en: 'The game on your PC' },
     lignes: [
+      { groupe: 'modifie', stat: 'amplification', fr: 'Amplification : nouvelle animation, les éclairs partent de la toupie et tout se décharge au moment du coup', en: 'Amplification: new animation, lightning comes out of the top and everything discharges on the hit' },
       { groupe: 'nouveau', fr: 'Sur PC, un bouton « Installer le jeu » à l\'accueil : le jeu a son icône et sa propre fenêtre', en: 'On PC, an “Install the game” button on the home screen: the game gets its own icon and window' },
       { groupe: 'modifie', fr: 'Missions du mois : une mission réussie ne laisse plus un « 1 » impossible à enlever', en: 'Monthly missions: a completed mission no longer leaves a “1” you can\'t clear' },
     ],
