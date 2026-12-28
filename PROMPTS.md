@@ -4240,3 +4240,9 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** — Développeur : augmenter un peu les bonus et, d'autant, les malus de toutes les pièces, sans autre changement ni rééquilibrage, parce que trois pièces au maximum ne valent qu'environ 3 achats communs.
 
 **En cours** : `BUDGET_POINTS` 1,6 → 2,0 (+25 %). Calcul avec le code du jeu : toupie la plus lourde 127,6 → 134,3 g (9,5 → 11,8 points, environ 4 achats communs) ; aucune pièce déséquilibrée, 20 000 montages tirés au hasard sans valeur impossible. Sortie avec les 24 pièces.
+
+## 2026-12-28 — Pièces à +53,267 % (PC)
+
+**Prompt optimisé** — Développeur : porter la hausse des bonus et des malus des pièces à 53,267 %, pour que toutes les pièces au maximum multiplient par environ 1,5 les stats de base de la toupie.
+
+**En cours** : calcul avec le code du jeu : toupie la plus lourde 152,6 g au lieu de 100 (nouvelle Pointe en tungstène comprise), 905 tours au lieu de 600. Le plancher de 1 % des malus aurait fait baisser 7 pièces : correction demandée au Développeur avant la mise en ligne. Dessins des 24 pièces terminés.
