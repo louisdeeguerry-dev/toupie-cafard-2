@@ -70,7 +70,7 @@ export const STATS = [
     fmt: s => `ralentit de ${pctPerte(s)} % de sa vitesse de départ par seconde (tient ${nb(tempsRotation(s))} s sans choc)` },
   { id: 'diametre', groupe: 'toupie', nom: 'Diamètre', icone: '📏', desc: 'Une toupie plus large touche plus de gobelins.',
     fmt: s => `${nb((s.rayon * 200))} cm` },
-  { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Attaque : avec de la vitesse (force d\'impact = vitesse × poids). Touchée, une toupie lourde est moins projetée ; une légère part loin et gagne de l\'élan.',
+  { id: 'poids', groupe: 'toupie', nom: 'Poids', icone: '🪨', desc: 'Attaque : avec de la vitesse (force d\'impact = vitesse × poids). ' + (globalThis.__CHOCS_AVANT_29_12 ? 'Touchée, une toupie lourde est moins projetée ; une légère part loin et gagne de l\'élan.' : 'Quand deux toupies se cognent de face, la plus légère repart plus vite, la plus lourde moins vite.'),
     fmt: s => `${nb(s.masse)} g` },
   { id: 'glisse', groupe: 'toupie', nom: 'Glisse', icone: '⛸️', desc: 'Part de la vitesse de DÉPLACEMENT perdue chaque seconde (frottement de la pointe sur le plateau). Une toupie qui glisse mal perd vite son élan ; une toupie qui glisse très bien le garde (sans jamais atteindre 0 % de perte). Les chocs, les bords trampoline et l\'Élan peuvent lui redonner de la vitesse.',
     fmt: s => s.perteDepl < 0 ? `perd −${nb(-s.perteDepl * 100)} % de sa vitesse de déplacement par seconde : la toupie ACCÉLÈRE en glissant (+${nb(-s.perteDepl * 100)} %/s, jusqu'à ${nb(VITESSE_MAX_GLISSE * 100)} cm/s)`

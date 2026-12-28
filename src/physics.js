@@ -57,14 +57,18 @@ const RAYON_STANDARD = 0.046; // rayon d'une toupie standard (stats.js)
 const BRAISES = { couleurs: [0xff6a1a, 0xffb020, 0xff3d00], forme: 'braise', monte: 0.2 };
 export const BORDS = { neutreVitesse: 0.75, trampolineGain: 0.05, collantVitesse: 0.15, collantRotation: 0.04, collantRef: 0.4, neutreRotation: 0.02 };
 const ROTATION_REF = 600; // rotation d'une toupie standard (stats.js : tours)
+// 29/12 (Louis, vidéo « Exact elastic collisions » : « au moment du contact, avoir le même calcul que dans cette vidéo ») : entre deux toupies ADVERSES, choc
+// parfaitement élastique (rebond 1 : quantité de mouvement et énergie conservées sur la ligne des centres), et plus de projection par les dégâts, qui ajoutait de la vitesse.
+// Ancien (rebond 0,5 + projection 0,008) : globalThis.__CHOCS_AVANT_29_12 = true (avant le chargement)
+export const CHOCS_AVANT = !!globalThis.__CHOCS_AVANT_29_12;
 export const CHOC = {
   coutCafard: ROTATION_REF * 0.012, // tr/min perdus à chaque contact avec un gobelin (× Inertie) ; lu aussi par l'aide des stats (25/12)
   K: 40, parRotation: 0.15, vitessePropre: 0.8, // dégâts entre toupies (voir plus haut) ; vitessePropre (9/12) : part de la frappe qui vient de SA propre vitesse
   danseSeuil: 0.1, danseForce: 1.5, // la toupie ne danse que dans les derniers 10 % de sa marge avant la chute (11/12, Louis : « c'est quand elle n'a plus trop de vitesse qu'elle se met à danser » ; 20 % avant), un peu plus fort au bout
   penchSeuil: 0.2, // affichage : la toupie reste DROITE tant qu'il lui reste plus de 20 % de marge (gyroscope), puis penche de plus en plus (au carré)
   cuvette: 0, // pente de l'arène de duel vers le centre (m/s² par m) ; 6/12 : Louis préfère d'abord une arène plus petite (1 → 6,6 contacts par duel au lieu de 1,8)
-  rebond: 0.5, // élasticité d'un choc entre deux toupies adverses (0,85 entre ses propres toupies)
-  poussee: 0.12, delai: 0.2, projection: 0.008, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
+  rebond: CHOCS_AVANT ? 0.5 : 1, // élasticité d'un choc entre deux toupies adverses (0,85 entre ses propres toupies)
+  poussee: 0.12, delai: 0.2, projection: CHOCS_AVANT ? 0.008 : 0, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
   // 25/12 (Louis : « un tout petit peu plus fort, mais pas plus loin ») : force du Tourbillon sur les GOBELINS seulement ; portée et duel inchangés.
   tornadeCafard: globalThis.__TORNADE_CAFARD_AVANT_25_12 ? 1 : 1.2,
   tornadeToupie: 0.4, feuToupie: 0.009 / RAPPORT_COUP /* 28/12 : f.force contient DEGATS_BASE ; duel inchangé */ /* avant le 26/12 (× force) */, feuRefGobelin: FEU_REF.gobelin, feuRefToupie: FEU_REF.toupie /* 26/12 (Louis) : par seconde et par passage, pour une force de 1 (forceFeu) : points de vie d'un gobelin, part de la rotation de départ d'une toupie */, toileFrein: globalThis.__TOILE_AVANT_26_12 ? 0.28 : 0.03, toileRotation: 0.013, piegeFrein: 0.25, piegeRotation: 0.02 /* 26/12 : piège de gobelin, à chaque ENTRÉE dedans (voir freiner) */, laserToupie: 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: 0.02, // pouvoirs contre les toupies
@@ -792,8 +796,7 @@ export function majToupies(dt, cb) {
     const vrel = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz, vrelChoc = vrel;
     const approcheA = Math.max(0, a.vx * nx + a.vz * nz), approcheB = Math.max(0, -(b.vx * nx + b.vz * nz)); // part de chacune dans le rapprochement (avant le rebond)
     if (vrel < 0) {
-      // En duel, rebond amorti : les toupies restent proches et se percutent plusieurs fois
-      // Duel : la stat Rebond rend aussi le choc entre toupies plus élastique (une toupie « rebondissante » ressort et revient frapper)
+      // Choc élastique entre adverses (CHOC.rebond = 1, 29/12) ; 0,85 entre ses propres toupies. La stat Rebond ne joue pas ici (bords seulement).
       const jj = -((1 + (a.camp !== b.camp ? CHOC.rebond : 0.85)) * vrel) / (1 / ma + 1 / mb);
       a.vx -= (jj / ma) * nx; a.vz -= (jj / ma) * nz;
       b.vx += (jj / mb) * nx; b.vz += (jj / mb) * nz;

@@ -53,7 +53,7 @@ TESTS REPÈRES (valeurs d'exemple, pas réglages définitifs)
 - Tests repères : `node tests/regles-combat.mjs` ; vraie physique : `tests/regles-combat-physique.js` (onglet du jeu).
 - Ancien comportement : `globalThis.__COMBAT_AVANT_19_12 = true`.
 - Correspondances : « lames » du jeu = 1 + bonus de lames ; « inertie » du jeu (`s.inertie`, part des dégâts reçus) = 1 − inertie des règles ; masse ÷ masse de base.
-- Gardé (les règles n'en parlent pas) : la jauge de puissance du lanceur (base = rotation et vitesse données par la jauge) ; critiques, blocage, Second souffle, projection ; coût en rotation d'un coup sur un cafard ; bords collant et rebondissant ; Glisse négative (accélère jusqu'à 1,5 m/s).
+- Gardé (les règles n'en parlent pas) : la jauge de puissance du lanceur (base = rotation et vitesse données par la jauge) ; critiques, blocage, Second souffle ; projection (retirée le 29/12 : choc parfaitement élastique entre toupies adverses, ancien : `globalThis.__CHOCS_AVANT_29_12 = true`) ; coût en rotation d'un coup sur un cafard ; bords collant et rebondissant ; Glisse négative (accélère jusqu'à 1,5 m/s).
 
 ## Ajout du 19/12 (Louis) : coup sur un cafard selon la rotation
 Contre un **cafard seulement**, c'est le bord qui tourne qui frappe, comme une meule :

@@ -83,7 +83,7 @@ const partie = async () => { const ph = await I('./src/physics.js'), bugs = awai
     for (let i = 0; i < 1200; i++) { ph.majToupies(1 / 60, cb); if (i % 60 === 0) for (const t of L) { const D = t.mesh?.lamesDeployees?.userData.lamesDeployees; out.push(t.rotation, t.x, ph.porteeLames(t), D ? D.cible : 0, D ? D.J.T : 0); } } }
   return out; };
 const jouer = async o => { const p = await page(o), r = await p.evaluate(partie); await p.context().close(); return r; };
-const o1 = await jouer({ G: { __LAMES_ZERO_AVANT_28_12: true, __PARFAIT_25_AVANT_29_12: true } }), o2 = await jouer({ base: true, G: { __PARFAIT_25_AVANT_29_12: true } }), o3 = await jouer({});
+const o1 = await jouer({ G: { __LAMES_ZERO_AVANT_28_12: true, __PARFAIT_25_AVANT_29_12: true, __CHOCS_AVANT_29_12: true } }), o2 = await jouer({ base: true, G: { __PARFAIT_25_AVANT_29_12: true } }), o3 = await jouer({});
 v('interrupteur : même partie que 187e142 (gobelins + duel, 2 × 20 s, au bit près)', o1.length > 200 && JSON.stringify(o1) === JSON.stringify(o2), `${o1.length} / ${o2.length} valeurs`);
 v('sans interrupteur : la partie change', JSON.stringify(o3) !== JSON.stringify(o2));
 await nav.close(); console.log(`${ok.filter(Boolean).length}/${ok.length} OK`); process.exit(ok.every(Boolean) ? 0 : 1);
