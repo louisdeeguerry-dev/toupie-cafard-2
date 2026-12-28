@@ -445,7 +445,9 @@ POINT.amplification = 0.226 * RAPPORT_COUP; // 28/12 : 0,226 → 0,2664, le mêm
 // Les outils d'équilibrage remplacent cette ligne par du texte (tests/equilibrage/abus.mjs, parties.mjs) : la garder sur UNE ligne.
 // 28/12 : Rotation × 3, Feu × 2, Amplification 2 → 3, Précision 2 → 2,5 ; le Second souffle revient au prix normal, c'est sa valeur qui baisse (POINT, plus bas).
 // 28/12 (docs/ABUS-28-12.md) : Laser × 3, contre l'abus Prisme miroir + Pointe de cristal (place 1,15 → 2,94). Ancien prix : globalThis.__LASER_PRIX_AVANT_28_12 = true
-export const PRIX_PROPRE = { ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: 2, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }) };
+// 28/12 soir : Coup de pouce au même % par achat que l'Élan (POINT.pouce, plus bas). Les réglages plus anciens du Coup de pouce (ELAN_AVANT) ne sont pas touchés.
+export const POUCE_AVANT_ELAN = !!globalThis.__POUCE_AVANT_ELAN_28_12 || ELAN_AVANT;
+export const PRIX_PROPRE = { ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: 2, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }) };
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
@@ -519,6 +521,13 @@ const PIECES_28_12 = [ // [id, nom, rareté, couleur, points au niveau 1, descri
 export const IDS_28_12 = PIECES_28_12.map(p => p[0]);
 for (const [id, nom, rarete, couleur, pts, desc, hors] of PIECES_28_12) PIECES.push({ id, slot: id.split('-')[0], nom, rarete, forme: id.slice(id.indexOf('-') + 1), couleur, desc, lot: '28-12',
   ...(SANS_PIECES_28_12 ? { horsTirage: true } : {}), ...(hors ? { hors } : {}), niveaux: Object.fromEntries(Object.entries(pts).map(([s, v]) => [s, v * (POINT[s] ?? 1)])) });
+// 28/12 soir (Louis : le Coup de pouce monte du même pourcentage par achat que l'Élan, toujours sur la toupie de base, « c'est juste une redirection ») :
+// un achat commun +30,9 → +12,2 cm/s (+108,3 % → +42,75 % de l'élan de base, comme l'Élan) : POINT 3,8 → 3,8 × 42,75 ÷ 108,3 (≈ 1,5) ; prix propre × 1 → × 0,39
+// (4 premiers lots 19 / 54 / 105 / 172 → 8 / 21 / 41 / 67 💰). Valeurs de l'Équilibreur (essai __REGLAGE_25 = 'pouce', docs/REGLAGE-25.md, branche reglage-25).
+// Posé AVANT le budget et APRÈS les 24 pièces : les recettes, écrites en effet, gardent leur effet (1,2 % d'écart au plus). Aucune augmente ne donne de Coup de pouce.
+// Ancien (version en ligne 9689702) : globalThis.__POUCE_AVANT_ELAN_28_12 = true
+// Le prix propre (× 0,39) est dans la table PRIX_PROPRE, plus haut.
+if (!POUCE_AVANT_ELAN) POINT.pouce *= 42.75 / 108.3;
 {
   const libres = PIECES.filter(p => !p.niveaux.multi && Object.keys(p.niveaux).length);
   const M = p => multiplicateurNiveau(nivMaxPiece(p)) * FORCE_PIECES;
