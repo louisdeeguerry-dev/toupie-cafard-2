@@ -4420,3 +4420,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** dire à partir de quelle étape l'argent rapporté par un gobelin n'augmente plus, et de combien il monte à chaque étape.
 **Vérifié dans le code :** hausses de 35, 30, 20, 12 puis 8 % ; le gobelin normal passe de 1,50 à 3,82 💰 à l'étape 6, puis plus rien. Rien changé.
+
+## 2026-12-29 — Question : +2 % d'argent par étape après l'étape 6 (téléphone)
+
+**Prompt optimisé :** calculer ce que rapporterait un gobelin normal à l'étape 20 si son argent montait de 2 % par étape après l'étape 6.
+**Calculé :** 3,82 💰 à l'étape 6 → 4,89 💰 à l'étape 20 en linéaire (5,04 en cumulé). Rien changé ; question posée à Louis.
