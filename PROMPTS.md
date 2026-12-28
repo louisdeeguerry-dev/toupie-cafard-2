@@ -4288,3 +4288,27 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** — Équilibreur : les bots doivent utiliser leur Coup de pouce avec un but. Contre les gobelins, aller vers d'autres gobelins ; en duel, comparer leurs stats à celles de l'adversaire, puis forcer le contact ou l'éviter, surtout s'ils sont en train de perdre.
 
 **En cours** : aujourd'hui, en duel, les bots du jeu et les joueurs simulés poussent toujours vers l'adversaire (lu dans `match.js` et `pouce.mjs`). Une fonction de décision commune est demandée à l'Équilibreur, le Développeur la branchera dans le jeu. La grande vérification attend cette étape.
+
+## 2026-12-28 — Pièces à +53 % : confirmées (PC)
+
+**Prompt optimisé** — Chef de projet : garder l'amélioration des pièces (+53 % de bonus et de malus) ; vérifier ce que donnent les 6 pièces de départ.
+
+**Fait** : rien à changer, Louis confirme qu'il parlait des +53 %, déjà en ligne. Les 6 pièces de départ n'ont aucun effet, même au niveau 5 : elles restent la référence neutre des calculs.
+
+## 2026-12-28 — Règles de l'Amplification (PC)
+
+**Prompt optimisé** — Chef de projet : confirmer dans le code que l'Amplification ne renforce que le prochain coup (ni éclairs, ni toile, ni feu) et que ses charges se cumulent sans maximum.
+
+**Fait** : les deux points sont vrais (`frapperCafard`, `frapperToupie` et `prendreCharge` dans `physics.js`). Le critique ne multiplie pas les charges ; un coup bloqué les perd ; une toupie collée au bord n'en gagne pas. Rien de changé.
+
+## 2026-12-28 — Coup de pouce trop fort : nouveau réglage en ligne (PC)
+
+**Prompt optimisé** — Chef de projet : Louis vient d'essayer, le Coup de pouce est beaucoup trop fort ; contrôler et publier le nouveau réglage tout de suite.
+
+**Fait** : un achat commun donne +12,2 cm/s au lieu de +30,9 (même pourcentage que l'Élan), premier lot 8 💰 au lieu de 19. En ligne sur les deux sites à 15 h 34, `fe42d98`, étiquette `788dbc25`, 13 essais à l'écran et 4 tests en vraie physique réussis. Place au tournoi non mesurée.
+
+## 2026-12-28 — Critiques sur les pouvoirs et l'Amplification (PC)
+
+**Prompt optimisé** — Développeur : les éclairs, la toile, la traînée de feu et le laser peuvent faire des coups critiques ; un critique double aussi l'Amplification (coup + charges, puis × 2), contre les gobelins et en duel.
+
+**En cours** : jusqu'ici seul le coup de contact pouvait être critique. Branche `critique-partout` (Développeur), interrupteur `__CRIT_CONTACT_SEUL_28_12`. Le critique devient plus fort : mesure et abus dans la grande vérification (Équilibreur).
