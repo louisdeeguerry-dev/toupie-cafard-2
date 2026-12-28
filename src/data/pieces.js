@@ -450,14 +450,17 @@ export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
-export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : 1.6); // 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire)
+// 28/12 (Louis : « peut-être ajouter un peu de bonus et un peu de malus sur chaque pièce ») : 1,6 → 2 (+25 % de bonus et de malus, toutes les pièces). Ancien : globalThis.__PIECES_FORCE_AVANT_28_12 = true
+// 28/12 soir (Louis : « 53,267 % ») : 2 → 1,6 × 1,53267 = 2,452272, sans qu'aucune pièce ne baisse (rabot ci-dessous). Ancien (1,6 et rabot d'avant) : __PIECES_FORCE_AVANT_28_12
+export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : globalThis.__PIECES_FORCE_AVANT_28_12 ? 1.6 : 1.6 * 1.53267);
+export const RABOT_28_12 = { impossibles: [], bloquees: [] }; // (rempli par le rabot : stats dont le plancher ne tenait pas déjà au budget 1,6 ; pièces restées sous le budget) // 21/12 (Louis : « ouais, double leur force », P1) : 0,8 → 1,6 ; ancien : __PIECES_AVANT_21_12 ; mesure : __BUDGET_POINTS (prioritaire)
 // (historique) valeurs mesurées au 11/12 en places par niveau : ont servi à remplir POINT, ne servent plus au budget
 export const VALEUR_STATS = { agressivite: 0.068, arc: 0.244, blocage: 0.096, chance: 0.068, combo: 0.068, critique: 0.177, diametre: 0.081, elan: 0.105, endurance: 0.768, equilibre: 0.128, feu: 0.239, glisse: 0.068, inertie: 0.935, lames: 0.158, laser: 0.279, nid: 0.193, poids: 0.373, precision: 0.202, prime: 0.220, puissance: 0.724, rebond: 0.177, souffle: 0.804, tirelire: 0.204, toile: 0.119, tornade: 0.324, veine: 0.068, vitalite: 0.3 /* 11/12 : corrigé à la main (mesure 0,086 : Base cœur +13 niveaux, Increvable 50 % de victoires) */ }; // rempli par l'équilibrage (null : ancien budget linéaire IMPACT) ; 8/12 : rebond, tirelire ESTIMÉS après la levée des plafonds (sans simulation, voir ETAT.md)
 // 27/12 (Louis : « il faut lier la valeur des stats avec leurs prix ! ») : la valeur d'un point = son prix propre (PRIX_PROPRE). Une pièce donne autant de
 // bonus que de malus EN PRIX : 1 point de Second souffle (× 3) vaut 3 points normaux. Budget (BUDGET_POINTS), rabot, Nid et normaliserNiveaux comptent tous en valeur.
 // Ancien (15/12 : un point vaut un point pour toutes les stats) : globalThis.__PIECES_SANS_PRIX_27_12 = true
 const PIECES_SANS_PRIX = !!globalThis.__PIECES_SANS_PRIX_27_12;
-export const valeurStat = (s, L) => PIECES_SANS_PRIX ? L : L * prixPropre(s);
+export const valeurStat = (s, L) => s === 'deploie' && L < 0 ? 0 : PIECES_SANS_PRIX ? L : L * prixPropre(s); // 28/12 : un malus de Lames déployables ne compte pas (la stat part de 0 et n'y descend jamais : il ne coûte rien), docs/NOUVELLES-PIECES-28-12.md
 export function bilanValeur(niv) { // points → { gain, perte }
   let gain = 0, perte = 0;
   for (const [s, v] of Object.entries(niv)) { const x = valeurStat(s, v); x > 0 ? (gain += x) : (perte -= x); }
@@ -482,32 +485,124 @@ export const PENTES = { precision: 0.2, rebond: 0.04, diametre: 0.08, poids: 0.1
 const STAT_MINI = 0.01, RESERVE_AUGMENTES = ELAN_AVANT ? {} : { elan: 1 }; // 27/12 : points gardés libres pour l'augmente Escargot blindé (−1 point d'Élan) : avec elle, le pire assemblage partait déjà en marche arrière (−10 %)
 export const AMPLEUR_MINI = 0.55; // (obsolète depuis le 10/12)
 export const BUDGET_NIV5 = 0.5; // (obsolète depuis le 15/12 : remplacé par BUDGET_POINTS)
+// 28/12 : 24 nouvelles pièces (docs/NOUVELLES-PIECES-28-12.md ; id, forme et couleur : src/data/pieces24.js de l'Artiste). Écrites en POINTS au niveau 1, converties ici
+// en effet (points × POINT au moment du budget), puis ramenées au budget comme les autres. Elles passent au rabot avec les TARDIVES : les 118 pièces d'avant gardent
+// exactement leurs valeurs (tests/equilibrage/idees-pieces.mjs les calculait de la même façon). hors : malus de Lames déployables EN PLUS, hors budget (valeurStat).
+// Les retirer du tirage (boîtes, bots, collection à trouver) sans toucher à celles déjà possédées : globalThis.__SANS_PIECES_28_12 = true
+export const SANS_PIECES_28_12 = !!globalThis.__SANS_PIECES_28_12;
+const PIECES_28_12 = [ // [id, nom, rareté, couleur, points au niveau 1, description, malus hors budget]
+  ['base-tambour', 'Base tambour', 'commune', 0xb3242b, { amplification: .3, diametre: .7, poids: -1.6 }, 'Une peau tendue sur une large caisse vide : le bord touché la fait vibrer, le coup suivant reçoit l\'élan. Une caisse vide ne pèse presque rien.'],
+  ['base-contrecoup', 'Base à contrecoup', 'rare', 0xd9981c, { amplification: .3, poids: .7, endurance: -.8, rebond: -.8 }, 'Une masse de plomb coulisse sur un rail : le bord la recule, le coup suivant la reçoit en plein. Elle avale une partie du rebond et frotte sur son rail.'],
+  ['base-mercure', 'Base à mercure', 'epique', 0x24465f, { equilibre: .9, poids: .7, pouce: -.19, endurance: -.7, rebond: -.71 }, 'Un anneau creux où un métal liquide lourd se répartit seul et redresse l\'axe. Le liquide traîne derrière la rotation, amortit les bords et la poussée du doigt.'],
+  ['base-bouee', 'Base bouée', 'rare', 0x2a3550, { rebond: 1.1, diametre: .5, poids: -1, lames: -.6 }, 'Un boudin de caoutchouc gonflé, large et élastique. Plein d\'air, il est léger, son bord mou ne coupe pas, et il couvre la sortie des lames.', { deploie: -.5 }],
+  ['base-turbine', 'Base turbine', 'legendaire', 0x2ba3ad, { tornade: .7, endurance: .9, poids: -.9, equilibre: -.7 }, 'Des pales courbes sous la base aspirent l\'air et les gobelins, et cet air porte la toupie : moins de frottement. Les pales sont fines, donc légères, et l\'air la fait tanguer.'],
+  ['couronne-cloche', 'Couronne cloche', 'rare', 0xb8742c, { amplification: .534, lames: -.9, endurance: -.7 }, 'Un anneau de bronze creux : chaque bord touché le fait sonner, et la vibration part dans le coup suivant. Le bronze est mou, il coupe mal, et vibrer use la rotation.'],
+  ['couronne-percuteurs', 'Couronne à percuteurs', 'legendaire', 0x4a5a9c, { amplification: .334, critique: .6, inertie: -.9, precision: -.28 }, 'De petits marteaux sur ressort, armés quand l\'anneau cogne un bord et lâchés au contact. L\'anneau évidé pour les loger encaisse mal, et leur jeu fait dévier le lancer.'],
+  ['couronne-emaillee', 'Couronne émaillée', 'commune', 0x1746b5, { blocage: 1.1, glisse: .5, pouce: -.19, lames: -.71, rebond: -.7 }, 'Une couche d\'émail dur et lisse : les coups ripent et le plateau glisse dessous. Le bord arrondi coupe peu, l\'émail rigide renvoie mal les chocs, et le doigt n\'accroche pas.'],
+  ['couronne-cerclee', 'Couronne cerclée', 'commune', 0xc4ced8, { inertie: .9, rebond: .7, lames: -.9, endurance: -.7 }, 'Un cercle d\'acier fermé, comme sur un tonneau : il encaisse et rebondit d\'un bloc. Il couvre les tranchants, frotte l\'air, et empêche les lames de sortir.', { deploie: -.5 }],
+  ['couronne-rateau', 'Couronne râteau', 'rare', 0x4f8a3c, { prime: .9, diametre: .7, endurance: -.9, inertie: -.7 }, 'De longues dents recourbées ramassent les pièces des gobelins et balaient plus large. Elles brassent l\'air et plient sous les chocs.'],
+  ['pointe-givre', 'Pointe de givre', 'rare', 0xa9dcf7, { glisse: .9, endurance: .7, pouce: -.19, equilibre: -.7, inertie: -.71 }, 'Un cône glacé : une fine couche d\'eau supprime presque le frottement. La toupie part de côté au moindre choc, et la poussée du doigt dérape.'],
+  ['pointe-champignon', 'Pointe champignon', 'commune', 0xb9c0c8, { poids: .9, equilibre: .7, pouce: -.19, glisse: -.6, lames: -.81 }, 'Un gros pied d\'acier bombé, lourd et bas : il tient droit. Il a plus de surface au sol, donc il glisse mal et résiste au doigt ; la toupie, posée bas, touche moins avec ses tranchants.'],
+  ['pointe-brosse', 'Pointe brosse', 'rare', 0xb4702e, { combo: 1, tornade: .6, glisse: -.5, equilibre: -1.1 }, 'Une couronne de poils raides balaie les gobelins vers la toupie et les prend à la suite. Les poils frottent et plient : elle glisse moins et penche.'],
+  ['pointe-tungstene', 'Pointe en tungstène', 'epique', 0x5a5470, { poids: .8, critique: .8, glisse: -.4, endurance: -1.2 }, 'Un métal très lourd taillé fin : tout le poids tombe sur un petit point, qui perce. Il creuse le plateau, donc il freine et glisse mal.'],
+  ['ame-diapason', 'Âme diapason', 'epique', 0x5b9be6, { amplification: .35, rebond: .55, equilibre: -.9, inertie: -.7 }, 'Une fourche d\'acier en haut de l\'axe : le bord la fait vibrer, elle rend l\'énergie au rebond et au coup suivant. Placée haut, elle fait pencher et transmet les chocs à l\'axe.'],
+  ['ame-barillet', 'Âme barillet', 'epique', 0xcf9a3a, { amplification: .3, elan: .7, endurance: -.9, precision: -.28 }, 'Un ressort de montre : le lancer s\'appuie dessus, chaque bord le remonte d\'un cran, le coup suivant le détend. Le cliquet frotte et donne des à-coups au lancer.'],
+  ['ame-filet', 'Âme filet', 'rare', 0x2f9a78, { toile: .9, inertie: .7, endurance: -.9, lames: -.7 }, 'Un filet enroulé serré autour de l\'axe : ses fils se déroulent sur les gobelins et amortissent les chocs. Il freine, émousse le bord et retient les lames pliées.', { deploie: -.5 }],
+  ['ame-soufflet', 'Âme soufflet', 'epique', 0xc0703a, { souffle: .9, glisse: .7, poids: -.8, inertie: -.8 }, 'Chaque gobelin écrasé presse un soufflet de cuir : l\'air relance la rotation et soulève un peu la toupie. Un sac de cuir vide est léger et mou.'],
+  ['ame-echappement', 'Âme à échappement', 'legendaire', 0x35508f, { endurance: .8, precision: .32, lames: -.9, equilibre: -.7 }, 'Une roue d\'horloge lâche l\'énergie cran par cran : la rotation dure et le lancer est régulier. Tout est fin et placé haut : elle frappe peu et penche.'],
+  ['engrenage-helicoidal', 'Engrenage hélicoïdal', 'rare', 0x4fa3a0, { precision: .4, puissance: .2, pouce: -.19, equilibre: -1.41 }, 'Des dents en biais, toujours plusieurs en prise : rotation régulière et sans à-coups. Mais ces dents poussent aussi l\'axe de côté : la toupie part penchée et plaquée au sol, dure à pousser.'],
+  ['engrenage-planetaire', 'Engrenage planétaire', 'epique', 0x7a6fd0, { puissance: .2, equilibre: 1, precision: -.56, elan: -.19 }, 'Trois petites roues tournent autour du pignon et poussent de trois côtés : l\'axe reste droit. Le train est lourd à lancer, et le jeu de toutes ces dents trouble la jauge.'],
+  ['engrenage-bois', 'Engrenage en bois', 'commune', 0xc08a4a, { elan: .8, rebond: .8, puissance: -.37, inertie: -.49 }, 'Des dents de bois, légères et souples : le lancer part vite et la toupie sort avec du ressort. Le bois plie, donc moins de tours, et la toupie moins lancée en rotation encaisse moins.'],
+  ['ressort-lamelles', 'Ressort à lamelles', 'rare', 0x3f6fae, { equilibre: .9, elan: .5, puissance: -.37, precision: -.12 }, 'Des lames d\'acier empilées, comme sous un camion : elles poussent bien droit et fort. Elles prennent la place de l\'engrenage et leur frottement varie d\'un lancer à l\'autre.'],
+  ['ressort-air', 'Ressort à air', 'epique', 0x35b6c9, { elan: .8, glisse: .8, puissance: -.37, equilibre: -.49 }, 'Un piston comprime de l\'air : le départ est fort, et le reste d\'air fait coussin sous la toupie. Le piston prend la place de l\'engrenage, et une toupie soulevée tient moins droit.'],
+];
+export const IDS_28_12 = PIECES_28_12.map(p => p[0]);
+for (const [id, nom, rarete, couleur, pts, desc, hors] of PIECES_28_12) PIECES.push({ id, slot: id.split('-')[0], nom, rarete, forme: id.slice(id.indexOf('-') + 1), couleur, desc, lot: '28-12',
+  ...(SANS_PIECES_28_12 ? { horsTirage: true } : {}), ...(hors ? { hors } : {}), niveaux: Object.fromEntries(Object.entries(pts).map(([s, v]) => [s, v * (POINT[s] ?? 1)])) });
 {
   const libres = PIECES.filter(p => !p.niveaux.multi && Object.keys(p.niveaux).length);
   const M = p => multiplicateurNiveau(nivMaxPiece(p)) * FORCE_PIECES;
-  // 1) la recette de chaque pièce (ses proportions, écrites en niveaux d'effet) passe en POINTS, puis bonus = malus = BUDGET_POINTS au niveau 1
-  const niv = new Map(libres.map(p => {
+  // 1) la recette de chaque pièce (ses proportions, écrites en niveaux d'effet) passe en POINTS, puis bonus = malus = budget au niveau 1
+  const etape1 = budget => new Map(libres.map(p => {
     const pts = Object.fromEntries(Object.entries(p.niveaux).map(([st, v]) => [st, v / (POINT[st] ?? 1)]));
-    const { gain, perte } = bilanValeur(pts), b = BUDGET_POINTS / FORCE_PIECES;
+    const { gain, perte } = bilanValeur(pts), b = budget / FORCE_PIECES;
     return [p, Object.fromEntries(Object.entries(pts).map(([st, v]) => [st, v > 0 ? v * b / gain : perte ? v * b / perte : 0]))];
   }));
   // 2) rabot des malus extrêmes (en effet réel : points × POINT × a × pente)
   // 27/12 (Lames déployables : « les 111 pièces actuelles ne changent pas ») : les pièces TARDIVES passent au rabot après les autres, seules :
   // elles ne rabotent jamais une pièce plus ancienne (sinon la Glisse − de la Base à tiroirs rabotait la Pointe hélice). Le plancher de 1 % reste tenu.
-  const TARDIVES = new Set(['couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs', ...(GLISSANTES_AVANT ? [] : ['pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse'])]);
-  for (const groupe of [libres.filter(p => !TARDIVES.has(p.id)), libres.filter(p => TARDIVES.has(p.id))]) {
-    const tard = groupe[0] && TARDIVES.has(groupe[0].id), vues = PIECES.filter(p => tard || !TARDIVES.has(p.id)), rabotee = new Set(groupe);
-    for (const [st, a] of Object.entries(PENTES)) {
-      const autorise = (1 - STAT_MINI) / (a * PENTE_GLOBALE * (POINT[st] ?? 1)) - (RESERVE_AUGMENTES[st] || 0); // en points
-      const pire = c => SLOTS.reduce((t, sl) => t + Math.min(0, ...vues.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : Math.max(rabotee.has(p) ? -c : -Infinity, ((niv.get(p) || {})[st] || 0) * M(p)))), 0);
-      if (-pire(Infinity) <= autorise) continue;
-      let lo = 0, hi = 1e3;
-      for (let i = 0; i < 50; i++) { const c = (lo + hi) / 2; -pire(c) > autorise ? (hi = c) : (lo = c); }
-      for (const p of groupe) { const v = niv.get(p)[st]; if (v < 0 && v * M(p) < -lo) niv.get(p)[st] = -lo / M(p); }
+  const TARDIVES = new Set([...IDS_28_12, 'couronne-canif', 'couronne-eventail', 'couronne-faucheuse', 'ame-parapluie', 'ame-libellule', 'base-masselottes', 'base-tiroirs', ...(GLISSANTES_AVANT ? [] : ['pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse'])]);
+  // 28/12 : les 24 nouvelles pièces passent en TROISIÈME, seules : elles ne rabotent ni les anciennes ni les tardives (même avec les anciennes règles)
+  const passes = [libres.filter(p => !TARDIVES.has(p.id)), libres.filter(p => TARDIVES.has(p.id) && p.lot !== '28-12'), libres.filter(p => p.lot === '28-12')];
+  const vuesDe = i => PIECES.filter(p => i === 2 || (p.lot !== '28-12' && (i > 0 || !TARDIVES.has(p.id))));
+  const autoriseDe = st => (1 - STAT_MINI) / (PENTES[st] * PENTE_GLOBALE * (POINT[st] ?? 1)) - (RESERVE_AUGMENTES[st] || 0); // en points
+  const pireDe = (vues, st, valeur) => SLOTS.reduce((t, sl) => t + Math.min(0, ...vues.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : valeur(p))), 0);
+  const rabotAncien = niv => { // le rabot d'avant le 28/12 soir : un plafond commun par stat (la pièce rabotée peut perdre du bonus)
+    for (const [i, groupe] of passes.entries()) {
+      const vues = vuesDe(i), rabotee = new Set(groupe);
+      for (const st of Object.keys(PENTES)) {
+        const autorise = autoriseDe(st), pire = c => pireDe(vues, st, p => Math.max(rabotee.has(p) ? -c : -Infinity, ((niv.get(p) || {})[st] || 0) * M(p)));
+        if (-pire(Infinity) <= autorise) continue;
+        let lo = 0, hi = 1e3;
+        for (let k = 0; k < 50; k++) { const c = (lo + hi) / 2; -pire(c) > autorise ? (hi = c) : (lo = c); }
+        for (const p of groupe) { const v = niv.get(p)[st]; if (v < 0 && v * M(p) < -lo) niv.get(p)[st] = -lo / M(p); }
+      }
     }
+    return niv;
+  };
+  // 28/12 soir (Louis : « 53,267 % … avec toutes les pièces au max, on booste de 1,5 les stats de base » ; aucune pièce ne doit baisser) :
+  // au-dessus du budget 1,6, chaque malus part de sa valeur au budget 1,6 (rabot d'avant) et va vers sa valeur au nouveau budget :
+  // v = v(1,6) + t × (v(nouveau) − v(1,6)), un seul t par stat et par passe, le plus grand qui tient le plancher de 1 %. Le malus qui n'a pas pu
+  // grossir est reporté sur les AUTRES malus de la même pièce (dans leurs proportions), tant que leur plancher tient ; puis bonus = malus (étape 3).
+  // Une pièce dont tous les malus sont bloqués garde au moins sa force au budget 1,6 (RABOT_28_12.bloquees). Ancien : __PIECES_FORCE_AVANT_28_12
+  let niv;
+  if (BUDGET_POINTS <= 1.6 + 1e-12) niv = rabotAncien(etape1(BUDGET_POINTS));
+  else {
+    const n16 = rabotAncien(etape1(1.6)), b = BUDGET_POINTS / FORCE_PIECES;
+    niv = etape1(BUDGET_POINTS);
+    // « valeur au nouveau budget » d'un malus = sa valeur au budget 1,6 × 1,53267 (même chose que la recette au nouveau budget, sauf pour une pièce déjà
+    // rabotée au budget 1,6 : elle grossit d'autant, sans rattraper le budget plein, sinon certaines pièces prenaient jusqu'à +134 % au lieu de +53 %)
+    const kB = BUDGET_POINTS / 1.6, perteDe = n => bilanValeur(Object.fromEntries(Object.entries(n).filter(([, v]) => v < 0))).perte;
+    const cible = new Map(libres.map(p => [p, Object.fromEntries(Object.entries(n16.get(p)).map(([st, v]) => [st, v < 0 ? v * kB : v]))]));
+    const visee = new Map(libres.map(p => [p, perteDe(n16.get(p)) * kB]));
+    // les pièces des passes SUIVANTES comptent pour le plancher à leur valeur au budget 1,6 (elles ne descendront jamais en dessous) :
+    // sans cela, les anciennes pièces grossissaient sans les voir et le plancher ne tenait plus pour elles, même à t = 0 (Poids, Précision)
+    const faites = new Set();
+    for (const [i, groupe] of passes.entries()) {
+      const vues = PIECES, dans = new Set(groupe);
+      for (let tour = 0; tour < 60; tour++) {
+        const bloquees = new Set();
+        for (const st of Object.keys(PENTES)) {
+          const v16 = p => n16.get(p)[st] || 0, vise = p => Math.min(v16(p), cible.get(p)[st] || 0);
+          const a = t => p => !niv.has(p) ? 0 : (dans.has(p) ? v16(p) + t * (vise(p) - v16(p)) : faites.has(p) ? niv.get(p)[st] || 0 : v16(p)) * M(p);
+          const tient = t => -pireDe(vues, st, a(t)) <= autoriseDe(st) + 1e-9;
+          let t = 1;
+          if (!tient(1)) {
+            if (!tient(0)) RABOT_28_12.impossibles.push(`${st} (passe ${i + 1})`);
+            let lo = 0, hi = 1;
+            for (let k = 0; k < 60; k++) { const c = (lo + hi) / 2; tient(c) ? (lo = c) : (hi = c); }
+            t = lo; bloquees.add(st);
+          }
+          for (const p of groupe) if (vise(p) < 0) niv.get(p)[st] = v16(p) + t * (vise(p) - v16(p));
+        }
+        let encore = false;
+        for (const p of groupe) {
+          const n = niv.get(p), manque = visee.get(p) - perteDe(n);
+          if (manque < 1e-9) continue;
+          const libresP = Object.keys(n).filter(st => n[st] < 0 && !bloquees.has(st)), base = perteDe(Object.fromEntries(libresP.map(st => [st, n[st]])));
+          if (!base) continue;
+          for (const st of libresP) cible.get(p)[st] = n[st] * (1 + manque / base);
+          encore = true;
+        }
+        if (!encore) break;
+      }
+      for (const p of groupe) faites.add(p);
+    }
+    for (const p of libres) if (visee.get(p) - perteDe(niv.get(p)) > 1e-6) RABOT_28_12.bloquees.push(p.id);
   }
   // 3) une pièce rabotée réduit ses bonus d'autant : toujours autant de points en plus qu'en moins
   for (const p of libres) p.niveaux = normaliserNiveaux(niv.get(p));
+  for (const p of libres) if (p.hors) for (const [st, v] of Object.entries(p.hors)) p.niveaux[st] = v * (BUDGET_POINTS / 1.6) / FORCE_PIECES; // 28/12 : malus en plus (v points au niveau 1 pour un budget de 1,6), hors budget ; suit le budget comme les autres malus
 }
 for (const p of PIECES) p.niveauxBudget = { ...p.niveaux }; // (outils d'équilibrage)
 // 18/12 (Louis, étape 1 bis) : un achat donne 1 point au lieu de 0,5 (POINTS_ACHAT, boutique.js) → les stats d'argent ÷ 2 : un achat d'argent rapporte autant qu'avant,
@@ -552,6 +647,7 @@ if (!['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIX
 if (!EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { poids: 0.34, lames: 1.1, critique: 0.42, souffle: 0.0054, arc: 0.135, blocage: 0.83 }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
+export const pieceVisible = (p, save) => !p.horsTirage || !!save?.collection?.[p.id]; // 28/12 : pièce retirée du tirage (__SANS_PIECES_28_12) : montrée seulement à qui l'a déjà
 // 18/12 (étape 6) : textes qui confondaient la Chance (veine, offres rares) et le Trèfle doré (chance, cafards dorés) ; ancien : __RECHERCHE_AVANT
 if (!globalThis.__RECHERCHE_AVANT) for (const [id, a, b] of [["ame-pepite","(Chance, et seulement elle)","(Trèfle doré, et seulement lui)"],["couronne-amulettes","(Veine, et seulement elle)","(Chance, et seulement elle)"],["ame-boussole","(Veine : offres rares)","(Chance : offres rares)"]]) PIECE[id].desc = PIECE[id].desc.replace(a, b);
 export const DEPART = {
@@ -581,7 +677,7 @@ export function tirerBoite(terrainsPossedes = [], { garantie = false } = {}, ran
     let x = rand() * total;
     for (const [id, r] of Object.entries(RARETES)) { if ((x -= r.chance) < 0) { rarete = id; break; } }
   }
-  const pieces = PIECES.filter(p => p.rarete === rarete && !Object.values(DEPART).includes(p.id)).map(piece => ({ type: 'piece', piece, rarete }));
+  const pieces = PIECES.filter(p => p.rarete === rarete && !p.horsTirage && !Object.values(DEPART).includes(p.id)).map(piece => ({ type: 'piece', piece, rarete }));
   if (rarete !== 'legendaire') return pieces[Math.floor(rand() * pieces.length)];
   const terrains = TERRAINS.filter(t => t.rarete && !terrainsPossedes.includes(t.id));
   if (terrains.length && rand() < PART_TERRAINS) return { type: 'terrain', terrain: terrains[Math.floor(rand() * terrains.length)], rarete };

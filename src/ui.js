@@ -1,6 +1,6 @@
 // Interface : atelier, boîte mystère, recherche de partie, HUD, bilan + boutique, fin de partie.
 import { marquerNouveau, sauver } from './save.js';
-import { SLOTS, PIECES, PIECE, RARETES, estDepart, tirerBoite, niveauxPiece, multiplicateurNiveau, NIVEAU_PIECE_MAX, nivMaxPiece, GARANTIE_LEGENDAIRE } from './data/pieces.js';
+import { SLOTS, PIECES, PIECE, RARETES, estDepart, pieceVisible, tirerBoite, niveauxPiece, multiplicateurNiveau, NIVEAU_PIECE_MAX, nivMaxPiece, GARANTIE_LEGENDAIRE } from './data/pieces.js';
 import { TERRAINS, TERRAIN } from './data/terrains.js';
 import { BUREAUX } from './data/bureaux.js';
 import { SKINS, FAMILLES, NB_SKINS, nomSkin } from './skins.js';
@@ -299,7 +299,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     const trouve = (avant ? PIECES.map(p => {
       const n = niveauxPiece(p, 1), cle = Object.keys(n).find(k => ids.has(k));
       return cle ? { p, v: n[cle], st: STAT[cle] } : sansAccent(p.nom).includes(q) ? { p, v: 0, st: null } : null;
-    }).filter(Boolean) : piecesRecherche(recherche)).sort((a, b) => b.v - a.v)
+    }).filter(Boolean) : piecesRecherche(recherche, PIECES.filter(p => pieceVisible(p, save)))).sort((a, b) => b.v - a.v)
       // 4/12 (Louis) : rangé par type de pièce. Dans un emplacement ouvert (ex. Couronne), seules les pièces de cet emplacement ;
       // sinon, toutes, groupées par emplacement de l'onglet en cours (Toupie : base, couronne, pointe, âme ; Lanceur : engrenage, ressort)
       .filter(r => slotChoisi ? r.p.slot === slotChoisi : SLOTS.find(sl => sl.id === r.p.slot)?.groupe === onglet);
@@ -349,7 +349,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     }
     const possedees = enTete(PIECES.filter(p => p.slot === slotChoisi && save.collection[p.id]));
     const slot = SLOTS.find(s => s.id === slotChoisi);
-    const total = PIECES.filter(p => p.slot === slotChoisi).length;
+    const total = PIECES.filter(p => p.slot === slotChoisi && pieceVisible(p, save)).length;
     $('choix').innerHTML = !slot ? '' : `<button class="retour-menu retour-piece">← Retour</button>
       <h3>${slot.icone} ${slot.nom}</h3><div class="petit">${esc(slot.desc)} — ${possedees.length}/${total} trouvées</div>` + possedees.map(p => {
       const k = nivDe(save, p.id), chips = chipsNiveaux(p);
@@ -358,7 +358,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
     }).join('');
     if (slot && save.nouveau?.some(id => PIECE[id]?.slot === slotChoisi)) { save.nouveau = save.nouveau.filter(id => PIECE[id]?.slot !== slotChoisi); sauver(save); } // vues : le point rouge s'éteint au prochain affichage
     rendreStats();
-    $('bilanCollection').textContent = `${Object.keys(save.collection).length}/${PIECES.length} pièces`;
+    $('bilanCollection').textContent = `${PIECES.filter(p => save.collection[p.id]).length}/${PIECES.filter(p => pieceVisible(p, save)).length} pièces`; // 28/12 : seules les pièces connues comptent (une sauvegarde peut en garder d'une version plus récente);
     // Boutique (7/12) : solde, prix (grisés s'il manque des écrous), stock à ouvrir, jauge de la garantie
     const nb = n => n.toLocaleString('fr-FR');
     $('soldeEcrous').textContent = `${nb(save.ecrous)} ${MONNAIE.icone}`;
@@ -576,12 +576,12 @@ export function rendreCollection(save) {
       rendreCollection(colSave);
     });
   }
-  const aMoi = p => !!save.collection[p.id];
-  const possede = PIECES.filter(aMoi).length, terrainsR = TERRAINS.filter(t => t.rarete);
-  $('collectionTotal').innerHTML = `${barre(possede, PIECES.length)} pièces · <b>${save.terrains.length}/${terrainsR.length}</b> terrains · ✨ <b>${Object.values(save.skins || {}).reduce((t, a) => t + (a?.length || 0), 0)}/${NB_SKINS}</b> skins`;
+  const aMoi = p => !!save.collection[p.id], LISTE = PIECES.filter(p => pieceVisible(p, save)); // 28/12 : sans les pièces retirées du tirage que le joueur n'a pas
+  const possede = LISTE.filter(aMoi).length, terrainsR = TERRAINS.filter(t => t.rarete);
+  $('collectionTotal').innerHTML = `${barre(possede, LISTE.length)} pièces · <b>${save.terrains.length}/${terrainsR.length}</b> terrains · ✨ <b>${Object.values(save.skins || {}).reduce((t, a) => t + (a?.length || 0), 0)}/${NB_SKINS}</b> skins`;
   const onglets = [{ id: 'tout', icone: '📚', nom: 'Tout' }, ...SLOTS, { id: 'terrains', icone: '🏟️', nom: 'Terrains' }];
   $('collectionOutils').innerHTML = `<div class="col-onglets">${onglets.map(o => {
-      const liste = o.id === 'tout' ? PIECES : PIECES.filter(p => p.slot === o.id);
+      const liste = o.id === 'tout' ? LISTE : LISTE.filter(p => p.slot === o.id);
       const c = o.id === 'terrains' ? `${save.terrains.length}/${terrainsR.length}` : `${liste.filter(aMoi).length}/${liste.length}`;
       return `<button class="${colOnglet === o.id ? 'on' : ''}" data-onglet="${o.id}">${o.icone} <span>${o.nom}</span> <small>${c}</small></button>`;
     }).join('')}</div>
@@ -599,7 +599,7 @@ export function rendreCollection(save) {
       <span class="petit col-desc">${esc(p.desc)}</span>${n > 1 ? `<span class="col-ex">×${n}</span>` : ''}${skinCarte(p)}</div>`;
   };
   const groupes = SLOTS.filter(sl => colOnglet === 'tout' || colOnglet === sl.id).map(sl => {
-    const toutes = PIECES.filter(p => p.slot === sl.id).sort((a, b) => ORDRE_RARETE.indexOf(a.rarete) - ORDRE_RARETE.indexOf(b.rarete));
+    const toutes = LISTE.filter(p => p.slot === sl.id).sort((a, b) => ORDRE_RARETE.indexOf(a.rarete) - ORDRE_RARETE.indexOf(b.rarete));
     const vues = toutes.filter(garder);
     if (!vues.length) return '';
     return `<div class="col-groupe"><h3>${sl.icone} ${sl.nom} ${barre(toutes.filter(aMoi).length, toutes.length)}</h3>

@@ -33,8 +33,8 @@ function pieceAuHasard(slot) {
   const total = Object.values(RARETES).reduce((a, r) => a + r.chance, 0);
   let x = Math.random() * total * 0.9, rar = 'commune'; // un peu moins de légendaires que la moyenne
   for (const [id, r] of Object.entries(RARETES)) if ((x -= r.chance) < 0) { rar = id; break; }
-  const pool = PIECES.filter(p => p.slot === slot && p.rarete === rar);
-  return pool.length ? hasard(pool) : hasard(PIECES.filter(p => p.slot === slot));
+  const pool = PIECES.filter(p => p.slot === slot && p.rarete === rar && !p.horsTirage); // 28/12 : pas de pièce retirée du tirage
+  return pool.length ? hasard(pool) : hasard(PIECES.filter(p => p.slot === slot && !p.horsTirage));
 }
 
 const ARCHETYPES = [

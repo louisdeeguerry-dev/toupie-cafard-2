@@ -11,7 +11,7 @@ export function chancesBoite(save = {}) {
   const bureauxRestants = BUREAUX.filter(b => !(save.bureaux || ['bois']).includes(b.id)).length;
   const terrainsRestants = TERRAINS.filter(t => t.rarete && !(save.terrains || []).includes(t.id)).length;
   const depart = new Set(Object.values(DEPART));
-  const nb = r => PIECES.filter(p => p.rarete === r && !depart.has(p.id)).length;
+  const nb = r => PIECES.filter(p => p.rarete === r && !p.horsTirage && !depart.has(p.id)).length;
   const pBureau = bureauxRestants ? CHANCE_BUREAU : 0;
   const reste = 1 - pBureau;
   const pMythique = nb('mythique') ? reste * CHANCE_PIECE_MYTHIQUE : 0;
