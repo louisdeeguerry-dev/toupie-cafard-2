@@ -1,14 +1,16 @@
 // 27/12 (Louis : « c'est les joueurs forts qui vont exploiter les failles du jeu, les abus ») : recherche automatique des ABUS. Rien dans le jeu.
-// Usage : node tests/equilibrage/abus.mjs <playwright-core> <dossier> [--vite] [--pages=6]     GLOBALES et PRIX comme banc.mjs. Reprend les étapes déjà finies.
+// Usage : node tests/equilibrage/abus.mjs <playwright-core> <dossier> [--vite] [--pages=6] [--sans=engrenage-double]     GLOBALES et PRIX comme banc.mjs. Reprend les étapes déjà finies.
 // Un montage = 6 pièces au niveau maximum + une stratégie d'achat (1 à 4 stats, la part d'argent de chacune, et au besoin une première phase « argent » jusqu'à une étape donnée).
 //  1. Duels à argent égal (100 et 500 💰) contre des joueurs forts ordinaires : on part des mélanges évidents et de hasard, on garde les meilleurs, on les modifie, on recommence.
 //  2. Argent des gobelins à argent égal, même méthode.
 //  3. PARTIES ENTIÈRES à 8 (vraie boutique, vraie physique) : les meilleurs duellistes, seuls ou après une phase d'argent ; élimination successive, une amélioration, puis mesure finale sur des tirages NEUFS.
 // Étalon : le joueur fort ordinaire (la moitié de son argent dans une stat, le reste équilibré, bonnes pièces au maximum) avec × 1, × 1,25, × 1,5, × 2 d'argent gagné. Docs : docs/BANC-EQUILIBRE.md
-import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { createHash } from 'node:crypto';
+import os from 'node:os'; import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { createHash } from 'node:crypto';
 Object.assign(globalThis, JSON.parse(process.env.GLOBALES || '{}'));
 const J = await import('./joueurs-forts.mjs'), { statsToupie, STATS } = await import('../../src/stats.js'), P = await import('../../src/data/pieces.js'), { PRIX_PROPRE } = await import('../../src/data/boutique.js');
 const [PW, OUT] = process.argv.slice(2), opt = Object.fromEntries(process.argv.slice(4).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; })), ICI = path.dirname(fileURLToPath(import.meta.url)), PAGES = String(opt.pages || 6), V = opt.vite ? 0.4 : 1;
+// 28/12 : --sans=piece1,piece2 (abus déjà connus, à ne pas rechercher) ; priorité basse, les navigateurs lancés en héritent
+if (opt.sans) for (const k of J.SLOT_CLES) J.parSlot[k] = J.parSlot[k].filter(p => !String(opt.sans).split(',').includes(p.id)); try { os.setPriority(0, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* tant pis */ }
 fs.mkdirSync(OUT, { recursive: true }); const src = f => fs.readFileSync(path.join(ICI, '../..', f), 'utf8'), NOM = Object.fromEntries(STATS.map(s => [s.id, s.nom]));
 // PRIX='{"poids":1.5}' : essaie des prix sans toucher à src/ (les calculs de points ET la boutique des parties)
 const PRIX = JSON.parse(process.env.PRIX || '{}'), prixDits = { ...PRIX_PROPRE }; for (const [s, m] of Object.entries(PRIX)) { prixDits[s] = (prixDits[s] || 1) * m; } if (Object.keys(PRIX).length) Object.assign(PRIX_PROPRE, prixDits);
@@ -48,7 +50,7 @@ const G = chercher('or', EN_OR, (m, i, k) => tg('g' + i, m, k), (m, i, R) => MOM
 // ---------- 3. Parties entières ----------
 const stats = J.ACHETABLES, pieces = Object.fromEntries(stats.map(s => { const eq = J.piecesPour(J.moitie(s)); return [s, { eq, niv: J.niveaux(eq) }]; })), commun = { stats, pieces, table, niveau: 'fort', a: {} };
 mesurer('biblio', [{ nom: 'biblio', k: 'l', n: stats.length * 8, ...commun }], 21); const BIB = { BIBLIO: path.join(OUT, 'biblio.json') };
-const lire = x => { const p = x.parties.map(q => q[0].place), n = p.length, m = p.reduce((a, b) => a + b, 0) / n; return { n, place: m, err: 1.96 * Math.sqrt(p.reduce((a, b) => a + (b - m) ** 2, 0) / n / n), premier: p.filter(v => v === 1).length / n, or: x.parties.reduce((a, q) => a + q[0].or, 0) / n, lots: p }; };
+const lire = x => { const p = x.parties.map(q => q[0].place), n = p.length, m = p.reduce((a, b) => a + b, 0) / n; return { n, place: m, err: 1.96 * Math.sqrt(p.reduce((a, b) => a + (b - m) ** 2, 0) / n / n), premier: p.filter(v => v === 1).length / n, or: x.parties.reduce((a, q) => a + q[0].or, 0) / n, orMax: Math.max(...x.parties.map(q => q[0].or)), lots: p }; };
 const etalon = mesurer('etalon', [1, 1.25, 1.5, 2].map(r => ({ nom: String(r), k: 'p', n: Math.round(300 * V), riche: r, ...commun })), 31, BIB).map(x => ({ riche: +x.nom, ...lire(x) }));
 const plan = c => ({ eq: c.eq, niv: J.niveaux(c.eq), phases: c.phases }), jouer = (nom, C, n, graine) => mesurer(nom, C.map((c, i) => ({ nom: String(i), k: 'p', n, plan: plan(c), ...commun })), graine, BIB).map((x, i) => ({ ...C[i], ...lire(x) })).sort((a, b) => a.place - b.place);
 const simple = m => ({ eq: m.eq, phases: [{ jusqua: 99, w: m.w }], de: 'duel' }), dv = varie(D, 22), gv = varie(G, 6), seule = COMBAT.map(s => ({ eq: J.piecesPour({ [s]: 1 }), phases: [{ jusqua: 99, w: { [s]: 1 } }], de: 'seule', s })), ck = c => famille(c.phases.at(-1).w);
