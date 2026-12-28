@@ -103,6 +103,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__FUSION_RANG_SANS_BOITE` | src/progression.js:76 |  |
 | `__fusionEnJeu` | src/comptes.js:272 | 27/12 : cadeaux gardés aussi dans le jeu ouvert (main.js) |
 | `__fxRecus` | src/match.js:927 | compteur pour les tests (effets vus par l'invité) |
+| `__GESTE_DUEL_AVANT_28_12` | src/decisionPouce.js:14, src/decisionPouce.js:85 | Avant (surprise 0,35 s, sans patience) : globalThis.__GESTE_DUEL_AVANT_28_12. Mesures : docs/DECISION-POUCE.md. |
 | `__GLISSANTES_AVANT_27_12` | src/data/pieces.js:75, src/data/pieces.js:319 | deuxième stat paie le reste (−1,41). Savonnette : Diamètre et pas Élan, dont les malus sont déjà au plafond commun. Ancien : globalThis.__GLISSANTES_AVANT_27_12 |
 | `__GLISSE_AVANT_18_12` | src/data/pieces.js:625, src/data/pieces.js:626, src/stats.js:202 | pièces : elles gardent leurs points (leur effet de Glisse est ÷ 3,8). Ancien (base et POINT) : globalThis.__GLISSE_AVANT_18_12 = true |
 | `__GLISSE_AVANT_26_12` | src/data/pieces.js:626, src/data/pieces.js:628 | 0 % de perte à 30 points au lieu de 15. Base (33 %/s) et prix inchangés. Mesure : docs/EQUILIBRE-GLISSE.md. Ancien : globalThis.__GLISSE_AVANT_26_12 = true |
