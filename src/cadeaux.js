@@ -9,6 +9,8 @@ export const CADEAUX = {
   // reserve : le dépôt est public, donc ?cadeau=premier-achat ne donne RIEN (ni tout de suite, ni par le lien gardé en attente).
   // fenetre : vraie fenêtre à l'accueil (main.js fenetreCadeau), retirée de la sauvegarde seulement au clic « Merci ! ».
   'premier-achat': { boites: 10, reserve: true, fenetre: true, texte: 'Merci d\'être le premier joueur à avoir fait un achat sur notre jeu. Voici 10 boîtes, rien que pour toi.' },
+  // 28/12 (Louis) : 20 pièces offertes à la main à un joueur (1 pièce par boîte) ; reserve : aucun lien ne le donne.
+  'cadeau-20': { boites: 20, reserve: true, fenetre: true, texte: 'Un cadeau pour toi : 20 boîtes mystère !' },
 };
 const connu = c => Object.prototype.hasOwnProperty.call(CADEAUX, c);
 const parLien = c => connu(c) && !CADEAUX[c].reserve; // seuls ces codes s'obtiennent par ?cadeau= (fusion et annonces connaissent aussi les réservés)
