@@ -3986,3 +3986,6 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-28 — Le Coup de pouce des bots a un sens (PC)
 **Prompt optimisé** : Équilibreur. Écrire une fonction pure qui décide du Coup de pouce des bots et des joueurs simulés : en duel, forcer ou éviter le contact selon les stats des deux toupies ; contre les gobelins, passer sur le plus de gobelins. Le niveau joue. Comparer forcer, éviter, décider et ne rien faire. Ne pas toucher match.js, pieces.js ni bots.js.
 **Fait** : `src/decisionPouce.js`, branchée dans le banc, contrôle `tests/decision-pouce.mjs`, tableaux dans docs/DECISION-POUCE.md. Joueurs forts qui décident tous les deux : 51,5 % de duels gagnés en décidant, 44,9 % avec l'ancien geste, 33,2 % sans geste ; gobelins 3,81 → 4,34 par lancer. À brancher dans match.js (Développeur).
+## 2026-12-28 — Le Critique réglé pour les critiques partout (PC)
+**Prompt optimisé** : Équilibreur. Avant la mise en ligne de `critique-partout` (28f1347), mesurer avec des joueurs forts le Critique seul, avec chaque pouvoir et avec l'Amplification, avant et après. Régler par le prix OU la valeur, pièces comprises, sans rendre faible une toupie à Critique sans pouvoir.
+**Fait** : prix du Critique × 1,5 (`PRIX_PROPRE`), valeur inchangée ; tableaux dans docs/CRITIQUE-REGLAGE.md. Pas en ligne.
