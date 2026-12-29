@@ -4009,3 +4009,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-29 — Différences de stats plus marquées au contact (PC)
 **Prompt optimisé** : Équilibreur. Rendre l'écart de stats entre deux toupies plus visible au contact, en attaque comme en défense, sans toucher à la force des coups, à l'usure ni à la vie des gobelins ; toupies de base inchangées ; comparer plusieurs dosages et recommander le plus petit qui se voit ; partie d'essai seulement.
 **Fait** : écart d'attaque × 2 et Inertie × 5 au contact, derrière `__ECARTS_AVANT_29_12` (docs/ECARTS-DUEL-29-12.md). Duels serrés du montage d'attaque contre la base : 77 → 41 %. Dosage provisoire, pas en ligne.
+
+## 2026-12-29 — Mêmes stats contre un gobelin et contre une toupie (PC)
+**Prompt optimisé** : Équilibreur. Donner à Arc, Laser et Feu un seul nombre, le même contre un gobelin et en duel, sans rendre les gobelins plus durs ; équilibrer par POINT ou par le prix si la mesure le demande ; partie d'essai seulement, avec interrupteur ; signaler toute autre différence.
+**Fait** : le nombre des gobelins vaut maintenant aussi en duel (Arc 2 → 3,07 %, Laser 3 → 3,68 %, Feu 6 → 9,43 %), derrière `__POUVOIRS_AVANT_29_12` (docs/MEMES-STATS-29-12.md). Aucun prix ni POINT changé. Pas en ligne.

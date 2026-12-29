@@ -23,6 +23,11 @@ export const FORCE_COUPS = globalThis.__COUPS_AVANT_29_12 ? 1 : 1.15;
 export const MEME_COUP = !globalThis.__COUP_DIFFERENT_AVANT_28_12;
 export const RAPPORT_COUP = MEME_COUP ? COUP / COUP_GOBELIN_AVANT : 1;
 export const DEGATS_BASE = 2.6 * RAPPORT_COUP; // 3,065 : base de l'Arc et du Laser contre un gobelin (2,6 avant le 28/12)
+// 29/12 (Louis : « vérifier qu'aucune stat n'est différente entre les gobelins et les toupies ») : UN seul nombre par pouvoir, en dégâts : autant de PV à un gobelin que de % de
+// rotation de départ à une toupie, comme un coup de contact. C'est le nombre des gobelins (inchangé pour eux) ; en duel, avant : Arc 2, Laser 3, Feu 6 par seconde. docs/MEMES-STATS-29-12.md
+// Seulement avec les réglages du 29/12. Avant : globalThis.__POUVOIRS_AVANT_29_12 = true
+export const POUVOIRS_UNIQUES = !globalThis.__POUVOIRS_AVANT_29_12 && !globalThis.__COUPS_AVANT_29_12;
+export const LASER_BASE = 1.2 * DEGATS_BASE; // 3,679 : une ligne aussi longue que le rayon de l'arène, pour un Laser de 1
 export const ROTATION_CAFARD = 400; // tr/min pour lesquels un coup sur un cafard vaut ×1 (5/12)
 // 18/12 (Louis, étape 5 : « la Glisse peut être inférieure à 0 % : plus la toupie se déplace, plus elle gagne de la vitesse ») : un frottement
 // NÉGATIF accélère la toupie ; garde-fou : sa vitesse de déplacement ne dépasse pas VITESSE_MAX_GLISSE (m/s, ≈ 1,6 × la vitesse de lancer de
