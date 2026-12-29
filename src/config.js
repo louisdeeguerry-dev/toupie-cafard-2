@@ -13,6 +13,9 @@ export const MASSE_BASE = globalThis.__MASSE_20 ? 20 : 100;
 // 40/6 ; tout ce qui blesse un gobelin ET la vie des gobelins montent du même rapport (× 1,1789) : autant de coups pour en battre un qu'avant, duels inchangés.
 // Preuve : tests/meme-coup.mjs ; docs/MEME-COUP-28-12.md. Ancien jeu exact : globalThis.__COUP_DIFFERENT_AVANT_28_12 = true
 const COUP_GOBELIN_AVANT = 2.6 * 1.45 * 1.5, COUP = 40 / 6;
+// 29/12 (Louis : « que les différences de stats se ressentent un petit peu plus ») : tous les coups × 1,15, contre les gobelins comme contre les toupies ; la vie des gobelins ne bouge pas.
+// Va avec les dégâts par achat (POINT, pieces.js) : ils baissaient seuls les gobelins tués. docs/REGLAGE-29-12.md. Avant : globalThis.__COUPS_AVANT_29_12 = true
+export const FORCE_COUPS = globalThis.__COUPS_AVANT_29_12 ? 1 : 1.15;
 export const MEME_COUP = !globalThis.__COUP_DIFFERENT_AVANT_28_12;
 export const RAPPORT_COUP = MEME_COUP ? COUP / COUP_GOBELIN_AVANT : 1;
 export const DEGATS_BASE = 2.6 * RAPPORT_COUP; // 3,065 : base de l'Arc et du Laser contre un gobelin (2,6 avant le 28/12)
@@ -42,7 +45,7 @@ export const PRIME_LOG_A = globalThis.__PRIME_LOG_A ?? 0.1 / Math.LN2;
 // Ancien (10 %, malus entiers, prix commun, bots) : globalThis.__PARFAIT_AVANT_27_12 = true
 export const PARFAIT_AVANT = !!globalThis.__PARFAIT_AVANT_27_12;
 export const ZONE_PARFAIT = PARFAIT_AVANT ? 0.1 : 0.05, MALUS_ZONE = PARFAIT_AVANT ? 1 : 0.5;
-export const COMBAT = { FACTEUR_PARFAIT: globalThis.__PARFAIT_25_AVANT_29_12 ? 1.25 : 1.1 /* 29/12 (Louis : « On va le passer à 10 % en plus ») */, K_CAFARD: 5.95 * RAPPORT_COUP, K_TOUPIE: COUP, TAUX_MUR: 0.02, K_CAFARD_ROTATION: MEME_COUP ? COUP : COUP_GOBELIN_AVANT /* 28/12 : le même coup que K_TOUPIE */, V_REF: 0.95, ROT_REF: 600 };
+export const COMBAT = { FACTEUR_PARFAIT: globalThis.__PARFAIT_25_AVANT_29_12 ? 1.25 : 1.1 /* 29/12 (Louis : « On va le passer à 10 % en plus ») */, K_CAFARD: 5.95 * RAPPORT_COUP, K_TOUPIE: COUP * FORCE_COUPS, TAUX_MUR: 0.02, K_CAFARD_ROTATION: (MEME_COUP ? COUP : COUP_GOBELIN_AVANT) * FORCE_COUPS /* 28/12 : le même coup que K_TOUPIE */, V_REF: 0.95, ROT_REF: 600 };
 // 19/12 (Louis : « on a 2 toupies, mais toutes les stats sont divisées par 1,2 ») : diviseur de l'augmente Jumelle (stats.js, diviserJumelle).
 // Comportement d'avant (Jumelle sans aucun malus) : globalThis.__JUMELLE_SANS_DIVISEUR = true
 // 19/12 (Louis : « calcule le diviseur qui équilibre au mieux », arrondi à 0,05) : tournoi 3 000 parties, place de ceux qui prennent la Jumelle

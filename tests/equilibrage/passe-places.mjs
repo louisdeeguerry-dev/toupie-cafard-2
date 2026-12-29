@@ -9,7 +9,7 @@
 // Usage : node passe-places.mjs <mesures.json> [parties = 20000] ; MULT='{"feu":0.8}' = force du point × 0,8 (lu sur la courbe : effet = points × POINT)
 import fs from 'node:fs';
 Object.assign(globalThis, JSON.parse(process.env.GLOBALES || '{}')); // avant de lire le jeu : mêmes essais de réglage que pouce.mjs
-const { PARTIE, CAFARDS, ECONOMIE } = await import('../../src/config.js');
+const { PARTIE, CAFARDS, ECONOMIE, COMBAT } = await import('../../src/config.js');
 const { interetsManche, statsToupie } = await import('../../src/stats.js');
 const { AMELIO } = await import('../../src/data/boutique.js');
 const { DEPART } = await import('../../src/data/pieces.js');
@@ -18,7 +18,7 @@ if (process.env.GRAINE) { let a = +process.env.GRAINE; Math.random = () => { a =
 const M = Object.fromEntries(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).map(x => [x.nom, x])), N = +(process.argv[3] || 20000), MULT = JSON.parse(process.env.MULT || '{}');
 const ARGENT = ['nid', 'prime', 'chance', 'combo'], S = [...new Set(Object.keys(M).map(k => k.split(' ')[1]))].filter(s => s !== 'base'), DO = [5, 10, 20, 30];
 import { partParfait } from './part-parfait.mjs';
-const PARF = process.env.PARFAIT ? { delta: 2.6, or: 1.25, ...JSON.parse(process.env.PARFAIT) } : null, PRIX = JSON.parse(process.env.PRIX || '{}');
+const PARF = process.env.PARFAIT ? { delta: 2.6, or: COMBAT.FACTEUR_PARFAIT, ...JSON.parse(process.env.PARFAIT) } : null, PRIX = JSON.parse(process.env.PRIX || '{}');
 const prixAchat = (s, n) => (AMELIO[s] || AMELIO.poids).prix(n) * (PRIX[s] || 1);
 const NIV = Object.fromEntries(Object.values(DEPART).map(p => [p, 1])), EQ = ['poids', 'lames', 'elan', 'endurance', 'equilibre', 'puissance'];
 const zg = pts => grandeursDuel(statsToupie(DEPART, pts, NIV)).reduce((a, x, i) => a + x * POIDS_DUEL[i], 0) / (SIGMA_DUEL * Math.SQRT2), z0 = zg({}), ECH = process.env.BAL && JSON.parse(process.env.BAL); // BAL='[[0,0],[10,1.1],…]' : force des points équilibrés MESURÉE (banc.mjs) au lieu du modèle des bots

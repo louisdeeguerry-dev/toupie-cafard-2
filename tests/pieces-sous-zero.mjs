@@ -28,7 +28,7 @@ if (mode === 'enfant') {
   if (!avant) { // −5 + 3 = −2, stat par stat ; poids et lames négatifs retirent des dégâts
     assert.ok(C.degats(1, 1, 600, -0.13, 1) < C.degats(1, 1, 600, 0, 1) && C.degats(1, 1, 600, 1, -0.5) < C.degats(1, 1, 600, 1, 0)); assert.equal(C.degats(1, 0, 0, -1, -1), 0);
     const x = { poids: -40 }, s = S.bornerPhysique(S.calculer(x)); assert.ok(S.poidsCoup(s) < 0 && s.masse > 0, 'poids sous 0 : retire des dégâts, masse physique positive');
-    const dette = S.detteStat('puissance', { puissance: -20 }); assert.ok(dette > 0 && S.bornerPhysique(S.calculer({ puissance: -20 + dette + 0.1 })).tours > S.bornerPhysique(S.calculer({ puissance: -20 })).tours, 'la dette remboursée, la stat remonte');
+    const dette = S.detteStat('puissance', { puissance: -60 }); assert.ok(dette > 0 && S.bornerPhysique(S.calculer({ puissance: -60 + dette + 0.1 })).tours > S.bornerPhysique(S.calculer({ puissance: -60 })).tours, 'la dette remboursée, la stat remonte');
   }
   console.log(`${avant ? 'rabot d’avant' : 'sans rabot  '} budget ${P.BUDGET_POINTS} : ${n} pires assemblages, ${sous} totaux négatifs, ${coups} coups ≥ 0`); process.exit(0);
 }
