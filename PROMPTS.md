@@ -4013,3 +4013,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-29 — Mêmes stats contre un gobelin et contre une toupie (PC)
 **Prompt optimisé** : Équilibreur. Donner à Arc, Laser et Feu un seul nombre, le même contre un gobelin et en duel, sans rendre les gobelins plus durs ; équilibrer par POINT ou par le prix si la mesure le demande ; partie d'essai seulement, avec interrupteur ; signaler toute autre différence.
 **Fait** : le nombre des gobelins vaut maintenant aussi en duel (Arc 2 → 3,07 %, Laser 3 → 3,68 %, Feu 6 → 9,43 %), derrière `__POUVOIRS_AVANT_29_12` (docs/MEMES-STATS-29-12.md). Aucun prix ni POINT changé. Pas en ligne.
+
+## 2026-12-29 — Blocage contre les gobelins : prix revu (PC)
+**Prompt optimisé** : Équilibreur. Fusionner le Blocage contre les gobelins avec Arc, Laser et Feu, vérifier par une mesure courte que son prix reste juste, ne le changer que si la mesure le montre ; tout livrer sur une seule branche.
+**Fait** : l'effet sur les gobelins ne se mesure pas, mais le Blocage était déjà trop fort avec ses pièces : prix × 2,5, valeur inchangée (place 1,81 → 3,53), partie d'essai seulement (docs/MEMES-STATS-29-12.md). Pas en ligne.

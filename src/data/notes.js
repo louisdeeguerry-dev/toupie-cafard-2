@@ -12,6 +12,7 @@ export const GROUPES_NOTES = [
 
 // 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
 import { ECARTS, POUVOIRS_UNIQUES, BLOCAGE_GOBELINS } from '../config.js';
+import { PRIX_PROPRE } from './pieces.js';
 export const NOTES = [
   ...(globalThis.__COUPS_AVANT_29_12 ? [] : [{
     id: '2026-12-29-reglage', date: '2026-12-29', // 29/12 : docs/REGLAGE-29-12.md ; interrupteurs __COUPS_AVANT_29_12, __DEGATS_ACHAT_AVANT_29_12, __PIECES_FORCE_AVANT_29_12
@@ -19,6 +20,7 @@ export const NOTES = [
     lignes: [
       { groupe: 'modifie', fr: "Tous les coups font 15 % de dégâts en plus, contre les gobelins comme contre les toupies", en: "All hits deal 15% more damage, against goblins and tops alike" },
       ...(BLOCAGE_GOBELINS ? [{ groupe: 'renforce', stat: 'blocage', fr: "Blocage : marche aussi contre les gobelins, un contact bloqué ne fait plus perdre de vitesse de rotation", en: "Block: also works against goblins, a blocked contact no longer costs any spin" }] : []),
+        ...(PRIX_PROPRE.blocage === 2.5 ? [{ groupe: 'affaibli', stat: 'blocage', fr: "Blocage : coûte 2,5 fois plus cher, et ses pièces en donnent moins ; chaque point donne autant qu'avant", en: "Block: costs 2.5 times as much, and its parts give less of it; each point gives as much as before" }] : []),
       ...(ECARTS.attaque === 1 ? [] : [{ groupe: 'modifie', fr: "Au contact, les différences de stats se voient plus : Lames, Poids, Élan et Rotation comptent deux fois plus qu'avant au-dessus ou au-dessous de la toupie de base, l'Inertie cinq fois plus dans les chocs, contre un gobelin comme contre une toupie", en: "On contact, stat differences show more: Blades, Weight, Momentum and Spin count twice as much as before above or below the base top, Inertia five times as much in collisions, against a goblin just as against a top" }]),
       ...(POUVOIRS_UNIQUES ? [{ groupe: 'modifie', fr: "Arc électrique, Laser et Traînée de feu font les mêmes dégâts à une toupie qu'à un gobelin : en duel, environ 50 % de plus pour l'Arc et le Feu, 20 % de plus pour le Laser", en: "Electric Arc, Laser and Fire Trail deal the same damage to a top as to a goblin: in duels, about 50% more for Arc and Fire, 20% more for Laser" }] : []),
       { groupe: 'modifie', stat: 'elan', fr: "Élan : chaque achat donne environ moitié moins, et coûte environ moitié moins cher", en: "Momentum: each purchase gives about half as much, and costs about half as much" },

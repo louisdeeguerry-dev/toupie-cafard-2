@@ -54,3 +54,20 @@ Vient de l'Inertie × 5 (docs/ECARTS-DUEL-29-12.md), pas des pouvoirs. Parties e
 | Vraies parties d'aujourd'hui, ses pièces | 2,84 ± 0,50 | 23 % |
 
 L'excès demande donc le × 5 ET les pièces d'Inertie. Celles-ci, au niveau 5, enlèvent à elles seules 26 % des dégâts reçus ; 9 points achetés, 7 % de plus. Mélanger un pouvoir et l'Inertie (moitié-moitié) ne donne pas d'abus : places 4,32 à 7,41, jamais premier.
+
+## Blocage contre les gobelins, et son prix (29/12, après fusion de `blocage-gobelins`)
+Bloquer aussi les gobelins ne change rien de mesurable : place 1,88 ± 0,26 → 1,81 ± 0,30 (96 parties). Mais le Blocage était déjà trop fort avec ses pièces, et ce n'est pas l'Inertie × 5 (1,71 sans elle) ni ses autres pièces (4,21 sans pièce de Blocage).
+Prix propre 1 → **2,5**, valeur d'un point inchangée ; ses pièces donnent moins de Blocage (budget en valeur). Partie d'essai seulement. Avant : `globalThis.__BLOCAGE_PRIX_AVANT_29_12 = true`.
+
+| Prix propre | Moitié de l'argent en Blocage | Pièces seules |
+|---|---|---|
+| 1 | 1,81 ± 0,30 (premier 67 %) | 2,39 ± 0,35 |
+| 1,5 | 2,47 ± 0,49 | 3,20 ± 0,53 |
+| 2 | 2,91 ± 0,49 | 3,57 ± 0,40 |
+| **2,5** | 3,79 ± 0,56 | 3,95 ± 0,46 |
+| 2,5, autres parties | 3,53 ± 0,36 (premier 17 %) | 3,84 ± 0,35 |
+| 3 | 4,67 ± 0,51 | 4,21 ± 0,53 |
+
+48 parties par case, 96 pour les lignes 1 et « autres parties ». Duels à 120 / 400 pièces d'or : 72 / 78 → 56 / 60 %. Repère : Lames 3,89.
+Vraies parties d'aujourd'hui (prix 1, non modifiées) : 1,92 ± 0,39, premier 56 % ; pièces seules 2,18 ± 0,43, premier 48 %.
+Laser revérifié avec ce prix : 2,93 ± 0,36 sur 48 parties (3,18 ± 0,36 sur 96 avant) : à surveiller, au bord du seuil d'abus (3,17).
