@@ -33,9 +33,9 @@ const mesurer = () => (async () => {
   const une = !!globalThis.__AMPLI_UNE_CHARGE, anc = !!globalThis.__MULTIPLICATIONS_27_12, kc = globalThis.__CRIT_CONTACT_SEUL_28_12 ? 1 : 2 /* 28/12 : le critique (×2 ici) multiplie aussi les charges */, plus = (a, b) => anc ? a / b - 1 : a - b; // ancien : part du coup ; valeurs fixes : dégâts ajoutés
   if (anc) v('ancien : bonus = 4 % par point', proche(bonus, PTS * 0.04), `${PTS} points = +${(100 * bonus).toFixed(0)} %`);
   else { v('bonus = points × POINT (dégâts)', proche(bonus, PTS * P.POINT.amplification), `${PTS} points = +${bonus.toFixed(3)} dégâts`);
-    const base = S.coupCafard(S.calculer({})); v('pas de départ = 4 % du coup de base', proche(P.POINT.amplification, 0.04 * base, 0.01), `${P.POINT.amplification} pour un coup de ${base.toFixed(3)}`); }
+    const base = S.coupCafard(S.calculer({})); v('pas de départ = 4 % du coup de base d\'avant le 29/12 (valeur inchangée quand les coups ont pris + 15 %)', proche(P.POINT.amplification, 0.04 * base / cfg.FORCE_COUPS, 0.01), `${P.POINT.amplification} pour un coup de ${base.toFixed(3)}`); }
   v('linéaire, jamais sous 0', proche(S.calculer({ amplification: 30 }).amplification, 3 * bonus) && S.calculer({ amplification: -5 }).amplification === 0 && S.calculer({}).amplification === 0);
-  v('prix × 3 (28/12)', B.AMELIO.amplification.prix(3) === Math.round(3 * B.PRIX_POINT(3)) && B.AMELIO.lames.prix(3) === B.PRIX_POINT(3), `${B.AMELIO.amplification.prix(0)} contre ${B.AMELIO.lames.prix(0)}`);
+  v('prix × 3 (28/12)', B.AMELIO.amplification.prix(3) === Math.round(3 * B.PRIX_POINT(3)) && B.AMELIO.lames.prix(3) === Math.round((P.PRIX_PROPRE.lames || 1) * B.PRIX_POINT(3)) /* Lames : × 1,6 depuis le 29/12 */, `${B.AMELIO.amplification.prix(0)} contre ${B.AMELIO.lames.prix(0)}`);
   // bords
   for (const te of [null, 'rebond', 'collant', 'cuve']) {
     reset(true); ph.choisirTerrain(te); const t = T(PTS), n = T(0, 'adverse'); let m = 0, avant = t.charge; t.x = cfg.ARENE_R - t.s.rayon - 0.001; t.z = 0; t.vx = 1; t.vz = 0; n.x = -t.x; n.z = 0; n.vx = -1; n.vz = 0;
