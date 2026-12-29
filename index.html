@@ -255,12 +255,12 @@ if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2')
   #panneauStatsContenu .sb { padding: 0 2px; }
   .avec-valeurs .sb { grid-template-columns: 18px 92px 1fr 64px; }
   .sb .val { font-size: 12px; font-weight: 700; color: #ffe7c4; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .duo-tete, .sb.duo { display: grid; grid-template-columns: 18px 86px 1fr 52px 1fr 52px; gap: 5px; align-items: center; }
+  .duo-tete, .sb.duo { display: grid; grid-template-columns: 18px 100px minmax(0, 1fr) 92px minmax(0, 1fr) 92px; gap: 5px; align-items: center; }
   .duo-tete { font-weight: 800; font-size: 13px; position: sticky; top: -18px; background: #3a2c24; z-index: 1; padding: 4px 0; }
   .duo-tete .moi { grid-column: 3 / 5; color: #ffb35c; } .duo-tete .lui { grid-column: 5 / 7; color: #9fd0ff; }
   .barre-stat.lui i { background: linear-gradient(90deg, #5d7f9e, #b9dcff); }
   .sb.duo .val { font-size: 11px; color: #e8dccb; } .sb.duo .val.mieux { color: #7dff9e; }
-  @media (max-width: 520px) { .duo-tete, .sb.duo { grid-template-columns: 15px 54px 1fr 48px 1fr 48px; gap: 3px; } .sb.duo .val { letter-spacing: -.3px; } .sb.duo .n { font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sb.duo .val { font-size: 10px; } }
+  @media (max-width: 520px) { .duo-tete, .sb.duo { grid-template-columns: 15px 60px minmax(0, 1fr) 56px minmax(0, 1fr) 56px; gap: 3px; } .sb.duo .val { letter-spacing: -.3px; white-space: normal; line-height: 1.1; } .sb.duo .n { font-size: 10px; line-height: 1.1; overflow-wrap: anywhere; } .sb.duo .val { font-size: 10px; } }
   /* 3/12 : présentation « VS » avant un duel (presentation.js) — côté feu (toi) / côté acier (adversaire) */
   #vsEcran { position: fixed; inset: 0; z-index: 150; animation: vsEntree .35s ease-out; }
   #vsEcran canvas { position: absolute; inset: 0; z-index: 1; }
