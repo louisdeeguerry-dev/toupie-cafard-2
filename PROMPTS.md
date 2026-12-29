@@ -4005,3 +4005,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-29 — Premier réglage : dégâts par achat, force des coups, pièces (PC)
 **Prompt optimisé** : Équilibreur. Livrer un premier réglage jouable pour l'essai de Louis : plus d'écart en début de partie sans abus, Élan et Rotation un peu sous le Poids, Lames un peu au-dessus, gobelins pas plus durs, pièces plus puissantes mais neutres, par les coups, la table POINT, les prix et le budget des pièces seulement.
 **Fait** : coups × 1,15, POINT et prix de Poids, Lames, Élan et Rotation, pièces + 25 %, Précision gardée à × 2,5 (docs/REGLAGE-29-12.md). L'écart grandit peu : c'est la perte minimum de 5 PV qui le bloque. Pas en ligne.
+
+## 2026-12-29 — Perte minimum par duel et longue vérification (PC)
+**Prompt optimisé** : Équilibreur. Mesurer la perte minimum à 6, 7 et 8 PV et une perte plus forte aux étapes 1 à 5, conseiller une valeur, puis rejouer la ligue avec les prix finals, les pièces, les montages et le modèle des bots, sans changer le jeu.
+**Fait** : 9 PV conseillés (fin vers l'étape 18), décision de Louis. Prix, pièces et montages confirmés ; le modèle rapide des bots est à recaler (docs/REGLAGE-29-12.md).
