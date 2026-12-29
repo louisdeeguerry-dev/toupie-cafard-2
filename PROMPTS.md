@@ -4465,3 +4465,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** tester ensemble les quatre changements déjà décidés, puis les publier sur les deux sites.
 **Fait :** en ligne à 1 h 27, 93 contrôles bons. Pause du tutoriel et marché noir échouent aussi sur la version d'avant (essais sensibles à la lenteur du PC) ; bouton « Continuer » trop tardif sur appareil lent : confié au Développeur.
+
+## 2026-12-29 — Partie d'essai et nouveau réglage réunis (PC)
+
+**Prompt optimisé :** réunir les notifications, la partie d'essai et le premier réglage, sans changer l'équilibrage des vraies parties avant les retours de Louis.
+**Fait :** réunis (33062fa), essais en cours. Le réglage n'agit que dans la partie d'essai ; un second lien essaiera une perte minimum de 10 PV par duel. Mesure : le réglage seul ne punit pas assez le tout-argent.
