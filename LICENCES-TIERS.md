@@ -2,7 +2,7 @@
 
 | Fichier(s) | Origine | Licence |
 |---|---|---|
-| `vendor/three.module.js` | [Three.js](https://github.com/mrdoob/three.js) r160 (copié depuis le jeu 1) | MIT |
+| `vendor/three.module.js` | [Three.js](https://github.com/mrdoob/three.js) r160 (copié depuis le jeu 1 ; une ligne corrigée le 29/12 dans compileAsync) | MIT |
 | `vendor/mqtt.min.js` | [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.10.1 (relais du défi entre amis via des serveurs MQTT publics : EMQX, HiveMQ, Mosquitto) | MIT |
 | `vendor/peerjs.min.js` | [PeerJS](https://github.com/peers/peerjs) 1.5.4 (connexion directe entre deux navigateurs, défi entre amis) ; serveur public de mise en relation 0.peerjs.com | MIT |
 | `vendor/supabase.min.js` | [supabase-js](https://github.com/supabase/supabase-js) 2.121.0, client officiel Supabase (paquet npm `@supabase/supabase-js`, fichier `dist/umd/supabase.js`) ; licence copiée dans `vendor/supabase-LICENCE.txt` ; chargé seulement si `src/comptes-config.js` est rempli | MIT |

@@ -95,8 +95,9 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ENDURANCE_AVANT_26_12` | src/data/pieces.js:654, src/data/pieces.js:655 | les pièces gardent leurs points. docs/EQUILIBRE-ENDURANCE.md. Avant (0,0865) : globalThis.__ENDURANCE_AVANT_26_12 = true |
 | `__EQUILIBRAGE_AVANT_28_12` | src/data/aide-stats.js:13, src/data/aide-stats.js:21, src/data/pieces.js:73, src/data/pieces.js:74 (+1) | 28/12 : prix × 3 (PRIX_PROPRE.amplification) |
 | `__ESQUIVE_AVANT_28_12` | src/decisionPouce.js:14, src/decisionPouce.js:94 | Le second à jouer gagne aussi en esquivant : tant que l'autre a son geste, il garde le sien (sinon il se retrouve sans réponse). Avant : globalThis.__ESQUIVE_AV |
-| `__ESSAI` | src/essais.js:23 |  |
-| `__ESSAI_EGAL_29_12` | src/essais.js:12, src/essais.js:16, src/essais.js:18 | plus égaux, tout le monde part avec le même argent en poche. Ancien essai à budget égal, pièces de départ : globalThis.__ESSAI_EGAL_29_12 = true |
+| `__ESSAI` | src/essais.js:26 |  |
+| `__ESSAI_ACHATS_29_12` | src/essais.js:16, src/essais.js:17, src/essais.js:19 | puissance = Rotation ; 29/12 (Louis : « sans amélioration, juste avec les pièces ») : aucun achat, ni lui ni eux. Ancien : globalThis.__ESSAI_ACHATS_29_12 = tru |
+| `__ESSAI_EGAL_29_12` | src/essais.js:12, src/essais.js:16, src/essais.js:17, src/essais.js:19 | plus égaux, tout le monde part avec le même argent en poche. Ancien essai à budget égal, pièces de départ : globalThis.__ESSAI_EGAL_29_12 = true |
 | `__etatMusique` | src/audio.js:281 |  |
 | `__ETINCELLES_AVANT` | src/match.js:385, src/match.js:394, src/match.js:843, src/match.js:1149 |  |
 | `__FACTICE_CLASSE_SANS_VERROU` | src/classeFactice.js:14, src/classeFactice.js:165 | au même instant pouvaient perdre un envoi (partie jamais tranchée). Ancien : globalThis.__FACTICE_CLASSE_SANS_VERROU. |
@@ -181,7 +182,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PATTES_CAFARDS_INSTANCIEES` | src/bugs.js:182 |  |
 | `__PENTE_GLOBALE` | src/data/pieces.js:43 | 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud) |
 | `__PERF_SOLO_AVANT` | src/fx.js:47, src/fx.js:92, src/scene.js:439, src/scene.js:440 (+2) |  |
-| `__PERTE_MIN_ESSAI` | src/config.js:77, src/essais.js:73 | 5/12 (Louis) : X % de vie restante au gagnant = X PV, × 2 à partir de l'étape 6 ; 7/12 (Louis) : minimum 5 PV remis |
+| `__PERTE_MIN_ESSAI` | src/config.js:77, src/essais.js:76 | 5/12 (Louis) : X % de vie restante au gagnant = X PV, × 2 à partir de l'étape 6 ; 7/12 (Louis) : minimum 5 PV remis |
 | `__PIECES_AVANT_21_12` | src/data/pieces.js:465 |  |
 | `__PIECES_AVANT_27_12` | src/lanceurMesh.js:64, src/topMesh.js:24 | 27/12 : l'ancien engrenage conique (dents droites) |
 | `__PIECES_FORCE_AVANT_28_12` | src/data/pieces.js:461, src/data/pieces.js:465 | 28/12 (Louis : « peut-être ajouter un peu de bonus et un peu de malus sur chaque pièce ») : 1,6 → 2 (+25 % de bonus et de malus, toutes les pièces). Ancien : gl |

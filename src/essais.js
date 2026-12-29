@@ -13,12 +13,15 @@ import { esc } from './outils.js';
 export const ESSAIS = {
   'forte-argent': {
     adversaires: 8,
-    moi: globalThis.__ESSAI_EGAL_29_12 ? { lames: 1, poids: 1, elan: 2, puissance: 1 } : { lames: 3, poids: 2, elan: 1, puissance: 1, endurance: 2, inertie: 2 }, // puissance = Rotation
-    // attaque, poids et endurance, aucun gain d'argent (malus de Prime et de Tirelire)
-    pieces: globalThis.__ESSAI_EGAL_29_12 ? null : { base: 'base-lestee', couronne: 'couronne-broyeuse', pointe: 'pointe-friction', ame: 'ame-aimant', engrenage: 'engrenage-standard', ressort: 'ressort-standard' },
-    eux: { prime: 2, combo: 1, chance: 1, nid: 1 }, // chance = Trèfle doré
+    moi: globalThis.__ESSAI_EGAL_29_12 ? { lames: 1, poids: 1, elan: 2, puissance: 1 } : globalThis.__ESSAI_ACHATS_29_12 ? { lames: 3, poids: 2, elan: 1, puissance: 1, endurance: 2, inertie: 2 } : {}, // puissance = Rotation ; 29/12 (Louis : « sans amélioration, juste avec les pièces ») : aucun achat, ni lui ni eux. Ancien : globalThis.__ESSAI_ACHATS_29_12 = true
+    pieces: globalThis.__ESSAI_EGAL_29_12 ? null : globalThis.__ESSAI_ACHATS_29_12 ? { base: 'base-lestee', couronne: 'couronne-broyeuse', pointe: 'pointe-friction', ame: 'ame-aimant', engrenage: 'engrenage-standard', ressort: 'ressort-standard' }
+      : { base: 'base-cotte', couronne: 'couronne-moletee', pointe: 'pointe-friction', ame: 'ame-epouvantail', engrenage: 'engrenage-rouille', ressort: 'ressort-lamelles' }, // le plus fort de 130 montages niveau 5 joués contre la toupie de base : 93 % des duels (400), 8,5 % de rotation restante d'avance
+    eux: globalThis.__ESSAI_EGAL_29_12 || globalThis.__ESSAI_ACHATS_29_12 ? { prime: 2, combo: 1, chance: 1, nid: 1 } : {}, // chance = Trèfle doré
     strategies: ['ferme', 'orpailleur', 'interets'], // src/data/strategies.js, à tour de rôle
   },
+  // Même partie avec le meilleur montage d'ATTAQUE (Poids + Lames) : 63 % des duels (200) contre la toupie de base, pour juger les dégâts au contact
+  attaque: { adversaires: 8, moi: {}, eux: {}, strategies: ['ferme', 'orpailleur', 'interets'],
+    pieces: { base: 'base-noyau', couronne: 'couronne-broyeuse', pointe: 'pointe-tungstene', ame: 'ame-fer', engrenage: 'engrenage-planetaire', ressort: 'ressort-spirale' } },
 };
 export const essai = globalThis.__ESSAI && ESSAIS[globalThis.__ESSAI] ? { ...ESSAIS[globalThis.__ESSAI], id: globalThis.__ESSAI } : null;
 
@@ -52,7 +55,7 @@ export function preparerEssai(partie, pvDepart, pv) {
 export const noterDuel = (partie, d) => partie.essai?.duels.push(d);
 export function noterGain(partie, x) { const E = partie.essai; if (E && x > 0) { const m = partie.manche + 1; E.argent[m] = (E.argent[m] || 0) + x; } }
 
-const nomsLots = lots => Object.entries(lots).map(([id, n]) => `${AMELIO[id].nom} ×${n}`).join(', ');
+const nomsLots = lots => Object.entries(lots).map(([id, n]) => `${AMELIO[id].nom} ×${n}`).join(', ') || 'aucun achat au départ';
 export function afficherPastille() {
   const b = document.createElement('div'); b.id = 'essaiPastille'; b.textContent = '🧪 Partie d\'essai';
   b.style.cssText = 'position:fixed;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);z-index:1001;background:#f7b801;color:#1b0f05;font:700 10px/1 system-ui,sans-serif;padding:1px 8px 2px;border-radius:0 0 8px 8px;pointer-events:none';
@@ -67,7 +70,8 @@ export function bilanEssai(partie, place, etape) {
   v.innerHTML = `<style>#essaiBilan{padding:calc(16px + env(safe-area-inset-top)) 6px 6px;box-sizing:border-box}#essaiBilan .panneau{width:min(960px,100%);max-height:100%;overflow:auto;box-sizing:border-box;text-align:center;padding:10px}#essaiBilan h2{margin:0 0 4px;font-size:19px}#essaiBilan p{margin:4px 0;font-size:12px}
     #essaiBilan table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.2}#essaiBilan th,#essaiBilan td{padding:2px;border-bottom:1px solid #5a4330;text-align:center}#essaiBilan td:nth-child(2){text-align:left;max-width:0;width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#essaiBilan small{opacity:.75}
     #essaiBilan .gains{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;font-size:12px;line-height:1.3}#essaiBilan .actions{margin-top:8px;display:flex;gap:8px;justify-content:center}
-    @media(min-width:721px){#essaiBilan .essai-deux{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}}</style>
+    @media(min-width:721px){#essaiBilan .essai-deux{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}}
+    #essaiBilan .panneau{display:flex;flex-direction:column;overflow:hidden}#essaiBilan .essai-deux{overflow:auto;min-height:0}#essaiBilan thead th{position:sticky;top:0;background:#2b1c10}#essaiBilan .panneau>:not(.essai-deux){flex:none}</style>
     <div class="panneau" role="dialog" aria-modal="true" aria-labelledby="essaiTitre">
     <h2 id="essaiTitre">🧪 ${place}${place === 1 ? 're' : 'e'} place sur ${partie.joueurs.length} · fin à l'étape ${etape}</h2>
     <p>Toi : ${nomsLots(essai.moi)}${essai.pieces ? ` + pièces niveau ${NIVEAU_PIECE_MAX} : ${Object.values(essai.pieces).filter(id => !estDepart(id)).map(id => PIECE[id].nom).join(', ')}` : ''}<br>Eux : ${nomsLots(essai.eux)}${essai.pieces ? ', pièces de départ' : ` · budget égal : ${E.budget} 💰 chacun`} · perte minimum par duel : ${globalThis.__PERTE_MIN_ESSAI ?? 5} PV</p>

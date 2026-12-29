@@ -29442,7 +29442,7 @@ class WebGLRenderer {
 						const materialProperties = properties.get( material );
 						const program = materialProperties.currentProgram;
 
-						if ( program.isReady() ) {
+						if ( program === undefined || program.isReady() ) { // Toupie Cafard 2 (29/12) : matériau libéré pendant la compilation → fini (sinon erreur, et la promesse n'aboutissait jamais)
 
 							// remove any programs that report they're ready to use from the list
 							materials.delete( material );
