@@ -12,6 +12,13 @@ export const GROUPES_NOTES = [
 
 export const NOTES = [
   {
+    id: '2026-12-29-notifications', date: '2026-12-29', // 29/12 (Louis) : src/notifications.js ; globalThis.__NOTIFS_INSTALLE_SEULEMENT = ancien bandeau
+    titre: { fr: 'Rappel des missions', en: 'Mission reminder' },
+    lignes: [
+      { groupe: 'nouveau', fr: 'Le jeu te demande une fois si tu veux un rappel pour tes missions du jour : au plus un par jour, vers 18 h, seulement si tu n\'as pas joué. Tu peux changer d\'avis dans les Réglages', en: 'The game asks you once if you want a reminder for your daily missions: at most one a day, around 6 pm, only if you haven\'t played. You can change your mind in Settings' },
+    ],
+  },
+  {
     id: '2026-12-29-argent-etape-6', date: '2026-12-29', // 29/12 (Louis) : HAUSSE_APRES_PALIERS (src/config.js) ; globalThis.__ARGENT_FIXE_ETAPE_6 = ancien jeu
     titre: { fr: 'Argent des gobelins', en: 'Goblin money' },
     lignes: [

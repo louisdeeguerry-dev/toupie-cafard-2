@@ -262,7 +262,9 @@ else {
 const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
 initControles(renderer.domElement);
 initParametres();
-initNotifications(() => save).then(() => proposerNotifications()).catch(e => console.warn('notifications', e?.message)); // 27/12 : rien tant que le serveur n'est pas installé
+const accueilLibre = () => mode === 'atelier' && ecranActuel === 'menu' && !partie.active && !SALON.net && !suiviEnCours() && !tutoriel.actif && !ouverture
+  && !autreFenetre() && !['cadeauFenetre', 'carteReprise', 'accordPayer'].some(id => document.getElementById(id)) && !retourDePaiement();
+initNotifications(() => save, { libre: accueilLibre, allerA: e => allerA(e) }).then(() => proposerNotifications()).catch(e => console.warn('notifications', e?.message)); // 27/12 : rien tant que le serveur n'est pas installé
 // 17/12 soir (Louis : « des icônes avec de la personnalité ») : icônes maison 3D néon (Blender, outils/blender/icones) dans la barre
 // de menu, à la place des emojis. Anciens emojis : globalThis.__ICONES_MENU_EMOJI = true
 if (!globalThis.__ICONES_MENU_EMOJI) for (const [nav, n] of Object.entries({ menu: 'accueil', atelier: 'atelier', boutiqueMeta: 'boutique', collection: 'collection', ami: 'defi', parametres: 'reglages' })) {
@@ -695,7 +697,7 @@ function retourAtelier() {
   allerA('menu');
   majVitrine();
   if (actuApresPartie) actuMinuteur = setTimeout(actualiserApresPartie, 1500);
-  setTimeout(() => proposerNotifications().catch(() => {}), 900); // 27/12 : proposition des notifications (une seule fois, jeu installé)
+  setTimeout(() => proposerNotifications().catch(() => {}), 900); // 27/12 : proposition des notifications (une seule fois ; 29/12 : à tous les joueurs)
 }
 
 // 26/12 (Louis : « un bouton pour actualiser aussi la version du jeu et une actualisation automatique à la fin de chaque partie ») : src/actualisation.js
@@ -703,7 +705,7 @@ function retourAtelier() {
 // la fenêtre de paiement ou le tutoriel. Le retour en partie ne s'y trompe pas : retourAtelier → quitterPartie() a effacé la copie (multi.js).
 let actuApresPartie = false, actuMinuteur = null;
 const actuBloquee = () => mode !== 'atelier' || partie.active || SALON.net || suiviEnCours() || tutoriel.actif || ouverture
-  || document.getElementById('accordPayer') || retourDePaiement();
+  || document.getElementById('accordPayer') || document.getElementById('notifFenetre') || retourDePaiement();
 async function actualiserApresPartie(essai = 0) {
   clearTimeout(actuMinuteur); if (!ACTUALISATION || !actuApresPartie) return;
   const plusTard = () => { if (essai < 30) actuMinuteur = setTimeout(() => actualiserApresPartie(essai + 1), 10000); }; // 5 min (résultat classé) ; au-delà : à la prochaine partie

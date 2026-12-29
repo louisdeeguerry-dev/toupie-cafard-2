@@ -7,7 +7,7 @@ Demande de Louis : « regarder si on peut envoyer des notifications une fois que
 Tant que la fonction serveur n'est pas installée, **le joueur ne voit rien** : pas de bouton, pas de proposition, pas de service worker.
 
 ## Ce que voit le joueur
-- **Jamais au premier lancement.** Une petite proposition dans l'accueil, **une seule fois**, quand le jeu est installé et qu'il a fini au moins une partie : « Oui » / « Non merci ». Refus = on ne redemande plus.
+- **Jamais au premier lancement.** Une fenêtre à l'accueil, une fois le tutoriel et ses 3 boîtes (ou une partie) finis, **jeu installé ou non** (29/12) : « Oui » / « Non merci ». Une réponse = on ne redemande plus. iPhone pas installé : « Oui » ouvre « Installer le jeu », et la question revient une fois dans le jeu installé. Ancien bandeau (jeu installé seulement) : `globalThis.__NOTIFS_INSTALLE_SEULEMENT = true`.
 - **⚙️ Réglages** : bouton « 🔔 Rappel des missions : activé / désactivé ». Sur iPhone pas installé, il ouvre le tutoriel « Installer le jeu ». Si le navigateur bloque les notifications, une ligne explique où les autoriser. Appareil sans notifications : pas de bouton.
 - **Le rappel** : « 🎯 Tes missions du jour sont prêtes ! » (ou en anglais, selon la langue du jeu). Au plus **un par jour**, **vers 18 h** dans le fuseau du joueur, **seulement s'il n'a pas ouvert le jeu ce jour-là**. Après **3 rappels sans retour**, on n'écrit plus (ça repart dès qu'il revient jouer). Le toucher ouvre le jeu (ou le remet au premier plan).
 - C'est vrai : les missions changent à minuit, heure du téléphone (`src/missions.js`) ; à 18 h, un joueur qui n'a pas ouvert le jeu de la journée a donc des missions neuves qu'il n'a pas vues.

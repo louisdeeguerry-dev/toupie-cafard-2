@@ -14,6 +14,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javasc
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/src/comptes-config.js') { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end("export const SUPABASE_URL='';export const SUPABASE_CLE_PUBLIQUE='';export const comptesConfigures=()=>false;"); }
+  if (u === '/faux-notifications') { r.writeHead(200, { 'content-type': 'application/json' }); return r.end('{"cle":"BOr0Yl1Hh6m0mWQyq1aNcr2Fh2lGmLqMXuwvB6K6pXwB2GZ6pIa5MZTnsVbJ3rq0Bn5zAk8n2dT4b6Gc7M1o6Ak"}'); } // cas -notif : fausse fonction serveur
   let f = path.join(R, u); if (u.endsWith('/')) f = path.join(f, 'index.html');
   if (!f.startsWith(R)) { r.writeHead(403); return r.end(); }
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(d || ''); });
@@ -32,6 +33,8 @@ async function jouer(cas) {
   const ctx = await nav.newContext(tel ? { ...devices['Pixel 7'] } : { viewport: { width: 1000, height: 650 }, deviceScaleFactor: 1 });
   const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
   if (sobre) await p.addInitScript(() => { globalThis.__TUTO_SOBRE_AVANT = true; });
+  const notif = cas.includes('notif'); // 29/12 : [-notif] : la question des notifications ne vient qu'après les boîtes, au retour à l'accueil
+  if (notif) await p.addInitScript(a => { globalThis.__NOTIF_ADRESSE = a; }, URL + 'faux-notifications');
   if (deux) await p.addInitScript(() => { globalThis.__TUTO_DEUX_COMBATS = true; });
   await p.addInitScript(en => { if (sessionStorage.getItem('essai')) return; sessionStorage.setItem('essai', '1'); localStorage.clear(); localStorage.setItem('tc2-comptes-factices', '1'); if (en) localStorage.setItem('tc2-langue', 'en'); }, en);
   const cadeau = cas.includes('cadeau'); // 27/12 : [-cadeau] : page ouverte par le lien cadeau (?cadeau=insta) : le tutoriel doit se dérouler pareil, la boîte en plus
@@ -50,7 +53,7 @@ async function jouer(cas) {
     try {
       const r = await p.evaluate(() => {
         const P = window.__tc2.partie, d = document.getElementById('guideDoigt'), g = document.getElementById('guide');
-        const out = { b: window.__essaiSuivi?.b || 0, type: P.type, phase: P.phase, accel: !!document.getElementById('accelerer') && !document.getElementById('accelerer').classList.contains('cache'),
+        const out = { notif: !!document.getElementById('notifFenetre'), b: window.__essaiSuivi?.b || 0, type: P.type, phase: P.phase, accel: !!document.getElementById('accelerer') && !document.getElementById('accelerer').classList.contains('cache'),
           chuteVue: !!P.chuteVue, coupFatal: !!P.coupFatalVu, terrain: P.terrainDuel?.terrain || null, etape: g && !g.classList.contains('cache') ? g.querySelector('.guide-etape')?.textContent : null,
           texte: g && !g.classList.contains('cache') ? g.querySelector('.guide-texte')?.textContent : null, vise: document.body.classList.contains('vise') };
         // lignes de laser posées (t.laserDe change à chaque ligne, physics.js) et toupies lancées en duel (Jumelle)
@@ -65,7 +68,7 @@ async function jouer(cas) {
         }
         return out;
       });
-      if (r.type === 'cafards') vu.manches.add(r.manche); if (r.res) vu.resultat = r.res; vu.nbDuelsMax = Math.max(vu.nbDuelsMax, r.nbDuels);
+      if (r.notif) vu.notif = true; if (r.type === 'cafards') vu.manches.add(r.manche); if (r.res) vu.resultat = r.res; vu.nbDuelsMax = Math.max(vu.nbDuelsMax, r.nbDuels);
       vu.seg += r.seg; if (r.type === 'duel' && r.nbDuels === 2) vu.segDuel2 = (vu.segDuel2 || 0) + r.seg; if (r.nbDuels >= 1 && !(r.type === 'duel' && r.nbDuels === 1)) vu.segApres += r.seg; if (r.nbDuels === 2) vu.duelToupies = Math.max(vu.duelToupies, r.duelToupies);
       vu.suiviMax = Math.max(vu.suiviMax, r.b); if (r.b > 0.5 && r.type === 'cafards') vu.suivi++;
       if (r.accel && r.type === 'cafards') vu.accel = true; if (r.chuteVue) vu.chuteVue++; if (r.coupFatal) vu.coupFatal++;
@@ -151,6 +154,8 @@ async function jouer(cas) {
   const fin = await p.evaluate(() => ({ boites: window.__tc2.save().boites, partieOuverte: !!window.__tc2.partie.active, tutoPartie: !!window.__tc2.partie.tuto, reprise: localStorage.getItem('tc2-reprise'), tutoFait: window.__tc2.save().tutoFait, guide: !!document.getElementById('guide') && !document.getElementById('guide').classList.contains('cache') }));
   const minutes = Math.round((Date.now() - debut) / 6000) / 10;
   // Contrôles
+  if (notif) { await attendre(2500); const avant = vu.notif || await p.evaluate(() => !!document.getElementById('notifFenetre')); await p.evaluate(() => window.__tc2.allerA('menu')); await attendre(4000);
+    const apres = await p.evaluate(() => document.getElementById('notifFenetre')?.innerText || null); ok(!avant && !!apres, `${cas} notifications : rien pendant le tutoriel ni les boîtes, question au retour à l'accueil`, { avant, apres, boites: fin.boites }); }
   ok(fini && fin.tutoFait && !fin.guide, `${cas} tutoriel joué en entier (${vu.lancers} lancers, ${vu.duels} appuis sur PRÊT, ${passes} « Passer », ${minutes} min)`, { etapes: [...vu.etapes].slice(-3), dernier });
   if (!deux) ok(!fin.partieOuverte && fin.reprise == null, `${cas} partie du tutoriel fermée : rien à reprendre`, { partieOuverte: fin.partieOuverte, tuto: fin.tutoPartie, reprise: fin.reprise });
   if (refait) ok(fin.boites === 0 && /déjà été reçue|already been received/.test(vu.finTexte || ''), `${cas} tutoriel refait : récompense pas redonnée`, { boites: fin.boites, texte: vu.finTexte });

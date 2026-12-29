@@ -1242,6 +1242,12 @@ input[type="range"]#pEffets, input[type="range"]#pMusique { height: 36px; }
 .notif-choix { display: flex; gap: 8px; }
 .notif-choix .btn { flex: 1; min-height: 42px; margin: 0; }
 #notifNote { margin-top: 6px; }
+/* 29/12 : la question, dans une vraie fenêtre */
+#notifFenetre { z-index: 45; }
+.voile > .notif-fenetre { width: min(400px, 100%); box-sizing: border-box; text-align: center; font-size: 17px; line-height: 1.4; outline: none; }
+.notif-fenetre h2 { margin: 6px 0 10px; } .notif-fenetre p { margin: 0 0 14px; }
+.notif-cloche { font-size: 52px; line-height: 1.1; }
+.notif-fenetre .notif-choix .btn { min-height: 54px; font-size: 18px; }
 .installer-alerte { margin: 0; padding: 8px 10px; border-radius: 10px; background: #ff8a2a22; border: 1px solid #ff8a2a88; font-size: 13px; }
 .installer-etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .installer-etapes li { display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.35; }

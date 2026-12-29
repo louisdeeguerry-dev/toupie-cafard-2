@@ -2,7 +2,8 @@
 // Si c'est le cas, mets des notifications. ») : rappel « tes missions du jour sont prêtes », au plus un par jour, vers 18 h chez le
 // joueur, seulement s'il n'a pas ouvert le jeu ce jour-là, et plus rien après 3 rappels sans retour (serveur : docs/NOTIFICATIONS.md).
 // - Rien ne s'affiche tant que la fonction serveur « notifications » n'est pas installée (elle répond à { action: 'cle' }).
-// - Jamais au premier lancement : une proposition dans l'accueil, UNE seule fois, jeu installé et au moins une partie finie ;
+// - Jamais au premier lancement : une fenêtre à l'accueil, UNE seule réponse demandée, une fois le tutoriel (et ses 3 boîtes) ou une partie
+//   finis, jeu installé ou non (29/12, Louis : « demander à la fin du tutoriel […] et si elle clique sur oui, directement les activer ») ;
 //   un bouton marche / arrêt dans les Réglages ; refus = on ne redemande plus. Marche sans compte.
 // - Le service worker (sw-notifications.js) n'est inscrit que si le joueur active les notifications, et retiré s'il les coupe.
 // Interrupteur : globalThis.__SANS_NOTIFICATIONS = true → aucun bouton, aucun appel, aucun service worker.
@@ -11,9 +12,11 @@ import { SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, comptesConfigures } from './compte
 import { appareil, estInstalle } from './installer.js';
 import { jetonCompte } from './comptes.js';
 
+// 29/12 : ancien bandeau, montré seulement dans le jeu installé : globalThis.__NOTIFS_INSTALLE_SEULEMENT = true
+const INSTALLE_SEULEMENT = !!globalThis.__NOTIFS_INSTALLE_SEULEMENT;
 export const SANS_NOTIFICATIONS = !!globalThis.__SANS_NOTIFICATIONS;
 const L = (fr, en) => (langue === 'en' ? en : fr);
-const CLE = { serveur: 'tc2-notif-cle', verifie: 'tc2-notif-verifie', refus: 'tc2-notif-refus', propose: 'tc2-notif-propose',
+const CLE = { serveur: 'tc2-notif-cle', verifie: 'tc2-notif-verifie', refus: 'tc2-notif-refus', propose: 'tc2-notif-propose', iphone: 'tc2-notif-iphone', // iphone : « Oui » déjà répondu sur un iPhone pas installé
   abonnement: 'tc2-notif-abonnement', joue: 'tc2-notif-joue' };
 const lire = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const ecrire = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* stockage plein ou bloqué */ } };
@@ -100,6 +103,7 @@ async function auLancement() {
 // ---------------------------------------------------------------- Interface
 const $ = id => document.getElementById(id);
 let saveDuJeu = () => null;
+let accueil = { libre: () => false, allerA() {} }; // donné par main.js : l'accueil est-il visible, sans rien par-dessus ? ; changer d'écran
 
 // Réglages : bouton marche / arrêt, et une ligne d'explication quand il ne peut pas marcher.
 function majReglages() {
@@ -136,8 +140,61 @@ async function toucherReglages() {
   } finally { b.disabled = false; majReglages(); if (msg) expliquer(msg); } // après majReglages, qui masque l'explication
 }
 
-// Accueil : la proposition, une seule fois dans la vie du jeu.
+// 29/12 : la question à tous les joueurs, dans une vraie fenêtre. La réponse (pas l'affichage) est retenue : une page rechargée avant de
+// répondre ne fait pas perdre la question. Bandeau ignoré avant le 29/12 (CLE.propose) : question déjà vue, on ne la repose pas.
+let tutoAuDepart = true, minuterie = null, stable = 0;
+function aDemander() {
+  if (SANS_NOTIFICATIONS || !cleServeur || abonne() || lire(CLE.refus) || lire(CLE.propose)) return false;
+  if (iphoneNonInstalle()) return !lire(CLE.iphone);
+  return supporte() && Notification.permission === 'default';
+}
+function momentVenu() {
+  const s = saveDuJeu(); if (!s || !(s.tutoFait || +s.parties >= 1)) return false;
+  if (!tutoAuDepart && s.boites > 0 && !(+s.parties >= 1)) return false; // tutoriel fini à l'instant : d'abord ses 3 boîtes
+  return accueil.libre();
+}
+function surveiller() {
+  if (INSTALLE_SEULEMENT || minuterie) return;
+  minuterie = setInterval(() => {
+    if (!aDemander()) { clearInterval(minuterie); minuterie = null; return; }
+    stable = momentVenu() ? stable + 1 : 0;
+    if (stable >= 2) { stable = 0; demander(); } // l'accueil est calme depuis 1 s
+  }, 1000);
+}
+function demander() {
+  if ($('notifFenetre')) return;
+  const iphone = iphoneNonInstalle(), v = document.createElement('div');
+  v.id = 'notifFenetre'; v.className = 'voile'; v.setAttribute('translate', 'no'); // déjà dans la bonne langue
+  v.innerHTML = '<div class="panneau notif-fenetre" role="dialog" aria-modal="true" aria-labelledby="notifTitre" tabindex="-1"><div class="notif-cloche" aria-hidden="true">🔔</div>'
+    + '<h2 id="notifTitre">' + L('Un rappel pour tes missions du jour ?', 'A reminder for your daily missions?') + '</h2>'
+    + '<p id="notifTexte">' + L('Au plus <b>un par jour</b>, vers 18 h, et seulement si tu n\'as pas encore joué.', 'At most <b>once a day</b>, around 6 pm, and only if you haven\'t played yet.') + '</p>'
+    + (iphone ? '<p>' + L('Sur iPhone, il faut d\'abord <b>installer le jeu</b> sur l\'écran d\'accueil. « Oui » te montre comment.', 'On iPhone, you first need to <b>install the game</b> on the Home Screen. “Yes” shows you how.') + '</p>' : '')
+    + '<div class="notif-choix"><button type="button" class="btn" id="notifFOui">' + L('Oui', 'Yes') + '</button>'
+    + '<button type="button" class="btn second" id="notifFNon">' + L('Non merci', 'No thanks') + '</button></div></div>';
+  document.body.appendChild(v); v.firstChild.focus({ preventScroll: true });
+  const oui = $('notifFOui'), non = $('notifFNon'), fermer = () => { v.remove(); majReglages(); };
+  const dire = html => { if (!v.isConnected) return; $('notifTexte').innerHTML = html; v.setAttribute('aria-live', 'polite'); };
+  non.onclick = () => { ecrire(CLE.refus, '1'); ecrire(CLE.propose, '1'); fermer(); };
+  oui.onclick = async () => {
+    if (iphone) { ecrire(CLE.iphone, '1'); fermer(); accueil.allerA('parametres'); toucherReglages(); return; } // installé, la question revient une fois
+    oui.disabled = true;
+    const reponse = activer(); // DANS le toucher : la demande du navigateur s'ouvre tout de suite
+    ecrire(CLE.propose, '1');
+    if (Notification.permission === 'default') dire(L('Ton navigateur te demande la permission : choisis <b>Autoriser</b>.', 'Your browser is asking for permission: choose <b>Allow</b>.'));
+    non.textContent = L('Fermer', 'Close'); non.onclick = fermer; // demande discrète ou ignorée : on n'est jamais bloqué
+    const fait = await reponse; majReglages(); if (!v.isConnected) return;
+    oui.remove(); non.textContent = 'OK';
+    $('notifTitre').textContent = fait ? L('C\'est activé !', 'It\'s on!') : L('Pas de rappel', 'No reminder');
+    dire(fait ? L('Pour les couper : ⚙️ Réglages.', 'To turn them off: ⚙️ Settings.')
+      : Notification.permission === 'granted' ? L('Impossible de les activer pour l\'instant. Tu peux réessayer dans ⚙️ Réglages.', 'Couldn\'t turn them on right now. You can try again in ⚙️ Settings.')
+        : L('Ton navigateur ne les a pas autorisées. On ne te le redemandera plus. Si tu changes d\'avis : ⚙️ Réglages.', 'Your browser didn\'t allow them. We won\'t ask again. If you change your mind: ⚙️ Settings.'));
+    if (fait) setTimeout(fermer, 3000);
+  };
+}
+
+// Ancien bandeau (globalThis.__NOTIFS_INSTALLE_SEULEMENT) : une seule fois dans la vie du jeu, jeu installé.
 export async function proposer() {
+  if (!INSTALLE_SEULEMENT) { surveiller(); return false; }
   const boite = $('notifPropose');
   if (!boite || SANS_NOTIFICATIONS || !supporte() || !estInstalle() || abonne() || lire(CLE.refus) || lire(CLE.propose)) return false;
   if (!(+saveDuJeu()?.parties >= 1) || Notification.permission !== 'default') return false;
@@ -156,8 +213,8 @@ export async function proposer() {
 }
 
 // Appelée une fois au démarrage (src/main.js). lireSave : renvoie la sauvegarde du jeu (pour « au moins une partie finie »).
-export async function initNotifications(lireSave) {
-  saveDuJeu = lireSave;
+export async function initNotifications(lireSave, ecran) {
+  saveDuJeu = lireSave; if (ecran) accueil = ecran; tutoAuDepart = !!lireSave()?.tutoFait;
   const b = $('pNotifications');
   if (SANS_NOTIFICATIONS) { b?.classList.add('cache'); return; }
   if (b) b.onclick = toucherReglages;

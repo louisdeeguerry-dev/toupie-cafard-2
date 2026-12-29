@@ -75,34 +75,35 @@ function fauxAbonnement() {
   PushManager.prototype.getSubscription = async function () { const e = localStorage.getItem(K); return e ? fabriquer(e) : null; };
 }
 
-async function ouvrir(opt, { langue = 'fr', parties = 1, installe = false, serveurLocal = true, sans = false, sansPush = false, avant = {} } = {}) {
+async function ouvrir(opt, { langue = 'fr', parties = 1, tuto = true, ancien = false, installe = false, serveurLocal = true, sans = false, sansPush = false, avant = {} } = {}) {
   const ctx = await nav.newContext(opt), p = await ctx.newPage(), erreurs = [];
   p.on('pageerror', e => erreurs.push(e.message));
   await ctx.route('**/*', r => r.request().url().startsWith(B) ? r.continue() : r.abort());
-  await ctx.addInitScript(({ adr, installe, sans, sansPush }) => {
+  await ctx.addInitScript(({ adr, installe, sans, sansPush, ancien }) => {
+    if (ancien) globalThis.__NOTIFS_INSTALLE_SEULEMENT = true;
     if (adr) globalThis.__NOTIF_ADRESSE = adr;
     if (sans) globalThis.__SANS_NOTIFICATIONS = true;
     if (installe) Object.defineProperty(navigator, 'standalone', { get: () => true });
     if (sansPush) { delete window.PushManager; delete window.Notification; }
-  }, { adr: serveurLocal ? B + FONCTION : '', installe, sans, sansPush });
+  }, { adr: serveurLocal ? B + FONCTION : '', installe, sans, sansPush, ancien });
   await ctx.addInitScript(fauxAbonnement);
   await p.goto(B + '/?local'); await p.waitForFunction(() => window.__tc2?.save, null, { timeout: 90000 });
-  await p.evaluate(({ langue, parties, avant }) => {
-    const k = 'toupie-cafard-2-v1', sv = window.__tc2.save(); sv.tutoFait = true; sv.parties = parties; localStorage.setItem(k, JSON.stringify(sv)); // la sauvegarde du jeu lui-même (époque, collection…)
+  await p.evaluate(({ langue, parties, tuto, avant }) => {
+    const k = 'toupie-cafard-2-v1', sv = window.__tc2.save(); sv.tutoFait = tuto; sv.tutoRecompense = tuto; sv.parties = parties; localStorage.setItem(k, JSON.stringify(sv)); // la sauvegarde du jeu lui-même (époque, collection…)
     localStorage.setItem('tc2-musique', '0'); localStorage.setItem('tc2-langue', langue);
     for (const [c, v] of Object.entries(avant)) localStorage.setItem(c, v);
-  }, { langue, parties, avant });
+  }, { langue, parties, tuto, avant });
   await recharger(p);
   return { ctx, p, erreurs };
 }
 async function recharger(p) {
   await p.reload(); await p.waitForFunction(() => window.__tc2?.save && document.getElementById('jouer'), null, { timeout: 90000 });
-  await p.waitForTimeout(1500);
+  await p.waitForTimeout(4500); // la fenêtre attend que l'accueil soit calme
 }
 const etat = p => p.evaluate(async () => {
   const b = document.getElementById('pNotifications'), pr = document.getElementById('notifPropose');
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('./') : null;
-  return { bouton: b && !b.classList.contains('cache') ? b.textContent : null, propose: pr && !pr.classList.contains('cache') ? pr.textContent : null,
+  return { bouton: b && !b.classList.contains('cache') ? b.textContent : null, propose: document.getElementById('notifFenetre')?.textContent || null, bandeau: pr && !pr.classList.contains('cache') ? pr.textContent : null,
     sw: !!reg, controle: !!navigator.serviceWorker?.controller, abonnement: localStorage.getItem('tc2-notif-abonnement'),
     refus: localStorage.getItem('tc2-notif-refus'), note: document.getElementById('notifNote')?.classList.contains('cache') === false ? document.getElementById('notifNote').textContent : null };
 });
@@ -133,11 +134,31 @@ console.log('2. interrupteur');
 
 // ---------------------------------------------------------------- 3. Jamais au premier lancement / pas installé
 console.log('3. quand proposer');
-{ appels = []; const { ctx, p } = await ouvrir(TEL, { installe: true, parties: 0 });
+{ appels = []; const { ctx, p } = await ouvrir(TEL, { installe: true, parties: 0, tuto: false });
   let e = await etat(p); verifier(!e.propose, 'proposé sans aucune partie finie'); verifier(!!e.bouton, 'bouton des Réglages absent (téléphone, serveur présent)');
   await ctx.close(); }
-{ const { ctx, p } = await ouvrir(TEL, { installe: false, parties: 3 });
-  const e = await etat(p); verifier(!e.propose, 'proposé alors que le jeu n\'est pas installé'); await ctx.close(); }
+{ const { ctx, p } = await ouvrir(TEL, { parties: 0, tuto: false }); // tutoriel pas fait
+  let e = await etat(p); verifier(!e.propose, 'proposé avant la fin du tutoriel');
+  // Tutoriel tout juste fini : écran de fin, 3 boîtes, puis accueil (le vrai tutoriel : tests/tuto-complet.mjs, cas tel-fr-notif)
+  await p.evaluate(() => { const s = window.__tc2.save(); s.tutoFait = true; s.boites = 3; });
+  await p.waitForTimeout(3500); e = await etat(p); verifier(!e.propose, 'proposé avant l\'ouverture des 3 boîtes');
+  await p.evaluate(() => { window.__tc2.allerA('boutiqueMeta'); window.__tc2.save().boites = 0; });
+  await p.waitForTimeout(3500); e = await etat(p); verifier(!e.propose, 'proposé dans la boutique');
+  await p.evaluate(() => window.__tc2.allerA('menu'));
+  await p.waitForTimeout(3500); e = await etat(p); verifier(!!e.propose, 'pas proposé au retour à l\'accueil après le tutoriel'); await ctx.close(); }
+{ const { ctx, p } = await ouvrir(TEL, { parties: 3 }); // rattrapage, pas installé ; pas de réponse : la question reste, puis « non » : plus jamais
+  let e = await etat(p); verifier(!!e.propose, 'rattrapage : pas proposé dans le navigateur');
+  await recharger(p); e = await etat(p); verifier(!!e.propose, 'page rechargée sans répondre : question perdue');
+  verifier(!e.sw && !actions().includes('abonner'), 'quelque chose d\'activé avant la réponse'); await ctx.close(); }
+{ const { ctx, p } = await ouvrir(TEL, { parties: 3, avant: { 'tc2-notif-propose': '1' } }); // question déjà vue (ancien bandeau)
+  const e = await etat(p); verifier(!e.propose, 'redemandé à un joueur déjà interrogé'); await ctx.close(); }
+{ const { ctx, p } = await ouvrir(TEL, { parties: 3, avant: { 'tc2-notif-propose': '' } }); // ne recouvre rien
+  await p.evaluate(() => { document.getElementById('notifFenetre')?.remove(); const v = document.createElement('div'); v.className = 'voile'; v.id = 'autre'; document.body.append(v); });
+  await p.waitForTimeout(3500); let e = await etat(p); verifier(!e.propose, 'proposé par-dessus une autre fenêtre');
+  await p.evaluate(() => { document.getElementById('autre').remove(); window.__tc2.demarrerTest(1); });
+  await p.waitForTimeout(3500); e = await etat(p); verifier(!e.propose, 'proposé pendant une partie'); await ctx.close(); }
+for (const installe of [false, true]) { const { ctx, p } = await ouvrir(TEL, { parties: 3, installe, ancien: true }); // ancien jeu
+  const e = await etat(p); verifier(!e.propose && !!e.bandeau === installe, 'interrupteur ancien, installé=' + installe + ' : ' + JSON.stringify(e)); await ctx.close(); }
 
 // ---------------------------------------------------------------- 4. Téléphone installé : proposition, oui, notification, toucher, désactivation
 console.log('4. téléphone : oui, notification, toucher, arrêt');
@@ -146,11 +167,13 @@ console.log('4. téléphone : oui, notification, toucher, arrêt');
   verifier(e.propose && /missions du jour/.test(e.propose), 'proposition absente ' + JSON.stringify(e));
   verifier(!e.sw, 'service worker inscrit avant le oui');
   await capture(p, 'proposition-telephone');
-  const taille = await p.evaluate(() => [...document.querySelectorAll('#notifPropose .btn')].map(b => Math.round(b.getBoundingClientRect().height)));
+  const taille = await p.evaluate(() => [...document.querySelectorAll('#notifFenetre .btn')].map(b => Math.round(b.getBoundingClientRect().height)));
+  verifier(taille.length === 2 && taille[0] === taille[1], 'Oui et Non merci pas de la même hauteur : ' + taille);
   verifier(taille.every(h => h >= 40), 'boutons de la proposition < 40 px : ' + taille);
   await ctx.grantPermissions(['notifications'], { origin: B });
-  await p.click('#notifOui'); await p.waitForTimeout(1500);
-  e = await etat(p);
+  await p.click('#notifFOui'); await p.waitForTimeout(1500);
+  e = await etat(p); verifier(/C'est activé/.test(e.propose || ''), 'pas de « C\'est activé » : ' + e.propose);
+  await p.waitForTimeout(3000); e = await etat(p);
   verifier(e.sw && e.abonnement && !e.propose, 'pas abonné après « Oui » ' + JSON.stringify(e));
   const ab = appels.find(a => a.action === 'abonner');
   verifier(ab && ab.langue === 'fr' && ab.fuseau && /^\d{4}-\d\d-\d\d$/.test(ab.jour) && ab.abonnement?.keys?.p256dh, 'abonnement envoyé incomplet ' + JSON.stringify(ab));
@@ -222,7 +245,7 @@ console.log('4. téléphone : oui, notification, toucher, arrêt');
 console.log('5. refus');
 { appels = []; const { ctx, p } = await ouvrir(TEL, { installe: true, parties: 2 });
   let e = await etat(p); verifier(!!e.propose, 'pas de proposition (refus)');
-  await p.click('#notifNon'); await p.waitForTimeout(300);
+  await p.click('#notifFNon'); await p.waitForTimeout(300);
   e = await etat(p); verifier(!e.propose && e.refus === '1' && !e.sw && !actions().includes('abonner'), 'refus : ' + JSON.stringify(e));
   await recharger(p); e = await etat(p); verifier(!e.propose, 'redemandé après refus');
   verifier(/désactivé/.test(e.bouton || ''), 'bouton des Réglages après refus : ' + e.bouton);
@@ -230,8 +253,10 @@ console.log('5. refus');
 // Refus dans la fenêtre du navigateur (permission refusée) : on ne redemande plus, explication dans les Réglages
 { const { ctx, p } = await ouvrir(TEL, { installe: true, parties: 2 });
   await p.evaluate(() => { Notification.requestPermission = async () => 'denied'; });
-  await p.click('#notifOui'); await p.waitForTimeout(500);
-  let e = await etat(p); verifier(e.refus === '1' && !e.sw && !e.propose, 'permission refusée : ' + JSON.stringify(e));
+  await p.click('#notifFOui'); await p.waitForTimeout(500);
+  let e = await etat(p); verifier(e.refus === '1' && !e.sw && /ne les a pas autorisées/.test(e.propose || ''), 'permission refusée : ' + JSON.stringify(e));
+  await p.click('#notifFNon'); await recharger(p); e = await etat(p); verifier(!e.propose, 'redemandé après le refus du navigateur');
+  await p.evaluate(() => { Notification.requestPermission = async () => 'denied'; });
   await reglages(p); await p.click('#pNotifications'); await p.waitForTimeout(400);
   e = await etat(p); verifier(!!e.note && !e.sw, 'pas d\'explication après refus : ' + JSON.stringify(e));
   await ctx.close(); }
@@ -240,7 +265,7 @@ console.log('5. refus');
 console.log('6. anglais');
 { appels = []; const { ctx, p } = await ouvrir(TEL, { installe: true, parties: 1, langue: 'en' });
   let e = await etat(p); verifier(/daily missions/.test(e.propose || ''), 'proposition en anglais : ' + e.propose);
-  await ctx.grantPermissions(['notifications'], { origin: B }); await p.click('#notifOui'); await p.waitForTimeout(1500);
+  await ctx.grantPermissions(['notifications'], { origin: B }); await p.click('#notifFOui'); await p.waitForTimeout(4800);
   verifier(appels.find(a => a.action === 'abonner')?.langue === 'en', 'langue envoyée ≠ en');
   await reglages(p); e = await etat(p); verifier(/reminder: on/.test(e.bouton || ''), 'bouton en anglais : ' + e.bouton);
   await ctx.close(); }
@@ -248,7 +273,10 @@ console.log('6. anglais');
 // ---------------------------------------------------------------- 7. iPhone pas installé : renvoi au tutoriel
 console.log('7. iPhone non installé');
 { const { ctx, p, erreurs } = await ouvrir(IPHONE, { installe: false, parties: 4 });
-  let e = await etat(p); verifier(!e.propose, 'iPhone non installé : proposition');
+  let e = await etat(p); verifier(/installer le jeu/.test(e.propose || ''), 'iPhone non installé : ' + e.propose);
+  await p.click('#notifFOui'); await p.waitForTimeout(700); e = await etat(p);
+  verifier(!e.propose && !e.sw && /écran d'accueil/.test(e.note || '') && await p.evaluate(() => document.getElementById('installerPanneau').getClientRects().length > 0), 'iPhone, « Oui » : tutoriel pas ouvert ' + JSON.stringify(e));
+  await recharger(p); e = await etat(p); verifier(!e.propose, 'iPhone : redemandé sans être installé');
   await reglages(p); e = await etat(p); verifier(/installe d'abord/.test(e.bouton || ''), 'iPhone : ' + e.bouton);
   await p.click('#pNotifications'); await p.waitForTimeout(500);
   e = await etat(p); const panneau = await p.evaluate(() => !document.getElementById('installerPanneau').classList.contains('cache'));
@@ -257,6 +285,9 @@ console.log('7. iPhone non installé');
   await capture(p, 'iphone-non-installe');
   verifier(erreurs.length === 0, 'iPhone : erreurs ' + erreurs.join(' | '));
   await ctx.close(); }
+{ const { ctx, p } = await ouvrir(IPHONE, { installe: true, parties: 4, avant: { 'tc2-notif-iphone': '1' } }); // installé ensuite : la vraie question, une fois
+  let e = await etat(p); verifier(e.propose && !/installer le jeu/.test(e.propose), 'iPhone installé : ' + e.propose);
+  await p.click('#notifFNon'); await recharger(p); e = await etat(p); verifier(!e.propose, 'iPhone installé : redemandé'); await ctx.close(); }
 
 // ---------------------------------------------------------------- 8. Appareil sans notifications
 console.log('8. sans notifications');
@@ -265,13 +296,15 @@ console.log('8. sans notifications');
   verifier(erreurs.length === 0, 'sans notifications : erreurs ' + erreurs.join(' | '));
   await ctx.close(); }
 
-// ---------------------------------------------------------------- 9. PC : pas de proposition (pas installé), bouton dans les Réglages
+// ---------------------------------------------------------------- 9. PC : fenêtre, oui, puis bouton dans les Réglages
 console.log('9. PC');
 { appels = []; const { ctx, p, erreurs } = await ouvrir(PC, { parties: 5 });
-  let e = await etat(p); verifier(!e.propose && !e.sw, 'PC : ' + JSON.stringify(e));
+  let e = await etat(p); verifier(!!e.propose && !e.sw, 'PC : ' + JSON.stringify(e));
+  await capture(p, 'proposition-pc');
   await ctx.grantPermissions(['notifications'], { origin: B });
-  await reglages(p); await p.click('#pNotifications'); await p.waitForTimeout(1500);
-  e = await etat(p); verifier(/activé/.test(e.bouton || '') && e.sw, 'PC activation : ' + JSON.stringify(e));
+  await p.click('#notifFOui'); await p.waitForTimeout(4800); await recharger(p);
+  e = await etat(p); verifier(!e.propose && !!e.abonnement, 'PC, déjà abonné : ' + JSON.stringify(e));
+  await reglages(p); e = await etat(p); verifier(/activé/.test(e.bouton || '') && e.sw, 'PC activation : ' + JSON.stringify(e));
   await capture(p, 'reglages-pc-active');
   verifier(erreurs.length === 0, 'PC : erreurs ' + erreurs.join(' | '));
   await ctx.close(); }
@@ -279,7 +312,7 @@ console.log('9. PC');
 // ---------------------------------------------------------------- 10. Actualisation et empreintes ?v= : comme avant, service worker inscrit
 console.log('10. nouvelle version vue tout de suite');
 for (const avecSw of [false, true]) {
-  V = null; const { ctx, p } = await ouvrir(TEL, { installe: true, parties: 1, avant: { 'tc2-notif-refus': avecSw ? '' : '1' } });
+  V = null; const { ctx, p } = await ouvrir(TEL, { installe: true, parties: 1, avant: { 'tc2-notif-refus': avecSw ? '' : '1', 'tc2-notif-propose': '1' } });
   if (avecSw) { await ctx.grantPermissions(['notifications'], { origin: B }); await reglages(p); await p.click('#pNotifications'); await p.waitForTimeout(1500); await recharger(p); }
   const e = await etat(p); verifier(e.controle === avecSw, (avecSw ? 'avec' : 'sans') + ' service worker : contrôle = ' + e.controle);
   const avant = await p.evaluate(() => new URL(document.querySelector('script[type="module"][src*="src/main.js"]').src).searchParams.get('v'));
