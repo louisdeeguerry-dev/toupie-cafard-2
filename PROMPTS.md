@@ -4511,3 +4511,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-29 — Éclairs, Laser, Feu et Blocage pareils partout ; panneau « Ta toupie » (PC)
 **Prompt optimisé** : Équilibreur et Développeur : même force contre un gobelin et une toupie pour chaque pouvoir ; plus aucune valeur coupée dans le panneau « Ta toupie ».
 **Fait** : `docs/MEMES-STATS-29-12.md` ; Blocage × 2,5 plus cher (il finissait premier 67 % du temps avec ses pièces) ; panneau corrigé sur PC et téléphone. **Reste** : même règle pour la Toile, prix de l'Inertie (Équilibreur).
+
+## 2026-12-29 — Nouvel équilibrage dans les vraies parties (PC)
+**Prompt optimisé** : Chef de projet : Louis valide les dégâts essayés dans `?essai=tape-fort`. Dès que l'Équilibreur a fini, mettre le nouvel équilibrage en ligne dans les vraies parties, puis lui envoyer un court message.
+**Fait** : Toile (même règle partout), Inertie 1,8 fois plus chère, duels des bots recalés ; réglage du 29/12 actif partout ; 22 séries d'essais bonnes ; publié sur les deux sites (`2bf20d0`, `808baafb`) et contrôlé en ligne. **Reste** : jauge, concours et amis à rejouer avec la carte graphique ; Endurance et Équilibre faibles en duel.
