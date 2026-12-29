@@ -13,10 +13,10 @@ import { esc } from './outils.js';
 export const ESSAIS = {
   'forte-argent': {
     adversaires: 8,
-    moi: globalThis.__ESSAI_EGAL_29_12 ? { lames: 1, poids: 1, elan: 2, puissance: 1 } : { lames: 3, poids: 2, elan: 1, puissance: 1, endurance: 2, inertie: 2 }, // puissance = Rotation
+    moi: globalThis.__ESSAI_EGAL_29_12 ? { lames: 1, poids: 1, elan: 2, puissance: 1 } : globalThis.__ESSAI_ACHATS_29_12 ? { lames: 3, poids: 2, elan: 1, puissance: 1, endurance: 2, inertie: 2 } : {}, // puissance = Rotation ; 29/12 (Louis : « sans amélioration, juste avec les pièces ») : aucun achat, ni lui ni eux. Ancien : globalThis.__ESSAI_ACHATS_29_12 = true
     // attaque, poids et endurance, aucun gain d'argent (malus de Prime et de Tirelire)
     pieces: globalThis.__ESSAI_EGAL_29_12 ? null : { base: 'base-lestee', couronne: 'couronne-broyeuse', pointe: 'pointe-friction', ame: 'ame-aimant', engrenage: 'engrenage-standard', ressort: 'ressort-standard' },
-    eux: { prime: 2, combo: 1, chance: 1, nid: 1 }, // chance = Trèfle doré
+    eux: globalThis.__ESSAI_EGAL_29_12 || globalThis.__ESSAI_ACHATS_29_12 ? { prime: 2, combo: 1, chance: 1, nid: 1 } : {}, // chance = Trèfle doré
     strategies: ['ferme', 'orpailleur', 'interets'], // src/data/strategies.js, à tour de rôle
   },
 };
@@ -52,7 +52,7 @@ export function preparerEssai(partie, pvDepart, pv) {
 export const noterDuel = (partie, d) => partie.essai?.duels.push(d);
 export function noterGain(partie, x) { const E = partie.essai; if (E && x > 0) { const m = partie.manche + 1; E.argent[m] = (E.argent[m] || 0) + x; } }
 
-const nomsLots = lots => Object.entries(lots).map(([id, n]) => `${AMELIO[id].nom} ×${n}`).join(', ');
+const nomsLots = lots => Object.entries(lots).map(([id, n]) => `${AMELIO[id].nom} ×${n}`).join(', ') || 'aucun achat au départ';
 export function afficherPastille() {
   const b = document.createElement('div'); b.id = 'essaiPastille'; b.textContent = '🧪 Partie d\'essai';
   b.style.cssText = 'position:fixed;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);z-index:1001;background:#f7b801;color:#1b0f05;font:700 10px/1 system-ui,sans-serif;padding:1px 8px 2px;border-radius:0 0 8px 8px;pointer-events:none';
