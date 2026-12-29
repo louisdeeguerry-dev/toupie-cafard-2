@@ -4475,3 +4475,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** tester puis publier la partie d'essai (toupie forte contre 8 toupies argent), mesurer la perte minimum par duel de 6 à 10 PV, sans toucher à l'équilibrage des vraies parties.
 **Fait :** en ligne à 7 h 34 sur les deux sites, liens à 5, 9 et 10 PV vérifiés. L'Équilibreur conseille 9 PV ; décision de Louis attendue. Carte graphique du PC bloquée : essais faits en rendu logiciel, cinq séries à rejouer après redémarrage.
+
+## 2026-12-29 — Moins d'égalités et de duels à 1-2 % (PC)
+**Prompt optimisé** : Équilibreur : garder 5 PV de perte minimum. Réduire les égalités et les duels gagnés à 1 ou 2 %, pour que la différence de stats se voie, sans qu'un achat d'avance écrase l'autre. Comprendre la cause, comparer les leviers en vraie physique, mettre le meilleur dans la partie d'essai seulement.
+**Fait** : décision des 5 PV notée, travail envoyé à l'Équilibreur (part de l'usure et des coups, puis force des coups, usure, contraste, fenêtre d'égalité). Résultat à venir.
