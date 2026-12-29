@@ -14,11 +14,14 @@ export const ESSAIS = {
   'forte-argent': {
     adversaires: 8,
     moi: globalThis.__ESSAI_EGAL_29_12 ? { lames: 1, poids: 1, elan: 2, puissance: 1 } : globalThis.__ESSAI_ACHATS_29_12 ? { lames: 3, poids: 2, elan: 1, puissance: 1, endurance: 2, inertie: 2 } : {}, // puissance = Rotation ; 29/12 (Louis : « sans amélioration, juste avec les pièces ») : aucun achat, ni lui ni eux. Ancien : globalThis.__ESSAI_ACHATS_29_12 = true
-    // attaque, poids et endurance, aucun gain d'argent (malus de Prime et de Tirelire)
-    pieces: globalThis.__ESSAI_EGAL_29_12 ? null : { base: 'base-lestee', couronne: 'couronne-broyeuse', pointe: 'pointe-friction', ame: 'ame-aimant', engrenage: 'engrenage-standard', ressort: 'ressort-standard' },
+    pieces: globalThis.__ESSAI_EGAL_29_12 ? null : globalThis.__ESSAI_ACHATS_29_12 ? { base: 'base-lestee', couronne: 'couronne-broyeuse', pointe: 'pointe-friction', ame: 'ame-aimant', engrenage: 'engrenage-standard', ressort: 'ressort-standard' }
+      : { base: 'base-cotte', couronne: 'couronne-moletee', pointe: 'pointe-friction', ame: 'ame-epouvantail', engrenage: 'engrenage-rouille', ressort: 'ressort-lamelles' }, // le plus fort de 130 montages niveau 5 joués contre la toupie de base : 93 % des duels (400), 8,5 % de rotation restante d'avance
     eux: globalThis.__ESSAI_EGAL_29_12 || globalThis.__ESSAI_ACHATS_29_12 ? { prime: 2, combo: 1, chance: 1, nid: 1 } : {}, // chance = Trèfle doré
     strategies: ['ferme', 'orpailleur', 'interets'], // src/data/strategies.js, à tour de rôle
   },
+  // Même partie avec le meilleur montage d'ATTAQUE (Poids + Lames) : 63 % des duels (200) contre la toupie de base, pour juger les dégâts au contact
+  attaque: { adversaires: 8, moi: {}, eux: {}, strategies: ['ferme', 'orpailleur', 'interets'],
+    pieces: { base: 'base-noyau', couronne: 'couronne-broyeuse', pointe: 'pointe-tungstene', ame: 'ame-fer', engrenage: 'engrenage-planetaire', ressort: 'ressort-spirale' } },
 };
 export const essai = globalThis.__ESSAI && ESSAIS[globalThis.__ESSAI] ? { ...ESSAIS[globalThis.__ESSAI], id: globalThis.__ESSAI } : null;
 
