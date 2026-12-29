@@ -2,17 +2,20 @@
 // L'étanchéité est posée AVANT tout le reste, dans index.html : stockage en mémoire (la vraie sauvegarde n'est ni lue ni écrite), réseau
 // limité aux fichiers du jeu. Ici : les préparations, la partie et le bilan. Interrupteur : globalThis.__SANS_ESSAIS_29_12 = true
 import { AMELIO, paquet } from './data/boutique.js';
-import { DEPART } from './data/pieces.js';
+import { DEPART, PIECE, NIVEAU_PIECE_MAX, estDepart } from './data/pieces.js';
 import { STRATEGIE } from './strategies.js';
 import { esc } from './outils.js';
 
 // ---------------------------------------------------------------- LA TABLE À RÉGLER (Équilibreur)
 // moi / eux : nombre de lots achetés d'avance, au vrai prix de la boutique (lot commun ; Nid : lot rare, il n'existe pas en commun).
-// Le camp dont les lots coûtent le moins cher reçoit la différence en 💰 au départ : les deux budgets sont toujours égaux.
+// 29/12 (Louis : « tu m'as pas mis une toupie forte, tu m'as mis la toupie de base ») : pieces = ses pièces, niveau 5 ; les budgets ne sont
+// plus égaux, tout le monde part avec le même argent en poche. Ancien essai à budget égal, pièces de départ : globalThis.__ESSAI_EGAL_29_12 = true
 export const ESSAIS = {
   'forte-argent': {
     adversaires: 8,
-    moi: { lames: 1, poids: 1, elan: 2, puissance: 1 }, // puissance = Rotation
+    moi: globalThis.__ESSAI_EGAL_29_12 ? { lames: 1, poids: 1, elan: 2, puissance: 1 } : { lames: 3, poids: 2, elan: 1, puissance: 1, endurance: 2, inertie: 2 }, // puissance = Rotation
+    // attaque, poids et endurance, aucun gain d'argent (malus de Prime et de Tirelire)
+    pieces: globalThis.__ESSAI_EGAL_29_12 ? null : { base: 'base-lestee', couronne: 'couronne-broyeuse', pointe: 'pointe-friction', ame: 'ame-aimant', engrenage: 'engrenage-standard', ressort: 'ressort-standard' },
     eux: { prime: 2, combo: 1, chance: 1, nid: 1 }, // chance = Trèfle doré
     strategies: ['ferme', 'orpailleur', 'interets'], // src/data/strategies.js, à tour de rôle
   },
@@ -30,17 +33,21 @@ export function preparation(lots) {
 
 // Appelé par nouvellePartie (match.js), une fois les joueurs créés
 export function preparerEssai(partie, pvDepart, pv) {
-  const moi = preparation(essai.moi), eux = preparation(essai.eux), budget = Math.max(moi.prix, eux.prix);
+  const moi = preparation(essai.moi), eux = preparation(essai.eux), egal = !essai.pieces, budget = Math.max(moi.prix, eux.prix);
   partie.joueurs.forEach((j, i) => {
     const p = i ? eux : moi;
     j.niveaux = { ...p.niveaux }; j.achats = { ...p.achats };
-    if (!i) { partie.argent += budget - p.prix; return; }
+    if (!i) {
+      if (egal) { partie.argent += budget - p.prix; return; }
+      j.equipe = Object.freeze({ ...essai.pieces }); j.nivPieces = Object.freeze(Object.fromEntries(Object.values(essai.pieces).map(id => [id, estDepart(id) ? 1 : NIVEAU_PIECE_MAX]))); j.skins = [];
+      j.vies = j.pvMax = pvDepart(pv, j.equipe, j.nivPieces); return;
+    }
     j.equipe = { ...DEPART }; j.nivPieces = Object.fromEntries(Object.values(DEPART).map(id => [id, 1])); j.skins = []; // toupie de base
     j.vies = j.pvMax = pvDepart(pv, j.equipe, j.nivPieces);
-    j.terrain = 'aucun'; j.argent = partie.argentBase + budget - p.prix;
+    j.terrain = 'aucun'; j.argent = partie.argentBase + (egal ? budget - p.prix : 0);
     j.strategie = essai.strategies[(i - 1) % essai.strategies.length]; j.style = 'eco'; j.focus = null;
   });
-  partie.essai = { budget, moi, eux, duels: [], argent: {} };
+  partie.essai = { budget: egal ? budget : 0, moi, eux, duels: [], argent: {} };
 }
 export const noterDuel = (partie, d) => partie.essai?.duels.push(d);
 export function noterGain(partie, x) { const E = partie.essai; if (E && x > 0) { const m = partie.manche + 1; E.argent[m] = (E.argent[m] || 0) + x; } }
@@ -63,7 +70,7 @@ export function bilanEssai(partie, place, etape) {
     @media(min-width:721px){#essaiBilan .essai-deux{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}}</style>
     <div class="panneau" role="dialog" aria-modal="true" aria-labelledby="essaiTitre">
     <h2 id="essaiTitre">🧪 ${place}${place === 1 ? 're' : 'e'} place sur ${partie.joueurs.length} · fin à l'étape ${etape}</h2>
-    <p>Toi : ${nomsLots(essai.moi)}<br>Eux : ${nomsLots(essai.eux)} · budget égal : ${E.budget} 💰 chacun · perte minimum par duel : ${globalThis.__PERTE_MIN_ESSAI ?? 5} PV</p>
+    <p>Toi : ${nomsLots(essai.moi)}${essai.pieces ? ` + pièces niveau ${NIVEAU_PIECE_MAX} : ${Object.values(essai.pieces).filter(id => !estDepart(id)).map(id => PIECE[id].nom).join(', ')}` : ''}<br>Eux : ${nomsLots(essai.eux)}${essai.pieces ? ', pièces de départ' : ` · budget égal : ${E.budget} 💰 chacun`} · perte minimum par duel : ${globalThis.__PERTE_MIN_ESSAI ?? 5} PV</p>
     <div class="essai-deux"><table><thead><tr><th>Étape</th><th>Adversaire</th><th>Duel</th><th>Reste au gagnant</th><th>Tes PV</th><th>Ses PV</th></tr></thead><tbody>${lignes}</tbody></table>
     <div><p><b>Argent gagné par manche</b> (total ${total} 💰)</p><div class="gains">${Object.entries(E.argent).map(([m, x]) => `<span>${m} : <b>${x}</b></span>`).join('')}</div></div></div>
     <div class="actions"><button class="btn" id="essaiRejouer" type="button">Rejouer l'essai</button> <button class="btn second" id="essaiFin" type="button">Retour au vrai jeu</button></div></div>`;

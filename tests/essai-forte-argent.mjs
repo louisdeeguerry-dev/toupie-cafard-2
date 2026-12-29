@@ -28,7 +28,7 @@ for (const [cas, opt] of [['pc', { viewport: { width: 1000, height: 650 }, devic
   const d = await p.evaluate(() => { const P = window.__tc2.partie, b = P.joueurs[1]; return { active: P.active, phase: P.phase, manche: P.manche, tuto: P.tuto, n: P.joueurs.length, equipe: Object.values(P.moi.equipe), moi: P.moi.niveaux, bot: b.niveaux, argent: P.argent, argentBot: b.argent, essai: { b: P.essai.budget, moi: P.essai.moi.prix, eux: P.essai.eux.prix }, strategies: P.joueurs.slice(1).map(j => j.strategie), pastille: document.getElementById('essaiPastille')?.getClientRects().length }; });
   ok(d.active && d.manche === 0 && !d.tuto && d.phase === 'jeu' && d.n === 9, `${cas} : la partie démarre seule, étape 1, 9 joueurs`, d);
   ok(!d.equipe.includes('pointe-clou'), `${cas} : ses pièces ne sont pas lues`);
-  ok(d.argent + d.essai.moi === d.argentBot + d.essai.eux, `${cas} : budgets égaux (lots + 💰 de départ)`, [d.argent + d.essai.moi, d.argentBot + d.essai.eux]);
+  ok(d.argent === d.argentBot && d.essai.moi > d.essai.eux && ['couronne-broyeuse', 'pointe-friction', 'ame-aimant'].every(x => d.equipe.includes(x)), `${cas} : toupie forte (pièces + lots), même argent en poche`, [d.argent, d.argentBot, d.essai.moi, d.essai.eux]);
   ok(d.pastille === 1, `${cas} : « Partie d'essai » affiché`);
   await p.evaluate(() => { window.__tc2.acceleration = 8; });
   const t0 = Date.now(); let fini = false, journal = [], duels = 0;
