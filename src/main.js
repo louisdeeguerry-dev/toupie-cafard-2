@@ -20,6 +20,7 @@ import { pausePouce, recadrePause } from './tutoPouce.js'; // 28/12 : pause et d
 import { majCoupDePouce } from './coupDePouce.js'; // 26/12 : Coup de pouce (geste, repère 👆, aide)
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets, resteCamp, diviseurCamp } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
+import { essai, afficherPastille, quitterEssai, bilanEssai } from './essais.js'; // 29/12 : partie d'essai par lien
 import { partie, tutoSobre, nouvellePartie, commencerManche, majPartie, majReseauDuel, prechaufferSolo, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles, preparerImpact } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
@@ -624,7 +625,7 @@ brancherInterface({
   },
   bilan(b) {
     UI.majHud();
-    if (!partie.tuto) { if (b.type === 'cafards') enregistrerMission('cafards', b.tues || 0); else if (b.gagne === true) enregistrerMission('duel'); }
+    if (!partie.tuto && !partie.essai) { if (b.type === 'cafards') enregistrerMission('cafards', b.tues || 0); else if (b.gagne === true) enregistrerMission('duel'); }
     UI.aide(''); UI.minuteur('');
     window.__tuto?.(b.type === 'duel' ? 'bilanDuel' : 'bilan');
     if (partie.tuto && b.type === 'duel' && !save.tutoDuel1 && !globalThis.__TUTO_FUSION_AVANT) { save.tutoDuel1 = true; sauver(save); } // 25/12 : fermé après ce duel = fait
@@ -639,6 +640,10 @@ brancherInterface({
     setTimeout(() => UI.afficherBilan(b, suite), b.type === 'duel' ? 250 : 400);
   },
   fin(r) {
+    if (partie.essai) { // 29/12 : ni récompense, ni mission, ni relevé : le bilan de l'essai seulement
+      const etapeFin = etapeMatch(); UI.majHud(); ronron(0); UI.montrer('quitter', false); UI.montrer('pause', false);
+      setTimeout(() => { baisserMusique(3); sfx.finPartie(r.place <= 4); bilanEssai(partie, r.place, etapeFin); }, 1400); return;
+    }
     actuApresPartie = true; // 26/12 : actualisation du jeu au retour à l'accueil
     UI.majHud();
     if (!partie.tuto) { // missions
@@ -675,6 +680,7 @@ brancherInterface({
 
 let jingleFin = null; // 17/12 : jingle de fin de partie en attente (annulé si on part tout de suite au menu)
 function retourAtelier() {
+  if (essai) return quitterEssai();
   quitterAmi(); finirDefi();
   if (jingleFin) { clearTimeout(jingleFin); jingleFin = null; }
   quitterMatch(); // 24/12 : classé quitté avant la fin = parti (rien si ma partie est finie)
@@ -1582,3 +1588,10 @@ function proposerAchat(id) {
 // Numéro de version affiché au menu (empreinte de main.js) : permet de vérifier qu'on a bien la dernière version en ligne
 document.getElementById('versionJeu').textContent = 'Version ' + (new URL(import.meta.url).searchParams.get('v') || 'locale');
 motApresMiseAJour(UI.bandeau); // 26/12 : « ✨ Jeu mis à jour » après une actualisation
+
+// 29/12 : …/?essai=forte-argent : la partie d'essai se lance toute seule, dès que la scène est prête (src/essais.js)
+if (essai) {
+  save.tutoFait = save.tutoRecompense = true; save.mode = 'normale'; window.__missions = null;
+  afficherPastille(); addEventListener('pointerdown', activerAudio, { once: true }); // le son n'est permis qu'après un toucher
+  sceneInitialePrete.catch(() => {}).then(() => demarrer({ direct: true }));
+}

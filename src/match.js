@@ -5,7 +5,8 @@ import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARE
 import { terrainDuel } from './data/terrains.js';
 import { PIECE } from './data/pieces.js';
 import { compterJoueur } from './compteur.js'; // 26/12 : compteur anonyme (défi entre amis)
-import { noterArgent, noterAchat } from './releve.js'; // 28/12 : relevé anonyme des vraies parties
+import { noterArgent as noterReleve, noterAchat } from './releve.js';
+import { essai, preparerEssai, noterDuel, noterGain } from './essais.js'; // 29/12 : partie d'essai par lien // 28/12 : relevé anonyme des vraies parties
 import { BOTS_VISIBLES, pseudosAdversaires } from './data/pseudos.js';
 import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour, inflation } from './data/boutique.js';
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche, VALEURS_FIXES, gainGobelin } from './stats.js';
@@ -31,6 +32,7 @@ import { creerLectureDuel, recevoirInstantane, lireInstantanes, echantillonToupi
 import { modelesEquipePrets, PERF_SOLO_AVANT, DUEL_PRECHARGE_AVANT } from './topMesh.js';
 
 export const partie = { active: false };
+const noterArgent = (p, source, x) => { noterReleve(p, source, x); noterGain(p, x); };
 // 25/12 (Louis : « dans le tutoriel, plein de choses ne marchent pas ») : le tutoriel montre le jeu tel qu'il est (caméra de suivi,
 // socle, ralenti de chute, coup fatal, accélération) ; il ne garde que ce qui protège le débutant (pas de chrono, bots maladroits
 // qui n'achètent rien, terrain neutre, rien de compté). Ancien tutoriel « sobre » : globalThis.__TUTO_SOBRE_AVANT = true
@@ -45,14 +47,15 @@ import { melanger } from './outils.js';
 // Tout ce qui est choisi à l'atelier (pièces, niveaux de pièces, terrain) est gelé jusqu'à la fin de la partie
 export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPieces = {}, terrain = 'aucun', tuto = false, bureau = 'bois', skins = [], scenario = null } = {}) {
   // 24/12 (Louis) : pseudos inventés et plausibles au lieu de la liste fixe (ancien : __BOTS_VISIBLES)
-  const noms = BOTS_VISIBLES ? melanger([...NOMS_BOTS]) : pseudosAdversaires(PARTIE.joueurs, { exclus: [pseudo] });
+  const NB = essai && mode === 'normale' ? 1 + essai.adversaires : PARTIE.joueurs;
+  const noms = BOTS_VISIBLES ? melanger([...NOMS_BOTS]) : pseudosAdversaires(NB, { exclus: [pseudo] });
   const nivEquipe = Object.fromEntries(Object.values(equipe).map(id => [id, nivPieces[id] || 1]));
   const pv0 = pvDepart(PARTIE.pv, equipe, nivEquipe);
   const joueurs = [{ nom: pseudo, bot: false, vies: pv0, pvMax: pv0, equipe: Object.freeze({ ...equipe }), nivPieces: Object.freeze(nivEquipe),
     terrain, bureau, skins, niveaux: {}, achats: {}, elimine: false, place: 0 }];
   partie.bannies = [];
   partie.tuto = tuto;
-  for (let i = 1; i < PARTIE.joueurs; i++) joueurs.push((b => Object.assign(b, { bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: Object.values(b.equipe || {}).filter(() => Math.random() < 0.03) } /* skins des bots : rares, comme pour le joueur */))(creerBot(noms[i])));
+  for (let i = 1; i < NB; i++) joueurs.push((b => Object.assign(b, { bureau: BUREAUX[Math.floor(Math.random() * BUREAUX.length)].id, skins: Object.values(b.equipe || {}).filter(() => Math.random() < 0.03) } /* skins des bots : rares, comme pour le joueur */))(creerBot(noms[i])));
   if (tuto) for (const j of joueurs) if (j.bot) j.habilete = 0.15; // tutoriel : bots maladroits
   // 25/12 : terrain neutre dans le tutoriel (avant, 35 % des bots y venaient avec un terrain : rebond, colle ou cuve changeaient le duel
   // sans que rien ne l'explique) ; leurs bureaux restent variés
@@ -67,6 +70,7 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
     // augmentes : scénario de raretés (le même pour tous ; en multijoueur, tiré par l'hôte), proposition en cours
     nbDuels: 0, /* 15/12 : remis à 0 à chaque partie (avant, il continuait d'une partie à l'autre) */ scenarioAug: tuto ? (globalThis.__TUTO_SOBRE_AVANT ? null : SCENARIO_TUTO) : scenario ? SCENARIO(scenario) : tirerScenario(), offreAug: null,
   });
+  if (essai && mode === 'normale') { partie.argentBase = PARTIE.argentSansTerrain; preparerEssai(partie, pvDepart, PARTIE.pv); } else partie.essai = null;
   for (const j of joueurs) { j.aug = { ids: [], etat: {} }; j.tuesTotal = 0; j.victoires = 0; j.serie = 0; }
   return partie;
 }
@@ -535,6 +539,7 @@ function finDuel() {
   // augmentes (Tout ou rien, Bouée, Sursis, Vampire…) : PV réellement retirés
   const rA = gagne !== false ? infliger(gagne === true ? partie.moi : null, adv, deg) : null; // victoire ou égalité : l'adversaire perd ses vies
   const rM = gagne !== true ? infliger(gagne === false ? adv : null, partie.moi, deg) : null; // défaite ou égalité : toi aussi
+  noterDuel(partie, { etape: etape(), adversaire: adv.nom, strategie: adv.strategie, gagne, reste: partie.resultat.reste, perdus: rM?.degats || 0, enleves: rA?.degats || 0 });
   { const x = argentDuel(partie.moi, gagne); partie.argent += x; noterArgent(partie, 'duel', x); } adv.argent = (adv.argent || 0) + argentDuel(adv, gagne == null ? null : !gagne);
   terminerManche({ type: 'duel', gagne, adversaire: adv.nom, degats: gagne === true ? rA.degats : rM ? rM.degats : deg, notesAug: [...(rA?.notes || []).filter(n => n === 'vampire'), ...(rM?.notes || [])], tempsEcoule: !!partie.resultat.tempsEcoule,
     contacts: partie.contacts, duree: partie.chrono });
