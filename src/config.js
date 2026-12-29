@@ -19,6 +19,9 @@ const COUP_GOBELIN_AVANT = 2.6 * 1.45 * 1.5, COUP = 40 / 6;
 // attaque : dans un coup, ce que la toupie a en plus ou en moins de la toupie de base (Lames, Poids, Élan, Rotation) compte × attaque ; toupie de base inchangée, contre un gobelin aussi (combat.js, ecartAttaque)
 // defense : l'effet de l'Inertie sur les chocs, contre un gobelin comme contre une toupie, × defense (combat.js, partRecue) ; ni l'usure ni les murs. Avant : globalThis.__ECARTS_AVANT_29_12 = true
 export const ECARTS = globalThis.__ECARTS_AVANT_29_12 || globalThis.__COUPS_AVANT_29_12 ? { attaque: 1, defense: 1 } : { attaque: 2, defense: 5, ...globalThis.__ECARTS };
+// 29/12 (Louis : « le blocage, il empêche que le contact avec le gobelin nous fasse perdre de la vitesse ») : même chance et même effet qu'en duel, la rotation
+// perdue au contact est annulée (la toupie rebondit et frappe normalement). Seulement avec les réglages du 29/12. Avant : globalThis.__BLOCAGE_DUEL_SEUL = true
+export const BLOCAGE_GOBELINS = ECARTS.defense !== 1 && !globalThis.__BLOCAGE_DUEL_SEUL;
 export const FORCE_COUPS = globalThis.__COUPS_AVANT_29_12 ? 1 : 1.15;
 export const MEME_COUP = !globalThis.__COUP_DIFFERENT_AVANT_28_12;
 export const RAPPORT_COUP = MEME_COUP ? COUP / COUP_GOBELIN_AVANT : 1;
