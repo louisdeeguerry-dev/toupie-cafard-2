@@ -4470,3 +4470,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** réunir les notifications, la partie d'essai et le premier réglage, sans changer l'équilibrage des vraies parties avant les retours de Louis.
 **Fait :** réunis (33062fa), essais en cours. Le réglage n'agit que dans la partie d'essai ; un second lien essaiera une perte minimum de 10 PV par duel. Mesure : le réglage seul ne punit pas assez le tout-argent.
+
+## 2026-12-29 — Partie d'essai en ligne, perte minimum mesurée (PC)
+
+**Prompt optimisé :** tester puis publier la partie d'essai (toupie forte contre 8 toupies argent), mesurer la perte minimum par duel de 6 à 10 PV, sans toucher à l'équilibrage des vraies parties.
+**Fait :** en ligne à 7 h 34 sur les deux sites, liens à 5, 9 et 10 PV vérifiés. L'Équilibreur conseille 9 PV ; décision de Louis attendue. Carte graphique du PC bloquée : essais faits en rendu logiciel, cinq séries à rejouer après redémarrage.
