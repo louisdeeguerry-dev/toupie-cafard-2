@@ -26,8 +26,8 @@
     var perte = +new URLSearchParams(location.search).get('perte'); if (perte >= 1 && perte <= 50) globalThis.__PERTE_MIN_ESSAI = perte; // perte minimum par duel, à essayer
   } catch (e) { /* pas d'essai */ }
 })();
-// 29/12 : le nouvel équilibrage (docs/REGLAGE-29-12.md) attend les retours de Louis : actif dans la partie d'essai seulement. Le mettre en ligne = retirer cette ligne.
-if (!globalThis.__ESSAI && !globalThis.__REGLAGE_29_12) globalThis.__COUPS_AVANT_29_12 = globalThis.__DEGATS_ACHAT_AVANT_29_12 = globalThis.__PIECES_FORCE_AVANT_29_12 = true;
+// 29/12 (Louis : « c'est parfait comme ça […] tu mets en ligne ») : le nouvel équilibrage (docs/REGLAGE-29-12.md) est actif dans toutes les parties. Pour revenir à l'ancien partout :
+// globalThis.__COUPS_AVANT_29_12 = globalThis.__DEGATS_ACHAT_AVANT_29_12 = globalThis.__PIECES_FORCE_AVANT_29_12 = true;
 // 24/12 (beauté du jeu, étape 1) : nouvelle famille d'interface ; ancienne interface : globalThis.__INTERFACE_AVANT = true
 if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2');
 // 5/12 (Louis : écran noir sur le Pixel d'un ami) : si le jeu ne démarre pas, on affiche POURQUOI au lieu d'un écran noir,

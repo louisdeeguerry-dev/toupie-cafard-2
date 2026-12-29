@@ -38,7 +38,7 @@ const mesurer = async src => { const { ph, reset, Tp, gob } = await eval(src), E
   return r; };
 const ok = [], v = (nom, b, d) => { ok.push(b); console.log((b ? 'OK    ' : 'ÉCHEC ') + nom + ' — ' + d); }, f = x => x.toFixed(3);
 const ANCIEN = { Arc: 2 / 3.0651, Laser: 3 / 3.6782, Feu: 6 / 9.4313 };
-for (const [quoi, g] of [['réglage du 29/12', { __REGLAGE_29_12: true }], ['interrupteur', { __REGLAGE_29_12: true, __POUVOIRS_AVANT_29_12: true }], ['vraie partie', null]]) {
+for (const [quoi, g] of [['réglage du 29/12', { __REGLAGE_29_12: true }], ['interrupteur', { __REGLAGE_29_12: true, __POUVOIRS_AVANT_29_12: true }], ['ancien réglage', { __COUPS_AVANT_29_12: true, __DEGATS_ACHAT_AVANT_29_12: true, __PIECES_FORCE_AVANT_29_12: true }]]) {
   const pg = await page(R, g), r = await pg.evaluate(mesurer, imports);
   for (const [n, [a, b]] of Object.entries(r)) { const att = quoi === 'réglage du 29/12' ? 1 : ANCIEN[n.split(/[ ,]/)[0]]; v(quoi + ' : ' + n, a > 0 && Math.abs(b / a / att - 1) < (n[0] === 'F' ? 0.03 : 0.001), `gobelin ${f(a)} PV, toupie ${f(b)} %, rapport ${f(b / a)} (attendu ${f(att)})`); }
   await pg.context().close(); }

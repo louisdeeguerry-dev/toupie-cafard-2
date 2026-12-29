@@ -29,7 +29,7 @@ const mesurer = async src => { const { ph, reset, Tp, gob } = await eval(src); c
     return [s / n, vie / n]; };
   const seul = perte(0, false)[0]; for (const b of [0, 0.5, 1]) { const [p, v] = perte(b, true); r[b] = { perte: p - seul, coup: v }; } return r; };
 let mal = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'ÉCHEC ') + m); if (!c) mal++; }, pres = (a, b, e) => Math.abs(a - b) <= e;
-const [neuf, ancien] = await Promise.all([page(R, { __REGLAGE_29_12: true, __SANS_COMPTEUR_26_12: true }), page(R, { __SANS_COMPTEUR_26_12: true })]);
+const [neuf, ancien] = await Promise.all([page(R, { __REGLAGE_29_12: true, __SANS_COMPTEUR_26_12: true }), page(R, { __COUPS_AVANT_29_12: true, __DEGATS_ACHAT_AVANT_29_12: true, __PIECES_FORCE_AVANT_29_12: true, __SANS_COMPTEUR_26_12: true })]);
 const n = await neuf.evaluate(mesurer, imports), a = await ancien.evaluate(mesurer, imports); console.log(JSON.stringify({ n, a }));
 ok(n[0].perte > 1, 'sans Blocage : un contact coûte ' + n[0].perte.toFixed(2) + ' tr/min');
 ok(pres(n[0.5].perte / n[0].perte, 0.5, 0.04), '50 % de Blocage : moitié de la perte');
