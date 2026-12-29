@@ -21,6 +21,10 @@ const COUP_GOBELIN_AVANT = 2.6 * 1.45 * 1.5, COUP = 40 / 6;
 export const ECARTS = globalThis.__ECARTS_AVANT_29_12 || globalThis.__COUPS_AVANT_29_12 ? { attaque: 1, defense: 1 } : { attaque: 2, defense: 5, ...globalThis.__ECARTS };
 // 29/12 (Louis : « le blocage, il empêche que le contact avec le gobelin nous fasse perdre de la vitesse ») : même chance et même effet qu'en duel, la rotation
 // perdue au contact est annulée (la toupie rebondit et frappe normalement). Seulement avec les réglages du 29/12. Avant : globalThis.__BLOCAGE_DUEL_SEUL = true
+// 29/12 (Louis : « un gobelin en moins, ça devrait déjà être un gros désavantage […] au minimum 5 gobelins sur le terrain ») : un gobelin de Nid vaut DEUX fois plus
+// (PRIX_PROPRE.nid = 2, data/pieces.js) : le malus de Nid d'une pièce retire deux fois moins de gobelins pour les mêmes bonus. Avant : globalThis.__NID_AVANT_29_12 = true
+export const NID_29_12 = !globalThis.__NID_AVANT_29_12 && !globalThis.__COUPS_AVANT_29_12;
+export const GOBELINS_MINI = NID_29_12 ? 5 : 1; // gobelins sur le bureau au début d'un lancer, quel que soit le Nid
 export const BLOCAGE_GOBELINS = ECARTS.defense !== 1 && !globalThis.__BLOCAGE_DUEL_SEUL;
 export const FORCE_COUPS = globalThis.__COUPS_AVANT_29_12 ? 1 : 1.15;
 export const MEME_COUP = !globalThis.__COUP_DIFFERENT_AVANT_28_12;

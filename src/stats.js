@@ -3,7 +3,7 @@
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT, PIECES_PLANCHER } from './data/pieces.js';
 import { ecartAttaque, partRecue } from './combat.js';
-import { ECARTS, TOILE_UNIQUE, TOILE_FREIN, POUVOIRS_UNIQUES, LASER_BASE, probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, HAUSSE_APRES_PALIERS, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT, RAPPORT_COUP, MEME_COUP, BLOCAGE_GOBELINS } from './config.js';
+import { ECARTS, TOILE_UNIQUE, TOILE_FREIN, POUVOIRS_UNIQUES, LASER_BASE, probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, HAUSSE_APRES_PALIERS, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT, RAPPORT_COUP, MEME_COUP, BLOCAGE_GOBELINS, GOBELINS_MINI } from './config.js';
 // 26/12 (Coup de pouce) : réglé par l'Équilibreur (docs/EQUILIBRE-COUP-DE-POUCE.md ; avant : base 0,5). Tout le monde a le geste (base) ; la stat le rend plus fort.
 // Base basse exprès : le gain en gobelins plafonne vers une part de 0,5 ; en partant de 0,5, les points n'ajoutaient presque rien.
 // À points égaux, il doit rendre moins de vitesse que l'Élan (mesure : tests/pouce-vs-elan.mjs).
@@ -124,7 +124,7 @@ export const STATS = [
     fmt: s => s.toupies > 1 ? `${s.toupies} toupies par lancer, chacune à pleine vitesse` : '1 toupie par lancer' },
   // Bureau (économie, repris de l'atelier du jeu 1) : améliorables en partie, et donnés ou retirés par certaines pièces
   { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de gobelins sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-gobelin : +0,5 = un gobelin de plus un lancer sur deux. Boutique : rare +0,5, épique +1, légendaire +1,5.',
-    fmt: s => !s.nid ? '10 gobelins sur le bureau' : s.nid === -9 ? '1 gobelin sur le bureau' : s.nid % 1 ? `${nb(10 + s.nid)} gobelins sur le bureau (${Math.floor(10 + s.nid)} et ${Math.ceil(10 + s.nid)}, un lancer sur deux)` : `${10 + s.nid} gobelins sur le bureau` },
+    fmt: s => !s.nid ? '10 gobelins sur le bureau' : 10 + s.nid <= GOBELINS_MINI ? `${GOBELINS_MINI} gobelin${GOBELINS_MINI > 1 ? 's' : ''} sur le bureau` : s.nid % 1 ? `${nb(10 + s.nid)} gobelins sur le bureau (${Math.floor(10 + s.nid)} et ${Math.ceil(10 + s.nid)}, un lancer sur deux)` : `${10 + s.nid} gobelins sur le bureau` },
   { id: 'prime', groupe: 'bureau', nom: 'Prime', icone: '💰', desc: 'Chaque gobelin écrasé rapporte plus.',
     fmt: s => VALEURS_FIXES() ? `${sg(s.primePlus)} 💰 par gobelin` /* 27/12 : valeurs fixes */ : s.prime >= 1 ? `+${nb((s.prime - 1) * 100)} % d'argent par gobelin` : `−${nb((1 - s.prime) * 100)} % d'argent par gobelin` },
   { id: 'chance', groupe: 'bureau', nom: 'Trèfle doré', icone: '🍀', special: true, desc: 'Des gobelins dorés qui rapportent 4 fois plus.',

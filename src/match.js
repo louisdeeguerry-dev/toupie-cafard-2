@@ -1,7 +1,7 @@
 // Le déroulement d'une partie : salon de 8 joueurs (toi + bots), étapes de 3 LANCERS contre les cafards + 1 duel,
 // économie entre les manches, vies, éliminations, classement final.
 // La toupie choisie avant la partie est VERROUILLÉE jusqu'à la fin : en partie, on n'achète que des niveaux.
-import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE, EQUILIBRE_17_12, RAPPORT_COUP } from './config.js';
+import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, RAIL_XMAX, railZ, tirerRarete, ARENE_R, angleRail, RAIL_ANGLE_BASE, EQUILIBRE_17_12, RAPPORT_COUP, GOBELINS_MINI } from './config.js';
 import { terrainDuel } from './data/terrains.js';
 import { PIECE } from './data/pieces.js';
 import { compterJoueur } from './compteur.js'; // 26/12 : compteur anonyme (défi entre amis)
@@ -93,7 +93,7 @@ export const mesStats = () => statsToupie(partie.moi.equipe, partie.moi.niveaux,
 const niv = id => partie.moi.niveaux[id] || 0;
 const ach = id => partie.moi.achats?.[id] || 0; // nombre d'achats (prix et plafond)
 // 9/12 : Nid au demi-cafard : la moitié de cafard en plus (ou en moins) arrive un lancer sur deux
-export const capacite = () => { const n = mesStats().nid, e = Math.trunc(n), demi = n - e ? (partie.lancerCafards % 2 === 0 ? Math.sign(n) : 0) : 0; return Math.max(1, CAFARDS.capacite + e + demi); }; // 15/12 (audit) : au moins 1 cafard (Nid ≥ −9), plus le minimum de 4 oublié
+export const capacite = () => { const n = mesStats().nid, e = Math.trunc(n), demi = n - e ? (partie.lancerCafards % 2 === 0 ? Math.sign(n) : 0) : 0; return Math.max(GOBELINS_MINI, CAFARDS.capacite + e + demi); }; // 15/12 (audit) : au moins 1 cafard (Nid ≥ −9), plus le minimum de 4 oublié
 const chanceDore = () => mesStats().chanceDore;
 // Adversaire du prochain duel : jamais deux fois de suite le même (s'il y a le choix)
 function choisirAdversaire() {

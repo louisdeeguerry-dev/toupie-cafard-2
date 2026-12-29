@@ -22,6 +22,9 @@ export const ESSAIS = {
   // Même partie avec le meilleur montage d'ATTAQUE (Poids + Lames) : 63 % des duels (200) contre la toupie de base, pour juger les dégâts au contact
   attaque: { adversaires: 8, moi: {}, eux: {}, strategies: ['ferme', 'orpailleur', 'interets'],
     pieces: { base: 'base-noyau', couronne: 'couronne-broyeuse', pointe: 'pointe-tungstene', ame: 'ame-fer', engrenage: 'engrenage-planetaire', ressort: 'ressort-spirale' } },
+  // 29/12 (Louis : « un test avec une toupie qui tape très fort ») : le même montage + 5 achats de Lames et 3 de Poids : 97 % des duels gagnés, 10 % de rotation d'avance (200 duels)
+  'tape-fort': { adversaires: 8, moi: { lames: 5, poids: 3 }, eux: {}, strategies: ['ferme', 'orpailleur', 'interets'],
+    pieces: { base: 'base-noyau', couronne: 'couronne-broyeuse', pointe: 'pointe-tungstene', ame: 'ame-fer', engrenage: 'engrenage-planetaire', ressort: 'ressort-spirale' } },
 };
 export const essai = globalThis.__ESSAI && ESSAIS[globalThis.__ESSAI] ? { ...ESSAIS[globalThis.__ESSAI], id: globalThis.__ESSAI } : null;
 

@@ -1,5 +1,5 @@
 import { TERRAINS } from './terrains.js';
-import { PARFAIT_AVANT, RAPPORT_COUP } from '../config.js';
+import { PARFAIT_AVANT, RAPPORT_COUP, NID_29_12 } from '../config.js';
 // Le catalogue des pièces. Toupie = 4 emplacements (base, couronne, pointe, âme) ; lanceur = 2 (engrenage, ressort).
 // Chaque pièce donne des NIVEAUX dans les stats du jeu 1 (voir src/stats.js).
 //
@@ -54,7 +54,8 @@ export function niveauxPiece(p, k = 1) {
   // si le Nid est un bonus, les malus sont réduits dans la même proportion de valeur (on ne paie jamais pour 0,68 cafard affiché 0,5) ;
   // si c'est un malus, ce sont les bonus qui sont réduits.
   if (r.nid && typeof bilanValeur === 'function' && VALEUR_STATS) {
-    const q = Math.trunc(2 * r.nid + Math.sign(r.nid) * 1e-9) / 2;
+    // 29/12 : malus, l'arrondi se fait en valeur (comme quand un gobelin valait 1 point) : les bonus de la pièce ne changent pas ; puis au demi-gobelin de plus en moins
+    const v = NID_29_12 && r.nid < 0 ? valeurStat('nid', 1) : 1, q = Math.trunc(2 * v * r.nid + Math.sign(r.nid) * 1e-9) / 2 / v;
     if (q !== r.nid) {
       const bonus = r.nid > 0, base = { ...r, nid: q };
       const essai = k => { const t = { ...base }; for (const s of Object.keys(t)) if (s !== 'nid' && (bonus ? t[s] < 0 : t[s] > 0)) t[s] *= k; return t; };
@@ -64,6 +65,7 @@ export function niveauxPiece(p, k = 1) {
       const k = (lo + hi) / 2;
       Object.assign(r, essai(k));
     }
+    r.nid = Math.floor(2 * r.nid + 1e-9) / 2;
   }
   return r;
 }
@@ -104,7 +106,7 @@ export const PIECES = [
   { id: 'pointe-friction', slot: 'pointe', nom: 'Pointe à friction', rarete: 'rare', forme: 'ventouse', couleur: 0x6b4b2b,
     niveaux: { endurance: 4, glisse: 2, prime: -3 }, desc: 'Accroche le plateau et tourne longtemps, mais écrase mal les gobelins (prime réduite).' },
   { id: 'ame-epouvantail', slot: 'ame', nom: 'Âme épouvantail', rarete: 'rare', forme: 'oeil', couleur: 0xc0392b,
-    niveaux: { critique: 3, endurance: 3, nid: -5 }, desc: 'Un œil menaçant : les gobelins fuient le bureau (5 de moins), mais la toupie, sans distraction, frappe juste et tient longtemps.' },
+    niveaux: { critique: 3, endurance: 3, nid: -5 }, desc: 'Un œil menaçant : les gobelins fuient le bureau, mais la toupie, sans distraction, frappe juste et tient longtemps.' },
   { id: 'ame-dragon', slot: 'ame', nom: 'Âme dragon', rarete: 'epique', forme: 'dragon', couleur: 0x1f4a35,
     niveaux: { tirelire: 4, nid: -4 }, desc: 'Un dragon couché sur son trésor : il chasse les gobelins du bureau, mais fait fructifier l\'or (beaucoup plus d\'intérêts).' },
   // 1/12 (Louis) : l'ANCIENNE Couronne bouclier (avant l'ajout du Blocage), gardée comme pièce à part entière
@@ -454,7 +456,7 @@ const CRITIQUE_PRIX_AVANT = !!globalThis.__CRITIQUE_PRIX_AVANT_28_12 || !!global
 // 29/12 (docs/REGLAGE-29-12.md) : prix justes des nouvelles valeurs de Poids, Lames, Élan et Rotation (DEGATS_29_12, plus bas). Avant (1, 1, 1 et 3) : globalThis.__DEGATS_ACHAT_AVANT_29_12 = true
 export const DEGATS_29_12 = !globalThis.__DEGATS_ACHAT_AVANT_29_12 && !EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k]);
 // 29/12 (docs/MEMES-STATS-29-12.md) : Blocage × 1 → × 2,5, valeur inchangée, pièces suivies par le budget : avec ses pièces il finissait 1,8e en moyenne. Avant : globalThis.__BLOCAGE_PRIX_AVANT_29_12 = true
-export const PRIX_PROPRE = { ...(CRITIQUE_PRIX_AVANT ? {} : { critique: 1.5 }), ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: globalThis.__FEU_PRIX_AVANT_28_12 ? 2 : 2.6, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }), ...(DEGATS_29_12 ? { poids: 1.5, lames: 1.6, elan: 0.45, puissance: 1.3, ...(globalThis.__BLOCAGE_PRIX_AVANT_29_12 ? {} : { blocage: 2.5 }) } : {}) };
+export const PRIX_PROPRE = { ...(CRITIQUE_PRIX_AVANT ? {} : { critique: 1.5 }), ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: globalThis.__FEU_PRIX_AVANT_28_12 ? 2 : 2.6, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }), ...(DEGATS_29_12 ? { poids: 1.5, lames: 1.6, elan: 0.45, puissance: 1.3, ...(globalThis.__BLOCAGE_PRIX_AVANT_29_12 ? {} : { blocage: 2.5 }) } : {}), ...(NID_29_12 ? { nid: 2 } : {}) }; // Nid : 29/12, voir NID_29_12 (config.js)
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1

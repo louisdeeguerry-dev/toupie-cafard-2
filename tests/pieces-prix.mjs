@@ -36,7 +36,7 @@ function bilan(R, prix, nom) {
     if (p.multi) continue;
     for (let k = 1; k <= p.max; k++) {
       const { g, p: m } = valeur(p.niv[k - 1], prix); if (!g && !m) continue; nb++;
-      const e = Math.abs(g - m); pires = Math.max(pires, e); if (e > 1e-6) faux.push(`${id} niv ${k} : ${g.toFixed(3)} / ${m.toFixed(3)}`);
+      const e = p.niv[k - 1].nid < 0 && m >= g && m - g <= 0.5 + 1e-6 ? 0 : Math.abs(g - m); /* 29/12 : malus de Nid arrondi au demi-gobelin de plus en moins, bonus inchangés */ pires = Math.max(pires, e); if (e > 1e-6) faux.push(`${id} niv ${k} : ${g.toFixed(3)} / ${m.toFixed(3)}`);
       if (k === 1) { if (Math.abs(g - R.budget) < 1e-6) auBudget++; else if (g < R.budget) sousBudget++; else faux.push(`${id} : bonus ${g.toFixed(3)} > budget`); }
     }
   }
@@ -47,7 +47,7 @@ function bilan(R, prix, nom) {
 // 1) au vrai prix
 const R = releve({});
 verifier(R.meme, 'la boutique et les pièces lisent la MÊME table PRIX_PROPRE (src/data/pieces.js)');
-verifier(JSON.stringify(R.prix) === JSON.stringify({ critique: 1.5 /* 28/12 : critique partout */, pouce: 0.39 /* 28/12 soir : Coup de pouce comme l'Élan */, precision: 2.5, amplification: 3, puissance: 1.3, feu: 2.6 /* 28/12 */, laser: 3, poids: 1.5, lames: 1.6, elan: 0.45 /* 29/12 : docs/REGLAGE-29-12.md */, blocage: 2.5 /* 29/12 : docs/MEMES-STATS-29-12.md */ }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
+verifier(JSON.stringify(R.prix) === JSON.stringify({ critique: 1.5 /* 28/12 : critique partout */, pouce: 0.39 /* 28/12 soir : Coup de pouce comme l'Élan */, precision: 2.5, amplification: 3, puissance: 1.3, feu: 2.6 /* 28/12 */, laser: 3, poids: 1.5, lames: 1.6, elan: 0.45 /* 29/12 : docs/REGLAGE-29-12.md */, blocage: 2.5 /* 29/12 : docs/MEMES-STATS-29-12.md */, nid: 2 /* 29/12 : Louis */ }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
 bilan(R, R.prix, 'vrai prix');
 const multi = Object.entries(R.pieces).filter(([, p]) => p.multi).map(([id]) => id);
 console.log(`     exceptions voulues (Multi-lancer, effet fixe) : ${multi.join(', ')}`);
