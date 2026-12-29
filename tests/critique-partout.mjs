@@ -49,16 +49,16 @@ const mesurer = async src => { const { ph, bugs, P, cfg, FX, reset, Tp, gob } = 
     const f = fab(p, m); if (nom.startsWith('duel') && m === 2.5) continue; let s = 0; const n = p === 0 || p === 1 ? 40 : N; for (let i = 0; i < n; i++) s += f(); s /= n; f.fin?.();
     if (p === 0) ref[nom] = s; const k = 1 + p * (m - 1); r.push({ nom, p, m, moy: s, rapport: s / ref[nom], attendu: k });
   }
-  // feu : un gobelin (ou une toupie) dans une flamme fixe pendant 4 s, à 30 et 60 images/s
+  // feu : un gobelin (ou une toupie) dans une flamme fixe pendant 4 s (2 s en duel depuis le 29/12 : le Feu y est plus fort, la toupie visée tombait avant la fin de la mesure), à 30 et 60 images/s
   const feu = (duelOui, p, fps, essais) => { let tot = 0;
     for (let e = 0; e < essais; e++) { reset(duelOui); const a = Tp({}, 'joueur', -0.12, 0); crit(a, p); a.s.feu = 0; a.s.feuDuree = 0;
       let cible, perte; if (duelOui) { cible = Tp({}, 'adverse', 0.1, 0); } else cible = gob(0.1, 0);
       E.nouvelleFlamme(0.1, 0, 0.04, 99, 1, a); const v0 = duelOui ? cible.rotation : cible.vie;
       // la toupie visée garde sa rotation (on ne mesure que le feu) : on retire l'usure naturelle mesurée sans flamme
-      for (let i = 0; i < 4 * fps; i++) { a.x = -0.12; a.z = 0; a.vx = a.vz = 0; if (duelOui) { cible.x = 0.1; cible.z = 0; cible.vx = cible.vz = 0; } ph.majToupies(1 / fps, cb); }
+      for (let i = 0; i < (duelOui ? 2 : 4) * fps; i++) { a.x = -0.12; a.z = 0; a.vx = a.vz = 0; if (duelOui) { cible.x = 0.1; cible.z = 0; cible.vx = cible.vz = 0; } ph.majToupies(1 / fps, cb); }
       perte = duelOui ? v0 - cible.rotation + (cible.feuCrit || 0) * p * (a.s.critMult - 1) /* reste de la dernière portion, reporté sur la brûlure suivante */ : v0 - cible.vie; E.flammes.length = 0; tot += perte; }
     return tot / essais; };
-  const usure = fps => { reset(true); const a = Tp({}, 'joueur', -0.12, 0); a.s.feu = 0; a.s.feuDuree = 0; const b = Tp({}, 'adverse', 0.1, 0); const v0 = b.rotation; for (let i = 0; i < 4 * fps; i++) { a.x = -0.12; a.z = 0; a.vx = a.vz = 0; b.x = 0.1; b.z = 0; b.vx = b.vz = 0; ph.majToupies(1 / fps, cb); } return v0 - b.rotation; };
+  const usure = fps => { reset(true); const a = Tp({}, 'joueur', -0.12, 0); a.s.feu = 0; a.s.feuDuree = 0; const b = Tp({}, 'adverse', 0.1, 0); const v0 = b.rotation; for (let i = 0; i < 2 * fps; i++) { a.x = -0.12; a.z = 0; a.vx = a.vz = 0; b.x = 0.1; b.z = 0; b.vx = b.vz = 0; ph.majToupies(1 / fps, cb); } return v0 - b.rotation; };
   const F = {};
   for (const duelOui of [false, true]) for (const fps of [30, 60]) { const u = duelOui ? usure(fps) : 0;
     for (const p of [0, 0.5, 1]) F[`${duelOui ? 'duel' : 'gobelin'}|${fps}|${p}`] = feu(duelOui, p, fps, p === 0.5 ? 40 : 2) - u; }
