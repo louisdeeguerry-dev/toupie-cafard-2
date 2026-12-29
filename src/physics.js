@@ -2,7 +2,7 @@
 // et les pouvoirs repris du jeu 1 (critique, feu, second souffle, éclairs, tourbillon, agressivité).
 import * as THREE from 'three';
 import { scene } from './scene.js';
-import { ARENE_R, MASSE_BASE, DEGATS_BASE, LASER_BASE, POUVOIRS_UNIQUES, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT, RAPPORT_COUP, BLOCAGE_GOBELINS } from './config.js';
+import { ARENE_R, MASSE_BASE, DEGATS_BASE, LASER_BASE, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_FREIN, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT, RAPPORT_COUP, BLOCAGE_GOBELINS } from './config.js';
 import { reglesCombat, degatsUniques, degats, ecartAttaque, partRecue, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, poidsCoup, elanDeBase, pouceSurLancer, pouvoirAvecLames, ampliDuel } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
@@ -71,7 +71,7 @@ export const CHOC = {
   poussee: 0.12, delai: 0.2, projection: CHOCS_AVANT ? 0.008 : 0, // poussée sur le côté au contact, délai entre deux coups d'un même duo, projection
   // 25/12 (Louis : « un tout petit peu plus fort, mais pas plus loin ») : force du Tourbillon sur les GOBELINS seulement ; portée et duel inchangés.
   tornadeCafard: globalThis.__TORNADE_CAFARD_AVANT_25_12 ? 1 : 1.2,
-  tornadeToupie: 0.4, feuToupie: 0.009 / RAPPORT_COUP /* 28/12 : f.force contient DEGATS_BASE ; duel inchangé */ /* avant le 26/12 (× force) */, feuRefGobelin: FEU_REF.gobelin, feuRefToupie: FEU_REF.toupie /* 26/12 (Louis) : par seconde et par passage, pour une force de 1 (forceFeu) : points de vie d'un gobelin, part de la rotation de départ d'une toupie */, toileFrein: globalThis.__TOILE_AVANT_26_12 ? 0.28 : 0.03, toileRotation: 0.013, piegeFrein: 0.25, piegeRotation: 0.02 /* 26/12 : piège de gobelin, à chaque ENTRÉE dedans (voir freiner) */, laserToupie: POUVOIRS_UNIQUES ? LASER_BASE / 100 : 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: POUVOIRS_UNIQUES ? DEGATS_BASE / 100 : 0.02, /* 29/12 : les mêmes nombres que contre un gobelin (config.js) */ // pouvoirs contre les toupies
+  tornadeToupie: 0.4, feuToupie: 0.009 / RAPPORT_COUP /* 28/12 : f.force contient DEGATS_BASE ; duel inchangé */ /* avant le 26/12 (× force) */, feuRefGobelin: FEU_REF.gobelin, feuRefToupie: FEU_REF.toupie /* 26/12 (Louis) : par seconde et par passage, pour une force de 1 (forceFeu) : points de vie d'un gobelin, part de la rotation de départ d'une toupie */, toileFrein: globalThis.__TOILE_AVANT_26_12 ? 0.28 : TOILE_UNIQUE ? TOILE_FREIN : 0.03 /* 29/12 : le même nombre que contre un gobelin */, toileRotation: 0.013, piegeFrein: 0.25, piegeRotation: 0.02 /* 26/12 : piège de gobelin, à chaque ENTRÉE dedans (voir freiner) */, laserToupie: POUVOIRS_UNIQUES ? LASER_BASE / 100 : 0.03, /* 10/12 : +20 % (Louis : « augmenter un petit peu ») */ laserLong: 2, arcToupie: POUVOIRS_UNIQUES ? DEGATS_BASE / 100 : 0.02, /* 29/12 : les mêmes nombres que contre un gobelin (config.js) */ // pouvoirs contre les toupies
   masseRef: 1.72, vRefPouvoir: 0.244, arcPeriode: 3, // poids moyen (÷ poids de base) des tireurs et vitesse moyenne pendant la charge (mesurés)
 };
 
@@ -304,8 +304,8 @@ function lancerToile(t) {
   const dc = Math.hypot(x, z), lim = ARENE_R - rayon; if (dc > lim) { x *= lim / dc; z *= lim / dc; }
   // Jet de soie : la toile vole jusqu'au point visé (0,3 s) et ne devient un piège qu'à l'arrivée
   const crit = !CRIT_SEUL() && tirerCrit(t); // 28/12 : une toile critique a sa FORCE × critMult (freinage et rotation perdue des toupies). Les gobelins, eux, sont
-  // ralentis d'un ×0,25 fixe qui ne lit pas la force (bugs.js) : chez eux le critique de la toile ne change rien, donc pas de 💥 hors duel
-  jetToile(t, x, z, t.camp, 0.3, () => { poserToile(x, z, rayon, s.toileDuree, t.camp, (TOILE_AVANT() ? s.toile : pouvoirAvecLames(s.toile, s, 'toile') /* 27/12 : + part fixe des Lames */) * (crit ? s.critMult : 1)); if (crit && duel) critPouvoirFx.f?.(x, z, 'toile', null); });
+  // ralentis d'un ×0,25 fixe qui ne lit pas la force (bugs.js) : chez eux le critique de la toile ne change rien, donc pas de 💥 hors duel (29/12, TOILE_UNIQUE : même loi, donc le critique et le 💥 valent aussi contre eux)
+  jetToile(t, x, z, t.camp, 0.3, () => { poserToile(x, z, rayon, s.toileDuree, t.camp, (TOILE_AVANT() ? s.toile : pouvoirAvecLames(s.toile, s, 'toile') /* 27/12 : + part fixe des Lames */) * (crit ? s.critMult : 1)); if (crit && (duel || TOILE_UNIQUE)) critPouvoirFx.f?.(x, z, 'toile', null); });
   relais('j', { dx: t.x, dz: t.z, x, z, r: rayon, vie: s.toileDuree, camp: t.camp });
 }
 // Bobine Tesla et Lance-toile (Louis, 30/11) : chaque stat ne compte qu'UNE fois.

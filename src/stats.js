@@ -3,7 +3,7 @@
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT, PIECES_PLANCHER } from './data/pieces.js';
 import { ecartAttaque, partRecue } from './combat.js';
-import { ECARTS, POUVOIRS_UNIQUES, LASER_BASE, probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, HAUSSE_APRES_PALIERS, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT, RAPPORT_COUP, MEME_COUP, BLOCAGE_GOBELINS, GOBELINS_MINI } from './config.js';
+import { ECARTS, TOILE_UNIQUE, TOILE_FREIN, POUVOIRS_UNIQUES, LASER_BASE, probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, HAUSSE_APRES_PALIERS, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT, RAPPORT_COUP, MEME_COUP, BLOCAGE_GOBELINS, GOBELINS_MINI } from './config.js';
 // 26/12 (Coup de pouce) : réglé par l'Équilibreur (docs/EQUILIBRE-COUP-DE-POUCE.md ; avant : base 0,5). Tout le monde a le geste (base) ; la stat le rend plus fort.
 // Base basse exprès : le gain en gobelins plafonne vers une part de 0,5 ; en partant de 0,5, les points n'ajoutaient presque rien.
 // À points égaux, il doit rendre moins de vitesse que l'Élan (mesure : tests/pouce-vs-elan.mjs).
@@ -560,7 +560,7 @@ export const POUVOIR_CAFARDS = {
   feu: s => !globalThis.__FEU_AVANT_26_12 ? `${nb(FEU_REF.gobelin * forceFeu(s), 1)} dégâts par seconde à un gobelin dans les flammes, à chaque passage (flammes de ${nb(s.feuDuree)} s)` : `${nb(s.feu * DEGATS_BASE * s.lames, 1)} dégâts par seconde à un gobelin dans les flammes (flammes de ${nb(s.feuDuree)} s)`,
   arc: s => `un éclair de ${nb(DEGATS_BASE * pouvoirAvecLames(s.arc, s, 'arc', s.masse / MASSE_BASE / 1.72 /* CHOC.masseRef */, 1 / 1.72), 1)} dégâts environ toutes les ${nb(TOURS_ECLAIR / s.tours, 1)} s, sur le gobelin le plus proche à ${nb(s.arcPortee * 100)} cm`,
   laser: s => `jusqu'à ${nb(DEGATS_BASE * pouvoirAvecLames(s.laser, s, 'laser') * 2 * 1.2, 1)} dégâts au gobelin qui coupe une ligne tendue d'un bord à l'autre`, // longueur × CHOC.laserLong (2) × 1,2 (physics.js)
-  toile: s => `une toile environ toutes les ${nb(TOURS_TOILE / s.tours, 1)} s, qui reste ${nb(s.toileDuree)} s : un gobelin pris dedans avance 4 fois moins vite`,
+  toile: s => `une toile environ toutes les ${nb(TOURS_TOILE / s.tours, 1)} s, qui reste ${nb(s.toileDuree)} s : un gobelin pris dedans avance ${nb(TOILE_UNIQUE ? 1 + TOILE_FREIN * pouvoirAvecLames(s.toile, s, 'toile') : 4, 1)} fois moins vite`,
   tornade: s => `aspire les gobelins jusqu'à ${nb((s.tornadeRayon - 0.046) * 100)} cm autour de la toupie`,
   souffle: s => `+${trmin(s.souffle * s.tours)} rendus par le 1er gobelin écrasé`,
 };

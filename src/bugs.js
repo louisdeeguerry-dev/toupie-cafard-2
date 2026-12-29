@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { MODE_SUR, sansVernis } from './compat.js';
 import { creerToileMesh, animerToile } from './pouvoirsFx.js';
 import { RENDU_AVANT_FLUIDITE, scene } from './scene.js';
-import { ARENE_R } from './config.js';
+import { ARENE_R, TOILE_UNIQUE, TOILE_FREIN } from './config.js';
 import { TYPES } from './data/cafards.js';
 import { REGROUPER, CALQUE_REGROUPE, Essaim } from './regroupement.js';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
@@ -497,8 +497,8 @@ export function majCafards(dt, t, menaces = []) {
     if (c.t.toile && (c.toileT -= dt) <= 0) { c.toileT = PIEGE.ensuite[0] + Math.random() * PIEGE.ensuite[1]; poserPiege(c); }
     if (c.lacher > 0 && (c.lacher -= dt) <= 0) { c.lacher = 0; tisser(c); } // le piège touche le sol au milieu du geste
     let vx = Math.sin(c.dir) * c.vitesse + c.kx, vz = Math.cos(c.dir) * c.vitesse + c.kz;
-    // Toile lancée par une toupie : le cafard s'y englue (il avance 4× moins vite)
-    for (const w of toiles) if (w.camp && w.vie > 0 && Math.hypot(c.x - w.x, c.z - w.z) < w.r) { vx *= 0.25; vz *= 0.25; break; }
+    // Toile lancée par une toupie : le cafard s'y englue (il avance 4× moins vite ; 29/12 : selon la force de la toile, comme une toupie, config.js)
+    for (const w of toiles) if (w.camp && w.vie > 0 && Math.hypot(c.x - w.x, c.z - w.z) < w.r) { const k = TOILE_UNIQUE && w.force > 0 ? 1 / (1 + TOILE_FREIN * w.force) : 0.25; vx *= k; vz *= k; break; }
     c.kx *= Math.exp(-5 * dt); c.kz *= Math.exp(-5 * dt);
     c.x += vx * dt; c.z += vz * dt;
     const dc = Math.hypot(c.x, c.z), lim = ARENE_R - c.r;

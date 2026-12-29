@@ -36,10 +36,18 @@ const mesurer = async src => { const { ph, reset, Tp, gob } = await eval(src), E
     r['Feu 4 s, ' + nom] = duo(plus, 0.1, 0, feu);
   }
   return r; };
+// Toile : vitesse d'avant ÷ vitesse dans la toile, pour un gobelin et pour une toupie de base, à la même force. [force, gobelin, toupie]
+const toile = async src => { const { ph, bugs, reset, Tp, gob } = await eval(src), r = [];
+  for (const force of [0.1, 0.6, 2.4]) {
+    const pas = avec => { reset(); const c = gob(0, 0); c.vitesse = 0.05; c.kx = c.kz = 0; const h = Math.random; Math.random = () => 0.5; if (avec) bugs.poserToile(0, 0, 0.05, 9, 'joueur', force); bugs.majCafards(0.01, 0, []); Math.random = h; return Math.hypot(c.x, c.z); };
+    const top = avec => { reset(true); const b = Tp({}, 'adverse', 0, 0); b.vx = 0.4; if (avec) bugs.poserToile(0, 0, 0.05, 9, 'joueur', force); ph.majToupies(1e-5, {}); return Math.hypot(b.vx, b.vz); };
+    r.push([force, pas(false) / pas(true), top(false) / top(true)]); } return r; };
 const ok = [], v = (nom, b, d) => { ok.push(b); console.log((b ? 'OK    ' : 'ÉCHEC ') + nom + ' — ' + d); }, f = x => x.toFixed(3);
 const ANCIEN = { Arc: 2 / 3.0651, Laser: 3 / 3.6782, Feu: 6 / 9.4313 };
 for (const [quoi, g] of [['réglage du 29/12', { __REGLAGE_29_12: true }], ['interrupteur', { __REGLAGE_29_12: true, __POUVOIRS_AVANT_29_12: true }], ['ancien réglage', { __COUPS_AVANT_29_12: true, __DEGATS_ACHAT_AVANT_29_12: true, __PIECES_FORCE_AVANT_29_12: true }]]) {
   const pg = await page(R, g), r = await pg.evaluate(mesurer, imports);
   for (const [n, [a, b]] of Object.entries(r)) { const att = quoi === 'réglage du 29/12' ? 1 : ANCIEN[n.split(/[ ,]/)[0]]; v(quoi + ' : ' + n, a > 0 && Math.abs(b / a / att - 1) < (n[0] === 'F' ? 0.03 : 0.001), `gobelin ${f(a)} PV, toupie ${f(b)} %, rapport ${f(b / a)} (attendu ${f(att)})`); }
+  if (quoi !== 'interrupteur') for (const [force, a, b] of await pg.evaluate(toile, imports)) { const u = quoi === 'réglage du 29/12', ag = u ? 1 + 5 * force : 4, at = u ? ag : 1 + 0.03 * force;
+    v(`${quoi} : Toile de force ${force}`, Math.abs(a / ag - 1) < 0.01 && Math.abs(b / at - 1) < 0.01, `gobelin ralenti ÷ ${f(a)} (attendu ${f(ag)}), toupie ÷ ${f(b)} (attendu ${f(at)})`); }
   await pg.context().close(); }
 await nav.close(); console.log(ok.every(Boolean) ? 'TOUT EST BON' : 'DES ÉCHECS'); process.exit(ok.every(Boolean) ? 0 : 1);
