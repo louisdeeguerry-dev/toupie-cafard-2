@@ -36,7 +36,7 @@ export function preparerEssai(partie, pvDepart, pv) {
   const moi = preparation(essai.moi), eux = preparation(essai.eux), egal = !essai.pieces, budget = Math.max(moi.prix, eux.prix);
   partie.joueurs.forEach((j, i) => {
     const p = i ? eux : moi;
-    j.niveaux = { ...p.niveaux }; j.achats = { ...p.achats };
+    j.niveaux = { ...p.niveaux }; j.achats = egal ? { ...p.achats } : {}; // 29/12 (Louis : Lames à plus de 200 💰 dès le 1er achat) : les lots offerts ne font pas monter les prix
     if (!i) {
       if (egal) { partie.argent += budget - p.prix; return; }
       j.equipe = Object.freeze({ ...essai.pieces }); j.nivPieces = Object.freeze(Object.fromEntries(Object.values(essai.pieces).map(id => [id, estDepart(id) ? 1 : NIVEAU_PIECE_MAX]))); j.skins = [];

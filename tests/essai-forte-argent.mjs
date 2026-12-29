@@ -14,7 +14,7 @@ let ko = 0; const ok = (c, nom, d) => { if (!c) ko++; console.log(`${c ? 'ok   '
 const pret = p => p.waitForFunction(() => window.__tc2?.save, null, { timeout: 90000 });
 const stockage = async p => p.evaluate(async () => JSON.stringify({ l: Object.entries(localStorage).sort(), s: Object.entries(sessionStorage).sort(), b: (await indexedDB.databases()).map(d => d.name).sort(), c: document.cookie, sw: (await navigator.serviceWorker.getRegistrations()).length }));
 
-for (const [cas, opt] of [['pc', { viewport: { width: 1000, height: 650 }, deviceScaleFactor: 1 }], ['telephone', { ...devices['Pixel 7'] }]]) {
+for (const [cas, opt] of [['pc', { viewport: { width: 1000, height: 650 }, deviceScaleFactor: 1 }], ['telephone', { ...devices['Pixel 7'] }]].filter(x => !process.env.CAS || x[0] === process.env.CAS)) {
   const ctx = await nav.newContext(opt), p = await ctx.newPage(), err = [], dehors = [], envois = [];
   p.on('pageerror', e => err.push(e.message));
   p.on('request', q => { const u = q.url(); if (!u.startsWith(B) && !/^(blob|data):/.test(u)) dehors.push(u); if (q.method() !== 'GET') envois.push(u); });
@@ -29,6 +29,7 @@ for (const [cas, opt] of [['pc', { viewport: { width: 1000, height: 650 }, devic
   ok(d.active && d.manche === 0 && !d.tuto && d.phase === 'jeu' && d.n === 9, `${cas} : la partie démarre seule, étape 1, 9 joueurs`, d);
   ok(!d.equipe.includes('pointe-clou'), `${cas} : ses pièces ne sont pas lues`);
   ok(d.argent === d.argentBot && d.essai.moi > d.essai.eux && ['couronne-broyeuse', 'pointe-friction', 'ame-aimant'].every(x => d.equipe.includes(x)), `${cas} : toupie forte (pièces + lots), même argent en poche`, [d.argent, d.argentBot, d.essai.moi, d.essai.eux]);
+  ok(await p.evaluate(() => window.__tc2.partie.joueurs.every(j => !Object.keys(j.achats || {}).length)), `${cas} : les lots offerts ne font pas monter les prix`);
   ok(d.pastille === 1, `${cas} : « Partie d'essai » affiché`);
   await p.evaluate(() => { window.__tc2.acceleration = 8; });
   const t0 = Date.now(); let fini = false, journal = [], duels = 0;
