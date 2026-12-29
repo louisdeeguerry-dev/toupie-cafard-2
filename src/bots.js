@@ -2,7 +2,7 @@
 // un niveau de jeu (habileté), une façon de dépenser son argent (style), parfois un terrain.
 // Pendant que tu joues tes lancers, eux « jouent » les leurs : leur argent dépend de leur toupie, de leur habileté
 // et de la résistance des cafards, et ils achètent vraiment dans la boutique (mêmes prix que toi).
-import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE, PARFAIT_AVANT, DEGATS_BASE, COMBAT as REGLAGES_COMBAT } from './config.js';
+import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE, PARFAIT_AVANT, DEGATS_BASE, COMBAT as REGLAGES_COMBAT, NID_29_12, GOBELINS_MINI } from './config.js';
 import { PIECES, PIECE, nivMaxPiece, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from './data/boutique.js';
@@ -127,14 +127,14 @@ export function grandeursCafards(s, n, etape, multCafards = 1, plusCafards = 0) 
   const comp = compositionAvant(etape); // 25/12 : le mélange sur lequel POIDS_CAFARDS est calé ; celui d'aujourd'hui passe par rapportMelange (jouerLancerBot)
   const vieMoy = CAFARDS.vieCafard(n, etape) * Object.entries(comp).reduce((a, [t, p]) => a + p * TYPES[t].vie, 0);
   const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? DEGATS_BASE * Math.max(0.05, s.lames + plusCafards) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : +X dégâts par coup, comme physics.js */ : DEGATS_BASE * s.lames * (1 + s.crit * (s.critMult - 1)) * multCafards));
-  const capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid));
+  const capacite = Math.max(GOBELINS_MINI, CAFARDS.capacite + Math.round(s.nid));
   return [1, Math.log(coups), Math.log(s.rayon / 0.04), Math.log(s.vitesse / 0.95), Math.log(Math.max(1, tempsRotation(s)) / 22.5), Math.sqrt(Math.max(0, s.tornade || 0) / 0.15),
     Math.log(s.toupies), Math.log(capacite / CAFARDS.capacite), s.souffle || 0, Math.log(s.masse / MASSE_BASE), Math.min(9, etape) - 1, Math.log(Math.max(30, s.tours) / 600) * (s.tours > 600 ? POIDS_TOURS_HAUT : 1)];
 }
 export function jouerLancerBot(b, n, etape) {
   if (globalThis.__CAFARDS_ANCIEN) return jouerLancerBotAncien(b, n, etape);
   const s = statsToupie(b.equipe, b.niveaux, b.nivPieces);
-  const comp = compositionAvant(etape), [rTues, rOr] = rapportMelange(etape), capacite = Math.max(1, CAFARDS.capacite + Math.round(s.nid)); // 25/12 : nouveau mélange (1 et 1 avec l'ancien)
+  const comp = compositionAvant(etape), [rTues, rOr] = rapportMelange(etape), capacite = Math.max(GOBELINS_MINI, CAFARDS.capacite + Math.round(s.nid)); // 25/12 : nouveau mélange (1 et 1 avec l'ancien)
   const attendu = Math.exp(grandeursCafards(s, n, etape, modAug(b, 'cafards'), plusAug(b, 'cafards', 1)).reduce((t, x, i) => t + x * POIDS_CAFARDS[i], 0)); // augmentes Insecticide…
   const hab = (0.6 + 0.8 * b.habilete) / (0.6 + 0.8 * 0.55), vise = STRATEGIE[b.strategie]?.vise ? 1.1 : 1;
   const tues = Math.max(0, Math.min(capacite, Math.round(attendu * gainPouce(s.pouce || 0) * gainLames(s.deploie || 0) * gainAmpli(partAmpli(s)) * rTues * hab * vise * entre(0.6, 1.4))));
@@ -157,7 +157,7 @@ function jouerLancerBotAncien(b, n, etape) {
   const coups = Math.max(1, vieMoy / (VALEURS_FIXES() ? DEGATS_BASE * Math.max(0.05, s.lames + plusAug(b, 'cafards', 1)) * (1 + s.crit * (s.critMult - 1)) /* 27/12 : valeurs fixes */ : DEGATS_BASE * s.lames * (1 + s.crit * (s.critMult - 1)) * modAug(b, 'cafards'))); // augmentes Insecticide…
   const couverture = (s.rayon / 0.04) * Math.sqrt(s.vitesse / 0.95) * Math.min(1.3, Math.sqrt(tempsRotation(s) / 22.5));
   const taux = Math.min(0.6, Math.max(0.05, b.habilete * 0.75 * couverture / Math.pow(coups, 0.7) * entre(0.75, 1.25)));
-  const capacite = Math.max(4, CAFARDS.capacite + s.nid);
+  const capacite = Math.max(NID_29_12 ? GOBELINS_MINI : 4, CAFARDS.capacite + s.nid);
   // Un lancer ne traverse qu'une partie du bureau : plafond « géométrique » (≈ ce qu'un vrai lancer bien visé écrase),
   // sinon un gros Nid ferait tuer aux bots bien plus de cafards qu'un vrai joueur.
   // 10/12 (test réel de Louis : Nid +10, Tourbillon 2, Second souffle 1, tir au centre → 10 à 16 cafards sur 20, contre ~5 sur 10
