@@ -49,5 +49,5 @@ En parties entières avec pièces au hasard (96 parties) : fin médiane étape 1
 - Ligue, 4 stats par joueur, 3 stats bannies : Rotation à 1,3 : + 0,07 ± 0,15 place (288 parties) ; Poids à 1,5 : − 0,12 ± 0,22 (144 parties) contre la moyenne des stats de combat. Justes. Dans les mêmes parties : Lames − 0,16 et − 0,20 ; Élan + 0,13 et + 0,40.
 - 136 pièces niveau 5, une par une contre la pièce de départ : 48 % des duels en moyenne. Les 24 nouvelles : 32 à 65 % des duels, argent × 0,87 à 1,22.
 - 40 montages, meilleures places : Critique 2,56, Blocage 2,64, Ampli + Rebond 2,84. Cinq des plus forts rejoués avec l'ancien réglage : meilleur 2,42. Pas de nouvel abus.
-- Argent des parties longues (pièces au hasard, toupies) : 219 / 487 / 732 / 975 / 1272 💰 par manche aux étapes 5 / 10 / 15 / 20 / 25. Hausse régulière.
+- Argent des parties longues (pièces au hasard, toupies), gagné au total depuis le début : 219 / 487 / 732 / 975 / 1272 💰 aux étapes 5 / 10 / 15 / 20 / 25, soit environ 50 à 60 💰 par étape. Pas d’emballement.
 - Modèle rapide des duels entre bots (`POIDS_DUEL`) contre vraie physique, 99 duels de toupies complètes au hasard : bon favori 61 % (72 % avec l'ancien réglage), écart 20 points (16 avant). Recalé sur ces duels : 64 % sur des duels jamais vus. Trop peu de duels pour recopier ces poids. À recaler une fois le réglage choisi.
