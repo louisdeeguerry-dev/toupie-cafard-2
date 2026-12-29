@@ -4503,3 +4503,11 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-29 — Le Blocage marche aussi contre les gobelins (PC)
 **Prompt optimisé** : Développeur : un contact bloqué avec un gobelin ne fait plus perdre de vitesse de rotation, avec la même chance qu'en duel.
 **Fait** : codé et mesuré (7,2 tr/min par contact → 0 si bloqué), test `tests/blocage-gobelins.mjs`. **Reste** : publier dans l'essai avec les trois pouvoirs.
+
+## 2026-12-29 — Nid revalorisé, au moins 5 gobelins, et un essai qui tape très fort (PC)
+**Prompt optimisé** : Développeur gameplay : un gobelin de Nid en moins doit être un gros désavantage. Garder les bonus des pièces, retirer moins de gobelins pour le même bonus, rendre le Nid plus cher en boutique, garder au moins 5 gobelins sur le terrain, sans passer par l'équilibrage. Les dégâts restent comme ils sont. Puis préparer une partie d'essai avec une toupie qui tape très fort.
+**Fait** (essai seulement) : un gobelin vaut 2 points au lieu d'1 (`PRIX_PROPRE.nid` = 2) : prix doublé, Épouvantail et Dragon niveau 5 −9 → −4,5 gobelins à bonus identiques, Miel, Écureuil et Ruche donnent environ moitié moins de Nid ; minimum 5 gobelins ; `tests/nid.mjs`. Essai `?essai=tape-fort` : pièces d'attaque niveau 5, 5 achats de Lames, 3 de Poids, 97 % des duels gagnés (200).
+
+## 2026-12-29 — Éclairs, Laser, Feu et Blocage pareils partout ; panneau « Ta toupie » (PC)
+**Prompt optimisé** : Équilibreur et Développeur : même force contre un gobelin et une toupie pour chaque pouvoir ; plus aucune valeur coupée dans le panneau « Ta toupie ».
+**Fait** : `docs/MEMES-STATS-29-12.md` ; Blocage × 2,5 plus cher (il finissait premier 67 % du temps avec ses pièces) ; panneau corrigé sur PC et téléphone. **Reste** : même règle pour la Toile, prix de l'Inertie (Équilibreur).
