@@ -8,7 +8,7 @@
 // mes, cibles : toupies de physics.js (seules celles debout) ou, hors duel, les gobelins de bugs.js. temps : secondes depuis le lancer.
 // Terrain rond seulement : sur le terrain carré, les rebonds prévus sont approchés. Feu, Laser, Éclairs, Toile, Tourbillon et Lames déployables ne sont pas pris en compte.
 import { ARENE_R, COMBAT } from './config.js';
-import { degats, rotationPerdueCoup, vitesseApresGlisse } from './combat.js';
+import { degats, rotationPerdueCoup, vitesseApresGlisse, ecartAttaque, partRecue } from './combat.js';
 import { ampliDuel, elanDeBase, poidsCoup } from './stats.js';
 
 export const REGLAGE_POUCE = { pas: 1 / 30, pasGobelins: 1 / 15, horizon: 1.6, directions: 24, contactProche: 0.7, attenteChoc: 1, limiteGobelins: 6, gainGobelins: 4, suite: 2, vitesseEvite: 1, delaiSuite: 3, avance: 0, ...(globalThis.__GESTE_DUEL_AVANT_28_12 ? { surprise: 0.35, patience: 0, avantage: 1e9 } : { surprise: 0.12, patience: 4, avantage: 1.8 }), esquiveApres: !globalThis.__ESQUIVE_AVANT_28_12 && !globalThis.__GESTE_DUEL_AVANT_28_12, ...(globalThis.__REGLAGE_POUCE || {}) };
@@ -26,8 +26,8 @@ export const tempsRestant = t => Math.max(0, t.rotation - seuil(t)) / usure(t);
 
 // Un coup moyen de a sur b, en tr/min (critique, Blocage et charges d'Amplification en moyenne ; v = vitesse de a au contact)
 export function coupMoyen(a, b, v) {
-  const s = a.s, f = d => rotationPerdueCoup(b.rotationMax, d, b.s.inertie ?? 1);
-  const coup = f(degats(COMBAT.K_TOUPIE, v, a.rotation, poidsCoup(s), s.lames)), charges = a.charge && s.amplification ? f(ampliDuel(a.charge * s.amplification)) : 0, crit = 1 + Math.min(1, s.crit || 0) * ((s.critMult || 2) - 1);
+  const s = a.s, f = d => rotationPerdueCoup(b.rotationMax, d, partRecue(b.s));
+  const coup = f(degats(COMBAT.K_TOUPIE, v, a.rotation, poidsCoup(s), s.lames, ecartAttaque(s, v, a.rotation, poidsCoup(s)))), charges = a.charge && s.amplification ? f(ampliDuel(a.charge * s.amplification)) : 0, crit = 1 + Math.min(1, s.crit || 0) * ((s.critMult || 2) - 1);
   return (globalThis.__CRIT_CONTACT_SEUL_28_12 ? coup * crit + charges : (coup + charges) * crit) * (1 - Math.min(1, b.s.blocage || 0)); // 28/12 : le critique double aussi l'Amplification
 }
 // Ce que le choc change à l'écart de temps restant (secondes ; plus de 0 = le choc m'avantage). Faire tomber l'adversaire vaut tout ; tomber aussi annule.

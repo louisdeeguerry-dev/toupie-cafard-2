@@ -102,6 +102,8 @@ export default {
 "La vitesse de déplacement au lancer (en cm/s) : la toupie part plus vite et plus loin. La vitesse de déplacement au moment du contact est une des quatre parts du coup (avec le poids, la rotation et les Lames) : arrêtée, la toupie frappe encore avec les trois autres. L'Élan use aussi un peu moins la toupie en duel. Style ATTAQUE.": "Movement speed at launch (in cm/s): the top starts faster and goes further. Movement speed at the moment of contact is one of the four parts of a hit (with weight, spin and Blades): standing still, the top still hits with the other three. Momentum also wears the top a little less in duels. ATTACK style.",
 "Dégâts = {n} × (vitesse ÷ {n} m/s + tr/min actuels ÷ {n} + poids ÷ {n} g + Lames) ÷ {n} × critique : chaque stat ajoute sa part (la même formule qu'entre deux toupies ; le diamètre n'y joue pas). Toupie de base lancée : {n} PV.": "Damage = {n} × (speed ÷ {n} m/s + current rpm ÷ {n} + weight ÷ {n} g + Blades) ÷ {n} × critical: each stat adds its own part (the same formula as between two tops; diameter plays no part). Base top at launch: {n} HP.",
 "{n}. dégâts de A = {n} × (": "{n}. damage of A = {n} × (",
+"L'écart avec la toupie de base (Lames, Poids, Élan, Rotation) compte × {n}.": "The gap with the base top (Blades, Weight, Momentum, Spin) counts × {n}.",
+"L'Inertie compte × {n} contre les coups d'une toupie.": "Inertia counts × {n} against hits from another top.",
 "÷ {n} m/s + tr/min actuels de A ÷ {n} + poids de A ÷ {n} g + Lames de A) ÷ {n} ; B perd ce % de sa rotation de lancer × Inertie de B (toupie de base lancée : {n} %)": "÷ {n} m/s + current rpm of A ÷ {n} + weight of A ÷ {n} g + Blades of A) ÷ {n}; B loses this % of its launch spin × Inertia of B (base top at launch: {n} %)",
 // 21/12 : fiche des pièces (inspection, cartes)
 "🔒 Niv {n}": "🔒 Lv {n}",
@@ -1112,6 +1114,7 @@ export default {
 "🧬 nouveaux : 🛡️ Gobelin blindé, 💨 Gobelin coureur": "🧬 new: 🛡️ Armored goblin, 💨 Runner goblin",
 "🧬 nouveaux : 🛡️ Gobelin blindé, 💨 Gobelin coureur, 🧌 Gobelin piégeur": "🧬 new: 🛡️ Armored goblin, 💨 Runner goblin, 🧌 Trapper goblin",
 "aucune réduction des dégâts reçus": "no reduction of damage taken",
+"réduit de {n} % les dégâts reçus de la toupie adverse (et un peu sa perte de vitesse)": "reduces damage taken from the enemy top by {n} % (and its speed loss a little)",
 "réduit de {n} % les dégâts reçus de la toupie adverse (et sa perte de vitesse)": "reduces damage taken from the enemy top by {n} % (and its speed loss)",
 "perd {n} % de sa vitesse de déplacement par seconde": "loses {n} % of its movement speed per second",
 "{n} % par gobelin de la série ({n} s pour enchaîner)": "{n} % per goblin in the streak ({n} s to chain)",

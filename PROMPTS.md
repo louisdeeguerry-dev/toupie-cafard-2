@@ -4005,3 +4005,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-29 — Premier réglage : dégâts par achat, force des coups, pièces (PC)
 **Prompt optimisé** : Équilibreur. Livrer un premier réglage jouable pour l'essai de Louis : plus d'écart en début de partie sans abus, Élan et Rotation un peu sous le Poids, Lames un peu au-dessus, gobelins pas plus durs, pièces plus puissantes mais neutres, par les coups, la table POINT, les prix et le budget des pièces seulement.
 **Fait** : coups × 1,15, POINT et prix de Poids, Lames, Élan et Rotation, pièces + 25 %, Précision gardée à × 2,5 (docs/REGLAGE-29-12.md). L'écart grandit peu : c'est la perte minimum de 5 PV qui le bloque. Pas en ligne.
+
+## 2026-12-29 — Différences de stats plus marquées au contact (PC)
+**Prompt optimisé** : Équilibreur. Rendre l'écart de stats entre deux toupies plus visible au contact, en attaque comme en défense, sans toucher à la force des coups, à l'usure ni à la vie des gobelins ; toupies de base inchangées ; comparer plusieurs dosages et recommander le plus petit qui se voit ; partie d'essai seulement.
+**Fait** : écart d'attaque × 2 et Inertie × 5 au contact, derrière `__ECARTS_AVANT_29_12` (docs/ECARTS-DUEL-29-12.md). Duels serrés du montage d'attaque contre la base : 77 → 41 %. Dosage provisoire, pas en ligne.

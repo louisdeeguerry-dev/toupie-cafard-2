@@ -15,6 +15,10 @@ export const MASSE_BASE = globalThis.__MASSE_20 ? 20 : 100;
 const COUP_GOBELIN_AVANT = 2.6 * 1.45 * 1.5, COUP = 40 / 6;
 // 29/12 (Louis : « que les différences de stats se ressentent un petit peu plus ») : tous les coups × 1,15, contre les gobelins comme contre les toupies ; la vie des gobelins ne bouge pas.
 // Va avec les dégâts par achat (POINT, pieces.js) : ils baissaient seuls les gobelins tués. docs/REGLAGE-29-12.md. Avant : globalThis.__COUPS_AVANT_29_12 = true
+// 29/12 (Louis : « lors des contacts, la différence de stats soit un petit peu plus marquante, c'est tout ») : docs/ECARTS-DUEL-29-12.md. Seulement avec les réglages du 29/12.
+// attaque : dans un coup, ce que la toupie a en plus ou en moins de la toupie de base (Lames, Poids, Élan, Rotation) compte × attaque ; toupie de base inchangée, contre un gobelin aussi (combat.js, ecartAttaque)
+// defense : l'effet de l'Inertie sur les coups reçus d'une toupie × defense (combat.js, partRecue) ; ni l'usure ni les murs. Avant : globalThis.__ECARTS_AVANT_29_12 = true
+export const ECARTS = globalThis.__ECARTS_AVANT_29_12 || globalThis.__COUPS_AVANT_29_12 ? { attaque: 1, defense: 1 } : { attaque: 2, defense: 5, ...globalThis.__ECARTS };
 export const FORCE_COUPS = globalThis.__COUPS_AVANT_29_12 ? 1 : 1.15;
 export const MEME_COUP = !globalThis.__COUP_DIFFERENT_AVANT_28_12;
 export const RAPPORT_COUP = MEME_COUP ? COUP / COUP_GOBELIN_AVANT : 1;

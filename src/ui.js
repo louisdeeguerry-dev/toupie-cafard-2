@@ -6,6 +6,7 @@ import { BUREAUX } from './data/bureaux.js';
 import { SKINS, FAMILLES, NB_SKINS, nomSkin } from './skins.js';
 import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE } from './config.js';
+import { partRecue } from './combat.js';
 import { CHOC, BORDS } from './physics.js';
 import { CONCRET, STYLES, styleToupie, FEU_REF, forceFeu, plusCoupLames } from './stats.js';
 import { STATS, STAT, GROUPES, niveauxToupie, calculer, bornerPhysique, detteStat, tempsRotation, effet, effetVisible, BORNES, nb, auDela100, concretAvantApres, statsRecherche, piecesRecherche } from './stats.js';
@@ -225,7 +226,7 @@ export function tableauStats(niv, nivApres = null, valeurs = false) {
 const pcC = x => `${nb(x * 100)} %`, sgPc = x => `${x >= 0 ? '+' : '−'}${nb(Math.abs(x) * 100)} %`;
 const COURT = {
   endurance: s => `perd ${nb(s.perte * 100)} %/s`, puissance: s => `${Math.round(s.tours).toLocaleString('fr-FR')} tr/min`, glisse: s => s.perteDepl < 0 ? `−${pcC(-s.perteDepl)}/s : accélère` : `perd ${pcC(s.perteDepl)}/s`,
-  lames: s => !globalThis.__MULTIPLICATIONS_27_12 ? `${s.lames >= 1 ? '+' : '−'}${nb(Math.abs(plusCoupLames(s).gobelin), 2)} dégâts` /* 27/12 : par coup sur un gobelin */ : `${sgPc(s.lames - 1)} dégâts`, inertie: s => s.inertie <= 1 ? `−${pcC(1 - s.inertie)} reçus` : `+${pcC(s.inertie - 1)} reçus`, // 9/12 : % de réduction des dégâts reçus equilibre: s => `chute à ${pcC(s.seuilChute)}`,
+  lames: s => !globalThis.__MULTIPLICATIONS_27_12 ? `${s.lames >= 1 ? '+' : '−'}${nb(Math.abs(plusCoupLames(s).gobelin), 2)} dégâts` /* 27/12 : par coup sur un gobelin */ : `${sgPc(s.lames - 1)} dégâts`, inertie: s => s.inertie <= 1 ? `−${pcC(1 - partRecue(s))} reçus` : `+${pcC(partRecue(s) - 1)} reçus`, // 9/12 : % de réduction des dégâts reçus equilibre: s => `chute à ${pcC(s.seuilChute)}`,
   deploie: s => s.deploie ? `+${nb(s.deploie * 100)} cm` : '—', // 27/12 : portée des Lames déployables (lancer normal à fond)
   amplification: s => !s.amplification ? '—' : globalThis.__MULTIPLICATIONS_27_12 ? `+${pcC(s.amplification)}` : `+${nb(s.amplification, 2)} ${s.amplification >= 2 ? 'dégâts' : 'dégât'}`, // 27/12 (valeurs fixes : dégâts ajoutés, contre un gobelin)
   pouce: s => s.pouce > 0 ? (globalThis.__POUCE_AVANT_27_12 ? `${pcC(s.pouce)} du lancer` : globalThis.__POUCE_ELAN_LANCER_27_12 ? `${pcC(s.pouce)} de l'élan` : `+${nb(CONCRET.pouce.v(s))} cm/s`) : '—', // 26/12 ; 27/12 : « 30 % de l'élan de base » est coupé dans le panneau 📊 : la vitesse ajoutée, le % est dans l'infobulle
