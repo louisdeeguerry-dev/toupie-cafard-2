@@ -35,7 +35,7 @@ Aucun prix ni POINT changé : les trois pouvoirs se rapprochent du milieu, aucun
 
 ## Autres différences trouvées (signalées, non modifiées)
 Lues dans le code (src/physics.js, src/match.js, src/data/).
-- **Toile** : un gobelin est toujours ralenti autant, quelle que soit la force de la Toile ; une toupie est ralentie selon cette force.
+- **Toile** : réglé le 29/12, voir la section « Toile » plus bas.
 - **Contact** : toucher un gobelin coûte un nombre fixe de tours (7,2, divisé par la protection d'Inertie) ; un coup de duel enlève un pourcentage de la rotation de départ. Une toupie qui tourne plus vite sent donc moins les gobelins, mais pas les coups de duel.
 - **Cadence** : un même gobelin peut être touché toutes les 0,12 s, une toupie toutes les 0,2 s.
 - **Zone de touche** : Feu, 0,5 rayon du gobelin contre 0,6 rayon de la toupie ; Laser, 0,6 contre 0,7.
@@ -43,7 +43,7 @@ Lues dans le code (src/physics.js, src/match.js, src/data/).
 - Blocage : marche maintenant aussi contre les gobelins (voir plus bas).
 - Voulu, par nature : Tourbillon × 1,2, Second souffle, armure des gobelins blindés, améliorations qui ne visent que les gobelins (Éclairs en chaîne, Insecticide).
 
-## Alerte : l'Inertie avec ses pièces gagne trop (non modifié)
+## Alerte : l'Inertie avec ses pièces gagne trop (réglé plus bas : prix propre 1,8)
 Vient de l'Inertie × 5 (docs/ECARTS-DUEL-29-12.md), pas des pouvoirs. Parties entières, 48 par ligne, moitié de l'argent en Inertie.
 
 | Réglage | Place moyenne | Finit premier |
@@ -72,3 +72,57 @@ Prix propre 1 → **2,5**, valeur d'un point inchangée ; ses pièces donnent mo
 48 parties par case, 96 pour les lignes 1 et « autres parties ». Duels à 120 / 400 pièces d'or : 72 / 78 → 56 / 60 %. Repère : Lames 3,89.
 Vraies parties d'aujourd'hui (prix 1, non modifiées) : 1,92 ± 0,39, premier 56 % ; pièces seules 2,18 ± 0,43, premier 48 %.
 Laser revérifié avec ce prix : 2,93 ± 0,36 sur 48 parties (3,18 ± 0,36 sur 96 avant) : à surveiller, au bord du seuil d'abus (3,17).
+
+## Toile : la même loi contre les gobelins et contre les toupies (29/12)
+La vitesse de la proie est divisée par **1 + 5 × la force de la toile**, en ligne droite. Un premier achat (force 0,60) divise par 4, comme avant pour un gobelin.
+Avant : un gobelin allait toujours 4 fois moins vite, quelle que soit la force ; une toupie presque pas (÷ 1,02). Partie d'essai seulement. Avant : `globalThis.__TOILE_AVANT_29_12 = true`.
+
+| Force | Gobelin, avant | Toupie, avant | Les deux, maintenant |
+|---|---|---|---|
+| 0,1 | ÷ 4 | ÷ 1,003 | ÷ 1,5 |
+| 0,6 (premier achat) | ÷ 4 | ÷ 1,018 | ÷ 4 |
+| 2,4 | ÷ 4 | ÷ 1,07 | ÷ 13 |
+
+| Parties complètes (48 par case) | Place avant | Place après | Pièces d'or avant → après |
+|---|---|---|---|
+| Moitié de l'argent en Toile, ses pièces | 4,09 ± 0,52 | 4,16 ± 0,46 | 801 → 826 |
+| Pièces de Toile, achats équilibrés | 4,43 ± 0,47 | 4,22 ± 0,47 | 766 → 825 |
+| Moitié en Toile, pièces de départ | 6,64 ± 0,36 | 6,75 ± 0,37 | 391 → 407 |
+
+Duels à 120 / 400 pièces d'or : Toile 43 / 50 → 43 / 42 % (± 13). Aucun écart mesurable. La ligne « avant » date d'avant le nouveau Nid.
+Restent différents : une toupie prise perd aussi de la rotation (1,3 % × la force), un gobelin ne perd pas de vie. Une toile plus faible qu'un premier achat ralentit moins un gobelin qu'avant.
+
+## Inertie : prix propre 1 → 1,8 (29/12)
+Même remède que le Blocage : valeur d'un point et × 5 inchangés, ses pièces en donnent moins (budget en valeur). Partie d'essai seulement. Avant : `globalThis.__INERTIE_PRIX_AVANT_29_12 = true`.
+Les meilleures pièces d'Inertie sont : gyro, roulement, foreuse, aimant (1,32, contre 1,85 avec bouclier et carapace, l'ancien repère). L'épouvantail avec le nouveau Nid (5,5 gobelins) n'aide pas l'Inertie : 2,45.
+
+| Prix propre | Moitié de l'argent en Inertie, meilleures pièces | Ces pièces seules, achats équilibrés |
+|---|---|---|
+| 1 | 1,32 ± 0,22 (premier 79 %) | 3,14 ± 0,44 (anciennes pièces) |
+| 1,4 | 2,20 ± 0,31 | 3,03 ± 0,40 |
+| 1,6 | 2,75 ± 0,43 | 3,71 ± 0,45 |
+| **1,8** | 3,66 ± 0,48 | 4,10 ± 0,44 |
+| **1,8**, 96 autres parties | 3,60 ± 0,32 (premier 10 %) | 4,30 ± 0,28 |
+| 2 | 4,38 ± 0,41 | 4,98 ± 0,39 |
+| 3 | 5,29 ± 0,35 | 5,61 ± 0,34 |
+
+Repères : Lames 3,89 ; seuil d'abus 3,17. Dans la même série : Laser 3,38 ± 0,36 (prix gardé à 3), Blocage 4,14 ± 0,34.
+
+**Lames contre Inertie** (pièces de départ, 400 duels par case, ± 5 points), victoires des Lames :
+
+| | Prix 1 | Prix 1,8 |
+|---|---|---|
+| Même argent, 60 pièces d'or | 51 % | 59 % |
+| Même argent, 120 pièces d'or | 52 % | 66 % |
+
+À même nombre d'achats (1 / 2 / 4 / 7), le prix ne joue pas : 55 / 58 / 65 / 66 %. L'égalité à même argent est donc perdue à 120 pièces d'or. À 1,6 l'Inertie repasse sous le seuil d'abus (2,75) : le prix seul ne peut pas tenir les deux.
+
+## Modèle rapide des duels entre bots, recalé (29/12)
+`POIDS_DUEL` (src/bots.js) ne sert qu'aux duels que le joueur ne voit pas. Un seul calage : 9 000 duels en vraie physique, 1 500 paires de toupies de joueurs forts tirées au hasard ; vérifié sur 500 paires jamais vues. Avant : `globalThis.__DUEL_BOTS_AVANT_29_12 = true`. Refaire : `tests/equilibrage/caler-duel-bots-29-12.mjs`.
+
+| | Ancien | Nouveau | Maximum atteignable (surestimé) |
+|---|---|---|---|
+| Bon favori, réglage du 29/12 | 42,5 % | **70,1 %** | 78,8 % |
+| Bon favori, vraies parties d'avant (contrôle, 700 paires) | 63 % | non utilisé | 76 % |
+
+Cause : une toupie qui mise sur l'Endurance gagne 37 % de ces duels, contre 71 % avant le 29/12 (Équilibre : 41 contre 56 %). L'ancien modèle la donnait gagnante à 86 %. À SIGNALER : Endurance et Équilibre sont devenus faibles en duel ; rien n'a été modifié. Non mesuré : l'engrenage double (poids des toupies en plus gardé).

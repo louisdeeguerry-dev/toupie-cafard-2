@@ -4017,3 +4017,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-29 — Blocage contre les gobelins : prix revu (PC)
 **Prompt optimisé** : Équilibreur. Fusionner le Blocage contre les gobelins avec Arc, Laser et Feu, vérifier par une mesure courte que son prix reste juste, ne le changer que si la mesure le montre ; tout livrer sur une seule branche.
 **Fait** : l'effet sur les gobelins ne se mesure pas, mais le Blocage était déjà trop fort avec ses pièces : prix × 2,5, valeur inchangée (place 1,81 → 3,53), partie d'essai seulement (docs/MEMES-STATS-29-12.md). Pas en ligne.
+
+## 2026-12-29 — Toile, Inertie, duels des bots (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. 1) Toile : la même loi, linéaire, pour les gobelins et les toupies, sans rendre les gobelins plus durs. 2) Inertie trop forte avec ses pièces : monter seulement son prix propre, place proche des Lames, au-dessus du seuil d'abus ; revoir Lames contre Inertie et le Laser. 3) Recaler une fois le modèle rapide des duels entre bots.
+**Fait** : Toile ÷ (1 + 5 × force) partout (place 4,09 → 4,16). Inertie prix 1,8 : 1,32 → 3,60. Laser 3,38, inchangé. Bots : bon favori 42,5 → 70,1 %. Restent à décider : Lames contre Inertie à même argent 59 / 66 % ; Endurance et Équilibre faibles en duel. Branche `inertie-toile`, partie d'essai seulement.
