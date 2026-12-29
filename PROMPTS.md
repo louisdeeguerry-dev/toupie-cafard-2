@@ -4487,3 +4487,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-29 — 8 % contre 6 % avec une toupie bien plus forte (PC)
 **Prompt optimisé** : Équilibreur : dans la partie d'essai, une toupie nettement plus forte met 8 % et en reçoit 6 %. Expliquer pourquoi, et rendre l'écart de stats évident à chaque contact.
 **Fait** : coup recalculé avec la formule du jeu (7,7 mis, 5,7 reçus à mi-duel) : le socle commun écrase l'écart. Cas transmis à l'Équilibreur comme repère, avec un dosage plus fort et une Inertie qui pèse autant que les Lames. Défaut d'affichage noté : dans « Ta toupie », les valeurs débordent et une barre de défilement apparaît en bas.
+
+## 2026-12-29 — La toupie la plus forte, pièces seules, contre la toupie de base (PC)
+**Prompt optimisé** : Équilibreur et développeur : à partir de la vidéo du duel, mesurer les dégâts des 3 contacts et dire s'ils sont à la hauteur des stats. Refaire la partie d'essai : toupie la plus forte avec ses pièces seulement, contre la toupie de base, sans aucune amélioration.
+**Fait** : contacts mesurés (25 % mis, 16 % reçus), repère transmis à l'Équilibreur, achats de départ retirés. **Reste** : choisir le montage, tester, publier (mis en pause : coupure de fibre).
