@@ -12,8 +12,8 @@ import { esc } from './outils.js';
 export const ESSAIS = {
   'forte-argent': {
     adversaires: 8,
-    moi: { lames: 2, poids: 2, elan: 2, puissance: 1, precision: 1 }, // puissance = Rotation
-    eux: { prime: 3, combo: 2, chance: 2, nid: 1 }, // chance = Trèfle doré
+    moi: { lames: 1, poids: 1, elan: 2, puissance: 1 }, // puissance = Rotation
+    eux: { prime: 2, combo: 1, chance: 1, nid: 1 }, // chance = Trèfle doré
     strategies: ['ferme', 'orpailleur', 'interets'], // src/data/strategies.js, à tour de rôle
   },
 };
@@ -63,7 +63,7 @@ export function bilanEssai(partie, place, etape) {
     @media(min-width:721px){#essaiBilan .essai-deux{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}}</style>
     <div class="panneau" role="dialog" aria-modal="true" aria-labelledby="essaiTitre">
     <h2 id="essaiTitre">🧪 ${place}${place === 1 ? 're' : 'e'} place sur ${partie.joueurs.length} · fin à l'étape ${etape}</h2>
-    <p>Toi : ${nomsLots(essai.moi)}<br>Eux : ${nomsLots(essai.eux)} · budget égal : ${E.budget} 💰 chacun</p>
+    <p>Toi : ${nomsLots(essai.moi)}<br>Eux : ${nomsLots(essai.eux)} · budget égal : ${E.budget} 💰 chacun · perte minimum par duel : ${globalThis.__PERTE_MIN_ESSAI ?? 5} PV</p>
     <div class="essai-deux"><table><thead><tr><th>Étape</th><th>Adversaire</th><th>Duel</th><th>Reste au gagnant</th><th>Tes PV</th><th>Ses PV</th></tr></thead><tbody>${lignes}</tbody></table>
     <div><p><b>Argent gagné par manche</b> (total ${total} 💰)</p><div class="gains">${Object.entries(E.argent).map(([m, x]) => `<span>${m} : <b>${x}</b></span>`).join('')}</div></div></div>
     <div class="actions"><button class="btn" id="essaiRejouer" type="button">Rejouer l'essai</button> <button class="btn second" id="essaiFin" type="button">Retour au vrai jeu</button></div></div>`;

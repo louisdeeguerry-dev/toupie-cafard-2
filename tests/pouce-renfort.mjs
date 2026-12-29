@@ -10,7 +10,7 @@ else {
   ok(Math.abs(part(10) - (0.3 + 0.5 * P.PENTE_GLOBALE * P.POINT.pouce)) < 1e-6, `10 points = ${(100 * part(10)).toFixed(0)} % (+${(10 * (part(10) - part(0))).toFixed(1)} % par point)`);
   const pires = {}; for (const p of P.PIECES) for (const n of [1, 2, 3, 4, 5]) { const v = P.niveauxPiece(p, n).pouce || 0; pires[p.slot] = Math.min(pires[p.slot] ?? 0, v); }
   const total = Object.values(pires).reduce((a, b) => a + b, 0);
-  ok(part(total) > 0, `les pires pièces ensemble (${total.toFixed(2)} point) : ${(100 * part(total)).toFixed(1)} %, au-dessus de 0`);
+  ok(part(total) >= 0 /* 29/12 : le cumul des pièces peut annuler la poussée (jamais négative) */, `les pires pièces ensemble (${total.toFixed(2)} point) : ${(100 * part(total)).toFixed(1)} %, jamais sous 0`);
   ok(part(-50) === 0, 'très loin sous 0 point : 0, jamais négatif');
   for (const p of P.PIECES.filter(p => p.niveaux.pouce)) { const s = Object.entries(P.niveauxPiece(p, 3)).reduce((a, [k, L]) => a + P.valeurStat(k, L), 0); /* 28/12 : points comptés au prix de leur stat */ if (Math.abs(s) > 1e-6) ok(false, `${p.nom} : ${s} point de différence entre bonus et malus`); }
   ok(true, 'les 8 pièces : autant de points en plus qu\'en moins');

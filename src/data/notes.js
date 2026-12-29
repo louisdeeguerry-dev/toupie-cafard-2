@@ -10,7 +10,20 @@ export const GROUPES_NOTES = [
   { id: 'nouveau', icone: '✨', fr: 'Nouveau', en: 'New' },
 ];
 
+// 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
 export const NOTES = [
+  ...(globalThis.__COUPS_AVANT_29_12 ? [] : [{
+    id: '2026-12-29-reglage', date: '2026-12-29', // 29/12 : docs/REGLAGE-29-12.md ; interrupteurs __COUPS_AVANT_29_12, __DEGATS_ACHAT_AVANT_29_12, __PIECES_FORCE_AVANT_29_12
+    titre: { fr: 'Équilibrage', en: 'Balance' },
+    lignes: [
+      { groupe: 'modifie', fr: "Tous les coups font 15 % de dégâts en plus, contre les gobelins comme contre les toupies", en: "All hits deal 15% more damage, against goblins and tops alike" },
+      { groupe: 'modifie', stat: 'elan', fr: "Élan : chaque achat donne environ moitié moins, et coûte environ moitié moins cher", en: "Momentum: each purchase gives about half as much, and costs about half as much" },
+      { groupe: 'modifie', stat: 'puissance', fr: "Rotation : chaque achat donne 61 % de moins, et coûte 57 % moins cher", en: "Spin: each purchase gives 61% less, and costs 57% less" },
+      { groupe: 'modifie', stat: 'lames', fr: "Lames : chaque achat donne 21 % de plus, et coûte 60 % plus cher", en: "Blades: each purchase gives 21% more, and costs 60% more" },
+      { groupe: 'affaibli', stat: 'poids', fr: "Poids : il coûte 50 % plus cher ; ce que donne chaque achat ne change pas", en: "Weight: costs 50% more; what each purchase gives is unchanged" },
+      { groupe: 'modifie', fr: "Pièces : 25 % de bonus et de malus en plus", en: "Parts: 25% more bonus and more malus" },
+    ],
+  }]),
   {
     id: '2026-12-29-notifications', date: '2026-12-29', // 29/12 (Louis) : src/notifications.js ; globalThis.__NOTIFS_INSTALLE_SEULEMENT = ancien bandeau
     titre: { fr: 'Rappel des missions', en: 'Mission reminder' },

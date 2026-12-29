@@ -451,14 +451,18 @@ export const POUCE_AVANT_ELAN = !!globalThis.__POUCE_AVANT_ELAN_28_12 || ELAN_AV
 // Ancien prix : globalThis.__CRITIQUE_PRIX_AVANT_28_12 (ou l'ancienne règle, __CRIT_CONTACT_SEUL_28_12)
 const CRITIQUE_PRIX_AVANT = !!globalThis.__CRITIQUE_PRIX_AVANT_28_12 || !!globalThis.__CRIT_CONTACT_SEUL_28_12;
 // 28/12 : prix du Feu × 2 → × 2,6, valeur inchangée : à pièces égales il battait toutes les autres stats (docs/FEU-PRIX.md). Ancien prix : globalThis.__FEU_PRIX_AVANT_28_12
-export const PRIX_PROPRE = { ...(CRITIQUE_PRIX_AVANT ? {} : { critique: 1.5 }), ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: globalThis.__FEU_PRIX_AVANT_28_12 ? 2 : 2.6, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }) };
+// 29/12 (docs/REGLAGE-29-12.md) : prix justes des nouvelles valeurs de Poids, Lames, Élan et Rotation (DEGATS_29_12, plus bas). Avant (1, 1, 1 et 3) : globalThis.__DEGATS_ACHAT_AVANT_29_12 = true
+export const DEGATS_29_12 = !globalThis.__DEGATS_ACHAT_AVANT_29_12 && !EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k]);
+export const PRIX_PROPRE = { ...(CRITIQUE_PRIX_AVANT ? {} : { critique: 1.5 }), ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: globalThis.__FEU_PRIX_AVANT_28_12 ? 2 : 2.6, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }), ...(DEGATS_29_12 ? { poids: 1.5, lames: 1.6, elan: 0.45, puissance: 1.3 } : {}) };
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
 // (×1,5 au niveau 2… ×3 au niveau 5 : 2,4 points en plus et 2,4 en moins). Même force que les pièces du 10/12 (0,5 place au niveau 5).
 // 28/12 (Louis : « peut-être ajouter un peu de bonus et un peu de malus sur chaque pièce ») : 1,6 → 2 (+25 % de bonus et de malus, toutes les pièces). Ancien : globalThis.__PIECES_FORCE_AVANT_28_12 = true
 // 28/12 soir (Louis : « 53,267 % ») : 2 → 1,6 × 1,53267 = 2,452272, sans qu'aucune pièce ne baisse (rabot ci-dessous). Ancien (1,6 et rabot d'avant) : __PIECES_FORCE_AVANT_28_12
-export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : globalThis.__PIECES_FORCE_AVANT_28_12 ? 1.6 : 1.6 * 1.53267);
+// 29/12 (Louis : « je pense qu'on peut les rendre encore plus puissantes ») : + 25 % de bonus ET de malus (2,452 → 3,065). Avant : globalThis.__PIECES_FORCE_AVANT_29_12 = true
+const FORCE_29_12 = globalThis.__PIECES_FORCE_AVANT_29_12 ? 1 : 1.25;
+export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : globalThis.__PIECES_FORCE_AVANT_28_12 ? 1.6 : 1.6 * 1.53267 * FORCE_29_12);
 // 29/12 (Louis : « valeur du cumul pièces pouvant descendre sous 0 […] augmenter la valeur des pièces encore ») : plus de rabot. Chaque pièce prend tout son budget
 // (bonus = malus en valeur) et la SOMME des points d'une stat peut passer sous 0 : c'est une dette, les achats la remboursent d'abord. La physique lit des valeurs
 // bornées (bornerPhysique, src/stats.js), jamais les points. Rabot d'avant (le pire assemblage garde 1 % de chaque stat) : globalThis.__PIECES_PLANCHER_AVANT_29_12 = true
@@ -663,6 +667,9 @@ if (!['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIX
 // 28/12 (parties entières, 3 stats bannies par joueur, joueurs forts : docs/EQUILIBRAGE-28-12.md) : ces six stats finissaient trop haut (ou, pour le Second souffle, coûtaient × 3).
 // Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__EQUILIBRAGE_AVANT_28_12 = true
 if (!EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { poids: 0.34, lames: 1.1, critique: 0.42, souffle: 0.0054, arc: 0.135, blocage: 0.83 }, globalThis.__POINT);
+// 29/12 (Louis : l'Élan et la Rotation un peu moins de dégâts par achat que le Poids, les Lames un peu plus) : dégâts moyens par coup d'un achat commun, Élan et Rotation 10 % sous le Poids,
+// Lames 30 % au-dessus (Poids inchangé). Mesures : docs/REGLAGE-29-12.md. Avant : globalThis.__DEGATS_ACHAT_AVANT_29_12 = true
+if (DEGATS_29_12) Object.assign(POINT, { poids: 0.34, lames: 1.33, elan: 1.28, puissance: 0.31 }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const pieceVisible = (p, save) => !p.horsTirage || !!save?.collection?.[p.id]; // 28/12 : pièce retirée du tirage (__SANS_PIECES_28_12) : montrée seulement à qui l'a déjà

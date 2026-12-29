@@ -7,13 +7,14 @@
 if (process.env.PENTE) globalThis.__PENTE_GLOBALE = +process.env.PENTE; // essai d'une pente globale sans toucher au code
 const { PIECES, SLOTS, niveauxPiece, nivMaxPiece } = await import('../../src/data/pieces.js');
 const { calculer } = await import('../../src/stats.js');
+const { COMBAT } = await import('../../src/config.js');
 import { readFileSync } from 'fs';
 // physics.js charge Three.js : on lit seulement ses réglages K et parRotation dans le fichier
 const src = readFileSync(new URL('../../src/physics.js', import.meta.url), 'utf8');
 const CHOC = { K: +src.match(/\bK: ([\d.]+)/)[1], parRotation: +src.match(/parRotation: ([\d.]+)/)[1] };
 
 const { NIVEAU_ACHAT } = await import('../../src/data/boutique.js');
-const ACHATS = +(process.argv[2] || 0) * NIVEAU_ACHAT, P = 1.25; // achats → niveaux ; lancer parfait
+const ACHATS = +(process.argv[2] || 0) * NIVEAU_ACHAT, P = COMBAT.FACTEUR_PARFAIT; // achats → niveaux ; lancer parfait
 const parSlot = SLOTS.map(sl => PIECES.filter(p => p.slot === sl.id).map(p => ({ p, n: niveauxPiece(p, nivMaxPiece(p)) })));
 const somme = choix => { const t = {}; for (const { n } of choix) for (const [s, v] of Object.entries(n)) t[s] = (t[s] || 0) + v; return t; };
 const avecAchats = (niv, stats) => { const r = { ...niv }; for (const s of stats) r[s] = (r[s] || 0) + ACHATS; return r; };
