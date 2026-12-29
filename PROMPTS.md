@@ -4021,3 +4021,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-29 — Toile, Inertie, duels des bots (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. 1) Toile : la même loi, linéaire, pour les gobelins et les toupies, sans rendre les gobelins plus durs. 2) Inertie trop forte avec ses pièces : monter seulement son prix propre, place proche des Lames, au-dessus du seuil d'abus ; revoir Lames contre Inertie et le Laser. 3) Recaler une fois le modèle rapide des duels entre bots.
 **Fait** : Toile ÷ (1 + 5 × force) partout (place 4,09 → 4,16). Inertie prix 1,8 : 1,32 → 3,60. Laser 3,38, inchangé. Bots : bon favori 42,5 → 70,1 %. Restent à décider : Lames contre Inertie à même argent 59 / 66 % ; Endurance et Équilibre faibles en duel. Branche `inertie-toile`, partie d'essai seulement.
+
+## 2026-12-29 — Multi-lancer toujours en vente à 600 💰 (PC)
+**Prompt optimisé** : Développeur. Entre les manches, ajouter à gauche des 4 offres une case toujours présente pour le Multi-lancer (« double lancer ») ; prix de 400 à 600 💰 (Louis a corrigé son premier chiffre, 1000) ; aucune réduction de boutique ne s'y applique ; PC et téléphone ; en ligne dès que vérifié.
+**Fait** : case à part (à gauche sur PC, sous les 4 offres sur téléphone), 600 puis ×2,5 (1500, 3750…), plein tarif même avec Soldes, Grandes soldes, Marché noir ou Tout gratuit, plus jamais tiré au hasard, absent du tutoriel. Ancien : `__MULTI_AVANT_29_12`. Essai : tests/multi-permanent.mjs.

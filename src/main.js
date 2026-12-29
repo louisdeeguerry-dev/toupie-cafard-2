@@ -787,7 +787,7 @@ addEventListener('keydown', e => {
   const vu = el => el && !el.closest('.cache') && el.offsetParent !== null;
   const bilan = document.getElementById('bilan');
   if (mode === 'partie' && vu(bilan)) {
-    const offres = [...document.querySelectorAll('#bilanContenu .offre')];
+    const offres = [...document.querySelectorAll('#bilanContenu .offres .offre')]; // les 4 offres, sans la case du Multi-lancer
     if (/^[1-4]$/.test(e.key)) { offres[+e.key - 1]?.click(); e.preventDefault(); }
     else if (e.key === 'r' || e.key === 'R') { document.getElementById('relancer')?.click(); e.preventDefault(); }
     else if (e.key === 'Enter' || e.key === ' ') { document.getElementById('pret')?.click(); e.preventDefault(); }

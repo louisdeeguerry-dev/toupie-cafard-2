@@ -4,7 +4,7 @@ import { SLOTS, PIECES, PIECE, RARETES, estDepart, pieceVisible, tirerBoite, niv
 import { TERRAINS, TERRAIN } from './data/terrains.js';
 import { BUREAUX } from './data/bureaux.js';
 import { SKINS, FAMILLES, NB_SKINS, nomSkin } from './skins.js';
-import { STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
+import { MULTI_PERMANENT, STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE, GOBELINS_MINI } from './config.js';
 import { partRecue } from './combat.js';
 import { CHOC, BORDS } from './physics.js';
@@ -908,7 +908,7 @@ export function afficherBilan(bilan, onPret) {
       ${conseil ? '<span class="badge-conseil">conseillé</span>' : ''}
       <span class="ic">${a.icone}</span><b>${esc(a.nom)}</b>
       <span class="effet" title="${endette ? `${endette.a} → ${endette.b}` : `${esc(avant)} → ${esc(apres)}`}">${endette ? endette.a : esc(court(avant, 'avant'))} → <span class="plus">${endette ? `${endette.b} points` : esc(court(apres, 'apres'))}</span></span>${endette ? `<span class="concret">🎮 au minimum : encore ${endette.reste} points pour remonter</span>` : (c => c ? `<span class="concret" title="En jeu, avec ta toupie : ${esc(concretAvantApres(id, vAv, vAp))}">🎮 ${esc(c)}</span>` : '')(concretAvantApres(id, vAv, vAp, true)) /* 18/12 (étape 4 bis) : ce que ça change en jeu */}${ligneFin}
-      <span class="px">${prix == null ? 'MAX' : prix + ' 💰'}</span></button>${peutBannir() && partie.offres ? `<span class="bannir" data-bannir="${idOffre}" role="button" title="Bannir ${esc(a.nom)} : cette amélioration ne sortira plus de toute la partie (1 seul bannissement par partie)">🚫</span>` : ''}</div>`;
+      <span class="px">${prix == null ? 'MAX' : prix + ' 💰'}</span></button>${peutBannir() && partie.offres && !(idOffre === 'multi' && MULTI_PERMANENT) ? `<span class="bannir" data-bannir="${idOffre}" role="button" title="Bannir ${esc(a.nom)} : cette amélioration ne sortira plus de toute la partie (1 seul bannissement par partie)">🚫</span>` : ''}</div>`;
   };
 
   // 15/12 (Louis) : AUGMENTE à choisir avant les duels 1 à 3 (avant la boutique : on achète en sachant ce qu'on a pris)
@@ -936,6 +936,7 @@ export function afficherBilan(bilan, onPret) {
   const rendre = () => {
     if (partie.offreAug) return rendreAugmente();
     const offres = partie.offres || STAT_ACHATS.map(a => a.id);
+    const avecMulti = MULTI_PERMANENT && partie.offres && !partie.tuto; // 29/12 (Louis) : Multi-lancer toujours en vente, à gauche des 4 offres (pas dans le tutoriel)
     if (offres.some(o => o.rarete === 'legendaire') && partie.offres !== dernieresOffres) sfx.legendaire();
     dernieresOffres = partie.offres;
     const prixR = prixRelance();
@@ -945,8 +946,9 @@ export function afficherBilan(bilan, onPret) {
       : `<div class="argent-gros" tabindex="0" role="button" data-interets="boutique" aria-controls="infoInterets" aria-expanded="false">💰 ${partie.argent}</div>`;
     $('bilanContenu').innerHTML = `
       <div class="resume">${resultat}</div>
-      <div class="boutique">
+      <div class="boutique${avecMulti ? ' avec-multi' : ''}">
         <div class="offres">${offres.map(carte).join('')}</div>
+        ${avecMulti ? `<div class="offre-multi">${carte({ id: 'multi', rarete: 'mythique' })}</div>` : ''}
         <div class="cote-boutique">
           ${argent}
           ${mesAugmentes()}

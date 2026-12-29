@@ -120,7 +120,7 @@ export const STATS = [
     fmt: s => s.pouce > 0 ? (avantPouce() ? `relance à ${nb(s.pouce * 100)} % de la vitesse du lancer` : `${nb(s.pouce * 100)} % de l'élan ${pouceSurLancer() ? 'du lancer' : 'de base'}`) : '—' },
   { id: 'precision', groupe: 'lanceur', nom: 'Précision', icone: '🎯', desc: 'Zone « PARFAIT » de la jauge plus large (lancer PARFAIT : +' + (globalThis.__PARFAIT_25_AVANT_29_12 ? 25 : 10) + ' % de Rotation et d\'Élan).',
     fmt: s => s.parfait > 0 ? `zone de ${nb(s.parfait * 100)} %` : `aucun lancer PARFAIT, vise le trait bleu (${nb(s.parfait * 100)} % : rachète de la Précision pour la retrouver)` },
-  { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat de l\'offre mythique aussi (sans limite, prix 400 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
+  { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat en boutique aussi (sans limite, toujours en vente, prix 600 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
     fmt: s => s.toupies > 1 ? `${s.toupies} toupies par lancer, chacune à pleine vitesse` : '1 toupie par lancer' },
   // Bureau (économie, repris de l'atelier du jeu 1) : améliorables en partie, et donnés ou retirés par certaines pièces
   { id: 'nid', groupe: 'bureau', nom: 'Nid', icone: '🪺', desc: 'Plus de gobelins sur le bureau à chaque lancer (donc plus d\'argent… s\'ils meurent). Par DEMI-gobelin : +0,5 = un gobelin de plus un lancer sur deux. Boutique : rare +0,5, épique +1, légendaire +1,5.',

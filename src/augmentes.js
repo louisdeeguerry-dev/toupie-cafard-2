@@ -109,7 +109,8 @@ export function prendreAugmente(j, id, rand = Math.random) {
 
 // Prix en boutique : réductions, achats gratuits
 export const prixAug = (j, prix) => (prix == null ? prix : aug(j).etat.gratuits > 0 ? 0 : Math.round(prix * modAug(j, 'prix') * inflation(j.achats))); // 17/12 : × inflation (boutique.js)
-export function apresAchat(j) { const e = aug(j).etat; if (e.gratuits > 0) e.gratuits--; e.achats = (e.achats || 0) + 1; }
+// 29/12 (Louis : « les réductions de boutique ne comptent pas là-dedans ») : le Multi-lancer se paie toujours plein tarif (match.js prixAmelio) et ne consomme pas « Tout gratuit »
+export function apresAchat(j, horsGratuit = false) { const e = aug(j).etat; if (e.gratuits > 0 && !horsGratuit) e.gratuits--; e.achats = (e.achats || 0) + 1; }
 export const relancesGratuites = j => modAug(j, 'relances');
 
 // PV d'un duel : gagnant g (peut être null : égalité), perdant p, dégâts de base. Applique Tout ou rien, Bouée, Sursis,

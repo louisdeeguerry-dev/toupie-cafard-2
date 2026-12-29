@@ -8,7 +8,7 @@ import { compterJoueur } from './compteur.js'; // 26/12 : compteur anonyme (déf
 import { noterArgent as noterReleve, noterAchat } from './releve.js';
 import { essai, preparerEssai, noterDuel, noterGain } from './essais.js'; // 29/12 : partie d'essai par lien // 28/12 : relevé anonyme des vraies parties
 import { BOTS_VISIBLES, pseudosAdversaires } from './data/pseudos.js';
-import { AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour, inflation } from './data/boutique.js';
+import { MULTI_PERMANENT, AMELIO, STAT_ACHATS, NOMS_BOTS, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour, inflation } from './data/boutique.js';
 import { statsToupie, pvDepart, interets as interetsDe, interetsManche, VALEURS_FIXES, gainGobelin } from './stats.js';
 import { ajouterCafard, viderCafards, cafards, majCafards } from './bugs.js';
 import { especesVague, compositionEtape, nouveauxTypes, TYPES, payer } from './data/cafards.js';
@@ -728,7 +728,7 @@ export function prixAmelio(id, rarete = 'commune', cible = null) {
   if (cible) { const pq = paquetChance(cible, partie.moi.achats); return pq ? prixAug(partie.moi, pq.prix) : null; } // 18/12 : Chance au-delà de 100 %
   const a = AMELIO[id], n = ach(id);
   if (id === 'priorite' && !prioriteDispo()) return null;
-  return n >= a.max ? null : id === 'priorite' ? paquet(a, n, rarete).prix : prixAug(partie.moi, paquet(a, n, rarete).prix); // augmentes : Soldes, Tout gratuit
+  return n >= a.max ? null : id === 'priorite' ? paquet(a, n, rarete).prix : id === 'multi' && MULTI_PERMANENT ? paquet(a, n, rarete).prix /* 29/12 (Louis) : jamais de réduction */ : prixAug(partie.moi, paquet(a, n, rarete).prix); // augmentes : Soldes, Tout gratuit
 }
 export const niveauxAchat = (id, rarete = 'commune', cible = null) => ((cible ? paquetChance(cible, partie.moi.achats) : paquet(AMELIO[id], ach(id), rarete))?.niveaux || 0);
 
@@ -744,7 +744,7 @@ export function acheter(id, rarete = 'commune', cible = null) {
   partie.argent -= prix; noterAchat(partie, idAchats === 'veine' && cible ? 'veine>' + id : id, pq.niveaux, prix);
   partie.moi.niveaux[id] = niv(id) + pq.niveaux;
   partie.moi.achats = { ...(partie.moi.achats || {}), [idAchats]: ach(idAchats) + pq.achats };
-  if (id !== 'priorite') apresAchat(partie.moi);
+  if (id !== 'priorite') apresAchat(partie.moi, id === 'multi' && MULTI_PERMANENT);
   sfx.achat();
   if (!partie.tuto) window.__missions?.('achats');
   if (id !== 'priorite' && partie.offres) tirerOffres();

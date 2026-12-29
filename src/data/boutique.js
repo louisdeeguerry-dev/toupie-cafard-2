@@ -7,8 +7,12 @@ import { PARFAIT_AVANT, RARETE_OFFRE, BOUTIQUE, tirerRarete, chanceMythique, cha
 // Prix et plafonds des améliorations de partie. Le BUREAU (économie) est un groupe de stats comme la toupie et le lanceur
 // (voir src/stats.js) : certaines pièces en donnent ou en retirent aussi.
 // Les prix montent de plus en plus vite (n² ) : impossible de tout acheter d'un coup en fin de partie.
+// 29/12 soir (Louis) : le Multi-lancer est TOUJOURS en vente, dans sa case à lui à gauche des 4 offres, à 600 💰 (puis ×2,5) ; il ne sort plus au hasard
+// parmi les 4 offres. Ancien (offre mythique très rare, 400 💰) : globalThis.__MULTI_AVANT_29_12 = true
+export const MULTI_PERMANENT = !globalThis.__MULTI_AVANT_29_12;
+export const PRIX_MULTI = MULTI_PERMANENT ? 600 : 400;
 const REGLES = {
-  multi: { prix: n => Math.round(400 * 2.5 ** n), max: Infinity }, // 5/12 (Louis) : SANS LIMITE, prix exponentiel (+1 toupie : 400, puis 1000, 2500, 6250…) ; chaque toupie garde toute sa rotation ; rareté mythique, un seul achat : une toupie de plus, c'est énorme (60 💰 avant le 28/11)
+  multi: { prix: n => Math.round(PRIX_MULTI * 2.5 ** n), max: Infinity }, // 5/12 (Louis) : SANS LIMITE, prix exponentiel (+1 toupie : 400, puis 1000, 2500, 6250…) ; chaque toupie garde toute sa rotation ; rareté mythique, un seul achat : une toupie de plus, c'est énorme (60 💰 avant le 28/11)
   nid: { prix: n => 5 + n * 4 + n * n }, /* 5, 10, 17, 26, 37… : chaque cafard de plus coûte plus cher */ prime: { prix: n => 4 + n * 3 + n * n }, chance: { prix: n => Math.round(1.2 * (6 + n * 4 + n * n)) }, // (30/11 : prime et chance étaient commentées par erreur)
   // Équilibrage 30/11 (1000 parties) : pouvoirs trop rentables → 25 % plus chers
   endurance: { prix: n => Math.round(1.25 * (3 + n * 2 + Math.floor((n * n) / 4))) }, // 3e passe : Endurance trop rentable
@@ -110,7 +114,7 @@ export function paquet(a, n, rarete = 'commune', multForce = null) { // multForc
 // bannies : stats exilées par le joueur pour toute la partie (elles ne sortent plus jamais en offre)
 export function tirerOffresPour(achats = {}, veine = 0, bannies = []) {
   const dispo = STAT_ACHATS.filter(a => (achats[a.id] || 0) < a.max && !bannies.includes(a.id));
-  const multiDispo = dispo.some(a => a.id === 'multi');
+  const multiDispo = !MULTI_PERMANENT && dispo.some(a => a.id === 'multi');
   // 9/12 (Louis) : à rareté égale, TOUTES les stats ont le même taux d'apparition (avant : les pouvoirs ×0,6, et le Nid jamais commun
   // était retiré en rare ou mieux, donc sortait ~4× plus souvent que les autres stats rares)
   const poids = () => 1;

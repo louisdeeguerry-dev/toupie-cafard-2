@@ -14,6 +14,11 @@ export const GROUPES_NOTES = [
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, BLOCAGE_GOBELINS, NID_29_12 } from '../config.js';
 import { PRIX_PROPRE } from './pieces.js';
 export const NOTES = [
+  ...(globalThis.__MULTI_AVANT_29_12 ? [] : [{
+    id: '2026-12-29-multi', date: '2026-12-29',
+    titre: { fr: 'Multi-lancer', en: 'Multi-launch' },
+    lignes: [{ groupe: 'modifie', stat: 'multi', fr: "Multi-lancer : toujours en vente entre les manches, à côté des 4 offres. La première toupie en plus coûte 600 💰 (avant : 400 💰, dans une offre très rare). Les réductions de boutique ne s'y appliquent pas", en: "Multi-launch: always for sale between rounds, next to the 4 offers. The first extra top costs 600 💰 (before: 400 💰, in a very rare offer). Shop discounts do not apply to it" }],
+  }]),
   ...(globalThis.__COUPS_AVANT_29_12 ? [] : [{
     id: '2026-12-29-reglage', date: '2026-12-29', // 29/12 : docs/REGLAGE-29-12.md ; interrupteurs __COUPS_AVANT_29_12, __DEGATS_ACHAT_AVANT_29_12, __PIECES_FORCE_AVANT_29_12
     titre: { fr: 'Équilibrage', en: 'Balance' },
