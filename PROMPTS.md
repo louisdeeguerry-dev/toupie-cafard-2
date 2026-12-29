@@ -4483,3 +4483,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-29 — Vraie toupie forte dans la partie d'essai (PC)
 **Prompt optimisé** : Développeur : la partie d'essai donne une toupie de base au lieu d'une toupie forte. Donner à Louis une toupie nettement plus forte (pièces niveau 5, achats de combat), qui gagne très peu d'argent, contre 8 toupies faibles qui en génèrent beaucoup. Tester PC et téléphone, publier.
 **Fait** : 4 pièces niveau 5 et 11 achats de combat, même argent en poche pour tous. Partie complète jouée par un robot sur PC et téléphone (1re place les deux fois), en ligne à 11 h 03. Constat : l'Inertie ne pèse presque rien au contact, transmis à l'Équilibreur.
+
+## 2026-12-29 — 8 % contre 6 % avec une toupie bien plus forte (PC)
+**Prompt optimisé** : Équilibreur : dans la partie d'essai, une toupie nettement plus forte met 8 % et en reçoit 6 %. Expliquer pourquoi, et rendre l'écart de stats évident à chaque contact.
+**Fait** : coup recalculé avec la formule du jeu (7,7 mis, 5,7 reçus à mi-duel) : le socle commun écrase l'écart. Cas transmis à l'Équilibreur comme repère, avec un dosage plus fort et une Inertie qui pèse autant que les Lames. Défaut d'affichage noté : dans « Ta toupie », les valeurs débordent et une barre de défilement apparaît en bas.
