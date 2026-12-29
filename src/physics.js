@@ -652,7 +652,7 @@ export function majToupies(dt, cb) {
     const pl = porteeLames(t);
     const coupContact = c => {
       c.coup = 0.12;
-        t.rotation -= CHOC.coutCafard * s.inertie; // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
+        t.rotation -= CHOC.coutCafard * partRecue(s); /* 29/12 (Louis : aucune stat différente entre gobelins et toupies) : même Inertie qu'en duel */ // frapper coûte un peu de rotation, en tr/min absolus (moins avec l'Inertie)
         frapperCafard(t, c, reglesCombat() ? (degatsUniques() ? degats(COMBAT.K_CAFARD_ROTATION, vitesse, t.rotation, m, s.lames, ecartAttaque(s, vitesse, t.rotation, m)) /* 21/12 : formule unique */ : globalThis.__COUP_CAFARD_VITESSE ? degatsCoup(COMBAT.K_CAFARD, vitesse, m, s.lames) : degatsCafardRotation(COMBAT.K_CAFARD_ROTATION, t.rotation, t.rotationMax, m, s.lames)) /* 19/12 soir (Louis) : selon la ROTATION ; cadence : 1 coup par cafard toutes les 0,12 s au contact (c.coup) */ /* 19/12 (règle 4) : K × vitesse avant le choc × masse × lames (ni rotation, ni hasard ±10 %) */ : DEGATS_BASE * s.lames * elan * poids * tourne * (0.9 + Math.random() * 0.2), cb, false, false, prendreCharge(t));
       if (pl > 0) (t.lamesDans ||= new Set()).add(c); // ce passage dans la portée a déjà son coup
     };

@@ -103,7 +103,7 @@ export default {
 "Dégâts = {n} × (vitesse ÷ {n} m/s + tr/min actuels ÷ {n} + poids ÷ {n} g + Lames) ÷ {n} × critique : chaque stat ajoute sa part (la même formule qu'entre deux toupies ; le diamètre n'y joue pas). Toupie de base lancée : {n} PV.": "Damage = {n} × (speed ÷ {n} m/s + current rpm ÷ {n} + weight ÷ {n} g + Blades) ÷ {n} × critical: each stat adds its own part (the same formula as between two tops; diameter plays no part). Base top at launch: {n} HP.",
 "{n}. dégâts de A = {n} × (": "{n}. damage of A = {n} × (",
 "L'écart avec la toupie de base (Lames, Poids, Élan, Rotation) compte × {n}.": "The gap with the base top (Blades, Weight, Momentum, Spin) counts × {n}.",
-"L'Inertie compte × {n} contre les coups d'une toupie.": "Inertia counts × {n} against hits from another top.",
+"L'Inertie compte × {n} dans les chocs, contre un gobelin comme contre une toupie.": "Inertia counts × {n} in collisions, against a goblin just as against a top.",
 "÷ {n} m/s + tr/min actuels de A ÷ {n} + poids de A ÷ {n} g + Lames de A) ÷ {n} ; B perd ce % de sa rotation de lancer × Inertie de B (toupie de base lancée : {n} %)": "÷ {n} m/s + current rpm of A ÷ {n} + weight of A ÷ {n} g + Blades of A) ÷ {n}; B loses this % of its launch spin × Inertia of B (base top at launch: {n} %)",
 // 21/12 : fiche des pièces (inspection, cartes)
 "🔒 Niv {n}": "🔒 Lv {n}",

@@ -88,7 +88,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__DUEL_RESEAU_AVANT` | src/match.js:40 |  |
 | `__ECART_RANG` | src/bots.js:68, src/bots.js:75 | essai : globalThis.__ECART_RANG (0 = bots tous au niveau du rang) |
 | `__ECARTS` | src/config.js:21 |  |
-| `__ECARTS_AVANT_29_12` | src/config.js:20, src/config.js:21 | defense : l'effet de l'Inertie sur les coups reçus d'une toupie × defense (combat.js, partRecue) ; ni l'usure ni les murs. Avant : globalThis.__ECARTS_AVANT_29_ |
+| `__ECARTS_AVANT_29_12` | src/config.js:20, src/config.js:21 | defense : l'effet de l'Inertie sur les chocs, contre un gobelin comme contre une toupie, × defense (combat.js, partRecue) ; ni l'usure ni les murs. Avant : glob |
 | `__EFFACER_PIECES_INCONNUES` | src/save.js:101, src/save.js:102 | (avant, elle était effacée, et la copie renvoyée en ligne la perdait). Ancien : globalThis.__EFFACER_PIECES_INCONNUES = true |
 | `__EGALITE_03` | src/config.js:106 | s : deux toupies qui tombent à moins de 0,1 s d'écart = égalité (les deux joueurs perdent leurs vies). 18/12, décision de Louis : 0,3 → 0,1 (nul presque impossi |
 | `__ELAN_AVANT_27_12` | src/data/pieces.js:72 | 27/12 (Louis : un point d'Élan doit donner plus d'élan qu'un point de Coup de pouce) : docs/REGLAGES-27-12.md. Ancien : globalThis.__ELAN_AVANT_27_12 = true |
