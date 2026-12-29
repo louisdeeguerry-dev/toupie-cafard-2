@@ -4460,3 +4460,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 **Prompt optimisé :** publier le lancer parfait à +10 % sur les deux sites, sans retirer de contrôle.
 **Fait :** en ligne à 0 h 50, 93 contrôles bons. Quatre envois avaient échoué à cause du PC chargé : deux essais corrigés, publication rendue résistante aux délais.
+
+## 2026-12-29 — Mise en ligne de la jauge, des chocs, des pièces sous 0 et du +1 % d'argent (PC)
+
+**Prompt optimisé :** tester ensemble les quatre changements déjà décidés, puis les publier sur les deux sites.
+**Fait :** en ligne à 1 h 27, 93 contrôles bons. Pause du tutoriel et marché noir échouent aussi sur la version d'avant (essais sensibles à la lenteur du PC) ; bouton « Continuer » trop tardif sur appareil lent : confié au Développeur.
