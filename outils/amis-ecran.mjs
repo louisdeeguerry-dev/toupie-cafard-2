@@ -70,7 +70,7 @@ try {
   await clic(B, '#amiInvitation [data-ami="rejoindre"]');
   ok(await attendre(A, 'Beta-2 (✅ )?Dans le salon', '#amisZone', 15000), '15 il a rejoint sans taper le code', await texte(A));
   ok(/Alpha.*Beta-2.*\(toi\)/i.test(await texte(B, '#salonJoueurs')), '16 salon des deux côtés', await texte(B, '#salonJoueurs')); await photo(B, 'tel-4-salon');
-  ok(await B.evaluate(() => JSON.parse(localStorage.getItem('tc2-factice-amis')).invitations.length === 0), '17 invitation effacée une fois prise');
+  ok(await B.waitForFunction(() => JSON.parse(localStorage.getItem('tc2-factice-amis')).invitations.length === 0, null, { timeout: 3000 }).then(() => true, () => false) /* le faux serveur répond après 0,12 s */, '17 invitation effacée une fois prise');
   // 4. Partie lancée : plus aucun appel
   await clic(A, '#lancerDefi'); await A.waitForFunction(() => window.__tc2.partie?.joueurs?.length === 8, null, { timeout: 20000 }); await A.waitForTimeout(1500);
   const n0 = (await appels(A)).filter(x => /nouvelles|etat/.test(x.nom)).length; await A.waitForTimeout(25000);
