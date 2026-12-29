@@ -20,6 +20,8 @@ const URL = `http://localhost:${PORT}/`;
 const CAP = process.env.CAPTURES || '';
 const nav = await chromium.launch({ channel: 'chrome', headless: true });
 const res = []; const ok = (nom, c, d) => { c = !!c; res.push(c); console.log(`${c ? 'ok   ' : 'ÉCHEC'} ${nom}${d === undefined ? '' : '\n      ' + JSON.stringify(d)}`); };
+// 29/12 : le rechargement voulu après l'inscription peut couper une lecture (page lente) : on relit une fois la page revenue
+const relire = async (p, f) => { for (let n = 0; ; n++) try { return await f(); } catch (e) { if (n > 4 || !/context was destroyed|navigation/i.test(e.message)) throw e; await p.waitForLoadState('load').catch(() => {}); await p.waitForTimeout(500); } };
 const etat = p => p.evaluate(() => { const i = document.getElementById('compteMdp'), b = document.getElementById('compteVoirMdp'), r = b.getBoundingClientRect(), ri = i.getBoundingClientRect();
   return { type: i.type, focus: document.activeElement === i, sel: [i.selectionStart, i.selectionEnd], pressed: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label'), bType: b.type,
     w: Math.round(r.width), h: Math.round(r.height), dedans: r.left >= ri.left - 1 && r.right <= ri.right + 1, ouvert: !document.getElementById('compte').classList.contains('cache'), err: document.getElementById('compteErreur').textContent }; });
@@ -52,7 +54,7 @@ async function cas(nom, ctxOpt, langue) {
   await p.fill('#comptePseudo', 'Essai' + (langue || 'fr')); await p.fill('#compteEmail', `voir-${nom.replace(/\W/g, '')}@example.com`); await p.fill('#compteMdp', 'essai-local-1');
   await appuyer(); ok(`${nom} : affiché avant envoi`, (await etat(p)).type === 'text');
   await p.click('#compteValider'); await p.waitForFunction(() => document.getElementById('compte').classList.contains('cache'), null, { timeout: 15000 }).catch(() => {});
-  const e4 = await etat(p), envois = await p.evaluate(() => JSON.parse(sessionStorage.getItem('envois') || '[]')) /* 29/12 : gardé en session, la page se recharge après l'inscription */;
+  const e4 = await relire(p, () => etat(p)), envois = await relire(p, () => p.evaluate(() => JSON.parse(sessionStorage.getItem('envois') || '[]'))) /* 29/12 : gardé en session, la page se recharge après l'inscription */;
   ok(`${nom} : inscription faite, envoi réel avec un champ password, puis masqué`, !e4.ouvert && envois.at(-1) === 'password' && e4.type === 'password', { e4, envois });
   ok(`${nom} : aucune erreur JS`, !err.length, err);
   await ctx.close();
