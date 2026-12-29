@@ -4490,4 +4490,16 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 
 ## 2026-12-29 — La toupie la plus forte, pièces seules, contre la toupie de base (PC)
 **Prompt optimisé** : Équilibreur et développeur : à partir de la vidéo du duel, mesurer les dégâts des 3 contacts et dire s'ils sont à la hauteur des stats. Refaire la partie d'essai : toupie la plus forte avec ses pièces seulement, contre la toupie de base, sans aucune amélioration.
-**Fait** : contacts mesurés (25 % mis, 16 % reçus), repère transmis à l'Équilibreur, achats de départ retirés. **Reste** : choisir le montage, tester, publier (mis en pause : coupure de fibre).
+**Fait** : contacts mesurés (25 % mis, 16 % reçus), repère transmis à l'Équilibreur, achats de départ retirés. Montage le plus fort choisi par la mesure, second essai `?essai=attaque`, en ligne (`397757e`).
+
+## 2026-12-29 — Différence de stats plus marquée au contact (PC)
+**Prompt optimisé** : Équilibreur : sans toucher aux 5 PV minimum, rendre la différence de stats (attaque et défense) un peu plus marquée lors des contacts, et seulement là.
+**Fait** : Lames, Poids, Élan et Rotation ×2, Inertie ×5 au-dessus ou au-dessous de la toupie de base (toupie de base inchangée). 400 duels : montage d'attaque 63 → 83 % de victoires. En ligne dans l'essai.
+
+## 2026-12-29 — Aucune stat différente entre gobelins et toupies (PC)
+**Prompt optimisé** : Développeur et Équilibreur : comparer chaque stat contre un gobelin et en duel ; toute différence non voulue par Louis doit disparaître, l'Inertie d'abord (×5 partout).
+**Fait** : Inertie ×5 contre les gobelins aussi (`b41ab0e`, en ligne dans l'essai). Éclairs, Laser et Feu étaient 1,2 à 1,6 fois plus forts contre les gobelins : confiés à l'Équilibreur. Tourbillon et Second souffle laissés tels quels.
+
+## 2026-12-29 — Le Blocage marche aussi contre les gobelins (PC)
+**Prompt optimisé** : Développeur : un contact bloqué avec un gobelin ne fait plus perdre de vitesse de rotation, avec la même chance qu'en duel.
+**Fait** : codé et mesuré (7,2 tr/min par contact → 0 si bloqué), test `tests/blocage-gobelins.mjs`. **Reste** : publier dans l'essai avec les trois pouvoirs.
