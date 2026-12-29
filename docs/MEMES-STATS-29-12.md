@@ -40,7 +40,8 @@ Lues dans le code (src/physics.js, src/match.js, src/data/).
 - **Cadence** : un même gobelin peut être touché toutes les 0,12 s, une toupie toutes les 0,2 s.
 - **Zone de touche** : Feu, 0,5 rayon du gobelin contre 0,6 rayon de la toupie ; Laser, 0,6 contre 0,7.
 - **Inertie** : ne protège pas des pouvoirs (Arc, Laser, Feu) en duel. Le × 5 ne vaut ni pour les pièges ni pour les murs ni pour l'usure, dans les deux cas.
-- Voulu, par nature : Blocage (duel seulement), Tourbillon × 1,2, Second souffle, armure des gobelins blindés, améliorations qui ne visent que les gobelins (Éclairs en chaîne, Insecticide).
+- Blocage : marche maintenant aussi contre les gobelins (voir plus bas).
+- Voulu, par nature : Tourbillon × 1,2, Second souffle, armure des gobelins blindés, améliorations qui ne visent que les gobelins (Éclairs en chaîne, Insecticide).
 
 ## Alerte : l'Inertie avec ses pièces gagne trop (non modifié)
 Vient de l'Inertie × 5 (docs/ECARTS-DUEL-29-12.md), pas des pouvoirs. Parties entières, 48 par ligne, moitié de l'argent en Inertie.

@@ -30,6 +30,11 @@ export const DEGATS_BASE = 2.6 * RAPPORT_COUP; // 3,065 : base de l'Arc et du La
 // rotation de départ à une toupie, comme un coup de contact. C'est le nombre des gobelins (inchangé pour eux) ; en duel, avant : Arc 2, Laser 3, Feu 6 par seconde. docs/MEMES-STATS-29-12.md
 // Seulement avec les réglages du 29/12. Avant : globalThis.__POUVOIRS_AVANT_29_12 = true
 export const POUVOIRS_UNIQUES = !globalThis.__POUVOIRS_AVANT_29_12 && !globalThis.__COUPS_AVANT_29_12;
+// 29/12 (Louis : « vérifier qu'aucune stat n'est différente entre les gobelins et les toupies ») : une Toile ralentit un gobelin et une toupie par la MÊME formule,
+// vitesse ÷ (1 + TOILE_FREIN × force) ; un gobelin compte comme une toupie de base (100 g, sans Inertie). 5 : au premier achat (3 points, force 0,60) le gobelin avance
+// 4 fois moins vite, comme avant. Avant (gobelin toujours ÷ 4, toupie 0,03) : globalThis.__TOILE_AVANT_29_12 = true. Seulement avec les réglages du 29/12. docs/MEMES-STATS-29-12.md
+export const TOILE_UNIQUE = !globalThis.__TOILE_AVANT_29_12 && !globalThis.__COUPS_AVANT_29_12 && !globalThis.__TOILE_AVANT_26_12;
+export const TOILE_FREIN = 5;
 export const LASER_BASE = 1.2 * DEGATS_BASE; // 3,679 : une ligne aussi longue que le rayon de l'arène, pour un Laser de 1
 export const ROTATION_CAFARD = 400; // tr/min pour lesquels un coup sur un cafard vaut ×1 (5/12)
 // 18/12 (Louis, étape 5 : « la Glisse peut être inférieure à 0 % : plus la toupie se déplace, plus elle gagne de la vitesse ») : un frottement
