@@ -13,7 +13,7 @@ import { tutoriel, TEXTES_PAUSE_POUCE as TX } from './tutoriel.js';
 const TACTILE = !!window.matchMedia?.('(pointer: coarse)').matches, FIXE = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const AGE = 1, APRES_CONTINUER = 8, BOUCLE = 2.4; // secondes
 const T_APPUI = 0.3, T_TRAIT = 1.05, T_LEVE = 1.25, T_FANTOME = 2.1; // une boucle : appui, trait, relâché, trajet du fantôme, fondu
-const S = { pause: false, temps: 0, phase: 0, plan: null, taille: '', recadre: 0, trait: null };
+const S = { pause: false, temps: 0, attente: 0, vu: 0, phase: 0, plan: null, taille: '', recadre: 0, trait: null };
 
 const style = document.createElement('style');
 style.textContent = `
@@ -133,15 +133,17 @@ export function pausePouce(dtReel, enPartie) {
   if (!S.pause) {
     const seuil = seuilDe(t), marge = (t.rotation - seuil) / Math.max(1e-6, t.rotationMax - seuil);
     if (t.age < AGE && marge > 0.4) return false;
-    Object.assign(S, { pause: true, temps: 0, phase: 0, plan: null, recadre: 0, taille: '', trait: null }); creer();
+    Object.assign(S, { pause: true, temps: 0, attente: 0, vu: 0, phase: 0, plan: null, recadre: 0, taille: '', trait: null }); creer();
   }
+  const ici = performance.now(); if (S.vu && !document.hidden) S.attente += (ici - S.vu) / 1000; S.vu = ici; // 29/12 : « Continuer » à l'horloge réelle (dtReel est plafonné : 8 s en duraient 32 à 5 images/s)
   S.temps += dtReel; if (!S.trait) S.phase = (S.phase + dtReel) % BOUCLE; S.recadre = Math.max(0, S.recadre - dtReel);
   const taille = innerWidth + 'x' + innerHeight; if (S.taille && S.taille !== taille) S.recadre = 2.5; // téléphone retourné : la caméra se recadre, le jeu reste figé
   if (S.taille !== taille || S.recadre > 0 || !S.plan) { S.taille = taille; S.plan = choisirPlan(t); }
   const menu = document.getElementById('pause'); el.style.visibility = menu && !menu.classList.contains('cache') ? 'hidden' : '';
   dessiner(t);
-  if (S.temps > APRES_CONTINUER && !el.querySelector('button')) { const b = document.createElement('button'); b.type = 'button'; b.textContent = TX[2]; b.onclick = continuer; el.appendChild(b); }
+  if (S.attente > APRES_CONTINUER && !el.querySelector('button')) { const b = document.createElement('button'); b.type = 'button'; b.textContent = TX[2]; b.onclick = continuer; el.appendChild(b); }
   return true;
 }
+document.addEventListener('visibilitychange', () => { S.vu = 0; }); // onglet caché : ce temps ne compte pas
 export const recadrePause = () => S.recadre > 0;
 export const _essaiPause = S; // pour outils/tuto-pause-ecran.mjs

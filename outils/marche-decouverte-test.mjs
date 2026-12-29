@@ -37,6 +37,8 @@ async function ouvrir({ mobile = false, en = false, sans = false, deja = null, c
     return rt.abort();
   });
   const p = await ctx.newPage(); const err = []; if (video) await filmer(p); p.on('pageerror', e => err.push(e.message));
+  // 29/12 : la fin de la découverte (marcheNoir.js : DUREE + 60 ms) peut être RETENUE : sur un PC lent, le clic « pendant l'animation » arrivait après elle
+  await p.addInitScript(() => { const vrai = window.setTimeout; window.__fins = []; window.setTimeout = (f, ms, ...a) => (window.__retenir && ms === 1060 ? (window.__fins.push(f), 0) : vrai(f, ms, ...a)); });
   await p.addInitScript(({ en, sans, deja }) => { if (sans) globalThis.__MARCHE_SANS_DECOUVERTE = true; if (deja) globalThis.__ESSAI_DEJA = deja;
     if (sessionStorage.getItem('essai')) return; sessionStorage.setItem('essai', '1'); localStorage.setItem('tc2-langue', en ? 'en' : 'fr');
     localStorage.setItem('toupie-cafard-2-v1', JSON.stringify({ tutoFait: true, tutoRecompense: true })); }, { en, sans, deja });
@@ -56,6 +58,7 @@ const lire = p => p.evaluate(async () => {
     bord: getComputedStyle(b).borderTopColor, h: Math.round(b.getBoundingClientRect().height), l: Math.round(b.getBoundingClientRect().width) })),
     etat: m?.etatMarche?.() ?? 'absent', noms: Object.values(PIECE).map(x => x.nom), rar: Object.values(RARETES).flatMap(r => [r.nom, r.couleur]), fiche: !!document.querySelector('.marche-fiche') };
 });
+const finie = p => p.waitForFunction(() => !document.querySelector('#marchePieces .mn-ouvre'), null, { timeout: 15000 }).catch(() => {}); // découverte terminée
 const fuite = (c, l) => { const h = c.html.toLowerCase(); return [...l.noms, ...l.rar].filter(x => x && x.length > 2 && h.includes(String(x).toLowerCase()))
   .concat(['data-piece', '--rar', '<img', '€', 'achet', 'max', 'âme', 'base', 'pointe', 'lame', 'boîte', 'jeton'].filter(x => h.includes(x))); };
 const cliquer = (p, i, mobile) => (mobile ? p.tap(`#marchePieces [data-case="${i}"]`) : p.click(`#marchePieces [data-case="${i}"]`));
@@ -71,6 +74,9 @@ async function monter(p, nom) { const { c, im } = p.film; await c.send('Page.sto
   const ff = process.env.FFMPEG || (() => { const b = 'D:/Outils/Jeux/ffmpeg'; const s = fs.readdirSync(b).find(x => fs.existsSync(path.join(b, x, 'bin/ffmpeg.exe'))); return path.join(b, s, 'bin/ffmpeg.exe'); })();
   execFileSync(ff, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(d, 'liste.txt'), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30', '-pix_fmt', 'yuv420p', path.join(SORTIE, nom + '-video.mp4')]);
   fs.rmSync(d, { recursive: true, force: true }); ok(nom + ' : vidéo', true, im.length + ' images'); }
+// Plus longue tâche du fil de la page : temps de CALCUL du jeu (indépendant de la charge du PC) et temps au MUR (avec les attentes : processeur occupé, carte graphique)
+const tacheMax = async () => { const ev = JSON.parse((await nav.stopTracing()).toString()).traceEvents, fil = new Set(ev.filter(e => e.name === 'thread_name' && e.args.name === 'CrRendererMain').map(e => e.pid + ':' + e.tid));
+  const L = ev.filter(e => e.ph === 'X' && /RunTask/.test(e.name) && e.tdur != null && fil.has(e.pid + ':' + e.tid)), max = k => Math.round(Math.max(...L.map(e => e[k])) / 1000); return { taches: L.length, calcul: max('tdur'), mur: max('dur') }; };
 const essai = async (nom, f) => { try { await f(); } catch (e) { ok(nom + ' (plantage)', false, e.message.slice(0, 300)); } };
 
 for (const mobile of [false, true]) await essai(mobile ? 'téléphone' : 'PC', async () => {
@@ -84,12 +90,14 @@ for (const mobile of [false, true]) await essai(mobile ? 'téléphone' : 'PC', a
   ok(`${q} : cibles ≥ 40 px`, l.cases.every(c => c.h >= 40 && c.l >= 40), l.cases.map(c => `${c.l}×${c.h}`));
   await voir(p); await p.waitForTimeout(400); await p.screenshot({ path: `${SORTIE}/${q}-1-cache.png` });
   p.film.im.length = 0; await p.waitForTimeout(700);
-  await p.evaluate(() => { window.__lt = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { window.__lt = Math.max(window.__lt, e.duration); })).observe({ type: 'longtask' }); });
+  await nav.startTracing(p, { categories: ['toplevel', 'devtools.timeline', 'disabled-by-default-devtools.timeline'] });
+  await p.evaluate(() => { window.__retenir = true; });
   await cliquer(p, 2, mobile); await p.waitForTimeout(380); await p.screenshot({ path: `${SORTIE}/${q}-2-pendant.png` });
   l = await lire(p); ok(`${q} : le 1er clic découvre sans ouvrir la fiche`, !l.fiche && !l.cases[2].cache, l.cases[2].texte);
-  await cliquer(p, 2, mobile); await p.waitForTimeout(150); ok(`${q} : un clic pendant l'animation n'ouvre pas la fiche`, !(await lire(p)).fiche);
-  await p.waitForTimeout(1100); await p.screenshot({ path: `${SORTIE}/${q}-3-decouvert.png` }); await p.waitForTimeout(500); await monter(p, q);
-  { const lt = Math.round(await p.evaluate(() => window.__lt)); ok(`${q} : découverte fluide (plus longue tâche < 200 ms, carte + étal 3D)`, lt < 200, lt + ' ms'); }
+  await cliquer(p, 2, mobile); await p.waitForTimeout(150);
+  { const retenue = await p.evaluate(() => window.__fins.length === 1 && !!document.querySelector('#marchePieces .mn-ouvre')); ok(`${q} : un clic pendant l'animation n'ouvre pas la fiche`, retenue && !(await lire(p)).fiche, { animationEnCours: retenue }); }
+  await p.evaluate(() => { window.__retenir = false; window.__fins.splice(0).forEach(f => f()); }); await finie(p); await p.waitForTimeout(1100); await p.screenshot({ path: `${SORTIE}/${q}-3-decouvert.png` }); await p.waitForTimeout(500); await monter(p, q);
+  { const m = await tacheMax(); ok(`${q} : découverte fluide (plus longue tâche : moins de 200 ms de calcul, carte + étal 3D)`, m.taches > 20 && m.calcul < 200, { 'calcul (ms)': m.calcul, 'au mur, attentes comprises (ms)': m.mur }); } // au mur : pour information, dépend de la charge du PC
   l = await lire(p);
   ok(`${q} : la pièce découverte montre rareté, nom, prix`, l.cases[2].html.includes('data-piece="ame-carapace"') && /(L[ÉE]GEND)/i.test(l.cases[2].texte) && /2,40|2\.40/.test(l.cases[2].texte) && l.cases[2].html.includes('<img'), l.cases[2].texte);
   ok(`${q} : les 3 autres restent cachées`, [0, 1, 3].every(i => l.cases[i].cache && !fuite(l.cases[i], l).length));
@@ -107,15 +115,16 @@ for (const mobile of [false, true]) await essai(mobile ? 'téléphone' : 'PC', a
 });
 
 await essai('clavier', async () => { ETAL = ETAL1; const { ctx, p, err } = await ouvrir();
-  await p.focus('#marchePieces [data-case="0"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(1300); let l = await lire(p);
+  await p.focus('#marchePieces [data-case="0"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(1300); await finie(p); let l = await lire(p);
   ok('clavier : Entrée découvre, la case garde le focus', !l.cases[0].cache && !l.fiche && await p.evaluate(() => document.activeElement?.dataset.case === '0'));
   await p.keyboard.press('Enter'); await p.waitForTimeout(500); ok('clavier : 2e Entrée ouvre la fiche', (await lire(p)).fiche);
   ok('clavier : aucune erreur', !err.length, err); await ctx.close(); });
 
 await essai('mouvement réduit', async () => { ETAL = ETAL1; const { ctx, p } = await ouvrir({ calme: true });
   const a = await p.evaluate(() => getComputedStyle(document.querySelector('.mn-cache .mn-sceau')).animationName);
-  await cliquer(p, 1); await p.waitForTimeout(450); const l = await lire(p);
-  ok('mouvement réduit : pas de signe de vie, découverte sans voile, prête vite', a === 'none' && !l.cases[1].cache && !l.cases[1].html.includes('mn-ouvre'), { a, h: l.cases[1].html.slice(0, 90) }); await ctx.close(); });
+  await p.evaluate(() => { const z = document.getElementById('marchePieces'); new MutationObserver(() => { const o = z.querySelector('.mn-ouvre'), n = performance.now(); if (o) window.__o ||= n; else if (window.__o) window.__f ||= n; }).observe(z, { childList: true, subtree: true }); });
+  await cliquer(p, 1); await p.waitForTimeout(450); await finie(p); const l = await lire(p), duree = Math.round(await p.evaluate(() => window.__f - window.__o));
+  ok('mouvement réduit : pas de signe de vie, découverte sans voile, prête vite', a === 'none' && !l.cases[1].cache && !l.cases[1].html.includes('mn-ouvre') && duree < 900, { a, duree, h: l.cases[1].html.slice(0, 90) }); await ctx.close(); });
 
 await essai('interrupteur', async () => { ETAL = ETAL1; const { ctx, p } = await ouvrir({ sans: true }); const l = await lire(p);
   ok('__MARCHE_SANS_DECOUVERTE : tout est découvert', l.cases.every(c => !c.cache), l.cases.map(c => c.cache));

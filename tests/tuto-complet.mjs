@@ -109,7 +109,7 @@ async function jouer(cas) {
       else { const c = await toile(), x = c.l + c.w * 0.4, y = c.t + c.h * 0.6; await attendre(1200);
         if (tel) { await toucher('touchStart', x, y); for (let i = 1; i <= 6; i++) { await toucher('touchMove', x + i * 14, y - i * 6); await attendre(25); } await toucher('touchEnd'); }
         else { await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 90, y - 40, { steps: 6 }); await p.mouse.up(); }
-        await attendre(300); if (!await p.evaluate(() => !!document.getElementById('pausePouce'))) vu.pause = 'geste'; }
+        await attendre(300); if (await p.waitForFunction(() => !document.getElementById('pausePouce'), null, { timeout: 5000 }).then(() => true, () => false)) vu.pause = 'geste'; } // PC lent : la pause se retire à l'image suivante
       vu.pauses = (vu.pauses || 0) + (vu.pause ? 1 : 0); await attendre(300); continue; }
     if (e.accel && !vu.accelClic) { vu.accelClic = await clic('#accelerer'); }
     if (e.type === 'cafards' && e.phase === 'jeu' && !captureGob && vu.suivi > 3 && CAPT) { captureGob = true; await p.screenshot({ path: path.join(CAPT, `tuto-${cas}-gobelins.png`), scale: 'css' }); }
