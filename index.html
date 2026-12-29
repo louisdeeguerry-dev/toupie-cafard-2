@@ -2,6 +2,29 @@
 <html lang="fr">
 <head>
 <script>
+// 29/12 : partie d'essai par lien (?essai=…, src/essais.js) : lien d'essai et local SEULEMENT. Avant tout le reste : le stockage devient une
+// copie en mémoire (vraie sauvegarde jamais lue ni écrite) et le réseau se limite aux fichiers du jeu. Impossible à poser : pas d'essai.
+(function () {
+  var id = new URLSearchParams(location.search).get('essai');
+  if (!id || globalThis.__SANS_ESSAIS_29_12 || ['louisdeeguerry-dev.github.io', 'localhost', '127.0.0.1'].indexOf(location.hostname) < 0) return;
+  function memoire(depart) {
+    var m = new Map(Object.entries(depart));
+    return { getItem: function (k) { k = String(k); return m.has(k) ? m.get(k) : null; }, setItem: function (k, v) { m.set(String(k), String(v)); }, removeItem: function (k) { m.delete(String(k)); },
+      clear: function () { m.clear(); }, key: function (i) { return Array.from(m.keys())[i] || null; }, get length() { return m.size; } };
+  }
+  try {
+    var reglages = {}; ['tc2-langue', 'tc2-parametres', 'tc2-musique', 'tc2-mode-sur'].forEach(function (k) { try { var v = localStorage.getItem(k); if (v != null) reglages[k] = v; } catch (e) { /* bloqué */ } }); // langue, image et son : lus, jamais réécrits
+    var L = memoire(reglages), S = memoire({});
+    Object.defineProperty(window, 'localStorage', { value: L, configurable: true }); Object.defineProperty(window, 'sessionStorage', { value: S, configurable: true });
+    if (window.localStorage !== L || window.sessionStorage !== S) return;
+    var f = window.fetch.bind(window), ici = function (u) { u = new URL(u, location.href); return u.origin === location.origin || u.protocol === 'blob:' || u.protocol === 'data:'; };
+    window.fetch = function (r, o) { return ici(r && r.url || r) ? f(r, o) : Promise.reject(new TypeError('partie d\'essai : pas de réseau')); };
+    navigator.sendBeacon = function () { return false; };
+    window.WebSocket = function () { throw new Error('partie d\'essai : pas de réseau'); };
+    globalThis.__SANS_COMPTEUR_26_12 = globalThis.__SANS_RELEVE_PARTIES = globalThis.__SANS_NOTIFICATIONS = globalThis.__SANS_MARCHE_NOIR = globalThis.__SANS_CADEAU_LIEN = true;
+    globalThis.__ESSAI = id;
+  } catch (e) { /* pas d'essai */ }
+})();
 // 24/12 (beauté du jeu, étape 1) : nouvelle famille d'interface ; ancienne interface : globalThis.__INTERFACE_AVANT = true
 if (!globalThis.__INTERFACE_AVANT) document.documentElement.classList.add('ui2');
 // 5/12 (Louis : écran noir sur le Pixel d'un ami) : si le jeu ne démarre pas, on affiche POURQUOI au lieu d'un écran noir,
