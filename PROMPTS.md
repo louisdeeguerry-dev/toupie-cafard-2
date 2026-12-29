@@ -4515,3 +4515,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-29 — Nouvel équilibrage dans les vraies parties (PC)
 **Prompt optimisé** : Chef de projet : Louis valide les dégâts essayés dans `?essai=tape-fort`. Dès que l'Équilibreur a fini, mettre le nouvel équilibrage en ligne dans les vraies parties, puis lui envoyer un court message.
 **Fait** : Toile (même règle partout), Inertie 1,8 fois plus chère, duels des bots recalés ; réglage du 29/12 actif partout ; 22 séries d'essais bonnes ; publié sur les deux sites (`2bf20d0`, `808baafb`) et contrôlé en ligne. **Reste** : jauge, concours et amis à rejouer avec la carte graphique ; Endurance et Équilibre faibles en duel.
+
+## 2026-12-29 — Multi-lancer toujours en vente à 600 💰 (PC)
+**Prompt optimisé** : Développeur. Entre les manches, ajouter à gauche des 4 offres une case toujours présente pour le Multi-lancer (« double lancer ») ; prix de 400 à 600 💰 (Louis a corrigé son premier chiffre, 1000) ; aucune réduction de boutique ne s'y applique ; PC et téléphone ; en ligne dès que vérifié.
+**Fait** : case à part (à gauche sur PC, sous les 4 offres sur téléphone), 600 puis ×2,5 (1500, 3750…), plein tarif même avec Soldes, Grandes soldes, Marché noir ou Tout gratuit, plus jamais tiré au hasard, absent du tutoriel. Ancien : `__MULTI_AVANT_29_12`. Essai : tests/multi-permanent.mjs.
