@@ -63,3 +63,23 @@ Essais (graine 9) : 1 = réglage gardé. 2 (Poids 1,9, Inertie 0,75, Rotation 2,
 - Le pire assemblage de pièces possible (niveau 1) fait 0 dégât au lancer (0,6 en ligne). Sur 4 000 toupies au hasard : aucune sous 2.
 
 Outils : `tests/equilibrage/tableau/` (lots.sh, essai.sh).
+
+## Le tableau permanent : mode d'emploi
+Règle de Louis (30/12) : s'en servir le plus souvent possible et l'alimenter à chaque mesure, pour qu'il soit de plus en plus précis.
+Outil : `tests/equilibrage/tableau/registre.mjs`. Données : `registre.json` (des sommes, pas les parties).
+
+1. **Avant tout réglage, lire** : `node tests/equilibrage/tableau/registre.mjs lire` (valeurs actuelles du jeu) ; `lire tout` donne la liste des séries, `lire <empreinte>` une ancienne.
+2. **Mesurer** : `PW=… SORTIE=D:/Claude/Travail/tableau bash tests/equilibrage/tableau/lots.sh <nom> tableau 18 '{}' <graines>`, avec des graines JAMAIS utilisées (`lire` les liste ; prochaine : 37).
+3. **Alimenter** : `lots.sh` verse tout seul une mesure faite avec les vraies valeurs. Un essai (GLOBALES, REMPLACER) n'entre pas ; à la main : `registre.mjs ajouter <dossier/nom>`, il va dans sa propre série.
+
+**Ne jamais mélanger.** Chaque mesure porte une empreinte des réglages lus dans le jeu : POINT, PRIX_PROPRE, prix en boutique, ECARTS, FORCE_COUPS, économie et le reste de config.js, effet de chaque stat, pièces jouées, et le protocole. Une valeur change = nouvelle série, l'ancienne reste comme historique. Refusés : graine déjà versée, parties identiques, mesure sans empreinte, jeu modifié pendant la mesure.
+- Le budget des pièces n'est compté que par les pièces JOUÉES : le tableau joue avec les pièces de départ, qui n'ont aucun bonus. Changer ce budget n'ouvre donc pas de série (il est noté pour mémoire).
+- L'empreinte ne voit pas un changement de FORMULE dans la physique : `lire` affiche alors « ATTENTION : le code a changé » ; si la règle change vraiment les parties, passer le PROTOCOLE à `tableau-2` dans registre.mjs.
+- Le tableau ne voit ni les pièces (finir par les montages niveau 5), ni les terrains (toujours le terrain neutre).
+
+**Marge.** 108 parties (graines 31 à 36) : ± 0,75 par stat, ± 1,06 entre deux stats ; on ne conclut pas sur un écart plus petit. ± 0,5 demande 245 parties en tout, ± 0,3 en demande 680.
+Preuve des 108 parties : jeu reconstruit tel qu'à la mesure, même empreinte que 355d452 et a368e0e. Série d'historique : 108 parties, mêmes graines, Coup de pouce à 1,5. Non versés, réglages non prouvés : les `g-*` du chef (dont g-c8).
+
+**Vraies parties** : `vraies-parties.json`, à part, jamais additionné aux simulations. `registre.mjs ajouter-vraies <fichier>` n'accepte que des totaux par stat : `{ "periode": "AAAA-MM", "version": "…", "stats": { "lames": { "parties": 0, "sommePlaces": 0, "duelsGagnes": 0, "duelsJoues": 0, "sommeArgent": 0 } } }`. Tout autre champ est refusé : rien de personnel dans le dépôt.
+
+Essai de l'outil : `node tests/registre-tableau.mjs`.

@@ -4037,3 +4037,15 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Montages niveau 5 plus égaux, Communauté fusionnée (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Fusionner la Communauté, puis régler SEULEMENT le budget des pièces (`REGLAGE_30_12.pieces`) pour que les montages de niveau 5 finissent entre 2,5 et 6, en 3 essais au plus, confirmés avec une autre graine ; pas plus de morts en un coup qu'en ligne ; argent contre attaque, note, document, tests.
 **Fait** : 11 montages sur 13 dans la cible ; restent au-dessus Attaque (1,97) et Élan (1,8 à 2,4), moins qu'en ligne. Morts en un coup : 15 → 4 sur 5 200 duels. docs/GRAND-TABLEAU-30-12.md. Branche `equilibre-30-12`, pas en ligne.
+
+## 2026-12-30 — Le grand tableau devient permanent (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Faire du tableau des 28 stats un outil permanent, alimenté à chaque mesure et de plus en plus précis (Louis) : registre de sommes, un script pour ajouter et lire, jamais deux réglages mélangés, doublons refusés, place séparée pour de vraies parties (totaux par stat). Aucune simulation, aucune valeur de jeu changée.
+**Fait** : tests/equilibrage/tableau/registre.mjs, 108 parties des valeurs en ligne versées (± 0,75 ; 680 parties pour ± 0,3), 108 autres en historique. Branche `tableau-permanent`.
+
+## 2026-12-30 — Pièces environ 2,5 fois plus fortes (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Rendre les bonus et les malus des pièces environ 2,5 fois plus forts (Âme enclume niveau 5 = + 20 g, contrainte ferme), stat par stat, par le budget et les facteurs seulement ; pas plus de toupies à 0 dégât, pas plus de morts en un coup, aucune famille plus dominante ; retour en arrière, note, aide, Excel, document.
+**Fait** : budget × 2,47, 14 facteurs relevés. 0 dégât : 4,4 → 4,3 %. L'Élan ne monte pas (certains ressorts baissent), Lames et Rotation × 1,4. Le Poids devient la meilleure famille (1,84, comme l'Élan avant). docs/PIECES-X25-31-12.md. Branche `pieces-x25`, pas en ligne.
+
+## 2026-12-30 — Pièces plus fortes, deuxième passe (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Aucun bonus principal ne doit baisser (niveaux 1 et 5), viser × 1,3 ou plus ; ramener Feu, Tourbillon et Amplification sous 6 par les facteurs de pièces, en cherchant d'abord si la cause est le bonus ou le malus ; jusqu'à environ 7 % d'assemblages à 0 dégât acceptés ; morts en un coup stables ; fusionner regles-soir ; note, Excel, document, tests.
+**Fait** : aucune baisse, médiane × 1,65, 24 pièces sous × 1,3. Âme enclume toujours + 20 g. 0 dégât : 7,4 %. Feu 6,03, Tourbillon 6,44, Amplification 6,24 : la cause est leur malus, les facteurs n'y suffisent pas. docs/PIECES-X25-31-12.md. Branche `pieces-x25`, pas en ligne.
