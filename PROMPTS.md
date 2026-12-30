@@ -4572,3 +4572,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — pièces plus fortes en ligne (PC)
 **Prompt optimisé** : *Équilibreur.* Pièces à la mesure d'une Âme enclume à + 20 g au niveau 5, bonus et malus égaux, sans casser le jeu.
 **Fait** : publié (`a22fece`). Aucun bonus principal ne baisse, gain médian × 1,65 ; Élan, Rotation et Lames presque inchangés (sinon trop de toupies à 0 dégât). Seules, Feu, Tourbillon, Amplification et Diamètre deviennent moins fortes : à surveiller. **Lancé** : « Partie trouvée » (Développeur + Artiste). **En attente de Louis** : installer le statut des amis.
+
+## 2026-12-30 — statut des amis en ligne (PC)
+**Prompt optimisé** : *Chef de projet.* Installer le statut « En ligne / Hors ligne » des amis dans la base et le publier (accord de Louis : « Oui, installe »).
+**Fait** : base installée et contrôlée, phrase de confidentialité, publié (`f132c3f`).
