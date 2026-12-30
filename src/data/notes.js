@@ -14,6 +14,17 @@ export const GROUPES_NOTES = [
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, BLOCAGE_GOBELINS, NID_29_12 } from '../config.js';
 import { PRIX_PROPRE } from './pieces.js';
 export const NOTES = [
+  {
+    id: '2026-12-30-communaute', date: '2026-12-30', // 30/12 (Louis) : src/communaute.js
+    titre: { fr: 'Communauté', en: 'Community' },
+    lignes: [{ groupe: 'nouveau', fr: "Nouvel onglet « Communauté » sur l'accueil : écris à tes amis et discute dans le chat général (il faut un compte)", en: "New “Community” tab on the home screen: message your friends and talk in the general chat (account required)" },
+      { groupe: 'nouveau', fr: "Un message te gêne ? Tu peux le signaler 🚩 ou bloquer le joueur 🚫", en: "A message bothers you? You can report it 🚩 or block the player 🚫" }],
+  },
+  ...(globalThis.__SANS_DEGATS_GOBELINS ? [] : [{
+    id: '2026-12-30-degats', date: '2026-12-30',
+    titre: { fr: 'Dégâts affichés', en: 'Damage shown' },
+    lignes: [{ groupe: 'nouveau', fr: "Contre les gobelins, chaque coup, éclair, laser ou brûlure affiche les dégâts infligés", en: "Against goblins, every hit, lightning bolt, laser or burn shows the damage dealt" }],
+  }]),
   ...(globalThis.__MULTI_AVANT_29_12 ? [] : [{
     id: '2026-12-29-multi', date: '2026-12-29',
     titre: { fr: 'Multi-lancer', en: 'Multi-launch' },

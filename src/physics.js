@@ -450,7 +450,7 @@ function frapperCafard(t, c, degats, cb, depuisEclair = false, fixe = false, bon
       const gain = t.s.souffle * t.rotationMax * 0.5 ** (t.souffleN || 0); // ÷2 à chaque cafard (Louis, 8/12 : sinon la toupie tourne à l'infini) ; le 1er gain, lui, n'a pas de maximum
       t.souffleN = (t.souffleN || 0) + 1; t.rotation += gain; /* 8/12 : plus de maximum (Louis) — le souffle peut dépasser la rotation de départ */ t.souffleRendu += gain;
     }
-    cb.tue?.(c, t, crit, source);
+    cb.tue?.(c, t, crit, source, degats);
   } else if (c.vie > 0) cb.touche?.(c, t, degats, crit, source);
   // Éclairs en chaîne
   if (!depuisEclair && t.s.eclair && Math.random() < t.s.eclair) {

@@ -1776,6 +1776,7 @@ export default {
 "Ni lien, ni publicité, ni vente.": "No links, ads or sales.",
 "Un message te gêne ? 🚩 le signale, 🚫 bloque le joueur.": "A message bothers you? 🚩 reports it, 🚫 blocks the player.",
 "Un message peut être retiré, et un joueur privé de parole.": "Messages can be removed, and players can be muted.",
+"Moins de 15 ans ? Demande d'abord l'accord d'un parent.": "Under 15? Ask a parent first.",
 "J'ai compris": "Got it",
 "Message retiré : il ne respectait pas les règles.": "Message removed: it broke the rules.",
 "Un compte gratuit suffit pour parler aux autres joueurs.": "All you need to talk to other players is a free account.",

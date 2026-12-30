@@ -7,7 +7,7 @@
 import { appelServeur, joueurConnecte, comptesActifs, ouvrirCompte } from './comptes.js';
 import { ouvrirAmis, majAmis, nouvellesAmis, fixerMessages } from './amis.js';
 import { t, langue } from './i18n.js';
-const COMMUNAUTE_OUVERTE = false;
+const COMMUNAUTE_OUVERTE = true; // 30/12 : « message entre amis et un chat général aussi » (Louis)
 const ouverte = () => COMMUNAUTE_OUVERTE || !!globalThis.__COMMUNAUTE_30_12; // globalThis.__COMMUNAUTE_30_12 = true : montre la page Communauté (essais) avant sa mise en service
 const REGLES = 'tc2-communaute-regles', ABSENTE = new Set(['PGRST202', '42883']), GARDES = 150;
 const $ = id => document.getElementById(id);
@@ -22,7 +22,7 @@ const REFUS = {
 };
 const MOTIFS = { insulte: 'Insulte', harcelement: 'Harcèlement', arnaque: 'Arnaque', autre: 'Autre' };
 const TEXTE_REGLES = ['Respecte les autres : ni insulte, ni menace, ni moquerie.', 'Rien de choquant : ni haine, ni sexe, ni violence.', 'Ne donne jamais ton nom, ton adresse, ton téléphone ou ton école, et ne les demande pas.', 'Ni lien, ni publicité, ni vente.',
-  'Un message te gêne ? 🚩 le signale, 🚫 bloque le joueur.', 'Un message peut être retiré, et un joueur privé de parole.'];
+  'Un message te gêne ? 🚩 le signale, 🚫 bloque le joueur.', 'Un message peut être retiré, et un joueur privé de parole.', 'Moins de 15 ans ? Demande d\'abord l\'accord d\'un parent.'];
 
 let branchee = false, absente = false, page = false, onglet = 'general', ami = null; // ami : conversation ouverte (pseudo)
 let moi = null, fils = {}, conversations = null, ferme = {}, avis = '', enCours = false, envoi = false, signale = 0, reglesVues = false;
