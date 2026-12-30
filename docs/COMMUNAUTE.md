@@ -11,6 +11,13 @@ Amis, messages entre amis acceptés, chat général. Rien n'est installé sur Su
 Fermer en urgence : une ligne (dans `MODERATION.md`, dossier privé). Tout enlever : `communaute-retrait.sql`.
 Si `amis.sql` est rejoué plus tard, rejouer `communaute.sql` ensuite.
 
+## Fenêtre de chat à onglets (30/12 au soir)
+Un seul chat (`src/communaute.js`, place et onglets dans `src/chatOnglets.js`), posé sur l'accueil, sur la partie ou dans la page Communauté. Ancien affichage : `globalThis.__CHAT_AVANT_30_12`.
+- Général, un onglet par ami avec qui on a parlé, « + ». La croix retient sur l'appareil (`tc2-chat-fermes`, par compte et par ami) le dernier message vu : l'onglet revient au message suivant, le reste demeure caché ici, rien n'est effacé sur le serveur.
+- Le brouillon appartient à son onglet : un texte tapé pour un ami ne part jamais dans le général.
+- En partie, fenêtre repliée : `ami_nouvelles` toutes les 30 s pour la pastille ; ouverte : le rythme de la page, au plus un appel toutes les 5 s.
+- `node outils/chat-onglets-ecran.mjs <pglite> [captures]` ; banc commun : `outils/communaute-banc.mjs`.
+
 ## Appels
 Le jeu n'utilise pas le temps réel de Supabase (les salons passent par PeerJS et MQTT). La page garde ce principe : de petits appels, seulement page ouverte et onglet visible.
 - Accueil : **aucun appel de plus**, le nombre de non lus est ajouté à `ami_nouvelles` (toutes les 20 s, comme avant).

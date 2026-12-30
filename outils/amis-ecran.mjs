@@ -74,7 +74,8 @@ try {
   // 4. Partie lancée : plus aucun appel
   await clic(A, '#lancerDefi'); await A.waitForFunction(() => window.__tc2.partie?.joueurs?.length === 8, null, { timeout: 20000 }); await A.waitForTimeout(1500);
   const n0 = (await appels(A)).filter(x => /nouvelles|etat/.test(x.nom)).length; await A.waitForTimeout(25000);
-  ok((await appels(A)).filter(x => /nouvelles|etat/.test(x.nom)).length === n0, '18 en partie : aucun appel pendant 25 s');
+  const parJoueur = {}; for (const x of (await appels(A)).filter(x => /nouvelles|etat/.test(x.nom)).slice(n0)) (parJoueur[x.qui] ||= []).push(x.nom); // (A et B partagent le journal du faux serveur)
+  ok(Object.values(parJoueur).every(l => l.length <= 1 && l[0] === 'ami_nouvelles'), '18 en partie : au plus un appel par joueur en 25 s (pastille du chat, toutes les 30 s depuis le 30/12 au soir)', parJoueur); console.log('      ', JSON.stringify(parJoueur));
   ok(!A.err.length && !B.err.length, '19 aucune erreur dans les pages', [A.err, B.err]); await A.close(); await B.close();
   // 5. Bloquer, débloquer ; cadence de l'accueil
   const C = await onglet(ctx, 'u-b'); await ami(C); await attendre(C, 'Alpha Retirer'); await clic(C, '[data-ami="bloquer"]');

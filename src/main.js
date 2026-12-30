@@ -262,7 +262,10 @@ else {
 
 // ---------------------------------------------------------------- Écrans hors partie : menu, atelier, boutique, collection
 const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
-if (brancherCommunaute()) ECRANS.push('communaute'); // 30/12
+if (brancherCommunaute({ // 30/12 : la fenêtre de chat suit l'accueil et la partie
+  enPartie: () => mode === 'partie', libre: () => !tutoriel.actif, lancer: () => ['jeu', 'preparation'].includes(partie.phase),
+  fenetre: () => ['pause', 'panneauStats'].some(id => !document.getElementById(id).classList.contains('cache')),
+})) ECRANS.push('communaute');
 initControles(renderer.domElement);
 initParametres();
 const accueilLibre = () => mode === 'atelier' && ecranActuel === 'menu' && !partie.active && !SALON.net && !suiviEnCours() && !tutoriel.actif && !ouverture
