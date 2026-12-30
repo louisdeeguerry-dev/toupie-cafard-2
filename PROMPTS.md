@@ -4560,3 +4560,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — pièces environ 2,5 fois plus fortes (PC)
 **Prompt optimisé** : *Rôle : équilibreur.* L'Âme enclume doit donner +20 g au niveau 5 (8,1 g aujourd'hui) ; toutes les pièces suivent le même ordre de grandeur, bonus et malus, sans toucher à la progression des niveaux.
 **En cours** (branche `pieces-x25`) : ×2,47 brut mesuré = 29 % des toupies au hasard à 0 dégât (4 % aujourd'hui), donc réglage stat par stat.
+
+## 2026-12-30 — chat à onglets en ligne, puis déplaçable (PC)
+**Prompt optimisé** : *Rôle : développeur d'interface.* Rendre la fenêtre de chat déplaçable (souris et doigt) et modulable (taille, transparence, texte), réglages gardés.
+**Fait** : chat à onglets publié (`d8f383b`), ouvert sur le vrai site en format PC et téléphone. **En cours** : version déplaçable (branche `chat-deplacable`).
