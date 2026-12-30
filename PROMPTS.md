@@ -4552,3 +4552,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé 1** : *Rôle : développeur d'interface.* Fenêtre de chat transparente à onglets (Général, puis un onglet par ami avec une croix), utilisable aussi en partie. **En cours** (branche `chat-onglets`).
 **Prompt optimisé 2** : *Rôle : équilibreur.* Comparer les dégâts ajoutés par un point et par un achat de chaque stat. **Fait** : un achat commun = Lames +2,01, Élan +1,65 (0,99 à 60 % de vitesse), Rotation +1,35 (0,81), Poids +1,17, Critique +0,33, Inertie −0,30 reçu.
 **Prompt optimisé 3** : *Rôle : équilibreur.* Se servir du grand tableau à chaque équilibrage et y ajouter chaque mesure. **En cours** (branche `tableau-permanent`).
+
+## 2026-12-30 — force des pièces par niveau (PC)
+**Prompt optimisé** : *Rôle : équilibreur.* Dire si les bonus et malus des pièces sont assez élevés, puis ce que pèse l'Âme enclume au niveau 5.
+**Fait** : bonus médian d'une pièce = 19 💰 de boutique au niveau 1, 57 💰 au niveau 5. Proposition de doubler le niveau 1 REFUSÉE par Louis : la force des pièces reste telle quelle (×1 ; 1,5 ; 2 ; 2,5 ; 3). Âme enclume niveau 5 : +8,1 g, soit +1,09 dégât. Rien de changé.
