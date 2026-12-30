@@ -4580,3 +4580,15 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — « Partie trouvée » dans tous les menus (PC)
 **Prompt optimisé** : *Développeur.* La recherche continue dans tous les menus (petite barre avec chronomètre et Annuler) ; l'animation puis Accepter / Refuser passent devant l'écran, où que soit le joueur.
 **État** : animation validée par Louis (`partie-trouvee-anim`, `991fd78`) ; ajout transmis au Développeur (`partie-trouvee`).
+
+## 2026-12-30 — toutes les pièces renforcées ? (PC)
+**Prompt optimisé** : *Chef de projet.* Confirmer que toutes les pièces sont plus fortes, et expliquer pourquoi certaines toupies ne feraient plus de dégâts.
+**Fait** : 111 pièces sur 135 nettement renforcées, 8 un peu, 16 presque pas (Élan, Rotation, Lames) ; choix de Louis attendu pour ces 16.
+
+## 2026-12-30 — « Partie trouvée » en ligne, taille de l'arène (PC)
+**Prompt optimisé** : *Chef de projet.* Installer « Partie trouvée » sur le serveur et la publier ; donner la taille de l'arène contre les gobelins et en défi.
+**Fait** : installée (23 fonctions identiques au fichier), 643 contrôles serveur et 193 contrôles d'écran bons, publiée (`f51cf18`). Arène : rond de 1,10 m de diamètre partout ; bord trampoline : carré de 97,5 cm.
+
+## 2026-12-30 — son et effet à l'arrivée d'un message (PC)
+**Prompt optimisé** : *Développeur.* Petit son et effet visuel quand un ami écrit ; simple point, sans son, pour le chat général ; discret pendant un lancer ou un duel.
+**État** : lancé (`message-recu`).
