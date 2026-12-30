@@ -4539,3 +4539,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — pièce mythique « Couronne à deux réacteurs » et bord trampoline (PC)
 **Prompt optimisé** : *Rôle : développeur gameplay et équilibreur.* Créer une pièce de toupie mythique dont le seul bonus est un second Coup de pouce par lancer, avec d'énormes malus : diamètre très réduit et temps de rotation bien plus court, pour pousser les joueurs au contact. Réduire l'arène à bord trampoline à la même surface que le terrain de base.
 **Fait** : malus réglés après le grand équilibrage (rayon 5,3 → 2,75 cm ; −8 points de Perte de vitesse) ; foncer gagne 43 % des duels, fuir 29 % (toupie de départ). docs/COURONNE-REACTEURS.md, `a368e0e`.
+
+## 2026-12-30 — le Nid est-il réparable par son prix ? (PC)
+**Prompt optimisé** : *Rôle : équilibreur.* Trouver le prix ou la valeur qui ramène le Nid (7e sur 8) au niveau des autres stats, dans des parties entières.
+**Fait** : prix ÷ 2 et ÷ 4 (24 parties chacun) : toujours dernier. Un gobelin, 3 ou 5 par point (16 parties différentes chacun, mêmes toupies avec et sans 20 % de Nid) : le Nid coûte environ 4 places et ne rapporte presque rien, car la toupie ne tue pas déjà tous les gobelins présents. Il faut une nouvelle règle : décision de Louis. Rien de changé dans le jeu.
