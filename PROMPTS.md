@@ -4645,3 +4645,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — le chat sur l'écran « Défier un ami » (PC)
 **Prompt optimisé** : *Développeur interface*. Rendre les messages accessibles sur l'écran « Défier un ami », salon ouvert compris, sur PC et téléphone, sans couvrir un bouton ni quitter le salon.
 **Fait** : le chat n'était prévu que sur l'accueil et en partie ; il s'affiche aussi ici, sur fond presque opaque. Essai `outils/chat-defi-ecran.mjs` : 21/21. Publication après les essais complets du chat.
+
+## 2026-12-30 — Alt+Tab et changement d'application (PC)
+**Prompt optimisé** : *Développeur gameplay et réseau*. Quitter la fenêtre (Alt+Tab) ou l'application puis revenir ne doit plus bloquer ni dérégler le jeu : menu, recherche, « Partie trouvée », gobelins, boutique, duel, en ligne (hôte ou invité), PC et téléphone.
+**Fait** : cause lue dans le code (tout avance avec les images, arrêtées quand la fenêtre est cachée). Confié au Développeur, branche `alt-tab`, juste après le matchmaking. Seul contre les bots : la partie continue d'attendre le joueur.
