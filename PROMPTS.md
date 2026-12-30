@@ -4543,3 +4543,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — le Nid est-il réparable par son prix ? (PC)
 **Prompt optimisé** : *Rôle : équilibreur.* Trouver le prix ou la valeur qui ramène le Nid (7e sur 8) au niveau des autres stats, dans des parties entières.
 **Fait** : prix ÷ 2 et ÷ 4 (24 parties chacun) : toujours dernier. Un gobelin, 3 ou 5 par point (16 parties différentes chacun, mêmes toupies avec et sans 20 % de Nid) : le Nid coûte environ 4 places et ne rapporte presque rien, car la toupie ne tue pas déjà tous les gobelins présents. Il faut une nouvelle règle : décision de Louis. Rien de changé dans le jeu.
+
+## 2026-12-30 — le Nid reste tel quel (PC)
+**Prompt optimisé** : *Rôle : chef de projet.* Louis refuse la nouvelle règle proposée pour le Nid : garder la stat exactement comme elle est.
+**Fait** : décision notée dans ETAT.md, rien de changé dans le jeu.
