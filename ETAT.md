@@ -1,5 +1,9 @@
 # État du projet — Toupie Cafard 2
 
+## 30/12/2026 — Couronne mythique à deux réacteurs, modèle 3D (Artiste, branche couronne-reacteurs, à voir par Louis, non publié)
+- Modèle `outils/blender/pieces10.py`, montage `src/pieces24.js` ; invisible et non téléchargée tant que la fiche `couronne-reacteurs` n'est pas dans `src/data/pieces.js` (couleur de l'anneau essayée : 0x2b2f8f). Un seul niveau, pas de rivets, pas de skins. Tuyères tangentes, tournées vers l'arrière de la rotation.
+- La veilleuse des tuyères est une partie séparée (`#plasma`) : elle pourra s'allumer au Coup de pouce (rien de codé).
+
 ## 28/12/2026 — Nouvelle animation de l'Amplification (Artiste, branche ampli-animation, à voir par Louis, non publié)
 - `src/amplificationFx.js` : éclairs dorés qui partent du bord, du sommet et de la pointe, gain (bord → toupie, 380 ms), décharge (420 ms). Appelé par `majCharge` (hôte et invité). Le bord et le sommet sont mesurés sur chaque toupie à la création. Centre du halo plus transparent (on voit la toupie).
 - Interrupteur `__AMPLI_FX_AVANT_28_12` = ancienne animation. Non vérifié : vrai téléphone, vraie partie en ligne. Le point touché au gain est supposé à l'opposé du centre (approché sur un terrain non rond).

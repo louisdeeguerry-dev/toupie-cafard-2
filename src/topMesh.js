@@ -33,6 +33,7 @@ export const MODELES_DISPO = ['standard', 'clou', 'foreuse', 'diamant', 'bille',
   .concat(['couronne-moletee', 'base-roue-libre', 'ame-de', 'ressort-poussoir', 'pointe-crampons', 'base-savonnette', 'couronne-miroir', 'engrenage-graisse']) // 26/12 : pièces du Coup de pouce (outils/blender/pieces6.py)
   .concat(PIECES_AVANT_27_12 ? [] : ['base-coffre', 'base-coeur', 'ame-avare', 'ame-miel', 'ame-trefle', 'ame-coeur', 'ame-meute', 'base-pendule', 'couronne-ailettes', 'pointe-patin']) // 27/12 : pièces embellies (les autres gardent le nom de leur ancien modèle)
   .concat(MODELES_24.filter(id => PIECE[id])) // 28/12 : un modèle ne se télécharge que si sa pièce est dans le jeu
+  .concat(PIECE['couronne-reacteurs'] ? ['couronne-reacteurs'] : []) // 30/12 : couronne mythique à deux réacteurs (outils/blender/pieces10.py)
   .concat(['socle-augmentes'])
   .concat(['couronne-flasque', 'ame-socle-code', 'pointe-platine']); // 18/12 (étape 3) : pièces de montage des pièces du code (outils/blender, Artiste) ; voir montage() // 18/12 : socle des augmentes v2, bras à cardan (outils/blender/socle.py)
 const SCENES = {};

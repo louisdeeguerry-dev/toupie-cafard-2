@@ -4025,3 +4025,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-29 — Multi-lancer toujours en vente à 600 💰 (PC)
 **Prompt optimisé** : Développeur. Entre les manches, ajouter à gauche des 4 offres une case toujours présente pour le Multi-lancer (« double lancer ») ; prix de 400 à 600 💰 (Louis a corrigé son premier chiffre, 1000) ; aucune réduction de boutique ne s'y applique ; PC et téléphone ; en ligne dès que vérifié.
 **Fait** : case à part (à gauche sur PC, sous les 4 offres sur téléphone), 600 puis ×2,5 (1500, 3750…), plein tarif même avec Soldes, Grandes soldes, Marché noir ou Tout gratuit, plus jamais tiré au hasard, absent du tutoriel. Ancien : `__MULTI_AVANT_29_12`. Essai : tests/multi-permanent.mjs.
+
+## 2026-12-30 — Couronne mythique à deux réacteurs, modèle 3D (PC)
+**Prompt optimisé** : Artiste 3D. Dessiner la couronne `couronne-reacteurs` (2 Coups de pouce par lancer, toupie minuscule, rotation qui s'use vite) : anneau très compact, deux cartouches identiques opposées, tuyères et arrivée de gaz visibles, « deux » lisible sur téléphone, cotes d'emboîtement habituelles, précieuse sans copier l'or de l'Engrenage double.
+**Fait** : `outils/blender/pieces10.py`, `assets/modeles/couronne-reacteurs.glb` (211 Ko), montage dans `pieces24.js` et `topMesh.js`. 0 chevauchement sur 85 montages (témoin faux détecté). Images : apercus/couronne-reacteurs/.
