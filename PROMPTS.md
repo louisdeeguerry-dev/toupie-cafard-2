@@ -4025,3 +4025,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-29 — Multi-lancer toujours en vente à 600 💰 (PC)
 **Prompt optimisé** : Développeur. Entre les manches, ajouter à gauche des 4 offres une case toujours présente pour le Multi-lancer (« double lancer ») ; prix de 400 à 600 💰 (Louis a corrigé son premier chiffre, 1000) ; aucune réduction de boutique ne s'y applique ; PC et téléphone ; en ligne dès que vérifié.
 **Fait** : case à part (à gauche sur PC, sous les 4 offres sur téléphone), 600 puis ×2,5 (1500, 3750…), plein tarif même avec Soldes, Grandes soldes, Marché noir ou Tout gratuit, plus jamais tiré au hasard, absent du tutoriel. Ancien : `__MULTI_AVANT_29_12`. Essai : tests/multi-permanent.mjs.
+
+## 2026-12-30 — Grand équilibrage : valeurs du tableau posées (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Poser les valeurs du grand tableau (un achat de Lames = environ 2 dégâts ; l'argent perd au début puis se rattrape) derrière un seul interrupteur ; garder les pièces liées aux prix et chercher les abus ; recaler les bots ; note, aides, Excel et document ; rejouer le tableau une fois.
+**Fait** : docs/GRAND-TABLEAU-30-12.md. 27 stats sur 28 entre 3,2 et 5,4. Trois corrections : poids réel des stats d'attaque dans le budget des pièces, Coup de pouce 1,5 → 1,14, malus de l'Engrenage double. Ancien : `__ECARTS_AVANT_30_12`. Branche `equilibre-30-12`, pas en ligne.

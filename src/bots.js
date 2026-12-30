@@ -2,7 +2,7 @@
 // un niveau de jeu (habileté), une façon de dépenser son argent (style), parfois un terrain.
 // Pendant que tu joues tes lancers, eux « jouent » les leurs : leur argent dépend de leur toupie, de leur habileté
 // et de la résistance des cafards, et ils achètent vraiment dans la boutique (mêmes prix que toi).
-import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE, PARFAIT_AVANT, DEGATS_BASE, COMBAT as REGLAGES_COMBAT, NID_29_12, GOBELINS_MINI, POUVOIRS_UNIQUES } from './config.js';
+import { PARTIE, CAFARDS, ECONOMIE, BOUTIQUE, EQUILIBRE_17_12, MASSE_BASE, PARFAIT_AVANT, DEGATS_BASE, COMBAT as REGLAGES_COMBAT, NID_29_12, GOBELINS_MINI, POUVOIRS_UNIQUES, ECARTS_30_12 } from './config.js';
 import { PIECES, PIECE, nivMaxPiece, SLOTS, RARETES } from './data/pieces.js';
 import { TERRAINS } from './data/terrains.js';
 import { AMELIO, MANCHE_PRIORITE, paquet, paquetChance, tirerOffresPour } from './data/boutique.js';
@@ -303,6 +303,8 @@ export function grandeursDuel(s) {
 export const POIDS_DUEL = globalThis.__ATTAQUE_AVANT_25_12 ? [1.86, 10.123, 2.808, 1.191, 5.609, 0.5, 7.408, 0.453, 0.129, 2.291, 0.122, 22.344, 4.565, 1.52, 2.13, 0]
   : globalThis.__DUEL_BOTS_AVANT_27_12 ? [0.369, 10.993, 0.452, 0.661, 2.769, 0.004, 2.986, 0.034, 0.273, 0.485, 0.094, 12.214, 0.446, 0.609, 1.242, 0.13] // 27/12 : Coup de pouce 0,13 (mesuré : 5 / 10 / 20 points gagnent 55 / 55 / 57 % contre la toupie de départ, docs/EQUILIBRE-COUP-DE-POUCE.md)
   // 29/12 : recalé sur le réglage du 29/12 (9 000 duels en vraie physique entre toupies de joueurs forts tirées au hasard, docs/MEMES-STATS-29-12.md) : bon favori 42,5 → 70,1 % sur 500 paires jamais vues par le calage. L'Endurance (« rotation ») ne prédit plus la victoire : les coups décident. Le poids des toupies en plus n'est pas remesuré.
+  // 30/12 : recalé sur l'écart de stats × 7 (docs/GRAND-TABLEAU-30-12.md), 9 000 duels en vraie physique : bon favori 53,7 → 73,2 % sur 500 paires jamais vues par le calage. Avant : __DUEL_BOTS_AVANT_30_12
+  : ECARTS_30_12 && POUVOIRS_UNIQUES && !globalThis.__DUEL_BOTS_AVANT_30_12 && !globalThis.__DUEL_BOTS_AVANT_29_12 ? [0.52, 0.594, 1.577, 1.043, 5.026, 0.425, 1.382, 0.017, 0.065, 0, 0.033, 7.804, 0.113, 0, 1.049, 0]
   : POUVOIRS_UNIQUES && !globalThis.__DUEL_BOTS_AVANT_29_12 ? [0.099, 0, 0.319, 0.321, 6.802, 0.125, 1.091, 0.019, 0.097, 0.674, 0.066, 2.61, 1.085, 0.878, 1.049, 0.189]
   : [0.187, 10.155, 0.459, 0.627, 2.508, 0, 2.423, 0.048, 0.222, 0.478, 0.091, 13.432, 0.904, 0.747, 1.049, 0.1]; // 27/12, grande passe : recalé avec 76 duels de spécialistes de plus (chaque stat à 5, 10, 20 et 30 points) : écart 9,5 → 6,5 points de %, stratégies complètes 6,2 → 6,0. L'ancien ne voyait pas assez le Critique, le Feu et le Blocage à forte dose
 export const SIGMA_DUEL = 0.272;

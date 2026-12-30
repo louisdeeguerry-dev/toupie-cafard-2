@@ -1,7 +1,7 @@
-// 29/12 (Équilibreur) : cale POIDS_DUEL (src/bots.js) sur le réglage du 29/12, vérifié sur un tiers des paires jamais vues. Tirages fixes.
+// 29/12 et 30/12 (Équilibreur) : cale POIDS_DUEL (src/bots.js) sur le réglage du moment, vérifié sur un tiers des paires jamais vues. Tirages fixes.
 //   node tests/equilibrage/caler-duel-bots-29-12.mjs mesurer <dossier de travail> <playwright-core>   (9 000 duels en vraie physique, environ 5 min) ; « caler » au lieu de « mesurer » : relit les duels
 import fs from 'node:fs';import {spawnSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
-const W=new URL('../../',import.meta.url).href,RAC=fileURLToPath(W),V=process.argv[3].replace(/\\/g,'/')+'/',G={__REGLAGE_29_12:true,__DUEL_BOTS_AVANT_29_12:true};Object.assign(globalThis,G);
+const W=new URL('../../',import.meta.url).href,RAC=fileURLToPath(W),V=process.argv[3].replace(/\\/g,'/')+'/',G={__DUEL_BOTS_AVANT_30_12:true};Object.assign(globalThis,G);
 const J=await import(W+'tests/equilibrage/joueurs-forts.mjs'),{statsToupie}=await import(W+'src/stats.js'),B=await import(W+'src/bots.js');
 let g=20291229;const R=()=>{g=(g*1664525+1013904223)>>>0;return g/2**32},un=l=>l[Math.floor(R()*l.length)];
 if(process.argv[2]==='mesurer'){
@@ -12,7 +12,7 @@ if(process.argv[2]==='mesurer'){
   const niv=J.niveaux(eq),pts=J.points(w,b);return{eq,niv,pts,parfait:tab[Math.min(100,Math.max(0,Math.round(100*statsToupie(eq,pts,niv).parfait)))],s}};
  const D=[];for(let i=0;i<1500;i++){const b=un([80,150,300,500]),A=T(b),C=T(b*(.8+.4*R()));for(let k=0;k<3;k++)D.push([4,String(i),A,C])}
  fs.writeFileSync(V+'bo-t.json',JSON.stringify([{nom:'bots',k:'r',n:Math.ceil(D.length/20),par:20,duels:D,a:{},niveau:'fort'}]));
- const r=spawnSync(process.execPath,[RAC+'tests/equilibrage/pouce.mjs',process.argv[4],V+'bo-t.json',V+'bo-d.json','50','4'],{cwd:RAC,env:{...process.env,GRAINE:'17',GLOBALES:JSON.stringify(G)},encoding:'utf8',maxBuffer:1e8});if(r.status){console.log((r.stderr||'').slice(-900));process.exit(1)}
+ const r=spawnSync(process.execPath,[RAC+'tests/equilibrage/pouce.mjs',process.argv[4],V+'bo-t.json',V+'bo-d.json','50','3'],{cwd:RAC,env:{...process.env,GRAINE:'17',GLOBALES:JSON.stringify(G)},encoding:'utf8',maxBuffer:1e8});if(r.status){console.log((r.stderr||'').slice(-900));process.exit(1)}
 }
 const D=JSON.parse(fs.readFileSync(V+'bo-t.json'))[0].duels.filter((d,i)=>i%3===0),P=JSON.parse(fs.readFileSync(V+'bo-d.json'))[0].parties.flat(),res=D.map(()=>[0,0]);
 for(const x of P){res[+x[1]][0]++;res[+x[1]][1]+=x[2]}

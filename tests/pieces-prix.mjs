@@ -19,7 +19,7 @@ if (process.argv[2] === 'enfant') {
     register('data:text/javascript,' + encodeURIComponent(crochet));
   }
   const P = await import(PIECES_JS), B = await import(pathToFileURL(ICI + '../src/data/boutique.js').href);
-  const r = { prix: P.PRIX_PROPRE, meme: B.PRIX_PROPRE === P.PRIX_PROPRE, budget: P.BUDGET_POINTS, pieces: {} };
+  const r = { facteurs: P.REGLAGE_30_12.pieces, prix: P.PRIX_PROPRE, meme: B.PRIX_PROPRE === P.PRIX_PROPRE, budget: P.BUDGET_POINTS, pieces: {} };
   for (const p of P.PIECES) r.pieces[p.id] = { multi: !!p.niveaux.multi, max: P.nivMaxPiece(p), niv: [1, 2, 3, 4, 5].map(k => P.niveauxPiece(p, k)) };
   console.log(JSON.stringify(r)); process.exit(0);
 }
@@ -47,14 +47,14 @@ function bilan(R, prix, nom) {
 // 1) au vrai prix
 const R = releve({});
 verifier(R.meme, 'la boutique et les pièces lisent la MÊME table PRIX_PROPRE (src/data/pieces.js)');
-verifier(JSON.stringify(R.prix) === JSON.stringify({ critique: 1.5 /* 28/12 : critique partout */, pouce: 0.39 /* 28/12 soir : Coup de pouce comme l'Élan */, precision: 2.5, amplification: 3, puissance: 1.3, feu: 2.6 /* 28/12 */, laser: 3, poids: 1.5, lames: 1.6, elan: 0.45 /* 29/12 : docs/REGLAGE-29-12.md */, blocage: 2.5, inertie: 1.8 /* 29/12 : docs/MEMES-STATS-29-12.md */, nid: 2 /* 29/12 : Louis */ }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
-bilan(R, R.prix, 'vrai prix');
+verifier(JSON.stringify(R.prix) === JSON.stringify({ critique: 1.5 /* 28/12 : critique partout */, pouce: 0.39 /* 28/12 soir : Coup de pouce comme l'Élan */, precision: 2.1 /* 30/12 : docs/GRAND-TABLEAU-30-12.md */, amplification: 3, puissance: 1.5, feu: 2.6 /* 28/12 */, laser: 3, poids: 1.5, lames: 2.6, elan: 0.7, blocage: 2.5, inertie: 2, nid: 1 /* 2 dans les pièces : malus divisés par deux (Louis, 29/12) */, endurance: 0.5 }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
+bilan(R, Object.fromEntries([...new Set([...Object.keys(R.prix), ...Object.keys(R.facteurs)])].map(s => [s, (R.prix[s] || 1) * (R.facteurs[s] || 1)])), 'vrai prix (× poids au contact des stats d\'attaque, 30/12)');
 const multi = Object.entries(R.pieces).filter(([, p]) => p.multi).map(([id]) => id);
 console.log(`     exceptions voulues (Multi-lancer, effet fixe) : ${multi.join(', ')}`);
 
 // 2) un autre prix : tout se rééquilibre seul
 const PRIX2 = { precision: 2, amplification: 2, souffle: 1.5, poids: 4, critique: 0.5 };
-const R2 = releve({ PRIX_TEST: JSON.stringify(PRIX2) });
+const R2 = releve({ PRIX_TEST: JSON.stringify(PRIX2), NODE_OPTIONS: '--import data:text/javascript,globalThis.__ECARTS_AVANT_30_12=true' }); // 30/12 : la table du texte est complétée par REGLAGE_30_12.prix
 verifier(JSON.stringify(R2.prix) === JSON.stringify(PRIX2) && R2.meme, 'prix changés dans le texte de pieces.js : la boutique suit');
 bilan(R2, PRIX2, 'prix changés (souffle 1,5, poids 4, critique 0,5)');
 const bouge = Object.keys(R.pieces).filter(id => JSON.stringify(R.pieces[id].niv[0]) !== JSON.stringify(R2.pieces[id].niv[0])).length;

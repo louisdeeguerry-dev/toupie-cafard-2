@@ -3,7 +3,7 @@
 // et le total versé doit rester exact (écart : les centimes du dernier gobelin). Usage : node tests/paie-gobelins.mjs [avant]
 if (process.argv[2] === 'avant') globalThis.__GROS_GOBELINS_AVANT_27_12 = true;
 const { CAFARDS } = await import('../src/config.js'), { TYPES, compositionEtape, payer } = await import('../src/data/cafards.js'), { statsToupie } = await import('../src/stats.js'), { DEPART, PIECES } = await import('../src/data/pieces.js');
-const prime = (eq, pts, n) => statsToupie(eq, pts, Object.fromEntries(Object.values(eq).map(p => [p, n]))).prime;
+const prime = (eq, pts, n) => Math.max(0, /* 30/12 : le jeu ne paie jamais moins de 0 (gainGobelin) */ statsToupie(eq, pts, Object.fromEntries(Object.values(eq).map(p => [p, n]))).prime);
 let pire = { ...DEPART }, best = { ...DEPART }; // pièces : la plus petite et la plus grande Prime possibles
 for (const slot of Object.keys(DEPART)) for (const p of PIECES.filter(p => p.slot === slot)) { if (prime({ ...pire, [slot]: p.id }, {}, 5) < prime(pire, {}, 5)) pire = { ...pire, [slot]: p.id }; if (prime({ ...best, [slot]: p.id }, {}, 5) > prime(best, {}, 5)) best = { ...best, [slot]: p.id }; }
 const cas = { 'sans Prime': [prime(DEPART, {}, 1)], 'avec Prime': [3, 6, 10, 20, 40].map(n => prime(DEPART, { prime: n }, 1)), 'pièces extrêmes': [prime(pire, {}, 5), prime(best, {}, 5)], 'toutes les Primes de ×0,7 à ×4': Array.from({ length: 331 }, (_, i) => 0.7 + i / 100) };

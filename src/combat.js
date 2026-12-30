@@ -1,7 +1,7 @@
 // RÈGLES DE COMBAT de Louis (19/12, docs/REGLES-COMBAT.md) : formules pures, utilisées par src/physics.js et vérifiées par
 // tests/regles-combat.mjs (les 4 tests repères du texte). Unités du jeu : rotation en tr/min, vitesse en m/s, masse ÷ MASSE_BASE.
 // Ancien comportement (avant le 19/12) : globalThis.__COMBAT_AVANT_19_12 = true (physics.js garde l'ancien code).
-import { COMBAT, ECARTS, VITESSE_MAX_GLISSE } from './config.js';
+import { COMBAT, ECARTS, ECARTS_30_12, VITESSE_MAX_GLISSE } from './config.js';
 
 export const reglesCombat = () => !globalThis.__COMBAT_AVANT_19_12;
 
@@ -44,7 +44,9 @@ export const degats = (K, v, rotation, masse, lames, ecart = 0) => K * Math.max(
 // 29/12 : écart de stats plus marqué (ECARTS, config.js). s = stats de l'attaquant, masse = sa part de Poids. L'écart d'Élan et de Rotation compte selon ce qu'il lui en reste au moment du coup
 // (vitesse et rotation ÷ celles du lancer, au plus 1). Toupie de base : écart 0, donc mêmes coups qu'avant à tout moment.
 const resteDe = (x, lancer) => lancer > 0 ? Math.min(1, Math.max(0, x) / lancer) : 0;
-export const ecartAttaque = (s, v, rotation, masse) => ECARTS.attaque === 1 ? 0 : (ECARTS.attaque - 1) * ((s.lames - 1) + (masse - 1) + resteDe(v, s.vitesse) * (s.vitesse / COMBAT.V_REF - 1) + resteDe(rotation, s.tours) * (s.tours / COMBAT.ROT_REF - 1));
+export const ecartAttaque = (s, v, rotation, masse) => ECARTS.attaque === 1 ? 0 : (ECARTS.attaque - 1) * ((s.lames - 1) + (masse - 1) + resteDe(v, s.vitesse) * (s.vitesse / COMBAT.V_REF - 1) + resteDe(rotation, s.tours) * (s.tours / COMBAT.ROT_REF - 1)) + ecartMulti(s, v, rotation);
+// 30/12 : le malus FIXE d'une pièce Multi-lancer (Engrenage double : Élan et Rotation, s.malusMulti, stats.js) compte toujours × 2, comme avant : à × 7, la toupie faisait 0 dégât. Seulement avec ECARTS_30_12
+const ecartMulti = (s, v, rotation) => ECARTS_30_12 && s.malusMulti ? Math.max(0, ECARTS.attaque - 2) * (resteDe(v, s.vitesse) * s.malusMulti.vitesse / COMBAT.V_REF + resteDe(rotation, s.tours) * s.malusMulti.tours / COMBAT.ROT_REF) : 0;
 // Part d'un coup de toupie reçue : 1 − ce que retire l'Inertie, jamais sous 0
 export const partRecue = s => ECARTS.defense === 1 ? s.inertie ?? 1 : Math.max(0, 1 + ECARTS.defense * ((s.inertie ?? 1) - 1));
 export const rotationPerdueCoup = (rotationLancerCible, degats, partRecue) => rotationLancerCible * (degats / 100) * partRecue;
