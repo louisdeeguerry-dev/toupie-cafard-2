@@ -17,6 +17,7 @@ let jeu = null;            // { accueil(), salon(), rejoindre(code), aller() } d
 let presente = null;       // la base connaît les amis ? null = pas encore demandé
 let etat = null;           // dernière réponse de ami_etat (null : pas encore lue)
 let invitations = [];      // [{ pseudo, code, fin (ms) }]
+let messagesDe = null; // compte dont vient ce nombre (null : rien reçu encore)
 let messages = 0; // 30/12 : messages d'amis non lus (docs/supabase/communaute.sql ; 0 sans ce fichier)
 let demandes = 0, dernier = -1e9, enCours = false, occupe = false, avis = '';
 let aLire = false, trier = true, rendu = ''; // trier : remettre les amis en ligne en tête à la prochaine lecture ; rendu : ce qui est à l'écran
@@ -54,7 +55,7 @@ const PANNE = 'Connexion impossible : vérifie ton réseau et réessaie.';
 const recevoir = r => {
   invitations = (r?.invitations || []).map(i => ({ pseudo: i.pseudo, code: i.code, fin: Date.now() + Math.min(VALABLE, i.reste) * 1000 }));
   demandes = Array.isArray(r?.recues) ? r.recues.length : +r?.demandes || 0;
-  if (r && 'messages' in r) messages = +r.messages || 0;
+  if (r && 'messages' in r) { messages = +r.messages || 0; messagesDe = joueurConnecte()?.uid ?? null; }
   noterPresence(r);
 };
 const valables = () => invitations.filter(i => i.fin > Date.now());
@@ -128,8 +129,9 @@ function pastille() {
   for (const b of document.querySelectorAll('.badge-amis')) { b.textContent = n || ''; b.classList.toggle('cache', !n); }
   dispatchEvent(new CustomEvent('tc2-amis')); // 30/12 : pastille de la page Communauté (src/communaute.js)
 }
-export const nouvellesAmis = () => ({ demandes: presente ? demandes : 0, messages: presente ? messages : 0 });
-export const fixerMessages = n => { if (messages !== n) { messages = n; dispatchEvent(new CustomEvent('tc2-amis')); } }; // compte plus récent, donné par la page Communauté
+export const nouvellesAmis = () => ({ demandes: presente ? demandes : 0, messages: presente ? messages : 0, de: presente ? messagesDe : null });
+export const silence = () => (enLigne && presente !== false && !$('amisZone').getClientRects().length ? performance.now() - Math.max(dernier, recuLe) : 0); // hors accueil : temps depuis le dernier appel (0 : pas à nous d'appeler)
+export const fixerMessages = n => { messagesDe = joueurConnecte()?.uid ?? null; if (messages !== n) { messages = n; dispatchEvent(new CustomEvent('tc2-amis')); } }; // compte plus récent, donné par la page Communauté
 // Accueil : la dernière invitation reçue, en carte au-dessus du menu
 function carte() {
   const i = jeu.accueil() ? valables()[0] : null; let c = $('amiInvitation');

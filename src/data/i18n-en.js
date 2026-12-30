@@ -1779,7 +1779,7 @@ export default {
 "✉️ Messages": "✉️ Messages",
 "🌍 Chat général": "🌍 General chat",
 "← Messages": "← Messages",
-"↓ Nouveaux messages": "↓ New messages",
+"↓ Nouveaux messages": "↓ New messages", "Nouveaux messages": "New messages", "Nouveau message d'un ami": "New message from a friend",
 "✉️ Écrire": "✉️ Write",
 "C'est fermé pour le moment.": "This is closed for now.",
 "Écris quelque chose d'abord.": "Write something first.",
