@@ -13,6 +13,7 @@ let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau d
 let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée : une partie n'est comptée qu'une fois
 import { pseudoAppareil, nomRecu, nomsDistincts } from './data/pseudos.js';
 import { brancherAmis, ouvrirAmis, majAmis, salonFerme } from './amis.js'; // 28/12 : amis par pseudo
+import { brancherCommunaute, pageCommunaute } from './communaute.js'; // 30/12 : page Communauté (fermée tant que le serveur n'est pas installé)
 import { demarrer as demarrerSuivi, gainBoites, rapprocher } from './origines.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
 import { lanceur, majLanceur, lancerDirect, modeleLanceur } from './launcher.js';
@@ -261,6 +262,7 @@ else {
 
 // ---------------------------------------------------------------- Écrans hors partie : menu, atelier, boutique, collection
 const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
+if (brancherCommunaute()) ECRANS.push('communaute'); // 30/12
 initControles(renderer.domElement);
 initParametres();
 const accueilLibre = () => mode === 'atelier' && ecranActuel === 'menu' && !partie.active && !SALON.net && !suiviEnCours() && !tutoriel.actif && !ouverture
@@ -286,8 +288,9 @@ function allerA(ecran) {
   window.__fil?.('écran ' + ecran);
   for (const e of ECRANS) UI.montrer(e, e === ecran);
   document.querySelectorAll('#nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === ecran));
-  placerVitrine({ menu: 0.24, parametres: 0.16, ami: 0.2, missions: 0.2 }[ecran] || 0);
+  placerVitrine({ menu: 0.24, parametres: 0.16, ami: 0.2, missions: 0.2, communaute: 0.2 }[ecran] || 0);
   if (UI2) { vitrineNeon(ecran === 'menu'); document.body.dataset.page = ecran; dispatchEvent(new Event('tc2-page')); }
+  pageCommunaute(ecran); // 30/12
   if (ecran === 'parametres') rendreAideStats(); // 18/12 : valeurs « en jeu » de la toupie équipée
   if (ecran === 'missions') majMissions(); // accueil (PC) : la toupie à gauche, la carte à droite
   controlesActifs(ecran === 'atelier'); // dans l'atelier : glisser pour pivoter, molette pour zoomer
