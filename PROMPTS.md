@@ -4037,3 +4037,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Montages niveau 5 plus égaux, Communauté fusionnée (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Fusionner la Communauté, puis régler SEULEMENT le budget des pièces (`REGLAGE_30_12.pieces`) pour que les montages de niveau 5 finissent entre 2,5 et 6, en 3 essais au plus, confirmés avec une autre graine ; pas plus de morts en un coup qu'en ligne ; argent contre attaque, note, document, tests.
 **Fait** : 11 montages sur 13 dans la cible ; restent au-dessus Attaque (1,97) et Élan (1,8 à 2,4), moins qu'en ligne. Morts en un coup : 15 → 4 sur 5 200 duels. docs/GRAND-TABLEAU-30-12.md. Branche `equilibre-30-12`, pas en ligne.
+
+## 2026-12-30 — Le grand tableau devient permanent (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Faire du tableau des 28 stats un outil permanent, alimenté à chaque mesure et de plus en plus précis (Louis) : registre de sommes, un script pour ajouter et lire, jamais deux réglages mélangés, doublons refusés, place séparée pour de vraies parties (totaux par stat). Aucune simulation, aucune valeur de jeu changée.
+**Fait** : tests/equilibrage/tableau/registre.mjs, 108 parties des valeurs en ligne versées (± 0,75 ; 680 parties pour ± 0,3), 108 autres en historique. Branche `tableau-permanent`.
