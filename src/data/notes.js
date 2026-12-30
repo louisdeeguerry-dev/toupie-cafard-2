@@ -59,6 +59,13 @@ export const NOTES = [
       { groupe: 'modifie', fr: "Pièces : les bonus et les malus de Lames, Poids, Élan et Rotation sont plus petits, car chaque point compte plus au contact ; ceux de Blocage et de Perte de vitesse sont plus grands ; les autres suivent les nouveaux prix", en: "Parts: Blades, Weight, Momentum and Spin bonuses and penalties are smaller, since each point counts more on contact; Block and Spin loss ones are bigger; the others follow the new prices" },
     ],
   }] : []),
+  ...(globalThis.__CHAT_AVANT_30_12 || globalThis.__COMMUNAUTE_AVANT_30_12 ? [] : [{
+    id: '2026-12-30-chat', date: '2026-12-30', // 30/12 au soir (Louis) : src/chatOnglets.js
+    titre: { fr: 'Le chat partout', en: 'Chat everywhere' },
+    lignes: [{ groupe: 'nouveau', fr: "Le chat s'ouvre avec 💬 dans une petite fenêtre transparente, sur l'accueil et même en pleine partie", en: "Chat opens with 💬 in a small see-through window, on the home screen and even mid-game" },
+      { groupe: 'nouveau', fr: "Un onglet par ami : ferme-le avec ✕, il revient au prochain message", en: "One tab per friend: close it with ✕, it comes back with the next message" },
+      ...(globalThis.__CHAT_FIXE_30_12 ? [] : [{ groupe: 'nouveau', fr: "Déplace le chat par sa barre du haut, étire-le par le coin, et règle sa transparence et la taille du texte avec ⚙️", en: "Drag the chat by its top bar, stretch it from the corner, and set its transparency and text size with ⚙️" }])],
+  }]),
   {
     id: '2026-12-30-communaute', date: '2026-12-30', // 30/12 (Louis) : src/communaute.js
     titre: { fr: 'Communauté', en: 'Community' },

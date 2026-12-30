@@ -1755,6 +1755,9 @@ export default {
 "retirer cet ami ?": "remove this friend?",
 "bloquer ce joueur ? Il ne pourra plus t'inviter ni devenir ton ami, et ne sera pas prévenu.": "block this player? They won't be able to invite you or become your friend, and won't be told.",
 "Ce pseudo est réservé aux joueurs sans compte : choisis-en un autre.": "This username is reserved for players without an account: choose another one.",
+// 30/12 au soir : fenêtre de chat à onglets (src/communaute.js)
+"Général": "General", "💬 Chat": "💬 Chat", "🚫 Bloquer": "🚫 Block", "Écrire à un ami": "Write to a friend", "Réglages du chat": "Chat settings", "Transparence du fond": "Background transparency", "Taille du texte": "Text size", "Petit texte": "Small text", "Texte moyen": "Medium text", "Grand texte": "Large text", "Remettre comme avant": "Reset to default", "Changer la taille": "Resize", "Glisser pour déplacer": "Drag to move", "Chat (glisser pour déplacer)": "Chat (drag to move)", "Replier le chat": "Collapse the chat", "Fermer la conversation": "Close the conversation",
+"Pour parler aux autres joueurs, connecte-toi depuis l'accueil après la partie.": "To talk to other players, log in from the home screen after the game.",
 // 30/12 : page Communauté (src/communaute.js)
 "Communauté": "Community",
 "💬 Communauté": "💬 Community",
