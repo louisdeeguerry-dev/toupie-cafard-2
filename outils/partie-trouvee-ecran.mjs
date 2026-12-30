@@ -60,12 +60,14 @@ try {
     ok(ja?.joueurs.filter(j => !/^bot:/.test(j)).length === 2, 'même partie, 2 vrais joueurs', ja?.joueurs); await dodo(2500); await photo(a, mode + '-jeu-pc'); await photo(b, mode + '-jeu-tel');
     await fermer(a, b);
   });
-  for (const mode of ['normale', 'classee']) await sc('un refuse à trois ' + mode, async () => {
-    const l = []; for (const i of [1, 2, 3]) l.push(await joueur(i, mode, { tel: i === 2 })); for (const p of l) { await jouer(p); await dodo(300); } await dodo(3500);
+  // Ancienneté comparée joueur par joueur : le minimum de la file change normalement quand celui qui refuse était entré le premier (dernier cas)
+  const anciennete = m => db.query(`select ${m === 'classee' ? 'joueur' : 'jeton'}::text as j, entre_le::text as t from public.${file(m)} order by entre_le`).then(r => r.rows);
+  for (const [mode, premier] of [['normale', false], ['classee', false], ['normale', true]]) await sc('un refuse à trois ' + mode + (premier ? ', entré le premier' : ''), async () => {
+    const l = []; for (const i of [1, 2, 3]) l.push(await joueur(i, mode, { tel: i === 2 })); if (premier) { await jouer(l[1]); await dodo(1500); } for (const p of l) if (!premier || p !== l[1]) { await jouer(p); await dodo(300); } await dodo(3500);
     const rangs = await deja("select string_agg(points::text, ',') from public.classe_rang"); await heure(mode); for (const p of l) ok(await boutons(p, 8000), '3 écrans');
-    const [a, b, c] = l; const avant = await deja(`select min(entre_le)::text from public.${file(mode)}`); await clic(a, 'ptAccepter'); await clic(c, 'ptAccepter'); await dodo(500); await clic(b, 'ptRefuser'); await dodo(2500);
+    const [a, b, c] = l; const avant = await anciennete(mode); await clic(a, 'ptAccepter'); await clic(c, 'ptAccepter'); await dodo(500); await clic(b, 'ptRefuser'); await dodo(2500);
     ok(await accueil(b), 'celui qui refuse est à l\'accueil'); const t = await texte(a, RE); ok(/Un joueur n'a pas accepté\. La recherche continue\./.test(t) && await enFile(mode, 2) && !await texte(a, EC), 'les autres cherchent encore, avec le message', t); await photo(a, 'suite-' + mode);
-    ok(await deja(`select min(entre_le)::text from public.${file(mode)}`) === avant, 'ancienneté gardée'); ok(await deja("select string_agg(points::text, ',') from public.classe_rang") === rangs && await deja('select count(*)::int from public.classe_match') === 0, 'aucun point, aucune partie');
+    const apres = await anciennete(mode); ok(avant.length === 3 && apres.length === 2 && apres.every(x => avant.some(y => y.j === x.j && y.t === x.t)), 'ancienneté gardée, joueur par joueur', [avant, apres]); ok(await deja("select string_agg(points::text, ',') from public.classe_rang") === rangs && await deja('select count(*)::int from public.classe_match') === 0, 'aucun point, aucune partie');
     const t1 = Date.now(); ok(await boutons(a, 13000) && await boutons(c, 3000), `nouvelle proposition sans lui (${((Date.now() - t1) / 1000).toFixed(1)} s)`); await clic(a, 'ptAccepter'); await clic(c, 'ptAccepter'); const j = await Promise.all([enJeu(a), enJeu(c)]); ok(j[0] && j[0].n === j[1]?.n, 'la partie part à deux', j); ok(await accueil(b), 'celui qui a refusé n\'y est pas');
     await fermer(...l);
   });
