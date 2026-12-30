@@ -44,7 +44,7 @@ const VAL = Object.fromEntries(CONST.map(([n, v]) => [n, v]));
 // L = niveaux d'effet de la stat (points × POINT) ; P = MAX(0, L) ; L_xxx = niveaux d'effet d'une autre stat
 const F = [
   ['endurance', 'Perte de rotation par seconde', 'C_PERTE*MAX(0,1-C_ENDURANCE*PENTE*(L+MAX(0,MAX(0,L_blocage)-1/(0.03*PENTE))*ENDURANCE_PAR_BLOCAGE)-0.12*PENTE*L_inertie)', '0.00%', 'perte', 'moins = tourne plus longtemps (l\'Inertie la baisse aussi ; le Blocage au-delà de 100 % aussi, 16/12 nuit)'],
-  ['diametre', 'Rayon (cm)', '4.81*(1+0.08*PENTE*L)', '0.00', s => s.rayon * 100, 'plus large : touche plus de cafards'],
+  ['diametre', 'Rayon (cm)', '5.29*(1+0.08*PENTE*L)', '0.00', s => s.rayon * 100, 'plus large : touche plus de cafards'],
   ['poids', 'Masse (g)', 'MASSE_BASE*(1+0.15*PENTE*L)', '0.0', 'masse', 'pousse plus fort en duel'],
   ['glisse', 'Vitesse de déplacement perdue par seconde', 'MIN(0.99,PERTE_DEPL_BASE-PAS_GLISSE*L)', '0.0%', 'perteDepl', '27/12 : en ligne droite ; moins = garde sa vitesse de déplacement ; négatif = accélère'],
   ['lames', 'Dégâts (×)', '(1+0.05*PENTE*L)', '0.000', 'lames', 'dégâts aux cafards et aux toupies'],

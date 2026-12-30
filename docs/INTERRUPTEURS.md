@@ -14,7 +14,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ANCIEN_17_12` | src/bots.js:115, src/config.js:123, src/config.js:138, src/config.js:139 (+21) | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
 | `__arcMesures` | src/physics.js:321 |  |
 | `__ARENE_06_21_12` | src/config.js:83 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
-| `__ARENE_110_30_12` | src/config.js:82, src/config.js:83, src/data/pieces.js:471, src/stats.js:281 | 30/12 (Louis : arène de 1,10 m → 1,00 m de diamètre, gobelins et duels) ; la toupie (stats.js) et la portée des Lames déployables (pieces.js) suivent le même ra |
+| `__ARENE_110_30_12` | src/config.js:82, src/config.js:83, src/data/pieces.js:471, src/data/pieces.js:697 | 30/12 (Louis : arène de 1,10 m → 1,00 m de diamètre, gobelins et duels) ; la toupie de base garde sa taille (Louis : plus de contacts et de rebonds) ; chaque po |
 | `__ARENE_DUEL` | src/config.js:83 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
 | `__ARENE_DUEL_035` | src/config.js:83 | rayon de TOUTES les arènes de duel (6/12, Louis : plus petite = plus de contacts : 0,55 → 0,4, 2 → 3 contacts par duel) // 300 duels simulés : sans contact 30 % |
 | `__ARGENT_ADDITIF` | src/bots.js:147, src/match.js:347, src/match.js:350 | 17/12 : additifs (comme match.js) |
