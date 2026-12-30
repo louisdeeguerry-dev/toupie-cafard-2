@@ -4535,3 +4535,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — ouverture de la Communauté (PC)
 **Prompt optimisé** : *Rôle : développeur web.* Ouvrir la page Communauté avec les messages entre amis ET le chat général (oui de Louis, installation dans la base et texte de confidentialité compris).
 **Fait** : script installé dans la base et comparé au fichier relu (23 fonctions identiques), réglages posés, les deux chats ouverts, règle pour les moins de 15 ans, confidentialité, note « Nouveautés » ; tests 289/289, 56/56, 39/39, 65/65.
+
+## 2026-12-30 — pièce mythique « Couronne à deux réacteurs » et bord trampoline (PC)
+**Prompt optimisé** : *Rôle : développeur gameplay et équilibreur.* Créer une pièce de toupie mythique dont le seul bonus est un second Coup de pouce par lancer, avec d'énormes malus : diamètre très réduit et temps de rotation bien plus court, pour pousser les joueurs au contact. Réduire l'arène à bord trampoline à la même surface que le terrain de base.
+**Fait** : malus réglés après le grand équilibrage (rayon 5,3 → 2,75 cm ; −8 points de Perte de vitesse) ; foncer gagne 43 % des duels, fuir 29 % (toupie de départ). docs/COURONNE-REACTEURS.md, `a368e0e`.
