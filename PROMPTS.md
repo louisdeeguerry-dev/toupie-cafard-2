@@ -4053,3 +4053,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Animation « Partie trouvée » : la toupie traverse l'écran (PC)
 **Prompt optimisé** : Artiste 3D. Quand une partie est trouvée, la vraie toupie du joueur fonce vers l'écran, frôle la caméra en feu et sort ; environ 1,2 s, centre lisible ensuite pour « PARTIE TROUVÉE » et ses boutons (Développeur). Couleurs du jeu, un seul éclat, fluide sur téléphone, fondu simple si animations réduites, son court.
 **Fait** : `src/partieTrouvee3d.js` et `sfx.partieTrouvee` (src/audio.js). Vidéos et planche : apercus/partie-trouvee/. Non publié, pas encore branché sur la recherche.
+
+## 2026-12-30 — Arène de 1,10 m à 1,00 m : les valeurs (PC)
+**Prompt optimisé** : Équilibreur. Passer l'arène (gobelins et duels) de 1,10 m à 1,00 m de diamètre et réduire du même rapport (0,909) le rayon de la toupie, donc chaque point de Diamètre, et la portée des Lames déployables. Un seul interrupteur, les anciens gardent leur effet. Le décor revient au Développeur.
+**Fait** : `ARENE_R_BASE` 0,55 → 0,50 (src/config.js), rayon de base 5,29 → 4,81 cm (src/stats.js), `deploie` 0,175 → 0,159 (src/data/pieces.js), interrupteur `__ARENE_110_30_12`, STATS.xlsx et INTERRUPTEURS.md refaits. Branche `arene-1m`, non publié. Mesures à suivre.
