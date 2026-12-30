@@ -97,7 +97,7 @@ const partie = async src => { const { ph, bugs, P, cfg, FX, reset, Tp, gob } = a
   }
   return out;
 };
-const G = { __TOILE_ROTATION_30_12: true /* 30/12 : la toile ne prend plus de rotation */, __COUPS_AVANT_29_12: true, __DEGATS_ACHAT_AVANT_29_12: true, __PIECES_FORCE_AVANT_29_12: true, __CRIT_CONTACT_SEUL_28_12: true, __AMPLI_FX_AVANT_28_12: true, __CHOCS_AVANT_29_12: true /* chocs élastiques, venus après */ }; // l'ancienne animation de l'Amplification tirait elle aussi au hasard : sans elle, les tirages se décalent
+const G = { __ARENE_110_30_12: true, __TOILE_ROTATION_30_12: true /* 30/12 : la toile ne prend plus de rotation */, __COUPS_AVANT_29_12: true, __DEGATS_ACHAT_AVANT_29_12: true, __PIECES_FORCE_AVANT_29_12: true, __CRIT_CONTACT_SEUL_28_12: true, __AMPLI_FX_AVANT_28_12: true, __CHOCS_AVANT_29_12: true /* chocs élastiques, venus après */ }; // l'ancienne animation de l'Amplification tirait elle aussi au hasard : sans elle, les tirages se décalent
 const [p1, p2] = [await page(R, G, 12345), await page(AV, null, 12345)];
 const [o1, o2] = [await p1.evaluate(partie, imports), await p2.evaluate(partie, imports)];
 v('interrupteur : même partie que fe42d98 (gobelins + duel, 2 × 15 s, hasard figé)', o1.length > 20 && JSON.stringify(o1) === JSON.stringify(o2), `${o1.length} évènements ; ${o1.at(-1)} / ${o2.at(-1)}`);
