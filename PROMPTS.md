@@ -4576,3 +4576,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — statut des amis en ligne (PC)
 **Prompt optimisé** : *Chef de projet.* Installer le statut « En ligne / Hors ligne » des amis dans la base et le publier (accord de Louis : « Oui, installe »).
 **Fait** : base installée et contrôlée, phrase de confidentialité, publié (`f132c3f`).
+
+## 2026-12-30 — « Partie trouvée » dans tous les menus (PC)
+**Prompt optimisé** : *Développeur.* La recherche continue dans tous les menus (petite barre avec chronomètre et Annuler) ; l'animation puis Accepter / Refuser passent devant l'écran, où que soit le joueur.
+**État** : animation validée par Louis (`partie-trouvee-anim`, `991fd78`) ; ajout transmis au Développeur (`partie-trouvee`).
