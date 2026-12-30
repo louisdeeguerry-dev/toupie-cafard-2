@@ -476,6 +476,11 @@ export const REGLAGE_30_12 = {
   // Puis réglé pour des montages niveau 5 plus égaux (Élan et Perte de vitesse moins forts, Poids, Rotation, Inertie et Blocage plus forts) : le meilleur de trois essais, docs/GRAND-TABLEAU-30-12.md
   pieces: { lames: 2.81, poids: 2.2, elan: 1.7, puissance: 2.4, inertie: 0.9, endurance: 1.6, blocage: 0.6, nid: 2 },
 };
+// 31/12 (Louis : « j'aimerais qu'elle [l'Âme enclume] donne 20 g au niveau 5, pour te donner une idée de la valeur des pièces que j'aimerais ») : pièces × 2,47 en bonus ET en malus (BUDGET_POINTS,
+// plus bas). Facteurs relevés (= moins de points) pour les stats qui ne supportent pas × 2,47 : Élan surtout, puis Nid, Diamètre, Coup de pouce, Lames, Rotation, Arc, Endurance. Sans eux, 29 % des assemblages
+// au hasard de niveau 5 faisaient 0 dégât (4,4 % avant, 4,3 % maintenant). Le Poids garde 2,2 : c'est lui, avec le budget, qui donne les 20 g. docs/PIECES-X25-31-12.md. Avant : globalThis.__PIECES_AVANT_31_12 = true
+export const PIECES_31_12 = ECARTS_30_12 && !globalThis.__PIECES_AVANT_31_12 && !['__PIECES_AVANT_21_12', '__PIECES_FORCE_AVANT_28_12', '__PIECES_FORCE_AVANT_29_12'].some(k => globalThis[k]);
+if (PIECES_31_12) Object.assign(REGLAGE_30_12.pieces, { lames: 5.6, elan: 6.8, puissance: 4.2, inertie: 1.2, endurance: 2.4, nid: 4.6, diametre: 2.5, arc: 1.7, pouce: 2, glisse: 1.6, chance: 1.9, combo: 1.6, deploie: 1.4, vitalite: 1.5 });
 if (ECARTS_30_12) Object.assign(PRIX_PROPRE, REGLAGE_30_12.prix);
 if (globalThis.__PRIX_PROPRE) Object.assign(PRIX_PROPRE, globalThis.__PRIX_PROPRE); // essais seulement, comme __POINT
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
@@ -487,7 +492,8 @@ if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seule
 // 28/12 soir (Louis : « 53,267 % ») : 2 → 1,6 × 1,53267 = 2,452272, sans qu'aucune pièce ne baisse (rabot ci-dessous). Ancien (1,6 et rabot d'avant) : __PIECES_FORCE_AVANT_28_12
 // 29/12 (Louis : « je pense qu'on peut les rendre encore plus puissantes ») : + 25 % de bonus ET de malus (2,452 → 3,065). Avant : globalThis.__PIECES_FORCE_AVANT_29_12 = true
 const FORCE_29_12 = globalThis.__PIECES_FORCE_AVANT_29_12 ? 1 : 1.25;
-export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : globalThis.__PIECES_FORCE_AVANT_28_12 ? 1.6 : 1.6 * 1.53267 * FORCE_29_12);
+const FORCE_31_12 = PIECES_31_12 ? 2.47 : 1; // 31/12 : 3,065 → 7,571 (Âme enclume niveau 5 : + 8,1 g → + 20 g), voir PIECES_31_12
+export const BUDGET_POINTS = globalThis.__BUDGET_POINTS ?? (globalThis.__PIECES_AVANT_21_12 ? 0.8 : globalThis.__PIECES_FORCE_AVANT_28_12 ? 1.6 : 1.6 * 1.53267 * FORCE_29_12 * FORCE_31_12);
 // 29/12 (Louis : « valeur du cumul pièces pouvant descendre sous 0 […] augmenter la valeur des pièces encore ») : plus de rabot. Chaque pièce prend tout son budget
 // (bonus = malus en valeur) et la SOMME des points d'une stat peut passer sous 0 : c'est une dette, les achats la remboursent d'abord. La physique lit des valeurs
 // bornées (bornerPhysique, src/stats.js), jamais les points. Rabot d'avant (le pire assemblage garde 1 % de chaque stat) : globalThis.__PIECES_PLANCHER_AVANT_29_12 = true

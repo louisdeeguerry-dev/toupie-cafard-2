@@ -12,8 +12,19 @@ export const GROUPES_NOTES = [
 
 // 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
-import { PRIX_PROPRE } from './pieces.js';
+import { PRIX_PROPRE, PIECES_31_12 } from './pieces.js';
 export const NOTES = [
+  ...(PIECES_31_12 ? [{
+    id: '2026-12-31-pieces', date: '2026-12-30', // docs/PIECES-X25-31-12.md ; avant : globalThis.__PIECES_AVANT_31_12
+    titre: { fr: 'Des pièces bien plus marquées', en: 'Much bolder parts' },
+    lignes: [
+      { groupe: 'modifie', fr: "La plupart des pièces ont des bonus bien plus grands, jusqu'à 2,5 fois, et des malus plus grands aussi", en: "Most parts have much bigger bonuses, up to 2.5 times, and bigger penalties too" },
+      { groupe: 'renforce', stat: 'poids', piece: 'ame-enclume', fr: "Âme enclume au niveau 5 : + 20 g (avant : + 8,1 g)", en: "Anvil soul at level 5: + 20 g (before: + 8.1 g)" },
+      { groupe: 'renforce', stat: 'blocage', piece: 'couronne-rempart', fr: "Couronne rempart au niveau 5 : 21,5 % de blocage (avant : 8,7 %)", en: "Rampart crown at level 5: 21.5% block (before: 8.7%)" },
+      { groupe: 'modifie', fr: "Lames, Rotation, Arc électrique et Coup de pouce : les pièces montent moins, de 1,2 à 1,5 fois environ ; celles du Nid ne changent presque pas", en: "Blades, Spin, Electric Arc and Flick: parts grow less, about 1.2 to 1.5 times; Nest parts barely change" },
+      { groupe: 'affaibli', stat: 'elan', fr: "Ressorts et pièces d'Élan : jusqu'à 38 % d'élan en moins. Ressort renforcé au niveau 5 : 114 cm/s (avant : 125)", en: "Springs and Momentum parts: up to 38% less momentum. Reinforced spring at level 5: 114 cm/s (before: 125)" },
+    ],
+  }] : []),
   ...(globalThis.__SANS_DOUBLE_POUCE ? [] : [{
     id: '2026-12-30-reacteurs', date: '2026-12-30',
     titre: { fr: 'Couronne à deux réacteurs', en: 'Twin-thruster crown' },

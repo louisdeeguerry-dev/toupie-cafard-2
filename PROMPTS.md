@@ -4041,3 +4041,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Le grand tableau devient permanent (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Faire du tableau des 28 stats un outil permanent, alimenté à chaque mesure et de plus en plus précis (Louis) : registre de sommes, un script pour ajouter et lire, jamais deux réglages mélangés, doublons refusés, place séparée pour de vraies parties (totaux par stat). Aucune simulation, aucune valeur de jeu changée.
 **Fait** : tests/equilibrage/tableau/registre.mjs, 108 parties des valeurs en ligne versées (± 0,75 ; 680 parties pour ± 0,3), 108 autres en historique. Branche `tableau-permanent`.
+
+## 2026-12-30 — Pièces environ 2,5 fois plus fortes (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Rendre les bonus et les malus des pièces environ 2,5 fois plus forts (Âme enclume niveau 5 = + 20 g, contrainte ferme), stat par stat, par le budget et les facteurs seulement ; pas plus de toupies à 0 dégât, pas plus de morts en un coup, aucune famille plus dominante ; retour en arrière, note, aide, Excel, document.
+**Fait** : budget × 2,47, 14 facteurs relevés. 0 dégât : 4,4 → 4,3 %. L'Élan ne monte pas (certains ressorts baissent), Lames et Rotation × 1,4. Le Poids devient la meilleure famille (1,84, comme l'Élan avant). docs/PIECES-X25-31-12.md. Branche `pieces-x25`, pas en ligne.
