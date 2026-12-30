@@ -4596,3 +4596,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — Tirelire trop forte (PC)
 **Prompt optimisé** : *Équilibreur.* Baisser les intérêts de la Tirelire (achats et pièces) : garder les 5 % de base, mais ne plus atteindre 40 à 50 % aussi vite.
 **Mesuré** : 1 point = +0,96 %, un achat commun = +2,9 % ; 13 achats = 42,5 % ; meilleures pièces au niveau 5, sans achat = 62,7 %. **État** : lancé (`tirelire-31-12`).
+
+## 2026-12-30 — comment joue le joueur Tirelire des mesures (PC)
+**Prompt optimisé** : *Équilibreur.* Le joueur Tirelire prend les augmentations de Tirelire, n'achète que de la Tirelire, empile le plus possible, esquive ou va au contact selon les stats adverses pour perdre le moins de PV, et investit dès que ses PV deviennent dangereux.
+**État** : transmis (`tirelire-31-12`) ; ce joueur reste dans le banc pour les prochains réglages.
