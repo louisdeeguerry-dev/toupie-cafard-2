@@ -468,7 +468,7 @@ export const DEGATS_29_12 = !globalThis.__DEGATS_ACHAT_AVANT_29_12 && !EQUILIBRA
 export const PRIX_PROPRE = { ...(CRITIQUE_PRIX_AVANT ? {} : { critique: 1.5 }), ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: globalThis.__FEU_PRIX_AVANT_28_12 ? 2 : 2.6, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }), ...(DEGATS_29_12 ? { poids: 1.5, lames: 1.6, elan: 0.45, puissance: 1.3, ...(globalThis.__BLOCAGE_PRIX_AVANT_29_12 ? {} : { blocage: 2.5 }), ...(globalThis.__INERTIE_PRIX_AVANT_29_12 ? {} : { inertie: 1.8 }) } : {}), ...(NID_29_12 ? { nid: 2 } : {}) }; // Nid : 29/12, voir NID_29_12 (config.js)
 // 30/12 (docs/GRAND-TABLEAU-30-12.md) : valeurs et prix trouvés avec le tableau des 28 stats, écart de stats × 7. Avant : globalThis.__ECARTS_AVANT_30_12 = true
 export const REGLAGE_30_12 = {
-  point: { lames: 1.75, elan: 0.72, endurance: 0.075, prime: 0.8, chance: 5.4, combo: 4.6, tirelire: 1.35, arc: 0.155, laser: 0.19, feu: 0.23, toile: 1.15, deploie: 0.175, souffle: 0.0068 },
+  point: { lames: 1.75, elan: 0.72, endurance: 0.075, prime: 0.8, chance: 5.4, combo: 4.6, tirelire: 1.35, arc: 0.155, laser: 0.19, feu: 0.23, toile: 1.15, deploie: globalThis.__ARENE_110_30_12 ? 0.175 : 0.159 /* 30/12 : arène de 1 m, portée × 0,909 */, souffle: 0.0068 },
   prix: { inertie: 2, elan: 0.7, lames: 2.6, endurance: 0.5, puissance: 1.5, nid: 1, precision: 2.1 },
   // Dans le budget des PIÈCES seulement : un point d'attaque ou d'Inertie compte pour ce qu'il pèse maintenant au contact. Facteur = effet au contact d'un point (après ÷ avant) ÷ prix (après ÷ avant).
   // Sans lui, l'écart × 7 grossissait aussi les pièces : celles d'attaque gagnaient 96 % des parties, celles de Feu, d'Arc ou de Précision tombaient à 0 dégât.
@@ -694,13 +694,18 @@ if (!globalThis.__ANCIEN_17_12 && !globalThis.__ATTAQUE_AVANT_25_12) Object.assi
 // On baisse ce qui dépassait en duel (Équilibre 0,913, Inertie 0,0465, Second souffle 0,0136, Laser 0,18, Feu 0,19, Critique 0,945, Lames 2,1, Toile 0,9, Éclairs 0,18), on monte Rebond (0,293)
 // et Blocage (0,662), et on baisse le Diamètre contre les gobelins (1,5). Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__PASSE_AVANT_27_12 = true
 if (!['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { equilibre: 0.32, inertie: 0.0235, souffle: 0.009, laser: 0.12, feu: globalThis.__FEU_FORT_27_12 ? 0.12 : 0.16, arc: 0.15,
-  critique: 0.65, lames: 1.9, toile: 0.75, rebond: 0.4, blocage: 0.9, diametre: 1.2 }, globalThis.__POINT);
+  critique: 0.65, lames: 1.9, toile: 0.75, rebond: 0.4, blocage: 0.9, diametre: globalThis.__ARENE_110_30_12 ? 1.2 : 1.091 /* 30/12 : arène de 1 m, un point de Diamètre × 0,909 ; la toupie de base garde ses 10,6 cm */ }, globalThis.__POINT);
 // 28/12 (parties entières, 3 stats bannies par joueur, joueurs forts : docs/EQUILIBRAGE-28-12.md) : ces six stats finissaient trop haut (ou, pour le Second souffle, coûtaient × 3).
 // Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__EQUILIBRAGE_AVANT_28_12 = true
 if (!EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { poids: 0.34, lames: 1.1, critique: 0.42, souffle: 0.0054, arc: 0.135, blocage: 0.83 }, globalThis.__POINT);
 // 29/12 (Louis : l'Élan et la Rotation un peu moins de dégâts par achat que le Poids, les Lames un peu plus) : dégâts moyens par coup d'un achat commun, Élan et Rotation 10 % sous le Poids,
 // Lames 30 % au-dessus (Poids inchangé). Mesures : docs/REGLAGE-29-12.md. Avant : globalThis.__DEGATS_ACHAT_AVANT_29_12 = true
 if (DEGATS_29_12) Object.assign(POINT, { poids: 0.34, lames: 1.33, elan: 1.28, puissance: 0.31 }, ECARTS_30_12 ? { ...REGLAGE_30_12.point, pouce: POUCE_AVANT_ELAN ? POINT.pouce : 1.14 /* 1,5 → 1,14 : un point d'Élan donne toujours au moins 1,25 fois un point de Coup de pouce (règle de Louis), et le Coup de pouce finissait 2,95e en moyenne */ } : {}, globalThis.__POINT);
+
+// 31/12 (Louis : « on arrive trop vite à 40 %, 50 % » d'intérêts) : les PIÈCES à Tirelire rapportent moins. « point » : valeur d'un point (achats, augmentes, pièces), INCHANGÉE (1,35) : baisser aussi les achats n'apportait rien de mesurable ; « pieces » : part gardée des points de Tirelire donnés
+// en BONUS par les pièces (toutes, même règle) : le meilleur assemblage au niveau 5 donne 20 % affichés, 5 % de base compris, au lieu de 63 %. Posé après le budget : leurs malus ne bougent pas (Louis : « il y aura plus de malus »). 5 % de base et prix d'achat inchangés. docs/TIRELIRE-31-12.md. Avant : globalThis.__TIRELIRE_AVANT_31_12 = true
+export const TIRELIRE_31_12 = ECARTS_30_12 && !globalThis.__TIRELIRE_AVANT_31_12 ? { point: 1.35, pieces: 0.26, ...globalThis.__TIRELIRE_31_12 } : null; // (__TIRELIRE_31_12 = { point, pieces } : essais seulement)
+if (TIRELIRE_31_12) { for (const p of PIECES) if (p.niveaux.tirelire > 0) p.niveaux.tirelire *= TIRELIRE_31_12.pieces; Object.assign(POINT, { tirelire: TIRELIRE_31_12.point }, globalThis.__POINT); }
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const pieceVisible = (p, save) => !p.horsTirage || !!save?.collection?.[p.id]; // 28/12 : pièce retirée du tirage (__SANS_PIECES_28_12) : montrée seulement à qui l'a déjà

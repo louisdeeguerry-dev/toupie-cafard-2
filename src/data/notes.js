@@ -12,8 +12,23 @@ export const GROUPES_NOTES = [
 
 // 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_SANS_ROTATION, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
-import { PRIX_PROPRE, PIECES_31_12 } from './pieces.js';
+import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12 } from './pieces.js';
 export const NOTES = [
+  ...(globalThis.__ARENE_110_30_12 ? [] : [{
+    id: '2026-12-31-arene', date: '2026-12-31', // avant : globalThis.__ARENE_110_30_12
+    titre: { fr: "L'arène passe à 1 mètre", en: 'The arena is now 1 metre wide' },
+    lignes: [
+      { groupe: 'modifie', fr: "L'arène mesure 1 m au lieu de 1,10 m, contre les gobelins comme en duel : plus de rebonds et plus de contacts. Les toupies de base gardent leur taille", en: 'The arena is 1 m wide instead of 1.10 m, against goblins and in duels: more bounces and more contacts. Base tops keep their size' },
+      { groupe: 'modifie', stat: 'diametre', fr: "Diamètre et Lames déployables : un point ajoute 9 % de moins, comme l'arène, dans la boutique et sur les pièces", en: 'Diameter and Deployable blades: a point adds 9% less, just like the arena, in the shop and on parts' },
+    ],
+  }]),
+  ...(TIRELIRE_31_12 ? [{
+    id: '2026-12-31-tirelire', date: '2026-12-31', // docs/TIRELIRE-31-12.md ; avant : globalThis.__TIRELIRE_AVANT_31_12
+    titre: { fr: 'Les pièces à Tirelire rapportent moins', en: 'Piggy Bank parts pay less' },
+    lignes: [
+      { groupe: 'affaibli', stat: 'tirelire', piece: 'couronne-tirelire', fr: "Les pièces à Tirelire donnent bien moins d'intérêts : les meilleures réunies, au niveau 5, montent à 20 % (avant : 63 %)", en: "Piggy Bank parts give much less interest: the best ones together, at level 5, reach 20% (before: 63%)" },
+    ],
+  }] : []),
   ...(PIECES_31_12 ? [{
     id: '2026-12-31-pieces', date: '2026-12-30', // docs/PIECES-X25-31-12.md ; avant : globalThis.__PIECES_AVANT_31_12
     titre: { fr: 'Des pièces bien plus marquées', en: 'Much bolder parts' },
