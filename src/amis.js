@@ -6,6 +6,7 @@
 import { appelServeur, appelPublic, joueurConnecte, comptesActifs, ouvrirCompte } from './comptes.js';
 import { t } from './i18n.js';
 const SANS_AMIS = !!globalThis.__SANS_AMIS_28_12; // globalThis.__SANS_AMIS_28_12 = true : pas d'amis (ni écran, ni invitation), noms en double et pseudos comme avant
+const SANS_PRESENCE = !!globalThis.__SANS_PRESENCE_30_12; // globalThis.__SANS_PRESENCE_30_12 = true : ni statut des amis, ni case, ni appel de plus
 const PERIODE = 20000, VALABLE = 600; // accueil : un appel toutes les 20 s ; une invitation vaut 10 min
 const ABSENTE = new Set(['PGRST202', '42883']); // la base n'a pas (encore) amis.sql
 const $ = id => document.getElementById(id);
@@ -18,8 +19,28 @@ let etat = null;           // dernière réponse de ami_etat (null : pas encore 
 let invitations = [];      // [{ pseudo, code, fin (ms) }]
 let messages = 0; // 30/12 : messages d'amis non lus (docs/supabase/communaute.sql ; 0 sans ce fichier)
 let demandes = 0, dernier = -1e9, enCours = false, occupe = false, avis = '';
+let aLire = false, trier = true, rendu = ''; // trier : remettre les amis en ligne en tête à la prochaine lecture ; rendu : ce qui est à l'écran
 let invites = new Map();   // pseudo → heure de l'invitation envoyée dans CE salon
 let codeInvites = '';
+
+// 30/12 (Louis : « voir aussi le statut en ligne ou hors ligne de nos amis ») : docs/supabase/amis-presence.sql. Les réponses du serveur portent alors
+// « en_ligne » (pseudos des amis en ligne) ; sans ce fichier, rien ne s'affiche. Un appel toutes les 45 s au plus suffit pour rester « en ligne ».
+const VIVANT = 45000, PERIME = 180000;
+let enLigne = null, enLigneDe = null, recuLe = -1e9; // enLigne : Set de pseudos en minuscules ; null = inconnu
+let ordreAmis = null; // ordre affiché, fixé à l'ouverture : une ligne ne saute pas sous le doigt
+export function noterPresence(r) { // toute réponse du serveur qui la donne (amis ou chat)
+  if (SANS_PRESENCE || !Array.isArray(r?.en_ligne)) return;
+  enLigne = new Set(r.en_ligne.map(p => String(p).toLowerCase())); enLigneDe = joueurConnecte()?.uid ?? null; recuLe = performance.now(); peindrePresence();
+}
+export const estEnLigne = p => (!enLigne || enLigneDe !== (joueurConnecte()?.uid ?? null) || performance.now() - recuLe > PERIME ? null : enLigne.has(p.toLowerCase())); // true, false, ou null (inconnu : rien à l'écran)
+export const amisDabord = (L, qui = x => x) => [...L.filter(x => estEnLigne(qui(x))), ...L.filter(x => !estEnLigne(qui(x)))]; // en ligne d'abord, sinon l'ordre reçu
+export const presence = (p, courte) => `<span class="presence${courte ? ' courte' : ''}" data-presence="${esc(p)}"></span>`; // vide ; peindrePresence() la remplit sans refaire la liste
+export function peindrePresence() {
+  for (const e of document.querySelectorAll('[data-presence]')) {
+    const v = estEnLigne(e.dataset.presence), x = v === null ? '' : v ? 'oui' : 'non'; if ((e.dataset.etat || '') === x) continue;
+    e.dataset.etat = x; e.innerHTML = x ? `<i aria-hidden="true"></i><span>${v ? 'En ligne' : 'Hors ligne'}</span>` : ''; if (e.classList.contains('courte')) e.title = x ? (v ? 'En ligne' : 'Hors ligne') : '';
+  }
+}
 
 const REPONSES = {
   envoyee: '✅ Demande envoyée.', ami: '✅ Vous êtes amis !', deja_ami: 'Vous êtes déjà amis.', deja_envoyee: 'Demande déjà envoyée : attends sa réponse.',
@@ -34,16 +55,19 @@ const recevoir = r => {
   invitations = (r?.invitations || []).map(i => ({ pseudo: i.pseudo, code: i.code, fin: Date.now() + Math.min(VALABLE, i.reste) * 1000 }));
   demandes = Array.isArray(r?.recues) ? r.recues.length : +r?.demandes || 0;
   if (r && 'messages' in r) messages = +r.messages || 0;
+  noterPresence(r);
 };
 const valables = () => invitations.filter(i => i.fin > Date.now());
 async function lire(tout) { // tout : l'écran amis ; sinon la version courte de l'accueil
-  if (enCours || presente === false) return;
+  if (presente === false) return;
+  if (enCours) { if (tout) aLire = true; return; } // (la petite lecture est en route : la grande suit)
   enCours = true; dernier = performance.now();
   try {
     const r = await appelServeur(tout ? 'ami_etat' : 'ami_nouvelles', {});
-    presente = true; if (tout) etat = r; recevoir(r);
+    presente = true; if (tout) etat = r; recevoir(r); if (tout && trier) { trier = false; ordreAmis = Array.isArray(r.en_ligne) && !SANS_PRESENCE ? amisDabord(r.amis) : null; }
   } catch (e) { if (ABSENTE.has(e?.code)) presente = false; else if (tout) avis = PANNE; }
   finally { enCours = false; }
+  if (aLire) { aLire = false; return lire(true); }
   rendre();
 }
 async function agir(fonction, args) {
@@ -59,7 +83,7 @@ const relire = async () => { const a = avis; await lire(true); if (a) { avis = a
 
 // ---------------------------------------------------------------- Écran
 const bouton = (act, p, texte, classe = 'second', plus = '') => `<button type="button" class="btn ${classe}" data-ami="${act}" data-qui="${esc(p)}" ${plus}>${texte}</button>`;
-const ligne = (p, boutons, note = '') => `<div class="ami-ligne"><span class="ami-nom">${nom(p)}${note ? ` <span class="petit">${note}</span>` : ''}</span><span class="ami-boutons">${boutons}</span></div>`;
+const ligne = (p, boutons, note = '', statut = '') => `<div class="ami-ligne"><span class="ami-nom">${nom(p)}${statut}${note ? ` <span class="petit">${note}</span>` : ''}</span><span class="ami-boutons">${boutons}</span></div>`;
 function rendre() {
   const z = $('amisZone'); if (!z) return;
   const connecte = !!joueurConnecte();
@@ -68,7 +92,7 @@ function rendre() {
   pastille(); carte();
   if (presente !== true) return;
   if (!connecte) {
-    z.innerHTML = '<h3>👥 Mes amis</h3><p class="petit">Avec un compte, tu peux ajouter des amis par leur pseudo et les inviter à jouer.</p><button type="button" class="btn second" data-ami="compte">Créer un compte</button>';
+    rendu = ''; z.innerHTML = '<h3>👥 Mes amis</h3><p class="petit">Avec un compte, tu peux ajouter des amis par leur pseudo et les inviter à jouer.</p><button type="button" class="btn second" data-ami="compte">Créer un compte</button>';
     return;
   }
   const E = etat || { amis: [], recues: [], envoyees: [], bloques: [] };
@@ -77,23 +101,27 @@ function rendre() {
   const dedans = new Set((S?.joueurs || []).map(p => p.toLowerCase()));
   const plein = S && S.joueurs.length >= S.max;
   const ami = p => {
-    if (!S) return ligne(p, (z.closest('#communaute') ? bouton('ecrire', p, '✉️ Écrire') : '') + bouton('retirer', p, 'Retirer', 'discret') + bouton('bloquer', p, 'Bloquer', 'discret'));
-    if (dedans.has(p.toLowerCase())) return ligne(p, '<span class="petit">✅ Dans le salon</span>');
+    if (!S) return ligne(p, (z.closest('#communaute') ? bouton('ecrire', p, '✉️ Écrire') : '') + bouton('retirer', p, 'Retirer', 'discret') + bouton('bloquer', p, 'Bloquer', 'discret'), '', presence(p));
+    if (dedans.has(p.toLowerCase())) return ligne(p, '<span class="petit">✅ Dans le salon</span>', '', presence(p));
     const envoyee = Date.now() - (invites.get(p) || 0) < 30000;
-    return ligne(p, bouton('inviter', p, envoyee ? '✅ Invité' : 'Inviter', 'second', envoyee || plein ? 'disabled' : ''));
+    return ligne(p, bouton('inviter', p, envoyee ? '✅ Invité' : 'Inviter', 'second', envoyee || plein ? 'disabled' : ''), '', presence(p));
   };
+  const rang = p => { const i = ordreAmis ? ordreAmis.indexOf(p) : -1; return i < 0 ? 1e6 : i; }, L = ordreAmis ? [...E.amis].sort((a, b) => rang(a) - rang(b)) : E.amis;
   const defile = z.querySelector('.amis-liste')?.scrollTop || 0;
-  z.innerHTML = `<h3>👥 Mes amis <button type="button" class="btn discret ami-relire" data-ami="relire" title="Actualiser" aria-label="Actualiser">🔄</button></h3>`
+  const html = `<h3>👥 Mes amis <button type="button" class="btn discret ami-relire" data-ami="relire" title="Actualiser" aria-label="Actualiser">🔄</button></h3>`
     + (S ? '' : valables().map(i => ligne(i.pseudo, bouton('rejoindre', i.pseudo, 'Rejoindre', '') + bouton('ignorer', i.pseudo, 'Ignorer', 'discret'), 't\'invite dans son salon')).join('')
       + E.recues.map(p => ligne(p, bouton('accepter', p, 'Accepter', '') + bouton('refuser', p, 'Refuser') + bouton('bloquer', p, 'Bloquer', 'discret'), 'veut être ton ami')).join('')
       + '<form class="ami-ajout" id="amiAjout"><input id="amiPseudo" maxlength="20" placeholder="Pseudo de ton ami" aria-label="Pseudo de ton ami" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn second">Ajouter</button></form>')
     + `<div class="petit ami-avis" role="status">${esc(avis)}</div>`
-    + (E.amis.length ? `<div class="amis-liste">${E.amis.map(ami).join('')}</div>` : etat ? '<p class="petit">Pas encore d\'ami : tape son pseudo exact.</p>' : '')
+    + (E.amis.length ? `<div class="amis-liste">${L.map(ami).join('')}</div>` : etat ? '<p class="petit">Pas encore d\'ami : tape son pseudo exact.</p>' : '')
+    + (!S && !SANS_PRESENCE && z.closest('#communaute') && typeof E.montre === 'boolean' ? `<label class="ami-montrer"><input type="checkbox" id="amiMontrer" ${E.montre ? 'checked' : ''}><span>Montrer à mes amis que je suis en ligne</span></label>` : '')
     + (S ? '' : E.envoyees.map(p => ligne(p, bouton('annuler', p, 'Annuler', 'discret'), 'n\'a pas encore répondu')).join('')
       + (E.bloques.length ? `<details ${ouvert ? 'open' : ''}><summary>Joueurs bloqués</summary>${E.bloques.map(p => ligne(p, bouton('debloquer', p, 'Débloquer', 'discret'))).join('')}</details>` : ''));
+  if (html + occupe === rendu && z.childElementCount) return peindrePresence(); // rien de neuf : on ne touche pas aux boutons, un doigt est peut-être dessus
+  rendu = html + occupe; z.innerHTML = html; peindrePresence();
   if (defile) z.querySelector('.amis-liste')?.scrollTo(0, defile);
   const c = $('amiPseudo'); if (c) { c.value = saisi; if (actif) c.focus(); }
-  if (occupe) for (const b of z.querySelectorAll('button')) b.disabled = true;
+  if (occupe) for (const b of z.querySelectorAll('button, #amiMontrer')) b.disabled = true;
 }
 function pastille() {
   const n = presente && joueurConnecte() ? demandes + valables().length : 0;
@@ -119,7 +147,7 @@ async function clic(e) {
   const p = b.dataset.qui, act = b.dataset.ami;
   if (act === 'compte') return ouvrirCompte('inscription');
   if (act === 'ecrire') return dispatchEvent(new CustomEvent('tc2-amis', { detail: { ecrire: p } }));
-  if (act === 'relire') { avis = ''; return lire(true); }
+  if (act === 'relire') { avis = ''; trier = true; return lire(true); }
   if (act === 'rejoindre' || act === 'ignorer') {
     const i = valables().find(x => x.pseudo === p);
     invitations = invitations.filter(x => x.pseudo !== p); avis = ''; rendre();
@@ -140,6 +168,12 @@ async function clic(e) {
   if (f && await agir(f, { p_pseudo: p, ...a }) != null) return relire();
   rendre();
 }
+async function montrer(e) { // case « Montrer à mes amis que je suis en ligne »
+  if (e.target.id !== 'amiMontrer' || !etat) return;
+  const r = await agir('ami_presence_regler', { p_montrer: e.target.checked });
+  if (typeof r === 'boolean') etat.montre = r; else rendu = ''; // panne : la case revient
+  rendre();
+}
 async function ajouter(e) {
   if (e.target.id !== 'amiAjout') return;
   e.preventDefault();
@@ -158,7 +192,7 @@ export function salonFerme() { // j'ai quitté le salon, ou la partie commence :
 export const majAmis = () => { if (!SANS_AMIS && jeu) rendre(); }; // le salon a changé
 export async function ouvrirAmis() { // l'écran « Entre amis » s'ouvre
   if (SANS_AMIS || !jeu || !comptesActifs() || presente === false) return;
-  avis = '';
+  avis = ''; trier = true;
   if (joueurConnecte()) return lire(true);
   if (presente == null) { // sans compte : la base a-t-elle les amis ? Elle refuse (42501) = oui ; fonction absente = non
     try { await appelPublic('ami_nouvelles'); } catch (e) { if (e?.code === '42501') presente = true; else if (ABSENTE.has(e?.code)) presente = false; }
@@ -168,11 +202,15 @@ export async function ouvrirAmis() { // l'écran « Entre amis » s'ouvre
 export function brancherAmis(j) {
   if (SANS_AMIS || !comptesActifs() || !$('amisZone')) return;
   jeu = j;
-  $('amisZone').addEventListener('click', clic); $('amisZone').addEventListener('submit', ajouter);
+  $('amisZone').addEventListener('click', clic); $('amisZone').addEventListener('submit', ajouter); $('amisZone').addEventListener('change', montrer);
   const tour = () => {
     const accueil = jeu.accueil();
     if (!accueil && $('amiInvitation')) carte();
-    if (!accueil || document.visibilityState !== 'visible' || !joueurConnecte()) return;
+    if (document.visibilityState !== 'visible' || !joueurConnecte()) return;
+    if (enLigne) peindrePresence(); // (trop vieux : effacé)
+    // Ailleurs que sur l'accueil, seulement si la base connaît la présence : la liste d'amis affichée reste à jour (20 s, comme l'accueil) ; atelier, boutique,
+    // salon ou partie : un appel si le chat n'en a fait aucun depuis 45 s, sinon le joueur paraîtrait hors ligne.
+    if (!accueil) { const t = Math.max(dernier, recuLe); if (enLigne && presente !== false && performance.now() - t >= ($('amisZone').getClientRects().length ? PERIODE : VIVANT)) lire(false); return; }
     if (presente !== false && performance.now() - dernier >= PERIODE) lire(false); else if (invitations.length) rendre(); // (une invitation a pu expirer)
   };
   setInterval(tour, 2000); addEventListener('tc2-page', () => setTimeout(tour, 0)); document.addEventListener('visibilitychange', tour);

@@ -70,6 +70,7 @@ export const NOTES = [
     id: '2026-12-30-communaute', date: '2026-12-30', // 30/12 (Louis) : src/communaute.js
     titre: { fr: 'Communauté', en: 'Community' },
     lignes: [{ groupe: 'nouveau', fr: "Nouvel onglet « Communauté » sur l'accueil : écris à tes amis et discute dans le chat général (il faut un compte)", en: "New “Community” tab on the home screen: message your friends and talk in the general chat (account required)" },
+      ...(globalThis.__SANS_PRESENCE_30_12 ? [] : [{ groupe: 'nouveau', fr: "Tu vois quels amis sont en ligne. Pour ne pas le montrer, décoche la case dans l'onglet Amis", en: "See which friends are online. To hide yourself, untick the box in the Friends tab" }]),
       { groupe: 'nouveau', fr: "Un message te gêne ? Tu peux le signaler 🚩 ou bloquer le joueur 🚫", en: "Is a message upsetting? You can report it 🚩 or block the player 🚫" }],
   },
   ...(globalThis.__SANS_DEGATS_GOBELINS ? [] : [{
