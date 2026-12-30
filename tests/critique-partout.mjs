@@ -26,7 +26,7 @@ const imports = `(async () => { __tc2.acceleration = 0;
   const gob = (x, z) => { const c = bugs.ajouterCafard({ vieBase: 1e9, type: 'cafard', x, z }) || bugs.cafards.at(-1); c.chute = 0; c.x = x; c.z = z; c.armure = 0; return c; };
   return { ph, bugs, P, cfg, FX, reset, Tp, gob }; })()`;
 // ---------------------------------------------------------------- moyennes par source
-const mesurer = async src => { const { ph, bugs, P, cfg, FX, reset, Tp, gob } = await eval(src); { let x = 12345; Math.random = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; } // hasard figé, juste avant (le jeu tourne pendant le chargement)
+const mesurer = async src => { const { ph, bugs, P, cfg, FX, reset, Tp, gob } = await eval(src); { let x = 12345; const h = Math.random; Math.random = () => { if (/generateUUID/.test(new Error().stack)) return h(); /* identifiants three.js : ils dépendent du nombre d'objets affichés, pas des règles */ x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; } // hasard figé, juste avant (le jeu tourne pendant le chargement)
   const E = ph.essaiCrit, r = [], cb = {};
   const crit = (t, p, m = 2) => { t.s.crit = p; t.s.critMult = m; };
   const N = 3000;
@@ -86,7 +86,7 @@ v('en ligne : hôte = 1 💥 d\'éclair + 1 seul de feu pour 50 critiques, les d
 await pg.context().close();
 // ---------------------------------------------------------------- ancien jeu = fe42d98, hasard figé
 const AV = path.join(os.tmpdir(), 'tc2-crit-fe42d98'); if (!fs.existsSync(path.join(AV, 'index.html'))) { fs.mkdirSync(AV, { recursive: true }); execSync(`git archive fe42d98 | tar -x -C "${AV.split(path.sep).join('/')}"`, { cwd: R, shell: 'bash' }); }
-const partie = async src => { const { ph, bugs, P, cfg, FX, reset, Tp, gob } = await eval(src); { let x = 12345; Math.random = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; } // hasard figé, juste avant (le jeu tourne pendant le chargement)
+const partie = async src => { const { ph, bugs, P, cfg, FX, reset, Tp, gob } = await eval(src); { let x = 12345; const h = Math.random; Math.random = () => { if (/generateUUID/.test(new Error().stack)) return h(); /* identifiants three.js : ils dépendent du nombre d'objets affichés, pas des règles */ x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; } // hasard figé, juste avant (le jeu tourne pendant le chargement)
   const out = [], cb = { touche(c, t, d, k) { out.push('t' + d.toFixed(6) + k); }, tue(c, t, k) { out.push('x' + k); }, choc(a, b, p, bl, k) { out.push('c' + p.toFixed(6) + bl + k); } };
   const achats = { critique: 25, feu: 12, arc: 12, laser: 12, toile: 12, amplification: 12, lames: 5 };
   for (const duelOui of [false, true]) { reset(duelOui);
