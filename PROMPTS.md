@@ -4568,3 +4568,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — statut des amis, puis « Partie trouvée » (PC)
 **Prompts optimisés** : 1) *Développeur* : afficher « En ligne / Hors ligne » pour chaque ami accepté, avec une case pour rester caché. 2) *Développeur et artiste*, **une fois tout le reste fini** : en partie normale et classée, chronomètre de recherche, durée un peu aléatoire, belle animation d'une toupie qui traverse l'écran (flammes facultatives), « Partie trouvée », Accepter / Refuser en 10 s, départ quand tous ont accepté, petit numéro de partie pour vérifier entre amis.
 **État** : 1 en cours (branche `amis-presence`) ; 2 en attente de son tour.
+
+## 2026-12-30 — pièces plus fortes en ligne (PC)
+**Prompt optimisé** : *Équilibreur.* Pièces à la mesure d'une Âme enclume à + 20 g au niveau 5, bonus et malus égaux, sans casser le jeu.
+**Fait** : publié (`a22fece`). Aucun bonus principal ne baisse, gain médian × 1,65 ; Élan, Rotation et Lames presque inchangés (sinon trop de toupies à 0 dégât). Seules, Feu, Tourbillon, Amplification et Diamètre deviennent moins fortes : à surveiller. **Lancé** : « Partie trouvée » (Développeur + Artiste). **En attente de Louis** : installer le statut des amis.
