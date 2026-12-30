@@ -2,7 +2,7 @@
 // et les pouvoirs repris du jeu 1 (critique, feu, second souffle, éclairs, tourbillon, agressivité).
 import * as THREE from 'three';
 import { scene } from './scene.js';
-import { ARENE_R, MASSE_BASE, DEGATS_BASE, LASER_BASE, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_FREIN, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT, RAPPORT_COUP, BLOCAGE_GOBELINS } from './config.js';
+import { ARENE_R, PART_CARRE, MASSE_BASE, DEGATS_BASE, LASER_BASE, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_FREIN, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, COMBAT, RAPPORT_COUP, BLOCAGE_GOBELINS } from './config.js';
 import { reglesCombat, degatsUniques, degats, ecartAttaque, partRecue, degatsCafardRotation, referencesLancer, rotationApresUsure, vitesseApresGlisse, seuilChute as seuilRegle, tombe as tombeRegle, degatsCoup, rotationPerdueCoup, rotationPerdueMur, vitesseApresMur } from './combat.js'; // 19/12 : règles de combat de Louis
 import { statsToupie, passifToupie, TOURS_ECLAIR, TOURS_TOILE, REBOND_BASE, FEU_REF, forceFeu, poidsCoup, elanDeBase, pouceSurLancer, pouvoirAvecLames, ampliDuel } from './stats.js';
 import { creerToupie, libererToupie } from './topMesh.js';
@@ -144,7 +144,7 @@ export function lancerToupie(t, x, z, dx, dz, puissance) {
   Object.assign(t, {
     x, z, vx: (dx / n) * v, vz: (dz / n) * v,
     rotationMax: t.s.tours * partRotation(puissance) * (puissance > 1 ? puissance : 1),
-    age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, souffleN: 0, laserDe: { x, z }, laserD: 0, charge: 0, ampliBord: false,
+    age: 0, lancee: true, tombe: 0, errance: Math.atan2(dz, dx), erranceVit: 0, souffleRendu: 0, souffleN: 0, laserDe: { x, z }, laserD: 0, charge: 0, ampliBord: false, poucesFaits: 0,
   });
   if (reglesCombat()) { // 19/12 (règle 1) : références du lancer ; la jauge (puissance 0 à 1) est gardée, le parfait (× COMBAT.FACTEUR_PARFAIT) ne change pas la base
     const parfait = puissance > 1, R = referencesLancer(t.s.tours * partRotation(puissance), t.s.vitesse * partJauge(puissance), parfait);
@@ -260,6 +260,8 @@ export function coupDePouce(liste, dx, dz) {
   let k = 0;
   for (const t of liste || []) {
     if (!enJeu(t) || t.fige || t.pouceFait) continue; // un seul geste par lancer (chaque toupie le garde en mémoire)
+    t.poucesFaits = (t.poucesFaits || 0) + 1; // 30/12 : la Couronne à deux réacteurs en donne 2 (s.pouces) ; pouceFait = plus aucun geste à faire
+    if (t.poucesFaits >= (t.s.pouces || 1))
     t.pouceFait = true;
     if (globalThis.__POUCE_AVANT_27_12) { const vLancer = t.vPouce0 || t.s.vitesse, w = Math.max(Math.hypot(t.vx, t.vz), Math.min(1, t.s.pouce || 0) * vLancer); t.vx = (dx / n) * w; t.vz = (dz / n) * w; }
     else { const a = poussee(t); t.vx += (dx / n) * a; t.vz += (dz / n) * a; }
@@ -566,7 +568,7 @@ export function majToupies(dt, cb) {
       }
       cb.mur?.(t);
     };
-    // Terrain rebondissant : plateau CARRÉ (côtés plats face aux lanceurs, même distance au rail que le rond).
+    // Terrain rebondissant : plateau CARRÉ (côtés plats face aux lanceurs, même SURFACE que le rond depuis le 30/12 : PART_CARRE, config.js).
     // Dans un rond, une toupie qui va tout droit garde le même angle à chaque rebond et « orbite » sans jamais passer
     // au centre (24 % de duels sans contact en simulation) ; hexagone 7 %, losange 5 %, carré 2 %.
     let pres = false; // 19/12 (règle 5) : toupie encore contre un bord → un seul choc par contact
@@ -574,7 +576,7 @@ export function majToupies(dt, cb) {
     if (duel && terrain === 'rebond') {
       for (let k = 0; k < 4; k++) {
         const nx = Math.round(Math.cos((k * Math.PI) / 2)), nz = Math.round(Math.sin((k * Math.PI) / 2));
-        const d = t.x * nx + t.z * nz, lim = ARENE_R - r;
+        const d = t.x * nx + t.z * nz, lim = ARENE_R * PART_CARRE - r;
         if (d > lim - 0.002) pres = true;
         if (d > lim - MARGE_AMPLI) presAmpli = true;
         if (d > lim) {

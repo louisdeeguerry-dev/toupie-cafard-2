@@ -7,7 +7,7 @@
 //   if (d) coupDePouce(mes, d.dx, d.dz);                                        // null = il garde son geste
 // mes, cibles : toupies de physics.js (seules celles debout) ou, hors duel, les gobelins de bugs.js. temps : secondes depuis le lancer.
 // Terrain rond seulement : sur le terrain carré, les rebonds prévus sont approchés. Feu, Laser, Éclairs, Toile, Tourbillon et Lames déployables ne sont pas pris en compte.
-import { ARENE_R, COMBAT } from './config.js';
+import { BORD_R, COMBAT } from './config.js';
 import { degats, rotationPerdueCoup, vitesseApresGlisse, ecartAttaque, partRecue } from './combat.js';
 import { ampliDuel, elanDeBase, poidsCoup } from './stats.js';
 
@@ -40,7 +40,7 @@ export function interetDuChoc(moi, lui, vMoi = Math.hypot(moi.vx, moi.vz), vLui 
 }
 
 // ---- Trajets prévus : glisse et rebonds sur le bord rond, comme physics.js (sans la danse de fin de course)
-const mobile = (t, dx = 0, dz = 0) => ({ x: t.x, z: t.z, vx: t.vx + dx, vz: t.vz + dz, r: t.s.rayon, lim: ARENE_R - t.s.rayon, t, bord: t.s.vitesseBord ?? 0.75, vl: t.vitLancer ?? t.s.vitesse });
+const mobile = (t, dx = 0, dz = 0) => ({ x: t.x, z: t.z, vx: t.vx + dx, vz: t.vz + dz, r: t.s.rayon, lim: BORD_R - t.s.rayon, t, bord: t.s.vitesseBord ?? 0.75, vl: t.vitLancer ?? t.s.vitesse });
 function avancer(m, dt) {
   const v = Math.sqrt(m.vx * m.vx + m.vz * m.vz); if (v > 0) { const k = vitesseApresGlisse(v, m.vl, m.t.s.perteDepl ?? 0, dt) / v; m.vx *= k; m.vz *= k; }
   m.x += m.vx * dt; m.z += m.vz * dt; const d = Math.sqrt(m.x * m.x + m.z * m.z);

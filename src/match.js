@@ -1191,10 +1191,16 @@ export function messageMelee(de, d) {
 // physique l'applique : moi (gobelins, duel contre un bot, hôte d'un duel entre amis, arbitre d'une mêlée) ; sinon on l'envoie.
 // Sans : globalThis.__SANS_COUP_DE_POUCE = true (ni geste, ni stat, ni bots).
 const pouceDistant = () => (partie.ami && !partie.ami.hote && partie.type === 'duel') || (partie.melee && !partie.melee.autorite);
+const poucesPermis = mes => Math.max(1, ...mes.filter(enJeu).map(t => t.s?.pouces || 1)); // 30/12 : gestes par lancer (1, ou 2 avec la Couronne à deux réacteurs)
+// Gestes restants et gestes du lancer, pour le repère 👆
+export function poucesRestants() {
+  const mes = (partie.mesToupies || []).filter(enJeu), total = poucesPermis(mes);
+  return { total, reste: Math.max(0, pouceDistant() ? total - (+partie.pouceEnvoye || 0) : Math.max(0, ...mes.map(t => (t.s?.pouces || 1) - (t.poucesFaits || 0)))) };
+}
 export function pouceDispo() {
   if (globalThis.__SANS_COUP_DE_POUCE || !partie.active || partie.phase !== 'jeu' || partie.resultat || partie.melee?.fin) return false;
   const mes = partie.mesToupies || [];
-  if (pouceDistant()) return !partie.pouceEnvoye && mes.some(enJeu);
+  if (pouceDistant()) return (+partie.pouceEnvoye || 0) < poucesPermis(mes) && mes.some(enJeu); // pouceEnvoye : nombre de gestes envoyés
   return mes.some(t => enJeu(t) && !t.fige && !t.pouceFait);
 }
 // Le repère 👆 : visible pendant que mes toupies tournent ; « utilisé » une fois le geste fait
@@ -1207,11 +1213,11 @@ export function utiliserPouce(dx, dz) {
   if (!pouceDispo() || !Number.isFinite(dx) || !Number.isFinite(dz) || Math.hypot(dx, dz) < 1e-6) return false;
   const n = Math.hypot(dx, dz); dx /= n; dz /= n;
   if (partie.ami && !partie.ami.hote && partie.type === 'duel') { // invité : l'hôte applique (effet renvoyé par l'hôte)
-    partie.pouceEnvoye = true; partie.ami.envoyer({ type: 'pouce', dx: +dx.toFixed(4), dz: +dz.toFixed(4) }); sfx.pouce?.(); return true;
+    partie.pouceEnvoye = (+partie.pouceEnvoye || 0) + 1; partie.ami.envoyer({ type: 'pouce', dx: +dx.toFixed(4), dz: +dz.toFixed(4) }); sfx.pouce?.(); return true;
   }
   if (partie.melee) {
     const M = partie.melee, [gx, gz] = tourner(dx, dz, M.theta);
-    if (!M.autorite) { partie.pouceEnvoye = true; M.envoyer(M.autoriteId, { type: 'm-pouce', e: M.e, dx: +gx.toFixed(4), dz: +gz.toFixed(4) }); effetPouce(partie.mesToupies); return true; }
+    if (!M.autorite) { partie.pouceEnvoye = (+partie.pouceEnvoye || 0) + 1; M.envoyer(M.autoriteId, { type: 'm-pouce', e: M.e, dx: +gx.toFixed(4), dz: +gz.toFixed(4) }); effetPouce(partie.mesToupies); return true; }
     if (coupDePouce(partie.mesToupies, gx, gz)) { effetPouce(partie.mesToupies); return true; }
     return false;
   }
@@ -1227,7 +1233,7 @@ function effetPouce(liste) { for (const t of liste || []) if (enJeu(t)) effetPou
 // Un plan par lancer (oubli, erreur, réaction), puis une décision toutes les 0,1 s de jeu tant que le geste n'est pas fait. Duel et mêlée seulement :
 // contre les gobelins, les bots n'ont pas de vraie toupie (jouerLancerBot, bots.js).
 const DECISION_POUCE_AVANT = () => !!(globalThis.__DECISION_POUCE_AVANT_28_12 || globalThis.__POUCE_AVANT_27_12); // Ancien geste (vers la toupie la plus proche, au bout de 1 à 3 s) : globalThis.__DECISION_POUCE_AVANT_28_12 = true
-const PAS_DECISION_POUCE = 0.1;
+const PAS_DECISION_POUCE = 0.1, DELAI_2E_POUCE = 0.8; // s : le temps de relever le doigt et de regarder avant le 2e geste
 function prevoirPouceBot(b, ts, cibles) {
   if (globalThis.__SANS_COUP_DE_POUCE || !b || !ts?.length) return;
   const h = Math.min(1, Math.max(0, b.habilete ?? 0.5));
@@ -1261,8 +1267,8 @@ function pouceBots(dt) {
       if (!mes.length) { L.splice(i, 1); continue; } // tombée, ou geste déjà fait
       const d = decisionPouce({ mes, cibles: (p.cibles() || []).filter(t => enJeu(t) && !t.fige), duel: true, temps: p.temps, plan: p.plan });
       if (!d) continue; // il garde son geste
-      L.splice(i, 1);
       if (coupDePouce(p.ts, d.dx, d.dz)) effetPouce(p.ts);
+      if (p.ts.some(t => enJeu(t) && !t.fige && !t.pouceFait)) p.dans = Math.max(p.dans, DELAI_2E_POUCE); else L.splice(i, 1); // 30/12 : il lui reste un geste (Couronne à deux réacteurs)
       continue;
     }
     p.t -= dt; if (p.t > 0) continue;

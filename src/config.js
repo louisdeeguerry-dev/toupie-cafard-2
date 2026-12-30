@@ -83,7 +83,11 @@ export const RAIL_ANGLE_BASE = (50 * Math.PI) / 180;
 export let RAIL_ANGLE = RAIL_ANGLE_BASE; // en Mêlée : chacun sa part du bord (360° / nombre de joueurs) → angleRail() // l'arc va de −50° à +50° autour du bas (et du haut pour l'adversaire)
 export let RAIL_XMAX = RAIL_R * Math.sin(RAIL_ANGLE);
 export function angleRail(a) { RAIL_ANGLE = a; RAIL_XMAX = RAIL_R * Math.sin(Math.min(a, Math.PI / 2)); }
-export function rayonArene(r) { ARENE_R = r; RAIL_R = r * (0.53 / 0.6); RAIL_XMAX = RAIL_R * Math.sin(RAIL_ANGLE); } // tout à l'échelle
+// 30/12 (Louis : « réduire la taille du bord trampoline pour qu'elle ait la même surface que le terrain de base ») : le plateau carré avait un demi-côté = rayon du rond,
+// donc 27 % de surface en plus. Demi-côté = rayon × √π ÷ 2 (0,886) : même surface ; les lanceurs avancent d'autant. Avant : globalThis.__CARRE_AVANT_30_12 = true
+export const PART_CARRE = globalThis.__CARRE_AVANT_30_12 ? 1 : Math.sqrt(Math.PI) / 2;
+export let BORD_R = ARENE_R; // du centre au bord le plus proche (rond : le rayon ; carré : le demi-côté)
+export function rayonArene(r, carre = false) { ARENE_R = r; BORD_R = r * (carre ? PART_CARRE : 1); RAIL_R = BORD_R * (0.53 / 0.6); RAIL_XMAX = RAIL_R * Math.sin(RAIL_ANGLE); } // tout à l'échelle
 // Position du rail pour une abscisse x (bas = côté joueur, z positif ; haut = côté adversaire)
 export const railZ = (x, haut = false) => (haut ? -1 : 1) * Math.sqrt(Math.max(0, RAIL_R * RAIL_R - x * x));
 // Anciennes dimensions (cadrage de la caméra)

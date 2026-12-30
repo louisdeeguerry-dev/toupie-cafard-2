@@ -91,7 +91,7 @@ function panneau() {
 // change en jeu (toupie de base + cette pièce), l'effet de ses pouvoirs sur les cafards et l'aperçu des niveaux suivant et max.
 // Valeur = points de bonus de la pièce ÷ POINTS_ACHAT (un achat de boutique) : BUDGET_POINTS × multiplicateur du niveau. Ancien : __FICHE_PIECE_AVANT
 // 27/12 : en VALEUR (points × prix propre de la stat, valeurStat) : 1 point de Second souffle vaut 3 achats normaux d'un point. Ancien : __PIECES_SANS_PRIX_27_12
-export const achatsPiece = (p, k) => Object.entries(niveauxPiece(p, k)).reduce((g, [s, v]) => s !== 'multi' && v > 0 ? g + valeurStat(s, v) : g, 0) / POINTS_ACHAT;
+export const achatsPiece = (p, k) => Object.entries(niveauxPiece(p, k)).reduce((g, [s, v]) => s !== 'multi' && s !== 'pouces' && v > 0 ? g + valeurStat(s, v) : g, 0) / POINTS_ACHAT;
 const achats = x => `${nb(x, 1)} achat${x >= 2 ? 's' : ''}`;
 function fichePlus(p, k) { // chaque morceau de texte dans son propre élément (traduction i18n morceau par morceau ; icônes à part)
   const max = nivMaxPiece(p), niv = niveauxPiece(p, k), base = calculer({}), avec = bornerPhysique(calculer(niv));

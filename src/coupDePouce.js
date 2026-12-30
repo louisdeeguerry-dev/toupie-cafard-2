@@ -5,7 +5,7 @@
 // 26/12 : sans le Coup de pouce (ni geste, ni stat, ni bots, ni modèle des simulations) : globalThis.__SANS_COUP_DE_POUCE = true.
 import { renderer } from './scene.js';
 import { lanceur, versBureau } from './launcher.js';
-import { pouceEtat, utiliserPouce } from './match.js';
+import { pouceEtat, poucesRestants, utiliserPouce } from './match.js';
 
 const SEUIL_PX = 28; // longueur du trait avant que le geste parte (un simple appui ne fait rien)
 // 27/12 : nouvelle règle (élan ajouté, au relâchement) : l'aide courte revient une fois, même pour qui avait vu l'ancienne ;
@@ -32,7 +32,7 @@ const repere = document.createElement('div');
 repere.id = 'pouceRepere'; repere.className = 'cache'; repere.setAttribute('aria-live', 'polite');
 repere.textContent = '👆 Coup de pouce';
 document.body.appendChild(repere);
-let aide = null, aideFin = 0;
+let aide = null, aideFin = 0, texteRepere = '👆 Coup de pouce';
 function montrerAide() {
   if (!globalThis.__POUCE_AVANT_27_12 && window.__tutoActif?.()) return;
   try { if (localStorage.getItem(CLE_AIDE)) return; localStorage.setItem(CLE_AIDE, '1'); } catch { return; }
@@ -77,7 +77,9 @@ export function majCoupDePouce(enPartie) {
   if (repere.classList.contains('cache') === voir) repere.classList.toggle('cache', !voir);
   if (voir) {
     const u = etat === 'utilise';
-    if (repere.classList.contains('pret') === u) { repere.classList.toggle('utilise', u); repere.classList.toggle('pret', !u); repere.textContent = u ? '👆 Coup de pouce utilisé' : '👆 Coup de pouce'; }
+    const { total, reste } = poucesRestants(), texte = u ? '👆 Coup de pouce utilisé' : total > 1 ? `👆 Coup de pouce ×${reste}` : '👆 Coup de pouce'; // 30/12 : ×2 puis ×1 avec la Couronne à deux réacteurs
+    if (repere.classList.contains('pret') === u) { repere.classList.toggle('utilise', u); repere.classList.toggle('pret', !u); }
+    if (texteRepere !== texte) repere.textContent = texteRepere = texte;
     if (!u && !aide) montrerAide();
   }
   if (aide && (performance.now() > aideFin || etat !== 'dispo')) { aide.remove(); aide = null; aideFin = Infinity; }

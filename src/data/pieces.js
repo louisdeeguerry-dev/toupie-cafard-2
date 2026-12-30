@@ -42,13 +42,16 @@ export const multiplicateurNiveau = k => 1 + 0.5 * (Math.max(1, k) - 1);
 // de la vie (tests/equilibrage/premier-coup.mjs). La formule des dégâts ne change pas.
 export const PENTE_GLOBALE = globalThis.__PENTE_GLOBALE ?? 0.57; // 7/12 (Louis : retour à ×3 par rapport à 0,19 ; le ×2,5 = 0,475 du 6/12 était trop faible). VALEUR_STATS encore mesurées à 0,475 : à remesurer (session Cloud)
 export const FORCE_PIECES = 0.6; // 7/12 (Louis : les pièces ne changent pas assez les stats) : 0,45 → 0,6 // 5/12 (Louis : stats linéaires, spécialisations moins fortes) : 0,6 → 0,45
+// 30/12 : pièces à effets FIXES (Engrenage double : 1 toupie de plus ; Couronne à deux réacteurs : 1 Coup de pouce de plus) : leurs malus sont écrits en effet
+// dans leur fiche, elles ne passent ni par le budget de points ni par le rabot des autres pièces
+export const pieceFixe = p => p.niveaux.multi || p.niveaux.pouces;
 export function niveauxPiece(p, k = 1) {
   k = Math.min(k, nivMaxPiece(p));
   const m = multiplicateurNiveau(k) * FORCE_PIECES, r = {};
   // Multi-lancer : une pièce lance au plus UNE toupie de plus. Son effet est donc plafonné (bonus et malus ensemble,
   // pour rester équilibrée) : l'engrenage double ne monte plus au-delà du niveau où il atteint exactement 1 toupie.
   const mm = p.niveaux.multi ? 1 / p.niveaux.multi : m;
-  if (p.niveaux.multi) { for (const [s, v] of Object.entries(p.niveaux)) r[s] = s === 'multi' ? 1 : v / PENTE_GLOBALE / (POINT[s] ?? 1); return r; } // 15/12 : malus fixes convertis en points // effet FIXE quelle que soit la pente globale // 5/12 : une pièce Multi donne EXACTEMENT 1 toupie (sans FORCE_PIECES ni niveau), malus fixés dans sa définition
+  if (pieceFixe(p)) { for (const [s, v] of Object.entries(p.niveaux)) r[s] = s === 'multi' || s === 'pouces' ? 1 : v / PENTE_GLOBALE / (POINT[s] ?? 1); return r; } // 15/12 : malus fixes convertis en points // effet FIXE quelle que soit la pente globale // 5/12 : une pièce Multi donne EXACTEMENT 1 toupie (sans FORCE_PIECES ni niveau), malus fixés dans sa définition
   for (const [s, v] of Object.entries(p.niveaux)) r[s] = v * mm; // sans arrondi : l'affichage arrondit, le budget reste exact
   // 9/12 (Louis) : le Nid ne monte que par DEMI-cafard (0,5 ; 1 ; 1,5…, vers 0). Les autres stats suivent EXACTEMENT les cafards affichés :
   // si le Nid est un bonus, les malus sont réduits dans la même proportion de valeur (on ne paie jamais pour 0,68 cafard affiché 0,5) ;
@@ -189,6 +192,11 @@ export const PIECES = [
     niveaux: { puissance: 5, elan: -5, precision: -2 }, desc: 'Grande roue : fait tourner la toupie bien plus vite, mais elle est lourde à lancer (Élan −) et moins facile à viser (Précision −).' },
   { id: 'engrenage-turbo', slot: 'engrenage', nom: 'Engrenage turbo', rarete: 'epique', forme: 'turbo', couleur: 0xe74c3c,
     niveaux: { puissance: 8, elan: -5, precision: -3 }, desc: 'Rotation énorme, mais lancer mou et jauge capricieuse.' },
+  // 30/12 (Louis : « uniquement des malus ; bonus, double coup de pouce ; il faudrait que ça réduise énormément le diamètre et le temps de rotation […] ça va justement
+  // les pousser à aller vers les autres ») : effets FIXES (pieceFixe), réglés en vraie physique, docs/COURONNE-REACTEURS.md. Sans : globalThis.__SANS_DOUBLE_POUCE = true
+  { id: 'couronne-reacteurs', slot: 'couronne', nom: 'Couronne à deux réacteurs', rarete: 'mythique', niveauMax: 1, forme: 'reacteurs', couleur: 0x7a5cff,
+    ...(globalThis.__SANS_DOUBLE_POUCE ? { horsTirage: true } : {}),
+    niveaux: { pouces: 1, ...(globalThis.__REACTEURS ?? { diametre: -6, endurance: -20 }) }, desc: 'Deux petits réacteurs, une cartouche chacun : DEUX Coups de pouce par lancer au lieu d\'un. Mais la couronne est minuscule (Diamètre −−), et ses réacteurs pompent la rotation : la toupie tombe très vite (Perte de vitesse ++). Pas le temps de fuir, fonce !' },
   { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'mythique', niveauMax: 1, forme: 'double', couleur: 0xffc531, // mythique, 1 seul niveau (29/11)
     // 5/12 (stats linéaires) : 600 → 241 tr/min (×0,4) et 0,95 → 0,55 m/s, l'effet mesuré équilibré (simulation à 2 vraies toupies)
     niveaux: { multi: 1, puissance: -3.2 /* 16/12 : −2,8 → −3,2 (modèle de duel complet + table POINT réglée : Hydre 2,56 avec −2,8 ; 4,07 avec −3,2 ; 5,78 avec −3,6) · 15/12 : −3,15 → −2,8 (tournoi recalé sur la vraie physique : Hydre 6,08 avec −3,15 ; 3,80 avec −2,6 ; 2,36 avec −2,2) */, elan: -4.25 }, desc: 'Lance deux toupies entières d\'un coup, mais le lanceur, qui partage son effort entre les deux, est beaucoup moins puissant : elles partent lentement et tournent moins vite.' },
@@ -364,7 +372,7 @@ export const poidsStat = s => (POIDS_EQUILIBRAGE[s] || 1) * (IMPACT[s] || 1);
 // (ce que vaut 1 point de la stat), jamais une règle ajoutée.
 // Table de départ (15/12) : tirée des valeurs mesurées au 11/12 (VALEUR_STATS, places gagnées par niveau) pour que 1 point de chaque
 // stat vaille à peu près autant que 1 g de Poids, arrondie à 2 chiffres ; Poids, Nid, Vitalité et Multi-lancer en unités rondes.
-export const POINT = { poids: 1 / (0.15 * PENTE_GLOBALE * 20) /* 1 g */, nid: 1 /* 1 cafard */, vitalite: 1 / (2 * PENTE_GLOBALE) /* 1 PV */, multi: 1 /* 1 toupie */,
+export const POINT = { poids: 1 / (0.15 * PENTE_GLOBALE * 20) /* 1 g */, nid: 1 /* 1 cafard */, vitalite: 1 / (2 * PENTE_GLOBALE) /* 1 PV */, multi: 1 /* 1 toupie */, pouces: 1 /* 1 Coup de pouce de plus par lancer (30/12) */,
   endurance: 0.28, diametre: 2.7, glisse: 3.2, lames: 1.4, inertie: 0.15 /* 15/12 : 0,23 → 0,15 (tournoi : Forteresse 3,35 → 3,86, Banquier 5,33 → 4,88) */, equilibre: 1.7, rebond: 1.2, critique: 1.2, blocage: 2.3, feu: 0.91, arc: 0.89,
   toile: 1.8, laser: 0.78, souffle: 0.27, tornade: 0.67, puissance: 0.3, elan: 2.1, precision: 1.1, prime: 0.99, chance: 3.2, combo: 3.2, tirelire: 1.1, veine: 3.2 };
 // 16/12 (grande phase d'équilibrage) : stats de DUEL réglées automatiquement (tests/equilibrage/regler-point.mjs, modèle de duel recalé
@@ -487,7 +495,7 @@ export function bilanValeur(niv) { // points → { gain, perte }
 // Normalise une composition en points : autant de points de bonus que de malus (on réduit le côté le plus gros). Exportée pour les tests.
 export function normaliserNiveaux(niveaux) {
   const r = { ...niveaux };
-  if (r.multi) return r;
+  if (r.multi || r.pouces) return r;
   const { gain, perte } = bilanValeur(r);
   if (!gain || !perte) return r;
   const k = Math.min(gain, perte) / Math.max(gain, perte), bonus = gain > perte;
@@ -545,7 +553,7 @@ for (const [id, nom, rarete, couleur, pts, desc, hors] of PIECES_28_12) PIECES.p
 // Le prix propre (× 0,39) est dans la table PRIX_PROPRE, plus haut.
 if (!POUCE_AVANT_ELAN) POINT.pouce *= 42.75 / 108.3;
 {
-  const libres = PIECES.filter(p => !p.niveaux.multi && Object.keys(p.niveaux).length);
+  const libres = PIECES.filter(p => !pieceFixe(p) && Object.keys(p.niveaux).length);
   const M = p => multiplicateurNiveau(nivMaxPiece(p)) * FORCE_PIECES;
   // 1) la recette de chaque pièce (ses proportions, écrites en niveaux d'effet) passe en POINTS, puis bonus = malus = budget au niveau 1
   const etape1 = budget => new Map(libres.map(p => {
@@ -561,7 +569,7 @@ if (!POUCE_AVANT_ELAN) POINT.pouce *= 42.75 / 108.3;
   const passes = [libres.filter(p => !TARDIVES.has(p.id)), libres.filter(p => TARDIVES.has(p.id) && p.lot !== '28-12'), libres.filter(p => p.lot === '28-12')];
   const vuesDe = i => PIECES.filter(p => i === 2 || (p.lot !== '28-12' && (i > 0 || !TARDIVES.has(p.id))));
   const autoriseDe = st => (1 - STAT_MINI) / (PENTES[st] * PENTE_GLOBALE * (POINT[st] ?? 1)) - (RESERVE_AUGMENTES[st] || 0); // en points
-  const pireDe = (vues, st, valeur) => SLOTS.reduce((t, sl) => t + Math.min(0, ...vues.filter(p => p.slot === sl.id).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : valeur(p))), 0);
+  const pireDe = (vues, st, valeur) => SLOTS.reduce((t, sl) => t + Math.min(0, ...vues.filter(p => p.slot === sl.id && !p.niveaux.pouces).map(p => p.niveaux.multi ? niveauxPiece(p, 1)[st] || 0 : valeur(p))), 0);
   const rabotAncien = niv => { // le rabot d'avant le 28/12 soir : un plafond commun par stat (la pièce rabotée peut perdre du bonus)
     for (const [i, groupe] of passes.entries()) {
       const vues = vuesDe(i), rabotee = new Set(groupe);

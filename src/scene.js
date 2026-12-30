@@ -7,7 +7,7 @@ import { majSuivi, majSuiviDuel, pousserDuel, etatDuel } from './camSuivi.js'; /
 import { cuve2, poserCuve, avantRendu, apresRendu } from './cuve2.js'; // 24/12 : nouvelle Cuve, ancienne : ?cuve2=0
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
-import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene } from './config.js';
+import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene, PART_CARRE } from './config.js';
 import { EffectComposer } from '../vendor/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from '../vendor/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '../vendor/jsm/postprocessing/UnrealBloomPass.js';
@@ -395,7 +395,7 @@ export function decorTerrain(id, duel = false) {
   creux.visible = duel && id !== 'cuve';
   carre.visible = id === 'rebond'; plateau.visible = rebordRond.visible = id !== 'rebond';
   // Duel sur le terrain neutre : plateau, rebord, rails et creux réduits à l'échelle (la physique suit : rayonArene)
-  rayonArene(duel ? ARENE_R_DUEL_NEUTRE : ARENE_R_BASE); // 6/12 : toutes les arènes de duel à la même taille (terrains compris)
+  rayonArene(duel ? ARENE_R_DUEL_NEUTRE : ARENE_R_BASE, id === 'rebond'); // 6/12 : toutes les arènes de duel à la même taille (terrains compris)
   const k = ARENE_R / ARENE_R_BASE;
   if (b2 && !nappe2) scene.add(nappe2 = b2.nappe);
   if (nappe2) nappe2.visible = !!b2 && renderer.shadowMap.enabled;
@@ -407,8 +407,10 @@ export function decorTerrain(id, duel = false) {
     ombrePlateau.scale.set(k, k, 1);
   }
   plateau.scale.set(k, 1, k); rebordRond.scale.set(k, k, 1);
-  for (const o of [railJoueur, railAdverse, creux]) o.scale.set(k, 1, k);
-  for (const o of [carre, cuve, habits.collant, habits.cuve]) o?.scale.set(k, k, k); // 6/12 : les terrains de duel suivent la taille de l'arène
+  const kb = id === 'rebond' ? k * PART_CARRE : k; // 30/12 : carré de même surface que le rond
+  for (const o of [railJoueur, railAdverse, creux]) o.scale.set(kb, 1, kb);
+  carre.scale.set(k * PART_CARRE, k, k * PART_CARRE);
+  for (const o of [cuve, habits.collant, habits.cuve]) o?.scale.set(k, k, k); // 6/12 : les terrains de duel suivent la taille de l'arène
 }
 
 // ---------------------------------------------------------------- Caméra adaptée à l'écran

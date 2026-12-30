@@ -1497,6 +1497,18 @@ export default {
 "Une fois par lancer, pendant que ta toupie tourne, fais glisser le doigt ou la souris sur le plateau (un trait assez long) : toutes tes toupies debout repartent dans cette direction. Leur vitesse devient une part de la vitesse de LEUR lancer (tout le monde a une petite part de base ; la stat l'agrandit), jamais plus vite que le lancer, et jamais moins vite qu'avant : le geste ne freine pas. La rotation ne change pas. Contre les gobelins et en duel (bots, amis, salon, mêlée), seulement sur tes propres toupies. Le repère 👆 « Coup de pouce » montre qu'il est encore disponible.": "Once per launch, while your top spins, swipe your finger or the mouse across the board (a long enough stroke): all your standing tops set off in that direction. Their speed becomes a share of THEIR launch speed (everyone has a small base share; the stat makes it bigger), never faster than the launch, and never slower than before: the gesture never brakes. Spin does not change. Against goblins and in duels (bots, friends, lobby, melee), on your own tops only. The 👆 \"Flick\" marker shows it is still available.",
 "👆 Coup de pouce : glisse le doigt sur le plateau": "👆 Flick: swipe across the board",
 "👆 Coup de pouce utilisé": "👆 Flick used",
+// 30/12 : la Couronne à deux réacteurs (2 Coups de pouce par lancer)
+"👆 Coup de pouce ×2": "👆 Flick ×2",
+"👆 Coup de pouce ×1": "👆 Flick ×1",
+"👆 Coup de pouce ×{n}": "👆 Flick ×{n}",
+"Couronne à deux réacteurs": "Twin-thruster crown",
+"Coups par lancer": "Flicks per launch",
+"{n} par lancer": "{n} per launch",
+"{n} Coup de pouce par lancer": "{n} Flick per launch",
+"{n} Coups de pouce par lancer": "{n} Flicks per launch",
+"Nombre de Coups de pouce par lancer : 1 pour tout le monde, 2 avec la Couronne à deux réacteurs (pièce mythique). Ne s'achète pas en boutique.": "Number of Flicks per launch: 1 for everyone, 2 with the Twin-thruster crown (mythic part). Cannot be bought in the shop.",
+"Deux petits réacteurs, une cartouche chacun : DEUX Coups de pouce par lancer au lieu d'un. Mais la couronne est minuscule (Diamètre −−), et ses réacteurs pompent la rotation : la toupie tombe très vite (Perte de vitesse ++). Pas le temps de fuir, fonce !": "Two small thrusters, one cartridge each: TWO Flicks per launch instead of one. But the crown is tiny (Diameter −−), and its thrusters drain the spin: the top falls very quickly (Speed loss ++). No time to run away, charge!",
+"Le nombre de Coups de pouce de chaque lancer. Tout le monde en a 1. La Couronne à deux réacteurs, pièce mythique, en donne 2 : trace un premier trait, relâche, puis un second quand tu veux, tant que ta toupie tourne. Chaque geste ajoute le même élan. Le repère 👆 montre combien il t'en reste. En échange, cette couronne rend la toupie minuscule et use sa rotation très vite : fuir ne sert à rien, elle tomberait la première.": "The number of Flicks in each launch. Everyone has 1. The Twin-thruster crown, a mythic part, gives 2: draw a first line, release, then a second one whenever you like, as long as your top is spinning. Each move adds the same push. The 👆 marker shows how many you have left. In return, this crown makes the top tiny and wears its spin down very fast: running away is pointless, it would fall first.",
 "Coup de pouce ! Une fois par lancer, glisse le doigt ou la souris sur le plateau : tes toupies repartent dans cette direction.": "Flick! Once per launch, swipe your finger or the mouse across the board: your tops set off in that direction.",
 "👆 Coup de pouce !": "👆 Flick!", // 26/12 : Coup de pouce
 // 27/12 : Coup de pouce en % de l'élan, au relâchement (et son étape du tutoriel)

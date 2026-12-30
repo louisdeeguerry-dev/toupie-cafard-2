@@ -118,6 +118,8 @@ export const STATS = [
     fmt: s => `${nb(s.vitesse * 100)} cm/s` },
   { id: 'pouce', groupe: 'lanceur', nom: 'Coup de pouce', icone: '👆', desc: avantPouce() ? 'Une fois par lancer, glisse le doigt ou la souris pendant que ta toupie tourne : elle repart dans cette direction, à une part de la vitesse de son lancer (jamais plus vite que son lancer, jamais freinée). Contre les gobelins et en duel, sur tes toupies seulement.' : 'Une fois par lancer, trace un trait du doigt ou de la souris pendant que ta toupie tourne : au relâchement, elle reçoit un élan dans ce sens, qui s\'ajoute au sien. Sa force est un pourcentage de l\'élan ' + (pouceSurLancer() ? 'de son lancer' : 'de base : ton Élan ne la change pas') + '. Contre les gobelins et en duel, sur tes toupies seulement.',
     fmt: s => s.pouce > 0 ? (avantPouce() ? `relance à ${nb(s.pouce * 100)} % de la vitesse du lancer` : `${nb(s.pouce * 100)} % de l'élan ${pouceSurLancer() ? 'du lancer' : 'de base'}`) : '—' },
+  { id: 'pouces', groupe: 'lanceur', nom: 'Coups par lancer', icone: '✌️', piece: true, special: true, desc: 'Nombre de Coups de pouce par lancer : 1 pour tout le monde, 2 avec la Couronne à deux réacteurs (pièce mythique). Ne s\'achète pas en boutique.',
+    fmt: s => `${s.pouces || 1} Coup${s.pouces > 1 ? 's' : ''} de pouce par lancer` },
   { id: 'precision', groupe: 'lanceur', nom: 'Précision', icone: '🎯', desc: 'Zone « PARFAIT » de la jauge plus large (lancer PARFAIT : +' + (globalThis.__PARFAIT_25_AVANT_29_12 ? 25 : 10) + ' % de Rotation et d\'Élan).',
     fmt: s => s.parfait > 0 ? `zone de ${nb(s.parfait * 100)} %` : `aucun lancer PARFAIT, vise le trait bleu (${nb(s.parfait * 100)} % : rachète de la Précision pour la retrouver)` },
   { id: 'multi', groupe: 'lanceur', nom: 'Multi-lancer', icone: '🌀', special: true, desc: 'Lance plusieurs toupies d\'un coup : l\'Engrenage double en ajoute une, et chaque achat en boutique aussi (sans limite, toujours en vente, prix 600 💰 puis ×2,5 à chaque fois). Chacune garde toute sa rotation et toutes ses stats.',
@@ -317,6 +319,7 @@ export function calculer(niv) {
     // pour moitié : même le pire assemblage garde une zone. Sans ce détail (fiche d'une pièce), un total négatif est un malus.
     parfait: PARFAIT_AVANT ? 0.1 * f(0.2, L('precision')) : ZONE_PARFAIT + 0.1 * 0.2 * PENTE_GLOBALE * (L('precision') - (1 - MALUS_ZONE) * (niv.precisionMalus ?? Math.min(0, niv.precision || 0)) * POINT.precision),
     toupies: 1 + Math.round(Math.max(0, L('multi'))),
+    pouces: globalThis.__SANS_DOUBLE_POUCE ? 1 : 1 + Math.round(Math.max(0, L('pouces'))), // 30/12 : Coups de pouce par lancer
     nid: (n => globalThis.__NID_PLANCHER ? Math.max(-9, n) : n)(Math.trunc(2 * L('nid') + Math.sign(L('nid')) * 1e-6) / 2), // 17/12 soir (Louis) : plus de plancher à −9 (ancien : globalThis.__NID_PLANCHER = true) // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur deux ; // arrondi vers 0 (un malus −5,4 = −5, plus −6) ; 8/12 : le ×0,85 du 7/12 est retiré (1 Nid acheté = 1 niveau → 0,85 → 0 cafard !) : le Nid s'équilibre par son prix
     prime: f(0.12, L('prime')) * (1 + doreSurplus * (CAFARDS.multDore - 1) / CAFARDS.multDore), // + le surplus de dorés au-delà de 100 % (avant : f(0.12, L('prime')))
     chanceDore: proba(doreBrut), doreSurplus, // (avant le 16/12 nuit : sans plafond, le surplus au-delà de 100 % ne servait à rien) // 16/12 : proportionnel aux points comme les pouvoirs (avant : 2,5 % offerts dès le moindre point : P ? 0,025 + 0,015 × PENTE × P : 0) ; même effet pour l'Âme pépite niveau 3
@@ -383,7 +386,7 @@ export const BORNES = (() => {
     let lo = 0, hi = 0;
     for (const slot of SLOTS) {
       let mn = Infinity, mx = -Infinity;
-      for (const p of PIECES.filter(x => x.slot === slot.id))
+      for (const p of PIECES.filter(x => x.slot === slot.id && (!x.niveaux.pouces || st.id === 'pouces')))  // 30/12 : les malus énormes de la Couronne à deux réacteurs ne changent pas l'échelle des barres
         for (let k = 1; k <= NIVEAU_PIECE_MAX; k++) { const v = niveauxPiece(p, k)[st.id] || 0; mn = Math.min(mn, v); mx = Math.max(mx, v); }
       if (mn !== Infinity) { lo += mn; hi += mx; }
     }
@@ -466,6 +469,7 @@ export function effet(id, n) {
     case 'deploie': return `${sg((b.deploie - a.deploie) * 100)} cm de portée des lames (lancer normal à fond)`;
     case 'amplification': { const d = b.amplification - a.amplification; return globalThis.__MULTIPLICATIONS_27_12 ? `${sg(d * 100)} % de dégâts ${apresBord()}` : `${sg(d)} ${motDegat(d)} ${apresBord()}`; } // 27/12 : valeurs fixes
     case 'precision': return `${sg((b.parfait - a.parfait) * 100)} % de zone PARFAIT${b.parfait <= 0 ? ' (toujours aucun lancer parfait)' : a.parfait <= 0 ? ' (le lancer parfait revient !)' : ''}`;
+    case 'pouces': return `${sg(b.pouces - a.pouces)} Coup de pouce par lancer`;
     case 'multi': { const d = b.toupies - a.toupies; return `${sg(d)} toupie${Math.abs(d) > 1 ? 's' : ''} par lancer`; }
     case 'nid': { const d = b.nid - a.nid; // 21/12 : un demi-cafard = 1 cafard de plus un lancer sur deux (capacite, match.js)
       if (globalThis.__FICHE_PIECE_AVANT || d % 1 === 0) return `${sg(d)} gobelin${Math.abs(d) > 1 ? 's' : ''} sur le bureau`;

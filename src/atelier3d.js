@@ -6,6 +6,7 @@ import { vitrine, vitrineCam, supportVitrine, texturesBureau } from './scene.js'
 import { creerToupie, libererToupie } from './topMesh.js';
 import { creerLanceur, libererLanceur, tournerEngrenages } from './lanceurMesh.js';
 import { majMagasin, vueBoutique } from './magasin3d.js';
+import { PART_CARRE } from './config.js';
 import { majOuverture, vueOuverture } from './ouverture-niche.js'; // 26/12 : nouvelle ouverture (secours : ouverture3d.js)
 
 const R = 0.2; // rayon de la mini-arène
@@ -114,6 +115,7 @@ const carre = new THREE.Group();
     carre.add(b);
   }
   carre.visible = false;
+  carre.scale.set(PART_CARRE, 1, PART_CARRE); // 30/12 : même surface que l'arène ronde (config.js)
 }
 arene.add(disque, rebord, anneaux, carre);
 vitrine.add(arene);
