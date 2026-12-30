@@ -4612,3 +4612,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — Tirelire : plutôt 15 à 20 % (PC)
 **Prompt optimisé** : *Équilibreur.* La cible n'est pas fixe : 15 à 20 % d'intérêts pour le meilleur montage au niveau 5, en partant de 20 % puisque ces pièces gardent de lourds malus.
 **État** : transmis (`tirelire-31-12`).
+
+## 2026-12-30 — arène de 1,10 m à 1 m (PC)
+**Prompt optimisé** : *Développeur.* Passer l'arène de 110 à 100 cm (gobelins et duels) et baisser du même ratio (0,909) le Diamètre et les Lames déployables. *Équilibreur* : vérifier ensuite toutes les stats sur la nouvelle taille.
+**Prévu** : toupie de base 10,6 → 9,6 cm ; achat commun de Diamètre +1,74 → +1,58 cm ; de Lames déployables +0,52 → +0,47 cm. **État** : transmis (`arene-1m`), après le son des messages.
