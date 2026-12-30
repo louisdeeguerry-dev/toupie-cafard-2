@@ -4669,3 +4669,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — la toile d'araignée ne freine plus que le déplacement (PC)
 **Prompt optimisé** : *Développeur*. La toile d'araignée ralentit seulement la vitesse de déplacement de la toupie touchée, plus sa vitesse de rotation ; textes et aide à jour, puis force remesurée.
 **Fait** : règle changée (branche `toile-deplacement`, interrupteur `__TOILE_ROTATION_30_12`). Avant : − 1,3 % de rotation × la force à chaque toile. Frein du déplacement et pièges des gobelins inchangés. Essai en vraie physique `tests/toile-deplacement.mjs`. Textes français et anglais, note de version. Force de la Toile à remesurer dans la page d'équilibrage de la nuit. Publiée avec la première partie du matchmaking (joueur en retard).
+
+## 2026-12-31 — Tirelire : ce sont les achats qui rapportent trop (PC)
+**Prompt optimisé** : *Équilibrage*. Louis jouait une toupie sans aucune Tirelire : ce sont ses achats en partie qui rapportaient beaucoup trop. Les achats et les pièces doivent baisser ensemble, par la table POINT.
+**Fait** : la baisse des seules pièces (× 0,26) est retirée avant publication. Une vraie partie retrouvée dans le relevé : aucune pièce à Tirelire, 5 achats, 33,9 % d'intérêts, 5 259 💰 d'intérêts contre 4 874 💰 de gobelins. Quatre valeurs du point à mesurer (1,35 / 0,7 / 0,5 / 0,35) avec un joueur qui garde vraiment son argent. L'arène de 1 m sort sans attendre.
