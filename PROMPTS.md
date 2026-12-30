@@ -4564,3 +4564,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — chat à onglets en ligne, puis déplaçable (PC)
 **Prompt optimisé** : *Rôle : développeur d'interface.* Rendre la fenêtre de chat déplaçable (souris et doigt) et modulable (taille, transparence, texte), réglages gardés.
 **Fait** : chat à onglets publié (`d8f383b`), ouvert sur le vrai site en format PC et téléphone. **En cours** : version déplaçable (branche `chat-deplacable`).
+
+## 2026-12-30 — statut des amis, puis « Partie trouvée » (PC)
+**Prompts optimisés** : 1) *Développeur* : afficher « En ligne / Hors ligne » pour chaque ami accepté, avec une case pour rester caché. 2) *Développeur et artiste*, **une fois tout le reste fini** : en partie normale et classée, chronomètre de recherche, durée un peu aléatoire, belle animation d'une toupie qui traverse l'écran (flammes facultatives), « Partie trouvée », Accepter / Refuser en 10 s, départ quand tous ont accepté, petit numéro de partie pour vérifier entre amis.
+**État** : 1 en cours (branche `amis-presence`) ; 2 en attente de son tour.
