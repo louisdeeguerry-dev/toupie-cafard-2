@@ -4649,3 +4649,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — Alt+Tab et changement d'application (PC)
 **Prompt optimisé** : *Développeur gameplay et réseau*. Quitter la fenêtre (Alt+Tab) ou l'application puis revenir ne doit plus bloquer ni dérégler le jeu : menu, recherche, « Partie trouvée », gobelins, boutique, duel, en ligne (hôte ou invité), PC et téléphone.
 **Fait** : cause lue dans le code (tout avance avec les images, arrêtées quand la fenêtre est cachée). Confié au Développeur, branche `alt-tab`, juste après le matchmaking. Seul contre les bots : la partie continue d'attendre le joueur.
+
+## 2026-12-30 — les stats de base ont-elles la même chance d'apparaître ? (PC)
+**Prompt optimisé** : *Équilibrage de la boutique*. Vérifier que les stats de base sortent toutes aussi souvent en boutique, surtout les lames.
+**Fait** : oui, déjà le cas. 400 000 boutiques tirées avec le vrai code : 14,6 à 14,8 % par boutique pour chaque stat, lames 14,7 % (seul le Nid, jamais commun, sort moins). Rien de changé : les lames sont plus chères depuis le 30/12, pas plus rares.
