@@ -106,6 +106,7 @@ quandResultat(d => { if (!compterClassee(save, d)) return; sauver(save); try { a
 document.addEventListener('click', e => { if (e.target.closest?.('[data-compte-classe]')) ouvrirCompte('connexion'); });
 initClasse();
 // 24/12 : partie classée trouvée : le salon multijoueur du match (src/classe.js) ; reprise au démarrage : après rappelsSalon
+const messageAccueil = (t, sous) => annonceSucces(t, sous, 4000); // 30/12 : sorti de la recherche faute de réponse (UI.bandeau est caché hors partie)
 function entrerMatch(r) { activerAudio(); jouerMatch(r, { profil: profilMoi(), rappels: rappelsSalon(() => {}) }); }
 if (monnaieTouchee) sauver(save); // 24/12 : monnaie de l'ancien mode test retirée (save.js corrigerMonnaie) : copie locale et en ligne
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
@@ -154,9 +155,9 @@ const atelier = UI.creerAtelier(save, {
   onEquipe(slot) { majVitrine(slot); },
   onSelection(onglet, slot) { selectionAtelier(onglet, slot); },
   onJouer: () => (save.tutoFait && save.mode === 'bots' && MODES.bots ? demarrer({ direct: true }) // 26/12 : contre des bots, tout de suite, sans file ni réseau
-    : save.tutoFait && save.mode === 'classee' && classeEnLigne() ? avantClassee().then(() => rechercher({ mode: 'classee', trouve: entrerMatch })) // 29/12 : récompense du mois d'abord (points lus avant de rejouer)
+    : save.tutoFait && save.mode === 'classee' && classeEnLigne() ? avantClassee().then(() => rechercher({ mode: 'classee', trouve: entrerMatch, toupie: profilMoi(), sorti: messageAccueil })) // 29/12 : récompense du mois d'abord (points lus avant de rejouer)
     // 26/12 (étape 4) : vraie recherche de joueurs en normale aussi (sans compte) ; serveur injoignable : partie contre des bots après l'attente
-    : save.tutoFait && save.mode !== 'classee' && normaleEnLigne() ? rechercher({ mode: 'normale', pseudo: monNom(), trouve: entrerMatch, horsLigne: () => { if (!MODE_BOTS_AVANT) avisDepart = 'Serveur injoignable : partie contre des bots'; demarrer({ direct: true }); } })
+    : save.tutoFait && save.mode !== 'classee' && normaleEnLigne() ? rechercher({ mode: 'normale', pseudo: monNom(), trouve: entrerMatch, toupie: profilMoi(), sorti: messageAccueil, horsLigne: () => { if (!MODE_BOTS_AVANT) avisDepart = 'Serveur injoignable : partie contre des bots'; demarrer({ direct: true }); } })
     : demarrer()),
   onBoite: () => boite(),
   onBureau: id => bureauVitrine(id),

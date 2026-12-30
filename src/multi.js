@@ -87,7 +87,7 @@ function reprendre(de, d, hote = false) {
   partie.mode = 'ami';
   partie.multi = { id: S.id, hote: false, go: false, pret: envoyerPret, pretCafards, finDuel, melee: S.mode === 'melee', synchro: R.multi.synchro ?? -1, e: R.multi.e, conclu: R.multi.conclu, sauver: () => sauverReprise() };
   if (hote) reprendreEnHote(R);
-  S.rappels.demarrer?.();
+  partie.numero = S.classe?.numero ?? null; S.rappels.demarrer?.();
   if (S.classe) S.rappels.classement?.(d.joueurs || []); // classé : places déjà connues
   if (partie.moi.elimine) { oublierReprise(); return S.rappels.reprise?.({ elimine: true }); }
   let saute = false;
@@ -341,7 +341,7 @@ function demarrer(liste, scenario = null) {
   if (S.hote) S.M = { round: 0, lancers: 0, manche: 0, prets: {}, paires: null, resolus: null, derniers: {}, dernierElimine: null, minuteurDuels: null };
   diffuserArchive(); // migration d'hôte : une première copie de l'état, dès le départ
   sauverReprise(true); // 26/12 : copie locale (retour après une page rechargée)
-  S.rappels.demarrer?.();
+  partie.numero = S.classe?.numero ?? null; S.rappels.demarrer?.();
   setTimeout(() => commencerManche(), 600);
 }
 

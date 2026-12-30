@@ -25,3 +25,11 @@ Sur `http://localhost:8123` seulement : `localStorage.setItem('tc2-comptes-facti
 
 ## Notifications sur téléphone (27/12, pas installé)
 `notifications.sql` et la fonction `supabase/functions/notifications` : ordre d'installation, coût et limites dans `docs/NOTIFICATIONS.md`.
+
+## Partie trouvée : accepter ou refuser (30/12)
+- `partie-trouvee.sql` : après recherche.sql et amis.sql ; rejouable ; à rejouer si classe.sql ou recherche.sql est rejoué. Retrait : `partie-trouvee-retrait.sql` (remet les fonctions de recherche.sql).
+- Heure de départ tirée par le serveur (15 à 40 s, celle du plus ancien du groupe), tout de suite à 8 vrais joueurs. 10 s pour répondre, plus 2 s de marge pour le réseau.
+- Un refus ou un silence sort de la recherche, sans point perdu ; les autres gardent leur ancienneté et sont réunis de nouveau 5 à 10 s plus tard. 3 refus ou silences en 10 minutes : réuni seulement avec d'autres joueurs dans ce cas.
+- Numéro à 4 chiffres : unique, gardé 2 h, ne permet pas de rejoindre.
+- Ancien jeu face à ce serveur : accepté d'office, départ à 30 s. Nouveau jeu sans ce fichier : ancienne recherche.
+- Ancien écran : `globalThis.__SANS_ACCEPTER_30_12`. Essais : `outils/partie-trouvee-pglite.mjs` et `outils/partie-trouvee-ecran.mjs` (argument : dossier PGlite).

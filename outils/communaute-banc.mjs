@@ -31,7 +31,7 @@ export const regler = (c, v) => db.query('select public.commu_admin_regler($1, $
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.png': 'image/png', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 export const nav = await chromium.launch({ channel: 'chrome', headless: true }), dehors = new Set(), ORIGINE = 'http://localhost:8149';
 const SAUVE = { epoque: '2026-11-29a', monnaieVerifiee: 1, tutoFait: true, tutoRecompense: true, parties: 3 };
-export async function page(i, { tel = false, langue = 'fr', ouverte = true, regles = false, avant = false, fixe = false, init = null } = {}) {
+export async function page(i, { tel = false, langue = 'fr', ouverte = true, regles = false, avant = false, fixe = false, init = null, adresse = '/?local' } = {}) {
   const ctx = await nav.newContext(tel ? { viewport: { width: 412, height: 839 }, isMobile: true, hasTouch: true } : { viewport: { width: 1000, height: 650 } });
   await ctx.exposeFunction('__base', base);
   await ctx.route('**/*', r => {
@@ -52,7 +52,7 @@ export async function page(i, { tel = false, langue = 'fr', ouverte = true, regl
     for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v);
   }, [i, NOMS, SAUVE, langue, ouverte, regles, avant, fixe]);
   const p = await ctx.newPage(); p.err = []; p.on('pageerror', e => p.err.push(e.message)); p.on('dialog', d => { p.dialogue = d.message(); d.accept(); });
-  await p.goto(ORIGINE + '/?local', { waitUntil: 'domcontentloaded', timeout: 90000 }); await p.waitForFunction(() => window.__tc2?.save, null, { timeout: 90000 }); await p.waitForTimeout(2500);
+  await p.goto(ORIGINE + adresse, { waitUntil: 'domcontentloaded', timeout: 90000 }); await p.waitForFunction(() => window.__tc2?.save, null, { timeout: 90000 }); await p.waitForTimeout(2500);
   await p.evaluate(() => { for (const v of document.querySelectorAll('[id$="Voile"]:not(.cache)')) v.classList.add('cache'); document.getElementById('compte')?.classList.add('cache'); });
   return p;
 }

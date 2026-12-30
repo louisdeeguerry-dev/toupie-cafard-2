@@ -16,6 +16,7 @@ import { $ } from './outils.js';
 import { creerSalon, rejoindreSalon, lancerPartie, fermerSalon, salon as SALON, repriseSauvee } from './multi.js';
 import { partie } from './match.js';
 import { rangDe } from './progression.js';
+import { ouvrirTrouvee, fermerTrouvee, preparerSon, rendreSon } from './partieTrouvee.js';
 
 // 25/12 (chef de projet) : ÉTEINT par défaut jusqu'à l'essai réel avec Louis : l'ancien classé reste celui de tous ; le nouveau
 // s'allume avec ?classe=1 dans l'adresse (gardé pour la session de l'onglet). Éteint : aucun appel classe_* au serveur.
@@ -25,6 +26,13 @@ export const CLASSE_SERVEUR = !globalThis.__CLASSE_AVANT && (ALLUME || !RECHERCH
 export const classeEnLigne = () => CLASSE_SERVEUR && comptesActifs();
 export const normaleEnLigne = () => !RECHERCHE_AVANT && comptesActifs(); // 26/12 : file normale (sans compte)
 const ATTENTE_MAX = 30, INJOIGNABLE = 12000; // s : départ au plus tard ; ms sans réponse du serveur : classée abandonnée
+// 30/12 (docs/supabase/partie-trouvee.sql) : « Partie trouvée », Accepter ou Refuser. ..._chercher remplace ..._rejoindre, puis ..._repondre.
+// Le serveur tire l'heure du départ : ici, seulement le temps écoulé. Serveur sans ces fonctions : ancienne recherche, jusqu'au rechargement.
+// Avant : globalThis.__SANS_ACCEPTER_30_12 = true
+const ACCEPTER = !RECHERCHE_AVANT && !globalThis.__SANS_ACCEPTER_30_12, SANS_SERVEUR = 10000, DELAI_APPEL = 8000;
+let ancienServeur = false, refusEnCours = null;
+const fonctionAbsente = e => /PGRST202|42883|fonction_inconnue/.test(`${e?.code || ''} ${e?.message || ''}`);
+const avecDelai = p => Promise.race([p, new Promise((_, non) => setTimeout(() => non(new Error('delai')), DELAI_APPEL))]);
 const INJOIGNABLE_TEXTE = 'Serveur injoignable : pas de partie classée pour l\'instant. Réessaie plus tard.';
 // Jeton de la file normale : tiré une fois dans ce navigateur, jamais montré (le serveur ne le renvoie pas)
 function jetonNormale() {
@@ -82,12 +90,27 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 function horloge() {
   if (!R) return;
   if (RECHERCHE_AVANT) { $('rechercheTemps').textContent = mmss(Math.max(R.attente || 0, (performance.now() - R.t0) / 1000)); return; }
+  if (R.accepter) return horlogeAccepter();
   // 26/12 : temps restant sur 30 s (attente du plus ancien du groupe, donnée par le serveur, puis l'horloge d'ici entre deux battements)
   const reste = ATTENTE_MAX - (R.attente || 0) - (performance.now() - (R.tAttente ?? R.t0)) / 1000;
   $('rechercheTemps').textContent = mmss(Math.max(0, Math.ceil(reste)));
   if (R.mode === 'normale' && (reste <= 0 && (R.coupe || !R.joint) || reste <= -10)) return horsLigne(); // serveur injoignable : les bots
   if (R.mode === 'classee' && !R.bloque && performance.now() - (R.vuServeur ?? R.t0) > INJOIGNABLE) return injoignable();
 }
+// 30/12 : temps écoulé ; une proposition en cours n'est jamais coupée par une panne avant sa fin
+function horlogeAccepter() {
+  const t = performance.now(), muet = t - (R.vuServeur ?? R.t0);
+  $('rechercheTemps').textContent = mmss((t - R.t0) / 1000);
+  if (R.prop) { // plus de nouvelles du serveur à la fin des 10 s : sans réponse de ma part, retour à l'accueil (il m'a sorti)
+    if (t < R.propFin + 3000 || muet < 3000) return;
+    if (R.oui !== R.prop) return sorti();
+    R.prop = null; fermerTrouvee();
+  }
+  if (R.mode === 'normale' && (R.coupe || !R.joint) && t - R.t0 > ATTENTE_MAX * 1000 && muet > SANS_SERVEUR) return horsLigne();
+  if (R.mode === 'classee' && muet > INJOIGNABLE) return injoignable();
+}
+// Pas de réponse à temps : retour à l'accueil (le serveur m'a déjà sorti de la recherche)
+function sorti() { const rap = R.rappels; arreter(); montrer(false); rap.ferme?.(); rap.sorti?.('Tu n\'as pas répondu à temps', 'Relance une partie quand tu es prêt'); }
 // Normale sans serveur : la partie contre des bots, après la même attente (jamais présentée comme des joueurs trouvés)
 function horsLigne() { const rap = R.rappels; arreter(); montrer(false); rap.horsLigne?.(); }
 // Classée sans serveur : message et retour, aucune partie
@@ -97,8 +120,48 @@ function injoignable() {
 }
 // Appels de la recherche : classe_* (compte) ou normale_* (sans compte, jeton + pseudo)
 function appelRecherche(quoi) {
+  if (R?.accepter && quoi === 'rejoindre') return chercher();
   if (R?.mode !== 'normale') return appelServeur('classe_' + quoi);
   return appelPublic('normale_' + quoi, quoi === 'rejoindre' ? { p_jeton: jetonNormale(), p_pseudo: R.pseudo || 'Joueur' } : { p_jeton: jetonNormale() }, quoi === 'rejoindre' && !globalThis.__SANS_AMIS_28_12); // 28/12 : avec mon compte, pour garder mon pseudo
+}
+async function chercher() {
+  const r0 = R;
+  try { return await avecDelai(r0.mode === 'normale' ? appelPublic('normale_chercher', { p_jeton: jetonNormale(), p_pseudo: r0.pseudo || 'Joueur' }, !globalThis.__SANS_AMIS_28_12) : appelServeur('classe_chercher')); }
+  catch (e) {
+    if (!fonctionAbsente(e)) throw e;
+    ancienServeur = true; r0.accepter = false; if (R !== r0) throw e;
+    return appelRecherche('rejoindre');
+  }
+}
+// Réponse à CETTE proposition (le serveur ignore une réponse en double ou en retard)
+const envoyerReponse = (mode, id, oui) => avecDelai(mode === 'normale' ? appelPublic('normale_repondre', { p_jeton: jetonNormale(), p_proposition: id, p_oui: oui }) : appelServeur('classe_repondre', { p_proposition: id, p_oui: oui }));
+function repondre(oui) {
+  const r0 = R; if (!r0?.prop) return; const id = r0.prop;
+  if (oui) { r0.oui = id; r0.recu = false; accepter(r0, id); return; }
+  const essai = n => envoyerReponse(r0.mode, id, false).catch(() => n < 3 ? new Promise(ok => setTimeout(ok, 1000)).then(() => essai(n + 1)) : null);
+  const p = refusEnCours = essai(0).finally(() => { if (refusEnCours === p) refusEnCours = null; });
+  arreter(); montrer(false); r0.rappels.ferme?.();
+}
+async function accepter(r0, id) { // réseau coupé : on réessaie jusqu'à ce que le serveur l'ait
+  while (R === r0 && r0.prop === id && !r0.recu) {
+    const n = r0.seq = (r0.seq || 0) + 1;
+    try { const r = await envoyerReponse(r0.mode, id, true); if (R !== r0) return; r0.recu = true; recevoir(r0, r, n); }
+    catch { await new Promise(ok => setTimeout(ok, 700)); }
+  }
+}
+// Réponse du serveur, dans l'ordre des demandes (une réponse lente ne ramène pas en arrière)
+function recevoir(r0, r, n) {
+  if (R !== r0 || n < (r0.vu || 0)) return;
+  r0.vu = n; r0.joint = true; r0.vuServeur = performance.now(); ecrire(cleOnglet(), { id: ID_ONGLET, t: Date.now() });
+  if (r0.coupe) { r0.coupe = false; etat('Recherche d\'adversaires…'); }
+  if (r.etat === 'aucun') { if (r.rate || (r0.prop && r0.oui !== r0.prop)) return sorti(); r0.prop = null; fermerTrouvee(); appel('rejoindre'); return; } // (oublié par le serveur : on rentre de nouveau)
+  if (r.etat === 'trouvee') {
+    noterPoints(r); r0.prop = r.proposition; r0.propFin = performance.now() + r.reste * 1000; r0.rappel = 1;
+    ouvrirTrouvee({ ...r, repondu: r.repondu || r0.oui === r.proposition }, { toupie: r0.rappels.toupie, repondre }); return;
+  }
+  r0.rappel = r.etat === 'file' ? r.rappel ?? 3 : 3;
+  if (r.etat === 'file' && r0.prop) { r0.prop = null; fermerTrouvee(); etat('Un joueur n\'a pas accepté. La recherche continue.'); }
+  maj(r);
 }
 function etat(texte) { $('rechercheEtat').textContent = texte; }
 function montrer(oui) { $('rechercheClasse').classList.toggle('cache', !oui); }
@@ -115,9 +178,14 @@ export async function rechercher(rappels = {}) {
   if (!prendreOnglet()) { titre(mode); montrer(true); socles(1); $('rechercheN').textContent = '1 / 8'; etat('La recherche est déjà ouverte dans un autre onglet.'); $('rechercheTemps').textContent = '—'; R = { mode, t0: performance.now(), rappels, bloque: true }; return; }
   R = { mode, pseudo: rappels.pseudo, t0: performance.now(), rappels, attente: 0, coupe: false };
   titre(mode); montrer(true); socles(1); $('rechercheN').textContent = '1 / 8'; etat('Recherche d\'adversaires…');
+  R.accepter = ACCEPTER && !ancienServeur; if (R.accepter) preparerSon();
   R.horloge = setInterval(horloge, 250); horloge();
+  const r0 = R;
+  if (refusEnCours) { await refusEnCours; if (R !== r0) return; } // mon refus d'abord, sinon le serveur me redonnerait la même partie
   await appel('rejoindre');
   if (R && !R.horloge) return; // (arrêtée pendant l'appel)
+  if (R && R !== r0) return;
+  if (R?.accepter) { const suite = () => { if (R === r0) r0.minuteur = setTimeout(() => appel('battre').then(suite), Math.max(0.3, Math.min(3, r0.coupe ? 1 : r0.rappel ?? 3)) * 1000); }; suite(); return; }
   if (R) R.minuteur = setInterval(() => appel('battre'), BATTEMENT);
 }
 async function appel(quoi) {
@@ -125,6 +193,7 @@ async function appel(quoi) {
   const r0 = R; if (!r0 || r0.bloque || r0.enCours) return;
   r0.enCours = true;
   try {
+    if (r0.accepter) { const n = r0.seq = (r0.seq || 0) + 1, r = await (quoi === 'rejoindre' ? appelRecherche(quoi) : avecDelai(appelRecherche(quoi))); if (R !== r0) return; if (r0.accepter) return void setTimeout(() => recevoir(r0, r, n)); r0.joint = true; r0.vuServeur = performance.now(); return maj(r); }
     let r = await appelRecherche(quoi);
     if (R !== r0) return; // annulée entre-temps
     if (r.etat === 'aucun' && quoi === 'battre') r = await appelRecherche('rejoindre'); // sorti de la file (onglet en veille, coupure)
@@ -165,7 +234,7 @@ async function reprise() {
 }
 function arreter() {
   if (!R) return;
-  clearInterval(R.minuteur); clearInterval(R.horloge);
+  clearInterval(R.minuteur); clearInterval(R.horloge); fermerTrouvee(); rendreSon();
   if (!R.bloque) rendreOnglet();
   R = null;
 }
@@ -219,7 +288,7 @@ export function jouerMatch(r, { profil, rappels }) {
   M.profil = { ...profil, pseudo: (M.normale ? r.joueurs.find(j => j.place === r.moi)?.pseudo : joueurConnecte()?.pseudo) || profil.pseudo, placeMatch: r.moi }; // pseudo que le serveur connaît
   if (!M.normale) M.minuteur = setInterval(battreMatch, BATTEMENT_PARTIE);
   montrer(true); socles(1); $('rechercheN').parentElement.classList.add('cache'); $('rechercheAnnuler').classList.add('cache');
-  etat('Partie trouvée ! Connexion à l\'arène…'); $('rechercheTemps').textContent = '…';
+  etat(r.numero ? 'Connexion à l\'arène…' : 'Partie trouvée ! Connexion à l\'arène…'); $('rechercheTemps').textContent = '…';
   essayerHote(0);
 }
 function rappelsMatch() {
@@ -237,13 +306,13 @@ async function essayerHote(i) {
   m.essai = i;
   const cand = m.ordre[i];
   const rep = i === 0 && !globalThis.__SANS_RETOUR_PARTIE ? repriseSauvee() : null; // 26/12 : page rechargée : je rentre d'abord dans MA partie (même hôte ou non)
-  if (rep && rep.code === codeSalon(m.r.code, m.normale)) return rejoindreSalon(rep.code, m.profil, rappelsMatch(), { code: rep.code, places: m.places, graine: m.r.match, normale: m.normale });
+  if (rep && rep.code === codeSalon(m.r.code, m.normale)) return rejoindreSalon(rep.code, m.profil, rappelsMatch(), { code: rep.code, places: m.places, graine: m.r.match, normale: m.normale, numero: m.r.numero });
   if (cand == null || cand === m.r.moi) { // à moi d'accueillir (personne avant moi n'a répondu)
     m.attendus = m.ordre.length - i;
-    await creerSalon(m.profil, rappelsMatch(), { code: codeSalon(m.r.code, m.normale), places: m.places, graine: m.r.match, normale: m.normale }); // (normale : pas d'écoute après élimination)
+    await creerSalon(m.profil, rappelsMatch(), { code: codeSalon(m.r.code, m.normale), places: m.places, graine: m.r.match, normale: m.normale, numero: m.r.numero }); // (normale : pas d'écoute après élimination)
     setTimeout(() => { if (M === m && SALON.hote && !SALON.lance) lancerPartie(); }, ATTENTE_JOUEURS);
     rappelsMatch().salon();
-  } else await rejoindreSalon(codeSalon(m.r.code, m.normale), m.profil, rappelsMatch(), { code: codeSalon(m.r.code, m.normale), places: m.places, graine: m.r.match, normale: m.normale });
+  } else await rejoindreSalon(codeSalon(m.r.code, m.normale), m.profil, rappelsMatch(), { code: codeSalon(m.r.code, m.normale), places: m.places, graine: m.r.match, normale: m.normale, numero: m.r.numero });
 }
 // Place dans le match (1 à 8) de chaque toupie de la partie
 function noterPlaces() { M.pmDe = new Map((partie.joueurs || []).map(j => [j.id, j === partie.moi ? M.r.moi : j.pm])); }

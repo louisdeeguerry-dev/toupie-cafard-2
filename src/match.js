@@ -63,7 +63,7 @@ export function nouvellePartie(equipe, { pseudo = 'Toi', mode = 'normale', nivPi
   if (tuto && !globalThis.__TUTO_SOBRE_AVANT) for (const j of joueurs) if (j.bot) { j.terrain = 'aucun'; j.argent = PARTIE.argentSansTerrain; }
   const avecTerrain = terrain && terrain !== 'aucun';
   Object.assign(partie, {
-    active: true, mode, joueurs, moi: joueurs[0], manche: 0, releve: null, lancerCafards: 0, ami: null, multi: null, melee: null, entrainement: null,
+    active: true, mode, joueurs, moi: joueurs[0], manche: 0, releve: null, lancerCafards: 0, ami: null, multi: null, melee: null, entrainement: null, numero: null, // numero : partie trouvée (30/12), le même chez tous
     argent: avecTerrain ? PARTIE.argentAvecTerrain : PARTIE.argentSansTerrain, resteInterets: 0,
     phase: 'attente', type: null, lancers: 0, tues: 0,
     adversaire: null, mesToupies: [], sesToupies: [], attenteRelance: 0, resultat: null, chrono: 0, gainsManche: 0,

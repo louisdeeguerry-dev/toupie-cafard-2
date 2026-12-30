@@ -760,6 +760,7 @@ export function majHud() {
   const moi = partie.moi, etroit = window.innerWidth < 720;
   // Points de vie en % (30/11) : ❤️ 145 / 200
   $('vies').textContent = etroit ? `❤️ ${Math.max(0, Math.round(moi.vies))}` : `❤️ ${Math.max(0, Math.round(moi.vies))} / ${moi.pvMax || PARTIE.pv} PV`;
+  $('numeroPartie').textContent = partie.numero ? `n° ${partie.numero}` : ''; // 30/12 : pour vérifier entre amis qu'on est dans la même partie
   $('argent').style.display = partie.entrainement ? 'none' : '';
   $('vies').style.display = partie.entrainement ? 'none' : '';
   $('salon').style.display = partie.entrainement ? 'none' : '';

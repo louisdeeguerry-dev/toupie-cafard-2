@@ -59,6 +59,7 @@ export const NOTES = [
     id: '2026-12-30-communaute', date: '2026-12-30', // 30/12 (Louis) : src/communaute.js
     titre: { fr: 'Communauté', en: 'Community' },
     lignes: [{ groupe: 'nouveau', fr: "Nouvel onglet « Communauté » sur l'accueil : écris à tes amis et discute dans le chat général (il faut un compte)", en: "New “Community” tab on the home screen: message your friends and talk in the general chat (account required)" },
+      ...(globalThis.__SANS_ACCEPTER_30_12 ? [] : [{ groupe: 'nouveau', fr: "Parties normales et classées : quand la partie est trouvée, tu as 10 secondes pour l'accepter ou la refuser. Compare le numéro de partie avec tes amis pour savoir si vous êtes ensemble", en: "Normal and ranked games: when a game is found, you have 10 seconds to accept or decline. Compare the game number with your friends to see if you're in the same one" }]),
       ...(globalThis.__SANS_PRESENCE_30_12 ? [] : [{ groupe: 'nouveau', fr: "Tu vois quels amis sont en ligne. Pour ne pas le montrer, décoche la case dans l'onglet Amis", en: "See which friends are online. To hide yourself, untick the box in the Friends tab" }]),
       { groupe: 'nouveau', fr: "Un message te gêne ? Tu peux le signaler 🚩 ou bloquer le joueur 🚫", en: "Is a message upsetting? You can report it 🚩 or block the player 🚫" }],
   },
