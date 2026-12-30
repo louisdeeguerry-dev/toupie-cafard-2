@@ -4056,3 +4056,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Tableau permanent à 683 parties, cinq stats vérifiées (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Jouer les parties manquantes du tableau aux valeurs en ligne (5 pages au plus), sans mélanger deux réglages ; dire si la place basse de Feu, Tourbillon, Amplification, Veine et Diamètre est réelle ; proposer UNE correction chiffrée, point ou prix, sans la publier.
 **Fait** : 575 parties ajoutées (± 0,30). La baisse ne touche que les montages légers ; seul le Tourbillon reste faible partout. Proposition : point 0,07 → 0,105 (place 5,03 → 4,26), pas posée. docs/PIECES-X25-31-12.md.
+
+## 2026-12-30 — Arène de 1,10 m à 1,00 m : les valeurs (PC)
+**Prompt optimisé** : Équilibreur. Passer l'arène (gobelins et duels) de 1,10 m à 1,00 m de diamètre et réduire du même rapport (0,909) le rayon de la toupie, donc chaque point de Diamètre, et la portée des Lames déployables. Un seul interrupteur, les anciens gardent leur effet. Le décor revient au Développeur.
+**Fait** : `ARENE_R_BASE` 0,55 → 0,50 (src/config.js), rayon de base 5,29 → 4,81 cm (src/stats.js), `deploie` 0,175 → 0,159 (src/data/pieces.js), interrupteur `__ARENE_110_30_12`, STATS.xlsx et INTERRUPTEURS.md refaits. Branche `arene-1m`, non publié. Mesures à suivre.
