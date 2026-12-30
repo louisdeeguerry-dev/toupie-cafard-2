@@ -57,7 +57,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__COLLANT_SANS_REBOND` | src/physics.js:554 |  |
 | `__COMBAT_AVANT_19_12` | src/combat.js:3, src/combat.js:6, src/config.js:55 | Ancien comportement (avant le 19/12) : globalThis.__COMBAT_AVANT_19_12 = true (physics.js garde l'ancien code). |
 | `__COMBO_LOG` | src/bots.js:176, src/match.js:333, src/match.js:334 | 21/12 : linéaire comme multCombo (match.js) ; ancien : __COMBO_LOG |
-| `__COMMUNAUTE_30_12` | src/communaute.js:11 | globalThis.__COMMUNAUTE_30_12 = true : montre la page Communauté (essais) avant sa mise en service |
+| `__COMMUNAUTE_AVANT_30_12` | src/communaute.js:11 | avant l'ouverture : globalThis.__COMMUNAUTE_AVANT_30_12 = true |
 | `__COMPOSITION_17_12` | src/data/cafards.js:49, src/data/cafards.js:57 | Parts multiples de 0,1 ou mélange final : 10 gobelins → 3 gros à l'étape 3 ; 2 gros, 2 blindés, 1 coureur, 1 piégeur à la 4. Ancien : globalThis.__COMPOSITION_1 |
 | `__COMPOSITION_V1` | src/data/cafards.js:44, src/data/cafards.js:45, src/data/cafards.js:57 | 17/12 soir (Louis) : étapes 1 à 3 = cafards de base seulement, les espèces plus grosses (qui rapportent plus) arrivent ensuite : le mélange est décalé de 2 étap |
 | `__COMPTE_OBLIGATOIRE` | src/comptes.js:6, src/comptes.js:497 | reprend la progression locale. Ancien écran obligatoire à l'arrivée : globalThis.__COMPTE_OBLIGATOIRE = true. |

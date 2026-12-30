@@ -8,7 +8,7 @@ import { appelServeur, joueurConnecte, comptesActifs, ouvrirCompte } from './com
 import { ouvrirAmis, majAmis, nouvellesAmis, fixerMessages } from './amis.js';
 import { t, langue } from './i18n.js';
 const COMMUNAUTE_OUVERTE = true; // 30/12 : « message entre amis et un chat général aussi » (Louis)
-const ouverte = () => COMMUNAUTE_OUVERTE || !!globalThis.__COMMUNAUTE_30_12; // globalThis.__COMMUNAUTE_30_12 = true : montre la page Communauté (essais) avant sa mise en service
+const ouverte = () => COMMUNAUTE_OUVERTE && !globalThis.__COMMUNAUTE_AVANT_30_12; // avant l'ouverture : globalThis.__COMMUNAUTE_AVANT_30_12 = true
 const REGLES = 'tc2-communaute-regles', ABSENTE = new Set(['PGRST202', '42883']), GARDES = 150;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

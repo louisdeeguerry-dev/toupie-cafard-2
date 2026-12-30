@@ -18,7 +18,7 @@ export const NOTES = [
     id: '2026-12-30-communaute', date: '2026-12-30', // 30/12 (Louis) : src/communaute.js
     titre: { fr: 'Communauté', en: 'Community' },
     lignes: [{ groupe: 'nouveau', fr: "Nouvel onglet « Communauté » sur l'accueil : écris à tes amis et discute dans le chat général (il faut un compte)", en: "New “Community” tab on the home screen: message your friends and talk in the general chat (account required)" },
-      { groupe: 'nouveau', fr: "Un message te gêne ? Tu peux le signaler 🚩 ou bloquer le joueur 🚫", en: "A message bothers you? You can report it 🚩 or block the player 🚫" }],
+      { groupe: 'nouveau', fr: "Un message te gêne ? Tu peux le signaler 🚩 ou bloquer le joueur 🚫", en: "Is a message upsetting? You can report it 🚩 or block the player 🚫" }],
   },
   ...(globalThis.__SANS_DEGATS_GOBELINS ? [] : [{
     id: '2026-12-30-degats', date: '2026-12-30',

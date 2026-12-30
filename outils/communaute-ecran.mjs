@@ -43,7 +43,7 @@ async function page(i, { tel = false, langue = 'fr', ouverte = true, regles = fa
     fs.readFile(f, (e, d) => r.fulfill(e ? { status: 404, body: '' } : { contentType: T[path.extname(f)] || 'application/octet-stream', body: d }).catch(() => {}));
   });
   await ctx.addInitScript(([i, noms, sauve, langue, ouverte, regles]) => {
-    if (ouverte) globalThis.__COMMUNAUTE_30_12 = true;
+    if (!ouverte) globalThis.__COMMUNAUTE_AVANT_30_12 = true;
     const uid = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0'), comptes = {}, sauvegardes = {};
     for (const [n, p] of Object.entries(noms)) { comptes[p + '@example.com'] = { uid: uid(n), email: p + '@example.com', pseudo: p, mdp: 'x' }; sauvegardes[uid(n)] = { donnees: sauve, version: 1 }; }
     const s = { 'tc2-comptes-factices': '1', 'tc2-factice-base': JSON.stringify({ comptes, sauvegardes }), 'tc2-langue': langue, 'toupie-cafard-2-v1': JSON.stringify(sauve), ...(regles ? { 'tc2-communaute-regles': '1' } : {}), ...(i ? { 'tc2-factice-session': JSON.stringify(uid(i)), 'toupie-cafard-2-compte': JSON.stringify({ uid: uid(i), version: 1 }) } : {}) };
