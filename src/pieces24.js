@@ -29,6 +29,9 @@ export function fabriques24({ mat, finition, rivetsNiveau, modele, modeleCharge,
     'couronne-emaillee': couronne(p => mat(p.couleur), { metalness: 0, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 }, [28.6, 3.4]),
     'couronne-cerclee': couronne(p => mat(p.couleur, { metalness: 0.7, roughness: 0.32 }, 'brosse'), { metalness: 0, roughness: 0.6 }, [41.0, 4.8]),
     'couronne-rateau': couronne(p => mat(p.couleur, { metalness: 0.2, roughness: 0.4, clearcoat: 0.7 }), { metalness: 0.8, roughness: 0.28 }, [31.2, 2.6]),
+    // 30/12 (Louis) : mythique, deux cartouches opposées = deux Coups de pouce (outils/blender/pieces10.py) ; un seul niveau, pas de rivets ; son moyeu remplace la flasque, trop large pour elle
+    'couronne-reacteurs': (p, y, k) => { partie(p.id, 'plasma'); const r = couronne(q => mat(q.couleur, { metalness: 0.55, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05 }), { metalness: 0.35, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }, [28.6, 3], false)(p, y, 1);
+      const f = modele(p.id + '#plasma', mat(0x8fe8ff, { metalness: 0, roughness: 0.4, emissive: 0x35c8ff, emissiveIntensity: 1.8 }), y); if (f) r.g.add(f); return r; },
     'pointe-givre': pointe(p => mat(p.couleur, { metalness: 0, roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.78, emissive: 0x2a7fb5, emissiveIntensity: 0.25 }), { metalness: 0, roughness: 0.9, clearcoat: 0 }),
     'pointe-champignon': pointe(p => mat(p.couleur, { metalness: 1, roughness: 0.2 }, 'tourne'), { metalness: 0.05, roughness: 0.25, clearcoat: 1 }, 16),
     'pointe-brosse': pointe(p => mat(p.couleur, { metalness: 0.02, roughness: 0.4, clearcoat: 0.7 }), { metalness: 0, roughness: 0.75, clearcoat: 0 }),
