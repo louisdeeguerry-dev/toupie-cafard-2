@@ -162,19 +162,21 @@ export async function rejoindreDefi(code, rappels) {
 export const nouveauCode = codeAuHasard;
 export async function ouvrirReseau(code, id, rappels) {
   code = code.trim().toUpperCase();
+  const n = Math.random().toString(36).slice(2, 10); // 30/12 : deux salons ouverts sous le même identifiant (« h ») se reconnaissent
+  const lire = m => { if (m.de !== id) rappels.message(m.de, m.d); else if (m.n && m.n !== n) rappels.double?.(m.d); };
   if (local) {
     const bc = new BroadcastChannel('tc2m-' + code);
-    bc.onmessage = e => { const m = e.data; if (m.de !== id && (m.a === id || m.a === 'tous')) rappels.message(m.de, m.d); };
-    return { code, envoyer: (a, d) => bc.postMessage({ a, de: id, d }), fermer: () => bc.close() };
+    bc.onmessage = e => { const m = e.data; if (m.a === id || m.a === 'tous') lire(m); };
+    return { code, envoyer: (a, d) => bc.postMessage({ a, de: id, d, n }), fermer: () => bc.close() };
   }
   const client = await relaisDisponible(rappels.statut);
   const base = 'toupiecafard2m/' + code + '/';
   client.subscribe([base + id, base + 'tous'], { qos: 1 });
-  client.on('message', (topic, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch { return; } if (m.de !== id) rappels.message(m.de, m.d); });
+  client.on('message', (topic, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch { return; } lire(m); });
   // Messages de contrôle (prêt, paires, verdicts, classement…) : qos 1 = livraison garantie par le relais ;
   // l'état du duel (20 fois/s) et les battements restent en qos 0 (un message perdu est remplacé par le suivant)
   const rapide = d => d?.type === 'etat' || d?.type === 'ping' || d?.type === 'choc';
   client.on('reconnect', () => rappels.statut?.('Connexion instable, reconnexion…'));
   let ferme = false;
-  return { code, envoyer: (a, d) => { if (!ferme) client.publish(base + a, JSON.stringify({ de: id, d }), { qos: rapide(d) ? 0 : 1 }); }, fermer: () => { ferme = true; client.end(true); } };
+  return { code, envoyer: (a, d) => { if (!ferme) client.publish(base + a, JSON.stringify({ de: id, d, n }), { qos: rapide(d) ? 0 : 1 }); }, fermer: () => { ferme = true; client.end(true); } };
 }

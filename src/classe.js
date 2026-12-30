@@ -13,7 +13,7 @@
 // pas de file normale) : globalThis.__RECHERCHE_AVANT = true.
 import { comptesActifs, connecte, ouvrirCompte, appelServeur, appelPublic, joueurConnecte } from './comptes.js';
 import { $ } from './outils.js';
-import { creerSalon, rejoindreSalon, lancerPartie, fermerSalon, salon as SALON, repriseSauvee } from './multi.js';
+import { creerSalon, rejoindreSalon, lancerPartie, fermerSalon, salon as SALON, repriseSauvee, sortDeGel } from './multi.js';
 import { partie } from './match.js';
 import { rangDe } from './progression.js';
 import { ouvrirTrouvee, fermerTrouvee, preparerSon, rendreSon, preparerTrouvee, oublierTrouvee } from './partieTrouvee.js';
@@ -313,22 +313,30 @@ function rappelsMatch() {
   const base = M.rappels, m = M;
   return { ...base,
     erreur: t => { if (M !== m) return; if (/déjà commencé/.test(t)) return horsMatch('La partie a commencé sans toi.', !globalThis.__SANS_RETOUR_PARTIE); essayerHote(m.essai + 1); },
-    salon: () => { if (M === m && SALON.hote && !SALON.lance && SALON.joueurs.length >= m.attendus) lancerPartie(); },
+    salon: () => { if (M === m && SALON.hote && !SALON.lance && sortDeGel()) { m.prudent = performance.now() + 2500; setTimeout(() => { if (M === m) rappelsMatch().salon(); }, 2600); return; } // 30/12 : figé : quelqu'un a peut-être ouvert le salon à ma place
+      if (M === m && SALON.hote && !SALON.lance && SALON.joueurs.length >= m.attendus && !(m.prudent > performance.now())) lancerPartie(); },
+    entre: () => { if (M === m) noterPlaces(); }, // 30/12 : un joueur en retard a pris sa place
+    cede: place => { if (M !== m) return; trace('un autre salon est ouvert : je le rejoins', place); const i = m.ordre.indexOf(place); essayerHote(i >= 0 && place !== m.r.moi ? i : 0, true); },
     demarrer: () => { if (M !== m) return; montrer(false); $('rechercheN').parentElement.classList.remove('cache'); $('rechercheAnnuler').classList.remove('cache'); noterPlaces(); base.demarrer?.(); },
     classement: joueurs => { if (M === m) recevoirPlaces(joueurs); },
     hoteParti: raison => { trace('hôte parti / salon fermé', raison || ''); if (M !== m) return; if (raison === 'coupure') m.coupure = true; if (SALON.spectateur || m.fin) { if (m.envoi && !m.complet) sortirMatch(); return; } base.hoteParti?.(); },
   };
 }
-async function essayerHote(i) {
+async function essayerHote(i, inviter = false) { // inviter : rejoindre même si c'était à moi d'accueillir
   const m = M; if (!m) return;
   m.essai = i;
   const cand = m.ordre[i];
   const rep = i === 0 && !globalThis.__SANS_RETOUR_PARTIE ? repriseSauvee() : null; // 26/12 : page rechargée : je rentre d'abord dans MA partie (même hôte ou non)
   if (rep && rep.code === codeSalon(m.r.code, m.normale)) return rejoindreSalon(rep.code, m.profil, rappelsMatch(), { code: rep.code, places: m.places, graine: m.r.match, normale: m.normale, numero: m.r.numero });
-  if (cand == null || cand === m.r.moi) { // à moi d'accueillir (personne avant moi n'a répondu)
+  if (!inviter && (cand == null || cand === m.r.moi)) { // à moi d'accueillir (personne avant moi n'a répondu)
     m.attendus = m.ordre.length - i;
     await creerSalon(m.profil, rappelsMatch(), { code: codeSalon(m.r.code, m.normale), places: m.places, graine: m.r.match, normale: m.normale, numero: m.r.numero }); // (normale : pas d'écoute après élimination)
-    setTimeout(() => { if (M === m && SALON.hote && !SALON.lance) lancerPartie(); }, ATTENTE_JOUEURS);
+    if (globalThis.__SANS_RETARD_30_12) setTimeout(() => { if (M === m && SALON.hote && !SALON.lance) lancerPartie(); }, ATTENTE_JOUEURS);
+    else { let n = 0; const net = SALON.net, t = setInterval(() => { // 30/12 : par secondes comptées : une page figée ne consomme pas l'attente
+      if (M !== m || SALON.net !== net || SALON.lance) return clearInterval(t);
+      if (++n >= ATTENTE_JOUEURS / 1000 && !(m.prudent > performance.now())) { clearInterval(t); lancerPartie(); }
+    }, 1000); }
+    if (i > 0 && !globalThis.__SANS_RETARD_30_12) { m.prudent = performance.now() + 2500; setTimeout(() => { if (M === m) rappelsMatch().salon(); }, 2600); } // 30/12 : l'hôte prévu arrive peut-être juste : on lui laisse le temps de se montrer
     rappelsMatch().salon();
   } else await rejoindreSalon(codeSalon(m.r.code, m.normale), m.profil, rappelsMatch(), { code: codeSalon(m.r.code, m.normale), places: m.places, graine: m.r.match, normale: m.normale, numero: m.r.numero });
 }
