@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { scene } from './scene.js';
 import { suivreRelief } from './cuve2.js';
+import { EFFETS_GROUPES, Lot, segment } from './effetsGroupes.js'; // 30/12 : toiles et éclairs en quelques envois
 
 // ---------------------------------------------------------------- Textures dessinées une fois (canvas)
 function texture(dessin, n = 256) {
@@ -54,7 +55,7 @@ const texLaser = enNavigateur ? texture((g, n) => {
   for (const [p, c] of [[0, 'rgba(60,0,8,0)'], [0.2, 'rgba(60,0,8,.75)'], [0.29, 'rgba(90,0,12,.9)'], [0.33, 'rgba(255,10,36,1)'], [0.45, 'rgba(255,24,48,1)'], [0.5, 'rgba(255,196,196,1)']]) { d.addColorStop(p, c); d.addColorStop(1 - p, c); }
   g.fillStyle = d; g.fillRect(0, 0, n, n);
 }, 64) : null;
-const add = (couleur, map, opacity = 1) => suivreRelief(new THREE.MeshBasicMaterial({ userData: { o: opacity }, color: couleur, map, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+const add = (couleur, map, opacity = 1) => suivreRelief(new THREE.MeshBasicMaterial({ userData: { o: opacity }, color: couleur, map, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: !globalThis.__DOUBLE_PASSE_AVANT }));
 const peint = (couleur, map, opacity = 1) => { const m = add(couleur, map, opacity); m.blending = THREE.NormalBlending; m.toneMapped = false; return m; };
 const planSol = new THREE.PlaneGeometry(1, 1, 6, 6).rotateX(-Math.PI / 2); // plan horizontal 1 × 1, centré ; découpé pour épouser la Cuve
 const planLong = new THREE.PlaneGeometry(1, 1, 32, 1).rotateX(-Math.PI / 2);
@@ -63,13 +64,14 @@ const planLong = new THREE.PlaneGeometry(1, 1, 32, 1).rotateX(-Math.PI / 2);
 // MES toiles en bleu ciel (elles ne me gênent pas), celles de l'ADVERSAIRE en rouge (piège !), celles des araignées en gris.
 export const COULEUR_TOILE = { moi: 0x5fd4ff, adverse: 0xff4458, araignee: 0xd8d8d8 };
 export const couleurToile = camp => (!camp ? COULEUR_TOILE.araignee : camp === 'joueur' ? COULEUR_TOILE.moi : COULEUR_TOILE.adverse);
+const lotToiles = EFFETS_GROUPES && new Lot(planSol, { map: texToile, side: THREE.DoubleSide }, { ordre: 5, relief: true, tri: true });
 export function creerToileMesh(camp) {
   const m = new THREE.Mesh(planSol, suivreRelief(new THREE.MeshBasicMaterial({ color: couleurToile(camp), map: texToile, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })));
   m.userData.relief = true;
   m.rotation.y = Math.random() * Math.PI * 2;
   m.scale.setScalar(0.001); // (3/12) sinon elle apparaît une image à l'échelle 1 = 1 m de large, avant sa 1re animation
   m.renderOrder = 5; // dessinée APRÈS les taches et ombres du sol (sinon elles la coupaient : vidéo de Louis, 1/12)
-  scene.add(m); return m;
+  scene.add(m); if (lotToiles) lotToiles.suivre(m); return m;
 }
 const backOut = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2; // « pop » qui dépasse un peu puis se pose
 // Animation d'une toile posée : déploiement (0,3 s), léger frémissement, et CAPTURE quand une toupie ennemie passe dessus
@@ -165,7 +167,16 @@ function zigzag(a, b, ampl, prof, pts) {
   zigzag(a, m, ampl * 0.9, prof - 1, pts); zigzag(m, b, ampl * 0.9, prof - 1, pts);
 }
 const geoSeg = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0.5, 0, 0);
+// Éclairs regroupés : liseré peint, puis lumière avec dégradé, puis cœurs, puis lueurs des deux bouts
+const planEclair = o => ({ side: THREE.DoubleSide, blending: THREE.AdditiveBlending, ...o });
+const lotsEclair = EFFETS_GROUPES && { peint: new Lot(geoSeg, planEclair({ map: texFaisceau, blending: THREE.NormalBlending, toneMapped: false }), { ordre: 6, relief: true }),
+  halo: new Lot(geoSeg, planEclair({ map: texFaisceau }), { ordre: 6.001, relief: true }), coeur: new Lot(geoSeg, planEclair({}), { ordre: 6.002, relief: true }), lueur: new Lot(planSol, planEclair({ map: texHalo }), { ordre: 6.003, relief: true }) };
 function ligneBrisee(g, pts, largeur, couleur, map, opacity, matiere = add) {
+  if (lotsEclair) {
+    const l = g.userData.lots[matiere === peint ? 'peint' : map ? 'halo' : 'coeur'];
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.z - a.z); l.push(segment(a.x, 0.02, a.z, -Math.atan2(b.z - a.z, b.x - a.x), L + largeur * 0.3, largeur, couleur, opacity)); }
+    return;
+  }
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.z - a.z);
     const s = new THREE.Mesh(geoSeg, matiere(couleur, map, opacity));
@@ -175,6 +186,7 @@ function ligneBrisee(g, pts, largeur, couleur, map, opacity, matiere = add) {
 }
 const eclairs = [], DUREE_ECLAIR = 0.55;
 function dessiner(e) {
+  if (lotsEclair) e.g.userData.lots = { peint: [], halo: [], coeur: [], lueur: [] };
   e.g.traverse(o => { if (o !== e.g) o.material?.dispose(); }); e.g.clear();
   const pts = [e.a]; zigzag(e.a, e.b, 0.35, 4, pts);
   // 6/12 : plus épais (lisible sur un écran de téléphone, aussi chez l'invité d'un duel) — halo 2,6 cm, cœur 6 mm
@@ -186,8 +198,10 @@ function dessiner(e) {
     const q = [p]; zigzag(p, { x: p.x + Math.cos(a) * l, z: p.z + Math.sin(a) * l }, 0.5, 2, q);
     ligneBrisee(e.g, q, 0.012, 0x3fa0ff, texFaisceau, 0.6); ligneBrisee(e.g, q, 0.0035, 0xdff2ff, null, 0.8);
   }
-  for (const [p, t] of [[e.a, 0.05], [e.b, 0.11]]) { const h = new THREE.Mesh(planSol, add(0x7cc4ff, texHalo, 1)); h.position.set(p.x, 0.021, p.z); h.scale.setScalar(t); h.renderOrder = 6; e.g.add(h); }
+  if (lotsEclair) for (const [p, t] of [[e.a, 0.05], [e.b, 0.11]]) e.g.userData.lots.lueur.push(segment(p.x, 0.021, p.z, 0, t, t, 0x7cc4ff, 1));
+  else for (const [p, t] of [[e.a, 0.05], [e.b, 0.11]]) { const h = new THREE.Mesh(planSol, add(0x7cc4ff, texHalo, 1)); h.position.set(p.x, 0.021, p.z); h.scale.setScalar(t); h.renderOrder = 6; e.g.add(h); }
 }
+if (lotsEclair) for (const nom in lotsEclair) lotsEclair[nom].sources.push(lot => { for (const e of eclairs) for (const s of e.g.userData.lots[nom]) lot.poser(s.m, s.c, s.o * (e.g.userData.op ?? 1)); });
 export function eclairFx(a, b) {
   const e = { a: { x: a.x, z: a.z }, b: { x: b.x, z: b.z }, t: 0, n: 0, g: new THREE.Group() };
   e.g.renderOrder = 6; e.g.userData.relief = true; scene.add(e.g); dessiner(e); eclairs.push(e);
@@ -197,6 +211,7 @@ function majEclairs(dt) {
     const e = eclairs[i]; e.t += dt;
     if (e.t > 0.09 * (e.n + 1) && e.n < 4) { e.n++; dessiner(e); } // scintillement
     const o = Math.max(0, 1 - (e.t / DUREE_ECLAIR) ** 2) * (0.75 + 0.25 * Math.random()); // reste vif plus longtemps (0,55 s au lieu de 0,32)
+    e.g.userData.op = o;
     e.g.traverse(m => { if (m.material) m.material.opacity = (m.material.userData.o ?? 1) * o; });
     if (e.t > DUREE_ECLAIR) { e.g.traverse(m => m.material?.dispose()); e.g.removeFromParent(); eclairs.splice(i, 1); }
   }

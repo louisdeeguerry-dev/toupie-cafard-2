@@ -178,6 +178,12 @@ function ouvrirPage(j = partie.moi, adverse = false) {
   p.classList.remove('cache');
 }
 
+// 30/12 : le socle est construit et préparé pendant l'accueil ; la boucle le recache aussitôt
+export function preparerSocle() {
+  if (!groupe) return;
+  if (!v2 && !globalThis.__SOCLE_V1 && (v2 = construireV2())) { v1.visible = false; medaillons = v2.cadres; signature = ''; }
+  groupe.visible = true;
+}
 let cameraSocle = null;
 export function initSocle(scene, camera) { if (groupe) return; cameraSocle = camera; construire(scene); const boucle = () => { majSocle(performance.now() / 1000, camera); requestAnimationFrame(boucle); }; boucle(); }
 globalThis.__ouvrirSocle = ouvrirPage; globalThis.__socle = () => ({ groupe, medaillons, adv, camera: cameraSocle }); // tests

@@ -447,6 +447,14 @@ export function viderCafards() {
 export const vivants = () => cafards.filter(c => !c.mort && c.chute <= 0);
 
 // Un envoi des poses à la carte par image, après tous les sous-pas du jeu.
+// 30/12 : un gobelin et un piège hors du jeu, pour préparer leurs matières pendant l'accueil (main.js, chaufferPendantAccueil)
+export function figurantsCafards() {
+  const g = new THREE.Group(), { g: corps, gob } = modele('cafard', 0.022, false);
+  if (gob) jouerGobelin(gob, 'marche');
+  g.add(corps);
+  if (piegeModele) g.add(new THREE.Mesh(piegeModele.geo, piegeModele.mat));
+  g.scale.setScalar(0.5); return g;
+}
 export function preparerRenduCafards() {
   if (ESSAIM) {
     essaim ||= new Essaim(scene, geometrieMiroir, 7);

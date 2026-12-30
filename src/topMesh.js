@@ -594,7 +594,7 @@ function couronneBrut(p, y, k = 1) {
       const anneau = new THREE.Mesh(new THREE.TorusGeometry(R, 0.006, 6, 12), verre); // 12 facettes : du verre taillé
       anneau.rotation.x = Math.PI / 2; anneau.position.y = y; g.add(anneau);
       for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2, f = new THREE.Mesh(new THREE.OctahedronGeometry(0.0045, 0), verre);
+        const a = (i / 12) * Math.PI * 2, f = new THREE.Mesh(geoFacette ||= new THREE.OctahedronGeometry(0.0045, 0), verre); f.userData.geoPartagee = true;
         f.position.set(Math.cos(a) * (R + 0.004), y, Math.sin(a) * (R + 0.004)); f.scale.y = 1.6; g.add(f);
       }
       const miroir = new THREE.MeshStandardMaterial({ color: 0xe8eef5, metalness: 1, roughness: 0.05 });
@@ -887,6 +887,7 @@ function ame(p, y, k = 1) {
 
 // Renvoie { racine, inclinaison, rotor } : racine = position sur le bureau, inclinaison = penche quand la toupie faiblit,
 // rotor = ce qui tourne.
+let geoFacette = null; // 30/12 : facette du prisme, une seule forme pour toutes les toupies (dessinées en un envoi, toupiesGroupees.js)
 export function creerToupie(equipe, nivPieces = {}, skins = mesSkins) {
   const racine = new THREE.Group(), inclinaison = new THREE.Group(), rotor = new THREE.Group();
   racine.add(inclinaison); inclinaison.add(rotor);
