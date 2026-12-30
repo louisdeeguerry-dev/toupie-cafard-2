@@ -32,7 +32,11 @@ const creuxG = { value: 0 }, rayonG = { value: 1 };
 export function suivreRelief(mat) {
   mat.onBeforeCompile = s => {
     s.uniforms.uCreux = creuxG; s.uniforms.uRayon = rayonG;
-    s.vertexShader = 'uniform float uCreux, uRayon;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 auSol = modelMatrix * vec4(transformed, 1.0);
+    s.vertexShader = 'uniform float uCreux, uRayon;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 auSol = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        auSol = instanceMatrix * auSol; // effets regroupés (effetsGroupes.js)
+      #endif
+      auSol = modelMatrix * auSol;
       float qr = min(1.0, length(auSol.xz) / uRayon); auSol.y -= uCreux * (1.0 - qr * qr);
       vec4 mvPosition = viewMatrix * auSol; gl_Position = projectionMatrix * mvPosition;`);
   };

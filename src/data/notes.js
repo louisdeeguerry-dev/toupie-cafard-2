@@ -29,6 +29,15 @@ export const NOTES = [
       { groupe: 'affaibli', stat: 'tirelire', piece: 'couronne-tirelire', fr: "Les pièces à Tirelire donnent bien moins d'intérêts : les meilleures réunies, au niveau 5, montent à 20 % (avant : 63 %)", en: "Piggy Bank parts give much less interest: the best ones together, at level 5, reach 20% (before: 63%)" },
     ],
   }] : []),
+  ...(globalThis.__EFFETS_UN_PAR_UN_AVANT ? [] : [{
+    id: '2026-12-31-fluidite', date: '2026-12-31',
+    titre: { fr: 'Un jeu plus fluide', en: 'A smoother game' },
+    lignes: [
+      { groupe: 'modifie', fr: "Les combats pleins d'effets (Feu, Éclair, Toile) et les parties à 8 demandent moins de travail à ton appareil", en: "Fights full of effects (Fire, Lightning, Web) and 8-player games are lighter on your device" },
+      { groupe: 'modifie', fr: "Le blocage au début d'une partie est nettement plus court", en: "The freeze at the start of a game is much shorter" },
+      { groupe: 'nouveau', fr: "Si ton navigateur n'utilise pas ta carte graphique, le jeu te le dit et t'explique comment l'activer", en: "If your browser is not using your graphics card, the game tells you and explains how to turn it on" },
+    ],
+  }]),
   ...(PIECES_31_12 ? [{
     id: '2026-12-31-pieces', date: '2026-12-30', // docs/PIECES-X25-31-12.md ; avant : globalThis.__PIECES_AVANT_31_12
     titre: { fr: 'Des pièces bien plus marquées', en: 'Much bolder parts' },

@@ -17,7 +17,7 @@ const voile = $('inspecteur'), toile = $('inspecteurToile');
 let _rendu = null;
 const rendu = () => {
   if (_rendu) return _rendu;
-  _rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: !matchMedia('(pointer: coarse)').matches, alpha: true });
+  _rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: !matchMedia('(pointer: coarse)').matches, alpha: true, powerPreference: 'high-performance' });
   _rendu.setPixelRatio(Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 2, window.devicePixelRatio || 1));
   _rendu.outputColorSpace = THREE.SRGBColorSpace;
   _rendu.toneMapping = THREE.ACESFilmicToneMapping;

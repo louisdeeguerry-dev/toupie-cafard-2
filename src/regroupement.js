@@ -14,7 +14,7 @@ export const CALQUE_REGROUPE = 30;
 const IGNORES = new Set(['uuid', 'id', 'name', 'version', '_listeners', 'userData', 'needsUpdate']);
 const valeur = v => v == null || typeof v !== 'object' ? String(v) : v.isTexture ? v.uuid : v.isColor ? `${v.r},${v.g},${v.b}` : JSON.stringify(v);
 // Deux matières au réglage identique peuvent partager un dessin
-function cleMatiere(m) {
+export function cleMatiere(m) {
   let s = m.type;
   for (const k of Object.keys(m)) if (!IGNORES.has(k) && typeof m[k] !== 'function') s += `|${k}=${valeur(m[k])}`;
   return s + JSON.stringify(m.userData);
