@@ -21,6 +21,10 @@ export const NOTES = [
       { groupe: 'nouveau', stat: 'pouces', fr: "Nouvelle pièce mythique, à trouver dans les boîtes mystère : la Couronne à deux réacteurs donne 2 Coups de pouce par lancer. En échange, la toupie devient minuscule et sa rotation s'use très vite", en: "New mythic part, found in mystery boxes: the Twin-thruster crown gives 2 Flicks per launch. In return, the top becomes tiny and its spin wears down very fast" },
       ...(globalThis.__CARRE_AVANT_30_12 ? [] : [{ groupe: 'modifie', fr: "Bords rebondissants : l'arène carrée est plus petite, elle a maintenant la même surface que le terrain de base", en: "Bouncy edges: the square arena is smaller, it now has the same area as the basic board" }]),
     ],
+  ...(globalThis.__SANS_DEGATS_GOBELINS ? [] : [{
+    id: '2026-12-30-degats', date: '2026-12-30',
+    titre: { fr: 'Dégâts affichés', en: 'Damage shown' },
+    lignes: [{ groupe: 'nouveau', fr: "Contre les gobelins, chaque coup, éclair, laser ou brûlure affiche les dégâts infligés", en: "Against goblins, every hit, lightning bolt, laser or burn shows the damage dealt" }],
   }]),
   ...(globalThis.__MULTI_AVANT_29_12 ? [] : [{
     id: '2026-12-29-multi', date: '2026-12-29',

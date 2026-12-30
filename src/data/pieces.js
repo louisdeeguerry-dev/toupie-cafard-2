@@ -194,7 +194,7 @@ export const PIECES = [
     niveaux: { puissance: 8, elan: -5, precision: -3 }, desc: 'Rotation énorme, mais lancer mou et jauge capricieuse.' },
   // 30/12 (Louis : « uniquement des malus ; bonus, double coup de pouce ; il faudrait que ça réduise énormément le diamètre et le temps de rotation […] ça va justement
   // les pousser à aller vers les autres ») : effets FIXES (pieceFixe), réglés en vraie physique, docs/COURONNE-REACTEURS.md. Sans : globalThis.__SANS_DOUBLE_POUCE = true
-  { id: 'couronne-reacteurs', slot: 'couronne', nom: 'Couronne à deux réacteurs', rarete: 'mythique', niveauMax: 1, forme: 'reacteurs', couleur: 0x7a5cff,
+  { id: 'couronne-reacteurs', slot: 'couronne', nom: 'Couronne à deux réacteurs', rarete: 'mythique', niveauMax: 1, forme: 'reacteurs', couleur: 0x2b2f8f,
     ...(globalThis.__SANS_DOUBLE_POUCE ? { horsTirage: true } : {}),
     niveaux: { pouces: 1, ...(globalThis.__REACTEURS ?? { diametre: -6, endurance: -20 }) }, desc: 'Deux petits réacteurs, une cartouche chacun : DEUX Coups de pouce par lancer au lieu d\'un. Mais la couronne est minuscule (Diamètre −−), et ses réacteurs pompent la rotation : la toupie tombe très vite (Perte de vitesse ++). Pas le temps de fuir, fonce !' },
   { id: 'engrenage-double', slot: 'engrenage', nom: 'Engrenage double', rarete: 'mythique', niveauMax: 1, forme: 'double', couleur: 0xffc531, // mythique, 1 seul niveau (29/11)

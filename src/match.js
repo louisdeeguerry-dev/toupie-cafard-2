@@ -20,6 +20,7 @@ import { creerBot, jouerLancerBot, finMancheBot, lancerDuelBot, duelSimule } fro
 import { lanceur, activerLanceur, lancerAutomatiquement, BONUS_PARFAIT } from './launcher.js';
 import { railAdverse, decorTerrain, appliquerBureau, majRail, compilerEnAvance } from './scene.js';
 import { BUREAUX } from './data/bureaux.js';
+import { langue } from './i18n.js';
 import { popup, tache, viderTaches, etincelles, etincellesChoc, geler, ralentir, pieceVolante, gerbe } from './fx.js';
 import { FAMILLES, EFFETS } from './skins.js';
 import { secouer } from './scene.js';
@@ -332,7 +333,8 @@ function lancerBot() {
 // de la chaîne ajoute toujours autant). Ancien (au-delà de ×2, de moins en moins, en logarithme) : globalThis.__COMBO_LOG = true
 export const multCombo = x => globalThis.__COMBO_LOG ? (x <= 2 ? x : 2 * (1 + Math.log(x / 2))) : x;
 const rappels = {
-  tue(c, t, crit) {
+  tue(c, t, crit, source, degats) {
+    montrerDegatsGobelin(c, t, degats, crit);
     if (t.camp !== 'joueur' || partie.type !== 'cafards') return;
     // Combo : plusieurs cafards à la suite rapportent de plus en plus
     const st = mesStats(), fenetre = st.comboFenetre, bonusCombo = st.comboBonus;
@@ -372,7 +374,7 @@ const rappels = {
       sfx.choc(Math.min(1, degats / (4 * RAPPORT_COUP)), c.x / ARENE_R, partie.mesToupies[0]?.equipe?.couronne, 'cafard'); ui.entrainement?.(E);
       return;
     }
-    if (crit && (source !== 'feu' || critFeuAffiche(c))) popup('💥 CRITIQUE', c.x, c.z, 'crit'); son('toc', { volume: 0.35, hauteur: 1.3 }); // 28/12 : feu, au plus un 💥 par gobelin toutes les 0,6 s
+    if (!montrerDegatsGobelin(c, t, degats, crit) && crit && (source !== 'feu' || critFeuAffiche(c))) popup('💥 CRITIQUE', c.x, c.z, 'crit'); son('toc', { volume: 0.35, hauteur: 1.3 }); // 28/12 : feu, au plus un 💥 par gobelin toutes les 0,6 s
   },
   eclair() { son('critique', { volume: 0.35, hauteur: 1.6 }); },
   choc(a, b, perte, bloque, crit, contact) {
@@ -909,6 +911,13 @@ relaisFx.f = (k, d) => { if (partie.ami?.hote && partie.type === 'duel' && parti
 const dernierCritFeu = new Map(), critFeuAffiche = cle => { // cle : un gobelin (noté sur lui) ou le camp de la toupie brûlée
   const t = performance.now() / 1000, avant = typeof cle === 'object' ? cle.critFeuVu : dernierCritFeu.get(cle);
   if (t - (avant ?? -9) < 0.6) return false; if (typeof cle === 'object') cle.critFeuVu = t; else dernierCritFeu.set(cle, t); return true; };
+// 30/12 (Louis : « voir les dégâts qu'on inflige, même contre les gobelins », comme à l'entraînement) : chaque coup, éclair, laser ou paquet de feu de NOS toupies
+// affiche ses dégâts sous le gobelin (l'argent du gobelin écrasé reste au-dessus). Avant (« 💥 CRITIQUE » seul) : globalThis.__SANS_DEGATS_GOBELINS = true
+const nbDegats = n => { const s = Math.max(0.1, n).toFixed(1); return langue === 'fr' ? s.replace('.', ',') : s; };
+function montrerDegatsGobelin(c, t, degats, crit) {
+  if (globalThis.__SANS_DEGATS_GOBELINS || partie.type !== 'cafards' || t?.camp !== 'joueur' || !(degats > 0)) return false;
+  popup(`${crit ? '💥 ' : ''}${nbDegats(degats)}`, c.x, c.z + 0.035, crit ? 'crit degat-gobelin' : 'degat-gobelin'); return true;
+}
 critPouvoirFx.f = (x, z, source, camp) => {
   if (source === 'feu' && !critFeuAffiche(camp ?? 'toupie')) return;
   popup('💥 CRITIQUE', x, z, 'crit'); relaisFx.f?.('crit', { x, z });
