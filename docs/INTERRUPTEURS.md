@@ -53,7 +53,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__CHOCS_AVANT_29_12` | src/data/aide-stats.js:16, src/physics.js:62, src/physics.js:63, src/stats.js:74 | 29/12 : chocs élastiques entre toupies adverses (physics.js) ; anciens textes : __CHOCS_AVANT_29_12 |
 | `__CLASSE_AVANT` | src/classe.js:7, src/classe.js:25 | Ancien classé (partie locale contre des bots, rang dans la sauvegarde) : globalThis.__CLASSE_AVANT = true |
 | `__CLASSE_DEPART_AVANT` | src/classe.js:290, src/classeFactice.js:43, src/classeFactice.js:52, src/classeFactice.js:60 (+1) | Ancien (partis aux dernières places) : globalThis.__CLASSE_DEPART_AVANT. |
-| `__CLASSE_TRACES` | src/classe.js:405 | essais (outils/classe-partie-auto.mjs) |
+| `__CLASSE_TRACES` | src/classe.js:413 | essais (outils/classe-partie-auto.mjs) |
 | `__CLE_REPRISE` | src/multi.js:47 | __CLE_REPRISE : essais (deux joueurs dans un même navigateur) |
 | `__COLLANT_FIXE` | src/data/terrains.js:14, src/physics.js:554, src/physics.js:556 | plus vite fait REPARTIR moins vite. Ancien bord (perte fixe) : globalThis.__COLLANT_FIXE |
 | `__COLLANT_SANS_INERTIE` | src/physics.js:557 | 17/12 soir (Louis, A) : l'Inertie réduit la ROTATION perdue (pas la vitesse) ; ancien : __COLLANT_SANS_INERTIE |
@@ -272,7 +272,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SANS_REGROUPEMENT` | src/regroupement.js:7, src/regroupement.js:10 | Ancien rendu : globalThis.__SANS_REGROUPEMENT = true avant le chargement. |
 | `__SANS_RELEVE_PARTIES` | src/main.js:10, src/releve.js:4, src/releve.js:9 | 28/12 : relevé anonyme des vraies parties, interrupteur à lui seul : globalThis.__SANS_RELEVE_PARTIES |
 | `__SANS_REPRISE_SEULE` | src/multi.js:39, src/multi.js:40 | globalThis.__SANS_REPRISE_SEULE = true : ancien comportement (« La partie est terminée (plus personne ne répond) »). |
-| `__SANS_RETOUR_PARTIE` | src/classe.js:315, src/classe.js:326, src/classe.js:413, src/main.js:1395 (+2) | 26/12 : page rechargée : je rentre d'abord dans MA partie (même hôte ou non) |
+| `__SANS_RETARD_30_12` | src/classe.js:334, src/classe.js:339, src/multi.js:149, src/multi.js:150 | 30/12 : l'hôte prévu arrive peut-être juste : on lui laisse le temps de se montrer |
+| `__SANS_RETOUR_PARTIE` | src/classe.js:315, src/classe.js:329, src/classe.js:421, src/main.js:1395 (+2) | 26/12 : page rechargée : je rentre d'abord dans MA partie (même hôte ou non) |
 | `__SANS_SOCLE` | src/socle-augmentes.js:5, src/socle-augmentes.js:138 | rareté avec l'icône de l'augmente (vide et gris tant qu'elle n'est pas choisie). Interrupteur : globalThis.__SANS_SOCLE. |
 | `__SANS_SOCLE_ADVERSE` | src/socle-augmentes.js:33, src/socle-augmentes.js:113 | De l'autre côté de l'arène, seulement en duel. Interrupteur : globalThis.__SANS_SOCLE_ADVERSE. |
 | `__SANS_SUIVI_BOITES` | src/comptes.js:195, src/origines.js:10 | coupe le journal de progression envoyé au serveur |

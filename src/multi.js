@@ -144,26 +144,65 @@ function diffuserSalon() { envoyer('tous', { type: 'salon', joueurs: S.joueurs, 
 export function choisirMode(m) { if (!S.hote || S.lance) return; S.mode = m === 'melee' ? 'melee' : 'duels'; diffuserSalon(); }
 
 // 24/12 : partie classée (src/classe.js) : classe = { code, places : [{ place, pseudo, points, bot }] (les 8 places du match), graine }
+// 30/12 : JOUEUR EN RETARD dans une partie trouvée (téléphone lent, page figée au départ). Avant : l'hôte partait sans lui au bout de 20 s et
+// l'ordinateur jouait à sa place ; lui restait bloqué sur « Connexion à l'arène… ». Maintenant il prend sa place, tant que la partie a moins
+// de 45 s et qu'aucun duel n'a eu lieu. globalThis.__SANS_RETARD_30_12 = true : ancien comportement.
+const avecRetard = () => !globalThis.__SANS_RETARD_30_12;
+const RETARD_MAX = 45000;
+export const sortDeGel = () => avecRetard() && S.tic && performance.now() - S.tic > 5000; // l'hôte se réveille (battement toutes les 2 s) : les messages lus maintenant sont vieux
+// Chez l'hôte : vrai si le joueur a reçu le départ
+function entrerEnRetard(id, profil) {
+  if (S.joueurs.some(h => h.id === id) && S.liste?.some(j => j.id === id)) { envoyer(id, { type: 'depart', liste: S.liste, mode: S.mode, scenario: S.scenario }); return true; } // demande répétée, lue après le départ
+  const i = S.classe && S.M && !S.M.round && !S.M.paires && S.liste && performance.now() - S.tDepart < RETARD_MAX ? S.liste.findIndex(j => j.bot && j.pm === profil?.placeMatch && !S.classe.places.find(p => p.place === j.pm)?.bot) : -1;
+  if (i < 0) return false;
+  const p = { ...profil, pseudo: nomRecu(profil.pseudo) }, j = { ...p, id, nom: S.liste[i].nom, pm: S.liste[i].pm };
+  S.liste[i] = j; S.joueurs.push({ id, profil: p });
+  prendrePlace(j); triple('tous', { type: 'entre', j });
+  envoyer(id, { type: 'depart', liste: S.liste, mode: S.mode, scenario: S.scenario });
+  diffuserArchive(); return true;
+}
+// Chez tous : l'ordinateur qui tenait la place laisse la main (même objet : l'affichage et l'adversaire annoncé suivent)
+function prendrePlace(d) {
+  const j = partie.joueurs?.find(x => x.pm === d.pm && x.bot); if (!j || d.id === S.id) return;
+  for (const c of ['habilete', 'style', 'focus', 'argent']) delete j[c];
+  Object.assign(j, joueurDistant(d));
+  if (!S.joueurs.some(h => h.id === d.id)) S.joueurs.push({ id: d.id, profil: d });
+  S.rappels.entre?.(j.nom);
+}
+// Un autre salon est ouvert sous mon identifiant (l'hôte prévu est arrivé après qu'on l'a remplacé) : un seul reste
+function doubleHote(d) {
+  if (!avecRetard() || !S.classe || !S.hote || S.id !== 'h' || !['ping', 'salon'].includes(d?.type)) return;
+  const moi = S.profilHote?.placeMatch ?? 9, lui = d.pl ?? (d.type === 'salon' ? d.joueurs?.find(j => j.id === 'h')?.profil?.placeMatch : 9) ?? 9;
+  if (!S.lance && (d.l || lui < moi)) { // je cède, sans « fermer » : mes invités parlent déjà au même identifiant, l'autre les accueille
+    const r = S.rappels; clearInterval(S.minuteur); S.net?.fermer(); S.net = null; r.cede?.(lui); return;
+  }
+  if (d.type === 'salon' || (!d.l && S.lance)) envoyer('tous', battement()); // il doit savoir que je suis là
+}
+const battement = () => MIGRATION_HOTE ? { type: 'ping', hote: 1, gen: S.gen || 0, ...(S.classe && S.id === 'h' ? { l: S.lance ? 1 : 0, pl: S.profilHote?.placeMatch } : {}) } : { type: 'ping' };
+
 export async function creerSalon(profil, rappels, classe = null) {
   fermerSalon();
-  Object.assign(S, { classe, spectateur: false, id: 'h', hote: true, hoteId: 'h', code: classe?.code || nouveauCode(), joueurs: [{ id: 'h', profil }], rappels, vus: {}, lance: false, bots: true, mode: 'duels', archive: null, dernier: null, partisVus: {}, gen: 0 });
-  S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, statut: rappels.statut });
-  rappels.code?.(S.code);
+  Object.assign(S, { classe, spectateur: false, id: 'h', hote: true, hoteId: 'h', code: classe?.code || nouveauCode(), joueurs: [{ id: 'h', profil }], profilHote: profil, liste: null, rappels, vus: {}, lance: false, bots: true, mode: 'duels', archive: null, dernier: null, partisVus: {}, gen: 0 });
+  S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, double: doubleHote, statut: rappels.statut });
+  rappels.code?.(S.code); S.tic = performance.now(); S.grace = 0;
   S.minuteur = setInterval(battementHote, 2000);
   diffuserSalon();
 }
 export async function rejoindreSalon(code, profil, rappels, classe = null) {
   fermerSalon();
   const rep = avecRetour() ? repriseSauvee() : null, reprise = rep && rep.code === code.trim().toUpperCase() ? rep : null; // 26/12 : je reviens dans ma partie
-  Object.assign(S, { reprise, classe, spectateur: false, id: reprise ? reprise.id : idAuHasard(), hote: false, code: code.trim().toUpperCase(), joueurs: [], rappels, vus: { h: performance.now() }, lance: false, accueilli: false, hoteId: 'h', archive: null, dernier: null, partisVus: {}, gen: 0, profil });
+  Object.assign(S, { reprise, classe, spectateur: false, id: reprise ? reprise.id : idAuHasard(), hote: false, code: code.trim().toUpperCase(), joueurs: [], liste: null, rappels, vus: { h: performance.now() }, lance: false, accueilli: false, hoteId: 'h', archive: null, dernier: null, partisVus: {}, gen: 0, profil });
   S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, statut: rappels.statut });
-  const t0 = performance.now();
+  if (avecRetard()) { S.tic = performance.now(); S.grace = 0; } // 30/12 : figé avant le premier battement : c'est moi qui dormais, pas l'hôte qui est muet
+  const debut = performance.now(), net = S.net; let coups = 0, t0 = debut;
   const frapper = () => {
-    if (S.accueilli || !S.net) return;
+    if (S.accueilli || !S.net || (avecRetard() && S.net !== net)) return;
+    if (avecRetard()) t0 = performance.now() - 1500 * coups++; // 30/12 : page figée : on compte les essais faits, pas le temps du gel (les réponses attendent encore d'être lues)
     if (performance.now() - t0 > (classe ? 12000 : 15000) && S.reprise) { if (avecRepriseSeule()) return reprendreSeul(); oublierReprise(); S.reprise = null; fermerSalon(); rappels.erreur?.('La partie est terminée (plus personne ne répond).'); return; } // (classé : classe.js essaie ensuite le salon normal ; 27/12 : je reprends seul, en hôte)
     if (performance.now() - t0 > (classe ? 12000 : 15000)) { rappels.erreur?.('Aucun salon avec ce code (vérifie le code, et que ton ami est toujours dans son salon).'); fermerSalon(); return; }
     if (S.reprise) envoyer('tous', { type: 'entrer', profil, reprise: 1 }); else envoyer('h', { type: 'entrer', profil }); setTimeout(frapper, 1500); // (l'hôte a pu changer : à tous)
   };
+  S.frapper = () => { coups = 0; frapper(); };
   frapper();
   S.minuteur = setInterval(battementInvite, 2000);
 }
@@ -177,7 +216,7 @@ export function choisirBots(oui) { if (!S.hote) return; S.bots = !!oui; diffuser
 // Battements de cœur : l'hôte voit qui est parti (12 s sans nouvelles) ; les invités voient si l'hôte est parti
 function battementHote() {
   sauverReprise();
-  envoyer('tous', MIGRATION_HOTE ? { type: 'ping', hote: 1, gen: S.gen || 0 } : { type: 'ping' });
+  envoyer('tous', battement());
   if (reveil()) return; // 26/12 : je sors d'un gel : les autres n'ont pas pu me joindre, je ne juge pas tout de suite
   const now = performance.now();
   // Délai avant de déclarer un joueur parti : 25 s (45 s pendant les duels, où le relais est très chargé)
@@ -252,6 +291,7 @@ function recevoir(de, d) {
   if (S.hote) {
     if (d.type === 'entrer') {
       if (S.lance && avecRetour() && d.reprise && de !== S.id && partie.joueurs?.some(j => j.id === de)) return envoyerReprise(de); // 26/12 : il revient dans sa partie
+      if (S.lance && avecRetard() && !d.reprise && de !== S.id && entrerEnRetard(de, d.profil)) return;
       if (S.lance) return d.reprise ? undefined : envoyer(de, { type: 'refus', raison: 'La partie a déjà commencé.' });
       const deja = S.joueurs.find(j => j.id === de);
       if (!deja && S.joueurs.length >= MAX_JOUEURS) return envoyer(de, { type: 'refus', raison: 'Le salon est complet (8 joueurs).' });
@@ -263,14 +303,19 @@ function recevoir(de, d) {
     if (d.type === 'quitter') return joueurParti(de);
     // Ping d'un inconnu dans le salon d'attente (retiré après une coupure) : on lui renvoie le salon, il y rentrera tout seul
     if (RETOUR_SALON && d.type === 'ping' && !S.lance && !S.joueurs.some(j => j.id === de)) return envoyer(de, { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code });
+    if (avecRetard() && S.classe && S.lance && d.type === 'ping' && !S.joueurs.some(j => j.id === de) && !partie.joueurs?.some(j => j.id === de)) return envoyer(de, { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code }); // 30/12 : en retard : il demandera à entrer
     if (d.type === 'pret') return recevoirPret(de, d);
     if (d.type === 'resultat') return d.e === S.M?.round && recevoirResultat(de, d.adv, d.gagne, d.reste);
     if (d.type === 'm-resultat') return recevoirMeleeResultat(d);
   } else {
     if (d.type === 'salon') {
+      if (avecRetard() && S.lance) return;
+      if (avecRetard() && !S.accueilli && !d.joueurs.some(j => j.id === S.id)) return; // 30/12 : annonce faite avant qu'il ait lu ma demande : je continue de frapper
       if (RETOUR_SALON && S.accueilli && !S.lance && S.profil && !d.joueurs.some(j => j.id === S.id)) envoyer(S.hoteId, { type: 'entrer', profil: S.profil }); // on m'a retiré : je rentre
       S.accueilli = true; S.joueurs = d.joueurs; S.bots = d.bots; S.mode = d.mode || 'duels'; return S.rappels.salon?.(); }
     if (d.type === 'melee') return recevoirMelee(d);
+    if (d.type === 'refus' && S.lance && avecRetard()) return; // 30/12 : réponse à une vieille demande : je suis déjà dans la partie
+    if (d.type === 'entre') return void (de === S.hoteId && S.lance && avecRetard() && prendrePlace(d.j));
     if (d.type === 'refus') { const r = S.rappels; fermerSalon(); return r.erreur?.(d.raison); }
     if (d.type === 'fermer') { const r = S.rappels; fermerSalon(); return S.lance ? r.hoteParti?.() : r.erreur?.('L\'hôte a fermé le salon.'); }
     if (d.type === 'depart') { S.mode = d.mode || S.mode; return demarrer(d.liste, d.scenario); }
@@ -325,17 +370,19 @@ function lancerClasse() {
   triple('tous', { type: 'depart', liste, mode: 'duels', scenario });
   demarrer(liste, scenario);
 }
+const joueurDistant = j => ({
+  ...j, bot: !!j.bot, distant: !j.bot, vies: pvDepart(PARTIE.pv, j.equipe, j.nivPieces || {}), pvMax: pvDepart(PARTIE.pv, j.equipe, j.nivPieces || {}), niveaux: {}, achats: {}, elimine: false, place: 0,
+  equipe: Object.freeze({ ...j.equipe }), nivPieces: Object.freeze({ ...(j.nivPieces || {}) }),
+});
 function demarrer(liste, scenario = null) {
   if (S.lance) return;
-  S.lance = true; S.scenario = scenario;
   const moi = liste.find(j => j.id === S.id);
+  if (!moi && avecRetard()) { if (S.accueilli) { S.accueilli = false; S.frapper?.(); } return; } // 30/12 : parti sans moi : je demande ma place
+  S.lance = true; S.scenario = scenario; S.accueilli = true; S.liste = liste; S.tDepart = performance.now();
   if (!globalThis.__SANS_COMPTEUR_26_12) compterJoueur();
   nouvellePartie(moi.equipe, { pseudo: moi.nom, nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || {}, scenario });
   partie.moi.id = S.id;
-  partie.joueurs = liste.map(j => j.id === S.id ? partie.moi : {
-    ...j, bot: !!j.bot, distant: !j.bot, vies: pvDepart(PARTIE.pv, j.equipe, j.nivPieces || {}), pvMax: pvDepart(PARTIE.pv, j.equipe, j.nivPieces || {}), niveaux: {}, achats: {}, elimine: false, place: 0,
-    equipe: Object.freeze({ ...j.equipe }), nivPieces: Object.freeze({ ...(j.nivPieces || {}) }),
-  });
+  partie.joueurs = liste.map(j => j.id === S.id ? partie.moi : joueurDistant(j));
   partie.mode = 'ami';
   partie.multi = { id: S.id, hote: S.hote, go: false, pret: envoyerPret, pretCafards, finDuel, melee: S.mode === 'melee', synchro: -1, sauver: () => sauverReprise() };
   if (S.hote) S.M = { round: 0, lancers: 0, manche: 0, prets: {}, paires: null, resolus: null, derniers: {}, dernierElimine: null, minuteurDuels: null };
