@@ -4592,3 +4592,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — son et effet à l'arrivée d'un message (PC)
 **Prompt optimisé** : *Développeur.* Petit son et effet visuel quand un ami écrit ; simple point, sans son, pour le chat général ; discret pendant un lancer ou un duel.
 **État** : lancé (`message-recu`).
+
+## 2026-12-30 — Tirelire trop forte (PC)
+**Prompt optimisé** : *Équilibreur.* Baisser les intérêts de la Tirelire (achats et pièces) : garder les 5 % de base, mais ne plus atteindre 40 à 50 % aussi vite.
+**Mesuré** : 1 point = +0,96 %, un achat commun = +2,9 % ; 13 achats = 42,5 % ; meilleures pièces au niveau 5, sans achat = 62,7 %. **État** : lancé (`tirelire-31-12`).
