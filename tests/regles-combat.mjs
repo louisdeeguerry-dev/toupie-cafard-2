@@ -50,7 +50,7 @@ ok('cafard : 1er coup de la toupie de base, PV', C.degatsCafardRotation(2.6 * 1.
 { const G = await import('../src/config.js');
   ok('28/12 : coup sur un gobelin = coup en duel', G.COMBAT.K_CAFARD_ROTATION, G.COMBAT.K_TOUPIE);
   ok('28/12 : 1er coup de la toupie de base, PV', C.degatsCafardRotation(G.COMBAT.K_CAFARD_ROTATION, 600, 600, 1, 1), 40 / 6 * G.FORCE_COUPS);
-  ok('28/12 : vie d\'un gobelin ÷ force du coup, comme avant (÷ la force des coups du 29/12)', G.CAFARDS.vieCafard(1, 1) / G.COMBAT.K_CAFARD_ROTATION, 3 / (2.6 * 1.45 * 1.5) / G.FORCE_COUPS); }
+  ok('28/12 : vie d\'un gobelin ÷ force du coup, comme avant (÷ la force des coups du 29/12)', G.CAFARDS.vieCafard(1, 1) / G.COMBAT.K_CAFARD_ROTATION, 3 / (2.6 * 1.45 * 1.5) / 1.15) /* 30/12 : les coups reviennent à × 1, la vie de départ baisse d'autant */; }
 
 // Complément de Louis (20/12) : la toupie de base perd 33 % de sa vitesse du moment par seconde (×0,67 après 1 s, sans achat)
 const S = await import('../src/stats.js'), base = S.calculer({});

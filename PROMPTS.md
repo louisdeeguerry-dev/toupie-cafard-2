@@ -4025,3 +4025,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-29 — Multi-lancer toujours en vente à 600 💰 (PC)
 **Prompt optimisé** : Développeur. Entre les manches, ajouter à gauche des 4 offres une case toujours présente pour le Multi-lancer (« double lancer ») ; prix de 400 à 600 💰 (Louis a corrigé son premier chiffre, 1000) ; aucune réduction de boutique ne s'y applique ; PC et téléphone ; en ligne dès que vérifié.
 **Fait** : case à part (à gauche sur PC, sous les 4 offres sur téléphone), 600 puis ×2,5 (1500, 3750…), plein tarif même avec Soldes, Grandes soldes, Marché noir ou Tout gratuit, plus jamais tiré au hasard, absent du tutoriel. Ancien : `__MULTI_AVANT_29_12`. Essai : tests/multi-permanent.mjs.
+
+## 2026-12-30 — Écart de stats visible en duel, Équilibreur (PC)
+**Prompt optimisé** : retirer les + 15 % de dégâts communs et amplifier l'écart de stats au contact, sans abus, gobelins pas plus durs, Éclairs légendaires remis à leur place, bots recalés, interrupteur unique.
+**Fait** : branche `ecarts-30-12`, mesures et valeurs dans docs/ECARTS-30-12.md.

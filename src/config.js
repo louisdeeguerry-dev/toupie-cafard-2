@@ -18,7 +18,9 @@ const COUP_GOBELIN_AVANT = 2.6 * 1.45 * 1.5, COUP = 40 / 6;
 // 29/12 (Louis : « lors des contacts, la différence de stats soit un petit peu plus marquante, c'est tout ») : docs/ECARTS-DUEL-29-12.md. Seulement avec les réglages du 29/12.
 // attaque : dans un coup, ce que la toupie a en plus ou en moins de la toupie de base (Lames, Poids, Élan, Rotation) compte × attaque ; toupie de base inchangée, contre un gobelin aussi (combat.js, ecartAttaque)
 // defense : l'effet de l'Inertie sur les chocs, contre un gobelin comme contre une toupie, × defense (combat.js, partRecue) ; ni l'usure ni les murs. Avant : globalThis.__ECARTS_AVANT_29_12 = true
-export const ECARTS = globalThis.__ECARTS_AVANT_29_12 || globalThis.__COUPS_AVANT_29_12 ? { attaque: 1, defense: 1 } : { attaque: 2, defense: 5, ...globalThis.__ECARTS };
+// 30/12 (Louis : « Je veux que la différence de stats se ressente dans les combats », « là, on se fait tous 15 % de dégâts en plus ») : docs/ECARTS-30-12.md. Avant (en ligne le 29/12) : globalThis.__ECARTS_AVANT_30_12 = true
+export const ECARTS_30_12 = !globalThis.__ECARTS_AVANT_30_12 && !globalThis.__ECARTS_AVANT_29_12 && !globalThis.__COUPS_AVANT_29_12;
+export const ECARTS = globalThis.__ECARTS_AVANT_29_12 || globalThis.__COUPS_AVANT_29_12 ? { attaque: 1, defense: 1 } : { ...(ECARTS_30_12 ? { attaque: 4, defense: 7 } : { attaque: 2, defense: 5 }), ...globalThis.__ECARTS };
 // 29/12 (Louis : « le blocage, il empêche que le contact avec le gobelin nous fasse perdre de la vitesse ») : même chance et même effet qu'en duel, la rotation
 // perdue au contact est annulée (la toupie rebondit et frappe normalement). Seulement avec les réglages du 29/12. Avant : globalThis.__BLOCAGE_DUEL_SEUL = true
 // 29/12 (Louis : « un gobelin en moins, ça devrait déjà être un gros désavantage […] au minimum 5 gobelins sur le terrain ») : un gobelin de Nid vaut DEUX fois plus
@@ -26,7 +28,7 @@ export const ECARTS = globalThis.__ECARTS_AVANT_29_12 || globalThis.__COUPS_AVAN
 export const NID_29_12 = !globalThis.__NID_AVANT_29_12 && !globalThis.__COUPS_AVANT_29_12;
 export const GOBELINS_MINI = NID_29_12 ? 5 : 1; // gobelins sur le bureau au début d'un lancer, quel que soit le Nid
 export const BLOCAGE_GOBELINS = ECARTS.defense !== 1 && !globalThis.__BLOCAGE_DUEL_SEUL;
-export const FORCE_COUPS = globalThis.__COUPS_AVANT_29_12 ? 1 : 1.15;
+export const FORCE_COUPS = globalThis.__COUPS_AVANT_29_12 || ECARTS_30_12 ? 1 : 1.15;
 export const MEME_COUP = !globalThis.__COUP_DIFFERENT_AVANT_28_12;
 export const RAPPORT_COUP = MEME_COUP ? COUP / COUP_GOBELIN_AVANT : 1;
 export const DEGATS_BASE = 2.6 * RAPPORT_COUP; // 3,065 : base de l'Arc et du Laser contre un gobelin (2,6 avant le 28/12)
@@ -132,7 +134,7 @@ export const EQUILIBRE_17_12 = !globalThis.__ANCIEN_17_12;
 // 18/12 (Louis : « baisser un peu la progression de la vie des cafards, surtout au début ») : renfort du début 0,45 → 0,2 et ×1,03 → ×1,025 par lancer
 // (vie é1 4,1 → 2,8 · é3 3,8 → 3,0 · é10 11,4 → 8,3). Ancien : globalThis.__AVANT_K2 = true
 export const VIE_K2 = globalThis.__AVANT_K2 ? { renfort: 0.45, lancer: 1.03 } : { renfort: 0.2, lancer: 1.025 };
-export const VIE_20_12 = { depart: 3 * RAPPORT_COUP /* 28/12 : 3 → 3,537 (même coup partout) */, hausse: +(globalThis.__VIE_HAUSSE ?? 0.03) }; // 20/12 : vie des cafards (voir CAFARDS.vieCafard) ; hausse = % par round (Louis : 8 % « beaucoup trop » → 3 % en attendant sa valeur)
+export const VIE_20_12 = { depart: 3 * RAPPORT_COUP / (ECARTS_30_12 ? 1.15 : 1) /* 30/12 : les coups reviennent à × 1, le gobelin meurt en autant de coups */ /* 28/12 : 3 → 3,537 (même coup partout) */, hausse: +(globalThis.__VIE_HAUSSE ?? 0.03) }; // 20/12 : vie des cafards (voir CAFARDS.vieCafard) ; hausse = % par round (Louis : 8 % « beaucoup trop » → 3 % en attendant sa valeur)
 // 20/12 : argent des cafards par paliers, un facteur après chaque duel contre un joueur (voir CAFARDS.primeEtape) ; produit ×2,81 après 8 duels (étape 9), puis plus rien
 export const PALIERS_PRIME = globalThis.__PALIERS_PRIME ?? (globalThis.__PALIERS_AVANT_26_12 ? [1.35, 1.3, 1.2, 1.12, 1.08, 1.05, 1.03, 1.02] : [1.35, 1.3, 1.2, 1.12, 1.08]);
 // 26/12 (Louis : « à partir du moment où on est à l'étape 6, donc que les dégâts x2 sont lancés, les cafards ne gagnent plus de pourcent d'argent ») :

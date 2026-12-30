@@ -47,7 +47,7 @@ function bilan(R, prix, nom) {
 // 1) au vrai prix
 const R = releve({});
 verifier(R.meme, 'la boutique et les pièces lisent la MÊME table PRIX_PROPRE (src/data/pieces.js)');
-verifier(JSON.stringify(R.prix) === JSON.stringify({ critique: 1.5 /* 28/12 : critique partout */, pouce: 0.39 /* 28/12 soir : Coup de pouce comme l'Élan */, precision: 2.5, amplification: 3, puissance: 1.3, feu: 2.6 /* 28/12 */, laser: 3, poids: 1.5, lames: 1.6, elan: 0.45 /* 29/12 : docs/REGLAGE-29-12.md */, blocage: 2.5, inertie: 1.8 /* 29/12 : docs/MEMES-STATS-29-12.md */, nid: 2 /* 29/12 : Louis */ }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
+verifier(JSON.stringify(R.prix) === JSON.stringify({ critique: 1.5 /* 28/12 : critique partout */, pouce: 0.39 /* 28/12 soir : Coup de pouce comme l'Élan */, precision: 2.5, amplification: 3, puissance: 1.3, feu: 2.6 /* 28/12 */, laser: 3, poids: 1.5, lames: 1.6, elan: 0.45 /* 29/12 : docs/REGLAGE-29-12.md */, blocage: 2.8, inertie: 1.8 /* 29/12 : docs/MEMES-STATS-29-12.md */, nid: 2 /* 29/12 : Louis */ }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
 bilan(R, R.prix, 'vrai prix');
 const multi = Object.entries(R.pieces).filter(([, p]) => p.multi).map(([id]) => id);
 console.log(`     exceptions voulues (Multi-lancer, effet fixe) : ${multi.join(', ')}`);

@@ -11,9 +11,19 @@ export const GROUPES_NOTES = [
 ];
 
 // 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
-import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, BLOCAGE_GOBELINS, NID_29_12 } from '../config.js';
+import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
 import { PRIX_PROPRE } from './pieces.js';
 export const NOTES = [
+  ...(ECARTS_30_12 ? [{
+    id: '2026-12-30-ecarts', date: '2026-12-30', // docs/ECARTS-30-12.md ; avant : globalThis.__ECARTS_AVANT_30_12
+    titre: { fr: 'Les stats se voient en combat', en: 'Stats show in combat' },
+    lignes: [
+      { groupe: 'modifie', fr: "Au contact, Lames, Poids, Élan et Rotation comptent deux fois plus qu'avant au-dessus ou au-dessous de la toupie de base, l'Inertie 40 % de plus dans les chocs", en: "On contact, Blades, Weight, Momentum and Spin count twice as much as before above or below the base top, Inertia 40% more in collisions" },
+      { groupe: 'modifie', fr: "Les 15 % de dégâts donnés à tout le monde le 29/12 sont retirés ; les gobelins ont 13 % de vie en moins, une toupie de base les tue en autant de coups", en: "The 15% extra damage given to everyone on 12/29 is removed; goblins have 13% less health, so a base top kills them in as many hits" },
+      { groupe: 'renforce', stat: 'arc', fr: "Arc électrique : chaque point donne 63 % de dégâts en plus, au même prix", en: "Electric Arc: each point gives 63% more damage, at the same price" },
+      { groupe: 'affaibli', stat: 'blocage', fr: "Blocage : coûte 12 % plus cher, chaque point donne autant qu'avant", en: "Block: costs 12% more, each point gives as much as before" },
+    ],
+  }] : []),
   ...(globalThis.__MULTI_AVANT_29_12 ? [] : [{
     id: '2026-12-29-multi', date: '2026-12-29',
     titre: { fr: 'Multi-lancer', en: 'Multi-launch' },
@@ -25,7 +35,7 @@ export const NOTES = [
     lignes: [
       { groupe: 'modifie', fr: "Tous les coups font 15 % de dégâts en plus, contre les gobelins comme contre les toupies", en: "All hits deal 15% more damage, against goblins and tops alike" },
       ...(BLOCAGE_GOBELINS ? [{ groupe: 'renforce', stat: 'blocage', fr: "Blocage : marche aussi contre les gobelins, un contact bloqué ne fait plus perdre de vitesse de rotation", en: "Block: also works against goblins, a blocked contact no longer costs any spin" }] : []),
-        ...(PRIX_PROPRE.blocage === 2.5 ? [{ groupe: 'affaibli', stat: 'blocage', fr: "Blocage : coûte 2,5 fois plus cher, et ses pièces en donnent moins ; chaque point donne autant qu'avant", en: "Block: costs 2.5 times as much, and its parts give less of it; each point gives as much as before" }] : []),
+        ...(PRIX_PROPRE.blocage >= 2.5 ? [{ groupe: 'affaibli', stat: 'blocage', fr: "Blocage : coûte 2,5 fois plus cher, et ses pièces en donnent moins ; chaque point donne autant qu'avant", en: "Block: costs 2.5 times as much, and its parts give less of it; each point gives as much as before" }] : []),
         ...(PRIX_PROPRE.inertie === 1.8 ? [{ groupe: 'affaibli', stat: 'inertie', fr: "Inertie : coûte 1,8 fois plus cher, et ses pièces en donnent moins ; chaque point donne autant qu'avant", en: "Inertia: costs 1.8 times as much, and its parts give less of it; each point gives as much as before" }] : []),
       ...(NID_29_12 ? [{ groupe: 'modifie', stat: 'nid', fr: "Nid : un gobelin compte deux fois plus. Il coûte deux fois plus cher en boutique, et les pièces qui en retirent en retirent deux fois moins pour les mêmes bonus ; celles qui en ajoutent en donnent deux fois moins. Il reste toujours au moins 5 gobelins", en: "Nest: each goblin counts twice as much. It costs twice as much in the shop, and parts that remove goblins remove half as many for the same bonuses; parts that add goblins add half as many. At least 5 goblins always remain" }] : []),
       ...(ECARTS.attaque === 1 ? [] : [{ groupe: 'modifie', fr: "Au contact, les différences de stats se voient plus : Lames, Poids, Élan et Rotation comptent deux fois plus qu'avant au-dessus ou au-dessous de la toupie de base, l'Inertie cinq fois plus dans les chocs, contre un gobelin comme contre une toupie", en: "On contact, stat differences show more: Blades, Weight, Momentum and Spin count twice as much as before above or below the base top, Inertia five times as much in collisions, against a goblin just as against a top" }]),

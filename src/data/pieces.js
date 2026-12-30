@@ -1,5 +1,5 @@
 import { TERRAINS } from './terrains.js';
-import { PARFAIT_AVANT, RAPPORT_COUP, NID_29_12 } from '../config.js';
+import { PARFAIT_AVANT, RAPPORT_COUP, NID_29_12, ECARTS_30_12 } from '../config.js';
 // Le catalogue des pièces. Toupie = 4 emplacements (base, couronne, pointe, âme) ; lanceur = 2 (engrenage, ressort).
 // Chaque pièce donne des NIVEAUX dans les stats du jeu 1 (voir src/stats.js).
 //
@@ -457,7 +457,7 @@ const CRITIQUE_PRIX_AVANT = !!globalThis.__CRITIQUE_PRIX_AVANT_28_12 || !!global
 export const DEGATS_29_12 = !globalThis.__DEGATS_ACHAT_AVANT_29_12 && !EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k]);
 // 29/12 (docs/MEMES-STATS-29-12.md) : Blocage × 1 → × 2,5, valeur inchangée, pièces suivies par le budget : avec ses pièces il finissait 1,8e en moyenne. Avant : globalThis.__BLOCAGE_PRIX_AVANT_29_12 = true
 // 29/12 (docs/MEMES-STATS-29-12.md) : Inertie × 1 → × 1,8, même remède : avec ses pièces elle finissait première 79 % du temps. Avant : globalThis.__INERTIE_PRIX_AVANT_29_12 = true
-export const PRIX_PROPRE = { ...(CRITIQUE_PRIX_AVANT ? {} : { critique: 1.5 }), ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: globalThis.__FEU_PRIX_AVANT_28_12 ? 2 : 2.6, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }), ...(DEGATS_29_12 ? { poids: 1.5, lames: 1.6, elan: 0.45, puissance: 1.3, ...(globalThis.__BLOCAGE_PRIX_AVANT_29_12 ? {} : { blocage: 2.5 }), ...(globalThis.__INERTIE_PRIX_AVANT_29_12 ? {} : { inertie: 1.8 }) } : {}), ...(NID_29_12 ? { nid: 2 } : {}) }; // Nid : 29/12, voir NID_29_12 (config.js)
+export const PRIX_PROPRE = { ...(CRITIQUE_PRIX_AVANT ? {} : { critique: 1.5 }), ...(POUCE_AVANT_ELAN ? {} : { pouce: 0.39 }), ...(PARFAIT_AVANT ? {} : { precision: EQUILIBRAGE_AVANT ? 2 : 2.5 }), amplification: EQUILIBRAGE_AVANT ? 2 : 3, ...(EQUILIBRAGE_AVANT ? (globalThis.__SOUFFLE_PRIX_AVANT_27_12 ? {} : { souffle: 3 }) : { puissance: 3, feu: globalThis.__FEU_PRIX_AVANT_28_12 ? 2 : 2.6, ...(globalThis.__LASER_PRIX_AVANT_28_12 ? {} : { laser: 3 }) }), ...(DEGATS_29_12 ? { poids: 1.5, lames: 1.6, elan: 0.45, puissance: 1.3, ...(globalThis.__BLOCAGE_PRIX_AVANT_29_12 ? {} : { blocage: ECARTS_30_12 ? 2.8 : 2.5 }), ...(globalThis.__INERTIE_PRIX_AVANT_29_12 ? {} : { inertie: 1.8 }) } : {}), ...(NID_29_12 ? { nid: 2 } : {}), ...globalThis.__PRIX /* tests seulement, comme __POINT */ }; // Nid : 29/12, voir NID_29_12 (config.js)
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (globalThis.__POINT) Object.assign(POINT, globalThis.__POINT); // tests seulement (tournoi : POINT='{"inertie":0.2}'), comme __PENTE_GLOBALE
 // Budget des pièces : CHAQUE pièce donne exactement BUDGET_POINTS points de bonus ET autant de points de malus au niveau 1
@@ -670,7 +670,7 @@ if (!['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIX
   critique: 0.65, lames: 1.9, toile: 0.75, rebond: 0.4, blocage: 0.9, diametre: 1.2 }, globalThis.__POINT);
 // 28/12 (parties entières, 3 stats bannies par joueur, joueurs forts : docs/EQUILIBRAGE-28-12.md) : ces six stats finissaient trop haut (ou, pour le Second souffle, coûtaient × 3).
 // Posé après le budget : les pièces gardent leurs points. Avant : globalThis.__EQUILIBRAGE_AVANT_28_12 = true
-if (!EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { poids: 0.34, lames: 1.1, critique: 0.42, souffle: 0.0054, arc: 0.135, blocage: 0.83 }, globalThis.__POINT);
+if (!EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AVANT_26_12', '__FEU_FIXE_26_12', '__PASSE_AVANT_27_12'].some(k => globalThis[k])) Object.assign(POINT, { poids: 0.34, lames: 1.1, critique: 0.42, souffle: 0.0054, arc: ECARTS_30_12 ? 0.22 : 0.135 /* 30/12 : les Lames comptent plus au contact, l'éclair suit (docs/ECARTS-30-12.md) */, blocage: 0.83 }, globalThis.__POINT);
 // 29/12 (Louis : l'Élan et la Rotation un peu moins de dégâts par achat que le Poids, les Lames un peu plus) : dégâts moyens par coup d'un achat commun, Élan et Rotation 10 % sous le Poids,
 // Lames 30 % au-dessus (Poids inchangé). Mesures : docs/REGLAGE-29-12.md. Avant : globalThis.__DEGATS_ACHAT_AVANT_29_12 = true
 if (DEGATS_29_12) Object.assign(POINT, { poids: 0.34, lames: 1.33, elan: 1.28, puissance: 0.31 }, globalThis.__POINT);
