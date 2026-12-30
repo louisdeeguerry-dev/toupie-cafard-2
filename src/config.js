@@ -42,6 +42,9 @@ export const POUVOIRS_UNIQUES = !globalThis.__POUVOIRS_AVANT_29_12 && !globalThi
 // 4 fois moins vite, comme avant. Avant (gobelin toujours ÷ 4, toupie 0,03) : globalThis.__TOILE_AVANT_29_12 = true. Seulement avec les réglages du 29/12. docs/MEMES-STATS-29-12.md
 export const TOILE_UNIQUE = !globalThis.__TOILE_AVANT_29_12 && !globalThis.__COUPS_AVANT_29_12 && !globalThis.__TOILE_AVANT_26_12;
 export const TOILE_FREIN = 5;
+// 30/12 (Louis : « Toile d'araignée, ça ne freine les toupies qu'en vitesse de déplacement, plus en vitesse de rotation ») : une toile lancée ne prend plus de rotation.
+// Avant (− 1,3 % de la rotation de départ × la force) : globalThis.__TOILE_ROTATION_30_12 = true. Les pièges des gobelins ne changent pas.
+export const TOILE_SANS_ROTATION = !globalThis.__TOILE_ROTATION_30_12 && !globalThis.__TOILE_AVANT_26_12;
 export const LASER_BASE = 1.2 * DEGATS_BASE; // 3,679 : une ligne aussi longue que le rayon de l'arène, pour un Laser de 1
 export const ROTATION_CAFARD = 400; // tr/min pour lesquels un coup sur un cafard vaut ×1 (5/12)
 // 18/12 (Louis, étape 5 : « la Glisse peut être inférieure à 0 % : plus la toupie se déplace, plus elle gagne de la vitesse ») : un frottement
