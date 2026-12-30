@@ -4673,3 +4673,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Tirelire : ce sont les achats qui rapportent trop (PC)
 **Prompt optimisé** : *Équilibrage*. Louis jouait une toupie sans aucune Tirelire : ce sont ses achats en partie qui rapportaient beaucoup trop. Les achats et les pièces doivent baisser ensemble, par la table POINT.
 **Fait** : la baisse des seules pièces (× 0,26) est retirée avant publication. Une vraie partie retrouvée dans le relevé : aucune pièce à Tirelire, 5 achats, 33,9 % d'intérêts, 5 259 💰 d'intérêts contre 4 874 💰 de gobelins. Quatre valeurs du point à mesurer (1,35 / 0,7 / 0,5 / 0,35) avec un joueur qui garde vraiment son argent. L'arène de 1 m sort sans attendre.
+
+## 2026-12-31 — Arène de 1 m et jeu plus fluide en ligne (PC)
+**Prompt optimisé** : *Publication*. Mettre en ligne l'arène de 1 m (toupies de base inchangées, Diamètre et Lames déployables réduits du même rapport par la table) et la fluidité de l'affichage, sans changer les règles.
+**Fait** : en ligne et vérifié sur les deux sites (`a508784`, 0 h 50). Tirelire inchangée en attendant sa nouvelle valeur. Contrôle des critiques corrigé : les identifiants tirés au hasard par three.js sont mis à part ; à hasard égal, la partie est identique. Duel simple au téléphone : aucun gain prouvé, à essayer sur un vrai appareil.
