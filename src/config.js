@@ -18,7 +18,10 @@ const COUP_GOBELIN_AVANT = 2.6 * 1.45 * 1.5, COUP = 40 / 6;
 // 29/12 (Louis : « lors des contacts, la différence de stats soit un petit peu plus marquante, c'est tout ») : docs/ECARTS-DUEL-29-12.md. Seulement avec les réglages du 29/12.
 // attaque : dans un coup, ce que la toupie a en plus ou en moins de la toupie de base (Lames, Poids, Élan, Rotation) compte × attaque ; toupie de base inchangée, contre un gobelin aussi (combat.js, ecartAttaque)
 // defense : l'effet de l'Inertie sur les chocs, contre un gobelin comme contre une toupie, × defense (combat.js, partRecue) ; ni l'usure ni les murs. Avant : globalThis.__ECARTS_AVANT_29_12 = true
-export const ECARTS = globalThis.__ECARTS_AVANT_29_12 || globalThis.__COUPS_AVANT_29_12 ? { attaque: 1, defense: 1 } : { attaque: 2, defense: 5, ...globalThis.__ECARTS };
+// 30/12 (Louis : un achat commun de Lames doit ajouter environ 2 points de dégâts à un coup ; il en ajoutait 0,44) : attaque 2 → 7, defense 5 → 8, et les valeurs et prix
+// de 17 stats recalés autour (REGLAGE_30_12, data/pieces.js). docs/GRAND-TABLEAU-30-12.md. TOUT le réglage d'avant, bots compris : globalThis.__ECARTS_AVANT_30_12 = true
+export const ECARTS_30_12 = !['__ECARTS_AVANT_30_12', '__ECARTS_AVANT_29_12', '__COUPS_AVANT_29_12', '__DEGATS_ACHAT_AVANT_29_12', '__EQUILIBRAGE_AVANT_28_12', '__ANCIEN_17_12'].some(k => globalThis[k]);
+export const ECARTS = globalThis.__ECARTS_AVANT_29_12 || globalThis.__COUPS_AVANT_29_12 ? { attaque: 1, defense: 1 } : { ...(ECARTS_30_12 ? { attaque: 7, defense: 8 } : { attaque: 2, defense: 5 }), ...globalThis.__ECARTS };
 // 29/12 (Louis : « le blocage, il empêche que le contact avec le gobelin nous fasse perdre de la vitesse ») : même chance et même effet qu'en duel, la rotation
 // perdue au contact est annulée (la toupie rebondit et frappe normalement). Seulement avec les réglages du 29/12. Avant : globalThis.__BLOCAGE_DUEL_SEUL = true
 // 29/12 (Louis : « un gobelin en moins, ça devrait déjà être un gros désavantage […] au minimum 5 gobelins sur le terrain ») : un gobelin de Nid vaut DEUX fois plus

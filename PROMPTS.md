@@ -4029,3 +4029,11 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Couronne mythique à deux réacteurs, modèle 3D (PC)
 **Prompt optimisé** : Artiste 3D. Dessiner la couronne `couronne-reacteurs` (2 Coups de pouce par lancer, toupie minuscule, rotation qui s'use vite) : anneau très compact, deux cartouches identiques opposées, tuyères et arrivée de gaz visibles, « deux » lisible sur téléphone, cotes d'emboîtement habituelles, précieuse sans copier l'or de l'Engrenage double.
 **Fait** : `outils/blender/pieces10.py`, `assets/modeles/couronne-reacteurs.glb` (211 Ko), montage dans `pieces24.js` et `topMesh.js`. 0 chevauchement sur 85 montages (témoin faux détecté). Images : apercus/couronne-reacteurs/.
+
+## 2026-12-30 — Grand équilibrage : valeurs du tableau posées (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Poser les valeurs du grand tableau (un achat de Lames = environ 2 dégâts ; l'argent perd au début puis se rattrape) derrière un seul interrupteur ; garder les pièces liées aux prix et chercher les abus ; recaler les bots ; note, aides, Excel et document ; rejouer le tableau une fois.
+**Fait** : docs/GRAND-TABLEAU-30-12.md. 27 stats sur 28 entre 3,2 et 5,4. Trois corrections : poids réel des stats d'attaque dans le budget des pièces, Coup de pouce 1,5 → 1,14, malus de l'Engrenage double. Ancien : `__ECARTS_AVANT_30_12`. Branche `equilibre-30-12`, pas en ligne.
+
+## 2026-12-30 — Montages niveau 5 plus égaux, Communauté fusionnée (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Fusionner la Communauté, puis régler SEULEMENT le budget des pièces (`REGLAGE_30_12.pieces`) pour que les montages de niveau 5 finissent entre 2,5 et 6, en 3 essais au plus, confirmés avec une autre graine ; pas plus de morts en un coup qu'en ligne ; argent contre attaque, note, document, tests.
+**Fait** : 11 montages sur 13 dans la cible ; restent au-dessus Attaque (1,97) et Élan (1,8 à 2,4), moins qu'en ligne. Morts en un coup : 15 → 4 sur 5 200 duels. docs/GRAND-TABLEAU-30-12.md. Branche `equilibre-30-12`, pas en ligne.

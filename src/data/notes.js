@@ -11,7 +11,7 @@ export const GROUPES_NOTES = [
 ];
 
 // 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
-import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, BLOCAGE_GOBELINS, NID_29_12 } from '../config.js';
+import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
 import { PRIX_PROPRE } from './pieces.js';
 export const NOTES = [
   ...(globalThis.__SANS_DOUBLE_POUCE ? [] : [{
@@ -22,6 +22,38 @@ export const NOTES = [
       ...(globalThis.__CARRE_AVANT_30_12 ? [] : [{ groupe: 'modifie', fr: "Bords rebondissants : l'arène carrée est plus petite, elle a maintenant la même surface que le terrain de base", en: "Bouncy edges: the square arena is smaller, it now has the same area as the basic board" }]),
     ],
   }]),
+  ...(ECARTS_30_12 ? [{
+    id: '2026-12-30-equilibrage', date: '2026-12-30', // docs/GRAND-TABLEAU-30-12.md ; avant : globalThis.__ECARTS_AVANT_30_12
+    titre: { fr: 'Grand équilibrage', en: 'Big balance update' },
+    lignes: [
+      { groupe: 'modifie', fr: "Au contact, l'écart avec la toupie de base (Lames, Poids, Élan, Rotation) compte × 7 (avant : × 2), et l'Inertie × 8 (avant : × 5)", en: "On contact, the gap with the base top (Blades, Weight, Momentum, Spin) counts × 7 (before: × 2), and Inertia × 8 (before: × 5)" },
+      { groupe: 'renforce', stat: 'lames', fr: "Lames : un achat commun ajoute 2 dégâts par coup (avant : 0,4), et coûte 62 % plus cher", en: "Blades: a common purchase adds 2 damage per hit (before: 0.4), and costs 62% more" },
+      { groupe: 'modifie', stat: 'elan', fr: "Élan : chaque achat donne 44 % de vitesse en moins et coûte 56 % plus cher, mais il compte plus au contact", en: "Momentum: each purchase gives 44% less speed and costs 56% more, but counts more on contact" },
+      { groupe: 'affaibli', stat: 'pouce', fr: "Coup de pouce : 24 % de moins par achat, au même prix", en: "Flick: 24% less per purchase, at the same price" },
+      { groupe: 'modifie', stat: 'puissance', fr: "Rotation : coûte 15 % plus cher, et compte plus au contact", en: "Spin: costs 15% more, and counts more on contact" },
+      { groupe: 'modifie', stat: 'inertie', fr: "Inertie : coûte 11 % plus cher, et protège plus dans les chocs", en: "Inertia: costs 11% more, and protects more in collisions" },
+      { groupe: 'renforce', stat: 'endurance', fr: "Perte de vitesse : chaque achat en retire 74 % de plus, et coûte moitié moins cher", en: "Spin loss: each purchase removes 74% more, and costs half as much" },
+      { groupe: 'renforce', stat: 'laser', fr: "Laser : 58 % plus fort, au même prix", en: "Laser: 58% stronger, at the same price" },
+      { groupe: 'renforce', stat: 'feu', fr: "Traînée de feu : 44 % de feu en plus par achat, au même prix", en: "Fire Trail: 44% more per purchase, at the same price" },
+      { groupe: 'renforce', stat: 'arc', fr: "Arc électrique : 15 % plus fort, au même prix", en: "Electric Arc: 15% stronger, at the same price" },
+      { groupe: 'renforce', stat: 'toile', fr: "Lance-toile : 53 % plus fort, au même prix", en: "Web Shooter: 53% stronger, at the same price" },
+      { groupe: 'renforce', stat: 'souffle', fr: "Second souffle : 26 % plus fort, au même prix", en: "Second Wind: 26% stronger, at the same price" },
+      { groupe: 'affaibli', stat: 'deploie', fr: "Lames déployables : 30 % de portée en moins par achat, au même prix", en: "Folding Blades: 30% less reach per purchase, at the same price" },
+      { groupe: 'renforce', stat: 'prime', fr: "Prime : 60 % de plus par achat, au même prix", en: "Bounty: 60% more per purchase, at the same price" },
+      { groupe: 'renforce', stat: 'chance', fr: "Trèfle doré : 68 % de plus par achat, au même prix", en: "Golden Clover: 68% more per purchase, at the same price" },
+      { groupe: 'renforce', stat: 'combo', fr: "Combo : 80 % de plus par achat, au même prix", en: "Combo: 80% more per purchase, at the same price" },
+      { groupe: 'renforce', stat: 'tirelire', fr: "Tirelire : 2,2 fois plus par achat, au même prix", en: "Piggy Bank: 2.2 times as much per purchase, at the same price" },
+      { groupe: 'renforce', stat: 'precision', fr: "Précision : coûte 16 % moins cher", en: "Precision: costs 16% less" },
+      { groupe: 'renforce', stat: 'nid', fr: "Nid : coûte moitié moins cher en boutique (rien ne change dans les pièces)", en: "Nest: costs half as much in the shop (nothing changes in parts)" },
+      { groupe: 'modifie', fr: "Pièces : les bonus et les malus de Lames, Poids, Élan et Rotation sont plus petits, car chaque point compte plus au contact ; ceux de Blocage et de Perte de vitesse sont plus grands ; les autres suivent les nouveaux prix", en: "Parts: Blades, Weight, Momentum and Spin bonuses and penalties are smaller, since each point counts more on contact; Block and Spin loss ones are bigger; the others follow the new prices" },
+    ],
+  }] : []),
+  {
+    id: '2026-12-30-communaute', date: '2026-12-30', // 30/12 (Louis) : src/communaute.js
+    titre: { fr: 'Communauté', en: 'Community' },
+    lignes: [{ groupe: 'nouveau', fr: "Nouvel onglet « Communauté » sur l'accueil : écris à tes amis et discute dans le chat général (il faut un compte)", en: "New “Community” tab on the home screen: message your friends and talk in the general chat (account required)" },
+      { groupe: 'nouveau', fr: "Un message te gêne ? Tu peux le signaler 🚩 ou bloquer le joueur 🚫", en: "Is a message upsetting? You can report it 🚩 or block the player 🚫" }],
+  },
   ...(globalThis.__SANS_DEGATS_GOBELINS ? [] : [{
     id: '2026-12-30-degats', date: '2026-12-30',
     titre: { fr: 'Dégâts affichés', en: 'Damage shown' },
@@ -39,7 +71,7 @@ export const NOTES = [
       { groupe: 'modifie', fr: "Tous les coups font 15 % de dégâts en plus, contre les gobelins comme contre les toupies", en: "All hits deal 15% more damage, against goblins and tops alike" },
       ...(BLOCAGE_GOBELINS ? [{ groupe: 'renforce', stat: 'blocage', fr: "Blocage : marche aussi contre les gobelins, un contact bloqué ne fait plus perdre de vitesse de rotation", en: "Block: also works against goblins, a blocked contact no longer costs any spin" }] : []),
         ...(PRIX_PROPRE.blocage === 2.5 ? [{ groupe: 'affaibli', stat: 'blocage', fr: "Blocage : coûte 2,5 fois plus cher, et ses pièces en donnent moins ; chaque point donne autant qu'avant", en: "Block: costs 2.5 times as much, and its parts give less of it; each point gives as much as before" }] : []),
-        ...(PRIX_PROPRE.inertie === 1.8 ? [{ groupe: 'affaibli', stat: 'inertie', fr: "Inertie : coûte 1,8 fois plus cher, et ses pièces en donnent moins ; chaque point donne autant qu'avant", en: "Inertia: costs 1.8 times as much, and its parts give less of it; each point gives as much as before" }] : []),
+        ...(PRIX_PROPRE.inertie >= 1.8 ? [{ groupe: 'affaibli', stat: 'inertie', fr: "Inertie : coûte 1,8 fois plus cher, et ses pièces en donnent moins ; chaque point donne autant qu'avant", en: "Inertia: costs 1.8 times as much, and its parts give less of it; each point gives as much as before" }] : []),
       ...(NID_29_12 ? [{ groupe: 'modifie', stat: 'nid', fr: "Nid : un gobelin compte deux fois plus. Il coûte deux fois plus cher en boutique, et les pièces qui en retirent en retirent deux fois moins pour les mêmes bonus ; celles qui en ajoutent en donnent deux fois moins. Il reste toujours au moins 5 gobelins", en: "Nest: each goblin counts twice as much. It costs twice as much in the shop, and parts that remove goblins remove half as many for the same bonuses; parts that add goblins add half as many. At least 5 goblins always remain" }] : []),
       ...(ECARTS.attaque === 1 ? [] : [{ groupe: 'modifie', fr: "Au contact, les différences de stats se voient plus : Lames, Poids, Élan et Rotation comptent deux fois plus qu'avant au-dessus ou au-dessous de la toupie de base, l'Inertie cinq fois plus dans les chocs, contre un gobelin comme contre une toupie", en: "On contact, stat differences show more: Blades, Weight, Momentum and Spin count twice as much as before above or below the base top, Inertia five times as much in collisions, against a goblin just as against a top" }]),
       ...(POUVOIRS_UNIQUES ? [{ groupe: 'modifie', fr: "Arc électrique, Laser et Traînée de feu font les mêmes dégâts à une toupie qu'à un gobelin : en duel, environ 50 % de plus pour l'Arc et le Feu, 20 % de plus pour le Laser", en: "Electric Arc, Laser and Fire Trail deal the same damage to a top as to a goblin: in duels, about 50% more for Arc and Fire, 20% more for Laser" }] : []),

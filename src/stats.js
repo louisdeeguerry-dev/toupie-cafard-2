@@ -3,7 +3,7 @@
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
 import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT, PIECES_PLANCHER } from './data/pieces.js';
 import { ecartAttaque, partRecue } from './combat.js';
-import { ECARTS, TOILE_UNIQUE, TOILE_FREIN, POUVOIRS_UNIQUES, LASER_BASE, probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, HAUSSE_APRES_PALIERS, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT, RAPPORT_COUP, MEME_COUP, BLOCAGE_GOBELINS, GOBELINS_MINI } from './config.js';
+import { ECARTS, ECARTS_30_12, TOILE_UNIQUE, TOILE_FREIN, POUVOIRS_UNIQUES, LASER_BASE, probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, HAUSSE_APRES_PALIERS, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT, RAPPORT_COUP, MEME_COUP, BLOCAGE_GOBELINS, GOBELINS_MINI } from './config.js';
 // 26/12 (Coup de pouce) : réglé par l'Équilibreur (docs/EQUILIBRE-COUP-DE-POUCE.md ; avant : base 0,5). Tout le monde a le geste (base) ; la stat le rend plus fort.
 // Base basse exprès : le gain en gobelins plafonne vers une part de 0,5 ; en partant de 0,5, les points n'ajoutaient presque rien.
 // À points égaux, il doit rendre moins de vitesse que l'Élan (mesure : tests/pouce-vs-elan.mjs).
@@ -312,6 +312,7 @@ export function calculer(niv) {
     amplification: globalThis.__SANS_AMPLIFICATION ? 0 : globalThis.__MULTIPLICATIONS_27_12 ? 0.04 * Math.max(0, niv.amplification || 0) /* ancien : 1 point = +4 % du coup */ : P('amplification'), // 27/12 (valeurs fixes) : dégâts AJOUTÉS (contre un gobelin) au coup qui suit un bord ; jamais sous 0
     tours: 600 * plancherTours(f(0.19, L('puissance'))),
     vitesse: 0.95 * f(0.1, L('elan')),
+    ...(niv.multiElan || niv.multiPuissance ? { malusMulti: { vitesse: 0.95 * (1 - f(0.1, (niv.multiElan || 0) * POINT.elan)), tours: 600 * (1 - f(0.19, (niv.multiPuissance || 0) * POINT.puissance)) } } : {}), // 30/12 : malus fixe de l'Engrenage double (combat.js, ecartMulti)
     // 26/12 (Louis : Coup de pouce) : part de la vitesse du lancer rendue par le geste = base + pente × points (au plus 100 %).
     // La force de la stat se règle par POINT.pouce (src/data/pieces.js). Ancien jeu sans le geste : globalThis.__SANS_COUP_DE_POUCE = true
     pouce: globalThis.__SANS_COUP_DE_POUCE ? 0 : Math.max(0, Math.min(avantPouce() ? 1 : Infinity, BASE_POUCE + PENTE_POUCE * PENTE_GLOBALE * L('pouce'))),
@@ -369,7 +370,7 @@ export function niveauxToupie(equipe, achats = {}, nivPieces = {}) {
   const n = {};
   for (const id of Object.values(equipe)) {
     if (!PIECE[id]) continue;
-    for (const [k, v] of Object.entries(niveauxPiece(PIECE[id], nivPieces[id] || 1))) { n[k] = (n[k] || 0) + v; if (k === 'precision' && !PARFAIT_AVANT) n.precisionMalus = (n.precisionMalus || 0) + Math.min(0, v); /* 27/12 : part des malus (calculer) */ }
+    for (const [k, v] of Object.entries(niveauxPiece(PIECE[id], nivPieces[id] || 1))) { n[k] = (n[k] || 0) + v; if (k === 'precision' && !PARFAIT_AVANT) n.precisionMalus = (n.precisionMalus || 0) + Math.min(0, v); /* 27/12 : part des malus (calculer) */ if (ECARTS_30_12 && PIECE[id].niveaux.multi && k === 'elan') n.multiElan = v; if (ECARTS_30_12 && PIECE[id].niveaux.multi && k === 'puissance') n.multiPuissance = v; /* 30/12 : combat.js, ecartMulti */ }
   }
   if (!PARFAIT_AVANT) n.precisionMalus ??= 0; // sans malus de pièce, un total négatif vient d'ailleurs : compté entier
   for (const st of STATS) if (achats[st.id]) n[st.id] = (n[st.id] || 0) + achats[st.id]; // Multi-lancer : 1 achat = 1 toupie de plus, sans dégressivité
@@ -430,7 +431,7 @@ export function passifToupie(equipe) { return PIECE[equipe.ame]?.passif || null;
 // Puissance globale (pour simuler les duels entre bots) : somme pondérée des niveaux
 export function puissance(equipe, achats = {}, nivPieces = {}) {
   const n = niveauxToupie(equipe, achats, nivPieces);
-  return 40 + Object.entries(n).reduce((a, [k, v]) => k === 'precisionMalus' ? a : a + v * (STAT[k]?.special ? 1.3 : 1), 0);
+  return 40 + Object.entries(n).reduce((a, [k, v]) => k === 'precisionMalus' || k === 'multiElan' || k === 'multiPuissance' ? a : a + v * (STAT[k]?.special ? 1.3 : 1), 0);
 }
 
 // Effet d'un nombre de niveaux sur une stat, en unités réelles et signé (« +7 % de chance », « −5 g »)
