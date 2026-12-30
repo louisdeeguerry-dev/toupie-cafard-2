@@ -59,6 +59,30 @@ Première liste : 96 parties, graine 14, avant et après. Seconde : 48 parties, 
 ### D'où vient le retard de Feu, Tourbillon, Amplification
 Des malus, pas des bonus. L'assemblage du banc empile des pièces au même malus (Feu : 45 g, 0 dégât au bas de la fourchette). Tourbillon : facteur 0,55 ou 0,45, même place (6,46 et 6,43). Amplification : facteur 0,6 ou 1, même place (6,06 et 6,07), donc laissé à 1. Avec des pièces lourdes, les trois passent sous 4. Contrepartie : le Feu lourd passe de 4,86 à 1,90 (l'Élan est à 1,84 en ligne). L'Amplification lourde (2,00) n'a pas été mesurée avant le changement.
 
+## Feu, Tourbillon, Amplification, Veine, Diamètre : vérification du 30/12 au soir
+Tableau permanent (683 parties, ± 0,30, pièces de départ) : Amplification 4,07 ; Feu 4,22 ; Diamètre 4,67 ; Tourbillon 5,00 ; Veine 5,11. La moyenne est 4,5.
+
+Montages de niveau 5, MÊMES pièces avant et après, même graine (51), 96 parties, ± 0,15 à 0,46 :
+| Stat | Montage léger, avant → après | Montage lourd, avant → après |
+|---|---|---|
+| Diamètre | 2,92 → 4,46 | 2,68 → 2,35 |
+| Veine | 4,94 → 7,22 | 4,59 → 3,55 |
+| Tourbillon | 5,51 → 6,91 | 5,52 → 4,81 |
+| Amplification | 5,04 → 5,80 | 3,71 → 2,49 |
+| Feu | 4,79 → 5,80 | 5,17 → 2,37 |
+
+La baisse des montages légers est réelle (malus × 2,5), les meilleurs montages montent tous. Le 6,55 du Diamètre venait surtout des pièces choisies par le banc (Base tambour et Pointe rubis au lieu de la Base soucoupe). Seul le Tourbillon reste sous la moyenne partout.
+
+**Correction proposée, PAS posée : point de Tourbillon 0,07 → 0,105** (table POINT, prix inchangé). Mêmes graines (42 à 46), 485 parties, ± 0,34 à 0,38 :
+| Essai | Place du Tourbillon | Argent à l'étape 10 (moyenne = 100) |
+|---|---|---|
+| en ligne | 5,03 | 104 |
+| prix × 0,7 | 4,91 | 108 |
+| **point 0,105** | **4,26** | **109** |
+| point 0,14 | 3,83 | 113 |
+
+Avec 0,14, le montage lourd passe de 4,81 à 4,40 et le léger ne bouge pas (7,10). Avec 0,105, les montages de pièces ne sont pas mesurés.
+
 ## Pièges
 - La liste de pièces du banc (`piecesPour`) empile des pièces qui ont le même malus : ajouter à la main un assemblage lourd avant de dire qu'une famille est faible.
 - L'Endurance bascule vite : facteur 1,8 → place 1,67 ; facteur 2,4 → 3,04. Comparer deux réglages avec la MÊME graine.
