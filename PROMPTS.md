@@ -4632,3 +4632,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — arène à 1 m : la toupie de base garde sa taille (PC)
 **Prompt optimisé** : *Équilibreur.* Réduire seulement l'arène, pour avoir plus de rebonds sur les bords et plus de contacts. La toupie de base reste à 10,6 cm ; seuls les points de Diamètre et de Lames déployables baissent de 9 %.
 **État** : correction transmise (`arene-1m`), elle annule la réduction de la toupie de base.
+
+## 2026-12-30 — tout le jeu plus fluide (PC)
+**Prompt optimisé** : *Artiste* (affichage) et *Développeur* (réseau des duels). Rendre le jeu nettement plus fluide, en exploitant mieux la carte graphique et le processeur du joueur, sans perdre en beauté ni changer les règles. Mesurer d'abord, corriger les plus gros coûts ensuite.
+**Constat** : le rendu principal demande déjà la carte graphique puissante. **État** : lancé (`jeu-fluide`) ; `duel-fluide` passe avant le choix du build.
