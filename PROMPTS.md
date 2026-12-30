@@ -4616,3 +4616,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — arène de 1,10 m à 1 m (PC)
 **Prompt optimisé** : *Développeur.* Passer l'arène de 110 à 100 cm (gobelins et duels) et baisser du même ratio (0,909) le Diamètre et les Lames déployables. *Équilibreur* : vérifier ensuite toutes les stats sur la nouvelle taille.
 **Prévu** : toupie de base 10,6 → 9,6 cm ; achat commun de Diamètre +1,74 → +1,58 cm ; de Lames déployables +0,52 → +0,47 cm. **État** : transmis (`arene-1m`), après le son des messages.
+
+## 2026-12-30 — l'arène avant la Tirelire, et groupes de discussion (PC)
+**Prompt optimisé** : 1) *Équilibreur.* Passer l'arène à 1 m d'abord, puis mesurer la Tirelire dessus : plus de contacts, donc plus de dégâts, donc une Tirelire déjà un peu moins forte. 2) *Développeur.* Permettre des conversations de groupe entre amis, où tout le monde se parle en même temps.
+**État** : transmis (`arene-1m`, puis `tirelire-31-12` ; `groupes-amis`). Le SQL des groupes demandera l'accord de Louis.
