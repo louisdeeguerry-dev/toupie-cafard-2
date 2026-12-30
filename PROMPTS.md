@@ -4653,3 +4653,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — les stats de base ont-elles la même chance d'apparaître ? (PC)
 **Prompt optimisé** : *Équilibrage de la boutique*. Vérifier que les stats de base sortent toutes aussi souvent en boutique, surtout les lames.
 **Fait** : oui, déjà le cas. 400 000 boutiques tirées avec le vrai code : 14,6 à 14,8 % par boutique pour chaque stat, lames 14,7 % (seul le Nid, jamais commun, sort moins). Rien de changé : les lames sont plus chères depuis le 30/12, pas plus rares.
+
+## 2026-12-30 — la rareté du 1er achat change-t-elle le prix du 2e ? (PC)
+**Prompt optimisé** : *Économie de la boutique*. Confirmer que la rareté d'un achat n'influe pas sur le prix du suivant.
+**Fait** : confirmé avec le vrai calcul : après un 1er achat de lames commun, rare, épique ou légendaire, le 2e coûte toujours 142 / 185 / 227 / 312 selon SA rareté. Rien de changé.
