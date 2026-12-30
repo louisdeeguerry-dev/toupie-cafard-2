@@ -339,7 +339,7 @@ function bulle() { // 💬 : pastille = messages non lus
 }
 let signature = '';
 function suivreJeu() { // 2 fois par seconde : où en est-on, et la fenêtre gêne-t-elle un bouton ?
-  const c = !jeu.libre?.() ? '' : jeu.enPartie?.() ? 'partie' : ecran === 'menu' ? 'accueil' : '';
+  const c = !jeu.libre?.() ? '' : jeu.enPartie?.() ? 'partie' : ecran === 'menu' ? 'accueil' : ecran === 'ami' && !globalThis.__SANS_CHAT_DEFI_30_12 ? 'defi' : '';
   if (c !== contexte) { const partie = c === 'partie'; contexte = c; if (partie || !c) ouvert = false; signature = ''; prochainPastille = performance.now() + 5000; } // une partie commence : repliée
   if (page) return;
   if (!contexte) { peindre('rien', signature = 'rien', poserFenetre); return; } peint.rien = 0;
