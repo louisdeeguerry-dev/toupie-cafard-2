@@ -364,6 +364,7 @@ export function brancherCommunaute(j = {}) { // rend true si la page existe
     if (!CHAT_FIXE) { F.classList.add('libre'); B.classList.add('libre'); F.innerHTML = `<div id="chatReglages" class="cache" role="group" aria-label="Réglages du chat"><label for="chatFond"><span>Transparence du fond</span> <b id="chatFondVal" translate="no"></b></label><input type="range" id="chatFond" min="0" max="90" step="2">
       <span>Taille du texte</span><div class="cr-tailles">${TEXTES.map((x, i) => `<button type="button" class="btn second" data-commu="txt" data-t="${i}" title="${x}" aria-label="${x}">A</button>`).join('')}</div><button type="button" class="btn second" data-commu="remise">Remettre comme avant</button></div>
       <button type="button" id="chatReglage" data-commu="reglages" title="Réglages du chat" aria-label="Réglages du chat" aria-expanded="false">⚙️</button><div id="chatPoignee" title="Changer la taille"></div>`; }
+    if (!CHAT_FIXE) { B.title = 'Chat (glisser pour déplacer)'; const prise = document.createElement('div'); prise.id = 'chatPrise'; prise.title = 'Glisser pour déplacer'; $('chatReplier').before(prise); } // poignée visible
     document.body.append(F, B); if (!CHAT_FIXE) gestes(); F.addEventListener('click', clic); B.addEventListener('click', () => deplier()); for (const x of ['keydown', 'keyup', 'keypress']) addEventListener(x, touches, true);
     for (const x of ['pointerdown', 'wheel', 'contextmenu']) F.addEventListener(x, e => e.stopPropagation(), { passive: true }); // un doigt dans la fenêtre ne va jamais au jeu
   }
