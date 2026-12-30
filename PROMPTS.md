@@ -4519,3 +4519,11 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-29 — Multi-lancer toujours en vente à 600 💰 (PC)
 **Prompt optimisé** : Développeur. Entre les manches, ajouter à gauche des 4 offres une case toujours présente pour le Multi-lancer (« double lancer ») ; prix de 400 à 600 💰 (Louis a corrigé son premier chiffre, 1000) ; aucune réduction de boutique ne s'y applique ; PC et téléphone ; en ligne dès que vérifié.
 **Fait** : case à part (à gauche sur PC, sous les 4 offres sur téléphone), 600 puis ×2,5 (1500, 3750…), plein tarif même avec Soldes, Grandes soldes, Marché noir ou Tout gratuit, plus jamais tiré au hasard, absent du tutoriel. Ancien : `__MULTI_AVANT_29_12`. Essai : tests/multi-permanent.mjs.
+
+## 2026-12-30 — Dégâts affichés sur les gobelins, écarts de stats visibles, éclair (PC)
+**Prompt optimisé** : Développeur et Équilibreur. 1) Contre les gobelins, afficher les dégâts de chaque coup, comme à l'entraînement. 2) En duel, une différence de stats (attaque ou défense, au total) doit se sentir nettement : un achat commun de Lames ajoute au moins 2 % de dégâts sur la toupie adverse. 3) Expliquer pourquoi l'éclair fait moins de dégâts et le corriger s'il est trop faible.
+**Fait** : 1) en ligne sur les deux sites (`0b6e85f`), PC et format téléphone. 3) expliqué : 166 % de la vie d'un gobelin le 24/12, 43 % le 25/12, 36 % depuis le 28/12 (offre légendaire, étape 1). **En cours** : 2) et la valeur de l'éclair, chez l'Équilibreur.
+
+## 2026-12-30 — Pièce mythique, Communauté, bord trampoline (PC)
+**Prompt optimisé** : 1) Pièce mythique : seul bonus, 2 Coups de pouce par lancer ; malus énormes de Diamètre et de temps de rotation, pour pousser à aller vers les autres. 2) Onglet Communauté dès l'accueil : amis, messagerie entre amis, chat général. 3) Terrain à bords trampoline : même surface que le terrain de base.
+**En cours** : 1) et 3) codés et essayés à l'écran, pas en ligne (malus à doser) ; 2) chez le Développeur.
