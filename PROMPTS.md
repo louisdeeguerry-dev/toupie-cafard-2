@@ -4661,3 +4661,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — toutes les stats ont-elles la même évolution de prix ? (PC)
 **Prompt optimisé** : *Économie de la boutique*. Dire si le prix de chaque stat monte de la même façon d'achat en achat.
 **Fait** : oui, même courbe pour toutes (2e achat ≈ ×2,8 ; 5e ≈ ×13 ; 10e ≈ ×47), seul le prix de départ change (de 8 💰 Coup de pouce à 56 💰 Laser) ; exceptions : Nid et Multi-lancer. **Erreur corrigée** : les coûts cumulés de Tirelire donnés plus tôt (5 achats 213 💰, 10 achats 851 💰) étaient faux ; vrais : 605 et 3 687 💰. Les taux étaient justes.
+
+## 2026-12-30 — grande page d'équilibrage de la nuit (PC)
+**Prompt optimisé** : *Équilibreur*. Lancer beaucoup de parties avec huit toupies de base et des achats variés, relever la place finale selon les achats, classer toutes les stats ; vérifier surtout Nid et Coup de pouce (pas assez chers ?), Chance et Trèfle doré (trop forts ?).
+**Fait** : tableau existant relu (683 parties, arène de 1,10 m, moitié de l'argent dans une stat) : Coup de pouce 4,04, Trèfle doré 4,80, Chance 5,11, Nid 7,60 de place moyenne (1 = meilleur). Il ne voit pas les petites doses ni les mélanges : nouveau protocole « achats libres » confié à l'Équilibreur, sur l'arène de 1 m, après la Tirelire. Aucune valeur changée.
