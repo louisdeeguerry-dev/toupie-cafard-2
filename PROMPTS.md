@@ -4049,3 +4049,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Pièces plus fortes, deuxième passe (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Aucun bonus principal ne doit baisser (niveaux 1 et 5), viser × 1,3 ou plus ; ramener Feu, Tourbillon et Amplification sous 6 par les facteurs de pièces, en cherchant d'abord si la cause est le bonus ou le malus ; jusqu'à environ 7 % d'assemblages à 0 dégât acceptés ; morts en un coup stables ; fusionner regles-soir ; note, Excel, document, tests.
 **Fait** : aucune baisse, médiane × 1,65, 24 pièces sous × 1,3. Âme enclume toujours + 20 g. 0 dégât : 7,4 %. Feu 6,03, Tourbillon 6,44, Amplification 6,24 : la cause est leur malus, les facteurs n'y suffisent pas. docs/PIECES-X25-31-12.md. Branche `pieces-x25`, pas en ligne.
+
+## 2026-12-30 — Animation « Partie trouvée » : la toupie traverse l'écran (PC)
+**Prompt optimisé** : Artiste 3D. Quand une partie est trouvée, la vraie toupie du joueur fonce vers l'écran, frôle la caméra en feu et sort ; environ 1,2 s, centre lisible ensuite pour « PARTIE TROUVÉE » et ses boutons (Développeur). Couleurs du jeu, un seul éclat, fluide sur téléphone, fondu simple si animations réduites, son court.
+**Fait** : `src/partieTrouvee3d.js` et `sfx.partieTrouvee` (src/audio.js). Vidéos et planche : apercus/partie-trouvee/. Non publié, pas encore branché sur la recherche.
