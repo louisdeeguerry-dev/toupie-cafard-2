@@ -4620,3 +4620,11 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — l'arène avant la Tirelire, et groupes de discussion (PC)
 **Prompt optimisé** : 1) *Équilibreur.* Passer l'arène à 1 m d'abord, puis mesurer la Tirelire dessus : plus de contacts, donc plus de dégâts, donc une Tirelire déjà un peu moins forte. 2) *Développeur.* Permettre des conversations de groupe entre amis, où tout le monde se parle en même temps.
 **État** : transmis (`arene-1m`, puis `tirelire-31-12` ; `groupes-amis`). Le SQL des groupes demandera l'accord de Louis.
+
+## 2026-12-30 — choix du build après « Partie trouvée » (PC)
+**Prompt optimisé** : *Développeur.* Une fois que tous les joueurs ont accepté et sont dans la partie, ouvrir chez tous un écran de choix du build pendant 20 s ; chacun valide, puis la partie se lance (tout de suite si tous ont validé).
+**État** : transmis (`choix-build`, après l'arène).
+
+## 2026-12-30 — duels en ligne fluides (PC)
+**Prompt optimisé** : *Testeur* puis *Développeur.* Supprimer les saccades et les sauts des combats en ligne : mesurer si le réseau ou l'affichage est en cause, trouver la solution et l'appliquer.
+**Constat dans le code** : le joueur qui calcule le duel envoie les positions 10 fois par seconde par un relais public gratuit. **État** : mesure lancée (`mesure-duel-ligne`), correction ensuite (`duel-fluide`).
