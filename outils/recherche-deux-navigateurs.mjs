@@ -107,7 +107,7 @@ async function etat(p) {
     const aug = document.querySelector('.aug-carte'); if (vis(aug)) aug.click();
     if (vis($('pret'))) $('pret').click();
     const acc = $('accelerer'); if (vis(acc) && !/×3/.test(acc.textContent)) acc.click();
-    const rc = $('rechercheClasse');
+    const rc = vis($('barreRecherche')) ? $('barreRecherche') : $('rechercheClasse'); // 30/12 : petite barre
     return { phase: P.phase, type: P.type, recherche: vis(rc), titreRech: rc?.querySelector('.recherche-titre')?.textContent, etatRech: $('rechercheEtat')?.textContent,
       temps: $('rechercheTemps')?.textContent, n: $('rechercheN')?.textContent, multi: !!P.multi, elimine: !!P.moi?.elimine,
       adversaire: P.type === 'duel' ? P.adversaire?.nom ?? null : null, moi: P.moi?.nom, fin: vis($('fin')), finClasse: vis($('finClasse')) ? $('finClasse').textContent : null,

@@ -66,7 +66,9 @@ export async function payer(produit, infos, piece) {
   if (!paiementPret()) return false;
   const accord = await demanderAccord(infos);
   if (!accord) return false;
-  location.href = await pageDePaiement(produit, accord, langueJeu() === 'en' ? 'en' : 'fr', piece);
+  const quitter = () => dispatchEvent(new Event('tc2-paiement')); quitter(); // 30/12 : une recherche de partie s'annule avant de quitter le jeu (src/classe.js)
+  const adresse = await pageDePaiement(produit, accord, langueJeu() === 'en' ? 'en' : 'fr', piece);
+  quitter(); location.href = adresse;
   return true;
 }
 

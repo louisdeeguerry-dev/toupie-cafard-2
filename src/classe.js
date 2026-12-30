@@ -16,7 +16,7 @@ import { $ } from './outils.js';
 import { creerSalon, rejoindreSalon, lancerPartie, fermerSalon, salon as SALON, repriseSauvee } from './multi.js';
 import { partie } from './match.js';
 import { rangDe } from './progression.js';
-import { ouvrirTrouvee, fermerTrouvee, preparerSon, rendreSon } from './partieTrouvee.js';
+import { ouvrirTrouvee, fermerTrouvee, preparerSon, rendreSon, preparerTrouvee, oublierTrouvee } from './partieTrouvee.js';
 
 // 25/12 (chef de projet) : ÉTEINT par défaut jusqu'à l'essai réel avec Louis : l'ancien classé reste celui de tous ; le nouveau
 // s'allume avec ?classe=1 dans l'adresse (gardé pour la session de l'onglet). Éteint : aucun appel classe_* au serveur.
@@ -30,6 +30,9 @@ const ATTENTE_MAX = 30, INJOIGNABLE = 12000; // s : départ au plus tard ; ms sa
 // Le serveur tire l'heure du départ : ici, seulement le temps écoulé. Serveur sans ces fonctions : ancienne recherche, jusqu'au rechargement.
 // Avant : globalThis.__SANS_ACCEPTER_30_12 = true
 const ACCEPTER = !RECHERCHE_AVANT && !globalThis.__SANS_ACCEPTER_30_12, SANS_SERVEUR = 10000, DELAI_APPEL = 8000;
+// 30/12 (Louis) : la recherche continue dans tous les menus : petite barre (#barreRecherche) au lieu de l'écran plein, qui ne sert plus qu'à la
+// connexion à l'arène. Même interrupteur.
+const BARRE = ACCEPTER;
 let ancienServeur = false, refusEnCours = null;
 const fonctionAbsente = e => /PGRST202|42883|fonction_inconnue/.test(`${e?.code || ''} ${e?.message || ''}`);
 const avecDelai = p => Promise.race([p, new Promise((_, non) => setTimeout(() => non(new Error('delai')), DELAI_APPEL))]);
@@ -89,6 +92,7 @@ function socles(n) {
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function horloge() {
   if (!R) return;
+  if (BARRE) $('barreTemps').textContent = mmss((performance.now() - R.t0) / 1000);
   if (RECHERCHE_AVANT) { $('rechercheTemps').textContent = mmss(Math.max(R.attente || 0, (performance.now() - R.t0) / 1000)); return; }
   if (R.accepter) return horlogeAccepter();
   // 26/12 : temps restant sur 30 s (attente du plus ancien du groupe, donnée par le serveur, puis l'horloge d'ici entre deux battements)
@@ -109,13 +113,13 @@ function horlogeAccepter() {
   if (R.mode === 'normale' && (R.coupe || !R.joint) && t - R.t0 > ATTENTE_MAX * 1000 && muet > SANS_SERVEUR) return horsLigne();
   if (R.mode === 'classee' && muet > INJOIGNABLE) return injoignable();
 }
-// Pas de réponse à temps : retour à l'accueil (le serveur m'a déjà sorti de la recherche)
+// Pas de réponse à temps : fin de la recherche, on reste sur la page (le serveur m'a déjà sorti de la recherche)
 function sorti() { const rap = R.rappels; arreter(); montrer(false); rap.ferme?.(); rap.sorti?.('Tu n\'as pas répondu à temps', 'Relance une partie quand tu es prêt'); }
 // Normale sans serveur : la partie contre des bots, après la même attente (jamais présentée comme des joueurs trouvés)
 function horsLigne() { const rap = R.rappels; arreter(); montrer(false); rap.horsLigne?.(); }
 // Classée sans serveur : message et retour, aucune partie
 function injoignable() {
-  const rap = R.rappels; arreter(); etat(INJOIGNABLE_TEXTE); $('rechercheTemps').textContent = '—';
+  const rap = R.rappels; arreter(); if (BARRE) { montrer(false); rap.sorti?.(INJOIGNABLE_TEXTE); return; } etat(INJOIGNABLE_TEXTE); $('rechercheTemps').textContent = '—';
   setTimeout(() => { if (!R && !M && !$('rechercheClasse').classList.contains('cache') && $('rechercheEtat').textContent === INJOIGNABLE_TEXTE) { montrer(false); rap.ferme?.(); } }, 5000);
 }
 // Appels de la recherche : classe_* (compte) ou normale_* (sans compte, jeton + pseudo)
@@ -129,7 +133,7 @@ async function chercher() {
   try { return await avecDelai(r0.mode === 'normale' ? appelPublic('normale_chercher', { p_jeton: jetonNormale(), p_pseudo: r0.pseudo || 'Joueur' }, !globalThis.__SANS_AMIS_28_12) : appelServeur('classe_chercher')); }
   catch (e) {
     if (!fonctionAbsente(e)) throw e;
-    ancienServeur = true; r0.accepter = false; if (R !== r0) throw e;
+    ancienServeur = true; r0.accepter = false; oublierTrouvee(); if (R !== r0) throw e;
     return appelRecherche('rejoindre');
   }
 }
@@ -157,15 +161,27 @@ function recevoir(r0, r, n) {
   if (r.etat === 'aucun') { if (r.rate || (r0.prop && r0.oui !== r0.prop)) return sorti(); r0.prop = null; fermerTrouvee(); appel('rejoindre'); return; } // (oublié par le serveur : on rentre de nouveau)
   if (r.etat === 'trouvee') {
     noterPoints(r); r0.prop = r.proposition; r0.propFin = performance.now() + r.reste * 1000; r0.rappel = 1;
-    ouvrirTrouvee({ ...r, repondu: r.repondu || r0.oui === r.proposition }, { toupie: r0.rappels.toupie, repondre }); return;
+    $('annulerRechercheNon')?.click(); // « annuler la recherche ? » n'a plus lieu d'être
+    ouvrirTrouvee({ ...r, repondu: r.repondu || r0.oui === r.proposition }, { toupie: maToupie(r0), repondre }); return;
   }
   r0.rappel = r.etat === 'file' ? r.rappel ?? 3 : 3;
-  if (r.etat === 'file' && r0.prop) { r0.prop = null; fermerTrouvee(); etat('Un joueur n\'a pas accepté. La recherche continue.'); }
+  if (r.etat === 'file' && r0.prop) { r0.prop = null; fermerTrouvee(); etat('Un joueur n\'a pas accepté. La recherche continue.'); preparer(r0); }
   maj(r);
 }
-function etat(texte) { $('rechercheEtat').textContent = texte; }
-function montrer(oui) { $('rechercheClasse').classList.toggle('cache', !oui); }
-function titre(mode) { const el = $('rechercheClasse')?.querySelector('.recherche-titre'); if (el) el.textContent = mode === 'normale' ? 'Partie normale' : 'Partie classée'; }
+function etat(texte) { $('rechercheEtat').textContent = texte; if (BARRE) $('barreEtat').textContent = texte === 'Recherche d\'adversaires…' ? '' : texte; }
+function montrer(oui) {
+  if (!BARRE) { $('rechercheClasse').classList.toggle('cache', !oui); return; }
+  const barre = !!oui && !!R; $('barreRecherche').classList.toggle('cache', !barre); document.body.classList.toggle('en-recherche', barre);
+  $('rechercheClasse').classList.toggle('cache', !oui || barre); // l'écran plein : connexion à l'arène seulement
+  dispatchEvent(new Event('resize')); // la scène 3D, la barre du haut et le chat se recalent
+}
+// L'animation se prépare d'avance avec la toupie équipée ; changée dans l'atelier : préparée de nouveau
+const maToupie = r => typeof r.rappels.toupie === 'function' ? r.rappels.toupie() : r.rappels.toupie;
+const preparer = r0 => { if (R === r0 && r0.accepter && !r0.prop) preparerTrouvee(maToupie(r0)); };
+let aRefaire = 0;
+export function toupieChangee() { const r0 = R; clearTimeout(aRefaire); if (r0?.accepter) aRefaire = setTimeout(() => preparer(r0), 1200); }
+export const rechercheEnCours = () => R?.mode || null;
+function titre(mode) { if (BARRE) $('barreMode').textContent = mode === 'normale' ? 'Partie normale' : 'Partie classée'; const el = $('rechercheClasse')?.querySelector('.recherche-titre'); if (el) el.textContent = mode === 'normale' ? 'Partie normale' : 'Partie classée'; }
 
 // ---------------------------------------------------------------- Recherche
 // rappels.trouve(etat) : partie trouvée (étape B) ; rappels.ferme() : retour à l'accueil
@@ -175,10 +191,11 @@ export async function rechercher(rappels = {}) {
   const mode = !RECHERCHE_AVANT && rappels.mode === 'normale' ? 'normale' : 'classee';
   if (mode === 'classee' && !connecte()) { await ouvrirCompte(null, RAISON); return; } // succès : la page se recharge sur le compte
   R = { mode }; // (pour le verrou d'onglet de la bonne file)
-  if (!prendreOnglet()) { titre(mode); montrer(true); socles(1); $('rechercheN').textContent = '1 / 8'; etat('La recherche est déjà ouverte dans un autre onglet.'); $('rechercheTemps').textContent = '—'; R = { mode, t0: performance.now(), rappels, bloque: true }; return; }
+  if (!prendreOnglet()) { titre(mode); montrer(true); socles(1); $('rechercheN').textContent = '1 / 8'; etat('La recherche est déjà ouverte dans un autre onglet.'); $('rechercheTemps').textContent = $('barreTemps').textContent = '—'; R = { mode, t0: performance.now(), rappels, bloque: true }; return; }
   R = { mode, pseudo: rappels.pseudo, t0: performance.now(), rappels, attente: 0, coupe: false };
   titre(mode); montrer(true); socles(1); $('rechercheN').textContent = '1 / 8'; etat('Recherche d\'adversaires…');
   R.accepter = ACCEPTER && !ancienServeur; if (R.accepter) preparerSon();
+  preparer(R);
   R.horloge = setInterval(horloge, 250); horloge();
   const r0 = R;
   if (refusEnCours) { await refusEnCours; if (R !== r0) return; } // mon refus d'abord, sinon le serveur me redonnerait la même partie
@@ -234,7 +251,7 @@ async function reprise() {
 }
 function arreter() {
   if (!R) return;
-  clearInterval(R.minuteur); clearInterval(R.horloge); fermerTrouvee(); rendreSon();
+  clearInterval(R.minuteur); clearInterval(R.horloge); clearTimeout(aRefaire); fermerTrouvee(); oublierTrouvee(); $('annulerRechercheNon')?.click(); rendreSon();
   if (!R.bloque) rendreOnglet();
   R = null;
 }
@@ -255,7 +272,8 @@ export async function partieEnCours() {
 export const oublierMatch = () => ecrire(CLE_MATCH, null);
 
 export function initClasse() {
-  $('rechercheAnnuler')?.addEventListener('click', annulerRecherche);
+  $('rechercheAnnuler')?.addEventListener('click', annulerRecherche); $('barreAnnuler')?.addEventListener('click', annulerRecherche);
+  addEventListener('tc2-paiement', () => { if (R) annulerRecherche(); }); // départ vers la page de paiement : on quitte la recherche avant
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && R && !R.bloque) appel('battre'); });
   addEventListener('pagehide', () => { if (R && !R.bloque) { appelRecherche('quitter').catch(() => {}); rendreOnglet(); } });
   addEventListener('storage', e => { if (e.key === cleOnglet() && R?.bloque && !e.newValue) { const rap = R.rappels; arreter(); montrer(false); rechercher(rap); } }); // l'autre onglet a fini : on peut chercher ici

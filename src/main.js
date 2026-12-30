@@ -36,7 +36,7 @@ import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant }
 import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
 import { quandResultat, pointsServeur, lireLadder } from './classe.js'; // 27/12 : statistiques du classé (29/12 : points pour les récompenses de fin de mois)
 import { compterClassee } from './progression.js';
-import { classeEnLigne, normaleEnLigne, matchNormale, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur, suiviEnCours } from './classe.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
+import { classeEnLigne, normaleEnLigne, matchNormale, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur, suiviEnCours, rechercheEnCours, annulerRecherche, toupieChangee } from './classe.js'; import { passageTrouvee } from './partieTrouvee.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
 if (globalThis.__CROIX_ACCUEIL_AVANT) document.documentElement.classList.add('croix-avant'); // 26/12 : sans la ✕ de retour à l'accueil (Missions, Réglages, Entre amis, Boutique, Collection, Classement, compte) ni Échap sur Classement et compte
 else {
@@ -107,7 +107,32 @@ document.addEventListener('click', e => { if (e.target.closest?.('[data-compte-c
 initClasse();
 // 24/12 : partie classée trouvée : le salon multijoueur du match (src/classe.js) ; reprise au démarrage : après rappelsSalon
 const messageAccueil = (t, sous) => annonceSucces(t, sous, 4000); // 30/12 : sorti de la recherche faute de réponse (UI.bandeau est caché hors partie)
-function entrerMatch(r) { activerAudio(); jouerMatch(r, { profil: profilMoi(), rappels: rappelsSalon(() => {}) }); }
+// 30/12 (Louis) : la partie est trouvée où que soit le joueur : fenêtres et page fermées, sauvegarde faite, puis départ avec la toupie équipée maintenant
+function fermerTout() {
+  document.activeElement?.blur?.(); // (un build en cours de renommage est enregistré)
+  $('accordAnnuler')?.click(); $('mnFermer')?.click(); $('annulerRechercheNon')?.click();
+  if (!$('achatVoile').classList.contains('cache')) fermerAchat();
+  fermerInspecteur(); fenetreAide.classList.add('cache'); if (!$('compte').classList.contains('cache')) $('compteCroix').click();
+  if ($('remiseRangVoile')) remiseAMontrer = remiseMontree; // récompense déjà donnée : son message reviendra à l'accueil, comme le cadeau
+  for (const e of document.querySelectorAll('#cadeauFenetre, #remiseRangVoile, #notesVoile, #concoursVoile, #recompensesVoile, #rangsVoile, #ladderVoile, #notifFenetre, .roue-voile')) e.remove();
+  if (ouverture) { finirOuverture(); ouverture = null; UI.montrer('ouverture', false); } // les lots sont déjà dans la sauvegarde
+  sauver(save); allerA('menu');
+}
+// Autre chose à lancer pendant la recherche (partie, salon, tutoriel, entraînement) : on propose de l'annuler d'abord
+function pendantRecherche(suite, texte = 'Une partie est en cours de recherche. Il faut l\'annuler pour lancer autre chose.') {
+  if (!rechercheEnCours()) return false; if ($('annulerRechercheVoile')) return true;
+  const v = document.createElement('div'); v.id = 'annulerRechercheVoile'; v.className = 'voile'; v.style.zIndex = 62;
+  v.innerHTML = `<div class="panneau" role="dialog" aria-modal="true" aria-labelledby="annulerRechercheTexte" style="width:min(400px,100%);text-align:center;display:grid;gap:14px">
+    <p id="annulerRechercheTexte" style="margin:0;font-size:1.1em;line-height:1.4">${texte}</p>
+    <button class="btn large" id="annulerRechercheNon" type="button" style="min-height:48px">Continuer à chercher</button>
+    <button class="btn second large" id="annulerRechercheOui" type="button" style="min-height:48px">Annuler la recherche</button></div>`;
+  const fermer = () => { removeEventListener('keydown', touche, true); v.remove(); }, touche = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); fermer(); } };
+  addEventListener('keydown', touche, true); document.body.append(v);
+  $('annulerRechercheNon').onclick = fermer; v.onclick = e => { if (e.target === v) fermer(); };
+  $('annulerRechercheOui').onclick = () => { fermer(); annulerRecherche(); suite?.(); };
+  $('annulerRechercheNon').focus({ preventScroll: true }); return true;
+}
+function entrerMatch(r) { fermerTout(); activerAudio(); jouerMatch(r, { profil: profilMoi(), rappels: rappelsSalon(() => {}) }); }
 if (monnaieTouchee) sauver(save); // 24/12 : monnaie de l'ancien mode test retirée (save.js corrigerMonnaie) : copie locale et en ligne
 const TACTILE = window.matchMedia?.('(pointer: coarse)').matches;
 const DUEL_HUD_AVANT = !!globalThis.__DUEL_HUD_AVANT;
@@ -141,7 +166,7 @@ let generationVitrine = 0;
 function majVitrine(slotChange = null) {
   const generation = ++generationVitrine, equipe = save.equipe;
   definirMesSkins(skinsPortes());
-  majSetSkin();
+  majSetSkin(); toupieChangee(); // 30/12 : l'animation « Partie trouvée » montre la toupie équipée
   majModeles(save.equipe, slotChange, save.niveauxPieces);
   terrainVitrine(save.terrain);
   bureauVitrine(save.bureau || 'bois');
@@ -154,10 +179,10 @@ const atelier = UI.creerAtelier(save, {
   onChange() { sauver(save); },
   onEquipe(slot) { majVitrine(slot); },
   onSelection(onglet, slot) { selectionAtelier(onglet, slot); },
-  onJouer: () => (save.tutoFait && save.mode === 'bots' && MODES.bots ? demarrer({ direct: true }) // 26/12 : contre des bots, tout de suite, sans file ni réseau
-    : save.tutoFait && save.mode === 'classee' && classeEnLigne() ? avantClassee().then(() => rechercher({ mode: 'classee', trouve: entrerMatch, toupie: profilMoi(), sorti: messageAccueil })) // 29/12 : récompense du mois d'abord (points lus avant de rejouer)
+  onJouer: () => (rechercheEnCours() && rechercheEnCours() === ({ bots: '', classee: 'classee' }[save.mode] ?? 'normale') ? pendantRecherche(null, 'Une partie est déjà en cours de recherche.') : pendantRecherche(() => $('jouer').click())) || (save.tutoFait && save.mode === 'bots' && MODES.bots ? demarrer({ direct: true }) // 26/12 : contre des bots, tout de suite, sans file ni réseau
+    : save.tutoFait && save.mode === 'classee' && classeEnLigne() ? avantClassee().then(() => { if (mode === 'atelier' && !partie.active) rechercher({ mode: 'classee', trouve: entrerMatch, toupie: profilMoi, sorti: messageAccueil }); }) // 29/12 : récompense du mois d'abord (points lus avant de rejouer)
     // 26/12 (étape 4) : vraie recherche de joueurs en normale aussi (sans compte) ; serveur injoignable : partie contre des bots après l'attente
-    : save.tutoFait && save.mode !== 'classee' && normaleEnLigne() ? rechercher({ mode: 'normale', pseudo: monNom(), trouve: entrerMatch, toupie: profilMoi(), sorti: messageAccueil, horsLigne: () => { if (!MODE_BOTS_AVANT) avisDepart = 'Serveur injoignable : partie contre des bots'; demarrer({ direct: true }); } })
+    : save.tutoFait && save.mode !== 'classee' && normaleEnLigne() ? rechercher({ mode: 'normale', pseudo: monNom(), trouve: entrerMatch, toupie: profilMoi, sorti: messageAccueil, horsLigne: () => { fermerTout(); if (!MODE_BOTS_AVANT) avisDepart = 'Serveur injoignable : partie contre des bots'; demarrer({ direct: true }); } })
     : demarrer()),
   onBoite: () => boite(),
   onBureau: id => bureauVitrine(id),
@@ -200,7 +225,7 @@ window.__fusionEnJeu = o => {
 // seulement ; vérifié au lancement, toutes les 5 min à l'accueil et avant chaque recherche classée ; jeu ouvert à minuit : points
 // notés à l'instant de la fin du mois. Message : vraie fenêtre à l'accueil (jamais en partie, pendant le tutoriel ni sur une autre fenêtre).
 const lireRemise = { ladder: () => lireLadder(), mois: id => appelServeur('recompense_rang_mois', { p_mois: id }) };
-let remiseAMontrer = null;
+let remiseAMontrer = null, remiseMontree = null;
 function verifierRemise() {
   const uid = joueurConnecte()?.uid;
   return verifierRecompense({ save, uid, permis: cadeauPermis() && classeEnLigne(), lire: lireRemise, sauver }).then(r => {
@@ -211,7 +236,7 @@ function verifierRemise() {
 function montrerRemise() {
   if (!remiseAMontrer || document.getElementById('remiseRangVoile')) return;
   if (!save.tutoFait || mode !== 'atelier' || ecranActuel !== 'menu' || ouverture || autreFenetre()) return; // réessayé plus bas
-  const r = remiseAMontrer; remiseAMontrer = null;
+  const r = remiseMontree = remiseAMontrer; remiseAMontrer = null;
   fenetreRemise(r.donne, r.mois, () => { UI.son?.('piece'); try { atelier.rendre(); } catch { /* rien */ } });
 }
 // La recherche classée attend la vérification (au plus 6 s) : les points du mois écoulé sont lus avant de pouvoir en rejouer une
@@ -234,7 +259,7 @@ if (recompensesActives()) {
 }
 majJouer();
 // Refaire le tutoriel quand on veut (Réglages ou accueil) : il se lance tout de suite, sans rien bloquer ; la récompense n'est donnée qu'une fois
-for (const id of ['refaireTuto', 'refaireTutoMenu']) document.getElementById(id)?.addEventListener('click', () => { if (mode === 'atelier') demarrer({ tuto: true }); });
+for (const id of ['refaireTuto', 'refaireTutoMenu']) document.getElementById(id)?.addEventListener('click', () => { if (mode === 'atelier' && !pendantRecherche(() => demarrer({ tuto: true }))) demarrer({ tuto: true }); });
 majVitrine();
 // 17/12 soir : la plaque du build (atelier) se place juste sous la toupie de la vitrine (suit le décalage de la caméra)
 const _pp = new THREE_V(); let _ppX = null;
@@ -327,6 +352,7 @@ fenetreAide.addEventListener('click', e => { if (e.target === fenetreAide) fenet
 // Un clic sur une ligne équipe ce build (la toupie et le lanceur changent à droite) ; « Ouvrir » (ou double-clic) passe
 // à l'édition : toupie à gauche, colonne des emplacements à droite.
 import { $, esc } from './outils.js';
+import { fermer as fermerInspecteur } from './inspecteur.js';
 import { brancherNotes } from './notes-maj.js';
 let renomme = -1, enListeBuilds = false, dernierClic = { i: -1, t: 0 };
 function pageBuilds(ouvrir) {
@@ -732,6 +758,7 @@ async function actualiserApresPartie(essai = 0) {
 const btnActu = document.getElementById('btnActualiser');
 if (btnActu && !ACTUALISATION) btnActu.remove();
 else if (btnActu) btnActu.onclick = async () => {
+  if (pendantRecherche(() => btnActu.click())) return;
   if (mode !== 'atelier' || partie.active || SALON.net) { UI.bandeau('🎮 Termine d\'abord ta partie', '', 2200); return; }
   btnActu.disabled = true;
   try {
@@ -864,6 +891,7 @@ function gobelinsSuivis() {
 }
 let avant = performance.now(), t = 0;
 function boucle(maintenant) {
+  if (passageTrouvee() && mode === 'atelier') { avant = maintenant; requestAnimationFrame(boucle); return; } // 30/12 : la toupie de « Partie trouvée » passe : la scène de la page garde sa dernière image
   if (!boutiqueNette()) surveillerPerf(maintenant - avant); // boutique plus fine sur téléphone (27/12) : elle a son propre repli, le réglage du jeu n'en pâtit pas
   const dtReel = Math.min(0.05, (maintenant - avant) / 1000);
   // acceleration : tests auto ; facteurTemps : arrêt sur image et ralenti des gros chocs
@@ -1334,6 +1362,7 @@ const rappelsSalon = st => ({
   statut: st, erreur: t => { st(t); majSalon({ ouvert: false }); },
   salon: () => majSalon(),
   demarrer() {
+    if (rechercheEnCours()) { annulerRecherche(); fermerTout(); } // 30/12 : l'hôte de mon salon lance la partie pendant que je cherche
     majSalon({ ouvert: false }); statut('');
     modeleLanceur(save.equipe);
     for (const e of ECRANS) UI.montrer(e, false);
@@ -1371,6 +1400,7 @@ function proposerReprise() {
   document.body.appendChild(c);
   c.querySelector('[data-non]').onclick = () => { oublierReprise(); c.remove(); };
   c.querySelector('[data-oui]').onclick = () => {
+    if (pendantRecherche(() => c.querySelector('[data-oui]').click())) return;
     c.remove(); activerAudio(); UI.bandeau('↩️ Retour dans la partie…', '', 2500);
     rejoindreSalon(R.code, profilMoi(), { ...rappelsSalon(statut), erreur: t => UI.bandeau(t, '', 3500) }, R.classe || null);
   };
@@ -1378,7 +1408,7 @@ function proposerReprise() {
 $('quitterSalon').onclick = () => { essaiDefi++; fermerSalon(); majSalon({ ouvert: false }); statut(''); };
 $('salonBots').onchange = e => choisirBots(e.target.checked);
 document.querySelectorAll('[data-mode-salon]').forEach(b => { b.onclick = () => choisirMode(b.dataset.modeSalon); });
-$('lancerDefi').onclick = () => lancerMulti();
+$('lancerDefi').onclick = () => pendantRecherche(() => lancerMulti()) || lancerMulti();
 function brancher(c, hote) {
   conn = c;
   statut(hote ? 'En attente de ton ami…' : 'Connexion à ton ami…');
@@ -1435,6 +1465,7 @@ function brancher(c, hote) {
 // ceux de la nouvelle (retour des testeurs : « Rejoindre » après « Créer » affichait l'erreur de la création)
 let essaiDefi = 0;
 $('creerDefi').onclick = async () => {
+  if (pendantRecherche(() => $('creerDefi').click())) return;
   if (!save.tutoFait) { statut('🎓 Termine d\'abord le tutoriel (bouton TUTORIEL du menu).'); return; }
   activerAudio(); finirDefi(); statut('Création du salon…');
   const n = ++essaiDefi, st = t => { if (n === essaiDefi) statut(t); };
@@ -1454,6 +1485,7 @@ $('creerDefi').onclick = async () => {
   } catch (e) { st('Impossible de créer le salon : ' + e.message); }
 };
 async function rejoindre(code) {
+  if (pendantRecherche(() => rejoindre(code))) return;
   if (!save.tutoFait) { statut('🎓 Termine d\'abord le tutoriel (bouton TUTORIEL du menu).'); return; }
   activerAudio(); finirDefi(); statut('Connexion au salon ' + code.trim().toUpperCase() + '…');
   const n = ++essaiDefi, st = t => { if (n === essaiDefi) statut(t); };
@@ -1473,6 +1505,7 @@ if (codeLien) { allerA('ami'); $('codeAmi').value = codeLien.toUpperCase(); rejo
 
 // ---------------------------------------------------------------- Entraînement (mannequin immobile, vie infinie)
 document.getElementById('entrainement').addEventListener('click', () => {
+  if (pendantRecherche(() => document.getElementById('entrainement').click())) return;
   activerAudio();
   demarrerEntrainement({ ...save.equipe }, { ...save.niveauxPieces }, save.bureau || 'bois', skinsPortes());
   UI.aide(AIDE); // comment lancer (retour des testeurs : rien ne l'indiquait à l'entraînement)
