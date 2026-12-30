@@ -31,3 +31,10 @@ Le jeu n'utilise pas le temps réel de Supabase (les salons passent par PeerJS e
 - `node outils/communaute-pglite.mjs <pglite> [dossier privé]` : SQL, droits, retrait, réinstallation.
 - `node outils/communaute-ecran.mjs <pglite> [captures]` : le jeu, PC et téléphone, avec le vrai SQL dans une base locale.
 - Non vérifié : vrai téléphone et son clavier, vraie base, appels simultanés.
+
+## Amis en ligne / hors ligne (30/12)
+- Serveur : `docs/supabase/amis-presence.sql`, après amis.sql et communaute.sql (à rejouer si l'un des deux l'est) ; retrait : `amis-presence-retrait.sql`, avant communaute-retrait.sql. Sans ce fichier, le jeu n'affiche aucun statut et ne fait aucun appel de plus.
+- Une ligne par joueur (heure du dernier appel), écrasée une fois par minute au plus, effacée au bout d'un jour. « En ligne » = moins de 2 min. Le serveur rend les pseudos des amis acceptés en ligne (`en_ligne`), jamais l'heure.
+- Les lectures existantes suffisent sur l'accueil et avec le chat. Ailleurs (atelier, boutique, salon…), le jeu refait `ami_nouvelles` si rien n'est arrivé depuis 45 s, sinon le joueur y paraîtrait hors ligne ; toutes les 20 s quand la liste d'amis est affichée.
+- Case « Montrer à mes amis que je suis en ligne » : `ami_presence_regler`, réglage gardé avec le compte.
+- Ancien affichage : `globalThis.__SANS_PRESENCE_30_12`. Essais : `outils/amis-presence-pglite.mjs` et `outils/amis-presence-ecran.mjs` (argument : dossier PGlite).
