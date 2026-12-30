@@ -479,6 +479,8 @@ export default {
 "Partie classée": "Ranked game",
 "Partie trouvée ! Connexion à l'arène…": "Game found! Connecting to the arena…",
 "La partie a commencé sans toi.": "The game started without you.",
+"Impossible de rejoindre les autres joueurs. Relance une recherche.": "Can't reach the other players. Start a new search.",
+"Connexion au relais…": "Connecting to the relay…",
 "⏳ Résultat classé : le serveur compare les résultats des joueurs…": "⏳ Ranked result: the server is comparing the players' results…",
 "⚖️ Résultats différents entre les joueurs : partie non comptée.": "⚖️ Players reported different results: game not counted.",
 "Partie classée non comptée.": "Ranked game not counted.",

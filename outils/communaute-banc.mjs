@@ -31,7 +31,7 @@ export const regler = (c, v) => db.query('select public.commu_admin_regler($1, $
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.png': 'image/png', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 export const nav = await chromium.launch({ channel: 'chrome', headless: true }), dehors = new Set(), ORIGINE = 'http://localhost:8149';
 const SAUVE = { epoque: '2026-11-29a', monnaieVerifiee: 1, tutoFait: true, tutoRecompense: true, parties: 3 };
-export async function page(i, { tel = false, langue = 'fr', ouverte = true, regles = false, avant = false, fixe = false, init = null, adresse = '/?local' } = {}) {
+export async function page(i, { tel = false, langue = 'fr', ouverte = true, regles = false, avant = false, fixe = false, init = null, adresse = '/?local', racine = null } = {}) {
   const ctx = await nav.newContext(tel ? { viewport: { width: 412, height: 839 }, isMobile: true, hasTouch: true } : { viewport: { width: 1000, height: 650 } });
   await ctx.exposeFunction('__base', base);
   await ctx.route('**/*', r => {
@@ -39,6 +39,7 @@ export async function page(i, { tel = false, langue = 'fr', ouverte = true, regl
     if (u.pathname === '/src/comptes-config.js') return r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL='';export const SUPABASE_CLE_PUBLIQUE='';export const comptesConfigures=()=>false;" });
     if (u.pathname === '/src/classeFactice.js') return r.fulfill({ contentType: 'text/javascript', body: "export async function appeler(nom, args, joueur) { const x = await window.__base(nom, args, joueur?.uid || null); if (x.erreur) throw Object.assign(new Error(x.erreur.message), { code: x.erreur.code }); return x.r; }" });
     let f = path.join(R, decodeURIComponent(u.pathname)); if (u.pathname.endsWith('/')) f = path.join(f, 'index.html');
+    if (racine) { const g = path.join(racine, path.relative(R, f)); if (fs.existsSync(g)) f = g; } // une autre version du jeu, ce qui lui manque pris ici
     fs.readFile(f, (e, d) => r.fulfill(e ? { status: 404, body: '' } : { contentType: T[path.extname(f)] || 'application/octet-stream', body: d }).catch(() => {}));
   });
   if (init) await ctx.addInitScript(init);

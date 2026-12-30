@@ -18,6 +18,7 @@ const PATRONS = [
   [/^(.+) \(total : ([−+]?[\d\s,]+) points\)$/, m => `${tr(m[1])} (total: ${m[2]} points)`], // 29/12 : infobulle des stats
   [/^Au minimum : encore ([\d\s,]+) points pour remonter\. (.+)$/, m => `At the minimum: ${m[1]} more points to go back up. ${tr(m[2])}`],
   [/^(Partie )?n° (\d+)$/, m => `${m[1] ? 'Game no. ' : 'no. '}${m[2]}`], // 30/12 : numéro de partie
+  [/^(\d) joueurs sur 8 connectés$/, m => `${m[1]} of 8 players connected`], // 30/12 : départ d'une partie trouvée
   [/^⚔️ DUEL contre (.+)$/, m => `⚔️ DUEL against ${m[1]}`],
   [/^⚔️ Duel contre (.+)$/, m => `⚔️ Duel against ${m[1]}`],
   [/^✕ Duel contre (.+)$/, m => `✕ Duel against ${m[1]}`],

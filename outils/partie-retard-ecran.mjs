@@ -27,7 +27,18 @@ const relais = async p => {
   await p.exposeBinding('__mqttPublier', (_, s, m) => publier(s, m));
   await p.exposeBinding('__mqttFin', (_, id) => { for (const e of abonnes.values()) for (const x of e) if (x[0] === p && x[1] === id) e.delete(x); });
 };
-async function joueur(i, mode, o = {}) { const p = await page(i, { ...o, init: o.sans ? `(${MQTT_FAUX})();globalThis.__SANS_RETARD_30_12=true` : MQTT_FAUX, adresse: '/' }); await relais(p);
+// Vrai relais public (scénarios « réel ») : codes de salon tirés au hasard par la base locale. Chaque page peut bloquer, retarder ou couper un relais.
+const VRAI = ([bloque, retard, seul, sans]) => {
+  if (seul) globalThis.__UN_SEUL_RELAIS_30_12 = true; if (sans) globalThis.__SANS_RETARD_30_12 = true;
+  const V = window.WebSocket, vivants = new Set(), t0 = performance.now(); window.__bloque = bloque || ''; window.__debut = null;
+  const non = u => window.__bloque && new RegExp(window.__bloque).test(u) || retard && (window.__debut ??= performance.now(), performance.now() - window.__debut < retard * 1000);
+  window.WebSocket = class extends V { constructor(u, p) { super(non(u) ? 'ws://127.0.0.1:9/' : u, p); this.__u = u; vivants.add(this); this.addEventListener('close', () => vivants.delete(this)); } };
+  window.__couper = r => { window.__bloque = r; for (const w of vivants) if (new RegExp(r).test(w.__u)) w.close(); };
+  window.__relais = () => [...vivants].filter(w => w.readyState === 1).map(w => new URL(w.__u).host.split('.')[1]).sort().join();
+};
+const reel = (i, o) => { const f = o.par?.[i] || {}; return { racine: f.racine, adresse: '/', init: `(${VRAI})(${JSON.stringify([f.bloque, f.retard, o.seul, o.seul])})` }; };
+async function joueur(i, mode, o = {}) { if (o.reel) { const p = await page(i, reel(i, o)); await p.evaluate(m => { const s = window.__tc2.save(); s.mode = m; s.tutoFait = true; window.__tc2.allerA?.('menu'); }, mode); return p; }
+  const p = await page(i, { ...o, init: o.sans ? `(${MQTT_FAUX})();globalThis.__SANS_RETARD_30_12=true` : MQTT_FAUX, adresse: '/' }); await relais(p);
   await p.evaluate(m => { const s = window.__tc2.save(); s.mode = m; s.tutoFait = true; window.__tc2.allerA?.('menu'); }, mode); return p; }
 const jouer = p => p.evaluate(() => document.getElementById('jouer').click());
 const clic = (p, id) => p.evaluate(id => document.getElementById(id).click(), id);
@@ -49,7 +60,8 @@ async function piloter(p) {
       joueurs: P.joueurs?.length || 0, humains: (P.joueurs || []).filter(j => !j.bot).map(j => j.nom), menu: vis($('menu')) };
   }).catch(e => ({ erreur: e.message }));
 }
-const NOMS = { 1: 'Alpha', 2: 'Beta-2', 3: 'Gamma' };
+const NOMS = { 1: 'Alpha', 2: 'Beta-2', 3: 'Gamma', 4: 'Delta' };
+const hotes = async J => { const r = await Promise.all(Object.values(J).map(p => p.evaluate(async () => { const m = await import('/src/multi.js'); return m.salon.net && m.salon.hote ? 1 : 0; }).catch(() => 0))); return r.reduce((a, b) => a + b, 0); };
 const vus = p => Promise.race([p.evaluate(() => { const P = window.__tc2.partie; return P.multi ? P.joueurs.filter(j => !j.bot).map(j => j.nom).sort().join() : ''; }), dodo(900).then(() => null)]).catch(() => null);
 const place = async i => deja(`select coalesce((select place from public.normale_match_joueur where pseudo = '${NOMS[i]}'), (select place from public.classe_match_joueur where joueur = '${UID(i)}'), 0)`).then(Number);
 const figer = (p, s) => { p.evaluate(ms => { const f = performance.now() + ms; while (performance.now() < f); }, s * 1000).catch(() => {}); };
@@ -61,7 +73,7 @@ async function partir(ids, mode, qui, s, o = {}) {
   const ordre = [...ids].sort((a, b) => P[a] - P[b]), F = qui === 'invite' || qui === 'tot' ? ordre.at(-1) : ordre[0];
   if (qui !== 'avant' && qui !== 'tot') await J[F].waitForFunction(() => /Connexion/.test(document.getElementById('rechercheEtat').textContent), null, { timeout: 20000, polling: 20 });
   if (qui === 'hote') await dodo(600);
-  figer(J[F], s); return { J, F };
+  if (s) figer(J[F], s); return { J, F, ordre };
 }
 const ensemble = async (J, noms, ms) => { const t = Date.now(); let v = []; while (Date.now() - t < ms) { v = await Promise.all(Object.values(J).map(vus)); if (v.every(x => x === noms)) return [true, Math.round((Date.now() - t) / 1000), v]; await dodo(300); } return [false, 0, v]; };
 const fermer = async J => { for (const p of Object.values(J)) { ok(!p.err.length, '   aucune erreur', p.err); await p.context().close(); } };
@@ -85,5 +97,22 @@ try {
     let r = await tour(1); ok(r[0], '   premier duel joué', r[1]); ok(!J[h].err.length, '   aucune erreur chez l\'hôte', J[h].err); await J[h].context().close(); delete J[h];
     r = await tour(3); const reste = [1, 2, 3].filter(i => i !== h).map(i => NOMS[i]).sort().join(); ok(r[0], '   deux étapes de plus sans lui', r[1]); ok(r[1].every(x => x.h === reste), '   les deux autres sont toujours de vrais joueurs', r[1]); await fermer(J);
   });
+  // ---- Vrai relais public
+  const T4 = 'Alpha,Beta-2,Delta,Gamma', bon4 = async (nom, J, noms, ms) => { const [bon, t, v] = await ensemble(J, noms, ms); ok(bon, `${nom} : ensemble${bon ? ` en ${t} s` : ''}`, v); await dodo(4000); ok(await hotes(J) === 1, '   un seul hôte', await hotes(J)); console.log('       relais :', (await Promise.all(Object.values(J).map(p => p.evaluate(() => window.__relais?.())))).join(' | ')); return bon; };
+  const jouerJusque = async (J, n, ms = 400000) => { const t = Date.now(); let e = []; while (Date.now() - t < ms) { for (const p of Object.values(J)) await piloter(p); e = await Promise.all(Object.values(J).map(p => p.evaluate(() => { const P = window.__tc2.partie; return { e: P.multi?.conclu || 0, m: P.manche, ph: P.phase, h: P.joueurs.filter(j => !j.bot).map(j => j.nom).sort().join() }; }))); if (e.every(x => x.e >= n)) return [true, e, Math.round((Date.now() - t) / 1000)]; await dodo(700); } return [false, e, 0]; };
+  for (const mode of ['normale', 'classee']) await sc('réel quatre ensemble ' + mode, async () => { const { J } = await partir([1, 2, 3, 4], mode, 'tot', 0, { reel: true }); await bon4('quatre joueurs ' + mode, J, T4, 60000); await fermer(J); });
+  await sc('réel témoin un seul relais', async () => { const { J } = await partir([1, 3], 'normale', 'tot', 0, { reel: true, seul: true, par: { 3: { bloque: 'emqx' } } }); const [bon, , v] = await ensemble(J, 'Alpha,Gamma', 50000); ok(!bon, 'ancien comportement, un joueur sans emqx : jamais ensemble', v); console.log('       vus :', v); await fermer(J); });
+  await sc('réel sans emqx', async () => { const { J } = await partir([1, 2, 3], 'normale', 'tot', 0, { reel: true, par: { 3: { bloque: 'emqx' }, 2: { bloque: 'hivemq' } } }); await bon4('un sans emqx, un sans hivemq, un avec les deux', J, 'Alpha,Beta-2,Gamma', 60000); await fermer(J); });
+  for (const q of ['invité', 'hôte']) for (const s of [8, 15, 25]) await sc(`réel relais lent ${q} ${s} s`, async () => {
+    // on ne sait qui sera hôte qu'une fois le match tiré : le retard se pose à ce moment-là
+    const { J, F, ordre } = await partir([1, 2, 3], 'normale', q === 'hôte' ? 'avant' : 'tot', 0, { reel: true }); const p = J[q === 'hôte' ? ordre[0] : ordre.at(-1)];
+    await p.evaluate(ms => { window.__couper('.'); setTimeout(() => { window.__bloque = ''; }, ms); }, s * 1000);
+    await bon4(`${q} (${NOMS[F]}) sans aucun relais pendant ${s} s`, J, 'Alpha,Beta-2,Gamma', s * 1000 + 40000); await fermer(J); });
+  for (const s of [8, 15, 25]) await sc(`réel hôte figé ${s} s`, async () => { const { J } = await partir([1, 2, 3], 'normale', 'avant', s, { reel: true }); await bon4(`hôte figé ${s} s`, J, 'Alpha,Beta-2,Gamma', s * 1000 + 40000); await fermer(J); });
+  await sc('réel coupé pour tous', async () => { const { J } = await partir([1, 2, 3], 'normale', 'tot', 0, { reel: true }); if (!await bon4('trois joueurs', J, 'Alpha,Beta-2,Gamma', 60000)) return fermer(J);
+    let r = await jouerJusque(J, 1); ok(r[0], `   premier duel joué en ${r[2]} s`, r[1]); for (const p of Object.values(J)) await p.evaluate(() => window.__couper('emqx')); r = await jouerJusque(J, 3); ok(r[0], `   emqx coupé chez tous : deux étapes de plus en ${r[2]} s`, r[1]); ok(r[1].every(x => x.h === 'Alpha,Beta-2,Gamma'), '   toujours trois vrais joueurs', r[1]); ok(await hotes(J) === 1, '   un seul hôte'); await fermer(J); });
+  await sc('réel coupé en duel', async () => { const { J } = await partir([1, 3], 'normale', 'tot', 0, { reel: true }); if (!await bon4('deux joueurs', J, 'Alpha,Gamma', 60000)) return fermer(J);
+    let n = 0; const t = Date.now(); while (n < 2 && Date.now() - t < 500000) { for (const p of Object.values(J)) await piloter(p); const d = await J[1].evaluate(() => { const P = window.__tc2.partie; return P.type === 'duel' && P.phase === 'jeu' && !!P.ami; }); if (d && !n) { n = 1; const e0 = await J[1].evaluate(() => window.__tc2.partie.multi.e); await J[1].evaluate(() => window.__couper('emqx')); const r = await jouerJusque(J, e0 + 1); ok(r[0], `   emqx coupé chez un seul pendant leur duel : la partie continue (${r[2]} s)`, r[1]); ok(r[1].every(x => x.h === 'Alpha,Gamma'), '   toujours deux vrais joueurs', r[1]); n = 2; } await dodo(300); } ok(n === 2, '   un duel entre eux a bien eu lieu'); await fermer(J); });
+  if (process.argv[6]) for (const a of [1, 3]) await sc('réel ancienne version ' + a, async () => { const { J, ordre } = await partir([1, 3], 'normale', 'tot', 0, { reel: true, par: { [a]: { racine: process.argv[6] } } }); await bon4(`${NOMS[a]} sur l'ancienne version (${ordre[0] === a ? 'hôte' : 'invité'})`, J, 'Alpha,Gamma', 60000); const r = await jouerJusque(J, 2); ok(r[0], `   deux étapes jouées en ${r[2]} s`, r[1]); ok(r[1].every(x => x.h === 'Alpha,Gamma'), '   toujours deux vrais joueurs', r[1]); await fermer(J); });
 } catch (e) { arret(e); }
 await finir();

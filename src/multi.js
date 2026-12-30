@@ -178,12 +178,12 @@ function doubleHote(d) {
   }
   if (d.type === 'salon' || (!d.l && S.lance)) envoyer('tous', battement()); // il doit savoir que je suis là
 }
-const battement = () => MIGRATION_HOTE ? { type: 'ping', hote: 1, gen: S.gen || 0, ...(S.classe && S.id === 'h' ? { l: S.lance ? 1 : 0, pl: S.profilHote?.placeMatch } : {}) } : { type: 'ping' };
+const battement = () => MIGRATION_HOTE ? { type: 'ping', hote: 1, gen: S.gen || 0, ...(avecRetard() ? { v: 1 } : {}), ...(S.classe && S.id === 'h' ? { l: S.lance ? 1 : 0, pl: S.profilHote?.placeMatch } : {}) } : { type: 'ping' };
 
 export async function creerSalon(profil, rappels, classe = null) {
   fermerSalon();
   Object.assign(S, { classe, spectateur: false, id: 'h', hote: true, hoteId: 'h', code: classe?.code || nouveauCode(), joueurs: [{ id: 'h', profil }], profilHote: profil, liste: null, rappels, vus: {}, lance: false, bots: true, mode: 'duels', archive: null, dernier: null, partisVus: {}, gen: 0 });
-  S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, double: doubleHote, statut: rappels.statut });
+  S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, double: doubleHote, bascule: () => envoyer('tous', S.hote ? battement() : { type: 'ping' }), statut: rappels.statut });
   rappels.code?.(S.code); S.tic = performance.now(); S.grace = 0;
   S.minuteur = setInterval(battementHote, 2000);
   diffuserSalon();
@@ -192,7 +192,7 @@ export async function rejoindreSalon(code, profil, rappels, classe = null) {
   fermerSalon();
   const rep = avecRetour() ? repriseSauvee() : null, reprise = rep && rep.code === code.trim().toUpperCase() ? rep : null; // 26/12 : je reviens dans ma partie
   Object.assign(S, { reprise, classe, spectateur: false, id: reprise ? reprise.id : idAuHasard(), hote: false, code: code.trim().toUpperCase(), joueurs: [], liste: null, rappels, vus: { h: performance.now() }, lance: false, accueilli: false, hoteId: 'h', archive: null, dernier: null, partisVus: {}, gen: 0, profil });
-  S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, statut: rappels.statut });
+  S.net = await ouvrirReseau(S.code, S.id, { message: recevoir, bascule: () => envoyer('tous', S.hote ? battement() : { type: 'ping' }), statut: rappels.statut });
   if (avecRetard()) { S.tic = performance.now(); S.grace = 0; } // 30/12 : figé avant le premier battement : c'est moi qui dormais, pas l'hôte qui est muet
   const debut = performance.now(), net = S.net; let coups = 0, t0 = debut;
   const frapper = () => {
@@ -223,8 +223,15 @@ function battementHote() {
   const delai = S.M?.paires ? 45000 : 25000;
   for (const j of [...S.joueurs]) if (j.id !== S.id && now - (S.vus[j.id] || now) > delai) joueurParti(j.id); // (avant : j.id !== 'h')
 }
+// 30/12 : bloqué sur « En attente des autres joueurs… » : l'ordre de l'hôte s'est perdu (envoyé 3 fois en 1,2 s, une coupure de relais dure plus). On
+// redit où on en est toutes les 4 s ; l'hôte répond. Seulement à un hôte qui sait le lire (v) : chez un ancien, cela repousserait son délai de 40 s.
+function redemander() {
+  if (!avecRetard() || !S.hoteNeuf || !S.lance || !S.dernier || S.spectateur || partie.phase !== 'attente') { S.tAttente = 0; return; }
+  const t = performance.now(); if (S.attendu !== S.dernier || !S.tAttente) { S.attendu = S.dernier; S.tAttente = t; return; }
+  if (t - S.tAttente > 3500) { S.tAttente = t; envoyer(S.hoteId, S.dernier); }
+}
 function battementInvite() {
-  sauverReprise();
+  sauverReprise(); redemander();
   envoyer(S.hoteId, { type: 'ping' });
   const enDuel = partie.type === 'duel' && ['attente', 'presentation', 'jeu'].includes(partie.phase); // relais très chargé : on garde 45 s
   const delai = MIGRATION_HOTE && S.lance && partie.multi && !enDuel ? DELAI_HOTE_MUET : 45000;
@@ -259,6 +266,7 @@ function joueurParti(id) {
 function recevoir(de, d) {
   S.vus[de] = performance.now();
   if (S.reprise && !S.lance && !S.hote) { if (d.type === 'reprise') reprendre(de, d); return; } // 26/12 : je reviens : rien d'autre avant l'état de la partie
+  if (d.type === 'ping' && d.hote && de === S.hoteId) { S.hoteNeuf = !!d.v; if (avecRetard() && d.l && !S.lance && !S.hote && S.accueilli && !S.reprise && S.profil) envoyer(de, { type: 'entrer', profil: S.profil }); } // 30/12 : la partie est partie et je n'ai pas reçu le départ
   if (S.coupure && de === S.hoteId) { S.coupure = 0; S.rappels.coupure?.(false); } // 26/12 : l'hôte répond de nouveau
   if (S.spectateur) { // 24/12 : classé, éliminé qui écoute la fin : seulement le classement, le nouvel hôte et la fermeture
     if (d.type === 'nouvel-hote') S.hoteId = de;
@@ -296,6 +304,7 @@ function recevoir(de, d) {
       const deja = S.joueurs.find(j => j.id === de);
       if (!deja && S.joueurs.length >= MAX_JOUEURS) return envoyer(de, { type: 'refus', raison: 'Le salon est complet (8 joueurs).' });
       const profil = d.profil && typeof d.profil === 'object' ? { ...d.profil, pseudo: nomRecu(d.profil.pseudo) } : { pseudo: 'Joueur' }; // 25/12 : nom non fiable, 20 caractères
+      if (avecRetard() && S.classe && !deja) S.joueurs = S.joueurs.filter(j => j.id === S.id || j.profil?.placeMatch !== profil.placeMatch);
       if (deja) deja.profil = profil; else S.joueurs.push({ id: de, profil });
       envoyer(de, { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code });
       return diffuserSalon();
@@ -305,6 +314,7 @@ function recevoir(de, d) {
     if (RETOUR_SALON && d.type === 'ping' && !S.lance && !S.joueurs.some(j => j.id === de)) return envoyer(de, { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code });
     if (avecRetard() && S.classe && S.lance && d.type === 'ping' && !S.joueurs.some(j => j.id === de) && !partie.joueurs?.some(j => j.id === de)) return envoyer(de, { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code }); // 30/12 : en retard : il demandera à entrer
     if (d.type === 'pret') return recevoirPret(de, d);
+    if (avecRetard() && d.type === 'resultat' && S.M?.dernierClassement && S.M.dernierClassement.e >= d.e) return envoyer(de, S.M.dernierClassement); // il a raté le classement
     if (d.type === 'resultat') return d.e === S.M?.round && recevoirResultat(de, d.adv, d.gagne, d.reste);
     if (d.type === 'm-resultat') return recevoirMeleeResultat(d);
   } else {
@@ -400,11 +410,12 @@ function recevoirPretCafards(id, k) {
   const M = S.M; if (!M) return;
   // 16/12 : manche déjà partie (un joueur revient d'une coupure, ou renvoi après migration) : on lui redonne le départ
   if (MIGRATION_HOTE && M.pcFait != null && k <= M.pcFait) { if (id === S.id) allerCafards(k); else envoyer(id, { type: 'pcgo', k }); return; } // (son « pc » arrive 3 fois : 3 réponses)
-  (M.pc ||= {})[k] ||= {}; M.pc[k][id] = true;
+  (M.pc ||= {})[k] ||= {}; const redit = avecRetard() && M.pc[k][id]; M.pc[k][id] = true;
   const attendus = humainsVivants(), n = attendus.filter(j => M.pc[k][j.id]).length;
   envoyer('tous', { type: 'prets', n, total: attendus.length });
   const go = () => { if (M.pcFait === k) return; M.pcFait = k; clearTimeout(M.pcMinuteur); triple('tous', { type: 'pcgo', k }); allerCafards(k); };
   if (n >= attendus.length) return go();
+  if (redit && M.pcMinuteur) return; // (redemandé : le délai court déjà)
   clearTimeout(M.pcMinuteur); M.pcMinuteur = setTimeout(go, 40000); // filet : un joueur qui ne répond plus ne bloque pas les autres plus de 40 s
 }
 function allerCafards(k) {
@@ -419,6 +430,10 @@ function envoyerPret() {
 const humainsVivants = () => partie.joueurs.filter(j => !j.bot && !j.elimine);
 function recevoirPret(id, d) {
   // 16/12 : un « prêt » en retard (joueur revenu d'une coupure, qui a raté une étape) est accepté : il jouera le prochain duel
+  if (avecRetard() && id !== S.id && S.M && d.r && d.r <= S.M.round) { // 30/12 : il attend un duel déjà lancé, ou déjà fini : il a raté l'ordre
+    if (S.M.paires) { if (d.r === S.M.round && S.M.msgDuels?.e === d.r) envoyer(id, S.M.msgDuels); return; }
+    if (S.M.dernierClassement?.e >= d.r) { envoyer(id, S.M.dernierClassement); return; }
+  }
   const M = S.M; if (!M || M.paires || (d.r && (MIGRATION_HOTE ? d.r > M.round + 1 : d.r !== M.round + 1))) return;
   const j = partie.joueurs.find(x => x.id === id);
   if (j && id !== S.id) { j.niveaux = d.niveaux || {}; if (d.aug) j.aug = d.aug; }
@@ -466,7 +481,7 @@ function lancerDuels() {
   }
   M.deg = deg;
   const msg = { type: 'duels', e, paires: M.paires.map(([a, b]) => [a.id, b.id]), infos };
-  triple('tous', msg);
+  M.msgDuels = msg; triple('tous', msg);
   recevoirDuels(msg);
   clearTimeout(M.minuteurDuels);
   M.minuteurDuels = setTimeout(() => { // filet de sécurité : un duel sans verdict après 70 s est simulé
