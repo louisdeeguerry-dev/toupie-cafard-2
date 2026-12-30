@@ -4604,3 +4604,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — Tirelire : seuil de 42 PV et pièces jugées sur la partie entière (PC)
 **Prompt optimisé** : *Équilibreur.* Le joueur Tirelire investit à partir de 42 PV. Juger les pièces d'intérêts sur le résultat complet (PV perdus, argent vraiment touché, place finale), pas sur leur taux seul ; la Tirelire doit rester intéressante.
 **État** : transmis (`tirelire-31-12`).
+
+## 2026-12-30 — Tirelire : 15 % au maximum avec les pièces (PC)
+**Prompt optimisé** : *Équilibreur.* Régler les pièces d'intérêts pour que le meilleur montage, tout au niveau 5 et sans achat, donne 15 % d'intérêts (5 % de base compris), au lieu de 62,7 %. Malus baissés dans la même proportion.
+**État** : transmis (`tirelire-31-12`).
