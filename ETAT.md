@@ -1,5 +1,10 @@
 # État du projet — Toupie Cafard 2
 
+## 30/12/2026 — Animation « Partie trouvée » (Artiste, branche partie-trouvee-anim, à brancher par le Développeur, non publié)
+- `src/partieTrouvee3d.js` : `preparerPartieTrouvee({ toupie, reduire })` dès le début de la recherche (2 à 3 s de préparation ; pas prête = simple fondu), `jouerPartieTrouvee(conteneur, { toupie, reduire })` → `{ fini, arreter() }`, `oublierPartieTrouvee()` si la recherche est annulée. toupie = `{ equipe, nivPieces, skins }`. Conteneur positionné ; contenu du Développeur en `position: relative` pour passer devant.
+- Le son `sfx.partieTrouvee` (src/audio.js) est joué par le module : ne pas l'appeler en plus.
+- Contexte 3D rendu 2 s après le départ ; ensuite voile et braises en CSS.
+
 ## 30/12/2026 — Couronne mythique à deux réacteurs, modèle 3D (Artiste, branche couronne-reacteurs, à voir par Louis, non publié)
 - Modèle `outils/blender/pieces10.py`, montage `src/pieces24.js` ; invisible et non téléchargée tant que la fiche `couronne-reacteurs` n'est pas dans `src/data/pieces.js` (couleur de l'anneau essayée : 0x2b2f8f). Un seul niveau, pas de rivets, pas de skins. Tuyères tangentes, tournées vers l'arrière de la rotation.
 - La veilleuse des tuyères est une partie séparée (`#plasma`) : elle pourra s'allumer au Coup de pouce (rien de codé).

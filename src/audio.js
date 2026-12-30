@@ -129,6 +129,21 @@ export const sfx = {
     const t = ctx.currentTime;
     souffle(t, 0.22, 0.09, 700, 2600, sortie(), 1.4, 0.01); ton(1046, t + 0.03, 0.18, 0.05, 'triangle', sortie(), 1568);
   },
+  // 30/12 : « Partie trouvée » (src/partieTrouvee3d.js) : la toupie approche (souffle et ronflement qui montent, à gauche), frôle l'écran
+  // dans `passage` secondes (coup sourd), s'éloigne à droite (plus grave), puis trois notes claires. passage = 0 : les notes seules.
+  partieTrouvee(passage = 0.86) {
+    if (!pret('partieTrouvee', 0.5)) return;
+    const t = ctx.currentTime + 0.01, p = t + passage;
+    if (passage > 0.2) {
+      const g = sortie(-0.35), d = sortie(0.4);
+      souffle(t, passage + 0.05, 0.3, 320, 2100, g, 0.9, passage - 0.04); souffle(t, passage + 0.05, 0.22, 190, 300, g, 9, passage - 0.04); // l'air, et la toupie qui ronfle
+      souffle(p - 0.03, 0.5, 0.3, 1900, 260, d, 0.8, 0.02); souffle(p - 0.03, 0.4, 0.2, 280, 130, d, 9, 0.02);
+      ton(105, p - 0.02, 0.3, 0.17, 'sine', sortie(), 44);
+      for (let i = 0; i < 5; i++) souffle(p + 0.05 + i * 0.05 + Math.random() * 0.03, 0.03, 0.05, 4800, 3200, d, 5); // crépitement
+    }
+    const n = p + (passage > 0.2 ? 0.24 : 0);
+    [587, 880, 1175].forEach((f, i) => { ton(f, n + i * 0.085, 0.9 - i * 0.1, 0.085, 'triangle'); ton(f * 2.76, n + i * 0.085, 0.25, 0.012); });
+  },
   parfait() {
     if (!pret('parfait')) return;
     const t = ctx.currentTime;

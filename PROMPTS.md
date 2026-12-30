@@ -4037,3 +4037,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Montages niveau 5 plus égaux, Communauté fusionnée (PC)
 **Prompt optimisé** : *Rôle* : équilibreur. Fusionner la Communauté, puis régler SEULEMENT le budget des pièces (`REGLAGE_30_12.pieces`) pour que les montages de niveau 5 finissent entre 2,5 et 6, en 3 essais au plus, confirmés avec une autre graine ; pas plus de morts en un coup qu'en ligne ; argent contre attaque, note, document, tests.
 **Fait** : 11 montages sur 13 dans la cible ; restent au-dessus Attaque (1,97) et Élan (1,8 à 2,4), moins qu'en ligne. Morts en un coup : 15 → 4 sur 5 200 duels. docs/GRAND-TABLEAU-30-12.md. Branche `equilibre-30-12`, pas en ligne.
+
+## 2026-12-30 — Animation « Partie trouvée » : la toupie traverse l'écran (PC)
+**Prompt optimisé** : Artiste 3D. Quand une partie est trouvée, la vraie toupie du joueur fonce vers l'écran, frôle la caméra en feu et sort ; environ 1,2 s, centre lisible ensuite pour « PARTIE TROUVÉE » et ses boutons (Développeur). Couleurs du jeu, un seul éclat, fluide sur téléphone, fondu simple si animations réduites, son court.
+**Fait** : `src/partieTrouvee3d.js` et `sfx.partieTrouvee` (src/audio.js). Vidéos et planche : apercus/partie-trouvee/. Non publié, pas encore branché sur la recherche.
