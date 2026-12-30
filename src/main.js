@@ -1,5 +1,6 @@
 // Point d'entrée : relie l'atelier, la partie et la boucle de rendu.
-import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene, supportVitrine } from './scene.js';
+import * as THREE from 'three';
+import { renderer, scene, camera, vitrine, vitrineCam, prechaufferScene, supportVitrine, chaufferJeu, brancherGroupeur } from './scene.js';
 import { demarrerLangue, brancherSelecteurLangue, t as traduire } from './i18n.js';
 import { majModeles, selection as selectionAtelier, majAtelier, terrainVitrine, initControles, controlesActifs, bureauVitrine } from './atelier3d.js';
 import { porteComptes, cadeauPermis, proposerCompte, pseudoCompte, ouvrirCompte, comptesActifs, sauvegardeEnvoyee, joueurConnecte, appelServeur } from './comptes.js';
@@ -26,7 +27,7 @@ import { partie, tutoSobre, nouvellePartie, commencerManche, majPartie, majResea
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles, preparerImpact } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
 import { suiviActif, duelActif } from './camSuivi.js';
-import { presenterDuel, prechargerPresentation } from './presentation.js';
+import { presenterDuel, prechargerPresentation, jeuCacheParVS } from './presentation.js';
 import { Vector3 as THREE_V } from 'three';
 import { tutoriel } from './tutoriel.js';
 import { PIECES, estDepart, PIECE as PIECE_PAR_ID, PENTE_GLOBALE, POINT } from './data/pieces.js';
@@ -49,7 +50,7 @@ else {
   }, true);
 }
 if (globalThis.__DISCORD_ACCUEIL_AVANT) document.documentElement.classList.add('discord-avant'); // 26/12 : ancien placement du bouton Discord de l'accueil (sur 🏅 au téléphone, 6 px sous JOUER sur PC)
-import { adopterModeleCafard, preparerRenduCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
+import { adopterModeleCafard, preparerRenduCafards, figurantsCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
 import { ouvrirConcours } from './concours.js'; // 27/12 : fenêtre du concours des 100 € (bouton de l'écran Classée)
@@ -57,6 +58,8 @@ import { traiterLien, cadeauxAAnnoncer, TEXTE_ARRIVEE, TEXTE_DEJA, cadeau, fenet
 import { initEmotes } from './emotes.js';
 import { initIcones } from './icones.js';
 import { VERSION } from './config.js';
+import { TOUPIES_GROUPEES, grouperToupies } from './toupiesGroupees.js';
+import { avertirSansCarte } from './carte-graphique.js'; // 30/12 : avis unique si le navigateur dessine sans carte graphique
 import { initParametres, surveillerPerf, cameraSuit, cameraDuelSuit, vueSuivie, basculerVue } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces, definirEclat, definirFin, definirPasser, accelerer, etatOuverture } from './ouverture-niche.js'; // 26/12 : nouvelle ouverture (niche du magasin 3D) ; ./ouverture3d.js sert de secours
 import { preparerBoutique3d, boutique3d, boutique3dActive, majBoutique3d, pointer as pointer3d, survoler as survoler3d, appuyer as appuyer3d, relacher as relacher3d, choisir as choisir3d, mouvement as mouvement3d, boutiqueNette, brancherEtal, versCarteMarche, COUCHE as COUCHE3D } from './boutique3d.js';
@@ -76,10 +79,10 @@ import { demarrerAmi, messageAmi, quitterAmi, demarrerEntrainement } from './mat
 import { recompenser, RECOMPENSES_AVANT, boitesDeRang, MODES, MODE_BOTS_AVANT, modeJeu } from './progression.js';
 import { TERRAIN } from './data/terrains.js';
 import { BUREAU, BUREAUX } from './data/bureaux.js';
-import { initSocle } from './socle-augmentes.js';
+import { initSocle, preparerSocle } from './socle-augmentes.js';
 const BUREAUX_IDS = () => BUREAUX.map(b => b.id);
 import { AIDE_STATS, aideCalculs } from './data/aide-stats.js';
-import { CHOC as CHOC_AIDE, BORDS as BORDS_AIDE } from './physics.js';
+import { creerToupieJeu, CHOC as CHOC_AIDE, BORDS as BORDS_AIDE } from './physics.js';
 import { PARTIE as PARTIE_AIDE, CAFARDS as CAFARDS_AIDE, ECONOMIE as ECONOMIE_AIDE, MASSE_BASE as MASSE_BASE_AIDE } from './config.js';
 import { TOURS_ECLAIR, TOURS_TOILE, PV_PAR_VITALITE, REF_POUVOIR, TIRELIRE_PAR_NIVEAU, COEF, tempsRotation, BASE_POUCE, PENTE_POUCE } from './stats.js';
 import { STATS, GROUPES, AU_DELA_100, concret, statsToupie } from './stats.js';
@@ -547,7 +550,7 @@ function majJouer() { for (const id of ['jouer', 'navJouer']) { const b = docume
 document.getElementById('navJouer')?.addEventListener('click', () => document.getElementById('jouer').click());
 function demarrer(opts = {}) {
   document.getElementById('cadeauArrivee')?.remove(); // 27/12 : bandeau du lien cadeau
-  activerAudio();
+  activerAudio(); if (!chauffeJeu.finie) finirChauffe();
   const tuto = !save.tutoFait || opts.tuto === true; // tant que le tutoriel n'est pas fait, « Jouer » lance le tutoriel guidé ; on peut aussi le refaire
   if (!globalThis.__SANS_COMPTEUR_26_12) compterJoueur(); // une fois par jour et par appareil, tutoriel compris
   nouvellePartie({ ...save.equipe }, { mode: tuto ? 'tutoriel' : modeJeu(save.mode), nivPieces: { ...save.niveauxPieces }, terrain: tuto ? 'aucun' : save.terrain, tuto, bureau: save.bureau || 'bois', skins: skinsPortes() });
@@ -889,10 +892,39 @@ function gobelinsSuivis() {
   if (mode !== 'partie' || partie.type !== 'cafards' || partie.phase !== 'jeu' || partie.entrainement || partie.attenteRelance > 0 || !cameraSuit()) return null;
   return partie.mesToupies.filter(x => x.lancee && !x.tombe);
 }
+avertirSansCarte(renderer.getContext());
+if (TOUPIES_GROUPEES) brancherGroupeur(grouperToupies); // 30/12 : pièces identiques en un envoi
+const fenetre = { l: innerWidth, h: innerHeight, lu: 0, haut: 70 }; addEventListener('resize', () => { fenetre.l = innerWidth; fenetre.h = innerHeight; fenetre.lu = 0; });
 let avant = performance.now(), t = 0;
+// 30/12 : la scène de jeu se prépare pendant l'accueil (scene.js, chaufferJeu), huit fois par seconde au plus, jusqu'à ce que tout soit prêt
+const chauffeJeu = { modeles: false, prochaine: 0, finie: false, essais: 0 };
+sceneInitialePrete.then(() => { chauffeJeu.modeles = true; chauffeJeu.prochaine = performance.now() + 700; }).catch(() => {});
+function chaufferPendantAccueil(maintenant) {
+  if (chauffeJeu.finie || !chauffeJeu.modeles || maintenant < chauffeJeu.prochaine || document.hidden || ouverture) return;
+  // Premier passage : on installe ce que verra la première manche (bureau choisi, lanceur, essaim de gobelins, tache d'impact, toupie du joueur)
+  if (!chauffeJeu.decor) {
+    chauffeJeu.decor = new THREE.Group();
+    try {
+      appliquerBureau(save.bureau || 'bois'); modeleLanceur(save.equipe); preparerRenduCafards();
+      chauffeJeu.decor.add(preparerImpact(), figurantsCafards());
+      if (modelesEquipePrets(save.equipe)) {
+        const t = creerToupieJeu({ ...save.equipe }, {}, 'joueur', { ...save.niveauxPieces }, { skins: skinsPortes() });
+        t.mesh.racine.position.y = -0.25; t.mesh.racine.visible = true; chauffeJeu.decor.add(t.mesh.racine);
+      }
+      scene.add(chauffeJeu.decor);
+    } catch { /* préparation facultative : la partie sait tout créer elle-même */ }
+  }
+  chauffeJeu.prochaine = maintenant + 120;
+  lanceur.actif = true; majLanceur(0); preparerSocle();
+  try { chauffeJeu.finie = chaufferJeu() || ++chauffeJeu.essais > 120; } finally { lanceur.actif = false; majLanceur(0); }
+  if (chauffeJeu.finie) finirChauffe();
+}
+function finirChauffe() { // la tache d'impact retourne à sa réserve ; les matières gardent leurs programmes prêts
+  chauffeJeu.finie = true; chauffeJeu.decor?.removeFromParent(); chauffeJeu.decor?.children[0]?.clear();
+}
 function boucle(maintenant) {
   if (passageTrouvee() && mode === 'atelier') { avant = maintenant; requestAnimationFrame(boucle); return; } // 30/12 : la toupie de « Partie trouvée » passe : la scène de la page garde sa dernière image
-  if (!boutiqueNette()) surveillerPerf(maintenant - avant); // boutique plus fine sur téléphone (27/12) : elle a son propre repli, le réglage du jeu n'en pâtit pas
+  if (!boutiqueNette() && surveillerPerf(maintenant - avant, mode === 'partie')) { chauffeJeu.finie = false; chauffeJeu.essais = 0; if (chauffeJeu.decor) scene.add(chauffeJeu.decor); } // boutique plus fine sur téléphone (27/12) : elle a son propre repli, le réglage du jeu n'en pâtit pas
   const dtReel = Math.min(0.05, (maintenant - avant) / 1000);
   // acceleration : tests auto ; facteurTemps : arrêt sur image et ralenti des gros chocs
   const fige = pausePouce(dtReel, mode === 'partie'); // 28/12 (tutoriel) : tout s'arrête ici (toupies, usure, gobelins, minuteurs, caméra) ; l'image et le dessin continuent
@@ -909,6 +941,7 @@ function boucle(maintenant) {
       majBoutique3d(dt, t);
     } catch (e) { boutique3dPanne = true; try { boutique3d(false); } catch { /* déjà retiré */ } console.warn('boutique 3D en panne : ancienne boutique', e); }
     if (!boutique3dActive() && vitrineCam.layers.mask === 1 << COUCHE3D) vitrineCam.layers.set(0); // magasin retenu ou en panne : l'ancien décor redevient visible
+    chaufferPendantAccueil(maintenant);
     rendre(vitrine, vitrineCam);
     placerPlaque();
   } else {
@@ -939,9 +972,12 @@ function boucle(maintenant) {
         ecart: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) };
     }
     if (suivi?.zoom) { // 14/12 : centre de la zone libre (sous la barre du duel, à gauche du tableau des joueurs sur grand écran)
-      const W = innerWidth, H = innerHeight, dh = document.getElementById('duelHud'), sa = document.getElementById('salon');
-      const haut = dh && !dh.classList.contains('cache') ? dh.getBoundingClientRect().bottom + 6 : 70, bas = H - 46;
-      const droite = sa && W > 700 && sa.offsetParent ? Math.min(W, sa.getBoundingClientRect().left - 8) : W;
+      const W = fenetre.l, H = fenetre.h;
+      if (globalThis.__ALLEGE_AVANT || maintenant - fenetre.lu > 250) { // 30/12 : la page est mesurée quatre fois par seconde, plus à chaque image
+        const dh = document.getElementById('duelHud'); fenetre.lu = maintenant;
+        fenetre.haut = dh && !dh.classList.contains('cache') ? dh.getBoundingClientRect().bottom + 6 : 70;
+      }
+      const haut = fenetre.haut, bas = H - 46;
       suivi.decal = { x: 0, y: H / 2 - (haut + bas) / 2 }; // 14/12 (Louis) : la toupie au CENTRE de l'écran en largeur (le tableau des joueurs peut la frôler) ; en hauteur, sous la barre du duel
     }
     const voirD = mode === 'partie' && partie.type === 'duel' && !partie.melee && ['jeu', 'bilan'].includes(partie.phase) && partie.lachees !== undefined && partie.adversaire;
@@ -959,7 +995,7 @@ function boucle(maintenant) {
           for (const [cls, j, l] of [['moi', partie.moi, partie.mesToupies], ['adv', partie.adversaire, partie.sesToupies]]) {
             const c = dh.querySelector('.' + cls), p = pct(l || []); const nomEl = c.querySelector('.dh-nom'); if (nomEl.textContent !== j.nom) nomEl.textContent = j.nom; const larg = `scaleX(${Math.min(1, p).toFixed(3)})`, barre = c.querySelector('i'); if (barre.style.transform !== larg) barre.style.transform = larg; // DOM : on n'écrit que ce qui change (moins de recalculs de mise en page par image)
             { const vv = (l || []).filter(t => t.lancee && !t.tombe), m = vv.reduce((a, t) => (!a || t.rotation > a.rotation ? t : a), null); // 4/12 : tr/min actuels et Endurance calculée (s) de la toupie la plus rapide
-              { const txt = l?.some(t => t.lancee) ? `${Math.round(100 * p)} %` + (m ? (innerWidth > 600 ? ` · ${Math.round(m.rotation)} tr/min` : '') + ` · ${String(Math.round(tempsRotation(m.s, m.rotation, m.rotationMax) * 10) / 10).replace('.', ',')} s` : '') : ''; const pe = c.querySelector('.dh-pct'); if (pe.textContent !== txt) pe.textContent = txt; }; } } } } } // 5/12 : % de vie (= PV en jeu) d'abord
+              { const txt = l?.some(t => t.lancee) ? `${Math.round(100 * p)} %` + (m ? ((globalThis.__ALLEGE_AVANT ? innerWidth : fenetre.l) > 600 ? ` · ${Math.round(m.rotation)} tr/min` : '') + ` · ${String(Math.round(tempsRotation(m.s, m.rotation, m.rotationMax) * 10) / 10).replace('.', ',')} s` : '') : ''; const pe = c.querySelector('.dh-pct'); if (pe.textContent !== txt) pe.textContent = txt; }; } } } } } // 5/12 : % de vie (= PV en jeu) d'abord
     { const bA = document.getElementById('accelerer'), voir = mode === 'partie' && partie.type === 'cafards' && partie.phase === 'jeu' && !tutoSobre();
       if (bA && bA.classList.contains('cache') === voir) bA.classList.toggle('cache', !voir); }
     { // 26/12 (Louis) : bouton 🎥 / 🗺️ pour changer de vue quand on veut (gobelins et duels, fin de duel comprise) ; caché en entraînement, au bilan, dans les menus. Sans : __SANS_BOUTON_VUE
@@ -978,7 +1014,7 @@ function boucle(maintenant) {
     choisirMusique(maintenant);
     ambianceBureau(mode === 'partie' ? bureauCourant() : globalThis.__AMBIANCE_MENUS ? save.bureau || 'bois' : null); // 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans les menus
     const chauffe = prechaufferSolo();
-    rendre(scene, camera);
+    if (!jeuCacheParVS()) rendre(scene, camera);
     if (chauffe) for (const t of chauffe) t.mesh.racine.visible = false;
   }
   requestAnimationFrame(boucle);
@@ -1293,7 +1329,7 @@ screen.orientation?.addEventListener?.('change', apresRotation);
 window.visualViewport?.addEventListener('resize', () => { if (innerWidth + 'x' + innerHeight !== tailleVue) apresRotation(); });
 
 // Accès pour les tests automatiques (Playwright) et le débogage dans la console
-window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, majAccueil: () => { majMissions(); }, // (25/12 : essais de la barre du haut)
+window.__tc2 = { VERSION, partie, chauffe: { get finie() { return chauffeJeu.finie; }, get essais() { return chauffeJeu.essais; } }, save: () => save, lancerDirect, majAccueil: () => { majMissions(); }, // (25/12 : essais de la barre du haut)
   ecranToupie() { const o = supportVitrine.children.find(c => c.visible); if (!o) return null; const c = renderer.domElement.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const v = new THREE_V();
     o.updateWorldMatrix(true, true); o.traverseVisible(m => { const a = m.isMesh && m.geometry?.attributes?.position; if (!a) return; const pas = Math.max(1, Math.floor(a.count / 4000));
       for (let i = 0; i < a.count; i += pas) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).project(vitrineCam); const px = c.x + (v.x + 1) / 2 * c.width, py = c.y + (1 - v.y) / 2 * c.height; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); } });
@@ -1301,13 +1337,14 @@ window.__tc2 = { VERSION, partie, save: () => save, lancerDirect, majAccueil: ()
   ouvrirBoites(n = 1) { save.boites = Math.max(save.boites, n); allerA('boutiqueMeta'); boite(n); }, cliquerBoites, allerA, // tests visuels (6/12)
   boutique3d: () => ({ active: boutique3dActive(), panne: boutique3dPanne, couche: vitrineCam.layers.mask, ...mouvement3d(), ouv: etatOuverture(), ouverture: ouverture && { etape: ouverture.etape, n: ouverture.lots.length } }), // tests (26/12)
   // Démarre directement une manche donnée (ex. 3 = premier duel) sans passer par l'atelier
-  demarrerTest(manche = 3) {
+  demarrerTest(manche = 3, preparer) { // preparer(partie) : niveaux et mêlée posés avant la création des toupies (outils/mesure-fluidite.mjs)
     nouvellePartie({ ...save.equipe }, { mode: 'normale', nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() });
     modeleLanceur(save.equipe);
     partie.manche = manche;
     for (const e of ECRANS) UI.montrer(e, false);
     UI.montrer('hud');
     mode = 'partie';
+    preparer?.(partie);
     commencerManche();
   },
   reset() { save = reinitialiser(); location.reload(); } };

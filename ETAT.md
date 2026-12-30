@@ -1,5 +1,12 @@
 # État du projet — Toupie Cafard 2
 
+## 31/12/2026 — Fluidité de l'affichage (Artiste, branche jeu-fluide, non publié)
+- Mesuré (processeur par image, téléphone simulé, 5 passages alternés) : duel chargé 15,4 → 8,6 ms, partie à 8 18,1 → 11,7, gobelins chargé 12,9 → 9,0, écran VS 8,3 → 5,9. **Duel simple : aucun gain prouvé** (environ 1,5 ms par dessin, sans marge logicielle évidente). Aucun vrai téléphone essayé.
+- `src/effetsGroupes.js` (flammes, traînées, étincelles, toiles, éclairs en un envoi), `src/toupiesGroupees.js` (pièces identiques, à partir de 4), `src/carte-graphique.js` (avis sans carte graphique), garde des shaders et préchauffage (scene.js, main.js), jeu caché derrière l'écran VS dessiné 1 image sur 6, ombres 1 image sur 2 hors qualité haute, qualité auto qui remonte à l'accueil.
+- Interrupteurs : `__SHADERS_BLOQUANTS_AVANT`, `__EFFETS_UN_PAR_UN_AVANT`, `__DOUBLE_PASSE_AVANT`, `__ALLEGE_AVANT`, `__TOUPIES_UNE_A_UNE_AVANT`, `__OMBRES_CHAQUE_IMAGE_AVANT`, `__VS_LOURD_AVANT`, `__QUALITE_AVANT`, `__SANS_AVIS_CARTE`.
+- Outils : `outils/mesure-fluidite.mjs` (`--json` donne `cpuFil`, peu sensible à la charge du PC ; `--graine`), `outils/preuve-physique.mjs` (mêmes lancers = mêmes dégâts).
+- À la publication : lancer `node outils/versionner.mjs` (trois nouveaux modules).
+
 ## 30/12/2026 — Animation « Partie trouvée » (Artiste, branche partie-trouvee-anim, à brancher par le Développeur, non publié)
 - `src/partieTrouvee3d.js` : `preparerPartieTrouvee({ toupie, reduire })` dès le début de la recherche (2 à 3 s de préparation ; pas prête = simple fondu), `jouerPartieTrouvee(conteneur, { toupie, reduire })` → `{ fini, arreter() }`, `oublierPartieTrouvee()` si la recherche est annulée. toupie = `{ equipe, nivPieces, skins }`. Conteneur positionné ; contenu du Développeur en `position: relative` pour passer devant.
 - Le son `sfx.partieTrouvee` (src/audio.js) est joué par le module : ne pas l'appeler en plus.

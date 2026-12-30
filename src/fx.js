@@ -1,6 +1,7 @@
 // Effets : textes flottants (HTML au-dessus de la 3D) et taches d'insectes écrasés.
 import * as THREE from 'three';
 import { camera, renderer, scene } from './scene.js';
+import { EFFETS_GROUPES, Lot } from './effetsGroupes.js'; // 30/12 : traînées et étincelles en un seul envoi par forme
 
 const calque = document.getElementById('popups');
 const v = new THREE.Vector3();
@@ -144,6 +145,7 @@ export function majBarres(cafards = [], toupies = []) {
 // ---------------------------------------------------------------- Étincelles (chocs entre toupies, cafards écrasés)
 const etincelleGeo = new THREE.SphereGeometry(1, 6, 4);
 const etincelles = [], reserveEtincelles = [];
+const lotEtincelles = EFFETS_GROUPES && new Lot(etincelleGeo, { blending: THREE.AdditiveBlending });
 export function preparerImpact() {
   // Le premier écrasement récupère ce maillage et le programme déjà associé à son matériau.
   const spot = reserveTaches.at(-1) || maillageTache();
@@ -161,7 +163,7 @@ export function etincelles_(x, z, n = 10, couleur = 0xffd27a, force = 1) {
     m.material.color.setHex(couleur); m.material.opacity = 1; m.visible = true;
     m.scale.setScalar(0.0025 + Math.random() * 0.002);
     m.position.set(x, 0.02, z);
-    scene.add(m);
+    scene.add(m); if (lotEtincelles) lotEtincelles.suivre(m);
     const a = Math.random() * Math.PI * 2, v = (0.3 + Math.random() * 0.6) * force;
     etincelles.push({ m, vx: Math.cos(a) * v, vy: 0.2 + Math.random() * 0.5 * force, vz: Math.sin(a) * v, t: 0, vie: 0.25 + Math.random() * 0.25 });
   }
@@ -231,7 +233,7 @@ function majTraits(dtJeu) {
   // Temps réel (plafonné) : elles volent aussi pendant l'arrêt sur image et le ralenti des gros chocs, sans y toucher
   const mtn = performance.now(), dt = Math.max(dtJeu, Math.min(0.05, derniereMaj ? (mtn - derniereMaj) / 1000 : 0)); derniereMaj = mtn;
   // Épaisseur minimale à l'écran (~2,5 px) : visibles caméra éloignée et sur téléphone
-  const px = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov || 45) / 2) / Math.max(200, renderer.domElement.clientHeight || 650);
+  const px = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov || 45) / 2) / Math.max(200, (globalThis.__ALLEGE_AVANT ? renderer.domElement.clientHeight : renderer.domElement.height / renderer.getPixelRatio()) || 650);
   for (let i = traits.length - 1; i >= 0; i--) {
     const e = traits[i]; e.t += dt;
     if (e.t >= e.vie) { traits.splice(i, 1); continue; }
@@ -288,6 +290,7 @@ export function facteurTemps(dtReel) {
 // ---------------------------------------------------------------- Traînées des skins mythiques (pool, très léger)
 const geoTrainee = { etoile: new THREE.OctahedronGeometry(1, 0), braise: new THREE.SphereGeometry(1, 5, 3), point: new THREE.SphereGeometry(1, 5, 3), carre: new THREE.BoxGeometry(1, 1, 1) };
 const trainees = [], reserveTrainees = [];
+const lotsTrainee = EFFETS_GROUPES && Object.fromEntries(Object.entries(geoTrainee).map(([f, g]) => [f, new Lot(g, { blending: THREE.AdditiveBlending })]));
 export const reglageFx = { trainees: 1 }; // 0 = coupées, 0,5 = allégées (qualité basse)
 export function trainee(x, z, effet, taille = 1) {
   if (!effet || !reglageFx.trainees || (reglageFx.trainees < 1 && Math.random() > reglageFx.trainees)) return;
@@ -300,7 +303,7 @@ export function trainee(x, z, effet, taille = 1) {
   const s = (forme === 'carre' ? 0.008 : 0.0065) * taille * (0.7 + Math.random() * 0.6);
   m.scale.setScalar(s); m.rotation.set(Math.random() * 3, Math.random() * 3, 0);
   m.position.set(x + (Math.random() - 0.5) * 0.02, 0.006 + Math.random() * 0.01, z + (Math.random() - 0.5) * 0.02);
-  scene.add(m);
+  scene.add(m); if (lotsTrainee) lotsTrainee[forme].suivre(m);
   trainees.push({ m, t: 0, vie: 0.45 + Math.random() * 0.3, monte: effet.monte, s, forme });
 }
 // Gerbe d'impact aux couleurs de la famille (en plus des étincelles normales)

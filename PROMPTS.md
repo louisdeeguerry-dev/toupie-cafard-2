@@ -4053,3 +4053,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Animation « Partie trouvée » : la toupie traverse l'écran (PC)
 **Prompt optimisé** : Artiste 3D. Quand une partie est trouvée, la vraie toupie du joueur fonce vers l'écran, frôle la caméra en feu et sort ; environ 1,2 s, centre lisible ensuite pour « PARTIE TROUVÉE » et ses boutons (Développeur). Couleurs du jeu, un seul éclat, fluide sur téléphone, fondu simple si animations réduites, son court.
 **Fait** : `src/partieTrouvee3d.js` et `sfx.partieTrouvee` (src/audio.js). Vidéos et planche : apercus/partie-trouvee/. Non publié, pas encore branché sur la recherche.
+
+## 2026-12-31 — Jeu plus fluide, côté affichage (PC)
+**Prompt optimisé** : *Rôle* : artiste et développeur Three.js. Mesurer puis corriger les plus gros coûts d'affichage, en commençant par le duel au format téléphone ; avertir si le navigateur n'utilise pas la carte graphique ; même beauté en qualité haute, mêmes règles, mêmes dégâts (prouvé) ; un interrupteur par correction ; note, pas de publication.
+**Fait** : combats chargés, parties à 8 et écran VS : 29 à 44 % de processeur en moins par image (téléphone simulé). Duel simple : pas de gain prouvé. Blocage du début de partie sur PC : environ 2,1 → 0,5 s. Dégâts identiques. Branche `jeu-fluide`, pas en ligne.

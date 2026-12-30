@@ -13,6 +13,7 @@ import { familleTrainee, familleSet, EFFETS } from './skins.js';
 import { trainee } from './fx.js';
 import { cafards, toiles, poserToile } from './bugs.js';
 import { suivreRelief } from './cuve2.js';
+import { EFFETS_GROUPES, Lot } from './effetsGroupes.js'; // 30/12 : flammes en un seul envoi
 import { creerLaser, pulserLaser, casserLaser, eclairFx, jetToile, majPouvoirsFx, viderPouvoirsFx } from './pouvoirsFx.js';
 import { ampliFxActif, creerAmpliFx, majAmpliFx } from './amplificationFx.js'; // 28/12 : éclairs de l'Amplification
 
@@ -78,10 +79,19 @@ export const CHOC = {
 // Les toupies sont un peu étirées en hauteur pour être lisibles vues de haut (la hauteur ne compte pas dans la physique)
 const HAUTEUR_VUE = 1.35;
 const PARTIES_MOBILES = ['gyro', 'fixe', 'balancier', 'ondule', 'bat', 'lamesRangees']; // animées une à une dans majToupies : jamais fusionnées avec le reste
+// 30/12 : seules quelques pièces bougent sur la toupie (roulement, pendule, lueurs) ; leur liste est gardée une seconde au lieu de refouiller
+// toute la toupie à chaque pas de calcul. Purement visuel. Ancien parcours : globalThis.__ALLEGE_AVANT = true
+const animee = o => { const u = o.userData; return u.gyro || u.fixe || u.balancier || u.ondule != null || u.bat || o.material?.userData?.pulse; };
+function parcourirAnimees(t, f) {
+  if (globalThis.__ALLEGE_AVANT) return t.mesh.rotor.traverse(f);
+  if (!t.animees || t.animeesRotor !== t.mesh.rotor || t.age - t.animeesAge > 1) { t.animees = []; t.animeesRotor = t.mesh.rotor; t.animeesAge = t.age; t.mesh.rotor.traverse(o => { if (animee(o)) t.animees.push(o); }); }
+  for (const o of t.animees) f(o);
+}
+export const pieceMobile = o => PARTIES_MOBILES.some(c => o.userData[c] != null && o.userData[c] !== false);
 export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = false, skins = [] } = {}) {
   const s = statsToupie(equipe, achats, nivPieces);
   const mesh = creerToupie(equipe, nivPieces, skins); // chaque joueur montre SES skins
-  fusionnerRigide(mesh.rotor, o => PARTIES_MOBILES.some(c => o.userData[c] != null && o.userData[c] !== false)); // mêmes pièces, moins de dessins
+  fusionnerRigide(mesh.rotor, pieceMobile); // mêmes pièces, moins de dessins
   const k = s.rayon / 0.042; // le diamètre se voit
   mesh.racine.scale.set(k, HAUTEUR_VUE, k);
   // Halo au sol de la couleur du camp (vert = toi, rouge = adversaire) : on repère sa toupie d'un coup d'œil.
@@ -96,7 +106,7 @@ export function creerToupieJeu(equipe, achats, camp, nivPieces = {}, { duel = fa
   const famT = familleTrainee(equipe, skins), famS = familleSet(equipe, skins);
   if (famS) {
     const aura = new THREE.Mesh(new THREE.RingGeometry(0.062, 0.072, 48), new THREE.MeshBasicMaterial({
-      color: EFFETS[famS].couleurs[1], transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      color: EFFETS[famS].couleurs[1], transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: !globalThis.__DOUBLE_PASSE_AVANT }));
     aura.rotation.x = -Math.PI / 2; aura.position.y = 0.001 / HAUTEUR_VUE; aura.userData.aura = true;
     mesh.racine.add(aura);
   }
@@ -378,6 +388,7 @@ function majLaser(dt, cb) {
 const flammes = [];
 const flammeGeo = new THREE.CircleGeometry(1, 12);
 const reserveFlammes = [];
+const lotFlammes = EFFETS_GROUPES && new Lot(flammeGeo, { blending: globalThis.__LASER_AVANT ? THREE.AdditiveBlending : THREE.NormalBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, { ordre: 4, relief: true });
 // 26/12 (Louis) : dégâts selon le poids, la rotation (à la pose) et les Lames de la toupie qui pose le feu (forceFeu, stats.js) ; les points de Feu n'allongent
 // que la durée ; 1 passage = 1 × les dégâts (2 passages au même endroit = 2 ×). Dégâts fixes : globalThis.__FEU_FIXE_26_12 = true
 // Une flamme tous les 3 cm : plusieurs flammes d'un MÊME passage touchent la cible. Elles sont numérotées (toupie.flammeNo) : une suite de numéros
@@ -401,7 +412,7 @@ function nouvelleFlamme(x, z, r, duree, force, toupie) {
     mesh.userData.relief = true;
     mesh.renderOrder = 4; // après taches/ombres du sol, avant toiles (5) et faisceaux (6)
     mesh.rotation.x = -Math.PI / 2;
-    scene.add(mesh);
+    scene.add(mesh); if (lotFlammes) lotFlammes.suivre(mesh);
     reserveFlammes.push(mesh);
   }
   mesh.visible = true;
@@ -852,7 +863,7 @@ export function majToupies(dt, cb) {
     const scA = scRel(t), margeV = (ratio - scA) / (1 - scA), kP = Math.max(0, 1 - Math.max(0, margeV) / CHOC.penchSeuil);
     const penche = Math.min(0.5, (1 - scA) * 0.06 / scA) * kP * kP;
     t.mesh.inclinaison.rotation.set(Math.cos(t.precession) * penche, 0, Math.sin(t.precession) * penche);
-    t.mesh.rotor.traverse(o => { if (o.userData.gyro) o.rotation.z += dt * 9; if (o.userData.fixe) o.rotation.y = -t.mesh.rotor.rotation.y * 0.97; if (o.userData.balancier) o.rotation.z = Math.sin(t.age * 5) * 0.5; if (o.userData.ondule != null) o.rotation.x = Math.PI / 2 + Math.sin(t.age * 6 + o.userData.ondule) * 0.25; if (o.userData.bat) o.scale.setScalar(1 + 0.12 * Math.max(0, Math.sin(t.age * 7)) ** 8); if (o.material?.userData?.pulse) { const q = o.material.userData.pulse; o.material.emissiveIntensity = q.base * (0.65 + 0.35 * Math.sin(t.age * q.vit + o.id)); } }); // couronne à roulement, pendule, lueurs qui palpitent (braises, cristal, œil) // couronne à roulement : l'anneau extérieur reste presque immobile (il dérive à peine)
+    parcourirAnimees(t, o => { if (o.userData.gyro) o.rotation.z += dt * 9; if (o.userData.fixe) o.rotation.y = -t.mesh.rotor.rotation.y * 0.97; if (o.userData.balancier) o.rotation.z = Math.sin(t.age * 5) * 0.5; if (o.userData.ondule != null) o.rotation.x = Math.PI / 2 + Math.sin(t.age * 6 + o.userData.ondule) * 0.25; if (o.userData.bat) o.scale.setScalar(1 + 0.12 * Math.max(0, Math.sin(t.age * 7)) ** 8); if (o.material?.userData?.pulse) { const q = o.material.userData.pulse; o.material.emissiveIntensity = q.base * (0.65 + 0.35 * Math.sin(t.age * q.vit + o.id)); } }); // couronne à roulement, pendule, lueurs qui palpitent (braises, cristal, œil) // couronne à roulement : l'anneau extérieur reste presque immobile (il dérive à peine)
     // Flash d'impact : la toupie « gonfle » un instant
     t.flash = Math.max(0, (t.flash || 0) - dt * 7);
     // Traînée du skin : une particule tous les ~3 cm parcourus (rien quand la toupie est immobile)

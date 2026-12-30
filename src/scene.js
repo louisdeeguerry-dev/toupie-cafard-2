@@ -5,6 +5,7 @@ import { decorTerrainPret } from './decorTerrains.js';
 import { bureau2, pieces2, LUMIERE2, TEINTE } from './bureau2.js'; // 24/12 : nouveau bureau bois, ancien : ?bureau2=0
 import { majSuivi, majSuiviDuel, pousserDuel, etatDuel } from './camSuivi.js'; // 25/12 : suivi de la toupie contre les gobelins
 import { cuve2, poserCuve, avantRendu, apresRendu } from './cuve2.js'; // 24/12 : nouvelle Cuve, ancienne : ?cuve2=0
+import { EFFETS_GROUPES, poserEffets } from './effetsGroupes.js'; // 30/12 : petits effets identiques en un envoi
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
 import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene, PART_CARRE } from './config.js';
@@ -87,7 +88,53 @@ export function reglerGraphismes({ qualite = 'haute', ombres = true, halo = true
 export function rendre(sc, cam) {
   if (sc !== scene) return dessiner(sc, cam);
   avantRendu(scene); // Cuve 2 : ce qui est posé dans le bol descend sur la pente, le temps du dessin
-  try { dessiner(sc, cam); } finally { apresRendu(); }
+  ombresAlternees();
+  try { if (EFFETS_GROUPES) poserEffets(scene, cam); grouper?.(scene, !SHADERS_AVANT, cam); garde.actif = !SHADERS_AVANT; dessiner(sc, cam); } finally { garde.actif = false; renderer.shadowMap.autoUpdate = true; apresRendu(); }
+}
+let grouper = null; // toupiesGroupees.js, branché par main.js (il importe la physique, qui importe ce fichier)
+export const brancherGroupeur = f => { grouper = f; };
+// 30/12 : qualité moyenne ou basse (téléphone) : les ombres sont recalculées une image sur deux. Qualité haute : à chaque image, comme avant.
+// Ancien fonctionnement : globalThis.__OMBRES_CHAQUE_IMAGE_AVANT = true
+let tourOmbre = 0;
+function ombresAlternees() {
+  const sm = renderer.shadowMap; if (globalThis.__OMBRES_CHAQUE_IMAGE_AVANT || lampe.shadow.mapSize.x >= 2048 || !lampe.shadow.map) { sm.autoUpdate = true; return; }
+  sm.autoUpdate = false; if (++tourOmbre % 2) sm.needsUpdate = true;
+}
+// 30/12 (Louis : « vraiment plus fluide ») : une matière dont le programme se compile encore n'arrête plus l'image (jusqu'à 3 s de blocage au
+// passage atelier → partie) : l'objet attend quelques images, le reste du jeu continue. Compilation faite par la carte graphique, en parallèle.
+// Ancien fonctionnement : globalThis.__SHADERS_BLOQUANTS_AVANT = true avant le chargement.
+const SHADERS_AVANT = !!globalThis.__SHADERS_BLOQUANTS_AVANT, PAS_PRET = {};
+const garde = { actif: false, attendus: 0, neufs: Infinity };
+{
+  const gl = renderer.getContext(), parallele = gl.getExtension('KHR_parallel_shader_compile'), lire = gl.getProgramParameter, vus = new WeakMap();
+  if (!SHADERS_AVANT) {
+    gl.getProgramParameter = function (p, q) {
+      if (garde.actif && q === gl.ACTIVE_UNIFORMS) { // three.js demande la liste des réglages du programme : c'est là que l'image se figeait
+        if (parallele) {
+          const t = performance.now(), v = vus.get(p);
+          if (v !== true && (v > t || !lire.call(gl, p, parallele.COMPLETION_STATUS_KHR))) { if (!(v > t)) vus.set(p, t + 25); throw PAS_PRET; }
+          vus.set(p, true);
+        }
+        if (garde.neufs-- <= 0) throw PAS_PRET; // préchauffage : quelques programmes par image
+      }
+      return lire.call(gl, p, q);
+    };
+    const dessin = renderer.renderBufferDirect;
+    renderer.renderBufferDirect = function (cam, sc, geo, mat, objet, groupe) {
+      if (!garde.actif || (sc && !sc.isScene)) return dessin(cam, sc, geo, mat, objet, groupe); // halo et sortie : toujours dessinés
+      try { dessin(cam, sc, geo, mat, objet, groupe); if (sc && objet.isInstancedMesh) objet.userData.pret = true; } catch (e) { if (e !== PAS_PRET) throw e; garde.attendus++; }
+    };
+  }
+}
+// Prépare la scène de jeu pendant l'accueil : dessinée hors de l'écran, toute entière, quelques programmes neufs à la fois. Vrai quand tout est prêt.
+let camChauffe = null;
+export function chaufferJeu(neufs = 3) {
+  if (SHADERS_AVANT) return true;
+  camChauffe ||= new THREE.PerspectiveCamera(110, 1, 0.01, 20); // très large : rien n'est écarté
+  camChauffe.layers.mask = camera.layers.mask; camChauffe.position.set(0, 2.2, 1.2); camChauffe.lookAt(0, 0, 0); camChauffe.updateMatrixWorld();
+  garde.attendus = 0; garde.neufs = neufs; composeur.renderToScreen = false;
+  try { rendre(scene, camChauffe); } finally { composeur.renderToScreen = true; garde.neufs = Infinity; }
+  return !garde.attendus;
 }
 function dessiner(sc, cam) {
   if (!RENDU_AVANT_FLUIDITE) renderer.info.reset();
