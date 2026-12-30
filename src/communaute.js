@@ -10,6 +10,7 @@ import { appelServeur, joueurConnecte, comptesActifs, ouvrirCompte } from './com
 import { ouvrirAmis, majAmis, nouvellesAmis, fixerMessages } from './amis.js';
 import { t, langue } from './i18n.js';
 import { CHAT_AVANT, marque, fermerConversation, apresFermeture, ongletVisible, obstacles, placeLibre } from './chatOnglets.js';
+import { CHAT_FIXE, choix, choisir, oublierChoix, ancrer, placeChoisie, attraper, annulerGeste, gesteEnCours } from './chatPlace.js';
 const COMMUNAUTE_OUVERTE = true; // 30/12 : « message entre amis et un chat général aussi » (Louis)
 const ouverte = () => COMMUNAUTE_OUVERTE && !globalThis.__COMMUNAUTE_AVANT_30_12; // avant l'ouverture : globalThis.__COMMUNAUTE_AVANT_30_12 = true
 const REGLES = 'tc2-communaute-regles', ABSENTE = new Set(['PGRST202', '42883']), GARDES = 150;
@@ -113,6 +114,7 @@ function barre(libre) {
     return `<span class="ct${on ? ' on' : ''}">${tab(on, `data-commu="ouvrir" data-qui="${esc(c.p)}"`, `${brut('span', c.p, 'ct-pseudo')}${n ? `<i class="badge">${+n}</i>` : ''}`)}<button type="button" class="ct-croix" data-commu="fermer" data-qui="${esc(c.p)}" title="Fermer la conversation" aria-label="Fermer la conversation">✕</button></span>`; }).join(''));
   const plus = $('chatPlus'); plus.classList.toggle('cache', !libre || !!ferme.prive); plus.classList.toggle('on', onglet === 'messages' && !ami);
   if (change) $('chatTabs').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (change) debordement();
 }
 function rendre() {
   brouillon();
@@ -186,6 +188,9 @@ async function clic(e) {
   if (act === 'ouvrir') return ouvrirConversation(b.dataset.qui);
   if (act === 'retour' || act === 'plus') return changer('messages');
   if (act === 'replier') return replier();
+  if (act === 'reglages') return reglages($('chatReglages').classList.contains('cache'));
+  if (act === 'txt') { choisir(situationJoueur(), { txt: +b.dataset.t }); return appliquerReglages(); }
+  if (act === 'remise') { oublierChoix(situationJoueur()); return poserFenetre(); }
   if (act === 'fermer') return fermerOnglet(b.dataset.qui);
   if (act === 'accepter') { reglesVues = true; try { localStorage.setItem(REGLES, '1'); } catch { /* cette fois seulement */ } rendre(); return $('commuTexte').focus(); }
   if (act === 'bas') { $('commuListe').scrollTop = $('commuListe').scrollHeight; return auBas(); }
@@ -226,7 +231,7 @@ async function fermerOnglet(p) { // la croix : l'onglet s'en va, et revient avec
     if (r && !r.r && !r.ferme) { fermerConversation(uid, p, { ...m, n: 0 }); if (c) c.n = 0; listeALire = true; fixerMessages(+r.n || 0); }
   } catch { /* réseau coupé : au prochain message */ }
 }
-function replier() { if (!ouvert) return; ouvert = viser = false; tour++; signale = choisi = aBloquer = 0; $('commuTexte').blur(); clavier(); poserFenetre(); bulle(); }
+function replier() { if (!ouvert) return; ouvert = viser = false; tour++; signale = choisi = aBloquer = 0; $('commuTexte').blur(); reglages(false); clavier(); poserFenetre(); bulle(); }
 function deplier(ecrire) {
   if (ouvert || page || !contexte) return;
   compteChange(); ouvert = true; prochain = 0; activite = performance.now(); if (onglet === 'amis') onglet = 'general'; listeALire = true; poserFenetre();
@@ -239,29 +244,48 @@ function viserChamp() { // Entrée : écrire tout de suite, dès que la saisie e
 const elements = () => [$('chatFen'), $('chatBulle')];
 let place = null, placeBulle = null; // place de la fenêtre par situation : elle ne bouge que si elle gêne
 const situation = () => contexte + (contexte === 'partie' ? (jeu.lancer?.() ? ':jeu' : ':autre') : '');
+// Place choisie par le joueur (src/chatPlace.js) : une pour l'accueil, une pour la partie, et chacune en portrait et en paysage
+let sens = '', largeur = 0;
+function situationJoueur() { // le clavier du téléphone raccourcit parfois l'écran : ce n'est pas une rotation
+  if (!sens || innerWidth !== largeur || document.activeElement !== $('commuTexte')) { sens = innerHeight >= innerWidth ? 'portrait' : 'paysage'; largeur = innerWidth; }
+  return contexte + ':' + sens;
+}
+const mien = quoi => (CHAT_FIXE || !contexte ? null : placeChoisie(choix(situationJoueur())[quoi], quoi === 'bulle' ? 44 : 0));
+let situationGeste = '';
+const FOND = 42, TEXTES = ['Petit texte', 'Texte moyen', 'Grand texte']; // transparence du fond (%) et tailles du texte
+function appliquerReglages() {
+  if (CHAT_FIXE || !contexte) return; const c = choix(situationJoueur()), fond = Number.isFinite(c.fond) ? Math.max(0, Math.min(90, c.fond)) : FOND, txt = [0, 1, 2].includes(c.txt) ? c.txt : 1;
+  peindre('fond', fond, () => { $('chatFen').style.setProperty('--fond', (100 - fond) / 100); $('chatFond').value = fond; $('chatFondVal').textContent = fond + ' %'; });
+  peindre('txt', txt, () => { $('chatFen').dataset.txt = txt; for (const b of $('chatReglages').querySelectorAll('[data-t]')) { b.classList.toggle('on', +b.dataset.t === txt); b.setAttribute('aria-pressed', +b.dataset.t === txt); } });
+}
+function reglages(oui) { if (CHAT_FIXE) return; $('chatFen').classList.toggle('regler', oui); $('chatReglages').classList.toggle('cache', !oui); $('chatReglage').setAttribute('aria-expanded', oui); if (oui) $('commuTexte').blur(); else if (cle()) $('commuListe').scrollTop = $('commuListe').scrollHeight; }
+const formes = n => { const F = $('chatFen'); F.classList.toggle('etroite', n.w < 300); F.classList.toggle('basse', n.h < 170); };
+function debordement() { if (!CHAT_FIXE && ouvert) { const T = $('chatTabs'); T.classList.toggle('deborde', T.scrollWidth > T.clientWidth + 1); } }
 function poserFenetre() { // bulle ou fenêtre : au bon endroit pour la situation (accueil, partie, page)
   const F = $('chatFen'), B = $('chatBulle'), fil = $('commuFil'); if (!F) return;
   const maison = page ? $('communaute').querySelector('.commu') : F; if (fil.parentElement !== maison) maison.append(fil);
   F.classList.toggle('cache', page || !ouvert); B.classList.toggle('cache', page || ouvert || !contexte || absente);
+  if (gesteEnCours() || situationGeste) { if (page || !contexte || situationGeste !== situationJoueur() + ouvert) { annulerGeste(); situationGeste = ''; } else return; } // le joueur la tient
   if (page || !contexte) return;
   const partie = contexte === 'partie', tel = innerWidth <= 720, S = situation(), enJeu = S === 'partie:jeu', b = $('boutonCommunaute')?.getBoundingClientRect();
   F.classList.toggle('en-partie', partie); B.classList.toggle('en-partie', partie);
-  const R = enJeu ? [] : obstacles(elements()), taille = B.offsetWidth || 44;
+  const mB = mien('bulle'), mF = mien('fen'); F.classList.toggle('a-moi', !!mF); B.classList.toggle('a-moi', !!mB); appliquerReglages();
+  const R = enJeu || (ouvert ? mF : mB) ? [] : obstacles(elements()), taille = B.offsetWidth || 44;
   // En plein lancer, places fixes : sous la jauge et le chrono, loin du lanceur et du Coup de pouce. Ailleurs : la place libre la plus proche.
   const prefB = partie ? { x: tel ? 62 : 72, y: innerHeight - (tel ? 64 : 18) - 44 } : b?.width ? { x: b.right + 8, y: b.top } : { x: tel ? 14 : 102, y: 70 };
-  placeBulle = placeLibre([[taille, 44]], prefB, R) || { ...prefB }; B.style.left = placeBulle.x + 'px'; B.style.top = placeBulle.y + 'px';
-  if (!ouvert || document.body.classList.contains('commu-clavier')) return;
+  placeBulle = mB || placeLibre([[taille, 44]], prefB, R) || { ...prefB }; B.style.left = placeBulle.x + 'px'; B.style.top = placeBulle.y + 'px';
+  const auClavier = document.body.classList.contains('commu-clavier'); if (!ouvert || (CHAT_FIXE && auClavier)) return;
   const w = tel ? innerWidth - 12 : Math.round(Math.min(360, Math.max(280, innerWidth * .26))), h = partie ? (tel ? 190 : 250) : tel ? 300 : 320, l = Math.max(230, w - 60);
   const pref = partie ? { x: tel ? 6 : 12, y: tel ? 138 : 132 } : { x: tel ? 6 : 102, y: 116 };
-  place = placeLibre([[w, h], [w, 200], [l, 250], [l, 190], [w, 136], [230, 190], [w, 112]], pref, R) || { ...pref, w, h: Math.min(h, innerHeight - pref.y - 6) };
+  place = mF || placeLibre([[w, h], [w, 200], [l, 250], [l, 190], [w, 136], [230, 190], [w, 112]], pref, R) || { ...pref, w, h: Math.min(h, innerHeight - pref.y - 6) };
   const L = $('commuListe'), enBas = L.scrollHeight - L.scrollTop - L.clientHeight < 60;
-  Object.assign(F.style, { left: place.x + 'px', top: place.y + 'px', width: place.w + 'px', height: place.h + 'px' }); if (enBas && cle()) L.scrollTop = L.scrollHeight;
+  Object.assign(F.style, { left: place.x + 'px', top: place.y + 'px', width: place.w + 'px', height: place.h + 'px' }); if (!CHAT_FIXE) { formes(place); debordement(); if (auClavier) caler(); } if (enBas && cle()) L.scrollTop = L.scrollHeight;
 }
 const peint = {}; const peindre = (k, v, f) => { if (peint[k] !== v) { peint[k] = v; f(v); } }; // une écriture à l'écran seulement si la valeur change
 function bulle() { // 💬 : pastille = messages non lus
   const n = joueurConnecte() ? nouvellesAmis().messages : 0, B = $('chatBulle'); if (!B) return;
   peindre('n', n, () => { const p = B.querySelector('.badge'); p.textContent = n || ''; p.classList.toggle('cache', !n); });
-  if (contexte !== 'partie' && !page && placeBulle && !ouvert) { const b = $('boutonCommunaute')?.getBoundingClientRect(); if (b?.width && Math.abs(b.right + 8 - placeBulle.x) + Math.abs(b.top - placeBulle.y) > 1) poserFenetre(); }
+  if (contexte !== 'partie' && !page && placeBulle && !ouvert && !gesteEnCours() && !mien('bulle')) { const b = $('boutonCommunaute')?.getBoundingClientRect(); if (b?.width && Math.abs(b.right + 8 - placeBulle.x) + Math.abs(b.top - placeBulle.y) > 1) poserFenetre(); }
 }
 let signature = '';
 function suivreJeu() { // 2 fois par seconde : où en est-on, et la fenêtre gêne-t-elle un bouton ?
@@ -270,7 +294,7 @@ function suivreJeu() { // 2 fois par seconde : où en est-on, et la fenêtre gê
   if (page) return;
   if (!contexte) { peindre('rien', signature = 'rien', poserFenetre); return; } peint.rien = 0;
   const S = situation(); let s = S + innerWidth + 'x' + innerHeight + ouvert;
-  if (S !== 'partie:jeu') { const R = obstacles(elements()), P = ouvert ? place : placeBulle; s += P && R.some(r => P.x < r.right + 2 && P.x + (P.w || 44) > r.left - 2 && P.y < r.bottom + 2 && P.y + (P.h || 44) > r.top - 2) ? 'gene' + R.length : ''; }
+  if (S !== 'partie:jeu' && !mien(ouvert ? 'fen' : 'bulle')) { const R = obstacles(elements()), P = ouvert ? place : placeBulle; s += P && R.some(r => P.x < r.right + 2 && P.x + (P.w || 44) > r.left - 2 && P.y < r.bottom + 2 && P.y + (P.h || 44) > r.top - 2) ? 'gene' + R.length : ''; }
   if (s !== signature) { signature = s; poserFenetre(); rendre(); }
 }
 async function lirePastille() { // en partie, fenêtre repliée : la pastille seulement (le petit appel de l'accueil, moins souvent)
@@ -282,7 +306,22 @@ function touches(e) { // PC : Entrée ouvre (en partie), Échap replie ; ce qu'o
   if (e.key === 'Escape' && ouvert && !page && e.type === 'keydown') { e.preventDefault(); e.stopImmediatePropagation(); return replier(); }
   if (dedans) return e.stopImmediatePropagation();
   if (e.key !== 'Enter' || e.type !== 'keydown' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || contexte !== 'partie' || !joueurConnecte() || absente || e.target.closest?.('input, textarea, select') || jeu.fenetre?.()) return;
-  e.preventDefault(); e.stopImmediatePropagation(); if (ouvert) $('commuTexte').focus({ preventScroll: true }); else deplier(true);
+  e.preventDefault(); e.stopImmediatePropagation(); if (ouvert) { reglages(false); $('commuTexte').focus({ preventScroll: true }); } else deplier(true);
+}
+function caler() { // clavier ouvert : à la place choisie si elle est visible en entier, sinon juste au-dessus du clavier
+  const v = window.visualViewport, z = $('chatFen'), bas = v.offsetTop + v.height, m = !!mien('fen'); let y = place?.y, h = place?.h;
+  if (!m || !(y >= v.offsetTop && y + h <= bas)) { h = Math.min(m || h > 160 ? h : 190, v.height - 12); y = bas - h - 6; }
+  z.style.height = h + 'px'; z.style.top = y + 'px';
+}
+function gestes() { // déplacer par la barre du haut ou le 💬, étirer par le coin
+  const F = $('chatFen'), B = $('chatBulle'), T = $('chatTabs'), auClavier = () => document.body.classList.contains('commu-clavier'), bas = () => { const v = window.visualViewport; return v && auClavier() ? v.offsetTop + v.height : innerHeight; };
+  let suivreBas = false; const debut = el => () => { situationGeste = situationJoueur() + ouvert; el.classList.add('a-moi'); const L = $('commuListe'); suivreBas = L.scrollHeight - L.scrollTop - L.clientHeight < 60; };
+  const fin = quoi => r => { const s = situationJoueur(), bon = situationGeste === s + ouvert; situationGeste = ''; if (bon) choisir(s, { [quoi]: ancrer(r) }); poserFenetre(); };
+  attraper($('commuTitre'), { el: F, bas, debut: debut(F), defile: e => T.classList.contains('deborde') && T.contains(e.target), fin: r => fin('fen')({ ...r, w: place.w, h: place.h }) }); // (clavier ouvert : la hauteur affichée peut être réduite, on garde la vraie)
+  attraper($('chatPoignee'), { el: F, bas, etirer: true, debut: debut(F), pendant: r => { formes(r); if (suivreBas) $('commuListe').scrollTop = 1e7; }, fin: fin('fen') });
+  attraper(B, { el: B, bas, debut: debut(B), fin: fin('bulle') });
+  T.addEventListener('wheel', e => { if (T.classList.contains('deborde')) T.scrollLeft += e.deltaY || e.deltaX; }, { passive: true });
+  $('chatFond').addEventListener('input', e => { choisir(situationJoueur(), { fond: +e.target.value }); appliquerReglages(); });
 }
 
 // Clavier du téléphone : la page se cale sur la partie visible de l'écran, la saisie reste juste au-dessus du clavier
@@ -291,7 +330,7 @@ function clavier() {
   const oui = actif() && document.activeElement === $('commuTexte') && innerHeight - v.height > 120, l = $('commuListe'), bas = l.scrollHeight - l.scrollTop - l.clientHeight < 60;
   const avant = document.body.classList.contains('commu-clavier'); document.body.classList.toggle('commu-clavier', oui);
   if (z.id === 'chatFen') { // la fenêtre se pose juste au-dessus du clavier, puis revient à sa place
-    if (oui) { const h = Math.min(place?.h > 160 ? place.h : 190, v.height - 12); z.style.height = h + 'px'; z.style.top = v.offsetTop + v.height - h - 6 + 'px'; } else if (avant) poserFenetre();
+    if (oui && !CHAT_FIXE) { if (!gesteEnCours()) caler(); } else if (oui) { const h = Math.min(place?.h > 160 ? place.h : 190, v.height - 12); z.style.height = h + 'px'; z.style.top = v.offsetTop + v.height - h - 6 + 'px'; } else if (avant) poserFenetre();
     if (bas) l.scrollTop = l.scrollHeight; return;
   }
   z.style.top = oui ? v.offsetTop + 'px' : ''; z.style.height = oui ? v.height + 'px' : ''; if (bas) l.scrollTop = l.scrollHeight;
@@ -322,7 +361,10 @@ export function brancherCommunaute(j = {}) { // rend true si la page existe
   if (!CHAT_AVANT) {
     const F = document.createElement('div'), B = document.createElement('button'); F.id = 'chatFen'; F.className = 'cache'; F.setAttribute('role', 'dialog'); F.setAttribute('aria-label', 'Chat');
     B.type = 'button'; B.id = 'chatBulle'; B.className = 'cache'; B.title = 'Chat'; B.setAttribute('aria-label', 'Chat'); B.innerHTML = '<span>💬</span><b class="badge cache"></b>';
-    document.body.append(F, B); F.addEventListener('click', clic); B.addEventListener('click', () => deplier()); for (const x of ['keydown', 'keyup', 'keypress']) addEventListener(x, touches, true);
+    if (!CHAT_FIXE) { F.classList.add('libre'); B.classList.add('libre'); F.innerHTML = `<div id="chatReglages" class="cache" role="group" aria-label="Réglages du chat"><label for="chatFond"><span>Transparence du fond</span> <b id="chatFondVal" translate="no"></b></label><input type="range" id="chatFond" min="0" max="90" step="2">
+      <span>Taille du texte</span><div class="cr-tailles">${TEXTES.map((x, i) => `<button type="button" class="btn second" data-commu="txt" data-t="${i}" title="${x}" aria-label="${x}">A</button>`).join('')}</div><button type="button" class="btn second" data-commu="remise">Remettre comme avant</button></div>
+      <button type="button" id="chatReglage" data-commu="reglages" title="Réglages du chat" aria-label="Réglages du chat" aria-expanded="false">⚙️</button><div id="chatPoignee" title="Changer la taille"></div>`; }
+    document.body.append(F, B); if (!CHAT_FIXE) gestes(); F.addEventListener('click', clic); B.addEventListener('click', () => deplier()); for (const x of ['keydown', 'keyup', 'keypress']) addEventListener(x, touches, true);
     for (const x of ['pointerdown', 'wheel', 'contextmenu']) F.addEventListener(x, e => e.stopPropagation(), { passive: true }); // un doigt dans la fenêtre ne va jamais au jeu
   }
   const place = document.createElement('i'); place.id = 'amisPlace'; place.hidden = true; $('amisZone').before(place);
@@ -339,7 +381,7 @@ export function brancherCommunaute(j = {}) { // rend true si la page existe
     if (compteChange()) return changer(onglet);
     if (performance.now() >= prochain) lire();
   }, 500);
-  branchee = true; addEventListener('resize', placer);
+  branchee = true; addEventListener('resize', placer); if (!CHAT_FIXE) addEventListener('resize', () => { if (!page && contexte) { signature = ''; suivreJeu(); } }); // écran tourné : ramenée aussitôt dans le cadre
   if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(placer); for (const e of [b, $('compteInvite'), $('zoneRang'), $('navProfil'), $('menu')]) if (e) ro.observe(e); }
   bouton(); return true;
 }

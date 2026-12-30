@@ -52,7 +52,8 @@ export const NOTES = [
     id: '2026-12-30-chat', date: '2026-12-30', // 30/12 au soir (Louis) : src/chatOnglets.js
     titre: { fr: 'Le chat partout', en: 'Chat everywhere' },
     lignes: [{ groupe: 'nouveau', fr: "Le chat s'ouvre avec 💬 dans une petite fenêtre transparente, sur l'accueil et même en pleine partie", en: "Chat opens with 💬 in a small see-through window, on the home screen and even mid-game" },
-      { groupe: 'nouveau', fr: "Un onglet par ami : ferme-le avec ✕, il revient au prochain message", en: "One tab per friend: close it with ✕, it comes back with the next message" }],
+      { groupe: 'nouveau', fr: "Un onglet par ami : ferme-le avec ✕, il revient au prochain message", en: "One tab per friend: close it with ✕, it comes back with the next message" },
+      ...(globalThis.__CHAT_FIXE_30_12 ? [] : [{ groupe: 'nouveau', fr: "Déplace le chat par sa barre du haut, étire-le par le coin, et règle sa transparence et la taille du texte avec ⚙️", en: "Drag the chat by its top bar, stretch it from the corner, and set its transparency and text size with ⚙️" }])],
   }]),
   {
     id: '2026-12-30-communaute', date: '2026-12-30', // 30/12 (Louis) : src/communaute.js

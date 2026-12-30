@@ -16,6 +16,7 @@ Un seul chat (`src/communaute.js`, place et onglets dans `src/chatOnglets.js`), 
 - Général, un onglet par ami avec qui on a parlé, « + ». La croix retient sur l'appareil (`tc2-chat-fermes`, par compte et par ami) le dernier message vu : l'onglet revient au message suivant, le reste demeure caché ici, rien n'est effacé sur le serveur.
 - Le brouillon appartient à son onglet : un texte tapé pour un ami ne part jamais dans le général.
 - En partie, fenêtre repliée : `ami_nouvelles` toutes les 30 s pour la pastille ; ouverte : le rythme de la page, au plus un appel toutes les 5 s.
+- Déplaçable (barre du haut, 💬), étirable (coin) et réglable (⚙️ : transparence, taille du texte) : `src/chatPlace.js`. Choix gardés sur l'appareil (`tc2-chat-place`), séparés accueil/partie et portrait/paysage, par rapport au bord le plus proche. La place automatique ne reprend jamais une fenêtre placée par le joueur. Ancien : `globalThis.__CHAT_FIXE_30_12`. Essai : `outils/chat-place-ecran.mjs`.
 - `node outils/chat-onglets-ecran.mjs <pglite> [captures]` ; banc commun : `outils/communaute-banc.mjs`.
 
 ## Appels
