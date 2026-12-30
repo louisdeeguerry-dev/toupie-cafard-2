@@ -4657,3 +4657,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — la rareté du 1er achat change-t-elle le prix du 2e ? (PC)
 **Prompt optimisé** : *Économie de la boutique*. Confirmer que la rareté d'un achat n'influe pas sur le prix du suivant.
 **Fait** : confirmé avec le vrai calcul : après un 1er achat de lames commun, rare, épique ou légendaire, le 2e coûte toujours 142 / 185 / 227 / 312 selon SA rareté. Rien de changé.
+
+## 2026-12-30 — toutes les stats ont-elles la même évolution de prix ? (PC)
+**Prompt optimisé** : *Économie de la boutique*. Dire si le prix de chaque stat monte de la même façon d'achat en achat.
+**Fait** : oui, même courbe pour toutes (2e achat ≈ ×2,8 ; 5e ≈ ×13 ; 10e ≈ ×47), seul le prix de départ change (de 8 💰 Coup de pouce à 56 💰 Laser) ; exceptions : Nid et Multi-lancer. **Erreur corrigée** : les coûts cumulés de Tirelire donnés plus tôt (5 achats 213 💰, 10 achats 851 💰) étaient faux ; vrais : 605 et 3 687 💰. Les taux étaient justes.
