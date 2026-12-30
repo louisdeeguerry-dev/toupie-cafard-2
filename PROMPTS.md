@@ -4641,3 +4641,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : *Développeur*. Corriger la recherche de partie : tous ceux qui acceptent entrent dans la même partie, avec un seul hôte, même sur un appareil lent ; ensuite seulement, 20 s pour choisir et valider son build.
 **État** : `partie-trouvee-lent` à finir en premier et à publier seul ; `choix-build` avancé, juste après le décor de l'arène. Son des messages publié (version c694f96d).
 **Précision de Louis** : « on lance tous en même temps, on a tous la même partie, mais à chaque fois il y en a un qui reste bloqué […] ou alors on n'est pas réellement dans la même partie ». **Défaut trouvé** : chaque joueur garde le premier relais qui répond ; sur deux relais différents, deux joueurs ne se voient jamais (vérifié). Correction demandée au Développeur (tous les relais à la fois, un seul hôte), essai à 4 joueurs par le Testeur (`essai-matchmaking`).
+
+## 2026-12-30 — le chat sur l'écran « Défier un ami » (PC)
+**Prompt optimisé** : *Développeur interface*. Rendre les messages accessibles sur l'écran « Défier un ami », salon ouvert compris, sur PC et téléphone, sans couvrir un bouton ni quitter le salon.
+**Fait** : le chat n'était prévu que sur l'accueil et en partie ; il s'affiche aussi ici, sur fond presque opaque. Essai `outils/chat-defi-ecran.mjs` : 21/21. Publication après les essais complets du chat.
