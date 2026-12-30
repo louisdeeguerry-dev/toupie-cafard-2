@@ -4527,3 +4527,11 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — Pièce mythique, Communauté, bord trampoline (PC)
 **Prompt optimisé** : 1) Pièce mythique : seul bonus, 2 Coups de pouce par lancer ; malus énormes de Diamètre et de temps de rotation, pour pousser à aller vers les autres. 2) Onglet Communauté dès l'accueil : amis, messagerie entre amis, chat général. 3) Terrain à bords trampoline : même surface que le terrain de base.
 **En cours** : 1) et 3) codés et essayés à l'écran, pas en ligne (malus à doser) ; 2) chez le Développeur.
+
+## 2026-12-30 — grand tableau d'équilibrage (PC)
+**Prompt optimisé** : *Rôle : chef de projet et équilibreur.* Construire un grand tableau de calcul avec toutes les mesures existantes et des simulations, pour prédire un jeu équilibré : à argent égal, chaque stat vaut les autres ; ce qu'un point de Lames ajoute, un point d'Inertie doit pouvoir le retirer ; une toupie qui fait de l'argent perd au début puis se rattrape, une toupie d'attaque l'inverse. Louis donne la ligne directrice, le chef de projet choisit les valeurs et les met en place.
+**Fait** : 280 parties entières avec le réglage en ligne, puis 8 réglages essayés (duels à argent égal, 108 parties pour les 28 stats, 40 parties argent contre attaque). Réglage retenu : écarts attaque 2 → 7, défense 5 → 8, un achat de Lames +0,44 → +2,01 point de dégâts, stats d'argent remontées. 27 stats sur 28 entre 2,6 et 5,8 de place moyenne. Pose dans le jeu confiée à l'Équilibreur (branche `equilibre-30-12`), pas encore en ligne. Image : `apercus/tableau-equilibrage/`.
+
+## 2026-12-30 — ouverture de la Communauté (PC)
+**Prompt optimisé** : *Rôle : développeur web.* Ouvrir la page Communauté avec les messages entre amis ET le chat général (oui de Louis, installation dans la base et texte de confidentialité compris).
+**Fait** : script installé dans la base et comparé au fichier relu (23 fonctions identiques), réglages posés, les deux chats ouverts, règle pour les moins de 15 ans, confidentialité, note « Nouveautés » ; tests 289/289, 56/56, 39/39, 65/65.
