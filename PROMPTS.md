@@ -4060,3 +4060,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Arène de 1,10 m à 1,00 m : les valeurs (PC)
 **Prompt optimisé** : Équilibreur. Passer l'arène (gobelins et duels) de 1,10 m à 1,00 m de diamètre et réduire du même rapport (0,909) le rayon de la toupie, donc chaque point de Diamètre, et la portée des Lames déployables. Un seul interrupteur, les anciens gardent leur effet. Le décor revient au Développeur.
 **Fait** : `ARENE_R_BASE` 0,55 → 0,50 (src/config.js), rayon de base 5,29 → 4,81 cm (src/stats.js), `deploie` 0,175 → 0,159 (src/data/pieces.js), interrupteur `__ARENE_110_30_12`, STATS.xlsx et INTERRUPTEURS.md refaits. Branche `arene-1m`, non publié. Mesures à suivre.
+
+## 2026-12-30 — Arène de 1 m : la toupie de base garde sa taille (PC)
+**Prompt optimisé** : Équilibreur. Louis : réduire aussi la toupie « revient au même » ; le but est plus de contacts et plus de rebonds sur les bords. Rendre à la toupie de base ses 10,6 cm, ne baisser de 9 % que les points de Diamètre, garder l'arène de 1 m et la portée des Lames déployables.
+**Fait** : rayon de base revenu à 5,29 cm, `POINT.diametre` 1,2 → 1,091 (achat commun : +1,74 → +1,58 cm), même interrupteur `__ARENE_110_30_12`. Branche `arene-1m`, non publié.
