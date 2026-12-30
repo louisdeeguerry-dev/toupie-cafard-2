@@ -14,6 +14,11 @@ export const GROUPES_NOTES = [
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, BLOCAGE_GOBELINS, NID_29_12 } from '../config.js';
 import { PRIX_PROPRE } from './pieces.js';
 export const NOTES = [
+  ...(globalThis.__SANS_DEGATS_GOBELINS ? [] : [{
+    id: '2026-12-30-degats', date: '2026-12-30',
+    titre: { fr: 'Dégâts affichés', en: 'Damage shown' },
+    lignes: [{ groupe: 'nouveau', fr: "Contre les gobelins, chaque coup, éclair, laser ou brûlure affiche les dégâts infligés", en: "Against goblins, every hit, lightning bolt, laser or burn shows the damage dealt" }],
+  }]),
   ...(globalThis.__MULTI_AVANT_29_12 ? [] : [{
     id: '2026-12-29-multi', date: '2026-12-29',
     titre: { fr: 'Multi-lancer', en: 'Multi-launch' },
