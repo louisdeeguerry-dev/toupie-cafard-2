@@ -465,7 +465,8 @@ export const REGLAGE_30_12 = {
   // Dans le budget des PIÈCES seulement : un point d'attaque ou d'Inertie compte pour ce qu'il pèse maintenant au contact. Facteur = effet au contact d'un point (après ÷ avant) ÷ prix (après ÷ avant).
   // Sans lui, l'écart × 7 grossissait aussi les pièces : celles d'attaque gagnaient 96 % des parties, celles de Feu, d'Arc ou de Précision tombaient à 0 dégât.
   // Nid : 2 dans les pièces, pour garder les malus de gobelins divisés par deux (Louis, 29/12) alors que la boutique le vend moitié prix.
-  pieces: { lames: 2.81, poids: 3.5, elan: 1.27, puissance: 3.03, inertie: 1.44, nid: 2 },
+  // Puis réglé pour des montages niveau 5 plus égaux (Élan et Perte de vitesse moins forts, Poids, Rotation, Inertie et Blocage plus forts) : le meilleur de trois essais, docs/GRAND-TABLEAU-30-12.md
+  pieces: { lames: 2.81, poids: 2.2, elan: 1.7, puissance: 2.4, inertie: 0.9, endurance: 1.6, blocage: 0.6, nid: 2 },
 };
 if (ECARTS_30_12) Object.assign(PRIX_PROPRE, REGLAGE_30_12.prix);
 if (globalThis.__PRIX_PROPRE) Object.assign(PRIX_PROPRE, globalThis.__PRIX_PROPRE); // essais seulement, comme __POINT

@@ -37,9 +37,15 @@ export const NOTES = [
       { groupe: 'renforce', stat: 'tirelire', fr: "Tirelire : 2,2 fois plus par achat, au même prix", en: "Piggy Bank: 2.2 times as much per purchase, at the same price" },
       { groupe: 'renforce', stat: 'precision', fr: "Précision : coûte 16 % moins cher", en: "Precision: costs 16% less" },
       { groupe: 'renforce', stat: 'nid', fr: "Nid : coûte moitié moins cher en boutique (rien ne change dans les pièces)", en: "Nest: costs half as much in the shop (nothing changes in parts)" },
-      { groupe: 'modifie', fr: "Pièces : les bonus et les malus de Lames, Poids, Élan, Rotation et Inertie sont plus petits, car chaque point compte plus au contact ; les autres suivent les nouveaux prix", en: "Parts: Blades, Weight, Momentum, Spin and Inertia bonuses and penalties are smaller, since each point counts more on contact; the others follow the new prices" },
+      { groupe: 'modifie', fr: "Pièces : les bonus et les malus de Lames, Poids, Élan et Rotation sont plus petits, car chaque point compte plus au contact ; ceux de Blocage et de Perte de vitesse sont plus grands ; les autres suivent les nouveaux prix", en: "Parts: Blades, Weight, Momentum and Spin bonuses and penalties are smaller, since each point counts more on contact; Block and Spin loss ones are bigger; the others follow the new prices" },
     ],
   }] : []),
+  {
+    id: '2026-12-30-communaute', date: '2026-12-30', // 30/12 (Louis) : src/communaute.js
+    titre: { fr: 'Communauté', en: 'Community' },
+    lignes: [{ groupe: 'nouveau', fr: "Nouvel onglet « Communauté » sur l'accueil : écris à tes amis et discute dans le chat général (il faut un compte)", en: "New “Community” tab on the home screen: message your friends and talk in the general chat (account required)" },
+      { groupe: 'nouveau', fr: "Un message te gêne ? Tu peux le signaler 🚩 ou bloquer le joueur 🚫", en: "Is a message upsetting? You can report it 🚩 or block the player 🚫" }],
+  },
   ...(globalThis.__SANS_DEGATS_GOBELINS ? [] : [{
     id: '2026-12-30-degats', date: '2026-12-30',
     titre: { fr: 'Dégâts affichés', en: 'Damage shown' },

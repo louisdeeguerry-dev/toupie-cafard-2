@@ -1,0 +1,25 @@
+# Page Communauté (30/12/2026) : préparée, FERMÉE
+
+Amis, messages entre amis acceptés, chat général. Rien n'est installé sur Supabase ; le jeu publié ne change pas tant que `COMMUNAUTE_OUVERTE` vaut `false` dans `src/communaute.js`.
+
+## Mettre en service (après l'accord de Louis)
+1. Supabase → SQL Editor : `docs/supabase/amis.sql` s'il n'y est pas, puis `docs/supabase/communaute.sql`, puis les réglages privés (`toupie-royale-prive/communaute/reglages.sql`). Tout reste fermé.
+2. Publier la phrase de confidentialité (texte prêt dans le dossier privé).
+3. Ouvrir avec les 2 lignes de la fin de `reglages.sql` : messages entre amis et chat général s'ouvrent séparément.
+4. `COMMUNAUTE_OUVERTE = true`, puis publier le jeu.
+
+Fermer en urgence : une ligne (dans `MODERATION.md`, dossier privé). Tout enlever : `communaute-retrait.sql`.
+Si `amis.sql` est rejoué plus tard, rejouer `communaute.sql` ensuite.
+
+## Appels
+Le jeu n'utilise pas le temps réel de Supabase (les salons passent par PeerJS et MQTT). La page garde ce principe : de petits appels, seulement page ouverte et onglet visible.
+- Accueil : **aucun appel de plus**, le nombre de non lus est ajouté à `ami_nouvelles` (toutes les 20 s, comme avant).
+- Page ouverte : un appel toutes les 5 s quand ça parle, 10 s après 1 min de calme, 30 s après 5 min ; liste des conversations : 20 s.
+- Mesuré (PGlite) : 21 octets s'il n'y a rien de neuf, 5,1 Ko à l'ouverture (50 messages), 196 octets par message en base.
+- Estimation, en comptant 1 Ko par appel avec les en-têtes (hypothèse, non mesurée) : 100 joueurs × 15 min de chat actif par jour = 18 000 appels par jour, 540 000 par mois, environ 0,5 Go sur les 5 Go de sortie de l'offre gratuite. 100 joueurs en même temps = 20 appels par seconde (tenue de la vraie base non mesurée).
+- Le temps réel aurait été limité à 200 connexions simultanées sur l'offre gratuite.
+
+## Contrôles
+- `node outils/communaute-pglite.mjs <pglite> [dossier privé]` : SQL, droits, retrait, réinstallation.
+- `node outils/communaute-ecran.mjs <pglite> [captures]` : le jeu, PC et téléphone, avec le vrai SQL dans une base locale.
+- Non vérifié : vrai téléphone et son clavier, vraie base, appels simultanés.

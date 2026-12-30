@@ -16,6 +16,7 @@ let jeu = null;            // { accueil(), salon(), rejoindre(code), aller() } d
 let presente = null;       // la base connaît les amis ? null = pas encore demandé
 let etat = null;           // dernière réponse de ami_etat (null : pas encore lue)
 let invitations = [];      // [{ pseudo, code, fin (ms) }]
+let messages = 0; // 30/12 : messages d'amis non lus (docs/supabase/communaute.sql ; 0 sans ce fichier)
 let demandes = 0, dernier = -1e9, enCours = false, occupe = false, avis = '';
 let invites = new Map();   // pseudo → heure de l'invitation envoyée dans CE salon
 let codeInvites = '';
@@ -32,6 +33,7 @@ const PANNE = 'Connexion impossible : vérifie ton réseau et réessaie.';
 const recevoir = r => {
   invitations = (r?.invitations || []).map(i => ({ pseudo: i.pseudo, code: i.code, fin: Date.now() + Math.min(VALABLE, i.reste) * 1000 }));
   demandes = Array.isArray(r?.recues) ? r.recues.length : +r?.demandes || 0;
+  if (r && 'messages' in r) messages = +r.messages || 0;
 };
 const valables = () => invitations.filter(i => i.fin > Date.now());
 async function lire(tout) { // tout : l'écran amis ; sinon la version courte de l'accueil
@@ -75,7 +77,7 @@ function rendre() {
   const dedans = new Set((S?.joueurs || []).map(p => p.toLowerCase()));
   const plein = S && S.joueurs.length >= S.max;
   const ami = p => {
-    if (!S) return ligne(p, bouton('retirer', p, 'Retirer', 'discret') + bouton('bloquer', p, 'Bloquer', 'discret'));
+    if (!S) return ligne(p, (z.closest('#communaute') ? bouton('ecrire', p, '✉️ Écrire') : '') + bouton('retirer', p, 'Retirer', 'discret') + bouton('bloquer', p, 'Bloquer', 'discret'));
     if (dedans.has(p.toLowerCase())) return ligne(p, '<span class="petit">✅ Dans le salon</span>');
     const envoyee = Date.now() - (invites.get(p) || 0) < 30000;
     return ligne(p, bouton('inviter', p, envoyee ? '✅ Invité' : 'Inviter', 'second', envoyee || plein ? 'disabled' : ''));
@@ -96,7 +98,10 @@ function rendre() {
 function pastille() {
   const n = presente && joueurConnecte() ? demandes + valables().length : 0;
   for (const b of document.querySelectorAll('.badge-amis')) { b.textContent = n || ''; b.classList.toggle('cache', !n); }
+  dispatchEvent(new CustomEvent('tc2-amis')); // 30/12 : pastille de la page Communauté (src/communaute.js)
 }
+export const nouvellesAmis = () => ({ demandes: presente ? demandes : 0, messages: presente ? messages : 0 });
+export const fixerMessages = n => { if (messages !== n) { messages = n; dispatchEvent(new CustomEvent('tc2-amis')); } }; // compte plus récent, donné par la page Communauté
 // Accueil : la dernière invitation reçue, en carte au-dessus du menu
 function carte() {
   const i = jeu.accueil() ? valables()[0] : null; let c = $('amiInvitation');
@@ -113,6 +118,7 @@ async function clic(e) {
   const b = e.target.closest('[data-ami]'); if (!b || b.disabled) return;
   const p = b.dataset.qui, act = b.dataset.ami;
   if (act === 'compte') return ouvrirCompte('inscription');
+  if (act === 'ecrire') return dispatchEvent(new CustomEvent('tc2-amis', { detail: { ecrire: p } }));
   if (act === 'relire') { avis = ''; return lire(true); }
   if (act === 'rejoindre' || act === 'ignorer') {
     const i = valables().find(x => x.pseudo === p);
