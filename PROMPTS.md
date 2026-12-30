@@ -4665,3 +4665,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — grande page d'équilibrage de la nuit (PC)
 **Prompt optimisé** : *Équilibreur*. Lancer beaucoup de parties avec huit toupies de base et des achats variés, relever la place finale selon les achats, classer toutes les stats ; vérifier surtout Nid et Coup de pouce (pas assez chers ?), Chance et Trèfle doré (trop forts ?).
 **Fait** : tableau existant relu (683 parties, arène de 1,10 m, moitié de l'argent dans une stat) : Coup de pouce 4,04, Trèfle doré 4,80, Chance 5,11, Nid 7,60 de place moyenne (1 = meilleur). Il ne voit pas les petites doses ni les mélanges : nouveau protocole « achats libres » confié à l'Équilibreur, sur l'arène de 1 m, après la Tirelire. Aucune valeur changée.
+
+## 2026-12-30 — la toile d'araignée ne freine plus que le déplacement (PC)
+**Prompt optimisé** : *Développeur*. La toile d'araignée ralentit seulement la vitesse de déplacement de la toupie touchée, plus sa vitesse de rotation ; textes et aide à jour, puis force remesurée.
+**Fait** : règle changée (branche `toile-deplacement`, interrupteur `__TOILE_ROTATION_30_12`). Avant : − 1,3 % de rotation × la force à chaque toile. Frein du déplacement et pièges des gobelins inchangés. Essai en vraie physique `tests/toile-deplacement.mjs`. Textes français et anglais, note de version. Force de la Toile à remesurer dans la page d'équilibrage de la nuit. Publiée avec la première partie du matchmaking (joueur en retard).
