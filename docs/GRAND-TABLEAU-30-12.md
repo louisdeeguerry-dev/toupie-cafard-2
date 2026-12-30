@@ -83,3 +83,16 @@ Preuve des 108 parties : jeu reconstruit tel qu'à la mesure, même empreinte qu
 **Vraies parties** : `vraies-parties.json`, à part, jamais additionné aux simulations. `registre.mjs ajouter-vraies <fichier>` n'accepte que des totaux par stat : `{ "periode": "AAAA-MM", "version": "…", "stats": { "lames": { "parties": 0, "sommePlaces": 0, "duelsGagnes": 0, "duelsJoues": 0, "sommeArgent": 0 } } }`. Tout autre champ est refusé : rien de personnel dans le dépôt.
 
 Essai de l'outil : `node tests/registre-tableau.mjs`.
+
+## Le deuxième tableau : achats libres (`tableau-2`, 30/12)
+
+Demande de Louis : partir des toupies de base, regarder ce que chaque joueur a acheté et sa place finale. Outil : `tests/equilibrage/tableau/libres.mjs` (tirage, empreinte, registre, lecture). Données : `registre-2.json`, une ligne par joueur, **jamais additionnée** au premier tableau.
+
+- **Le premier tableau** met la moitié de l'argent dans UNE stat pendant toute la partie : il classe des spécialistes. **Le deuxième** classe une stat selon la **dose** (1-2 lots, 3-5, 6 et plus) et l'**étape** où on commence (1, 4 ou 8).
+- 8 joueurs forts, pièces de départ. Chacun tire AVANT la partie 0 à 3 stats visées (dose et étape de départ) et 3 à 6 stats de combat. Tant qu'une dose n'est pas atteinte, la moitié de l'argent est pour elle. 3 augmentes, choisies selon son plan.
+- On compare selon le plan **prévu**, pas selon les achats faits : un joueur déjà gagnant achète plus, ses achats seraient donc flatteurs. « Dose tenue » dit quelle part du plan a vraiment été achetée.
+- Les stats visées ensemble sont séparées par moindres carrés. **4,5 = joueur qui met tout dans le combat de base** ; plus petit = meilleur.
+- Un plan qui commence à l'étape 4 ou 8 n'est comparé qu'aux joueurs encore en vie à cette étape.
+- Nid, Coup de pouce, Chance, Trèfle doré et leurs mélanges sont tirés plus souvent (soupçons de Louis) : les marges y sont plus petites.
+
+`node libres.mjs taches <sortie> <parties> <graine>` · `empreinte <sortie>` · `ajouter <dossier/nom>` · `lire <fichiers…>`

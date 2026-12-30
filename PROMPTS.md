@@ -4064,3 +4064,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Arène de 1 m : la toupie de base garde sa taille (PC)
 **Prompt optimisé** : Équilibreur. Louis : réduire aussi la toupie « revient au même » ; le but est plus de contacts et plus de rebonds sur les bords. Rendre à la toupie de base ses 10,6 cm, ne baisser de 9 % que les points de Diamètre, garder l'arène de 1 m et la portée des Lames déployables.
 **Fait** : rayon de base revenu à 5,29 cm, `POINT.diametre` 1,2 → 1,091 (achat commun : +1,74 → +1,58 cm), même interrupteur `__ARENE_110_30_12`. Branche `arene-1m`, non publié.
+
+## 2026-12-31 — Tirelire : seules les pièces baissent (PC, Équilibreur)
+**Prompt optimisé** : en équilibreur, ramener le meilleur montage à intérêts entre 15 et 20 % au niveau 5 (5 % de base compris), avec la plus petite baisse qui suffit, sans toucher aux 5 % de base ni au prix ; juger avec un joueur qui empile puis investit tout à 42 PV ou moins ; donner achats, dépenses et taux par étape avec les vrais coûts.
+**Fait** (branche `tirelire-31-12`, sur `arene-1m`) : bonus de Tirelire des pièces × 0,26, le reste inchangé. Meilleur montage 62,7 → 20,0 % ; place 1,81 → 3,04 ± 0,53 ; sans pièces à Tirelire, rien ne change. Baisser aussi les achats : aucun gain mesurable, écarté. Interrupteur `__TIRELIRE_AVANT_31_12`, docs/TIRELIRE-31-12.md. Banc « achats libres » (`tableau-2`) écrit et essayé.
