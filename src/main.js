@@ -13,6 +13,7 @@ let avisDepart = ''; // 26/12 (étape 5) : message montré avec le 1er bandeau d
 let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée : une partie n'est comptée qu'une fois
 import { pseudoAppareil, nomRecu, nomsDistincts } from './data/pseudos.js';
 import { brancherAmis, ouvrirAmis, majAmis, salonFerme } from './amis.js'; // 28/12 : amis par pseudo
+import { trouveeOuverte } from './partieTrouvee.js';
 import { brancherCommunaute, pageCommunaute } from './communaute.js'; // 30/12 : page Communauté (fermée tant que le serveur n'est pas installé)
 import { demarrer as demarrerSuivi, gainBoites, rapprocher } from './origines.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
@@ -291,6 +292,7 @@ const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', '
 if (brancherCommunaute({ // 30/12 : la fenêtre de chat suit l'accueil et la partie
   enPartie: () => mode === 'partie', libre: () => !tutoriel.actif, lancer: () => ['jeu', 'preparation'].includes(partie.phase),
   fenetre: () => ['pause', 'panneauStats'].some(id => !document.getElementById(id).classList.contains('cache')),
+  pris: () => trouveeOuverte() || !!ouverture, aller: () => allerA('communaute'), // 30/12 : message reçu (src/messageRecu.js)
 })) ECRANS.push('communaute');
 initControles(renderer.domElement);
 initParametres();

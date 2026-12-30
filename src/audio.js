@@ -144,6 +144,16 @@ export const sfx = {
     const n = p + (passage > 0.2 ? 0.24 : 0);
     [587, 880, 1175].forEach((f, i) => { ton(f, n + i * 0.085, 0.9 - i * 0.1, 0.085, 'triangle'); ton(f * 2.76, n + i * 0.085, 0.25, 0.012); });
   },
+  // 30/12 : message d'un ami (src/messageRecu.js) : deux gouttes rondes qui DESCENDENT, sans métal ni triangle (« Partie trouvée » monte, en trois notes claires)
+  messageRecu() {
+    if (!pret('messageRecu', 0.5)) return;
+    const t = ctx.currentTime + 0.01, h = 0.97 + Math.random() * 0.06, v = 0.94 + Math.random() * 0.12, o = sortie();
+    [[988, 0, 0.3], [740, 0.13, 0.42]].forEach(([f, d, duree]) => { for (const [k, a] of [[1, 0.13], [2, 0.022]]) {
+      const osc = ctx.createOscillator(), g = ctx.createGain(), n = t + d; osc.frequency.value = f * h * k;
+      g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(a * v, n + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, n + duree / k);
+      osc.connect(g); g.connect(o); osc.start(n); osc.stop(n + duree + 0.02);
+    } });
+  },
   parfait() {
     if (!pret('parfait')) return;
     const t = ctx.currentTime;
