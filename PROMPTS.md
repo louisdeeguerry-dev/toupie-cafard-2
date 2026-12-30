@@ -4636,3 +4636,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — tout le jeu plus fluide (PC)
 **Prompt optimisé** : *Artiste* (affichage) et *Développeur* (réseau des duels). Rendre le jeu nettement plus fluide, en exploitant mieux la carte graphique et le processeur du joueur, sans perdre en beauté ni changer les règles. Mesurer d'abord, corriger les plus gros coûts ensuite.
 **Constat** : le rendu principal demande déjà la carte graphique puissante. **État** : lancé (`jeu-fluide`) ; `duel-fluide` passe avant le choix du build.
+
+## 2026-12-30 — régler le matchmaking (PC)
+**Prompt optimisé** : *Développeur*. Corriger la recherche de partie : tous ceux qui acceptent entrent dans la même partie, avec un seul hôte, même sur un appareil lent ; ensuite seulement, 20 s pour choisir et valider son build.
+**État** : `partie-trouvee-lent` à finir en premier et à publier seul ; `choix-build` avancé, juste après le décor de l'arène. Son des messages publié (version c694f96d).
