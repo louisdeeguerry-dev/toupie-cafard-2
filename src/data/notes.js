@@ -18,11 +18,11 @@ export const NOTES = [
     id: '2026-12-31-pieces', date: '2026-12-30', // docs/PIECES-X25-31-12.md ; avant : globalThis.__PIECES_AVANT_31_12
     titre: { fr: 'Des pièces bien plus marquées', en: 'Much bolder parts' },
     lignes: [
-      { groupe: 'modifie', fr: "La plupart des pièces ont des bonus bien plus grands, jusqu'à 2,5 fois, et des malus plus grands aussi", en: "Most parts have much bigger bonuses, up to 2.5 times, and bigger penalties too" },
+      { groupe: 'renforce', fr: "Aucune pièce ne perd de son bonus principal. La plupart le voient monter de 1,3 à 2,5 fois, et jusqu'à 4 ou 5 fois pour le Feu et le Tourbillon. Les malus grandissent aussi", en: "No part loses any of its main bonus. For most it grows 1.3 to 2.5 times, and up to 4 or 5 times for Fire and Whirlwind. Penalties grow too" },
       { groupe: 'renforce', stat: 'poids', piece: 'ame-enclume', fr: "Âme enclume au niveau 5 : + 20 g (avant : + 8,1 g)", en: "Anvil soul at level 5: + 20 g (before: + 8.1 g)" },
       { groupe: 'renforce', stat: 'blocage', piece: 'couronne-rempart', fr: "Couronne rempart au niveau 5 : 21,5 % de blocage (avant : 8,7 %)", en: "Rampart crown at level 5: 21.5% block (before: 8.7%)" },
-      { groupe: 'modifie', fr: "Lames, Rotation, Arc électrique et Coup de pouce : les pièces montent moins, de 1,2 à 1,5 fois environ ; celles du Nid ne changent presque pas", en: "Blades, Spin, Electric Arc and Flick: parts grow less, about 1.2 to 1.5 times; Nest parts barely change" },
-      { groupe: 'affaibli', stat: 'elan', fr: "Ressorts et pièces d'Élan : jusqu'à 38 % d'élan en moins. Ressort renforcé au niveau 5 : 114 cm/s (avant : 125)", en: "Springs and Momentum parts: up to 38% less momentum. Reinforced spring at level 5: 114 cm/s (before: 125)" },
+      { groupe: 'renforce', stat: 'prime', piece: 'base-tirelire', fr: "Base tirelire au niveau 5 : 2,5 fois plus de Prime", en: "Piggy bank base at level 5: 2.5 times more Bounty" },
+      { groupe: 'modifie', fr: "Élan, Rotation et Lames : leurs pièces restent proches d'avant, sinon trop de toupies ne feraient plus aucun dégât", en: "Momentum, Spin and Blades: their parts stay close to before, otherwise too many tops would deal no damage at all" },
     ],
   }] : []),
   ...(globalThis.__SANS_DOUBLE_POUCE ? [] : [{

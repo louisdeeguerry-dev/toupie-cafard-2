@@ -477,10 +477,10 @@ export const REGLAGE_30_12 = {
   pieces: { lames: 2.81, poids: 2.2, elan: 1.7, puissance: 2.4, inertie: 0.9, endurance: 1.6, blocage: 0.6, nid: 2 },
 };
 // 31/12 (Louis : « j'aimerais qu'elle [l'Âme enclume] donne 20 g au niveau 5, pour te donner une idée de la valeur des pièces que j'aimerais ») : pièces × 2,47 en bonus ET en malus (BUDGET_POINTS,
-// plus bas). Facteurs relevés (= moins de points) pour les stats qui ne supportent pas × 2,47 : Élan surtout, puis Nid, Diamètre, Coup de pouce, Lames, Rotation, Arc, Endurance. Sans eux, 29 % des assemblages
-// au hasard de niveau 5 faisaient 0 dégât (4,4 % avant, 4,3 % maintenant). Le Poids garde 2,2 : c'est lui, avec le budget, qui donne les 20 g. docs/PIECES-X25-31-12.md. Avant : globalThis.__PIECES_AVANT_31_12 = true
+// plus bas). Facteurs relevés (= moins de points) pour les stats qui ne supportent pas × 2,47, sans qu’aucun bonus principal ne baisse : Lames, Rotation et Élan restent proches d’avant. Sans eux, 29 % des assemblages
+// au hasard de niveau 5 faisaient 0 dégât (4,4 % avant, 7,4 % maintenant, accepté). Feu et Tourbillon : facteurs sous 1, pour compenser leurs malus. Le Poids garde 2,2 : c'est lui, avec le budget, qui donne les 20 g. docs/PIECES-X25-31-12.md. Avant : globalThis.__PIECES_AVANT_31_12 = true
 export const PIECES_31_12 = ECARTS_30_12 && !globalThis.__PIECES_AVANT_31_12 && !['__PIECES_AVANT_21_12', '__PIECES_FORCE_AVANT_28_12', '__PIECES_FORCE_AVANT_29_12'].some(k => globalThis[k]);
-if (PIECES_31_12) Object.assign(REGLAGE_30_12.pieces, { lames: 5.6, elan: 6.8, puissance: 4.2, inertie: 1.2, endurance: 2.4, nid: 4.6, diametre: 2.5, arc: 1.7, pouce: 2, glisse: 1.6, chance: 1.9, combo: 1.6, deploie: 1.4, vitalite: 1.5 });
+if (PIECES_31_12) Object.assign(REGLAGE_30_12.pieces, { lames: 6.9, elan: 4.18, puissance: 5.85, inertie: 1.2, endurance: 2.7, nid: 4.6, diametre: 2.3, arc: 1.6, pouce: 1.8, glisse: 1.6, chance: 1.8, combo: 1.6, deploie: 1.4, vitalite: 1.5, precision: 1.8, equilibre: 1.3, rebond: 1.25, feu: 0.5, critique: 1.8, tornade: 0.55 });
 if (ECARTS_30_12) Object.assign(PRIX_PROPRE, REGLAGE_30_12.prix);
 if (globalThis.__PRIX_PROPRE) Object.assign(PRIX_PROPRE, globalThis.__PRIX_PROPRE); // essais seulement, comme __POINT
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
