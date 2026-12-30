@@ -100,7 +100,9 @@ function eclat(o, v) { o.traverse(m => { if (m.isMesh && m.material.emissive) m.
 // (cadrages mesurés le 17/12 : la table s'arrête à z = ±0,9, il ne reste en portrait que les coins et deux bandes étroites) ;
 // tel : [x, z, ry, y, échelle] en portrait (sinon même place), ou 'cache' (masqué en portrait).
 let racines = [];
-const portrait = () => innerWidth < innerHeight;
+// 30/12 : lu une fois par changement de taille (à chaque image, cette lecture obligeait le navigateur à recalculer la page)
+let enPortrait = innerWidth < innerHeight; addEventListener('resize', () => { enPortrait = innerWidth < innerHeight; });
+const portrait = () => globalThis.__ALLEGE_AVANT ? innerWidth < innerHeight : enPortrait;
 function placer(o, pt = portrait()) {
   const cache = pt && o.userData.poses.tel === 'cache'; o.visible = !cache; // sur téléphone, certains objets n'ont pas de place : masqués
   const [x, z, ry, y, e] = (pt && !cache && o.userData.poses.tel) || o.userData.poses.pc;

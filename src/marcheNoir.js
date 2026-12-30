@@ -89,7 +89,7 @@ async function dessinerVignettes(ids) {
     await imageSuivante();
     const toile = document.createElement('canvas'); toile.width = toile.height = 256;
     const sortie = document.createElement('canvas'); sortie.width = sortie.height = 256;
-    r = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    r = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, 0.01, 20);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x605040, 2.2));

@@ -8,6 +8,8 @@
 import * as THREE from 'three';
 import { creerToupie, libererToupie, DUEL_PRECHARGE_AVANT } from './topMesh.js';
 import { creerLanceur } from './lanceurMesh.js';
+import { fusionnerRigide } from './regroupement.js';
+import { pieceMobile } from './physics.js';
 
 import { esc } from './outils.js';
 export const DUREE_MAX_PRET = 6000;
@@ -16,15 +18,22 @@ export const DUREE_MAX_PRET = 6000;
 // plateau (prechargerDuel, match.js), sont envoyées à la carte graphique. Contre un bot : départ direct comme avant.
 export const COMPTE_A_REBOURS_HUMAIN = 3; // secondes (0 = pas de compte à rebours)
 
+// 30/12 (écran VS à ~25 images/s au format téléphone) : pièces fixes réunies comme en partie, et le jeu caché derrière l'affiche n'est plus dessiné
+// qu'une image sur six (main.js). Ancien fonctionnement : globalThis.__VS_LOURD_AVANT = true
+const VS_LOURD = !!globalThis.__VS_LOURD_AVANT;
+let couvre = false, sautes = 0;
+export const jeuCacheParVS = () => couvre && ++sautes % 6 !== 0; // une image sur six reste dessinée : les toupies du duel s'envoient à la carte graphique pendant ce temps
+
 function scene(j, chaud) {
   const sc = new THREE.Scene();
   sc.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2.1));
   const d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(1, 2, 1.5); sc.add(d);
   const accent = new THREE.PointLight(chaud ? 0xff7a2a : 0x9fd0ff, 0, 0.6); accent.position.set(0, 0.08, 0.08); sc.add(accent);
   const t = creerToupie(j.equipe, j.nivPieces || {}, j.skins || []);
+  if (!VS_LOURD) fusionnerRigide(t.rotor, pieceMobile);
   const tg = new THREE.Group(); tg.position.set(-0.03, 0.012, 0); tg.add(t.racine); sc.add(tg);
   let lg = null;
-  try { const l = creerLanceur(j.equipe); l.racine.scale.setScalar(0.45); lg = new THREE.Group(); lg.position.set(0.062, 0, -0.005); l.racine.rotation.y = -0.5; lg.add(l.racine); sc.add(lg); } catch { /* lanceur facultatif */ }
+  try { const l = creerLanceur(j.equipe); if (!VS_LOURD) fusionnerRigide(l.racine); l.racine.scale.setScalar(0.45); lg = new THREE.Group(); lg.position.set(0.062, 0, -0.005); l.racine.rotation.y = -0.5; lg.add(l.racine); sc.add(lg); } catch { /* lanceur facultatif */ }
   return { sc, t, tg, lg, accent, yaw: 0, tilt: 0, vy: 0 };
 }
 
@@ -35,7 +44,7 @@ const TACTILE_VS = typeof matchMedia === 'function' && matchMedia('(pointer: coa
 let renduVS = null;
 function renduPartage() {
   if (!renduVS || renduVS.getContext().isContextLost()) {
-    renduVS = new THREE.WebGLRenderer({ antialias: !TACTILE_VS, alpha: true }); renduVS.setScissorTest(true);
+    renduVS = new THREE.WebGLRenderer({ antialias: !TACTILE_VS, alpha: true, powerPreference: 'high-performance' }); renduVS.setScissorTest(true);
     if (!DUEL_PRECHARGE_AVANT) renduVS.debug.checkShaderErrors = false; // 27/12 : comme le rendu du jeu (scene.js) : la vérification synchrone figeait l'ouverture du VS
     preparees.clear();
   }
@@ -110,7 +119,7 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
     setTimeout(() => { if (fini) return; go.textContent = 'COMBAT !'; go.classList.remove('vs-compte'); el.classList.add('vs-depart'); setTimeout(fermer, 650); }, n * 800);
   }
   function fermer() {
-    if (fini) return; fini = true; el.classList.add('vs-sortie'); removeEventListener('pointerup', lacher);
+    if (fini) return; fini = true; couvre = false; el.classList.add('vs-sortie'); removeEventListener('pointerup', lacher);
     setTimeout(() => { for (const s of S) libererToupie(s.t); if (!DUEL_PRECHARGE_AVANT) { for (const s of preparees.values()) liberer(s); preparees.clear(); } rendu.renderLists.dispose(); rendu.domElement.remove(); el.remove(); removeEventListener('resize', taille); }, 350);
     fin();
   }
@@ -118,7 +127,7 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
   const boucle = now => {
     if (fini) return;
     const dt = Math.min(0.05, (now - dernier) / 1000); dernier = now;
-    const age = (now - t0) / 1000;
+    const age = (now - t0) / 1000; couvre = !VS_LOURD && age > 1; // moitiés arrivées, secousse finie : l'affiche cache tout
     if (!depart && now - t0 >= dureeMax) partir();
     const L = innerWidth, H = innerHeight, por = H > L;
     S.forEach((s, i) => {

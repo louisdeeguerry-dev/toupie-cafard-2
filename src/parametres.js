@@ -42,9 +42,22 @@ function appliquer() {
   try { localStorage.setItem(CLE, JSON.stringify(parametres)); } catch { /* stockage bloqué */ }
 }
 
-// Appelée à chaque image avec la durée réelle de l'image (ms)
-const perf = { debut: performance.now(), total: 0, n: 0 };
-export function surveillerPerf(ms) {
+// 30/12 : la qualité auto remonte aussi. Après 30 s de partie fluide d'affilée, elle regagne UN cran au retour à l'accueil (jamais en plein combat),
+// sans dépasser celle de départ. Si le cran regagné ne tient pas, on n'y retouche plus avant 7 jours : pas de va-et-vient.
+// Ancien fonctionnement (elle ne faisait que baisser) : globalThis.__QUALITE_AVANT = true
+const FLUIDE = 18.5, SEMAINE = 7 * 864e5;
+function remonterQualite() {
+  const i = CRANS.indexOf(parametres.cranAuto);
+  perf.bonnes = 0;
+  if (globalThis.__QUALITE_AVANT || parametres.qualite !== 'auto' || i <= CRANS.indexOf(DEFAUT.cranAuto) || Date.now() < (parametres.pasAvant || 0)) return false;
+  parametres.cranAuto = CRANS[i - 1]; parametres.essaiHaut = true; appliquer();
+  perf.debut = performance.now(); perf.total = perf.n = 0;
+  console.info('Qualité auto : remonte à', parametres.cranAuto); return true;
+}
+// Appelée à chaque image avec la durée réelle de l'image (ms) ; vrai quand la qualité vient de remonter
+const perf = { debut: performance.now(), total: 0, n: 0, bonnes: 0 };
+export function surveillerPerf(ms, enPartie = true) {
+  if (!enPartie && !globalThis.__QUALITE_AVANT) return perf.bonnes >= 10 && remonterQualite(); // à l'accueil, on prépare le jeu : ces images-là ne comptent pas
   if (parametres.qualite !== 'auto' || document.hidden || ms > 2000) return; // onglet caché ou retour d'arrière-plan : on ignore
   ms = Math.min(ms, 250);
   const maintenant = performance.now();
@@ -53,8 +66,11 @@ export function surveillerPerf(ms) {
   if (perf.total < 3000) return;
   const moy = perf.total / perf.n, i = CRANS.indexOf(parametres.cranAuto);
   perf.total = perf.n = 0;
+  perf.bonnes = moy < FLUIDE ? perf.bonnes + 1 : 0;
   if (moy > 28 && i < CRANS.length - 1) {
-    parametres.cranAuto = CRANS[i + 1]; appliquer();
+    parametres.cranAuto = CRANS[i + 1];
+    if (parametres.essaiHaut) { parametres.essaiHaut = false; parametres.pasAvant = Date.now() + SEMAINE; } // le cran regagné n'a pas tenu
+    appliquer();
     perf.debut = maintenant; // la nouvelle qualité a le temps de s'installer
     console.info('Qualité auto :', parametres.cranAuto, `(${Math.round(1000 / moy)} images/s)`);
   }
