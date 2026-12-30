@@ -4547,3 +4547,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — le Nid reste tel quel (PC)
 **Prompt optimisé** : *Rôle : chef de projet.* Louis refuse la nouvelle règle proposée pour le Nid : garder la stat exactement comme elle est.
 **Fait** : décision notée dans ETAT.md, rien de changé dans le jeu.
+
+## 2026-12-30 — chat à onglets, dégâts par point, tableau permanent (PC)
+**Prompt optimisé 1** : *Rôle : développeur d'interface.* Fenêtre de chat transparente à onglets (Général, puis un onglet par ami avec une croix), utilisable aussi en partie. **En cours** (branche `chat-onglets`).
+**Prompt optimisé 2** : *Rôle : équilibreur.* Comparer les dégâts ajoutés par un point et par un achat de chaque stat. **Fait** : un achat commun = Lames +2,01, Élan +1,65 (0,99 à 60 % de vitesse), Rotation +1,35 (0,81), Poids +1,17, Critique +0,33, Inertie −0,30 reçu.
+**Prompt optimisé 3** : *Rôle : équilibreur.* Se servir du grand tableau à chaque équilibrage et y ajouter chaque mesure. **En cours** (branche `tableau-permanent`).
