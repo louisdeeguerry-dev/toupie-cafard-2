@@ -4628,3 +4628,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — duels en ligne fluides (PC)
 **Prompt optimisé** : *Testeur* puis *Développeur.* Supprimer les saccades et les sauts des combats en ligne : mesurer si le réseau ou l'affichage est en cause, trouver la solution et l'appliquer.
 **Constat dans le code** : le joueur qui calcule le duel envoie les positions 10 fois par seconde par un relais public gratuit. **État** : mesure lancée (`mesure-duel-ligne`), correction ensuite (`duel-fluide`).
+
+## 2026-12-30 — arène à 1 m : la toupie de base garde sa taille (PC)
+**Prompt optimisé** : *Équilibreur.* Réduire seulement l'arène, pour avoir plus de rebonds sur les bords et plus de contacts. La toupie de base reste à 10,6 cm ; seuls les points de Diamètre et de Lames déployables baissent de 9 %.
+**État** : correction transmise (`arene-1m`), elle annule la réduction de la toupie de base.
