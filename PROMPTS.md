@@ -4600,3 +4600,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-30 — comment joue le joueur Tirelire des mesures (PC)
 **Prompt optimisé** : *Équilibreur.* Le joueur Tirelire prend les augmentations de Tirelire, n'achète que de la Tirelire, empile le plus possible, esquive ou va au contact selon les stats adverses pour perdre le moins de PV, et investit dès que ses PV deviennent dangereux.
 **État** : transmis (`tirelire-31-12`) ; ce joueur reste dans le banc pour les prochains réglages.
+
+## 2026-12-30 — Tirelire : seuil de 42 PV et pièces jugées sur la partie entière (PC)
+**Prompt optimisé** : *Équilibreur.* Le joueur Tirelire investit à partir de 42 PV. Juger les pièces d'intérêts sur le résultat complet (PV perdus, argent vraiment touché, place finale), pas sur leur taux seul ; la Tirelire doit rester intéressante.
+**État** : transmis (`tirelire-31-12`).
