@@ -21,7 +21,7 @@ try { for (const mobile of [false, true]) {
     const im = JSON.parse(document.querySelector('script[type=importmap]').textContent).imports, imp = f => import(new URL(im['./src/' + f] || './src/' + f, location.origin + '/').href);
     const M = await imp('match.js'), C = await imp('config.js'); window.__M = M; const P = window.__tc2.partie;
     window.__tc2.demarrerTest(3); await new Promise(r => setTimeout(r, 2500));
-    P.joueurs.forEach((j, i) => { j.terrain = i ? 'aucun' : 'rebond'; if (i) j.niveaux = {}; }); P.manche = 0; M.commencerManche();
+    P.joueurs.forEach((j, i) => { j.terrain = i ? 'aucun' : 'rebond'; if (i) j.niveaux = {}; }); window.__tc2.sansPresentation = true; M.commencerManche(); await new Promise(r => setTimeout(r, 1500));
     return { type: P.type, R: C.ARENE_R, B: C.BORD_R, rail: C.RAIL_R };
   });
   const surface = 4 * g.B * g.B / (Math.PI * g.R * g.R);
