@@ -4053,3 +4053,6 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Animation « Partie trouvée » : la toupie traverse l'écran (PC)
 **Prompt optimisé** : Artiste 3D. Quand une partie est trouvée, la vraie toupie du joueur fonce vers l'écran, frôle la caméra en feu et sort ; environ 1,2 s, centre lisible ensuite pour « PARTIE TROUVÉE » et ses boutons (Développeur). Couleurs du jeu, un seul éclat, fluide sur téléphone, fondu simple si animations réduites, son court.
 **Fait** : `src/partieTrouvee3d.js` et `sfx.partieTrouvee` (src/audio.js). Vidéos et planche : apercus/partie-trouvee/. Non publié, pas encore branché sur la recherche.
+## 2026-12-30 — Tableau permanent à 683 parties, cinq stats vérifiées (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Jouer les parties manquantes du tableau aux valeurs en ligne (5 pages au plus), sans mélanger deux réglages ; dire si la place basse de Feu, Tourbillon, Amplification, Veine et Diamètre est réelle ; proposer UNE correction chiffrée, point ou prix, sans la publier.
+**Fait** : 575 parties ajoutées (± 0,30). La baisse ne touche que les montages légers ; seul le Tourbillon reste faible partout. Proposition : point 0,07 → 0,105 (place 5,03 → 4,26), pas posée. docs/PIECES-X25-31-12.md.

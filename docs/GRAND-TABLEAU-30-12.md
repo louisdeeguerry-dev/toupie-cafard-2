@@ -77,7 +77,7 @@ Outil : `tests/equilibrage/tableau/registre.mjs`. Données : `registre.json` (de
 - L'empreinte ne voit pas un changement de FORMULE dans la physique : `lire` affiche alors « ATTENTION : le code a changé » ; si la règle change vraiment les parties, passer le PROTOCOLE à `tableau-2` dans registre.mjs.
 - Le tableau ne voit ni les pièces (finir par les montages niveau 5), ni les terrains (toujours le terrain neutre).
 
-**Marge.** 108 parties (graines 31 à 36) : ± 0,75 par stat, ± 1,06 entre deux stats ; on ne conclut pas sur un écart plus petit. ± 0,5 demande 245 parties en tout, ± 0,3 en demande 680.
+**Marge.** 683 parties (graines 31 à 46) : ± 0,30 par stat, ± 0,42 entre deux stats ; on ne conclut pas sur un écart plus petit. L'objectif de ± 0,3 est atteint. Les pièces × 2,5 ne changent pas l'empreinte : ce banc joue avec les pièces de départ.
 Preuve des 108 parties : jeu reconstruit tel qu'à la mesure, même empreinte que 355d452 et a368e0e. Série d'historique : 108 parties, mêmes graines, Coup de pouce à 1,5. Non versés, réglages non prouvés : les `g-*` du chef (dont g-c8).
 
 **Vraies parties** : `vraies-parties.json`, à part, jamais additionné aux simulations. `registre.mjs ajouter-vraies <fichier>` n'accepte que des totaux par stat : `{ "periode": "AAAA-MM", "version": "…", "stats": { "lames": { "parties": 0, "sommePlaces": 0, "duelsGagnes": 0, "duelsJoues": 0, "sommeArgent": 0 } } }`. Tout autre champ est refusé : rien de personnel dans le dépôt.
