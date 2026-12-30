@@ -4053,3 +4053,18 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-30 — Animation « Partie trouvée » : la toupie traverse l'écran (PC)
 **Prompt optimisé** : Artiste 3D. Quand une partie est trouvée, la vraie toupie du joueur fonce vers l'écran, frôle la caméra en feu et sort ; environ 1,2 s, centre lisible ensuite pour « PARTIE TROUVÉE » et ses boutons (Développeur). Couleurs du jeu, un seul éclat, fluide sur téléphone, fondu simple si animations réduites, son court.
 **Fait** : `src/partieTrouvee3d.js` et `sfx.partieTrouvee` (src/audio.js). Vidéos et planche : apercus/partie-trouvee/. Non publié, pas encore branché sur la recherche.
+## 2026-12-30 — Tableau permanent à 683 parties, cinq stats vérifiées (PC)
+**Prompt optimisé** : *Rôle* : équilibreur. Jouer les parties manquantes du tableau aux valeurs en ligne (5 pages au plus), sans mélanger deux réglages ; dire si la place basse de Feu, Tourbillon, Amplification, Veine et Diamètre est réelle ; proposer UNE correction chiffrée, point ou prix, sans la publier.
+**Fait** : 575 parties ajoutées (± 0,30). La baisse ne touche que les montages légers ; seul le Tourbillon reste faible partout. Proposition : point 0,07 → 0,105 (place 5,03 → 4,26), pas posée. docs/PIECES-X25-31-12.md.
+
+## 2026-12-30 — Arène de 1,10 m à 1,00 m : les valeurs (PC)
+**Prompt optimisé** : Équilibreur. Passer l'arène (gobelins et duels) de 1,10 m à 1,00 m de diamètre et réduire du même rapport (0,909) le rayon de la toupie, donc chaque point de Diamètre, et la portée des Lames déployables. Un seul interrupteur, les anciens gardent leur effet. Le décor revient au Développeur.
+**Fait** : `ARENE_R_BASE` 0,55 → 0,50 (src/config.js), rayon de base 5,29 → 4,81 cm (src/stats.js), `deploie` 0,175 → 0,159 (src/data/pieces.js), interrupteur `__ARENE_110_30_12`, STATS.xlsx et INTERRUPTEURS.md refaits. Branche `arene-1m`, non publié. Mesures à suivre.
+
+## 2026-12-30 — Arène de 1 m : la toupie de base garde sa taille (PC)
+**Prompt optimisé** : Équilibreur. Louis : réduire aussi la toupie « revient au même » ; le but est plus de contacts et plus de rebonds sur les bords. Rendre à la toupie de base ses 10,6 cm, ne baisser de 9 % que les points de Diamètre, garder l'arène de 1 m et la portée des Lames déployables.
+**Fait** : rayon de base revenu à 5,29 cm, `POINT.diametre` 1,2 → 1,091 (achat commun : +1,74 → +1,58 cm), même interrupteur `__ARENE_110_30_12`. Branche `arene-1m`, non publié.
+
+## 2026-12-31 — Tirelire : seules les pièces baissent (PC, Équilibreur)
+**Prompt optimisé** : en équilibreur, ramener le meilleur montage à intérêts entre 15 et 20 % au niveau 5 (5 % de base compris), avec la plus petite baisse qui suffit, sans toucher aux 5 % de base ni au prix ; juger avec un joueur qui empile puis investit tout à 42 PV ou moins ; donner achats, dépenses et taux par étape avec les vrais coûts.
+**Fait** (branche `tirelire-31-12`, sur `arene-1m`) : bonus de Tirelire des pièces × 0,26, le reste inchangé. Meilleur montage 62,7 → 20,0 % ; place 1,81 → 3,04 ± 0,53 ; sans pièces à Tirelire, rien ne change. Baisser aussi les achats : aucun gain mesurable, écarté. Interrupteur `__TIRELIRE_AVANT_31_12`, docs/TIRELIRE-31-12.md. Banc « achats libres » (`tableau-2`) écrit et essayé.

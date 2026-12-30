@@ -11,9 +11,24 @@ export const GROUPES_NOTES = [
 ];
 
 // 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
-import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
-import { PRIX_PROPRE, PIECES_31_12 } from './pieces.js';
+import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_SANS_ROTATION, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
+import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12 } from './pieces.js';
 export const NOTES = [
+  ...(globalThis.__ARENE_110_30_12 ? [] : [{
+    id: '2026-12-31-arene', date: '2026-12-31', // avant : globalThis.__ARENE_110_30_12
+    titre: { fr: "L'arène passe à 1 mètre", en: 'The arena is now 1 metre wide' },
+    lignes: [
+      { groupe: 'modifie', fr: "L'arène mesure 1 m au lieu de 1,10 m, contre les gobelins comme en duel : plus de rebonds et plus de contacts. Les toupies de base gardent leur taille", en: 'The arena is 1 m wide instead of 1.10 m, against goblins and in duels: more bounces and more contacts. Base tops keep their size' },
+      { groupe: 'modifie', stat: 'diametre', fr: "Diamètre et Lames déployables : un point ajoute 9 % de moins, comme l'arène, dans la boutique et sur les pièces", en: 'Diameter and Deployable blades: a point adds 9% less, just like the arena, in the shop and on parts' },
+    ],
+  }]),
+  ...(TIRELIRE_31_12 ? [{
+    id: '2026-12-31-tirelire', date: '2026-12-31', // docs/TIRELIRE-31-12.md ; avant : globalThis.__TIRELIRE_AVANT_31_12
+    titre: { fr: 'Les pièces à Tirelire rapportent moins', en: 'Piggy Bank parts pay less' },
+    lignes: [
+      { groupe: 'affaibli', stat: 'tirelire', piece: 'couronne-tirelire', fr: "Les pièces à Tirelire donnent bien moins d'intérêts : les meilleures réunies, au niveau 5, montent à 20 % (avant : 63 %)", en: "Piggy Bank parts give much less interest: the best ones together, at level 5, reach 20% (before: 63%)" },
+    ],
+  }] : []),
   ...(PIECES_31_12 ? [{
     id: '2026-12-31-pieces', date: '2026-12-30', // docs/PIECES-X25-31-12.md ; avant : globalThis.__PIECES_AVANT_31_12
     titre: { fr: 'Des pièces bien plus marquées', en: 'Much bolder parts' },
@@ -72,6 +87,10 @@ export const NOTES = [
     lignes: [{ groupe: 'nouveau', fr: "Nouvel onglet « Communauté » sur l'accueil : écris à tes amis et discute dans le chat général (il faut un compte)", en: "New “Community” tab on the home screen: message your friends and talk in the general chat (account required)" },
       ...(globalThis.__SANS_ACCEPTER_30_12 ? [] : [{ groupe: 'nouveau', fr: "Parties normales et classées : la recherche continue pendant que tu vas dans les menus. Quand la partie est trouvée, tu as 10 secondes pour l'accepter ou la refuser. Compare le numéro de partie avec tes amis pour savoir si vous êtes ensemble", en: "Normal and ranked games: the search keeps going while you browse the menus. When a game is found, you have 10 seconds to accept or decline. Compare the game number with your friends to see if you're in the same one" }]),
       ...(globalThis.__SANS_PRESENCE_30_12 ? [] : [{ groupe: 'nouveau', fr: "Tu vois quels amis sont en ligne. Pour ne pas le montrer, décoche la case dans l'onglet Amis", en: "See which friends are online. To hide yourself, untick the box in the Friends tab" }]),
+      ...(TOILE_SANS_ROTATION ? [{ groupe: 'modifie', stat: 'toile', fr: "Toile : elle freine seulement le déplacement d'une toupie, elle ne lui fait plus perdre de rotation", en: 'Web: it only slows how fast a top moves, it no longer makes it lose spin' }] : []),
+      ...(globalThis.__SANS_RETARD_30_12 ? [] : [{ groupe: 'modifie', fr: "Partie trouvée : un joueur dont la connexion est lente entre quand même dans la partie, au lieu de rester bloqué sur l'attente", en: 'Match found: a player with a slow connection now joins the game instead of being stuck on the waiting screen' }]),
+      ...(globalThis.__SANS_CHAT_DEFI_30_12 ? [] : [{ groupe: 'modifie', fr: "Le chat est aussi là sur l'écran « Défier un ami », en attendant tes amis", en: 'The chat is now also available on the "Challenge a friend" screen while you wait for your friends' }]),
+      ...(globalThis.__SANS_MESSAGE_RECU_30_12 ? [] : [{ groupe: 'nouveau', fr: "Un ami t'écrit ? Un petit son et un éclat sur le chat te préviennent, et le début du message s'affiche dans les menus", en: "A friend writes to you? A soft sound and a glow on the chat let you know, and the start of the message shows up in the menus" }]),
       { groupe: 'nouveau', fr: "Un message te gêne ? Tu peux le signaler 🚩 ou bloquer le joueur 🚫", en: "Is a message upsetting? You can report it 🚩 or block the player 🚫" }],
   },
   ...(globalThis.__SANS_DEGATS_GOBELINS ? [] : [{

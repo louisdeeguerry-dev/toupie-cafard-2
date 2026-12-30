@@ -7,7 +7,8 @@
 // 30/12 au soir : le chat est une fenêtre à onglets transparente (Général, un onglet par ami, +), posée sur l'accueil et sur la partie, et la même dans
 // la page Communauté (src/chatOnglets.js). En partie, fenêtre repliée : un seul petit appel toutes les 30 s pour la pastille.
 import { appelServeur, joueurConnecte, comptesActifs, ouvrirCompte } from './comptes.js';
-import { ouvrirAmis, majAmis, nouvellesAmis, fixerMessages, noterPresence, estEnLigne, amisDabord, presence, peindrePresence } from './amis.js';
+import { ouvrirAmis, majAmis, nouvellesAmis, fixerMessages, noterPresence, estEnLigne, amisDabord, presence, peindrePresence, silence } from './amis.js';
+import { RECU, visible, sonner, eclat, bandeau, cacherBandeau } from './messageRecu.js';
 import { t, langue } from './i18n.js';
 import { CHAT_AVANT, marque, fermerConversation, apresFermeture, ongletVisible, obstacles, placeLibre } from './chatOnglets.js';
 import { CHAT_FIXE, choix, choisir, oublierChoix, ancrer, placeChoisie, attraper, annulerGeste, gesteEnCours } from './chatPlace.js';
@@ -37,12 +38,50 @@ const cle = () => (onglet === 'general' ? 'general' : ami ? 'ami:' + ami.toLower
 const fil = () => fils[cle()] || null;
 const actif = () => page || ouvert; // le chat est à l'écran
 const memeNom = (a, b) => a.toLowerCase() === b.toLowerCase();
-const oublier = () => { fils = {}; conversations = null; listeALire = true; ouverts = new Set(); ordre = []; ferme = {}; ami = null; brouillons = {}; if (!CHAT_AVANT && $('commuTexte')) { $('commuTexte').value = ''; cleChamp = ''; } if (!CHAT_AVANT && onglet === 'messages') onglet = 'general'; };
+const oublier = () => { fils = {}; generalVu = aMontrer = null; nomAttendu = avance = false; cacherBandeau(); conversations = null; listeALire = true; ouverts = new Set(); ordre = []; ferme = {}; ami = null; brouillons = {}; if (!CHAT_AVANT && $('commuTexte')) { $('commuTexte').value = ''; cleChamp = ''; } if (!CHAT_AVANT && onglet === 'messages') onglet = 'general'; };
 
 const compteChange = () => { const u = joueurConnecte()?.uid ?? null; if (u === moi) return false; moi = u; oublier(); return true; }; // autre compte : rien ne reste du précédent
 // Ce qu'on tape appartient à SON onglet : un mot écrit pour un ami ne peut jamais partir dans le chat général, même si l'onglet change tout seul.
 let brouillons = {}, cleChamp = '';
 function brouillon() { const k = cle(), c = $('commuTexte'); if (CHAT_AVANT || !c || k === cleChamp) return; brouillons[cleChamp] = c.value; c.value = brouillons[k] || ''; cleChamp = k; }
+
+// ---------------------------------------------------------------- Message d'un ami reçu : son et effet (src/messageRecu.js)
+// Aucun appel en plus : on compare le nombre de non lus de deux réponses. Le premier nombre reçu pour un compte (anciens messages) ne dit rien.
+let base = { uid: null, n: 0 }, aMontrer = null, nomAttendu = false, avance = false, generalVu = null, lusAmi = 0, neufs = [];
+const lit = () => actif() && onglet === 'messages' && !!ami; // conversation ouverte : ses messages arrivent par elle, déjà lus
+function compter(n, c = null) { // c : la conversation qui vient de grossir, si la réponse la donne
+  const uid = joueurConnecte()?.uid ?? null; if (!RECU || !uid) return;
+  const plus = base.uid === uid && n > base.n; base = { uid, n };
+  if (plus) recu(c?.p, c && !c.m ? c.t : '');
+  else nommer(c);
+}
+function nommer(c) { if (!nomAttendu || !c) return; nomAttendu = false; if (visible($('chatTabs'))) setTimeout(() => eclat(ongletAmi(c.p))); } // on sait maintenant qui a écrit : son onglet s'allume
+function recu(p, texte, lu = false) {
+  if (!jeu.pris?.()) sonner();
+  aMontrer = { p, texte: texte || '', lu }; if (!p && !lu) { nomAttendu = true; if (actif() && onglet !== 'amis') { listeALire = avance = true; prochain = 0; } } // la liste, qui dit QUI, est lue tout de suite ; la lecture suivante attend le double
+  setTimeout(montrer);
+}
+const ongletAmi = p => [...$('chatTabs').querySelectorAll('.ct-nom[data-qui]')].find(e => memeNom(e.dataset.qui, p))?.parentElement;
+function montrer() { // l'effet, là où le joueur peut le voir ; sinon il attend (« Partie trouvée », ouverture de boîte, fenêtre de paiement…)
+  if (!aMontrer || jeu.pris?.() || jeu.libre?.() === false) return; const { p, texte, lu } = aMontrer;
+  if (!joueurConnecte() || (!lu && !nouvellesAmis().messages)) { aMontrer = null; return; } // lu entre-temps
+  if (visible($('chatTabs'))) { aMontrer = null; if (!lu) eclat((p && ongletAmi(p)) || $('commuTitre')); return; }
+  if (page) { aMontrer = null; return eclat(document.querySelector('#communaute [data-onglet="chat"]')); }
+  if (visible($('chatBulle'))) { aMontrer = null; return eclat($('chatBulle'), 'bulle'); }
+  const pause = visible($('pause')); if (contexte === 'partie' && !pause) return; // pendant un lancer ou un duel : jamais de bandeau
+  if ([...document.querySelectorAll('.voile, .achat-voile, [aria-modal="true"]')].some(e => e.id !== 'pause' && visible(e))) return;
+  aMontrer = null;
+  bandeau(p, texte, () => {
+    if (contexte) { document.body.classList.toggle('chat-sur-pause', pause); if (!ouvert) deplier(); if (p && (!ami || !memeNom(ami, p))) ouvrirConversation(p); poserFenetre(); return; }
+    jeu.aller?.(); if (p) ouvrirConversation(p); });
+}
+function general(f) { if (RECU && f && onglet === 'general' && visible($('commuListe'))) generalVu = f.dernier; }
+const pointGeneral = () => RECU && onglet !== 'general' && generalVu !== null && !!fils.general?.messages.some(m => !m.m && !m.c && m.i > generalVu);
+// En lisant un ami, une lecture sur trois au plus (et 45 s au moins) est donnée au chat général, À LA PLACE de celle de l'ami : le point sur son onglet
+function tourGeneral() {
+  if (!RECU || !lit() || !fil() || ferme.general || lusAmi < 2 || performance.now() - (fils.general?.lu ?? -1e9) < 45000) return false;
+  lusAmi = 0; return true;
+}
 
 // ---------------------------------------------------------------- Serveur
 const appeler = (nom, args = {}) => Promise.race([appelServeur(nom, args), new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 10000))]);
@@ -50,33 +89,38 @@ const attente = () => { const calme = performance.now() - activite; return panne
 async function lire() {
   if (enCours || !actif() || !joueurConnecte() || onglet === 'amis') return;
   // Fenêtre à onglets : la liste des conversations est relue quand le nombre de non lus a changé, À LA PLACE d'une lecture du fil (pas d'appel en plus)
-  enCours = true; const n = tour, k = !CHAT_AVANT && listeALire && (fil() || ferme.general) ? '' : cle(), f = fil(), depuis = f && performance.now() - f.lu < 120000 ? f.dernier : 0; // plus de 2 min sans lire : tout relire (des messages ont pu être retirés entre-temps)
+  enCours = true; const n = tour, k = !CHAT_AVANT && listeALire && (fil() || ferme.general) ? '' : !CHAT_AVANT && tourGeneral() ? 'general' : cle(), f = fils[k] || null, depuis = f && performance.now() - f.lu < 120000 ? f.dernier : 0; // plus de 2 min sans lire : tout relire (des messages ont pu être retirés entre-temps)
   try {
-    const r = await (!k ? appeler('commu_conversations') : k === 'general' ? appeler('commu_general', { p_depuis: depuis }) : appeler('commu_prives', { p_ami: ami, p_depuis: depuis }));
+    const r = await (!k ? appeler('commu_conversations') : k === 'general' ? appeler('commu_general', { p_depuis: depuis }) : appeler('commu_prives', { p_ami: ami, p_depuis: depuis })); if (k.startsWith('ami:')) lusAmi++;
     if (n === tour) { pannes = 0; if (avis === PANNE) avis = ''; recevoir(k, r, depuis); }
   } catch (e) {
     if (ABSENTE.has(e?.code)) { absente = true; bouton(); }
     if (n === tour) { pannes = Math.min(pannes + 1, 3); avis = PANNE; }
   } finally { enCours = false; }
-  prochain = n === tour && (CHAT_AVANT || conversations || pannes || absente) && (!cle() || fil() || pannes || Object.values(ferme).some(Boolean)) ? performance.now() + attente() : 0; // 0 : il manque encore le fil ou la liste, tout de suite
+  prochain = n === tour && (CHAT_AVANT || conversations || pannes || absente) && (!cle() || fil() || pannes || Object.values(ferme).some(Boolean)) ? performance.now() + attente() * (avance && !listeALire ? 2 : 1) : 0; if (!listeALire) avance = false; // 0 : il manque encore le fil ou la liste, tout de suite
   rendre();
 }
 function recevoir(k, r, depuis) {
   noterPresence(r);
   const quoi = k === 'general' ? 'general' : 'prive';
   ferme[quoi] = !!r?.ferme; if (ferme[quoi]) { if (!k) { conversations = []; listeALire = false; } return; }
-  if (!k) { conversations = r.amis || []; listeALire = false; if (versNonLu) { versNonLu = false; const c = conversations.find(c => c.n); if (c) ouvrirConversation(c.p); } return fixerMessages(conversations.reduce((s, c) => s + (c.n || 0), 0)); }
+  if (!k) { const avant = conversations; conversations = r.amis || []; listeALire = false;
+    const total = conversations.reduce((s, c) => s + (c.n || 0), 0); const c = conversations.find(c => (c.n || 0) > (avant?.find(a => memeNom(a.p, c.p))?.n || 0) && !(lit() && memeNom(c.p, ami))); if (lit()) nommer(c); else compter(total, c);
+    if (versNonLu) { versNonLu = false; const c = conversations.find(c => c.n); if (c) ouvrirConversation(c.p); } return fixerMessages(total); }
   if (r.r === 'pas_ami') { ouverts.delete(ami.toLowerCase()); ami = null; conversations = null; listeALire = true; tour++; avis = REFUS.pas_ami; return; }
   const f = depuis && fils[k] ? fils[k] : (fils[k] = { messages: [], dernier: 0, max: 200, muet: 0 });
   f.lu = performance.now(); if (r.max) f.max = r.max; f.muet = r.muet ? Date.now() + r.muet * 1000 : 0;
   const nouveaux = (r.messages || []).filter(m => m.i > f.dernier);
-  if (nouveaux.length) { f.messages = f.messages.concat(nouveaux).slice(-GARDES); f.dernier = nouveaux.at(-1).i; if (depuis) activite = performance.now(); }
+  if (nouveaux.length) { f.messages = f.messages.concat(nouveaux).slice(-GARDES); f.dernier = nouveaux.at(-1).i; if (depuis && k === cle()) activite = performance.now();
+    const deLui = RECU && depuis && quoi === 'prive' ? nouveaux.filter(m => !m.m && !m.c) : [];
+    if (deLui.length) { if (visible($('commuListe'))) { neufs = deLui.map(m => m.i); setTimeout(() => { for (const e of $('commuListe').querySelectorAll('.cm')) if (neufs.includes(+e.dataset.m)) eclat(e, 'ligne'); neufs = []; }); } else recu(ami, deLui.at(-1).t, true); } }
+  if (k === 'general' && generalVu === null) generalVu = f.dernier;
   if (r.caches) { const c = new Set(r.caches); f.messages = f.messages.filter(m => m.m || !c.has(m.i)).map(m => (c.has(m.i) ? { ...m, t: undefined, c: 1 } : m)); }
   if (!CHAT_AVANT && conversations) {
     if (quoi === 'prive') { const c = conversations.find(c => memeNom(c.p, ami)); if (c) c.n = 0; }
     if ((+r.n || 0) !== conversations.reduce((s, c) => s + (c.n || 0), 0)) listeALire = true;
   }
-  fixerMessages(+r.n || 0);
+  compter(+r.n || 0); fixerMessages(+r.n || 0);
 }
 async function envoyer() {
   const champ = $('commuTexte'), texte = champ?.value.trim(), k = cle(); if (!texte || envoi || !k || (!CHAT_AVANT && k !== cleChamp)) return;
@@ -111,14 +155,14 @@ function barre(libre) {
   if (libre && ami && !conversations) A.push({ p: ami });
   ordre = ordre.filter(p => A.some(c => bas(c.p) === p)); for (const c of A) if (!ordre.includes(bas(c.p))) ordre.push(bas(c.p)); // un onglet ne change jamais de place sous le doigt
   const tab = (on, attrs, dedans) => `<button type="button" class="ct-nom" role="tab" aria-selected="${on}" ${attrs}>${dedans}</button>`, G = onglet === 'general';
-  const change = poser('chatTabs', `<span class="ct${G ? ' on' : ''}">${tab(G, 'data-onglet="general"', '<span>Général</span>')}</span>` + ordre.map(p => { const c = A.find(c => bas(c.p) === p), on = !!ami && bas(ami) === p && !G, n = on ? 0 : c.n || 0;
+  const change = poser('chatTabs', `<span class="ct${G ? ' on' : ''}">${tab(G, 'data-onglet="general"', `<span>Général</span>${pointGeneral() ? '<i class="ct-point" title="Nouveaux messages"></i>' : ''}`)}</span>` + ordre.map(p => { const c = A.find(c => bas(c.p) === p), on = !!ami && bas(ami) === p && !G, n = on ? 0 : c.n || 0;
     return `<span class="ct${on ? ' on' : ''}">${tab(on, `data-commu="ouvrir" data-qui="${esc(c.p)}"`, `${presence(c.p, true)}${brut('span', c.p, 'ct-pseudo')}${n ? `<i class="badge">${+n}</i>` : ''}`)}<button type="button" class="ct-croix" data-commu="fermer" data-qui="${esc(c.p)}" title="Fermer la conversation" aria-label="Fermer la conversation">✕</button></span>`; }).join(''));
   const plus = $('chatPlus'); plus.classList.toggle('cache', !libre || !!ferme.prive); plus.classList.toggle('on', onglet === 'messages' && !ami);
   if (change) $('chatTabs').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (change) debordement();
 }
 function rendre() {
-  brouillon();
+  brouillon(); general(fils.general);
   if (!CHAT_AVANT) bulle();
   if (!actif()) return;
   const connecte = !!joueurConnecte(), N = nouvellesAmis();
@@ -237,7 +281,7 @@ async function fermerOnglet(p) { // la croix : l'onglet s'en va, et revient avec
     if (r && !r.r && !r.ferme) { fermerConversation(uid, p, { ...m, n: 0 }); if (c) c.n = 0; listeALire = true; fixerMessages(+r.n || 0); }
   } catch { /* réseau coupé : au prochain message */ }
 }
-function replier() { if (!ouvert) return; ouvert = viser = false; tour++; signale = choisi = aBloquer = 0; $('commuTexte').blur(); reglages(false); clavier(); poserFenetre(); bulle(); }
+function replier() { if (!ouvert) return; document.body.classList.remove('chat-sur-pause'); ouvert = viser = false; tour++; signale = choisi = aBloquer = 0; $('commuTexte').blur(); reglages(false); clavier(); poserFenetre(); bulle(); }
 function deplier(ecrire) {
   if (ouvert || page || !contexte) return;
   compteChange(); ouvert = true; prochain = 0; activite = performance.now(); if (onglet === 'amis') onglet = 'general'; listeALire = true; poserFenetre();
@@ -295,7 +339,7 @@ function bulle() { // 💬 : pastille = messages non lus
 }
 let signature = '';
 function suivreJeu() { // 2 fois par seconde : où en est-on, et la fenêtre gêne-t-elle un bouton ?
-  const c = !jeu.libre?.() ? '' : jeu.enPartie?.() ? 'partie' : ecran === 'menu' ? 'accueil' : '';
+  const c = !jeu.libre?.() ? '' : jeu.enPartie?.() ? 'partie' : ecran === 'menu' ? 'accueil' : ecran === 'ami' && !globalThis.__SANS_CHAT_DEFI_30_12 ? 'defi' : '';
   if (c !== contexte) { const partie = c === 'partie'; contexte = c; if (partie || !c) ouvert = false; signature = ''; prochainPastille = performance.now() + 5000; } // une partie commence : repliée
   if (page) return;
   if (!contexte) { peindre('rien', signature = 'rien', poserFenetre); return; } peint.rien = 0;
@@ -305,7 +349,8 @@ function suivreJeu() { // 2 fois par seconde : où en est-on, et la fenêtre gê
 }
 async function lirePastille() { // en partie, fenêtre repliée : la pastille seulement (le petit appel de l'accueil, moins souvent)
   prochainPastille = performance.now() + 30000;
-  try { const r = await appeler('ami_nouvelles'); noterPresence(r); if (r && 'messages' in r) { if (r.messages !== nouvellesAmis().messages) listeALire = true; fixerMessages(+r.messages || 0); } } catch (e) { if (ABSENTE.has(e?.code)) prochainPastille = Infinity; }
+  const liste = RECU && !ferme.prive && !(conversations && !conversations.length); // la liste donne aussi le pseudo et le début du message, pour le même nombre d'appels
+  try { const r = await appeler(liste ? 'commu_conversations' : 'ami_nouvelles'); if (liste) { if (!actif()) recevoir('', r); return; } noterPresence(r); if (r && 'messages' in r) { if (r.messages !== nouvellesAmis().messages) listeALire = true; fixerMessages(+r.messages || 0); } } catch (e) { if (ABSENTE.has(e?.code)) prochainPastille = Infinity; }
 }
 function touches(e) { // PC : Entrée ouvre (en partie), Échap replie ; ce qu'on tape dans la fenêtre ne va jamais au jeu
   const dedans = $('chatFen').contains(e.target);
@@ -380,10 +425,12 @@ export function brancherCommunaute(j = {}) { // rend true si la page existe
   for (const x of ['focus', 'blur']) $('commuTexte').addEventListener(x, () => setTimeout(clavier, 0));
   $('commuListe').addEventListener('scroll', auBas, { passive: true });
   window.visualViewport?.addEventListener('resize', clavier); window.visualViewport?.addEventListener('scroll', clavier);
-  addEventListener('tc2-amis', e => { if (contexte !== 'partie') bouton(); if (e.detail?.ecrire && page) ouvrirConversation(e.detail.ecrire); else rendre(); });
+  addEventListener('tc2-amis', e => { const N = nouvellesAmis(); if (N.de && N.de === joueurConnecte()?.uid && !lit()) compter(N.messages); if (contexte !== 'partie') bouton(); if (e.detail?.ecrire && page) ouvrirConversation(e.detail.ecrire); else rendre(); });
   setInterval(() => {
     if (document.visibilityState !== 'visible') return;
-    if (!CHAT_AVANT) { suivreJeu(); if (contexte === 'partie' && !ouvert && !absente && joueurConnecte() && performance.now() >= prochainPastille) lirePastille(); }
+    if (!CHAT_AVANT) { suivreJeu(); if (contexte === 'partie' && !ouvert && !absente && joueurConnecte() && performance.now() >= prochainPastille) lirePastille();
+      else if (RECU && !contexte && !page && !absente && joueurConnecte() && silence() > 44000 && performance.now() >= prochainPastille) lirePastille(); // atelier, boutique… : à la place du petit appel des 45 s (src/amis.js)
+      if (aMontrer) montrer(); if (!visible($('pause'))) document.body.classList.remove('chat-sur-pause'); }
     if (!actif()) return;
     if (compteChange()) return changer(onglet);
     if (performance.now() >= prochain) lire();
