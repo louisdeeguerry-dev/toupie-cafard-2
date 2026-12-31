@@ -14,6 +14,14 @@ export const GROUPES_NOTES = [
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_SANS_ROTATION, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
 import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12 } from './pieces.js';
 export const NOTES = [
+  ...(globalThis.__UN_SEUL_RELAIS_30_12 ? [] : [{
+    id: '2026-12-31-ensemble', date: '2026-12-31', // avant : globalThis.__UN_SEUL_RELAIS_30_12
+    titre: { fr: 'Jouer ensemble, sans rester bloqué', en: 'Play together without getting stuck' },
+    lignes: [
+      { groupe: 'modifie', fr: "Après « Partie trouvée », tous les joueurs qui ont accepté se retrouvent dans la même partie. Avant, l'un d'eux pouvait rester bloqué sur « En attente des autres joueurs »", en: 'After "Match found", every player who accepted joins the same game. Before, one of them could get stuck on "Waiting for the other players"' },
+      { groupe: 'modifie', fr: 'Une courte coupure de connexion ne bloque plus la partie', en: 'A short connection drop no longer blocks the game' },
+    ],
+  }]),
   ...(globalThis.__ARENE_110_30_12 ? [] : [{
     id: '2026-12-31-arene', date: '2026-12-31', // avant : globalThis.__ARENE_110_30_12
     titre: { fr: "L'arène passe à 1 mètre", en: 'The arena is now 1 metre wide' },
