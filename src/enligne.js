@@ -63,9 +63,44 @@ function chargerMqtt() {
     document.head.appendChild(s);
   });
 }
+// 30/12 (Louis : « il y en a un qui reste bloqué, […] on n'est pas réellement dans la même partie ») : chacun gardait le PREMIER relais qui lui
+// répondait ; deux joueurs sur deux relais différents ne se voyaient jamais. Maintenant on se connecte aux deux premiers à la fois : tout message
+// part par tous les relais ouverts, avec un numéro unique (u) pour ignorer le double ; un joueur resté sur l'ancienne version est forcément sur l'un
+// des deux. Un relais perdu revient tout seul, l'autre continue. globalThis.__UN_SEUL_RELAIS_30_12 = true : ancien comportement.
+function relaisEnsemble(statut) {
+  const fils = [], ecoute = { message: [], reconnect: [], bascule: [] }, sujets = new Map(), vus = new Set();
+  let ferme = false, pret, rate; const premier = new Promise((ok, non) => { pret = ok; rate = non; });
+  const ouvrir = url => {
+    const f = { ouvert: false, i: fils.length, c: window.mqtt.connect(url, { connectTimeout: 6000, reconnectPeriod: 2000, clean: true, keepalive: 20, resubscribe: false, queueQoSZero: false }) };
+    fils.push(f);
+    f.c.on('connect', () => { if (ferme) return; f.ouvert = true; for (const [s, o] of sujets) f.c.subscribe(s, o); pret(); });
+    f.c.on('close', () => { if (!f.ouvert) return; f.ouvert = false; if (!ferme && fils.some(x => x.ouvert)) ecoute.bascule.forEach(g => g()); });
+    f.c.on('error', () => {}); // (il réessaie seul)
+    f.c.on('reconnect', () => { if (!fils.some(x => x.ouvert)) ecoute.reconnect.forEach(g => g()); });
+    f.c.on('message', (sujet, buf) => {
+      if (ferme) return;
+      let m; try { m = JSON.parse(buf.toString()); } catch { return; }
+      if (m?.u) { if (vus.has(m.u)) return ecoute.message.forEach(g => g(sujet, m, f.i, true)); vus.add(m.u); if (vus.size > 3000) for (const x of vus) { vus.delete(x); if (vus.size <= 2000) break; } }
+      ecoute.message.forEach(g => g(sujet, m, f.i, false));
+    });
+  };
+  RELAIS.slice(0, 2).forEach(ouvrir);
+  statut?.('Connexion au relais…');
+  const secours = setTimeout(() => { if (!ferme) RELAIS.slice(2).forEach(ouvrir); }, 6500), marque = Math.random().toString(36).slice(2, 9); let n = 0;
+  const client = {
+    subscribe: (s, o) => { for (const x of [].concat(s)) { sujets.set(x, o); for (const f of fils) if (f.ouvert) f.c.subscribe(x, o); } },
+    on: (ev, g) => { ecoute[ev]?.push(g); },
+    // seul : le numéro d'un relais (état du duel, 10 fois/s : un seul suffit) ; fermé entre-temps : par tous
+    publish: (s, m, o, seul = null) => { const t = JSON.stringify({ ...m, u: marque + n++ }), un = seul != null && fils[seul]?.ouvert; for (const f of fils) if (f.ouvert && (!un || f.i === seul)) f.c.publish(s, t, o); },
+    end: () => { ferme = true; clearTimeout(secours); for (const f of fils) f.c.end(true); },
+  };
+  const delai = setTimeout(() => { client.end(); rate(new Error('aucun relais ne répond (vérifie ta connexion internet)')); }, 13000);
+  return premier.then(() => { clearTimeout(delai); clearTimeout(secours); return client; });
+}
 // Se connecte au premier relais qui répond (6 s chacun)
 async function relaisDisponible(statut) {
   await chargerMqtt();
+  if (!globalThis.__UN_SEUL_RELAIS_30_12) return relaisEnsemble(statut);
   for (const url of RELAIS) {
     statut?.('Connexion au relais ' + new URL(url.replace(/^ws/, 'http')).hostname + '…');
     const client = await new Promise(ok => {
@@ -73,7 +108,8 @@ async function relaisDisponible(statut) {
       const t = setTimeout(() => { c.end(true); ok(null); }, 6500);
       c.once('connect', () => { clearTimeout(t); ok(c); });
     });
-    if (client) return client;
+    if (client) return { subscribe: (s, o) => client.subscribe(s, o), end: () => client.end(true), publish: (s, m, o) => client.publish(s, JSON.stringify(m), o),
+      on: (ev, g) => client.on(ev, ev === 'message' ? (s, b) => { let m; try { m = JSON.parse(b.toString()); } catch { return; } g(s, m, 0, false); } : g) };
   }
   throw new Error('aucun relais ne répond (vérifie ta connexion internet)');
 }
@@ -82,7 +118,7 @@ function canalRelais(client, code, role) {
   const autre = role === 'hote' ? 'invite' : 'hote', base = 'toupiecafard2/' + code + '/';
   const ecoute = { data: [], close: [], open: [], error: [], iceStateChanged: [] };
   let dernier = performance.now(), ferme = false;
-  const pub = o => { if (!ferme) client.publish(base + role, JSON.stringify(o), { qos: 0 }); };
+  const pub = o => { if (!ferme) client.publish(base + role, o, { qos: 0 }); };
   const c = {
     open: false,
     send: d => pub({ d }),
@@ -90,9 +126,8 @@ function canalRelais(client, code, role) {
     close: () => { if (ferme) return; pub({ bye: 1 }); ferme = true; clearInterval(battement); setTimeout(() => client.end(true), 200); },
   };
   client.subscribe(base + autre, { qos: 0 });
-  client.on('message', (topic, buf) => {
-    if (topic !== base + autre || ferme) return;
-    let m; try { m = JSON.parse(buf.toString()); } catch { return; }
+  client.on('message', (topic, m, i, double) => {
+    if (topic !== base + autre || ferme || double) return;
     dernier = performance.now();
     if (m.bye) { ferme = true; clearInterval(battement); ecoute.close.forEach(f => f()); return; }
     if (m.h && !c.open) { c.open = true; pub({ h: 1 }); ecoute.open.forEach(f => f()); return; }
@@ -172,11 +207,15 @@ export async function ouvrirReseau(code, id, rappels) {
   const client = await relaisDisponible(rappels.statut);
   const base = 'toupiecafard2m/' + code + '/';
   client.subscribe([base + id, base + 'tous'], { qos: 1 });
-  client.on('message', (topic, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch { return; } lire(m); });
+  // Par quel relais chacun m'est arrivé en dernier : l'état du duel passe par le premier relais commun encore vivant
+  const venus = {};
+  const commun = a => { const v = venus[a], t = performance.now(); if (!v) return null; const d = Math.max(...v.map(x => x || 0)); return t - d > 6000 ? null : v.findIndex(x => x && d - x < 1000); };
+  client.on('bascule', () => { if (!ferme) rappels.bascule?.(); }); // un relais est tombé : je me signale par l'autre
+  client.on('message', (topic, m, i, double) => { if (m.de !== id) (venus[m.de] ||= [])[i] = performance.now(); if (!double) lire(m); });
   // Messages de contrôle (prêt, paires, verdicts, classement…) : qos 1 = livraison garantie par le relais ;
   // l'état du duel (20 fois/s) et les battements restent en qos 0 (un message perdu est remplacé par le suivant)
   const rapide = d => d?.type === 'etat' || d?.type === 'ping' || d?.type === 'choc';
   client.on('reconnect', () => rappels.statut?.('Connexion instable, reconnexion…'));
   let ferme = false;
-  return { code, envoyer: (a, d) => { if (!ferme) client.publish(base + a, JSON.stringify({ de: id, d, n }), { qos: rapide(d) ? 0 : 1 }); }, fermer: () => { ferme = true; client.end(true); } };
+  return { code, envoyer: (a, d) => { if (!ferme) client.publish(base + a, { de: id, d, n }, { qos: rapide(d) ? 0 : 1 }, d?.type === 'etat' || d?.type === 'choc' ? commun(a) : null); }, fermer: () => { ferme = true; client.end(true); } };
 }
