@@ -53,6 +53,7 @@ else {
   }, true);
 }
 if (globalThis.__DISCORD_ACCUEIL_AVANT) document.documentElement.classList.add('discord-avant'); // 26/12 : ancien placement du bouton Discord de l'accueil (sur 🏅 au téléphone, 6 px sous JOUER sur PC)
+if (globalThis.__DISCORD_LARGE_AVANT_31_12) document.documentElement.classList.add('discord-large'); // 31/12 : ancien bouton Discord large au téléphone, par-dessus le nom du build
 import { adopterModeleCafard, preparerRenduCafards, figurantsCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
 import * as UI from './ui.js';
