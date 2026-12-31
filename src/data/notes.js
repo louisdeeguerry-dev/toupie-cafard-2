@@ -20,6 +20,16 @@ export const NOTES = [
     lignes: [
       { groupe: 'affaibli', stat: 'lames', fr: "Les Lames coûtent plus cher : premier achat commun 48 → 75 💰. Un point fait toujours autant de dégâts", en: 'Blades cost more: first common purchase 48 → 75 💰. A point still deals as much damage' },
       { groupe: 'modifie', stat: 'lames', fr: "Les pièces suivent ce prix : celles qui donnent des Lames en donnent moins, et celles qui en retirent en retirent moins", en: 'Parts follow this price: those that give Blades give less, and those that take some away take less' },
+import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12, CORRECTIONS_31_12, TOURBILLON_31_12 } from './pieces.js';
+// 31/12 : la note des groupes n'apparaît que là où le serveur les a ouverts (src/groupes.js le note à la connexion)
+const GROUPES_OUVERTS = (() => { try { return !globalThis.__SANS_GROUPES_31_12 && localStorage.getItem('tc2-groupes') === '1'; } catch { return false; } })();
+export const NOTES = [
+  ...(GROUPES_OUVERTS ? [{
+    id: '2026-12-31-groupes', date: '2026-12-31',
+    titre: { fr: 'Groupes entre amis', en: 'Friend groups' },
+    lignes: [
+      { groupe: 'nouveau', fr: 'Crée un groupe dans le chat : touche ＋, puis « Nouveau groupe », et parlez-vous à plusieurs, 8 au plus', en: 'Create a group in the chat: tap ＋, then “New group”, and talk together, up to 8 people' },
+      { groupe: 'nouveau', fr: 'Chacun peut ajouter un de ses amis, couper le son du groupe ou le quitter avec le bouton 👥', en: 'Everyone can add one of their friends, mute the group or leave it with the 👥 button' },
     ],
   }] : []),
   ...(CORRECTIONS_31_12 && TOURBILLON_31_12 ? [{
