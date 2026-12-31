@@ -28,7 +28,7 @@ export const NOTES = [
     id: '2026-12-31-nid-chance', date: '2026-12-31', // avant : globalThis.__NID_CHANCE_AVANT_31_12
     titre: { fr: 'Nid et Chance', en: 'Nest and Luck' },
     lignes: [
-      { groupe: 'affaibli', stat: 'nid', fr: 'Le Nid coûte 1,5 fois plus cher : premier achat rare 4 → 6 💰. Il ajoute toujours autant de gobelins', en: 'Nest costs 1.5 times more: first rare purchase 4 → 6 💰. It still adds as many goblins' },
+      { groupe: 'affaibli', stat: 'nid', fr: 'Le Nid coûte 2 fois plus cher : premier achat rare 4 → 8 💰. Il ajoute toujours autant de gobelins', en: 'Nest costs twice as much: first rare purchase 4 → 8 💰. It still adds as many goblins' },
       { groupe: 'affaibli', stat: 'veine', fr: 'La Chance monte moins vite : un achat commun donne 7 % au lieu de 10 %, au même prix', en: 'Luck rises slower: a common purchase gives 7% instead of 10%, for the same price' },
       { groupe: 'modifie', stat: 'nid', fr: 'Les pièces suivent le prix du Nid : celles qui en donnent en donnent moins, et celles qui en retirent en retirent moins', en: 'Parts follow the price of Nest: those that give some give less, and those that take some away take less' },
     ],

@@ -47,7 +47,7 @@ function bilan(R, prix, nom) {
 // 1) au vrai prix
 const R = releve({});
 verifier(R.meme, 'la boutique et les pièces lisent la MÊME table PRIX_PROPRE (src/data/pieces.js)');
-verifier(JSON.stringify(R.prix) === JSON.stringify({ critique: 1.5 /* 28/12 : critique partout */, pouce: 0.39 /* 28/12 soir : Coup de pouce comme l'Élan */, precision: 2.1 /* 30/12 : docs/GRAND-TABLEAU-30-12.md */, amplification: 3, puissance: 1.5, feu: 2.6 /* 28/12 */, laser: 3, poids: 1.5, lames: 2.6, elan: 0.7, blocage: 2.5, inertie: 3.4 /* 31/12 : docs/STATS-31-12.md */, nid: 1.5 /* 31/12 soir (Louis) ; 2 dans les pièces : malus divisés par deux (Louis, 29/12) */, endurance: 0.5, deploie: 1.6 /* 31/12 */ }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
+verifier(JSON.stringify(R.prix) === JSON.stringify({ critique: 1.5 /* 28/12 : critique partout */, pouce: 0.39 /* 28/12 soir : Coup de pouce comme l'Élan */, precision: 2.1 /* 30/12 : docs/GRAND-TABLEAU-30-12.md */, amplification: 3, puissance: 1.5, feu: 2.6 /* 28/12 */, laser: 3, poids: 1.5, lames: 2.6, elan: 0.7, blocage: 2.5, inertie: 3.4 /* 31/12 : docs/STATS-31-12.md */, nid: 2 /* 31/12 soir (Louis) ; 2 dans les pièces : malus divisés par deux (Louis, 29/12) */, endurance: 0.5, deploie: 1.6 /* 31/12 */ }), `prix propres actuels : ${JSON.stringify(R.prix)}`);
 bilan(R, Object.fromEntries([...new Set([...Object.keys(R.prix), ...Object.keys(R.facteurs)])].map(s => [s, (R.prix[s] || 1) * (R.facteurs[s] || 1)])), 'vrai prix (× poids au contact des stats d\'attaque, 30/12)');
 const multi = Object.entries(R.pieces).filter(([, p]) => p.multi).map(([id]) => id);
 console.log(`     exceptions voulues (Multi-lancer, effet fixe) : ${multi.join(', ')}`);
