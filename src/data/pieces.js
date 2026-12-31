@@ -487,8 +487,8 @@ if (ECARTS_30_12) Object.assign(PRIX_PROPRE, REGLAGE_30_12.prix);
 export const CORRECTIONS_31_12 = ECARTS_30_12 && !globalThis.__CORRECTIONS_AVANT_31_12 ? { prix: { inertie: 3.4, deploie: 1.6 } } : null;
 if (CORRECTIONS_31_12) Object.assign(PRIX_PROPRE, CORRECTIONS_31_12.prix);
 // 31/12 soir (Louis : « augmenter un peu le prix du Nid, premier achat à 4, passe-le à 6 ; diminuer un petit peu le pourcentage de Chance ; très léger ») : Nid × 1 → × 1,5,
-// les pièces suivent par le budget ; Chance : 10 % → 9 % par achat commun (POINT.veine 0,9, plus bas). Avant : globalThis.__NID_CHANCE_AVANT_31_12 = true
-export const NID_CHANCE_31_12 = ECARTS_30_12 && !globalThis.__NID_CHANCE_AVANT_31_12 ? { prix: { nid: 1.5 }, point: { veine: 0.9 } } : null;
+// les pièces suivent par le budget ; Chance : 10 % → 7 % par achat commun (POINT.veine 0,7, plus bas ; 9 % puis 7 %, Louis). Avant : globalThis.__NID_CHANCE_AVANT_31_12 = true
+export const NID_CHANCE_31_12 = ECARTS_30_12 && !globalThis.__NID_CHANCE_AVANT_31_12 ? { prix: { nid: 1.5 }, point: { veine: 0.7 } } : null;
 if (NID_CHANCE_31_12) Object.assign(PRIX_PROPRE, NID_CHANCE_31_12.prix);
 if (globalThis.__PRIX_PROPRE) Object.assign(PRIX_PROPRE, globalThis.__PRIX_PROPRE); // essais seulement, comme __POINT
 export const prixPropre = s => PRIX_PROPRE[s] || 1;

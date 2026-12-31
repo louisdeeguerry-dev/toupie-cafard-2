@@ -29,7 +29,7 @@ export const NOTES = [
     titre: { fr: 'Nid et Chance', en: 'Nest and Luck' },
     lignes: [
       { groupe: 'affaibli', stat: 'nid', fr: 'Le Nid coûte 1,5 fois plus cher : premier achat rare 4 → 6 💰. Il ajoute toujours autant de gobelins', en: 'Nest costs 1.5 times more: first rare purchase 4 → 6 💰. It still adds as many goblins' },
-      { groupe: 'affaibli', stat: 'veine', fr: 'La Chance monte un peu moins vite : un achat commun donne 9 % au lieu de 10 %, au même prix', en: 'Luck rises a little slower: a common purchase gives 9% instead of 10%, for the same price' },
+      { groupe: 'affaibli', stat: 'veine', fr: 'La Chance monte moins vite : un achat commun donne 7 % au lieu de 10 %, au même prix', en: 'Luck rises slower: a common purchase gives 7% instead of 10%, for the same price' },
       { groupe: 'modifie', stat: 'nid', fr: 'Les pièces suivent le prix du Nid : celles qui en donnent en donnent moins, et celles qui en retirent en retirent moins', en: 'Parts follow the price of Nest: those that give some give less, and those that take some away take less' },
     ],
   }] : []),
