@@ -151,6 +151,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ICONES_MENU_EMOJI` | src/main.js:308, src/main.js:309 | de menu, à la place des emojis. Anciens emojis : globalThis.__ICONES_MENU_EMOJI = true |
 | `__ICONES_STATS_EMOJI` | src/ui.js:204, src/ui.js:207 | Seulement dans la liste des stats (ailleurs, ces emojis ont d'autres sens). Anciens emojis : globalThis.__ICONES_STATS_EMOJI = true |
 | `__ICONES_UI_FLUENT` | src/icones.js:12, src/icones.js:13 | pour ces emojis-là, partout dans le jeu. Anciennes (Fluent) : globalThis.__ICONES_UI_FLUENT = true. |
+| `__INERTIE_DIVISE` | src/combat.js:51, src/combat.js:52 | 31/12, ESSAI ÉTEINT, à décider par Louis (docs/UNE-STAT-31-12.md) : globalThis.__INERTIE_DIVISE = k → coup ÷ (1 + k × Inertie), chaque achat ajoute le même pas  |
 | `__INERTIE_PRIX_AVANT_29_12` | src/data/pieces.js:467, src/data/pieces.js:468 | 29/12 (docs/MEMES-STATS-29-12.md) : Inertie × 1 → × 1,8, même remède : avec ses pièces elle finissait première 79 % du temps. Avant : globalThis.__INERTIE_PRIX_ |
 | `__INFLATION` | src/data/boutique.js:38, src/data/boutique.js:39 | 17/12 soir (Louis : « enlève tout de suite l'inflation, c'est nul ») : 0 (avant : 0,02, chaque achat rendait tout 2 % plus cher). Pour la remettre : globalThis. |
 | `__INFO_INTERETS_AVANT` | src/ui.js:36 |  |
