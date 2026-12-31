@@ -4701,3 +4701,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Duels en ligne plus fluides (PC)
 **Prompt optimisé** : *Développeur réseau*. Supprimer les sauts et le ralenti des duels entre joueurs, sans service payant ni connexion directe entre inconnus, en mesurant avant et après.
 **Fait** : positions envoyées 20 fois par seconde par les deux relais, avec les positions intermédiaires ; affichage qui absorbe pertes et pics ; duel à vitesse normale même si un appareil rame. Téléphone simulé : plus grand saut 27 → 2 cm. Pas essayé sur un vrai téléphone. Retour en arrière : `__DUEL_FLUIDE_AVANT_31_12`.
+
+## 2026-12-31 — Conversations de groupe entre amis (PC)
+**Prompt optimisé** : *Développeur*. Permettre de réunir plusieurs amis dans une même conversation du chat, 8 personnes au plus, avec les mêmes protections que les messages privés.
+**Fait** : groupes installés dans la base, publiés sur les deux sites et ouverts à 13 h 37 ; phrase de confidentialité ajoutée. Pas encore essayé avec de vrais comptes. Retour en arrière : `__SANS_GROUPES_31_12` ou réglage `ouvert_groupes` = 0.
