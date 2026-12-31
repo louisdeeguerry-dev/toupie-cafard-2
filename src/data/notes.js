@@ -32,9 +32,10 @@ export const NOTES = [
   }]),
   ...(TIRELIRE_31_12 ? [{
     id: '2026-12-31-tirelire', date: '2026-12-31', // docs/TIRELIRE-31-12.md ; avant : globalThis.__TIRELIRE_AVANT_31_12
-    titre: { fr: 'Les pièces à Tirelire rapportent moins', en: 'Piggy Bank parts pay less' },
+    titre: { fr: 'La Tirelire rapporte moins', en: 'Piggy Bank pays less' },
     lignes: [
-      { groupe: 'affaibli', stat: 'tirelire', piece: 'couronne-tirelire', fr: "Les pièces à Tirelire donnent bien moins d'intérêts : les meilleures réunies, au niveau 5, montent à 20 % (avant : 63 %)", en: "Piggy Bank parts give much less interest: the best ones together, at level 5, reach 20% (before: 63%)" },
+      { groupe: 'affaibli', stat: 'tirelire', fr: "Un point de Tirelire ajoute 0,25 % d'intérêts au lieu de 0,96 %, dans la boutique, sur les pièces et dans les augmentes. Les 5 % de base et les prix ne changent pas", en: 'A Piggy Bank point adds 0.25% interest instead of 0.96%, in the shop, on parts and in augments. The base 5% and the prices stay the same' },
+      { groupe: 'affaibli', stat: 'tirelire', piece: 'couronne-tirelire', fr: "Les meilleures pièces à Tirelire réunies, au niveau 5, montent à 20 % (avant : 63 %)", en: 'The best Piggy Bank parts together, at level 5, reach 20% (before: 63%)' },
     ],
   }] : []),
   ...(globalThis.__EFFETS_UN_PAR_UN_AVANT ? [] : [{
