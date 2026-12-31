@@ -4677,3 +4677,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Arène de 1 m et jeu plus fluide en ligne (PC)
 **Prompt optimisé** : *Publication*. Mettre en ligne l'arène de 1 m (toupies de base inchangées, Diamètre et Lames déployables réduits du même rapport par la table) et la fluidité de l'affichage, sans changer les règles.
 **Fait** : en ligne et vérifié sur les deux sites (`a508784`, 0 h 50). Tirelire inchangée en attendant sa nouvelle valeur. Contrôle des critiques corrigé : les identifiants tirés au hasard par three.js sont mis à part ; à hasard égal, la partie est identique. Duel simple au téléphone : aucun gain prouvé, à essayer sur un vrai appareil.
+
+## 2026-12-31 — Matchmaking : tous dans la même partie (PC)
+**Prompt optimisé** : *Réseau*. Après « Partie trouvée », tous ceux qui acceptent doivent arriver dans la même partie, même avec un relais lent, coupé, ou un ami sur l'ancienne version.
+**Fait** : le jeu se connecte à deux relais à la fois et ignore les doubles ; un relais perdu ne coupe plus la partie ; un ordre perdu est redemandé ; l'attente dit combien de joueurs manquent. Essais avec les vrais relais. Pas encore essayé avec de vrais téléphones.
