@@ -4705,3 +4705,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Conversations de groupe entre amis (PC)
 **Prompt optimisé** : *Développeur*. Permettre de réunir plusieurs amis dans une même conversation du chat, 8 personnes au plus, avec les mêmes protections que les messages privés.
 **Fait** : groupes installés dans la base, publiés sur les deux sites et ouverts à 13 h 37 ; phrase de confidentialité ajoutée. Pas encore essayé avec de vrais comptes. Retour en arrière : `__SANS_GROUPES_31_12` ou réglage `ouvert_groupes` = 0.
+
+## 2026-12-31 — Petit bouton Discord au téléphone (PC)
+**Prompt optimisé** : *Développeur interface*. Au téléphone, « Rejoins-nous sur Discord » recouvre « Build 1 » : en faire un petit bouton à part, sans aucun chevauchement.
+**Fait** : bouton rond dans la colonne de droite (en haut à gauche sur petit écran en classé), nom du build dégagé des modes ; 11 tailles d'écran simulées sans chevauchement, PC inchangé. Retour en arrière : `__DISCORD_LARGE_AVANT_31_12`.
