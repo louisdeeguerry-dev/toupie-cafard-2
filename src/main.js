@@ -67,9 +67,7 @@ import { avertirSansCarte } from './carte-graphique.js'; // 30/12 : avis unique 
 import { initParametres, surveillerPerf, cameraSuit, cameraDuelSuit, vueSuivie, basculerVue } from './parametres.js';
 import { demarrerOuverture, cliquerOuverture, finirOuverture, tournerPieces, definirEclat, definirFin, definirPasser, accelerer, etatOuverture } from './ouverture-niche.js'; // 26/12 : nouvelle ouverture (niche du magasin 3D) ; ./ouverture3d.js sert de secours
 import { preparerBoutique3d, boutique3d, boutique3dActive, majBoutique3d, pointer as pointer3d, survoler as survoler3d, appuyer as appuyer3d, relacher as relacher3d, choisir as choisir3d, mouvement as mouvement3d, boutiqueNette, brancherEtal, versCarteMarche, COUCHE as COUCHE3D } from './boutique3d.js';
-// 26/12 : boutique 3D, ouverture dans la niche. globalThis.__BOUTIQUE_AVANT_26_12 = true : ancienne boutique et ancienne ouverture
-const BOUTIQUE_AVANT = !!globalThis.__BOUTIQUE_AVANT_26_12; let boutique3dPanne = false; // panne : chargement raté ou erreur → l'ancienne boutique revient seule
-if (BOUTIQUE_AVANT) document.body.classList.add('boutique-avant'); // (index.html : la bulle du tutoriel garde son ancienne place)
+let boutique3dPanne = false; // chargement raté ou erreur du magasin 3D : le panneau de la boutique suffit pour acheter
 import { RARETES, SLOTS } from './data/pieces.js';
 import { creerDefi, rejoindreDefi } from './enligne.js';
 import { initSucces, liste as listeSucces, aReclamerSucces, reclamerSucces, debutFini, prochain as prochainSucces, aAnnoncer as succesAAnnoncer, retroAAnnoncer, verifier as verifierSucces, PALIERS, SUCCES_AVANT } from './succes.js';
@@ -318,7 +316,7 @@ brancherNotes(); // 27/12 : 📜 Nouveautés (src/notes-maj.js)
 let ecranActuel = 'menu';
 let ouverture = null; // ouverture de boîtes en cours (déclarée avant allerA, qui la ferme si besoin)
 function allerA(ecran) {
-  if (ouverture && !BOUTIQUE_AVANT) { finirOuverture(); ouverture = null; UI.montrer('ouverture', false); } // 26/12 : un autre chemin quitte la boutique en pleine ouverture (les pièces sont déjà dans la sauvegarde)
+  if (ouverture) { finirOuverture(); ouverture = null; UI.montrer('ouverture', false); } // 26/12 : un autre chemin quitte la boutique en pleine ouverture (les pièces sont déjà dans la sauvegarde)
   ecranActuel = ecran;
   if (!SUCCES_AVANT) try { majMissions(); } catch { /* démarrage : fait plus bas */ } // 25/12 : succès « état » (pièces équipées, collection), plaque et pastille
   if (ecran === 'ami') try { majNomDefi(); ouvrirAmis(); } catch { /* démarrage : fait plus bas */ } // 25/12 : nom affiché à jour (compte) ; 28/12 : amis relus
@@ -332,7 +330,7 @@ function allerA(ecran) {
   if (ecran === 'missions') majMissions(); // accueil (PC) : la toupie à gauche, la carte à droite
   controlesActifs(ecran === 'atelier'); // dans l'atelier : glisser pour pivoter, molette pour zoomer
   if (ecran === 'collection') UI.rendreCollection(save);
-  if (ecran === 'boutiqueMeta') selectionAtelier('boutique', null); // la caméra va au comptoir
+  if (ecran === 'boutiqueMeta') selectionAtelier('boutique', null); // le magasin 3D prend la caméra
   else if (ecran !== 'atelier') selectionAtelier('toupie', null); // hors atelier : la toupie tourne, montée
   else { const et = atelier.etat(); selectionAtelier(et.onglet, et.slot); }
   if (ecran === 'atelier') { niveauxAuMax(save); majVitrine(); } // 8/12 : les pièces s'affichent à leur niveau max
@@ -424,7 +422,7 @@ document.addEventListener('click', e => {
   allerA(b.dataset.ecran);
 });
 allerA('menu');
-if (!BOUTIQUE_AVANT) setTimeout(() => preparerBoutique3d().catch(e => { boutique3dPanne = true; boutique3d(false); console.warn('boutique 3D indisponible : ancienne boutique', e); }), 1500); // 26/12 : le magasin 3D se construit pendant l'accueil
+setTimeout(() => preparerBoutique3d().catch(e => { boutique3dPanne = true; boutique3d(false); console.warn('boutique 3D indisponible', e); }), 1500); // 26/12 : le magasin 3D se construit pendant l'accueil
 
 // Ouverture des boîtes en 3D (1 ou 5 à la fois, toutes ensemble) : voir src/ouverture-niche.js (secours : src/ouverture3d.js)
 definirEclat(rang => { UI.son?.('boite', { volume: 0.5 + 0.12 * rang }); if (rang >= 2) sfx.legendaire(); }); // l'éclat de chaque boîte : plus fort selon la rareté
@@ -436,7 +434,7 @@ function boite(n = Math.min(5, save.boites)) {
   const lots = demarrerOuverture(save, n);
   enregistrerMission('boites', lots.length);
   sauver(save);
-  if (!BOUTIQUE_AVANT) atelier.rendre(); // 26/12 : le compteur de boîtes baisse tout de suite
+  atelier.rendre(); // 26/12 : le compteur de boîtes baisse tout de suite
   ouverture = { lots, etape: 0 };
   UI.montrer('boutiqueMeta', false);
   selectionAtelier('ouverture', null);
@@ -449,7 +447,7 @@ function boite(n = Math.min(5, save.boites)) {
 definirPasser(() => { for (let i = 0; i < 4 && ouverture && ouverture.etape < 4; i++) cliquerBoites(); }); // « ⏩ Tout ouvrir » : les clics restants d'un coup (tutoriel compris)
 function cliquerBoites() {
   if (!ouverture) return;
-  if (ouverture.etape >= 4) { if (!BOUTIQUE_AVANT) accelerer(); return; } // 26/12 : un clic pendant la sortie des lots : le suivant part aussitôt
+  if (ouverture.etape >= 4) { accelerer(); return; } // 26/12 : un clic pendant la sortie des lots : le suivant part aussitôt
   const e = ouverture.etape = cliquerOuverture();
   UI.son?.('toc', { volume: 0.6, hauteur: 0.7 + e * 0.2 }); UI.son?.('choix', { volume: 0.4, hauteur: 0.8 + e * 0.15 });
   $('ouvertureAide').textContent = ['', 'Encore !', 'Ça s\'ouvre…', 'Dernier clic !', ''][e];
@@ -958,11 +956,11 @@ function boucle(maintenant) {
   if (mode === 'atelier') {
     majAtelier(dt, t);
     majVitrineNeon(dt, t);
-    if (!BOUTIQUE_AVANT && !boutique3dPanne) try { // 26/12 : magasin 3D, à la boutique et pendant l'ouverture (boite() cache la boutique)
+    if (!boutique3dPanne) try { // 26/12 : magasin 3D, à la boutique et pendant l'ouverture (boite() cache la boutique)
       boutique3d(enBoutique() || (!!ouverture && !$('ouverture').classList.contains('cache')));
       majBoutique3d(dt, t);
-    } catch (e) { boutique3dPanne = true; try { boutique3d(false); } catch { /* déjà retiré */ } console.warn('boutique 3D en panne : ancienne boutique', e); }
-    if (!boutique3dActive() && vitrineCam.layers.mask === 1 << COUCHE3D) vitrineCam.layers.set(0); // magasin retenu ou en panne : l'ancien décor redevient visible
+    } catch (e) { boutique3dPanne = true; try { boutique3d(false); } catch { /* déjà retiré */ } console.warn('boutique 3D en panne', e); }
+    if (!boutique3dActive() && vitrineCam.layers.mask === 1 << COUCHE3D) vitrineCam.layers.set(0); // magasin retenu ou en panne : le décor de l'atelier redevient visible
     chaufferPendantAccueil(maintenant);
     rendre(vitrine, vitrineCam);
     placerPlaque();
@@ -1582,14 +1580,14 @@ document.getElementById('entrainement').addEventListener('click', () => {
 });
 
 // ---------------------------------------------------------------- Boutique 3D : on clique sur un paquet du comptoir
-import { PRODUITS, produitSous } from './magasin3d.js';
+import { PRODUITS } from './magasin3d.js';
 import { acheterProduit, MONNAIE } from './progression.js';
 let glisse = null;
 let appui3d = null; // 26/12 : boîte du comptoir 3D visée quand le doigt (ou la souris) s'est posé
 renderer.domElement.addEventListener('pointerdown', e => {
   if (boutique3dActive() && !ouverture) { const p = ndc(e); pointer3d(p.x, p.y); appui3d = appuyer3d(); }
   if (!ouverture) return; cliquerBoites(); glisse = { x: e.clientX, y: e.clientY }; });
-if (!BOUTIQUE_AVANT) { // gestes du magasin 3D : survol, appui (la boîte s'enfonce), relâché
+{ // gestes du magasin 3D : survol, appui (la boîte s'enfonce), relâché
   addEventListener('pointermove', e => { if (!boutique3dActive()) return; if (e.target === renderer.domElement) { const p = ndc(e); pointer3d(p.x, p.y); } else if (e.pointerType === 'mouse') pointer3d(9, 9); }, { passive: true });
   const carte3d = e => e.target.closest?.('[data-produit]')?.dataset.produit;
   addEventListener('pointerover', e => { const id = carte3d(e); if (id && e.pointerType === 'mouse' && boutique3dActive()) setTimeout(() => survoler3d(id), 0); });
@@ -1605,11 +1603,11 @@ const enBoutique = () => !document.getElementById('boutiqueMeta').classList.cont
 const ndc = e => { const r = renderer.domElement.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1 }; };
 renderer.domElement.addEventListener('pointermove', e => {
   if (!enBoutique()) return;
-  renderer.domElement.style.cursor = (boutique3dActive() ? mouvement3d().survol : produitSous(ndc(e), vitrineCam)) ? 'pointer' : '';
+  renderer.domElement.style.cursor = boutique3dActive() && mouvement3d().survol ? 'pointer' : '';
 });
 renderer.domElement.addEventListener('click', e => {
   if (!enBoutique()) return;
-  const id = boutique3dActive() ? appui3d : produitSous(ndc(e), vitrineCam); appui3d = null;
+  const id = boutique3dActive() ? appui3d : null; appui3d = null;
   if (id === 'marche') versCarteMarche(); else if (id) proposerAchat(id); // 27/12 : l'étal du marché noir mène à sa carte
 });
 brancherEtal(etatMarche); // 27/12 : l'étal 3D suit les pièces de src/marcheNoir.js
@@ -1648,7 +1646,7 @@ majLotsEuros();
 document.getElementById('produitsMeta').addEventListener('click', e => { const b = e.target.closest('[data-produit]'); if (b) proposerAchat(b.dataset.produit); });
 // Confirmation d'achat (7/12) : fenêtre centrée sur un voile — prix, solde après achat, « Acheter et ouvrir » en grand,
 // « Acheter et garder » en second, ✕ / Échap / clic à côté pour annuler, Entrée pour acheter et ouvrir
-function fermerAchat() { $('achatVoile').classList.add('cache'); removeEventListener('keydown', toucheAchat); if (!BOUTIQUE_AVANT) choisir3d(null); } // 26/12 : la boîte choisie retourne sur la chaîne
+function fermerAchat() { $('achatVoile').classList.add('cache'); removeEventListener('keydown', toucheAchat); choisir3d(null); } // 26/12 : la boîte choisie retourne sur la chaîne
 function toucheAchat(e) { if ($('achatVoile').offsetParent === null) return fermerAchat(); if (e.key === 'Escape') fermerAchat(); else if (e.key === 'Enter' && !$('confirmerAchat')?.disabled) { e.preventDefault(); $('confirmerAchat').click(); } }
 function proposerAchat(id) {
   activerAudio(); UI.son?.('choix', { volume: 0.6 });
@@ -1662,7 +1660,7 @@ function proposerAchat(id) {
     ${ok ? `<button class="btn second large" id="garderAchat">📥 Acheter et garder pour plus tard</button>
       <div class="petit">Gardées, ${p.pieces > 1 ? 'elles s\'ajoutent' : 'elle s\'ajoute'} à ton stock (${save.boites} en ce moment) : bouton 📦 Ouvrir de la boutique.</div>` : '<div class="petit">Gagne des écrous en jouant des parties.</div>'}`;
   $('achatVoile').classList.remove('cache');
-  if (!BOUTIQUE_AVANT) choisir3d(id); // 26/12 : la boîte choisie vient se montrer à côté de la fenêtre
+  choisir3d(id); // 26/12 : la boîte choisie vient se montrer à côté de la fenêtre
   $('achatVoile').onclick = e => { if (e.target.id === 'achatVoile') fermerAchat(); };
   addEventListener('keydown', toucheAchat);
   $('annulerAchat').onclick = fermerAchat;

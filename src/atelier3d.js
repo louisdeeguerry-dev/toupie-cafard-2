@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { vitrine, vitrineCam, supportVitrine, texturesBureau } from './scene.js';
 import { creerToupie, libererToupie } from './topMesh.js';
 import { creerLanceur, libererLanceur, tournerEngrenages } from './lanceurMesh.js';
-import { majMagasin, vueBoutique } from './magasin3d.js';
 import { PART_CARRE } from './config.js';
 import { majOuverture, vueOuverture } from './ouverture-niche.js'; // 26/12 : nouvelle ouverture (secours : ouverture3d.js)
 
@@ -355,10 +354,8 @@ export function majAtelier(dt, t) {
 
   // Caméra : vue d'ensemble, zoom sur la pièce choisie, ou vue large de l'arène (onglet Terrain)
   let pos, cible;
-  majMagasin(dt, t, etat.onglet === 'boutique');
   majOuverture(dt, t);
   if (etat.onglet === 'ouverture') ({ pos, cible } = vueOuverture()); // vue plongeante sur la table d'ouverture
-  else if (etat.onglet === 'boutique') ({ pos, cible } = vueBoutique()); // la caméra glisse jusqu'au comptoir de la boutique
   else if (etat.onglet === 'terrain') { pos = new THREE.Vector3(0, 0.34, 0.38); cible = new THREE.Vector3(0, 0, 0); }
   // Zoom : la pièce choisie au centre, mais assez de recul pour voir toute la vue éclatée
   else if (eclateT) ({ pos, cible } = cadrerToupie(T, etat.slot)); // toute la toupie éclatée tient à l'écran
