@@ -12,7 +12,7 @@ export const GROUPES_NOTES = [
 
 // 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_SANS_ROTATION, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
-import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12, CORRECTIONS_31_12, TOURBILLON_31_12 } from './pieces.js';
+import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12, CORRECTIONS_31_12, TOURBILLON_31_12, NID_CHANCE_31_12 } from './pieces.js';
 // 31/12 : la note des groupes n'apparaît que là où le serveur les a ouverts (src/groupes.js le note à la connexion)
 const GROUPES_OUVERTS = (() => { try { return !globalThis.__SANS_GROUPES_31_12 && localStorage.getItem('tc2-groupes') === '1'; } catch { return false; } })();
 export const NOTES = [
@@ -22,6 +22,15 @@ export const NOTES = [
     lignes: [
       { groupe: 'nouveau', fr: 'Crée un groupe dans le chat : touche ＋, puis « Nouveau groupe », et parlez-vous à plusieurs, 8 au plus', en: 'Create a group in the chat: tap ＋, then “New group”, and talk together, up to 8 people' },
       { groupe: 'nouveau', fr: 'Chacun peut ajouter un de ses amis, couper le son du groupe ou le quitter avec le bouton 👥', en: 'Everyone can add one of their friends, mute the group or leave it with the 👥 button' },
+    ],
+  }] : []),
+  ...(NID_CHANCE_31_12 ? [{
+    id: '2026-12-31-nid-chance', date: '2026-12-31', // avant : globalThis.__NID_CHANCE_AVANT_31_12
+    titre: { fr: 'Nid et Chance', en: 'Nest and Luck' },
+    lignes: [
+      { groupe: 'affaibli', stat: 'nid', fr: 'Le Nid coûte 1,5 fois plus cher : premier achat rare 4 → 6 💰. Il ajoute toujours autant de gobelins', en: 'Nest costs 1.5 times more: first rare purchase 4 → 6 💰. It still adds as many goblins' },
+      { groupe: 'affaibli', stat: 'veine', fr: 'La Chance monte un peu moins vite : un achat commun donne 9 % au lieu de 10 %, au même prix', en: 'Luck rises a little slower: a common purchase gives 9% instead of 10%, for the same price' },
+      { groupe: 'modifie', stat: 'nid', fr: 'Les pièces suivent le prix du Nid : celles qui en donnent en donnent moins, et celles qui en retirent en retirent moins', en: 'Parts follow the price of Nest: those that give some give less, and those that take some away take less' },
     ],
   }] : []),
   ...(CORRECTIONS_31_12 && TOURBILLON_31_12 ? [{
