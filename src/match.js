@@ -29,7 +29,7 @@ import { son, sfx, baisserMusique } from './audio.js';
 import { noterCafards, noterEconomie, noterRelanceGratuite } from './augmentes.js'; // 17/12 soir
 import { offresAugmente, choisirAugmenteBot, prendreAugmente, modAug, plusAug, prixAug, apresAchat, relancesGratuites, infliger, argentDuel, sauverPhenix, finMancheAug, rangAugmente } from './augmentes.js';
 import { tirerScenario, SCENARIO, AUGMENTES } from './data/augmentes.js';
-import { creerLectureDuel, recevoirInstantane, lireInstantanes, echantillonToupie } from './lecture-duel.js';
+import { creerLectureDuel, recevoirInstantane, lireInstantanes, echantillonToupie, duelFluide } from './lecture-duel.js';
 import { modelesEquipePrets, PERF_SOLO_AVANT, DUEL_PRECHARGE_AVANT } from './topMesh.js';
 
 export const partie = { active: false };
@@ -787,15 +787,27 @@ export function quitterAmi() { partie.ami = null; }
 
 let tEnvoi = 0;
 // Une lecture et un contrôle de publication par image, même quand les sous-pas sont gelés.
-export function majReseauDuel(dt) {
+export function majReseauDuel(dt, h) {
   const A = partie.ami;
   if (DUEL_RESEAU_AVANT || !partie.active || !A || partie.type !== 'duel') return;
-  if (A.hote && partie.phase === 'jeu') envoyerEtat();
+  if (A.hote && partie.phase === 'jeu') envoyerEtat(h);
   else if (!A.hote && (partie.phase === 'jeu' || partie.phase === 'bilan')) majInvite(dt);
 }
-function envoyerEtat() {
-  const now = performance.now();
-  if (now - tEnvoi < (partie.ami?.multi ? 100 : 50)) return; // multijoueur : 10 fois/s (le relais public freine au-delà)
+// 31/12 : duel entre joueurs, page visible : le jeu avance de tout le temps écoulé, même quand l'appareil affiche peu d'images (avant : 50 ms au plus par image,
+// donc un duel au ralenti pour les deux dès que l'hôte passait sous 20 images par seconde)
+export const duelTempsReel = () => duelFluide() && !DUEL_RESEAU_AVANT && !!partie.ami && partie.active && partie.type === 'duel' && partie.phase === 'jeu';
+// Positions intermédiaires de l'hôte, une toutes les 31 ms au moins (h : heure réelle de ce pas de jeu) ; elles partent avec chaque état (voir lecture-duel.js)
+const traces = [];
+export function tracerDuel(h) {
+  if (!partie.ami?.hote || !duelTempsReel()) { traces.length = 0; return; }
+  const d = traces.at(-1); if (d && h >= d.h && h - d.h < 31) return;
+  if (d && (h < d.h || h - d.h > 1000)) traces.length = 0;
+  const v = []; for (const l of [partie.mesToupies, partie.sesToupies]) for (const t of l) if (t.lancee) v.push(Math.round(t.x * 1e4), Math.round(t.z * 1e4), Math.round(t.vx * 1e3), Math.round(t.vz * 1e3));
+  traces.push({ h, j: partie.tempsJeu, v }); if (traces.length > 12) traces.shift();
+}
+function envoyerEtat(h) {
+  const fluide = duelFluide() && !DUEL_RESEAU_AVANT && Number.isFinite(h), now = fluide ? h : performance.now();
+  if (Math.abs(now - tEnvoi) < (fluide ? 48 : partie.ami?.multi ? 100 : 50)) return; // multijoueur : 10 fois/s (le relais public freine au-delà)
   tEnvoi = now;
   const liste = [];
   for (const [camp, l] of [['joueur', partie.mesToupies], ['adverse', partie.sesToupies]]) l.forEach((t, i) => {
@@ -805,7 +817,8 @@ function envoyerEtat() {
   });
   // Le résultat du duel voyage aussi dans l'état (si le message « fin » se perd sur le relais, l'invité conclut quand même)
   // h : horloge de l'hôte (ms) ; j : temps de JEU de l'hôte (s) — l'invité interpole sur ces horloges, pas sur l'heure d'arrivée (gigue du réseau)
-  partie.ami.envoyer({ type: 'etat', h: Math.round(now), j: +partie.tempsJeu.toFixed(3), t: liste, phase: partie.phase, fin: partie.resultat ? { gagneHote: partie.resultat.gagne, reste: partie.resultat.reste } : null });
+  const p = fluide ? traces.filter(x => x.h < now - 1 && x.h > now - 170 && x.v.length === 4 * liste.length).map(x => [Math.round(now - x.h), Math.round(1000 * (partie.tempsJeu - x.j)), ...x.v]) : null;
+  partie.ami.envoyer({ type: 'etat', ...(p?.length ? { p } : {}), h: Math.round(now), j: +partie.tempsJeu.toFixed(3), t: liste, phase: partie.phase, fin: partie.resultat ? { gagneHote: partie.resultat.gagne, reste: partie.resultat.reste } : null });
 }
 
 // Messages reçus de l'ami

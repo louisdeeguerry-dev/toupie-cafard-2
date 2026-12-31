@@ -25,7 +25,7 @@ import { majCoupDePouce } from './coupDePouce.js'; // 26/12 : Coup de pouce (ges
 import { lancerDansEtape, lancersDansEtape, capacite, degatsPV, etape as etapeMatch, restePct , toucherInterets, resteCamp, diviseurCamp } from './match.js';
 import { PARTIE as PARTIE_CFG } from './config.js';
 import { essai, afficherPastille, quitterEssai, bilanEssai } from './essais.js'; // 29/12 : partie d'essai par lien
-import { partie, tutoSobre, nouvellePartie, commencerManche, majPartie, majReseauDuel, prechaufferSolo, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
+import { partie, tutoSobre, nouvellePartie, commencerManche, majPartie, majReseauDuel, tracerDuel, duelTempsReel, prechaufferSolo, brancherInterface, lancer, abandonner, acheter, _interne } from './match.js';
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles, preparerImpact } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
 import { suiviActif, duelActif } from './camSuivi.js';
@@ -927,10 +927,11 @@ function finirChauffe() { // la tache d'impact retourne à sa réserve ; les mat
   chauffeJeu.finie = true; chauffeJeu.decor?.removeFromParent(); chauffeJeu.decor?.children[0]?.clear();
 }
 // Un pas de partie, sans rien dessiner. Sous-pas : physique stable même si une image prend du retard
-function avancer(dt) {
+function avancer(dt, fin = performance.now(), duree = dt * 1000, dernier = true) { // fin, duree : heure et durée réelles de cette tranche (ms)
   const n = Math.ceil(dt / 0.008);
-  for (let i = 0; i < n; i++) majPartie(dt / n, t);
-  majReseauDuel(dt);
+  for (let i = 0; i < n; i++) { majPartie(dt / n, t); tracerDuel(fin - duree * (1 - (i + 1) / n)); }
+  if (!n) tracerDuel(fin);
+  if (dernier) majReseauDuel(dt, fin);
 }
 const vitesseJeu = dtReel => (window.__tc2?.acceleration ?? 1) * facteurTemps(dtReel) * (mode === 'partie' && partie.phase === 'jeu' ? partie.acceleration || 1 : 1);
 // Fenêtre cachée, partie en ligne : même pas de jeu, au rythme de l'horloge d'arrière-plan. Trou de plus de 1,2 s (page gelée) : jeté, jamais rejoué en accéléré.
@@ -938,11 +939,13 @@ initFond(() => (mode === 'partie' && partie.active && !!(partie.multi || partie.
 surFond(maintenant => {
   if (mode !== 'partie') return;
   let reste = (maintenant - avant) / 1000; avant = maintenant; if (reste > 1.2) reste = 0.05;
-  for (; reste > 0.0005; reste -= 0.05) { const d = Math.min(0.05, reste), dt = d * vitesseJeu(d); t += dt; avancer(dt); majLanceur(dt); majFx(dt); majEtincelles(dt); majTrainees(dt); }
+  for (; reste > 0.0005; reste -= 0.05) { const d = Math.min(0.05, reste), dt = d * vitesseJeu(d); t += dt; avancer(dt, maintenant - 1000 * (reste - d), 1000 * d); majLanceur(dt); majFx(dt); majEtincelles(dt); majTrainees(dt); }
 });
 function boucle(maintenant) {
   if (passageTrouvee() && mode === 'atelier') { avant = maintenant; requestAnimationFrame(boucle); return; } // 30/12 : la toupie de « Partie trouvée » passe : la scène de la page garde sa dernière image
   if (!boutiqueNette() && surveillerPerf(maintenant - avant, mode === 'partie')) { chauffeJeu.finie = false; chauffeJeu.essais = 0; if (chauffeJeu.decor) scene.add(chauffeJeu.decor); } // boutique plus fine sur téléphone (27/12) : elle a son propre repli, le réglage du jeu n'en pâtit pas
+  if (mode === 'partie' && maintenant - avant > 50 && duelTempsReel()) // 31/12 : image lente en duel entre joueurs : le retard (0,25 s au plus) est joué avant l'image, par tranches
+    for (let reste = Math.min(0.25, (maintenant - avant) / 1000); reste > 0.05; reste -= 0.05) { const d = Math.min(0.05, reste - 0.05), dt = d * vitesseJeu(d); avant = maintenant - 1000 * (reste - d); t += dt; avancer(dt, avant, 1000 * d, false); if (!duelTempsReel()) break; }
   const dtReel = Math.max(0, Math.min(0.05, (maintenant - avant) / 1000));
   // acceleration : tests auto ; facteurTemps : arrêt sur image et ralenti des gros chocs
   const fige = pausePouce(dtReel, mode === 'partie'); // 28/12 (tutoriel) : tout s'arrête ici (toupies, usure, gobelins, minuteurs, caméra) ; l'image et le dessin continuent
@@ -963,7 +966,7 @@ function boucle(maintenant) {
     rendre(vitrine, vitrineCam);
     placerPlaque();
   } else {
-    avancer(dt);
+    avancer(dt, maintenant, 1000 * dtReel);
     preparerRenduCafards();
     majLanceur(dt);
     const suitGob = suiviActif() || duelActif(); // pendant le suivi, les textes sont placés après la caméra, sinon ils traînent d'une image

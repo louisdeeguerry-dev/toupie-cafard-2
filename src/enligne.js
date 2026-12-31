@@ -4,6 +4,7 @@
 // ?p2p : connexion directe WebRTC (PeerJS) — plus rapide, mais bloquée par certains réseaux mobiles.
 // ?local : deux onglets du même navigateur (tests). ?relais=ws://hote:port : un relais à nous (tests).
 import { avecFond, surFond } from './horlogeFond.js';
+import { duelFluide } from './lecture-duel.js';
 const PREFIXE = 'toupiecafard2-';
 const params = new URLSearchParams(location.search);
 const local = params.has('local'), p2p = params.has('p2p');
@@ -104,8 +105,11 @@ function relaisEnsemble(statut) {
   const client = {
     subscribe: (s, o) => { for (const x of [].concat(s)) { sujets.set(x, o); for (const f of fils) if (f.ouvert) f.c.subscribe(x, o); } },
     on: (ev, g) => { ecoute[ev]?.push(g); },
-    // seul : le numéro d'un relais (état du duel, 10 fois/s : un seul suffit) ; fermé entre-temps : par tous
-    publish: (s, m, o, seul = null) => { const t = JSON.stringify({ ...m, u: marque + n++ }), un = seul != null && fils[seul]?.ouvert; for (const f of fils) if (f.ouvert && (!un || f.i === seul)) f.c.publish(s, t, o); },
+    // seul : le numéro d'un relais (ancien envoi de l'état du duel) ; fermé entre-temps : par tous
+    // 31/12, seul = 'etat' : l'état du duel, 20 fois par seconde, par TOUS les relais : une perte ou un retard sur l'un est couvert par l'autre. Mesuré (outils/
+    // mesure-relais.mjs) : emqx jette ce qui dépasse 10 messages par seconde et par joueur, hivemq non ; les autres relais n'en reçoivent donc que 8 par seconde.
+    publish: (s, m, o, seul = null) => { if (seul === 'etat') { const t = JSON.stringify({ ...m, u: marque + n++ }), h = performance.now(); for (const f of fils) if (f.ouvert && (f.i === 1 || h - (f.etat || -1e9) >= 118)) { f.etat = h; f.c.publish(s, t, o); } return; }
+      const t = JSON.stringify({ ...m, u: marque + n++ }), un = seul != null && fils[seul]?.ouvert; for (const f of fils) if (f.ouvert && (!un || f.i === seul)) f.c.publish(s, t, o); },
     end: () => { ferme = true; clearTimeout(secours); clearInterval(pouls); finFond(); document.removeEventListener('visibilitychange', revenu); document.removeEventListener('resume', revenu); for (const f of fils) f.c.end(true); },
   };
   const delai = setTimeout(() => { client.end(); rate(new Error('aucun relais ne répond (vérifie ta connexion internet)')); }, 13000);
@@ -132,7 +136,7 @@ function canalRelais(client, code, role) {
   const autre = role === 'hote' ? 'invite' : 'hote', base = 'toupiecafard2/' + code + '/';
   const ecoute = { data: [], close: [], open: [], error: [], iceStateChanged: [] };
   let dernier = performance.now(), ferme = false;
-  const pub = o => { if (!ferme) client.publish(base + role, o, { qos: 0 }); };
+  const pub = o => { if (!ferme) client.publish(base + role, o, { qos: 0 }, duelFluide() && o.d?.type === 'etat' ? 'etat' : null); };
   const c = {
     open: false,
     send: d => pub({ d }),
@@ -233,5 +237,5 @@ export async function ouvrirReseau(code, id, rappels) {
   const rapide = d => d?.type === 'etat' || d?.type === 'ping' || d?.type === 'choc';
   client.on('reconnect', () => rappels.statut?.('Connexion instable, reconnexion…'));
   let ferme = false;
-  return { code, envoyer: (a, d) => { if (!ferme) client.publish(base + a, { de: id, d, n }, { qos: rapide(d) ? 0 : 1 }, d?.type === 'etat' || d?.type === 'choc' ? commun(a) : null); }, fermer: () => { ferme = true; client.end(true); } };
+  return { code, envoyer: (a, d) => { if (!ferme) client.publish(base + a, { de: id, d, n }, { qos: rapide(d) ? 0 : 1 }, d?.type === 'etat' || d?.type === 'choc' ? (duelFluide() ? (d.type === 'etat' ? 'etat' : null) : commun(a)) : null); }, fermer: () => { ferme = true; client.end(true); } };
 }
