@@ -25,7 +25,7 @@ export async function reglages(racine = RACINE) {
   const L = S.STATS.filter(s => !s.piece && B.AMELIO[s.id] && s.id !== 'multi').map(s => s.id).sort(), par = f => Object.fromEntries(L.map(s => [s, trie(f(s))]));
   const config = trie(Object.fromEntries(Object.entries(C).filter(([k, v]) => typeof v !== 'function' && !HORS_BANC.includes(k)))), calcul = pts => { const v = S.calculer(pts); if (v.pouces === 1) delete v.pouces; return v; }, base = calcul({}); // 1 geste par lancer : la règle de toujours, écrite dans les stats depuis le 30/12
   return { // compte pour l'empreinte
-    compte: { POINT: par(s => P.POINT[s]), PRIX_PROPRE: par(s => P.prixPropre(s)), prixAchat: par(s => [0, 1, 2, 5, 10, 20].map(n => B.AMELIO[s].prix(n))), ECARTS: trie(C.ECARTS), FORCE_COUPS: C.FORCE_COUPS,
+    compte: { POINT: par(s => P.POINT[s]), PRIX_PROPRE: par(s => P.prixPropre(s)), prixAchat: par(s => [0, 1, 2, 5, 10, 20].map(n => B.AMELIO[s].prix(n))), ECARTS: trie(C.ECARTS), FORCE_COUPS: C.FORCE_COUPS, ...(B.STATS_DEMI?.().size ? { DEMI_ACHATS: [...B.STATS_DEMI()].sort() } : {}) /* 31/12 : une série avec demi-achats ne se cumule pas avec les anciennes */,
       piecesJouees: trie(Object.fromEntries(Object.values(P.DEPART).map(p => [p, P.niveauxPiece(P.PIECE[p], 1)]))), depart: trie(base),
       effets: par(s => [3, 12].map(n => { const v = calcul({ [s]: n }); return Object.fromEntries(Object.keys(v).filter(k => typeof v[k] === 'number' && v[k] !== base[k]).map(k => [k, v[k]])); })), config, remplacer: process.env.REMPLACER || '' },
     info: { budgetPieces: trie(P.REGLAGE_30_12?.pieces ?? {}) } }; // écrit pour mémoire

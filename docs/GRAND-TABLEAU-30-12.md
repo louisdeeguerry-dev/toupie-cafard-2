@@ -105,3 +105,5 @@ La défense perd par ses duels, pas par l'argent ; aucun prix ni ECARTS.defense 
 
 ## 31/12, une stat à la fois à argent égal (registre-3.json)
 Méthode à préférer pour juger un prix : même base pour tous, une part FIXE de l'argent dans une stat. Tableau des 28 stats, contre-mesure des prix du matin et essai de formule : [UNE-STAT-31-12.md](UNE-STAT-31-12.md). `node une-stat.mjs registre` relit les séries.
+
+31/12 soir : prix des Lames et demi-achats, [LAMES-31-12.md](LAMES-31-12.md). Une série avec demi-achats a sa propre empreinte (`DEMI_ACHATS`).

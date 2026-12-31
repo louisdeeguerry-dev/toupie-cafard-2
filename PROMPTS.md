@@ -4084,3 +4084,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-31 — Contre-mesure de l'Inertie à argent égal (PC, Équilibreur)
 **Prompt optimisé** : en équilibreur, vérifier les deux hausses de prix du matin avec la même base pour tous et une seule stat ajoutée, à argent réellement dépensé égal, adversaires mélangés ; opposer Inertie × 2 et × 3,4, Lames déployables × 1 et × 1,6 dans les mêmes parties ; annuler ce qui est trop fort ; mesurer ensuite, interrupteur éteint, la formule coup ÷ (1 + k × Inertie) pour k = 24, 36, 48.
 **Fait** (branche `contre-mesure-31-12`, sur `regles-soir`, non publié) : les deux hausses sont justes, rien à annuler. Inertie 8e et Lames déployables 10e des 28 stats. Lames hors norme (1,03). Formule mesurée, éteinte, à décider par Louis. docs/UNE-STAT-31-12.md, registre-3.json.
+
+## 2026-12-31 — Lames × 4 et demi-achats (PC, Équilibreur)
+**Prompt optimisé** : en équilibreur, trouver le juste prix des Lames à valeur du point inchangée, puis vendre par moitié les stats dont le premier achat dépasse 45 💰 (joueur et bots, un seul endroit), deux moitiés valant exactement un achat ; mesurer achats libres, départ égal, premier achat et manque de cases ; vérifier relevés, parties en cours et jeu en ligne.
+**Fait** (branche `demi-achats-31-12`, sur `regles-soir` 04dff7b, non publié) : Lames × 4, demi-achats pour Lames, Inertie, Feu, Blocage, Laser et Amplification. Premier achat de Lames 48 → 37 💰, manche 24 → 15. Pas de manque de cases. Avis : à publier. docs/LAMES-31-12.md.

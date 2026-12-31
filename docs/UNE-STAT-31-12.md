@@ -111,3 +111,5 @@ Contraintes : perte minimum 5 PV et vie des gobelins inchangées ; l'Inertie ne 
 
 ## Refaire
 `une-stat.sh <nom> <parties par graine> '{}' <part> '<joueurs fixes>' <graines>` puis `une-stat.mjs verser …` (registre-3.json) ; `une-stat.mjs registre` relit tout. `inertie@0.588` = son prix × 0,588 ; `DIVISE=1` et `inertie/36` = k 36.
+
+Suite : le prix des Lames et le défaut de cette base pour une stat laissée dehors sont dans [LAMES-31-12.md](LAMES-31-12.md).
