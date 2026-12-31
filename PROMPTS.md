@@ -4689,3 +4689,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Changer de fenêtre ou d'application sans casser la partie (PC)
 **Prompt optimisé** : *Développeur réseau*. Un Alt+Tab sur PC, ou un changement d'application sur téléphone, ne doit plus figer, désynchroniser ni bloquer une partie en ligne.
 **Fait** : sur PC, la partie en ligne continue page cachée (`src/horlogeFond.js`) ; sur téléphone, reconnexion dès le retour ; plus de lancer coincé, de rafale de sons ni d'image noire. Seul contre les bots, la partie attend. Retour en arrière : `__SANS_FOND_31_12`. Pas essayé sur un vrai téléphone.
+
+## 2026-12-31 — Choix du build après « Partie trouvée » (PC)
+**Prompt optimisé** : *Développeur*. Accepter une partie ne demande plus de build : une fois tous les joueurs arrivés, chacun a 20 s pour choisir et valider le sien, puis la partie se lance.
+**Fait** : écran « Choisis ton build » (`src/choixBuild.js`), même compte à rebours chez tous, départ dès que tous ont validé, build équipé gardé à la fin du temps ; retard, rechargement, départ et ancienne version couverts. Retour en arrière : `__SANS_CHOIX_BUILD_31_12`.
