@@ -14,6 +14,14 @@ export const GROUPES_NOTES = [
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_SANS_ROTATION, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
 import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12 } from './pieces.js';
 export const NOTES = [
+  ...(globalThis.__DUEL_FLUIDE_AVANT_31_12 ? [] : [{
+    id: '2026-12-31-duel-fluide', date: '2026-12-31',
+    titre: { fr: 'Duels en ligne plus fluides', en: 'Smoother online duels' },
+    lignes: [
+      { groupe: 'modifie', fr: "Duels entre joueurs : les toupies ne sautent plus quand la connexion perd des messages ou ralentit un instant", en: "Duels between players: tops no longer jump when the connection drops messages or slows down for a moment" },
+      { groupe: 'modifie', fr: "Le duel garde sa vitesse normale même si le téléphone d'un des deux joueurs affiche peu d'images par seconde", en: "The duel keeps its normal speed even if one player's phone shows few frames per second" },
+    ],
+  }]),
   ...(globalThis.__SANS_CHOIX_BUILD_31_12 ? [] : [{
     id: '2026-12-31-choix-build', date: '2026-12-31',
     titre: { fr: 'Choisis ton build avant la partie', en: 'Choose your build before the game' },
