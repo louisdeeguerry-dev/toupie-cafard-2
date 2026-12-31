@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { renderer, camera } from './scene.js';
 import { ARENE_R } from './config.js';
+import { avecFond } from './horlogeFond.js';
 import { partie, pouceEtat } from './match.js';
 import { poussee, enJeu, seuilDe } from './physics.js';
 import { tutoriel, TEXTES_PAUSE_POUCE as TX } from './tutoriel.js';
@@ -121,6 +122,7 @@ function dessiner(t) {
 const sur = e => S.pause && e.isPrimary && e.target === renderer.domElement;
 addEventListener('pointerdown', e => { if (sur(e) && !(e.button > 0)) S.trait = { id: e.pointerId, a: { x: e.clientX, y: e.clientY }, b: { x: e.clientX, y: e.clientY } }; });
 addEventListener('pointermove', e => { if (S.trait?.id === e.pointerId) S.trait.b = { x: e.clientX, y: e.clientY }; });
+document.addEventListener('visibilitychange', () => { if (avecFond() && S.trait) { S.trait = null; S.phase = 0; } });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (S.trait?.id === e.pointerId) { S.trait = null; S.phase = 0; } });
 
 function finir() { S.pause = false; S.trait = null; el?.remove(); el = null; partie.horloge = null; } // horloge des minuteurs : elle repart d'ici, la pause ne compte pas

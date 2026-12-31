@@ -29,7 +29,7 @@ const base = (nom, args, uid) => (file = file.catch(() => {}).then(async () => {
 export const regler = (c, v) => db.query('select public.commu_admin_regler($1, $2)', [c, v]);
 // ---- Navigateur
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.png': 'image/png', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
-export const nav = await chromium.launch({ channel: 'chrome', headless: true }), dehors = new Set(), ORIGINE = 'http://localhost:8149';
+export const nav = await chromium.launch({ channel: 'chrome', headless: true, ...(process.env.TC2_VEILLE ? { ignoreDefaultArgs: ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] } : {}) }), dehors = new Set(), ORIGINE = 'http://localhost:8149';
 const SAUVE = { epoque: '2026-11-29a', monnaieVerifiee: 1, tutoFait: true, tutoRecompense: true, parties: 3 };
 export async function page(i, { tel = false, langue = 'fr', ouverte = true, regles = false, avant = false, fixe = false, init = null, adresse = '/?local', racine = null } = {}) {
   const ctx = await nav.newContext(tel ? { viewport: { width: 412, height: 839 }, isMobile: true, hasTouch: true } : { viewport: { width: 1000, height: 650 } });

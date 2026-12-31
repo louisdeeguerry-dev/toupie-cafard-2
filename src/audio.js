@@ -55,6 +55,7 @@ export function activerAudio() {
 // (17/12) delai : en secondes ; renvoie true si le son a été joué (sinon l'appelant garde son son synthétisé)
 export function son(nom, { volume = 1, hauteur = 1, pan = 0, delai = 0, vers = null } = {}) {
   if (sonGobelin(nom, volume, hauteur, pan)) return true; // 24/12 : les bruits de cafards deviennent des voix de gobelins (voir « Gobelins » plus bas)
+  if (muet()) return true;
   if (!ctx || !tampons[nom]?.length) return false;
   const t = ctx.currentTime;
   if (dernier[nom] && t - dernier[nom] < 0.035) return true; // pas d'empilement
@@ -1207,7 +1208,11 @@ export async function mesurerFond(duree = 4) {
 // 17/12 soir (Louis : « quand je ferme la fenêtre sur téléphone, ou que je ne suis pas sur la fenêtre sur PC, le son se coupe ») :
 // fenêtre cachée (onglet changé, appli en arrière-plan, écran éteint) ou qui perd le focus → tout le son s'arrête ; il revient au retour.
 // Ancien comportement (le son continuait) : globalThis.__SON_HORS_FENETRE = true
-let coupeHorsFenetre = false, lofiAvantCoupure = false;
+let coupeHorsFenetre = false, lofiAvantCoupure = false, messageManque = false, reprise = false;
+// 31/12 : le son arrêté, son horloge l'est aussi : chaque bruit demandé pendant l'absence partait au retour, tous à la fois. Ils sont oubliés
+// (un message d'ami reçu entre-temps sonne une fois au retour).
+function muet() { return (coupeHorsFenetre || (reprise && ctx.state !== 'running')) && !globalThis.__SANS_FOND_31_12; } // reprise : le son met un instant à repartir
+for (const k of Object.keys(sfx)) { const f = sfx[k]; sfx[k] = (...a) => { if (!muet()) return f(...a); if (k === 'messageRecu') messageManque = true; }; }
 function sonFenetre() {
   if (globalThis.__SON_HORS_FENETRE || !ctx) return;
   const absent = document.visibilityState === 'hidden' || !document.hasFocus();
@@ -1218,7 +1223,8 @@ function sonFenetre() {
     ctx.suspend().catch(() => {});
   } else if (!absent && coupeHorsFenetre) {
     coupeHorsFenetre = false;
-    ctx.resume().catch(() => {});
+    reprise = true;
+    ctx.resume().catch(() => {}).then(() => { reprise = false; if (messageManque && !coupeHorsFenetre) { messageManque = false; sfx.messageRecu(); } });
     if (modePistes && lecteurMusique?.voulue) actualiserPiste();
     if (!modePistes && lofi && lofiAvantCoupure && musiqueActive && !(modePartie && hybride())) lofi.play().catch(() => {});
   }

@@ -12,6 +12,7 @@ import { fusionnerRigide } from './regroupement.js';
 import { pieceMobile } from './physics.js';
 
 import { esc } from './outils.js';
+import { surFond, prochaineImage } from './horlogeFond.js';
 export const DUREE_MAX_PRET = 6000;
 // 7/12 (Louis : « rajouter du délai au lancement entre deux joueurs, pour que ce soit plus fluide sur certains téléphones ») :
 // contre un humain, compte à rebours 3-2-1 avant « COMBAT ! » ; pendant ce temps les toupies du duel, déjà créées sous le
@@ -66,7 +67,7 @@ export function prechargerPresentation(paires) {
     const k = cleVS(j, chaud);
     if (preparees.has(k)) continue;
     preparees.set(k, null); // réservé : construit à son tour
-    fileVS = fileVS.then(() => new Promise(requestAnimationFrame)).then(() => {
+    fileVS = fileVS.then(prochaineImage).then(() => {
       if (preparees.get(k) !== null) return;
       const s = compiler(scene(j, chaud)); preparees.set(k, s); return s.compil;
     });
@@ -119,10 +120,11 @@ export function presenterDuel(moi, adv, fin, reseau = null, { dureeMax = DUREE_M
     setTimeout(() => { if (fini) return; go.textContent = 'COMBAT !'; go.classList.remove('vs-compte'); el.classList.add('vs-depart'); setTimeout(fermer, 650); }, n * 800);
   }
   function fermer() {
-    if (fini) return; fini = true; couvre = false; el.classList.add('vs-sortie'); removeEventListener('pointerup', lacher);
+    if (fini) return; fini = true; couvre = false; finFond(); el.classList.add('vs-sortie'); removeEventListener('pointerup', lacher);
     setTimeout(() => { for (const s of S) libererToupie(s.t); if (!DUEL_PRECHARGE_AVANT) { for (const s of preparees.values()) liberer(s); preparees.clear(); } rendu.renderLists.dispose(); rendu.domElement.remove(); el.remove(); removeEventListener('resize', taille); }, 350);
     fin();
   }
+  const finFond = surFond(now => { if (!depart && !fini && now - t0 >= dureeMax) partir(); }); // 31/12 : fenêtre cachée, partie en ligne : le combat part à l'heure
   let dernier = t0;
   const boucle = now => {
     if (fini) return;

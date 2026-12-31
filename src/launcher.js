@@ -5,6 +5,7 @@ import { scene, camera, renderer } from './scene.js';
 import { RAIL_XMAX, railZ, ZONE_PARFAIT, COMBAT } from './config.js';
 import { creerLanceur, libererLanceur, animerLanceur } from './lanceurMesh.js';
 import { fusionnerRigide } from './regroupement.js';
+import { avecFond } from './horlogeFond.js';
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plan = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const hit = new THREE.Vector3();
@@ -159,6 +160,9 @@ function annulerGeste(e) {
 }
 canvas.addEventListener('pointercancel', annulerGeste);
 canvas.addEventListener('lostpointercapture', annulerGeste);
+// 31/12 : autre fenêtre ou autre application pendant la visée : le relâchement n'arrive jamais ici ; le geste est annulé, on recommence au retour
+const absence = () => { if (ORIENTATION_AVANT || !avecFond() || pointeur == null) return; finirGeste(); orienterAuRepos(); };
+document.addEventListener('visibilitychange', absence); addEventListener('blur', absence);
 
 // Zone PARFAIT (Louis, 30/11) : placée au hasard sur la jauge à chaque lancer. Dedans : +10 % de Puissance et d'Élan (29/12 ; avant : +25 %).
 // Dehors : plus on en est loin, moins le lancer est puissant (de 100 % au bord de la zone à 35 % au plus loin).

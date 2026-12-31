@@ -28,6 +28,7 @@ import { partie, tutoSobre, nouvellePartie, commencerManche, majPartie, majResea
 import { majFx, majBarres, majEtincelles, facteurTemps, majTrainees, etincelles, preparerImpact } from './fx.js';
 import { majCamera, rendre, secouer } from './scene.js';
 import { suiviActif, duelActif } from './camSuivi.js';
+import { initFond, surFond, prochaineImage } from './horlogeFond.js'; // 31/12 : fenêtre cachée, la partie en ligne continue
 import { presenterDuel, prechargerPresentation, jeuCacheParVS } from './presentation.js';
 import { Vector3 as THREE_V } from 'three';
 import { tutoriel } from './tutoriel.js';
@@ -581,7 +582,7 @@ function demarrer(opts = {}) {
     if (tuto) tutoriel.commencer();
   });
   if (!PERF_SOLO_AVANT) Promise.all([sceneInitialePrete, chargerModeles(modelesEquipe(moi.equipe))])
-    .then(() => new Promise(requestAnimationFrame)).then(async () => {
+    .then(prochaineImage).then(async () => {
       if (!encore()) return;
       modeleLanceur(moi.equipe);
       ouvrirManche = commencerManche({ differee: true });
@@ -924,13 +925,26 @@ function chaufferPendantAccueil(maintenant) {
 function finirChauffe() { // la tache d'impact retourne à sa réserve ; les matières gardent leurs programmes prêts
   chauffeJeu.finie = true; chauffeJeu.decor?.removeFromParent(); chauffeJeu.decor?.children[0]?.clear();
 }
+// Un pas de partie, sans rien dessiner. Sous-pas : physique stable même si une image prend du retard
+function avancer(dt) {
+  const n = Math.ceil(dt / 0.008);
+  for (let i = 0; i < n; i++) majPartie(dt / n, t);
+  majReseauDuel(dt);
+}
+const vitesseJeu = dtReel => (window.__tc2?.acceleration ?? 1) * facteurTemps(dtReel) * (mode === 'partie' && partie.phase === 'jeu' ? partie.acceleration || 1 : 1);
+// Fenêtre cachée, partie en ligne : même pas de jeu, au rythme de l'horloge d'arrière-plan. Trou de plus de 1,2 s (page gelée) : jeté, jamais rejoué en accéléré.
+initFond(() => mode === 'partie' && partie.active && !!(partie.multi || partie.ami));
+surFond(maintenant => {
+  let reste = (maintenant - avant) / 1000; avant = maintenant; if (reste > 1.2) reste = 0.05;
+  for (; reste > 0.0005; reste -= 0.05) { const d = Math.min(0.05, reste), dt = d * vitesseJeu(d); t += dt; avancer(dt); majLanceur(dt); majFx(dt); majEtincelles(dt); majTrainees(dt); }
+});
 function boucle(maintenant) {
   if (passageTrouvee() && mode === 'atelier') { avant = maintenant; requestAnimationFrame(boucle); return; } // 30/12 : la toupie de « Partie trouvée » passe : la scène de la page garde sa dernière image
   if (!boutiqueNette() && surveillerPerf(maintenant - avant, mode === 'partie')) { chauffeJeu.finie = false; chauffeJeu.essais = 0; if (chauffeJeu.decor) scene.add(chauffeJeu.decor); } // boutique plus fine sur téléphone (27/12) : elle a son propre repli, le réglage du jeu n'en pâtit pas
-  const dtReel = Math.min(0.05, (maintenant - avant) / 1000);
+  const dtReel = Math.max(0, Math.min(0.05, (maintenant - avant) / 1000));
   // acceleration : tests auto ; facteurTemps : arrêt sur image et ralenti des gros chocs
   const fige = pausePouce(dtReel, mode === 'partie'); // 28/12 (tutoriel) : tout s'arrête ici (toupies, usure, gobelins, minuteurs, caméra) ; l'image et le dessin continuent
-  const dt = fige ? 0 : dtReel * (window.__tc2?.acceleration ?? 1) * facteurTemps(dtReel) * (mode === 'partie' && partie.phase === 'jeu' ? partie.acceleration || 1 : 1);
+  const dt = fige ? 0 : dtReel * vitesseJeu(dtReel);
   avant = maintenant;
   majCoupDePouce(mode === 'partie');
   t += dt;
@@ -947,10 +961,7 @@ function boucle(maintenant) {
     rendre(vitrine, vitrineCam);
     placerPlaque();
   } else {
-    // Sous-pas : physique stable même si une image prend du retard
-    const n = Math.ceil(dt / 0.008);
-    for (let i = 0; i < n; i++) majPartie(dt / n, t);
-    majReseauDuel(dt);
+    avancer(dt);
     preparerRenduCafards();
     majLanceur(dt);
     const suitGob = suiviActif() || duelActif(); // pendant le suivi, les textes sont placés après la caméra, sinon ils traînent d'une image

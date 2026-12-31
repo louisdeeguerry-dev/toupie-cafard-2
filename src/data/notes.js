@@ -14,6 +14,15 @@ export const GROUPES_NOTES = [
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_SANS_ROTATION, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
 import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12 } from './pieces.js';
 export const NOTES = [
+  ...(globalThis.__SANS_FOND_31_12 ? [] : [{
+    id: '2026-12-31-alt-tab', date: '2026-12-31',
+    titre: { fr: 'Change de fenêtre sans casser la partie', en: 'Switch windows without breaking the game' },
+    lignes: [
+      { groupe: 'modifie', fr: "Partie en ligne sur ordinateur : si tu passes à une autre fenêtre, la partie continue normalement pour toi et pour les autres. Seul, elle t'attend comme avant", en: "Online game on a computer: if you switch to another window, the game keeps going normally for you and everyone else. On your own, it still waits for you" },
+      { groupe: 'modifie', fr: "Sur téléphone, le jeu se reconnecte tout de suite quand tu y reviens", en: "On a phone, the game reconnects as soon as you come back" },
+      { groupe: 'modifie', fr: "Au retour : plus de lancer coincé, plus de sons joués tous à la fois, et la qualité de l'image ne baisse plus à cause de ton absence", en: "When you return: no more stuck launches, no more sounds playing all at once, and image quality no longer drops because you were away" },
+    ],
+  }]),
   ...(globalThis.__ARENE_110_30_12 ? [] : [{
     id: '2026-12-31-arene', date: '2026-12-31', // avant : globalThis.__ARENE_110_30_12
     titre: { fr: "L'arène passe à 1 mètre", en: 'The arena is now 1 metre wide' },

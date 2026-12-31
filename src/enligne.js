@@ -3,6 +3,7 @@
 //   Les deux joueurs publient leurs messages sur un « sujet » propre au code du défi ; on essaie plusieurs relais gratuits.
 // ?p2p : connexion directe WebRTC (PeerJS) — plus rapide, mais bloquée par certains réseaux mobiles.
 // ?local : deux onglets du même navigateur (tests). ?relais=ws://hote:port : un relais à nous (tests).
+import { avecFond, surFond } from './horlogeFond.js';
 const PREFIXE = 'toupiecafard2-';
 const params = new URLSearchParams(location.search);
 const local = params.has('local'), p2p = params.has('p2p');
@@ -70,21 +71,34 @@ function chargerMqtt() {
 function relaisEnsemble(statut) {
   const fils = [], ecoute = { message: [], reconnect: [], bascule: [] }, sujets = new Map(), vus = new Set();
   let ferme = false, pret, rate; const premier = new Promise((ok, non) => { pret = ok; rate = non; });
-  const ouvrir = url => {
-    const f = { ouvert: false, i: fils.length, c: window.mqtt.connect(url, { connectTimeout: 6000, reconnectPeriod: 2000, clean: true, keepalive: 20, resubscribe: false, queueQoSZero: false }) };
-    fils.push(f);
-    f.c.on('connect', () => { if (ferme) return; f.ouvert = true; for (const [s, o] of sujets) f.c.subscribe(s, o); pret(); });
-    f.c.on('close', () => { if (!f.ouvert) return; f.ouvert = false; if (!ferme && fils.some(x => x.ouvert)) ecoute.bascule.forEach(g => g()); });
-    f.c.on('error', () => {}); // (il réessaie seul)
-    f.c.on('reconnect', () => { if (!fils.some(x => x.ouvert)) ecoute.reconnect.forEach(g => g()); });
-    f.c.on('message', (sujet, buf) => {
-      if (ferme) return;
+  const ouvrir = url => { const f = { ouvert: false, i: fils.length, url, c: null }; fils.push(f); brancher(f); };
+  const brancher = (f, encore = false) => {
+    const c = f.c = window.mqtt.connect(f.url, { connectTimeout: 6000, reconnectPeriod: 2000, clean: true, keepalive: 20, resubscribe: false, queueQoSZero: false });
+    c.on('connect', () => { if (ferme || f.c !== c) return; f.ouvert = true; for (const [s, o] of sujets) c.subscribe(s, o); pret(); if (encore) { encore = false; ecoute.bascule.forEach(g => g()); } });
+    c.on('close', () => { if (!f.ouvert || f.c !== c) return; f.ouvert = false; if (!ferme && fils.some(x => x.ouvert)) ecoute.bascule.forEach(g => g()); });
+    c.on('error', () => {}); // (il réessaie seul)
+    c.on('reconnect', () => { if (!fils.some(x => x.ouvert)) ecoute.reconnect.forEach(g => g()); });
+    c.on('message', (sujet, buf) => {
+      if (ferme || f.c !== c) return;
       let m; try { m = JSON.parse(buf.toString()); } catch { return; }
+      if (m?.sonde) { f.sonde = performance.now(); return; }
       if (m?.u) { if (vus.has(m.u)) return ecoute.message.forEach(g => g(sujet, m, f.i, true)); vus.add(m.u); if (vus.size > 3000) for (const x of vus) { vus.delete(x); if (vus.size <= 2000) break; } }
       ecoute.message.forEach(g => g(sujet, m, f.i, false));
     });
   };
   RELAIS.slice(0, 2).forEach(ouvrir);
+  // 31/12 : page gelée plus de 5 s (téléphone, autre application) : un relais peut paraître ouvert et être mort. Au retour, chacun doit me renvoyer un petit
+  // message en 2,5 s (sur un sujet que je suis seul à écouter), sinon il est rouvert tout de suite, au lieu d'attendre jusqu'à 30 s qu'il s'en aperçoive.
+  const rouvrir = f => { if (ferme) return; f.ouvert = false; try { f.c.end(true); } catch { /* déjà mort */ } brancher(f, true); };
+  let tic = performance.now(), trou = false;
+  const revenu = () => {
+    const n = performance.now(); if (n - tic > 5000) trou = true; tic = n;
+    if (!trou || document.hidden || ferme || !avecFond()) return; trou = false;
+    const s = [...sujets.keys()].find(x => !x.endsWith('/tous'));
+    for (const f of fils) if (!f.ouvert) rouvrir(f); else if (s) { const c = f.c; c.publish(s, '{"sonde":1}', { qos: 0 }); setTimeout(() => { if (f.c === c && f.ouvert && !(f.sonde > n)) rouvrir(f); }, 2500); }
+  };
+  const pouls = setInterval(revenu, 1000), finFond = surFond(() => { tic = performance.now(); });
+  document.addEventListener('visibilitychange', revenu); document.addEventListener('resume', revenu);
   statut?.('Connexion au relais…');
   const secours = setTimeout(() => { if (!ferme) RELAIS.slice(2).forEach(ouvrir); }, 6500), marque = Math.random().toString(36).slice(2, 9); let n = 0;
   const client = {
@@ -92,7 +106,7 @@ function relaisEnsemble(statut) {
     on: (ev, g) => { ecoute[ev]?.push(g); },
     // seul : le numéro d'un relais (état du duel, 10 fois/s : un seul suffit) ; fermé entre-temps : par tous
     publish: (s, m, o, seul = null) => { const t = JSON.stringify({ ...m, u: marque + n++ }), un = seul != null && fils[seul]?.ouvert; for (const f of fils) if (f.ouvert && (!un || f.i === seul)) f.c.publish(s, t, o); },
-    end: () => { ferme = true; clearTimeout(secours); for (const f of fils) f.c.end(true); },
+    end: () => { ferme = true; clearTimeout(secours); clearInterval(pouls); finFond(); document.removeEventListener('visibilitychange', revenu); document.removeEventListener('resume', revenu); for (const f of fils) f.c.end(true); },
   };
   const delai = setTimeout(() => { client.end(); rate(new Error('aucun relais ne répond (vérifie ta connexion internet)')); }, 13000);
   return premier.then(() => { clearTimeout(delai); clearTimeout(secours); return client; });
@@ -134,13 +148,15 @@ function canalRelais(client, code, role) {
     if (m.d !== undefined) ecoute.data.forEach(f => f(m.d));
   });
   // « Coucou » toutes les secondes tant que l'autre n'a pas répondu, puis un battement de cœur toutes les 2 s
-  const battement = setInterval(() => {
+  let bat = 0; const finFond = surFond(n => { if (n - bat > 1500) battre(); }); // 31/12 : cachée longtemps, la page n'a plus qu'un minuteur par minute
+  const battement = setInterval(() => battre(), 1000), battre = () => {
+    if (ferme) return finFond(); bat = performance.now();
     if (!c.open) pub({ h: 1 });
     else {
       pub({ p: 1 });
       if (performance.now() - dernier > 12000) { ferme = true; clearInterval(battement); ecoute.close.forEach(f => f()); }
     }
-  }, 1000);
+  };
   client.on('reconnect', () => ecoute.iceStateChanged.forEach(f => f('disconnected')));
   pub({ h: 1 });
   return c;

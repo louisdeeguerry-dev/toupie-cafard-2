@@ -28,6 +28,7 @@ const boutonsZoneRang = () => { const a = boutonRecompensesHtml(), b = boutonCon
 import { boutonConcoursHtml, finSaisonHtml, phraseSaisonHtml, verifierSaison } from './concours.js'; // 27/12 : concours des 100 € (bouton de la zone du rang) // 24/12 : rang du classé gardé par le serveur
 
 import { $, esc } from './outils.js';
+import { partieEnLigne, surFond } from './horlogeFond.js';
 import { choisirAugmente, relancerAugmente } from './match.js';
 import { AUGMENTE, TIER, NB_AUGMENTES, TEMPS_AUGMENTE } from './data/augmentes.js';
 import { augmentesDe, etatAugmente } from './augmentes.js';
@@ -1019,13 +1020,17 @@ export function afficherBilan(bilan, onPret) {
     if (c) c.textContent = partie.tuto ? "" : `(${Math.ceil(reste)} s)`; // tutoriel : pas de chrono affiché
     if (b) { b.style.width = `${(reste / REGLES_PARTIE.tempsBoutique) * 100}%`; b.classList.toggle('urgent', reste <= 5); }
   };
-  const chrono = setInterval(() => {
-    if ($('bilan').classList.contains('cache') || !partie.active) { clearInterval(chrono); return; } // partie quittée
-    if (partie.offreAug) { if (partie.scenarioAug?.tuto) return; resteAug -= 0.25; majChronoAug(); if (resteAug <= 0) { choisirAugmente(null); rendre(); majHud(); } return; } // le temps de boutique attend le choix
-    reste -= 0.25;
+  // 31/12 : partie en ligne : vrai temps écoulé (fenêtre cachée, ce minuteur ralentit et les autres attendraient)
+  let vu = performance.now(); const passe = () => { const n = performance.now(), d = (n - vu) / 1000; vu = n; return partieEnLigne() ? d : 0.25; };
+  const tour = () => {
+    if ($('bilan').classList.contains('cache') || !partie.active) { clearInterval(chrono); finFond(); return; } // partie quittée
+    const pas = passe();
+    if (partie.offreAug) { if (partie.scenarioAug?.tuto) return; resteAug -= pas; majChronoAug(); if (resteAug <= 0) { choisirAugmente(null); rendre(); majHud(); } return; } // le temps de boutique attend le choix
+    reste = Math.max(0, reste - pas);
     majChrono();
     if (reste <= 0) $('pret')?.click();
-  }, 250);
+  };
+  const chrono = setInterval(tour, 250), finFond = surFond(() => { if (performance.now() - vu > 240) tour(); });
   rendre();
   montrer('bilan');
   $('bilan').firstElementChild.scrollTop = 0;

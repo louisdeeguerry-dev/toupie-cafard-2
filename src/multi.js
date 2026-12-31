@@ -7,6 +7,7 @@
 // partie, un nombre impair de survivants = un FANTÔME (copie du dernier éliminé) qui ne perd pas de vies.
 import { pvDepart } from './stats.js';
 import { ouvrirReseau, nouveauCode } from './enligne.js';
+import { surFond } from './horlogeFond.js';
 import { partie, nouvellePartie, commencerManche, decoupe, typeManche, messageAmi, afficherAttente, conclureDuelMulti, messageMelee, degatsPV, resteSimule } from './match.js';
 import { creerBot, jouerLancerBot, finMancheBot, duelSimule } from './bots.js';
 import { PARTIE } from './config.js';
@@ -230,6 +231,8 @@ function redemander() {
   const t = performance.now(); if (S.attendu !== S.dernier || !S.tAttente) { S.attendu = S.dernier; S.tAttente = t; return; }
   if (t - S.tAttente > 3500) { S.tAttente = t; envoyer(S.hoteId, S.dernier); }
 }
+// 31/12 : page cachée depuis longtemps : ses minuteurs passent à 1 par minute, les autres me croiraient parti ; l'horloge d'arrière-plan prend le relais
+surFond(n => { if (S.net && S.minuteur && n - (S.tic || 0) > 2500) (S.hote ? battementHote : battementInvite)(); });
 function battementInvite() {
   sauverReprise(); redemander();
   envoyer(S.hoteId, { type: 'ping' });

@@ -4,6 +4,7 @@
 // plateau (les boutons, 🎥 compris, ne sont pas le plateau).
 // 26/12 : sans le Coup de pouce (ni geste, ni stat, ni bots, ni modèle des simulations) : globalThis.__SANS_COUP_DE_POUCE = true.
 import { renderer } from './scene.js';
+import { avecFond } from './horlogeFond.js';
 import { lanceur, versBureau } from './launcher.js';
 import { pouceEtat, poucesRestants, utiliserPouce } from './match.js';
 
@@ -69,6 +70,7 @@ addEventListener('pointerup', e => {
   if (b && utiliserPouce(b.x - ax, b.z - az)) window.__tuto?.('pouce');
 });
 addEventListener('pointercancel', e => { if (geste && e.pointerId === geste.id) geste = null; });
+for (const [o, n] of [[document, 'visibilitychange'], [window, 'blur']]) o.addEventListener(n, () => { if (avecFond()) geste = null; }); // 31/12 : parti ailleurs en plein trait
 
 // Appelé à chaque image (main.js) : repère 👆 et aide
 export function majCoupDePouce(enPartie) {

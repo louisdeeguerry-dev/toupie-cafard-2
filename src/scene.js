@@ -8,6 +8,7 @@ import { cuve2, poserCuve, avantRendu, apresRendu } from './cuve2.js'; // 24/12 
 import { EFFETS_GROUPES, poserEffets } from './effetsGroupes.js'; // 30/12 : petits effets identiques en un envoi
 import { RGBELoader } from '../vendor/jsm/loaders/RGBELoader.js';
 import { MODE_SUR, retenirModeSur } from './compat.js';
+import { avecFond, prochaineImage } from './horlogeFond.js';
 import { DESK_X, ARENE_R, RAIL_R, RAIL_ANGLE_BASE, ARENE_R_BASE, ARENE_R_DUEL_NEUTRE, rayonArene, PART_CARRE } from './config.js';
 import { EffectComposer } from '../vendor/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from '../vendor/jsm/postprocessing/RenderPass.js';
@@ -31,14 +32,24 @@ conteneur.appendChild(renderer.domElement);
 // 5/12 : contexte 3D perdu (trop de contextes ouverts, appli en arrière-plan, pilote graphique…) : on le dit au lieu d'un écran noir
 // État de la carte graphique pour l'écran de panne (programmes = shaders compilés, textures, géométries, objets dessinés)
 window.__infoGpu = () => { const i = renderer.info; return `GPU : ${i.programs?.length ?? '?'} shaders · ${i.memory.textures} textures · ${i.memory.geometries} géométries · ${i.render.calls} dessins/image · ${i.render.triangles} triangles · résolution ×${renderer.getPixelRatio()} · mode sûr ${MODE_SUR ? 'oui' : 'non'}`; };
-renderer.domElement.addEventListener('webglcontextlost', e => {
+let retour = -1e9; document.addEventListener('visibilitychange', () => { if (!document.hidden) retour = performance.now(); });
+renderer.domElement.addEventListener('webglcontextlost', contextePerdu);
+function contextePerdu(e) {
   window.__fil?.('💥 contexte 3D perdu');
   e.preventDefault();
+  // 31/12 : page cachée ou tout juste revenue : le téléphone a repris la carte graphique, ce n'est pas un manque de mémoire. On attend qu'il la rende ;
+  // qualité et mode sûr n'ont pas à en souffrir. Pas rendue 6 s après le retour : vraie panne, comme avant.
+  if (avecFond() && !e.suite && (document.hidden || performance.now() - retour < 3000)) {
+    const verifier = () => { if (!renderer.getContext().isContextLost()) return; if (document.hidden) return attendre(); contextePerdu({ preventDefault() {}, suite: true }); };
+    const attendre = () => document.addEventListener('visibilitychange', () => setTimeout(verifier, 6000), { once: true });
+    if (document.hidden) attendre(); else setTimeout(verifier, 6000);
+    return;
+  }
   // La prochaine fois, on démarre en qualité minimale (moins de mémoire graphique)
   try { const p = JSON.parse(localStorage.getItem('tc2-parametres') || '{}'); p.cranAuto = 'minimale'; localStorage.setItem('tc2-parametres', JSON.stringify(p)); } catch { /* stockage bloqué */ }
   retenirModeSur(); // et en mode sûr (compat.js)
-  setTimeout(() => { if (renderer.getContext().isContextLost()) window.__ecranPanne?.('La 3D s\'est arrêtée : le téléphone a manqué de mémoire graphique', 'memoire'); }, 3000);
-});
+  setTimeout(() => { if (renderer.getContext().isContextLost()) window.__ecranPanne?.('La 3D s\'est arrêtée : le téléphone a manqué de mémoire graphique', 'memoire'); }, e.suite ? 0 : 3000);
+}
 
 // Post-traitement : un halo doux (bloom) autour de ce qui brille (voyants, étincelles, néons, lueurs des pièces).
 // Un seul « composeur » pour le bureau et la vitrine : on change juste la scène et la caméra à chaque image.
@@ -121,7 +132,8 @@ const garde = { actif: false, attendus: 0, neufs: Infinity };
     };
     const dessin = renderer.renderBufferDirect;
     renderer.renderBufferDirect = function (cam, sc, geo, mat, objet, groupe) {
-      if (!garde.actif || (sc && !sc.isScene)) return dessin(cam, sc, geo, mat, objet, groupe); // halo et sortie : toujours dessinés
+      if (!garde.actif) return dessin(cam, sc, geo, mat, objet, groupe);
+      if (sc && !sc.isScene) { garde.actif = false; try { return dessin(cam, sc, geo, mat, objet, groupe); } finally { garde.actif = true; } } // halo et sortie : toujours dessinés, quitte à attendre (31/12 : recompilés après une carte graphique rendue, ils arrêtaient le jeu)
       try { dessin(cam, sc, geo, mat, objet, groupe); if (sc && objet.isInstancedMesh) objet.userData.pret = true; } catch (e) { if (e !== PAS_PRET) throw e; garde.attendus++; }
     };
   }
@@ -178,7 +190,7 @@ export async function prechaufferScene(encore, impact) {
       compilation = renderer.compileAsync(lot, camera, scene);
     } finally { renderer.setRenderTarget(cible); }
     await compilation;
-    await new Promise(requestAnimationFrame);
+    await prochaineImage();
   }
   if (encore() && graph.halo) {
     if (impact) scene.add(impact);
@@ -600,12 +612,15 @@ if (MODE_SUR) { hemi.intensity = 1.6; scene.add(new THREE.AmbientLight(0xffffff,
 // Éclairage HDRI : photo à 360° d'un vrai studio (Poly Haven « Studio Small 09 », CC0) pour des reflets réalistes sur les
 // métaux et les vernis. Chargée en arrière-plan ; si elle manque, le studio généré ci-dessus reste en place.
 const V_HDRI = new URL(import.meta.url).searchParams.get('v') || '0';
-if (!MODE_SUR) new RGBELoader().loadAsync(`assets/hdri/studio_small_09_1k.hdr?v=${V_HDRI}`).then(tex => {
+const lumiereStudio = () => new RGBELoader().loadAsync(`assets/hdri/studio_small_09_1k.hdr?v=${V_HDRI}`).then(tex => {
   tex.mapping = THREE.EquirectangularReflectionMapping;
   const pm = new THREE.PMREMGenerator(renderer), env = pm.fromEquirectangular(tex).texture;
   scene.environment = env; vitrine.environment = env;
   tex.dispose(); pm.dispose();
 }).catch(() => { /* pas d'HDRI : studio généré */ });
+if (!MODE_SUR) lumiereStudio();
+// 31/12 : carte graphique rendue : les textures reviennent seules, pas les reflets calculés (tout serait noir) : on les refait
+renderer.domElement.addEventListener('webglcontextrestored', () => { if (MODE_SUR || !avecFond()) return; scene.environment = vitrine.environment = studio(); lumiereStudio(); });
 
 // ---------------------------------------------------------------- Thèmes du bureau (src/data/bureaux.js), purement visuels
 const texBois = bois.map;

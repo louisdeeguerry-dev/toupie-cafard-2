@@ -4,6 +4,7 @@ import { reglerGraphismes } from './scene.js';
 import { reglageFx } from './fx.js';
 import { reglerVolumes } from './audio.js';
 import { DISCORD } from './config.js';
+import { avecFond } from './horlogeFond.js';
 
 const CLE = 'tc2-parametres';
 // Qualité « auto » (par défaut) : on part de « moyenne » sur téléphone, « haute » sur ordinateur, et on descend tout seul
@@ -54,6 +55,8 @@ function remonterQualite() {
   perf.debut = performance.now(); perf.total = perf.n = 0;
   console.info('Qualité auto : remonte à', parametres.cranAuto); return true;
 }
+// 31/12 : retour dans l'onglet : les premières images sont lentes (tout se réveille), elles ne disent rien de l'appareil : la mesure repart de zéro
+document.addEventListener('visibilitychange', () => { if (avecFond()) { perf.total = perf.n = 0; perf.debut = performance.now(); } });
 // Appelée à chaque image avec la durée réelle de l'image (ms) ; vrai quand la qualité vient de remonter
 const perf = { debut: performance.now(), total: 0, n: 0, bonnes: 0 };
 export function surveillerPerf(ms, enPartie = true) {
