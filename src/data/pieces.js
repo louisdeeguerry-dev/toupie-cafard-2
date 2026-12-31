@@ -486,6 +486,10 @@ if (ECARTS_30_12) Object.assign(PRIX_PROPRE, REGLAGE_30_12.prix);
 // Inertie × 2 → × 3,4 ; Lames déployables × 1 → × 1,6. Avant : globalThis.__CORRECTIONS_AVANT_31_12 = true
 export const CORRECTIONS_31_12 = ECARTS_30_12 && !globalThis.__CORRECTIONS_AVANT_31_12 ? { prix: { inertie: 3.4, deploie: 1.6 } } : null;
 if (CORRECTIONS_31_12) Object.assign(PRIX_PROPRE, CORRECTIONS_31_12.prix);
+// 31/12 soir (docs/LAMES-31-12.md) : Lames × 2,6 → × 4, valeur du point inchangée (un achat commun garde + 2,01 dégâts) ; les pièces suivent par le budget. À argent égal elles finissaient premières presque partout ; elles passent juste
+// devant Poids, Élan et Rotation. Avant : globalThis.__LAMES_PRIX_AVANT_31_12 = true
+export const LAMES_PRIX_31_12 = !!CORRECTIONS_31_12 && !globalThis.__LAMES_PRIX_AVANT_31_12;
+if (LAMES_PRIX_31_12) PRIX_PROPRE.lames = 4;
 if (globalThis.__PRIX_PROPRE) Object.assign(PRIX_PROPRE, globalThis.__PRIX_PROPRE); // essais seulement, comme __POINT
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (ECARTS_30_12) Object.assign(POINT, REGLAGE_30_12.point); // ici pour le budget des pièces, et de nouveau après les anciens réglages (plus bas)

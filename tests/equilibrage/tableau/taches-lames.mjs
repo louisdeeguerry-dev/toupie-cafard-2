@@ -1,0 +1,7 @@
+// taches-lames.mjs <sortie> <parties> [meilleures] : huit façons de dépenser, Lames seules comprises (docs/LAMES-31-12.md). « meilleures » : chacun a les pièces de niveau 5 qui vont avec ses achats, sinon pièces de départ.
+// Les réglages d'essai (GLOBALES) comptent aussi pour choisir les pièces. Lire avec lire-argent-attaque.mjs.
+import fs from 'node:fs'; Object.assign(globalThis, JSON.parse(process.env.GLOBALES || '{}')); const R = new URL('../../../', import.meta.url).href, J = await import(R + 'tests/equilibrage/joueurs-forts.mjs'), P = await import(R + 'src/data/pieces.js');
+const [, , out, n, pieces] = process.argv, e = l => Object.fromEntries(l.map(x => [x, 1])), b5 = ['poids', 'elan', 'endurance', 'equilibre', 'puissance'];
+const A = { 'Lames seules': ['lames'], attaque: ['lames', 'poids', 'elan', 'puissance'], équilibré: [...b5, 'lames'], base: b5, défense: ['inertie', 'endurance', 'equilibre', 'poids'], bouclier: ['inertie', 'poids', 'blocage'], 'déf+rotation': ['inertie', 'poids', 'endurance', 'puissance'], argent: ['prime', 'chance', 'combo', 'tirelire'] };
+const plans = Object.entries(A).map(([nom, l]) => { const w = e(l), eq = pieces === 'meilleures' ? J.piecesPour(w) : { ...P.DEPART }; if (pieces === 'meilleures') console.log(nom, Object.values(eq).join(' ')); return { nom, eq, niv: J.niveaux(eq), phases: [{ jusqua: 99, w }] }; });
+fs.writeFileSync(out, JSON.stringify([{ nom: 'lames', k: 'p', n: +n, niveau: 'fort', stats: J.ACHETABLES, pieces: {}, table: J.tableParfait(), plans }]));
