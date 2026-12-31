@@ -23,6 +23,14 @@ export const NOTES = [
       { groupe: 'modifie', fr: "Au retour : plus de lancer coincé, plus de sons joués tous à la fois, et la qualité de l'image ne baisse plus à cause de ton absence", en: "When you return: no more stuck launches, no more sounds playing all at once, and image quality no longer drops because you were away" },
     ],
   }]),
+  ...(globalThis.__UN_SEUL_RELAIS_30_12 ? [] : [{
+    id: '2026-12-31-ensemble', date: '2026-12-31', // avant : globalThis.__UN_SEUL_RELAIS_30_12
+    titre: { fr: 'Jouer ensemble, sans rester bloqué', en: 'Play together without getting stuck' },
+    lignes: [
+      { groupe: 'modifie', fr: "Après « Partie trouvée », tous les joueurs qui ont accepté se retrouvent dans la même partie. Avant, l'un d'eux pouvait rester bloqué sur « En attente des autres joueurs »", en: 'After "Match found", every player who accepted joins the same game. Before, one of them could get stuck on "Waiting for the other players"' },
+      { groupe: 'modifie', fr: 'Une courte coupure de connexion ne bloque plus la partie', en: 'A short connection drop no longer blocks the game' },
+    ],
+  }]),
   ...(globalThis.__ARENE_110_30_12 ? [] : [{
     id: '2026-12-31-arene', date: '2026-12-31', // avant : globalThis.__ARENE_110_30_12
     titre: { fr: "L'arène passe à 1 mètre", en: 'The arena is now 1 metre wide' },
@@ -33,9 +41,10 @@ export const NOTES = [
   }]),
   ...(TIRELIRE_31_12 ? [{
     id: '2026-12-31-tirelire', date: '2026-12-31', // docs/TIRELIRE-31-12.md ; avant : globalThis.__TIRELIRE_AVANT_31_12
-    titre: { fr: 'Les pièces à Tirelire rapportent moins', en: 'Piggy Bank parts pay less' },
+    titre: { fr: 'La Tirelire rapporte moins', en: 'Piggy Bank pays less' },
     lignes: [
-      { groupe: 'affaibli', stat: 'tirelire', piece: 'couronne-tirelire', fr: "Les pièces à Tirelire donnent bien moins d'intérêts : les meilleures réunies, au niveau 5, montent à 20 % (avant : 63 %)", en: "Piggy Bank parts give much less interest: the best ones together, at level 5, reach 20% (before: 63%)" },
+      { groupe: 'affaibli', stat: 'tirelire', fr: "Un point de Tirelire ajoute 0,25 % d'intérêts au lieu de 0,96 %, dans la boutique, sur les pièces et dans les augmentes. Les 5 % de base et les prix ne changent pas", en: 'A Piggy Bank point adds 0.25% interest instead of 0.96%, in the shop, on parts and in augments. The base 5% and the prices stay the same' },
+      { groupe: 'affaibli', stat: 'tirelire', piece: 'couronne-tirelire', fr: "Les meilleures pièces à Tirelire réunies, au niveau 5, montent à 20 % (avant : 63 %)", en: 'The best Piggy Bank parts together, at level 5, reach 20% (before: 63%)' },
     ],
   }] : []),
   ...(globalThis.__EFFETS_UN_PAR_UN_AVANT ? [] : [{

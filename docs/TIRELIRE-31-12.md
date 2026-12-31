@@ -1,48 +1,54 @@
-# Tirelire : les pièces rapportent moins (31/12, arène de 1 m)
+# Tirelire : un point rapporte moins (31/12, arène de 1 m)
 
-Louis : « il va falloir nerfer tirelire […] Les 5 % de base, c'est bien, mais on arrive trop vite à 40 %, 50 % », et la plus petite baisse qui suffit.
-Interrupteur : `globalThis.__TIRELIRE_AVANT_31_12 = true` rend l'ancien réglage.
+Louis : « on arrive trop vite à 40 %, 50 % » d'intérêts, vécu **sans aucune pièce à Tirelire** : l'abus vient aussi des achats. « Tout doit être lié par la table POINT. »
 
-**Retenu : les points de Tirelire donnés en BONUS par les pièces × 0,26** (toutes, même règle). Rien d'autre ne bouge : 5 % de base, valeur d'un point (1,35), prix, formule linéaire sans plafond, malus des pièces.
+**Retenu : `POINT.tirelire` 1,35 → 0,35**, un seul levier pour les achats, les augmentes et les pièces. 5 % de base, prix, points des pièces et formule inchangés. Avant : `globalThis.__TIRELIRE_AVANT_31_12 = true`.
+La première version (pièces seules × 0,26) est abandonnée : refusée par Louis, aucun facteur propre aux pièces.
 
 ## Taux affichés
-| | avant | après |
-|---|---|---|
-| Meilleur assemblage, niveau 1 | 24,2 % | 10,0 % |
-| Meilleur assemblage, niveau 5 | 62,7 % | 20,0 % |
-| niveau 5 + 5 achats communs (605 💰) | 77,1 % | 34,5 % |
-| niveau 5 + 10 achats communs (3 687 💰) | 91,5 % | 48,9 % |
-| niveau 5 + les trois augmentes (17 points) | 79 % | 36,4 % |
-| Achats seuls, 5 / 10 | 19,4 / 33,9 % | inchangé |
-| Livret et Banque centrale (5 pts) / Rentier (7 pts) | +4,8 / +6,7 | inchangé |
+| | 1,35 (avant) | 0,7 | 0,5 | **0,35** |
+|---|---|---|---|---|
+| Un lot commun (3 points) | +2,89 | +1,50 | +1,07 | **+0,75** |
+| 30 points achetés, pièces de départ | 33,9 % | 20,0 % | 15,7 % | **12,5 %** |
+| Meilleures pièces, niveau 5, sans achat | 62,7 % | 34,9 % | 26,4 % | **19,9 %** |
+| Meilleures pièces, niveau 5, + 30 points achetés | 91,5 % | | | 27,4 % |
+| Livret et Banque centrale (5 points) / Rentier (7) | +4,8 / +6,7 | | | +1,2 / +1,7 |
 
-Meilleur assemblage : Âme de dragon, Pointe pièce, Couronne tirelire, Base coffre.
+Meilleures pièces : Âme de dragon, Pointe pièce, Couronne tirelire, Base coffre.
 
-## Pièces (points au niveau 5 ; les malus ne changent pas)
-| Pièce | Tirelire avant → après | Malus |
-|---|---|---|
-| Âme de dragon | 22,50 → 5,91 | Nid −5,00 |
-| Pointe pièce | 20,23 → 5,26 | Équilibre −6,70, Précision −3,71 |
-| Couronne tirelire | 15,97 → 4,15 | Inertie −7,29, Lames −0,29 |
-| Âme avare | 5,19 → 1,35 | Inertie −9,42, Combo −0,06 |
-| Âme écureuil | 2,20 → 0,57 | Combo −0,36, Lames −0,63, Poids −2,14 (à peine moins qu'avant) |
-| Base coffre | 1,23 → 0,32 | Élan −4,57, Rebond −7,48 |
-| Base lestée, Âme de phénix, Âme ruche | leur Tirelire est un malus : −5,85, −2,43, −8,01, inchangé | |
+## Le joueur (corrigé d'après deux vraies parties)
+L'ancien joueur plafonnait à 18,7 % : il ne relançait jamais la boutique, et comme il n'achetait aucun combat il devait investir dès l'étape 8. Il n'achetait que 2,9 lots.
+Le nouveau (`plan.epargne = { seuil: 42, relance: 6, vise: 12, avant: 0 ou 5 }` dans pouce.mjs) relance jusqu'à 6 fois par boutique (5 % de son argent au plus par relance), prend toute rareté de Tirelire si elle se rembourse en 12 boutiques, garde le reste, et n'investit tout qu'à 42 PV ou moins. Deux façons de jouer : empiler tout de suite, ou acheter du combat jusqu'à l'étape 5 puis empiler.
+Contrôle : à 1,35, sans pièce à Tirelire (pièces Combo niveau 5), il atteint 39 % à l'étape 15, comme Louis.
 
-Ces pièces ont maintenant plus de malus que de bonus. Gardé : leur montage ne finit pas derrière les autres.
+## Mesure (vraies parties à 8, 96 par case, graines 61 et 62)
+Place moyenne ; entre parenthèses : taux maximum atteint, part des intérêts dans l'argent gagné (médiane), PV perdus par duel.
 
-## Mesure (vraies parties, 96 par ligne, graines 51 et 52)
-Joueur jugé : prend les augmentes de Tirelire, n'achète que de la Tirelire, empile, choisit le contact ou l'esquive pour perdre le moins de PV, puis investit tout quand un duel perdu peut l'amener à 42 PV ou moins.
+| Joueur Tirelire | 1,35 | 0,7 | 0,5 | **0,35** |
+|---|---|---|---|---|
+| Départ, tout de suite | 3,42 (22 %, 61 %, 7,9) | 3,96 (12 %, 48 %, 8,5) | 3,48 (9 %, 42 %, 8,1) | 4,36 (7 %, 39 %, 9,2) |
+| Départ, combat puis empile | 3,43 (20 %, 38 %, 7,6) | 3,32 (11 %, 29 %, 7,6) | 3,64 (9 %, 26 %, 7,8) | **3,50** (7 %, 22 %, 7,7) |
+| Niv. 5 Combo, tout de suite | 2,63 (31 %, 62 %, 7,4) | 3,26 (15 %, 46 %, 8,1) | 2,97 (11 %, 35 %, 8,0) | 3,11 (9 %, 33 %, 7,9) |
+| Niv. 5 Combo, combat puis empile | 1,81 (37 %, 57 %, 5,4) | 1,87 (17 %, 41 %, 5,8) | 1,77 (13 %, 37 %, 5,6) | **2,08** (10 %, 33 %, 5,9) |
+| Niv. 5 Tirelire, tout de suite | 1,83 (116 %, 100 %, 7,2) | 2,36 (52 %, 99 %, 7,6) | 2,29 (35 %, 95 %, 7,2) | **3,06** (24 %, 87 %, 7,4) |
+| Niv. 5 Tirelire, combat puis empile | 1,98 (91 %, 98 %, 6,3) | 3,14 (42 %, 73 %, 7,4) | 3,98 (30 %, 61 %, 8,3) | 4,54 (22 %, 49 %, 9,3) |
 
-| | place | 1er | taux ét. 4 / 8 / 12 | achats, dépense | total gagné à l'ét. 8 (médiane) | intérêts touchés (médiane) |
-|---|---|---|---|---|---|---|
-| Pièces niv. 5, avant | 1,81 ± 0,42 | 86 % | 72,7 / 76,3 / 77,0 % | 3,2 · 374 💰 | 5,6 millions | 179 millions |
-| **Pièces niv. 5, retenu** | **3,04 ± 0,53** | 53 % | 29,2 / 32,5 / 32,4 % | 2,8 · 253 💰 | 4 061 | 3 658 |
-| Pièces niv. 5, achats baissés aussi (écarté) | 2,76 ± 0,46 | 49 % | 26,8 / 29,0 / 28,7 % | 2,7 · 225 💰 | 2 821 | 2 533 |
-| Pièces de départ, avant et retenu (identiques) | 3,99 ± 0,49 | 24 % | 13,5 / 17,9 / 18,7 % | 2,9 · 247 💰 | 1 097 | 798 |
-| Pièces de départ, achats baissés aussi (écarté) | 4,11 ± 0,47 | 21 % | 11,3 / 14,6 / 15,4 % | 2,9 · 244 💰 | 871 | 583 |
+Argent total gagné (médiane), même ordre de lignes :
 
-- Investit (≤ 42 PV) à l'étape 7,4 en moyenne ; dernière étape : 12,5 (11,0 avant).
-- PV perdus par duel : 11,9 avant d'investir, 2,9 après (0,4 après, dans l'ancien réglage).
-- Les autres montages au niveau 5 (96 parties, jouées pendant les essais) : Combo 1,8 et Poids 1,8 finissent devant, Équilibré 2,7 à égalité. Le montage n'est donc ni nettement devant (on reste à 20 %, sans descendre vers 15 %), ni écrasé (malus inchangés).
-- Baisser aussi les achats ne change rien au-delà de la marge : la plus petite baisse suffit.
+| | 1,35 | 0,7 | 0,5 | **0,35** |
+|---|---|---|---|---|
+| Départ, tout de suite | 1 855 | 1 209 | 1 232 | 1 047 |
+| Départ, combat puis empile | 1 414 | 1 224 | 1 109 | 1 058 |
+| Niv. 5 Combo, tout de suite | 5 775 | 4 251 | 3 660 | 3 733 |
+| Niv. 5 Combo, combat puis empile | 7 037 | 5 204 | 4 879 | 4 828 |
+| Niv. 5 Tirelire, tout de suite | 1,99 milliard | 38 620 | 7 969 | 3 037 |
+| Niv. 5 Tirelire, combat puis empile | 24 633 | 2 050 | 1 298 | 880 |
+
+Marges : ± 0,23 à 0,51 par case.
+Autres stratégies, mêmes graines, Tirelire à 1,35 (elles n'en achètent pas) : départ : équilibré 2,85, prime 2,95, combo 2,99, chance 3,39 ; niveau 5 : combo 1,80, poids 1,85, équilibré 2,36, chance 2,98, prime 4,02, diamètre 5,13.
+
+## Pourquoi 0,35
+- Seule des quatre valeurs où les meilleures pièces restent dans la cible de Louis (15 à 20 % au niveau 5). Les achats peuvent la dépasser : 24 % en moyenne au maximum.
+- Meilleures pièces : au niveau de la Chance, devant la Prime, derrière le Combo. À 0,5 et 0,7, il gagnait encore 69 à 75 % des parties.
+- Pièces de départ : environ une demi-place derrière Prime et Combo, à égalité avec la Chance. 0,5 et 0,7 ne font pas mieux au-delà de la marge.
+- À savoir : avec les pièces de départ, empiler dès le début devient un mauvais choix (4,36) ; il faut d'abord du combat. Les trois augmentes de Tirelire ne donnent plus que +1,2 à +1,7 %.
