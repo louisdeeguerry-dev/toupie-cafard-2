@@ -99,3 +99,6 @@ Demande de Louis : partir des toupies de base, regarder ce que chaque joueur a a
 
 ## 31/12, arène de 1 m
 Tableau unique des 28 stats, avant et après réglage : [STATS-31-12.md](STATS-31-12.md). Pour juger une stat trop forte, la comparer aux six stats de combat (4,09), pas à 4,50.
+
+## 31/12, attaque contre défense
+La défense perd par ses duels, pas par l'argent ; aucun prix ni ECARTS.defense ne donne l'égalité. Rien n'est changé : [ATTAQUE-DEFENSE-31-12.md](ATTAQUE-DEFENSE-31-12.md).

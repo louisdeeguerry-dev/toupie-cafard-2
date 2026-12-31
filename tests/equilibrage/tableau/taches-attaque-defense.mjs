@@ -1,0 +1,5 @@
+// taches-attaque-defense.mjs <sortie> <parties> : 8 façons de dépenser, dont les paniers défense et les joueurs mixtes
+import fs from 'node:fs';const R=new URL('../../../',import.meta.url).href;const J=await import(R+'tests/equilibrage/joueurs-forts.mjs'),P=await import(R+'src/data/pieces.js');
+const eq={...P.DEPART},niv=J.niveaux(eq),table=J.tableParfait(),e=l=>Object.fromEntries(l.map(x=>[x,1]));
+const b5=['poids','elan','endurance','equilibre','puissance'],A={attaque:e(['lames','poids','elan','puissance']),defense:e(['inertie','endurance','equilibre','poids']),bouclier:e(['inertie','poids','blocage']),'def+rotation':e(['inertie','poids','endurance','puissance']),'base+lames':e([...b5,'lames']),'base+inertie':e([...b5,'inertie']),base:e(b5),argent:e(['prime','chance','combo','tirelire'])};
+const plans=Object.entries(A).map(([nom,w])=>({nom,eq,niv,phases:[{jusqua:99,w}]}));fs.writeFileSync(process.argv[2],JSON.stringify([{nom:'ad',k:'p',n:+process.argv[3],niveau:'fort',stats:J.ACHETABLES,pieces:{},table,plans}]));
