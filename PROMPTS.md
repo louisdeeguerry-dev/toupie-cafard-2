@@ -4681,3 +4681,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Matchmaking : tous dans la même partie (PC)
 **Prompt optimisé** : *Réseau*. Après « Partie trouvée », tous ceux qui acceptent doivent arriver dans la même partie, même avec un relais lent, coupé, ou un ami sur l'ancienne version.
 **Fait** : le jeu se connecte à deux relais à la fois et ignore les doubles ; un relais perdu ne coupe plus la partie ; un ordre perdu est redemandé ; l'attente dit combien de joueurs manquent. Essais avec les vrais relais. Pas encore essayé avec de vrais téléphones.
+
+## 2026-12-31 — Tirelire : un point vaut 0,35, en ligne (PC)
+**Prompt optimisé** : *Équilibrage*. Baisser la Tirelire par la table POINT, achats, augmentes et pièces ensemble ; cible de Louis : 15 à 20 % avec les meilleures pièces au niveau 5, sans la rendre inutile.
+**Fait** : 1,35 → 0,35, en ligne (`966b444`). Achat commun +2,9 → +0,75 % ; meilleures pièces niveau 5 : 62,7 → 20 %. Mesures dans docs/TIRELIRE-31-12.md. Empiler dès le début avec les pièces de départ devient un mauvais choix ; les trois augmentes de Tirelire ne donnent plus que +1,2 à +1,7 %.
