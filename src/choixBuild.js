@@ -24,7 +24,7 @@ function battre() {
   if (!E) return; const reste = Math.max(0, E.c.fin - performance.now()), fini = !reste;
   $('cbTemps').textContent = Math.ceil(reste / 1000); $('cbBarre').style.transform = `scaleX(${Math.min(1, reste / 20000)})`;
   $('choixBuild').classList.toggle('presse', reste < 5000);
-  const n = E.c.n || 0; $('cbCompte').textContent = `Joueurs prêts : ${n} / ${E.c.total || 8}`;
+  const n = E.c.n || 0; $('cbCompte').textContent = `Prêts : ${n} / ${E.c.total || 8}`;
   $('cbValider').textContent = fini ? 'La partie commence…' : E.ok ? 'Changer de build' : 'Valider ce build';
   $('cbValider').classList.toggle('second', E.ok && !fini); $('cbValider').disabled = fini;
   $('cbEtat').textContent = E.ok && !fini ? 'Build validé. En attente des autres joueurs…' : '';
