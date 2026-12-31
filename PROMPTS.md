@@ -4697,3 +4697,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Classement de toutes les stats et trois réglages (PC)
 **Prompt optimisé** : *Équilibreur*. Lancer une grande page d'équilibrage avec des toupies de base, classer chaque stat selon la place finale des joueurs, vérifier Nid, Coup de pouce, Chance et Trèfle doré, corriger par la table ou le prix.
 **Fait** : 28 stats classées ; Inertie 37 → 64 💰, Lames déployables 19 → 30 💰, Tourbillon 1,5 fois plus fort à portée égale ; 41 pièces suivent. Nid, Chance et Trèfle doré plutôt faibles : inchangés, choix de Louis. docs/STATS-31-12.md.
+
+## 2026-12-31 — Duels en ligne plus fluides (PC)
+**Prompt optimisé** : *Développeur réseau*. Supprimer les sauts et le ralenti des duels entre joueurs, sans service payant ni connexion directe entre inconnus, en mesurant avant et après.
+**Fait** : positions envoyées 20 fois par seconde par les deux relais, avec les positions intermédiaires ; affichage qui absorbe pertes et pics ; duel à vitesse normale même si un appareil rame. Téléphone simulé : plus grand saut 27 → 2 cm. Pas essayé sur un vrai téléphone. Retour en arrière : `__DUEL_FLUIDE_AVANT_31_12`.
