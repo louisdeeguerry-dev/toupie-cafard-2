@@ -2,12 +2,7 @@
 // Chrome sans fenêtre ne cache rien tout seul, et Playwright force chaque page à rester active : l'essai se sert d'une copie de Playwright sans ce
 // réglage, et vérifie à chaque fois que les images se sont bien arrêtées (sinon il ne prouve rien).
 // node outils/alt-tab-ecran.mjs <dossier de PGlite> [dossier de captures] [playwright-core] [motif] [dossier d'une autre version du jeu]
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-const copie = path.join(os.tmpdir(), 'tc2-playwright-veille');
-fs.cpSync(process.argv[4] || 'D:/Projets/power clash/Sources/node_modules/playwright-core', copie, { recursive: true });
-{ const f = path.join(copie, 'lib/coreBundle.js'), s = fs.readFileSync(f, 'utf8'), n = s.replace(/if \(this\._isMainFrame\(\)\)(\s+promises2\.push\(this\._client\.send\("Emulation\.setFocusEmulationEnabled")/, 'if (false)$1');
-  if (n === s) throw new Error('Playwright a changé : réglage « page toujours active » introuvable'); fs.writeFileSync(f, n); }
-process.argv[4] = copie; process.env.TC2_VEILLE = '1';
+import path from 'node:path'; import './playwright-veille.mjs';
 const { ok, finir, arret, page } = await import('./communaute-banc.mjs');
 const { joueur, piloter, hotes, vus, partir, ensemble, fermer, sc, dodo } = await import('./partie-banc.mjs');
 const racine = process.argv[6] || null, cdps = new Map();

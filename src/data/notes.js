@@ -14,6 +14,14 @@ export const GROUPES_NOTES = [
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_SANS_ROTATION, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
 import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12 } from './pieces.js';
 export const NOTES = [
+  ...(globalThis.__SANS_CHOIX_BUILD_31_12 ? [] : [{
+    id: '2026-12-31-choix-build', date: '2026-12-31',
+    titre: { fr: 'Choisis ton build avant la partie', en: 'Choose your build before the game' },
+    lignes: [
+      { groupe: 'nouveau', fr: "Partie trouvée (normale et classée) : une fois tous les joueurs arrivés, chacun a 20 secondes pour choisir son build, en voyant sa toupie et ses stats", en: "Game found (normal and ranked): once every player is in, everyone has 20 seconds to choose a build, with the top and its stats on screen" },
+      { groupe: 'nouveau', fr: "La partie part dès que tout le monde a validé. À la fin du temps, le build équipé est gardé", en: "The game starts as soon as everyone has confirmed. When time runs out, your equipped build is kept" },
+    ],
+  }]),
   ...(globalThis.__SANS_FOND_31_12 ? [] : [{
     id: '2026-12-31-alt-tab', date: '2026-12-31',
     titre: { fr: 'Change de fenêtre sans casser la partie', en: 'Switch windows without breaking the game' },

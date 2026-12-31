@@ -17,6 +17,7 @@ const cache = new Map();
 const PATRONS = [
   [/^(.+) \(total : ([−+]?[\d\s,]+) points\)$/, m => `${tr(m[1])} (total: ${m[2]} points)`], // 29/12 : infobulle des stats
   [/^Au minimum : encore ([\d\s,]+) points pour remonter\. (.+)$/, m => `At the minimum: ${m[1]} more points to go back up. ${tr(m[2])}`],
+  [/^Joueurs prêts : (\d \/ \d)$/, m => `Players ready: ${m[1]}`], // 31/12 : choix du build
   [/^(Partie )?n° (\d+)$/, m => `${m[1] ? 'Game no. ' : 'no. '}${m[2]}`], // 30/12 : numéro de partie
   [/^Il manque encore (\d) joueurs?$/, m => `Still waiting for ${m[1]} player${m[1] > 1 ? 's' : ''}`], // 30/12 : départ d'une partie trouvée
   [/^⚔️ DUEL contre (.+)$/, m => `⚔️ DUEL against ${m[1]}`],

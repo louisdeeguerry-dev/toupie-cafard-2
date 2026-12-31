@@ -13,7 +13,7 @@
 // pas de file normale) : globalThis.__RECHERCHE_AVANT = true.
 import { comptesActifs, connecte, ouvrirCompte, appelServeur, appelPublic, joueurConnecte } from './comptes.js';
 import { $ } from './outils.js';
-import { creerSalon, rejoindreSalon, lancerPartie, fermerSalon, salon as SALON, repriseSauvee, sortDeGel } from './multi.js';
+import { creerSalon, rejoindreSalon, lancerPartie, fermerSalon, salon as SALON, repriseSauvee, sortDeGel, avecChoix, commencerChoix, choisirBuild, DUREE_CHOIX } from './multi.js';
 import { partie } from './match.js';
 import { rangDe } from './progression.js';
 import { ouvrirTrouvee, fermerTrouvee, preparerSon, rendreSon, preparerTrouvee, oublierTrouvee } from './partieTrouvee.js';
@@ -303,13 +303,14 @@ export function jouerMatch(r, { profil, rappels }) {
   const pointsBots = r.points_bots ?? 0; // force des bots fixée par le serveur au départ (moyenne des vrais joueurs) : la même chez tous
   M.places = r.joueurs.map(j => ({ place: j.place, bot: !!j.bot, pseudo: j.pseudo, parti: !!j.parti, points: M.normale ? null : j.points ?? pointsBots })); // (normale : bots ordinaires)
   M.ordre = r.joueurs.filter(j => !j.bot && !j.parti).map(j => j.place).sort((a, b) => a - b);
-  M.profil = { ...profil, pseudo: (M.normale ? r.joueurs.find(j => j.place === r.moi)?.pseudo : joueurConnecte()?.pseudo) || profil.pseudo, placeMatch: r.moi }; // pseudo que le serveur connaît
+  M.profil = { ...profil, pseudo: (M.normale ? r.joueurs.find(j => j.place === r.moi)?.pseudo : joueurConnecte()?.pseudo) || profil.pseudo, placeMatch: r.moi, ...(avecChoix() ? { cb: 1 } : {}) }; // pseudo que le serveur connaît
   if (!M.normale) M.minuteur = setInterval(battreMatch, BATTEMENT_PARTIE);
   montrer(true); socles(1); $('rechercheN').parentElement.classList.add('cache'); $('rechercheAnnuler').classList.add('cache');
   etat(r.numero ? 'Connexion à l\'arène…' : 'Partie trouvée ! Connexion à l\'arène…'); $('rechercheTemps').textContent = '…';
   essayerHote(0);
   if (!globalThis.__SANS_RETARD_30_12) { const m = M; let n = 0; const t = setInterval(() => { // 30/12 : jamais bloqué sans fin sur la connexion (secondes comptées, page figée exclue)
     if (M !== m || SALON.lance) return clearInterval(t);
+    if (SALON.choix) return; // 31/12 : on choisit son build : personne n'est bloqué
     if (++n >= 75) { clearInterval(t); horsMatch('Impossible de rejoindre les autres joueurs. Relance une recherche.', !globalThis.__SANS_RETOUR_PARTIE); }
   }, 1000); }
 }
@@ -318,13 +319,24 @@ function connectes(m) {
   const la = new Set(SALON.joueurs.map(j => j.profil?.placeMatch)), manque = m.ordre.filter(p => p !== m.r.moi && !la.has(p)).length;
   etat(manque ? `Il manque encore ${manque} joueur${manque > 1 ? 's' : ''}` : 'Tout le monde est là !');
 }
+// 31/12 (Louis) : tout le monde est là : le choix du build, puis la partie (avant : départ immédiat). Hôte remplacé pendant le choix : le temps qui restait
+function partir(m) { if (avecChoix()) commencerChoix(m.finChoix ? Math.max(8000, Math.min(DUREE_CHOIX, m.finChoix - performance.now())) : DUREE_CHOIX); else lancerPartie(); }
+export function choisirMonBuild(profil, ok) {
+  const m = M; if (!m || SALON.lance) return;
+  m.profil = { ...m.profil, ...profil, pseudo: m.profil.pseudo, placeMatch: m.profil.placeMatch }; m.valide = ok; choisirBuild(m.profil, ok);
+}
 function rappelsMatch() {
   const base = M.rappels, m = M;
   return { ...base,
     erreur: t => { if (M !== m) return; if (/déjà commencé/.test(t)) return horsMatch('La partie a commencé sans toi.', !globalThis.__SANS_RETOUR_PARTIE); essayerHote(m.essai + 1); },
     salon: () => { if (M === m && !SALON.lance && !globalThis.__SANS_RETARD_30_12) connectes(m);
       if (M === m && SALON.hote && !SALON.lance && sortDeGel()) { m.prudent = performance.now() + 2500; setTimeout(() => { if (M === m) rappelsMatch().salon(); }, 2600); return; } // 30/12 : figé : quelqu'un a peut-être ouvert le salon à ma place
-      if (M === m && SALON.hote && !SALON.lance && SALON.joueurs.length >= m.attendus && !(m.prudent > performance.now())) lancerPartie(); },
+      if (M === m && SALON.hote && !SALON.lance && SALON.joueurs.length >= m.attendus && !(m.prudent > performance.now())) partir(m); },
+    choix: c => {
+      if (M !== m || SALON.lance) return; m.finChoix = c.fin;
+      if (m.choixDit !== c) { m.choixDit = c; montrer(false); if (m.valide != null) choisirBuild(m.profil, m.valide); } // salon rouvert par un autre hôte : il apprend ce que j'avais déjà choisi
+      base.choix?.(c);
+    },
     entre: () => { if (M === m) noterPlaces(); }, // 30/12 : un joueur en retard a pris sa place
     cede: place => { if (M !== m) return; trace('un autre salon est ouvert : je le rejoins', place); const i = m.ordre.indexOf(place); essayerHote(i >= 0 && place !== m.r.moi ? i : 0, true); },
     demarrer: () => { if (M !== m) return; montrer(false); $('rechercheN').parentElement.classList.remove('cache'); $('rechercheAnnuler').classList.remove('cache'); noterPlaces(); base.demarrer?.(); },
@@ -348,10 +360,10 @@ async function ouvrirSalon(i, inviter) { // inviter : rejoindre même si c'étai
   if (!inviter && (cand == null || cand === m.r.moi)) { // à moi d'accueillir (personne avant moi n'a répondu)
     m.attendus = globalThis.__SANS_RETARD_30_12 ? m.ordre.length - i : m.ordre.length; // 30/12 : même l'hôte prévu, s'il arrive encore
     await creerSalon(m.profil, rappelsMatch(), { code: codeSalon(m.r.code, m.normale), places: m.places, graine: m.r.match, normale: m.normale, numero: m.r.numero }); // (normale : pas d'écoute après élimination)
-    if (globalThis.__SANS_RETARD_30_12) setTimeout(() => { if (M === m && SALON.hote && !SALON.lance) lancerPartie(); }, ATTENTE_JOUEURS);
+    if (globalThis.__SANS_RETARD_30_12) setTimeout(() => { if (M === m && SALON.hote && !SALON.lance) partir(m); }, ATTENTE_JOUEURS);
     else { let n = 0; const net = SALON.net, t = setInterval(() => { // 30/12 : par secondes comptées : une page figée ne consomme pas l'attente
       if (M !== m || SALON.net !== net || SALON.lance) return clearInterval(t);
-      if (++n >= (i ? 13 : ATTENTE_JOUEURS / 1000) /* à la place d'un autre : 12 s sont déjà passées */ && !(m.prudent > performance.now())) { clearInterval(t); lancerPartie(); }
+      if (++n >= (m.finChoix ? 4 /* 31/12 : hôte perdu pendant le choix : tous l'ont vu en même temps */ : i ? 13 : ATTENTE_JOUEURS / 1000) /* à la place d'un autre : 12 s sont déjà passées */ && !(m.prudent > performance.now())) { clearInterval(t); partir(m); }
     }, 1000); }
     rappelsMatch().salon();
   } else await rejoindreSalon(codeSalon(m.r.code, m.normale), m.profil, rappelsMatch(), { code: codeSalon(m.r.code, m.normale), places: m.places, graine: m.r.match, normale: m.normale, numero: m.r.numero });
@@ -447,6 +459,7 @@ function horsMatch(texte, coupure = false) {
   const m = M; if (!m) return;
   trace('hors du match', texte, coupure ? '(coupure : pas de classe_quitter)' : '');
   clearInterval(m.minuteur); if (!m.normale && !coupure) oublierMatch(); M = null; fermerSalon();
+  if (m.finChoix) { m.rappels.finChoix?.(); montrer(true); } // 31/12 : le message est sur l'écran de recherche
   etat(texte); $('rechercheTemps').textContent = '—';
   $('rechercheAnnuler').classList.remove('cache'); $('rechercheN').parentElement.classList.remove('cache');
   if (!m.normale && !coupure) appelServeur('classe_quitter').catch(() => {});

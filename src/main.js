@@ -15,6 +15,7 @@ let partieComptee = null; // joueur (partie.moi) de la dernière partie comptée
 import { pseudoAppareil, nomRecu, nomsDistincts } from './data/pseudos.js';
 import { brancherAmis, ouvrirAmis, majAmis, salonFerme } from './amis.js'; // 28/12 : amis par pseudo
 import { trouveeOuverte } from './partieTrouvee.js';
+import { ouvrirChoix, fermerChoix } from './choixBuild.js'; // 31/12 : « Choisis ton build » avant une partie trouvée
 import { brancherCommunaute, pageCommunaute } from './communaute.js'; // 30/12 : page Communauté (fermée tant que le serveur n'est pas installé)
 import { demarrer as demarrerSuivi, gainBoites, rapprocher } from './origines.js';
 import { charger, sauver, monnaieTouchee, estLocal, CLE_AVANT_TEST, reinitialiser, changerBuild, creerBuild, supprimerBuild, niveauxAuMax } from './save.js';
@@ -39,7 +40,7 @@ import { habiller, placerVitrine, appliquerBureau, animerBureau, bureauCourant }
 import { vitrineNeon, majVitrineNeon } from './vitrineNeon.js';
 import { quandResultat, pointsServeur, lireLadder } from './classe.js'; // 27/12 : statistiques du classé (29/12 : points pour les récompenses de fin de mois)
 import { compterClassee } from './progression.js';
-import { classeEnLigne, normaleEnLigne, matchNormale, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, siJePars, majDepart, quandMeilleur, suiviEnCours, rechercheEnCours, annulerRecherche, toupieChangee } from './classe.js'; import { passageTrouvee } from './partieTrouvee.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
+import { classeEnLigne, normaleEnLigne, matchNormale, rechercher, initClasse, partieEnCours, jouerMatch, matchClasse, finMaPartie, quitterMatch, afficherResultat, apresRetour, choisirMonBuild, siJePars, majDepart, quandMeilleur, suiviEnCours, rechercheEnCours, annulerRecherche, toupieChangee } from './classe.js'; import { passageTrouvee } from './partieTrouvee.js'; // 24/12 : parties classées sur le serveur // 24/12 : accueil « la vitrine » (nouvelle interface seulement)
 const UI2 = document.documentElement.classList.contains('ui2');
 if (globalThis.__CROIX_ACCUEIL_AVANT) document.documentElement.classList.add('croix-avant'); // 26/12 : sans la ✕ de retour à l'accueil (Missions, Réglages, Entre amis, Boutique, Collection, Classement, compte) ni Échap sur Classement et compte
 else {
@@ -292,7 +293,7 @@ else {
 }
 
 // ---------------------------------------------------------------- Écrans hors partie : menu, atelier, boutique, collection
-const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions'];
+const ECRANS = ['menu', 'atelier', 'boutiqueMeta', 'collection', 'parametres', 'ami', 'missions', 'choixBuild'];
 if (brancherCommunaute({ // 30/12 : la fenêtre de chat suit l'accueil et la partie
   enPartie: () => mode === 'partie', libre: () => !tutoriel.actif, lancer: () => ['jeu', 'preparation'].includes(partie.phase),
   fenetre: () => ['pause', 'panneauStats'].some(id => !document.getElementById(id).classList.contains('cache')),
@@ -933,8 +934,9 @@ function avancer(dt) {
 }
 const vitesseJeu = dtReel => (window.__tc2?.acceleration ?? 1) * facteurTemps(dtReel) * (mode === 'partie' && partie.phase === 'jeu' ? partie.acceleration || 1 : 1);
 // Fenêtre cachée, partie en ligne : même pas de jeu, au rythme de l'horloge d'arrière-plan. Trou de plus de 1,2 s (page gelée) : jeté, jamais rejoué en accéléré.
-initFond(() => mode === 'partie' && partie.active && !!(partie.multi || partie.ami));
+initFond(() => (mode === 'partie' && partie.active && !!(partie.multi || partie.ami)) || !!SALON.choix); // 31/12 : aussi pendant le choix du build
 surFond(maintenant => {
+  if (mode !== 'partie') return;
   let reste = (maintenant - avant) / 1000; avant = maintenant; if (reste > 1.2) reste = 0.05;
   for (; reste > 0.0005; reste -= 0.05) { const d = Math.min(0.05, reste), dt = d * vitesseJeu(d); t += dt; avancer(dt); majLanceur(dt); majFx(dt); majEtincelles(dt); majTrainees(dt); }
 });
@@ -1408,10 +1410,18 @@ function majSalon({ ouvert = true } = {}) {
   $('lancerDefi').textContent = L.length < 2 ? '▶ Lancer la partie (attends au moins 1 joueur)' : `▶ Lancer la partie (${c.humains + c.bots} toupies)`;
   if (!SALON.hote && L.length) statut('✅ Tu es dans le salon. En attente que l\'hôte lance la partie…');
 }
+const CHOIX_BUILD = {
+  save: () => save,
+  montrer() { allerA('choixBuild'); selectionAtelier('ensemble', null); placerVitrine(0); },
+  equiper(i) { if (i === save.buildActif || !save.builds[i]) return; changerBuild(save, i); sauver(save); majVitrine(); atelier.rendre(); },
+  envoyer: ok => choisirMonBuild({ ...profilMoi(), build: save.buildActif }, ok),
+};
 const rappelsSalon = st => ({
   statut: st, erreur: t => { st(t); majSalon({ ouvert: false }); },
   salon: () => majSalon(),
+  choix: c => ouvrirChoix(c, CHOIX_BUILD), finChoix: () => { fermerChoix(); if (mode === 'atelier') allerA('menu'); }, // 31/12
   demarrer() {
+    fermerChoix(partie.moi?.equipe && SALON.liste?.find(j => j.id === SALON.id)?.build); // le build parti est celui que l'hôte a reçu
     if (rechercheEnCours()) { annulerRecherche(); fermerTout(); } // 30/12 : l'hôte de mon salon lance la partie pendant que je cherche
     majSalon({ ouvert: false }); statut('');
     modeleLanceur(save.equipe);
