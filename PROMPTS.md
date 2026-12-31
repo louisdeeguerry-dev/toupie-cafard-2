@@ -4685,3 +4685,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Tirelire : un point vaut 0,35, en ligne (PC)
 **Prompt optimisé** : *Équilibrage*. Baisser la Tirelire par la table POINT, achats, augmentes et pièces ensemble ; cible de Louis : 15 à 20 % avec les meilleures pièces au niveau 5, sans la rendre inutile.
 **Fait** : 1,35 → 0,35, en ligne (`966b444`). Achat commun +2,9 → +0,75 % ; meilleures pièces niveau 5 : 62,7 → 20 %. Mesures dans docs/TIRELIRE-31-12.md. Empiler dès le début avec les pièces de départ devient un mauvais choix ; les trois augmentes de Tirelire ne donnent plus que +1,2 à +1,7 %.
+
+## 2026-12-31 — Changer de fenêtre ou d'application sans casser la partie (PC)
+**Prompt optimisé** : *Développeur réseau*. Un Alt+Tab sur PC, ou un changement d'application sur téléphone, ne doit plus figer, désynchroniser ni bloquer une partie en ligne.
+**Fait** : sur PC, la partie en ligne continue page cachée (`src/horlogeFond.js`) ; sur téléphone, reconnexion dès le retour ; plus de lancer coincé, de rafale de sons ni d'image noire. Seul contre les bots, la partie attend. Retour en arrière : `__SANS_FOND_31_12`. Pas essayé sur un vrai téléphone.
