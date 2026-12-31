@@ -4717,3 +4717,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Demi-achats des stats chères (PC)
 **Prompt optimisé** : *Équilibreur et développeur*. 75 💰 pour un premier achat de Lames, c'est trop au début : vendre par moitié toutes les stats chères, prix et équilibrage décidés par le chef de projet, mesurés avant publication.
 **Fait** : Lames, Inertie, Feu, Blocage, Laser et Amplification par moitié (24 à 37 💰 le premier) ; Lames à 75 💰 les 3 points au lieu de 48, pièces à Lames ajustées ; publié sur les deux sites. Partie en ligne entre deux versions non jouée. Retour en arrière : `__ACHATS_ENTIERS_AVANT_31_12`, `__LAMES_PRIX_AVANT_31_12`.
+
+## 2026-12-31 — Ancienne boutique supprimée (téléphone)
+**Prompt optimisé** : *Développeur Three.js*. Supprimer définitivement, du décor et du code, l'ancienne boutique visible derrière la toupie dans l'atelier ; ne toucher ni à l'onglet Boutique, ni aux prix, ni aux données des joueurs.
+**Fait** : vieux comptoir (mur violet, enseigne, étagère, deux boîtes, deux lumières), sa caméra et son interrupteur retirés. Atelier, achat, ouverture et retour essayés en 375×812 et 1280×800, sans erreur, y compris quand le magasin 3D ne se charge pas (le panneau suffit pour acheter). Publié sur les deux sites. Non essayé sur un vrai téléphone. Retour en arrière : version `5b0f793`.
