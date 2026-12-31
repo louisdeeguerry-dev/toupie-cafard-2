@@ -702,11 +702,10 @@ if (!EQUILIBRAGE_AVANT && !['__ANCIEN_17_12', '__ATTAQUE_AVANT_25_12', '__FEU_AV
 // Lames 30 % au-dessus (Poids inchangé). Mesures : docs/REGLAGE-29-12.md. Avant : globalThis.__DEGATS_ACHAT_AVANT_29_12 = true
 if (DEGATS_29_12) Object.assign(POINT, { poids: 0.34, lames: 1.33, elan: 1.28, puissance: 0.31 }, ECARTS_30_12 ? { ...REGLAGE_30_12.point, pouce: POUCE_AVANT_ELAN ? POINT.pouce : 1.14 /* 1,5 → 1,14 : un point d'Élan donne toujours au moins 1,25 fois un point de Coup de pouce (règle de Louis), et le Coup de pouce finissait 2,95e en moyenne */ } : {}, globalThis.__POINT);
 
-// 31/12 (Louis : « on arrive trop vite à 40 %, 50 % » d'intérêts) : les PIÈCES à Tirelire rapportent moins. « point » : valeur d'un point (achats, augmentes, pièces), INCHANGÉE (1,35) : baisser aussi les achats n'apportait rien de mesurable ; « pieces » : part gardée des points de Tirelire donnés
-// en BONUS par les pièces (toutes, même règle) : le meilleur assemblage au niveau 5 donne 20 % affichés, 5 % de base compris, au lieu de 63 %. Posé après le budget : leurs malus ne bougent pas (Louis : « il y aura plus de malus »). 5 % de base et prix d'achat inchangés. docs/TIRELIRE-31-12.md. Avant : globalThis.__TIRELIRE_AVANT_31_12 = true
-// 31/12 (Louis) : la baisse des SEULES pieces est retiree (achats et pieces sont lies par la table POINT) ; inactif tant que la nouvelle valeur n'est pas mesuree.
-export const TIRELIRE_31_12 = globalThis.__TIRELIRE_31_12 ? { point: 1.35, pieces: 1, ...globalThis.__TIRELIRE_31_12 } : null; // (__TIRELIRE_31_12 = { point, pieces } : essais seulement)
-if (TIRELIRE_31_12) { for (const p of PIECES) if (p.niveaux.tirelire > 0) p.niveaux.tirelire *= TIRELIRE_31_12.pieces; Object.assign(POINT, { tirelire: TIRELIRE_31_12.point }, globalThis.__POINT); }
+// 31/12 (Louis : « on arrive trop vite à 40 %, 50 % » d'intérêts, même sans pièce à Tirelire) : la valeur d'UN POINT de Tirelire baisse, 1,35 → 0,35 : achats, augmentes et pièces ensemble, un seul levier.
+// 5 % de base, prix et pièces inchangés. Posé après le budget : les pièces gardent leurs points. docs/TIRELIRE-31-12.md. Avant : globalThis.__TIRELIRE_AVANT_31_12 = true
+export const TIRELIRE_31_12 = ECARTS_30_12 && !globalThis.__TIRELIRE_AVANT_31_12 ? { point: 0.35, ...globalThis.__TIRELIRE_31_12 } : null; // (__TIRELIRE_31_12 = { point } : essais seulement)
+if (TIRELIRE_31_12) Object.assign(POINT, { tirelire: TIRELIRE_31_12.point }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const pieceVisible = (p, save) => !p.horsTirage || !!save?.collection?.[p.id]; // 28/12 : pièce retirée du tirage (__SANS_PIECES_28_12) : montrée seulement à qui l'a déjà
