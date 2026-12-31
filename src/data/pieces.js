@@ -482,6 +482,10 @@ export const REGLAGE_30_12 = {
 export const PIECES_31_12 = ECARTS_30_12 && !globalThis.__PIECES_AVANT_31_12 && !['__PIECES_AVANT_21_12', '__PIECES_FORCE_AVANT_28_12', '__PIECES_FORCE_AVANT_29_12'].some(k => globalThis[k]);
 if (PIECES_31_12) Object.assign(REGLAGE_30_12.pieces, { lames: 6.9, elan: 4.18, puissance: 5.85, inertie: 1.2, endurance: 2.7, nid: 4.6, diametre: 2.3, arc: 1.6, pouce: 1.8, glisse: 1.6, chance: 1.8, combo: 1.6, deploie: 1.4, vitalite: 1.5, precision: 1.8, equilibre: 1.3, rebond: 1.25, feu: 0.5, critique: 1.8, tornade: 0.55 });
 if (ECARTS_30_12) Object.assign(PRIX_PROPRE, REGLAGE_30_12.prix);
+// 31/12 (docs/STATS-31-12.md) : les deux seules stats trop fortes au-delà de la marge coûtent plus cher, valeur du point inchangée ; les pièces suivent par le budget.
+// Inertie × 2 → × 3,4 ; Lames déployables × 1 → × 1,6. Avant : globalThis.__CORRECTIONS_AVANT_31_12 = true
+export const CORRECTIONS_31_12 = ECARTS_30_12 && !globalThis.__CORRECTIONS_AVANT_31_12 ? { prix: { inertie: 3.4, deploie: 1.6 } } : null;
+if (CORRECTIONS_31_12) Object.assign(PRIX_PROPRE, CORRECTIONS_31_12.prix);
 if (globalThis.__PRIX_PROPRE) Object.assign(PRIX_PROPRE, globalThis.__PRIX_PROPRE); // essais seulement, comme __POINT
 export const prixPropre = s => PRIX_PROPRE[s] || 1;
 if (ECARTS_30_12) Object.assign(POINT, REGLAGE_30_12.point); // ici pour le budget des pièces, et de nouveau après les anciens réglages (plus bas)
@@ -706,6 +710,12 @@ if (DEGATS_29_12) Object.assign(POINT, { poids: 0.34, lames: 1.33, elan: 1.28, p
 // 5 % de base, prix et pièces inchangés. Posé après le budget : les pièces gardent leurs points. docs/TIRELIRE-31-12.md. Avant : globalThis.__TIRELIRE_AVANT_31_12 = true
 export const TIRELIRE_31_12 = ECARTS_30_12 && !globalThis.__TIRELIRE_AVANT_31_12 ? { point: 0.35, ...globalThis.__TIRELIRE_31_12 } : null; // (__TIRELIRE_31_12 = { point } : essais seulement)
 if (TIRELIRE_31_12) Object.assign(POINT, { tirelire: TIRELIRE_31_12.point }, globalThis.__POINT);
+
+// 31/12 (Louis : le Tourbillon attire un peu plus les gobelins, plus FORT mais jamais plus LOIN) : 0,07 → 0,105. La portée reste calculée avec 0,07 (PORTEE_TOURBILLON, src/stats.js).
+// Il finissait sous la moyenne (4,79 sur l'arène de 1 m). Pièces : mêmes points. docs/STATS-31-12.md. Avant : globalThis.__TOURBILLON_AVANT_31_12 = true
+export const TOURBILLON_31_12 = ECARTS_30_12 && !globalThis.__TOURBILLON_AVANT_31_12 && !globalThis.__ANCIEN_17_12 && !globalThis.__TORNADE_AVANT_20_12;
+export const PORTEE_TOURBILLON = POINT.tornade; // valeur du point pour la portée : celle d'avant le 31/12
+if (TOURBILLON_31_12) Object.assign(POINT, { tornade: 0.105 }, globalThis.__POINT);
 
 export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const pieceVisible = (p, save) => !p.horsTirage || !!save?.collection?.[p.id]; // 28/12 : pièce retirée du tirage (__SANS_PIECES_28_12) : montrée seulement à qui l'a déjà

@@ -1,7 +1,7 @@
 // Les stats de la toupie : TOUTES celles de Toupie contre Cafards (jeu 1), avec les mêmes noms et la même
 // logique (des niveaux qui se convertissent en valeurs réelles : secondes, cm, grammes, tr/min…).
 // Les pièces donnent des niveaux (+ ou −), la boutique en partie en ajoute.
-import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT, PIECES_PLANCHER } from './data/pieces.js';
+import { PENTE_GLOBALE, PIECE, PIECES, SLOTS, niveauxPiece, NIVEAU_PIECE_MAX, POINT, PORTEE_TOURBILLON, PIECES_PLANCHER } from './data/pieces.js';
 import { ecartAttaque, partRecue } from './combat.js';
 import { ECARTS, ECARTS_30_12, TOILE_UNIQUE, TOILE_FREIN, TOILE_SANS_ROTATION, POUVOIRS_UNIQUES, LASER_BASE, probaMieux, poidsRaretes, DECALAGE_CHANCE, CAFARDS, MASSE_BASE, pctChance, MULT_CHANCE_AU_DELA, DEGATS_BASE, ROTATION_CAFARD, elanCoup, VITESSE_MAX_GLISSE, glisseNegative, DIVISEUR_JUMELLE, PALIERS_PRIME, HAUSSE_APRES_PALIERS, jumelleDivise, PARFAIT_AVANT, ZONE_PARFAIT, MALUS_ZONE, COMBAT, RAPPORT_COUP, MEME_COUP, BLOCAGE_GOBELINS, GOBELINS_MINI } from './config.js';
 // 26/12 (Coup de pouce) : réglé par l'Équilibreur (docs/EQUILIBRE-COUP-DE-POUCE.md ; avant : base 0,5). Tout le monde a le geste (base) ; la stat le rend plus fort.
@@ -307,7 +307,7 @@ export function calculer(niv) {
     laserDuree: 12 + PENTE_GLOBALE * P('laser'),
     souffle: souffleNiv + souffleBlocage,
     tornade: pouvoir('tornade', 0.12, 0.03 * PENTE_GLOBALE, P('tornade')),
-    tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * P('tornade'),
+    tornadeRayon: 0.1 + 0.012 * PENTE_GLOBALE * Math.max(0, niv.tornade || 0) * PORTEE_TOURBILLON, // 31/12 : plus fort, jamais plus loin (le point de force a monté, pas celui de portée)
     deploie: globalThis.__SANS_LAMES_DEPLOYABLES ? 0 : 0.01 * P('deploie'), // 27/12 : portée des Lames déployables (m) au lancer normal à fond ; jamais sous 0
     amplification: globalThis.__SANS_AMPLIFICATION ? 0 : globalThis.__MULTIPLICATIONS_27_12 ? 0.04 * Math.max(0, niv.amplification || 0) /* ancien : 1 point = +4 % du coup */ : P('amplification'), // 27/12 (valeurs fixes) : dégâts AJOUTÉS (contre un gobelin) au coup qui suit un bord ; jamais sous 0
     tours: 600 * plancherTours(f(0.19, L('puissance'))),

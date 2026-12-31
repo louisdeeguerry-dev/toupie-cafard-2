@@ -12,8 +12,18 @@ export const GROUPES_NOTES = [
 
 // 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_SANS_ROTATION, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
-import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12 } from './pieces.js';
+import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12, CORRECTIONS_31_12, TOURBILLON_31_12 } from './pieces.js';
 export const NOTES = [
+  ...(CORRECTIONS_31_12 && TOURBILLON_31_12 ? [{
+    id: '2026-12-31-stats', date: '2026-12-31', // docs/STATS-31-12.md ; avant : globalThis.__CORRECTIONS_AVANT_31_12 et globalThis.__TOURBILLON_AVANT_31_12
+    titre: { fr: 'Inertie, Lames déployables et Tourbillon', en: 'Inertia, Deployable blades and Whirlwind' },
+    lignes: [
+      { groupe: 'affaibli', stat: 'inertie', fr: "L'Inertie coûte plus cher : premier achat commun 37 → 64 💰. Un point fait toujours le même effet", en: 'Inertia costs more: first common purchase 37 → 64 💰. A point still has the same effect' },
+      { groupe: 'affaibli', stat: 'deploie', fr: 'Les Lames déployables coûtent plus cher : premier achat commun 19 → 30 💰. Un point fait toujours le même effet', en: 'Deployable blades cost more: first common purchase 19 → 30 💰. A point still has the same effect' },
+      { groupe: 'modifie', stat: 'inertie', fr: "Les pièces suivent ces prix : celles qui donnent de l'Inertie ou des Lames déployables en donnent moins, et celles qui en retirent en retirent moins", en: 'Parts follow these prices: those that give Inertia or Deployable blades give less, and those that take some away take less' },
+      { groupe: 'renforce', stat: 'tornade', fr: 'Le Tourbillon attire les gobelins 1,5 fois plus fort. Il ne les attire pas de plus loin', en: 'Whirlwind pulls goblins 1.5 times harder. It does not reach any further' },
+    ],
+  }] : []),
   ...(globalThis.__SANS_FOND_31_12 ? [] : [{
     id: '2026-12-31-alt-tab', date: '2026-12-31',
     titre: { fr: 'Change de fenêtre sans casser la partie', en: 'Switch windows without breaking the game' },

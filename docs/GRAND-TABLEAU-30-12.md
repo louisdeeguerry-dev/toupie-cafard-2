@@ -96,3 +96,6 @@ Demande de Louis : partir des toupies de base, regarder ce que chaque joueur a a
 - Nid, Coup de pouce, Chance, Trèfle doré et leurs mélanges sont tirés plus souvent (soupçons de Louis) : les marges y sont plus petites.
 
 `node libres.mjs taches <sortie> <parties> <graine>` · `empreinte <sortie>` · `ajouter <dossier/nom>` · `lire <fichiers…>`
+
+## 31/12, arène de 1 m
+Tableau unique des 28 stats, avant et après réglage : [STATS-31-12.md](STATS-31-12.md). Pour juger une stat trop forte, la comparer aux six stats de combat (4,09), pas à 4,50.
