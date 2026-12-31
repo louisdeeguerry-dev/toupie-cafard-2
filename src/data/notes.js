@@ -22,6 +22,8 @@ export const NOTES = [
     lignes: [
       { groupe: 'affaibli', stat: 'lames', fr: "Les Lames coûtent plus cher : premier achat commun 48 → 75 💰. Un point fait toujours autant de dégâts", en: 'Blades cost more: first common purchase 48 → 75 💰. A point still deals as much damage' },
       { groupe: 'modifie', stat: 'lames', fr: "Les pièces suivent ce prix : celles qui donnent des Lames en donnent moins, et celles qui en retirent en retirent moins", en: 'Parts follow this price: those that give Blades give less, and those that take some away take less' },
+    ],
+  }] : []),
   ...(GROUPES_OUVERTS ? [{
     id: '2026-12-31-groupes', date: '2026-12-31',
     titre: { fr: 'Groupes entre amis', en: 'Friend groups' },
