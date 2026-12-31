@@ -1,5 +1,5 @@
 -- Groupes entre amis (31/12/2026, Louis : « faire des groupes, ajouter plusieurs personnes dans la même conversation »). Rejouable sans rien perdre.
--- NON INSTALLÉ : demande l'accord de Louis. APRÈS amis.sql, communaute.sql et amis-presence.sql. Si communaute.sql est rejoué plus tard,
+-- INSTALLÉ le 31/12/2026. APRÈS amis.sql, communaute.sql et amis-presence.sql. Si communaute.sql est rejoué plus tard,
 -- rejouer ce fichier ensuite (il complète 5 de ses fonctions et sa liste de modération). Retrait : groupes-amis-retrait.sql, AVANT communaute-retrait.sql.
 -- Contrôles : groupes-amis-tests.sql (outils/groupes-amis-pglite.mjs, en local).
 -- TOUT RESTE FERMÉ après ce fichier : il manque deux réglages, hors du dépôt public, à passer par commu_admin_regler :
