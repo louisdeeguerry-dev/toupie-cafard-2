@@ -102,3 +102,6 @@ Tableau unique des 28 stats, avant et après réglage : [STATS-31-12.md](STATS-3
 
 ## 31/12, attaque contre défense
 La défense perd par ses duels, pas par l'argent ; aucun prix ni ECARTS.defense ne donne l'égalité. Rien n'est changé : [ATTAQUE-DEFENSE-31-12.md](ATTAQUE-DEFENSE-31-12.md).
+
+## 31/12, une stat à la fois à argent égal (registre-3.json)
+Méthode à préférer pour juger un prix : même base pour tous, une part FIXE de l'argent dans une stat. Tableau des 28 stats, contre-mesure des prix du matin et essai de formule : [UNE-STAT-31-12.md](UNE-STAT-31-12.md). `node une-stat.mjs registre` relit les séries.

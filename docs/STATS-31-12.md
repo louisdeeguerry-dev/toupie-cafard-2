@@ -82,3 +82,6 @@ Non confirmé. Nid, Chance et Trèfle doré sont plutôt faibles ; le Coup de po
 | Tout en argent | 7,37 | 7,42 |
 
 Miser seulement sur l'argent reste puni. **Attaque et défense ne sont pas à égalité** : l'écart est déjà dans la version en ligne, ces réglages n'y changent rien.
+
+## Contre-mesure du même jour
+À argent vraiment égal, les deux hausses de prix sont confirmées (Inertie × 3,4, Lames déployables × 1,6) : [UNE-STAT-31-12.md](UNE-STAT-31-12.md).

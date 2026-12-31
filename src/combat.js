@@ -48,7 +48,9 @@ export const ecartAttaque = (s, v, rotation, masse) => ECARTS.attaque === 1 ? 0 
 // 30/12 : le malus FIXE d'une pièce Multi-lancer (Engrenage double : Élan et Rotation, s.malusMulti, stats.js) compte toujours × 2, comme avant : à × 7, la toupie faisait 0 dégât. Seulement avec ECARTS_30_12
 const ecartMulti = (s, v, rotation) => ECARTS_30_12 && s.malusMulti ? Math.max(0, ECARTS.attaque - 2) * (resteDe(v, s.vitesse) * s.malusMulti.vitesse / COMBAT.V_REF + resteDe(rotation, s.tours) * s.malusMulti.tours / COMBAT.ROT_REF) : 0;
 // Part d'un coup de toupie reçue : 1 − ce que retire l'Inertie, jamais sous 0
-export const partRecue = s => ECARTS.defense === 1 ? s.inertie ?? 1 : Math.max(0, 1 + ECARTS.defense * ((s.inertie ?? 1) - 1));
+// 31/12, ESSAI ÉTEINT, à décider par Louis (docs/UNE-STAT-31-12.md) : globalThis.__INERTIE_DIVISE = k → coup ÷ (1 + k × Inertie), chaque achat ajoute le même pas au diviseur, jamais 0 % reçu. Un malus d'Inertie garde la formule actuelle
+const diviseInertie = s => globalThis.__INERTIE_DIVISE;
+export const partRecue = s => diviseInertie(s) && s.inertie < 1 ? 1 / (1 + diviseInertie(s) * (1 - s.inertie)) : ECARTS.defense === 1 ? s.inertie ?? 1 : Math.max(0, 1 + ECARTS.defense * ((s.inertie ?? 1) - 1));
 export const rotationPerdueCoup = (rotationLancerCible, degats, partRecue) => rotationLancerCible * (degats / 100) * partRecue;
 
 // 5. MUR : rotation perdue fixe = rotation de lancer × taux fixe × (1 − inertie) ; vitesse × taux de rebond ; un seul choc par contact.
