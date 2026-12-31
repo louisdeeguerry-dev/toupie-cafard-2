@@ -313,10 +313,10 @@ export function jouerMatch(r, { profil, rappels }) {
     if (++n >= 75) { clearInterval(t); horsMatch('Impossible de rejoindre les autres joueurs. Relance une recherche.', !globalThis.__SANS_RETOUR_PARTIE); }
   }, 1000); }
 }
-// « 7 joueurs sur 8 connectés » : compté sur les 8 places, pour ne pas dire combien sont tenues par l'ordinateur
+// « Il manque encore 1 joueur » : ne compte que de vrais joueurs attendus (jamais les places de l'ordinateur présentées comme des joueurs connectés)
 function connectes(m) {
   const la = new Set(SALON.joueurs.map(j => j.profil?.placeMatch)), manque = m.ordre.filter(p => p !== m.r.moi && !la.has(p)).length;
-  etat(`${8 - manque} joueurs sur 8 connectés`);
+  etat(manque ? `Il manque encore ${manque} joueur${manque > 1 ? 's' : ''}` : 'Tout le monde est là !');
 }
 function rappelsMatch() {
   const base = M.rappels, m = M;
