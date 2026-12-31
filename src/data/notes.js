@@ -18,7 +18,7 @@ export const NOTES = [
     id: '2026-12-31-alt-tab', date: '2026-12-31',
     titre: { fr: 'Change de fenêtre sans casser la partie', en: 'Switch windows without breaking the game' },
     lignes: [
-      { groupe: 'modifie', fr: "Partie en ligne sur ordinateur : si tu passes à une autre fenêtre, la partie continue normalement pour toi et pour les autres. Seul, elle t'attend comme avant", en: "Online game on a computer: if you switch to another window, the game keeps going normally for you and everyone else. On your own, it still waits for you" },
+      { groupe: 'modifie', fr: "Partie en ligne sur PC : si tu passes à une autre fenêtre, la partie continue normalement pour toi et pour les autres. Seul, elle t'attend comme avant", en: "Online game on PC: if you switch to another window, the game keeps going normally for you and everyone else. On your own, it still waits for you" },
       { groupe: 'modifie', fr: "Sur téléphone, le jeu se reconnecte tout de suite quand tu y reviens", en: "On a phone, the game reconnects as soon as you come back" },
       { groupe: 'modifie', fr: "Au retour : plus de lancer coincé, plus de sons joués tous à la fois, et la qualité de l'image ne baisse plus à cause de ton absence", en: "When you return: no more stuck launches, no more sounds playing all at once, and image quality no longer drops because you were away" },
     ],
