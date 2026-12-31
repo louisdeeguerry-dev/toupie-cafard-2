@@ -1,0 +1,7 @@
+// taches-demi.mjs <sortie> <parties> : huit façons de dépenser, dont quatre tournées vers les stats chères vendues par moitié (docs/LAMES-31-12.md). Sert à voir si, en fin de partie, ces stats manquent
+// de cases dans la boutique : on compare avec GLOBALES='{"__ACHATS_ENTIERS_AVANT_31_12":true}'. Pièces de départ. Lire avec lire-demi.mjs.
+import fs from 'node:fs'; Object.assign(globalThis, JSON.parse(process.env.GLOBALES || '{}')); const R = new URL('../../../', import.meta.url).href, J = await import(R + 'tests/equilibrage/joueurs-forts.mjs'), P = await import(R + 'src/data/pieces.js');
+const [, , out, n] = process.argv, e = l => Object.fromEntries(l.map(x => [x, 1])), b5 = ['poids', 'elan', 'endurance', 'equilibre', 'puissance'];
+const A = { 'Lames seules': ['lames'], 'attaque chère': ['lames', 'feu', 'laser', 'amplification'], 'défense chère': ['inertie', 'blocage', 'endurance', 'equilibre'], 'six chères': ['lames', 'inertie', 'feu', 'blocage', 'laser', 'amplification'], attaque: ['lames', 'poids', 'elan', 'puissance'], équilibré: [...b5, 'lames'], base: b5, argent: ['prime', 'chance', 'combo', 'tirelire'] };
+const eq = { ...P.DEPART }, plans = Object.entries(A).map(([nom, l]) => ({ nom, eq, niv: J.niveaux(eq), phases: [{ jusqua: 99, w: e(l) }] }));
+fs.writeFileSync(out, JSON.stringify([{ nom: 'demi', k: 'p', n: +n, niveau: 'fort', stats: J.ACHETABLES, pieces: {}, table: J.tableParfait(), plans }]));

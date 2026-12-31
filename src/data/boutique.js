@@ -90,7 +90,24 @@ export const NIVEAU_ACHAT = 0.6; // (historique, avant le 15/12 : en niveaux d'e
 // 18/12 (Louis : « celle qui achète doit être nettement plus forte que celle qui n'achète rien ») : un achat commun = 1 point (avant : 0,5).
 // Les stats d'argent sont divisées par 2 dans POINT (pieces.js) : un achat d'argent rapporte autant qu'avant. Ancien : globalThis.__AVANT_K2 = true
 export const POINTS_ACHAT = globalThis.__AVANT_K2 ? 0.5 : 1; // 15/12 : un achat commun = 0,5 point (lot de 3 = 1,5 point), quelle que soit la stat
-export function paquet(a, n, rarete = 'commune', multForce = null) { // multForce : 18/12, Chance au-delà de 100 % (×3,5 sur une autre stat)
+// 31/12 (Louis : oui aux DEMI-ACHATS pour les stats chères) : une stat dont le 1er achat commun entier coûte plus de SEUIL_DEMI_ACHAT 💰 s'achète par
+// moitié : 1,5 point × rareté pour la moitié du prix du lot entier. Deux moitiés de suite coûtent et donnent exactement un lot entier : la hausse de
+// prix suit les points achetés (compteur + 1,5 par moitié), pas le nombre de clics. La liste se déduit des prix, aucun cas à part
+// (au 31/12 : Lames, Inertie, Feu, Blocage, Laser, Amplification). Joueur et bots. Avant : globalThis.__ACHATS_ENTIERS_AVANT_31_12 = true (docs/LAMES-31-12.md)
+export const DEMI_ACHATS = !globalThis.__ACHATS_ENTIERS_AVANT_31_12;
+export const SEUIL_DEMI_ACHAT = 45;
+let demis = null;
+export const STATS_DEMI = () => (demis ||= new Set(DEMI_ACHATS ? STAT_ACHATS.filter(a => !SANS_RARETE(a.id) && !UNITAIRE.includes(a.id) && paquetEntier(a, 0).prix > SEUIL_DEMI_ACHAT).map(a => a.id) : []));
+export const enDemi = id => STATS_DEMI().has(id);
+export function paquet(a, n, rarete = 'commune', multForce = null) {
+  if (!enDemi(a.id)) return paquetEntier(a, n, rarete, multForce);
+  const debut = Math.floor(n / PAQUET + 1e-9) * PAQUET, q = paquetEntier(a, debut, rarete, multForce); // le lot entier où l'on se trouve
+  if (!q) return null;
+  const moitie = Math.floor(q.prix / 2);
+  return { achats: q.achats / 2, niveaux: Math.round(q.niveaux * 50) / 100, prix: n - debut >= PAQUET / 2 - 1e-9 ? q.prix - moitie : moitie, demi: true };
+}
+// Le lot entier (3 achats d'un coup), sans les demi-achats
+export function paquetEntier(a, n, rarete = 'commune', multForce = null) { // multForce : 18/12, Chance au-delà de 100 % (×3,5 sur une autre stat)
   if (UNITAIRE.includes(a.id)) { // Nid : ses points (0,5 / 1 / 1,5 cafard) au prix de autant d'achats communs (1, 2 ou 3)
     const pts = MULT_NID[rarete] || 1, m = Math.round(pts / 0.5); /* 18/12 : le Nid garde son prix (0,5 cafard = 1 achat), quel que soit POINTS_ACHAT */ let prix = 0;
     for (let i = 0; i < m; i++) prix += a.prix(n + i);

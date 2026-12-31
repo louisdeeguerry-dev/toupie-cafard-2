@@ -815,6 +815,8 @@ export default {
 "utilisé": "used",
 "touché": "cashed",
 "lot de {n} points": "pack of {n} points",
+"demi-achat : {n} points": "half purchase: {n} points",
+"Les stats les plus chères s'achètent par moitié : {n} point au lieu de {n}, pour la moitié du prix. Deux moitiés coûtent et donnent autant qu'un achat entier. Stats concernées :": "The most expensive stats are bought by halves: {n} points instead of {n}, for half the price. Two halves cost and give as much as a whole purchase. Stats concerned:",
 "Un achat = un lot de {n} points d'un coup": "One purchase = a pack of {n} points at once",
 "Plus de dégâts par contact ({n} % par point, toujours), sur les gobelins comme sur les toupies.": "More damage per contact ({n} % per point, always), on goblins and tops alike.",
 "PV en plus au début de la partie (1 PV par point). Ne s'obtient que par des pièces (Âme cœur, Base cœur de réserve), pas en boutique.": "Extra HP at the start of the game (1 HP per point). Only from parts (Heart soul, Spare heart base), not in the shop.",

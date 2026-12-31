@@ -1,7 +1,7 @@
 // Parties d'essai par lien (29/12, Louis) : …/?essai=forte-argent, sur le lien d'essai et en local seulement (jamais toupieroyale.fr).
 // L'étanchéité est posée AVANT tout le reste, dans index.html : stockage en mémoire (la vraie sauvegarde n'est ni lue ni écrite), réseau
 // limité aux fichiers du jeu. Ici : les préparations, la partie et le bilan. Interrupteur : globalThis.__SANS_ESSAIS_29_12 = true
-import { AMELIO, paquet } from './data/boutique.js';
+import { AMELIO, paquetEntier } from './data/boutique.js';
 import { DEPART, PIECE, NIVEAU_PIECE_MAX, estDepart } from './data/pieces.js';
 import { STRATEGIE } from './strategies.js';
 import { esc } from './outils.js';
@@ -31,7 +31,7 @@ export const essai = globalThis.__ESSAI && ESSAIS[globalThis.__ESSAI] ? { ...ESS
 export function preparation(lots) {
   const p = { niveaux: {}, achats: {}, prix: 0 };
   for (const [id, n] of Object.entries(lots)) for (let i = 0; i < n; i++) {
-    const q = paquet(AMELIO[id], p.achats[id] || 0, id === 'nid' ? 'rare' : 'commune');
+    const q = paquetEntier(AMELIO[id], p.achats[id] || 0, id === 'nid' ? 'rare' : 'commune');
     p.niveaux[id] = (p.niveaux[id] || 0) + q.niveaux; p.achats[id] = (p.achats[id] || 0) + q.achats; p.prix += q.prix;
   }
   return p;

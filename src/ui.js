@@ -4,7 +4,7 @@ import { SLOTS, PIECES, PIECE, RARETES, estDepart, pieceVisible, tirerBoite, niv
 import { TERRAINS, TERRAIN } from './data/terrains.js';
 import { BUREAUX } from './data/bureaux.js';
 import { SKINS, FAMILLES, NB_SKINS, nomSkin } from './skins.js';
-import { MULTI_PERMANENT, STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
+import { MULTI_PERMANENT, enDemi, STAT_ACHATS, PRIORITE, MANCHE_PRIORITE } from './data/boutique.js';
 import { PARTIE, GOBELINS_MINI } from './config.js';
 import { partRecue } from './combat.js';
 import { CHOC, BORDS } from './physics.js';
@@ -906,7 +906,7 @@ export function afficherBilan(bilan, onPret) {
     const fin = cible ? null : auDela100(idOffre, vAv), xC = nb(MULT_CHANCE_AU_DELA, 1);
     const ligneFin = cible ? `<span class="au-dela" title="Chance à 100 % : cette offre donne ses points ×${xC} à ${esc(ac.nom)} (stat tirée au hasard), au prix d'un achat de Chance, compté pour la Chance : le prix de ${esc(ac.nom)} ne monte pas">🎲 100 % → ×${xC} sur ${ac.icone} <b>${esc(ac.nom)}</b>${cible === 'nid' ? ` (+${fmtK} gobelin)` : ''}</span>`
       : fin ? `<span class="au-dela" title="${esc(STAT[idOffre].nom)} à 100 % : ${esc(fin)}">🔝 100 % : ${esc(fin.split(' : ').pop())}</span>` : '';
-    return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${idOffre}" data-r="${rarete}"${partie.pouvoirTuto === idOffre ? ' data-tuto="pouvoir"' : ''}${cible ? ` data-c="${cible}"` : ''} ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}${k > 1 ? ` (lot de +${fmtK} points)` : ''}${manque ? ` · il manque ${manque} 💰` : ''}">
+    return `<div class="offre-bloc"><button class="offre rarete-${rarete} ${conseil ? 'conseil' : ''}" style="--rar:${R.couleur}" data-a="${idOffre}" data-r="${rarete}"${partie.pouvoirTuto === idOffre ? ' data-tuto="pouvoir"' : ''}${cible ? ` data-c="${cible}"` : ''} ${prix == null || prix > partie.argent ? 'disabled' : ''} title="${esc(a.desc)}${!cible && enDemi(idOffre) ? ` · demi-achat : +${fmtK} points` /* 31/12 : stats chères, par moitié */ : k > 1 ? ` (lot de +${fmtK} points)` : ''}${manque ? ` · il manque ${manque} 💰` : ''}">
       ${cible ? `<span class="badge-rarete">${R.nom} ×${xC}</span>` /* 18/12 : Chance au-delà de 100 % */ : rarete === 'commune' ? '' : `<span class="badge-rarete">${R.nom}${R.mult > 1 ? ` ×${String(R.mult).replace('.', ',')}` : ''}</span>`}
       ${conseil ? '<span class="badge-conseil">conseillé</span>' : ''}
       <span class="ic">${a.icone}</span><b>${esc(a.nom)}</b>
