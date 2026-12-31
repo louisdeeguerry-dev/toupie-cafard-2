@@ -13,6 +13,8 @@ export const GROUPES_NOTES = [
 // 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_SANS_ROTATION, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
 import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12, CORRECTIONS_31_12, TOURBILLON_31_12, LAMES_PRIX_31_12 } from './pieces.js';
+// 31/12 : la note des groupes n'apparaît que là où le serveur les a ouverts (src/groupes.js le note à la connexion)
+const GROUPES_OUVERTS = (() => { try { return !globalThis.__SANS_GROUPES_31_12 && localStorage.getItem('tc2-groupes') === '1'; } catch { return false; } })();
 export const NOTES = [
   ...(LAMES_PRIX_31_12 ? [{
     id: '2026-12-31-lames', date: '2026-12-31', // docs/LAMES-31-12.md ; avant : globalThis.__LAMES_PRIX_AVANT_31_12
@@ -20,10 +22,6 @@ export const NOTES = [
     lignes: [
       { groupe: 'affaibli', stat: 'lames', fr: "Les Lames coûtent plus cher : premier achat commun 48 → 75 💰. Un point fait toujours autant de dégâts", en: 'Blades cost more: first common purchase 48 → 75 💰. A point still deals as much damage' },
       { groupe: 'modifie', stat: 'lames', fr: "Les pièces suivent ce prix : celles qui donnent des Lames en donnent moins, et celles qui en retirent en retirent moins", en: 'Parts follow this price: those that give Blades give less, and those that take some away take less' },
-import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12, CORRECTIONS_31_12, TOURBILLON_31_12 } from './pieces.js';
-// 31/12 : la note des groupes n'apparaît que là où le serveur les a ouverts (src/groupes.js le note à la connexion)
-const GROUPES_OUVERTS = (() => { try { return !globalThis.__SANS_GROUPES_31_12 && localStorage.getItem('tc2-groupes') === '1'; } catch { return false; } })();
-export const NOTES = [
   ...(GROUPES_OUVERTS ? [{
     id: '2026-12-31-groupes', date: '2026-12-31',
     titre: { fr: 'Groupes entre amis', en: 'Friend groups' },
