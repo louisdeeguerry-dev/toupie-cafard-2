@@ -209,7 +209,7 @@ export async function rejoindreSalon(code, profil, rappels, classe = null) {
 }
 export function fermerSalon() {
   if (S.net) { envoyer(S.hote ? 'tous' : (S.hoteId || 'h'), { type: S.hote ? 'fermer' : 'quitter' }); const n = S.net; setTimeout(() => { try { n.fermer(); } catch { /* rien */ } }, 300); }
-  clearInterval(S.minuteur); S.net = null; S.lance = false; S.M = null;
+  clearInterval(S.minuteur); finirChoix(); S.monChoix = null; S.net = null; S.lance = false; S.M = null;
   if (partie.multi) partie.multi = null;
 }
 export function choisirBots(oui) { if (!S.hote) return; S.bots = !!oui; diffuserSalon(); }
@@ -240,6 +240,7 @@ function battementInvite() {
   const delai = MIGRATION_HOTE && S.lance && partie.multi && !enDuel ? DELAI_HOTE_MUET : 45000;
   if (reveil()) return; // 26/12 : je sors d'un gel
   const muet = performance.now() - (S.vus[S.hoteId] || 0);
+  if (S.choix && !S.lance && muet > HOTE_MUET_CHOIX) { const r = S.rappels; fermerSalon(); return r.erreur?.('L\'hôte a fermé le salon.'); } // 31/12 : la place suivante accueille
   if (S.accueilli && muet > delai) {
     if (MIGRATION_HOTE && S.lance && partie.multi && migrer(S.hoteId)) return; // l'hôte ne répond plus : un autre joueur prend le relais
     // 26/12 : en partie, on reste et on réessaie (c'est peut-être MA connexion qui a sauté) ; abandon au bout de 90 s de silence
@@ -312,6 +313,7 @@ function recevoir(de, d) {
       envoyer(de, { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code });
       return diffuserSalon();
     }
+    if (d.type === 'choisi') return recevoirChoisi(de, d); // 31/12
     if (d.type === 'quitter') return joueurParti(de);
     // Ping d'un inconnu dans le salon d'attente (retiré après une coupure) : on lui renvoie le salon, il y rentrera tout seul
     if (RETOUR_SALON && d.type === 'ping' && !S.lance && !S.joueurs.some(j => j.id === de)) return envoyer(de, { type: 'salon', joueurs: S.joueurs, bots: S.bots, mode: S.mode, code: S.code });
@@ -326,6 +328,7 @@ function recevoir(de, d) {
       if (avecRetard() && !S.accueilli && !d.joueurs.some(j => j.id === S.id)) return; // 30/12 : annonce faite avant qu'il ait lu ma demande : je continue de frapper
       if (RETOUR_SALON && S.accueilli && !S.lance && S.profil && !d.joueurs.some(j => j.id === S.id)) envoyer(S.hoteId, { type: 'entrer', profil: S.profil }); // on m'a retiré : je rentre
       S.accueilli = true; S.joueurs = d.joueurs; S.bots = d.bots; S.mode = d.mode || 'duels'; return S.rappels.salon?.(); }
+    if (d.type === 'choix') return void (de === S.hoteId && recevoirChoix(d)); // 31/12
     if (d.type === 'melee') return recevoirMelee(d);
     if (d.type === 'refus' && S.lance && avecRetard()) return; // 30/12 : réponse à une vieille demande : je suis déjà dans la partie
     if (d.type === 'entre') return void (de === S.hoteId && S.lance && avecRetard() && prendrePlace(d.j));
@@ -342,6 +345,61 @@ function recevoir(de, d) {
   if (d.type === 'm-lancer' || d.type === 'm-etat' || d.type === 'm-fin' || d.type === 'm-pouce') return messageMelee(de, d); // Mêlée (26/12 : + Coup de pouce)
   // Duel entre deux humains : les messages du code « défi à 2 » (lancer, état, chocs, fin)
   if (partie.ami && partie.ami.joueur?.id === de) messageAmi(d);
+}
+
+// ---------------------------------------------------------------- Choix du build (31/12, Louis)
+// Tout le monde est dans le salon d'une partie trouvée : 20 s pour choisir son build, le même compte à rebours chez tous (celui de l'hôte, redit
+// chaque seconde). Tous validés : départ tout de suite ; temps écoulé : chacun part avec le build équipé. L'équipement n'est figé qu'au départ (demarrer).
+// Un joueur en ancienne version (profil sans « cb ») ne peut rien choisir : il ne fait attendre personne. Ancien fonctionnement : globalThis.__SANS_CHOIX_BUILD_31_12 = true
+export const avecChoix = () => !globalThis.__SANS_CHOIX_BUILD_31_12;
+export const DUREE_CHOIX = 20000;
+const HOTE_MUET_CHOIX = 12000, FIN_CHOIX = 300; // un hôte muet pendant le choix est remplacé vite ; FIN_CHOIX : le dernier build touché a le temps d'arriver
+export function commencerChoix(reste = DUREE_CHOIX) {
+  if (!S.hote || S.lance || S.choix || !S.classe) return;
+  const t = performance.now(), auto = {};
+  for (const p of S.classe.places) auto[p.place] = t + 2500 + Math.random() ** 1.3 * 11000; // places sans joueur qui choisit : validées à des moments différents
+  S.choix = { fin: t + reste, n: 0, total: S.classe.places.length, tic: t, dit: 0, auto, oui: {}, k: {}, minuteur: setInterval(tourChoix, 250) };
+  tourChoix();
+}
+function tourChoix() {
+  const C = S.choix, t = performance.now(); if (!C?.auto || S.lance) return;
+  if (sortDeGelChoix(C, t)) { C.prudent = t + 2500; C.fin = Math.max(C.fin, t + 6000); } // l'hôte était figé : quelqu'un a peut-être pris sa place, les autres ont le temps de revenir
+  C.tic = t;
+  const la = new Map(S.joueurs.map(j => [j.profil?.placeMatch, j])), seules = []; let n = 0, attend = 0;
+  for (const p of S.classe.places) {
+    const j = la.get(p.place);
+    if (j && (j.id === S.id || j.profil?.cb)) { if (C.oui[j.id]) n++; else attend++; } else if (t >= C.auto[p.place]) n++; else seules.push(p.place);
+  }
+  if (!attend && !C.presse) { C.presse = true; for (const p of seules) C.auto[p] = Math.min(C.auto[p], t + 300 + Math.random() * 2500); } // tous les joueurs ont validé : on n'attend plus longtemps
+  const change = n !== C.n; C.n = n;
+  if (change || t - C.dit > 1000) { C.dit = t; envoyer('tous', { type: 'choix', n, total: C.total, reste: Math.max(0, Math.round(C.fin - t)), k: C.k }); }
+  S.rappels.choix?.(C);
+  if (S.choix === C && !(C.prudent > t) && (n >= C.total || t >= C.fin + FIN_CHOIX)) lancerPartie();
+}
+const sortDeGelChoix = (C, t) => avecRetard() && t - C.tic > 5000;
+surFond(n => { if (S.choix?.auto && n - S.choix.tic > 240) tourChoix(); });
+function finirChoix() { clearInterval(S.choix?.minuteur); S.choix = null; }
+// Mon build (à chaque changement) et si je l'ai validé
+let numeroChoix = 0;
+export function choisirBuild(profil, ok) {
+  if (S.lance || !S.net) return;
+  if (S.hote) { const j = S.joueurs.find(x => x.id === S.id); if (j) j.profil = profil; S.profilHote = profil; if (S.choix) { S.choix.oui[S.id] = !!ok; tourChoix(); } return; }
+  S.profil = profil; S.monChoix = { type: 'choisi', k: ++numeroChoix, ok: ok ? 1 : 0, profil }; envoyer(S.hoteId, S.monChoix);
+}
+function recevoirChoisi(de, d) { // chez l'hôte
+  const C = S.choix, j = S.joueurs.find(x => x.id === de);
+  if (!C || S.lance || !j || !(d.k > (C.k[de] || 0))) return;
+  C.k[de] = d.k; C.oui[de] = !!d.ok;
+  if (d.profil && typeof d.profil === 'object') j.profil = { ...d.profil, pseudo: j.profil.pseudo, placeMatch: j.profil.placeMatch }; // nom et place : ceux de son entrée
+  tourChoix();
+}
+function recevoirChoix(d) { // chez l'invité
+  if (S.lance || !S.accueilli || !avecChoix()) return;
+  const fin = performance.now() + (+d.reste || 0), C = S.choix ||= { fin };
+  if (Math.abs(fin - C.fin) > 500) C.fin = fin;
+  C.n = +d.n || 0; C.total = +d.total || 8;
+  if (S.monChoix && d.k?.[S.id] !== S.monChoix.k) envoyer(S.hoteId, S.monChoix); // pas encore arrivé chez l'hôte
+  S.rappels.choix?.(C);
 }
 
 // ---------------------------------------------------------------- Départ
@@ -391,7 +449,7 @@ function demarrer(liste, scenario = null) {
   if (S.lance) return;
   const moi = liste.find(j => j.id === S.id);
   if (!moi && avecRetard()) { if (S.accueilli) { S.accueilli = false; S.frapper?.(); } return; } // 30/12 : parti sans moi : je demande ma place
-  S.lance = true; S.scenario = scenario; S.accueilli = true; S.liste = liste; S.tDepart = performance.now();
+  finirChoix(); S.lance = true; S.scenario = scenario; S.accueilli = true; S.liste = liste; S.tDepart = performance.now();
   if (!globalThis.__SANS_COMPTEUR_26_12) compterJoueur();
   nouvellePartie(moi.equipe, { pseudo: moi.nom, nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || {}, scenario });
   partie.moi.id = S.id;

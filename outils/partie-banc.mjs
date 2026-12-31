@@ -36,7 +36,7 @@ export const VRAI = ([bloque, retard, seul, sans]) => {
 };
 export const reel = (i, o) => { const f = o.par?.[i] || {}; return { racine: f.racine, adresse: '/', init: `(${VRAI})(${JSON.stringify([f.bloque, f.retard, o.seul, o.seul])})` }; };
 export async function joueur(i, mode, o = {}) { if (o.reel) { const p = await page(i, reel(i, o)); await p.evaluate(m => { const s = window.__tc2.save(); s.mode = m; s.tutoFait = true; window.__tc2.allerA?.('menu'); }, mode); return p; }
-  const p = await page(i, { ...o, init: o.sans ? `(${MQTT_FAUX})();globalThis.__SANS_RETARD_30_12=true` : MQTT_FAUX, adresse: '/' }); await relais(p);
+  const p = await page(i, { ...o, ...o.par?.[i], init: `${o.avantInit || ''}(${MQTT_FAUX})();${o.sans ? 'globalThis.__SANS_RETARD_30_12=true' : ''}`, adresse: '/' }); await relais(p);
   await p.evaluate(m => { const s = window.__tc2.save(); s.mode = m; s.tutoFait = true; window.__tc2.allerA?.('menu'); }, mode); return p; }
 export const jouer = p => p.evaluate(() => document.getElementById('jouer').click());
 export const clic = (p, id) => p.evaluate(id => document.getElementById(id).click(), id);
@@ -51,6 +51,7 @@ export async function piloter(p) {
     const P = window.__tc2.partie, $ = id => document.getElementById(id);
     const aug = document.querySelector('.aug-carte'); if (vis(aug)) aug.click();
     if (vis($('pret'))) $('pret').click();
+    if (vis($('choixBuild')) && /^Valider/.test($('cbValider').textContent)) $('cbValider').click(); // 31/12 : choix du build
     const acc = $('accelerer'); if (vis(acc) && !/×3/.test(acc.textContent)) acc.click();
     const fin = $('fin'), fc = $('finClasse');
     return { phase: P.phase, type: P.type, mode: P.mode, recherche: vis($('rechercheClasse')) || vis($('barreRecherche')), etatRech: $('rechercheEtat')?.textContent,
