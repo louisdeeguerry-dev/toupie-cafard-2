@@ -12,6 +12,7 @@ import { RECU, visible, sonner, eclat, bandeau, cacherBandeau } from './messageR
 import { t, langue } from './i18n.js';
 import { CHAT_AVANT, marque, fermerConversation, apresFermeture, ongletVisible, obstacles, placeLibre } from './chatOnglets.js';
 import { CHAT_FIXE, choix, choisir, oublierChoix, ancrer, placeChoisie, attraper, annulerGeste, gesteEnCours } from './chatPlace.js';
+import { appelChat, estGroupe, groupesOuverts, sourds, nomDe, apercu, devant, oublierGroupes, boutonNouveau, vueCreer, vueGroupe, infoGroupe, REFUS_GROUPE } from './groupes.js'; // 31/12 : groupes ('#12' à la place du pseudo)
 const COMMUNAUTE_OUVERTE = true; // 30/12 : « message entre amis et un chat général aussi » (Louis)
 const ouverte = () => COMMUNAUTE_OUVERTE && !globalThis.__COMMUNAUTE_AVANT_30_12; // avant l'ouverture : globalThis.__COMMUNAUTE_AVANT_30_12 = true
 const REGLES = 'tc2-communaute-regles', ABSENTE = new Set(['PGRST202', '42883']), GARDES = 150;
@@ -23,7 +24,7 @@ const REFUS = {
   ferme: 'C\'est fermé pour le moment.', vide: 'Écris quelque chose d\'abord.', long: 'Ton message est trop long.', lien: 'Les liens et les adresses e-mail ne sont pas autorisés.',
   coordonnees: 'Ne donne jamais de numéro de téléphone ici.', mot: 'Ce message contient un mot interdit.', pseudo: 'Ton pseudo ne permet pas d\'écrire dans le chat général.',
   vite: 'Doucement ! Attends quelques secondes.', limite_jour: 'Tu as beaucoup écrit aujourd\'hui : réessaie plus tard.', repete: 'Tu viens déjà d\'écrire ce message.',
-  compte_recent: 'Ton compte est tout neuf : tu pourras écrire dans le chat général un peu plus tard.', pas_ami: 'Vous n\'êtes plus amis.',
+  compte_recent: 'Ton compte est tout neuf : tu pourras écrire dans le chat général un peu plus tard.', pas_ami: 'Vous n\'êtes plus amis.', pas_membre: REFUS_GROUPE.pas_membre,
 };
 const QUESTION_BLOCAGE = 'bloquer ce joueur ? Tu ne verras plus ses messages. Il ne pourra plus t\'écrire, t\'inviter ni devenir ton ami, et ne sera pas prévenu.';
 const MOTIFS = { insulte: 'Insulte', harcelement: 'Harcèlement', arnaque: 'Arnaque', autre: 'Autre' };
@@ -33,12 +34,14 @@ const TEXTE_REGLES = ['Respecte les autres : ni insulte, ni menace, ni moquerie.
 let branchee = false, absente = false, page = false, onglet = 'general', ami = null; // ami : conversation ouverte (pseudo)
 let moi = null, fils = {}, conversations = null, ferme = {}, avis = '', enCours = false, envoi = false, signale = 0, reglesVues = false;
 let jeu = {}, ecran = '', ouvert = false, contexte = '', listeALire = true, ouverts = new Set(), ordre = [], choisi = 0, aBloquer = 0, prochainPastille = 0, viser = false, versNonLu = false; // fenêtre à onglets ; ouverts : conversations ouvertes avec « + » ; choisi : message touché
+let panneau = '', doute = '', amisFiges = []; // groupes : 'creer' ou 'groupe' (membres) à la place des messages ; doute : question posée ; amisFiges : la liste à cocher ne bouge pas sous le doigt
+const sansPanneau = () => { panneau = doute = ''; };
 let prochain = 0, activite = 0, pannes = 0, tour = 0; // tour : une réponse arrivée après un changement d'onglet est ignorée
 const cle = () => (onglet === 'general' ? 'general' : ami ? 'ami:' + ami.toLowerCase() : '');
 const fil = () => fils[cle()] || null;
 const actif = () => page || ouvert; // le chat est à l'écran
 const memeNom = (a, b) => a.toLowerCase() === b.toLowerCase();
-const oublier = () => { fils = {}; generalVu = aMontrer = null; nomAttendu = avance = false; cacherBandeau(); conversations = null; listeALire = true; ouverts = new Set(); ordre = []; ferme = {}; ami = null; brouillons = {}; if (!CHAT_AVANT && $('commuTexte')) { $('commuTexte').value = ''; cleChamp = ''; } if (!CHAT_AVANT && onglet === 'messages') onglet = 'general'; };
+const oublier = () => { fils = {}; oublierGroupes(); sansPanneau(); generalVu = aMontrer = null; nomAttendu = avance = false; cacherBandeau(); conversations = null; listeALire = true; ouverts = new Set(); ordre = []; ferme = {}; ami = null; brouillons = {}; if (!CHAT_AVANT && $('commuTexte')) { $('commuTexte').value = ''; cleChamp = ''; } if (!CHAT_AVANT && onglet === 'messages') onglet = 'general'; };
 
 const compteChange = () => { const u = joueurConnecte()?.uid ?? null; if (u === moi) return false; moi = u; oublier(); return true; }; // autre compte : rien ne reste du précédent
 // Ce qu'on tape appartient à SON onglet : un mot écrit pour un ami ne peut jamais partir dans le chat général, même si l'onglet change tout seul.
@@ -50,9 +53,9 @@ function brouillon() { const k = cle(), c = $('commuTexte'); if (CHAT_AVANT || !
 let base = { uid: null, n: 0 }, aMontrer = null, nomAttendu = false, avance = false, generalVu = null, lusAmi = 0, neufs = [];
 const lit = () => actif() && onglet === 'messages' && !!ami; // conversation ouverte : ses messages arrivent par elle, déjà lus
 function compter(n, c = null) { // c : la conversation qui vient de grossir, si la réponse la donne
-  const uid = joueurConnecte()?.uid ?? null; if (!RECU || !uid) return;
+  const uid = joueurConnecte()?.uid ?? null; if (!RECU || !uid) return; n -= sourds(); // groupe au son coupé : compté dans la pastille, sans son
   const plus = base.uid === uid && n > base.n; base = { uid, n };
-  if (plus) recu(c?.p, c && !c.m ? c.t : '');
+  if (plus) recu(c?.p, c && !c.m ? apercu(c) : '');
   else nommer(c);
 }
 function nommer(c) { if (!nomAttendu || !c) return; nomAttendu = false; if (visible($('chatTabs'))) setTimeout(() => eclat(ongletAmi(c.p))); } // on sait maintenant qui a écrit : son onglet s'allume
@@ -71,7 +74,7 @@ function montrer() { // l'effet, là où le joueur peut le voir ; sinon il atten
   const pause = visible($('pause')); if (contexte === 'partie' && !pause) return; // pendant un lancer ou un duel : jamais de bandeau
   if ([...document.querySelectorAll('.voile, .achat-voile, [aria-modal="true"]')].some(e => e.id !== 'pause' && visible(e))) return;
   aMontrer = null;
-  bandeau(p, texte, () => {
+  bandeau(nomDe(p), texte, () => {
     if (contexte) { document.body.classList.toggle('chat-sur-pause', pause); if (!ouvert) deplier(); if (p && (!ami || !memeNom(ami, p))) ouvrirConversation(p); poserFenetre(); return; }
     jeu.aller?.(); if (p) ouvrirConversation(p); });
 }
@@ -84,7 +87,7 @@ function tourGeneral() {
 }
 
 // ---------------------------------------------------------------- Serveur
-const appeler = (nom, args = {}) => Promise.race([appelServeur(nom, args), new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 10000))]);
+const appeler = (nom, args = {}) => Promise.race([appelChat(nom, args), new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 10000))]);
 const attente = () => { const calme = performance.now() - activite; return pannes ? Math.min(30000, 5000 * 2 ** pannes) : !cle() ? 20000 : calme < 60000 ? 5000 : calme < 300000 ? 10000 : 30000; };
 async function lire() {
   if (enCours || !actif() || !joueurConnecte() || onglet === 'amis') return;
@@ -105,15 +108,15 @@ function recevoir(k, r, depuis) {
   const quoi = k === 'general' ? 'general' : 'prive';
   ferme[quoi] = !!r?.ferme; if (ferme[quoi]) { if (!k) { conversations = []; listeALire = false; } return; }
   if (!k) { const avant = conversations; conversations = r.amis || []; listeALire = false;
-    const total = conversations.reduce((s, c) => s + (c.n || 0), 0); const c = conversations.find(c => (c.n || 0) > (avant?.find(a => memeNom(a.p, c.p))?.n || 0) && !(lit() && memeNom(c.p, ami))); if (lit()) nommer(c); else compter(total, c);
+    const total = conversations.reduce((s, c) => s + (c.n || 0), 0); const c = conversations.find(c => (c.n || 0) > (avant?.find(a => memeNom(a.p, c.p))?.n || 0) && !c.s && !(lit() && memeNom(c.p, ami))); if (lit()) nommer(c); else compter(total, c);
     if (versNonLu) { versNonLu = false; const c = conversations.find(c => c.n); if (c) ouvrirConversation(c.p); } return fixerMessages(total); }
-  if (r.r === 'pas_ami') { ouverts.delete(ami.toLowerCase()); ami = null; conversations = null; listeALire = true; tour++; avis = REFUS.pas_ami; return; }
+  if (r.r === 'pas_ami' || r.r === 'pas_membre') { sansPanneau(); ouverts.delete(ami.toLowerCase()); ami = null; conversations = null; listeALire = true; tour++; avis = REFUS[r.r]; return; }
   const f = depuis && fils[k] ? fils[k] : (fils[k] = { messages: [], dernier: 0, max: 200, muet: 0 });
   f.lu = performance.now(); if (r.max) f.max = r.max; f.muet = r.muet ? Date.now() + r.muet * 1000 : 0;
   const nouveaux = (r.messages || []).filter(m => m.i > f.dernier);
   if (nouveaux.length) { f.messages = f.messages.concat(nouveaux).slice(-GARDES); f.dernier = nouveaux.at(-1).i; if (depuis && k === cle()) activite = performance.now();
     const deLui = RECU && depuis && quoi === 'prive' ? nouveaux.filter(m => !m.m && !m.c) : [];
-    if (deLui.length) { if (visible($('commuListe'))) { neufs = deLui.map(m => m.i); setTimeout(() => { for (const e of $('commuListe').querySelectorAll('.cm')) if (neufs.includes(+e.dataset.m)) eclat(e, 'ligne'); neufs = []; }); } else recu(ami, deLui.at(-1).t, true); } }
+    if (deLui.length) { if (visible($('commuListe'))) { neufs = deLui.map(m => m.i); setTimeout(() => { for (const e of $('commuListe').querySelectorAll('.cm')) if (neufs.includes(+e.dataset.m)) eclat(e, 'ligne'); neufs = []; }); } else if (!infoGroupe(ami)?.s) recu(ami, apercu({ d: deLui.at(-1).p, t: deLui.at(-1).t }), true); } }
   if (k === 'general' && generalVu === null) generalVu = f.dernier;
   if (r.caches) { const c = new Set(r.caches); f.messages = f.messages.filter(m => m.m || !c.has(m.i)).map(m => (c.has(m.i) ? { ...m, t: undefined, c: 1 } : m)); }
   if (!CHAT_AVANT && conversations) {
@@ -156,7 +159,8 @@ function barre(libre) {
   ordre = ordre.filter(p => A.some(c => bas(c.p) === p)); for (const c of A) if (!ordre.includes(bas(c.p))) ordre.push(bas(c.p)); // un onglet ne change jamais de place sous le doigt
   const tab = (on, attrs, dedans) => `<button type="button" class="ct-nom" role="tab" aria-selected="${on}" ${attrs}>${dedans}</button>`, G = onglet === 'general';
   const change = poser('chatTabs', `<span class="ct${G ? ' on' : ''}">${tab(G, 'data-onglet="general"', `<span>Général</span>${pointGeneral() ? '<i class="ct-point" title="Nouveaux messages"></i>' : ''}`)}</span>` + ordre.map(p => { const c = A.find(c => bas(c.p) === p), on = !!ami && bas(ami) === p && !G, n = on ? 0 : c.n || 0;
-    return `<span class="ct${on ? ' on' : ''}">${tab(on, `data-commu="ouvrir" data-qui="${esc(c.p)}"`, `${presence(c.p, true)}${brut('span', c.p, 'ct-pseudo')}${n ? `<i class="badge">${+n}</i>` : ''}`)}<button type="button" class="ct-croix" data-commu="fermer" data-qui="${esc(c.p)}" title="Fermer la conversation" aria-label="Fermer la conversation">✕</button></span>`; }).join(''));
+    return `<span class="ct${on ? ' on' : ''}">${tab(on, `data-commu="ouvrir" data-qui="${esc(c.p)}"`, `${devant(c.p)}${brut('span', nomDe(c.p), 'ct-pseudo')}${n ? `<i class="badge">${+n}</i>` : ''}`)}<button type="button" class="ct-croix" data-commu="fermer" data-qui="${esc(c.p)}" title="Fermer la conversation" aria-label="Fermer la conversation">✕</button></span>`; }).join(''));
+  $('chatGroupe').classList.toggle('cache', !libre || !estGroupe(ami) || G); $('chatGroupe').setAttribute('aria-pressed', panneau === 'groupe');
   const plus = $('chatPlus'); plus.classList.toggle('cache', !libre || !!ferme.prive); plus.classList.toggle('on', onglet === 'messages' && !ami);
   if (change) $('chatTabs').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (change) debordement();
@@ -165,6 +169,7 @@ function rendre() {
   brouillon(); general(fils.general);
   if (!CHAT_AVANT) bulle();
   if (!actif()) return;
+  peindre('panneau', panneau ? 1 : 0, poserFenetre);
   const connecte = !!joueurConnecte(), N = nouvellesAmis();
   for (const b of document.querySelectorAll('#communaute .salon-mode [data-onglet]')) {
     const o = b.dataset.onglet, n = o === 'amis' ? N.demandes : o === 'messages' || o === 'chat' ? N.messages : 0, on = o === onglet || (o === 'chat' && onglet !== 'amis');
@@ -182,17 +187,19 @@ function rendre() {
   if (!connecte && !CHAT_AVANT && contexte === 'partie') h = '<div class="commu-vide"><p>Pour parler aux autres joueurs, connecte-toi depuis l\'accueil après la partie.</p></div>'; // jamais de compte à créer en pleine partie
   else if (!connecte) h = '<div class="commu-vide"><p><b>Un compte gratuit suffit pour parler aux autres joueurs.</b></p><p class="petit">Les autres ne voient que ton pseudo. Sans compte, tout le reste du jeu marche pareil.</p><button type="button" class="btn" data-commu="compte">Créer un compte</button><button type="button" class="btn second" data-commu="connexion">J\'ai déjà un compte</button></div>';
   else if (absente || ferme[quoi]) h = `<p class="commu-vide">${REFUS.ferme}</p>`;
+  else if (panneau) h = panneau === 'creer' ? vueCreer(amisFiges) : vueGroupe(ami, amisFiges, joueurConnecte()?.pseudo, doute);
   else if (!cle()) h = !conversations ? '<p class="commu-vide">Chargement…</p>' : !conversations.length ? '<div class="commu-vide"><p>Ajoute un ami pour lui écrire.</p>' + (page ? '<button type="button" class="btn second" data-onglet="amis">👥 Amis</button>' : '') + '</div>'
-    : rangees().map(c => `<button type="button" class="commu-conv" data-commu="ouvrir" data-qui="${esc(c.p)}"><span>${presence(c.p, true)}${brut('b', c.p)}${c.n ? `<i class="badge">${+c.n}</i>` : ''}${c.h ? `<time translate="no">${esc(heure(c.h))}</time>` : ''}</span>${c.t ? brut('span', (c.m ? '↪ ' : '') + c.t, 'petit') : '<span class="petit">Pas encore de message.</span>'}</button>`).join('');
+    : (groupesOuverts() && conversations.some(c => !estGroupe(c.p)) ? boutonNouveau() : '') + rangees().map(c => `<button type="button" class="commu-conv" data-commu="ouvrir" data-qui="${esc(c.p)}"><span>${devant(c.p)}${brut('b', nomDe(c.p))}${c.n ? `<i class="badge">${+c.n}</i>` : ''}${c.h ? `<time translate="no">${esc(heure(c.h))}</time>` : ''}</span>${c.t ? brut('span', (c.m ? '↪ ' : '') + apercu(c), 'petit') : '<span class="petit">Pas encore de message.</span>'}</button>`).join('');
   else h = !f ? '<p class="commu-vide">Chargement…</p>' : !montres(f).length ? `<p class="commu-vide">${onglet === 'general' ? 'Personne n\'a écrit récemment. Lance la conversation !' : 'Pas encore de message.'}</p>`   : montres(f).map(ligne).join('');
   const change = poser('commuListe', h), k = cle(); peindrePresence();
-  if (k && change && (enBas || liste.dataset.cle !== k)) liste.scrollTop = liste.scrollHeight;
+  if (panneau) { if (liste.dataset.cle !== 'panneau') liste.scrollTop = 0; liste.dataset.cle = 'panneau'; }
+  else if (k && change && (enBas || liste.dataset.cle !== k)) liste.scrollTop = liste.scrollHeight;
   else if (!k && liste.dataset.cle !== k) liste.scrollTop = 0;
-  if (f || !k) { liste.dataset.cle = k; delete liste.dataset.bas; }
+  if (!panneau && (f || !k)) { liste.dataset.cle = k; delete liste.dataset.bas; }
   auBas();
   if ((signale || aBloquer || choisi) && change) document.querySelector('.cm-motifs')?.scrollIntoView({ block: 'nearest' });
   // Bas de page : règles à accepter une fois, privé de parole, ou saisie
-  const ecrire = libre && !!k && !!f, muet = ecrire && f.muet > Date.now(), regle = ecrire && !muet && !accepte();
+  const ecrire = libre && !!k && !!f && !panneau, muet = ecrire && f.muet > Date.now(), regle = ecrire && !muet && !accepte();
   const min = muet ? Math.ceil((f.muet - Date.now()) / 60000) : 0;
   poser('commuPied', regle ? `${regles()}<button type="button" class="btn" data-commu="accepter">J'ai compris</button>` : muet ? `<p class="commu-muet">${min > 120 ? `Tu ne peux pas écrire pendant encore ${Math.ceil(min / 60)} h.` : `Tu ne peux pas écrire pendant encore ${min} min.`}</p>` : '');
   $('commuSaisie').classList.toggle('cache', !ecrire || muet || regle); $('commuFil').classList.toggle('a-lire', regle);
@@ -203,13 +210,14 @@ function rendre() {
 }
 let ordrePlus = null; // liste du « + » : en ligne d'abord, ordre fixé à l'ouverture (une ligne ne saute pas sous le doigt)
 function rangees() {
-  if (!ordrePlus && estEnLigne('') === null) return conversations; if (!ordrePlus) ordrePlus = amisDabord(conversations, c => c.p).map(c => c.p);
-  const rang = c => { const i = ordrePlus.indexOf(c.p); return i < 0 ? 1e6 : i; }; return [...conversations].sort((a, b) => rang(a) - rang(b));
+  const G = conversations.filter(c => estGroupe(c.p)), L = conversations.filter(c => !estGroupe(c.p)); // les groupes d'abord
+  if (!ordrePlus && estEnLigne('') === null) return conversations; if (!ordrePlus) ordrePlus = amisDabord(L, c => c.p).map(c => c.p);
+  const rang = c => { const i = ordrePlus.indexOf(c.p); return i < 0 ? 1e6 : i; }; return [...G, ...L.sort((a, b) => rang(a) - rang(b))];
 }
 const montres = f => { if (CHAT_AVANT || onglet === 'general' || !ami) return f.messages; const m = marque(joueurConnecte()?.uid, ami); return m ? f.messages.filter(x => apresFermeture(x, m)) : f.messages; }; // conversation fermée puis rouverte : ce qui précède la croix reste caché
 function auBas() { // « Nouveaux messages » : seulement si l'on a remonté la liste et qu'un message est arrivé dessous
   const l = $('commuListe'), f = fil(); if (f && l.scrollHeight - l.scrollTop - l.clientHeight < 60) f.vu = f.dernier;
-  $('commuBas').classList.toggle('cache', !f || f.dernier <= (f.vu ?? f.dernier));
+  $('commuBas').classList.toggle('cache', !f || !!panneau || f.dernier <= (f.vu ?? f.dernier));
 }
 function bouton() { // accueil : bouton et pastille (demandes d'ami + messages non lus)
   const b = $('boutonCommunaute'); if (!b) return;
@@ -237,6 +245,7 @@ async function clic(e) {
   if (act === 'compte') return ouvrirCompte('inscription'); if (act === 'connexion') return ouvrirCompte('connexion');
   if (act === 'ouvrir') return ouvrirConversation(b.dataset.qui);
   if (act === 'retour' || act === 'plus') return changer('messages');
+  if (act.startsWith('grp-')) return clicGroupe(act.slice(4), b.dataset.qui);
   if (act === 'replier') return replier();
   if (act === 'reglages') return reglages($('chatReglages').classList.contains('cache'));
   if (act === 'txt') { choisir(situationJoueur(), { txt: +b.dataset.t }); return appliquerReglages(); }
@@ -249,7 +258,7 @@ async function clic(e) {
   if (act === 'motif' && m) {
     const k = cle(); signale = 0; avis = '';
     try {
-      const r = await appeler('commu_signaler', { p_genre: k === 'general' ? 'general' : 'prive', p_id: i, p_motif: b.dataset.motif });
+      const r = await appeler('commu_signaler', { p_genre: k === 'general' ? 'general' : estGroupe(ami) ? 'groupe' : 'prive', p_id: i, p_motif: b.dataset.motif });
       if (r === 'limite_jour') avis = 'Tu as déjà beaucoup signalé aujourd\'hui : bloque plutôt ce joueur.';
       else { if (fils[k]) fils[k].messages = fils[k].messages.filter(x => x.i !== i); avis = '✅ Merci, c\'est signalé. Tu ne verras plus ce message.'; }
     } catch { avis = PANNE; }
@@ -259,16 +268,44 @@ async function clic(e) {
     const p = m.p ?? ami; aBloquer = 0; if (CHAT_AVANT && !confirm(p + ' : ' + t(QUESTION_BLOCAGE))) return;
     let r = null; try { r = await appeler('ami_bloquer', { p_pseudo: p, p_bloquer: true }); } catch { /* panne */ }
     if (r !== 'ok') { avis = r === 'trop_bloques' ? 'Tu as déjà bloqué trop de joueurs.' : PANNE; return rendre(); }
-    ouverts.delete(p.toLowerCase()); if (onglet === 'messages') { ami = null; if (!CHAT_AVANT) onglet = 'general'; } await recharger(); avis = '🚫 Joueur bloqué. Pour le débloquer : onglet Amis.'; return rendre();
+    ouverts.delete(p.toLowerCase()); if (onglet === 'messages' && !estGroupe(ami)) { // (dans un groupe, on y reste : ses messages disparaissent)
+      ami = null; if (!CHAT_AVANT) onglet = 'general'; } await recharger(); avis = '🚫 Joueur bloqué. Pour le débloquer : onglet Amis.'; return rendre();
   }
 }
 function changer(o) {
   if (o === 'chat') { if (onglet !== 'amis') return; o = 'general'; }
-  versNonLu = false; onglet = o; ami = null; ordrePlus = null; tour++; avis = ''; signale = choisi = aBloquer = 0; prochain = 0; activite = performance.now();
+  versNonLu = false; onglet = o; ami = null; sansPanneau(); ordrePlus = null; tour++; avis = ''; signale = choisi = aBloquer = 0; prochain = 0; activite = performance.now();
   if (o === 'messages') { listeALire = true; if (CHAT_AVANT) conversations = null; } $('commuListe').dataset.cle = '…';
   rendre(); if (o === 'amis') ouvrirAmis(); else lire();
 }
-function ouvrirConversation(p) { versNonLu = false; onglet = 'messages'; ami = p; ouverts.add(p.toLowerCase()); tour++; avis = ''; signale = choisi = aBloquer = 0; prochain = 0; activite = performance.now(); rendre(); lire(); }
+function ouvrirConversation(p) { versNonLu = false; sansPanneau(); onglet = 'messages'; ami = p; ouverts.add(p.toLowerCase()); tour++; avis = ''; signale = choisi = aBloquer = 0; prochain = 0; activite = performance.now(); if (estGroupe(p) && conversations) listeALire = false; rendre(); lire(); } // (groupe : ses messages d'abord ; la liste est relue ensuite si le nombre de non lus ne colle pas)
+
+// ---------------------------------------------------------------- Groupes (src/groupes.js)
+const relireListe = async () => { await attendreLibre(); listeALire = true; prochain = 0; await lire(); if (!listeALire && estGroupe(ami)) prochain = 0; }; // puis les messages tout de suite, sans attendre les 5 s
+let occupeGroupe = false;
+async function agirGroupe(nom, args) { // rend la réponse si c'est « ok », sinon dit pourquoi
+  if (occupeGroupe) return null; occupeGroupe = true; avis = '';
+  try { const r = await appeler(nom, args), x = r?.r ?? r; if (x === 'ok') return r; avis = REFUS_GROUPE[x] || PANNE; if (x === 'pas_membre') { sansPanneau(); prochain = 0; } }
+  catch { avis = PANNE; } finally { occupeGroupe = false; }
+  rendre(); return null;
+}
+async function clicGroupe(act, qui) {
+  const g = estGroupe(ami) ? +ami.slice(1) : 0; avis = '';
+  if (act === 'nouveau' || act === 'membres') { amisFiges = (conversations || []).filter(c => !estGroupe(c.p)).map(c => c.p); amisFiges = amisDabord(amisFiges); doute = ''; panneau = act === 'nouveau' ? 'creer' : panneau ? '' : 'groupe'; signale = aBloquer = choisi = 0; rendre(); if (panneau === 'groupe') return relireListe(); return; }
+  if (act === 'fermer') { sansPanneau(); return rendre(); }
+  if (act === 'non' || act === 'quitter' || act === 'retirer') { doute = act === 'non' ? '' : act === 'quitter' ? act : qui; rendre(); return $('commuListe').querySelector('.grp-sur')?.scrollIntoView({ block: 'nearest' }); }
+  if (!g) return;
+  if (act === 'son') { const s = !infoGroupe(ami)?.s; if (await agirGroupe('groupe_sourdine', { p_g: g, p_oui: s })) { base = { uid: null, n: 0 }; await relireListe(); } return; } // le compte repart de zéro : remettre le son ne sonne pas pour d'anciens messages
+  if (act === 'ajouter') { if (await agirGroupe('groupe_ajouter', { p_g: g, p_ami: qui })) await relireListe(); return; }
+  if (act === 'retirer-oui') { if (await agirGroupe('groupe_retirer', { p_g: g, p_pseudo: qui })) { doute = ''; await relireListe(); } return; }
+  if (act === 'quitter-oui' && await agirGroupe('groupe_retirer', { p_g: g, p_pseudo: null })) { const k = cle(); ouverts.delete(ami); delete brouillons[k]; onglet = 'general'; ami = null; sansPanneau(); await recharger(); avis = 'Tu as quitté le groupe.'; rendre(); }
+}
+async function formulaireGroupe(e) {
+  const F = e.target.closest('[data-grp]'); if (!F) return; e.preventDefault(); const nom = F.elements.nom.value.trim();
+  if (F.dataset.grp === 'nommer') { if (estGroupe(ami) && await agirGroupe('groupe_nommer', { p_g: +ami.slice(1), p_nom: nom })) { avis = '✅ Nom changé.'; await relireListe(); } return; }
+  const amis = [...F.querySelectorAll('[name="ami"]:checked')].map(x => x.value), r = amis.length > 7 ? (avis = REFUS_GROUPE.plein, rendre()) : await agirGroupe('groupe_creer', { p_nom: nom, p_amis: amis });
+  if (r) { await relireListe(); ouvrirConversation('#' + r.g); }
+}
 
 // ---------------------------------------------------------------- Fenêtre transparente (accueil et partie)
 async function fermerOnglet(p) { // la croix : l'onglet s'en va, et revient avec le prochain message envoyé ou reçu
@@ -328,6 +365,7 @@ function poserFenetre() { // bulle ou fenêtre : au bon endroit pour la situatio
   const w = tel ? innerWidth - 12 : Math.round(Math.min(360, Math.max(280, innerWidth * .26))), h = partie ? (tel ? 190 : 250) : tel ? 300 : 320, l = Math.max(230, w - 60);
   const pref = partie ? { x: tel ? 6 : 12, y: tel ? 138 : 132 } : { x: tel ? 6 : 102, y: 116 };
   place = mF || placeLibre([[w, h], [w, 200], [l, 250], [l, 190], [w, 136], [230, 190], [w, 112]], pref, R) || { ...pref, w, h: Math.min(h, innerHeight - pref.y - 6) };
+  F.classList.toggle('grp-ouvert', !!panneau); if (panneau) { const h = Math.max(place.h, Math.min(430, innerHeight - 16)); place = { ...place, h, h0: place.h, y: Math.max(8, Math.min(place.y, innerHeight - h - 8)) }; } // groupes : plus haute le temps du panneau (h0 : sa vraie hauteur)
   const L = $('commuListe'), enBas = L.scrollHeight - L.scrollTop - L.clientHeight < 60;
   Object.assign(F.style, { left: place.x + 'px', top: place.y + 'px', width: place.w + 'px', height: place.h + 'px' }); if (!CHAT_FIXE) { formes(place); debordement(); if (auClavier) caler(); } if (enBas && cle()) L.scrollTop = L.scrollHeight;
 }
@@ -368,7 +406,7 @@ function gestes() { // déplacer par la barre du haut ou le 💬, étirer par le
   const F = $('chatFen'), B = $('chatBulle'), T = $('chatTabs'), auClavier = () => document.body.classList.contains('commu-clavier'), bas = () => { const v = window.visualViewport; return v && auClavier() ? v.offsetTop + v.height : innerHeight; };
   let suivreBas = false; const debut = el => () => { situationGeste = situationJoueur() + ouvert; el.classList.add('a-moi'); const L = $('commuListe'); suivreBas = L.scrollHeight - L.scrollTop - L.clientHeight < 60; };
   const fin = quoi => r => { const s = situationJoueur(), bon = situationGeste === s + ouvert; situationGeste = ''; if (bon) choisir(s, { [quoi]: ancrer(r) }); poserFenetre(); };
-  attraper($('commuTitre'), { el: F, bas, debut: debut(F), defile: e => T.classList.contains('deborde') && T.contains(e.target), fin: r => fin('fen')({ ...r, w: place.w, h: place.h }) }); // (clavier ouvert : la hauteur affichée peut être réduite, on garde la vraie)
+  attraper($('commuTitre'), { el: F, bas, debut: debut(F), defile: e => T.classList.contains('deborde') && T.contains(e.target), fin: r => fin('fen')({ ...r, w: place.w, h: place.h0 ?? place.h }) }); // (clavier ouvert : la hauteur affichée peut être réduite, on garde la vraie)
   attraper($('chatPoignee'), { el: F, bas, etirer: true, debut: debut(F), pendant: r => { formes(r); if (suivreBas) $('commuListe').scrollTop = 1e7; }, fin: fin('fen') });
   attraper(B, { el: B, bas, debut: debut(B), fin: fin('bulle') });
   T.addEventListener('wheel', e => { if (T.classList.contains('deborde')) T.scrollLeft += e.deltaY || e.deltaX; }, { passive: true });
@@ -405,7 +443,7 @@ export function brancherCommunaute(j = {}) { // rend true si la page existe
   const z = document.createElement('div'); z.id = 'communaute'; z.className = 'ecran menus cache';
   z.innerHTML = `<div class="menu-centre panneau commu"><h2>💬 Communauté</h2><div class="salon-mode" role="tablist">${(CHAT_AVANT ? [['amis', '👥 Amis'], ['messages', '✉️ Messages'], ['general', '🌍 Chat général']] : [['amis', '👥 Amis'], ['chat', '💬 Chat']]).map(([o, x]) => `<button type="button" class="chip-skin" role="tab" data-onglet="${o}"><span>${x}</span><b class="badge cache"></b></button>`).join('')}</div>
     <div id="commuAmis" class="cache"></div>
-    <div id="commuFil"><div id="commuTitre">${CHAT_AVANT ? '' : '<div id="chatTabs" role="tablist"></div><button type="button" id="chatPlus" data-commu="plus" title="Écrire à un ami" aria-label="Écrire à un ami">＋</button><button type="button" id="chatReplier" data-commu="replier" title="Replier le chat" aria-label="Replier le chat">▾</button>'}</div><div id="commuListe" tabindex="0" role="log" aria-label="Messages"></div><button type="button" id="commuBas" class="btn second cache" data-commu="bas">↓ Nouveaux messages</button>
+    <div id="commuFil"><div id="commuTitre">${CHAT_AVANT ? '' : '<div id="chatTabs" role="tablist"></div><button type="button" id="chatPlus" data-commu="plus" title="Écrire à un ami" aria-label="Écrire à un ami">＋</button><button type="button" id="chatGroupe" class="cache" data-commu="grp-membres" title="Membres du groupe" aria-label="Membres du groupe">👥</button><button type="button" id="chatReplier" data-commu="replier" title="Replier le chat" aria-label="Replier le chat">▾</button>'}</div><div id="commuListe" tabindex="0" role="log" aria-label="Messages"></div><button type="button" id="commuBas" class="btn second cache" data-commu="bas">↓ Nouveaux messages</button>
       <div id="commuAvis" class="petit" role="status"></div><div id="commuPied"></div>
       <form id="commuSaisie" class="cache"><input id="commuTexte" type="text" enterkeyhint="send" autocomplete="off" placeholder="Ton message" aria-label="Ton message"><button class="btn" id="commuEnvoyer">Envoyer</button></form></div></div>`;
   $('ami').after(z);
@@ -420,7 +458,7 @@ export function brancherCommunaute(j = {}) { // rend true si la page existe
     for (const x of ['pointerdown', 'wheel', 'contextmenu']) F.addEventListener(x, e => e.stopPropagation(), { passive: true }); // un doigt dans la fenêtre ne va jamais au jeu
   }
   const place = document.createElement('i'); place.id = 'amisPlace'; place.hidden = true; $('amisZone').before(place);
-  z.addEventListener('click', clic); $('commuSaisie').addEventListener('submit', e => { e.preventDefault(); envoyer(); });
+  z.addEventListener('click', clic); $('commuSaisie').addEventListener('submit', e => { e.preventDefault(); envoyer(); }); $('commuListe').addEventListener('submit', formulaireGroupe);
   $('commuTexte').addEventListener('input', () => { activite = performance.now(); if (avis) { avis = ''; $('commuAvis').textContent = ''; } });
   for (const x of ['focus', 'blur']) $('commuTexte').addEventListener(x, () => setTimeout(clavier, 0));
   $('commuListe').addEventListener('scroll', auBas, { passive: true });

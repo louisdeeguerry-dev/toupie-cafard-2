@@ -4,6 +4,7 @@
 // Base sans amis.sql : tout reste caché, sans erreur. Appels : à l'ouverture de l'écran, puis sur l'accueil toutes les 20 s au plus
 // (onglet visible), jamais en partie. Interrupteur : ligne SANS_AMIS ci-dessous.
 import { appelServeur, appelPublic, joueurConnecte, comptesActifs, ouvrirCompte } from './comptes.js';
+import { appelChat } from './groupes.js';
 import { t } from './i18n.js';
 const SANS_AMIS = !!globalThis.__SANS_AMIS_28_12; // globalThis.__SANS_AMIS_28_12 = true : pas d'amis (ni écran, ni invitation), noms en double et pseudos comme avant
 const SANS_PRESENCE = !!globalThis.__SANS_PRESENCE_30_12; // globalThis.__SANS_PRESENCE_30_12 = true : ni statut des amis, ni case, ni appel de plus
@@ -64,7 +65,7 @@ async function lire(tout) { // tout : l'écran amis ; sinon la version courte de
   if (enCours) { if (tout) aLire = true; return; } // (la petite lecture est en route : la grande suit)
   enCours = true; dernier = performance.now();
   try {
-    const r = await appelServeur(tout ? 'ami_etat' : 'ami_nouvelles', {});
+    const r = await (tout ? appelServeur('ami_etat', {}) : appelChat('ami_nouvelles')); // (31/12 : les messages de groupe comptent dans les non lus)
     presente = true; if (tout) etat = r; recevoir(r); if (tout && trier) { trier = false; ordreAmis = Array.isArray(r.en_ligne) && !SANS_PRESENCE ? amisDabord(r.amis) : null; }
   } catch (e) { if (ABSENTE.has(e?.code)) presente = false; else if (tout) avis = PANNE; }
   finally { enCours = false; }
