@@ -4709,3 +4709,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Petit bouton Discord au téléphone (PC)
 **Prompt optimisé** : *Développeur interface*. Au téléphone, « Rejoins-nous sur Discord » recouvre « Build 1 » : en faire un petit bouton à part, sans aucun chevauchement.
 **Fait** : bouton rond dans la colonne de droite (en haut à gauche sur petit écran en classé), nom du build dégagé des modes ; 11 tailles d'écran simulées sans chevauchement, PC inchangé. Retour en arrière : `__DISCORD_LARGE_AVANT_31_12`.
+
+## 2026-12-31 — Nid plus cher, Chance plus faible (PC)
+**Prompt optimisé** : *Équilibreur*. Le Nid est trop fort quand on nettoie tous les gobelins, la Chance est forte si on la prend tôt : premier achat du Nid à 8 💰, achat commun de Chance à 7 %, en ligne directement.
+**Fait** : Nid deux fois plus cher à toutes les raretés (pièces divisées par deux), Chance 10 → 7 % au même prix ; publié sur les deux sites, une partie démarre sans erreur. Retour en arrière : `__NID_CHANCE_AVANT_31_12`.
