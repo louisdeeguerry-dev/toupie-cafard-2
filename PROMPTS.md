@@ -4721,3 +4721,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2026-12-31 — Ancienne boutique supprimée (téléphone)
 **Prompt optimisé** : *Développeur Three.js*. Supprimer définitivement, du décor et du code, l'ancienne boutique visible derrière la toupie dans l'atelier ; ne toucher ni à l'onglet Boutique, ni aux prix, ni aux données des joueurs.
 **Fait** : vieux comptoir (mur violet, enseigne, étagère, deux boîtes, deux lumières), sa caméra et son interrupteur retirés. Atelier, achat, ouverture et retour essayés en 375×812 et 1280×800, sans erreur, y compris quand le magasin 3D ne se charge pas (le panneau suffit pour acheter). Publié sur les deux sites. Non essayé sur un vrai téléphone. Retour en arrière : version `5b0f793`.
+
+## 2027-01-01 — Ombre du lanceur trouée dans l'atelier (téléphone)
+**Prompt optimisé** : *Développeur Three.js*. Trouver pourquoi l'ombre du lanceur a un trou et un bord coupé net dans l'atelier (vidéo iPhone), corriger seulement cela, sans changer lumière, couleurs, caméra ni équilibrage.
+**Fait** : la caméra d'ombre de la lampe ignorait tout ce qui est à moins de 50 cm d'elle, or le haut du lanceur est à 41 cm (32 cm en vue éclatée). Limite à 5 cm, biais ajusté, carte d'ombre de 512 à 1024. Distance mesurée avec les 13 engrenages et 12 ressorts ; images comparées sur 12 angles et 3 zooms pour 3 lanceurs et la toupie. La vue éclatée a maintenant une ombre aussi. Lampe des parties non touchée. Fluidité non mesurée sur un vrai téléphone. Retour en arrière : `__OMBRE_ATELIER_AVANT_01_01`.
