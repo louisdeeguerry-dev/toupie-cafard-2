@@ -274,18 +274,25 @@ async function conflit(pendantLeJeu = true) {
   else { garderIci([enLigne.donnees]); if (pendantLeJeu) globalThis.__fusionEnJeu?.(enLigne.donnees); majMeta({ enAttente: true }); await envoyer(enLigne.version); } // 27/12 : cadeaux gardés aussi dans le jeu ouvert (main.js)
 }
 
+// 01/01 : copie locale abîmée (pas une sauvegarde avec collection et equipe) d'un joueur connecté : le jeu en recréait une vide, et sa première
+// sauvegarde remplaçait la bonne copie en ligne. La copie en ligne est reprise AVANT que le jeu démarre ; sans réseau, version 0 : l'envoi
+// suivant devient un conflit, le joueur choisit. L'abîmée est gardée de côté. Ancien : globalThis.__COPIE_ABIMEE_AVANT_01_01 = true
+const CLE_ABIMEE = 'toupie-cafard-2-v1-abimee';
+const abimee = local => { if (!local || globalThis.__COPIE_ABIMEE_AVANT_01_01) return false; try { const d = JSON.parse(local); return !d || typeof d !== 'object' || Array.isArray(d) || !d.collection || !d.equipe; } catch { return true; } };
+
 // À la connexion : quelle sauvegarde garder ? (avant que le jeu lise la sauvegarde)
 async function reconcilier() {
   const m = meta(), local = brut(CLE_SAUVEGARDE), uid = joueur.uid;
   let enLigne;
   for (;;) {
     try { enLigne = await service.lireSauvegarde(); lueEnLigne = true; break; } catch {
-      if (m.uid === uid) return; // hors ligne : on joue sur la copie locale de CE compte, l'envoi repartira
+      if (m.uid === uid) { if (abimee(local)) majMeta({ version: 0 }); return; } // hors ligne : on joue sur la copie locale de CE compte, l'envoi repartira
       await message(t('Impossible de joindre le serveur pour charger ta progression. Vérifie ta connexion.'), t('Réessayer')); // jamais la copie d'un autre
     }
   }
   if (m.uid === uid) {
     if (!enLigne) { if (local) { majMeta({ enAttente: true }); await envoyer(0); } return; }
+    if (abimee(local)) { try { localStorage.setItem(CLE_ABIMEE, local); } catch { /* rien */ } prendre(enLigne, uid); if (meta().enAttente) await envoyer(); return; }
     if (enLigne.version === (m.version || 0)) { if (m.enAttente) await envoyer(); else if (!local) prendre(enLigne, uid); return; }
     if (m.enAttente && local) { await conflit(false); return; } // les deux ont changé : le joueur choisit
     prendre(enLigne, uid, [local]); if (meta().enAttente) await envoyer(); return; // l'autre appareil est plus récent (tutoriel fait ici : gardé)

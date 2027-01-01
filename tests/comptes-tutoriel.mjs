@@ -85,9 +85,11 @@ await Promise.all([
   // --- Garde-fou : une copie locale abîmée n'est jamais envoyée
   (async () => { const o = await ouvrir({ 'tc2-factice-base': compte({ version: 4, donnees: sv({ tutoFait: true, tutoRecompense: true, boites: 9, parties: 7 }) }), 'tc2-factice-session': '"u-a"',
       'toupie-cafard-2-compte': { uid: 'u-a', version: 4, enAttente: true }, 'toupie-cafard-2-v1': JSON.stringify(JSON.stringify({ abime: true })) });
+    // 01/01 : le jeu enregistre quelque chose dès qu'il est prêt (sur un PC lent, cela arrivait tout seul) ; envoi 4 s plus tard
+    await pret(o.p); await o.p.evaluate(async () => { const u = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/save.js')); const m = await import(u); m.sauver(m.charger()); });
     await o.p.waitForTimeout(6000);
     const b = await o.p.evaluate(() => JSON.parse(localStorage.getItem('tc2-factice-base')).sauvegardes['u-a']);
-    ok(b.version === 4 && b.donnees.parties === 7 && b.donnees.collection, '7 copie locale abîmée : rien n\'est envoyé, la copie en ligne reste intacte', { version: b.version, parties: b.donnees.parties });
+    ok(b.donnees.parties === 7 && b.donnees.boites === 9 && b.donnees.collection, '7 copie locale abîmée, puis le jeu enregistre : la progression en ligne reste intacte', { version: b.version, parties: b.donnees.parties });
     await o.ctx.close(); })(),
 ]);
 await nav.close(); srv.close();
