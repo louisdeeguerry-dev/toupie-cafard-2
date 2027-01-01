@@ -71,3 +71,33 @@ Marge sur l'argent : ± 0,1 à ± 1,1. Le Nid rapporte moins que les autres au d
 - Toutes les couronnes, les pièces à niveaux bas, les augmentes.
 
 Refaire : `tot.mjs taches … chance|nid|pieces|chance-net|nid-normal`, `pouce.mjs`, `tot.mjs lire`. Séries versées dans registre-4.json (`cn-…`, graines 611 à 654).
+
+## POINT.veine 0,7 → 0,35 (réglage choisi par Louis, 01/01 soir)
+Un lot commun = 3,5 % au lieu de 7 %, toujours 19 💰, sans demi-achat. Aucun point de pièce ni aucun prix ne change ; la Chance des trois pièces est divisée par deux. Mêmes parties en A (0,7) et en D (0,35) : pièces, adversaires et places identiques.
+Repère d'un joueur moyen : 12,5 % de victoires, place 4,5.
+
+| Porteur | Chance A → D | Victoires A | Victoires D | Place A → D |
+|---|---|---|---|---|
+| Couronne à amulettes niv. 5 (1 056 parties par cas) | 53,0 → 26,5 % | 54,5 ± 3,0 % | 16,7 ± 2,2 % | 2,40 → 4,29 (1re → 15e sur 32) |
+| Couronne à amulettes niv. 1 (320) | 17,7 → 8,8 % | 24,7 ± 4,7 % | 9,7 ± 3,2 % | 3,83 → 4,81 (6e → 24e) |
+| Fer à cheval niv. 5 (480) | 8,7 → 4,3 % | 43,1 ± 4,4 % | 34,4 ± 4,2 % | 2,38 → 2,60 (1er → 5e) |
+| Âme boussole niv. 5 (480) | 14,1 → 7,1 % | 2,7 ± 1,5 % | 1,5 ± 1,1 % | 5,58 → 5,85 (23e → 25e) |
+
+Achat de Chance, dans les mêmes parties (320 par cas), victoires puis place :
+
+| Joueur | A | D |
+|---|---|---|
+| sans Chance | 15,9 ± 2,8 % · 3,02 ± 0,11 | 22,5 ± 3,2 % · 2,71 ± 0,10 |
+| 1 lot puis arrêt | 27,0 ± 3,4 % · 2,83 ± 0,12 | 20,5 ± 3,1 % · 3,07 ± 0,12 |
+| 2 lots puis arrêt | 12,5 ± 3,6 % · 4,04 ± 0,19 | 13,1 ± 3,7 % · 4,22 ± 0,20 |
+| un quart de l'argent | 0,9 ± 1,1 % · 5,36 ± 0,11 | 0,6 ± 0,9 % · 5,33 ± 0,11 |
+| moitié de l'argent | 0 % · 6,98 | 0 % · 6,96 |
+| que de la Chance | 0 % · 7,91 | 0 % · 7,95 |
+
+- La Couronne à amulettes n'écrase plus les parties. Le premier lot de Chance, qui payait en A, ne paie plus en D : même taux de victoires que sans, place un peu moins bonne.
+- Signalé, rien corrigé : Couronne moletée niv. 5 première en D (53,4 ± 6,4 % ; déjà 36,2 ± 6,2 % en A) ; Fer à cheval encore fort ; Âme boussole faible avant comme après.
+- Pas vérifié : plusieurs porteurs dans la même partie en D, Couronne à amulettes et Âme boussole ensemble en D, niveaux 2 à 4, âmes au niveau 1.
+- La table des lancers parfaits était tirée au hasard à chaque préparation (écart de 0,019 au plus entre A et D, sans favoriser un cas) ; elle est désormais fixe dans tot.mjs.
+- docs/STATS.xlsx est fait avec 0,35, alors que src/ de cette branche garde 0,7 : le code du jeu vient de la branche du chef de projet.
+
+Refaire : `cas-chance.mjs remplacer A|D` → REMPLACER, `tot.mjs taches … couronnes5|couronnes1|ames5|achat`, graines 711 à 744. Séries `chance-A-…` et `chance-D-…` de registre-4.json. B (prix × 2) et C (couronne seule) arrêtés sur décision de Louis, essai court seulement, non versé.
