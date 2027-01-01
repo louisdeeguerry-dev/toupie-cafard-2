@@ -493,6 +493,10 @@ if (LAMES_PRIX_31_12) PRIX_PROPRE.lames = 4;
 // 31/12 soir (Louis : « augmenter un peu le prix du Nid, premier achat à 4, passe-le à 6 ; diminuer un petit peu le pourcentage de Chance ; très léger ») : Nid × 1 → × 2 (premier achat rare 4 → 8 : 6, puis 8, Louis),
 // les pièces suivent par le budget ; Chance : 10 % → 7 % par achat commun (POINT.veine 0,7, plus bas ; 9 % puis 7 %, Louis). Avant : globalThis.__NID_CHANCE_AVANT_31_12 = true
 export const NID_CHANCE_31_12 = ECARTS_30_12 && !globalThis.__NID_CHANCE_AVANT_31_12 ? { prix: { nid: 2 }, point: { veine: 0.7 } } : null;
+// 01/01 (Louis : « on peut diviser la chance mais pas diminuer les malus, il faut que la valeur de la chance dans le tableau soit revue ») : un point de Chance
+// vaut moitié moins (0,7 → 0,35), au même prix. Posé APRÈS le budget des pièces : leurs malus et leurs autres bonus ne bougent pas. Avant : globalThis.__CHANCE_AVANT_01_01 = true
+export const CHANCE_01_01 = !!NID_CHANCE_31_12 && !globalThis.__CHANCE_AVANT_01_01;
+if (CHANCE_01_01) NID_CHANCE_31_12.point.veine = 0.35;
 if (NID_CHANCE_31_12) Object.assign(PRIX_PROPRE, NID_CHANCE_31_12.prix);
 if (globalThis.__PRIX_PROPRE) Object.assign(PRIX_PROPRE, globalThis.__PRIX_PROPRE); // essais seulement, comme __POINT
 export const prixPropre = s => PRIX_PROPRE[s] || 1;

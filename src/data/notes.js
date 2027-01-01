@@ -12,11 +12,19 @@ export const GROUPES_NOTES = [
 
 // 29/12 : la note du nouveau réglage n'apparaît que s'il est actif (index.html : partie d'essai seulement, en attendant les retours de Louis)
 import { ECARTS, POUVOIRS_UNIQUES, TOILE_UNIQUE, TOILE_SANS_ROTATION, BLOCAGE_GOBELINS, NID_29_12, ECARTS_30_12 } from '../config.js';
-import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12, CORRECTIONS_31_12, TOURBILLON_31_12, NID_CHANCE_31_12, LAMES_PRIX_31_12 } from './pieces.js';
+import { PRIX_PROPRE, PIECES_31_12, TIRELIRE_31_12, CORRECTIONS_31_12, TOURBILLON_31_12, NID_CHANCE_31_12, LAMES_PRIX_31_12, CHANCE_01_01 } from './pieces.js';
 import { DEMI_ACHATS } from './boutique.js';
 // 31/12 : la note des groupes n'apparaît que là où le serveur les a ouverts (src/groupes.js le note à la connexion)
 const GROUPES_OUVERTS = (() => { try { return !globalThis.__SANS_GROUPES_31_12 && localStorage.getItem('tc2-groupes') === '1'; } catch { return false; } })();
 export const NOTES = [
+  ...(CHANCE_01_01 ? [{
+    id: '2027-01-01-chance', date: '2027-01-01', // avant : globalThis.__CHANCE_AVANT_01_01
+    titre: { fr: 'Chance', en: 'Luck' },
+    lignes: [
+      { groupe: 'affaibli', stat: 'veine', fr: 'Un point de Chance vaut moitié moins : un achat commun donne 3,5 % au lieu de 7 %, au même prix', en: 'A point of Luck is worth half as much: a common purchase gives 3.5% instead of 7%, for the same price' },
+      { groupe: 'affaibli', stat: 'veine', fr: 'La Couronne à amulettes, le Fer à cheval et l\'Âme boussole donnent moitié moins de Chance. Leurs autres bonus et leurs malus ne changent pas', en: 'The three parts that give Luck (amulet crown, horseshoe core and compass core) give half as much. Their other bonuses and their penalties do not change' },
+    ],
+  }] : []),
   ...(LAMES_PRIX_31_12 && DEMI_ACHATS ? [{
     id: '2026-12-31-lames', date: '2026-12-31', // docs/LAMES-31-12.md ; avant : globalThis.__LAMES_PRIX_AVANT_31_12 et globalThis.__ACHATS_ENTIERS_AVANT_31_12
     titre: { fr: 'Demi-achats et prix des Lames', en: 'Half purchases and Blades price' },
