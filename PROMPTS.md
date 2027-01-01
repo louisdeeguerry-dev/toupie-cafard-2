@@ -4729,3 +4729,8 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2027-01-01 — Chance prise tôt et Nid d'un joueur qui nettoie tout (PC)
 **Prompt optimisé** : *Équilibreur*. Mesurer, sans rien changer, la Chance achetée tôt puis arrêtée à 50-60 % et le Nid avec un joueur qui tue tous les gobelins.
 **Fait** : par les achats, 50 % de Chance n'est jamais atteint à temps et fait perdre ; la Couronne à amulettes niveau 5 donne 53 % à elle seule et ses trois porteurs gagnent 93 % des parties (4 couronnes comparées sur 35). Nid : 40 % de victoires si tout est tué (cas idéal, 3,8 lancers de plus par manche), dans la marge pour un joueur normal. Branche `chance-nid-joueurs-01-01` (e4c1988), docs/CHANCE-NID-01-01.md, pas fusionnée. Récompenses de rang de décembre vérifiées : données aux 3 joueurs classés revenus. Décision attendue de Louis : doubler le prix de la Chance (non mesuré).
+
+## 2027-01-01 — Chance divisée par deux dans la table (téléphone)
+**Prompt optimisé** : *Équilibreur*. Diviser la Chance en revoyant sa valeur dans le tableau des points, sans diminuer aucun malus ; mesurer que la Couronne à amulettes n'écrase plus les parties, puis publier.
+**Fait** : un point de Chance vaut 0,35 au lieu de 0,7 (remplace l'idée du prix doublé, qui aurait touché d'autres bonus). Lot commun 7 → 3,5 % au même prix ; Couronne à amulettes niveau 5 : 53 → 26,5 % de Chance, 54,5 → 16,7 % de victoires ; 1 370 malus identiques. Acheter de la Chance n'aide plus à gagner. Publié sur les deux sites (`ece86e1`). Retour en arrière : `__CHANCE_AVANT_01_01`.
+**Trouvé en publiant** : une sauvegarde abîmée sur l'appareil pouvait faire remplacer la bonne copie en ligne par une vide ; corrigé, essai rendu fiable (tests/comptes-tutoriel.mjs, cas 7).
