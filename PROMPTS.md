@@ -4088,3 +4088,7 @@ Rôle : développeur gameplay Three.js. Coder le « Coup de pouce » selon docs/
 ## 2026-12-31 — Lames × 4 et demi-achats (PC, Équilibreur)
 **Prompt optimisé** : en équilibreur, trouver le juste prix des Lames à valeur du point inchangée, puis vendre par moitié les stats dont le premier achat dépasse 45 💰 (joueur et bots, un seul endroit), deux moitiés valant exactement un achat ; mesurer achats libres, départ égal, premier achat et manque de cases ; vérifier relevés, parties en cours et jeu en ligne.
 **Fait** (branche `demi-achats-31-12`, sur `regles-soir` 04dff7b, non publié) : Lames × 4, demi-achats pour Lames, Inertie, Feu, Blocage, Laser et Amplification. Premier achat de Lames 48 → 37 💰, manche 24 → 15. Pas de manque de cases. Avis : à publier. docs/LAMES-31-12.md.
+
+## 2027-01-01 — Chance tôt et Nid nettoyé : mesure (PC, Équilibreur)
+**Prompt optimisé** : en équilibreur, vérifier le doute de Louis sur nos joueurs simulés : Chance achetée tôt puis arrêtée à 50 ou 60 %, Nid avec un joueur qui tue tous les gobelins, contre le même joueur sans, et contre Prime, Combo et Trèfle doré à argent égal. Mesure seule, aucune valeur changée.
+**Fait** (branche `chance-nid-joueurs-01-01`, sur 437944b) : Nid nettement devant si tout est nettoyé ; Chance à 50 % jamais atteinte par les achats, très forte par la Couronne à amulettes. docs/CHANCE-NID-01-01.md, registre-4.json.
