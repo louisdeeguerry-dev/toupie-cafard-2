@@ -570,6 +570,9 @@ vitrine.add(new THREE.HemisphereLight(0xffffff, 0x302018, 0.55)); // éclairage 
 const spot = new THREE.SpotLight(0xffe7c4, 2.6, 2, 0.6, 0.6); // plus doux et plus diffus : le plateau ne sature plus
 spot.position.set(0.15, 0.5, 0.25);
 spot.castShadow = true; spot.shadow.bias = -0.0004; spot.shadow.normalBias = 0.002; // sans biais : taches d'acné d'ombre sur le plateau de la vitrine
+// 1/01 (Louis : ombre du lanceur trouée) : la caméra d'ombre ignorait tout ce qui est à moins de 50 cm de la lampe (valeur par défaut), donc le haut du lanceur.
+// Elle voit maintenant dès 5 cm ; le biais est réduit d'autant pour garder le même décalage en vrai, et la carte passe de 512 à 1024 (bords moins en escalier).
+if (!globalThis.__OMBRE_ATELIER_AVANT_01_01) { spot.shadow.camera.near = 0.05; spot.shadow.bias = -0.00003; spot.shadow.mapSize.set(1024, 1024); }
 vitrine.add(spot);
 const socle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.078, 0.02, 48), new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: 0.35, metalness: 0.1 }));
 socle.position.y = -0.01;

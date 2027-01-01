@@ -81,7 +81,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__DECISION_POUCE_AVANT_28_12` | src/match.js:1257 | Ancien geste (vers la toupie la plus proche, au bout de 1 à 3 s) : globalThis.__DECISION_POUCE_AVANT_28_12 = true |
 | `__DECOR_FLOTTANT` | src/ambiance3d.js:16 |  |
 | `__DECOR_TERRAINS_V1` | src/decorTerrains.js:6, src/decorTerrains.js:19, src/decorTerrains.js:313, src/decorTerrains.js:314 | Ancien décor (formes simples de scene.js DECORS et ambiance3d.js BUREAUX) : en place, masqué ; globalThis.__DECOR_TERRAINS_V1 = true |
-| `__DECOR_V1` | src/scene.js:409, src/scene.js:410, src/scene.js:755 | 17/12 : avec les objets Blender v2, le décor v1 (bois) et les formes de l'établi sont masqués |
+| `__DECOR_V1` | src/scene.js:409, src/scene.js:410, src/scene.js:758 | 17/12 : avec les objets Blender v2, le décor v1 (bois) et les formes de l'établi sont masqués |
 | `__DEGATS_ACHAT_AVANT_29_12` | src/data/pieces.js:464, src/data/pieces.js:465, src/data/pieces.js:714 | 29/12 (docs/REGLAGE-29-12.md) : prix justes des nouvelles valeurs de Poids, Lames, Élan et Rotation (DEGATS_29_12, plus bas). Avant (1, 1, 1 et 3) : globalThis. |
 | `__DEGATS_AVANT_21_12` | src/combat.js:41, src/combat.js:42, src/data/aide-stats.js:9, src/stats.js:532 | masse = masse ÷ MASSE_BASE, lames = lames du jeu (1 + bonus). Anciennes règles (degatsCoup, degatsCafardRotation) : globalThis.__DEGATS_AVANT_21_12 = true |
 | `__DELAI_RECOMPENSE_RANG` | src/recompensesRang.js:114 |  |
@@ -196,6 +196,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__NID_PLANCHER` | src/stats.js:324 | 17/12 soir (Louis) : plus de plancher à −9 (ancien : globalThis.__NID_PLANCHER = true) // 9/12 : au DEMI-cafard près (vers 0) : 0,5 = +1 cafard un lancer sur de |
 | `__NOTIF_ADRESSE` | src/notifications.js:25 |  |
 | `__NOTIFS_INSTALLE_SEULEMENT` | src/data/notes.js:209, src/notifications.js:15, src/notifications.js:16, src/notifications.js:195 | 29/12 (Louis) : src/notifications.js ; globalThis.__NOTIFS_INSTALLE_SEULEMENT = ancien bandeau |
+| `__OMBRE_ATELIER_AVANT_01_01` | src/scene.js:575 |  |
 | `__OMBRES_CHAQUE_IMAGE_AVANT` | src/scene.js:108, src/scene.js:111 | Ancien fonctionnement : globalThis.__OMBRES_CHAQUE_IMAGE_AVANT = true |
 | `__ouvrirSocle` | src/socle-augmentes.js:189 | tests |
 | `__PALIERS_AVANT_26_12` | src/config.js:148, src/config.js:150, src/config.js:153 | cinq paliers seulement, ×2,55 à partir de l'étape 6. Avant (huit paliers, ×2,81 à l'étape 9) : globalThis.__PALIERS_AVANT_26_12 = true |
