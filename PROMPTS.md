@@ -4738,3 +4738,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 ## 2027-01-02 — Mes cartons (téléphone)
 **Prompt optimisé** : *Développeur interface*. Rendre l'ouverture des cartons évidente : bouton avec le nombre à ouvrir, toujours visible au menu et en haut de la boutique ; séparer les cartons en écrous et en euros ; prix, chances et paiement inchangés.
 **Fait** : bouton « 📦 Mes cartons » avec pastille à l'accueil (un appui les ouvre), stock en haut de la boutique, deux rangées. Essai 88/88 (PC, téléphones simulés, 0, 1 et 37 cartons), tutoriel complet, publié sur les deux sites (`4b16950`). Non essayé sur un vrai téléphone. Retour en arrière : `__MES_CARTONS_AVANT_02_01`.
+
+## 2027-01-02 — Animations de dégâts et onglet Cosmétiques (téléphone)
+**Prompt optimisé** : *Développeur interface*. À la fin des duels, pouvoir choisir une autre animation de dégâts (petites boules, laser, et d'autres), dans un onglet « Cosmétiques » de la boutique, avec aperçu et bouton « Équiper » ; purement visuel, mêmes points de vie, même durée ; prix à proposer, rien en vente avant l'accord de Louis.
+**Fait** : boulets d'acier, laser, foudre et marteau ; « Gouttes » reste gratuite et par défaut ; l'adversaire voit l'animation de celui qui frappe. Branche `cosmetiques-pv` (`89b6508`), onglet caché en ligne. Prix proposés : 300 et 450 écrous. Non essayé : vrai téléphone, mêlée, partie classée.
