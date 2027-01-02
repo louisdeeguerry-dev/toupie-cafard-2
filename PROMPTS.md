@@ -4734,3 +4734,7 @@ classe.sql (2 colonnes, classe_appliquer, marque posée par classe_trancher) ; c
 **Prompt optimisé** : *Équilibreur*. Diviser la Chance en revoyant sa valeur dans le tableau des points, sans diminuer aucun malus ; mesurer que la Couronne à amulettes n'écrase plus les parties, puis publier.
 **Fait** : un point de Chance vaut 0,35 au lieu de 0,7 (remplace l'idée du prix doublé, qui aurait touché d'autres bonus). Lot commun 7 → 3,5 % au même prix ; Couronne à amulettes niveau 5 : 53 → 26,5 % de Chance, 54,5 → 16,7 % de victoires ; 1 370 malus identiques. Acheter de la Chance n'aide plus à gagner. Publié sur les deux sites (`ece86e1`). Retour en arrière : `__CHANCE_AVANT_01_01`.
 **Trouvé en publiant** : une sauvegarde abîmée sur l'appareil pouvait faire remplacer la bonne copie en ligne par une vide ; corrigé, essai rendu fiable (tests/comptes-tutoriel.mjs, cas 7).
+
+## 2027-01-02 — Mes cartons (téléphone)
+**Prompt optimisé** : *Développeur interface*. Rendre l'ouverture des cartons évidente : bouton avec le nombre à ouvrir, toujours visible au menu et en haut de la boutique ; séparer les cartons en écrous et en euros ; prix, chances et paiement inchangés.
+**Fait** : bouton « 📦 Mes cartons » avec pastille à l'accueil (un appui les ouvre), stock en haut de la boutique, deux rangées. Essai 88/88 (PC, téléphones simulés, 0, 1 et 37 cartons), tutoriel complet, publié sur les deux sites (`4b16950`). Non essayé sur un vrai téléphone. Retour en arrière : `__MES_CARTONS_AVANT_02_01`.
