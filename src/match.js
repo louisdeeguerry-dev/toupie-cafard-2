@@ -778,7 +778,7 @@ export function demarrerAmi({ hote, envoyer, moi, ami }) {
   if (!globalThis.__SANS_COMPTEUR_26_12) compterJoueur();
   nouvellePartie(moi.equipe, { pseudo: moi.pseudo || 'Toi', nivPieces: moi.nivPieces, terrain: moi.terrain, bureau: moi.bureau, skins: moi.skins || [], scenario: tirerScenario(h / 4294967296).lettre });
   const joueurAmi = { aug: { ids: [], etat: {} }, tuesTotal: 0, victoires: 0, serie: 0, nom: ami.pseudo || 'Ton ami', bot: false, vies: pvDepart(PARTIE.pv, ami.equipe, ami.nivPieces || {}), pvMax: pvDepart(PARTIE.pv, ami.equipe, ami.nivPieces || {}), equipe: ami.equipe, nivPieces: ami.nivPieces,
-    terrain: ami.terrain || 'aucun', bureau: ami.bureau || 'bois', skins: ami.skins || [], niveaux: {}, achats: {}, elimine: false, place: 0 };
+    terrain: ami.terrain || 'aucun', bureau: ami.bureau || 'bois', skins: ami.skins || [], animPV: ami.animPV, niveaux: {}, achats: {}, elimine: false, place: 0 };
   partie.joueurs = [partie.moi, joueurAmi];
   partie.ami = { hote, envoyer, joueur: joueurAmi, dernierEnvoi: 0, fantomes: new Map(), etat: null, moiPret: false, luiPret: false, go: false };
   partie.mode = 'ami';

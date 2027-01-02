@@ -56,6 +56,9 @@ if (globalThis.__DISCORD_ACCUEIL_AVANT) document.documentElement.classList.add('
 if (globalThis.__DISCORD_LARGE_AVANT_31_12) document.documentElement.classList.add('discord-large'); // 31/12 : ancien bouton Discord large au téléphone, par-dessus le nom du build
 import { adopterModeleCafard, preparerRenduCafards, figurantsCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
+import { jouerAnimationPV } from './animationsPV.js'; // 2/01 : animations de fin de duel
+import { DEFAUT as ANIM_PV_DEFAUT, equipee as animEquipee, animationDe, fusionCosmetiques } from './cosmetiques.js';
+import { brancherCosmetiques } from './boutiqueCosmetiques.js';
 import { MES_CARTONS, brancherMesCartons } from './mesCartons.js'; // 2/01 : « Mes cartons » à l'accueil, stock en haut de la boutique
 import * as UI from './ui.js';
 import { ouvrirConcours } from './concours.js'; // 27/12 : fenêtre du concours des 100 € (bouton de l'écran Classée)
@@ -222,8 +225,9 @@ setInterval(fenetreCadeau, 1500); setTimeout(fenetreCadeau, 1200);
 // Jeu ouvert, conflit réglé en gardant « cet appareil » (comptes.js) : les cadeaux de la copie en ligne rejoignent la partie en mémoire
 // (sinon la prochaine sauvegarde du jeu les effacerait).
 window.__fusionEnJeu = o => {
-  if (globalThis.__SANS_CADEAU_LIEN) return;
   let d = o; try { if (typeof o === 'string') d = JSON.parse(o); } catch { return; }
+  if (fusionCosmetiques(save, d)) sauver(save); // 2/01
+  if (globalThis.__SANS_CADEAU_LIEN) return;
   if (fusionRecompensesMois(save, d)) { rapprocher(save, 'fusion'); sauver(save); } // 29/12 : mois déjà récompensé sur l'autre copie
   if (fusionCadeaux(save, d)) { rapprocher(save, 'fusion'); sauver(save); if (mode === 'atelier') try { atelier.rendre(); } catch { /* rien */ } fenetreCadeau(); }
 };
@@ -422,6 +426,7 @@ document.addEventListener('click', e => {
   UI.son?.('choix', { volume: 0.5 });
   allerA(b.dataset.ecran);
 });
+brancherCosmetiques({ save: () => save, sauver: () => sauver(save), son: () => UI.son?.('choix', { volume: 0.5 }) }); // 2/01
 brancherMesCartons({ // 2/01 : le même chemin que « Ouvrir » dans la boutique
   nombre: () => save.boites, libre: () => mode === 'atelier' && !ouverture && !document.body.classList.contains('en-recherche'),
   ouvrir: () => { activerAudio(); allerA('boutiqueMeta'); boite(); },
@@ -727,6 +732,7 @@ brancherInterface({
 
 let jingleFin = null; // 17/12 : jingle de fin de partie en attente (annulé si on part tout de suite au menu)
 function retourAtelier() {
+  annulerPV(); // 2/01 : partie quittée pendant l'animation des PV : rien ne reste à l'écran
   if (essai) return quitterEssai();
   quitterAmi(); finirDefi();
   if (jingleFin) { clearTimeout(jingleFin); jingleFin = null; }
@@ -1109,6 +1115,22 @@ function animerPV(gagne) {
     const rc = l.getBoundingClientRect(), r0 = el.querySelector('b')?.getBoundingClientRect() || el.getBoundingClientRect();
     const N = 14, v0 = pv0.get(nom) ?? 0, v1 = Math.max(0, Math.round(v0 - deg)), sp = l.lastElementChild, b = el.querySelector('b');
     const de = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2 }, vers = { x: rc.left + rc.width / 2, y: rc.top + rc.height / 2 };
+    const coup = (k, dernier, bruit) => { // la vie descend (2/01 : commun aux gouttes et aux autres animations)
+      sp.textContent = '❤️' + Math.round(v0 + (v1 - v0) * k); l.classList.remove('touche'); void l.offsetWidth; l.classList.add('touche');
+      if (bruit) sfx.metal?.(0.35);
+      if (dernier) {
+        if (moi) { const h = document.getElementById('vies'); h.textContent = `❤️ ${v1}${innerWidth > 600 ? ` / ${partie.moi.pvMax || ''} PV` : ''}`; h.classList.remove('touche'); void h.offsetWidth; h.classList.add('touche'); }
+        secouer(0.004); sfx.metal(0.9); if (fin) { el.innerHTML = `💔 −${deg} PV<small>${esc(sous)}</small>`; el.classList.add('degats', 'flash'); T(() => el.classList.add('fin'), 700); }
+      }
+    };
+    // 2/01 : l'animation de CELUI QUI FRAPPE, chez les deux joueurs (src/cosmetiques.js) ; par défaut, les gouttes ci-dessous
+    const frappeur = moi ? (r.melee != null ? partie.joueurs.find(j => j.id === r.melee) : adv) : null, anim = moi ? animationDe(frappeur) : animEquipee(save);
+    if (anim !== ANIM_PV_DEFAUT) {
+      const qui = egal ? (moi ? partie.sesToupies : partie.mesToupies).filter(t => t.lancee) : gagnantes;
+      jouerAnimationPV(anim, { rect: rc, T, els: animPV.els, coup: (k, dernier) => { if (b && compte) b.textContent = Math.round(brutDrain * (1 - k)) + ' %'; coup(k, dernier, true); },
+        src: () => { const p = qui.slice(0, 6).map(t => surEcran([t])).filter(Boolean); return p.length ? p : [de]; } });
+      return;
+    }
     for (let i = 0; i < N; i++) T(() => {
       const g = document.createElement('div'); g.className = 'pv-goutte'; document.body.appendChild(g); animPV.els.push(g);
       const a = g.animate([{ left: de.x + 'px', top: de.y + 'px', transform: 'translate(-50%,-50%) scale(1.2)' },
@@ -1116,12 +1138,7 @@ function animerPV(gagne) {
         { left: vers.x + 'px', top: vers.y + 'px', transform: 'translate(-50%,-50%) scale(.5)' }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
       const k = (i + 1) / N; if (b && compte) b.textContent = Math.round(brutDrain * (1 - k)) + ' %';
       a.onfinish = () => {
-        g.remove(); sp.textContent = '❤️' + Math.round(v0 + (v1 - v0) * k); l.classList.remove('touche'); void l.offsetWidth; l.classList.add('touche');
-        if (i % 3 === 0) sfx.metal?.(0.35);
-        if (i === N - 1) {
-          if (moi) { const h = document.getElementById('vies'); h.textContent = `❤️ ${v1}${innerWidth > 600 ? ` / ${partie.moi.pvMax || ''} PV` : ''}`; h.classList.remove('touche'); void h.offsetWidth; h.classList.add('touche'); }
-          secouer(0.004); sfx.metal(0.9); if (fin) { el.innerHTML = `💔 −${deg} PV<small>${esc(sous)}</small>`; el.classList.add('degats', 'flash'); T(() => el.classList.add('fin'), 700); }
-        }
+        g.remove(); coup(k, i === N - 1, i % 3 === 0);
       };
     }, (i * ms) / N);
   };
@@ -1387,7 +1404,7 @@ $('defiCreerCompte').onclick = () => ouvrirCompte();
 majNomDefi();
 const statut = t => { $('statutDefi').textContent = t; };
 // Salon d'attente multijoueur (2 à 8 joueurs, multi.js) : on crée, les amis entrent le code, l'hôte lance quand il veut
-const profilMoi = () => ({ pseudo: monNom(), equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() });
+const profilMoi = () => ({ pseudo: monNom(), equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes(), animPV: animEquipee(save) });
 function majSalon({ ouvert = true } = {}) {
   $('ami').classList.toggle('en-salon', ouvert);
   $('salonAmi').classList.toggle('cache', !ouvert);
@@ -1480,7 +1497,7 @@ $('lancerDefi').onclick = () => pendantRecherche(() => lancerMulti()) || lancerM
 function brancher(c, hote) {
   conn = c;
   statut(hote ? 'En attente de ton ami…' : 'Connexion à ton ami…');
-  const moi = { pseudo: monNom(), equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes() };
+  const moi = { pseudo: monNom(), equipe: { ...save.equipe }, nivPieces: { ...save.niveauxPieces }, terrain: save.terrain, bureau: save.bureau || 'bois', skins: skinsPortes(), animPV: animEquipee(save) };
   let lance = false, ami = null;
   majSalon({ hote });
   // Salon (Louis, 29/11) : quand l'ami arrive, la partie NE démarre PAS toute seule : l'hôte la lance quand il veut

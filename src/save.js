@@ -62,6 +62,7 @@ function neuf() {
     epoque: EPOQUE,
     boitesSansLegendaire: 0, // compteur de la garantie (légendaire assuré à la 30e boîte)
     skins: {}, // skins gagnés : id de pièce → [familles] (doublon d'une pièce déjà au niveau 5)
+    cosmetiques: [], animPV: 'gouttes', // 2/01 : animations de fin de duel possédées et équipée (src/cosmetiques.js)
     skinsChoisis: {}, // skin porté par pièce (propre à chaque build) : id de pièce → famille
     bureaux: ['bois'], // bureaux gagnés (le bois au départ, les autres dans les boîtes mystère)
     bureau: 'bois',

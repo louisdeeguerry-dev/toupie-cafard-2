@@ -1785,6 +1785,9 @@ export default {
 // 30/12 au soir : fenêtre de chat à onglets (src/communaute.js)
 "Général": "General", "💬 Chat": "💬 Chat", "🚫 Bloquer": "🚫 Block", "Écrire à un ami": "Write to a friend", "Réglages du chat": "Chat settings", "En ligne": "Online", "Hors ligne": "Offline", "Montrer à mes amis que je suis en ligne": "Show my friends that I'm online", "Transparence du fond": "Background transparency", "Taille du texte": "Text size", "Petit texte": "Small text", "Texte moyen": "Medium text", "Grand texte": "Large text", "Remettre comme avant": "Reset to default", "Changer la taille": "Resize", "Glisser pour déplacer": "Drag to move", "Chat (glisser pour déplacer)": "Chat (drag to move)", "Replier le chat": "Collapse the chat", "Fermer la conversation": "Close the conversation",
 "Pour parler aux autres joueurs, connecte-toi depuis l'accueil après la partie.": "To talk to other players, log in from the home screen after the game.",
+// 2/01 : cosmétiques (src/cosmetiques.js)
+"Cartons": "Boxes", "Cosmétiques": "Cosmetics", "Animations de fin de duel": "End-of-duel animations", "Elles jouent quand tu retires des points de vie à l'adversaire, et il les voit aussi. Touche une image pour l'aperçu.": "They play when you take health from your opponent, who sees them too. Tap a picture for a preview.",
+"Gouttes": "Drops", "Boulets d'acier": "Steel balls", "Laser": "Laser", "Foudre": "Lightning", "Marteau": "Hammer", "Équiper": "Equip", "Équipée": "Equipped", "Bientôt": "Soon", "Voir l'animation": "Play the animation",
 // 2/01 : « Mes cartons » (src/mesCartons.js)
 "Mes cartons": "My boxes", "Ouvrir mes cartons": "Open my boxes", "🔩 Cartons en écrous": "🔩 Boxes for nuts", "Cartons en écrous": "Boxes for nuts", "boîtes à ouvrir": "boxes to open", "Ouvrir ({n})": "Open ({n})", "💶 Cartons en euros": "💶 Boxes for euros",
 // 31/12 : groupes entre amis (src/groupes.js)

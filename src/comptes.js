@@ -19,6 +19,7 @@ import { t, demarrerLangue } from './i18n.js';
 import { fusionSucces } from './succes.js';
 import { fusionBoitesRang } from './progression.js';
 import { fusionRecompensesMois } from './recompensesRang.js'; // 29/12 : récompenses de fin de mois, jamais données deux fois // 25/12 : boîtes de rang du classé, jamais données deux fois
+import { fusionCosmetiques } from './cosmetiques.js'; // 2/01 : rien de possédé ne se perd
 import { fusionCadeaux } from './cadeaux.js'; // 27/12 : cadeau du lien (?cadeau=insta), jamais donné deux fois
 import * as origines from './origines.js'; // 27/12 : journal de progression : lignée, copies écartées, envoi (compte connecté seulement)
 
@@ -188,7 +189,7 @@ function fusionTuto(donnees, autres, recompenseSansCompte = false) {
 }
 // 25/12 : une copie écartée peut avoir reçu des boîtes de rang (classé) : la gardée les note aussi (sinon le rang les redonnerait)
 const boitesDe = brutOuObjet => { try { return typeof brutOuObjet === 'string' ? JSON.parse(brutOuObjet) : brutOuObjet; } catch { return null; } };
-const rangsDe = (d, remplacees) => { let c = false; if (d) for (const r of remplacees) { const o = boitesDe(r); if (fusionBoitesRang(d, o)) c = true; if (!globalThis.__SANS_CADEAU_LIEN && fusionCadeaux(d, o)) c = true; if (fusionRecompensesMois(d, o)) c = true; } return c; }; // 27/12 : et les cadeaux du lien (même règle)
+const rangsDe = (d, remplacees) => { let c = false; if (d) for (const r of remplacees) { const o = boitesDe(r); if (fusionBoitesRang(d, o)) c = true; if (!globalThis.__SANS_CADEAU_LIEN && fusionCadeaux(d, o)) c = true; if (fusionRecompensesMois(d, o)) c = true; if (fusionCosmetiques(d, o)) c = true; } return c; }; // 27/12 : et les cadeaux du lien (même règle)
 // 27/12 : journal de progression : copie reprise d'en ligne = nouvelle lignée ; boîtes de la fusion notées « fusion » ; copies remplacées
 // notées « ecarte ». true si d a changé (jamais rien si le suivi est coupé).
 const suiviCopie = (d, remplacees, reprise) => {

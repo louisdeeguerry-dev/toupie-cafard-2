@@ -537,7 +537,7 @@ function lancerDuels() {
     M.paires.push([a, b]); M.derniers[a.id] = b.id; M.derniers[b.id] = a.id;
     { const k = a.id < b.id ? a.id + '|' + b.id : b.id + '|' + a.id; M.rencontres[k] = (M.rencontres[k] || 0) + 1; }
     for (const j of [a, b]) infos[j.id] = { nom: j.nom, bot: !!j.bot, fantome: !!j.fantome, equipe: j.equipe, nivPieces: j.nivPieces, niveaux: j.niveaux,
-      bureau: j.bureau, skins: j.skins, terrain: j.terrain, habilete: j.habilete, style: j.style, vies: j.vies };
+      bureau: j.bureau, skins: j.skins, animPV: j.animPV, terrain: j.terrain, habilete: j.habilete, style: j.style, vies: j.vies };
     if (a.bot && b.bot) { const g = duelSimule(a, b); appliquer(a, b, g === a ? true : false, degatsPV(resteSimule(), e)); M.resolus[cle] = true; }
   }
   M.deg = deg;
@@ -665,7 +665,7 @@ export function quitterPartie(volontaire = true) {
 // ---------------------------------------------------------------- Migration d'hôte (16/12)
 const cloner = o => { try { return o == null ? o : JSON.parse(JSON.stringify(o)); } catch { return null; } };
 // Ce que l'hôte garde de SA toupie dans l'archive (partie.moi porte aussi l'état local du jeu, inutile aux autres)
-const CHAMPS_MOI = ['id', 'nom', 'pseudo', 'bot', 'vies', 'pvMax', 'niveaux', 'achats', 'aug', 'elimine', 'place', 'equipe', 'nivPieces', 'terrain', 'bureau', 'skins',
+const CHAMPS_MOI = ['id', 'nom', 'pseudo', 'bot', 'vies', 'pvMax', 'niveaux', 'achats', 'aug', 'elimine', 'place', 'equipe', 'nivPieces', 'terrain', 'bureau', 'skins', 'animPV',
   'habilete', 'style', 'focus', 'strategie', 'argent', 'depense', 'interetsTouches', 'resteInterets', 'gainsAug'];
 const resumeMoi = j => ({ ...cloner(Object.fromEntries(CHAMPS_MOI.filter(k => k in j).map(k => [k, j[k]]))), distant: !j.bot });
 const resume = j => j === partie.moi ? resumeMoi(j) : cloner(j);

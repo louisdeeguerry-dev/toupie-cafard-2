@@ -9,8 +9,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 |---|---|---|
 | `__ACHATS_ENTIERS_AVANT_31_12` | src/data/boutique.js:96, src/data/boutique.js:97, src/data/notes.js:37 | (au 31/12 : Lames, Inertie, Feu, Blocage, Laser, Amplification). Joueur et bots. Avant : globalThis.__ACHATS_ENTIERS_AVANT_31_12 = true (docs/LAMES-31-12.md) |
 | `__AIDE_STATS_AVANT` | src/stats.js:530, src/stats.js:574, src/stats.js:575 | Ancien affichage (sans ces lignes) : globalThis.__AIDE_STATS_AVANT = true |
-| `__ALLEGE_AVANT` | src/decorTerrains.js:105, src/fx.js:236, src/main.js:999, src/main.js:1021 (+2) | 30/12 : la page est mesurée quatre fois par seconde, plus à chaque image |
-| `__AMBIANCE_MENUS` | src/main.js:1038 | 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans le |
+| `__ALLEGE_AVANT` | src/decorTerrains.js:105, src/fx.js:236, src/main.js:1005, src/main.js:1027 (+2) | 30/12 : la page est mesurée quatre fois par seconde, plus à chaque image |
+| `__AMBIANCE_MENUS` | src/main.js:1044 | 17/12 (Louis : des bruits qui restent à la fin des parties) : le fond sonore du bureau s'arrête (en fondu) en quittant la partie ; avant : il continuait dans le |
 | `__AMPLI_FX_AVANT_28_12` | src/amplificationFx.js:5, src/amplificationFx.js:101 | Appelé par majCharge (physics.js), chez l'hôte comme chez l'invité, avec le seul nombre de charges. Avant : globalThis.__AMPLI_FX_AVANT_28_12 = true |
 | `__AMPLI_UNE_CHARGE` | src/amplificationFx.js:101, src/bots.js:321, src/data/aide-stats.js:38, src/data/aide-stats.js:79 (+7) | 27/12 : valeurs fixes (dégâts ajoutés) ; ancienne règle, une seule charge |
 | `__ANCIEN_17_12` | src/bots.js:115, src/config.js:126, src/config.js:141, src/config.js:142 (+22) | 8/12 (Louis : beaucoup de joueurs attendent les autres) : contre les cafards, ×2 dès 1,5 s après le lancer, ×3 dès 4 s (puis la rampe jusqu'à ×8) |
@@ -27,16 +27,16 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__ATTAQUE_AVANT_25_12` | src/bots.js:302, src/bots.js:303, src/data/pieces.js:707, src/data/pieces.js:708 | Refaire : tests/equilibrage/recaler-duel-bots.mjs. Ancien (16/12) : globalThis.__ATTAQUE_AVANT_25_12 = true |
 | `__AUG_FX` | src/data/augmentes.js:105 | tests seulement (réglage automatique), comme __POINT |
 | `__AVANT_K2` | src/config.js:144, src/config.js:145, src/data/boutique.js:91, src/data/boutique.js:92 (+2) | (vie é1 4,1 → 2,8 · é3 3,8 → 3,0 · é10 11,4 → 8,3). Ancien : globalThis.__AVANT_K2 = true |
-| `__BADGE_X2_AVANT_26_12` | src/main.js:1261, src/main.js:1262 | 26/12 (chef de projet) : badge « 🎟️ Pass » au lieu de « ×2 » (les montants sont déjà doublés). Ancien badge : globalThis.__BADGE_X2_AVANT_26_12 = true |
+| `__BADGE_X2_AVANT_26_12` | src/main.js:1278, src/main.js:1279 | 26/12 (chef de projet) : badge « 🎟️ Pass » au lieu de « ×2 » (les montants sont déjà doublés). Ancien badge : globalThis.__BADGE_X2_AVANT_26_12 = true |
 | `__BAISSE_MULT` | src/data/pieces.js:415, src/data/pieces.js:683, src/stats.js:160, src/stats.js:172 (+2) | Même effet qu'avant pour le 1er point. (1er essai du 17/12, multiplicatif : base × e^(−a·L), globalThis.__BAISSE_MULT = true) |
 | `__BLOCAGE_DUEL_SEUL` | src/config.js:26, src/config.js:31 | perdue au contact est annulée (la toupie rebondit et frappe normalement). Seulement avec les réglages du 29/12. Avant : globalThis.__BLOCAGE_DUEL_SEUL = true |
 | `__BLOCAGE_PRIX_AVANT_29_12` | src/data/pieces.js:466, src/data/pieces.js:468 | 29/12 (docs/MEMES-STATS-29-12.md) : Blocage × 1 → × 2,5, valeur inchangée, pièces suivies par le budget : avec ses pièces il finissait 1,8e en moyenne. Avant :  |
 | `__BLOCAGE_SOUFFLE` | src/data/aide-stats.js:29, src/stats.js:261, src/stats.js:263, src/stats.js:264 (+1) | point (1 point de Blocage en trop = 1 point d'Endurance). Avant (8/12) : du Second souffle (globalThis.__BLOCAGE_SOUFFLE = true). |
 | `__BOITE_CAFARD_2` | src/magasin3d.js:73 | 24/12 : nom public Toupie Royale (ancien : globalThis.__BOITE_CAFARD_2) |
 | `__BOITES_RANG_AVANT` | src/progression.js:62 |  |
-| `__BOTS_VISIBLES` | src/data/pseudos.js:6, src/data/pseudos.js:7, src/main.js:1403, src/main.js:1445 (+4) | Ancien comportement (liste fixe NOMS_BOTS + symbole 🤖) : globalThis.__BOTS_VISIBLES = true. |
+| `__BOTS_VISIBLES` | src/data/pseudos.js:6, src/data/pseudos.js:7, src/main.js:1420, src/main.js:1462 (+4) | Ancien comportement (liste fixe NOMS_BOTS + symbole 🤖) : globalThis.__BOTS_VISIBLES = true. |
 | `__BOUTIQUE_3D` | src/boutique3d.js:23 |  |
-| `__BOUTIQUE_APRES_QUITTER` | src/main.js:746, src/ui.js:864 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
+| `__BOUTIQUE_APRES_QUITTER` | src/main.js:752, src/ui.js:864 | 17/12 soir (Louis) : quitter pendant la boutique la ferme |
 | `__BOUTIQUE_TEL_AVANT` | src/boutique3d.js:29 | 27/12 : boutique sur téléphone. globalThis.__BOUTIQUE_TEL_AVANT = true : ancien cadrage, ancien panneau, ancienne résolution |
 | `__BRUITS_CAFARDS` | src/audio.js:788, src/audio.js:903 | Anciens bruits de cafards : globalThis.__BRUITS_CAFARDS = true (et toujours quand les cafards sont dessinés : ?gobelins=0). |
 | `__BUDGET_POINTS` | src/data/pieces.js:512 |  |
@@ -44,9 +44,9 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__BUREAU2` | src/bureau2.js:1, src/bureau2.js:7, src/bureau2.js:8 | Bureau en bois, version 2 (24/12, Louis : « quelque chose de plus esthétique pour le bureau »). Choisi par Louis le 24/12 : bureau normal. Ancien : ?bureau2=0 o |
 | `__CAFARDS_ANCIEN` | src/bots.js:109, src/bots.js:135 | (jouerLancerBotAncien, comparaison : globalThis.__CAFARDS_ANCIEN = true). |
 | `__CAFARDS_DESSIN` | src/audio.js:903, src/bugs.js:20, src/bugs.js:23 | interrupteur : globalThis.__CAFARDS_DESSIN = true. Ancien réglage d'essai (éteint par défaut) : globalThis.__GOBELINS_ESSAI = true |
-| `__CAMERA_DUEL_AVANT` | src/camSuivi.js:61, src/main.js:1028, src/parametres.js:23, src/parametres.js:89 | Ancien (vue de dessus) : globalThis.__CAMERA_DUEL_AVANT = true ; défaut : version A, sans rotation (Louis, 25/12) ; version B, qui tourne : globalThis.__CAMERA_ |
+| `__CAMERA_DUEL_AVANT` | src/camSuivi.js:61, src/main.js:1034, src/parametres.js:23, src/parametres.js:89 | Ancien (vue de dessus) : globalThis.__CAMERA_DUEL_AVANT = true ; défaut : version A, sans rotation (Louis, 25/12) ; version B, qui tourne : globalThis.__CAMERA_ |
 | `__CAMERA_DUEL_TOURNE` | src/camSuivi.js:61, src/camSuivi.js:68 | Ancien (vue de dessus) : globalThis.__CAMERA_DUEL_AVANT = true ; défaut : version A, sans rotation (Louis, 25/12) ; version B, qui tourne : globalThis.__CAMERA_ |
-| `__CAMERA_GOBELINS_AVANT` | src/camSuivi.js:4, src/main.js:1027, src/parametres.js:22, src/parametres.js:89 | Ancien (vue de dessus tout le temps) : globalThis.__CAMERA_GOBELINS_AVANT = true |
+| `__CAMERA_GOBELINS_AVANT` | src/camSuivi.js:4, src/main.js:1033, src/parametres.js:22, src/parametres.js:89 | Ancien (vue de dessus tout le temps) : globalThis.__CAMERA_GOBELINS_AVANT = true |
 | `__CARRE_AVANT_30_12` | src/config.js:94, src/config.js:95, src/data/notes.js:147 | donc 27 % de surface en plus. Demi-côté = rayon × √π ÷ 2 (0,886) : même surface ; les lanceurs avancent d'autant. Avant : globalThis.__CARRE_AVANT_30_12 = true |
 | `__CHANCE_AVANT_01_01` | src/data/notes.js:29, src/data/pieces.js:497, src/data/pieces.js:498 | avant : globalThis.__CHANCE_AVANT_01_01 |
 | `__CHANCE_DIV37` | src/data/pieces.js:427, src/data/pieces.js:428 | 17/12 soir (Louis) : « on ne comprend pas pourquoi la Chance est divisée par 3,7 » : division annulée, 1 point de Chance a la même force qu'avant le 17/12 (7,33 |
@@ -66,11 +66,12 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__COMMUNAUTE_AVANT_30_12` | src/communaute.js:17, src/data/notes.js:176 | avant l'ouverture : globalThis.__COMMUNAUTE_AVANT_30_12 = true |
 | `__COMPOSITION_17_12` | src/data/cafards.js:49, src/data/cafards.js:57 | Parts multiples de 0,1 ou mélange final : 10 gobelins → 3 gros à l'étape 3 ; 2 gros, 2 blindés, 1 coureur, 1 piégeur à la 4. Ancien : globalThis.__COMPOSITION_1 |
 | `__COMPOSITION_V1` | src/data/cafards.js:44, src/data/cafards.js:45, src/data/cafards.js:57 | 17/12 soir (Louis) : étapes 1 à 3 = cafards de base seulement, les espèces plus grosses (qui rapportent plus) arrivent ensuite : le mélange est décalé de 2 étap |
-| `__COMPTE_OBLIGATOIRE` | src/comptes.js:6, src/comptes.js:504 | reprend la progression locale. Ancien écran obligatoire à l'arrivée : globalThis.__COMPTE_OBLIGATOIRE = true. |
-| `__COMPTES_RELANCES_AUTO` | src/comptes.js:81, src/comptes.js:82 | 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). A |
-| `__COMPTES_SESSION_STRICTE` | src/comptes.js:56, src/comptes.js:58, src/comptes.js:360, src/comptes.js:519 | Ancien comportement (toute erreur = écran de connexion) : globalThis.__COMPTES_SESSION_STRICTE = true |
-| `__COPIE_ABIMEE_AVANT_01_01` | src/comptes.js:279, src/comptes.js:281 | suivant devient un conflit, le joueur choisit. L'abîmée est gardée de côté. Ancien : globalThis.__COPIE_ABIMEE_AVANT_01_01 = true |
+| `__COMPTE_OBLIGATOIRE` | src/comptes.js:6, src/comptes.js:505 | reprend la progression locale. Ancien écran obligatoire à l'arrivée : globalThis.__COMPTE_OBLIGATOIRE = true. |
+| `__COMPTES_RELANCES_AUTO` | src/comptes.js:82, src/comptes.js:83 | 24/12 : sans les relances automatiques de supabase-js (service injoignable au démarrage : le jeu attendait ~8 s au lieu de ~1 s ; on relance déjà nous-mêmes). A |
+| `__COMPTES_SESSION_STRICTE` | src/comptes.js:57, src/comptes.js:59, src/comptes.js:361, src/comptes.js:520 | Ancien comportement (toute erreur = écran de connexion) : globalThis.__COMPTES_SESSION_STRICTE = true |
+| `__COPIE_ABIMEE_AVANT_01_01` | src/comptes.js:280, src/comptes.js:282 | suivant devient un conflit, le joueur choisit. L'abîmée est gardée de côté. Ancien : globalThis.__COPIE_ABIMEE_AVANT_01_01 = true |
 | `__CORRECTIONS_AVANT_31_12` | src/data/notes.js:64, src/data/pieces.js:486, src/data/pieces.js:487 | docs/STATS-31-12.md ; avant : globalThis.__CORRECTIONS_AVANT_31_12 et globalThis.__TOURBILLON_AVANT_31_12 |
+| `__COSMETIQUES_AVANT_02_01` | src/cosmetiques.js:3, src/cosmetiques.js:7 | Comme avant : globalThis.__COSMETIQUES_AVANT_02_01 = true. L'animation d'origine (« gouttes ») est gratuite et toujours possédée. |
 | `__COUP_CAFARD_VITESSE` | src/config.js:67, src/physics.js:669 | au lancer le rapport vaut 1, donc K = l'ancien 1er coup de la toupie de base (2,6 × 1,45 × 1,5 = 5,66 PV). Coup selon la vitesse (K_CAFARD) : globalThis.__COUP_ |
 | `__COUP_DIFFERENT_AVANT_28_12` | src/config.js:14, src/config.js:33 | Preuve : tests/meme-coup.mjs ; docs/MEME-COUP-28-12.md. Ancien jeu exact : globalThis.__COUP_DIFFERENT_AVANT_28_12 = true |
 | `__COUPS_AVANT_29_12` | src/config.js:17, src/config.js:24, src/config.js:29, src/config.js:32 (+3) | Va avec les dégâts par achat (POINT, pieces.js) : ils baissaient seuls les gobelins tués. docs/REGLAGE-29-12.md. Avant : globalThis.__COUPS_AVANT_29_12 = true |
@@ -99,14 +100,14 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__DUEL_BOTS_AVANT_29_12` | src/bots.js:307, src/bots.js:308 |  |
 | `__DUEL_BOTS_AVANT_30_12` | src/bots.js:307 |  |
 | `__DUEL_FLUIDE_AVANT_31_12` | src/data/notes.js:73, src/lecture-duel.js:5, src/lecture-duel.js:7 | Ancienne lecture : globalThis.__DUEL_FLUIDE_AVANT_31_12 = true (l'hôte reprend aussi l'ancien envoi). |
-| `__DUEL_HUD_AVANT` | src/main.js:144 |  |
+| `__DUEL_HUD_AVANT` | src/main.js:147 |  |
 | `__DUEL_PRECHARGE_AVANT` | src/topMesh.js:73 | 27/12 : true = ancien chargement du duel (shaders de l'écran VS et des toupies compilés d'un coup à l'ouverture, image figée) |
 | `__DUEL_RESEAU_AVANT` | src/match.js:41 |  |
 | `__ECART_RANG` | src/bots.js:68, src/bots.js:75 | essai : globalThis.__ECART_RANG (0 = bots tous au niveau du rang) |
 | `__ECARTS` | src/config.js:24 |  |
 | `__ECARTS_AVANT_29_12` | src/config.js:20, src/config.js:24 | defense : l'effet de l'Inertie sur les chocs, contre un gobelin comme contre une toupie, × defense (combat.js, partRecue) ; ni l'usure ni les murs. Avant : glob |
 | `__ECARTS_AVANT_30_12` | src/config.js:22, src/data/notes.js:151, src/data/pieces.js:469 | de 17 stats recalés autour (REGLAGE_30_12, data/pieces.js). docs/GRAND-TABLEAU-30-12.md. TOUT le réglage d'avant, bots compris : globalThis.__ECARTS_AVANT_30_12 |
-| `__EFFACER_PIECES_INCONNUES` | src/save.js:101, src/save.js:102 | (avant, elle était effacée, et la copie renvoyée en ligne la perdait). Ancien : globalThis.__EFFACER_PIECES_INCONNUES = true |
+| `__EFFACER_PIECES_INCONNUES` | src/save.js:102, src/save.js:103 | (avant, elle était effacée, et la copie renvoyée en ligne la perdait). Ancien : globalThis.__EFFACER_PIECES_INCONNUES = true |
 | `__EFFETS_UN_PAR_UN_AVANT` | src/data/notes.js:122, src/effetsGroupes.js:4, src/effetsGroupes.js:9 | Ancien rendu : globalThis.__EFFETS_UN_PAR_UN_AVANT = true avant le chargement. |
 | `__EGALITE_03` | src/config.js:134 | s : deux toupies qui tombent à moins de 0,1 s d'écart = égalité (les deux joueurs perdent leurs vies). 18/12, décision de Louis : 0,3 → 0,1 (nul presque impossi |
 | `__ELAN_AVANT_27_12` | src/data/pieces.js:77 | 27/12 (Louis : un point d'Élan doit donner plus d'élan qu'un point de Coup de pouce) : docs/REGLAGES-27-12.md. Ancien : globalThis.__ELAN_AVANT_27_12 = true |
@@ -130,7 +131,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__FLAIR` | src/physics.js:529, src/physics.js:530 | 20/12 (Louis : seulement des déplacements aléatoires, la danse) : Flair retiré ; il revient avec globalThis.__FLAIR = true |
 | `__FORMES_AVANT_EMBOITEMENT` | src/piecesUniques.js:8, src/piecesUniques.js:9, src/topMesh.js:15, src/topMesh.js:16 | 18/12 (étape 3) : formes ramenées dans leur gabarit d'emboîtement ; anciennes formes : globalThis.__FORMES_AVANT_EMBOITEMENT = true |
 | `__FUSION_RANG_SANS_BOITE` | src/progression.js:76 |  |
-| `__fusionEnJeu` | src/comptes.js:274 | 27/12 : cadeaux gardés aussi dans le jeu ouvert (main.js) |
+| `__fusionEnJeu` | src/comptes.js:275 | 27/12 : cadeaux gardés aussi dans le jeu ouvert (main.js) |
 | `__fxRecus` | src/match.js:954 | compteur pour les tests (effets vus par l'invité) |
 | `__GESTE_DUEL_AVANT_28_12` | src/decisionPouce.js:14, src/decisionPouce.js:85 | Avant (surprise 0,35 s, sans patience) : globalThis.__GESTE_DUEL_AVANT_28_12. Mesures : docs/DECISION-POUCE.md. |
 | `__GLISSANTES_AVANT_27_12` | src/data/pieces.js:80, src/data/pieces.js:329 | deuxième stat paie le reste (−1,41). Savonnette : Diamètre et pas Élan, dont les malus sont déjà au plafond commun. Ancien : globalThis.__GLISSANTES_AVANT_27_12 |
@@ -151,7 +152,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__HAUSSE_PRIME_ROUND` | src/config.js:62 | 19/12 : argent des cafards × 1,1 à chaque étape (CAFARDS.primeEtape) — remplacé le soir même par le logarithme, ci-dessous |
 | `__HYDRE_AVANT_19_12` | src/augmentes.js:76, src/augmentes.js:77, src/stats.js:167, src/stats.js:170 | 1 − 2 × 0,61 de tr/min). Ancien : globalThis.__HYDRE_AVANT_19_12 = true |
 | `__ICONES_MAISON` | src/icones.js:8, src/icones.js:9, src/socle-augmentes.js:52 | (licence MIT, SVG en dégradés), mêmes codes que nos dessins → assets/icones-fluent. Nos dessins : globalThis.__ICONES_MAISON = true. |
-| `__ICONES_MENU_EMOJI` | src/main.js:308, src/main.js:309 | de menu, à la place des emojis. Anciens emojis : globalThis.__ICONES_MENU_EMOJI = true |
+| `__ICONES_MENU_EMOJI` | src/main.js:312, src/main.js:313 | de menu, à la place des emojis. Anciens emojis : globalThis.__ICONES_MENU_EMOJI = true |
 | `__ICONES_STATS_EMOJI` | src/ui.js:205, src/ui.js:208 | Seulement dans la liste des stats (ailleurs, ces emojis ont d'autres sens). Anciens emojis : globalThis.__ICONES_STATS_EMOJI = true |
 | `__ICONES_UI_FLUENT` | src/icones.js:12, src/icones.js:13 | pour ces emojis-là, partout dans le jeu. Anciennes (Fluent) : globalThis.__ICONES_UI_FLUENT = true. |
 | `__INERTIE_DIVISE` | src/combat.js:51, src/combat.js:52 | 31/12, ESSAI ÉTEINT, à décider par Louis (docs/UNE-STAT-31-12.md) : globalThis.__INERTIE_DIVISE = k → coup ÷ (1 + k × Inertie), chaque achat ajoute le même pas  |
@@ -174,7 +175,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__MARCHE_SANS_DECOUVERTE` | src/marcheNoir.js:25, src/marcheNoir.js:34 | Une pièce déjà achetée aujourd'hui est découverte d'office. globalThis.__MARCHE_SANS_DECOUVERTE : tout est découvert (comme avant). |
 | `__MASSE_20` | src/config.js:9, src/config.js:10 | toupie de base. Tous les calculs utilisent poids ÷ MASSE_BASE : l'équilibrage ne change pas. Ancien : globalThis.__MASSE_20 = true (20 g). |
 | `__MATHS_17_12_NON` | src/data/pieces.js:431, src/data/pieces.js:432 | Chance de la boutique 4,62 → 2 (100 % de Chance = 15 points au lieu de 6,5 : très improbable). Ancien : globalThis.__MATHS_17_12_NON = true |
-| `__MDP_SANS_VOIR` | src/comptes.js:340, src/comptes.js:351 | (le navigateur ne propose d'enregistrer qu'un champ de type password). Ancien : globalThis.__MDP_SANS_VOIR = true. |
+| `__MDP_SANS_VOIR` | src/comptes.js:341, src/comptes.js:352 | (le navigateur ne propose d'enregistrer qu'un champ de type password). Ancien : globalThis.__MDP_SANS_VOIR = true. |
 | `__MES_CARTONS_AVANT_02_01` | src/data/notes.js:20, src/mesCartons.js:4, src/mesCartons.js:6 | src/mesCartons.js |
 | `__MISSION_AMI_AVANT_26_12` | src/missions.js:77, src/missions.js:78 | le mélange ne change pas (seule cette mission est remplacée par la suivante du tirage). Avec elle : globalThis.__MISSION_AMI_AVANT_26_12 = true |
 | `__MISSIONS_PARFAIT_AVANT_27_12` | src/missions.js:41, src/missions.js:42 | (AVANT_PARFAIT). Ancien : globalThis.__MISSIONS_PARFAIT_AVANT_27_12 = true |
@@ -182,13 +183,13 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__MODE_BOTS_AVANT` | src/progression.js:5, src/progression.js:7 | Récompenses, missions et succès : ceux de la partie normale ; jamais de points de rang. Ancien accueil : globalThis.__MODE_BOTS_AVANT. |
 | `__MONNAIE_SANS_CORRECTION` | src/save.js:25, src/save.js:26 | Retour en arrière : globalThis.__MONNAIE_SANS_CORRECTION = true (plus de correction, l'ancien montant est rendu, marqueur retiré). |
 | `__MONTAGE_7_AVANT` | src/topMesh.js:63 |  |
-| `__MOT_DEV_AVANT` | src/comptes.js:536, src/comptes.js:559 | essais (service factice). Ancien comportement (pas de bouton) : globalThis.__MOT_DEV_AVANT = true. |
+| `__MOT_DEV_AVANT` | src/comptes.js:537, src/comptes.js:560 | essais (service factice). Ancien comportement (pas de bouton) : globalThis.__MOT_DEV_AVANT = true. |
 | `__MULTI_AVANT_29_12` | src/data/augmentes.js:26, src/data/augmentes.js:92, src/data/boutique.js:11, src/data/boutique.js:12 (+1) | 29/12 (Louis) : le Multi-lancer se paie toujours plein tarif |
 | `__MULTIPLICATIONS_27_12` | src/augmentes.js:15, src/bots.js:322, src/data/aide-stats.js:38, src/data/aide-stats.js:39 (+17) | globalThis.__MULTIPLICATIONS_27_12 = true // ancien jeu : améliorations en × et ÷ au lieu de valeurs fixes (+X), voir docs/VALEURS-FIXES.md |
 | `__MUSIQUE_ACCUEIL_AVANT` | src/audio.js:635, src/audio.js:636 | 26/12 (Louis : « refaire un peu la musique de l'accueil […] un peu plus agréable, un peu plus douce ») : nouveau morceau d'accueil. Ancien : globalThis.__MUSIQU |
 | `__MUSIQUE_AVANT` | src/audio.js:624 |  |
 | `__MUSIQUE_BACH` | src/audio.js:633, src/audio.js:637, src/audio.js:662, src/audio.js:677 (+1) | 5 minutes, composées par outils/musique/composer.mjs (page d'écoute : ecoute-musique.html). Anciennes (Bach) : globalThis.__MUSIQUE_BACH = true. |
-| `__MUSIQUE_SANS_BOUTIQUE` | src/main.js:887, src/main.js:888 | la reprise du jeu, l'entrée dans une partie et la sortie restent immédiates. Ancien : globalThis.__MUSIQUE_SANS_BOUTIQUE = true. |
+| `__MUSIQUE_SANS_BOUTIQUE` | src/main.js:893, src/main.js:894 | la reprise du jeu, l'entrée dans une partie et la sortie restent immédiates. Ancien : globalThis.__MUSIQUE_SANS_BOUTIQUE = true. |
 | `__MUSIQUE_SYNTH` | src/audio.js:590, src/audio.js:598 | Paramètres, bouton musique et baisse pendant les jingles marchent pareil. Musique synthétisée v2 : globalThis.__MUSIQUE_SYNTH = true. |
 | `__MUSIQUE_UNIQUE` | src/audio.js:289, src/audio.js:290 | globalThis.__MUSIQUE_UNIQUE = true. |
 | `__MUSIQUE_V1` | src/audio.js:309, src/audio.js:383, src/audio.js:585, src/audio.js:598 | petites variations (avant : notes tirées au hasard à chaque temps). Ancienne musique : globalThis.__MUSIQUE_V1 = true. |
@@ -243,8 +244,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__PRIX_STAT` | src/data/boutique.js:51, src/data/boutique.js:58 | on règle la valeur du point dans la table POINT (src/data/pieces.js), pas le prix. PRIX_STAT ne sert plus (essai : globalThis.__PRIX_STAT = true). |
 | `__PRIX_STAT_UNIQUE` | src/data/boutique.js:48 | (le point garde le même effet partout, pièces comprises). Avant : 1 pour toutes. Ancien comportement : globalThis.__PRIX_STAT_UNIQUE = true. |
 | `__PROBA_EXP` | src/stats.js:177, src/stats.js:178 | extrêmes vient du prix (inflation) et de la valeur d'un point, pas de la formule. Essai 1 − e^(−x) : globalThis.__PROBA_EXP = true. |
-| `__PSEUDO_LIBRE_AVANT` | src/main.js:1379, src/main.js:1380 | Ancien (champ libre, save.pseudo) : globalThis.__PSEUDO_LIBRE_AVANT = true. |
-| `__PV_MOYENNE` | src/data/aide-stats.js:98, src/main.js:1016, src/main.js:1082, src/main.js:1083 (+3) | 20/12 : ÷ √(toupies lancées), tombées = 0 % |
+| `__PSEUDO_LIBRE_AVANT` | src/main.js:1396, src/main.js:1397 | Ancien (champ libre, save.pseudo) : globalThis.__PSEUDO_LIBRE_AVANT = true. |
+| `__PV_MOYENNE` | src/data/aide-stats.js:98, src/main.js:1022, src/main.js:1088, src/main.js:1089 (+3) | 20/12 : ÷ √(toupies lancées), tombées = 0 % |
 | `__QUALITE_AVANT` | src/parametres.js:48, src/parametres.js:53, src/parametres.js:63 | Ancien fonctionnement (elle ne faisait que baisser) : globalThis.__QUALITE_AVANT = true |
 | `__RANG_ACCUEIL_AVANT` | src/ui.js:1047, src/ui.js:1048 | Remplace la ligne du rang (ancienne interface) et le rang sous le nom du build (vitrine). Ancien affichage : globalThis.__RANG_ACCUEIL_AVANT |
 | `__RARETE_POIDS` | src/config.js:209, src/config.js:210, src/data/pieces.js:428 | src/data/pieces.js), qui s'applique aussi aux pièces. Ancien modèle (poids qui grossissent) : globalThis.__RARETE_POIDS = true. |
@@ -265,11 +266,11 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SANS_ANTI_TRAVERSEE` | src/physics.js:793, src/physics.js:971 | 27/12 : sans l'anti-traversée (ancien) : globalThis.__SANS_ANTI_TRAVERSEE = true |
 | `__SANS_ANTI_TRAVERSEE_GOBELINS` | src/physics.js:485, src/physics.js:676 | un contact : on la ramène au point de contact, le long de son trajet du pas. Ancien : globalThis.__SANS_ANTI_TRAVERSEE_GOBELINS = true |
 | `__SANS_AVIS_CARTE` | src/carte-graphique.js:2, src/carte-graphique.js:11 | le jeu le dit UNE fois, avec la marche à suivre. Rien ne s'affiche sur un appareil normal. Coupé : globalThis.__SANS_AVIS_CARTE = true |
-| `__SANS_BOUTON_VUE` | src/main.js:1026 |  |
-| `__SANS_CADEAU_LIEN` | src/cadeaux.js:4, src/cadeaux.js:38, src/cadeaux.js:52, src/comptes.js:191 (+2) | Ancien comportement (lien ignoré) : globalThis.__SANS_CADEAU_LIEN = true |
+| `__SANS_BOUTON_VUE` | src/main.js:1032 |  |
+| `__SANS_CADEAU_LIEN` | src/cadeaux.js:4, src/cadeaux.js:38, src/cadeaux.js:52, src/comptes.js:192 (+2) | Ancien comportement (lien ignoré) : globalThis.__SANS_CADEAU_LIEN = true |
 | `__SANS_CHAT_DEFI_30_12` | src/communaute.js:384, src/data/notes.js:191 |  |
 | `__SANS_CHOIX_BUILD_31_12` | src/choixBuild.js:3, src/data/notes.js:81, src/multi.js:353, src/multi.js:354 | Tant que tous n'ont pas validé, on peut changer d'avis. Temps écoulé : le build équipé part. Ancien fonctionnement : globalThis.__SANS_CHOIX_BUILD_31_12 = true |
-| `__SANS_COMPTEUR_26_12` | src/main.js:9, src/main.js:564, src/main.js:699, src/match.js:778 (+1) | 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_2 |
+| `__SANS_COMPTEUR_26_12` | src/main.js:9, src/main.js:569, src/main.js:704, src/match.js:778 (+1) | 26/12 (Louis : « Oui, tu peux mettre le compteur en ligne », 25/12) : compteur anonyme de joueurs, src/compteur.js. Sans compteur : globalThis.__SANS_COMPTEUR_2 |
 | `__SANS_CONCOURS` | src/concours.js:8, src/concours.js:18, src/concours.js:38, src/concours.js:49 | Sans le bouton, la fenêtre, la date ni la phrase : globalThis.__SANS_CONCOURS |
 | `__SANS_COUP_DE_POUCE` | src/coupDePouce.js:5, src/match.js:1214, src/match.js:1223, src/match.js:1230 (+6) | 26/12 : sans le Coup de pouce (ni geste, ni stat, ni bots, ni modèle des simulations) : globalThis.__SANS_COUP_DE_POUCE = true. |
 | `__SANS_DEGATS_GOBELINS` | src/data/notes.js:195, src/match.js:928, src/match.js:931 | affiche ses dégâts sous le gobelin (l'argent du gobelin écrasé reste au-dessus). Avant (« 💥 CRITIQUE » seul) : globalThis.__SANS_DEGATS_GOBELINS = true |
@@ -298,7 +299,7 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SANS_RETOUR_PARTIE` | src/classe.js:314, src/classe.js:331, src/classe.js:358, src/classe.js:449 (+3) | 26/12 : page rechargée : je rentre d'abord dans MA partie (même hôte ou non) |
 | `__SANS_SOCLE` | src/socle-augmentes.js:5, src/socle-augmentes.js:138 | rareté avec l'icône de l'augmente (vide et gris tant qu'elle n'est pas choisie). Interrupteur : globalThis.__SANS_SOCLE. |
 | `__SANS_SOCLE_ADVERSE` | src/socle-augmentes.js:33, src/socle-augmentes.js:113 | De l'autre côté de l'arène, seulement en duel. Interrupteur : globalThis.__SANS_SOCLE_ADVERSE. |
-| `__SANS_SUIVI_BOITES` | src/comptes.js:195, src/origines.js:10 | coupe le journal de progression envoyé au serveur |
+| `__SANS_SUIVI_BOITES` | src/comptes.js:196, src/origines.js:10 | coupe le journal de progression envoyé au serveur |
 | `__SHADERS_BLOQUANTS_AVANT` | src/scene.js:116, src/scene.js:117 | Ancien fonctionnement : globalThis.__SHADERS_BLOQUANTS_AVANT = true avant le chargement. |
 | `__socle` | src/socle-augmentes.js:189 | tests |
 | `__SOCLE_PRES` | src/socle-augmentes.js:19, src/socle-augmentes.js:20, src/socle-augmentes.js:39 | Anciennes places : [0.66, 0.2] et [-0.26, 0.68] (globalThis.__SOCLE_PRES). |
@@ -307,9 +308,9 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__SONS_ELECTRO` | src/audio.js:87, src/audio.js:471, src/audio.js:473 | ce qui donne un son plus boisé ou cuivré. Ancien : globalThis.__SONS_ELECTRO = true. |
 | `__SONS_SYNTH` | src/audio.js:15, src/audio.js:22 | Ils REMPLACENT les sons synthétisés équivalents ; ancienne version : globalThis.__SONS_SYNTH = true. |
 | `__SOUFFLE_PRIX_AVANT_27_12` | src/data/boutique.js:55, src/data/pieces.js:468 | 27/12, vague 1 (équilibrer avec des joueurs forts) : le Second souffle coûte 3 fois le prix (place 2,3 → 4,1 au banc, à effet égal ; × 2 : 3,4, encore trop fort |
-| `__STATS_HUD_AVANT` | src/main.js:786, src/main.js:787 | et flotte par-dessus tous les écrans de partie, à la même place ; le panneau des stats s'ouvre au-dessus. Ancien : globalThis.__STATS_HUD_AVANT |
+| `__STATS_HUD_AVANT` | src/main.js:792, src/main.js:793 | et flotte par-dessus tous les écrans de partie, à la même place ; le panneau des stats s'ouvre au-dessus. Ancien : globalThis.__STATS_HUD_AVANT |
 | `__SUCCES_AVANT` | src/succes.js:6, src/succes.js:11 | Ancien jeu (aucun succès) : globalThis.__SUCCES_AVANT = true. |
-| `__SUCCES_BARRE_AVANT` | src/main.js:1231 |  |
+| `__SUCCES_BARRE_AVANT` | src/main.js:1248 |  |
 | `__tc2Etincelles` | src/fx.js:214, src/fx.js:252 | (pour les tests) |
 | `__tc2Perf` | src/boutique3d.js:132 |  |
 | `__TICTAC` | src/audio.js:1069, src/audio.js:1105 | oiseau (avant : tic-tac + oiseau) |
@@ -323,8 +324,8 @@ Les plus importants : `__ANCIEN_17_12` (tout l'équilibrage d'avant le 17/12), `
 | `__TORNADE_CAFARD_AVANT_25_12` | src/physics.js:74 |  |
 | `__TOUPIES_UNE_A_UNE_AVANT` | src/toupiesGroupees.js:3, src/toupiesGroupees.js:8 | pièce n'entre dans un lot que lorsque le programme du lot est prêt : rien ne disparaît. Ancien dessin : globalThis.__TOUPIES_UNE_A_UNE_AVANT = true |
 | `__TOURBILLON_AVANT_31_12` | src/data/notes.js:64, src/data/pieces.js:727, src/data/pieces.js:728 | docs/STATS-31-12.md ; avant : globalThis.__CORRECTIONS_AVANT_31_12 et globalThis.__TOURBILLON_AVANT_31_12 |
-| `__TUTO_DEUX_COMBATS` | src/main.js:680, src/main.js:681, src/tutoriel.js:32, src/tutoriel.js:39 (+1) | de fin (pas de boutique d'après-duel, pas de manche de plus). Ancien déroulé à deux duels : globalThis.__TUTO_DEUX_COMBATS = true |
-| `__TUTO_FUSION_AVANT` | src/comptes.js:167, src/comptes.js:508, src/main.js:99, src/main.js:678 | 25/12 : fermé après ce duel = fait |
+| `__TUTO_DEUX_COMBATS` | src/main.js:685, src/main.js:686, src/tutoriel.js:32, src/tutoriel.js:39 (+1) | de fin (pas de boutique d'après-duel, pas de manche de plus). Ancien déroulé à deux duels : globalThis.__TUTO_DEUX_COMBATS = true |
+| `__TUTO_FUSION_AVANT` | src/comptes.js:168, src/comptes.js:509, src/main.js:102, src/main.js:683 | 25/12 : fermé après ce duel = fait |
 | `__TUTO_POUCE_SANS_PAUSE` | src/tutoPouce.js:5, src/tutoriel.js:45 | Une seule fois par tutoriel (tutoriel.js, pauseVue). Ancien tutoriel, une bulle pendant que la toupie file : globalThis.__TUTO_POUCE_SANS_PAUSE = true |
 | `__TUTO_SANS_POUCE` | src/tutoriel.js:22, src/ui.js:1143 | 27/12 : tutoriel sans l'étape du Coup de pouce (ancien) : globalThis.__TUTO_SANS_POUCE = true |
 | `__TUTO_SOBRE_AVANT` | src/match.js:39, src/match.js:40, src/match.js:63, src/match.js:72 (+5) | qui n'achètent rien, terrain neutre, rien de compté). Ancien tutoriel « sobre » : globalThis.__TUTO_SOBRE_AVANT = true |
