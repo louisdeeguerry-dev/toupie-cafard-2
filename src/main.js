@@ -56,6 +56,7 @@ if (globalThis.__DISCORD_ACCUEIL_AVANT) document.documentElement.classList.add('
 if (globalThis.__DISCORD_LARGE_AVANT_31_12) document.documentElement.classList.add('discord-large'); // 31/12 : ancien bouton Discord large au téléphone, par-dessus le nom du build
 import { adopterModeleCafard, preparerRenduCafards, figurantsCafards, gobelinPret, chargerGobelinsEspeces } from './bugs.js';
 import { activerAudio, ronron, musique, basculerMusique, musiqueActive, sfx, baisserMusique, ronronPointe, chantPointe, themeMusique, ambianceBureau, sortieDePartie } from './audio.js';
+import { MES_CARTONS, brancherMesCartons } from './mesCartons.js'; // 2/01 : « Mes cartons » à l'accueil, stock en haut de la boutique
 import * as UI from './ui.js';
 import { ouvrirConcours } from './concours.js'; // 27/12 : fenêtre du concours des 100 € (bouton de l'écran Classée)
 import { traiterLien, cadeauxAAnnoncer, TEXTE_ARRIVEE, TEXTE_DEJA, cadeau, fenetreAAnnoncer, fenetreVue, fusionCadeaux } from './cadeaux.js'; // 27/12 : lien cadeau …/?cadeau=insta
@@ -420,6 +421,11 @@ document.addEventListener('click', e => {
   activerAudio();
   UI.son?.('choix', { volume: 0.5 });
   allerA(b.dataset.ecran);
+});
+brancherMesCartons({ // 2/01 : le même chemin que « Ouvrir » dans la boutique
+  nombre: () => save.boites, libre: () => mode === 'atelier' && !ouverture && !document.body.classList.contains('en-recherche'),
+  ouvrir: () => { activerAudio(); allerA('boutiqueMeta'); boite(); },
+  aller: () => { activerAudio(); UI.son?.('choix', { volume: 0.5 }); allerA('boutiqueMeta'); document.querySelector('#boutiqueMeta .panneau').scrollTop = 0; $('produitsMeta').querySelector('button')?.focus({ preventScroll: true }); },
 });
 allerA('menu');
 setTimeout(() => preparerBoutique3d().catch(e => { boutique3dPanne = true; boutique3d(false); console.warn('boutique 3D indisponible', e); }), 1500); // 26/12 : le magasin 3D se construit pendant l'accueil
@@ -1637,27 +1643,30 @@ demarrerMarche({ get save() { return save; } }); // 27/12 : marché noir (src/ma
 // 26/12 : prix en euros à côté du prix en écrous, et accès aux chances réelles (cachés sans ?achats=1 ou avec __SANS_LOTS_EUROS_26_12)
 function majLotsEuros() {
   const v = lotsEurosVisibles();
-  for (const el of document.querySelectorAll('[data-euros]')) { el.textContent = `ou ${prixLocal(PRODUITS[el.dataset.euros].euros)}`; el.classList.toggle('cache', !v); }
+  for (const el of document.querySelectorAll('[data-euros]')) { el.textContent = `ou ${prixLocal(PRODUITS[el.dataset.euros].euros)}`; el.classList.toggle('cache', !v || MES_CARTONS); } // 2/01 : les prix en euros ont leur rangée
+  for (const el of document.querySelectorAll('[data-prix-euros]')) el.textContent = prixLocal(PRODUITS[el.dataset.prixEuros].euros, true);
+  document.getElementById('cartonsEuros')?.classList.toggle('cache', !v);
   document.getElementById('voirChances')?.classList.toggle('cache', !v);
   if (!v) document.getElementById('chancesBoites')?.classList.add('cache');
 }
 document.getElementById('voirChances')?.addEventListener('click', () => { const d = document.getElementById('chancesBoites'); d.innerHTML = htmlChances(save); d.classList.toggle('cache'); });
 majLotsEuros();
-document.getElementById('produitsMeta').addEventListener('click', e => { const b = e.target.closest('[data-produit]'); if (b) proposerAchat(b.dataset.produit); });
+document.getElementById('produitsMeta').addEventListener('click', e => { const b = e.target.closest('[data-produit]'); if (b) proposerAchat(b.dataset.produit, MES_CARTONS ? 'ecrous' : ''); });
+document.getElementById('produitsEuros')?.addEventListener('click', e => { const b = e.target.closest('[data-produit]'); if (b && lotsEurosVisibles()) proposerAchat(b.dataset.produit, 'euros'); });
 // Confirmation d'achat (7/12) : fenêtre centrée sur un voile — prix, solde après achat, « Acheter et ouvrir » en grand,
 // « Acheter et garder » en second, ✕ / Échap / clic à côté pour annuler, Entrée pour acheter et ouvrir
 function fermerAchat() { $('achatVoile').classList.add('cache'); removeEventListener('keydown', toucheAchat); choisir3d(null); } // 26/12 : la boîte choisie retourne sur la chaîne
-function toucheAchat(e) { if ($('achatVoile').offsetParent === null) return fermerAchat(); if (e.key === 'Escape') fermerAchat(); else if (e.key === 'Enter' && !$('confirmerAchat')?.disabled) { e.preventDefault(); $('confirmerAchat').click(); } }
-function proposerAchat(id) {
+function toucheAchat(e) { if ($('achatVoile').offsetParent === null) return fermerAchat(); if (e.key === 'Escape') fermerAchat(); else if (e.key === 'Enter' && $('confirmerAchat') && !$('confirmerAchat').disabled) { e.preventDefault(); $('confirmerAchat').click(); } }
+function proposerAchat(id, monnaie = '') { // monnaie (2/01) : 'ecrous' ou 'euros' depuis les cartes ; vide (comptoir 3D) : les deux
   activerAudio(); UI.son?.('choix', { volume: 0.6 });
-  const p = PRODUITS[id], ok = save.ecrous >= p.prix, el = $('achatPaquet'), nb = n => n.toLocaleString('fr-FR'), M = MONNAIE.icone;
+  const p = PRODUITS[id], ok = save.ecrous >= p.prix, el = $('achatPaquet'), nb = n => n.toLocaleString('fr-FR'), M = MONNAIE.icone, enE = monnaie !== 'euros', enEuros = lotsEurosVisibles() && p.euros && monnaie !== 'ecrous';
   el.innerHTML = `<button class="fermer" id="annulerAchat" aria-label="Annuler">✕</button>
     <div class="ap-icone">${p.pieces > 1 ? '📦📦' : '📦'}</div><div class="grand">${p.nom}</div><div class="ap-contenu">${p.desc}</div>
-    <div class="ap-lignes"><div><span>Prix</span><b>${nb(p.prix)} ${M}</b></div>${lotsEurosVisibles() && p.euros ? `<div><span>Ou en euros</span><b>${prixLocal(p.euros, true)}</b></div>` : ''}
-      ${ok ? `<div><span>Ton solde après l'achat</span><b>${nb(save.ecrous - p.prix)} ${M}</b></div>` : `<div class="manque"><span>Il te manque</span><b>${nb(p.prix - save.ecrous)} ${M}</b></div>`}</div>
-    <button class="btn large" id="confirmerAchat" ${ok ? '' : 'disabled'}>${ok ? `📦 Acheter et ouvrir` : 'Pas assez d\'écrous'}</button>
-    ${lotsEurosVisibles() && p.euros ? `${boitesInterditesIci() ? '<div class="petit pays-interdit" id="paysInterdit">🇧🇪 Les boîtes payantes ne sont pas vendues en Belgique (là-bas, une boîte au contenu tiré au hasard compte comme un jeu de hasard). Le pass de combat, lui, reste disponible.</div>' : `<button class="btn second large" id="payerEuros"${paiementPret() ? '' : ' disabled'}>💶 Payer ${prixLocal(p.euros)}${paiementPret() ? '' : ' : bientôt'}</button>`}${enLocal() ? '<button class="lien-test" id="essaiEuros">🧪 Recevoir et ouvrir sans payer (essai local)</button>' : ''}<button class="lien-chances" id="chancesAchat">🎲 Masquer les chances réelles</button><div class="chances" id="chancesAchatDetail">${htmlChances(save)}</div>${LIENS_LEGAUX}` : ''}
-    ${ok ? `<button class="btn second large" id="garderAchat">📥 Acheter et garder pour plus tard</button>
+    <div class="ap-lignes">${enE ? `<div><span>Prix</span><b>${nb(p.prix)} ${M}</b></div>` : ''}${enEuros ? `<div><span>${enE ? 'Ou en euros' : 'Prix'}</span><b>${prixLocal(p.euros, true)}</b></div>` : ''}
+      ${!enE ? '' : ok ? `<div><span>Ton solde après l'achat</span><b>${nb(save.ecrous - p.prix)} ${M}</b></div>` : `<div class="manque"><span>Il te manque</span><b>${nb(p.prix - save.ecrous)} ${M}</b></div>`}</div>
+    ${enE ? `<button class="btn large" id="confirmerAchat" ${ok ? '' : 'disabled'}>${ok ? `📦 Acheter et ouvrir` : 'Pas assez d\'écrous'}</button>` : ''}
+    ${lotsEurosVisibles() && p.euros ? `${!enEuros ? '' : boitesInterditesIci() ? '<div class="petit pays-interdit" id="paysInterdit">🇧🇪 Les boîtes payantes ne sont pas vendues en Belgique (là-bas, une boîte au contenu tiré au hasard compte comme un jeu de hasard). Le pass de combat, lui, reste disponible.</div>' : `<button class="btn second large" id="payerEuros"${paiementPret() ? '' : ' disabled'}>💶 Payer ${prixLocal(p.euros)}${paiementPret() ? '' : ' : bientôt'}</button>`}${enEuros && enLocal() ? '<button class="lien-test" id="essaiEuros">🧪 Recevoir et ouvrir sans payer (essai local)</button>' : ''}<button class="lien-chances" id="chancesAchat">🎲 Masquer les chances réelles</button><div class="chances" id="chancesAchatDetail">${htmlChances(save)}</div>${LIENS_LEGAUX}` : ''}
+    ${!enE ? '' : ok ? `<button class="btn second large" id="garderAchat">📥 Acheter et garder pour plus tard</button>
       <div class="petit">Gardées, ${p.pieces > 1 ? 'elles s\'ajoutent' : 'elle s\'ajoute'} à ton stock (${save.boites} en ce moment) : bouton 📦 Ouvrir de la boutique.</div>` : '<div class="petit">Gagne des écrous en jouant des parties.</div>'}`;
   $('achatVoile').classList.remove('cache');
   choisir3d(id); // 26/12 : la boîte choisie vient se montrer à côté de la fenêtre
@@ -1680,13 +1689,13 @@ function proposerAchat(id) {
     fermerAchat(); sauver(save); atelier.rendre();
     UI.son?.('piece'); UI.bandeau(`📥 +${p.pieces} boîte${p.pieces > 1 ? 's' : ''} en stock`, `Tu en as ${save.boites} à ouvrir`, 1800);
   };
-  $('confirmerAchat').onclick = () => {
+  if ($('confirmerAchat')) $('confirmerAchat').onclick = () => {
     if (!acheterProduit(save, p)) return;
     fermerAchat(); sauver(save); atelier.rendre();
     UI.son?.('piece');
     boite(p.pieces);
   };
-  (ok ? $('confirmerAchat') : $('annulerAchat')).focus({ preventScroll: true });
+  (ok && enE ? $('confirmerAchat') : $('annulerAchat')).focus({ preventScroll: true });
 }
 
 // Numéro de version affiché au menu (empreinte de main.js) : permet de vérifier qu'on a bien la dernière version en ligne

@@ -226,14 +226,18 @@ function bouton() { // accueil : bouton et pastille (demandes d'ami + messages n
 }
 // Accueil : première place libre en haut à gauche (sous la barre, à droite ou au-dessous de « Garder ma progression » et du rang)
 function placer() {
-  const b = $('boutonCommunaute'), m = $('menu'); if (!b?.offsetParent || !document.documentElement.classList.contains('ui2')) return;
-  const O = b.offsetParent.getBoundingClientRect(), w = b.offsetWidth + (CHAT_AVANT ? 0 : 52), /* 💬 juste à côté */ h = b.offsetHeight, vu = e => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
-  const R = [...m.querySelectorAll('button, a, #zoneRang'), ...document.querySelectorAll('#navProfil, #barreHaut, #nav .nav-onglets')].filter(e => e !== b && !b.contains(e)).map(vu).filter(Boolean);
+  const b = $('boutonCommunaute'); if (!b?.offsetParent) return;
+  premierePlace(b, CHAT_AVANT ? 0 : 52, '#mesCartons'); /* 💬 juste à côté ; « Mes cartons » (src/mesCartons.js) se range après */
+  if (!CHAT_AVANT) bulle();
+}
+export function premierePlace(b, plus = 0, sauf = '') { // plus : largeur à garder libre à droite ; sauf : bouton qui ne compte pas
+  const m = $('menu'); if (!b?.offsetParent || !document.documentElement.classList.contains('ui2')) return;
+  const O = b.offsetParent.getBoundingClientRect(), w = b.offsetWidth + plus, h = b.offsetHeight, vu = e => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden' ? e.id === 'boutonCommunaute' && !CHAT_AVANT ? { left: r.left, right: r.right + 52, top: r.top, bottom: r.bottom } /* avec sa bulle 💬 */ : r : null; };
+  const R = [...m.querySelectorAll('button, a, #zoneRang' + (sauf ? '' : ', .nom-accueil')), ...document.querySelectorAll('#navProfil, #barreHaut, #nav .nav-onglets')].filter(e => e !== b && !b.contains(e) && !(sauf && e.matches(sauf))).map(vu).filter(Boolean);
   const gauche = Math.max(innerWidth > 720 ? 102 : 14, 0), y0 = 64, places = [[gauche, y0]];
   for (const r of R) if (r.left < innerWidth / 2 && r.top < innerHeight / 2) places.push([r.right + 8, r.top], [gauche, r.bottom + 8]);
   const libre = places.filter(([x, y]) => y >= y0 - 1 && x >= gauche && x + w <= innerWidth - 8 && y + h < innerHeight * .6 && !R.some(r => x < r.right + 4 && x + w > r.left - 4 && y < r.bottom + 4 && y + h > r.top - 4)).sort((a, c) => a[1] - c[1] || a[0] - c[0])[0];
   const [x, y] = libre || [gauche, y0]; b.style.left = Math.round(x - O.left) + 'px'; b.style.top = Math.round(y - O.top) + 'px';
-  if (!CHAT_AVANT) bulle();
 }
 
 // ---------------------------------------------------------------- Gestes
@@ -370,7 +374,7 @@ function poserFenetre() { // bulle ou fenêtre : au bon endroit pour la situatio
   Object.assign(F.style, { left: place.x + 'px', top: place.y + 'px', width: place.w + 'px', height: place.h + 'px' }); if (!CHAT_FIXE) { formes(place); debordement(); if (auClavier) caler(); } if (enBas && cle()) L.scrollTop = L.scrollHeight;
 }
 const peint = {}; const peindre = (k, v, f) => { if (peint[k] !== v) { peint[k] = v; f(v); } }; // une écriture à l'écran seulement si la valeur change
-function bulle() { // 💬 : pastille = messages non lus
+export function bulle() { // 💬 : pastille = messages non lus
   const n = joueurConnecte() ? nouvellesAmis().messages : 0, B = $('chatBulle'); if (!B) return;
   peindre('n', n, () => { const p = B.querySelector('.badge'); p.textContent = n || ''; p.classList.toggle('cache', !n); });
   if (contexte !== 'partie' && !page && placeBulle && !ouvert && !gesteEnCours() && !mien('bulle')) { const b = $('boutonCommunaute')?.getBoundingClientRect(); if (b?.width && Math.abs(b.right + 8 - placeBulle.x) + Math.abs(b.top - placeBulle.y) > 1) poserFenetre(); }

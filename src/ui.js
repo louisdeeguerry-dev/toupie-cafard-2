@@ -32,6 +32,7 @@ import { partieEnLigne, surFond } from './horlogeFond.js';
 import { choisirAugmente, relancerAugmente } from './match.js';
 import { AUGMENTE, TIER, NB_AUGMENTES, TEMPS_AUGMENTE } from './data/augmentes.js';
 import { augmentesDe, etatAugmente } from './augmentes.js';
+import { majMesCartons } from './mesCartons.js';
 
 const INFO_INTERETS_AVANT = !!globalThis.__INFO_INTERETS_AVANT;
 const interetsUI = INFO_INTERETS_AVANT ? null : (() => {
@@ -392,6 +393,7 @@ export function creerAtelier(save, { onChange, onJouer, onBoite, onSelection = (
       ${save.mode === 'classee' && classeEnLigne() ? (RANG_ACCUEIL ? '' : ligneRangServeur(save)) : save.mode === 'classee' ? `<div class="ligne petit"><span>${rang.icone} Rang <b>${rang.nom}</b> · ${save.rangPoints} pts</span><span>${suivant ? `prochain rang : ${suivant.icone} ${suivant.nom} (${suivant.min} pts)` : 'rang maximum'}</span></div>` : ''}`;
     const navB = document.querySelector('[data-nav="boutiqueMeta"]');
     if (navB) { let b = navB.querySelector('.badge'); if (!b) { b = document.createElement('b'); b.className = 'badge'; navB.appendChild(b); } b.textContent = save.boites ? String(save.boites) : ''; b.classList.toggle('cache', !save.boites); }
+    majMesCartons(save.boites); // 2/01
     const navA = document.querySelector('[data-nav="atelier"]'); // 13/12 : point rouge tant qu'une pièce obtenue n'a pas été vue
     if (navA) { let b = navA.querySelector('.point-rouge'); if (!b) { b = document.createElement('b'); b.className = 'point-rouge'; navA.appendChild(b); } b.classList.toggle('cache', !save.nouveau?.length); }
     $('modes').innerHTML = Object.entries(MODES).map(([id, m]) =>

@@ -17,6 +17,14 @@ import { DEMI_ACHATS } from './boutique.js';
 // 31/12 : la note des groupes n'apparaît que là où le serveur les a ouverts (src/groupes.js le note à la connexion)
 const GROUPES_OUVERTS = (() => { try { return !globalThis.__SANS_GROUPES_31_12 && localStorage.getItem('tc2-groupes') === '1'; } catch { return false; } })();
 export const NOTES = [
+  ...(!globalThis.__MES_CARTONS_AVANT_02_01 ? [{ // src/mesCartons.js
+    id: '2027-01-02-mes-cartons', date: '2027-01-02',
+    titre: { fr: 'Mes cartons', en: 'My boxes' },
+    lignes: [
+      { groupe: 'nouveau', fr: 'Accueil : un bouton 📦 Mes cartons dit combien tu en as, et un appui les ouvre', en: 'Home: a 📦 My boxes button shows how many you have, and one tap opens them' },
+      { groupe: 'modifie', fr: 'Boutique : tes cartons à ouvrir sont tout en haut ; ceux en écrous et ceux en euros sont séparés', en: 'Shop: your boxes to open are at the very top; boxes for nuts and boxes for euros are now separate' },
+    ],
+  }] : []),
   ...(CHANCE_01_01 ? [{
     id: '2027-01-01-chance', date: '2027-01-01', // avant : globalThis.__CHANCE_AVANT_01_01
     titre: { fr: 'Chance', en: 'Luck' },
